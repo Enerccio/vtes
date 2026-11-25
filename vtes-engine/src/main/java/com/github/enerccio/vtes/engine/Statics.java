@@ -81,6 +81,8 @@ final class Statics {
                             a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "title" -> out.add(new Effect("title", Prims.cardArg(g, a.get(0), env), 0,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "cannot_be_blocked" -> out.add(new Effect("cannot_be_blocked", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1, a.get(1) == null ? null : (String) Eval.expr(g, a.get(1), env),
                             a.get(2) == null ? null : (String) Eval.expr(g, a.get(2), env)));

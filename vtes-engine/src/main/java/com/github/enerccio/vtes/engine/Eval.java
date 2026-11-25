@@ -25,6 +25,17 @@ final class Eval {
     record ActionRef() {
     }
 
+    /** The referendum in progress. */
+    record ReferendumRef() {
+    }
+
+    /** Points allocated among Methuselahs ({@code allocate}), by seat. */
+    record Alloc(List<Integer> points) {
+        int of(int seat) {
+            return points.get(seat);
+        }
+    }
+
     private Eval() {
     }
 
@@ -124,6 +135,8 @@ final class Eval {
             };
             case CardRef c -> card(g, c.iid(), name, args, env);
             case ActionRef a -> action(g, name, args, env);
+            case ReferendumRef r -> referendum(g, name, args, env);
+            case Alloc a when name.equals("of") -> a.of(((Meth) expr(g, args.getFirst(), env)).seat());
             default -> throw new Unsupported(name + " of " + target);
         };
     }
@@ -157,9 +170,22 @@ final class Eval {
                 yield types.getFirst();
             }
             case "has_tag" -> g.program(iid).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
-            case "titled" -> g.program(iid).traits().title() != null;
-            case "title" -> Objects.requireNonNullElse(g.program(iid).traits().title(), "");
+            case "titled" -> g.title(iid) != null;
+            case "title" -> Objects.requireNonNullElse(g.title(iid), "");
             default -> throw new Unsupported("card." + name);
+        };
+    }
+
+    private static Object referendum(Game g, String name, List<Ir.Expr> args, Map<String, Object> env) {
+        ReferendumState r = g.referendum;
+        if (r == null) {
+            throw new Unsupported("no referendum in progress");
+        }
+        return switch (name) {
+            case "passed" -> r.passed;
+            case "margin" -> r.votesFor - r.votesAgainst;
+            case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
+            default -> throw new Unsupported("referendum." + name);
         };
     }
 

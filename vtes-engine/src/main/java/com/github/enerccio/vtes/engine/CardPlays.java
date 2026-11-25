@@ -21,9 +21,12 @@ final class CardPlays {
      * Where the play happens (Rulebook pp. 25-26). ACTING / BLOCKS_DECLINED: the acting Methuselah's action modifiers in
      * state A / C; STEALTH: theirs during a block attempt; INTERCEPT: the blocker's reactions during a block attempt;
      * REACT / REACT_DECLINED: other Methuselahs' reactions in state A / C; MASTER: a master phase action; ANNOUNCED /
-     * ANNOUNCED_REACT: cards played "as the action is announced", before any other (p. 24).
+     * ANNOUNCED_REACT: cards played "as the action is announced", before any other (p. 24); POLLING: the polling step of
+     * the referendum (p. 27); AFTER: after the action's resolution. In POLLING and AFTER the acting Methuselah plays
+     * action modifiers with the acting minion and the others reactions (p. 28).
      */
-    enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, MASTER }
+    enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER,
+        MASTER }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion) {
@@ -63,6 +66,19 @@ final class CardPlays {
         List<Integer> minions = new ArrayList<>();
         CardType type;
         switch (w) {
+            case POLLING, AFTER -> {
+                ReferendumState r = g.referendum;
+                if (a == null || (w == Window.POLLING ? r == null || r.resolved : !a.resolved)) {
+                    return out;
+                }
+                if (a.actingSeat == seat) {
+                    minions.add(a.acting);
+                    type = CardType.ACTION_MODIFIER;
+                } else {
+                    minions.addAll(g.readyUnlocked(seat));
+                    type = CardType.REACTION;
+                }
+            }
             case ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH -> {
                 if (a == null || a.actingSeat != seat) {
                     return out;
@@ -136,12 +152,14 @@ final class CardPlays {
         }
         Set<String> windows = switch (w) {
             case ANNOUNCED, ANNOUNCED_REACT -> Set.of("action_announced");
+            case POLLING -> Set.of("polling");
+            case AFTER -> Set.of("after_resolution");
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
             case MASTER -> Set.of("master_phase");
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : w == Window.ANNOUNCED || w == Window.ANNOUNCED_REACT) {
+                : List.of(Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.AFTER).contains(w)) {
             return false;
         }
         Map<String, Object> env = env(g, seat, p);
@@ -195,7 +213,8 @@ final class CardPlays {
                 continue;
             }
             boolean equipment = CardRegistry.is(program, CardType.EQUIPMENT);
-            if (!equipment && !CardRegistry.is(program, CardType.ACTION)) {
+            boolean political = CardRegistry.is(program, CardType.POLITICAL_ACTION);
+            if (!equipment && !political && !CardRegistry.is(program, CardType.ACTION)) {
                 continue;
             }
             for (int i = 0; i < Math.max(1, program.modes().size()); i++) {
@@ -204,7 +223,8 @@ final class CardPlays {
                         continue;
                     }
                     try {
-                        ActionPlay a = equipment ? equip(g, seat, program, c, m) : action(g, seat, program, c, i, m);
+                        ActionPlay a = equipment ? equip(g, seat, program, c, m)
+                                : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
                         if (a != null) {
                             out.add(a);
                         }
@@ -224,6 +244,38 @@ final class CardPlays {
             return null;
         }
         return new ActionPlay(c, 0, m, "equip", -1, g.name(m) + " equips with " + program.name());
+    }
+
+    /**
+     * A political action: any ready vampire, at most one each turn; undirected, +1 stealth (Rulebook p. 22). Its terms
+     * are chosen only once it succeeds (p. 27).
+     */
+    private static ActionPlay political(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
+        Ir.ModeProgram mode = program.modes().get(i);
+        Ir.Play play = mode.play();
+        checkPolitical(program, play);
+        if (!g.isVampire(m) || g.card(m).politicalTurn == g.turnNumber || !meetsRequirements(g, seat, program, mode, m)) {
+            return null;
+        }
+        Map<String, Object> env = env(g, seat, new Play(c, i, m));
+        env.remove("action");
+        if (play.condition() != null && !Eval.bool(g, play.condition(), env)
+                || play.requires() != null && !Eval.bool(g, play.requires(), env)
+                || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool
+                || !Choices.targetsExist(g, play.targets(), 0, env)) {
+            return null;
+        }
+        return new ActionPlay(c, i, m, "political", -1, g.name(m) + " plays " + program.name());
+    }
+
+    static void checkPolitical(Ir.CardProgram program, Ir.Play play) {
+        if (play == null || play.act() != null || play.replaceUntil() != null || !play.limits().isEmpty()
+                || program.traits().requirement() != null || !play.targets().isEmpty() || !empty(play.effect())) {
+            throw new Unsupported("political action not runnable yet");
+        }
+        Prims.check(play.cost());
+        Prims.check(play.terms());
+        Prims.check(play.passes());
     }
 
     private static ActionPlay action(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
@@ -350,6 +402,9 @@ final class CardPlays {
         env.put("self", new Eval.CardRef(p.card));
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
+        }
+        if (g.referendum != null) {
+            env.put("referendum", new Eval.ReferendumRef());
         }
         return env;
     }

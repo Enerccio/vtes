@@ -75,15 +75,19 @@ class NastyInteractionsTest {
 
     /** Kine Resources Contested: "each Methuselah burns" is one batch, so the ousts are simultaneous (ENGINE-CONV-008). */
     @Test
-    @Disabled("kernel: political actions, referendum, terms with allocate, for each")
     void kineResourcesContestedOustsTogether() {
         Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dana").pool("Bob", 2).pool("Carl", 2);
         s.ready("Anna", "Ayelech", 4);
         s.hand("Anna", "Kine Resources Contested");
-        s.turn("Anna", Phase.MINION).run("Anna: play Kine Resources Contested", "Anna: 2 to Bob", "Anna: 2 to Carl");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Kine Resources Contested", "Anna: 1 point to Bob",
+                "Anna: 1 point to Bob", "Anna: 1 point to Carl", "Anna: 1 point to Carl",
+                "Anna: Kine Resources Contested: 1 vote for");
         assertTrue(s.ousted("Bob") && s.ousted("Carl"));
+        // Bob ousted his prey Carl as he was ousted: the VP but not the 6 pool (Rulebook p. 37)
         assertEquals(Vp.ONE, s.vp("Bob"));
         assertEquals(0, s.pool("Bob"));
+        assertEquals(Vp.ONE, s.vp("Anna"));
+        assertEquals(36, s.pool("Anna"));
     }
 
     /** Deflection changes the target: back to state A, and the new target may block (Rulebook p. 26). */

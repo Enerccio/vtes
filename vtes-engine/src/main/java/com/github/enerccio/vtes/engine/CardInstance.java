@@ -22,6 +22,8 @@ public final class CardInstance {
     int counters;
     /** The turn number this minion last took a bleed action, -1 for never (one bleed each turn, Rulebook p. 20). */
     int bledTurn = -1;
+    /** The turn it last took a political action: one each turn (Rulebook p. 22). */
+    int politicalTurn = -1;
     ArrayList<Integer> attached = new ArrayList<>();
     /** The mode it was played in, and its play's bindings (targets): its statics read them (Toreador Grand Ball). */
     int mode;
@@ -41,6 +43,7 @@ public final class CardInstance {
         c.locked = locked;
         c.counters = counters;
         c.bledTurn = bledTurn;
+        c.politicalTurn = politicalTurn;
         c.attached = new ArrayList<>(attached);
         c.mode = mode;
         c.bindings = bindings;

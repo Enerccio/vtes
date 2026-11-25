@@ -24,7 +24,7 @@ import java.util.Map;
  */
 final class ActionTask extends Task {
 
-    private enum State { TARGETS, ANNOUNCE, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, BLOCKED, END }
+    private enum State { TARGETS, ANNOUNCE, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, AFTER, BLOCKED, END }
 
     private final int acting;
     private final String kind;
@@ -120,6 +120,8 @@ final class ActionTask extends Task {
                 g.lock(acting);
                 if (kind.equals("bleed")) {
                     g.card(acting).bledTurn = g.turnNumber;
+                } else if (kind.equals("political")) {
+                    g.card(acting).politicalTurn = g.turnNumber;
                 }
                 state = State.ANNOUNCED;
                 if (ability) {
@@ -153,7 +155,7 @@ final class ActionTask extends Task {
                 }
                 return AGAIN;
             }
-            case ANNOUNCED, A_IMPULSE, C_IMPULSE -> {
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER -> {
                 // cards and effects used "as the action is announced" come before the others (Rulebook p. 24)
                 List<Integer> order = order(g, a);
                 while (impulse < order.size()) {
@@ -161,12 +163,14 @@ final class ActionTask extends Task {
                     CardPlays.Window w = switch (state) {
                         case ANNOUNCED -> impulse == 0 ? CardPlays.Window.ANNOUNCED : CardPlays.Window.ANNOUNCED_REACT;
                         case A_IMPULSE -> impulse == 0 ? CardPlays.Window.ACTING : CardPlays.Window.REACT;
+                        case AFTER -> CardPlays.Window.AFTER;
                         default -> impulse == 0 ? CardPlays.Window.BLOCKS_DECLINED : CardPlays.Window.REACT_DECLINED;
                     };
                     List<Question.Option> options = options(g, seat, w);
                     if (!options.isEmpty()) {
                         options.add(Question.Option.pass("pass"));
                         String kindName = state == State.ANNOUNCED ? "action.announced"
+                                : state == State.AFTER ? "action.after"
                                 : impulse == 0 ? "action.modifiers" : "action.reactions";
                         return ask(new Question(seat, kindName, "Play cards during the action", options, false));
                     }
@@ -176,6 +180,7 @@ final class ActionTask extends Task {
                 state = switch (state) {
                     case ANNOUNCED -> State.A_IMPULSE;
                     case A_IMPULSE -> State.A_BLOCKERS;
+                    case AFTER -> State.END;
                     default -> State.RESOLVE;
                 };
                 return AGAIN;
@@ -217,7 +222,8 @@ final class ActionTask extends Task {
                 return ask(new Question(seat, wouldBlock ? "block.stealth" : "block.intercept", prompt, options, false));
             }
             case RESOLVE -> {
-                state = State.END;
+                // after resolution of a political action, cards usable "after resolution" (Voter Captivation)
+                state = kind.equals("political") ? State.AFTER : State.END;
                 resolve(g, a);
                 return AGAIN;
             }
@@ -252,6 +258,8 @@ final class ActionTask extends Task {
             case INTERCEPT -> Abilities.Window.INTERCEPT;
             case REACT -> Abilities.Window.REACT;
             case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
+            case POLLING -> Abilities.Window.POLLING;
+            case AFTER -> Abilities.Window.AFTER;
             case MASTER -> null;
         };
         if (aw != null) {
@@ -295,7 +303,7 @@ final class ActionTask extends Task {
             return;
         }
         switch (state) {
-            case ANNOUNCED, A_IMPULSE, C_IMPULSE -> impulse++;
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER -> impulse++;
             case A_BLOCKERS -> {
                 if (chosen.pass()) {
                     passed = append(passed, q.seat());
@@ -342,7 +350,7 @@ final class ActionTask extends Task {
     }
 
     /** Sequencing order (p. 8): acting, then the target or prey and predator, then the rest clockwise. */
-    private static List<Integer> order(Game g, ActionState a) {
+    static List<Integer> order(Game g, ActionState a) {
         List<Integer> out = new ArrayList<>();
         out.add(a.actingSeat);
         for (int s : eligible(g, a)) {
@@ -387,6 +395,7 @@ final class ActionTask extends Task {
                 g.gainBlood(acting, 1);
                 g.log(g.name(acting) + " hunts");
             }
+            case "political" -> g.push(new ReferendumTask(card, mode, env));
             case "equip" -> {
                 g.putOn(card, acting);
                 g.log(g.name(acting) + " equips with " + g.name(card));

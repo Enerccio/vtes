@@ -15,7 +15,11 @@ import java.util.Map;
  */
 final class EffectTask extends Task {
 
-    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch {
+    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, Allocate {
+    }
+
+    /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
+    private record Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude) implements Work {
     }
 
     private record Run(Ir.Effect effect) implements Work {
@@ -38,6 +42,7 @@ final class EffectTask extends Task {
     private Map<String, Object> env;
     /** The decision asked, while waiting for its answer. */
     private Ir.Effect asking;
+    private Allocate allocating;
 
     /** @param env binds you, self, this and the play's targets */
     EffectTask(Ir.Effect effect, Map<String, Object> env, int seat, int source) {
@@ -61,6 +66,9 @@ final class EffectTask extends Task {
                 case Bind b -> bind(b.name(), b.value());
                 case BeginBatch b -> g.batch++;
                 case EndBatch b -> g.endBatch();
+                case Allocate a -> {
+                    return allocate(g, a);
+                }
                 case Run r -> {
                     Step s = run(g, r.effect());
                     if (s != null) {
@@ -72,6 +80,7 @@ final class EffectTask extends Task {
                 return DONE;
             }
         }
+        g.effectEnv = env; // the bindings, for a task that needs them afterwards (the referendum's terms)
         return DONE;
     }
 
@@ -88,7 +97,16 @@ final class EffectTask extends Task {
                 prepend(w);
             }
             case Ir.If i -> prepend(List.of(new Run(Eval.bool(g, i.condition(), env) ? i.then() : i.otherwise())));
+            case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("allocate") -> {
+                List<Ir.Expr> a = q.args();
+                List<Integer> zero = new ArrayList<>();
+                g.players.forEach(p -> zero.add(0));
+                prepend(List.of(new Allocate(l.name(), List.copyOf(zero), Prims.intArg(g, a.get(0), env),
+                        a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 1,
+                        a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1)));
+            }
             case Ir.Let l -> bind(l.name(), Eval.expr(g, l.value(), env));
+            case Ir.Lasting l -> prepend(List.of(new Run(l.body()))); // "in this referendum": applied now, ends with it
             case Ir.ForEach f -> {
                 List<Work> w = new ArrayList<>();
                 w.add(new BeginBatch());
@@ -141,8 +159,33 @@ final class EffectTask extends Task {
         return null;
     }
 
+    /** Asks for the next point; once fewer points are left than recipients still needed, only new ones are offered. */
+    private Step allocate(Game g, Allocate a) {
+        long given = a.points().stream().filter(x -> x > 0).count();
+        boolean forceNew = a.minRecipients() - given >= a.left();
+        List<Question.Option> options = new ArrayList<>();
+        for (int seat : g.alive()) {
+            if (seat != a.exclude() && (!forceNew || a.points().get(seat) == 0)) {
+                options.add(Question.Option.of("methuselah:" + seat, "1 point to " + g.seatName(seat)));
+            }
+        }
+        allocating = a;
+        return ask(new Question(seat, "effect.allocate", "Allocate " + a.left() + " point(s)", options, false));
+    }
+
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
+        if (allocating != null) {
+            Allocate a = allocating;
+            allocating = null;
+            List<Integer> points = new ArrayList<>(a.points());
+            int to = ((Eval.Meth) Choices.parse(chosen.id())).seat();
+            points.set(to, points.get(to) + 1);
+            prepend(List.of(a.left() > 1
+                    ? new Allocate(a.name(), List.copyOf(points), a.left() - 1, a.minRecipients(), a.exclude())
+                    : new Bind(a.name(), new Eval.Alloc(List.copyOf(points)))));
+            return;
+        }
         Ir.Effect e = asking;
         asking = null;
         switch (e) {

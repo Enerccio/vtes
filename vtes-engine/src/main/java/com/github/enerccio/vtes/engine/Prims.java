@@ -16,8 +16,8 @@ final class Prims {
     static final Set<String> EFFECTS = Set.of("lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
-            "move_counters", "spend_transfers");
-    static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept");
+            "move_counters", "spend_transfers", "abstain");
+    static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
     private Prims() {
@@ -49,9 +49,16 @@ final class Prims {
             case Ir.May m -> check(m.body());
             case Ir.Either x -> x.options().forEach(Prims::check);
             case Ir.Let l -> {
-                if (l.value() instanceof Ir.Query) {
+                if (l.value() instanceof Ir.Query q && !q.primitive().name().equals("allocate")) {
                     throw new Unsupported("let of a query");
                 }
+            }
+            case Ir.Lasting l -> {
+                // "in this referendum": the political action's referendum, applied as the terms are chosen
+                if (!l.scope().equals("referendum")) {
+                    throw new Unsupported("lasting " + l.scope());
+                }
+                check(l.body());
             }
             case Ir.Invoke inv -> {
                 String n = inv.primitive().name();
@@ -186,13 +193,20 @@ final class Prims {
                 PlayerState p = g.player(you);
                 p.transfers -= Math.min(p.transfers, intArg(g, a.get(0), env));
             }
+            case "abstain" -> {
+                ReferendumState r = g.referendum;
+                int v = cardArg(g, a.get(0), env);
+                r.cast.remove("minion:" + v);
+                r.abstained.add(v);
+                g.log(g.name(v) + " abstains");
+            }
             case "change_target" -> {
                 ActionState action = g.action;
                 action.target = seatArg(g, a.get(1), env);
                 action.retargeted = true;
                 g.log("the action now targets " + g.seatName(action.target));
             }
-            case "bleed", "stealth", "intercept" -> {
+            case "bleed", "stealth", "intercept", "votes" -> {
                 if (g.action == null) {
                     throw new IllegalStateException(inv.primitive().name() + " outside an action");
                 }

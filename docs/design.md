@@ -94,9 +94,22 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   the card's controller; at your own card the action is blocked like an undirected one, by prey and predator (p. 24). The
   ability's cost is paid when the action succeeds (p. 25), and a blocked one burns nothing.
 - A master card in play is controlled by the Methuselah who played it, even on another Methuselah's minion (p. 9).
-- Not yet: abilities in other windows (polling, damage prevention, combat), other statics (titles, votes), triggers and
-  lasting effects (`on`, `lasting`), political actions, combat cards (combat is the default: one round of hand strikes),
-  wakes and locked reactions, out-of-turn masters, cancels, contests, the event pipeline's replacement stage.
+- **Political actions** (`ReferendumTask`): any ready vampire, one each turn, undirected, +1 stealth (Rulebook p. 22). When
+  the action succeeds its cost is paid, then the terms are chosen (p. 27): `allocate` asks point by point, offering only
+  new recipients once the points left are needed for `min_recipients`. Polling runs in the turn-based mode of
+  ENGINE-CONV-001 (impulse order of an undirected action; anything but "done" gives the impulse back to the acting
+  Methuselah; closed when all are done in a row). Vote sources: ready vampires (title votes, p. 28 and the Sabbat and Laibon
+  titles of p. 40, plus votes from cards), the calling card (its caller's vote), the Edge burned for 1 vote, one political
+  action card discarded from hand (and replaced) by each other Methuselah. A source's votes are all cast one way and are
+  counted as it has them when the referendum is resolved, so votes gained after casting go the same way and an abstaining
+  vampire's are cancelled. Ties fail. In polling the acting minion plays action modifiers and the others' ready unlocked
+  minions reactions (p. 28), and polling abilities of cards in play are offered (Elysium). After resolution, a round of
+  "after resolution" cards (Voter Captivation). A title card on a vampire (Toreador Justicar) gives it that title.
+  `lasting referendum` ("in this referendum, each ready Toreador gets +1 vote") is applied as the terms are chosen.
+- Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots), blood
+  hunts, abilities in damage prevention and combat, triggers and other lasting effects (`on`, `lasting`), combat cards
+  (combat is the default: one round of hand strikes), wakes and locked reactions, out-of-turn masters, cancels, contests,
+  the event pipeline's replacement stage.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -743,7 +756,8 @@ Vote rules:
 - All votes and ballots from one source (a vampire, a card) must be cast the same way.
 - Gaining a vote and casting it are separate steps. Votes you have don't have to be cast.
 - Political action cards give at most 1 vote per Methuselah. The card that called the referendum
-  is its caller's 1 vote. Discarding a political action card for its vote is allowed only if no card called the referendum.
+  is its caller's 1 vote, so the caller may not discard another; the others may discard one each (FAQ p. 46). When no
+  card called the referendum (a blood hunt), every Methuselah may discard one.
 - Titles (only while the vampire is ready, locked or unlocked doesn't matter): primogen 1,
   prince/baron 2, justicar 3, Inner Circle 4. Other titles are given on the card text (p. 40).
 - The Edge: burn it for 1 vote.
@@ -1165,8 +1179,8 @@ Project:
 - Strictness: fully enforced, or a JOL-style table with the engine plus a judge.
 - Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and
   `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards, and abilities of
-  cards in play (see Engine kernel).
-  Next for Milestone 1: politics, combat cards, triggers and lasting effects, wakes.
+  cards in play, and political actions with referendums (see Engine kernel).
+  Next for Milestone 1: combat cards, triggers and lasting effects, wakes.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).

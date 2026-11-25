@@ -45,6 +45,10 @@ public final class Game {
     int turnLimit;
     /** Uses of limited abilities ("limit 1 per turn"), one key per use; keys of a past turn or action are dropped. */
     ArrayList<String> uses = new ArrayList<>();
+    /** The referendum of the political action in progress, null if none. */
+    ReferendumState referendum;
+    /** The bindings an {@link EffectTask} ended with, read by the task under it (the referendum's terms). */
+    Map<String, Object> effectEnv = Map.of();
 
     private Game(CardRegistry registry, long seed) {
         this.registry = registry;
@@ -113,6 +117,8 @@ public final class Game {
         g.turnLimit = turnLimit;
         g.batch = batch;
         g.uses = new ArrayList<>(uses);
+        g.referendum = referendum == null ? null : referendum.copy();
+        g.effectEnv = effectEnv;
         return g;
     }
 
@@ -370,15 +376,43 @@ public final class Game {
 
     /** The acting minion's stealth: the action's inherent stealth (hunt and equip +1, pp. 21) plus modifiers (p. 26). */
     int stealth(int minion) {
-        int base = action != null && action.acting == minion && "hunt".equals(action.kind) ? 1 : 0;
-        if (action != null && action.acting == minion && "equip".equals(action.kind)) {
-            base = 1;
-        }
+        // hunt, equip and political actions have +1 stealth by default (Rulebook pp. 21-22)
+        int base = action != null && action.acting == minion
+                && List.of("hunt", "equip", "political").contains(action.kind) ? 1 : 0;
         return base + sum(Modifier.Stat.STEALTH, minion) + Statics.sum(this, Modifier.Stat.STEALTH, minion);
     }
 
     int intercept(int minion) {
         return sum(Modifier.Stat.INTERCEPT, minion) + Statics.sum(this, Modifier.Stat.INTERCEPT, minion);
+    }
+
+    /** The vampire's title: from a title card on it (Toreador Justicar), else printed; null if none. */
+    String title(int minion) {
+        for (Statics.Effect e : Statics.all(this)) {
+            if (e.primitive().equals("title") && e.minion() == minion) {
+                return e.cardName();
+            }
+        }
+        return program(minion).traits().title();
+    }
+
+    /**
+     * Votes a ready vampire brings to a referendum: its title's (Rulebook pp. 28, 40) plus votes it gets from cards. A
+     * priscus gives a ballot in the prisci sub-referendum, not votes: not supported yet.
+     */
+    int votes(int minion) {
+        if (card(minion).zone != Zone.READY) {
+            return 0; // a minion's votes can be used only when it is ready (p. 28)
+        }
+        String t = title(minion);
+        int base = t == null ? 0 : switch (t) {
+            case "primogen", "bishop", "one_vote" -> 1;
+            case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes" -> 2;
+            case "justicar", "cardinal" -> 3;
+            case "inner_circle", "regent" -> 4;
+            default -> 0;
+        };
+        return base + sum(Modifier.Stat.VOTES, minion);
     }
 
     /** By default all minions bleed for 1 (Rulebook p. 20). */
@@ -514,6 +548,7 @@ public final class Game {
         move(iid, Zone.READY, seat);
         c.locked = false;
         c.bledTurn = -1;
+        c.politicalTurn = -1;
     }
 
     /**
@@ -591,5 +626,6 @@ public final class Game {
         modifiers.removeIf(m -> m.action() == id);
         uses.removeIf(k -> k.startsWith("action:" + id + ":"));
         action = null;
+        referendum = null;
     }
 }

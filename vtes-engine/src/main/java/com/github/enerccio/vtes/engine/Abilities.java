@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 final class Abilities {
 
     /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
-    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED }
+    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -78,6 +78,9 @@ final class Abilities {
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
         }
+        if (g.referendum != null) {
+            env.put("referendum", new Eval.ReferendumRef());
+        }
         return env;
     }
 
@@ -134,7 +137,8 @@ final class Abilities {
         }
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
-        if (w != Window.PHASE && w != Window.ANNOUNCED && !actionMinionOk(g, seat, w, minion)) {
+        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER).contains(w)
+                && !actionMinionOk(g, seat, w, minion)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -145,7 +149,7 @@ final class Abilities {
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         return switch (w) {
-            case PHASE, ANNOUNCED -> true;
+            case PHASE, ANNOUNCED, POLLING, AFTER -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.bleed() || shape.other() || shape.evenIfNotNeeded();
@@ -178,6 +182,8 @@ final class Abilities {
                 yield whose == g.turnPlayer;
             }
             case ANNOUNCED -> t.equals("action_announced");
+            case POLLING -> t.equals("polling") && g.referendum != null && !g.referendum.resolved;
+            case AFTER -> t.equals("after_resolution");
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             default -> t.equals("during_action");
         };
