@@ -29,3 +29,4 @@ no row: who wrote them is the default.
 
 | Commit | Written by |
 |--------|------------|
+| `0573968` | `claude-sonnet-5-5` |
