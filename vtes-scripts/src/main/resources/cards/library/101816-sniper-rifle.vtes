@@ -12,7 +12,9 @@ Strike: 2R damage, only usable at long range. If the bearer blocks, they can, be
     effect { damage(opponent, 2) }
     // inside the strike: using it chooses this strike, "their initial strike that round must be with this weapon"
     ability "set long range" {
-      when before_range if combat.round == 1 and combat.from_block_by(bearer) and combat.blocker_had(self)
+      // involves: the bearer may have been swapped out of the combat (Free Fight), see docs/design.md
+      when before_range if combat.round == 1 and combat.involves(bearer) and combat.from_block_by(bearer)
+        and combat.blocker_had(self)
       effect { set_range(long_range) }
       ruling "RTR 20020501": "not committed to the strike when another effect sets the range: the commitment comes from this ability"
       ruling "LSJ 20010814": "not in a new combat (Psyche!)"

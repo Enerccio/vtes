@@ -822,6 +822,22 @@ cases. It's a choice: a `RulingNeeded` would come up every round of such a comba
    an unpayable extra cost (a vampire with no blood against Lucian, an ally under Skin Trap), and none covers a weapon leaving play after the commitment.
    Both go the same way.
 
+### Sniper Rifle when the combat changes: new combat or swapped combatant
+The rifle sets the range only for "the resulting combat" of the bearer's own block. The question is whether the combat is still that one.
+- **A new combat: no rifle.** Psyche! (LSJ 20010814), Coordinate Attacks [san] (another combat after the round). A **Slave** "cancel[s] the combat" and
+  enters combat with the blocker instead (Rulebook p. 41, glossary), so that is also a new combat (ANK 20200115). **Siren's Lure** [mel]: the block
+  attempt fails, so the bearer never blocks, and the combat after action resolution is queued by the card, against the lurer (LSJ 20021121, ANK 20250614).
+  `combat.from_block_by(m)` is false in all of these: it describes how the combat began, not who is in it.
+- **A swapped combatant, same combat: Free Fight** [san] (100789, "becomes the combatant instead (and combat continues)"). No ruling; this is our reading.
+  - The bearer blocked a Blood Brother and the Blood Brothers swap: only the bearer's opponent changes, so the rifle still works. The acting side goes
+    first before range (p. 29), so the swap can come before the rifle. Free Fight is still playable after the rifle set the range (other pre-range effects
+    stay playable, RTR 19970630); the new opponent fights at long range and the bearer stays committed to the rifle strike.
+  - The bearer is a Blood Brother blocker and is swapped out: the new combatant didn't block, so no rifle. A range already set stays set (nothing resets
+    it), and the commitment leaves with the bearer: the new combatant chooses its strike freely. A rifle moved to the new combatant by Clockwerx [san]
+    wasn't on the blocker when it blocked (as Disguised Weapon, LSJ 20021028).
+- **Rule:** an ability inside a strike belongs to a minion who is a combatant. `from_block_by` and `blocker_had` stay true after the blocker is swapped
+  out, so the rifle's script checks `combat.involves(bearer)` as well.
+
 ## Damage pipeline and provenance
 Environmental damage (Rulebook glossary): "Any damage not inflicted by a minion either as a strike, or by an explicit effect ('this minion inflicts…')". It can have no source
 or a non-minion source (a retainer) and can't be dodged. Allies and retainers treat aggravated damage as normal (1 life per point).
@@ -947,6 +963,36 @@ vampire's own base values; later changes to the parent (Fall of the Camarilla, a
 (ANK 20170226, for Disciplines). The engine applies the same rule to clan and sect for the whole family. What is copied is the parent's **layered** value
 at that moment (a sect set by an effect counts), but never its titles or other traits unless the card says so (LSJ 20050116).
 
+### A vampire for one combat: Illusions of the Kindred (100954)
+[chi] combat card, "Only usable before range is determined": "Combat ends. Move the bottom card from your crypt to your ready region. That minion does
+not contest any other minions or titles in play. That vampire gains blood equal to half their capacity rounded down. That vampire and the opposing minion
+enter combat. Remove that minion from the game at the end of combat (if they are still in play)." [CHI]: blood equal to capacity. 11 rulings, none in a deck yet.
+- **Only if combat really ended.** If the combat continues anyway (Telepathic Tracking), the card does nothing at all: no crypt card, no new combat
+  (RTR 20020501). It's the Rötschreck pattern (ENGINE-CONV-002, rule 3): the later sentences check `not in_combat`.
+- **A queued combat.** The new combat is queued in the current action, like Psyche! and Siren's Lure. **Only one combat can be queued**: Illusions can't be
+  played while another is queued, and nothing can queue one after it (LSJ 19971003, RTR 20020501). The V5 rulebook doesn't describe queued combats, so the
+  rule comes from the rulings. Kernel: the action holds **one queued-combat slot**, and combats run one after another inside the action. It's a new combat,
+  so the Sniper Rifle can't set its range (LSJ 20010814). If the vampire who played it goes to torpor, the new combat still happens (ANK 20180104): the
+  queued combat is between the illusion and the opposing minion and doesn't need the player's vampire.
+- **A vampire straight from the crypt into play**, not through influence: the bottom card, which may be one you'd never get to influence. You can't play
+  it with an empty crypt (G00126). An imbued comes into play, is incapacitated and is removed (LSJ 20060323).
+- **A separate identity.** It **doesn't contest** minions or titles, and it counts as a different vampire for all purposes even with the same name (Jimmy
+  Dunn's ability doesn't trigger, LSJ 20100213, LSJ 19991110). It can use its title's votes even when another copy of the title is in play (LSJ 20030419).
+  So the contest check and the "same name" check read a flag on the card in play, set by the effect.
+- **Its own blood comes first.** The card's effect resolves fully, including the blood, before other effects triggered by the vampire entering play
+  (Erlik, ANK 20240724). This fits the entering-play pipeline: the creating effect sets up the card, then the "when enters play" triggers run.
+- **A temporary minion with a delayed removal**: removed from the game at the end of combat if still in play; if it never enters combat, at the end of the
+  action (LSJ 19991110). If it is burned in combat (aggravated damage, a blood hunt after Amaranth), it goes to the ash heap and stays there (PIB 20110810),
+  so "if they are still in play" is checked when the removal resolves. Removed from the game isn't burned, so there are no "when burned" triggers.
+- DSL (when this card comes): an effect that moves a crypt card into play and **returns the vampire** (`let v = …`), a `no_contest` flag on it, a queued
+  `enter_combat`, and a delayed `remove_from_game` with two release points (end of that combat, else end of the action).
+
+### ENGINE-CONV-015: when "at the end of combat" happens (Convention)
+"Remove that minion from the game at the end of combat" and "after combat" effects (Fast Reaction, Pocket Out of Time, Coordinate Attacks) both happen as
+combat ends, and the rulebook gives no order between them. The engine resolves **"at the end of combat" effects as part of the combat ending, before the
+"after combat" window opens**, so after-combat effects never see the illusion, and a combat queued after it starts without it. It's a choice: no ruling
+covers it.
+
 ### Hunters (imbued): their own subsystem
 The V5 rulebook leaves them out and points to the VEKN appendix (vekn.net/rulebook/appendix-imbued-rules; 20 crypt cards, 14 powers, conviction cards,
 6 cards with a conviction cost). From the appendix (paraphrased):
@@ -993,10 +1039,12 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-010: a vampire treated as an ally (The Grandest Trick) has its vampire-only attributes and the effects that need a vampire paused for the action.
 - ENGINE-CONV-011: two "each round" range setters (Neutral Guard + Storm Sewers): the earlier effect wins.
 - ENGINE-CONV-012: a strike commitment is released only by a "may choose not to strike" that arrives after it, and an unusable or unpaid committed strike means no strike. The Sniper Rifle ruling's mention of Lucian doesn't fit.
+- Sniper Rifle with Free Fight (a combatant swapped, same combat): no ruling; our reading is in "Sniper Rifle when the combat changes".
 - ENGINE-CONV-013: traits a minted vampire copies ("same clan and sect as the acting vampire") are read once, at resolution; ruled only for Dual Form's Disciplines.
 - ENGINE-CONV-014: Foreshadowing Destruction bounced from a 10+ to a 9-or-less pool target switches its +3 on, even above a limited bonus played meanwhile; no rules director ruling.
+- ENGINE-CONV-015: "at the end of combat" effects (Illusions of the Kindred's removal) resolve as combat ends, before the "after combat" window; no ruling.
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
 - Still uncovered by any deck: Rötschreck, boons in play, temporary control, the Sudden Reversal/Wash chain, Madness Network. The user may add more VDB decks.
-- Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).
+- Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).
