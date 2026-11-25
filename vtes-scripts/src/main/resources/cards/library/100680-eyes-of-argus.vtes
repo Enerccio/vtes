@@ -1,0 +1,18 @@
+card 100680 "Eyes of Argus" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] Only usable during an action directed at you (or a card you control). +2 intercept.
+[AUS] Only usable by a locked vampire. This vampire wakes (they ignore the requirement to be unlocked for playing reaction cards and attempting to block until the end of the action)."""
+  }
+  mode [aus] {
+    // "directed at you (or a card you control)": directed_at covers both
+    when during_action if action.directed_at(you)
+    effect { intercept(+2) }
+  }
+  mode [AUS] {
+    tags wake
+    requires this.locked
+    effect { wake(this) }
+  }
+}

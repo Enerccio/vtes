@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.enerccio</groupId>
+    <artifactId>vtes-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <!-- The card scripts (src/main/resources/cards, one file per card), shipped on the classpath for the engine, and
+       ImportCards, which imports cards from the VEKN CSVs into scripts. Its tests compile every script, so a broken
+       script fails the build. -->
+  <artifactId>vtes-scripts</artifactId>
+  <name>vtes-scripts</name>
+
+  <dependencies>
+    <!-- the engine compiles the scripts with it; ImportCards uses its CSV mapping -->
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>vtes-dsl</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or deck files>" (run from the repository root) -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>com.github.enerccio.vtes.scripts.ImportCards</mainClass>
+          <systemProperties>
+            <systemProperty>
+              <key>vtes.root</key>
+              <value>${maven.multiModuleProjectDirectory}</value>
+            </systemProperty>
+          </systemProperties>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

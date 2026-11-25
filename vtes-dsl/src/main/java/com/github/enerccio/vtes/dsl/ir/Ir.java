@@ -27,8 +27,29 @@ public final class Ir {
      * @param version  hash of the card's script text; changes whenever the script does
      * @param nativeId the Java implementation that replaces the script (escape hatch), or null
      */
-    public record CardProgram(int id, String name, String file, String version, List<String> tags, List<ModeProgram> modes,
-                              String nativeId, List<RulingNote> rulings) {
+    public record CardProgram(int id, String name, String file, String version, Traits traits, List<String> tags,
+                              List<ModeProgram> modes, String nativeId, List<RulingNote> rulings) {
+    }
+
+    /**
+     * The card's data, from its {@code traits} block. The script is the source of truth; the CSV is only imported.
+     * Unset fields are null (or empty).
+     *
+     * @param poolCost     "2", "X", or null; likewise blood and conviction
+     * @param clans        library: the required clan, any of them; crypt: the vampire's clan
+     * @param disciplines  library: the required disciplines, any one group (each group needed together); crypt and
+     *                     allies: one group, the disciplines it has
+     * @param requirement  a play requirement not yet written as {@code requires} (raw CSV wording)
+     * @param group        crypt group, "ANY" for any group
+     */
+    public record Traits(List<CardType> types, String text, String poolCost, String bloodCost, String convictionCost,
+                         boolean burnOption, List<String> clans, List<List<DisciplineLevel>> disciplines, String requirement,
+                         Integer capacity, String sect, String title, String city, String group, boolean advanced,
+                         Integer life, Integer strength, Integer bleed, Integer playsAsCapacity) {
+
+        public boolean crypt() {
+            return types.stream().anyMatch(CardType::crypt);
+        }
     }
 
     public record RulingNote(String reference, String note) {
@@ -63,7 +84,18 @@ public final class Ir {
     public record Ability(String label, Expr by, Play play, List<StaticEffect> statics) {
     }
 
-    public record Strike(String label, String range, Play play) {
+    /**
+     * A strike a card provides.
+     *
+     * @param abilities abilities that come with this strike, used before strikes are chosen: a maneuver (".44 Magnum: 2R
+     *                  damage, with 1 optional maneuver each combat") or setting the range (Sniper Rifle). Using one chooses
+     *                  this strike: the minion is committed to it as its initial strike of the round, can't use another strike
+     *                  card or weapon's maneuver that round (Rulebook pp. 29-30), and does not strike at all if the strike
+     *                  then becomes unusable (FAQ p. 47, .44 Magnum: Immortal Grapple). An effect played later that allows not
+     *                  striking still applies (Sniper Rifle, LSJ 20071017). Such an ability is unusable when the strike
+     *                  could not be used this round, the range aside (G00024, LSJ 20021028). Additional strikes are free.
+     */
+    public record Strike(String label, String range, Play play, List<Ability> abilities) {
     }
 
     public record StaticEffect(TimingUse during, Expr condition, Effect body) {
@@ -79,7 +111,11 @@ public final class Ir {
     public record Target(String name, Type type, Expr zone, Expr where, boolean hidden) {
     }
 
-    public record Act(String kind, boolean directed, Effect modifiers) {
+    /**
+     * @param at the target Methuselah of a directed action, chosen as the action is announced; null for the default
+     *           (a bleed: your prey, Rulebook p. 20). Never yourself ("You can never bleed yourself", p. 20).
+     */
+    public record Act(String kind, boolean directed, Target at, Effect modifiers) {
     }
 
     public record Limit(int count, String scope, String subject, String sharedTag) {

@@ -1,0 +1,21 @@
+card 102131 "Voter Captivation" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pre]
+    text: """Only usable after resolution of a political action whose referendum passed.
+[pre] This vampire gains 1 blood for each vote by which the referendum passed.
+[PRE] As above, but move up to 2 of those blood to your pool instead of this vampire."""
+  }
+  when after_resolution if action.kind == political and referendum.passed
+  mode [pre] { effect { gain_blood(this, referendum.margin) } }
+  mode [PRE] {
+    effect {
+      choose k: int where k >= 0 and k <= 2 and k <= referendum.margin {
+        together {
+          gain_blood(this, referendum.margin - k)
+          gain_pool(you, k)
+        }
+      }
+    }
+  }
+}

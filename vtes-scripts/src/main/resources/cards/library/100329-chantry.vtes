@@ -1,0 +1,19 @@
+card 100329 "Chantry" {
+  traits {
+    type: [MASTER]
+    clan: Tremere
+    text: """Unique location.
+You can lock this card and burn 1 pool or 1 blood from a ready Tremere you control during your master phase to move a Tremere from torpor to their controller's ready region."""
+  }
+  tags unique, location
+  ability {
+    when master_phase(you)
+    target t: vampire in torpor() where t.clan == Tremere
+    cost {
+      lock(self)
+      either { burn_pool(you, 1) }
+      or { choose p: vampire where p.ready and p.controller == you and p.clan == Tremere { burn_blood(p, 1) } }
+    }
+    effect { move_to_ready(t) }
+  }
+}

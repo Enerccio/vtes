@@ -1,0 +1,23 @@
+card 100518 "Deflection" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [dom]
+    text: """Only usable if a minion is bleeding you, after blocks are declined.
+[dom] Lock this reacting vampire. Change the target of the bleed to another Methuselah other than the acting minion's controller (that Methuselah can attempt to block).
+[DOM] As above, but do not lock this vampire."""
+  }
+  when blocks_declined if action.kind == bleed and action.target == you
+  // the new target can attempt to block: a target change returns the action to state A (Rulebook p. 26)
+  mode [dom] {
+    effect {
+      lock(this)
+      choose m: methuselah where m != you and m != action.acting.controller { change_target(action, m) }
+    }
+  }
+  mode [DOM] {
+    effect {
+      choose m: methuselah where m != you and m != action.acting.controller { change_target(action, m) }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+// "Camarilla.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201571 "Tamoszius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [aus] [CEL] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

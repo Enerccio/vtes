@@ -1,0 +1,21 @@
+card 200871 "Lucian, the Perfect" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 11
+    disciplines: [ANI] [AUS] [DOM] [OBF] [POT] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Strikes against Lucian cost an additional blood or life. A minion opposing Lucian may choose not to strike. +3 bleed."""
+  }
+  // in play before any combat, so his "may choose not to strike" never releases a minion committed to a strike in his
+  // combat (ENGINE-CONV-012)
+  static during combat if combat.involves(this) {
+    strike_cost(combat.opponent_of(this), 1, against: this)
+    may_decline_strike(combat.opponent_of(this))
+  }
+  static { bleed(this, +3) }
+  ruling "LSJ 20031118": "strikes that deal their damage after combat are affected (Catatonic Fear)"
+  ruling "LSJ 20090528-2": "strikes aimed at cards on him are not affected (Target Retainer)"
+  ruling "LSJ 20090528-2-2": "a minion locked into a strike (.44 Magnum's maneuver) cannot choose not to strike"
+}

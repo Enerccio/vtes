@@ -46,9 +46,19 @@ class CardDatabaseTest {
     @Test
     void rulingsIncludeGroupRulings() {
         assertTrue(rulings.referencesForCard(100001).contains("LSJ 19980302-2"));
+        assertTrue(rulings.referencesForCard(200871).contains("LSJ 20090528-2-2"), "a tag with two suffixes (Lucian)");
         assertTrue(rulings.referenceExists("LSJ 19980302-2"));
         // Puppet Master is in group G00001 (temporary control)
         assertFalse(rulings.forCard(101215).stream().filter(r -> "G00001|Temporary control".equals(r.group())).toList().isEmpty());
+    }
+
+    @Test
+    void disciplineKinds() {
+        assertEquals(Discipline.Kind.DISCIPLINE, Discipline.AUSPEX.kind());
+        assertEquals(Discipline.Kind.NOT_A_DISCIPLINE, Discipline.MALEFICIA.kind());
+        assertEquals(Discipline.Kind.NOT_A_DISCIPLINE, Discipline.STRIGA.kind());
+        assertEquals(Discipline.Kind.VIRTUE, Discipline.VISION.kind());
+        assertEquals(Discipline.Kind.TRAIT, Discipline.FLIGHT.kind());
     }
 
     @Test

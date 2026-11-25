@@ -1,0 +1,13 @@
+card 100323 "Change of Target" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Only usable if this minion is blocked, before block resolution.
+Unlock this minion. The action ends (unsuccessfully). This minion cannot perform the same action again this turn."""
+  }
+  when blocked_before_resolution if action.acting == this
+  effect {
+    unlock(this)
+    end_action(successful: false)
+    lasting turn { cannot_repeat_action(this, action) }
+  }
+}

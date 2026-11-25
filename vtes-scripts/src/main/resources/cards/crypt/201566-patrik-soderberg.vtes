@@ -1,0 +1,12 @@
+// "Camarilla.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201566 "Patrik Söderberg" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [AUS] [dom] [for] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

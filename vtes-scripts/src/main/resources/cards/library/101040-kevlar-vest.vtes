@@ -1,0 +1,16 @@
+card 101040 "Kevlar Vest" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Once each combat, the bearer can prevent 2 damage from gun strikes or 1 damage from any other source. A minion can have only one Kevlar Vest."""
+  }
+  holding_limit 1
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    limit 1 per combat
+    effect {
+      if damage.from_strike and damage.weapon_has(#gun) { prevent(damage, 2) } else { prevent(damage, 1) }
+    }
+    ruling "LSJ 20081210": "can prevent the damage of two separate gun strikes of one damage each"
+  }
+}

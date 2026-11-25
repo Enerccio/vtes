@@ -1,0 +1,15 @@
+card 101850 "Spirit's Touch" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] As above, with 1 optional maneuver during the resulting combat if this vampire blocks."""
+  }
+  mode [aus] { effect { intercept(+1) } }
+  mode [AUS] {
+    effect {
+      intercept(+1)
+      on blocked if blocker == this { grant_optional_maneuver(this, 1) }
+    }
+  }
+}

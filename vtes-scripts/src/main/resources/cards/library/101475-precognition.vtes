@@ -1,0 +1,23 @@
+card 101475 "Precognition" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] As above, and this vampire can prevent 1 damage during the first round of the resulting combat if they block."""
+  }
+  mode [aus] { effect { intercept(+1) } }
+  mode [AUS] {
+    effect {
+      intercept(+1)
+      on blocked if blocker == this {
+        lasting first_round {
+          grant "prevent 1" {
+            when damage_prevention if damage.target == this
+            limit 1 per round
+            effect { prevent(damage, 1) }
+          }
+        }
+      }
+    }
+  }
+}

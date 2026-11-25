@@ -31,6 +31,17 @@ public final class Ast {
     public record Tags(Pos pos, List<String> tags) implements Member {
     }
 
+    /** The card's data: {@code traits { type: [COMBAT] capacity: 8 ... }}. */
+    public record Traits(Pos pos, List<Trait> traits) implements Member {
+    }
+
+    /**
+     * One trait. Either {@code brackets} (groups of brackets side by side, the groups separated by commas) or
+     * {@code values} (comma-separated expressions) is set, the other is null.
+     */
+    public record Trait(Pos pos, String name, List<List<String>> brackets, List<Expr> values) {
+    }
+
     /** {@code mode [cel][pre] "label" { ... }}: selectors are the bracket texts without the brackets. */
     public record Mode(Pos pos, List<String> selectors, String label, List<Member> members) implements Member {
     }
@@ -56,8 +67,11 @@ public final class Ast {
     public record Passes(Pos pos, Block block) implements Member {
     }
 
-    /** {@code act bleed directed { bleed(+1) }}: the card (or ability) is an action of that kind. */
-    public record Act(Pos pos, String kind, String direction, Block modifiers) implements Member {
+    /**
+     * {@code act bleed directed { bleed(+1) }}: the card (or ability) is an action of that kind. {@code at}: the target
+     * Methuselah of a directed action, when it is not the default (Kindred Spirits: {@code at m: methuselah where m != you}).
+     */
+    public record Act(Pos pos, String kind, String direction, Target at, Block modifiers) implements Member {
     }
 
     public record Replace(Pos pos, TimingRef until) implements Member {

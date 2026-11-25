@@ -2,21 +2,65 @@
 
 How a card's behaviour is written. Why an external DSL at all is in `design.md` → Card scripting. The grammar is
 `vtes-dsl/src/main/antlr4/.../Vtes.g4`, the vocabulary (primitives, properties, timings, constants, word lists) is
-`vtes-dsl/src/main/java/.../catalog/Catalog.java`, and the scripts are `cards/*.vtes`.
+`vtes-dsl/src/main/java/.../catalog/Catalog.java`, and the scripts are in the `vtes-scripts`
+module, `vtes-scripts/src/main/resources/cards/`: one file per card, `library/<id>-<slug>.vtes` or `crypt/<id>-<slug>.vtes` (the slug is the name in lowercase
+ASCII with dashes). The compiler checks one card per file, the id in the name, and the folder. Deck membership is only
+in `data/decks/`.
 
-Pipeline: `ScriptParser` (text → AST, syntax errors) → `CardDataCheck` (script vs CSV text and rulings) → `Compiler`
-(names resolved, types checked, card-level members merged into modes) → `Ir.ScriptSet`, which the engine will interpret.
-`CardScripts.compileDirectory` runs it all; `CardScriptsTest` runs it over `cards/` on every build.
+Pipeline: `ScriptParser` (text → AST, syntax errors) → `Compiler` (traits, names resolved, types checked, card-level
+members merged into modes) → `ScriptChecks` (the rules against the script's own `text`, and cited rulings) →
+`Ir.ScriptSet`, which the engine will interpret.
+`CardScripts.compileCardFiles` runs it all on the files `CardScriptSources.load()` finds on the classpath (folder or jar);
+`vtes-scripts`' `CardScriptsTest` does that on every build.
 
-## What comes from data, not scripts
+## The script is the card
 
-Costs (pool, blood), required disciplines and clan, the `vteslibmeta.csv` requirements (e.g. "prince,justicar"), card
-types, crypt capacity, disciplines, sect and title. A crypt card whose text is only its sect and title needs no script.
+A script holds everything about its card: its data in `traits` and its behaviour in the other members. The VEKN CSVs
+are only an **import source**: `ImportCards` (in `vtes-scripts`) writes a new card's skeleton (traits, the play
+requirement as `requires` when it translates, an empty mode per text marker) or, with `--update`, refreshes the traits
+of existing scripts after a CSV refresh. `CardScriptsTest.scriptsAgreeWithTheImportedCsv` reports any drift between
+the scripts and the CSV (`CardScripts.drift`); compiling never reads the CSV.
+
+```
+mvn -q -pl vtes-scripts exec:java -Dexec.args="data/decks/v5-tremere.txt 101654"   # new cards: skeletons
+mvn -q -pl vtes-scripts exec:java -Dexec.args="--update data/decks/v5-tremere.txt" # traits from the CSV again
+```
+
+```
+traits {
+  type: [VAMPIRE]                     // card types in brackets: [ACTION MODIFIER] [COMBAT]
+  clan: Toreador                      // library: the required clan(s), comma-separated alternatives
+  capacity: 8
+  disciplines: [AUS] [CEL] [for] [PRE] // crypt and allies: what it has; library: the requirement,
+                                      //   side by side = all needed, comma = alternatives ([aus], [dom])
+  sect: Camarilla
+  title: prince
+  city: "Buenos Aires"
+  group: 6                            // or ANY
+  text: """Camarilla Prince of Buenos Aires: +1 bleed."""
+}
+```
+
+| Traits | For |
+|---|---|
+| `type`, `text` (required), `clan`, `disciplines` | every card |
+| `pool_cost`, `blood_cost`, `conviction_cost` (a number or `X`), `burn_option`, `requirement` | library cards |
+| `capacity` (required), `sect`, `title`, `city`, `group`, `advanced` | crypt cards |
+| `life`, `strength`, `bleed`, `plays_as_capacity` (and `disciplines`) | allies and retainers |
+
+`requirement: "..."` keeps a vteslibmeta requirement the importer could not translate ("1 Gehenna", "black hand"),
+until someone writes it as `requires`. `text` is a `"""..."""` string, kept exactly (newlines, `{errata}` braces);
+the checks read the modes, keywords and "Do not replace until" from it.
+
+A crypt card whose text is only its sect and title ("Camarilla Prince of Cape Town.") has a script with its traits and
+nothing else. A script with no rules on a card whose text has some is an error, so a forgotten ability is caught.
+Coverage is whether the file exists.
 
 ## A card
 
 ```
-card 101223 "Mirror Walk" {          // id and the CSV name; both are checked
+card 101223 "Mirror Walk" {          // id and name
+  traits { type: [ACTION MODIFIER] disciplines: [tha] text: """Do not replace until ...""" }
   replace until discard_phase(you)   // "Do not replace until your next discard phase."
   mode [tha] { effect { stealth(+1) } }
   mode [THA] {
@@ -32,6 +76,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 
 | Member | Meaning |
 |---|---|
+| `traits { … }` | The card's data (see above). Required, once, at card level. |
 | `tags a, b` | Keyword tags (`unique`, `location`, `trifle`, `gun`, `wake`, `frenzy`, …). Keywords printed on the card's first line are required (`CardDataCheck`). |
 | `mode [pre] "label" { … }` | A mode, selected by discipline levels (`[cel][pre]`: both), a card type (`[COMBAT]`, `[REACTION]`, `[ACTION MODIFIER]`), or both. Modes must match the card text's line markers one to one. The label tells apart modes with the same selector (Second Tradition). |
 | `requires <bool>` | Extra requirement to play/use. |
@@ -39,7 +84,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `target <name>: <type> [in <zone>] [where <bool>] [hidden]` | Chosen as played. `hidden`: not revealed (Govern the Unaligned). |
 | `cost { … }` | Paid before the effect; only costable primitives. "Lock X **to** do Y" is a cost. |
 | `effect { … }` | What it does (for an action card: on successful resolution). |
-| `act <kind> directed\|undirected [{ modifiers }]` | Using it is an action of that kind; the block holds the action's own modifiers (`+1 stealth action`). Kinds: `bleed hunt political equip recruit employ burn other`. |
+| `act <kind> directed\|undirected [at <name>: methuselah [where <bool>]] [{ modifiers }]` | Using it is an action of that kind; the block holds the action's own modifiers (`+1 stealth action`). Kinds: `bleed hunt political equip recruit employ burn other`. `at` chooses the target Methuselah of a directed action as it is announced, when it is not the default (a bleed's default is your prey): Kindred Spirits is `act bleed directed at m: methuselah where m != you`. |
 | `terms { … }` / `passes { … }` | Political action: choosing the terms (after the action succeeds), and what a passed referendum does. `passes` sees the names `terms` bound. |
 | `replace until <event>` | Delayed replacement draw. Must agree with "Do not replace until" in the text. |
 | `limit N per <scope> [per <subject>] [shared <tag>]` | Scopes `action combat round turn game unlock_cycle`; subject `card` (default) `minion player`; `shared hunting_ground`: one limit across all cards with that tag. |
@@ -47,7 +92,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `static [during <timing>] [if <bool>] { modifiers }` | Continuous, while the card is in play; recomputed on every read. |
 | `on <event> [if <bool>] { … }` | Trigger while the card is in play. |
 | `ability ["label"] { … }` | An activated ability of a card in play: needs `when` or `act`. `by <methuselah>` says who may use it (default: the controller). |
-| `strike ["label"] { [range close\|ranged] effect { … } }` | A strike the card provides. |
+| `strike ["label"] { [range close\|ranged] effect { … } [ability { … }] }` | A strike the card provides. An `ability` inside it comes with the strike and is used before strikes are chosen (`when maneuver` or `when before_range`): using it chooses the strike (.44 Magnum's optional maneuver, Sniper Rifle's range setting; `design.md` → Strikes chosen early). |
 | `ruling "LSJ 19980302-2": "note"` | Cites a ruling; it must be a ruling of this card or one of its groups. |
 | `native "id"` | Escape hatch: a registered Java implementation replaces the script. |
 
@@ -106,8 +151,8 @@ have changed (`design.md` → Bots, training data).
 
 ## Adding a card
 
-1. Write it in `cards/<deck or theme>.vtes`, one statement per sentence of the CSV text, "and" groups in `together`.
+1. Import it (`ImportCards <id>`), then write its rules in `vtes-scripts/src/main/resources/cards/library/<id>-<slug>.vtes` (or `crypt/`), one statement per sentence of its `text`, "and" groups in `together`.
 2. Cite the rulings that shaped the script with `ruling`.
 3. If something is missing, add it to `Catalog` with a doc string (a primitive is something the engine implements once);
    record a choice the rules leave open as an `ENGINE-CONV-NNN` in `design.md`.
-4. `mvn test -pl vtes-dsl -am`.
+4. `mvn test -pl vtes-scripts -am`.

@@ -1,0 +1,24 @@
+card 101143 "Magic of the Smith" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """+1 stealth action.
+[tha] Search your library for an equipment card and equip this vampire with it (requirements and cost apply as normal; shuffle afterward).
+[THA] As above, but this is a +3 stealth action."""
+  }
+  mode [tha] {
+    act other undirected { stealth(+1) }
+    effect {
+      choose e: card in library(you) where e.card_type == Equipment { equip(this, e) }
+      shuffle(library(you))
+    }
+  }
+  mode [THA] {
+    act other undirected { stealth(+3) }
+    effect {
+      choose e: card in library(you) where e.card_type == Equipment { equip(this, e) }
+      shuffle(library(you))
+    }
+  }
+}

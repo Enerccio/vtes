@@ -1,11 +1,11 @@
 package com.github.enerccio.vtes.dsl.compile;
 
-import com.github.enerccio.vtes.cards.Card;
 import com.github.enerccio.vtes.cards.Discipline;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.cards.Rulings;
 import com.github.enerccio.vtes.dsl.Diagnostic;
 import com.github.enerccio.vtes.dsl.ast.Ast;
+import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -18,11 +18,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Checks a script against the card data, so a script can't drift from the card it claims to be: the name, the modes
- * against the {@code [dis]} markers of the card text, the keyword tags the text implies, delayed replacement, and that
- * cited rulings exist for the card. The CSV text stays authoritative; the script must agree with it.
+ * Checks a script against its own {@code text} trait, so the behaviour can't drift from the wording it claims to
+ * implement: the modes against the text's {@code [dis]} markers, the keyword tags of the first line, "Do not replace
+ * until", the mode disciplines against the {@code disciplines} trait, a script with no rules on a card whose text has
+ * some, and that cited rulings exist for the card. None of this needs the CSV.
  */
-public final class CardDataCheck {
+public final class ScriptChecks {
 
     private static final Pattern MARKERS = Pattern.compile("^((?:\\[[^\\]]+]\\s*)+)");
     private static final Pattern ONE_MARKER = Pattern.compile("\\[([^\\]]+)]");
@@ -44,13 +45,26 @@ public final class CardDataCheck {
         KEYWORDS.put(Pattern.compile("^Master: out-of-turn\\b"), "out_of_turn");
     }
 
-    private CardDataCheck() {
+    private ScriptChecks() {
     }
 
-    public static void check(Ast.CardDecl decl, Card card, Rulings rulings, List<Diagnostic> out) {
-        if (!decl.name().equals(card.name())) {
-            out.add(Diagnostic.error(decl.pos(), "card " + decl.id() + " is named \"" + card.name() + "\" in the CSV, not \""
-                    + decl.name() + "\""));
+    /**
+     * A crypt card with nothing to script beyond its traits: its text is one sentence of sect and title
+     * ("Camarilla.", "Camarilla Prince of Cape Town."), with no ability after a colon.
+     */
+    public static boolean vanilla(Ir.Traits traits) {
+        String text = traits.text().trim();
+        return traits.crypt() && !text.contains(":") && text.split("\\.\\s").length == 1;
+    }
+
+    /** @param rulings may be null to skip the ruling-reference check */
+    public static void check(Ast.CardDecl decl, Ir.CardProgram program, Rulings rulings, List<Diagnostic> out) {
+        Ir.Traits traits = program.traits();
+        String text = traits.text();
+        boolean rules = decl.members().stream().anyMatch(m -> !(m instanceof Ast.Traits || m instanceof Ast.Tags
+                || m instanceof Ast.Ruling));
+        if (!rules && !vanilla(traits) && !text.isBlank()) {
+            out.add(Diagnostic.error(decl.pos(), "the script has no rules, but the card text has: \"" + firstLine(text) + "\""));
         }
         List<Ast.Mode> modes = new ArrayList<>();
         Set<String> tags = new HashSet<>();
@@ -66,15 +80,14 @@ public final class CardDataCheck {
                 replace |= m instanceof Ast.Replace;
             }
         }
-        if (card instanceof Card.Library lib) {
-            checkModes(decl, lib, modes, out);
-            checkDisciplines(lib, modes, out);
+        if (!traits.crypt()) {
+            checkModes(decl, text, modes, out);
+            checkDisciplines(traits, modes, out);
         }
-        String text = card.text();
-        String firstLine = text.lines().findFirst().orElse("");
+        String first = firstLine(text);
         for (Map.Entry<Pattern, String> k : KEYWORDS.entrySet()) {
-            if (k.getKey().matcher(firstLine).find() && !tags.contains(k.getValue())) {
-                out.add(Diagnostic.error(decl.pos(), "the card text says \"" + firstLine.trim() + "\": add tag " + k.getValue()));
+            if (k.getKey().matcher(first).find() && !tags.contains(k.getValue())) {
+                out.add(Diagnostic.error(decl.pos(), "the card text says \"" + first + "\": add tag " + k.getValue()));
             }
         }
         if (text.contains("(limited)") && !tags.contains("limited")) {
@@ -86,7 +99,7 @@ public final class CardDataCheck {
                     : "'replace until' but the card text has no \"Do not replace until\""));
         }
         if (rulings != null) {
-            Set<String> known = rulings.referencesForCard(card.id());
+            Set<String> known = rulings.referencesForCard(decl.id());
             for (Ast.Ruling r : cited) {
                 if (!rulings.referenceExists(r.reference())) {
                     out.add(Diagnostic.error(r.pos(), "ruling reference \"" + r.reference() + "\" is not in references.yaml"));
@@ -95,6 +108,10 @@ public final class CardDataCheck {
                 }
             }
         }
+    }
+
+    private static String firstLine(String text) {
+        return text.lines().findFirst().orElse("").trim();
     }
 
     private static void collect(Ast.Member m, List<Ast.Mode> modes, Set<String> tags, List<Ast.Ruling> cited) {
@@ -110,9 +127,9 @@ public final class CardDataCheck {
     }
 
     /** The modes must match the text's line markers one to one ({@code [cel][pre]}, {@code [REACTION]}, ...). */
-    private static void checkModes(Ast.CardDecl decl, Card.Library card, List<Ast.Mode> modes, List<Diagnostic> out) {
+    private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out) {
         Map<String, Integer> expected = new TreeMap<>();
-        for (String line : card.text().lines().toList()) {
+        for (String line : text.lines().toList()) {
             Matcher m = MARKERS.matcher(line.trim());
             if (m.find()) {
                 List<String> parts = new ArrayList<>();
@@ -133,15 +150,17 @@ public final class CardDataCheck {
         }
     }
 
-    private static void checkDisciplines(Card.Library card, List<Ast.Mode> modes, List<Diagnostic> out) {
+    private static void checkDisciplines(Ir.Traits traits, List<Ast.Mode> modes, List<Diagnostic> out) {
         Set<Discipline> allowed = new HashSet<>();
-        card.disciplines().forEach(allowed::addAll);
+        for (List<DisciplineLevel> group : traits.disciplines()) {
+            group.forEach(l -> allowed.add(l.discipline()));
+        }
         for (Ast.Mode mode : modes) {
             for (String s : mode.selectors()) {
                 DisciplineLevel.parse(s).ifPresent(l -> {
                     if (!allowed.contains(l.discipline())) {
-                        out.add(Diagnostic.error(mode.pos(), "mode [" + s + "]: the card requires " + card.disciplines()
-                                + ", not " + l.discipline()));
+                        out.add(Diagnostic.error(mode.pos(), "mode [" + s + "]: the card's disciplines trait does not include "
+                                + l.discipline()));
                     }
                 });
             }

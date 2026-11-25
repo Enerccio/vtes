@@ -1,0 +1,15 @@
+card 101353 "Parity Shift" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince or justicar.
+Choose a Methuselah who has more pool than you do and allocate 3 of their pool among 1 or more other Methuselahs (including you). Successful referendum means the pool is distributed as you chose."""
+  }
+  requires this.title in {prince, justicar}
+  terms {
+    choose m: methuselah where m.pool > you.pool
+    let shift = allocate(3, min_recipients: 1, exclude: m)
+  }
+  passes {
+    for each r: methuselah where r != m { move_pool(m, r, shift.of(r)) }
+  }
+}

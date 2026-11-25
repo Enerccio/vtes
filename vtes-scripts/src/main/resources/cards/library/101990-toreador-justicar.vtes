@@ -1,0 +1,16 @@
+card 101990 "Toreador Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Toreador. Successful referendum means this card is put on the chosen Toreador to represent the unique Camarilla title of Toreador Justicar. In this referendum, each ready Toreador gets +1 vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Toreador
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Toreador { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

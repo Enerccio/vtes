@@ -1,0 +1,22 @@
+card 100001 ".44 Magnum" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon: gun.
+Strike: 2R damage, with 1 optional maneuver each combat."""
+  }
+  tags weapon, gun
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+    // using the maneuver commits the bearer to this strike (Rulebook pp. 29-30; the FAQ on .44 Magnum: under Immortal
+    // Grapple it then cannot strike at all), and it is unusable when the strike is (G00024)
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver() }
+      ruling "LSJ 19980302-2": "one maneuver each combat for the card, even if the bearer changes: the limit counts per card"
+      ruling "LSJ 20021028": "the optional maneuver cannot be used if the strike cannot be used"
+    }
+  }
+}

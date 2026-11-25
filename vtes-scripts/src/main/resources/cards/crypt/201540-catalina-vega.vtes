@@ -1,0 +1,14 @@
+card 201540 "Catalina Vega" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [CEL] [for] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Buenos Aires"
+    group: 6
+    text: """Camarilla Prince of Buenos Aires: +1 bleed."""
+  }
+  static { bleed(this, +1) }
+}

@@ -4,8 +4,9 @@ import com.github.enerccio.vtes.cards.Card;
 import com.github.enerccio.vtes.cards.CardDatabase;
 import com.github.enerccio.vtes.cards.Rulings;
 import com.github.enerccio.vtes.dsl.ast.Ast;
-import com.github.enerccio.vtes.dsl.compile.CardDataCheck;
 import com.github.enerccio.vtes.dsl.compile.Compiler;
+import com.github.enerccio.vtes.dsl.compile.ScriptChecks;
+import com.github.enerccio.vtes.dsl.csv.CsvImport;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.dsl.parse.ScriptParser;
 
@@ -25,7 +26,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** The entry point: card script sources → checked {@link Ir.ScriptSet} plus diagnostics. */
+/**
+ * The entry point: card script sources → checked {@link Ir.ScriptSet} plus diagnostics. Scripts are self-contained (the
+ * card's data is in its {@code traits}); the CSV is needed only to import and to report {@link #drift drift}.
+ */
 public final class CardScripts {
 
     public record Result(Ir.ScriptSet scripts, List<Diagnostic> diagnostics) {
@@ -41,47 +45,93 @@ public final class CardScripts {
     private CardScripts() {
     }
 
-    /** Every {@code *.vtes} file under the directory, in path order. */
-    public static Result compileDirectory(Path dir, CardDatabase cards, Rulings rulings) {
+    /** Every {@code *.vtes} file under the directory, as card files (see {@link #compileCardFiles}). */
+    public static Result compileDirectory(Path dir, Rulings rulings) {
         Map<String, String> sources = new LinkedHashMap<>();
         try (Stream<Path> files = Files.walk(dir)) {
             for (Path f : files.filter(p -> p.toString().endsWith(".vtes")).sorted(Comparator.naturalOrder()).toList()) {
-                sources.put(dir.relativize(f).toString(), Files.readString(f, StandardCharsets.UTF_8));
+                sources.put(dir.relativize(f).toString().replace('\\', '/'), Files.readString(f, StandardCharsets.UTF_8));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        return compile(sources, cards, rulings);
+        return compileCardFiles(sources, rulings);
     }
 
     /**
-     * @param sources file name → script text
+     * Card files by their path relative to the scripts root, laid out one card per file:
+     * {@code library/<id>-<slug>.vtes} or {@code crypt/<id>-<slug>.vtes}.
+     *
      * @param rulings may be null to skip the ruling-reference check
      */
-    public static Result compile(Map<String, String> sources, CardDatabase cards, Rulings rulings) {
+    public static Result compileCardFiles(Map<String, String> files, Rulings rulings) {
+        return compile(files, rulings, true);
+    }
+
+    /** Sources in any layout (tests, tools). */
+    public static Result compile(Map<String, String> sources, Rulings rulings) {
+        return compile(sources, rulings, false);
+    }
+
+    private static Result compile(Map<String, String> sources, Rulings rulings, boolean checkLayout) {
         List<Diagnostic> diagnostics = new ArrayList<>();
         List<Ir.CardProgram> programs = new ArrayList<>();
         Map<Integer, Ast.Pos> seen = new HashMap<>();
         for (Map.Entry<String, String> src : sources.entrySet()) {
             ScriptParser.Result parsed = ScriptParser.parse(src.getKey(), src.getValue());
             diagnostics.addAll(parsed.diagnostics());
+            if (checkLayout && parsed.diagnostics().isEmpty() && parsed.cards().size() != 1) {
+                diagnostics.add(Diagnostic.error(new Ast.Pos(src.getKey(), 1, 1),
+                        "a card file holds exactly one card, this one has " + parsed.cards().size()));
+            }
             for (Ast.CardDecl decl : parsed.cards()) {
                 Ast.Pos first = seen.putIfAbsent(decl.id(), decl.pos());
                 if (first != null) {
                     diagnostics.add(Diagnostic.error(decl.pos(), "card " + decl.id() + " is already scripted at " + first));
                     continue;
                 }
-                Card card = cards.find(decl.id()).orElse(null);
-                if (card == null) {
-                    diagnostics.add(Diagnostic.error(decl.pos(), "no card with id " + decl.id() + " in the CSVs"));
-                    continue;
+                Ir.CardProgram program = Compiler.compile(decl, diagnostics);
+                ScriptChecks.check(decl, program, rulings, diagnostics);
+                if (checkLayout) {
+                    checkFileName(src.getKey(), decl, program, diagnostics);
                 }
-                CardDataCheck.check(decl, card, rulings, diagnostics);
-                programs.add(Compiler.compile(decl, card, diagnostics));
+                programs.add(program);
             }
         }
         programs.sort(Comparator.comparingInt(Ir.CardProgram::id));
         return new Result(new Ir.ScriptSet(List.copyOf(programs), setVersion(programs)), List.copyOf(diagnostics));
+    }
+
+    private static void checkFileName(String file, Ast.CardDecl decl, Ir.CardProgram program, List<Diagnostic> diagnostics) {
+        Path path = Path.of(file.replace('\\', '/'));
+        String folder = program.traits().crypt() ? "crypt" : "library";
+        String name = path.getFileName().toString();
+        boolean folderOk = path.getNameCount() == 2 && path.getName(0).toString().equals(folder);
+        boolean nameOk = name.equals(decl.id() + ".vtes") || name.startsWith(decl.id() + "-");
+        if (!folderOk || !nameOk) {
+            diagnostics.add(Diagnostic.error(decl.pos(), "card " + decl.id() + " belongs in " + folder + "/" + decl.id()
+                    + "-<name>.vtes"));
+        }
+    }
+
+    /**
+     * Where compiled scripts differ from the CSV they were imported from (a card missing from the CSV, a changed text
+     * after errata, other traits). Not part of compiling: the scripts are the source of truth.
+     */
+    public static List<Diagnostic> drift(Ir.ScriptSet scripts, CardDatabase cards) {
+        List<Diagnostic> out = new ArrayList<>();
+        for (Ir.CardProgram p : scripts.cards()) {
+            Ast.Pos pos = new Ast.Pos(p.file(), 1, 1);
+            Card card = cards.find(p.id()).orElse(null);
+            if (card == null) {
+                out.add(Diagnostic.warning(pos, "card " + p.id() + " is not in the CSV"));
+                continue;
+            }
+            for (String d : CsvImport.drift(p, card)) {
+                out.add(Diagnostic.warning(pos, "card " + p.id() + " " + d));
+            }
+        }
+        return out;
     }
 
     /** One hash over every card's id and version: the "card-script version" a game log records. */

@@ -1,0 +1,11 @@
+card 101856 "Sport Bike" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Vehicle.
+This minion gets +1 intercept. A minion can have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  static { intercept(bearer, +1) }
+}

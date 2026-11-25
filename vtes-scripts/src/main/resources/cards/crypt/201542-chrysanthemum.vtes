@@ -1,0 +1,13 @@
+// "Camarilla primogen.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201542 "Chrysanthemum" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [AUS] [dom] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen."""
+  }
+}

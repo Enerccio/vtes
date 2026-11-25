@@ -1,0 +1,10 @@
+card 101966 "Theft of Vitae" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tha]
+    text: """[tha] Strike, ranged: steal 1 blood or life (becoming blood).
+[THA] Strike, ranged: steal 2 blood or life (becoming blood)."""
+  }
+  mode [tha] { strike { range ranged effect { steal_blood(opponent, this, 1) } } }
+  mode [THA] { strike { range ranged effect { steal_blood(opponent, this, 2) } } }
+}

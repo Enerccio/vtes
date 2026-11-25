@@ -1,0 +1,14 @@
+card 101321 "On the Qui Vive" {
+  traits {
+    type: [REACTION]
+    text: """Only usable by a locked minion. A minion can play only one On the Qui Vive between their unlock phases.
+This minion wakes (they ignore the requirement to be unlocked for playing reaction cards and attempting to block until the end of the action). If this minion is an ally, they do not unlock as normal during their next unlock phase."""
+  }
+  tags wake
+  requires this.locked
+  limit 1 per unlock_cycle per minion
+  effect {
+    wake(this)
+    if this.is_ally { lasting next_unlock { does_not_unlock(this) } }
+  }
+}

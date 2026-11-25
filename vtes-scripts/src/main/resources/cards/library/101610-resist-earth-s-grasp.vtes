@@ -1,0 +1,21 @@
+card 101610 "Resist Earth's Grasp" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """[cel] [COMBAT] Press, or maneuver with 1 optional press.
+[CEL] [ACTION MODIFIER] +1 stealth."""
+  }
+  mode [cel] [COMBAT] {
+    effect {
+      either { press() }
+      or {
+        maneuver()
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+  mode [CEL] [ACTION MODIFIER] {
+    effect { stealth(+1) }
+  }
+}

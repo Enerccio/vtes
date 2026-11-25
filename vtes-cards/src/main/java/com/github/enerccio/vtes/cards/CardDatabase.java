@@ -43,7 +43,8 @@ public final class CardDatabase {
         for (CSVRecord r : read(root.resolve("vteslib.csv"))) {
             int id = Integer.parseInt(r.get("Id"));
             cards.put(id, new Card.Library(id, r.get("Name"), types(r.get("Type")), r.get("Clan"),
-                    libraryDisciplines(r.get("Discipline")), r.get("Pool Cost"), r.get("Blood Cost"), r.get("Card Text"),
+                    libraryDisciplines(r.get("Discipline")), r.get("Pool Cost"), r.get("Blood Cost"), r.get("Conviction Cost"),
+                    r.get("Burn Option").startsWith("Y"), r.get("Card Text"),
                     requirements.getOrDefault(r.get("Id"), "")));
         }
         for (CSVRecord r : read(root.resolve("vtescrypt.csv"))) {

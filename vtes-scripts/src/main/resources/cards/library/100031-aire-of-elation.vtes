@@ -1,0 +1,24 @@
+card 100031 "Aire of Elation" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """Only usable during a bleed action.
+[pre] +1 bleed, with an additional +1 bleed if this vampire is Toreador (limited).
+[PRE] +2 bleed, with an additional +1 bleed if this vampire is Toreador (limited)."""
+  }
+  tags limited
+  when during_action if action.kind == bleed
+  mode [pre] {
+    effect {
+      bleed(+1)
+      if this.clan == Toreador { bleed(+1) }
+    }
+  }
+  mode [PRE] {
+    effect {
+      bleed(+2)
+      if this.clan == Toreador { bleed(+1) }
+    }
+  }
+}

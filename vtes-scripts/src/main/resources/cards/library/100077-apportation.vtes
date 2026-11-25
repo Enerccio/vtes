@@ -1,0 +1,10 @@
+card 100077 "Apportation" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tha]
+    text: """[tha] Press, only usable to continue combat.
+[THA] Maneuver."""
+  }
+  mode [tha] { effect { press(continue_only: true) } }
+  mode [THA] { effect { maneuver() } }
+}

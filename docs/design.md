@@ -64,16 +64,17 @@ vtes/
   vtes-cards/      card model + loaders (CSV, rulings YAML, KRCG json); pure Java
   vtes-dsl/        ANTLR grammar, parser, type checker, compiler → engine effects
   vtes-engine/     kernel: state, event pipeline, windows/impulse, agent questions; pure Java
+  vtes-scripts/    the card scripts as resources (cards/library/<id>-<slug>.vtes, cards/crypt/...), one per card,
+                   with CardScriptSources to load them; its tests compile every script, so a broken one fails the build
   vtes-bots/       agents: scripted (evaluation + search), LLM, later learned
   vtes-app/        Vaadin + Spring XML + Hibernate/SQLite/Flyway webapp
-  cards/           *.vtes card scripts (compiled and checked by vtes-dsl's tests on every build)
 ```
 
 - **vtes-app entities:** `User`, `Deck` (+ `DeckCard`), `Game` (seed, seating, event log, conventions used),
   `JudgeRuling` (situation key → answer), `BotProfile`. Services: `DeckService` (import Amaranth/VDB/TWDA formats),
   `GameService` (runs the engine, persists the log), `RulingService`. UI: deck builder, game table (server
   push), judge console for open `RulingNeeded` questions.
-- **Card data is not in the database.** It's static and loaded at startup into an immutable in-memory registry.
+- **Card data is not in the database.** It's the compiled card scripts, loaded at startup into an immutable in-memory registry.
   Only mutable data (decks, games, rulings) is persisted.
 - **Decided (2026-11-25): `vtes-app` depends on marginalia's `marginalia-platform`** (`io.github.enerccio:marginalia-platform`,
   1.9.1 at the time of the decision; module `../marginalia/marginalia/platform`). It provides users/login, settings, AI model config,
@@ -87,7 +88,10 @@ vtes/
   effect objects by visitors. Reasons: LLM-drafted scripts can be parsed, type-checked and scenario-tested
   automatically; static analysis can extract windows, targets and effects for coverage reports and bot move
   generation; scripts are sandboxed and portable; and they stay close to card text, so players can review them.
-- Declarative parts (cost, requirements, type, play windows, targets) come from the CSV where possible.
+- **The script is the card.** Its data (type, text, costs, clan, disciplines; capacity, sect, title for vampires; life,
+  strength for allies) is in a `traits` block, so the engine reads one source. The VEKN CSVs are only imported
+  (`ImportCards`), and a test reports drift between scripts and CSV after a refresh. The checks of behaviour against
+  wording read the script's own `text`.
 - `native "id"` is the escape hatch to a registered Java class, for cards the DSL can't express (aim for about 5%).
   Each native card is a sign the DSL is missing a primitive.
 - Card scripts are compiled at build time, so a broken script fails the build.
@@ -101,16 +105,23 @@ vtes/
     coverage tools read the same IR.
   - **Statement order is sentence order** (ENGINE-CONV-002): separate statements are separate steps; `together { }` is an
     "and" group. A lock that is a cost goes in `cost { }`, a lock that is a step in `effect { }`.
-  - **Scripts are checked against the data**: the CSV name, the mode markers of the text (`[pre]` / `[PRE]` / `[REACTION]`),
-    keyword tags from the first line, "Do not replace until", the card's disciplines, and cited rulings (they must be the
-    card's or its groups'). A script can't silently drift from the card.
+  - **Scripts are checked against their own text**: the mode markers (`[pre]` / `[PRE]` / `[REACTION]`), keyword tags
+    from the first line, "Do not replace until", the `disciplines` trait, no rules on a card whose text has some, and
+    cited rulings (they must be the card's or its groups'). Separately, drift from the CSV is reported.
   - **Names are bound by context**: the card type and the `when` window decide what `this`, `action`, `referendum`,
     `combat`, `opponent`, `blocker`, `damage` mean; using one that is not bound is a compile error.
   - **Versions**: each card program carries a hash of its script, and the script set one over all cards, for the game log.
 - Still open: the default window of each card type (the IR leaves `when` null, so the engine decides), and how the
   engine applies modifiers written in an `effect` (they last the current action by default).
 
-Rötschreck in the language (`cards/acceptance.vtes`):
+- **One file per card**, in the `vtes-scripts` module (`cards/library/`, `cards/crypt/` on the classpath, named
+  `<id>-<slug>.vtes`, enforced by the compiler), not per
+  deck: a card is scripted once but can be in many decks, and deck lists already live in `data/decks/`. Each card gets
+  its own diff and history, matching its own version hash; coverage is whether the file exists. Vanilla vampires get
+  a script with only their traits, so "looked at, nothing to do" is recorded, not inferred; a script with no rules on a
+  card whose text has some is an error.
+
+Rötschreck in the language (`vtes-scripts/.../cards/library/101654-rotschreck.vtes`):
 ```
 card 101654 "Rötschreck" {
   tags out_of_turn, frenzy
@@ -137,6 +148,36 @@ rulebook doesn't define "each" as simultaneous; a card that means "one after ano
 Govern the Unaligned [DOM] has a ruling that the target vampire is not revealed (LSJ 20010108), so it is chosen as the
 action is announced and kept hidden. Enchant Kindred [PRE] has the same text shape ("+1 stealth action. Add 2 blood to a
 younger vampire in your uncontrolled region.") and no ruling. The engine treats it the same way, by analogy.
+
+### Bleeding any Methuselah: Kindred Spirits (101055)
+"[dem] (D) Bleed any Methuselah. Gain 1 pool if the bleed is successful (for 1 or more)." No rulings. The rulebook already covers it, so it needs only
+a target choice on the action (`act bleed directed at m: methuselah where m != you`):
+- A bleed's default target is your prey, but "some cards or effects may allow or force you to bleed a Methuselah other than your prey. You can never bleed
+  yourself" (Rulebook p. 20). So **the bleed module reads `action.target`, never "prey"**.
+- Directed, so **only the targeted Methuselah may block** (p. 25), and they get the impulse first (p. 8). Your prey and predator can't block it.
+- The Edge goes to the acting minion's controller on any successful bleed, whoever the target is (p. 20). "(for 1 or more)" restates that a bleed for 0
+  is not successful (FAQ p. 46), so `action.bleed_successful` is exactly the rulebook's successful bleed. The card's own effect runs after the bleed resolved.
+- Cards that say "bleeding you" (Deflection) match any target. A card that says "your prey" needs `action.target == you.prey`, never a hidden default.
+
+### A vampire treated as an ally: The Grandest Trick (100849)
+Kiasyd action modifier, "Only usable when an action is announced" (group G00052). "Vampires cannot block this minion. This acting vampire is treated as a
+mortal ally for the duration of the action… Only usable on an action that doesn't cost blood or require a vampire, clan or Discipline." Its 2 blood are paid
+as it is played, while it is still a vampire. Script: `when action_announced`, `requires` on the action's cost and requirements (`costs_blood`,
+`requires_vampire`, `requires_clan`, `requires_discipline`; basic hunt, political action, rescue and diablerie need a vampire, Rulebook pp. 20–23),
+then two steps: `cannot_be_blocked(this, by: vampires)` and `treated_as_ally(this)` (lasting the action). So only allies may block it.
+- **Card type is a layered attribute** (see Events and global rule changes): a set-layer effect scoped to the action. `is_vampire`/`is_ally` read the layer.
+- Rulings: as an ally he has **no starting life** (Vagabond Mystic can't restore any, LSJ 20011214-1); an **"as if" grant** (Ian Forestal, Mata Hari)
+  still lets him play Discipline cards, as an ally playing as a vampire would, paying blood costs in life (LSJ 20070301); **Left for Dead** works on him (LSJ 20100527).
+- Combat: he takes damage as an ally (aggravated counts as normal, 1 life per point) and is **burned at 0 life**, never sent to torpor, so no diablerie.
+
+### ENGINE-CONV-010: what a vampire keeps while treated as an ally (Convention)
+The card lists examples ("etc.") and the rulebook only defines the opposite case: an ally playing a card "as a vampire" is a vampire only for that card's
+own effects, not for effects of cards in play (Rulebook p. 11). The Grandest Trick is a state of the minion for the whole action, so **every effect sees an
+ally**. The engine:
+- **pauses** the attributes only vampires have (capacity, clan, sect, title, Disciplines) and the effects of cards on it that need a vampire (title votes,
+  "this vampire gets…"), as in ENGINE-CONV-007. Cards and counters stay on it, and everything resumes when the action ends.
+- treats its blood counters as life (no capacity, so nothing drains). When it is a vampire again, blood above capacity drains as usual.
+- doesn't let "vampire" targets or conditions (younger vampire, capacity checks) match it during the action.
 
 ### Rulings storage (Design)
 - Upstream `data/rulings/*.yaml` is read-only and never edited; it is refreshed by script.
@@ -221,7 +262,8 @@ unverified, and the next verification goes over all of them. A verification runs
 code around each diff, fixes what it finds, and the commits it makes meanwhile belong to its row ("Verified up to" moves
 to the newest of them). A row records that a model reviewed the commits, not that they are correct. Verified history is
 never rebased or squashed. The log started before the first commit, so the first verification goes over the whole code.
-Who wrote a commit is secondary: an optional table of hash and model id, filled in one commit behind (a commit cannot
+The verifier of choice is `claude-opus-5-5` at `medium` reasoning; it also writes much of the code, and its own commits
+need no "Written by" row. Who wrote a commit is secondary: an optional table of hash and model id for commits by other models, filled in one commit behind (a commit cannot
 contain its own hash). The rules are in `CLAUDE.md`. The model id is not written into commit messages.
 
 ## Timing (Rulebook, p. 8 and glossary)
@@ -668,6 +710,118 @@ all-or-nothing if the scope ends first). LLM card translation must keep sentence
 scripts whose structure differs from the text. Also open: what happens when only one part of an "and" group is
 impossible (e.g. the vampire is already locked). Needs a source ruling (likely LSJ newsgroup era).
 
+## Limited effects, and when order matters (Rulebook pp. 9, 20, 31, 43, 49)
+**"(limited)" is a rule about playing, not a cap on the total.** Rulebook p. 20: during a bleed, an action modifier can't be played to increase the bleed
+"if the bleed amount is already being increased by another action modifier card (unless any of them does not count against that limit)". P. 31: a
+minion can't use more than one card or effect (a source) to gain additional strikes per round. Glossary p. 43 restates both; "(limited)" on 76 cards is
+only a reminder. So the engine checks, **when the card would be played**, whether another limited source is **currently** increasing the bleed (or has
+given additional strikes this round), and never clamps the resulting amount. The total can go above what one limited card gives, and that is legal:
+- **Foreshadowing Destruction** (100765) [DOM]: "+3 bleed if the target Methuselah has 9 or fewer pool (limited)". The condition reads **the current
+  target**, live. Played against a target with 10 or more pool it doesn't increase the bleed, so it doesn't count against the limit, and another limited
+  +bleed can be played before or after it (PIB 20110817, FAQ p. 49; the October 2019 newsletter: the limit "does not care about the order"). **A bounce
+  changes it**: redirected from an 8-pool target to a 12-pool one (Deflection and the other target changers, G00106), the +3 is gone, it stops counting, and
+  another limited modifier can be played (ANK 20211019-2, Ankha's answer in the VEKN forum thread). The opposite bounce, from 10+ to 9 or less, is the strange case: see ENGINE-CONV-014.
+- **"Does not count against the limit"** (Command of the Beast [DOM], Leverage, Power of One [pot], Divine Image [SER], Quickness [CEL], Hell-for-Leather
+  [cel], Battle Frenzy): the bonus never counts, and "a limited bleed modifier can be played before or after" (LSJ 20100218, RTR 20180511-2; for additional
+  strikes LSJ 20001206, ANK 20211124). Command of the Beast is limited at [dom] and not at [DOM], so **"counts against the limit" belongs to each effect**,
+  not to the card.
+- **Additional strikes**: Lightning Reflexes (101107) "[cel] Additional strike (limited). [CEL] Burn X blood to get X additional strikes (limited)":
+  one source giving X strikes is one use of the limit. A non-limited source (Quickness [CEL]) adds strikes on top of it. A card whose effect includes a
+  limited additional strike **can't be played at all** once the limit is used, even for its other part: Dust Up [cel] can't be played just for the dodge
+  (ANK 20220204).
+- **A cancelled limited effect doesn't use the limit** (LSJ 20030224, Asguresh LSJ 20100206). The limit belongs to the **action**, not the minion: a vampire
+  taking over with Mask of a Thousand Faces can't add a second limited bleed (ANK 20190117-1).
+- **Leverage** (101098), no Discipline: "Burn the Edge to get +1 bleed {that does not count against the limit}. You cannot gain the Edge this action. If you
+  would get the Edge, it is burned instead." Three engine points. (1) **The Edge is a cost**, like pool or blood: only the Methuselah holding it can play
+  Leverage (Rulebook p. 8: costs are paid only with your own resources, and you must control the Edge to burn it for a cost), and it is paid even if Leverage is cancelled (G00155). (2) The unlimited wording is
+  **errata** (the `{…}` braces in the CSV). The printed card was an ordinary limited modifier, so the script follows the current text. (3) **A replacement on
+  the Edge for the rest of the action**: the successful bleed would give the acting Methuselah the Edge (p. 20); instead it is burned, back to uncontrolled.
+  So "gain the Edge" is an event in the pipeline that replacements can catch, not a direct state write. A limited modifier can go before or after it
+  (LSJ 20100218, RTR 20180511-2).
+- **Spying Mission** (101857) [OBF] "can be recursed": "Only usable if a bleed would be successful. Instead, the bleed burns no pool, is unsuccessful, and
+  this card is put on this vampire. The next time this vampire is about to successfully bleed the same Methuselah, burn this card and this vampire gets
+  +2 bleed." Missions already on the vampire burn only when the bleed is **about to be successful**. Played in the "would be successful" window, under
+  normal sequencing with the acting Methuselah first, a new [OBF] Spying Mission turns the bleed unsuccessful, so the old ones don't trigger and **the stack
+  grows by one each turn**. When the player finally lets a bleed through, they all burn at once, +2 each (ANK 20200609). After they burn, nothing more can be
+  played until the action resolves (LSJ 19980105): no target change, no Archon Investigation, no reaction. Spying Mission is a card in play, not an
+  action modifier played to increase the bleed, so its +2 doesn't count against the limit. A bleed reduced to 0 is not "about to be successful", so no
+  Spying Mission (PIB 20150612). Kernel: the "would be successful" window comes **before** the "about to be successful" trigger point, and a replacement
+  played in the window prevents the trigger.
+- Model: each bonus effect records `countsAgainstLimit` and which limit it belongs to (the bleed of this action, or this minion's additional strikes this
+  round). It counts only **while it is actually increasing the amount** (live, uncancelled). Legality of a limited play = no counting bonus in place at that
+  moment, and the check runs **only when a card is played**, never on the total afterwards. DSL: the `limited` tag is checked against the whole card text
+  today. Command of the Beast is limited at [dom] and not at [DOM], so the marker has to move to the effect (`bleed(+1, limited: true)` or the reverse) with
+  the first such card.
+
+### ENGINE-CONV-014: a limited bonus that switches on later (Convention)
+Foreshadowing Destruction [DOM] played against a 10+ pool target, then a limited +1 bleed (legal: the first isn't increasing anything), then a bounce to a
+target with 9 or less pool. The engine **re-reads the condition against the new target, so the +3 switches on**, and the bleed now carries two limited
+bonuses. That's legal, because the limit is checked only when a card is played. No rules director has ruled on this direction. In the VEKN thread
+(ANK 20211019-2) only a player answers "yes", citing PIB 20110817 and the 2019 newsletter. It follows from "the target" being read live, which the switch-off
+ruling confirms. A future ruling may override it.
+
+**Order matters differently for trifles.** Limited bonuses can be played in either order (the rulings above). A trifle can't: "When a Methuselah
+successfully plays a trifle, they gain an additional master phase action … only one … in a given master phase; any subsequent trifles act like regular
+master cards" (p. 9). The bonus comes only from the first trifle, and playing any master card needs a master phase action still in hand. So to get the bonus
+a player **must play the trifle before spending their last master phase action**; played last, it is just a master card. The engine does nothing special
+(the three master-phase counters already capture it: actions left, out-of-turn master since your last turn, trifle bonus taken). But **legal-move
+generation and bots** have to treat the order of master cards as a real choice, because the same set of cards played in another order gives a different
+result. Assisted mode can warn "play the trifle first". An out-of-turn trifle gives the action in the next master phase (p. 9), and a cancelled trifle
+gives none (LSJ 20090626).
+
+## Strikes chosen early and setting the range (Rulebook pp. 29–30, group G00127)
+**Abilities that come with a strike choose it.** "If a minion uses the maneuver from a strike card or a weapon, they are effectively choosing their
+strike as well", so no other strike card or weapon can be used to maneuver that round (p. 29), and the minion "cannot choose any other strike for their
+initial strike of the round" (p. 30); additional strikes are free. The .44 Magnum FAQ (p. 47): if the strike then can't be used (Immortal Grapple), the
+minion doesn't strike at all. The other way round, the optional maneuver can't be used if the strike can't (G00024, LSJ 20021028). Sniper Rifle says
+the same of its range setting ("their initial strike that round must be with this weapon"), and is committed only when the rifle set the range
+(RTR 20020501). In the DSL such an ability sits **inside the `strike` block** (`Ir.Strike.abilities`), in the `maneuver` or `before_range` window,
+and the engine records "initial strike committed to S" for the round when it is used. A card that later allows not striking still applies (LSJ 20071017).
+
+**The commitment is a record**, one per minion per round: `{minion, strike source, reason (maneuver | range), time}`. When strikes are chosen, a
+committed minion's only legal initial strike is that one, and **if it can't be used or paid for, the minion gets no strike** (not a hand strike instead).
+Ways out and ways it fails:
+- **Additional strikes** are free (p. 30).
+- **Strike costs** (`strike_cost`): Lucian, the Perfect ("Strikes against Lucian cost an additional blood or life"), Dam the Heart's River [QUI].
+  Paid when the strike is chosen, so a committed minion must pay. Lucian's tax covers strikes against him, not strikes aimed at cards on him
+  (LSJ 20090528-2), and includes strikes whose damage comes after combat (LSJ 20031118).
+- **"May choose not to strike"** (`may_decline_strike`): Lucian, Dam the Heart's River [QUI]. A minion locked into a strike by a maneuver can't
+  decline against Lucian (LSJ 20090528-2-2), but may when such a card was played after the Sniper Rifle set the range (LSJ 20071017).
+- **"Burn 1 blood now or cannot strike this round"** (Skin Trap [VIC], before range): a decision when it resolves. A committed minion who doesn't pay
+  (or can't: an ally) has no strike.
+- **The strike becomes unusable**: Immortal Grapple (no strike, TOM 19951217 and the .44 Magnum FAQ); Evil Eye on a strike card ("cannot choose another
+  strike", overriding the default that a cancelled strike card lets the minion choose again, p. 16); the weapon leaves play before strikes resolve.
+- **Nothing switches a commitment to another strike.** Blood of the Cobra [QUI] plays another strike card, but is a strike card itself, so a committed
+  minion can't play it.
+
+**Setting the range** (G00127: 22 cards, including Squirrel Balance, Asanbonsam Ghoul, Neutral Guard, Storm Sewers, Cold Aura, Cailean, Sniper Rifle).
+Once a round's range is set, no other effect can reset it and the determine range step is skipped, but other pre-range effects can still be played
+(RTR 19970630, ANK 20180720). **The first effect to set it wins** (PIB 20120214). Per round, the order in which setters get the chance:
+1. Effects that fixed the range before combat began, as the combat's own triggers, in sequencing order, so the acting side first: Squirrel Balance
+   ("if blocked, range in the first round … is set to long", played as the action is announced) before Asanbonsam Ghoul ("if it blocks"), as in the
+   ruling's example.
+2. Effects that set the range of **each** round (Neutral Guard [obe], Storm Sewers), at the start of the round. The ruling's example puts Neutral Guard
+   after both of the above.
+3. The `before_range` window, under sequencing: the acting minion first (p. 29), then the opposing minion, and back to the acting one after any
+   effect, until both pass. The first range setter played there wins, and the rest become unusable for that round.
+
+State: each combat round holds `range` plus `rangeSetBy` (the effect, for the log and for Sniper Rifle's commitment). `set_range` on a round whose
+range is set does nothing, and a card or ability whose use would set it is not offered as a legal play.
+
+### ENGINE-CONV-011: two "each round" range setters (Convention)
+The rulings order one-time setters against Neutral Guard, but not two effects that both set every round (Neutral Guard and Storm Sewers on the same
+action, each choosing a different range). The engine applies them in the order they came into effect (the earlier wins), like the other first-resolved
+cases. It's a choice: a `RulingNeeded` would come up every round of such a combat.
+
+### ENGINE-CONV-012: what breaks a strike commitment (Convention)
+1. **Only options that arrive after the commitment release it.** A `may_decline_strike` effect lets a committed minion decline only if it came into
+   effect after the commitment's time. That reconciles LSJ 20090528-2-2 (Lucian is in play before the maneuver, so no release) with LSJ 20071017
+   (Dam the Heart's River played after the Sniper Rifle, so release). The 2007 ruling also names Lucian among the cards "played after", which doesn't
+   fit a vampire already in combat. The engine follows the later 2009 ruling for him.
+2. **A committed minion that can't use or pay for its strike gets no strike**, as with Immortal Grapple (TOM 19951217, FAQ p. 47). No ruling covers
+   an unpayable extra cost (a vampire with no blood against Lucian, an ally under Skin Trap), and none covers a weapon leaving play after the commitment.
+   Both go the same way.
+
 ## Damage pipeline and provenance
 Environmental damage (Rulebook glossary): "Any damage not inflicted by a minion either as a strike, or by an explicit effect ('this minion inflicts…')". It can have no source
 or a non-minion source (a retainer) and can't be dodged. Allies and retainers treat aggravated damage as normal (1 life per point).
@@ -725,6 +879,96 @@ on these 62 cards is a scenario or tagged not-testable. Precon lists come from C
   Wormwood, Thirst, Recalled to the Founder, Scourge of the Enochians (event controller passes), Visit from the Capuchin, Direct Intervention, Delaying Tactics.
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
+## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
+No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
+
+### Maleficia [mal] and Striga [str]: "not a Discipline"
+**Maleficia** (101149) and **Striga** (101884) are master trifles: "Put this card on an infernal vampire. This vampire may play cards that require
+Maleficia [mal] (not a Discipline). With two of these cards, he or she may play cards that require superior Maleficia [MAL]. Burn this card if this vampire
+is not infernal." There are 5 cards for each; some are two-symbol cards: Fractura [str]/[cel], Greater Curse [mal]/[dai].
+- **The level is the number of trifles on the vampire**: one for basic, two for superior. It's a requirement grant from cards in play, not a printed
+  attribute. `v.has([mal])` reads it.
+- **"Not a Discipline" is there for Call the Great Beast** (below), so the Beast can't choose [MAL] or [STR] as one of its "three Disciplines". It is
+  also what effects about Disciplines see: The Grandest Trick's "doesn't … require a … Discipline", Ian Forestal's "basic level of any Discipline", Vlad
+  Tepes and Mata Hari can't impersonate it ("Striga, Maleficia, etc." are not vampire traits, LSJ 20081120-1). `Discipline.kind()` separates
+  `DISCIPLINE`, `VIRTUE` (imbued), `NOT_A_DISCIPLINE` (mal, str) and `TRAIT` (flight). Only `DISCIPLINE` counts where the text says Discipline.
+- **"Burn this card if this vampire is not infernal"** is a state check, re-read whenever the vampire's traits change.
+- Rulings: [mal] Barrenness ignores Orun, but [MAL] doesn't (ANK 20180719-1). The burn option is usable if all your vampires with [mal]/[str] are in
+  torpor (LSJ 20091203), so "meets the requirement" for burn options looks at controlled vampires with the trifles.
+- **Infernal** (Rulebook p. 41): doesn't unlock as normal. In its controller's unlock phase they may burn 1 pool to unlock it, an optional
+  unlock-phase effect.
+
+### Call the Great Beast (100280): a library card that becomes a vampire
+"+1 stealth action. Put this card with X ritual counters on this Baali, where X is this Baali's capacity. This Baali can put 1 ritual counter on this
+card as a +1 stealth action. If this card has 11 or more ritual counters, move this card to your ready region, burn this Baali and choose three Disciplines;
+this card becomes a 9-capacity unique clanless Independent infernal vampire with 4 strength, 3 bleed, the chosen three Disciplines at the superior level
+and 9 blood who can enter combat with a minion as a (D) action and can prevent 1 damage each combat."
+- **Card type is a layered attribute, and here it changes permanently**: an action card → a card in play on a vampire → a vampire. The vampire's
+  traits come from the card's text, plus **choices stored on the card** (the three Disciplines, only `Discipline.Kind.DISCIPLINE`, so [MAL]/[STR] can't be
+  chosen; see above). Strength 4 means **vampire strength is an attribute, not a constant 1**.
+- **Identity:** it is still the same library card (ENGINE-CONV-007), one of the "action creating vampire" family below (G00054): owner's ash heap when
+  burned, not a vampire there, burned instead of going into a crypt. It is unique, and
+  contests by name with another Great Beast.
+- Rulings: the action that puts the 11th counter is **an action to put a vampire into play**, so a sterile vampire can't take it and Blood Cult Awareness
+  Network's −1 stealth applies (LSJ 20060815, LSJ 20011212). An **action's classification** ("puts a vampire into play") is a property scripts
+  declare. You can't play it with an 11-capacity Baali if you already control a Great Beast (LSJ 20101130: no voluntary self-contest, checked at
+  play time). Requirement impersonators (Mata Hari, Vlad, ANK 20180723): capacity above 10 → they burn and it enters play at once. Otherwise it sits on
+  them with counters equal to their capacity, but they can't add more (the counter action needs a real Baali).
+- Infernal, so it needs the pool-to-unlock rule above, and it can carry Maleficia and Striga trifles.
+
+### Cards that become vampires (groups G00054, G00113)
+The Great Beast is one of a family: **The Embrace** (1-capacity, non-unique, same clan and sect as the acting vampire, must hunt this turn), **The
+Becoming** (0-capacity, plus up to 3 Master: Discipline cards from hand), **Creation Rites / Third Tradition: Progeny / Childe of the Revolution**
+(1-capacity Sabbat / Camarilla / Anarch of the acting vampire's clan, plus a searched Discipline master card), **Trophy: Progeny** (a master that becomes a
+2-capacity vampire when it would move to a vampire), **Thin-Blooded Seer** (clanless, sterile, double blood costs), **Dual Form** [PRO] (a linked copy),
+**Legion** and **Shock Troops** (a Master: Discipline card put into play **as a vampire**), plus Abomination, Bamba, Brother in Arms, Tumnimos and Waters of Duat.
+- **A minted vampire**: the card's type layer becomes "vampire", and its base traits are whatever the creating effect says: fixed values (capacity 1,
+  non-unique, sterile, clanless) plus values **copied from another vampire**. Capacity then grows with the **Master: Discipline cards** put on it (each:
+  "+1 level of X and +1 capacity", which can't go on a vampire with superior X). The Becoming burns if it has no capacity-increasing Discipline card.
+- **Group rulings (G00054):** in the ash heap it is not a vampire (Possession can't target it, LSJ 20020115); moved to the uncontrolled region (Banishment) it
+  **stays a vampire** and can be influenced again (RTR 19990712), and The Becoming counts as capacity 1 there (LSJ 20090625); **if it would go into a crypt, it
+  is burned instead** (LSJ 20041201-2). So the minted traits belong to the card **while it is in play or in an uncontrolled region**, and stop in the ash heap.
+- **Placeholders (G00113):** a card used to represent something else **doesn't apply its own text**, including "Unique". A Shock Troops vampire is a
+  non-unique 1-cap Sabbat with no clan and no Discipline; an Agent of Power used as a Legion fledgling gives no Discipline and doesn't burn in the
+  discard phase (LSJ 20071001-1). Legion's fledgling has 1 level of the chosen card's Discipline and is **tied to its creator** ("cannot act or block or play
+  cards if this vampire is not ready").
+- **Dual Form** rulings fix how copies work: capacity is reduced first, so the copy has the reduced capacity (LSJ 20050116); only clan, sect, capacity and
+  Disciplines are copied, not titles or traits like infernal (LSJ 20050116); Disciplines are copied **when the action resolves**, including granted ones
+  (Seal of Veddartha, Agent of Power), and later gains are not (ANK 20170226, LSJ 20071005-1). The pair is linked: if either leaves the ready region the
+  other burns, without a chain back (LSJ 20050117).
+- Other rulings: Thin-Blooded Seer's double cost applies multiplication before additions and subtractions (PIB 20150917). Progeny and Creation Rites decide
+  the optional blood move at resolution (PIB 20150418).
+- DSL (when these come): a `become_vampire(card, capacity:, clan:, sect:, unique:, sterile:, copy_from:)` effect writing the base layer, and a "linked
+  to" relation for Legion and Dual Form. Scripting a placeholder must not compile the represented card's own script.
+
+### ENGINE-CONV-013: copied traits are copied once (Convention)
+"Of the same clan and sect as the acting vampire" (The Embrace, Progeny, Legion…) is **read once, when the effect resolves**, and written as the new
+vampire's own base values; later changes to the parent (Fall of the Camarilla, a sect change, its death) don't carry over. Only Dual Form has a ruling
+(ANK 20170226, for Disciplines). The engine applies the same rule to clan and sect for the whole family. What is copied is the parent's **layered** value
+at that moment (a sect set by an effect counts), but never its titles or other traits unless the card says so (LSJ 20050116).
+
+### Hunters (imbued): their own subsystem
+The V5 rulebook leaves them out and points to the VEKN appendix (vekn.net/rulebook/appendix-imbued-rules; 20 crypt cards, 14 powers, conviction cards,
+6 cards with a conviction cost). From the appendix (paraphrased):
+- **An imbued is a mortal ally crypt card**: life instead of blood (starting life = its "capacity" number), default strength 1 and bleed 1,
+  a creed (like a clan) and virtues (like Disciplines, one level only; `Discipline.Kind.VIRTUE`). **Not a vampire**, so political actions and anything
+  else needing a vampire are out. "Monster" = any vampire, or a non-mortal, non-animal ally or retainer; "mortal vs monster" is a predicate cards use
+  (Abjure).
+- **Conviction**: a new card type, played in your unlock phase, one on each imbued, **from hand or ash heap**. At most 5 on an imbued (extra ones are
+  burned). Conviction cards are burned to pay conviction costs (`conviction_cost` trait). An imbued entering play without conviction may fetch one from
+  library, hand or ash heap. So costs can be paid in **cards on a minion**, not only blood or pool.
+- **Powers**: minion cards only imbued can use, gained by a +1 stealth action (the imbued unlocks if it succeeds), no two copies on one imbued. Used by
+  **locking the power card** and paying its cost, in the window its icon gives. Always-on effects apply even while the power is locked.
+- **Incapacitated region** instead of torpor at 0 life ("burn ally" effects still burn them). Any minion may burn an incapacitated imbued and take its
+  equipment as a (D) action; then each ready imbued may burn 1 conviction to deal 1 unpreventable damage to the acting minion. An imbued recovers in its
+  unlock phase by burning 3 conviction (+1 life), and any other way out of the region also gives +1 life (up to starting life).
+- **Targeting crypt cards**: if the player can see the crypt card, it must match the effect (so imbued usually can't be targeted). Blind effects act on
+  whatever turns up, with starting life read as capacity. The appendix lists which vampire-crypt effects work on imbued and which don't.
+- Kernel consequences: a fifth zone kind (incapacitated) beside torpor; **minion kind** (vampire / ally / imbued, mortal / monster) as layered attributes
+  (The Grandest Trick already needs this); costs payable in conviction; an unlock-phase card type; "requires an imbued" for powers.
+- Open (the appendix is silent): who "each ready imbued" means in the counter-damage (any player's?), whether conviction counts against hand size,
+  how imbued enter play exactly (influence like vampires?). Check the VEKN general rulings before implementing.
+
 ## Expected pain points
 - Combat: ranges, maneuvers, presses, additional strikes, dodge vs first strike, prevention timing.
 - Referendum vote bookkeeping (titles, ballots, sub-referendums such as prisci, p. 40).
@@ -735,7 +979,7 @@ on these 62 cards is a scenario or tagged not-testable. Precon lists come from C
 Project:
 - Online multiplayer vs local play against bots only.
 - Strictness: fully enforced, or a JOL-style table with the engine plus a judge.
-- Done: the Maven skeleton with `vtes-cards` and `vtes-dsl`, and scripts for every Milestone 1 card. Next: `vtes-engine`
+- Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, and scripts for every Milestone 1 card. Next: `vtes-engine`
   (state, event pipeline, windows, agent questions) interpreting the IR, and the scenario DSL, then the Milestone 1 kernel.
 
 Rules items waiting for a source or decision:
@@ -746,7 +990,13 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-006: what Reversal of Fortunes flips (proposed: only `nextTurn`; "clockwise" stays physical). No rulings exist.
 - ENGINE-CONV-007: card identity across zones (effects end in the ash heap or removed from game, pause in the uncontrolled region or a contest).
 - ENGINE-CONV-008: `for each` is simultaneous (one batch). ENGINE-CONV-009: Enchant Kindred's target is hidden, by analogy with Govern the Unaligned.
+- ENGINE-CONV-010: a vampire treated as an ally (The Grandest Trick) has its vampire-only attributes and the effects that need a vampire paused for the action.
+- ENGINE-CONV-011: two "each round" range setters (Neutral Guard + Storm Sewers): the earlier effect wins.
+- ENGINE-CONV-012: a strike commitment is released only by a "may choose not to strike" that arrives after it, and an unusable or unpaid committed strike means no strike. The Sniper Rifle ruling's mention of Lucian doesn't fit.
+- ENGINE-CONV-013: traits a minted vampire copies ("same clan and sect as the acting vampire") are read once, at resolution; ruled only for Dual Form's Disciplines.
+- ENGINE-CONV-014: Foreshadowing Destruction bounced from a 10+ to a 9-or-less pool target switches its +3 on, even above a limited bonus played meanwhile; no rules director ruling.
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
 - Still uncovered by any deck: Rötschreck, boons in play, temporary control, the Sudden Reversal/Wash chain, Madness Network. The user may add more VDB decks.
+- Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).

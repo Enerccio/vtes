@@ -1,0 +1,12 @@
+card 201538 "Bret Stryker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [CEL] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Bret gets -1 intercept against titled vampires."""
+  }
+  static during during_action if action.acting.titled { intercept(this, -1) }
+}

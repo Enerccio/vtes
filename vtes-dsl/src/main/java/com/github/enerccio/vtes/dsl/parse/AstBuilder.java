@@ -71,6 +71,7 @@ final class AstBuilder {
         Ast.Pos p = pos(m);
         return switch (m) {
             case TagsMemberContext c -> new Ast.Tags(p, c.ident().stream().map(AstBuilder::id).toList());
+            case TraitsMemberContext c -> new Ast.Traits(p, c.trait().stream().map(this::trait).toList());
             case ModeMemberContext c -> new Ast.Mode(p,
                     c.BRACKET().stream().map(TerminalNode::getText).map(s -> s.substring(1, s.length() - 1).trim()).toList(),
                     c.label == null ? null : string(c.label), members(c.member()));
@@ -81,7 +82,9 @@ final class AstBuilder {
             case EffectMemberContext c -> new Ast.Effect(p, block(c.block()));
             case TermsMemberContext c -> new Ast.Terms(p, block(c.block()));
             case PassesMemberContext c -> new Ast.Passes(p, block(c.block()));
-            case ActMemberContext c -> new Ast.Act(p, id(c.kind), id(c.dir), c.block() == null ? null : block(c.block()));
+            case ActMemberContext c -> new Ast.Act(p, id(c.kind), id(c.dir),
+                    c.tname == null ? null : new Ast.Target(p, id(c.tname), id(c.ttype), null, opt(c.tcond), false),
+                    c.block() == null ? null : block(c.block()));
             case ReplaceMemberContext c -> new Ast.Replace(p, timing(c.timing()));
             case LimitMemberContext c -> new Ast.Limit(p, Integer.parseInt(c.INT().getText()), id(c.scope), id(c.subject), id(c.shared));
             case HoldingLimitMemberContext c -> new Ast.HoldingLimit(p, Integer.parseInt(c.INT().getText()), id(c.tag));
@@ -95,6 +98,29 @@ final class AstBuilder {
             case RulingMemberContext c -> new Ast.Ruling(p, string(c.ref), c.note == null ? null : string(c.note));
             case NativeMemberContext c -> new Ast.Native(p, string(c.STRING().getSymbol()));
             default -> throw new IllegalStateException("unknown member " + m.getClass());
+        };
+    }
+
+    private Ast.Trait trait(TraitContext t) {
+        Ast.Pos p = pos(t);
+        return switch (t.traitValue()) {
+            case BracketTraitContext b -> {
+                List<List<String>> groups = new ArrayList<>();
+                List<String> group = new ArrayList<>();
+                for (var child : b.children) {
+                    if (child instanceof TerminalNode n && n.getSymbol().getType() == com.github.enerccio.vtes.dsl.grammar.VtesLexer.BRACKET) {
+                        String s = n.getText();
+                        group.add(s.substring(1, s.length() - 1).trim());
+                    } else {
+                        groups.add(List.copyOf(group));
+                        group.clear();
+                    }
+                }
+                groups.add(List.copyOf(group));
+                yield new Ast.Trait(p, id(t.ident()), List.copyOf(groups), null);
+            }
+            case ExprTraitContext e -> new Ast.Trait(p, id(t.ident()), null, e.expr().stream().map(this::expr).toList());
+            default -> throw new IllegalStateException("unknown trait value " + t.getClass());
         };
     }
 
@@ -185,6 +211,7 @@ final class AstBuilder {
         return switch (ctx) {
             case IntLitContext c -> new Ast.IntLit(p, Integer.parseInt(c.INT().getText()));
             case StringLitContext c -> new Ast.StrLit(p, string(c.STRING().getSymbol()));
+            case TextLitContext c -> new Ast.StrLit(p, c.TEXT().getText().substring(3, c.TEXT().getText().length() - 3));
             case BoolLitContext c -> new Ast.BoolLit(p, c.getText().equals("true"));
             case BracketLitContext c -> new Ast.BracketLit(p, c.getText().substring(1, c.getText().length() - 1));
             case TagLitContext c -> new Ast.TagLit(p, id(c.ident()));

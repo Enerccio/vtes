@@ -1,0 +1,12 @@
+// "Camarilla.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201560 "Min-seo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 3
+    disciplines: [aus] [cel]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

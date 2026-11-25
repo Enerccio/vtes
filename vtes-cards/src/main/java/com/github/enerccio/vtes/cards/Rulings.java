@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  */
 public final class Rulings {
 
-    private static final Pattern TAG = Pattern.compile("\\[([A-Z]{3} \\d{8}(?:-\\d+)?)]");
+    private static final Pattern TAG = Pattern.compile("\\[([A-Z]{3} \\d{8}(?:-\\d+)*)]");
 
     /** One ruling text with the reference tags found in it. */
     public record Ruling(String text, List<String> references, String group) {

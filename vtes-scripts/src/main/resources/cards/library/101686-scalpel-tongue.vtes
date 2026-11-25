@@ -1,0 +1,21 @@
+card 101686 "Scalpel Tongue" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    blood_cost: 1
+    disciplines: [cel] [pre]
+    text: """Only usable during the polling step of a political action.
+[cel][pre] Choose a vampire who has cast votes or ballots in this referendum. The chosen vampire is locked and abstains (this cancels the chosen vampire's votes and ballots).
+[CEL][PRE] As above, and the chosen vampire burns 1 blood."""
+  }
+  when polling
+  mode [cel][pre] {
+    effect {
+      choose v: vampire where referendum.has_cast(v) { together { lock(v); abstain(v) } }
+    }
+  }
+  mode [CEL][PRE] {
+    effect {
+      choose v: vampire where referendum.has_cast(v) { together { lock(v); abstain(v); burn_blood(v, 1) } }
+    }
+  }
+}

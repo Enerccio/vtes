@@ -1,0 +1,17 @@
+card 101384 "Pentex(TM) Subversion" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique.
+Put this card on a ready minion. This minion cannot block. Other minions can burn this card as a (D) action."""
+  }
+  tags unique
+  target m: minion where m.ready
+  effect { put_on(self, m) }
+  static { cannot_block(bearer) }
+  ability "burn" {
+    act burn directed
+    requires this != bearer
+    effect { burn(self) }
+  }
+}

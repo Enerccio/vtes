@@ -5,6 +5,8 @@ and who verified the code.
 
 **Verified up to:** nothing yet. Every commit (`git log`) is unverified; the first verification goes over the whole code.
 
+**Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another.
+
 **Latest commit when the log started:** none (the repository had no commits yet).
 
 ## Verifications
@@ -21,7 +23,8 @@ point at nothing.
 
 ## Written by (secondary)
 
-Optional. A commit that has no row here is simply not recorded.
+Optional. A commit that has no row here is simply not recorded. Commits written by the verifier (`claude-opus-5-5`) get
+no row: who wrote them is the default.
 
 | Commit | Written by |
 |--------|------------|

@@ -17,7 +17,8 @@ cardDecl
     ;
 
 member
-    : 'tags' ident (',' ident)*                                                   # tagsMember
+    : 'traits' '{' trait* '}'                                                     # traitsMember
+    | 'tags' ident (',' ident)*                                                   # tagsMember
     | 'mode' BRACKET+ label=STRING? '{' member* '}'                               # modeMember
     | 'requires' expr                                                             # requiresMember
     | 'when' timing ('if' expr)?                                                  # whenMember
@@ -26,7 +27,7 @@ member
     | 'effect' block                                                              # effectMember
     | 'terms' block                                                               # termsMember
     | 'passes' block                                                              # passesMember
-    | 'act' kind=ident dir=ident block?                                                    # actMember
+    | 'act' kind=ident dir=ident ('at' tname=ident ':' ttype=ident ('where' tcond=expr)?)? block?   # actMember
     | 'replace' 'until' timing                                                    # replaceMember
     | 'limit' INT 'per' scope=ident ('per' subject=ident)? ('shared' shared=ident)?                    # limitMember
     | 'holding_limit' INT ('tag' tag=ident)?                                          # holdingLimitMember
@@ -38,6 +39,17 @@ member
     | 'by' expr                                                                   # byMember
     | 'ruling' ref=STRING (':' note=STRING)?                                               # rulingMember
     | 'native' STRING                                                             # nativeMember
+    ;
+
+// A card's data: `type: [ACTION MODIFIER] [REACTION]`, `capacity: 8`, `clan: Tremere, Tremere_antitribu`,
+// `disciplines: [aus] [DOM]` (brackets side by side: all of them; comma: alternatives), `text: """..."""`.
+trait
+    : ident ':' traitValue
+    ;
+
+traitValue
+    : BRACKET+ (',' BRACKET+)*                                                    # bracketTrait
+    | expr (',' expr)*                                                            # exprTrait
     ;
 
 timing
@@ -94,6 +106,7 @@ expr
 primary
     : INT                                                       # intLit
     | STRING                                                    # stringLit
+    | TEXT                                                      # textLit
     | ('true' | 'false')                                        # boolLit
     | BRACKET                                                   # bracketLit
     | '#' ident                                                 # tagLit
@@ -105,13 +118,15 @@ primary
 // Words that are keywords at the start of a member but also useful as names (properties, named arguments, scopes).
 ident
     : ID
-    | 'card' | 'target' | 'range' | 'tag' | 'cost' | 'effect' | 'limit' | 'strike' | 'ability' | 'act' | 'terms' | 'passes'
-    | 'each' | 'shared' | 'per' | 'until' | 'during' | 'mode' | 'by' | 'tags' | 'native' | 'ruling' | 'replace'
+    | 'card' | 'traits' | 'target' | 'range' | 'tag' | 'cost' | 'effect' | 'limit' | 'strike' | 'ability' | 'act' | 'terms' | 'passes'
+    | 'at' | 'each' | 'shared' | 'per' | 'until' | 'during' | 'mode' | 'by' | 'tags' | 'native' | 'ruling' | 'replace'
     ;
 
 SECRET  : 'hidden' ;
 BRACKET : '[' [A-Za-z] [A-Za-z ]* ']' ;
 INT     : [0-9]+ ;
+// a multi-line string, kept exactly (card text, with its newlines and {errata} braces)
+TEXT    : '"""' .*? '"""' ;
 STRING  : '"' (~["\\\r\n] | '\\' .)* '"' ;
 ID      : [a-zA-Z_] [a-zA-Z_0-9]* ;
 

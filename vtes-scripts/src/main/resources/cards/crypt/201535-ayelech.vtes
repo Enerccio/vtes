@@ -1,0 +1,14 @@
+// "Camarilla Prince of Addis Ababa.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201535 "Ayelech" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [AUS] [DOM] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Addis Ababa"
+    group: 6
+    text: """Camarilla Prince of Addis Ababa."""
+  }
+}

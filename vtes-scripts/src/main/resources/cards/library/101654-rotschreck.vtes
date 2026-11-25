@@ -1,6 +1,9 @@
-// Acceptance cards for the language itself (docs/design.md, Reference hard card: Rötschreck). Not in a milestone deck.
-
 card 101654 "Rötschreck" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Frenzy.
+Put this card on a vampire when an opposing minion attempts to inflict aggravated damage on him or her, whether the damage would be successfully inflicted or not. Combat ends. This vampire is locked and sent to torpor. This vampire does not unlock as normal. During this vampire's next unlock phase, burn this card."""
+  }
   tags out_of_turn, frenzy
   // the opposing minion's strike is declared and, as declared, inflicts aggravated damage on v; whether it would
   // actually be inflicted does not matter

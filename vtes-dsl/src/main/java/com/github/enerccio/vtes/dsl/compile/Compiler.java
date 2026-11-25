@@ -1,6 +1,5 @@
 package com.github.enerccio.vtes.dsl.compile;
 
-import com.github.enerccio.vtes.cards.Card;
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.Diagnostic;
@@ -46,15 +45,15 @@ public final class Compiler {
     private enum Where { CARD, ABILITY, STRIKE, GRANT }
 
     private final List<Diagnostic> diagnostics;
-    private final Card card;
+    private Ir.Traits traits;
 
-    private Compiler(Card card, List<Diagnostic> diagnostics) {
-        this.card = card;
+    private Compiler(List<Diagnostic> diagnostics) {
         this.diagnostics = diagnostics;
     }
 
-    public static Ir.CardProgram compile(Ast.CardDecl decl, Card card, List<Diagnostic> diagnostics) {
-        return new Compiler(card, diagnostics).card(decl);
+    /** Compiles one card on its own: everything it needs is in the script (the CSV is only an import source). */
+    public static Ir.CardProgram compile(Ast.CardDecl decl, List<Diagnostic> diagnostics) {
+        return new Compiler(diagnostics).card(decl);
     }
 
     private void error(Ast.Pos pos, String message) {
@@ -68,6 +67,7 @@ public final class Compiler {
     // ---- card and modes -----------------------------------------------------------------------------------------
 
     private Ir.CardProgram card(Ast.CardDecl decl) {
+        traits = new TraitCompiler(diagnostics).compile(decl);
         List<Ast.Member> common = new ArrayList<>();
         List<Ast.Mode> modes = new ArrayList<>();
         Set<String> tags = new LinkedHashSet<>();
@@ -76,6 +76,8 @@ public final class Compiler {
         for (Ast.Member m : decl.members()) {
             switch (m) {
                 case Ast.Mode mode -> modes.add(mode);
+                case Ast.Traits t -> {
+                }
                 case Ast.Native n -> {
                     if (nativeId != null) {
                         error(n.pos(), "native given twice");
@@ -94,14 +96,14 @@ public final class Compiler {
                 Set<String> modeTags = new LinkedHashSet<>(tags);
                 collectNotes(mode.members(), modeTags, rulings);
                 for (Ast.Member inner : mode.members()) {
-                    if (inner instanceof Ast.Mode || inner instanceof Ast.Native) {
-                        error(inner.pos(), "a mode cannot contain a mode or native");
+                    if (inner instanceof Ast.Mode || inner instanceof Ast.Native || inner instanceof Ast.Traits) {
+                        error(inner.pos(), "a mode cannot contain a mode, traits or native");
                     }
                 }
                 programs.add(mode(selector(mode), mode.pos(), common, mode.members(), modeTags));
             }
         }
-        return new Ir.CardProgram(decl.id(), decl.name(), decl.pos().file(), version(decl.source()), List.copyOf(tags),
+        return new Ir.CardProgram(decl.id(), decl.name(), decl.pos().file(), version(decl.source()), traits, List.copyOf(tags),
                 List.copyOf(programs), nativeId, List.copyOf(rulings));
     }
 
@@ -144,7 +146,7 @@ public final class Compiler {
             } else if (type != null) {
                 error(mode.pos(), "a mode can be played as one card type only");
             } else {
-                if (!card.types().contains(t.get())) {
+                if (!traits.types().contains(t.get())) {
                     error(mode.pos(), "mode [" + s + "]: the card is not of type " + t.get().csvName());
                 }
                 type = t.get();
@@ -154,9 +156,9 @@ public final class Compiler {
     }
 
     private Ir.ModeProgram mode(Ir.Selector selector, Ast.Pos pos, List<Ast.Member> common, List<Ast.Member> own, Set<String> tags) {
-        List<CardType> types = selector.type() != null ? List.of(selector.type()) : card.types();
+        List<CardType> types = selector.type() != null ? List.of(selector.type()) : traits.types();
         Scope scope = new Scope(null);
-        boolean crypt = card instanceof Card.Crypt;
+        boolean crypt = traits.crypt();
         scope.bind("self", crypt ? Type.VAMPIRE : Type.CARD);
         scope.bind("you", Type.METHUSELAH);
         if (crypt) {
@@ -215,8 +217,9 @@ public final class Compiler {
                 case Ast.HoldingLimit h -> where == Where.CARD;
                 case Ast.Mode md -> where == Where.CARD;
                 case Ast.Native n -> where == Where.CARD;
+                case Ast.Traits t -> false;
                 case Ast.Strike s -> where != Where.STRIKE;
-                case Ast.Ability a -> where == Where.CARD;
+                case Ast.Ability a -> where == Where.CARD || where == Where.STRIKE;
                 case Ast.Tags t -> where == Where.CARD;
                 default -> true;
             };
@@ -249,8 +252,18 @@ public final class Compiler {
             if (!Catalog.DIRECTIONS.contains(act.direction())) {
                 error(act.pos(), "action direction must be directed or undirected");
             }
+            Ir.Target at = null;
+            if (act.at() != null) {
+                if (!"directed".equals(act.direction())) {
+                    error(act.pos(), "only a directed action has a target Methuselah ('at')");
+                }
+                at = target(act.at(), play);
+                if (at.type() != Type.METHUSELAH) {
+                    error(act.pos(), "an action is directed at a methuselah, not a " + at.type());
+                }
+            }
             Ir.Effect mods = act.modifiers() == null ? Ir.Seq.EMPTY : block(act.modifiers(), play, Ctx.MODIFIERS);
-            irAct = new Ir.Act(act.kind(), "directed".equals(act.direction()), mods);
+            irAct = new Ir.Act(act.kind(), "directed".equals(act.direction()), at, mods);
         } else if (where == Where.ABILITY && when == null) {
             error(pos, "an ability needs a 'when' window or an 'act'");
         }
@@ -280,7 +293,7 @@ public final class Compiler {
         Scope termsScope = play.child();
         Ir.Effect irTerms = terms == null ? Ir.Seq.EMPTY : stmts(terms.block().statements(), termsScope, Ctx.EFFECT);
         Ir.Effect irPasses = passes == null ? Ir.Seq.EMPTY : block(passes.block(), termsScope, Ctx.EFFECT);
-        if ((terms != null || passes != null) && !card.types().contains(CardType.POLITICAL_ACTION)) {
+        if ((terms != null || passes != null) && !traits.types().contains(CardType.POLITICAL_ACTION)) {
             error(terms != null ? terms.pos() : passes.pos(), "terms/passes are for political actions");
         }
 
@@ -338,6 +351,8 @@ public final class Compiler {
         return new Ir.Ability(label, c.by, c.play, c.statics);
     }
 
+    private static final List<String> STRIKE_CHOOSING_WINDOWS = List.of("before_range", "maneuver");
+
     private Ir.Strike strike(Ast.Strike s, Scope outer) {
         Scope scope = outer.child();
         scope.bind("combat", Type.COMBAT);
@@ -346,7 +361,16 @@ public final class Compiler {
             scope.bind("this", Type.MINION);
         }
         Container c = container(s.members(), scope, Where.STRIKE, s.pos());
-        return new Ir.Strike(s.label(), c.range, c.play);
+        // an ability inside a strike comes with it: using it, before strikes are chosen, chooses the strike (Rulebook p. 29)
+        List<Ast.Member> abilityMembers = s.members().stream().filter(m -> m instanceof Ast.Ability).toList();
+        for (int i = 0; i < c.abilities.size(); i++) {
+            Ir.TimingUse when = c.abilities.get(i).play().when();
+            if (when == null || !STRIKE_CHOOSING_WINDOWS.contains(when.timing().name())) {
+                error(abilityMembers.get(i).pos(), "an ability inside a strike chooses the strike, so it is used before strikes "
+                        + "are chosen: its window is one of " + STRIKE_CHOOSING_WINDOWS);
+            }
+        }
+        return new Ir.Strike(s.label(), c.range, c.play, c.abilities);
     }
 
     private Ir.Trigger trigger(Ast.TimingRef timing, Ast.Expr condition, Ast.Block block, Scope outer) {

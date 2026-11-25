@@ -11,7 +11,7 @@
   </parent>
 
   <!-- The card scripting language: ANTLR grammar, parser, type checker, compiler to the card IR the engine runs.
-       Pure Java. The tests compile every script in ../cards, so a broken script fails the build. -->
+       Pure Java. The scripts themselves are in vtes-scripts, whose tests compile them. -->
   <artifactId>vtes-dsl</artifactId>
   <name>vtes-dsl</name>
 

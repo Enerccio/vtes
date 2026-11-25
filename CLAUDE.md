@@ -1,7 +1,7 @@
 # VTES Simulator
 
 A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggle** (V5 rules).
-Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `cards/`) are built; the
+Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`) are built; the
 engine, bots and app are not started. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
 built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
 The language is documented in `docs/dsl.md`.
@@ -14,7 +14,9 @@ Design notes: @docs/design.md
   `pdftotext "Vampire The Eternal Struggle Fifth Edition rulebook ENG.pdf" <scratch>/rules.txt`
   Key places: Sequencing/impulse (p. 8, also in the glossary), detailed course of an action
   (states A/B/C, p. 26), Politics/Referendum (pp. 27–28), Combat (p. 28+).
-- VEKN card CSVs. All fields are quoted, and `Card Text` contains embedded newlines, so use a real CSV parser.
+- VEKN card CSVs: the **import source** for card scripts, not read by the compiler or the engine. A script holds the
+  card's data in `traits` (with its exact text) and its behaviour; `ImportCards` writes new skeletons and refreshes traits,
+  and a test reports drift between scripts and CSV. All fields are quoted, and `Card Text` contains embedded newlines, so use a real CSV parser.
   - `vtescrypt.csv`: crypt cards. Columns: Id, Name, Aka, Type, Clan, Path, Adv, Group, Capacity,
     Disciplines, Card Text, Set, Title, Banned, Artist. In Disciplines, lowercase is inferior and UPPERCASE is superior.
   - `vteslib.csv`: library cards. Columns: Id, Name, Aka, Type, Clan, Path, Discipline, Pool Cost,
@@ -45,24 +47,28 @@ Design notes: @docs/design.md
   in 1994, yet its image uses the modern frame with the current text. smeea's VDB uses the same KRCG URLs and re-fetches them
   with ETags, which implies they are updated after errata. Per-set images (`prints[].url`) are real scans and
   can show pre-errata text (the Final Nights Aabbt Kindred says "are not unique and do not contest", where the current text is
-  "Non-unique"). Even so, **the CSV `Card Text` is authoritative. Images are for display only, and the engine never reads
-  rules from them.** To refresh images after errata, re-download them (ETag-based like VDB, or delete and re-run).
+  "Non-unique"). Even so, **images are for display only, and the engine never reads rules from them.** The engine reads only the
+  card scripts; the CSVs are their import source (below). To refresh images after errata, re-download them (ETag-based like VDB, or delete and re-run).
 
 - `data/decks/`: deck lists. The precons use `count<TAB>id<TAB>name`, and the user's decks are VDB text exports. `scripts/deck_coverage.py [--baseline ...] [deck ...]`
   parses both formats, resolves names against the CSVs (handles "Name, The" articles and the clan:group suffix), and reports new cards vs the baseline, rulings,
   and the design-doc hard cases each deck triggers. Needs PyYAML.
 
 ## Build
-Maven reactor at the root (`vtes-parent`): `vtes-cards`, `vtes-dsl`. JDK 25+ (the default `java` here may be older, so set it):
+Maven reactor at the root (`vtes-parent`): `vtes-cards`, `vtes-dsl`, `vtes-scripts`. JDK 25+ (the default `java` here may be older, so set it):
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 mvn install                                   # everything, with tests
-mvn test -pl vtes-dsl -am                     # the language; CardScriptsTest compiles every cards/*.vtes
+mvn test -pl vtes-dsl -am                     # the language
+mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
-Tests read the CSVs, `data/rulings` and `cards/` from the repository root (system property `vtes.root`, set by the parent POM).
-A card script that does not compile, disagrees with its CSV text (name, modes, keyword tags, delayed replacement) or
-cites a ruling that is not the card's fails the build.
+Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`
+(add `--update` to refresh the traits of existing scripts after a CSV refresh).
+Tests read the CSVs and `data/rulings` from the repository root (system property `vtes.root`, set by the parent POM).
+Card scripts are one file per card in `vtes-scripts/src/main/resources/cards/`: `library/<id>-<slug>.vtes` or `crypt/<id>-<slug>.vtes`; deck
+membership lives only in `data/decks/`. A card script that is misplaced, does not compile, disagrees with its own `text` (modes, keyword tags, delayed
+replacement, no rules for a card with rules), cites a ruling that is not the card's, or drifts from the CSV fails the build.
 
 ## Working rules
 - Ground every rules claim in the rulebook text and cite the page. Don't answer rules questions from memory.
@@ -86,7 +92,9 @@ cites a ruling that is not the card's fails the build.
   move "Verified up to" to the newest of them. The commits you make during the verification (fixes, docs, stamps, and work
   the user asks for meanwhile that you reviewed) are verified with it: list them in its row and move "Verified up to" to the
   newest of them yourself, without being asked. Never mark a commit as verified without really reviewing it. Never rebase or
-  squash verified history. "Written by" is secondary, but follow it every time: **always write one commit behind.** A commit
+  squash verified history. The verifier of choice is `claude-opus-5-5` at `medium` reasoning (named in `verification.md`).
+  "Written by" is secondary, and only for commits written by another model (the verifier's own commits get no row); for
+  those, follow it every time: **always write one commit behind.** A commit
   cannot contain its own hash, so the row of a commit you made goes into your **next commit**, together with that commit's
   own change, never into a commit made only to hold the row (that one would need a row of its own, for ever). So before each
   commit, add rows (hash, your model id) to "Written by" in `verification.md` for every commit of yours since the last row

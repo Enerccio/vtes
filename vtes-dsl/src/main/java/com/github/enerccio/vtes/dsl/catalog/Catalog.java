@@ -36,6 +36,8 @@ public final class Catalog {
     public static final Set<String> ACTION_KINDS = Set.of("bleed", "hunt", "political", "equip", "recruit", "employ",
             "burn", "other");
     public static final Set<String> DIRECTIONS = Set.of("directed", "undirected");
+    /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
+    public static final Set<String> MINION_KINDS = Set.of("vampires", "allies");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
     public static final Set<String> TAGS = Set.of("unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
@@ -162,6 +164,11 @@ public final class Catalog {
         effect("end_combat", "Combat ends. abort: pending strikes are dropped (Rötschreck).", opt("abort", BOOL));
         effect("press", "A press. continue_only: only usable to continue combat.", opt("continue_only", BOOL));
         effect("maneuver", "A maneuver.");
+        effect("set_range", "Set the range of the current round (G00127): the determine range step is skipped. The first effect "
+                        + "to set a round's range wins, and once it is set no other effect can be used to reset it (a card or "
+                        + "ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, "
+                        + "ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.",
+                req("range", RANGE));
         effect("dodge", "Strike: dodge.");
         effect("grant_optional_maneuver", "The minion gets optional maneuvers for the current or resulting combat.",
                 req("minion", MINION), req("count", INT));
@@ -175,8 +182,23 @@ public final class Catalog {
                 opt("even_if_not_needed", BOOL));
         modifier("votes", "The vampire gets votes in the current referendum.", opt("minion", MINION), req("amount", INT));
         modifier("cannot_block", "The minion cannot block.", req("minion", MINION));
-        modifier("cannot_be_blocked", "The minion's actions cannot be blocked (except: actions of that kind can).",
-                req("minion", MINION), opt("except", ACTION_KIND));
+        modifier("cannot_be_blocked", "The minion's actions cannot be blocked (except: actions of that kind can; "
+                        + "by: only minions of that kind cannot block, others still can).",
+                req("minion", MINION), opt("except", ACTION_KIND), opt("by", MINION_KIND));
+        modifier("treated_as_ally", "The vampire is a mortal ally for the scope (The Grandest Trick): its blood is its life, "
+                        + "it cannot spend or burn blood or use Disciplines, aggravated damage is normal damage, at 0 life it "
+                        + "burns. It has no starting life (LSJ 20011214-1). 'As if' requirement grants still work, as for an "
+                        + "ally playing a card as a vampire (LSJ 20070301). Attributes that only vampires have are paused "
+                        + "(ENGINE-CONV-010). No effect on a minion that is not a vampire.",
+                req("minion", MINION));
+        modifier("strike_cost", "The minion's strikes cost more blood (life, for an ally), paid when the strike is chosen. against: "
+                        + "only its strikes against that minion, not those aimed at cards on it (Lucian, LSJ 20090528-2). A minion "
+                        + "committed to a strike that it cannot pay for gets no strike (ENGINE-CONV-012).",
+                req("minion", MINION), req("amount", INT), opt("against", MINION));
+        modifier("may_decline_strike", "The minion may choose not to strike (a decision when strikes are chosen). It releases a "
+                        + "minion committed to a strike only if it came into effect after the commitment (LSJ 20071017, "
+                        + "LSJ 20090528-2-2; ENGINE-CONV-012).",
+                req("minion", MINION));
         modifier("does_not_unlock", "The minion does not unlock as normal.", req("minion", MINION));
         modifier("cannot_repeat_action", "The minion cannot perform the same action again.", req("minion", MINION), req("action", ACTION));
         modifier("title", "The vampire has the title (a card representing a title).", req("minion", MINION), req("title", TITLE));
@@ -235,6 +257,15 @@ public final class Catalog {
         prop(ACTION, "directed", BOOL, "");
         prop(ACTION, "undirected", BOOL, "");
         prop(ACTION, "blocked", BOOL, "");
+        prop(ACTION, "bleed_successful", BOOL, "A bleed whose amount was 1 or more on success (Rulebook p. 20, FAQ p. 46); "
+                + "an action card's effect runs after the bleed itself resolved.");
+        prop(ACTION, "costs_blood", BOOL, "The action's cost, as announced, includes blood (its card's or the basic action's: "
+                + "rescue from torpor).");
+        prop(ACTION, "requires_vampire", BOOL, "Only a vampire can take it: hunt, political action, rescue, diablerie "
+                + "(Rulebook pp. 20-23), or a card that requires a vampire.");
+        prop(ACTION, "requires_clan", BOOL, "The action's card requires a clan.");
+        prop(ACTION, "requires_discipline", BOOL, "The action's card requires a Discipline: a real one (Discipline.Kind), "
+                + "not Maleficia or Striga, which say \"(not a Discipline)\", nor a virtue or Flight.");
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));
 
         prop(REFERENDUM, "passed", BOOL, "");
@@ -245,6 +276,13 @@ public final class Catalog {
         pred(COMBAT, "opponent_of", MINION, "", req("minion", MINION));
         pred(COMBAT, "strike_of", STRIKE, "The minion's pending (declared) strike this round.", req("minion", MINION));
         prop(COMBAT, "round", INT, "");
+        prop(COMBAT, "range", RANGE, "The range of the current round: close_range or long_range.");
+        prop(COMBAT, "range_set", BOOL, "An effect has set the current round's range (G00127).");
+        pred(COMBAT, "from_block_by", BOOL, "The combat began because the minion blocked: the combat of that block only, not a "
+                + "later one (Psyche!, LSJ 20010814), and not when another minion entered combat in its place (Slave, ANK 20200115).",
+                req("minion", MINION));
+        pred(COMBAT, "blocker_had", BOOL, "The card was on the blocker when it blocked (not equipped afterwards, LSJ 20021028).",
+                req("card", CARD));
 
         prop(STRIKE, "declared_aggravated", BOOL, "The strike as declared inflicts aggravated damage (before any change).");
         prop(STRIKE, "effective_at_range", BOOL, "The strike's damage is effective at the current range.");
@@ -274,6 +312,9 @@ public final class Catalog {
         timing("after_resolution", Timing.Kind.WINDOW, "After resolution of the action.", ordered("action", ACTION, "referendum", REFERENDUM));
         timing("combat", Timing.Kind.WINDOW, "During combat.", ordered("combat", COMBAT, "opponent", MINION));
         timing("strike_declared", Timing.Kind.WINDOW, "After a strike is declared, before strike resolution.", Map.of("combat", COMBAT));
+        timing("before_range", Timing.Kind.WINDOW, "Before range is determined (Rulebook p. 29, step 1): sequencing as in "
+                + "combat, the acting minion first. It opens after the range-setting effects that hold for the round already "
+                + "applied (docs/design.md, Setting the range).", Map.of("combat", COMBAT));
         timing("maneuver", Timing.Kind.WINDOW, "When maneuvers can be played (the range step).", Map.of("combat", COMBAT));
         timing("damage_prevention", Timing.Kind.WINDOW, "Damage resolution, prevent step (Rulebook p. 31).",
                 ordered("damage", DAMAGE, "combat", COMBAT));
@@ -309,11 +350,16 @@ public final class Catalog {
             constant(sect, SECT, sect);
         }
         for (String title : List.of("primogen", "prince", "justicar", "inner_circle", "baron", "bishop", "archbishop",
-                "priscus", "cardinal", "regent", "magaji")) {
+                "priscus", "cardinal", "regent", "magaji", "one_vote", "two_votes")) {
             constant(title, TITLE, title);
         }
         for (String kind : ACTION_KINDS) {
             constant(kind, ACTION_KIND, kind);
+        }
+        constant("close_range", RANGE, "close");
+        constant("long_range", RANGE, "long");
+        for (String kind : MINION_KINDS) {
+            constant(kind, MINION_KIND, kind);
         }
         for (CardType t : CardType.values()) {
             String name = t.csvName().replace(' ', '_');

@@ -1,0 +1,15 @@
+card 100243 "Bowl of Convergence" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique.
+The bearer with Auspex [aus] gets +1 intercept. The bearer with superior Auspex [AUS] can burn 1 blood during an action to get an additional +1 intercept."""
+  }
+  tags unique
+  static if bearer.has([aus]) { intercept(bearer, +1) }
+  ability "burn blood for intercept" {
+    when during_action
+    requires bearer.has([AUS])
+    cost { burn_blood(bearer, 1) }
+    effect { intercept(bearer, +1) }
+  }
+}

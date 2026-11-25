@@ -1,0 +1,13 @@
+// "Camarilla primogen.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201556 "Lloyd Brooks" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [aus] [DOM] [pot] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen."""
+  }
+}

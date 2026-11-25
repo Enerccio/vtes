@@ -1,4 +1,7 @@
-package com.github.enerccio.vtes.dsl;
+package com.github.enerccio.vtes.scripts;
+
+import com.github.enerccio.vtes.dsl.CardScripts;
+import com.github.enerccio.vtes.dsl.Diagnostic;
 
 import com.github.enerccio.vtes.cards.Card;
 import com.github.enerccio.vtes.dsl.ir.Ir;
@@ -23,7 +26,7 @@ class CardScriptsTest {
 
     @BeforeAll
     static void compileAll() {
-        result = CardScripts.compileDirectory(TestData.ROOT.resolve("cards"), TestData.CARDS, TestData.RULINGS);
+        result = TestData.compileShipped();
     }
 
     @Test
@@ -33,7 +36,7 @@ class CardScriptsTest {
         }
     }
 
-    /** Milestone 1: every non-vanilla card of the two precons has a script. */
+    /** Milestone 1: every card of the two precons has a script (an empty one for a vanilla vampire). */
     @Test
     void milestoneOneIsCovered() throws IOException {
         Set<Integer> scripted = result.scripts().cards().stream().map(Ir.CardProgram::id).collect(Collectors.toSet());
@@ -46,7 +49,7 @@ class CardScriptsTest {
                 }
                 int id = Integer.parseInt(parts[1]);
                 Card card = TestData.CARDS.find(id).orElseThrow();
-                if (!scripted.contains(id) && !vanilla(card)) {
+                if (!scripted.contains(id)) {
                     missing.add(id + " " + card.name());
                 }
             }
@@ -54,14 +57,20 @@ class CardScriptsTest {
         assertEquals(List.of(), missing);
     }
 
-    /** A crypt card whose text is only its sect and title ("Camarilla Prince of Cape Town.") has nothing to script. */
-    static boolean vanilla(Card card) {
-        return card instanceof Card.Crypt && !card.text().contains(":") && card.text().trim().split("\\.\\s").length == 1;
+
+    /**
+     * The scripts were imported from the CSVs and must still agree with them. After a CSV refresh (errata), this lists
+     * what changed; re-import the traits with {@code ImportCards --update} and review the rules against the new text.
+     */
+    @Test
+    void scriptsAgreeWithTheImportedCsv() {
+        assertEquals("", CardScripts.drift(result.scripts(), TestData.CARDS).stream().map(Diagnostic::toString)
+                .collect(Collectors.joining("\n")));
     }
 
     @Test
     void versionsAreStable() {
-        CardScripts.Result again = CardScripts.compileDirectory(TestData.ROOT.resolve("cards"), TestData.CARDS, TestData.RULINGS);
+        CardScripts.Result again = TestData.compileShipped();
         assertEquals(result.scripts().version(), again.scripts().version());
         assertTrue(result.scripts().cards().stream().allMatch(c -> c.version().length() == 12));
     }

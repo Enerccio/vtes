@@ -1,0 +1,18 @@
+card 101387 "Perfect Paragon" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """[pre] Only usable during the polling step of a political action. This vampire gets +3 votes.
+[PRE] Allies and younger vampires get -1 intercept."""
+  }
+  mode [pre] {
+    when polling
+    effect { votes(this, +3) }
+  }
+  mode [PRE] {
+    effect {
+      for each m: minion where m.is_ally or m.younger_than(this) { intercept(m, -1) }
+    }
+  }
+}

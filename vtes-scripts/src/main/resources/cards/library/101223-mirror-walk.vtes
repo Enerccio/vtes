@@ -1,0 +1,17 @@
+card 101223 "Mirror Walk" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [tha]
+    text: """Do not replace until your next discard phase.
+[tha] +1 stealth.
+[THA] As above, and if this action is blocked, lock the blocking minion and end the action before block resolution."""
+  }
+  replace until discard_phase(you)
+  mode [tha] { effect { stealth(+1) } }
+  mode [THA] {
+    effect {
+      stealth(+1)
+      on blocked_before_resolution { together { lock(blocker); end_action() } }
+    }
+  }
+}

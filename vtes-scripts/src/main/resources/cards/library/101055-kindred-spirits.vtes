@@ -1,0 +1,17 @@
+card 101055 "Kindred Spirits" {
+  traits {
+    type: [ACTION]
+    disciplines: [dem]
+    text: """[dem] (D) Bleed any Methuselah. Gain 1 pool if the bleed is successful (for 1 or more).
+[DEM] As above, with +1 bleed."""
+  }
+  // a directed action: only the chosen Methuselah may block (Rulebook p. 25); the Edge goes to you on a successful bleed
+  // whoever the target is (p. 20). "(for 1 or more)" restates the rule that a bleed for 0 is not successful (FAQ p. 46).
+  mode [dem] {
+    act bleed directed at m: methuselah where m != you
+  }
+  mode [DEM] {
+    act bleed directed at m: methuselah where m != you { bleed(+1) }
+  }
+  effect { if action.bleed_successful { gain_pool(you, 1) } }
+}

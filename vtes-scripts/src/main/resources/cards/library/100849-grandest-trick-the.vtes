@@ -1,0 +1,21 @@
+card 100849 "Grandest Trick, The" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 2
+    burn_option: true
+    clan: Kiasyd
+    text: """Only usable when an action is announced.
+Vampires cannot block this minion. This acting vampire is treated as a mortal ally for the duration of the action (cannot spend or burn blood, cannot use Disciplines, will burn if reduced to 0 life, etc.). This vampire's blood represents his or her life while he or she is an ally. Only usable on an action that doesn't cost blood or require a vampire, clan or Discipline."""
+  }
+  when action_announced
+  requires not action.costs_blood and not action.requires_vampire and not action.requires_clan
+    and not action.requires_discipline
+  effect {
+    cannot_be_blocked(this, by: vampires)
+    // "for the duration of the action": a modifier in an effect lasts the current action
+    treated_as_ally(this)
+  }
+  ruling "LSJ 20011214-1": "no starting life as an ally, so Vagabond Mystic cannot give him life"
+  ruling "LSJ 20070301": "'as if' Discipline grants still work; then he is treated as an ally with that ability"
+  ruling "LSJ 20100527": "Left for Dead can be used on him"
+}

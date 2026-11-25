@@ -1,0 +1,18 @@
+card 100845 "Govern the Unaligned" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [dom]
+    text: """[dom] (D) Bleed with +2 bleed.
+[DOM] +1 stealth action. Add 3 blood to a younger vampire in your uncontrolled region."""
+  }
+  mode [dom] {
+    act bleed directed { bleed(+2) }
+  }
+  mode [DOM] {
+    act other undirected { stealth(+1) }
+    target v: vampire in uncontrolled(you) where v.younger_than(this) hidden
+    ruling "LSJ 20010108": "the target vampire is not revealed"
+    effect { add_blood(v, 3) }
+  }
+}

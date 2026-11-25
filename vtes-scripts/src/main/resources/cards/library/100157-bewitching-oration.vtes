@@ -1,0 +1,12 @@
+card 100157 "Bewitching Oration" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pre]
+    text: """Only usable during the polling step of a political action.
+[pre] This vampire gets +2 votes.
+[PRE] This vampire gets +4 votes."""
+  }
+  when polling
+  mode [pre] { effect { votes(this, +2) } }
+  mode [PRE] { effect { votes(this, +4) } }
+}

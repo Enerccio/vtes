@@ -1,0 +1,24 @@
+card 101706 "Second Tradition: Domain" {
+  traits {
+    type: [REACTION]
+    text: """Requires a prince or justicar.
+[REACTION] +2 intercept.
+[REACTION] Only usable by a locked prince or justicar. This vampire burns 1 blood to unlock and attempt to block with +2 intercept, even if intercept is not yet needed."""
+  }
+  requires this.title in {prince, justicar}
+  mode [REACTION] "intercept" {
+    effect { intercept(+2) }
+  }
+  mode [REACTION] "unlock and block" {
+    requires this.locked
+    // "burns 1 blood to unlock and attempt to block": the burn is a cost
+    cost { burn_blood(this, 1) }
+    effect {
+      together {
+        unlock(this)
+        attempt_block(this)
+        intercept(+2, even_if_not_needed: true)
+      }
+    }
+  }
+}

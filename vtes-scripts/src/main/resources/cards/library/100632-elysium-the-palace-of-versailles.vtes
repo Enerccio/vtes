@@ -1,0 +1,16 @@
+card 100632 "Elysium: The Palace of Versailles" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+You can lock this location during the polling step of a political action to give each titled Camarilla vampire you control +1 vote."""
+  }
+  tags unique, location
+  ability {
+    when polling
+    cost { lock(self) }
+    effect {
+      for each v: vampire where v.controller == you and v.titled and v.sect == Camarilla { votes(v, +1) }
+    }
+  }
+}

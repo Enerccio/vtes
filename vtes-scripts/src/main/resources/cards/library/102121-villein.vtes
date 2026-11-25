@@ -1,0 +1,19 @@
+card 102121 "Villein" {
+  traits {
+    type: [MASTER]
+    text: """Trifle.
+Put this card on a vampire you control who has any amount of blood and move 2 to 5 blood from that vampire to your pool. Cards named /Minion Tap/ cost you +1 pool to play. Villein costs +1 pool to play on this vampire."""
+  }
+  tags trifle
+  target v: vampire where v.controller == you and v.blood > 0
+  target n: int where n >= 2 and n <= 5
+  ruling "LSJ 20100216": "if the vampire has less blood at resolution than announced, you take what you can"
+  effect {
+    put_on(self, v)
+    blood_to_pool(v, n, to: you)
+  }
+  static {
+    cost_change("Minion Tap", +1, player: you)
+    cost_change("Villein", +1, target: bearer)
+  }
+}

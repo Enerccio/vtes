@@ -24,6 +24,8 @@ public enum Type {
     DISCIPLINE("discipline", ANY, false),
     TAG("tag", ANY, false),
     ACTION_KIND("action_kind", ANY, false),
+    MINION_KIND("minion_kind", ANY, false),
+    RANGE("range", ANY, false),
     CARD_TYPE("card_type", ANY, false),
     ZONE("zone", ANY, false),
     ALLOCATION("allocation", ANY, false);

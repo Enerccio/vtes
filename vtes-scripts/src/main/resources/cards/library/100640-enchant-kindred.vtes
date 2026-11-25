@@ -1,0 +1,17 @@
+card 100640 "Enchant Kindred" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """[pre] (D) Bleed with +1 bleed.
+[PRE] +1 stealth action. Add 2 blood to a younger vampire in your uncontrolled region."""
+  }
+  mode [pre] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [PRE] {
+    act other undirected { stealth(+1) }
+    // ENGINE-CONV-009: chosen as announced and hidden, like Govern the Unaligned (LSJ 20010108); no ruling of its own
+    target v: vampire in uncontrolled(you) where v.younger_than(this) hidden
+    effect { add_blood(v, 2) }
+  }
+}

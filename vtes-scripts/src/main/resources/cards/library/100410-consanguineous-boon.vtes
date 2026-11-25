@@ -1,0 +1,13 @@
+card 100410 "Consanguineous Boon" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Boon.
+Choose a clan. Successful referendum means each Methuselah gains 1 pool for each vampire of the chosen clan they control."""
+  }
+  // a political action with the Boon keyword: never put in play, so no boon relationship
+  tags boon
+  terms { choose c: clan }
+  passes {
+    for each m: methuselah { gain_pool(m, m.vampire_count(c)) }
+  }
+}

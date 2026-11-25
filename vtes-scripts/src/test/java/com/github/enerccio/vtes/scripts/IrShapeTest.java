@@ -1,4 +1,7 @@
-package com.github.enerccio.vtes.dsl;
+package com.github.enerccio.vtes.scripts;
+
+import com.github.enerccio.vtes.dsl.CardScripts;
+import com.github.enerccio.vtes.dsl.Diagnostic;
 
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.Discipline;
@@ -22,7 +25,7 @@ class IrShapeTest {
 
     @BeforeAll
     static void compile() {
-        CardScripts.Result r = CardScripts.compileDirectory(TestData.ROOT.resolve("cards"), TestData.CARDS, TestData.RULINGS);
+        CardScripts.Result r = TestData.compileShipped();
         assertTrue(r.ok(), r.diagnostics().toString());
         scripts = r.scripts();
     }
@@ -109,7 +112,7 @@ class IrShapeTest {
 
     @Test
     void abilitiesAndLimits() {
-        Ir.Ability maneuver = card(100001).modes().getFirst().abilities().getFirst();
+        Ir.Ability maneuver = card(100001).modes().getFirst().strikes().getFirst().abilities().getFirst();
         assertEquals(new Ir.Limit(1, "combat", "card", null), maneuver.play().limits().getFirst());
         Ir.Ability hunting = card(101821).modes().getFirst().abilities().getFirst();
         assertEquals(new Ir.Limit(1, "turn", "minion", "hunting_ground"), hunting.play().limits().getFirst());
@@ -123,5 +126,47 @@ class IrShapeTest {
         Ir.Target govern = card(100845).modes().get(1).play().targets().getFirst();
         assertTrue(govern.hidden());
         assertEquals("discard_phase", card(101223).modes().getFirst().play().replaceUntil().timing().name());
+    }
+
+    @Test
+    void bleedAnyMethuselah() {
+        for (Ir.ModeProgram mode : card(101055).modes()) { // Kindred Spirits
+            Ir.Act act = mode.play().act();
+            assertTrue(act.directed());
+            assertEquals("m", act.at().name());
+            assertNotNull(act.at().where());
+        }
+        assertNull(card(100845).modes().getFirst().play().act().at()); // Govern: the default target, your prey
+    }
+
+    @Test
+    void vampireTreatedAsAlly() {
+        Ir.Play trick = card(100849).modes().getFirst().play(); // The Grandest Trick
+        assertEquals("action_announced", trick.when().timing().name());
+        assertNotNull(trick.requires());
+        List<Ir.Effect> steps = ((Ir.Seq) trick.effect()).steps();
+        assertEquals(List.of("cannot_be_blocked", "treated_as_ally"), steps.stream().map(IrShapeTest::invoked).toList());
+    }
+
+    /** A maneuver or range setting that comes with a strike sits inside it: using it chooses the strike. */
+    @Test
+    void strikeChoosingAbilities() {
+        assertTrue(card(100001).modes().getFirst().abilities().isEmpty()); // .44 Magnum
+        Ir.Strike magnum = card(100001).modes().getFirst().strikes().getFirst();
+        assertEquals("maneuver", magnum.abilities().getFirst().play().when().timing().name());
+        Ir.Strike rifle = card(101816).modes().getFirst().strikes().getFirst(); // Sniper Rifle
+        assertNotNull(rifle.play().requires());
+        Ir.Ability setRange = rifle.abilities().getFirst();
+        assertEquals("before_range", setRange.play().when().timing().name());
+        assertEquals("set_range", invoked(setRange.play().effect()));
+    }
+
+    @Test
+    void strikeTaxAndDecline() {
+        Ir.StaticEffect inCombat = card(200871).modes().getFirst().statics().getFirst(); // Lucian, the Perfect
+        assertEquals("combat", inCombat.during().timing().name());
+        List<Ir.Effect> mods = ((Ir.Seq) inCombat.body()).steps();
+        assertEquals(List.of("strike_cost", "may_decline_strike"), mods.stream().map(IrShapeTest::invoked).toList());
+        assertNotNull(((Ir.Invoke) mods.getFirst()).args().get(2)); // against: Lucian, not cards on him
     }
 }

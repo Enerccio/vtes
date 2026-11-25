@@ -1,0 +1,12 @@
+// "Camarilla.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201563 "Nassir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [aus] [THA]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

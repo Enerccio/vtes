@@ -1,0 +1,14 @@
+card 100444 "Creepshow Casino" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+You can lock this card as a vampire you control announces an undirected action to give that vampire +1 stealth, even if stealth is not yet needed."""
+  }
+  tags unique, location
+  ability {
+    when action_announced if action.acting.controller == you and action.acting.is_vampire and action.undirected
+    cost { lock(self) }
+    effect { stealth(action.acting, +1, even_if_not_needed: true) }
+  }
+}

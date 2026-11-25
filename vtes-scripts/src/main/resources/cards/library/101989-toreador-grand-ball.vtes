@@ -1,0 +1,26 @@
+card 101989 "Toreador Grand Ball" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Toreador
+    text: """Choose two ready Toreador you control, put this card in play, and lock one of the two. The locked Toreador does not unlock as normal. The other Toreador's non-bleed actions cannot be blocked. Minions can burn this card as a (D) action; Nosferatu get -1 stealth during that action."""
+  }
+  target locked_one: vampire where locked_one.ready and locked_one.controller == you and locked_one.clan == Toreador
+  target other: vampire where other != locked_one and other.ready and other.controller == you and other.clan == Toreador
+  effect {
+    together {
+      put_in_play(self)
+      lock(locked_one)
+    }
+  }
+  static {
+    does_not_unlock(locked_one)
+    cannot_be_blocked(other, except: bleed)
+  }
+  ruling "LSJ 19970814": "the other Toreador stays unblockable on non-bleed actions even after it bleeds"
+  ruling "TOM 19960528": "the same vampire can be the other Toreador of several Grand Balls"
+  ability "burn" {
+    act burn directed { if this.clan == Nosferatu { stealth(-1) } }
+    effect { burn(self) }
+  }
+}

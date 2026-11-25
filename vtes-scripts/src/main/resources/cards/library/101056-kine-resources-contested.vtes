@@ -1,0 +1,11 @@
+card 101056 "Kine Resources Contested" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Allocate 4 points among two or more Methuselahs. Successful referendum means each Methuselah burns 1 pool for each point allocated."""
+  }
+  terms { let points = allocate(4, min_recipients: 2) }
+  // "each Methuselah burns": for each is one batch, so ousts from it are simultaneous (ENGINE-CONV-008)
+  passes {
+    for each m: methuselah { burn_pool(m, points.of(m)) }
+  }
+}

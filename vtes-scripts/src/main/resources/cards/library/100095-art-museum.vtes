@@ -1,0 +1,16 @@
+card 100095 "Art Museum" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Toreador
+    text: """Unique location.
+You can lock this location during your influence phase to add 1 blood to a Toreador in your uncontrolled region."""
+  }
+  tags unique, location
+  ability {
+    when influence_phase(you)
+    cost { lock(self) }
+    target v: vampire in uncontrolled(you) where v.clan == Toreador
+    effect { add_blood(v, 1) }
+  }
+}

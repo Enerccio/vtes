@@ -1,0 +1,26 @@
+card 101816 "Sniper Rifle" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon: gun.
+Strike: 2R damage, only usable at long range. If the bearer blocks, they can, before range is determined, set the range for the first round of the resulting combat to long, and their initial strike that round must be with this weapon."""
+  }
+  tags weapon, gun
+  strike "2R damage" {
+    range ranged
+    requires combat.range == long_range
+    effect { damage(opponent, 2) }
+    // inside the strike: using it chooses this strike, "their initial strike that round must be with this weapon"
+    ability "set long range" {
+      when before_range if combat.round == 1 and combat.from_block_by(bearer) and combat.blocker_had(self)
+      effect { set_range(long_range) }
+      ruling "RTR 20020501": "not committed to the strike when another effect sets the range: the commitment comes from this ability"
+      ruling "LSJ 20010814": "not in a new combat (Psyche!)"
+      ruling "ANK 20200115": "not when a Slave entered combat instead of the blocker"
+      ruling "LSJ 20021028": "only if the rifle was on the bearer when blocking"
+      ruling "LSJ 20071017": "a card played later that allows not striking still applies"
+      ruling "PIB 20120214": "if another effect is already setting the round's range, that one has priority"
+      ruling "RTR 19970630": "once the range is set nothing resets it; other pre-range effects can still be played"
+    }
+  }
+}

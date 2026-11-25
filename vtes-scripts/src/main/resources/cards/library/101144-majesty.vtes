@@ -1,0 +1,18 @@
+card 101144 "Majesty" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """[pre] Strike: combat ends.
+[PRE] As above, and unlock this vampire before combat ends."""
+  }
+  mode [pre] { strike { effect { end_combat() } } }
+  mode [PRE] {
+    strike {
+      effect {
+        unlock(this)
+        end_combat()
+      }
+    }
+  }
+}

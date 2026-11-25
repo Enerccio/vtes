@@ -1,0 +1,12 @@
+// "Camarilla.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201567 "Rosalina Cortez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [THA]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

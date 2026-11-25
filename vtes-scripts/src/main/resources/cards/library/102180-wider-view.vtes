@@ -1,0 +1,23 @@
+card 102180 "Wider View" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Trifle.
+Put this card in play. You can use 1 transfer to draw 1 card from your crypt and then remove a crypt card in your uncontrolled region from the game. You can use 4 transfers to burn this card and gain 2 pool."""
+  }
+  tags trifle
+  effect { put_in_play(self) }
+  ability "draw from crypt" {
+    when influence_phase(you)
+    cost { spend_transfers(1) }
+    effect {
+      draw_crypt(you, 1)
+      choose c: vampire in uncontrolled(you) { remove_from_game(c) }
+    }
+  }
+  ability "cash in" {
+    when influence_phase(you)
+    cost { spend_transfers(4) }
+    effect { together { burn(self); gain_pool(you, 2) } }
+  }
+}

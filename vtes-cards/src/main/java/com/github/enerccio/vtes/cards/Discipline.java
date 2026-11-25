@@ -80,6 +80,33 @@ public enum Discipline {
         return names;
     }
 
+    /**
+     * What the symbol is. Only {@link Kind#DISCIPLINE} counts where the rules or a card say "Discipline" (The Grandest
+     * Trick's "require a ... Discipline", Ian Forestal's "any Discipline", Call the Great Beast's chosen Disciplines).
+     */
+    public enum Kind {
+        /** A vampire Discipline. */
+        DISCIPLINE,
+        /** An imbued virtue: "like Disciplines, but only one level" (VEKN appendix, Imbued rules). */
+        VIRTUE,
+        /**
+         * Maleficia and Striga: a requirement met through master trifles on an infernal vampire, one copy for the basic
+         * level and two for superior; the cards say "(not a Discipline)".
+         */
+        NOT_A_DISCIPLINE,
+        /** Flight: a trait (Rulebook p. 41), not a Discipline. */
+        TRAIT
+    }
+
+    public Kind kind() {
+        return switch (this) {
+            case DEFENSE, INNOCENCE, JUDGMENT, MARTYRDOM, REDEMPTION, VENGEANCE, VISION -> Kind.VIRTUE;
+            case MALEFICIA, STRIGA -> Kind.NOT_A_DISCIPLINE;
+            case FLIGHT -> Kind.TRAIT;
+            default -> Kind.DISCIPLINE;
+        };
+    }
+
     /** By abbreviation or any name, case-insensitive. */
     public static Optional<Discipline> find(String key) {
         return Optional.ofNullable(BY_KEY.get(key.trim().toLowerCase(Locale.ROOT)));

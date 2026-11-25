@@ -1,0 +1,9 @@
+card 101225 "Misdirection" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Lock a minion."""
+  }
+  target m: minion
+  effect { lock(m) }
+}

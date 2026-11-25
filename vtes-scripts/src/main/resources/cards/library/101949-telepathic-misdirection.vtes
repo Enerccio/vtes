@@ -1,0 +1,17 @@
+card 101949 "Telepathic Misdirection" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] Only usable if a minion is bleeding you, after blocks are declined. Lock this reacting vampire. Change the target of the bleed to another Methuselah other than the acting minion's controller (that Methuselah can attempt to block)."""
+  }
+  mode [aus] { effect { intercept(+1) } }
+  mode [AUS] {
+    when blocks_declined if action.kind == bleed and action.target == you
+    effect {
+      lock(this)
+      choose m: methuselah where m != you and m != action.acting.controller { change_target(action, m) }
+    }
+  }
+}

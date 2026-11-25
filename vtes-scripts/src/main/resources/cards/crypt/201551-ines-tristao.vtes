@@ -1,0 +1,14 @@
+// "Camarilla Prince of Rio de Janeiro.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201551 "Inês Tristão" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [aus] [dom] [pre] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Rio de Janeiro"
+    group: 6
+    text: """Camarilla Prince of Rio de Janeiro."""
+  }
+}

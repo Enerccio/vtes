@@ -1,0 +1,17 @@
+card 201547 "Flávio Gonçalves" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [aus] [CEL] [for] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "São Paulo"
+    group: 6
+    text: """Camarilla Prince of São Paulo: Once each combat, Flávio can strike: dodge."""
+  }
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+}

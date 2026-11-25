@@ -1,0 +1,14 @@
+// "Camarilla Prince of Cape Town.": no ability; sect, title, capacity and disciplines come from the CSV
+card 201561 "Mkhokheli" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [aus] [cel] [for] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Cape Town"
+    group: 6
+    text: """Camarilla Prince of Cape Town."""
+  }
+}

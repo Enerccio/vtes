@@ -1,0 +1,19 @@
+card 102113 "Vessel" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Trifle.
+Put this card on a vampire and you can burn a card named /Blood Doll/ (if any). During their unlock phase, this vampire's controller can move 1 blood from this vampire to their pool or from their pool to this vampire."""
+  }
+  tags trifle
+  target v: vampire
+  effect {
+    put_on(self, v)
+    may { choose d: card where d.name == "Blood Doll" { burn(d) } }
+  }
+  ability "move blood" {
+    when unlock_phase(bearer.controller)
+    by bearer.controller
+    effect { either { blood_to_pool(bearer, 1) } or { pool_to_blood(bearer, 1) } }
+  }
+}
