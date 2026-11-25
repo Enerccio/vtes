@@ -148,14 +148,15 @@ class NastyInteractionsTest {
 
     /** Mirror Walk is not replaced until the discard phase: hand size 6 until then (FAQ p. 50). */
     @Test
-    @Disabled("kernel: replacement obligations with release conditions, end_action, a blocked action's lock")
     void mirrorWalkDelaysReplacement() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Ayelech", 4);
+        s.ready("Anna", "Lauren", 4); // so the minion phase waits after the action
         s.ready("Bob", "Tamoszius", 4);
         s.hand("Anna", "Mirror Walk");
         s.library("Anna", "Bonding");
-        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks", "Anna: play Mirror Walk");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks", "Anna: play Mirror Walk [tha]");
+        assertEquals(29, s.pool("Bob"), "the block failed: stealth 1 against intercept 0");
         assertEquals(0, s.g.player(s.seat("Anna")).cards(Zone.HAND).size());
     }
 

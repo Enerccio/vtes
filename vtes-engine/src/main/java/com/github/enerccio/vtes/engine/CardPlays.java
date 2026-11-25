@@ -26,7 +26,7 @@ final class CardPlays {
      * action modifiers with the acting minion and the others reactions (p. 28).
      */
     enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER,
-        MASTER }
+        BLOCKED, BLOCKED_REACT, MASTER }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion) {
@@ -79,7 +79,7 @@ final class CardPlays {
                     type = CardType.REACTION;
                 }
             }
-            case ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH -> {
+            case ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, BLOCKED -> {
                 if (a == null || a.actingSeat != seat) {
                     return out;
                 }
@@ -93,7 +93,7 @@ final class CardPlays {
                 minions.add(a.blocker);
                 type = CardType.REACTION;
             }
-            case ANNOUNCED_REACT, REACT, REACT_DECLINED -> {
+            case ANNOUNCED_REACT, REACT, REACT_DECLINED, BLOCKED_REACT -> {
                 // reactions: other Methuselahs' ready unlocked minions (Rulebook p. 25)
                 if (a == null || a.actingSeat == seat) {
                     return out;
@@ -154,12 +154,14 @@ final class CardPlays {
             case ANNOUNCED, ANNOUNCED_REACT -> Set.of("action_announced");
             case POLLING -> Set.of("polling");
             case AFTER -> Set.of("after_resolution");
+            case BLOCKED, BLOCKED_REACT -> Set.of("blocked_before_resolution");
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
             case MASTER -> Set.of("master_phase");
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : List.of(Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.AFTER).contains(w)) {
+                : List.of(Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.AFTER, Window.BLOCKED,
+                Window.BLOCKED_REACT).contains(w)) {
             return false;
         }
         Map<String, Object> env = env(g, seat, p);
@@ -225,7 +227,7 @@ final class CardPlays {
                     try {
                         ActionPlay a = equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
-                        if (a != null) {
+                        if (a != null && g.mayTake(m, "card:" + program.id())) {
                             out.add(a);
                         }
                     } catch (Unsupported e) {
@@ -320,7 +322,8 @@ final class CardPlays {
 
     /** Throws {@link Unsupported} unless the kernel can run every part of the play. */
     static void checkRunnable(Ir.CardProgram program, Ir.Play play) {
-        if (play == null || !empty(play.terms()) || !empty(play.passes()) || play.replaceUntil() != null
+        if (play == null || !empty(play.terms()) || !empty(play.passes())
+                || play.replaceUntil() != null && (play.act() != null || !play.replaceUntil().timing().name().equals("discard_phase"))
                 || !play.limits().isEmpty() || program.traits().requirement() != null) {
             throw new Unsupported("not runnable yet");
         }

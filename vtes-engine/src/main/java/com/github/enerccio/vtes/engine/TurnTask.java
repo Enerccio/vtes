@@ -35,6 +35,7 @@ final class TurnTask extends Task {
             }
             case DISCARD -> {
                 ended = true;
+                g.release("discard_phase", g.turnPlayer);
                 g.push(new DiscardPhase());
             }
         }
@@ -50,6 +51,7 @@ final class TurnTask extends Task {
         g.turnPlayer = nextSeat;
         g.uses.removeIf(k -> k.startsWith("turn:" + g.turnNumber + ":"));
         g.turnNumber++;
+        g.lasting.removeIf(l -> !l.alive(g));
         g.log("turn " + g.turnNumber + ": " + g.seatName(nextSeat));
         next = Phase.UNLOCK;
         ended = false;

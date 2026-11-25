@@ -32,10 +32,10 @@ final class MinionPhase extends Task {
             int prey = g.prey(seat);
             for (int m : g.readyUnlocked(seat)) {
                 // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
-                if (prey >= 0 && g.card(m).bledTurn != g.turnNumber) {
+                if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && g.mayTake(m, "basic:bleed:" + prey)) {
                     options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
                 }
-                if (g.isVampire(m)) {
+                if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1")) {
                     options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
                 }
             }

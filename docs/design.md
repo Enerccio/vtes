@@ -117,8 +117,28 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   weapon's, the vampire's own (Flávio's dodge, once each combat). Prevention from cards in play (Kevlar Vest, with the
   damage's provenance: from a strike, which weapon). An `either` offers only the options usable now, so Resist Earth's
   Grasp is a maneuver in the range step and a press in the press step.
+- **Triggers and lasting effects** (`Game.Trigger`, `Game.LastingEffect`). An `on` inside an effect is a delayed trigger
+  that lives as long as the action it was made in; so far the kernel fires `blocked` and `blocked_before_resolution`.
+  A `lasting` block lives for its scope: `turn`, `action`, `combat`, or `first_round`. Before a combat starts, the last
+  two mean the action's resulting combat (Precognition), so they don't carry over to a later combat (LSJ 20010819-2). Its
+  modifiers are read like statics (`cannot_repeat_action`), and a `grant` in it is offered as an ability of whoever
+  granted it (Precognition's "prevent 1", `limit 1 per round`). The action is frozen into a lasting effect when it is
+  made, so "the same action" means that action, not whatever action is running later.
+- **A successful block** (Rulebook p. 26): the action card is burned, then the triggers fire, then the window before block
+  resolution runs under sequencing. Only cards with `when blocked_before_resolution` can be played in it: Change of
+  Target as an action modifier, others' reactions. Then the block resolves: the blocker locks and combat begins. If an
+  effect ends the action first (`end_action`: Mirror Walk [THA], Change of Target), neither happens (p. 26, FAQ p. 47).
+- **The same action** (p. 24): a minion takes an action with the same action card, or the same card in play, at most once
+  each turn, even if it unlocks. Basic actions may be repeated unless a `cannot_repeat_action` says otherwise, and then
+  only with the same target counts as the same action (Change of Target rulings, RTR 19950509). Actions provided by
+  different cards in play are different (LSJ 20080725). Each action records its identity (`ActionState.key`).
+- **Optional maneuvers for the resulting combat** (Spirit's Touch) wait on the action until its first combat, and are good
+  for the whole of that combat. **"Do not replace until your next discard phase"** (Mirror Walk) leaves the hand short
+  (FAQ p. 50); the card is replaced as that discard phase starts, before its discard phase action. That is the only
+  release point so far.
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots), blood
-  hunts, triggers and other lasting effects (`on`, `lasting`), additional strikes, retainers, the end of combat's
+  hunts, triggers of cards in play (`on` as a card member: Rötschreck), other trigger timings, `lasting next_unlock`,
+  other replacement delays, additional strikes, retainers, the end of combat's
   stages (below), wakes and locked reactions, out-of-turn masters, cancels, contests, the event pipeline's replacement
   stage.
 
@@ -1244,8 +1264,9 @@ Project:
 - Strictness: fully enforced, or a JOL-style table with the engine plus a judge.
 - Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and
   `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards, and abilities of
-  cards in play, political actions with referendums, and combat with the Milestone 1 combat cards (see Engine kernel).
-  Next for Milestone 1: triggers and lasting effects, wakes and locked reactions.
+  cards in play, political actions with referendums, combat with the Milestone 1 combat cards, and delayed triggers
+  and lasting effects around a block (see Engine kernel). Next for Milestone 1: wakes and locked reactions (On the Qui
+  Vive, Second Tradition).
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).

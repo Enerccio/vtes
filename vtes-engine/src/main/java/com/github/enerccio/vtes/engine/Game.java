@@ -6,6 +6,7 @@ import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,6 +53,85 @@ public final class Game {
     int nextCombatId;
     /** The bindings an {@link EffectTask} ended with, read by the task under it (the referendum's terms). */
     Map<String, Object> effectEnv = Map.of();
+    /** Delayed triggers ({@code on} inside an effect): alive while the action they were made in is (catalog: on). */
+    ArrayList<Trigger> triggers = new ArrayList<>();
+    /** Lasting effects ({@code lasting} blocks), each alive until its scope ends ({@link LastingEffect#alive}). */
+    ArrayList<LastingEffect> lasting = new ArrayList<>();
+    int nextLastingId;
+    /** Optional maneuvers granted for the resulting combat of an action (Spirit's Touch): {minion, count, action id}. */
+    ArrayList<int[]> pendingManeuvers = new ArrayList<>();
+
+    /** Replacements waiting ("do not replace until"): {@code seat} draws when {@code timing} of {@code whose} comes. */
+    ArrayList<Delayed> delayed = new ArrayList<>();
+
+    record Delayed(int seat, String timing, int whose) {
+    }
+
+    /**
+     * Draws the replacements released by the start of {@code whose}'s {@code timing}: before any other effect of that
+     * moment (docs/design.md, Replacement obligations).
+     */
+    void release(String timing, int whose) {
+        for (Delayed d : List.copyOf(delayed)) {
+            if (d.timing().equals(timing) && d.whose() == whose) {
+                delayed.remove(d);
+                draw(d.seat());
+                log(seatName(d.seat()) + " replaces a card");
+            }
+        }
+    }
+
+    /** A delayed trigger: when {@code timing} happens during action {@code action}, run {@code body} if the condition holds. */
+    record Trigger(String timing, Ir.Expr condition, Ir.Effect body, Map<String, Object> env, int seat, int source, int action) {
+    }
+
+    /**
+     * A lasting effect. Its body holds modifiers read like statics ({@code cannot_repeat_action}) or a {@code grant}ed
+     * ability. Scopes: {@code turn} (key: the turn number), {@code action} (the action id), {@code combat} and
+     * {@code first_round} (the combat id: the current combat, or the action's resulting combat while none has started).
+     */
+    record LastingEffect(int id, String scope, int key, int action, Ir.Effect body, Map<String, Object> env, int seat, int source) {
+        boolean alive(Game g) {
+            return switch (scope) {
+                case "turn" -> key == g.turnNumber;
+                case "action" -> g.action != null && g.action.id == key;
+                case "combat", "first_round" -> g.combat != null
+                        ? g.combat.id == key && (scope.equals("combat") || g.combat.round == 1)
+                        : g.nextCombatId == key && g.action != null && g.action.id == action;
+                default -> false;
+            };
+        }
+    }
+
+    /** The lasting effects alive now. */
+    List<LastingEffect> lastingAlive() {
+        List<LastingEffect> out = new ArrayList<>();
+        for (LastingEffect l : lasting) {
+            if (l.alive(this)) {
+                out.add(l);
+            }
+        }
+        return out;
+    }
+
+    /** Runs the delayed triggers of {@code timing} (pushed, so they run before the caller's next step). */
+    void fire(String timing, Map<String, Object> bindings) {
+        List<Trigger> due = new ArrayList<>();
+        for (Trigger t : triggers) {
+            if (t.timing().equals(timing) && action != null && t.action() == action.id) {
+                due.add(t);
+            }
+        }
+        // pushed in reverse, so they run in the order they were made
+        for (int i = due.size() - 1; i >= 0; i--) {
+            Trigger t = due.get(i);
+            Map<String, Object> env = new HashMap<>(t.env());
+            env.putAll(bindings);
+            if (t.condition() == null || Eval.bool(this, t.condition(), env)) {
+                push(new EffectTask(t.body(), env, t.seat(), t.source()));
+            }
+        }
+    }
 
     private Game(CardRegistry registry, long seed) {
         this.registry = registry;
@@ -124,6 +204,13 @@ public final class Game {
         g.effectEnv = effectEnv;
         g.combat = combat == null ? null : combat.copy();
         g.nextCombatId = nextCombatId;
+        g.triggers = new ArrayList<>(triggers);
+        g.delayed = new ArrayList<>(delayed);
+        g.lasting = new ArrayList<>(lasting);
+        g.nextLastingId = nextLastingId;
+        for (int[] m : pendingManeuvers) {
+            g.pendingManeuvers.add(m.clone());
+        }
         return g;
     }
 
@@ -554,6 +641,7 @@ public final class Game {
         c.locked = false;
         c.bledTurn = -1;
         c.politicalTurn = -1;
+        c.actedTurn = -1;
     }
 
     /**
@@ -620,6 +708,29 @@ public final class Game {
         move(iid, Zone.REMOVED, c.owner);
     }
 
+    /**
+     * Whether the minion may take this action now. A minion can't take an action with the same action card, or the
+     * same card in play, more than once each turn, even if it unlocks (Rulebook p. 24); basic actions may be repeated
+     * unless an effect says otherwise ("cannot perform the same action again this turn", Change of Target), and then
+     * only with the same target (Change of Target rulings, RTR 19950509).
+     */
+    boolean mayTake(int minion, String key) {
+        CardInstance c = card(minion);
+        if (!key.startsWith("basic:") && c.actedTurn == turnNumber && c.actedKeys.contains(key)) {
+            return false;
+        }
+        return !Statics.cannotRepeat(this, minion, key);
+    }
+
+    /** Records an action taken, for {@link #mayTake}. */
+    void taken(int minion, String key) {
+        CardInstance c = card(minion);
+        List<String> keys = new ArrayList<>(c.actedTurn == turnNumber ? c.actedKeys : List.of());
+        keys.add(key);
+        c.actedKeys = List.copyOf(keys);
+        c.actedTurn = turnNumber;
+    }
+
     ActionState startAction(int acting, String kind, int target) {
         action = new ActionState(nextActionId++, acting, controller(acting), kind, target);
         return action;
@@ -630,7 +741,10 @@ public final class Game {
         int id = action.id;
         modifiers.removeIf(m -> m.action() == id);
         uses.removeIf(k -> k.startsWith("action:" + id + ":"));
+        triggers.removeIf(t -> t.action() == id);
+        pendingManeuvers.removeIf(m -> m[2] == id);
         action = null;
         referendum = null;
+        lasting.removeIf(l -> !l.alive(this));
     }
 }

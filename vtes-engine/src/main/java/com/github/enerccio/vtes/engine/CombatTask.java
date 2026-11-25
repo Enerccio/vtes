@@ -69,6 +69,17 @@ final class CombatTask extends Task {
             started = true;
             g.combat = new CombatState(g.nextCombatId++, first, second);
             g.log("combat: " + g.name(first) + " and " + g.name(second));
+            // optional maneuvers granted for the action's resulting combat; not carried to a later combat (LSJ 20010819-2)
+            if (g.action != null) {
+                int id = g.action.id;
+                for (int[] pm : g.pendingManeuvers) {
+                    int side = g.combat.side(pm[0]);
+                    if (pm[2] == id && side >= 0) {
+                        g.combat.optionalManeuvers[side] += pm[1];
+                    }
+                }
+                g.pendingManeuvers.removeIf(pm -> pm[2] == id);
+            }
         }
         CombatState c = g.combat;
         if (state != State.END && (c.ended || !ready(g, first) || !ready(g, second))) {
@@ -272,6 +283,9 @@ final class CombatTask extends Task {
                     }
                 }
             }
+        }
+        if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] > 0) {
+            out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
         }
         if (c.step.equals("press") && c.optionalPresses[side] > 0 && Prims.pressUsable(g, side, false)) {
             out.add(Question.Option.of("optional_press", "use an optional press"));
@@ -629,6 +643,9 @@ final class CombatTask extends Task {
                         c.committed[turn] = "on:" + src + ":" + j;
                         g.log(g.name(m) + " uses " + g.name(src) + "'s maneuver");
                         g.push(new EffectTask(a.play().effect(), env, q.seat(), src));
+                    } else if (id.equals("optional_maneuver")) {
+                        c.optionalManeuvers[turn]--;
+                        Prims.maneuver(g, turn);
                     } else if (id.equals("optional_press")) {
                         c.optionalPresses[turn]--;
                         Prims.press(g, turn);

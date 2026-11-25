@@ -18,6 +18,13 @@ public final class ActionState {
     boolean bleedSuccessful;
     /** Set by a target change; the action goes back to state A with the block passes cleared (Rulebook p. 26). */
     boolean retargeted;
+    /** An effect ended the action (Change of Target, Mirror Walk): no resolution, no block consequences (p. 26). */
+    boolean ended;
+    /**
+     * What counts as "the same action" (Rulebook p. 24; Change of Target rulings): the action card or the card in play
+     * providing it, else the basic action with its target.
+     */
+    String key = "";
     /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
     Set<String> played = new HashSet<>();
 
@@ -36,6 +43,8 @@ public final class ActionState {
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;
         a.retargeted = retargeted;
+        a.ended = ended;
+        a.key = key;
         a.played = new HashSet<>(played);
         return a;
     }

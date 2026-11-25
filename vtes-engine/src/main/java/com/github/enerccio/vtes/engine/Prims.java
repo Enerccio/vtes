@@ -17,7 +17,13 @@ final class Prims {
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "damage", "steal_blood", "end_combat", "dodge", "hand_strike",
-            "maneuver", "press", "grant_optional_press", "prevent");
+            "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver");
+    /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
+    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action");
+    /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
+    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution");
+    /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
+    static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
@@ -54,12 +60,18 @@ final class Prims {
                     throw new Unsupported("let of a query");
                 }
             }
+            case Ir.Lasting l when l.scope().equals("referendum") -> check(l.body()); // applied as the terms are chosen
             case Ir.Lasting l -> {
-                // "in this referendum": the political action's referendum, applied as the terms are chosen
-                if (!l.scope().equals("referendum")) {
+                if (!LASTING.contains(l.scope())) {
                     throw new Unsupported("lasting " + l.scope());
                 }
-                check(l.body());
+                checkLasting(l.body());
+            }
+            case Ir.On o -> {
+                if (!TRIGGERS.contains(o.timing().timing().name())) {
+                    throw new Unsupported("on " + o.timing().timing().name());
+                }
+                check(o.body());
             }
             case Ir.Invoke inv -> {
                 String n = inv.primitive().name();
@@ -68,6 +80,28 @@ final class Prims {
                 }
             }
             default -> throw new Unsupported(e.getClass().getSimpleName());
+        }
+    }
+
+    /** A lasting body: modifiers read like statics, and granted abilities. */
+    private static void checkLasting(Ir.Effect e) {
+        switch (e) {
+            case null -> {
+            }
+            case Ir.Seq s -> s.steps().forEach(Prims::checkLasting);
+            case Ir.Together t -> t.parts().forEach(Prims::checkLasting);
+            case Ir.Grant gr -> {
+                if (gr.ability().play().act() != null) {
+                    throw new Unsupported("granted action");
+                }
+                Abilities.checkRunnable(gr.ability().play());
+            }
+            case Ir.Invoke inv -> {
+                if (!LASTING_MODIFIERS.contains(inv.primitive().name())) {
+                    throw new Unsupported("lasting " + inv.primitive().name());
+                }
+            }
+            default -> throw new Unsupported("lasting " + e.getClass().getSimpleName());
         }
     }
 
@@ -97,6 +131,10 @@ final class Prims {
                 case "bleed" -> new Shape(0, 0, true, false, false);
                 default -> new Shape(0, 0, false, true, false);
             };
+            // a trigger or lasting effect rides with the rest of the card ("as above, and if blocked ..."): it alone
+            // doesn't make stealth or intercept needed
+            case Ir.On o -> NOTHING;
+            case Ir.Lasting l -> NOTHING;
             default -> new Shape(0, 0, false, true, false);
         };
     }
@@ -162,6 +200,14 @@ final class Prims {
     static boolean optionUsable(Game g, Ir.Effect option, Map<String, Object> env) {
         return invokes(option, "maneuver").stream().allMatch(inv -> usable(g, inv, env))
                 && invokes(option, "press").stream().allMatch(inv -> usable(g, inv, env));
+    }
+
+    /** A maneuver: close to long range or back (p. 29). */
+    static void maneuver(Game g, int side) {
+        CombatState c = g.combat;
+        c.longRange = !c.longRange;
+        c.lastManeuver = side;
+        g.log(g.name(c.minions[side]) + " maneuvers to " + (c.longRange ? "long" : "close") + " range");
     }
 
     static boolean pressUsable(Game g, int side, boolean continueOnly) {
@@ -327,12 +373,22 @@ final class Prims {
             case "dodge" -> {
                 // resolved by the combat: the opposing strike's effects are not applied
             }
-            case "maneuver" -> {
+            case "maneuver" -> maneuver(g, g.combat.side(thisMinion(env)));
+            case "grant_optional_maneuver" -> {
+                int m = cardArg(g, a.get(0), env);
+                int n = intArg(g, a.get(1), env);
                 CombatState c = g.combat;
-                int side = c.side(thisMinion(env));
-                c.longRange = !c.longRange;
-                c.lastManeuver = side;
-                g.log(g.name(c.minions[side]) + " maneuvers to " + (c.longRange ? "long" : "close") + " range");
+                if (c != null && c.side(m) >= 0) {
+                    c.optionalManeuvers[c.side(m)] += n;
+                } else if (g.action != null) {
+                    g.pendingManeuvers.add(new int[]{m, n, g.action.id}); // for the resulting combat
+                }
+            }
+            case "end_action" -> {
+                if (g.action != null && !g.action.ended) {
+                    g.action.ended = true;
+                    g.log("the action ends");
+                }
             }
             case "press" -> press(g, g.combat.side(thisMinion(env)));
             case "grant_optional_press" -> {

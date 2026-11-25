@@ -106,7 +106,24 @@ final class EffectTask extends Task {
                         a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1)));
             }
             case Ir.Let l -> bind(l.name(), Eval.expr(g, l.value(), env));
-            case Ir.Lasting l -> prepend(List.of(new Run(l.body()))); // "in this referendum": applied now, ends with it
+            case Ir.Lasting l when l.scope().equals("referendum") ->
+                    prepend(List.of(new Run(l.body()))); // "in this referendum": applied now, ends with it
+            case Ir.Lasting l -> {
+                // the action is remembered as it is now, not read again later (cannot_repeat_action)
+                Map<String, Object> frozen = new HashMap<>(env);
+                if (g.action != null) {
+                    frozen.put("action", new Eval.ActionKey(g.action.key));
+                }
+                int key = switch (l.scope()) {
+                    case "turn" -> g.turnNumber;
+                    case "action" -> g.action.id;
+                    default -> g.combat != null ? g.combat.id : g.nextCombatId; // combat, first_round: the resulting one
+                };
+                g.lasting.add(new Game.LastingEffect(g.nextLastingId++, l.scope(), key, g.action == null ? -1 : g.action.id,
+                        l.body(), Map.copyOf(frozen), seat, source));
+            }
+            case Ir.On o -> g.triggers.add(new Game.Trigger(o.timing().timing().name(), o.condition(), o.body(), env, seat,
+                    source, g.action.id));
             case Ir.ForEach f -> {
                 List<Work> w = new ArrayList<>();
                 w.add(new BeginBatch());

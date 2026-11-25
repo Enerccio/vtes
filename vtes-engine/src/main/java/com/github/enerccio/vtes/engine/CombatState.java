@@ -21,6 +21,8 @@ public final class CombatState {
     boolean pressContinue;
     int lastPress = -1;
     int[] optionalPresses = new int[2];
+    /** Optional maneuvers for the whole combat (Spirit's Touch: "during the resulting combat"), by side. */
+    int[] optionalManeuvers = new int[2];
     /** The strike a side committed to by using a maneuver that comes with it (pp. 29-30), null if none. */
     String[] committed = new String[2];
     /** Damage waiting for damage resolution, by side. */
@@ -52,6 +54,7 @@ public final class CombatState {
         c.pressContinue = pressContinue;
         c.lastPress = lastPress;
         c.optionalPresses = optionalPresses.clone();
+        c.optionalManeuvers = optionalManeuvers.clone();
         c.committed = committed.clone();
         c.normal = normal.clone();
         c.aggravated = aggravated.clone();

@@ -24,7 +24,7 @@ final class AbilityTask extends Task {
     AbilityTask(Game g, int seat, Abilities.Use use) {
         this.seat = seat;
         this.use = use;
-        this.env = Map.copyOf(Abilities.env(g, use.card(), use.minion()));
+        this.env = Map.copyOf(Abilities.env(g, use));
     }
 
     private Ir.Play play(Game g) {

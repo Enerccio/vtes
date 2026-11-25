@@ -24,7 +24,10 @@ import java.util.Map;
  */
 final class ActionTask extends Task {
 
-    private enum State { TARGETS, ANNOUNCE, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, AFTER, BLOCKED, END }
+    private enum State {
+        TARGETS, ANNOUNCE, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, AFTER, BLOCKED_TRIGGERS, BLOCKED_WINDOW,
+        BLOCKED, END
+    }
 
     private final int acting;
     private final String kind;
@@ -88,6 +91,9 @@ final class ActionTask extends Task {
             impulse = 0;
             state = State.A_IMPULSE;
         }
+        if (a != null && a.ended && state != State.END) {
+            state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
+        }
         switch (state) {
             case TARGETS -> {
                 List<Ir.Target> ts = targets(g);
@@ -117,6 +123,8 @@ final class ActionTask extends Task {
                     at = ((Eval.Meth) env.get(play(g).act().at().name())).seat();
                 }
                 a = g.startAction(acting, kind, at);
+                a.key = ability ? "ability:" + card + ":" + mode : card >= 0 ? "card:" + g.card(card).cardId : "basic:" + kind + ":" + at;
+                g.taken(acting, a.key);
                 g.lock(acting);
                 if (kind.equals("bleed")) {
                     g.card(acting).bledTurn = g.turnNumber;
@@ -155,7 +163,16 @@ final class ActionTask extends Task {
                 }
                 return AGAIN;
             }
-            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER -> {
+            case BLOCKED_TRIGGERS -> {
+                // "if this action is blocked" (Mirror Walk) and "if they block" (Spirit's Touch), before block resolution
+                state = State.BLOCKED_WINDOW;
+                impulse = 0;
+                Map<String, Object> b = Map.of("blocker", new Eval.CardRef(a.blocker), "action", new Eval.ActionRef());
+                g.fire("blocked_before_resolution", b);
+                g.fire("blocked", b);
+                return AGAIN;
+            }
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW -> {
                 // cards and effects used "as the action is announced" come before the others (Rulebook p. 24)
                 List<Integer> order = order(g, a);
                 while (impulse < order.size()) {
@@ -164,6 +181,7 @@ final class ActionTask extends Task {
                         case ANNOUNCED -> impulse == 0 ? CardPlays.Window.ANNOUNCED : CardPlays.Window.ANNOUNCED_REACT;
                         case A_IMPULSE -> impulse == 0 ? CardPlays.Window.ACTING : CardPlays.Window.REACT;
                         case AFTER -> CardPlays.Window.AFTER;
+                        case BLOCKED_WINDOW -> impulse == 0 ? CardPlays.Window.BLOCKED : CardPlays.Window.BLOCKED_REACT;
                         default -> impulse == 0 ? CardPlays.Window.BLOCKS_DECLINED : CardPlays.Window.REACT_DECLINED;
                     };
                     List<Question.Option> options = options(g, seat, w);
@@ -171,6 +189,7 @@ final class ActionTask extends Task {
                         options.add(Question.Option.pass("pass"));
                         String kindName = state == State.ANNOUNCED ? "action.announced"
                                 : state == State.AFTER ? "action.after"
+                                : state == State.BLOCKED_WINDOW ? "action.blocked"
                                 : impulse == 0 ? "action.modifiers" : "action.reactions";
                         return ask(new Question(seat, kindName, "Play cards during the action", options, false));
                     }
@@ -181,6 +200,7 @@ final class ActionTask extends Task {
                     case ANNOUNCED -> State.A_IMPULSE;
                     case A_IMPULSE -> State.A_BLOCKERS;
                     case AFTER -> State.END;
+                    case BLOCKED_WINDOW -> State.BLOCKED;
                     default -> State.RESOLVE;
                 };
                 return AGAIN;
@@ -228,10 +248,8 @@ final class ActionTask extends Task {
                 return AGAIN;
             }
             case BLOCKED -> {
+                // the block resolves: the blocker locks and enters combat, both at once (p. 26)
                 state = State.END;
-                if (card >= 0 && !ability) {
-                    g.burn(card); // a blocked action's card is burned (p. 26)
-                }
                 g.lock(a.blocker);
                 g.push(new CombatTask(acting, a.blocker));
                 return AGAIN;
@@ -260,7 +278,7 @@ final class ActionTask extends Task {
             case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
-            case MASTER -> null;
+            case MASTER, BLOCKED, BLOCKED_REACT -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -303,7 +321,7 @@ final class ActionTask extends Task {
             return;
         }
         switch (state) {
-            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER -> impulse++;
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW -> impulse++;
             case A_BLOCKERS -> {
                 if (chosen.pass()) {
                     passed = append(passed, q.seat());
@@ -323,7 +341,10 @@ final class ActionTask extends Task {
         if (blocked) {
             a.blocked = true;
             g.log(g.name(acting) + " is blocked by " + g.name(a.blocker));
-            state = State.BLOCKED;
+            if (card >= 0 && !ability) {
+                g.burn(card); // a blocked action's card is burned (p. 26)
+            }
+            state = State.BLOCKED_TRIGGERS;
         } else {
             g.log(g.name(a.blocker) + " fails to block");
             a.blocker = -1;

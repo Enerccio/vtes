@@ -24,6 +24,9 @@ public final class CardInstance {
     int bledTurn = -1;
     /** The turn it last took a political action: one each turn (Rulebook p. 22). */
     int politicalTurn = -1;
+    /** The actions taken this turn ({@link ActionState#key}), and the turn they belong to (Rulebook p. 24). */
+    List<String> actedKeys = List.of();
+    int actedTurn = -1;
     ArrayList<Integer> attached = new ArrayList<>();
     /** The mode it was played in, and its play's bindings (targets): its statics read them (Toreador Grand Ball). */
     int mode;
@@ -44,6 +47,8 @@ public final class CardInstance {
         c.counters = counters;
         c.bledTurn = bledTurn;
         c.politicalTurn = politicalTurn;
+        c.actedKeys = actedKeys;
+        c.actedTurn = actedTurn;
         c.attached = new ArrayList<>(attached);
         c.mode = mode;
         c.bindings = bindings;

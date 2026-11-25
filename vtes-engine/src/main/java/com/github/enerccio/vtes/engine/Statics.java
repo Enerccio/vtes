@@ -36,6 +36,14 @@ final class Statics {
                 }
             }
         }
+        // lasting effects hold modifiers too, with the bindings they were made with
+        for (Game.LastingEffect l : g.lastingAlive()) {
+            try {
+                walk(g, l.body(), l.env(), out);
+            } catch (Unsupported e) {
+                // not applied yet
+            }
+        }
         return out;
     }
 
@@ -86,6 +94,8 @@ final class Statics {
                     case "cannot_be_blocked" -> out.add(new Effect("cannot_be_blocked", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1, a.get(1) == null ? null : (String) Eval.expr(g, a.get(1), env),
                             a.get(2) == null ? null : (String) Eval.expr(g, a.get(2), env)));
+                    case "cannot_repeat_action" -> out.add(new Effect("cannot_repeat_action", Prims.cardArg(g, a.get(0), env),
+                            0, ((Eval.ActionKey) Eval.expr(g, a.get(1), env)).key(), -1, -1));
                     case "cost_change" -> out.add(new Effect("cost_change", -1, Prims.intArg(g, a.get(1), env),
                             (String) Eval.expr(g, a.get(0), env),
                             a.get(2) == null ? -1 : Prims.seatArg(g, a.get(2), env),
@@ -116,6 +126,12 @@ final class Statics {
 
     static boolean doesNotUnlock(Game g, int minion) {
         return all(g).stream().anyMatch(e -> e.primitive().equals("does_not_unlock") && e.minion() == minion);
+    }
+
+    /** A lasting "cannot perform the same action again" on the minion (Change of Target). */
+    static boolean cannotRepeat(Game g, int minion, String key) {
+        return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_repeat_action") && e.minion() == minion
+                && e.cardName().equals(key));
     }
 
     /** Whether {@code blocker} cannot block {@code minion}'s action of this kind (except: that kind can; by: only those). */

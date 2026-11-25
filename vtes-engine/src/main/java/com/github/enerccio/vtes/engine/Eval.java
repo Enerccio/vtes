@@ -25,6 +25,10 @@ final class Eval {
     record ActionRef() {
     }
 
+    /** An action as a lasting effect remembers it ("cannot perform the same action again"): its identity, see ActionState#key. */
+    record ActionKey(String key) {
+    }
+
     /** Damage waiting for damage resolution in combat, on the minion of that side. */
     record DamageRef(int side) {
     }

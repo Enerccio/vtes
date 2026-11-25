@@ -73,7 +73,14 @@ final class PlayTask extends Task {
                 int pool = CardPlays.poolCost(program) + Statics.costChange(g, program.name(), seat, targets);
                 g.card(play.card()).mode = play.mode();
                 g.move(play.card(), Zone.SET_ASIDE, seat);
-                g.draw(seat);
+                if (p.replaceUntil() == null) {
+                    g.draw(seat);
+                } else {
+                    // "do not replace until your next discard phase": the hand is short until then (p. 16)
+                    Ir.TimingUse u = p.replaceUntil();
+                    int whose = u.args().isEmpty() || u.args().getFirst() == null ? seat : Prims.seatArg(g, u.args().getFirst(), env);
+                    g.delayed.add(new Game.Delayed(seat, u.timing().name(), whose));
+                }
                 state = State.EFFECT;
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("$limited", CardPlays.limited(program, mode(g)));

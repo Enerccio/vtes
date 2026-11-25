@@ -35,8 +35,60 @@ final class Abilities {
     private Abilities() {
     }
 
+    /** The index of an ability granted by a lasting effect ({@code grant}): GRANT + the lasting effect's id. */
+    static final int GRANT = 1_000_000;
+
     static Ir.Ability ability(Game g, int card, int index) {
+        if (index >= GRANT) {
+            return grants(lastingOf(g, index).body()).getFirst();
+        }
         return mode(g, card).abilities().get(index);
+    }
+
+    private static Game.LastingEffect lastingOf(Game g, int index) {
+        for (Game.LastingEffect l : g.lasting) {
+            if (l.id() == index - GRANT) {
+                return l;
+            }
+        }
+        throw new IllegalStateException("no lasting effect " + (index - GRANT));
+    }
+
+    /** The abilities a lasting body grants. */
+    private static List<Ir.Ability> grants(Ir.Effect e) {
+        List<Ir.Ability> out = new ArrayList<>();
+        switch (e) {
+            case Ir.Grant gr -> out.add(gr.ability());
+            case Ir.Seq s -> s.steps().forEach(x -> out.addAll(grants(x)));
+            case Ir.Together t -> t.parts().forEach(x -> out.addAll(grants(x)));
+            case null, default -> {
+            }
+        }
+        return out;
+    }
+
+    /** The bindings of a use: a granted ability's are those of the effect that granted it. */
+    static Map<String, Object> env(Game g, Use u) {
+        if (u.index() < GRANT) {
+            return env(g, u.card(), u.minion());
+        }
+        Map<String, Object> env = new HashMap<>(lastingOf(g, u.index()).env());
+        env.remove("action");
+        current(g, env);
+        return env;
+    }
+
+    /** The action, referendum and damage in progress. */
+    private static void current(Game g, Map<String, Object> env) {
+        if (g.action != null) {
+            env.put("action", new Eval.ActionRef());
+        }
+        if (g.referendum != null) {
+            env.put("referendum", new Eval.ReferendumRef());
+        }
+        if (g.combat != null && g.combat.preventing >= 0) {
+            env.put("damage", new Eval.DamageRef(g.combat.preventing));
+        }
     }
 
     private static Ir.ModeProgram mode(Game g, int card) {
@@ -75,21 +127,16 @@ final class Abilities {
         } else if (g.isMinion(card)) {
             env.put("this", new Eval.CardRef(card));
         }
-        if (g.action != null) {
-            env.put("action", new Eval.ActionRef());
-        }
-        if (g.referendum != null) {
-            env.put("referendum", new Eval.ReferendumRef());
-        }
-        if (g.combat != null && g.combat.preventing >= 0) {
-            env.put("damage", new Eval.DamageRef(g.combat.preventing));
-        }
+        current(g, env);
         return env;
     }
 
-    /** Who may use it: {@code by}, else the card's controller. */
-    static int user(Game g, Ir.Ability a, Map<String, Object> env, int card) {
-        return a.by() == null ? g.controller(card) : Prims.seatArg(g, a.by(), env);
+    /** Who may use it: {@code by}, else the card's controller (for a granted ability, who granted it). */
+    static int user(Game g, Ir.Ability a, Map<String, Object> env, int card, int index) {
+        if (a.by() != null) {
+            return Prims.seatArg(g, a.by(), env);
+        }
+        return index >= GRANT ? lastingOf(g, index).seat() : g.controller(card);
     }
 
     static List<Question.Option> options(Game g, List<Use> uses) {
@@ -125,6 +172,18 @@ final class Abilities {
                 }
             }
         }
+        for (Game.LastingEffect l : g.lastingAlive()) {
+            if (!grants(l.body()).isEmpty()) {
+                Ir.Ability a = grants(l.body()).getFirst();
+                try {
+                    if (usable(g, seat, w, l.source(), GRANT + l.id(), a)) {
+                        out.add(new Use(l.source(), GRANT + l.id(), -1));
+                    }
+                } catch (Unsupported e) {
+                    // not offered
+                }
+            }
+        }
         return out;
     }
 
@@ -134,8 +193,8 @@ final class Abilities {
             return false;
         }
         checkRunnable(play);
-        Map<String, Object> env = env(g, card, -1);
-        if (user(g, a, env, card) != seat || !inWindow(g, w, play.when(), env)) {
+        Map<String, Object> env = env(g, new Use(card, index, -1));
+        if (user(g, a, env, card, index) != seat || !inWindow(g, w, play.when(), env)) {
             return false;
         }
         Object bearer = env.get("bearer");
@@ -198,7 +257,7 @@ final class Abilities {
             throw new Unsupported("not runnable yet");
         }
         for (Ir.Limit l : play.limits()) {
-            if (!List.of("turn", "action", "combat", "game").contains(l.scope())) {
+            if (!List.of("turn", "action", "combat", "round", "game").contains(l.scope())) {
                 throw new Unsupported("limit per " + l.scope());
             }
         }
@@ -233,7 +292,8 @@ final class Abilities {
                         env.remove("action");
                         env.put("you", new Eval.Meth(seat));
                         // "any minion can ...": the ability belongs to whoever acts, unless it names who may use it
-                        if (a.by() != null && Prims.seatArg(g, a.by(), env) != seat
+                        if (!g.mayTake(m, "ability:" + card + ":" + i)
+                                || a.by() != null && Prims.seatArg(g, a.by(), env) != seat
                                 || play.condition() != null && !Eval.bool(g, play.condition(), env)
                                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                                 || !payable(g, play.cost(), env)
@@ -342,6 +402,12 @@ final class Abilities {
                     throw new Unsupported("limit per combat outside combat");
                 }
                 yield "combat:" + g.combat.id;
+            }
+            case "round" -> {
+                if (g.combat == null) {
+                    throw new Unsupported("limit per round outside combat");
+                }
+                yield "combat:" + g.combat.id + ":round:" + g.combat.round;
             }
             case "game" -> "game";
             default -> throw new Unsupported("limit per " + l.scope());
