@@ -115,7 +115,8 @@ class IrShapeTest {
         Ir.Ability maneuver = card(100001).modes().getFirst().strikes().getFirst().abilities().getFirst();
         assertEquals(new Ir.Limit(1, "combat", "card", null), maneuver.play().limits().getFirst());
         Ir.Ability hunting = card(101821).modes().getFirst().abilities().getFirst();
-        assertEquals(new Ir.Limit(1, "turn", "minion", "hunting_ground"), hunting.play().limits().getFirst());
+        assertEquals(List.of(new Ir.Limit(1, "turn", "card", null), new Ir.Limit(1, "turn", "minion", "hunting_ground")),
+                hunting.play().limits());
         Ir.Ability burnBall = card(101989).modes().getFirst().abilities().getFirst();
         assertNotNull(burnBall.play().act());
         assertTrue(burnBall.play().act().directed());

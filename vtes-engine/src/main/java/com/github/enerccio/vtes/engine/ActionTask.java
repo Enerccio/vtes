@@ -24,14 +24,17 @@ import java.util.Map;
  */
 final class ActionTask extends Task {
 
-    private enum State { TARGETS, ANNOUNCE, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, BLOCKED, END }
+    private enum State { TARGETS, ANNOUNCE, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, BLOCKED, END }
 
     private final int acting;
     private final String kind;
     private final int target;
-    /** The action card, -1 for a basic action. */
+    /** The action card, -1 for a basic action; for an ability that is an action, the card in play that has it. */
     private final int card;
+    /** The action card's mode, or the ability's index. */
     private final int mode;
+    /** An ability of a card in play (Pentex(TM) Subversion's burn action), not an action card. */
+    private final boolean ability;
     private State state;
     private Map<String, Object> env = Map.of();
     private int targetIndex;
@@ -46,16 +49,21 @@ final class ActionTask extends Task {
     }
 
     ActionTask(int acting, String kind, int target, int card, int mode) {
+        this(acting, kind, target, card, mode, false);
+    }
+
+    ActionTask(int acting, String kind, int target, int card, int mode, boolean ability) {
         this.acting = acting;
         this.kind = kind;
         this.target = target;
         this.card = card;
         this.mode = mode;
+        this.ability = ability;
         this.state = card >= 0 ? State.TARGETS : State.ANNOUNCE;
     }
 
     private Ir.Play play(Game g) {
-        return g.program(card).modes().get(mode).play();
+        return ability ? Abilities.ability(g, card, mode).play() : g.program(card).modes().get(mode).play();
     }
 
     /** The action card's targets, plus "directed at m" (Kindred Spirits). */
@@ -113,8 +121,19 @@ final class ActionTask extends Task {
                 if (kind.equals("bleed")) {
                     g.card(acting).bledTurn = g.turnNumber;
                 }
-                state = State.A_IMPULSE;
-                if (card >= 0) {
+                state = State.ANNOUNCED;
+                if (ability) {
+                    g.log(g.name(acting) + " takes an action: " + kind + " " + g.name(card) + (at >= 0 ? " (" + g.seatName(at) + ")" : ""));
+                    if (env.isEmpty()) {
+                        env = Map.copyOf(baseEnv(g));
+                    }
+                    Map<String, Object> e = new HashMap<>(env);
+                    e.put("action", new Eval.ActionRef());
+                    env = Map.copyOf(e);
+                    if (!CardPlays.empty(play(g).act().modifiers())) {
+                        g.push(new EffectTask(play(g).act().modifiers(), env, seat, card));
+                    }
+                } else if (card >= 0) {
                     // played face up and set aside until the action resolves (p. 25); hidden targets stay unnamed
                     g.log(g.name(acting) + " takes an action with " + g.name(card) + (at >= 0 ? " at " + g.seatName(at) : ""));
                     g.move(card, Zone.SET_ASIDE, seat);
@@ -134,24 +153,31 @@ final class ActionTask extends Task {
                 }
                 return AGAIN;
             }
-            case A_IMPULSE, C_IMPULSE -> {
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE -> {
+                // cards and effects used "as the action is announced" come before the others (Rulebook p. 24)
                 List<Integer> order = order(g, a);
                 while (impulse < order.size()) {
                     int seat = order.get(impulse);
-                    CardPlays.Window w = impulse == 0
-                            ? (state == State.A_IMPULSE ? CardPlays.Window.ACTING : CardPlays.Window.BLOCKS_DECLINED)
-                            : (state == State.A_IMPULSE ? CardPlays.Window.REACT : CardPlays.Window.REACT_DECLINED);
-                    List<CardPlays.Play> plays = CardPlays.legal(g, seat, w);
-                    if (!plays.isEmpty()) {
-                        List<Question.Option> options = new ArrayList<>(CardPlays.options(g, plays));
+                    CardPlays.Window w = switch (state) {
+                        case ANNOUNCED -> impulse == 0 ? CardPlays.Window.ANNOUNCED : CardPlays.Window.ANNOUNCED_REACT;
+                        case A_IMPULSE -> impulse == 0 ? CardPlays.Window.ACTING : CardPlays.Window.REACT;
+                        default -> impulse == 0 ? CardPlays.Window.BLOCKS_DECLINED : CardPlays.Window.REACT_DECLINED;
+                    };
+                    List<Question.Option> options = options(g, seat, w);
+                    if (!options.isEmpty()) {
                         options.add(Question.Option.pass("pass"));
-                        String kindName = impulse == 0 ? "action.modifiers" : "action.reactions";
+                        String kindName = state == State.ANNOUNCED ? "action.announced"
+                                : impulse == 0 ? "action.modifiers" : "action.reactions";
                         return ask(new Question(seat, kindName, "Play cards during the action", options, false));
                     }
                     impulse++;
                 }
                 impulse = 0;
-                state = state == State.A_IMPULSE ? State.A_BLOCKERS : State.RESOLVE;
+                state = switch (state) {
+                    case ANNOUNCED -> State.A_IMPULSE;
+                    case A_IMPULSE -> State.A_BLOCKERS;
+                    default -> State.RESOLVE;
+                };
                 return AGAIN;
             }
             case A_BLOCKERS -> {
@@ -161,7 +187,7 @@ final class ActionTask extends Task {
                     }
                     List<Question.Option> options = new ArrayList<>();
                     for (int b : g.readyUnlocked(m)) {
-                        if (!Statics.cannotBlock(g, b)) {
+                        if (!Statics.cannotBlock(g, b) && !Statics.cannotBeBlocked(g, acting, kind, b)) {
                             options.add(Question.Option.of("block:" + b, g.name(b) + " blocks"));
                         }
                     }
@@ -179,13 +205,12 @@ final class ActionTask extends Task {
             case B -> {
                 boolean wouldBlock = g.intercept(a.blocker) >= g.stealth(acting);
                 int seat = wouldBlock ? a.actingSeat : g.controller(a.blocker);
-                List<CardPlays.Play> plays = CardPlays.legal(g, seat,
+                List<Question.Option> options = options(g, seat,
                         wouldBlock ? CardPlays.Window.STEALTH : CardPlays.Window.INTERCEPT);
-                if (plays.isEmpty()) {
+                if (options.isEmpty()) {
                     resolveBlock(g, a, wouldBlock);
                     return AGAIN;
                 }
-                List<Question.Option> options = new ArrayList<>(CardPlays.options(g, plays));
                 options.add(Question.Option.pass("pass"));
                 String prompt = g.name(a.blocker) + " blocks " + g.name(acting) + ": stealth " + g.stealth(acting)
                         + ", intercept " + g.intercept(a.blocker);
@@ -198,7 +223,7 @@ final class ActionTask extends Task {
             }
             case BLOCKED -> {
                 state = State.END;
-                if (card >= 0) {
+                if (card >= 0 && !ability) {
                     g.burn(card); // a blocked action's card is burned (p. 26)
                 }
                 g.lock(a.blocker);
@@ -206,7 +231,7 @@ final class ActionTask extends Task {
                 return AGAIN;
             }
             case END -> {
-                if (card >= 0 && g.card(card).zone == Zone.SET_ASIDE) {
+                if (card >= 0 && !ability && g.card(card).zone == Zone.SET_ASIDE) {
                     g.move(card, Zone.ASH_HEAP, g.card(card).owner);
                 }
                 g.endAction();
@@ -216,7 +241,32 @@ final class ActionTask extends Task {
         throw new IllegalStateException(state.toString());
     }
 
+    /** The cards and abilities {@code seat} may use in window {@code w}. */
+    private static List<Question.Option> options(Game g, int seat, CardPlays.Window w) {
+        List<Question.Option> out = new ArrayList<>(CardPlays.options(g, CardPlays.legal(g, seat, w)));
+        Abilities.Window aw = switch (w) {
+            case ANNOUNCED, ANNOUNCED_REACT -> Abilities.Window.ANNOUNCED;
+            case ACTING -> Abilities.Window.ACTING;
+            case BLOCKS_DECLINED -> Abilities.Window.BLOCKS_DECLINED;
+            case STEALTH -> Abilities.Window.STEALTH;
+            case INTERCEPT -> Abilities.Window.INTERCEPT;
+            case REACT -> Abilities.Window.REACT;
+            case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
+            case MASTER -> null;
+        };
+        if (aw != null) {
+            out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
+        }
+        return out;
+    }
+
     private Map<String, Object> baseEnv(Game g) {
+        if (ability) {
+            Map<String, Object> e = Abilities.env(g, card, acting);
+            e.remove("action");
+            e.put("you", new Eval.Meth(g.controller(acting)));
+            return e;
+        }
         Map<String, Object> e = new HashMap<>();
         e.put("this", new Eval.CardRef(acting));
         e.put("you", new Eval.Meth(g.controller(acting)));
@@ -239,8 +289,13 @@ final class ActionTask extends Task {
             g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
             return;
         }
+        if (chosen.id().startsWith("use:")) {
+            impulse = 0; // so does an effect used
+            g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+            return;
+        }
         switch (state) {
-            case A_IMPULSE, C_IMPULSE -> impulse++;
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE -> impulse++;
             case A_BLOCKERS -> {
                 if (chosen.pass()) {
                     passed = append(passed, q.seat());
@@ -308,7 +363,7 @@ final class ActionTask extends Task {
     private void resolve(Game g, ActionState a) {
         a.resolved = true;
         int seat = a.actingSeat;
-        if (card >= 0) {
+        if (card >= 0 && !ability) {
             // the action's cost is paid when it succeeds (p. 25)
             Ir.CardProgram program = g.program(card);
             CardInstance m = g.card(acting);
@@ -338,7 +393,14 @@ final class ActionTask extends Task {
             }
             default -> g.log(g.name(acting) + "'s action succeeds");
         }
-        if (card >= 0 && !g.over && !CardRegistry.is(g.program(card), CardType.EQUIPMENT)) {
+        if (ability && !g.over) {
+            // the ability's cost, paid when the action succeeds (p. 25), then its effect
+            Ir.Play p = play(g);
+            g.push(new EffectTask(p.effect(), env, seat, card));
+            if (!CardPlays.empty(p.cost())) {
+                g.push(new EffectTask(p.cost(), env, seat, card, true));
+            }
+        } else if (card >= 0 && !g.over && !CardRegistry.is(g.program(card), CardType.EQUIPMENT)) {
             Ir.Play p = play(g);
             if (p != null && !CardPlays.empty(p.effect())) {
                 g.push(new EffectTask(p.effect(), env, seat, card));

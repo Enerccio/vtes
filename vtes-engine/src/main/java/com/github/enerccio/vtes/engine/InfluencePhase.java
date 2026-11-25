@@ -44,6 +44,7 @@ final class InfluencePhase extends Task {
         if (p.transfers >= 4 && p.pool >= 1 && !p.zone(Zone.CRYPT).isEmpty()) {
             options.add(Question.Option.of("crypt", "move a crypt card to your uncontrolled region"));
         }
+        options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         if (options.isEmpty()) {
             return DONE;
         }
@@ -68,6 +69,7 @@ final class InfluencePhase extends Task {
         String[] parts = chosen.id().split(":");
         switch (parts[0]) {
             case "pass" -> finished = true;
+            case "use" -> g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
             case "transfer" -> {
                 int v = Integer.parseInt(parts[1]);
                 p.transfers -= 1;

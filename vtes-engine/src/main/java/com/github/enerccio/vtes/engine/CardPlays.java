@@ -20,9 +20,10 @@ final class CardPlays {
     /**
      * Where the play happens (Rulebook pp. 25-26). ACTING / BLOCKS_DECLINED: the acting Methuselah's action modifiers in
      * state A / C; STEALTH: theirs during a block attempt; INTERCEPT: the blocker's reactions during a block attempt;
-     * REACT / REACT_DECLINED: other Methuselahs' reactions in state A / C; MASTER: a master phase action.
+     * REACT / REACT_DECLINED: other Methuselahs' reactions in state A / C; MASTER: a master phase action; ANNOUNCED /
+     * ANNOUNCED_REACT: cards played "as the action is announced", before any other (p. 24).
      */
-    enum Window { ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, MASTER }
+    enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, MASTER }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion) {
@@ -62,7 +63,7 @@ final class CardPlays {
         List<Integer> minions = new ArrayList<>();
         CardType type;
         switch (w) {
-            case ACTING, BLOCKS_DECLINED, STEALTH -> {
+            case ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH -> {
                 if (a == null || a.actingSeat != seat) {
                     return out;
                 }
@@ -76,7 +77,7 @@ final class CardPlays {
                 minions.add(a.blocker);
                 type = CardType.REACTION;
             }
-            case REACT, REACT_DECLINED -> {
+            case ANNOUNCED_REACT, REACT, REACT_DECLINED -> {
                 // reactions: other Methuselahs' ready unlocked minions (Rulebook p. 25)
                 if (a == null || a.actingSeat == seat) {
                     return out;
@@ -134,11 +135,13 @@ final class CardPlays {
             return false;
         }
         Set<String> windows = switch (w) {
+            case ANNOUNCED, ANNOUNCED_REACT -> Set.of("action_announced");
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
             case MASTER -> Set.of("master_phase");
             default -> Set.of("during_action");
         };
-        if (play.when() != null && !windows.contains(play.when().timing().name())) {
+        if (play.when() != null ? !windows.contains(play.when().timing().name())
+                : w == Window.ANNOUNCED || w == Window.ANNOUNCED_REACT) {
             return false;
         }
         Map<String, Object> env = env(g, seat, p);

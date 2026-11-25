@@ -24,14 +24,16 @@ final class MasterPhase extends Task {
             started = true;
             actions = 1;
         }
-        if (finished || actions <= 0) {
+        if (finished) {
             return DONE;
         }
-        List<CardPlays.Play> plays = CardPlays.legal(g, seat, CardPlays.Window.MASTER);
-        if (plays.isEmpty()) {
-            return DONE;
-        }
+        // abilities of cards in play used during the master phase (Chantry) take no master phase action
+        List<CardPlays.Play> plays = actions > 0 ? CardPlays.legal(g, seat, CardPlays.Window.MASTER) : List.of();
         List<Question.Option> options = new ArrayList<>(CardPlays.options(g, plays));
+        options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
+        if (options.isEmpty()) {
+            return DONE;
+        }
         options.add(Question.Option.pass("end the master phase"));
         return ask(new Question(seat, "master", "Master phase: " + actions + " master phase action(s)", options, true));
     }
@@ -40,6 +42,10 @@ final class MasterPhase extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         if (chosen.pass()) {
             finished = true;
+            return;
+        }
+        if (chosen.id().startsWith("use:")) {
+            g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
             return;
         }
         CardPlays.Play p = CardPlays.Play.parse(chosen.id());

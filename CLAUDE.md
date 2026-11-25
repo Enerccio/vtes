@@ -3,7 +3,7 @@
 A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggle** (V5 rules).
 Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`) are built; the
 engine kernel (`vtes-engine`) runs the base turn, actions and blocks with sequencing, reactions and target changes, action,
-equipment and master cards from scripts, a default combat and ousting, with scenario tests; bots and app are not started. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
+equipment and master cards from scripts, abilities of cards in play, a default combat and ousting, with scenario tests; bots and app are not started. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
 built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
 The language is documented in `docs/dsl.md`.
 
@@ -62,7 +62,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 mvn install                                   # everything, with tests
 mvn test -pl vtes-dsl -am                     # the language
 mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
-mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, NastyInteractionsTest), full games
+mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, NastyInteractionsTest), full games
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`

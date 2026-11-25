@@ -94,7 +94,7 @@ class BaseRulesTest {
         Scenario declined = Scenario.table("Anna", "Bob").edge("Anna");
         declined.turn("Anna", Phase.UNLOCK).run();
         assertEquals(30, declined.pool("Anna"));
-        assertEquals(1, declined.asked("Anna", "unlock.edge").size());
+        assertEquals(1, declined.asked("Anna", "unlock").size());
     }
 
     /** Rulebook p. 17: the unlock phase unlocks all your cards. */

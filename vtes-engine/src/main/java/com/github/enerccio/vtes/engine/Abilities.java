@@ -1,0 +1,355 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+/**
+ * Abilities of cards in play ({@code ability} blocks): which ones a Methuselah may use now. An ability is used in its
+ * {@code when} window (a phase, as an action is announced, during an action), or is an action of its own
+ * ({@code act}). Its costs must be payable ("Lock X to do Y" needs X unlocked, Rulebook p. 16), its limits not used
+ * up, and its targets must exist. "During X, do Y" allows one Y per X with that card (p. 16): scripts write it as a
+ * {@code limit}.
+ */
+final class Abilities {
+
+    /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
+    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED }
+
+    /** @param minion the acting minion of an ability that is an action, else -1 */
+    record Use(int card, int index, int minion) {
+        String id() {
+            return "use:" + card + ":" + index + ":" + minion;
+        }
+
+        static Use parse(String id) {
+            String[] p = id.split(":");
+            return new Use(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
+        }
+    }
+
+    private Abilities() {
+    }
+
+    static Ir.Ability ability(Game g, int card, int index) {
+        return mode(g, card).abilities().get(index);
+    }
+
+    private static Ir.ModeProgram mode(Game g, int card) {
+        Ir.CardProgram program = g.program(card);
+        return program.modes().get(Math.min(g.card(card).mode, program.modes().size() - 1));
+    }
+
+    /** Every card in play, and the cards on them. */
+    static List<Integer> inPlay(Game g) {
+        List<Integer> out = new ArrayList<>();
+        for (PlayerState p : g.players) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+                for (int iid : p.zone(z)) {
+                    out.add(iid);
+                    for (int on : g.card(iid).attached) {
+                        out.add(on);
+                        out.addAll(g.card(on).attached);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** you (the card's controller), self, bearer, this (the minion using it), action, and the card's play bindings. */
+    static Map<String, Object> env(Game g, int card, int minion) {
+        CardInstance c = g.card(card);
+        Map<String, Object> env = new HashMap<>(c.bindings);
+        env.put("you", new Eval.Meth(g.controller(card)));
+        env.put("self", new Eval.CardRef(card));
+        if (c.zone == Zone.ON_CARD) {
+            env.put("bearer", new Eval.CardRef(c.host));
+        }
+        if (minion >= 0) {
+            env.put("this", new Eval.CardRef(minion));
+        } else if (g.isMinion(card)) {
+            env.put("this", new Eval.CardRef(card));
+        }
+        if (g.action != null) {
+            env.put("action", new Eval.ActionRef());
+        }
+        return env;
+    }
+
+    /** Who may use it: {@code by}, else the card's controller. */
+    static int user(Game g, Ir.Ability a, Map<String, Object> env, int card) {
+        return a.by() == null ? g.controller(card) : Prims.seatArg(g, a.by(), env);
+    }
+
+    static List<Question.Option> options(Game g, List<Use> uses) {
+        List<Question.Option> out = new ArrayList<>();
+        for (Use u : uses) {
+            out.add(Question.Option.of(u.id(), label(g, u)));
+        }
+        return out;
+    }
+
+    static String label(Game g, Use u) {
+        Ir.Ability a = ability(g, u.card, u.index);
+        return "use " + g.name(u.card) + (a.label() == null ? "" : " \"" + a.label() + "\"");
+    }
+
+    /** The abilities (not actions) {@code seat} may use now. */
+    static List<Use> legal(Game g, int seat, Window w) {
+        List<Use> out = new ArrayList<>();
+        for (int card : inPlay(g)) {
+            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            if (program == null || program.modes().isEmpty()) {
+                continue;
+            }
+            List<Ir.Ability> abilities = mode(g, card).abilities();
+            for (int i = 0; i < abilities.size(); i++) {
+                Ir.Ability a = abilities.get(i);
+                try {
+                    if (a.play().act() == null && usable(g, seat, w, card, i, a)) {
+                        out.add(new Use(card, i, -1));
+                    }
+                } catch (Unsupported e) {
+                    // the kernel cannot run it yet: not offered
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean usable(Game g, int seat, Window w, int card, int index, Ir.Ability a) {
+        Ir.Play play = a.play();
+        if (play.when() == null) {
+            return false;
+        }
+        checkRunnable(play);
+        Map<String, Object> env = env(g, card, -1);
+        if (user(g, a, env, card) != seat || !inWindow(g, w, play.when(), env)) {
+            return false;
+        }
+        Object bearer = env.get("bearer");
+        int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
+        if (w != Window.PHASE && w != Window.ANNOUNCED && !actionMinionOk(g, seat, w, minion)) {
+            return false;
+        }
+        if (play.condition() != null && !Eval.bool(g, play.condition(), env)
+                || play.requires() != null && !Eval.bool(g, play.requires(), env)
+                || !payable(g, play.cost(), env)
+                || !exists(g, play.targets(), 0, env, e -> limitsOk(g, play.limits(), e, card, index, seat))) {
+            return false;
+        }
+        Prims.Shape shape = Prims.shape(g, play.effect(), env);
+        return switch (w) {
+            case PHASE, ANNOUNCED -> true;
+            case STEALTH -> shape.stealth() > 0;
+            case INTERCEPT -> shape.intercept() > 0;
+            default -> shape.bleed() || shape.other() || shape.evenIfNotNeeded();
+        };
+    }
+
+    /** An ability of a card on a minion, used during an action, is that minion's: acting, blocking, or reacting. */
+    private static boolean actionMinionOk(Game g, int seat, Window w, int minion) {
+        ActionState act = g.action;
+        if (act == null || minion < 0) {
+            return false;
+        }
+        return switch (w) {
+            case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat && minion == act.acting;
+            case INTERCEPT -> minion == act.blocker;
+            case REACT, REACT_DECLINED -> act.actingSeat != seat && g.readyUnlocked(seat).contains(minion);
+            default -> false;
+        };
+    }
+
+    private static boolean inWindow(Game g, Window w, Ir.TimingUse when, Map<String, Object> env) {
+        String t = when.timing().name();
+        return switch (w) {
+            case PHASE -> {
+                if (!t.equals(g.phase.name().toLowerCase(java.util.Locale.ROOT) + "_phase")) {
+                    yield false;
+                }
+                Ir.Expr player = when.args().isEmpty() ? null : when.args().getFirst();
+                int whose = player == null ? ((Eval.Meth) env.get("you")).seat() : Prims.seatArg(g, player, env);
+                yield whose == g.turnPlayer;
+            }
+            case ANNOUNCED -> t.equals("action_announced");
+            case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
+            default -> t.equals("during_action");
+        };
+    }
+
+    static void checkRunnable(Ir.Play play) {
+        if (!CardPlays.empty(play.terms()) || !CardPlays.empty(play.passes()) || play.replaceUntil() != null) {
+            throw new Unsupported("not runnable yet");
+        }
+        for (Ir.Limit l : play.limits()) {
+            if (!List.of("turn", "action", "game").contains(l.scope())) {
+                throw new Unsupported("limit per " + l.scope());
+            }
+        }
+        Prims.check(play.cost());
+        Prims.check(play.effect());
+        if (play.act() != null) {
+            Prims.check(play.act().modifiers());
+        }
+    }
+
+    // ---- actions ------------------------------------------------------------------------------------------------
+
+    /** Abilities that are actions (Pentex's "burn this card as a (D) action"), for the minions given. */
+    static List<CardPlays.ActionPlay> actions(Game g, int seat, List<Integer> minions) {
+        List<CardPlays.ActionPlay> out = new ArrayList<>();
+        for (int card : inPlay(g)) {
+            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            if (program == null || program.modes().isEmpty()) {
+                continue;
+            }
+            List<Ir.Ability> abilities = mode(g, card).abilities();
+            for (int i = 0; i < abilities.size(); i++) {
+                Ir.Ability a = abilities.get(i);
+                Ir.Play play = a.play();
+                if (play.act() == null) {
+                    continue;
+                }
+                for (int m : minions) {
+                    try {
+                        checkRunnable(play);
+                        Map<String, Object> env = env(g, card, m);
+                        env.remove("action");
+                        env.put("you", new Eval.Meth(seat));
+                        // "any minion can ...": the ability belongs to whoever acts, unless it names who may use it
+                        if (a.by() != null && Prims.seatArg(g, a.by(), env) != seat
+                                || play.condition() != null && !Eval.bool(g, play.condition(), env)
+                                || play.requires() != null && !Eval.bool(g, play.requires(), env)
+                                || !payable(g, play.cost(), env)
+                                || !exists(g, play.targets(), 0, env, e -> limitsOk(g, play.limits(), e, card, -1, seat))) {
+                            continue;
+                        }
+                        // an action directed at a card is directed at its controller; at your own card, it is
+                        // blocked as an undirected one, by your prey and predator (Rulebook p. 24)
+                        int target = -1;
+                        if (play.act().directed()) {
+                            int owner = g.controller(card);
+                            target = owner == seat ? -1 : owner;
+                        }
+                        String kind = play.act().kind();
+                        out.add(new CardPlays.ActionPlay(card, i, m, kind, target,
+                                g.name(m) + " " + kind + "s " + g.name(card)));
+                    } catch (Unsupported e) {
+                        // not offered
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    static String actionId(CardPlays.ActionPlay a) {
+        return "useact:" + a.card() + ":" + a.mode() + ":" + a.minion();
+    }
+
+    // ---- costs and limits ---------------------------------------------------------------------------------------
+
+    /** Whether a cost can be paid: "Lock X to do Y" needs X unlocked (p. 16); pool, blood and transfers must be there. */
+    static boolean payable(Game g, Ir.Effect e, Map<String, Object> env) {
+        return switch (e) {
+            case null -> true;
+            case Ir.Seq s -> s.steps().stream().allMatch(x -> payable(g, x, env));
+            case Ir.Together t -> t.parts().stream().allMatch(x -> payable(g, x, env));
+            case Ir.Either x -> x.options().stream().anyMatch(o -> payable(g, o, env));
+            case Ir.If i -> payable(g, Eval.bool(g, i.condition(), env) ? i.then() : i.otherwise(), env);
+            case Ir.Choose c -> Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env).stream().anyMatch(o -> {
+                Map<String, Object> e2 = new HashMap<>(env);
+                e2.put(c.name(), o);
+                return payable(g, c.body(), e2);
+            });
+            case Ir.Invoke inv -> {
+                List<Ir.Expr> a = inv.args();
+                yield switch (inv.primitive().name()) {
+                    case "lock" -> !g.card(Prims.cardArg(g, a.get(0), env)).locked;
+                    case "burn_pool" -> g.player(Prims.seatArg(g, a.get(0), env)).pool >= Prims.intArg(g, a.get(1), env);
+                    case "burn_blood" -> g.card(Prims.cardArg(g, a.get(0), env)).counters >= Prims.intArg(g, a.get(1), env);
+                    case "spend_transfers" -> g.player(((Eval.Meth) env.get("you")).seat()).transfers >= Prims.intArg(g, a.get(0), env);
+                    default -> true;
+                };
+            }
+            default -> true;
+        };
+    }
+
+    /** Whether the targets can be chosen so that {@code leaf} holds (a later target's {@code where} may name an earlier one). */
+    static boolean exists(Game g, List<Ir.Target> targets, int index, Map<String, Object> env, Predicate<Map<String, Object>> leaf) {
+        if (index == targets.size()) {
+            return leaf.test(env);
+        }
+        Ir.Target t = targets.get(index);
+        for (Object o : Choices.candidates(g, t.name(), t.type(), t.zone(), t.where(), env)) {
+            Map<String, Object> e = new HashMap<>(env);
+            e.put(t.name(), o);
+            if (exists(g, targets, index + 1, e, leaf)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean limitsOk(Game g, List<Ir.Limit> limits, Map<String, Object> env, int card, int index, int user) {
+        for (Ir.Limit l : limits) {
+            String key = key(g, l, env, card, index, user);
+            if (g.uses.stream().filter(key::equals).count() >= l.count()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static void recordUse(Game g, List<Ir.Limit> limits, Map<String, Object> env, int card, int index, int user) {
+        for (Ir.Limit l : limits) {
+            g.uses.add(key(g, l, env, card, index, user));
+        }
+    }
+
+    /**
+     * One use of a limit: its scope instance (this turn, this action), its subject (the card, the minion, the
+     * player) and what it counts (this ability, or every card with the shared tag: "only one hunting ground").
+     */
+    private static String key(Game g, Ir.Limit l, Map<String, Object> env, int card, int index, int user) {
+        String scope = switch (l.scope()) {
+            case "turn" -> "turn:" + g.turnNumber;
+            case "action" -> {
+                if (g.action == null) {
+                    throw new Unsupported("limit per action outside an action");
+                }
+                yield "action:" + g.action.id;
+            }
+            case "game" -> "game";
+            default -> throw new Unsupported("limit per " + l.scope());
+        };
+        String subject = switch (l.subject() == null ? "card" : l.subject()) {
+            case "minion" -> "minion:" + minionOf(g, env);
+            case "player" -> "player:" + user;
+            default -> "card:" + card;
+        };
+        String what = l.sharedTag() != null ? "tag:" + l.sharedTag() : "ability:" + card + ":" + index;
+        return scope + ":" + subject + ":" + what;
+    }
+
+    /** The minion a "per minion" limit counts: the one using it, else the minion it targets. */
+    private static int minionOf(Game g, Map<String, Object> env) {
+        if (env.get("this") instanceof Eval.CardRef c) {
+            return c.iid();
+        }
+        for (Map.Entry<String, Object> e : new java.util.TreeMap<>(env).entrySet()) {
+            if (e.getValue() instanceof Eval.CardRef c && g.isMinion(c.iid())
+                    && !List.of("self", "bearer").contains(e.getKey())) {
+                return c.iid();
+            }
+        }
+        throw new Unsupported("limit per minion without a minion");
+    }
+}

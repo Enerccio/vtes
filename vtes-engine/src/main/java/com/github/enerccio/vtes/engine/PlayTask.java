@@ -82,7 +82,7 @@ final class PlayTask extends Task {
                     g.burnPool(seat, pool);
                 }
                 if (!CardPlays.empty(p.cost())) {
-                    g.push(new EffectTask(p.cost(), env, seat, play.card()));
+                    g.push(new EffectTask(p.cost(), env, seat, play.card(), true));
                 }
                 return AGAIN;
             }

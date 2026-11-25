@@ -15,7 +15,8 @@ final class Prims {
 
     static final Set<String> EFFECTS = Set.of("lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
-            "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target");
+            "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
+            "move_counters", "spend_transfers");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
@@ -169,6 +170,21 @@ final class Prims {
                 if (pool > 0) {
                     g.burnPool(g.controller(minion), pool);
                 }
+            }
+            case "move_blood_to_card" -> {
+                CardInstance from = g.card(cardArg(g, a.get(0), env));
+                int amount = Math.min(from.counters, intArg(g, a.get(2), env));
+                from.counters -= amount;
+                g.card(cardArg(g, a.get(1), env)).counters += amount;
+            }
+            case "move_counters" -> {
+                CardInstance from = g.card(cardArg(g, a.get(0), env));
+                g.card(cardArg(g, a.get(1), env)).counters += from.counters;
+                from.counters = 0;
+            }
+            case "spend_transfers" -> {
+                PlayerState p = g.player(you);
+                p.transfers -= Math.min(p.transfers, intArg(g, a.get(0), env));
             }
             case "change_target" -> {
                 ActionState action = g.action;

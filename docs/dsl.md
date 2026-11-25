@@ -87,7 +87,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `act <kind> directed\|undirected [at <name>: methuselah [where <bool>]] [{ modifiers }]` | Using it is an action of that kind; the block holds the action's own modifiers (`+1 stealth action`). Kinds: `bleed hunt political equip recruit employ burn other`. `at` chooses the target Methuselah of a directed action as it is announced, when it is not the default (a bleed's default is your prey): Kindred Spirits is `act bleed directed at m: methuselah where m != you`. |
 | `terms { … }` / `passes { … }` | Political action: choosing the terms (after the action succeeds), and what a passed referendum does. `passes` sees the names `terms` bound. |
 | `replace until <event>` | Delayed replacement draw. Must agree with "Do not replace until" in the text. |
-| `limit N per <scope> [per <subject>] [shared <tag>]` | Scopes `action combat round turn game unlock_cycle`; subject `card` (default) `minion player`; `shared hunting_ground`: one limit across all cards with that tag. |
+| `limit N per <scope> [per <subject>] [shared <tag>]` | Scopes `action combat round turn game unlock_cycle`; subject `card` (default) `minion player` (the minion using it, else the minion it targets); `shared hunting_ground`: one limit across all cards with that tag. Several limits all apply. "During X, do Y" allows one Y per X with the card (Rulebook p. 16): write `limit 1 per turn`. |
 | `holding_limit N [tag <tag>]` | A minion can have only N of this card (or of cards with the tag). |
 | `static [during <timing>] [if <bool>] { modifiers }` | Continuous, while the card is in play; recomputed on every read. |
 | `on <event> [if <bool>] { … }` | Trigger while the card is in play. |

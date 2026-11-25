@@ -42,6 +42,9 @@ final class MinionPhase extends Task {
             for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, g.readyUnlocked(seat))) {
                 options.add(Question.Option.of(a.id(), a.label()));
             }
+            for (CardPlays.ActionPlay a : Abilities.actions(g, seat, g.readyUnlocked(seat))) {
+                options.add(Question.Option.of(Abilities.actionId(a), a.label()));
+            }
             if (options.isEmpty()) {
                 return DONE;
             }
@@ -64,6 +67,15 @@ final class MinionPhase extends Task {
             CardPlays.ActionPlay a = CardPlays.actions(g, q.seat(), List.of(minion)).stream()
                     .filter(x -> x.card() == card && x.mode() == mode).findFirst().orElseThrow();
             g.push(new ActionTask(minion, a.kind(), a.target(), card, mode));
+            return;
+        }
+        if (parts[0].equals("useact")) {
+            int card = Integer.parseInt(parts[1]);
+            int index = Integer.parseInt(parts[2]);
+            int minion = Integer.parseInt(parts[3]);
+            CardPlays.ActionPlay a = Abilities.actions(g, q.seat(), List.of(minion)).stream()
+                    .filter(x -> x.card() == card && x.mode() == index).findFirst().orElseThrow();
+            g.push(new ActionTask(minion, a.kind(), a.target(), card, index, true));
             return;
         }
         int minion = Integer.parseInt(parts[1]);

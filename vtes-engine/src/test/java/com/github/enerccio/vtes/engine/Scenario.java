@@ -65,6 +65,13 @@ final class Scenario {
         return g.newCard(REGISTRY.byName(card).id(), seat(player), zone);
     }
 
+    /** A card the player put on {@code host} (equipment, a master card played on a minion). */
+    int on(String player, String card, int host) {
+        int iid = card(player, card, Zone.SET_ASIDE);
+        g.putOn(iid, host);
+        return iid;
+    }
+
     int ready(String player, String card, int blood) {
         int iid = card(player, card, Zone.READY);
         g.card(iid).counters = blood;

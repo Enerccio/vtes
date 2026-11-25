@@ -10,6 +10,8 @@ During your unlock phase, a ready vampire you control can gain 1 blood. A vampir
   ability {
     when unlock_phase(you)
     target v: vampire where v.ready and v.controller == you
+    // "During X, do Y": one vampire each unlock phase with this card (Rulebook p. 16)
+    limit 1 per turn
     limit 1 per turn per minion shared hunting_ground
     effect { gain_blood(v, 1) }
   }

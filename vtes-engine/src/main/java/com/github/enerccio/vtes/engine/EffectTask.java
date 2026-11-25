@@ -32,6 +32,8 @@ final class EffectTask extends Task {
 
     private final int seat;
     private final int source;
+    /** Running a cost: only the payable options of an {@code either} or {@code choose} are offered. */
+    private final boolean cost;
     private List<Work> work;
     private Map<String, Object> env;
     /** The decision asked, while waiting for its answer. */
@@ -39,8 +41,13 @@ final class EffectTask extends Task {
 
     /** @param env binds you, self, this and the play's targets */
     EffectTask(Ir.Effect effect, Map<String, Object> env, int seat, int source) {
+        this(effect, env, seat, source, false);
+    }
+
+    EffectTask(Ir.Effect effect, Map<String, Object> env, int seat, int source, boolean cost) {
         this.seat = seat;
         this.source = source;
+        this.cost = cost;
         this.work = List.of(new Run(effect));
         this.env = Map.copyOf(env);
     }
@@ -93,7 +100,14 @@ final class EffectTask extends Task {
                 prepend(w);
             }
             case Ir.Choose c -> {
-                List<Object> found = Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env);
+                List<Object> found = new ArrayList<>(Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env));
+                if (cost) {
+                    found.removeIf(o -> {
+                        Map<String, Object> e2 = new HashMap<>(env);
+                        e2.put(c.name(), o);
+                        return !Abilities.payable(g, c.body(), e2);
+                    });
+                }
                 if (found.isEmpty()) {
                     return null; // nothing to choose: the rest of the sentence does nothing
                 }
@@ -113,6 +127,9 @@ final class EffectTask extends Task {
             case Ir.Either x -> {
                 List<Question.Option> options = new ArrayList<>();
                 for (int i = 0; i < x.options().size(); i++) {
+                    if (cost && !Abilities.payable(g, x.options().get(i), env)) {
+                        continue;
+                    }
                     options.add(Question.Option.of("option:" + i, describe(x.options().get(i))));
                 }
                 asking = e;

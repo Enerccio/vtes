@@ -43,6 +43,8 @@ public final class Game {
     int batch;
     /** Stop after this turn number, 0 for no limit (scenarios and simulations bound a game). */
     int turnLimit;
+    /** Uses of limited abilities ("limit 1 per turn"), one key per use; keys of a past turn or action are dropped. */
+    ArrayList<String> uses = new ArrayList<>();
 
     private Game(CardRegistry registry, long seed) {
         this.registry = registry;
@@ -110,6 +112,7 @@ public final class Game {
         g.over = over;
         g.turnLimit = turnLimit;
         g.batch = batch;
+        g.uses = new ArrayList<>(uses);
         return g;
     }
 
@@ -266,7 +269,12 @@ public final class Game {
      * area the card is in.
      */
     public int controller(int iid) {
-        return areaSeat(card(iid));
+        CardInstance c = card(iid);
+        // a master card in play is controlled by the Methuselah who played it, even on another's card (Rulebook p. 9)
+        if (c.zone == Zone.ON_CARD && registry.find(c.cardId).map(p -> CardRegistry.is(p, CardType.MASTER)).orElse(false)) {
+            return c.zoneSeat;
+        }
+        return areaSeat(c);
     }
 
     public List<Integer> alive() {
@@ -581,6 +589,7 @@ public final class Game {
     void endAction() {
         int id = action.id;
         modifiers.removeIf(m -> m.action() == id);
+        uses.removeIf(k -> k.startsWith("action:" + id + ":"));
         action = null;
     }
 }

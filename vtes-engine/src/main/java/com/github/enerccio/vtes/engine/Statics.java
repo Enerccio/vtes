@@ -9,13 +9,16 @@ import java.util.Map;
 
 /**
  * Continuous effects of cards in play ({@code static} blocks), read whenever a value is read, never written into the
- * state (docs/design.md, Event pipeline). So far: stealth, intercept and bleed on a minion, cannot_block, and
- * cost_change. Other statics are not applied yet; their cards still play.
+ * state (docs/design.md, Event pipeline). So far: stealth, intercept and bleed on a minion, cannot_block,
+ * cannot_be_blocked, does_not_unlock and cost_change. Other statics are not applied yet; their cards still play.
  */
 final class Statics {
 
     /** One static contribution, already evaluated. */
-    record Effect(String primitive, int minion, int amount, String cardName, int player, int target) {
+    record Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by) {
+        Effect(String primitive, int minion, int amount, String cardName, int player, int target) {
+            this(primitive, minion, amount, cardName, player, target, null, null);
+        }
     }
 
     private Statics() {
@@ -76,7 +79,11 @@ final class Statics {
                 switch (inv.primitive().name()) {
                     case "stealth", "intercept", "bleed" -> out.add(new Effect(inv.primitive().name(),
                             a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
-                    case "cannot_block" -> out.add(new Effect("cannot_block", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "cannot_block", "does_not_unlock" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "cannot_be_blocked" -> out.add(new Effect("cannot_be_blocked", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1, a.get(1) == null ? null : (String) Eval.expr(g, a.get(1), env),
+                            a.get(2) == null ? null : (String) Eval.expr(g, a.get(2), env)));
                     case "cost_change" -> out.add(new Effect("cost_change", -1, Prims.intArg(g, a.get(1), env),
                             (String) Eval.expr(g, a.get(0), env),
                             a.get(2) == null ? -1 : Prims.seatArg(g, a.get(2), env),
@@ -103,6 +110,17 @@ final class Statics {
 
     static boolean cannotBlock(Game g, int minion) {
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_block") && e.minion() == minion);
+    }
+
+    static boolean doesNotUnlock(Game g, int minion) {
+        return all(g).stream().anyMatch(e -> e.primitive().equals("does_not_unlock") && e.minion() == minion);
+    }
+
+    /** Whether {@code blocker} cannot block {@code minion}'s action of this kind (except: that kind can; by: only those). */
+    static boolean cannotBeBlocked(Game g, int minion, String kind, int blocker) {
+        return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_be_blocked") && e.minion() == minion
+                && (e.except() == null || !e.except().equals(kind))
+                && (e.by() == null || e.by().equals("vampires") == g.isVampire(blocker)));
     }
 
     /** Extra pool to play a card named {@code name} for {@code player}, on any of {@code targets}. */

@@ -77,10 +77,26 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   target changes (Deflection, Telepathic Misdirection) send the action back to state A with the block passes cleared
   (p. 26). Action cards (cost paid on success, burned if blocked, effect after the bleed) and equipping from hand. Master
   cards as master phase actions, with the trifle bonus (p. 9); a master card with nothing left to do but stay (a location,
-  abilities or statics) stays in play. Statics of cards in play: stealth, intercept, bleed, cannot block, cost changes.
-- Not yet: abilities of cards in play, other statics (does not unlock, titles, cannot be blocked), triggers and lasting
-  effects (`on`, `lasting`), political actions, combat cards (combat is the default: one round of hand strikes), wakes and
-  locked reactions, out-of-turn masters, cancels, contests, the event pipeline's replacement stage.
+  abilities or statics) stays in play. Statics of cards in play: stealth, intercept, bleed, cannot block, cannot be
+  blocked (with `except` and `by`), does not unlock, cost changes.
+- **Abilities of cards in play** (`Abilities`, `AbilityTask`): offered to the card's controller (or `by`) in their `when`
+  window: the turn player's unlock, master and influence phases (taking no master phase action), "as the action is
+  announced", and during an action for the bearer as the acting minion, blocker or reacting minion (stealth and intercept
+  only when needed, as for cards). "As the action is announced" is a round of sequencing of its own, before the modifiers
+  and reactions of state A (Rulebook p. 24). A cost must be payable to offer the ability ("Lock X to do Y" needs X
+  unlocked, p. 16; pool, blood, transfers), and while paying it only the payable `either` options and `choose` candidates
+  are offered. Limits are counted per turn, action or game, per card, minion or player, or shared by a tag ("only one
+  hunting ground each turn"); "During X, do Y" allows one Y per X with that card (p. 16, Vessel is its example), so scripts
+  write it as `limit 1 per turn` (the hunting grounds, Vessel). Wider View's "You can use 1 transfer to ..." is not that
+  template and may be repeated while transfers last.
+- **Abilities that are actions** (`act` in an ability: burn Pentex(TM) Subversion, Toreador Grand Ball, Wasserschloss) are
+  offered to every ready unlocked minion of the turn player, `requires` deciding who may not (Pentex's bearer). Directed at
+  the card's controller; at your own card the action is blocked like an undirected one, by prey and predator (p. 24). The
+  ability's cost is paid when the action succeeds (p. 25), and a blocked one burns nothing.
+- A master card in play is controlled by the Methuselah who played it, even on another Methuselah's minion (p. 9).
+- Not yet: abilities in other windows (polling, damage prevention, combat), other statics (titles, votes), triggers and
+  lasting effects (`on`, `lasting`), political actions, combat cards (combat is the default: one round of hand strikes),
+  wakes and locked reactions, out-of-turn masters, cancels, contests, the event pipeline's replacement stage.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -1148,8 +1164,9 @@ Project:
 - Online multiplayer vs local play against bots only.
 - Strictness: fully enforced, or a JOL-style table with the engine plus a judge.
 - Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and
-  `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards (see Engine kernel).
-  Next for Milestone 1: abilities of cards in play, politics, combat cards, triggers and lasting effects, wakes.
+  `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards, and abilities of
+  cards in play (see Engine kernel).
+  Next for Milestone 1: politics, combat cards, triggers and lasting effects, wakes.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).

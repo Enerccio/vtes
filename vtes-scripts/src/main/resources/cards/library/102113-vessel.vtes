@@ -14,6 +14,8 @@ Put this card on a vampire and you can burn a card named /Blood Doll/ (if any). 
   ability "move blood" {
     when unlock_phase(bearer.controller)
     by bearer.controller
+    // "During X, do Y": once each unlock phase (Rulebook p. 16, Vessel is its example)
+    limit 1 per turn
     effect { either { blood_to_pool(bearer, 1) } or { pool_to_blood(bearer, 1) } }
   }
 }
