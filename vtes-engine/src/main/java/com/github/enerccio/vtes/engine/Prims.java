@@ -112,6 +112,14 @@ final class Prims {
             return new Shape(stealth + o.stealth, intercept + o.intercept, bleed || o.bleed, other || o.other,
                     evenIfNotNeeded || o.evenIfNotNeeded);
         }
+
+        /**
+         * Playable when no stealth or intercept is needed: it does something else and adds neither, or it says "even if
+         * not needed" (ENGINE-CONV-018).
+         */
+        boolean anyTime() {
+            return evenIfNotNeeded || (bleed || other) && stealth <= 0 && intercept <= 0;
+        }
     }
 
     static final Shape NOTHING = new Shape(0, 0, false, false, false);
@@ -353,12 +361,18 @@ final class Prims {
                 int to = cardArg(g, a.get(1), env);
                 CardInstance f = g.card(from);
                 int amount = Math.min(f.counters, intArg(g, a.get(2), env));
-                f.counters -= amount;
-                g.gainBlood(to, amount);
                 g.log(g.name(to) + " steals " + amount + " from " + g.name(from));
-                if (!g.isVampire(from) && f.counters <= 0 && f.zone == Zone.READY) {
-                    g.log(g.name(from) + " is burned");
-                    g.burn(from);
+                CombatState c = g.combat;
+                if (c != null && c.stolen != null && c.side(from) >= 0 && c.side(to) >= 0) {
+                    c.stolen[c.side(from)] -= amount; // moved with the other strike's steal (CombatTask STOLEN)
+                    c.stolen[c.side(to)] += amount;
+                } else {
+                    f.counters -= amount;
+                    g.gainBlood(to, amount);
+                    if (!g.isVampire(from) && f.counters <= 0 && f.zone == Zone.READY) {
+                        g.log(g.name(from) + " is burned");
+                        g.burn(from);
+                    }
                 }
             }
             case "end_combat" -> {

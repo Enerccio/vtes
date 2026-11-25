@@ -192,8 +192,8 @@ class BaseRulesTest {
 
     /**
      * Rulebook p. 20 and p. 25: an action modifier adds to the bleed, and the same minion cannot play the same card
-     * twice in one action. Bonding [DOM] is +1 stealth and +1 bleed: playable for the bleed with no block in progress
-     * (ENGINE-CONV-018).
+     * twice in one action. Bonding [DOM] is +1 stealth and +1 bleed: not usable when the stealth isn't needed
+     * (TOM 19951109, ENGINE-CONV-018), so with no block only [dom] is offered.
      */
     @Test
     void bleedModifiers() {
@@ -201,8 +201,8 @@ class BaseRulesTest {
         s.ready("Anna", "Ayelech", 3);
         s.hand("Anna", "Bonding", "Bonding");
         s.turn("Anna", Phase.MINION).answer("Anna: Ayelech bleeds Bob");
-        assertEquals(List.of("play Bonding [dom] with Ayelech", "play Bonding [DOM] with Ayelech", "pass"), s.labels());
-        s.run("Anna: play Bonding [DOM]");
+        assertEquals(List.of("play Bonding [dom] with Ayelech", "pass"), s.labels());
+        s.run("Anna: play Bonding [dom]");
         // the second Bonding stayed in hand: never offered again in this action
         assertEquals(1, s.asked("Anna", "action.modifiers").size());
         assertEquals("Bonding", s.g.name(s.g.player(s.seat("Anna")).cards(Zone.HAND).getFirst()));

@@ -214,7 +214,7 @@ final class Abilities {
             case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
-            default -> shape.bleed() || shape.other() || shape.evenIfNotNeeded();
+            default -> shape.anyTime();
         };
     }
 

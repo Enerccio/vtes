@@ -94,6 +94,11 @@ final class ActionTask extends Task {
             g.log(g.name(a.blocker) + " attempts to block");
             state = State.B;
         }
+        if (a != null && !a.ended && (g.over || g.players.get(a.actingSeat).ousted)) {
+            // the acting Methuselah is ousted (their minion removed with their cards, p. 37): nothing more of the
+            // action happens, so no "after resolution" cards (Voter Captivation, RTR 19951110)
+            a.ended = true;
+        }
         if (a != null && a.ended && state != State.END) {
             state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
         }

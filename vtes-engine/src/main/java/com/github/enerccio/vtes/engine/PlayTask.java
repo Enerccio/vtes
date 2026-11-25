@@ -49,7 +49,7 @@ final class PlayTask extends Task {
                 for (Object o : Choices.candidates(g, t.name(), t.type(), t.zone(), t.where(), env)) {
                     Map<String, Object> e = new HashMap<>(env);
                     e.put(t.name(), o);
-                    if (Choices.targetsExist(g, p.targets(), targetIndex + 1, e)) {
+                    if (Abilities.exists(g, p.targets(), targetIndex + 1, e, x -> CardPlays.affordable(g, program, seat, x))) {
                         options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
                     }
                 }
@@ -65,13 +65,7 @@ final class PlayTask extends Task {
                         g.action.played.add(play.minion() + ":" + program.id());
                     }
                 }
-                List<Integer> targets = new ArrayList<>();
-                for (Object v : env.values()) {
-                    if (v instanceof Eval.CardRef c) {
-                        targets.add(c.iid());
-                    }
-                }
-                int pool = CardPlays.poolCost(program) + Statics.costChange(g, program.name(), seat, targets);
+                int pool = CardPlays.poolCost(g, program, seat, env);
                 g.card(play.card()).mode = play.mode();
                 g.move(play.card(), Zone.SET_ASIDE, seat);
                 if (p.replaceUntil() == null) {
@@ -88,6 +82,11 @@ final class PlayTask extends Task {
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("$limited", CardPlays.limited(program, mode(g)));
                 env = Map.copyOf(e);
+                if (master(g)) {
+                    // a master card's cost is paid as its effect resolves: no oust in between (Villein, LSJ 20020620;
+                    // ENGINE-CONV-020)
+                    g.batch++;
+                }
                 if (pool > 0) {
                     g.burnPool(seat, pool);
                 }
@@ -102,6 +101,9 @@ final class PlayTask extends Task {
                 return AGAIN;
             }
             case END -> {
+                if (master(g)) {
+                    g.endBatch();
+                }
                 CardInstance c = g.card(play.card());
                 Map<String, Object> bindings = new HashMap<>(env);
                 bindings.keySet().removeAll(List.of("you", "self", "this", "action", "$limited"));
@@ -120,6 +122,10 @@ final class PlayTask extends Task {
             }
         }
         throw new IllegalStateException(state.toString());
+    }
+
+    private boolean master(Game g) {
+        return CardRegistry.is(g.program(play.card()), CardType.MASTER);
     }
 
     @Override

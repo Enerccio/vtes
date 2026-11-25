@@ -98,6 +98,20 @@ public final class ScriptChecks {
             out.add(Diagnostic.error(decl.pos(), textDelays ? "the card text delays replacement: add 'replace until ...'"
                     : "'replace until' but the card text has no \"Do not replace until\""));
         }
+        // "During X, do Y": only one Y per X with this card (Rulebook p. 16), so such an ability needs a limit, or a
+        // lock as its cost (locked, it can't be used again)
+        if (DURING.matcher(text).find()) {
+            for (Ir.ModeProgram mode : program.modes()) {
+                for (Ir.Ability a : mode.abilities()) {
+                    Ir.Play p = a.play();
+                    if (p.when() != null && p.act() == null && p.limits().isEmpty() && !invokes(p.cost(), "lock")) {
+                        out.add(Diagnostic.error(decl.pos(), "the card text says \"During ...\": ability "
+                                + (a.label() == null ? "" : "\"" + a.label() + "\" ")
+                                + "needs a limit (one per that window, Rulebook p. 16) or a lock cost"));
+                    }
+                }
+            }
+        }
         if (rulings != null) {
             Set<String> known = rulings.referencesForCard(decl.id());
             for (Ast.Ruling r : cited) {
@@ -108,6 +122,22 @@ public final class ScriptChecks {
                 }
             }
         }
+    }
+
+    private static final Pattern DURING = Pattern.compile("\\b[Dd]uring (your|any|each|a|an|the)\\b");
+
+    private static boolean invokes(Ir.Effect e, String name) {
+        return switch (e) {
+            case null -> false;
+            case Ir.Invoke i -> i.primitive().name().equals(name);
+            case Ir.Seq q -> q.steps().stream().anyMatch(x -> invokes(x, name));
+            case Ir.Together t -> t.parts().stream().anyMatch(x -> invokes(x, name));
+            case Ir.Either o -> o.options().stream().allMatch(x -> invokes(x, name));
+            case Ir.If i -> invokes(i.then(), name) && invokes(i.otherwise(), name);
+            case Ir.Choose c -> invokes(c.body(), name);
+            case Ir.May m -> false;
+            default -> false;
+        };
     }
 
     private static String firstLine(String text) {

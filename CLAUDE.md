@@ -62,7 +62,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 mvn install                                   # everything, with tests
 mvn test -pl vtes-dsl -am                     # the language
 mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
-mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, NastyInteractionsTest), full games
+mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, RulingsTest, NastyInteractionsTest), full games, and RulingCoverageTest (every Milestone 1 ruling annotated in rulings-coverage.yaml)
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`

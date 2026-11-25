@@ -145,6 +145,22 @@ class AbilitiesTest {
         assertEquals(1, s.asked("Bob", "block.intercept").size(), "intercept 1 against stealth 2: needed once");
     }
 
+    /** Bowl of Convergence's [AUS] intercept is "during an action": once each action (Rulebook p. 16). */
+    @Test
+    void bowlOfConvergenceOnceEachAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int ayelech = s.ready("Bob", "Ayelech", 3);
+        s.on("Bob", "Bowl of Convergence", ayelech);
+        s.card("Anna", "Creepshow Casino", Zone.IN_PLAY);
+        s.hand("Anna", "Resist Earth's Grasp");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius hunts", "Anna: use Creepshow Casino", "Bob: Ayelech blocks",
+                "Bob: use Bowl of Convergence", "Anna: play Resist Earth's Grasp [CEL] with Tamoszius");
+        assertTrue(s.g.log().contains("Ayelech fails to block"), String.join("\n", s.g.log()));
+        assertEquals(1, s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().startsWith("use Bowl")))
+                .count(), "not offered again after the stealth went up");
+    }
+
     /**
      * Pentex(TM) Subversion: any minion but the bearer can burn it as a (D) action, directed at its controller (the
      * Methuselah who played it, Rulebook p. 9), who may block.

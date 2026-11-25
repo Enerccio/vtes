@@ -189,7 +189,9 @@ final class CardPlays {
         if (p.minion >= 0 && bloodCost(program) > g.card(p.minion).counters || poolCost(program) > g.player(seat).pool) {
             return false;
         }
-        if (!Choices.targetsExist(g, play.targets(), 0, env)) {
+        // the cost with its changes for the chosen targets must be payable ("Villein costs +1 pool to play on this
+        // vampire": a third one with 1 pool is not playable, ANK 20210714)
+        if (!Abilities.exists(g, play.targets(), 0, env, e -> affordable(g, program, seat, e))) {
             return false;
         }
         if (w == Window.MASTER) {
@@ -201,11 +203,11 @@ final class CardPlays {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
         }
         return switch (w) {
-            // stealth and intercept only when needed (Rulebook p. 26); a card that also does something else can be
-            // played for that, and all of it applies (ENGINE-CONV-018)
+            // stealth and intercept only when needed (Rulebook p. 26), even on a card that also does something else
+            // (Bonding [DOM], TOM 19951109; ENGINE-CONV-018)
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
-            default -> shape.bleed() || shape.other() || shape.evenIfNotNeeded();
+            default -> shape.anyTime();
         };
     }
 
@@ -293,10 +295,24 @@ final class CardPlays {
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                 || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool
-                || !Choices.targetsExist(g, play.targets(), 0, env)) {
+                || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)) {
             return null;
         }
         return new ActionPlay(c, i, m, "political", -1, g.name(m) + " plays " + program.name());
+    }
+
+    /**
+     * A political action whose terms can't be met can't be played (G00158, LSJ 20100129): each {@code choose} of its
+     * terms has a candidate now (Parity Shift needs a Methuselah with more pool, Toreador Justicar a Camarilla Toreador).
+     */
+    static boolean termsPossible(Game g, Ir.Effect terms, Map<String, Object> env) {
+        return switch (terms) {
+            case null -> true;
+            case Ir.Seq s -> s.steps().stream().allMatch(x -> termsPossible(g, x, env));
+            case Ir.Together t -> t.parts().stream().allMatch(x -> termsPossible(g, x, env));
+            case Ir.Choose c -> !Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env).isEmpty();
+            default -> true;
+        };
     }
 
     static void checkPolitical(Ir.CardProgram program, Ir.Play play) {
@@ -407,6 +423,21 @@ final class CardPlays {
 
     static int bloodCost(Ir.CardProgram program) {
         return cost(program.traits().bloodCost());
+    }
+
+    /** The card's pool cost, changed by cost changes for these targets (Statics.costChange). */
+    static int poolCost(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
+        List<Integer> targets = new ArrayList<>();
+        for (Object v : env.values()) {
+            if (v instanceof Eval.CardRef c) {
+                targets.add(c.iid());
+            }
+        }
+        return poolCost(program) + Statics.costChange(g, program.name(), seat, targets);
+    }
+
+    static boolean affordable(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
+        return poolCost(g, program, seat, env) <= g.player(seat).pool;
     }
 
     static int poolCost(Ir.CardProgram program) {

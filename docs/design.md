@@ -145,6 +145,13 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   their unlock phases") count the minion's controller's unlock phases (`PlayerState.unlocks`, counted as the unlocking is
   done), and so does `lasting next_unlock` (an ally under On the Qui Vive doesn't unlock in its next unlock phase).
   Wakes in another card's as-played window wait for cancels.
+- **Smaller rules from the rulings** (Milestone 1 coverage, `RulingsTest`): a card is offered only if its pool cost,
+  changed for the targets chosen (Villein's +1 on a vampire that has one), is payable; a political action only if each
+  `choose` of its terms has a candidate now (G00158); a vampire that must hunt but may not (Change of Target) is stuck
+  and takes no action, and the others may still act (LSJ 19980112); an action whose acting Methuselah is ousted ends
+  there, so no "after resolution" cards (RTR 19951110); the strikes' steals of blood resolving together are moved as one
+  net change before damage resolution, so two Thefts of Vitae net out and nothing drains in between (ANK 20200123); a
+  master card's cost and its effect are one batch for ousts (ENGINE-CONV-020).
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots), blood
   hunts, triggers of cards in play (`on` as a card member: Rötschreck), other trigger timings, other replacement delays,
   additional strikes, retainers, the end of combat's stages (below), out-of-turn masters, cancels and the as-played
@@ -175,8 +182,14 @@ vtes/
   `JudgeRuling` (situation key → answer), `BotProfile`. Services: `DeckService` (import Amaranth/VDB/TWDA formats),
   `GameService` (runs the engine, persists the log), `RulingService`. UI: deck builder, game table (server
   push), judge console for open `RulingNeeded` questions.
-- **Card data is not in the database.** It's the compiled card scripts, loaded at startup into an immutable in-memory registry.
-  Only mutable data (decks, games, rulings) is persisted.
+- **Official card data is not in the database.** It's the compiled card scripts of `vtes-scripts`, loaded at startup into
+  an immutable in-memory registry. Mutable data (decks, games, rulings) is persisted.
+- **Custom cards** (playtesting new cards, card design) are just scripts: a user writes a card in the same language, it is
+  stored in the database (`CustomCard`: owner, script text, version hash) and compiled by the same compiler with the same
+  checks, and a game's registry is the official cards plus the custom cards its decks use. No engine change is needed,
+  since the engine only ever reads compiled programs. Custom card ids come from their own range so they never collide
+  with VEKN ids, and the game log records each custom card's script hash like an official one, so replays still work
+  after the card is edited.
 - **Decided (2026-11-25): `vtes-app` depends on marginalia's `marginalia-platform`** (`io.github.enerccio:marginalia-platform`,
   1.9.1 at the time of the decision; module `../marginalia/marginalia/platform`). It provides users/login, settings, AI model config,
   OpenAI-compatible inference, the Vaadin UI shell (workspace, dialogs, jobs, notifications), and `MockLLMServer`/`PlatformTestBase` for tests,
@@ -240,12 +253,19 @@ card 101654 "Rötschreck" {
 }
 ```
 
-### ENGINE-CONV-018: a card with stealth and something else is playable for the other part (Convention)
+### ENGINE-CONV-018: a card with stealth and something else is usable only when the stealth is needed (Convention)
 Stealth "can be added during an action only when needed", and intercept likewise (Rulebook p. 26). The rulebook doesn't say
-what happens to a card that gives stealth **and** something else, such as Bonding [DOM] ("+1 stealth and +1 bleed"). The engine
-lets it be played whenever one of its parts may be used (the bleed, with no block in progress), and **all of it applies**, the
-stealth included. A card whose effects are all stealth (or all intercept) is offered only when needed, unless the card says
-"even if not needed" (`stealth(+1, even_if_not_needed: true)`).
+what happens to a card that gives stealth **and** something else. Bonding [DOM] ("+1 stealth and +1 bleed") has a ruling:
+it "cannot be used if you do not need the stealth at the time you play it" (TOM 19951109). The engine applies that to every
+such card: a card whose effects add stealth (or intercept) is offered only when that is needed, and then all of it
+applies, the bleed included. Only the Bonding case is ruled; the rest is by analogy. A card that says "even if not
+needed" (`stealth(+1, even_if_not_needed: true)`) is offered any time. A card that lowers the opponent's stealth or
+intercept (Perfect Paragon [PRE]) is not adding any, so it is usable at any time before resolution (LSJ 20020612).
+
+### ENGINE-CONV-020: a master card's cost is paid as its effect resolves (Convention)
+Villein: "Pay the cost (if any) at the same time you gain pool from it, you do not get ousted in between" (LSJ 20020620).
+The engine applies that to every master card: its pool cost and its effect are one batch, so a Methuselah who pays their
+last pool for a master card is ousted only if they still have none once the effect has resolved. Only Villein is ruled.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -293,10 +313,14 @@ ally**. The engine:
 
 ### Rulings storage (Design)
 - Upstream `data/rulings/*.yaml` is read-only and never edited; it is refreshed by script.
-- Our annotations: YAML validated by JSON Schema, one entry per ruling, linked by card + reference tag +
-  hash of the ruling text, because upstream has no stable ruling IDs. A changed hash flags the annotation as stale.
-  Fields include the affected windows, `status` (tested | convention | not-testable | todo) and the scenarios that
-  cover it.
+- Our annotations: `vtes-engine/src/test/resources/rulings-coverage.yaml`, one entry per ruling, linked by the card
+  (or the group, for a group ruling: annotated once for all its cards) and a hash of the ruling text, because upstream
+  has no stable ruling IDs; a reference tag is kept for people. A changed text shows up as stale. `status`: `tested`
+  (`scenarios`: test methods, which must exist and not be disabled), `convention` (`convention`: an ENGINE-CONV of this
+  document), `not-testable` (`why`, and `needs`: the card ids it waits for; once all are scripted the check asks for the
+  scenario), `todo` (`why`: what it waits for, usually a kernel piece). `RulingCoverageTest` checks it, in place of the
+  JSON Schema first planned, and fails on any Milestone 1 ruling with no annotation. Scenarios written for rulings no
+  other scenario covers are in `RulingsTest`.
 - Judge answers from the escape hatch use the same pattern: situation key → answer + scenario.
 
 ## Bots (Design)
@@ -389,6 +413,42 @@ contain its own hash). The rules are in `CLAUDE.md`. The model id is not written
 - **Any card or effect played returns the impulse to the acting Methuselah**, not to the next player in line.
 
 Design: each timing point is a `Window` with a priority policy. The default policy is impulse as described above.
+
+### Simultaneous windows for people (Design, not built)
+At a real table players don't wait for the impulse to reach them; they speak up, and sequencing only settles who goes
+first when two want to play ("If two or more Methuselahs want to play a card or effect, the acting Methuselah plays
+first", p. 8). The app does the same:
+- **A window is open to everyone at once, on a timer** (a few seconds). Each player either submits one play or does
+  nothing. If several submit, **only the first in impulse order is played**; the others are ignored, not queued. After
+  it resolves a new window opens, with the acting Methuselah first again, so they can play one effect after another.
+  A window in which nobody submits closes the step ("everyone passes"). A "done" button ends the window early once
+  every player has pressed it.
+- **It is the same game as impulse passing**, not a convention: under impulse a player is asked only once everyone
+  ahead of them has passed, and here their play counts only if everyone ahead of them submitted nothing. They answer
+  the same question ("what do I play if those ahead pass?"), only ahead of time; an ignored player decides again in the
+  next window, knowing what happened, as when the impulse comes back round.
+- **A submission is the whole play**: card, mode, targets, costs. Nothing changes before the winner is picked, so the
+  winner is always legal and nothing is re-checked. Choices made while it resolves (`may`, `choose`) are asked of its
+  player alone.
+- **Ignored plays stay secret.** The card stays in hand and no one else learns it was offered; the game log has only the
+  winner (the app may keep the rest privately for audit).
+- **No tells:** the same timer in every window for every player, whether or not they can play (the engine skips
+  questions whose only option is to pass, the app never does), and who has pressed "done" is not shown. Players' own
+  stops shorten the many windows of an action (states A, B, C, after resolution, each combat step).
+- **Timers are for the players nobody is waiting on.** The Methuselahs who may block (the target, or prey and predator)
+  are asked "block?" and the game waits for their explicit decline, with no timer, as at a table; declining is a
+  decision that sticks (p. 26), not a timeout. A block declared by a card (Eagle's Sight, Second Tradition) is still a
+  submission and competes like any play. Timed windows cover everyone else's impulse: plays from Methuselahs the step
+  doesn't wait on.
+- **Holding the impulse.** At a table a player says early that they will want the impulse later ("I'll use the Enkil
+  Cog before your minion phase ends"), so the others don't move on. The app gives a public **hold**: while a player
+  holds, the window doesn't close when its timer runs out, until they play or release. It is announced, so it reveals
+  no more than the table talk it copies; a hold is still limited (once per window, with its own longer timeout) so it
+  can't stall the game.
+- **Engine:** a window question to all seats, each with its legal plays; the answer is a map seat → play or pass, and the
+  engine picks the winner by impulse order. Replay logs the map, so games stay deterministic. A bot fills its entry as
+  "my play if everyone ahead passes", so its search stays sequential. Until this is built, the engine asks one seat at a
+  time in impulse order, which is the same game.
 
 ### "As played" window (Rulebook, "Playing a card" + rulings)
 Every played card has an "as played" time period. **Only** two kinds of effect are allowed in it: effects that cancel that
@@ -1282,8 +1342,10 @@ Project:
   `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards, and abilities of
   cards in play, political actions with referendums, combat with the Milestone 1 combat cards, and delayed triggers
   and lasting effects around a block, and wakes and locked reactions (see Engine kernel). Every Milestone 1 card now runs.
-  Next for Milestone 1: its "done when": every ruling on the 62 cards a scenario or tagged not-testable (the ruling
-  annotations of Rulings storage), and a scripted bot for full games.
+  Every ruling on the 62 cards is annotated (Rulings storage): 73 rulings, 42 tested, 26 not testable with these cards,
+  5 still to do (two need the leave torpor action and diablerie, one per-player views, one Parity Shift against less
+  than 3 pool, one Change of Target between two copies of a card in play). Next for Milestone 1: those 5, and a
+  scripted bot for full games.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).
@@ -1302,8 +1364,9 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-015: "at the end of combat" effects (Illusions of the Kindred's removal) resolve as combat ends, before the "after combat" window; no ruling.
 - ENGINE-CONV-017: Soul Gem's "younger" reads the burned vampire's (layered) capacity as it was at the burn, title card still on it; no ruling on the moment.
 - ENGINE-CONV-016: allies' "X or Y" play-as-vampire grants are exclusive (as Grey Thorne's ruling); Samuel Haight and Talaq have no ruling.
-- ENGINE-CONV-018: a card giving stealth and something else (Bonding [DOM]) is playable for the other part, and its stealth applies too.
+- ENGINE-CONV-018: a card giving stealth and something else is usable only when the stealth is needed, as the Bonding [DOM] ruling (TOM 19951109) says for Bonding.
 - ENGINE-CONV-019: the Edge of an ousted Methuselah returns to the central area, uncontrolled.
+- ENGINE-CONV-020: a master card's pool cost and its effect are one batch for ousts, as the Villein ruling (LSJ 20020620) says for Villein.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.

@@ -35,7 +35,7 @@ import java.util.Set;
  */
 final class CombatTask extends Task {
 
-    private enum State { BEFORE_RANGE, RANGE, CHOOSE, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, PREVENT, MEND, PRESS, END }
+    private enum State { BEFORE_RANGE, RANGE, CHOOSE, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN, PREVENT, MEND, PRESS, END }
 
     private final int first;
     private final int second;
@@ -150,13 +150,33 @@ final class CombatTask extends Task {
                 c.aggravated = new int[2];
                 c.fromStrike = new boolean[2];
                 c.weapon = new int[]{-1, -1};
-                state = State.PREVENT;
+                c.stolen = new int[2];
+                state = State.STOLEN;
                 preventSide = 0;
                 for (int side = 1; side >= 0; side--) {
                     if (inGroup(g, side)) {
                         resolveStrike(g, c, side);
                     }
                 }
+                return AGAIN;
+            }
+            case STOLEN -> {
+                // the strikes' steals move their counters together, before damage resolution (p. 33)
+                int[] stolen = c.stolen;
+                c.stolen = null;
+                for (int side = 0; side < 2; side++) {
+                    int m = minion(side);
+                    if (stolen[side] > 0) {
+                        g.gainBlood(m, stolen[side]);
+                    } else if (stolen[side] < 0) {
+                        g.card(m).counters += stolen[side];
+                        if (!g.isVampire(m) && g.card(m).counters <= 0 && g.card(m).zone == Zone.READY) {
+                            g.log(g.name(m) + " is burned");
+                            g.burn(m);
+                        }
+                    }
+                }
+                state = State.PREVENT;
                 return AGAIN;
             }
             case PREVENT -> {

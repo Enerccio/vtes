@@ -83,10 +83,12 @@ class IrShapeTest {
         assertEquals("unlock and block", unlockAndBlock.selector().label());
         assertEquals("burn_blood", invoked(unlockAndBlock.play().cost()));
         assertInstanceOf(Ir.Together.class, unlockAndBlock.play().effect());
-        // Deflection [dom]: "Lock this reacting vampire. Change the target ...": two sentences, a step and a choice
+        // Deflection [dom]: "Lock this reacting vampire. Change the target ...": two sentences, two steps; the new
+        // target is chosen as the card is played (PIB 20130711)
         Ir.Seq deflection = (Ir.Seq) card(100518).modes().get(0).play().effect();
         assertEquals("lock", invoked(deflection.steps().get(0)));
-        assertInstanceOf(Ir.Choose.class, deflection.steps().get(1));
+        assertEquals("change_target", invoked(deflection.steps().get(1)));
+        assertEquals("m", card(100518).modes().get(0).play().targets().getFirst().name());
     }
 
     @Test

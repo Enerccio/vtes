@@ -1,0 +1,391 @@
+# Coverage of the official rulings (data/rulings) on the Milestone 1 cards: see docs/design.md, Rulings storage.
+# ruling_of: the card id, or the group id for a group ruling (annotated once for all its cards); ref: one of its references;
+# hash: first 8 hex digits of SHA-256 of the ruling text with whitespace collapsed (a changed text shows as stale).
+# status: tested (scenarios: Class.method), convention (convention: ENGINE-CONV-NNN), not-testable (why; needs: card
+# ids, and once all are scripted the check asks for the scenario), todo (why: what it waits for). Checked by
+# RulingCoverageTest.
+
+- ruling_of: "G00022"  # Bewitching Oration: Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 1998
+  ref: "PIB 20150105"
+  hash: "db42653e"
+  status: not-testable
+  why: "no Milestone 1 card makes a referendum pass automatically"
+- ruling_of: 100323  # Change of Target: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LS
+  ref: "LSJ 20070709"
+  hash: "35570157"
+  status: tested
+  scenarios: [TriggersTest.changeOfTarget]
+- ruling_of: 100323  # Change of Target: Actions without card (provided by the rulebook) are not "the same" as actions provided by 
+  ref: "LSJ 20060522"
+  hash: "604edd70"
+  status: tested
+  scenarios: [RulingsTest.changeOfTargetThenADifferentAction]
+- ruling_of: 100323  # Change of Target: Actions without card (provided by the rulebook) can be repeated if they have different tar
+  ref: "RTR 19950509"
+  hash: "476c33dc"
+  status: tested
+  scenarios: [RulingsTest.changeOfTargetDifferentTarget]
+  note: "equipping with different equipment from hand; a bleed is one each turn anyway (p. 20)"
+- ruling_of: 100323  # Change of Target: Actions provided by different cards in play are not the same, even if the cards have the s
+  ref: "LSJ 20080725"
+  hash: "b0540741"
+  status: todo
+  why: "a scenario with two copies of a card in play giving the same action (Pentex(TM) Subversion on two minions) and a Change of Target between them"
+- ruling_of: 100323  # Change of Target: Is played after a minion successfully blocks, before the blocker is locked and combat begi
+  ref: "LSJ 19980224"
+  hash: "7cc1e8a6"
+  status: tested
+  scenarios: [TriggersTest.changeOfTarget, RulingsTest.changeOfTargetNeedsABlock]
+- ruling_of: 100323  # Change of Target: Effects triggered when the action is blocked are still applied (eg. {102076|Unleash Hell's
+  ref: "RTR 19991206"
+  hash: "fa5ec258"
+  status: not-testable
+  why: "the only Milestone 1 card with an \"if blocked\" effect visible outside combat is Mirror Walk [THA], which ends the action itself, so Change of Target cannot follow it"
+  needs: [100018]
+- ruling_of: 100323  # Change of Target: No other modifier or reaction can be played afterwards: the action has ended. [LSJ 2001080
+  ref: "LSJ 20010803-1"
+  hash: "6b419c52"
+  status: tested
+  scenarios: [RulingsTest.changeOfTargetEndsTheAction]
+- ruling_of: 100323  # Change of Target: If the card prevents the acting minion from performing a mandatory action, he is stuck and
+  ref: "LSJ 19980112"
+  hash: "521cdcaa"
+  status: tested
+  scenarios: [RulingsTest.changeOfTargetStuckMinion]
+- ruling_of: 100323  # Change of Target: If used while leaving torpor, the blocker does not get an opportunity for diablerie. [LSJ 
+  ref: "LSJ 20050105-2"
+  hash: "c6355cd3"
+  status: todo
+  why: "kernel: the leave torpor action and diablerie"
+- ruling_of: "G00102"  # Perfect Paragon: Can be played any time during the action before resolution; a block attempt is not require
+  ref: "LSJ 20020612"
+  hash: "5eb3a703"
+  status: tested
+  scenarios: [RulingsTest.perfectParagonWithoutABlock]
+- ruling_of: "G00006"  # Voter Captivation: Is played after resolution, after all combats (if any) are handled, but still during the a
+  ref: "PIB 20150915"
+  hash: "5ce1578c"
+  status: tested
+  scenarios: [PoliticsTest.voterCaptivation]
+  note: "no Milestone 1 action has both a combat and an after-resolution card, nor two after-resolution cards"
+- ruling_of: "G00087"  # Voter Captivation: Is played after the referendum is resolved. If the effect of the referendum ousts the acti
+  ref: "RTR 19951110"
+  hash: "54a8273e"
+  status: tested
+  scenarios: [RulingsTest.voterCaptivationTooLateWhenOusted]
+- ruling_of: "G00087"  # Voter Captivation: Can be used after a referendum that is automatically passing, but the vote is considered t
+  ref: "LSJ 19980107"
+  hash: "c42c0e73"
+  status: not-testable
+  why: "no Milestone 1 card makes a referendum pass automatically"
+- ruling_of: "G00096"  # Resist Earth's Grasp: The optional press can only be used during the current round. [TOM 19960521]
+  ref: "TOM 19960521"
+  hash: "8bbab5dc"
+  status: tested
+  scenarios: [RulingsTest.optionalPressOnlyThisRound]
+- ruling_of: 101144  # Majesty: [PRE] The vampire still unlocks if an effect continues the combat or begins a new combat. 
+  ref: "RTR 20020501"
+  hash: "3df035f2"
+  status: not-testable
+  why: "needs an effect that continues combat or begins a new one (Psyche!)"
+  needs: [101507]
+- ruling_of: 101989  # Toreador Grand Ball: The same vampire can serve as the "second Toreador" for multiple Toreador Grand Balls. [TO
+  ref: "TOM 19960528"
+  hash: "2c620157"
+  status: tested
+  scenarios: [RulingsTest.grandBallSameOtherToreador]
+- ruling_of: 101989  # Toreador Grand Ball: The first Toreador chosen for the Toreador Grand Ball is unblockable on all non-bleed acti
+  ref: "LSJ 19970814"
+  hash: "f73645c1"
+  status: tested
+  scenarios: [RulingsTest.grandBallAfterABleed]
+- ruling_of: "G00005"  # Toreador Grand Ball: The "does not unlock as normal" effect is redundant with being infernal. If the minion is 
+  ref: "LSJ 20050114"
+  hash: "5ef60123"
+  status: not-testable
+  why: "no Milestone 1 minion is infernal"
+- ruling_of: 102121  # Villein: Pay the cost (if any) at the same time you gain pool from it, you do not get ousted in bet
+  ref: "LSJ 20020620"
+  hash: "80bf3bfa"
+  status: tested
+  scenarios: [RulingsTest.villeinWithTheLastPool]
+  note: "ENGINE-CONV-020 applies it to every master card"
+- ruling_of: 102121  # Villein: You must be able to pay the cost to play it (eg. cannot play a third Villein with only 1 p
+  ref: "ANK 20210714"
+  hash: "10e8c978"
+  status: tested
+  scenarios: [RulingsTest.villeinMustBePayable]
+- ruling_of: 102121  # Villein: If the target has less blood at resolution than the amount announced, you take what you ca
+  ref: "LSJ 20100216"
+  hash: "b04dd0b8"
+  status: tested
+  scenarios: [RulingsTest.villeinTakesWhatThereIs]
+- ruling_of: 101056  # Kine Resources Contested: Cannot allocate 4 points to a single Methuselah, but you can allocate points to yourself. 
+  ref: "LSJ 20000622"
+  hash: "dd7c9c4b"
+  status: tested
+  scenarios: [PoliticsTest.kineResourcesContested]
+- ruling_of: "G00015"  # Kine Resources Contested: If multiple ousts happen, players whose prey gets ousted get a victory point, even if they
+  ref: "LSJ 20000309"
+  hash: "7e5f3251"
+  status: tested
+  scenarios: [NastyInteractionsTest.kineResourcesContestedOustsTogether, BaseRulesTest.simultaneousOusts]
+- ruling_of: "G00135"  # Kine Resources Contested: Can allocate more points than a Methuselah has pool. [LSJ 20020819]
+  ref: "LSJ 20020819"
+  hash: "1c51405c"
+  status: tested
+  scenarios: [RulingsTest.kineResourcesContestedBeyondPool]
+- ruling_of: 101353  # Parity Shift: The pool awarded can be used to play {101103|Life Boon} to save the target from an oust. [
+  ref: "LSJ 20100527"
+  hash: "6c44e375"
+  status: not-testable
+  why: "needs Life Boon"
+  needs: [101103]
+- ruling_of: 101353  # Parity Shift: If the target has less than 3 pool when referendum passes, the Methuselah calling the refe
+  ref: "LSJ 20010606"
+  hash: "c1a9dcf5"
+  status: todo
+  why: "kernel: when the target has less than 3 pool at resolution, the caller redistributes within the terms; not asked yet"
+- ruling_of: 101353  # Parity Shift: Changes in pool during the referendum (after terms are chosen) do not affect the outcome. 
+  ref: "LSJ 20041004"
+  hash: "3f5163d4"
+  status: not-testable
+  why: "no Milestone 1 effect changes pool during polling"
+- ruling_of: "G00158"  # Parity Shift: Cannot be used or played if the conditions for the terms of the referendum cannot be met (
+  ref: "LSJ 20100129"
+  hash: "8fa58d6b"
+  status: tested
+  scenarios: [RulingsTest.parityShiftNeedsARicherMethuselah]
+- ruling_of: "G00034"  # Toreador Justicar: Only a Camarilla vampire can be chosen, it cannot be played without a valid target. [LSJ 2
+  ref: "LSJ 20041026"
+  hash: "48980d1c"
+  status: not-testable
+  why: "every Toreador in Milestone 1 is Camarilla, so there is no wrong choice to refuse"
+- ruling_of: "G00065"  # Second Tradition: Domain: The burn blood effect is not reduced by effects that reduce the cost of the card (
+  ref: "ANK 20210226"
+  hash: "f9518c1f"
+  status: not-testable
+  why: "needs an effect that lowers the cost of the card (Adana de Sforza)"
+  needs: [200011]
+- ruling_of: "G00097"  # Second Tradition: Domain: The card cannot be played if the minion cannot afford to burn the blood. [ANK 2021
+  ref: "ANK 20210226"
+  hash: "fdc2dc2c"
+  status: tested
+  scenarios: [RulingsTest.secondTraditionNeedsTheBlood]
+- ruling_of: "G00123"  # Second Tradition: Domain: If the action lacks a suitable target because of the unlock (e.g. {100046|Ambush})
+  ref: "LSJ 20090514"
+  hash: "32231206"
+  status: not-testable
+  why: "needs an action whose target the unlock removes (Ambush)"
+  needs: [100046]
+- ruling_of: "G00124"  # Second Tradition: Domain: Can be used by a vampire who is already attempting to block. [ANK 20181122-2]
+  ref: "ANK 20181122-2"
+  hash: "11a9d8ce"
+  status: tested
+  scenarios: [RulingsTest.secondTraditionByTheBlocker]
+- ruling_of: "G00124"  # Second Tradition: Domain: Cannot be used if the vampire cannot attempt to block the action (eg. {100492|Dari
+  ref: "LSJ 20010714-2"
+  hash: "238a32cd"
+  status: tested
+  scenarios: [RulingsTest.secondTraditionNotIfItCannotBlock]
+- ruling_of: "G00124"  # Second Tradition: Domain: Does not ignore the normal prey, predator or target restrictions. [ANK 20180623]
+  ref: "ANK 20180623"
+  hash: "e9638f7e"
+  status: tested
+  scenarios: [WakeTest.secondTraditionNeedsTheRightToBlock]
+- ruling_of: 100845  # Govern the Unaligned: [DOM] You do not reveal the target vampire. [LSJ 20010108]
+  ref: "LSJ 20010108"
+  hash: "72e92038"
+  status: tested
+  scenarios: [CardScenariosTest.governAddsBlood]
+- ruling_of: 101143  # Magic of the Smith: The equipment need not be declared, it is chosen upon resolution. [RBK search]
+  ref: "RBK search"
+  hash: "523ea170"
+  status: tested
+  scenarios: [CardScenariosTest.magicOfTheSmith]
+- ruling_of: 101143  # Magic of the Smith: Can fetch an equipment that is a location when in play. [LSJ 19971001-2]
+  ref: "LSJ 19971001-2"
+  hash: "5100f38b"
+  status: not-testable
+  why: "no equipment in Milestone 1 is a location"
+- ruling_of: "G00132"  # Magic of the Smith: Does not prevent the acting vampire from playing the equipment/retainer/ally directly this
+  ref: "ANK 20180817"
+  hash: "aedeffdc"
+  status: tested
+  scenarios: [RulingsTest.changeOfTargetThenADifferentAction]
+- ruling_of: "G00132"  # Magic of the Smith: Requirements apply but do not count as requirements for the action (eg. you cannot use {10
+  ref: "ANK 20180817"
+  hash: "a358e951"
+  status: not-testable
+  why: "needs an equipment, retainer or ally with a requirement the action could lend (CrimethInc.)"
+  needs: [100446]
+- ruling_of: "G00132"  # Magic of the Smith: When choosing a card whose effect depend on Discipline level, the vampire decides in respe
+  ref: "LSJ 20080803"
+  hash: "c47bf808"
+  status: not-testable
+  why: "no Milestone 1 equipment depends on a Discipline level"
+- ruling_of: "G00132"  # Magic of the Smith: Is an action of the appropriate type for the chosen card (recruit/employ/equip). [TOM 1996
+  ref: "TOM 19960130"
+  hash: "8d870fc2"
+  status: not-testable
+  why: "no Milestone 1 card reads whether the action was an equip, employ or recruit action"
+- ruling_of: 100236  # Bonding: [DOM] Cannot be used if you do not need the stealth at the time you play it. [TOM 19951109
+  ref: "TOM 19951109"
+  hash: "acb123f4"
+  status: tested
+  scenarios: [BaseRulesTest.bleedModifiers, BaseRulesTest.blockedBleedGoesToCombat]
+  note: "ENGINE-CONV-018 applies it to every card with stealth and something else"
+- ruling_of: 100236  # Bonding: [DOM] Cannot be used to increase the stealth of a non-bleed action. [LSJ 19980824] [RTR 19
+  ref: "LSJ 19980824"
+  hash: "20ccac18"
+  status: tested
+  scenarios: [RulingsTest.bondingOnlyOnABleed]
+- ruling_of: 101223  # Mirror Walk: [THA] The would be blocker is locked even if he benefits from an effect that prevents him 
+  ref: "ANK 20191204"
+  hash: "239a4410"
+  status: not-testable
+  why: "no Milestone 1 effect stops a blocker from locking"
+- ruling_of: 101223  # Mirror Walk: [THA] If the action is blocked and it was leaving torpor, the blocker does not get an oppo
+  ref: "PIB 20121216"
+  hash: "a36e0792"
+  status: todo
+  why: "kernel: the leave torpor action and diablerie"
+- ruling_of: "G00105"  # Mirror Walk: When blocked, all "if blocked" effects must be applied, ordered by the acting Methuselah, 
+  ref: "ANK 20220116"
+  hash: "e1ab0fd4"
+  status: tested
+  scenarios: [TriggersTest.mirrorWalkEndsTheAction, RulingsTest.mirrorWalkBeforeChangeOfTarget]
+  note: "no Milestone 1 pair of \"if blocked\" effects whose order matters, so the acting Methuselah is not asked to order them yet"
+- ruling_of: "G00166"  # Mirror Walk: The action ends unsuccessfully immediately, no other action modifier or reaction can be pl
+  ref: "RTR 20180719"
+  hash: "b61365a2"
+  status: tested
+  scenarios: [RulingsTest.mirrorWalkBeforeChangeOfTarget, RulingsTest.changeOfTargetEndsTheAction]
+- ruling_of: 101966  # Theft of Vitae: Can target a minion with less blood or life than the amount stolen. [RTR 20010711]
+  ref: "RTR 20010711"
+  hash: "97cd43ba"
+  status: tested
+  scenarios: [RulingsTest.theftOfVitaeFromLessBlood]
+- ruling_of: 101966  # Theft of Vitae: If both opponents play Theft of Vitae, they resolve simultaneously: blood amounts are adju
+  ref: "ANK 20200123"
+  hash: "e45e2bd0"
+  status: tested
+  scenarios: [RulingsTest.theftOfVitaeBothWays]
+- ruling_of: 100001  # .44 Magnum: Provides only one maneuver each combat, even if the bearer changes. [LSJ 19980302-2]
+  ref: "LSJ 19980302-2"
+  hash: "a88b1379"
+  status: tested
+  scenarios: [RulingsTest.magnumOneManeuverEachCombat]
+  note: "\"even if the bearer changes\" needs a card that moves equipment"
+- ruling_of: "G00024"  # .44 Magnum: The optional maneuver cannot be used if the strike cannot be used (eg. {100916|Hidden Lurk
+  ref: "LSJ 20021028"
+  hash: "7ce8372f"
+  status: not-testable
+  why: "needs an effect that stops a strike from being used (Hidden Lurker)"
+  needs: [100916]
+- ruling_of: 101040  # Kevlar Vest: Can be used to prevent the damage from two separated gun strikes doing one damage each. [L
+  ref: "LSJ 20081210"
+  hash: "66786127"
+  status: not-testable
+  why: "needs a gun doing 1 damage; the only Milestone 1 gun, .44 Magnum, does 2"
+- ruling_of: "G00153"  # Kevlar Vest: If fewer points of (preventable) damage are being resolved, then the effect prevents all o
+  ref: "RTR 20041202"
+  hash: "6a02156a"
+  status: not-testable
+  why: "needs a gun doing 1 damage; the only Milestone 1 gun, .44 Magnum, does 2"
+- ruling_of: "G00153"  # Kevlar Vest: Unused prevention points can't be carried over unless optional ('can/may prevent'). [ANK 2
+  ref: "ANK 20200318"
+  hash: "e6c0ca4f"
+  status: not-testable
+  why: "needs a gun doing 1 damage; the only Milestone 1 gun, .44 Magnum, does 2"
+- ruling_of: 102113  # Vessel: Can be used when the vampire is in torpor. [PIB 20150522]
+  ref: "PIB 20150522"
+  hash: "b8442f4c"
+  status: tested
+  scenarios: [RulingsTest.vesselInTorpor]
+- ruling_of: "G00161"  # Vessel: The vampire's controller chooses to use the effect of the card or not. [ANK 20210309-3]
+  ref: "ANK 20210309-3"
+  hash: "a6eb8acb"
+  status: tested
+  scenarios: [AbilitiesTest.vessel]
+- ruling_of: 102152  # Wasserschloss Anif, Austria: Can only receive blood from one Tremere on any given turn. [RTR 19960221]
+  ref: "RTR 19960221"
+  hash: "b5d15cb0"
+  status: tested
+  scenarios: [AbilitiesTest.wasserschloss]
+- ruling_of: 102180  # Wider View: Cards removed from the game are public. [LSJ 20080314]
+  ref: "LSJ 20080314"
+  hash: "1a8b348a"
+  status: todo
+  why: "kernel: per-player views and the known-facts log"
+- ruling_of: "G00106"  # Deflection: Can be used after a block attempt fails (after declining to block). [ANK 20211003] [REMIND
+  ref: "ANK 20211003"
+  hash: "04cc1a69"
+  status: tested
+  scenarios: [RulingsTest.deflectionAfterAFailedBlock]
+- ruling_of: "G00106"  # Deflection: Must be used before action resolution, ie. before any modifier or reaction played "as the 
+  ref: "LSJ 19980105"
+  hash: "4d3ace3c"
+  status: not-testable
+  why: "needs a card played \"as the bleed would be successful\" (Spying Mission)"
+  needs: [101857]
+- ruling_of: "G00106"  # Deflection: Cannot be used to direct a bleed to a Methuselah who would be an invalid target for a blee
+  ref: "PIB 20130711"
+  hash: "32fadc1d"
+  status: tested
+  scenarios: [RulingsTest.deflectionNeedsAValidTarget]
+- ruling_of: "G00106"  # Deflection: Cannot be used before all blocks have been declined. [LSJ 20061213] [REMINDER]
+  ref: "LSJ 20061213"
+  hash: "415f6c70"
+  status: tested
+  scenarios: [RulingsTest.deflectionNotBeforeBlocksAreDeclined, NastyInteractionsTest.deflectionReopensBlocks]
+- ruling_of: "G00106"  # Deflection: No blocks can be attempted if it is canceled as it is played (as blocks have been declined
+  ref: "LSJ 20061211"
+  hash: "64d04b31"
+  status: not-testable
+  why: "needs a card that cancels a card as it is played: after a cancelled Deflection the declined blocks stay declined, and only another target change (another Deflection) reopens them"
+- ruling_of: "G00115"  # Eyes of Argus: The minion need not attempt to block nor play further reaction cards: that is merely an op
+  ref: "TOM 19951129"
+  hash: "b6cee196"
+  status: tested
+  scenarios: [RulingsTest.wokenMinionNeedNotBlock]
+- ruling_of: "G00115"  # Eyes of Argus: Can be played or used after action resolution (e.g. to use a reaction card like {100705|Fa
+  ref: "LSJ 20091123"
+  hash: "5786260d"
+  status: not-testable
+  why: "needs a reaction usable after resolution (Fast Reaction)"
+  needs: [100705]
+- ruling_of: "G00115"  # Eyes of Argus: Can be played or used during the “as a card is played” window, except in combat, or when t
+  ref: "ANK 20210817"
+  hash: "a163bdce"
+  status: not-testable
+  why: "needs a card that cancels a card as it is played, for the as-played window"
+- ruling_of: 101475  # Precognition: [AUS] The damage prevention can only be used if the block is successful, and only in the r
+  ref: "LSJ 20010813"
+  hash: "a142a3d6"
+  status: tested
+  scenarios: [RulingsTest.precognitionNeedsTheBlock, TriggersTest.precognitionPrevents]
+- ruling_of: 101475  # Precognition: [AUS] The prevention does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}
+  ref: "LSJ 20010819-2"
+  hash: "191e26f5"
+  status: not-testable
+  why: "needs a follow-up combat (Psyche!)"
+  needs: [101507]
+- ruling_of: 101475  # Precognition: [AUS] The prevention is provided again if a second block happens on the same action (eg. a
+  ref: "LSJ 20010814-2"
+  hash: "d0f3324f"
+  status: not-testable
+  why: "needs a second block on the same action (Form of Mist)"
+  needs: [100771]
+- ruling_of: 101850  # Spirit's Touch: [AUS] The maneuver can only be used if the block is successful, and only in the resulting 
+  ref: "LSJ 20010813"
+  hash: "15ef56fa"
+  status: tested
+  scenarios: [TriggersTest.spiritsTouchNeedsTheBlock, TriggersTest.spiritsTouchManeuver]
+  note: "the follow-up combat part needs Psyche! (101507)"
+- ruling_of: 101850  # Spirit's Touch: [AUS] The maneuver is provided again if a second block happens on the same action (eg. aft
+  ref: "LSJ 20010814-2"
+  hash: "b891a247"
+  status: not-testable
+  why: "needs a second block on the same action (Form of Mist)"
+  needs: [100771]

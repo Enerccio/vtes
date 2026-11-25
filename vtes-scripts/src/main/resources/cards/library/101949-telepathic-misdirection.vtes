@@ -9,9 +9,11 @@ card 101949 "Telepathic Misdirection" {
   mode [aus] { effect { intercept(+1) } }
   mode [AUS] {
     when blocks_declined if action.kind == bleed and action.target == you
+    // chosen as played: with no valid new target the card can't be played (G00106, PIB 20130711)
+    target m: methuselah where m != you and m != action.acting.controller
     effect {
       lock(this)
-      choose m: methuselah where m != you and m != action.acting.controller { change_target(action, m) }
+      change_target(action, m)
     }
   }
 }

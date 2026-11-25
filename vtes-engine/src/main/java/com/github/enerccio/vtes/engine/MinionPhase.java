@@ -19,9 +19,15 @@ final class MinionPhase extends Task {
         int seat = g.turnPlayer;
         List<Question.Option> options = new ArrayList<>();
         List<Integer> mandatory = new ArrayList<>();
+        List<Integer> free = new ArrayList<>();
         for (int m : g.readyUnlocked(seat)) {
             if (g.isVampire(m) && g.card(m).counters == 0) {
-                mandatory.add(m);
+                // a vampire that must hunt but may not (Change of Target) is stuck and cannot act (LSJ 19980112)
+                if (g.mayTake(m, "basic:hunt:-1")) {
+                    mandatory.add(m);
+                }
+            } else {
+                free.add(m);
             }
         }
         if (!mandatory.isEmpty()) {
@@ -30,7 +36,7 @@ final class MinionPhase extends Task {
             }
         } else {
             int prey = g.prey(seat);
-            for (int m : g.readyUnlocked(seat)) {
+            for (int m : free) {
                 // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
                 if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && g.mayTake(m, "basic:bleed:" + prey)) {
                     options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
@@ -39,10 +45,10 @@ final class MinionPhase extends Task {
                     options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
                 }
             }
-            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, g.readyUnlocked(seat))) {
+            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, free)) {
                 options.add(Question.Option.of(a.id(), a.label()));
             }
-            for (CardPlays.ActionPlay a : Abilities.actions(g, seat, g.readyUnlocked(seat))) {
+            for (CardPlays.ActionPlay a : Abilities.actions(g, seat, free)) {
                 options.add(Question.Option.of(Abilities.actionId(a), a.label()));
             }
             if (options.isEmpty()) {

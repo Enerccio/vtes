@@ -8,16 +8,17 @@ card 100518 "Deflection" {
 [DOM] As above, but do not lock this vampire."""
   }
   when blocks_declined if action.kind == bleed and action.target == you
+  // the new target is chosen as the card is played, so with no valid one the card can't be played
+  target m: methuselah where m != you and m != action.acting.controller
+  ruling "PIB 20130711": "cannot direct the bleed to a Methuselah who would be an invalid target for a bleed"
   // the new target can attempt to block: a target change returns the action to state A (Rulebook p. 26)
   mode [dom] {
     effect {
       lock(this)
-      choose m: methuselah where m != you and m != action.acting.controller { change_target(action, m) }
+      change_target(action, m)
     }
   }
   mode [DOM] {
-    effect {
-      choose m: methuselah where m != you and m != action.acting.controller { change_target(action, m) }
-    }
+    effect { change_target(action, m) }
   }
 }

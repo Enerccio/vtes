@@ -9,6 +9,8 @@ The bearer with Auspex [aus] gets +1 intercept. The bearer with superior Auspex 
   ability "burn blood for intercept" {
     when during_action
     requires bearer.has([AUS])
+    // "during an action": one each action with this card (Rulebook p. 16, "During X, do Y")
+    limit 1 per action
     cost { burn_blood(bearer, 1) }
     effect { intercept(bearer, +1) }
   }

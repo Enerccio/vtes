@@ -31,6 +31,11 @@ public final class CombatState {
     /** Provenance of the pending damage: inflicted as a strike, and with which weapon (-1 none). */
     boolean[] fromStrike = new boolean[2];
     int[] weapon = {-1, -1};
+    /**
+     * Blood or life stolen by the strikes resolving together, net by side, moved once they have all resolved, so two
+     * Thefts of Vitae net out and nothing drains in between (ANK 20200123, LSJ 20041027); null outside strike resolution.
+     */
+    int[] stolen;
     /** The side whose damage is being prevented, -1 outside the prevent step. */
     int preventing = -1;
     /** Combat ends: a combat-ends strike resolved, or a combatant is no longer ready. */
@@ -60,6 +65,7 @@ public final class CombatState {
         c.aggravated = aggravated.clone();
         c.fromStrike = fromStrike.clone();
         c.weapon = weapon.clone();
+        c.stolen = stolen == null ? null : stolen.clone();
         c.preventing = preventing;
         c.ended = ended;
         c.endAfterResolution = endAfterResolution;
