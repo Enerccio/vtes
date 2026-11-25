@@ -406,6 +406,9 @@ final class CardPlays {
         if (g.referendum != null) {
             env.put("referendum", new Eval.ReferendumRef());
         }
+        if (g.combat != null && p.minion >= 0 && g.combat.side(p.minion) >= 0) {
+            env.put("opponent", new Eval.CardRef(g.combat.opponent(p.minion)));
+        }
         return env;
     }
 }

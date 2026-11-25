@@ -1,0 +1,36 @@
+card 100066 "Anesthetic Touch" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obe], [aus]
+    text: """Only usable at close range.
+[aus] Strike: dodge.
+[obe] Strike: hand strike. Combat ends immediately after the resolution of this strike.
+[OBE] As [obe] above, with first strike."""
+  }
+  // "Only usable at close range": every mode, the dodge too (a dodge is otherwise effective at any range)
+  mode [aus] { strike { range close effect { dodge() } } }
+  // not a combat-ends strike: a hand strike, then combat ends after strike resolution, so its damage is prevented and
+  // mended as normal and a dodge does not stop combat from ending
+  mode [obe] {
+    strike {
+      range close
+      effect {
+        hand_strike()
+        end_combat(after_resolution: true)
+      }
+    }
+  }
+  mode [OBE] {
+    tags first_strike
+    strike {
+      range close
+      effect {
+        hand_strike()
+        end_combat(after_resolution: true)
+      }
+    }
+  }
+  ruling "LSJ 20011210-1": "not a combat-ends strike: just a hand strike, combat ends after strike resolution"
+  ruling "LSJ 20011210-2": "a dodge does not stop combat from ending after strike resolution"
+  ruling "LSJ 20011210-3": "the damage can be prevented or mended as normal"
+}

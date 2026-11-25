@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 final class Abilities {
 
     /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
-    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER }
+    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER, PREVENT }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -81,6 +81,9 @@ final class Abilities {
         if (g.referendum != null) {
             env.put("referendum", new Eval.ReferendumRef());
         }
+        if (g.combat != null && g.combat.preventing >= 0) {
+            env.put("damage", new Eval.DamageRef(g.combat.preventing));
+        }
         return env;
     }
 
@@ -137,7 +140,7 @@ final class Abilities {
         }
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
-        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER).contains(w)
+        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT).contains(w)
                 && !actionMinionOk(g, seat, w, minion)) {
             return false;
         }
@@ -149,7 +152,7 @@ final class Abilities {
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, AFTER -> true;
+            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.bleed() || shape.other() || shape.evenIfNotNeeded();
@@ -184,6 +187,7 @@ final class Abilities {
             case ANNOUNCED -> t.equals("action_announced");
             case POLLING -> t.equals("polling") && g.referendum != null && !g.referendum.resolved;
             case AFTER -> t.equals("after_resolution");
+            case PREVENT -> t.equals("damage_prevention") && g.combat != null && g.combat.preventing >= 0;
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             default -> t.equals("during_action");
         };
@@ -194,7 +198,7 @@ final class Abilities {
             throw new Unsupported("not runnable yet");
         }
         for (Ir.Limit l : play.limits()) {
-            if (!List.of("turn", "action", "game").contains(l.scope())) {
+            if (!List.of("turn", "action", "combat", "game").contains(l.scope())) {
                 throw new Unsupported("limit per " + l.scope());
             }
         }
@@ -332,6 +336,12 @@ final class Abilities {
                     throw new Unsupported("limit per action outside an action");
                 }
                 yield "action:" + g.action.id;
+            }
+            case "combat" -> {
+                if (g.combat == null) {
+                    throw new Unsupported("limit per combat outside combat");
+                }
+                yield "combat:" + g.combat.id;
             }
             case "game" -> "game";
             default -> throw new Unsupported("limit per " + l.scope());

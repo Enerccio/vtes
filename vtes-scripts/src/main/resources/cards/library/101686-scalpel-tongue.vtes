@@ -7,7 +7,7 @@ card 101686 "Scalpel Tongue" {
 [cel][pre] Choose a vampire who has cast votes or ballots in this referendum. The chosen vampire is locked and abstains (this cancels the chosen vampire's votes and ballots).
 [CEL][PRE] As above, and the chosen vampire burns 1 blood."""
   }
-  when polling
+  when polling if referendum.political
   mode [cel][pre] {
     effect {
       choose v: vampire where referendum.has_cast(v) { together { lock(v); abstain(v) } }

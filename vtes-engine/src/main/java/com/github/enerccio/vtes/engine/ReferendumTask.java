@@ -48,7 +48,7 @@ final class ReferendumTask extends Task {
         ActionState a = g.action;
         switch (state) {
             case TERMS -> {
-                g.referendum = new ReferendumState(a.id);
+                g.referendum = new ReferendumState(a.id, true);
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("referendum", new Eval.ReferendumRef());
                 env = Map.copyOf(e);

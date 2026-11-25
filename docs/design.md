@@ -106,10 +106,21 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   minions reactions (p. 28), and polling abilities of cards in play are offered (Elysium). After resolution, a round of
   "after resolution" cards (Voter Captivation). A title card on a vampire (Toreador Justicar) gives it that title.
   `lasting referendum` ("in this referendum, each ready Toreador gets +1 vote") is applied as the terms are chosen.
+  Cards "only usable during the polling step of a political action" say so (`when polling if referendum.political`):
+  a blood hunt's referendum is not called by a political action, and action modifiers and reactions can't be played in it
+  at all (p. 35).
+- **Combat** (`CombatTask`, `CombatState`; see Combat below for the rules it follows and the cases still open): rounds
+  of before range, range (maneuvers alternating, the acting minion first), strikes (the acting minion chooses first; the
+  hand strike is the default), resolution, damage resolution (prevention by the damaged minion's controller, then mend),
+  presses (alternating, a press against a pending press to continue cancels it). Strike cards are played as the strike is
+  chosen (cost, set aside, replaced) and go to the ash heap at the end of the round. Strikes from cards in play: a
+  weapon's, the vampire's own (Flávio's dodge, once each combat). Prevention from cards in play (Kevlar Vest, with the
+  damage's provenance: from a strike, which weapon). An `either` offers only the options usable now, so Resist Earth's
+  Grasp is a maneuver in the range step and a press in the press step.
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots), blood
-  hunts, abilities in damage prevention and combat, triggers and other lasting effects (`on`, `lasting`), combat cards
-  (combat is the default: one round of hand strikes), wakes and locked reactions, out-of-turn masters, cancels, contests,
-  the event pipeline's replacement stage.
+  hunts, triggers and other lasting effects (`on`, `lasting`), additional strikes, retainers, the end of combat's
+  stages (below), wakes and locked reactions, out-of-turn masters, cancels, contests, the event pipeline's replacement
+  stage.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -939,6 +950,60 @@ The rifle sets the range only for "the resulting combat" of the bearer's own blo
 - **Rule:** an ability inside a strike belongs to a minion who is a combatant. `from_block_by` and `blocker_had` stay true after the blocker is swapped
   out, so the rifle's script checks `combat.involves(bearer)` as well.
 
+## Combat (Rulebook pp. 28-34, Design)
+What `CombatTask` does, and the traps it has to keep, built or not:
+- **Resolution order.** Combat-ends strikes resolve before everything, even first strike, and end combat before other
+  strikes resolve (p. 33). Then strikes with first strike, with their own damage resolution, so a minion sent to torpor
+  or burned by one never strikes (p. 34). Then the rest, simultaneously: effects first (steal blood moves counters before
+  the mend step, excess drains), then damage resolution (p. 31).
+- **Range.** A strike is effective at close range only, unless it is ranged ("R" damage), a dodge or a combat-ends strike
+  (p. 30). A card that says "only usable at close range" (`range close` on its strikes) is close range only even for
+  its dodge: Anesthetic Touch [aus].
+- **Anesthetic Touch** (100066, scripted ahead of its deck for these cases): "[obe] Strike: hand strike. Combat ends
+  immediately after the resolution of this strike." It is **not** a combat-ends strike: just a hand strike that resolves
+  with the others (LSJ 20011210-1); combat ends after strike resolution, so its damage is still prevented and mended
+  (LSJ 20011210-3); a dodge does not stop combat from ending (LSJ 20011210-2); [OBE] adds first strike. In the language:
+  `hand_strike()` and `end_combat(after_resolution: true)`; the engine sets "ends after this resolution" even when the
+  strike is dodged. With first strike ([OBE]) it resolves first, its damage is resolved, and combat ends **before the
+  opposing strike resolves**; but a dodge still protects from it (a dodge works even against first strike, p. 33) and a
+  combat-ends strike (Majesty) still resolves before it. `CombatTest` covers each case, with a test-only vampire with
+  superior Obeah (`Scenario.TEST_CARDS`): every real Obeah vampire has text needing triggers.
+- **Dodge** protects the dodging minion from the effects of the opposing strike (p. 33), not from a combat-ends strike,
+  and not from "combat ends after resolution".
+- **Strike commitments.** A maneuver that comes with a strike (.44 Magnum) commits the minion to that strike as its
+  initial strike of the round; if it can't be used, no strike (pp. 29-30, FAQ p. 47). Minions that cannot strike cannot
+  use such a maneuver (G00093, LSJ 20001126).
+- **What comes with a strike is lost with it.** Thrown Sewer Lid [POT]'s optional press (and any extra a strike gives)
+  arrives only when the strike resolves; a strike that doesn't resolve (its minion torpored by a first strike, combat ended
+  first, the strike unusable) gives nothing. The engine gets this for free: extras are part of the strike's effect.
+  Whether a dodge also takes the extra away needs a ruling before such a card is scripted.
+- **Optional presses** last the current round only (G00096). A press to continue can be cancelled by an opposing press
+  (p. 32); "only usable to continue combat" presses (Apportation [tha]) can't cancel.
+- **Additional strikes** (not built; no Milestone 1 card): announced after the first pair, the acting minion first, at
+  the same range, one source of them per round per minion ("limited", p. 31). A minion can (uselessly) gain additional
+  strikes even if it cannot strike (G00093, LSJ 19970814-2); a minion under "cannot play additional strikes" can't play
+  such a card even for its other effect (G00137, Acrobatics, LSJ 20011214-5). For additional strikes the strike commitment
+  doesn't apply (p. 30).
+- **Torpor is decided once.** Wounded and "goes to torpor" are settled at the mend step, after all that damage, and the
+  vampire moves then (p. 31); it is an event at that moment, not a state re-checked later. A "should go into torpor" card
+  (Undead Persistence [for]) is usable only at that moment, as a replacement of the move.
+- **Undead Persistence** (102060, not scripted) needs its own handling: instead of going to torpor the vampire gets an
+  optional press and goes to torpor only after combat, still wounded (so aggravated damage can burn it as normal, p. 32);
+  "if three rounds of combat pass with no cards played, combat ends" (a counter of rounds without cards); it can't be used
+  twice in one combat, since the vampire is no longer going to torpor (LSJ 20030214); if a new combat starts at the end of
+  combat, the torpor waits until after it, but the new combat ends at once with the vampire not ready unless another
+  Undead Persistence is played (LSJ 20030214, ANK 20190624).
+- **The end of combat has stages** (not built; the order is from the rulings): "combat would end" replacements
+  (Telepathic Tracking [AUS]: start a new round instead) → "about to end" (Psyche! [CEL]: queue a combat with the opposing
+  minion; can interrupt an effect that ends combat) → combat ends → "at the end of combat" effects (Psyche! may go before
+  or after them, LSJ 20021113, ANK 20191219) → after combat. **Psyche! loses "end combat and then do something after"
+  effects, continuing the action as if unblocked included (Form of Mist), except unlock effects** (LSJ 19980109,
+  RTR 20020501). Only one combat can be queued (RTR 20020501), and "would end" replacements can't be played after a
+  Psyche! (ANK 20191219). The queued combat is still part of the action, which can still be continued (LSJ 20021213).
+  Cards replaced only after combat (Lucky Blow) are replaced before the queued combat (LSJ 20001122). So "continue the
+  action as if unblocked" is a pending after-combat effect that a queued combat cancels, and the action holds one
+  queued-combat slot (see also Illusions of the Kindred).
+
 ## Damage pipeline and provenance
 Environmental damage (Rulebook glossary): "Any damage not inflicted by a minion either as a strike, or by an explicit effect ('this minion inflicts…')". It can have no source
 or a non-minion source (a retainer) and can't be dodged. Allies and retainers treat aggravated damage as normal (1 life per point).
@@ -1179,8 +1244,8 @@ Project:
 - Strictness: fully enforced, or a JOL-style table with the engine plus a judge.
 - Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and
   `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards, and abilities of
-  cards in play, and political actions with referendums (see Engine kernel).
-  Next for Milestone 1: combat cards, triggers and lasting effects, wakes.
+  cards in play, political actions with referendums, and combat with the Milestone 1 combat cards (see Engine kernel).
+  Next for Milestone 1: triggers and lasting effects, wakes and locked reactions.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).

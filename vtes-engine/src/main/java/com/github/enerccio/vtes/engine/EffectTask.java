@@ -145,7 +145,7 @@ final class EffectTask extends Task {
             case Ir.Either x -> {
                 List<Question.Option> options = new ArrayList<>();
                 for (int i = 0; i < x.options().size(); i++) {
-                    if (cost && !Abilities.payable(g, x.options().get(i), env)) {
+                    if (cost && !Abilities.payable(g, x.options().get(i), env) || !Prims.optionUsable(g, x.options().get(i), env)) {
                         continue;
                     }
                     options.add(Question.Option.of("option:" + i, describe(x.options().get(i))));

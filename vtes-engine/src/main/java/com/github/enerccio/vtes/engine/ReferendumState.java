@@ -12,8 +12,13 @@ import java.util.Set;
  */
 public final class ReferendumState {
 
-    /** The action that called it. */
+    /** The action that called it, -1 for none (a blood hunt, Rulebook p. 35). */
     final int action;
+    /**
+     * Called by a political action. Cards "only usable during the polling step of a political action" check it
+     * ({@code referendum.political}); a blood hunt's referendum is not one.
+     */
+    final boolean political;
     /** Source → true for, false against, in casting order. */
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
     /** Vampires that abstained (Scalpel Tongue): their votes are cancelled and they cast no more. */
@@ -23,12 +28,13 @@ public final class ReferendumState {
     int votesFor;
     int votesAgainst;
 
-    ReferendumState(int action) {
+    ReferendumState(int action, boolean political) {
         this.action = action;
+        this.political = political;
     }
 
     ReferendumState copy() {
-        ReferendumState r = new ReferendumState(action);
+        ReferendumState r = new ReferendumState(action, political);
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);
         r.resolved = resolved;

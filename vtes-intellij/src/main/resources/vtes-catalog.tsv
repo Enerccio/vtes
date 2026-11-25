@@ -53,7 +53,8 @@ PRIM	attempt_block	EFFECT	void	false	minion:minion:r	The minion attempts to bloc
 PRIM	abstain	EFFECT	void	false	minion:minion:r	The vampire abstains: its cast votes and ballots are cancelled.
 PRIM	damage	EFFECT	void	false	target:minion:r,amount:int:r,aggravated:bool:o	Inflict damage (a strike's damage when used in a strike).
 PRIM	prevent	EFFECT	void	false	damage:damage:r,amount:int:r	Prevent damage of a pending damage event.
-PRIM	end_combat	EFFECT	void	false	abort:bool:o	Combat ends. abort: pending strikes are dropped (Rötschreck).
+PRIM	end_combat	EFFECT	void	false	abort:bool:o,after_resolution:bool:o	Combat ends. In a strike it is a combat-ends strike: it resolves before all others and at any range (Rulebook p. 33). abort: pending strikes are dropped (Rötschreck). after_resolution: combat ends right after this strike's resolution instead; the strike is not a combat-ends strike, its damage is prevented and mended as normal, and a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210).
+PRIM	hand_strike	EFFECT	void	false		Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33).
 PRIM	press	EFFECT	void	false	continue_only:bool:o	A press. continue_only: only usable to continue combat.
 PRIM	maneuver	EFFECT	void	false		A maneuver.
 PRIM	set_range	EFFECT	void	false	range:range:r	Set the range of the current round (G00127): the determine range step is skipped. The first effect to set a round's range wins, and once it is set no other effect can be used to reset it (a card or ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.
@@ -114,6 +115,7 @@ PROP	action	requires_clan	bool	-	The action's card requires a clan.
 PROP	action	requires_discipline	bool	-	The action's card requires a Discipline: a real one (Discipline.Kind), not Maleficia or Striga, which say "(not a Discipline)", nor a virtue or Flight.
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
 PROP	referendum	passed	bool	-	
+PROP	referendum	political	bool	-	Called by a political action, not by a blood hunt ("only usable during the polling step of a political action").
 PROP	referendum	margin	int	-	Votes for minus votes against.
 PROP	referendum	has_cast	bool	minion:minion:r	The vampire has cast votes or ballots in it.
 PROP	combat	involves	bool	minion:minion:r	

@@ -7,7 +7,7 @@ You can lock this location during the polling step of a political action to give
   }
   tags unique, location
   ability {
-    when polling
+    when polling if referendum.political
     cost { lock(self) }
     effect {
       for each v: vampire where v.controller == you and v.titled and v.sect == Camarilla { votes(v, +1) }

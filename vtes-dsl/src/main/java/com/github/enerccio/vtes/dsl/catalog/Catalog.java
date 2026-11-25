@@ -170,7 +170,11 @@ public final class Catalog {
         effect("damage", "Inflict damage (a strike's damage when used in a strike).", req("target", MINION), req("amount", INT),
                 opt("aggravated", BOOL));
         effect("prevent", "Prevent damage of a pending damage event.", req("damage", DAMAGE), req("amount", INT));
-        effect("end_combat", "Combat ends. abort: pending strikes are dropped (Rötschreck).", opt("abort", BOOL));
+        effect("end_combat", "Combat ends. In a strike it is a combat-ends strike: it resolves before all others and at any range "
+                + "(Rulebook p. 33). abort: pending strikes are dropped (Rötschreck). after_resolution: combat ends right after this "
+                + "strike's resolution instead; the strike is not a combat-ends strike, its damage is prevented and mended as normal, and "
+                + "a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210).", opt("abort", BOOL), opt("after_resolution", BOOL));
+        effect("hand_strike", "Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33).");
         effect("press", "A press. continue_only: only usable to continue combat.", opt("continue_only", BOOL));
         effect("maneuver", "A maneuver.");
         effect("set_range", "Set the range of the current round (G00127): the determine range step is skipped. The first effect "
@@ -292,6 +296,8 @@ public final class Catalog {
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));
 
         prop(REFERENDUM, "passed", BOOL, "");
+        prop(REFERENDUM, "political", BOOL, "Called by a political action, not by a blood hunt (\"only usable during the polling "
+                + "step of a political action\").");
         prop(REFERENDUM, "margin", INT, "Votes for minus votes against.");
         pred(REFERENDUM, "has_cast", BOOL, "The vampire has cast votes or ballots in it.", req("minion", MINION));
 

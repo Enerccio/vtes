@@ -16,7 +16,8 @@ final class Prims {
     static final Set<String> EFFECTS = Set.of("lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
-            "move_counters", "spend_transfers", "abstain");
+            "move_counters", "spend_transfers", "abstain", "damage", "steal_blood", "end_combat", "dodge", "hand_strike",
+            "maneuver", "press", "grant_optional_press", "prevent");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
@@ -98,6 +99,86 @@ final class Prims {
             };
             default -> new Shape(0, 0, false, true, false);
         };
+    }
+
+    // ---- combat ------------------------------------------------------------------------------------------------------
+
+    /** The calls to {@code name} anywhere in the effect. */
+    static List<Ir.Invoke> invokes(Ir.Effect e, String name) {
+        List<Ir.Invoke> out = new java.util.ArrayList<>();
+        collect(e, name, out);
+        return out;
+    }
+
+    private static void collect(Ir.Effect e, String name, List<Ir.Invoke> out) {
+        switch (e) {
+            case null -> {
+            }
+            case Ir.Seq s -> s.steps().forEach(x -> collect(x, name, out));
+            case Ir.Together t -> t.parts().forEach(x -> collect(x, name, out));
+            case Ir.If i -> {
+                collect(i.then(), name, out);
+                collect(i.otherwise(), name, out);
+            }
+            case Ir.Either x -> x.options().forEach(o -> collect(o, name, out));
+            case Ir.May m -> collect(m.body(), name, out);
+            case Ir.Choose c -> collect(c.body(), name, out);
+            case Ir.ForEach f -> collect(f.body(), name, out);
+            case Ir.Lasting l -> collect(l.body(), name, out);
+            case Ir.Invoke inv -> {
+                if (inv.primitive().name().equals(name)) {
+                    out.add(inv);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    static boolean contains(Ir.Effect e, String name) {
+        return !invokes(e, name).isEmpty();
+    }
+
+    /** Whether the effect can make a maneuver or a press now (some path of it, an {@code either} option say). */
+    static boolean can(Game g, Ir.Effect e, String name, Map<String, Object> env) {
+        return invokes(e, name).stream().anyMatch(inv -> usable(g, inv, env));
+    }
+
+    /**
+     * A maneuver in the range step, not two in a row by the same minion (p. 29); a press in the press step, likewise,
+     * a "continue only" press only when no press to continue is pending (p. 32). Other primitives are always usable.
+     */
+    static boolean usable(Game g, Ir.Invoke inv, Map<String, Object> env) {
+        CombatState c = g.combat;
+        return switch (inv.primitive().name()) {
+            case "maneuver" -> c != null && c.step.equals("maneuver") && c.lastManeuver != c.side(thisMinion(env));
+            case "press" -> c != null && pressUsable(g, c.side(thisMinion(env)),
+                    inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env));
+            default -> true;
+        };
+    }
+
+    /** Whether every maneuver and press in an {@code either} option is usable now. */
+    static boolean optionUsable(Game g, Ir.Effect option, Map<String, Object> env) {
+        return invokes(option, "maneuver").stream().allMatch(inv -> usable(g, inv, env))
+                && invokes(option, "press").stream().allMatch(inv -> usable(g, inv, env));
+    }
+
+    static boolean pressUsable(Game g, int side, boolean continueOnly) {
+        CombatState c = g.combat;
+        return c != null && side >= 0 && c.step.equals("press") && c.lastPress != side && (!continueOnly || !c.pressContinue);
+    }
+
+    /** A press: to continue combat, or, against a pending press to continue, to cancel it and end combat (p. 32). */
+    static void press(Game g, int side) {
+        CombatState c = g.combat;
+        c.pressContinue = !c.pressContinue;
+        c.lastPress = side;
+        g.log(g.name(c.minions[side]) + (c.pressContinue ? " presses to continue" : " presses to end combat"));
+    }
+
+    private static int thisMinion(Map<String, Object> env) {
+        return ((Eval.CardRef) env.get("this")).iid();
     }
 
     static int cardArg(Game g, Ir.Expr e, Map<String, Object> env) {
@@ -192,6 +273,81 @@ final class Prims {
             case "spend_transfers" -> {
                 PlayerState p = g.player(you);
                 p.transfers -= Math.min(p.transfers, intArg(g, a.get(0), env));
+            }
+            case "damage" -> {
+                CombatState c = g.combat;
+                if (c == null) {
+                    throw new Unsupported("damage outside combat");
+                }
+                int side = c.side(cardArg(g, a.get(0), env));
+                if (side >= 0) {
+                    int amount = intArg(g, a.get(1), env);
+                    if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
+                        c.aggravated[side] += amount;
+                    } else {
+                        c.normal[side] += amount;
+                    }
+                    c.fromStrike[side] = Boolean.TRUE.equals(env.get("$strike"));
+                    c.weapon[side] = env.get("$weapon") instanceof Integer w ? w : -1;
+                }
+            }
+            case "hand_strike" -> {
+                CombatState c = g.combat;
+                int m = thisMinion(env);
+                if (!c.longRange) {
+                    int side = 1 - c.side(m);
+                    c.normal[side] += g.strength(m);
+                    c.fromStrike[side] = true;
+                }
+            }
+            case "steal_blood" -> {
+                // moves counters, not damage: before the mend step, excess over capacity drains (p. 33)
+                int from = cardArg(g, a.get(0), env);
+                int to = cardArg(g, a.get(1), env);
+                CardInstance f = g.card(from);
+                int amount = Math.min(f.counters, intArg(g, a.get(2), env));
+                f.counters -= amount;
+                g.gainBlood(to, amount);
+                g.log(g.name(to) + " steals " + amount + " from " + g.name(from));
+                if (!g.isVampire(from) && f.counters <= 0 && f.zone == Zone.READY) {
+                    g.log(g.name(from) + " is burned");
+                    g.burn(from);
+                }
+            }
+            case "end_combat" -> {
+                CombatState c = g.combat;
+                if (c != null) {
+                    if (CombatTask.afterResolution(inv)) {
+                        c.endAfterResolution = true;
+                    } else {
+                        c.ended = true;
+                    }
+                }
+            }
+            case "dodge" -> {
+                // resolved by the combat: the opposing strike's effects are not applied
+            }
+            case "maneuver" -> {
+                CombatState c = g.combat;
+                int side = c.side(thisMinion(env));
+                c.longRange = !c.longRange;
+                c.lastManeuver = side;
+                g.log(g.name(c.minions[side]) + " maneuvers to " + (c.longRange ? "long" : "close") + " range");
+            }
+            case "press" -> press(g, g.combat.side(thisMinion(env)));
+            case "grant_optional_press" -> {
+                CombatState c = g.combat;
+                c.optionalPresses[c.side(cardArg(g, a.get(0), env))] += intArg(g, a.get(1), env);
+            }
+            case "prevent" -> {
+                CombatState c = g.combat;
+                int side = ((Eval.DamageRef) Eval.expr(g, a.get(0), env)).side();
+                int amount = intArg(g, a.get(1), env);
+                // prevention may take the aggravated damage before the normal (p. 32)
+                int agg = Math.min(c.aggravated[side], amount);
+                c.aggravated[side] -= agg;
+                c.normal[side] -= Math.min(c.normal[side], amount - agg);
+                g.log(g.name(c.minions[side]) + " prevents " + amount + " damage");
             }
             case "abstain" -> {
                 ReferendumState r = g.referendum;

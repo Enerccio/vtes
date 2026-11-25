@@ -6,7 +6,7 @@ card 100157 "Bewitching Oration" {
 [pre] This vampire gets +2 votes.
 [PRE] This vampire gets +4 votes."""
   }
-  when polling
+  when polling if referendum.political
   mode [pre] { effect { votes(this, +2) } }
   mode [PRE] { effect { votes(this, +4) } }
 }

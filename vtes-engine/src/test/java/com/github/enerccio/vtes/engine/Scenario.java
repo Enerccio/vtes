@@ -28,8 +28,6 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 final class Scenario {
 
-    static final CardRegistry REGISTRY = load();
-
     final Game g;
     /** Every question asked during the runs, in order. */
     final List<Question> asked = new ArrayList<>();
@@ -38,8 +36,29 @@ final class Scenario {
         this.g = g;
     }
 
+    /**
+     * Test-only cards, for rules no scripted card can reach yet (ids above the VEKN range). A vampire with superior
+     * Obeah, so Anesthetic Touch [obe]/[OBE] can be played: every real Obeah vampire has text needing triggers.
+     */
+    static final Map<String, String> TEST_CARDS = Map.of("crypt/999001-test-obeah.vtes",
+            "card 999001 \"Test Obeah\" {\n"
+            + "  traits {\n"
+            + "    type: [VAMPIRE]\n"
+            + "    clan: Salubri\n"
+            + "    capacity: 5\n"
+            + "    disciplines: [aus] [OBE]\n"
+            + "    sect: Independent\n"
+            + "    group: 4\n"
+            + "    text: \"\"\"Independent.\"\"\"\n"
+            + "  }\n"
+            + "}\n");
+
+    static final CardRegistry REGISTRY = load();
+
     private static CardRegistry load() {
-        CardScripts.Result r = CardScripts.compileCardFiles(CardScriptSources.load(), null);
+        Map<String, String> sources = new LinkedHashMap<>(CardScriptSources.load());
+        sources.putAll(TEST_CARDS);
+        CardScripts.Result r = CardScripts.compileCardFiles(sources, null);
         if (!r.ok()) {
             throw new IllegalStateException("the card scripts do not compile: " + r.errors());
         }

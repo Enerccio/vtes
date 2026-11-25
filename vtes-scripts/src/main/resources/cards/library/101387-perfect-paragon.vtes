@@ -7,7 +7,7 @@ card 101387 "Perfect Paragon" {
 [PRE] Allies and younger vampires get -1 intercept."""
   }
   mode [pre] {
-    when polling
+    when polling if referendum.political
     effect { votes(this, +3) }
   }
   mode [PRE] {

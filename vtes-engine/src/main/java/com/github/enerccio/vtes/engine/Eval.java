@@ -25,6 +25,10 @@ final class Eval {
     record ActionRef() {
     }
 
+    /** Damage waiting for damage resolution in combat, on the minion of that side. */
+    record DamageRef(int side) {
+    }
+
     /** The referendum in progress. */
     record ReferendumRef() {
     }
@@ -136,6 +140,17 @@ final class Eval {
             case CardRef c -> card(g, c.iid(), name, args, env);
             case ActionRef a -> action(g, name, args, env);
             case ReferendumRef r -> referendum(g, name, args, env);
+            case DamageRef d -> {
+                CombatState c = g.combat;
+                yield switch (name) {
+                    case "target" -> new CardRef(c.minions[d.side()]);
+                    case "amount" -> c.normal[d.side()] + c.aggravated[d.side()];
+                    case "from_strike" -> c.fromStrike[d.side()];
+                    case "weapon_has" -> c.weapon[d.side()] >= 0
+                            && g.program(c.weapon[d.side()]).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
+                    default -> throw new Unsupported("damage." + name);
+                };
+            }
             case Alloc a when name.equals("of") -> a.of(((Meth) expr(g, args.getFirst(), env)).seat());
             default -> throw new Unsupported(name + " of " + target);
         };
@@ -151,7 +166,7 @@ final class Eval {
             case "blood" -> c.counters;
             case "ready" -> c.zone == Zone.READY;
             case "in_torpor" -> c.zone == Zone.TORPOR;
-            case "in_combat" -> false;
+            case "in_combat" -> g.combat != null && g.combat.side(iid) >= 0;
             case "is_vampire" -> g.isVampire(iid);
             case "is_ally" -> g.isAlly(iid);
             case "capacity" -> g.capacity(iid);
@@ -183,6 +198,7 @@ final class Eval {
         }
         return switch (name) {
             case "passed" -> r.passed;
+            case "political" -> r.political;
             case "margin" -> r.votesFor - r.votesAgainst;
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
             default -> throw new Unsupported("referendum." + name);

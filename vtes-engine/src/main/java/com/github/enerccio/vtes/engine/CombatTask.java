@@ -1,52 +1,675 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.cards.DisciplineLevel;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 /**
- * Combat, so far only its default: one round at close range, each minion strikes with its hands (damage equal to its
- * strength), strikes resolve at the same time, no presses (Rulebook pp. 29-32). A vampire mends each point of damage
- * by burning 1 blood; damage it cannot mend leaves it wounded, and a wounded vampire goes to torpor after all the
- * damage is handled. An ally burns 1 life per point and is burned at 0 life (p. 32).
+ * A combat (Rulebook pp. 28-34). Each round: before range (cards so marked), determine range (maneuvers, alternating,
+ * no two in a row by the same minion, p. 29), choose strikes (the acting minion first, p. 30), resolve them, damage
+ * resolution (prevent, then mend, p. 31), press (alternating like maneuvers, p. 32). The acting minion always gets the
+ * first opportunity (p. 29). If a combatant is no longer ready, the round and the combat end at once (p. 30).
  * <p>
- * Not yet: combat cards, weapons, maneuvers and range, presses, additional strikes, prevention, aggravated damage.
+ * Strike resolution order: combat-ends strikes first, before everything, and they end combat before other strikes
+ * resolve (p. 33); then strikes with first strike, with their own damage resolution, so a minion sent to torpor or
+ * burned by one does not strike (p. 34); then the rest, simultaneously. A dodge protects from the effects of the
+ * opposing strike, but not from a combat-ends strike (p. 33), nor from "combat ends after this strike's resolution"
+ * (Anesthetic Touch, LSJ 20011210-2). A strike is effective only at close range unless it is ranged, or a dodge or
+ * combat-ends strike (p. 30), or it says "only usable at close range" ({@code range close}), which holds even for a
+ * dodge. Steal blood moves counters before the mend step (p. 33). Aggravated damage cannot be mended and burns a
+ * wounded vampire who cannot burn 1 blood per point (p. 32); allies treat it as normal damage.
+ * <p>
+ * Using a maneuver that comes with a strike (.44 Magnum) commits the minion to that strike as its initial strike of
+ * the round; if it then cannot be used, the minion does not strike (pp. 29-30, FAQ p. 47).
+ * <p>
+ * Ending: the combat ends (combat-ends strike, no press to continue, a combatant gone), its strike cards go to the
+ * ash heap. Not yet: the "would end" replacement (Telepathic Tracking), the "about to end" window and the action's one
+ * queued combat (Psyche!), additional strikes, retainers, end-of-round cards (docs/design.md, Combat).
  */
 final class CombatTask extends Task {
 
+    private enum State { BEFORE_RANGE, RANGE, CHOOSE, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, PREVENT, MEND, PRESS, END }
+
     private final int first;
     private final int second;
+    private State state = State.BEFORE_RANGE;
+    private boolean started;
+    /** Whose turn it is in an alternating step, and how many passed in a row. */
+    private int turn;
+    private int passes;
+    private String strike0;
+    private String strike1;
+    /** Strike groups: 0 = the first strikers (if only one side has first strike), 1 = the rest. */
+    private int group;
+    private int preventSide;
 
     CombatTask(int first, int second) {
         this.first = first;
         this.second = second;
     }
 
-    @Override
-    protected Step step(Game g) {
-        g.log("combat: " + g.name(first) + " and " + g.name(second));
-        int toFirst = g.strength(second);
-        int toSecond = g.strength(first);
-        damage(g, first, toFirst);
-        damage(g, second, toSecond);
-        g.log("combat ends");
-        return DONE;
+    private int minion(int side) {
+        return side == 0 ? first : second;
     }
 
-    private static void damage(Game g, int minion, int amount) {
-        CardInstance c = g.card(minion);
-        if (amount <= 0 || c.zone != Zone.READY) {
+    private String strike(int side) {
+        return side == 0 ? strike0 : strike1;
+    }
+
+    @Override
+    protected Step step(Game g) {
+        if (!started) {
+            started = true;
+            g.combat = new CombatState(g.nextCombatId++, first, second);
+            g.log("combat: " + g.name(first) + " and " + g.name(second));
+        }
+        CombatState c = g.combat;
+        if (state != State.END && (c.ended || !ready(g, first) || !ready(g, second))) {
+            state = State.END;
+        }
+        switch (state) {
+            case BEFORE_RANGE -> {
+                c.step = "before_range";
+                Step s = alternate(g, c, "combat.before_range");
+                if (s != null) {
+                    return s;
+                }
+                beginAlternating(State.RANGE);
+                c.step = "maneuver";
+                return AGAIN;
+            }
+            case RANGE -> {
+                c.step = "maneuver";
+                Step s = alternate(g, c, "combat.maneuver");
+                if (s != null) {
+                    return s;
+                }
+                g.log("range: " + (c.longRange ? "long" : "close"));
+                state = State.CHOOSE;
+                turn = 0;
+                strike0 = null;
+                strike1 = null;
+                c.step = "strike";
+                return AGAIN;
+            }
+            case CHOOSE -> {
+                while (turn < 2) {
+                    List<Question.Option> options = strikeOptions(g, c, turn);
+                    if (options.size() == 1 && options.getFirst().pass()) {
+                        answer(g, new Question(g.controller(minion(turn)), "combat.strike", "", options, false), options.getFirst());
+                        continue;
+                    }
+                    if (!options.isEmpty()) {
+                        return ask(new Question(g.controller(minion(turn)), "combat.strike",
+                                g.name(minion(turn)) + ": choose a strike", options, false));
+                    }
+                    g.log(g.name(minion(turn)) + " has no strike");
+                    turn++;
+                }
+                state = State.COMBAT_ENDS;
+                return AGAIN;
+            }
+            case COMBAT_ENDS -> {
+                // combat-ends strikes resolve before all others (p. 33)
+                state = State.CHECK_COMBAT_ENDS;
+                for (int side = 1; side >= 0; side--) {
+                    String s = strike(side);
+                    if (s != null && !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
+                        g.push(strikeTask(g, side, s));
+                    }
+                }
+                return AGAIN;
+            }
+            case CHECK_COMBAT_ENDS -> {
+                boolean firstStrike0 = firstStrike(g, strike0);
+                boolean firstStrike1 = firstStrike(g, strike1);
+                group = firstStrike0 == firstStrike1 ? 1 : 0;
+                state = State.GROUP;
+                return AGAIN;
+            }
+            case GROUP -> {
+                c.normal = new int[2];
+                c.aggravated = new int[2];
+                c.fromStrike = new boolean[2];
+                c.weapon = new int[]{-1, -1};
+                state = State.PREVENT;
+                preventSide = 0;
+                for (int side = 1; side >= 0; side--) {
+                    if (inGroup(g, side)) {
+                        resolveStrike(g, c, side);
+                    }
+                }
+                return AGAIN;
+            }
+            case PREVENT -> {
+                c.step = "damage_prevention";
+                while (preventSide < 2) {
+                    int m = minion(preventSide);
+                    if (c.normal[preventSide] + c.aggravated[preventSide] > 0 && ready(g, m)) {
+                        c.preventing = preventSide;
+                        int seat = g.controller(m);
+                        List<Question.Option> options = new ArrayList<>(
+                                Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PREVENT)));
+                        options.addAll(CardPlays.options(g, plays(g, preventSide, "damage_prevention")));
+                        if (!options.isEmpty()) {
+                            options.add(Question.Option.pass("take the damage"));
+                            return ask(new Question(seat, "combat.prevent", g.name(m) + " takes "
+                                    + (c.normal[preventSide] + c.aggravated[preventSide]) + " damage", options, false));
+                        }
+                    }
+                    preventSide++;
+                }
+                c.preventing = -1;
+                state = State.MEND;
+                return AGAIN;
+            }
+            case MEND -> {
+                mend(g, 0, c.normal[0], c.aggravated[0]);
+                mend(g, 1, c.normal[1], c.aggravated[1]);
+                c.normal = new int[2];
+                c.aggravated = new int[2];
+                if (c.endAfterResolution) {
+                    c.ended = true;
+                }
+                if (group == 0 && ready(g, first) && ready(g, second) && !c.ended) {
+                    group = 1;
+                    state = State.GROUP;
+                    return AGAIN;
+                }
+                // the round's strike cards have been played: to the ash heap
+                for (int card : c.strikeCards) {
+                    if (g.card(card).zone == Zone.SET_ASIDE) {
+                        g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+                    }
+                }
+                c.strikeCards = new ArrayList<>();
+                beginAlternating(State.PRESS);
+                c.step = "press";
+                return AGAIN;
+            }
+            case PRESS -> {
+                c.step = "press";
+                Step s = alternate(g, c, "combat.press");
+                if (s != null) {
+                    return s;
+                }
+                if (c.pressContinue) {
+                    c.nextRound();
+                    g.log("round " + c.round);
+                    beginAlternating(State.BEFORE_RANGE);
+                } else {
+                    c.ended = true;
+                    state = State.END;
+                }
+                return AGAIN;
+            }
+            case END -> {
+                for (int card : c.strikeCards) {
+                    if (g.card(card).zone == Zone.SET_ASIDE) {
+                        g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+                    }
+                }
+                g.combat = null;
+                g.log("combat ends");
+                return DONE;
+            }
+        }
+        throw new IllegalStateException(state.toString());
+    }
+
+    private void beginAlternating(State next) {
+        state = next;
+        turn = 0;
+        passes = 0;
+    }
+
+    private static boolean ready(Game g, int minion) {
+        return g.card(minion).zone == Zone.READY;
+    }
+
+    // ---- alternating steps: before range, maneuvers, presses --------------------------------------------------------
+
+    /** The next question of an alternating step, or null when both sides have passed in a row. */
+    private Step alternate(Game g, CombatState c, String kind) {
+        while (passes < 2) {
+            List<Question.Option> options = alternatingOptions(g, c, turn);
+            if (!options.isEmpty()) {
+                options.add(Question.Option.pass("pass"));
+                return ask(new Question(g.controller(minion(turn)), kind, g.name(minion(turn)) + ": " + c.step, options, false));
+            }
+            passes++;
+            turn = 1 - turn;
+        }
+        return null;
+    }
+
+    private List<Question.Option> alternatingOptions(Game g, CombatState c, int side) {
+        List<Question.Option> out = new ArrayList<>(CardPlays.options(g, plays(g, side, c.step)));
+        int m = minion(side);
+        if (c.step.equals("maneuver") && c.lastManeuver != side) {
+            // maneuvers that come with a strike: weapons (.44 Magnum), committing the minion to that strike
+            for (int src : strikeSources(g, m)) {
+                List<Ir.Strike> strikes = strikes(g, src);
+                for (int j = 0; j < strikes.size(); j++) {
+                    Ir.Strike s = strikes.get(j);
+                    for (int k = 0; k < s.abilities().size(); k++) {
+                        Ir.Ability a = s.abilities().get(k);
+                        try {
+                            if (strikeAbilityUsable(g, c, m, src, j, k, s, a)) {
+                                out.add(Question.Option.of("sability:" + src + ":" + j + ":" + k,
+                                        "use " + g.name(src) + " \"" + (a.label() == null ? "maneuver" : a.label()) + "\""));
+                            }
+                        } catch (Unsupported e) {
+                            // not offered
+                        }
+                    }
+                }
+            }
+        }
+        if (c.step.equals("press") && c.optionalPresses[side] > 0 && Prims.pressUsable(g, side, false)) {
+            out.add(Question.Option.of("optional_press", "use an optional press"));
+        }
+        return out;
+    }
+
+    private boolean strikeAbilityUsable(Game g, CombatState c, int m, int src, int j, int k, Ir.Strike s, Ir.Ability a) {
+        Ir.Play play = a.play();
+        if (play.when() == null || !play.when().timing().name().equals("maneuver") || c.committed[c.side(m)] != null) {
+            return false;
+        }
+        Abilities.checkRunnable(play);
+        Map<String, Object> env = strikeEnv(g, m, src);
+        // unusable when the strike could not be used this round, the range aside (G00024)
+        return (play.condition() == null || Eval.bool(g, play.condition(), env))
+                && Abilities.limitsOk(g, play.limits(), env, src, 2000 + j * 10 + k, g.controller(m))
+                && Prims.can(g, play.effect(), "maneuver", env);
+    }
+
+    /** Combat cards the side's minion may play in this step (not strikes: those are chosen in the strike step). */
+    private List<CardPlays.Play> plays(Game g, int side, String step) {
+        int m = minion(side);
+        int seat = g.controller(m);
+        List<CardPlays.Play> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (int card : g.player(seat).zone(Zone.HAND)) {
+            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
+                continue;
+            }
+            for (int i = 0; i < program.modes().size(); i++) {
+                Ir.ModeProgram mode = program.modes().get(i);
+                if (!mode.strikes().isEmpty() || !seen.add(program.id() + ":" + i)) {
+                    continue;
+                }
+                CardPlays.Play p = new CardPlays.Play(card, i, m);
+                try {
+                    if (playable(g, seat, program, mode, p, step)) {
+                        out.add(p);
+                    }
+                } catch (Unsupported e) {
+                    // not offered
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean playable(Game g, int seat, Ir.CardProgram program, Ir.ModeProgram mode, CardPlays.Play p, String step) {
+        Ir.Play play = mode.play();
+        if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT) {
+            return false;
+        }
+        CardPlays.checkRunnable(program, play);
+        if (!CardPlays.meetsRequirements(g, seat, program, mode, p.minion())
+                || CardPlays.bloodCost(program) > g.card(p.minion()).counters
+                || CardPlays.poolCost(program) > g.player(seat).pool) {
+            return false;
+        }
+        Map<String, Object> env = CardPlays.env(g, seat, p);
+        String when = play.when() == null ? null : play.when().timing().name();
+        boolean timing = switch (step) {
+            case "maneuver" -> (when == null || when.equals("maneuver")) && Prims.can(g, play.effect(), "maneuver", env);
+            case "press" -> when == null && Prims.can(g, play.effect(), "press", env);
+            default -> step.equals(when);
+        };
+        return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))
+                && (play.requires() == null || Eval.bool(g, play.requires(), env))
+                && Choices.targetsExist(g, play.targets(), 0, env);
+    }
+
+    // ---- strikes ----------------------------------------------------------------------------------------------------
+
+    /** The minion and the cards on it, which may provide strikes (Flávio's dodge, a weapon). */
+    private static List<Integer> strikeSources(Game g, int m) {
+        List<Integer> out = new ArrayList<>();
+        out.add(m);
+        out.addAll(g.card(m).attached);
+        return out;
+    }
+
+    private static List<Ir.Strike> strikes(Game g, int src) {
+        Ir.CardProgram p = g.registry.find(g.card(src).cardId).orElse(null);
+        if (p == null || p.modes().isEmpty()) {
+            return List.of();
+        }
+        return p.modes().get(Math.min(g.card(src).mode, p.modes().size() - 1)).strikes();
+    }
+
+    static Ir.Strike strikeOf(Game g, String desc) {
+        String[] f = desc.split(":");
+        if (f[0].equals("card")) {
+            return g.program(Integer.parseInt(f[1])).modes().get(Integer.parseInt(f[2])).strikes().get(Integer.parseInt(f[3]));
+        }
+        return strikes(g, Integer.parseInt(f[1])).get(Integer.parseInt(f[2]));
+    }
+
+    private static int sourceCard(String desc) {
+        return Integer.parseInt(desc.split(":")[1]);
+    }
+
+    private List<Question.Option> strikeOptions(Game g, CombatState c, int side) {
+        int m = minion(side);
+        int seat = g.controller(m);
+        List<Question.Option> out = new ArrayList<>();
+        String committed = c.committed[side];
+        if (committed != null) {
+            // a maneuver from a strike chose the strike; if it cannot be used now, no strike at all (FAQ p. 47)
+            if (strikeUsable(g, c, m, committed)) {
+                out.add(Question.Option.of("strike:" + committed, label(g, committed)));
+            }
+            return out;
+        }
+        Set<String> seen = new HashSet<>();
+        for (int card : g.player(seat).zone(Zone.HAND)) {
+            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
+                continue;
+            }
+            for (int i = 0; i < program.modes().size(); i++) {
+                Ir.ModeProgram mode = program.modes().get(i);
+                for (int j = 0; j < mode.strikes().size(); j++) {
+                    String desc = "card:" + card + ":" + i + ":" + j;
+                    if (seen.add(program.id() + ":" + i + ":" + j) && strikeUsable(g, c, m, desc)) {
+                        out.add(Question.Option.of("strike:" + desc, label(g, desc)));
+                    }
+                }
+            }
+        }
+        for (int src : strikeSources(g, m)) {
+            List<Ir.Strike> strikes = strikes(g, src);
+            for (int j = 0; j < strikes.size(); j++) {
+                String desc = "on:" + src + ":" + j;
+                if (strikeUsable(g, c, m, desc)) {
+                    out.add(Question.Option.of("strike:" + desc, label(g, desc)));
+                }
+            }
+        }
+        // the hand strike is the default (p. 30): the pass option, so with nothing else nothing is asked
+        out.add(Question.Option.pass("hand strike"));
+        return out;
+    }
+
+    private boolean strikeUsable(Game g, CombatState c, int m, String desc) {
+        if (desc.equals("hand")) {
+            return true;
+        }
+        try {
+            Ir.Strike s = strikeOf(g, desc);
+            Prims.check(s.play().effect());
+            if (!rangeOk(g, c, desc)) {
+                return false;
+            }
+            int src = sourceCard(desc);
+            int seat = g.controller(m);
+            if (desc.startsWith("card:")) {
+                Ir.CardProgram program = g.program(src);
+                Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
+                if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT
+                        || !CardPlays.meetsRequirements(g, seat, program, mode, m)
+                        || CardPlays.bloodCost(program) > g.card(m).counters
+                        || program.traits().requirement() != null) {
+                    return false;
+                }
+            }
+            Map<String, Object> env = strikeEnv(g, m, src);
+            return (s.play().condition() == null || Eval.bool(g, s.play().condition(), env))
+                    && Abilities.limitsOk(g, s.play().limits(), env, src, 1000 + Integer.parseInt(desc.split(":")[desc.startsWith("card:") ? 3 : 2]), seat);
+        } catch (Unsupported e) {
+            return false;
+        }
+    }
+
+    /**
+     * Ranged strikes, dodges and combat-ends strikes work at any range; the rest only at close range (p. 30). A strike
+     * that says it is only usable at close range ({@code range close}) is close range only, a dodge too.
+     */
+    private static boolean rangeOk(Game g, CombatState c, String desc) {
+        if (!c.longRange) {
+            return true;
+        }
+        if (desc.equals("hand")) {
+            return false;
+        }
+        Ir.Strike s = strikeOf(g, desc);
+        if (s.range() != null) {
+            return s.range().equals("ranged");
+        }
+        return combatEnds(s.play().effect()) || Prims.contains(s.play().effect(), "dodge");
+    }
+
+    private static String label(Game g, String desc) {
+        if (desc.equals("hand")) {
+            return "hand strike";
+        }
+        Ir.Strike s = strikeOf(g, desc);
+        int src = sourceCard(desc);
+        if (desc.startsWith("card:")) {
+            Ir.ModeProgram mode = g.program(src).modes().get(Integer.parseInt(desc.split(":")[2]));
+            String sel = String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+            return "strike with " + g.name(src) + (sel.isEmpty() ? "" : " " + sel);
+        }
+        return g.name(src) + ": " + (s.label() == null ? "strike" : s.label());
+    }
+
+    /** A combat-ends strike: it ends combat as it resolves, not "after the resolution" (Anesthetic Touch). */
+    static boolean combatEnds(Ir.Effect e) {
+        return Prims.invokes(e, "end_combat").stream().anyMatch(inv -> !afterResolution(inv));
+    }
+
+    static boolean afterResolution(Ir.Invoke inv) {
+        return inv.args().size() > 1 && inv.args().get(1) instanceof Ir.Const k && Boolean.TRUE.equals(k.value());
+    }
+
+    private static boolean firstStrike(Game g, String desc) {
+        if (desc == null || desc.equals("hand")) {
+            return false;
+        }
+        int src = sourceCard(desc);
+        Ir.CardProgram p = g.program(src);
+        if (p.tags().contains("first_strike")) {
+            return true;
+        }
+        int mode = desc.startsWith("card:") ? Integer.parseInt(desc.split(":")[2]) : Math.min(g.card(src).mode, p.modes().size() - 1);
+        return p.modes().get(mode).tags().contains("first_strike");
+    }
+
+    private boolean inGroup(Game g, int side) {
+        String s = strike(side);
+        if (s == null || !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
+            return false;
+        }
+        boolean alone = firstStrike(g, s) && !firstStrike(g, strike(1 - side));
+        return group == 0 ? alone : !alone;
+    }
+
+    private static boolean dodges(Game g, String desc) {
+        return desc != null && !desc.equals("hand") && Prims.contains(strikeOf(g, desc).play().effect(), "dodge");
+    }
+
+    private void resolveStrike(Game g, CombatState c, int side) {
+        String s = strike(side);
+        int m = minion(side);
+        // a dodge protects from the effects of the opposing strike, but combat still ends after its resolution (LSJ 20011210-2)
+        if (dodges(g, strike(1 - side))) {
+            if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream().anyMatch(CombatTask::afterResolution)) {
+                c.endAfterResolution = true;
+            }
+            g.log(g.name(minion(1 - side)) + " dodges " + g.name(m) + "'s strike");
             return;
         }
-        if (g.isVampire(minion)) {
-            int mended = Math.min(c.counters, amount);
-            c.counters -= mended;
-            if (mended < amount) {
-                g.log(g.name(minion) + " is wounded and goes to torpor");
-                g.sendToTorpor(minion);
+        if (s.equals("hand")) {
+            if (!c.longRange) {
+                c.normal[1 - side] += g.strength(m);
+                c.fromStrike[1 - side] = true;
             }
-        } else {
-            c.counters -= amount;
+            return;
+        }
+        g.push(strikeTask(g, side, s));
+    }
+
+    private EffectTask strikeTask(Game g, int side, String s) {
+        int m = minion(side);
+        int src = sourceCard(s);
+        Map<String, Object> env = strikeEnv(g, m, src);
+        Ir.CardProgram p = g.program(src);
+        env.put("$weapon", s.startsWith("on:") && p.tags().contains("weapon") ? src : -1);
+        env.put("$strike", true);
+        return new EffectTask(strikeOf(g, s).play().effect(), env, g.controller(m), src);
+    }
+
+    private static Map<String, Object> strikeEnv(Game g, int m, int src) {
+        Map<String, Object> env = new HashMap<>(g.card(src).bindings);
+        env.put("this", new Eval.CardRef(m));
+        env.put("you", new Eval.Meth(g.controller(m)));
+        env.put("self", new Eval.CardRef(src));
+        if (g.card(src).zone == Zone.ON_CARD) {
+            env.put("bearer", new Eval.CardRef(g.card(src).host));
+        }
+        if (g.combat != null && g.combat.side(m) >= 0) {
+            env.put("opponent", new Eval.CardRef(g.combat.opponent(m)));
+        }
+        if (g.action != null) {
+            env.put("action", new Eval.ActionRef());
+        }
+        return env;
+    }
+
+    // ---- damage resolution ------------------------------------------------------------------------------------------
+
+    /**
+     * Mend step (p. 31): a vampire burns 1 blood per point of normal damage, and is wounded by what it cannot mend.
+     * Aggravated damage cannot be mended: it wounds, and each point on a wounded vampire costs 1 blood or it is
+     * burned (p. 32). A wounded vampire goes to torpor after all the damage. Allies burn 1 life per point, aggravated
+     * or not, and are burned at 0 life.
+     */
+    private void mend(Game g, int side, int normal, int aggravated) {
+        int m = minion(side);
+        CardInstance c = g.card(m);
+        if (normal + aggravated <= 0 || c.zone != Zone.READY) {
+            return;
+        }
+        if (!g.isVampire(m)) {
+            c.counters -= normal + aggravated;
             if (c.counters <= 0) {
-                g.log(g.name(minion) + " is burned");
-                g.burn(minion);
+                g.log(g.name(m) + " is burned");
+                g.burn(m);
             }
+            return;
+        }
+        int mended = Math.min(c.counters, normal);
+        c.counters -= mended;
+        boolean wounded = mended < normal;
+        for (int i = 0; i < aggravated; i++) {
+            if (!wounded) {
+                wounded = true;
+            } else if (c.counters > 0) {
+                c.counters--;
+            } else {
+                g.log(g.name(m) + " is burned by aggravated damage");
+                g.burn(m);
+                return;
+            }
+        }
+        if (wounded) {
+            g.log(g.name(m) + " is wounded and goes to torpor");
+            g.sendToTorpor(m);
+        }
+    }
+
+    // ---- answers ----------------------------------------------------------------------------------------------------
+
+    @Override
+    protected void answer(Game g, Question q, Question.Option chosen) {
+        CombatState c = g.combat;
+        String id = chosen.id();
+        switch (state) {
+            case BEFORE_RANGE, RANGE, PRESS -> {
+                if (chosen.pass()) {
+                    passes++;
+                } else {
+                    passes = 0;
+                    if (id.startsWith("play:")) {
+                        g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
+                    } else if (id.startsWith("sability:")) {
+                        String[] f = id.split(":");
+                        int src = Integer.parseInt(f[1]);
+                        int j = Integer.parseInt(f[2]);
+                        int k = Integer.parseInt(f[3]);
+                        int m = minion(turn);
+                        Ir.Ability a = strikes(g, src).get(j).abilities().get(k);
+                        Map<String, Object> env = strikeEnv(g, m, src);
+                        Abilities.recordUse(g, a.play().limits(), env, src, 2000 + j * 10 + k, q.seat());
+                        c.committed[turn] = "on:" + src + ":" + j;
+                        g.log(g.name(m) + " uses " + g.name(src) + "'s maneuver");
+                        g.push(new EffectTask(a.play().effect(), env, q.seat(), src));
+                    } else if (id.equals("optional_press")) {
+                        c.optionalPresses[turn]--;
+                        Prims.press(g, turn);
+                    }
+                }
+                turn = 1 - turn;
+            }
+            case CHOOSE -> {
+                String desc = chosen.pass() ? "hand" : id.substring("strike:".length());
+                int m = minion(turn);
+                if (desc.startsWith("card:")) {
+                    // a strike card is played as the strike is chosen: its cost, set aside, replaced
+                    int card = sourceCard(desc);
+                    g.card(m).counters -= CardPlays.bloodCost(g.program(card));
+                    g.card(card).mode = Integer.parseInt(desc.split(":")[2]);
+                    g.move(card, Zone.SET_ASIDE, q.seat());
+                    g.draw(q.seat());
+                    c.strikeCards.add(card);
+                } else if (desc.startsWith("on:")) {
+                    Ir.Strike s = strikeOf(g, desc);
+                    Abilities.recordUse(g, s.play().limits(), strikeEnv(g, m, sourceCard(desc)), sourceCard(desc),
+                            1000 + Integer.parseInt(desc.split(":")[2]), q.seat());
+                }
+                g.log(g.name(m) + " strikes: " + (chosen.pass() ? "hand strike" : chosen.label()));
+                if (turn == 0) {
+                    strike0 = desc;
+                } else {
+                    strike1 = desc;
+                }
+                turn++;
+            }
+            case PREVENT -> {
+                if (chosen.pass()) {
+                    preventSide++;
+                } else if (id.startsWith("use:")) {
+                    g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(id)));
+                } else {
+                    g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
+                }
+            }
+            default -> throw new IllegalStateException(state.toString());
         }
     }
 }

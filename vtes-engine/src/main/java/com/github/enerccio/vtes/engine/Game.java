@@ -47,6 +47,9 @@ public final class Game {
     ArrayList<String> uses = new ArrayList<>();
     /** The referendum of the political action in progress, null if none. */
     ReferendumState referendum;
+    /** The combat in progress, null if none. */
+    CombatState combat;
+    int nextCombatId;
     /** The bindings an {@link EffectTask} ended with, read by the task under it (the referendum's terms). */
     Map<String, Object> effectEnv = Map.of();
 
@@ -119,6 +122,8 @@ public final class Game {
         g.uses = new ArrayList<>(uses);
         g.referendum = referendum == null ? null : referendum.copy();
         g.effectEnv = effectEnv;
+        g.combat = combat == null ? null : combat.copy();
+        g.nextCombatId = nextCombatId;
         return g;
     }
 
