@@ -1,0 +1,35 @@
+// Acceptance cards for the language itself (docs/design.md, Reference hard card: Rötschreck). Not in a milestone deck.
+
+card 101654 "Rötschreck" {
+  tags out_of_turn, frenzy
+  // the opposing minion's strike is declared and, as declared, inflicts aggravated damage on v; whether it would
+  // actually be inflicted does not matter
+  when strike_declared
+  target v: vampire where combat.involves(v)
+    and combat.strike_of(combat.opponent_of(v)).declared_aggravated
+    and combat.strike_of(combat.opponent_of(v)).effective_at_range
+  ruling "RTR 19980623": "played on the vampire that would receive the aggravated damage"
+  ruling "LSJ 19990217": "after declaration of a strike, before resolution"
+  ruling "ANK 20220114": "not for aggravated damage from a non-strike effect (strike_of is the declared strike only)"
+  ruling "RTR 19980928": "not if the damage is not effective at the current range"
+  ruling "LSJ 20011005": "works even against an announced dodge or combat ends: it reads the declared strike"
+  ruling "ANK 20200130-1": "works even if the opponent treats aggravated damage as normal: it reads the declared strike"
+  effect {
+    put_on(self, v)
+    // pending strikes are dropped, no damage prevention, no second Rötschreck
+    end_combat(abort: true)
+    // a separate sentence: re-checked after the combat-end step, skipped if combat continues or a new one began
+    if not v.in_combat {
+      together {
+        lock(v)
+        send_to_torpor(v)
+      }
+    }
+  }
+  ruling "LSJ 20020715": "combat ends immediately, strikes are not resolved"
+  ruling "RTR 20020501": "if combat continues or a new one begins: put on the vampire, no lock, no torpor"
+  // tied to the card in play: ends when Rötschreck is burned or removed
+  static { does_not_unlock(bearer) }
+  ruling "ANK 20191025": "the does-not-unlock effect stops if Rötschreck is burned or removed"
+  on unlock_phase(bearer.controller) { burn(self) }
+}

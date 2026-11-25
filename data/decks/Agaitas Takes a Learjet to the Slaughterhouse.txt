@@ -1,0 +1,58 @@
+Deck Name: Agaitas Takes a Learjet to the Slaughterhouse
+Author: ZaraZ
+
+Crypt (12 cards, min=19 max=40 avg=7.08)
+========================================
+4x Erlik                                 10 AUS CEL FOR NEC THN      Harbinger of Skulls:3
+1x Egothha                                7 AUS FOR NEC obf          Harbinger of Skulls:2
+1x Erebus                                 7 AUS FOR NEC dem          Harbinger of Skulls:3
+5x Agaitas, The Scholar of Antiquities    6 AUS NEC for              Harbinger of Skulls:2
+1x Anarch Convert                         1                          Caitiff:ANY
+
+Library (90 cards)
+==================
+Master (18; 5 trifle)
+----------------------
+2x Archon Investigation
+1x Barrens, The
+3x Dreams of the Sphinx
+1x Lupine Assault
+6x Slaughterhouse, The
+4x Villein
+1x Wider View
+
+Ally (7)
+---------
+1x Carlton Van Wyk
+6x Emerald Legionnaire
+
+Equipment (7)
+--------------
+1x Heart of Nizchetus
+6x Learjet
+
+Action Modifier (30)
+---------------------
+7x Acheron Vortex
+7x Call of the Hungry Dead
+1x Enkil Cog
+2x Forced March
+4x Freak Drive
+8x Inevitability of the Void
+1x Kiss of Ra, The
+
+Reaction (16)
+--------------
+8x Eyes of Argus
+2x My Enemy's Enemy
+6x Telepathic Misdirection
+
+Combat (8)
+-----------
+8x Spiritual Intervention
+
+Event (4)
+----------
+1x FBI Special Affairs Division
+1x Nightmares upon Nightmares
+2x Unmasking, The

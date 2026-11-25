@@ -1,0 +1,183 @@
+package com.github.enerccio.vtes.dsl.ir;
+
+import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.cards.DisciplineLevel;
+import com.github.enerccio.vtes.dsl.catalog.Primitive;
+import com.github.enerccio.vtes.dsl.catalog.Property;
+import com.github.enerccio.vtes.dsl.catalog.Timing;
+import com.github.enerccio.vtes.dsl.catalog.Type;
+
+import java.util.List;
+
+/**
+ * The compiled card program: what the engine interprets. Every name is resolved to a catalog entry, every expression
+ * is typed, named arguments are in parameter order (null for a left-out optional one), and card-level members are
+ * merged into each mode. Immutable; safe to share between engine copies.
+ */
+public final class Ir {
+
+    private Ir() {
+    }
+
+    /** All compiled cards plus the script-set version, recorded in game logs so a replay can detect script changes. */
+    public record ScriptSet(List<CardProgram> cards, String version) {
+    }
+
+    /**
+     * @param version  hash of the card's script text; changes whenever the script does
+     * @param nativeId the Java implementation that replaces the script (escape hatch), or null
+     */
+    public record CardProgram(int id, String name, String file, String version, List<String> tags, List<ModeProgram> modes,
+                              String nativeId, List<RulingNote> rulings) {
+    }
+
+    public record RulingNote(String reference, String note) {
+    }
+
+    /**
+     * Which mode of the card is played: the discipline levels it requires (all of them), the card type it is played as
+     * (null: any of the card's types), and a label to tell same-selector modes apart.
+     */
+    public record Selector(List<DisciplineLevel> disciplines, CardType type, String label) {
+        public static final Selector BASIC = new Selector(List.of(), null, null);
+    }
+
+    public record ModeProgram(Selector selector, List<String> tags, Play play, List<StaticEffect> statics,
+                              List<Trigger> triggers, List<Ability> abilities, List<Strike> strikes, HoldingLimit holdingLimit) {
+    }
+
+    /**
+     * How a card (or ability, or strike) is used.
+     *
+     * @param when      the window it is used in, null for the card type's default window
+     * @param condition the {@code when ... if} condition, checked in the window
+     * @param requires  extra requirements beyond the CSV's (disciplines, clan and vteslibmeta requirements come from data)
+     * @param act       non-null when using it is an action of its own
+     * @param terms     political action: choosing the terms (after the action succeeds, Rulebook p. 27)
+     * @param passes    political action: what a successful referendum does; sees the bindings of {@code terms}
+     */
+    public record Play(TimingUse when, Expr condition, Expr requires, List<Target> targets, Effect cost, Effect effect,
+                       Act act, Effect terms, Effect passes, TimingUse replaceUntil, List<Limit> limits) {
+    }
+
+    public record Ability(String label, Expr by, Play play, List<StaticEffect> statics) {
+    }
+
+    public record Strike(String label, String range, Play play) {
+    }
+
+    public record StaticEffect(TimingUse during, Expr condition, Effect body) {
+    }
+
+    public record Trigger(TimingUse on, Expr condition, Effect body) {
+    }
+
+    public record TimingUse(Timing timing, List<Expr> args) {
+    }
+
+    /** Chosen as the card is played. {@code hidden}: not revealed to the other players (Govern the Unaligned). */
+    public record Target(String name, Type type, Expr zone, Expr where, boolean hidden) {
+    }
+
+    public record Act(String kind, boolean directed, Effect modifiers) {
+    }
+
+    public record Limit(int count, String scope, String subject, String sharedTag) {
+    }
+
+    public record HoldingLimit(int count, String tag) {
+    }
+
+    // ---- effects ------------------------------------------------------------------------------------------------
+
+    public sealed interface Effect {
+    }
+
+    /** Separate sentences: in order, each a full event through the pipeline (ENGINE-CONV-002). */
+    public record Seq(List<Effect> steps) implements Effect {
+        public static final Seq EMPTY = new Seq(List.of());
+    }
+
+    /** Effects joined by "and": one event batch, all or nothing if the scope ends first (ENGINE-CONV-002). */
+    public record Together(List<Effect> parts) implements Effect {
+    }
+
+    public record If(Expr condition, Effect then, Effect otherwise) implements Effect {
+    }
+
+    /** A decision. {@code by}: who chooses (null: the card's controller). {@code body} null: binds for the rest. */
+    public record Choose(String name, Type type, Expr zone, Expr where, Expr by, Effect body) implements Effect {
+    }
+
+    /** Over every matching object at once (one batch). */
+    public record ForEach(String name, Type type, Expr zone, Expr where, Effect body) implements Effect {
+    }
+
+    public record Let(String name, Expr value) implements Effect {
+    }
+
+    /** An optional effect ("may", "can"): a decision of the controller (docs/design.md, Optional effects). */
+    public record May(Effect body) implements Effect {
+    }
+
+    /** The controller picks one option. */
+    public record Either(List<Effect> options) implements Effect {
+    }
+
+    /** Modifiers, triggers and grants that hold for the scope. */
+    public record Lasting(String scope, Effect body) implements Effect {
+    }
+
+    /** A delayed trigger, alive while the enclosing scope is. */
+    public record On(TimingUse timing, Expr condition, Effect body) implements Effect {
+    }
+
+    public record Grant(Ability ability) implements Effect {
+    }
+
+    public record Invoke(Primitive primitive, List<Expr> args) implements Effect {
+    }
+
+    // ---- expressions --------------------------------------------------------------------------------------------
+
+    public sealed interface Expr {
+        Type type();
+    }
+
+    /** A literal or a named constant: Integer, Boolean, String, DisciplineLevel, CardType, or a tag/clan/... name. */
+    public record Const(Object value, Type type) implements Expr {
+    }
+
+    /** A bound name: {@code self}, {@code you}, {@code this}, window bindings, targets, choices, lets. */
+    public record Var(String name, Type type) implements Expr {
+    }
+
+    public record Prop(Expr target, Property property, List<Expr> args) implements Expr {
+        @Override
+        public Type type() {
+            return property.result();
+        }
+    }
+
+    public record Query(Primitive primitive, List<Expr> args) implements Expr {
+        @Override
+        public Type type() {
+            return primitive.result();
+        }
+    }
+
+    /** {@code op}: "-" (INT) or "not" (BOOL). */
+    public record Unary(String op, Expr operand, Type type) implements Expr {
+    }
+
+    /** {@code op}: + - * / (INT), == != < <= > >= (BOOL), and / or (BOOL). */
+    public record Binary(String op, Expr left, Expr right, Type type) implements Expr {
+    }
+
+    public record In(Expr value, List<Expr> options) implements Expr {
+        @Override
+        public Type type() {
+            return Type.BOOL;
+        }
+    }
+}

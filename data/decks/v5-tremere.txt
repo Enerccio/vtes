@@ -1,0 +1,45 @@
+# V5 Tremere precon (set V5:Tr), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+2	201535	Ayelech
+1	201542	Chrysanthemum
+2	201551	Inês Tristão
+1	201554	Lauren
+1	201556	Lloyd Brooks
+1	201563	Nassir
+1	201566	Patrik Söderberg
+1	201567	Rosalina Cortez
+2	201572	Trevon Parker
+
+[library] 77
+# Action
+12	100845	Govern the Unaligned
+2	101143	Magic of the Smith
+# Action Modifier
+6	100236	Bonding
+6	101223	Mirror Walk
+# Combat
+4	100077	Apportation
+10	101966	Theft of Vitae
+# Equipment
+1	100001	.44 Magnum
+1	100243	Bowl of Convergence
+1	101040	Kevlar Vest
+1	101856	Sport Bike
+# Master
+1	100015	Academic Hunting Ground
+1	100081	Arcane Library
+1	100329	Chantry
+1	101225	Misdirection
+1	101384	Pentex(TM) Subversion
+4	102113	Vessel
+1	102152	Wasserschloss Anif, Austria
+1	102180	Wider View
+# Reaction
+4	100518	Deflection
+6	100680	Eyes of Argus
+4	101321	On the Qui Vive
+2	101475	Precognition
+2	101850	Spirit's Touch
+4	101949	Telepathic Misdirection

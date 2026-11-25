@@ -1,0 +1,54 @@
+Deck Name: Nephando evento V5+ [by ] [by Walbert Ibarra]
+Author: Walbert Ibarra
+Description: [2025-05-25] 
+Finalista Casablanca
+21/01/2024
+
+Crypt (12 cards, min=5 max=20 avg=3.25)
+=======================================
+5x Antonio d'Erlette   5 THA dom for pot      Tremere antitribu:4
+1x Ember Wright        3 aus dom              Tremere antitribu:3
+1x Keith Moody         3 DOM                  Tremere antitribu:4
+1x Saiz                3 aus dom              Tremere antitribu:3
+1x New Blood           2 san                  Blood Brother:ANY
+3x Anarch Convert      1                      Caitiff:ANY
+
+Library (66 cards)
+==================
+Master (30)
+------------
+1x Archon Investigation
+12x Ashur Tablets
+1x Barrens, The
+2x Direct Intervention
+2x Dreams of the Sphinx
+1x Elder Library
+4x Liquidation
+4x Parthenon, The
+1x Secure Haven
+1x Shard, London, The
+1x Visit from the Capuchin
+
+Ally (8)
+---------
+8x Nephandus
+
+Reaction (8)
+-------------
+6x Deflection
+2x Delaying Tactics
+
+Event (20)
+-----------
+1x Blood Trade
+1x Blood Weakens
+1x Fall of the Camarilla
+1x Fueled by Heart's Blood
+1x Recalled to the Founder
+1x Restricted Vitae
+1x Scourge of the Enochians
+1x Slow Withering, The
+1x Thirst
+1x Torpid Blood
+3x Unmasking, The
+7x Wormwood

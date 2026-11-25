@@ -1,0 +1,43 @@
+# V5 Toreador precon (set V5:To), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	201538	Bret Stryker
+2	201540	Catalina Vega
+2	201547	Flávio Gonçalves
+1	201552	Kathy Glens
+1	201558	Massimo Falconi
+1	201560	Min-seo
+2	201561	Mkhokheli
+1	201564	Nik Sikko
+1	201571	Tamoszius
+
+[library] 77
+# Action
+6	100640	Enchant Kindred
+# Action Modifier
+2	100031	Aire of Elation
+4	100157	Bewitching Oration
+2	100323	Change of Target
+4	101387	Perfect Paragon
+6	102131	Voter Captivation
+# Action Modifier/Combat
+8	101610	Resist Earth's Grasp
+# Action Modifier/Reaction
+4	101686	Scalpel Tongue
+# Combat
+6	101144	Majesty
+# Master
+1	100095	Art Museum
+1	100444	Creepshow Casino
+1	100632	Elysium: The Palace of Versailles
+1	101821	Society Hunting Ground
+4	101989	Toreador Grand Ball
+6	102121	Villein
+# Political Action
+4	100410	Consanguineous Boon
+8	101056	Kine Resources Contested
+4	101353	Parity Shift
+1	101990	Toreador Justicar
+# Reaction
+4	101706	Second Tradition: Domain
