@@ -12,7 +12,8 @@ Put this card in play. You can use 1 transfer to draw 1 card from your crypt and
     cost { spend_transfers(1) }
     effect {
       draw_crypt(you, 1)
-      choose c: vampire in uncontrolled(you) { remove_from_game(c) }
+      // "a crypt card": an imbued too, not only a vampire
+      choose c: card in uncontrolled(you) { remove_from_game(c) }
     }
   }
   ability "cash in" {

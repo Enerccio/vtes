@@ -26,9 +26,13 @@ import java.util.regex.Pattern;
  */
 public final class Rulings {
 
-    private static final Pattern TAG = Pattern.compile("\\[([A-Z]{3} \\d{8}(?:-\\d+)*)]");
+    /** A bracketed reference: a three-letter prefix and an id ({@code [LSJ 19980302-2]}, {@code [RBK allies]}). */
+    private static final Pattern TAG = Pattern.compile("\\[([A-Z]{3} [^\\[\\]]+)]");
 
-    /** One ruling text with the reference tags found in it. */
+    /**
+     * One ruling text with the reference tags found in it. For a group ruling with per-card wording ({@code overrides}),
+     * the text is the card's own wording and the references are the group ruling's.
+     */
     public record Ruling(String text, List<String> references, String group) {
     }
 
@@ -46,6 +50,7 @@ public final class Rulings {
         Map<String, Object> groups = yaml(dir.resolve("groups.yaml"));
         Map<String, Object> refs = yaml(dir.resolve("references.yaml"));
 
+        Set<String> known = Set.copyOf(refs.keySet());
         Map<Integer, List<Ruling>> byCard = new HashMap<>();
         Map<String, List<Integer>> groupMembers = new HashMap<>();
         for (Map.Entry<String, Object> g : groups.entrySet()) {
@@ -63,30 +68,39 @@ public final class Rulings {
                 continue;
             }
             for (Object item : list) {
-                String text = item instanceof Map<?, ?> m ? String.valueOf(m.get("text")) : String.valueOf(item);
+                Map<?, ?> map = item instanceof Map<?, ?> m ? m : Map.of();
+                String text = item instanceof Map<?, ?> ? String.valueOf(map.get("text")) : String.valueOf(item);
+                List<String> tags = tags(text, known);
                 if (key.startsWith("G")) {
-                    Ruling r = new Ruling(text, tags(text), key);
+                    Map<Integer, String> overrides = new HashMap<>();
+                    if (map.get("overrides") instanceof Map<?, ?> o) {
+                        o.forEach((card, wording) -> overrides.put(cardId(String.valueOf(card)), String.valueOf(wording)));
+                    }
                     for (int id : groupMembers.getOrDefault(key, List.of())) {
-                        byCard.computeIfAbsent(id, k -> new ArrayList<>()).add(r);
+                        byCard.computeIfAbsent(id, k -> new ArrayList<>())
+                                .add(new Ruling(overrides.getOrDefault(id, text), tags, key));
                     }
                 } else {
-                    byCard.computeIfAbsent(cardId(key), k -> new ArrayList<>()).add(new Ruling(text, tags(text), null));
+                    byCard.computeIfAbsent(cardId(key), k -> new ArrayList<>()).add(new Ruling(text, tags, null));
                 }
             }
         }
         byCard.replaceAll((k, v) -> List.copyOf(v));
-        return new Rulings(Collections.unmodifiableMap(byCard), Set.copyOf(refs.keySet()));
+        return new Rulings(Collections.unmodifiableMap(byCard), known);
     }
 
     private static int cardId(String key) {
         return Integer.parseInt(key.substring(0, key.indexOf('|')));
     }
 
-    private static List<String> tags(String text) {
+    /** Only brackets that name a reference in references.yaml: card types ([ACTION MODIFIER]) look alike. */
+    private static List<String> tags(String text, Set<String> known) {
         List<String> out = new ArrayList<>();
-        Matcher m = TAG.matcher(text);
+        Matcher m = TAG.matcher(text.replaceAll("\\s+", " "));
         while (m.find()) {
-            out.add(m.group(1));
+            if (known.contains(m.group(1))) {
+                out.add(m.group(1));
+            }
         }
         return out;
     }

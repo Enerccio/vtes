@@ -9,6 +9,9 @@ During your master phase, a Tremere you control can move 1 blood from themselves
   ability "store blood" {
     when master_phase(you)
     target t: vampire where t.controller == you and t.clan == Tremere
+    // "a Tremere": one each turn, counted for the card
+    limit 1 per turn
+    ruling "RTR 19960221": "can only receive blood from one Tremere on any given turn"
     effect { move_blood_to_card(t, self, 1) }
   }
   ability "release" {

@@ -48,6 +48,10 @@ class CardDatabaseTest {
         assertTrue(rulings.referencesForCard(100001).contains("LSJ 19980302-2"));
         assertTrue(rulings.referencesForCard(200871).contains("LSJ 20090528-2-2"), "a tag with two suffixes (Lucian)");
         assertTrue(rulings.referenceExists("LSJ 19980302-2"));
+        assertTrue(rulings.referencesForCard(100105).contains("RBK allies"), "a rulebook section tag (Ashes to Ashes)");
+        // G00080 has per-card wording for Lord of Serenity ("all targets"); other members get the group text
+        assertTrue(rulings.forCard(101123).stream().anyMatch(r -> r.text().contains("all targets are no longer in torpor")
+                && r.references().contains("ANK 20210124")));
         // Puppet Master is in group G00001 (temporary control)
         assertFalse(rulings.forCard(101215).stream().filter(r -> "G00001|Temporary control".equals(r.group())).toList().isEmpty());
     }

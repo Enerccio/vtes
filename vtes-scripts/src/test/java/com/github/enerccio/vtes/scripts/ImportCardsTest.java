@@ -32,6 +32,18 @@ class ImportCardsTest {
         assertTrue(r.errors().getFirst().message().contains("the script has no rules"));
     }
 
+    /** 33 card names contain quotes (Felix "Fix" Hessian): the skeleton escapes them, and the name survives a compile. */
+    @Test
+    void namesWithQuotesAreEscaped() {
+        Card felix = TestData.CARDS.find(100719).orElseThrow();
+        String s = ImportCards.skeleton(felix);
+        assertTrue(s.startsWith("card 100719 \"Felix \\\"Fix\\\" Hessian\" {\n"), s);
+        CardScripts.Result r = CardScripts.compile(Map.of("s.vtes", s), null);
+        assertTrue(r.errors().stream().noneMatch(d -> d.message().startsWith("syntax")), r.errors().toString());
+        assertEquals(felix.name(), r.scripts().cards().getFirst().name());
+        assertEquals(s, ImportCards.withTraits(s, felix));
+    }
+
     @Test
     void updateReplacesOnlyTheTraits() {
         Card misdirection = TestData.CARDS.find(101225).orElseThrow();

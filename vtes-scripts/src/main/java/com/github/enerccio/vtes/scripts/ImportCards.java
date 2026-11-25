@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
  */
 public final class ImportCards {
 
-    private static final Pattern HEADER = Pattern.compile("^card \\d+ \"[^\"]*\" \\{\\n");
+    private static final Pattern HEADER = Pattern.compile("^card \\d+ \"(?:[^\"\\\\]|\\\\.)*\" \\{\\n");
     private static final Pattern TRAITS = Pattern.compile("(?m)^  traits \\{\\n(?:.*\\n)*?  }\\n");
     private static final Pattern MARKERS = Pattern.compile("(?m)^((?:\\[[^\\]]+]\\s*)+)");
 
@@ -104,7 +104,8 @@ public final class ImportCards {
     }
 
     static String skeleton(Card card) {
-        StringBuilder b = new StringBuilder("card ").append(card.id()).append(" \"").append(card.name()).append("\" {\n");
+        StringBuilder b = new StringBuilder("card ").append(card.id()).append(' ').append(CsvImport.quote(card.name()))
+                .append(" {\n");
         b.append(CsvImport.traitsBlock(card, "  "));
         if (card instanceof Card.Library l) {
             CsvImport.Requirement r = CsvImport.requirement(l);

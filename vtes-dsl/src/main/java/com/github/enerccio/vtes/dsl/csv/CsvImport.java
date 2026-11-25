@@ -182,7 +182,7 @@ public final class CsvImport {
             b.append(in).append("title: ").append(t.title()).append('\n');
         }
         if (t.city() != null) {
-            b.append(in).append("city: \"").append(t.city()).append("\"\n");
+            b.append(in).append("city: ").append(quote(t.city())).append('\n');
         }
         if (t.group() != null) {
             b.append(in).append("group: ").append(t.group()).append('\n');
@@ -191,10 +191,15 @@ public final class CsvImport {
             b.append(in).append("advanced: true\n");
         }
         if (t.requirement() != null) {
-            b.append(in).append("requirement: \"").append(t.requirement()).append("\"\n");
+            b.append(in).append("requirement: ").append(quote(t.requirement())).append('\n');
         }
         b.append(in).append("text: \"\"\"").append(t.text()).append("\"\"\"\n");
         return b.append(indent).append("}\n").toString();
+    }
+
+    /** A script string literal: names like {@code Felix "Fix" Hessian} need escaped quotes. */
+    public static String quote(String s) {
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
     // ---- drift --------------------------------------------------------------------------------------------------
