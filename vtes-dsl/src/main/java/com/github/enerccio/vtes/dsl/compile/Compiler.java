@@ -573,7 +573,13 @@ public final class Compiler {
                 }
             }
         }
-        return new Ir.Invoke(p, args(p.params(), call.args(), scope, call.pos(), p.name()));
+        List<Ir.Expr> args = args(p.params(), call.args(), scope, call.pos(), p.name());
+        if (p.name().equals("play_as_vampire") && args.get(1) instanceof Ir.Const(DisciplineLevel level, Type ignored)
+                && level.superior()) {
+            error(call.pos(), "play_as_vampire: an ally plays cards requiring the basic level (" + level
+                    + " is superior; Rulebook p. 11)");
+        }
+        return new Ir.Invoke(p, args);
     }
 
     // ---- arguments ----------------------------------------------------------------------------------------------

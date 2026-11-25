@@ -56,6 +56,15 @@ class CompilerErrorsTest {
     }
 
     @Test
+    void alliesPlayBasicDisciplineCardsAsAVampire() {
+        int thug = 100821; // Ghouled Street Thug: basic Potence as a 2-capacity vampire
+        assertEquals("", errors(card(thug, "tags unique static { play_as_vampire(this, [pot], capacity: 2) }")));
+        assertEquals("", errors(card(102128, // Vivienne Géroux: Celerity and/or Fortitude as an Anarch vampire
+                "tags unique static { play_as_vampire(this, [cel], sect: Anarch); play_as_vampire(this, [for], sect: Anarch) }")));
+        assertError(card(thug, "tags unique static { play_as_vampire(this, [POT], capacity: 2) }"), "plays cards requiring the basic level");
+    }
+
+    @Test
     void unknownPrimitive() {
         assertError(card(MISDIRECTION, "target m: minion effect { lock_up(m) }"), "unknown primitive 'lock_up'");
     }
