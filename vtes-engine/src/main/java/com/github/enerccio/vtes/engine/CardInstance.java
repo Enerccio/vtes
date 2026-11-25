@@ -23,6 +23,9 @@ public final class CardInstance {
     /** The turn number this minion last took a bleed action, -1 for never (one bleed each turn, Rulebook p. 20). */
     int bledTurn = -1;
     ArrayList<Integer> attached = new ArrayList<>();
+    /** The mode it was played in, and its play's bindings (targets): its statics read them (Toreador Grand Ball). */
+    int mode;
+    java.util.Map<String, Object> bindings = java.util.Map.of();
 
     CardInstance(int iid, int cardId, int owner, Zone zone, int zoneSeat) {
         this.iid = iid;
@@ -39,6 +42,8 @@ public final class CardInstance {
         c.counters = counters;
         c.bledTurn = bledTurn;
         c.attached = new ArrayList<>(attached);
+        c.mode = mode;
+        c.bindings = bindings;
         return c;
     }
 

@@ -1,0 +1,119 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Continuous effects of cards in play ({@code static} blocks), read whenever a value is read, never written into the
+ * state (docs/design.md, Event pipeline). So far: stealth, intercept and bleed on a minion, cannot_block, and
+ * cost_change. Other statics are not applied yet; their cards still play.
+ */
+final class Statics {
+
+    /** One static contribution, already evaluated. */
+    record Effect(String primitive, int minion, int amount, String cardName, int player, int target) {
+    }
+
+    private Statics() {
+    }
+
+    static List<Effect> all(Game g) {
+        List<Effect> out = new ArrayList<>();
+        for (PlayerState p : g.players) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+                for (int iid : p.zone(z)) {
+                    collect(g, iid, out);
+                    for (int on : g.card(iid).attached) {
+                        collect(g, on, out);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static void collect(Game g, int iid, List<Effect> out) {
+        Ir.CardProgram program = g.registry.find(g.card(iid).cardId).orElse(null);
+        if (program == null || program.modes().isEmpty()) {
+            return;
+        }
+        CardInstance c = g.card(iid);
+        Ir.ModeProgram mode = program.modes().get(Math.min(c.mode, program.modes().size() - 1));
+        if (mode.statics().isEmpty()) {
+            return;
+        }
+        Map<String, Object> env = new HashMap<>(c.bindings);
+        env.put("self", new Eval.CardRef(iid));
+        env.put("you", new Eval.Meth(g.controller(iid)));
+        if (c.zone == Zone.ON_CARD) {
+            env.put("bearer", new Eval.CardRef(c.host));
+        }
+        if (g.isMinion(iid)) {
+            env.put("this", new Eval.CardRef(iid));
+        }
+        for (Ir.StaticEffect s : mode.statics()) {
+            try {
+                if (s.during() != null || s.condition() != null && !Eval.bool(g, s.condition(), env)) {
+                    continue;
+                }
+                walk(g, s.body(), env, out);
+            } catch (Unsupported e) {
+                // not applied yet
+            }
+        }
+    }
+
+    private static void walk(Game g, Ir.Effect e, Map<String, Object> env, List<Effect> out) {
+        switch (e) {
+            case Ir.Seq s -> s.steps().forEach(x -> walk(g, x, env, out));
+            case Ir.Together t -> t.parts().forEach(x -> walk(g, x, env, out));
+            case Ir.Invoke inv -> {
+                List<Ir.Expr> a = inv.args();
+                switch (inv.primitive().name()) {
+                    case "stealth", "intercept", "bleed" -> out.add(new Effect(inv.primitive().name(),
+                            a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "cannot_block" -> out.add(new Effect("cannot_block", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "cost_change" -> out.add(new Effect("cost_change", -1, Prims.intArg(g, a.get(1), env),
+                            (String) Eval.expr(g, a.get(0), env),
+                            a.get(2) == null ? -1 : Prims.seatArg(g, a.get(2), env),
+                            a.get(3) == null ? -1 : Prims.cardArg(g, a.get(3), env)));
+                    default -> {
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    static int sum(Game g, Modifier.Stat stat, int minion) {
+        String name = stat.name().toLowerCase(java.util.Locale.ROOT);
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals(name) && e.minion() == minion) {
+                total += e.amount();
+            }
+        }
+        return total;
+    }
+
+    static boolean cannotBlock(Game g, int minion) {
+        return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_block") && e.minion() == minion);
+    }
+
+    /** Extra pool to play a card named {@code name} for {@code player}, on any of {@code targets}. */
+    static int costChange(Game g, String name, int player, List<Integer> targets) {
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals("cost_change") && e.cardName().equals(name)
+                    && (e.player() < 0 || e.player() == player) && (e.target() < 0 || targets.contains(e.target()))) {
+                total += e.amount();
+            }
+        }
+        return total;
+    }
+}

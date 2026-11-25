@@ -16,6 +16,8 @@ public final class ActionState {
     boolean blocked;
     boolean resolved;
     boolean bleedSuccessful;
+    /** Set by a target change; the action goes back to state A with the block passes cleared (Rulebook p. 26). */
+    boolean retargeted;
     /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
     Set<String> played = new HashSet<>();
 
@@ -33,6 +35,7 @@ public final class ActionState {
         a.blocked = blocked;
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;
+        a.retargeted = retargeted;
         a.played = new HashSet<>(played);
         return a;
     }

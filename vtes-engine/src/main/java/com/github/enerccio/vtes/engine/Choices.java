@@ -1,0 +1,128 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.cards.Clans;
+import com.github.enerccio.vtes.dsl.catalog.Type;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What a {@code target}, {@code choose} or {@code for each} can pick from. A card target without a zone must be in
+ * play, that is controlled: the ready and torpor regions and cards in play (Rulebook p. 8: "Vampires in the torpor
+ * region are eligible targets by default, but vampires in the uncontrolled region and contested cards are not").
+ */
+final class Choices {
+
+    /** A zone named in a script: {@code uncontrolled(you)}, {@code torpor()} (seat -1: every player's), {@code library(you)}. */
+    record ZoneRef(int seat, Zone zone) {
+    }
+
+    /** Numbers a script can choose ({@code target n: int}). */
+    static final int MAX_INT = 30;
+
+    private Choices() {
+    }
+
+    static List<Object> candidates(Game g, String name, Type type, Ir.Expr zone, Ir.Expr where, Map<String, Object> env) {
+        List<Object> all = new ArrayList<>();
+        switch (type) {
+            case METHUSELAH -> g.alive().forEach(s -> all.add(new Eval.Meth(s)));
+            case CLAN -> Clans.ALL.forEach(all::add);
+            case INT -> {
+                for (int i = 0; i <= MAX_INT; i++) {
+                    all.add(i);
+                }
+            }
+            case CARD, MINION, VAMPIRE -> {
+                for (int iid : cards(g, zone, env)) {
+                    if (type == Type.VAMPIRE && !g.isVampire(iid) || type == Type.MINION && !g.isMinion(iid)) {
+                        continue;
+                    }
+                    all.add(new Eval.CardRef(iid));
+                }
+            }
+            default -> throw new Unsupported("choosing a " + type);
+        }
+        if (where == null) {
+            return all;
+        }
+        List<Object> out = new ArrayList<>();
+        Map<String, Object> e = new HashMap<>(env);
+        for (Object o : all) {
+            e.put(name, o);
+            if (Eval.bool(g, where, e)) {
+                out.add(o);
+            }
+        }
+        return out;
+    }
+
+    private static List<Integer> cards(Game g, Ir.Expr zone, Map<String, Object> env) {
+        List<Integer> out = new ArrayList<>();
+        if (zone != null) {
+            ZoneRef z = (ZoneRef) Eval.expr(g, zone, env);
+            for (PlayerState p : g.players) {
+                if (z.seat() < 0 || z.seat() == p.seat) {
+                    out.addAll(p.zone(z.zone()));
+                }
+            }
+            return out;
+        }
+        for (PlayerState p : g.players) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+                for (int iid : p.zone(z)) {
+                    out.add(iid);
+                    out.addAll(g.card(iid).attached);
+                }
+            }
+        }
+        return out;
+    }
+
+    static String label(Game g, Object o) {
+        return switch (o) {
+            case Eval.Meth m -> g.seatName(m.seat());
+            case Eval.CardRef c -> g.name(c.iid());
+            default -> String.valueOf(o);
+        };
+    }
+
+    static String id(Object o) {
+        return switch (o) {
+            case Eval.Meth m -> "methuselah:" + m.seat();
+            case Eval.CardRef c -> "card:" + c.iid();
+            case Integer i -> "int:" + i;
+            default -> "value:" + o;
+        };
+    }
+
+    static Object parse(String id) {
+        String kind = id.substring(0, id.indexOf(':'));
+        String v = id.substring(id.indexOf(':') + 1);
+        return switch (kind) {
+            case "methuselah" -> new Eval.Meth(Integer.parseInt(v));
+            case "card" -> new Eval.CardRef(Integer.parseInt(v));
+            case "int" -> Integer.parseInt(v);
+            default -> v;
+        };
+    }
+
+    /** Whether the targets can all be chosen together (a later target's {@code where} may name an earlier one). */
+    static boolean targetsExist(Game g, List<Ir.Target> targets, int index, Map<String, Object> env) {
+        if (index == targets.size()) {
+            return true;
+        }
+        Ir.Target t = targets.get(index);
+        for (Object o : candidates(g, t.name(), t.type(), t.zone(), t.where(), env)) {
+            Map<String, Object> e = new HashMap<>(env);
+            e.put(t.name(), o);
+            if (targetsExist(g, targets, index + 1, e)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

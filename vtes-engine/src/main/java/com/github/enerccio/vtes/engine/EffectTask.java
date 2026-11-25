@@ -1,0 +1,170 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Runs a card's effect, step by step, asking its controller when the script has a decision ({@code choose},
+ * {@code may}, {@code either}). The remaining work and the bindings are immutable values, so the task copies with the
+ * game. Separate statements run in order (ENGINE-CONV-002); {@code together} and {@code for each} are one batch, so
+ * ousts they cause are simultaneous (ENGINE-CONV-008).
+ */
+final class EffectTask extends Task {
+
+    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch {
+    }
+
+    private record Run(Ir.Effect effect) implements Work {
+    }
+
+    private record Bind(String name, Object value) implements Work {
+    }
+
+    private record BeginBatch() implements Work {
+    }
+
+    private record EndBatch() implements Work {
+    }
+
+    private final int seat;
+    private final int source;
+    private List<Work> work;
+    private Map<String, Object> env;
+    /** The decision asked, while waiting for its answer. */
+    private Ir.Effect asking;
+
+    /** @param env binds you, self, this and the play's targets */
+    EffectTask(Ir.Effect effect, Map<String, Object> env, int seat, int source) {
+        this.seat = seat;
+        this.source = source;
+        this.work = List.of(new Run(effect));
+        this.env = Map.copyOf(env);
+    }
+
+    @Override
+    protected Step step(Game g) {
+        while (!work.isEmpty()) {
+            Work w = work.getFirst();
+            work = work.subList(1, work.size());
+            switch (w) {
+                case Bind b -> bind(b.name(), b.value());
+                case BeginBatch b -> g.batch++;
+                case EndBatch b -> g.endBatch();
+                case Run r -> {
+                    Step s = run(g, r.effect());
+                    if (s != null) {
+                        return s;
+                    }
+                }
+            }
+            if (g.over) {
+                return DONE;
+            }
+        }
+        return DONE;
+    }
+
+    private Step run(Game g, Ir.Effect e) {
+        switch (e) {
+            case null -> {
+            }
+            case Ir.Seq s -> prepend(s.steps().stream().map(x -> (Work) new Run(x)).toList());
+            case Ir.Together t -> {
+                List<Work> w = new ArrayList<>();
+                w.add(new BeginBatch());
+                t.parts().forEach(x -> w.add(new Run(x)));
+                w.add(new EndBatch());
+                prepend(w);
+            }
+            case Ir.If i -> prepend(List.of(new Run(Eval.bool(g, i.condition(), env) ? i.then() : i.otherwise())));
+            case Ir.Let l -> bind(l.name(), Eval.expr(g, l.value(), env));
+            case Ir.ForEach f -> {
+                List<Work> w = new ArrayList<>();
+                w.add(new BeginBatch());
+                for (Object o : Choices.candidates(g, f.name(), f.type(), f.zone(), f.where(), env)) {
+                    w.add(new Bind(f.name(), o));
+                    w.add(new Run(f.body()));
+                }
+                w.add(new EndBatch());
+                prepend(w);
+            }
+            case Ir.Choose c -> {
+                List<Object> found = Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env);
+                if (found.isEmpty()) {
+                    return null; // nothing to choose: the rest of the sentence does nothing
+                }
+                int by = c.by() == null ? seat : Prims.seatArg(g, c.by(), env);
+                List<Question.Option> options = new ArrayList<>();
+                for (Object o : found) {
+                    options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
+                }
+                asking = e;
+                return ask(new Question(by, "effect.choose", "Choose " + c.name(), options, false));
+            }
+            case Ir.May m -> {
+                asking = e;
+                return ask(new Question(seat, "effect.may", "Optional effect",
+                        List.of(Question.Option.of("yes", "yes"), Question.Option.pass("no")), false));
+            }
+            case Ir.Either x -> {
+                List<Question.Option> options = new ArrayList<>();
+                for (int i = 0; i < x.options().size(); i++) {
+                    options.add(Question.Option.of("option:" + i, describe(x.options().get(i))));
+                }
+                asking = e;
+                return ask(new Question(seat, "effect.either", "Choose one", options, false));
+            }
+            case Ir.Invoke inv -> Prims.exec(g, inv, env, source);
+            default -> throw new Unsupported(e.getClass().getSimpleName());
+        }
+        return null;
+    }
+
+    @Override
+    protected void answer(Game g, Question q, Question.Option chosen) {
+        Ir.Effect e = asking;
+        asking = null;
+        switch (e) {
+            case Ir.Choose c -> {
+                bind(c.name(), Choices.parse(chosen.id()));
+                if (c.body() != null) {
+                    prepend(List.of(new Run(c.body())));
+                }
+            }
+            case Ir.May m -> {
+                if (!chosen.pass()) {
+                    prepend(List.of(new Run(m.body())));
+                }
+            }
+            case Ir.Either x -> prepend(List.of(new Run(x.options().get(Integer.parseInt(chosen.id().substring(7))))));
+            default -> throw new IllegalStateException(String.valueOf(e));
+        }
+    }
+
+    private void prepend(List<Work> front) {
+        List<Work> w = new ArrayList<>(front);
+        w.addAll(work);
+        work = List.copyOf(w);
+    }
+
+    private void bind(String name, Object value) {
+        Map<String, Object> e = new HashMap<>(env);
+        e.put(name, value);
+        env = Map.copyOf(e);
+    }
+
+    /** A short label for an {@code either} option: the primitives it calls. */
+    private static String describe(Ir.Effect e) {
+        return switch (e) {
+            case Ir.Invoke inv -> inv.primitive().name();
+            case Ir.Seq s -> String.join(", ", s.steps().stream().map(EffectTask::describe).toList());
+            case Ir.Together t -> String.join(" and ", t.parts().stream().map(EffectTask::describe).toList());
+            case Ir.Choose c -> describe(c.body());
+            default -> e.getClass().getSimpleName().toLowerCase();
+        };
+    }
+}

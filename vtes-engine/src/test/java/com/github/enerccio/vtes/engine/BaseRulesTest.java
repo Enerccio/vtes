@@ -202,10 +202,10 @@ class BaseRulesTest {
         s.hand("Anna", "Bonding", "Bonding");
         s.turn("Anna", Phase.MINION).answer("Anna: Ayelech bleeds Bob");
         assertEquals(List.of("play Bonding [dom] with Ayelech", "play Bonding [DOM] with Ayelech", "pass"), s.labels());
-        s.answer("Anna: play Bonding [DOM]");
-        assertEquals(1, s.g.player(s.seat("Anna")).cards(Zone.HAND).size());
-        assertTrue(CardPlays.legal(s.g, s.seat("Anna"), CardPlays.Window.ACTING).isEmpty());
-        s.run();
+        s.run("Anna: play Bonding [DOM]");
+        // the second Bonding stayed in hand: never offered again in this action
+        assertEquals(1, s.asked("Anna", "action.modifiers").size());
+        assertEquals("Bonding", s.g.name(s.g.player(s.seat("Anna")).cards(Zone.HAND).getFirst()));
         assertEquals(28, s.pool("Bob"));
     }
 

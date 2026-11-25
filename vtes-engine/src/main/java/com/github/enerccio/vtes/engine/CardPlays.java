@@ -6,24 +6,25 @@ import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Action modifiers and reactions played during an action: which plays are legal in a window, and playing one. Only
- * cards whose effect is a set of stealth, intercept and bleed modifiers run so far; anything else in a card's program
- * makes it unplayable here ({@link Unsupported}), never guessed.
+ * Which cards a Methuselah may play now, and in which mode with which minion. A card's whole program must be runnable
+ * by the kernel ({@link Prims#check}); otherwise it is left out, never guessed.
  */
 final class CardPlays {
 
     /**
-     * Where in the action the play happens. ACTING: the acting Methuselah with no block attempt in progress (state A);
-     * BLOCKS_DECLINED: the same in state C; STEALTH: the acting Methuselah during a block attempt; INTERCEPT: the
-     * blocking minion during a block attempt (Rulebook p. 26).
+     * Where the play happens (Rulebook pp. 25-26). ACTING / BLOCKS_DECLINED: the acting Methuselah's action modifiers in
+     * state A / C; STEALTH: theirs during a block attempt; INTERCEPT: the blocker's reactions during a block attempt;
+     * REACT / REACT_DECLINED: other Methuselahs' reactions in state A / C; MASTER: a master phase action.
      */
-    enum Window { ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT }
+    enum Window { ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, MASTER }
 
+    /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion) {
         String id() {
             return "play:" + card + ":" + mode + ":" + minion;
@@ -33,10 +34,6 @@ final class CardPlays {
             String[] p = id.split(":");
             return new Play(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
         }
-    }
-
-    /** @param evenIfNotNeeded stealth or intercept usable even when not needed (the card says so) */
-    private record Mod(Modifier.Stat stat, int minion, int amount, boolean evenIfNotNeeded) {
     }
 
     private CardPlays() {
@@ -53,45 +50,66 @@ final class CardPlays {
     static String label(Game g, Play p) {
         Ir.ModeProgram mode = g.program(p.card).modes().get(p.mode);
         String sel = String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
-        return "play " + g.name(p.card) + (sel.isEmpty() ? "" : " " + sel) + " with " + g.name(p.minion);
+        if (mode.selector().label() != null) {
+            sel = (sel.isEmpty() ? "" : sel + " ") + "\"" + mode.selector().label() + "\"";
+        }
+        return "play " + g.name(p.card) + (sel.isEmpty() ? "" : " " + sel) + (p.minion < 0 ? "" : " with " + g.name(p.minion));
     }
 
     static List<Play> legal(Game g, int seat, Window w) {
         ActionState a = g.action;
         List<Play> out = new ArrayList<>();
-        if (a == null) {
-            return out;
-        }
-        int minion;
+        List<Integer> minions = new ArrayList<>();
         CardType type;
-        if (w == Window.INTERCEPT) {
-            if (a.blocker < 0 || g.controller(a.blocker) != seat) {
-                return out;
+        switch (w) {
+            case ACTING, BLOCKS_DECLINED, STEALTH -> {
+                if (a == null || a.actingSeat != seat) {
+                    return out;
+                }
+                minions.add(a.acting);
+                type = CardType.ACTION_MODIFIER;
             }
-            minion = a.blocker;
-            type = CardType.REACTION;
-        } else {
-            if (a.actingSeat != seat) {
-                return out;
+            case INTERCEPT -> {
+                if (a == null || a.blocker < 0 || g.controller(a.blocker) != seat) {
+                    return out;
+                }
+                minions.add(a.blocker);
+                type = CardType.REACTION;
             }
-            minion = a.acting;
-            type = CardType.ACTION_MODIFIER;
+            case REACT, REACT_DECLINED -> {
+                // reactions: other Methuselahs' ready unlocked minions (Rulebook p. 25)
+                if (a == null || a.actingSeat == seat) {
+                    return out;
+                }
+                minions.addAll(g.readyUnlocked(seat));
+                type = CardType.REACTION;
+            }
+            case MASTER -> {
+                minions.add(-1);
+                type = CardType.MASTER;
+            }
+            default -> throw new IllegalStateException(w.toString());
         }
-        Set<Integer> seen = new java.util.HashSet<>();
+        Set<String> seen = new HashSet<>();
         for (int c : g.player(seat).zone(Zone.HAND)) {
             Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
-            // copies of a card in hand are the same play: offer one
-            if (program == null || !program.traits().types().contains(type) || !seen.add(program.id())) {
+            if (program == null || !program.traits().types().contains(type)) {
                 continue;
             }
             for (int i = 0; i < program.modes().size(); i++) {
-                Play p = new Play(c, i, minion);
-                try {
-                    if (legal(g, seat, w, type, program, p)) {
-                        out.add(p);
+                for (int m : minions) {
+                    Play p = new Play(c, i, m);
+                    // copies of a card in hand are the same play: offer one
+                    if (!seen.add(program.id() + ":" + i + ":" + m)) {
+                        continue;
                     }
-                } catch (Unsupported e) {
-                    // the kernel cannot run this mode yet: not offered
+                    try {
+                        if (legal(g, seat, w, type, program, p)) {
+                            out.add(p);
+                        }
+                    } catch (Unsupported e) {
+                        // the kernel cannot run this mode yet: not offered
+                    }
                 }
             }
         }
@@ -102,22 +120,28 @@ final class CardPlays {
         ActionState a = g.action;
         Ir.ModeProgram mode = program.modes().get(p.mode);
         Ir.Play play = mode.play();
-        if (play == null || play.act() != null || !play.targets().isEmpty() || !empty(play.cost())
-                || !empty(play.terms()) || !empty(play.passes()) || play.replaceUntil() != null || !play.limits().isEmpty()
-                || program.traits().requirement() != null) {
-            throw new Unsupported("not a plain modifier");
+        checkRunnable(program, play);
+        if (play.act() != null) {
+            return false;
         }
         if (mode.selector().type() != null && mode.selector().type() != type) {
             return false;
         }
-        if (!meetsDisciplines(g, program, mode, p.minion) || !meetsClan(g, program, p.minion)) {
+        if (type == CardType.MASTER && program.tags().contains("out_of_turn")) {
             return false;
         }
-        Set<String> windows = w == Window.BLOCKS_DECLINED ? Set.of("during_action", "blocks_declined") : Set.of("during_action");
+        if (!meetsRequirements(g, seat, program, mode, p.minion)) {
+            return false;
+        }
+        Set<String> windows = switch (w) {
+            case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
+            case MASTER -> Set.of("master_phase");
+            default -> Set.of("during_action");
+        };
         if (play.when() != null && !windows.contains(play.when().timing().name())) {
             return false;
         }
-        Map<String, Object> env = env(seat, p);
+        Map<String, Object> env = env(g, seat, p);
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)) {
             return false;
         }
@@ -125,32 +149,151 @@ final class CardPlays {
             return false;
         }
         // the same minion cannot play the same card more than once each action (Rulebook p. 25)
-        if (a.played.contains(p.minion + ":" + program.id())) {
+        if (a != null && w != Window.MASTER && a.played.contains(p.minion + ":" + program.id())) {
             return false;
         }
-        if (bloodCost(program) > g.card(p.minion).counters || poolCost(program) > g.player(seat).pool) {
+        // only a vampire with enough blood, a Methuselah with enough pool, can play a card with that cost (p. 8)
+        if (p.minion >= 0 && bloodCost(program) > g.card(p.minion).counters || poolCost(program) > g.player(seat).pool) {
             return false;
         }
-        List<Mod> mods = mods(g, play.effect(), env);
-        if (limited(program, mode) && mods.stream().anyMatch(m -> m.stat == Modifier.Stat.BLEED && m.amount > 0)
+        if (!Choices.targetsExist(g, play.targets(), 0, env)) {
+            return false;
+        }
+        if (w == Window.MASTER) {
+            return true;
+        }
+        Prims.Shape shape = Prims.shape(g, play.effect(), env);
+        if (limited(program, mode) && shape.bleed()
                 && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0)) {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
         }
-        boolean stealth = mods.stream().anyMatch(m -> m.stat == Modifier.Stat.STEALTH && m.amount > 0);
-        boolean intercept = mods.stream().anyMatch(m -> m.stat == Modifier.Stat.INTERCEPT && m.amount > 0);
-        boolean other = mods.stream().anyMatch(m -> m.stat == Modifier.Stat.BLEED || m.evenIfNotNeeded);
         return switch (w) {
             // stealth and intercept only when needed (Rulebook p. 26); a card that also does something else can be
             // played for that, and all of it applies (ENGINE-CONV-018)
-            case STEALTH -> stealth;
-            case INTERCEPT -> intercept;
-            case ACTING, BLOCKS_DECLINED -> other;
+            case STEALTH -> shape.stealth() > 0;
+            case INTERCEPT -> shape.intercept() > 0;
+            default -> shape.bleed() || shape.other() || shape.evenIfNotNeeded();
         };
     }
 
+    /** An action card or equipment the minion could use for an action now (Rulebook pp. 19-21). */
+    record ActionPlay(int card, int mode, int minion, String kind, int target, String label) {
+        String id() {
+            return "act:" + card + ":" + mode + ":" + minion;
+        }
+    }
+
+    static List<ActionPlay> actions(Game g, int seat, List<Integer> minions) {
+        List<ActionPlay> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (int c : g.player(seat).zone(Zone.HAND)) {
+            Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
+            if (program == null) {
+                continue;
+            }
+            boolean equipment = CardRegistry.is(program, CardType.EQUIPMENT);
+            if (!equipment && !CardRegistry.is(program, CardType.ACTION)) {
+                continue;
+            }
+            for (int i = 0; i < Math.max(1, program.modes().size()); i++) {
+                for (int m : minions) {
+                    if (!seen.add(program.id() + ":" + i + ":" + m)) {
+                        continue;
+                    }
+                    try {
+                        ActionPlay a = equipment ? equip(g, seat, program, c, m) : action(g, seat, program, c, i, m);
+                        if (a != null) {
+                            out.add(a);
+                        }
+                    } catch (Unsupported e) {
+                        // not offered
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static ActionPlay equip(Game g, int seat, Ir.CardProgram program, int c, int m) {
+        Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
+        if (mode != null && !meetsRequirements(g, seat, program, mode, m)
+                || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
+            return null;
+        }
+        return new ActionPlay(c, 0, m, "equip", -1, g.name(m) + " equips with " + program.name());
+    }
+
+    private static ActionPlay action(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
+        Ir.ModeProgram mode = program.modes().get(i);
+        Ir.Play play = mode.play();
+        if (play == null || play.act() == null) {
+            return null;
+        }
+        checkRunnable(program, play);
+        if (mode.selector().type() != null && mode.selector().type() != CardType.ACTION || play.when() != null
+                || !meetsRequirements(g, seat, program, mode, m)) {
+            return null;
+        }
+        Map<String, Object> env = env(g, seat, new Play(c, i, m));
+        env.remove("action");
+        if (play.condition() != null && !Eval.bool(g, play.condition(), env)
+                || play.requires() != null && !Eval.bool(g, play.requires(), env)
+                || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
+            return null;
+        }
+        List<Ir.Target> targets = new ArrayList<>(play.targets());
+        if (play.act().at() != null) {
+            targets.add(play.act().at());
+        }
+        if (!Choices.targetsExist(g, targets, 0, env)) {
+            return null;
+        }
+        String kind = play.act().kind();
+        int target = -1;
+        if (kind.equals("bleed")) {
+            // one bleed action each turn (p. 20); a bleed is directed at the prey by default (p. 20)
+            if (g.card(m).bledTurn == g.turnNumber || play.act().at() == null && g.prey(seat) < 0) {
+                return null;
+            }
+            target = play.act().at() == null ? g.prey(seat) : -1;
+        } else if (play.act().directed() && play.act().at() == null) {
+            return null; // directed at a card: not yet
+        }
+        String sel = String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+        return new ActionPlay(c, i, m, kind, target, g.name(m) + " plays " + program.name() + (sel.isEmpty() ? "" : " " + sel));
+    }
+
+    /** Throws {@link Unsupported} unless the kernel can run every part of the play. */
+    static void checkRunnable(Ir.CardProgram program, Ir.Play play) {
+        if (play == null || !empty(play.terms()) || !empty(play.passes()) || play.replaceUntil() != null
+                || !play.limits().isEmpty() || program.traits().requirement() != null) {
+            throw new Unsupported("not runnable yet");
+        }
+        Prims.check(play.cost());
+        Prims.check(play.effect());
+        if (play.act() != null) {
+            Prims.check(play.act().modifiers());
+        }
+    }
+
     /** The compiler writes a left-out block as an empty sequence. */
-    private static boolean empty(Ir.Effect e) {
+    static boolean empty(Ir.Effect e) {
         return e == null || e instanceof Ir.Seq seq && seq.steps().isEmpty();
+    }
+
+    /**
+     * A minion card: the minion meets its disciplines and clan. A master card: the Methuselah controls a ready minion
+     * who does (Rulebook p. 8).
+     */
+    static boolean meetsRequirements(Game g, int seat, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
+        if (minion >= 0) {
+            return meetsDisciplines(g, program, mode, minion) && meetsClan(g, program, minion);
+        }
+        if (mode.selector().disciplines().isEmpty() && program.traits().disciplines().isEmpty() && program.traits().clans().isEmpty()) {
+            return true;
+        }
+        return g.player(seat).zone(Zone.READY).stream()
+                .anyMatch(m -> g.isMinion(m) && meetsDisciplines(g, program, mode, m) && meetsClan(g, program, m));
     }
 
     private static boolean meetsDisciplines(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
@@ -171,15 +314,15 @@ final class CardPlays {
         return !own.isEmpty() && clans.contains(own.getFirst());
     }
 
-    private static boolean limited(Ir.CardProgram program, Ir.ModeProgram mode) {
+    static boolean limited(Ir.CardProgram program, Ir.ModeProgram mode) {
         return program.tags().contains("limited") || mode.tags().contains("limited");
     }
 
-    private static int bloodCost(Ir.CardProgram program) {
+    static int bloodCost(Ir.CardProgram program) {
         return cost(program.traits().bloodCost());
     }
 
-    private static int poolCost(Ir.CardProgram program) {
+    static int poolCost(Ir.CardProgram program) {
         return cost(program.traits().poolCost());
     }
 
@@ -194,64 +337,17 @@ final class CardPlays {
         }
     }
 
-    private static Map<String, Object> env(int seat, Play p) {
+    /** you, self, this (the minion playing it), action. */
+    static Map<String, Object> env(Game g, int seat, Play p) {
         Map<String, Object> env = new HashMap<>();
-        env.put("this", new Eval.CardRef(p.minion));
+        if (p.minion >= 0) {
+            env.put("this", new Eval.CardRef(p.minion));
+        }
         env.put("you", new Eval.Meth(seat));
         env.put("self", new Eval.CardRef(p.card));
-        env.put("action", new Eval.ActionRef());
+        if (g.action != null) {
+            env.put("action", new Eval.ActionRef());
+        }
         return env;
-    }
-
-    private static List<Mod> mods(Game g, Ir.Effect e, Map<String, Object> env) {
-        List<Mod> out = new ArrayList<>();
-        collect(g, e, env, out);
-        return out;
-    }
-
-    private static void collect(Game g, Ir.Effect e, Map<String, Object> env, List<Mod> out) {
-        switch (e) {
-            case null -> {
-            }
-            case Ir.Seq s -> s.steps().forEach(x -> collect(g, x, env, out));
-            case Ir.Together t -> t.parts().forEach(x -> collect(g, x, env, out));
-            case Ir.If i -> collect(g, Eval.bool(g, i.condition(), env) ? i.then() : i.otherwise(), env, out);
-            case Ir.Invoke inv -> {
-                Modifier.Stat stat = switch (inv.primitive().name()) {
-                    case "bleed" -> Modifier.Stat.BLEED;
-                    case "stealth" -> Modifier.Stat.STEALTH;
-                    case "intercept" -> Modifier.Stat.INTERCEPT;
-                    default -> throw new Unsupported("primitive " + inv.primitive().name());
-                };
-                Ir.Expr who = inv.args().get(0);
-                int minion = ((Eval.CardRef) (who == null ? env.get("this") : Eval.expr(g, who, env))).iid();
-                Ir.Expr always = inv.args().size() > 2 ? inv.args().get(2) : null;
-                out.add(new Mod(stat, minion, Eval.integer(g, inv.args().get(1), env),
-                        always != null && Eval.bool(g, always, env)));
-            }
-            default -> throw new Unsupported(e.getClass().getSimpleName());
-        }
-    }
-
-    /** Pays the costs, puts the card in the ash heap, draws its replacement, applies its modifiers. */
-    static void execute(Game g, int seat, Play p) {
-        ActionState a = g.action;
-        Ir.CardProgram program = g.program(p.card);
-        Ir.ModeProgram mode = program.modes().get(p.mode);
-        Map<String, Object> env = env(seat, p);
-        List<Mod> mods = mods(g, mode.play().effect(), env);
-        g.log(g.seatName(seat) + ": " + label(g, p));
-        g.card(p.minion).counters -= bloodCost(program);
-        g.move(p.card, Zone.ASH_HEAP, g.card(p.card).owner);
-        g.draw(seat);
-        a.played.add(p.minion + ":" + program.id());
-        boolean limited = limited(program, mode);
-        for (Mod m : mods) {
-            g.modifiers.add(new Modifier(m.stat, m.minion, m.amount, a.id, p.card, limited && m.stat == Modifier.Stat.BLEED));
-        }
-        int pool = poolCost(program);
-        if (pool > 0) {
-            g.burnPool(seat, pool);
-        }
     }
 }

@@ -88,7 +88,6 @@ class NastyInteractionsTest {
 
     /** Deflection changes the target: back to state A, and the new target may block (Rulebook p. 26). */
     @Test
-    @Disabled("kernel: reactions in state C, choose, change_target with the passes cleared")
     void deflectionReopensBlocks() {
         Scenario s = Scenario.table("Anna", "Bob", "Carl");
         s.ready("Anna", "Ayelech", 4);
@@ -99,6 +98,7 @@ class NastyInteractionsTest {
                 "Carl: Tamoszius blocks");
         assertEquals(30, s.pool("Carl"));
         assertEquals(30, s.pool("Bob"));
+        assertTrue(s.g.log().contains("Ayelech is blocked by Tamoszius"));
     }
 
     /**

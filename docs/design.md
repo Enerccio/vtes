@@ -65,12 +65,22 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
 - **Questions** carry every legal option, each with a stable id; the answers by id plus the seed replay the game exactly
   (`FullGameTest` replays random games with both precons). A question whose only option is to pass is not asked: the engine
   moves on. That is invisible in the game state; the app hides the timing (docs: no tells from legal moves).
-- **Cards the kernel can't run yet are not offered**: legal-move generation evaluates the card's program and leaves it out on
-  anything unsupported, never guessing. So far action modifiers and reactions whose effect is stealth, intercept or bleed
-  modifiers run, with discipline modes, blood and pool costs, the once-per-action rule (Rulebook p. 25), the bleed limit
-  (p. 20), and stealth/intercept only when needed (p. 26).
-- Not yet: master cards, action cards, political actions, combat cards (combat is the default: one round of hand strikes),
-  reactions outside a block attempt, target changes, triggers, statics, the event pipeline's replacement stage, contests.
+- **Cards the kernel can't run yet are not offered**: legal-move generation checks the card's whole program against the
+  primitives the kernel runs (`Prims`) and leaves it out on anything else, never guessing.
+- **Effects run as a task** (`EffectTask`) with the remaining work and the bindings as values: `choose`, `may` and `either`
+  ask the controller; `together` and `for each` are one batch, ousts waiting until the batch ends (ENGINE-CONV-008). Targets
+  are chosen as the card is played, only from combinations where every target exists; a card target defaults to cards in
+  play, the ready and torpor regions included and the uncontrolled region not (Rulebook p. 8).
+- **What plays so far:** action modifiers and reactions (discipline modes, blood and pool costs, once per minion per action,
+  the bleed limit, stealth and intercept only when needed), with sequencing in states A and C (acting Methuselah first, then
+  the target or prey and predator, then the rest clockwise, the impulse back to the acting Methuselah after any card, p. 8);
+  target changes (Deflection, Telepathic Misdirection) send the action back to state A with the block passes cleared
+  (p. 26). Action cards (cost paid on success, burned if blocked, effect after the bleed) and equipping from hand. Master
+  cards as master phase actions, with the trifle bonus (p. 9); a master card with nothing left to do but stay (a location,
+  abilities or statics) stays in play. Statics of cards in play: stealth, intercept, bleed, cannot block, cost changes.
+- Not yet: abilities of cards in play, other statics (does not unlock, titles, cannot be blocked), triggers and lasting
+  effects (`on`, `lasting`), political actions, combat cards (combat is the default: one round of hand strikes), wakes and
+  locked reactions, out-of-turn masters, cancels, contests, the event pipeline's replacement stage.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -1137,9 +1147,9 @@ The V5 rulebook leaves them out and points to the VEKN appendix (vekn.net/rulebo
 Project:
 - Online multiplayer vs local play against bots only.
 - Strictness: fully enforced, or a JOL-style table with the engine plus a judge.
-- Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and the first
-  `vtes-engine` slice with the scenario DSL (see Engine kernel). Next: the rest of the Milestone 1 kernel (master cards, action
-  cards, politics, combat cards, reactions and target changes), enabling the nasty scenarios as their pieces land.
+- Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and
+  `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards (see Engine kernel).
+  Next for Milestone 1: abilities of cards in play, politics, combat cards, triggers and lasting effects, wakes.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).

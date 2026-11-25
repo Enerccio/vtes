@@ -39,6 +39,8 @@ public final class Game {
     ArrayDeque<Task> stack = new ArrayDeque<>();
     Question pending;
     boolean over;
+    /** Open {@code together} / {@code for each} batches: ousts wait until the outermost one ends. */
+    int batch;
     /** Stop after this turn number, 0 for no limit (scenarios and simulations bound a game). */
     int turnLimit;
 
@@ -107,6 +109,7 @@ public final class Game {
         g.pending = pending;
         g.over = over;
         g.turnLimit = turnLimit;
+        g.batch = batch;
         return g;
     }
 
@@ -357,20 +360,23 @@ public final class Game {
         return total;
     }
 
-    /** The acting minion's stealth: the action's inherent stealth plus modifiers (Rulebook p. 26). */
+    /** The acting minion's stealth: the action's inherent stealth (hunt and equip +1, pp. 21) plus modifiers (p. 26). */
     int stealth(int minion) {
         int base = action != null && action.acting == minion && "hunt".equals(action.kind) ? 1 : 0;
-        return base + sum(Modifier.Stat.STEALTH, minion);
+        if (action != null && action.acting == minion && "equip".equals(action.kind)) {
+            base = 1;
+        }
+        return base + sum(Modifier.Stat.STEALTH, minion) + Statics.sum(this, Modifier.Stat.STEALTH, minion);
     }
 
     int intercept(int minion) {
-        return sum(Modifier.Stat.INTERCEPT, minion);
+        return sum(Modifier.Stat.INTERCEPT, minion) + Statics.sum(this, Modifier.Stat.INTERCEPT, minion);
     }
 
     /** By default all minions bleed for 1 (Rulebook p. 20). */
     int bleedAmount(int minion) {
         Integer b = program(minion).traits().bleed();
-        return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion);
+        return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion) + Statics.sum(this, Modifier.Stat.BLEED, minion);
     }
 
     // ---- changing -----------------------------------------------------------------------------------------------
@@ -455,7 +461,15 @@ public final class Game {
         for (Map.Entry<Integer, Integer> e : amounts.entrySet()) {
             players.get(e.getKey()).pool -= e.getValue();
         }
-        checkOusts();
+        if (batch == 0) {
+            checkOusts();
+        }
+    }
+
+    void endBatch() {
+        if (--batch == 0) {
+            checkOusts();
+        }
     }
 
     /** The successful bleed's controller gets the Edge, taking it from whoever has it (Rulebook p. 20). */

@@ -39,6 +39,9 @@ final class MinionPhase extends Task {
                     options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
                 }
             }
+            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, g.readyUnlocked(seat))) {
+                options.add(Question.Option.of(a.id(), a.label()));
+            }
             if (options.isEmpty()) {
                 return DONE;
             }
@@ -54,6 +57,15 @@ final class MinionPhase extends Task {
             return;
         }
         String[] parts = chosen.id().split(":");
+        if (parts[0].equals("act")) {
+            int card = Integer.parseInt(parts[1]);
+            int mode = Integer.parseInt(parts[2]);
+            int minion = Integer.parseInt(parts[3]);
+            CardPlays.ActionPlay a = CardPlays.actions(g, q.seat(), List.of(minion)).stream()
+                    .filter(x -> x.card() == card && x.mode() == mode).findFirst().orElseThrow();
+            g.push(new ActionTask(minion, a.kind(), a.target(), card, mode));
+            return;
+        }
         int minion = Integer.parseInt(parts[1]);
         int target = parts[0].equals("bleed") ? g.prey(q.seat()) : -1;
         g.push(new ActionTask(minion, parts[0], target));

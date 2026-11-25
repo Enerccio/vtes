@@ -39,7 +39,12 @@ final class Eval {
                 yield val;
             }
             case Ir.Prop p -> prop(g, expr(g, p.target(), env), p, env);
-            case Ir.Query q -> throw new Unsupported("query " + q.primitive().name());
+            case Ir.Query q -> switch (q.primitive().name()) {
+                case "uncontrolled" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.UNCONTROLLED);
+                case "library" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.LIBRARY);
+                case "torpor" -> new Choices.ZoneRef(-1, Zone.TORPOR);
+                default -> throw new Unsupported("query " + q.primitive().name());
+            };
             case Ir.Unary u -> u.op().equals("not") ? !bool(g, u.operand(), env) : -integer(g, u.operand(), env);
             case Ir.Binary b -> binary(g, b, env);
             case Ir.In in -> {
@@ -101,6 +106,20 @@ final class Eval {
                 case "pool" -> g.player(m.seat()).pool;
                 case "prey" -> new Meth(g.prey(m.seat()));
                 case "predator" -> new Meth(g.predator(m.seat()));
+                case "vampire_count" -> {
+                    Ir.Expr clan = args.isEmpty() ? null : args.getFirst();
+                    Object c = clan == null ? null : expr(g, clan, env);
+                    int n = 0;
+                    for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                        for (int iid : g.player(m.seat()).zone(z)) {
+                            List<String> clans = g.program(iid).traits().clans();
+                            if (g.isVampire(iid) && (c == null || clans.contains(c))) {
+                                n++;
+                            }
+                        }
+                    }
+                    yield n;
+                }
                 default -> throw new Unsupported("methuselah." + name);
             };
             case CardRef c -> card(g, c.iid(), name, args, env);
@@ -137,6 +156,9 @@ final class Eval {
                 List<CardType> types = g.program(iid).traits().types();
                 yield types.getFirst();
             }
+            case "has_tag" -> g.program(iid).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
+            case "titled" -> g.program(iid).traits().title() != null;
+            case "title" -> Objects.requireNonNullElse(g.program(iid).traits().title(), "");
             default -> throw new Unsupported("card." + name);
         };
     }
