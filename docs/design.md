@@ -913,13 +913,23 @@ stealth/intercept bleed (Govern, Bonding, Deflection, Eyes of Argus); combat (Ma
 Playable head to head (each player is the other's predator and prey) or with copies at 4–5 players. Done when: full games run to the end between scripted bots and every ruling
 on these 62 cards is a scenario or tagged not-testable. Precon lists come from CSV set codes like `V5:PTo1` (the `P<deck><count>` part).
 
-## Milestones 2–3: user's tournament decks (`scripts/deck_coverage.py`)
+## Milestones 2–4: user's tournament decks (`scripts/deck_coverage.py`)
 - **Milestone 2: "Agaitas Takes a Learjet to the Slaughterhouse" vs "Only Barons"**: 56 new cards beyond Milestone 1, none shared between the two, 119 rulings.
   Adds: Agaitas + Learjet (drawing from prey's library), Enkil Cog (off-turn action), Anarch Convert (as-enters-play vs contest), Archon Investigation (out-of-turn master),
   Bollix (cancel as played), Concealed Weapon (two-card play), Gehenna events with delayed replacement (Nightmares, Unmasking, Restricted Vitae, Torpid Blood…), Carlton
   Van Wyk (diablerie), Constant Revolution (random), wake reactions (Organized Resistance).
 - **Milestone 3: "Nephando events V5"** (tournament finalist): only **19 more cards**, but a heavy rules load: Fall of the Camarilla (global sect rewrite), Blood Trade,
   Wormwood, Thirst, Recalled to the Founder, Scourge of the Enochians (event controller passes), Visit from the Capuchin, Direct Intervention, Delaying Tactics.
+- **Milestone 4: "Arika Turbo"** (2008 CCQ, Brisbane; 15× Arika, 13 new cards, 24 rulings). One combo, repeated each turn: Soul Gem of Etrius on Arika,
+  Freak Drive [for] to unlock, Praxis Seizure (Ventrue prince ⇒ +1 capacity, 12), Awe [pre] to **burn her blood** (its cost is X blood; the votes are a side effect, so X is chosen to leave her 2 blood, exactly the cost of Force of Will and Conditioning, not to win the vote),
+  then Force of Will [FOR] as a **locked** vampire (+2 bleed, the action's own, not a modifier) with Daring the Dawn [for] (unblockable by vampires) and
+  Conditioning [DOM] (+3, limited): bleed 1 + 2 (Arika) + 2 + 3 = 8. After resolution she takes 1 + 2 unpreventable aggravated damage with no blood left, so
+  she is burned (wounded by the first point, no blood to prevent destruction from the rest; Rulebook p. 32). With 2 blood she would go to torpor
+  instead, as in the Tamoszius example. The Gem then brings the next Arika (11 < 12, ENGINE-CONV-017) in ready with 11 blood, and the loop starts again.
+  Needs: an action usable only by a locked minion (who may act is a query, as with Madness Network); variable blood costs (Awe X); "after action resolution"
+  effects ordered by the acting player (Freak Drive before or after the damage, LSJ ruling on Force of Will); damage after resolution even if blocked or
+  ended (ANK 20220331); Praxis Seizure's title as a card with a derived capacity bonus; Distraction (draw 5, discard down). **First scenario test:** the
+  full loop, plus the variant with a contested Praxis title (no +1, so the next Arika goes to the uncontrolled region and the Gem burns).
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -1042,15 +1052,24 @@ vampires to get The Baron back with **Possession** [NEC] (101423): "Move a vampi
   already acted" or "already bled" belong to the old vampire, so the returned Baron can act again in the same minion phase. That is the turbo. The
   per-turn bookkeeping is keyed on the vampire in play, never on the card or the name.
 - **Not a vampire in the ash heap:** a vampire minted by a card (G00054) can't be Possessed (LSJ 20020115), but a Spell of Life mummy's card can.
-- **Names vs titles:** The Baron and Baron Dieudonné can't play cards requiring a baron (PIB 20151116). "Baron" in a name is not the title.
+- The Baron and Baron Dieudonné "cannot play cards requiring a baron" (PIB 20151116) is a tongue-in-cheek clarification, not a rules case: titles
+  are an attribute, never read from a card's name, so the engine needs nothing for it. Same family (a table joke, not in `data/rulings`): Ashur Tablets
+  removing "all copies" doesn't touch Ashur-uballit. "Copies of this card" match the whole canonical name, never part of one.
 - **An imbued drawn** goes to the uncontrolled region or empty into the incapacitated region with the Gem, by its starting life (LSJ 20060323).
 - **Hidden information:** the drawn card is revealed to compare capacities, so a card sent to the uncontrolled region goes into every player's
   known-facts log.
 
-### ENGINE-CONV-017: the capacity a "younger" check reads after a burn (Convention)
-Soul Gem compares the drawn card with a vampire that has just been burned. The engine uses its **last capacity in play** (layered, with effects), not the
-printed one, and for a chained copy that burned on entry, the capacity it had as it came in (after the recompute step of the entering-play pipeline). No
-ruling says which; this matches how "last known information" is read elsewhere.
+### ENGINE-CONV-017: when a "younger" check reads the capacity after a burn (Convention)
+**Which** capacity is not a choice: capacity is always the layered value, because effects change it everywhere (Praxis Seizure, Dual Form, and Wormwood,
+which caps it "including effects that have changed it", LSJ 20051205, and is already needed in Milestone 3). The convention is only **when** it is read
+for a vampire that has just been burned: its **last capacity in play**, and for a chained copy that burned on entry, the capacity it had as it came in
+(after the recompute step of the entering-play pipeline). No ruling says which moment; this matches how "last known information" is read elsewhere.
+**The Arika Turbo deck depends on it** (see Milestone 4): its 15 Arikas
+are all capacity 11, so a new one is younger only because the burned one was a Ventrue prince at capacity 12 (Praxis Seizure, G00038). So the capacity
+is read **as the burn happens, with the cards on the vampire still in place**, before the title card is burned with it (the Gem's trigger already runs
+before the cards on the bearer are burned). A contested title counts as no title (Rulebook p. 18), so a contested Praxis gives no +1 and the Gem fails.
+**Wormwood stops the loop too:** it starts at 10 counters, so the burned prince Arika counts as capacity X ≤ 10, and the drawn Arika is not younger,
+whether its own capacity is read as printed (11) or capped (X). Scenario test: Arika Turbo against the Nephando deck's Wormwood.
 
 ### Hunters (imbued): their own subsystem
 The V5 rulebook leaves them out and points to the VEKN appendix (vekn.net/rulebook/appendix-imbued-rules; 20 crypt cards, 14 powers, conviction cards,
@@ -1102,7 +1121,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-013: traits a minted vampire copies ("same clan and sect as the acting vampire") are read once, at resolution; ruled only for Dual Form's Disciplines.
 - ENGINE-CONV-014: Foreshadowing Destruction bounced from a 10+ to a 9-or-less pool target switches its +3 on, even above a limited bonus played meanwhile; no rules director ruling.
 - ENGINE-CONV-015: "at the end of combat" effects (Illusions of the Kindred's removal) resolve as combat ends, before the "after combat" window; no ruling.
-- ENGINE-CONV-017: Soul Gem's "younger" compares with the burned vampire's last capacity in play; no ruling.
+- ENGINE-CONV-017: Soul Gem's "younger" reads the burned vampire's (layered) capacity as it was at the burn, title card still on it; no ruling on the moment.
 - ENGINE-CONV-016: allies' "X or Y" play-as-vampire grants are exclusive (as Grey Thorne's ruling); Samuel Haight and Talaq have no ruling.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
