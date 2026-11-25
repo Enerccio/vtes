@@ -1,0 +1,254 @@
+TYPE	any	false	
+TYPE	void	false	
+TYPE	int	true	any
+TYPE	bool	false	any
+TYPE	string	false	any
+TYPE	card	true	any
+TYPE	minion	true	card
+TYPE	vampire	true	minion
+TYPE	methuselah	true	any
+TYPE	action	false	any
+TYPE	referendum	false	any
+TYPE	combat	false	any
+TYPE	strike	false	any
+TYPE	damage	false	any
+TYPE	clan	true	any
+TYPE	sect	true	any
+TYPE	title	true	any
+TYPE	discipline	false	any
+TYPE	tag	false	any
+TYPE	action_kind	false	any
+TYPE	minion_kind	false	any
+TYPE	range	false	any
+TYPE	card_type	false	any
+TYPE	zone	false	any
+TYPE	allocation	false	any
+PRIM	lock	EFFECT	void	true	card:card:r	Lock a minion or a card.
+PRIM	unlock	EFFECT	void	false	card:card:r	Unlock a minion or a card.
+PRIM	wake	EFFECT	void	false	minion:minion:r	The minion wakes: it ignores the requirement to be unlocked for reactions and blocks until the end of the action.
+PRIM	burn_blood	EFFECT	void	true	minion:minion:r,amount:int:r	Burn blood (or life, for an ally) from a minion.
+PRIM	burn_pool	EFFECT	void	true	player:methuselah:r,amount:int:r	A Methuselah burns pool.
+PRIM	spend_transfers	EFFECT	void	true	amount:int:r	Use transfers of the current influence phase.
+PRIM	gain_blood	EFFECT	void	false	minion:minion:r,amount:int:r	The minion gains blood from the blood bank.
+PRIM	add_blood	EFFECT	void	false	vampire:vampire:r,amount:int:r	Add blood from the bank to a vampire in an uncontrolled region.
+PRIM	gain_pool	EFFECT	void	false	player:methuselah:r,amount:int:r	A Methuselah gains pool.
+PRIM	move_pool	EFFECT	void	false	from:methuselah:r,to:methuselah:r,amount:int:r	Move pool between Methuselahs.
+PRIM	blood_to_pool	EFFECT	void	false	minion:minion:r,amount:int:r,to:methuselah:o	Move blood from a minion to a pool (default: its controller's); as much as it has, up to the amount.
+PRIM	pool_to_blood	EFFECT	void	false	minion:minion:r,amount:int:r,from:methuselah:o	Move pool to a minion (default: from its controller's pool).
+PRIM	move_blood_to_card	EFFECT	void	false	from:minion:r,to:card:r,amount:int:r	Move blood from a minion onto a card as counters.
+PRIM	move_counters	EFFECT	void	false	from:card:r,to:card:r	Move all counters from a card to another.
+PRIM	steal_blood	EFFECT	void	false	from:minion:r,to:minion:r,amount:int:r	Steal blood, or life from an ally (becoming blood). Moves counters; it is not damage.
+PRIM	burn	EFFECT	void	false	card:card:r	Burn a card (to its owner's ash heap).
+PRIM	put_on	EFFECT	void	false	card:card:r,minion:minion:r	Put a card on a minion.
+PRIM	put_in_play	EFFECT	void	false	card:card:r	Put a card in play in its controller's area.
+PRIM	remove_from_game	EFFECT	void	false	card:card:r	Remove a card from the game.
+PRIM	move_to_ready	EFFECT	void	false	minion:minion:r	Move a minion from torpor to its controller's ready region.
+PRIM	send_to_torpor	EFFECT	void	false	vampire:vampire:r	Send a vampire to torpor.
+PRIM	equip	EFFECT	void	false	minion:minion:r,equipment:card:r	Equip the minion with the equipment card (requirements and cost apply as normal).
+PRIM	shuffle	EFFECT	void	false	zone:zone:r	Shuffle a library or crypt.
+PRIM	draw_crypt	EFFECT	void	false	player:methuselah:r,amount:int:r	Draw cards from the crypt to the uncontrolled region.
+PRIM	end_action	EFFECT	void	false	successful:bool:o	The current action ends; unsuccessful unless stated.
+PRIM	change_target	EFFECT	void	false	action:action:r,player:methuselah:r	Change the target Methuselah of the current directed action (back to state A, docs/design.md).
+PRIM	attempt_block	EFFECT	void	false	minion:minion:r	The minion attempts to block the current action.
+PRIM	abstain	EFFECT	void	false	minion:minion:r	The vampire abstains: its cast votes and ballots are cancelled.
+PRIM	damage	EFFECT	void	false	target:minion:r,amount:int:r,aggravated:bool:o	Inflict damage (a strike's damage when used in a strike).
+PRIM	prevent	EFFECT	void	false	damage:damage:r,amount:int:r	Prevent damage of a pending damage event.
+PRIM	end_combat	EFFECT	void	false	abort:bool:o	Combat ends. abort: pending strikes are dropped (Rötschreck).
+PRIM	press	EFFECT	void	false	continue_only:bool:o	A press. continue_only: only usable to continue combat.
+PRIM	maneuver	EFFECT	void	false		A maneuver.
+PRIM	set_range	EFFECT	void	false	range:range:r	Set the range of the current round (G00127): the determine range step is skipped. The first effect to set a round's range wins, and once it is set no other effect can be used to reset it (a card or ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.
+PRIM	dodge	EFFECT	void	false		Strike: dodge.
+PRIM	grant_optional_maneuver	EFFECT	void	false	minion:minion:r,count:int:r	The minion gets optional maneuvers for the current or resulting combat.
+PRIM	grant_optional_press	EFFECT	void	false	minion:minion:r,count:int:r	The minion gets optional presses for the current combat.
+PRIM	bleed	MODIFIER	void	false	minion:minion:o,amount:int:r	+X bleed (default: this minion).
+PRIM	stealth	MODIFIER	void	false	minion:minion:o,amount:int:r,even_if_not_needed:bool:o	+X stealth (default: this minion).
+PRIM	intercept	MODIFIER	void	false	minion:minion:o,amount:int:r,even_if_not_needed:bool:o	+X intercept (default: this minion).
+PRIM	votes	MODIFIER	void	false	minion:minion:o,amount:int:r	The vampire gets votes in the current referendum.
+PRIM	cannot_block	MODIFIER	void	false	minion:minion:r	The minion cannot block.
+PRIM	cannot_be_blocked	MODIFIER	void	false	minion:minion:r,except:action_kind:o,by:minion_kind:o	The minion's actions cannot be blocked (except: actions of that kind can; by: only minions of that kind cannot block, others still can).
+PRIM	treated_as_ally	MODIFIER	void	false	minion:minion:r	The vampire is a mortal ally for the scope (The Grandest Trick): its blood is its life, it cannot spend or burn blood or use Disciplines, aggravated damage is normal damage, at 0 life it burns. It has no starting life (LSJ 20011214-1). 'As if' requirement grants still work, as for an ally playing a card as a vampire (LSJ 20070301). Attributes that only vampires have are paused (ENGINE-CONV-010). No effect on a minion that is not a vampire.
+PRIM	play_as_vampire	MODIFIER	void	false	minion:minion:r,discipline:discipline:r,capacity:int:o,sect:sect:o,exclusive:bool:o,card_type:card_type:o,not_card_type:card_type:o	The ally can play cards requiring the basic level of the discipline 'as a vampire' (Rulebook p. 11, group G00011). It is a vampire only for the effects generated by playing that card, lasting ones included, never for effects of cards in play ('the vampire with this card'), and not otherwise: an ally playing 'as an Anarch vampire' is not Anarch for An Anarch Manifesto (ANK 20230417). Its life is its blood; capacity (default 1) is used where the card asks for an older vampire or a capacity; sect (default Independent, G00111) is the sect it plays as. Gained life does not drain; aggravated damage burns life; torpor burns it instead; it cannot commit diablerie (G00011). Several play_as_vampire on one card combine ('and/or'): a card requiring two of their disciplines can be played. exclusive: this grant only covers cards whose discipline requirement is this discipline alone ('Celerity or Potence', Grey Thorne, ANK 20180731-1; ENGINE-CONV-016). card_type / not_card_type: only cards of that type (Reanimated Corpse: combat cards) or not of it (Nocturn: non-ally, Spectral Servitor: non-action).
+PRIM	strike_cost	MODIFIER	void	false	minion:minion:r,amount:int:r,against:minion:o	The minion's strikes cost more blood (life, for an ally), paid when the strike is chosen. against: only its strikes against that minion, not those aimed at cards on it (Lucian, LSJ 20090528-2). A minion committed to a strike that it cannot pay for gets no strike (ENGINE-CONV-012).
+PRIM	may_decline_strike	MODIFIER	void	false	minion:minion:r	The minion may choose not to strike (a decision when strikes are chosen). It releases a minion committed to a strike only if it came into effect after the commitment (LSJ 20071017, LSJ 20090528-2-2; ENGINE-CONV-012).
+PRIM	does_not_unlock	MODIFIER	void	false	minion:minion:r	The minion does not unlock as normal.
+PRIM	cannot_repeat_action	MODIFIER	void	false	minion:minion:r,action:action:r	The minion cannot perform the same action again.
+PRIM	title	MODIFIER	void	false	minion:minion:r,title:title:r	The vampire has the title (a card representing a title).
+PRIM	cost_change	MODIFIER	void	false	card_name:string:r,pool:int:r,player:methuselah:o,target:minion:o	Cards named card_name cost more or less pool to play (for player, or on target).
+PRIM	allocate	QUERY	allocation	false	points:int:r,min_recipients:int:o,exclude:methuselah:o	The player allocates points among Methuselahs (exclude: not to that one).
+PRIM	uncontrolled	QUERY	zone	false	player:methuselah:r	A Methuselah's uncontrolled region.
+PRIM	torpor	QUERY	zone	false		Every torpor region at the table.
+PRIM	library	QUERY	zone	false	player:methuselah:r	A Methuselah's library (searching it is a choice from a hidden zone).
+PROP	card	name	string	-	The card's name.
+PROP	card	controller	methuselah	-	Derived on read (docs/design.md, Ownership vs control).
+PROP	card	owner	methuselah	-	Fixed at deck load.
+PROP	card	locked	bool	-	
+PROP	card	card_type	card_type	-	
+PROP	card	has_tag	bool	tag:tag:r	
+PROP	minion	blood	int	-	Blood, or life for an ally.
+PROP	minion	ready	bool	-	In the ready region.
+PROP	minion	in_torpor	bool	-	
+PROP	minion	in_combat	bool	-	
+PROP	minion	is_ally	bool	-	
+PROP	minion	is_vampire	bool	-	
+PROP	minion	titled	bool	-	Has an active title.
+PROP	minion	title	title	-	
+PROP	minion	clan	clan	-	Layered attribute.
+PROP	minion	sect	sect	-	Layered attribute (Fall of the Camarilla rewrites it).
+PROP	minion	capacity	int	-	Zone-dependent (docs/design.md, Capacity outside play).
+PROP	minion	has	bool	discipline:discipline:r	Has the discipline at least at that level ([aus]: any level, [AUS]: superior).
+PROP	minion	younger_than	bool	other:minion:r	A vampire younger than the other; false for allies.
+PROP	methuselah	pool	int	-	
+PROP	methuselah	prey	methuselah	-	
+PROP	methuselah	predator	methuselah	-	
+PROP	methuselah	vampire_count	int	clan:clan:o	Vampires the Methuselah controls (of the clan, if given).
+PROP	action	kind	action_kind	-	
+PROP	action	acting	minion	-	
+PROP	action	target	methuselah	-	The Methuselah a directed action is directed at.
+PROP	action	directed	bool	-	
+PROP	action	undirected	bool	-	
+PROP	action	blocked	bool	-	
+PROP	action	bleed_successful	bool	-	A bleed whose amount was 1 or more on success (Rulebook p. 20, FAQ p. 46); an action card's effect runs after the bleed itself resolved.
+PROP	action	costs_blood	bool	-	The action's cost, as announced, includes blood (its card's or the basic action's: rescue from torpor).
+PROP	action	requires_vampire	bool	-	Only a vampire can take it: hunt, political action, rescue, diablerie (Rulebook pp. 20-23), or a card that requires a vampire.
+PROP	action	requires_clan	bool	-	The action's card requires a clan.
+PROP	action	requires_discipline	bool	-	The action's card requires a Discipline: a real one (Discipline.Kind), not Maleficia or Striga, which say "(not a Discipline)", nor a virtue or Flight.
+PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
+PROP	referendum	passed	bool	-	
+PROP	referendum	margin	int	-	Votes for minus votes against.
+PROP	referendum	has_cast	bool	minion:minion:r	The vampire has cast votes or ballots in it.
+PROP	combat	involves	bool	minion:minion:r	
+PROP	combat	opponent_of	minion	minion:minion:r	
+PROP	combat	strike_of	strike	minion:minion:r	The minion's pending (declared) strike this round.
+PROP	combat	round	int	-	
+PROP	combat	range	range	-	The range of the current round: close_range or long_range.
+PROP	combat	range_set	bool	-	An effect has set the current round's range (G00127).
+PROP	combat	from_block_by	bool	minion:minion:r	The combat began because the minion blocked: the combat of that block only, not a later one (Psyche!, LSJ 20010814), and not when another minion entered combat in its place (Slave, ANK 20200115).
+PROP	combat	blocker_had	bool	card:card:r	The card was on the blocker when it blocked (not equipped afterwards, LSJ 20021028).
+PROP	strike	declared_aggravated	bool	-	The strike as declared inflicts aggravated damage (before any change).
+PROP	strike	effective_at_range	bool	-	The strike's damage is effective at the current range.
+PROP	damage	target	minion	-	
+PROP	damage	amount	int	-	
+PROP	damage	from_strike	bool	-	Provenance: inflicted as a strike.
+PROP	damage	weapon_has	bool	tag:tag:r	The strike was made with a weapon carrying the tag.
+PROP	allocation	of	int	player:methuselah:r	Points allocated to the Methuselah.
+TIM	during_action	WINDOW		action:action	Any time during an action (action modifiers, reactions).
+TIM	action_announced	WINDOW		action:action	As the action is announced.
+TIM	blocks_declined	WINDOW		action:action	State C of the action: blocks declined by all (Rulebook p. 26).
+TIM	blocked_before_resolution	WINDOW_AND_EVENT		action:action,blocker:minion	The action is blocked, before block resolution.
+TIM	polling	WINDOW		action:action,referendum:referendum	The polling step of a referendum.
+TIM	after_resolution	WINDOW		action:action,referendum:referendum	After resolution of the action.
+TIM	combat	WINDOW		combat:combat,opponent:minion	During combat.
+TIM	strike_declared	WINDOW		combat:combat	After a strike is declared, before strike resolution.
+TIM	before_range	WINDOW		combat:combat	Before range is determined (Rulebook p. 29, step 1): sequencing as in combat, the acting minion first. It opens after the range-setting effects that hold for the round already applied (docs/design.md, Setting the range).
+TIM	maneuver	WINDOW		combat:combat	When maneuvers can be played (the range step).
+TIM	damage_prevention	WINDOW		damage:damage,combat:combat	Damage resolution, prevent step (Rulebook p. 31).
+TIM	unlock_phase	WINDOW_AND_EVENT	player:methuselah:o		A Methuselah's phase (default: yours); as an event, its start.
+TIM	master_phase	WINDOW_AND_EVENT	player:methuselah:o		A Methuselah's phase (default: yours); as an event, its start.
+TIM	minion_phase	WINDOW_AND_EVENT	player:methuselah:o		A Methuselah's phase (default: yours); as an event, its start.
+TIM	influence_phase	WINDOW_AND_EVENT	player:methuselah:o		A Methuselah's phase (default: yours); as an event, its start.
+TIM	discard_phase	WINDOW_AND_EVENT	player:methuselah:o		A Methuselah's phase (default: yours); as an event, its start.
+TIM	blocked	EVENT		action:action,blocker:minion	A block attempt succeeded.
+TIM	combat_begins	EVENT		combat:combat	
+TIM	combat_ends	EVENT		combat:combat	
+TIM	successful_bleed	EVENT		action:action	
+CONST	Abomination	clan
+CONST	Action	card_type
+CONST	Action_Modifier	card_type
+CONST	Ahrimane	clan
+CONST	Akunanse	clan
+CONST	Ally	card_type
+CONST	Anarch	sect
+CONST	Assamite	clan
+CONST	Avenger	clan
+CONST	Baali	clan
+CONST	Banu_Haqim	clan
+CONST	Blood_Brother	clan
+CONST	Brujah	clan
+CONST	Brujah_antitribu	clan
+CONST	Caitiff	clan
+CONST	Camarilla	sect
+CONST	Combat	card_type
+CONST	Conviction	card_type
+CONST	Daughter_of_Cacophony	clan
+CONST	Defender	clan
+CONST	Equipment	card_type
+CONST	Event	card_type
+CONST	Follower_of_Set	clan
+CONST	Gangrel	clan
+CONST	Gangrel_antitribu	clan
+CONST	Gargoyle	clan
+CONST	Giovanni	clan
+CONST	Guruhi	clan
+CONST	Harbinger_of_Skulls	clan
+CONST	Hecata	clan
+CONST	Imbued	card_type
+CONST	Independent	sect
+CONST	Innocent	clan
+CONST	Ishtarri	clan
+CONST	Judge	clan
+CONST	Kiasyd	clan
+CONST	Laibon	sect
+CONST	Lasombra	clan
+CONST	Malkavian	clan
+CONST	Malkavian_antitribu	clan
+CONST	Martyr	clan
+CONST	Master	card_type
+CONST	Ministry	clan
+CONST	Nagaraja	clan
+CONST	Nosferatu	clan
+CONST	Nosferatu_antitribu	clan
+CONST	Osebo	clan
+CONST	Pander	clan
+CONST	Political_Action	card_type
+CONST	Power	card_type
+CONST	Ravnos	clan
+CONST	Reaction	card_type
+CONST	Redeemer	clan
+CONST	Retainer	card_type
+CONST	Sabbat	sect
+CONST	Salubri	clan
+CONST	Salubri_antitribu	clan
+CONST	Samedi	clan
+CONST	Toreador	clan
+CONST	Toreador_antitribu	clan
+CONST	Tremere	clan
+CONST	Tremere_antitribu	clan
+CONST	True_Brujah	clan
+CONST	Tzimisce	clan
+CONST	Vampire	card_type
+CONST	Ventrue	clan
+CONST	Ventrue_antitribu	clan
+CONST	Visionary	clan
+CONST	allies	minion_kind
+CONST	archbishop	title
+CONST	baron	title
+CONST	bishop	title
+CONST	bleed	action_kind
+CONST	burn	action_kind
+CONST	cardinal	title
+CONST	close_range	range
+CONST	employ	action_kind
+CONST	equip	action_kind
+CONST	hunt	action_kind
+CONST	inner_circle	title
+CONST	justicar	title
+CONST	long_range	range
+CONST	magaji	title
+CONST	one_vote	title
+CONST	other	action_kind
+CONST	political	action_kind
+CONST	primogen	title
+CONST	prince	title
+CONST	priscus	title
+CONST	recruit	action_kind
+CONST	regent	title
+CONST	two_votes	title
+CONST	vampires	minion_kind
+WORDS	lasting_scopes	action,combat,first_round,game,next_unlock,referendum,round,turn
+WORDS	limit_scopes	action,combat,game,round,turn,unlock_cycle
+WORDS	limit_subjects	card,minion,player
+WORDS	ranges	close,ranged
+WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
+WORDS	directions	directed,undirected
+WORDS	minion_kinds	allies,vampires
+WORDS	tags	boon,cancel_as_played,first_strike,frenzy,gehenna,gun,hunting_ground,limited,location,melee,out_of_turn,title,trifle,unique,vehicle,wake,weapon

@@ -1,0 +1,26 @@
+<idea-plugin>
+    <id>com.github.enerccio.vtes.scripts</id>
+    <name>VTES Card Scripts</name>
+    <vendor>enerccio</vendor>
+    <description><![CDATA[
+        Support for the VTES card scripting language (<code>.vtes</code> files): syntax and semantic highlighting with a
+        configurable color scheme, completion and parameter hints from the language catalog, quick documentation for
+        primitives, properties, timings and keywords, bracket matching, and folding of blocks, card text and comments.
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="VTES Script" implementationClass="com.github.enerccio.vtes.intellij.VtesFileType"
+                  fieldName="INSTANCE" language="VTES" extensions="vtes"/>
+        <lang.parserDefinition language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesSyntaxHighlighterFactory"/>
+        <lang.braceMatcher language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesBraceMatcher"/>
+        <lang.commenter language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesCommenter"/>
+        <lang.foldingBuilder language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesFoldingBuilder"/>
+        <colorSettingsPage implementation="com.github.enerccio.vtes.intellij.VtesColorSettingsPage"/>
+        <annotator language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesAnnotator"/>
+        <completion.contributor language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesCompletionContributor"/>
+        <lang.documentationProvider language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesDocumentationProvider"/>
+        <codeInsight.parameterInfo language="VTES" implementationClass="com.github.enerccio.vtes.intellij.VtesParameterInfoHandler"/>
+    </extensions>
+</idea-plugin>

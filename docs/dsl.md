@@ -156,3 +156,21 @@ have changed (`design.md` → Bots, training data).
 3. If something is missing, add it to `Catalog` with a doc string (a primitive is something the engine implements once);
    record a choice the rules leave open as an `ENGINE-CONV-NNN` in `design.md`.
 4. `mvn test -pl vtes-scripts -am`.
+
+## Editor support (IntelliJ)
+
+`vtes-intellij/` is an IntelliJ IDEA plugin for `.vtes` files: syntax and semantic highlighting with its own color scheme page
+(Settings → Editor → Color Scheme → VTES Script), folding of `{ … }` blocks, card text (`"""…"""`) and comments, brace matching,
+completion that follows the context (members inside a card, statements and primitives inside an effect, timings after
+`when` / `on`, properties after a dot, trait names inside `traits`, tags, scopes, types), parameter hints for calls, and quick
+documentation (hover or Ctrl+Q) for primitives, properties, timings and keywords.
+Its vocabulary is `vtes-intellij/src/main/resources/vtes-catalog.tsv`, written from `Catalog` by `CatalogExport`; a test in
+`vtes-dsl` fails when it is stale. After changing the catalog:
+```
+mvn -q -o -pl vtes-dsl -am compile
+java -cp vtes-dsl/target/classes:vtes-cards/target/classes com.github.enerccio.vtes.dsl.catalog.CatalogExport vtes-intellij/src/main/resources/vtes-catalog.tsv
+```
+Build and install: the Gradle wrapper needs a JDK 17+ to run (the plugin compiles with JDK 26 at `--release 25`, as the IDE runs on 25);
+`cd vtes-intellij && ./gradlew buildPlugin`, then Settings → Plugins → ⚙ → Install Plugin from Disk with `build/distributions/vtes-intellij-0.1.0.zip`.
+`./gradlew test` runs the plugin tests in a headless IDE. It builds against the IDE in `~/Applications/IntelliJ IDEA.app`
+(`-PideaPath=...` to change). If `~/.gradle` is not writable, set `GRADLE_USER_HOME` to another folder.

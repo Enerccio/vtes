@@ -94,6 +94,15 @@ public final class Catalog {
         return Collections.unmodifiableMap(TIMINGS);
     }
 
+    /** Every property and predicate of every type, for tooling (the IDE plugin's catalog export). */
+    public static List<Property> properties() {
+        return PROPERTIES.values().stream().flatMap(m -> m.values().stream()).toList();
+    }
+
+    public static Map<String, Const> constants() {
+        return Collections.unmodifiableMap(CONSTANTS);
+    }
+
     // ---- primitives ---------------------------------------------------------------------------------------------
 
     private static void prim(String name, Primitive.Kind kind, Type result, boolean costable, String doc, Param... params) {
