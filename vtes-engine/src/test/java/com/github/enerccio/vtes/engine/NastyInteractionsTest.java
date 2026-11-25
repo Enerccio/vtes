@@ -1,0 +1,192 @@
+package com.github.enerccio.vtes.engine;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The known nasty interactions from docs/design.md, written first so the kernel is designed until each can run
+ * (docs/design.md, Testing). Each is disabled with the piece of kernel or the scripts it waits for; enabling one is
+ * the test that the piece is done.
+ */
+class NastyInteractionsTest {
+
+    /**
+     * Rötschreck then Psyche! in the after-combat window (RTR 20020501): the card goes on the vampire, but no lock and
+     * no torpor; it still does not unlock as normal and burns in its next unlock phase.
+     */
+    @Test
+    @Disabled("kernel: combat cards and strike windows, out-of-turn masters, after-combat window; script: Psyche!")
+    void rotschreckThenPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.hand("Bob", "Psyche!");
+        s.hand("Carl", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
+                "Carl: play Rötschreck", "Bob: play Psyche!");
+        assertEquals(Zone.READY, s.c(ayelech).zone());
+        assertFalse(s.c(ayelech).locked());
+        assertEquals(1, s.c(ayelech).attached().size());
+        assertTrue(s.c(tamoszius).locked());
+    }
+
+    /** Rötschreck's "Combat ends." replaced by Telepathic Tracking: combat continues, so no lock and no torpor. */
+    @Test
+    @Disabled("kernel: replacements on combat end, step re-checks (ENGINE-CONV-002); script: Telepathic Tracking")
+    void rotschreckAgainstTelepathicTracking() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Bob", "Telepathic Tracking");
+        s.hand("Carl", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
+                "Carl: play Rötschreck", "Bob: play Telepathic Tracking");
+        assertEquals(Zone.READY, s.c(ayelech).zone());
+    }
+
+    /**
+     * Sudden Reversal chains (docs/design.md, Cancel effects): the as-played windows stack; odd lengths cancel the
+     * master card, even lengths let it resolve; every SR player loses a master phase action, cancelled or not.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 4})
+    @Disabled("kernel: master cards, as-played windows, cancels, master phase action counters; script: Sudden Reversal")
+    void suddenReversalChain(int length) {
+        String[] names = {"Anna", "Bob", "Carl", "Dana", "Eve"};
+        Scenario s = Scenario.table(names);
+        int villein = s.card("Anna", "Villein", Zone.HAND);
+        s.ready("Anna", "Ayelech", 4);
+        String[] steps = new String[length + 1];
+        steps[0] = "Anna: play Villein";
+        for (int i = 1; i <= length; i++) {
+            s.hand(names[i], "Sudden Reversal");
+            steps[i] = names[i] + ": play Sudden Reversal";
+        }
+        s.turn("Anna", Phase.MASTER).run(steps);
+        // an odd chain cancels Villein (to the ash heap), an even one lets it resolve (on Ayelech)
+        assertEquals(length % 2 == 0 ? Zone.ON_CARD : Zone.ASH_HEAP, s.c(villein).zone());
+    }
+
+    /** Kine Resources Contested: "each Methuselah burns" is one batch, so the ousts are simultaneous (ENGINE-CONV-008). */
+    @Test
+    @Disabled("kernel: political actions, referendum, terms with allocate, for each")
+    void kineResourcesContestedOustsTogether() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dana").pool("Bob", 2).pool("Carl", 2);
+        s.ready("Anna", "Ayelech", 4);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: play Kine Resources Contested", "Anna: 2 to Bob", "Anna: 2 to Carl");
+        assertTrue(s.ousted("Bob") && s.ousted("Carl"));
+        assertEquals(Vp.ONE, s.vp("Bob"));
+        assertEquals(0, s.pool("Bob"));
+    }
+
+    /** Deflection changes the target: back to state A, and the new target may block (Rulebook p. 26). */
+    @Test
+    @Disabled("kernel: reactions in state C, choose, change_target with the passes cleared")
+    void deflectionReopensBlocks() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Bob", "Trevon Parker", 4);
+        s.ready("Carl", "Tamoszius", 4);
+        s.hand("Bob", "Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: play Deflection [DOM]", "Bob: Carl",
+                "Carl: Tamoszius blocks");
+        assertEquals(30, s.pool("Carl"));
+        assertEquals(30, s.pool("Bob"));
+    }
+
+    /**
+     * Foreshadowing Destruction against a 10+ pool target, a limited +1 bleed, then a bounce to a 9-pool target: the +3
+     * switches on (ENGINE-CONV-014).
+     */
+    @Test
+    @Disabled("kernel: reactions, change_target, live conditional modifiers; scripts: Foreshadowing Destruction, Conditioning")
+    void foreshadowingDestructionBounce() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl").pool("Carl", 9);
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Bob", "Trevon Parker", 4);
+        s.hand("Anna", "Foreshadowing Destruction", "Conditioning");
+        s.hand("Bob", "Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Anna: play Foreshadowing Destruction [DOM]",
+                "Anna: play Conditioning", "Bob: play Deflection", "Bob: Carl");
+        assertEquals(0, s.pool("Carl"));
+    }
+
+    /** Spying Missions stack, one each turn, and all burn at once on the bleed let through (ANK 20200609). */
+    @Test
+    @Disabled("kernel: would-be-successful window, replacement of the bleed, cards on minions; script: Spying Mission")
+    void spyingMissionStack() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Ayelech", 4);
+        s.hand("Anna", "Spying Mission", "Spying Mission");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Anna: play Spying Mission");
+        assertEquals(30, s.pool("Bob"));
+        assertEquals(1, s.c(v).attached().size());
+    }
+
+    /** Leverage: burn the Edge as a cost, and an Edge gained during the action is burned instead. */
+    @Test
+    @Disabled("kernel: the Edge as a cost, gain-the-Edge as a replaceable event; script: Leverage")
+    void leverageBurnsTheEdgeInstead() {
+        Scenario s = Scenario.table("Anna", "Bob").edge("Anna");
+        s.ready("Anna", "Ayelech", 4);
+        s.hand("Anna", "Leverage");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Anna: play Leverage");
+        assertEquals(28, s.pool("Bob"));
+        assertEquals(null, s.edge());
+    }
+
+    /** Mirror Walk is not replaced until the discard phase: hand size 6 until then (FAQ p. 50). */
+    @Test
+    @Disabled("kernel: replacement obligations with release conditions, end_action, a blocked action's lock")
+    void mirrorWalkDelaysReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Mirror Walk");
+        s.library("Anna", "Bonding");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks", "Anna: play Mirror Walk");
+        assertEquals(0, s.g.player(s.seat("Anna")).cards(Zone.HAND).size());
+    }
+
+    /**
+     * The Arika Turbo loop (docs/design.md, Milestone 4): Soul Gem brings the next Arika because the burned one was a
+     * capacity-12 prince (ENGINE-CONV-017).
+     */
+    @Test
+    @Disabled("kernel: equipment, unpreventable damage after resolution, Soul Gem trigger, layered capacity; scripts: Milestone 4")
+    void arikaTurboLoop() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 2);
+        s.crypt("Anna", "Arika");
+        s.turn("Anna", Phase.MINION).run("Anna: play Force of Will");
+        assertEquals(22, s.pool("Bob"));
+    }
+
+    /** Ousted while temporarily controlling a minion: it is removed from the game, not returned (ANK 20181110). */
+    @Test
+    @Disabled("kernel: control-change effects and the oust order trap; script: Puppet Master or Malkavian Dementia")
+    void temporaryControlRemovedOnOust() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl").pool("Anna", 1);
+        int v = s.ready("Bob", "Tamoszius", 4);
+        s.turn("Carl", Phase.MINION).run();
+        assertEquals(Zone.REMOVED, s.c(v).zone());
+    }
+
+    /** Life Boon: the booner gains the victory point the target would gain (RTR 19951017, queue of reserved VPs). */
+    @Test
+    @Disabled("kernel: being-ousted window, boon relationships, VP awards as replaceable events; script: Life Boon")
+    void lifeBoonTakesTheVictoryPoint() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl").pool("Bob", 1);
+        s.ready("Anna", "Ayelech", 4);
+        s.hand("Carl", "Life Boon");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Carl: play Life Boon");
+        assertFalse(s.ousted("Bob"));
+    }
+}

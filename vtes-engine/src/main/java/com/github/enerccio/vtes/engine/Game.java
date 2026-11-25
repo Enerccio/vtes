@@ -1,0 +1,572 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.cards.DisciplineLevel;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntFunction;
+
+/**
+ * A game: the state, the task stack that runs it, and the log of answers. The engine is deterministic: the seed and
+ * the answers replay the game. {@link #copy()} is a deep copy at any question, for bot search.
+ * <p>
+ * Seats are in seating order: your prey is the next seat to your left (index + 1), your predator the previous one
+ * (Rulebook p. 14), and "clockwise" in the rules is the same direction (ENGINE-CONV-006).
+ */
+public final class Game {
+
+    final CardRegistry registry;
+    final List<PlayerState> players = new ArrayList<>();
+    final List<CardInstance> cards = new ArrayList<>();
+    int turnPlayer;
+    /** 1 for the first turn of the game; the first three turns get fewer transfers (Rulebook p. 35). */
+    int turnNumber = 1;
+    Phase phase = Phase.UNLOCK;
+    /** The seat that has the Edge, -1 while it is uncontrolled (Rulebook p. 14). */
+    int edge = -1;
+    ActionState action;
+    int nextActionId = 1;
+    ArrayList<Modifier> modifiers = new ArrayList<>();
+    Rng rng;
+    ArrayList<String> log = new ArrayList<>();
+    ArrayList<String> answers = new ArrayList<>();
+    ArrayDeque<Task> stack = new ArrayDeque<>();
+    Question pending;
+    boolean over;
+    /** Stop after this turn number, 0 for no limit (scenarios and simulations bound a game). */
+    int turnLimit;
+
+    private Game(CardRegistry registry, long seed) {
+        this.registry = registry;
+        this.rng = new Rng(seed);
+    }
+
+    /** An empty table: 30 pool each, no cards, nothing running (scenarios build their state on it). */
+    public static Game table(CardRegistry registry, List<String> names, long seed) {
+        Game g = new Game(registry, seed);
+        for (String n : names) {
+            g.players.add(new PlayerState(g.players.size(), n));
+        }
+        return g;
+    }
+
+    /**
+     * Game setup (Rulebook p. 14): 30 pool, shuffled decks, 7 library cards in hand, 4 crypt cards in the
+     * uncontrolled region. Seat 0 takes the first turn; the caller chooses the seating and the first Methuselah.
+     */
+    public static Game start(CardRegistry registry, List<Deck> decks, long seed) {
+        Game g = table(registry, decks.stream().map(Deck::name).toList(), seed);
+        for (int s = 0; s < decks.size(); s++) {
+            Deck d = decks.get(s);
+            for (int id : d.crypt()) {
+                g.newCard(id, s, Zone.CRYPT);
+            }
+            for (int id : d.library()) {
+                g.newCard(id, s, Zone.LIBRARY);
+            }
+            g.rng.shuffle(g.players.get(s).zone(Zone.CRYPT));
+            g.rng.shuffle(g.players.get(s).zone(Zone.LIBRARY));
+            for (int i = 0; i < 7; i++) {
+                g.draw(s);
+            }
+            for (int i = 0; i < 4; i++) {
+                g.drawCrypt(s);
+            }
+        }
+        g.beginTurn(0, Phase.UNLOCK);
+        return g;
+    }
+
+    public Game copy() {
+        Game g = new Game(registry, 0);
+        for (PlayerState p : players) {
+            g.players.add(p.copy());
+        }
+        for (CardInstance c : cards) {
+            g.cards.add(c.copy());
+        }
+        g.turnPlayer = turnPlayer;
+        g.turnNumber = turnNumber;
+        g.phase = phase;
+        g.edge = edge;
+        g.action = action == null ? null : action.copy();
+        g.nextActionId = nextActionId;
+        g.modifiers = new ArrayList<>(modifiers);
+        g.rng = rng.copy();
+        g.log = new ArrayList<>(log);
+        g.answers = new ArrayList<>(answers);
+        for (Iterator<Task> it = stack.descendingIterator(); it.hasNext(); ) {
+            g.stack.push(it.next().copy());
+        }
+        g.pending = pending;
+        g.over = over;
+        g.turnLimit = turnLimit;
+        return g;
+    }
+
+    // ---- running ------------------------------------------------------------------------------------------------
+
+    /** Starts the turn of {@code seat} at {@code phase} (a scenario may start mid-turn). */
+    public void beginTurn(int seat, Phase phase) {
+        turnPlayer = seat;
+        this.phase = phase;
+        stack.clear();
+        pending = null;
+        push(new TurnTask(phase));
+    }
+
+    /** Runs until the next question; null when the game is over or nothing is left to run. */
+    public Question next() {
+        if (pending != null) {
+            return pending;
+        }
+        while (!over && !stack.isEmpty()) {
+            Task t = stack.peek();
+            Task.Step s = t.step(this);
+            if (over) {
+                break;
+            }
+            switch (s) {
+                case Task.Done d -> {
+                    if (stack.peek() != t) {
+                        throw new IllegalStateException(t.getClass().getSimpleName() + " pushed a task and returned DONE");
+                    }
+                    stack.pop();
+                }
+                case Task.Again a -> {
+                }
+                case Task.Ask a -> {
+                    if (stack.peek() != t) {
+                        throw new IllegalStateException(t.getClass().getSimpleName() + " pushed a task and asked");
+                    }
+                    pending = a.question();
+                    return pending;
+                }
+            }
+        }
+        if (over) {
+            stack.clear();
+        }
+        return null;
+    }
+
+    public void answer(String optionId) {
+        if (pending == null) {
+            throw new IllegalStateException("no question is pending");
+        }
+        Question q = pending;
+        Question.Option o = q.option(optionId);
+        pending = null;
+        answers.add(optionId);
+        stack.peek().answer(this, q, o);
+    }
+
+    /** Plays until the game ends or {@code maxQuestions} were answered; returns false if it stopped early. */
+    public boolean play(IntFunction<Agent> agents, int maxQuestions) {
+        for (int i = 0; i < maxQuestions; i++) {
+            Question q = next();
+            if (q == null) {
+                return true;
+            }
+            answer(agents.apply(q.seat()).choose(new PlayerView(this, q.seat()), q));
+        }
+        return next() == null;
+    }
+
+    public void turnLimit(int lastTurn) {
+        this.turnLimit = lastTurn;
+    }
+
+    void push(Task t) {
+        stack.push(t);
+    }
+
+    void log(String line) {
+        log.add(line);
+    }
+
+    // ---- reading ------------------------------------------------------------------------------------------------
+
+    public CardInstance card(int iid) {
+        return cards.get(iid);
+    }
+
+    public PlayerState player(int seat) {
+        return players.get(seat);
+    }
+
+    public List<PlayerState> players() {
+        return List.copyOf(players);
+    }
+
+    public int edge() {
+        return edge;
+    }
+
+    public int turnPlayer() {
+        return turnPlayer;
+    }
+
+    public int turnNumber() {
+        return turnNumber;
+    }
+
+    public Phase phase() {
+        return phase;
+    }
+
+    public boolean over() {
+        return over;
+    }
+
+    public List<String> log() {
+        return List.copyOf(log);
+    }
+
+    public List<String> answers() {
+        return List.copyOf(answers);
+    }
+
+    public ActionState action() {
+        return action;
+    }
+
+    public CardRegistry registry() {
+        return registry;
+    }
+
+    Ir.CardProgram program(int iid) {
+        return registry.get(card(iid).cardId);
+    }
+
+    public String name(int iid) {
+        return program(iid).name();
+    }
+
+    public String seatName(int seat) {
+        return players.get(seat).name;
+    }
+
+    /** Whose area the card is in (for a card on a minion, its host's). */
+    int areaSeat(CardInstance c) {
+        return c.zone == Zone.ON_CARD ? areaSeat(card(c.host)) : c.zoneSeat;
+    }
+
+    /**
+     * Derived on read (docs/design.md, Ownership vs control). No control-changing effects exist yet, so it is whose
+     * area the card is in.
+     */
+    public int controller(int iid) {
+        return areaSeat(card(iid));
+    }
+
+    public List<Integer> alive() {
+        List<Integer> out = new ArrayList<>();
+        for (PlayerState p : players) {
+            if (!p.ousted) {
+                out.add(p.seat);
+            }
+        }
+        return out;
+    }
+
+    /** The next Methuselah still in the game to the left; -1 if none. */
+    public int prey(int seat) {
+        int n = players.size();
+        for (int i = 1; i < n; i++) {
+            int s = (seat + i) % n;
+            if (!players.get(s).ousted) {
+                return s;
+            }
+        }
+        return -1;
+    }
+
+    public int predator(int seat) {
+        int n = players.size();
+        for (int i = 1; i < n; i++) {
+            int s = Math.floorMod(seat - i, n);
+            if (!players.get(s).ousted) {
+                return s;
+            }
+        }
+        return -1;
+    }
+
+    boolean isVampire(int iid) {
+        return CardRegistry.is(program(iid), CardType.VAMPIRE);
+    }
+
+    boolean isAlly(int iid) {
+        return CardRegistry.is(program(iid), CardType.ALLY);
+    }
+
+    boolean isMinion(int iid) {
+        return isVampire(iid) || isAlly(iid);
+    }
+
+    int capacity(int iid) {
+        Integer c = program(iid).traits().capacity();
+        return c == null ? 0 : c;
+    }
+
+    /** Has the discipline at that level ([aus]: any level, [AUS]: superior). */
+    boolean has(int iid, DisciplineLevel level) {
+        List<List<DisciplineLevel>> groups = program(iid).traits().disciplines();
+        if (groups.isEmpty() || !isMinion(iid)) {
+            return false;
+        }
+        for (DisciplineLevel d : groups.getFirst()) {
+            if (d.discipline() == level.discipline() && (d.superior() || !level.superior())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Strength: 1 for a vampire; an ally's from its traits (Rulebook glossary p. 44: the damage of a hand strike). */
+    int strength(int iid) {
+        Integer s = program(iid).traits().strength();
+        return s == null ? 1 : s;
+    }
+
+    /** Ready, unlocked minions the Methuselah controls. */
+    List<Integer> readyUnlocked(int seat) {
+        List<Integer> out = new ArrayList<>();
+        for (int iid : players.get(seat).zone(Zone.READY)) {
+            if (!card(iid).locked && isMinion(iid)) {
+                out.add(iid);
+            }
+        }
+        return out;
+    }
+
+    int sum(Modifier.Stat stat, int minion) {
+        int total = 0;
+        for (Modifier m : modifiers) {
+            if (m.stat() == stat && m.minion() == minion) {
+                total += m.amount();
+            }
+        }
+        return total;
+    }
+
+    /** The acting minion's stealth: the action's inherent stealth plus modifiers (Rulebook p. 26). */
+    int stealth(int minion) {
+        int base = action != null && action.acting == minion && "hunt".equals(action.kind) ? 1 : 0;
+        return base + sum(Modifier.Stat.STEALTH, minion);
+    }
+
+    int intercept(int minion) {
+        return sum(Modifier.Stat.INTERCEPT, minion);
+    }
+
+    /** By default all minions bleed for 1 (Rulebook p. 20). */
+    int bleedAmount(int minion) {
+        Integer b = program(minion).traits().bleed();
+        return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion);
+    }
+
+    // ---- changing -----------------------------------------------------------------------------------------------
+
+    int newCard(int cardId, int owner, Zone zone) {
+        registry.get(cardId);
+        CardInstance c = new CardInstance(cards.size(), cardId, owner, zone, owner);
+        cards.add(c);
+        players.get(owner).zone(zone).add(c.iid);
+        return c.iid;
+    }
+
+    /** Moves a card to the bottom (end) of a zone in a Methuselah's area. */
+    void move(int iid, Zone to, int seat) {
+        CardInstance c = card(iid);
+        detach(c);
+        if (to == Zone.ON_CARD) {
+            throw new IllegalArgumentException("use putOn");
+        }
+        if (!to.controlled() && to != Zone.IN_PLAY) {
+            c.locked = false;
+        }
+        c.zone = to;
+        c.zoneSeat = seat;
+        players.get(seat).zone(to).add(iid);
+    }
+
+    void putOn(int iid, int host) {
+        CardInstance c = card(iid);
+        detach(c);
+        c.zone = Zone.ON_CARD;
+        c.host = host;
+        card(host).attached.add(iid);
+    }
+
+    private void detach(CardInstance c) {
+        if (c.zone == Zone.ON_CARD) {
+            card(c.host).attached.remove(Integer.valueOf(c.iid));
+            c.host = -1;
+        } else {
+            players.get(c.zoneSeat).zone(c.zone).remove(Integer.valueOf(c.iid));
+        }
+    }
+
+    /** Draws the top library card; an empty library draws nothing and does not oust (Rulebook p. 16). */
+    void draw(int seat) {
+        List<Integer> lib = players.get(seat).zone(Zone.LIBRARY);
+        if (!lib.isEmpty()) {
+            int top = lib.getFirst();
+            move(top, Zone.HAND, seat);
+        }
+    }
+
+    void drawCrypt(int seat) {
+        List<Integer> crypt = players.get(seat).zone(Zone.CRYPT);
+        if (!crypt.isEmpty()) {
+            move(crypt.getFirst(), Zone.UNCONTROLLED, seat);
+        }
+    }
+
+    /** Gains blood from the bank; a vampire's excess over capacity drains at once (Rulebook p. 21). */
+    void gainBlood(int iid, int amount) {
+        CardInstance c = card(iid);
+        c.counters += amount;
+        if (isVampire(iid) && c.zone.controlled() && c.counters > capacity(iid)) {
+            c.counters = capacity(iid);
+        }
+    }
+
+    void gainPool(int seat, int amount) {
+        players.get(seat).pool += amount;
+    }
+
+    void burnPool(int seat, int amount) {
+        Map<Integer, Integer> one = new LinkedHashMap<>();
+        one.put(seat, amount);
+        burnPool(one);
+    }
+
+    /** Several Methuselahs burn pool at once ("each Methuselah burns", ENGINE-CONV-008); ousts are simultaneous. */
+    public void burnPool(Map<Integer, Integer> amounts) {
+        for (Map.Entry<Integer, Integer> e : amounts.entrySet()) {
+            players.get(e.getKey()).pool -= e.getValue();
+        }
+        checkOusts();
+    }
+
+    /** The successful bleed's controller gets the Edge, taking it from whoever has it (Rulebook p. 20). */
+    void giveEdge(int seat) {
+        edge = seat;
+    }
+
+    void lock(int iid) {
+        card(iid).locked = true;
+    }
+
+    void unlock(int iid) {
+        card(iid).locked = false;
+    }
+
+    /** Burns a card to its owner's ash heap, with every card on it (Rulebook p. 15). */
+    void burn(int iid) {
+        CardInstance c = card(iid);
+        for (int on : List.copyOf(c.attached)) {
+            burn(on);
+        }
+        c.counters = 0;
+        move(iid, Zone.ASH_HEAP, c.owner);
+    }
+
+    void sendToTorpor(int iid) {
+        CardInstance c = card(iid);
+        move(iid, Zone.TORPOR, c.zoneSeat);
+    }
+
+    /** A minion entering the ready region is a new minion for per-turn records (docs/design.md, Soul Gem). */
+    void enterReady(int iid, int seat) {
+        CardInstance c = card(iid);
+        move(iid, Zone.READY, seat);
+        c.locked = false;
+        c.bledTurn = -1;
+    }
+
+    /**
+     * Ousts every Methuselah at 0 pool or less, all at once (Rulebook p. 37): the cards they control are removed from
+     * the game, and each one's predator gets 1 victory point and 6 pool, except a predator ousted at the same time,
+     * who gets the point but not the pool (p. 38). The last Methuselah left gets 1 more victory point (p. 37).
+     */
+    void checkOusts() {
+        List<Integer> out = new ArrayList<>();
+        for (PlayerState p : players) {
+            if (!p.ousted && p.pool <= 0) {
+                out.add(p.seat);
+            }
+        }
+        if (out.isEmpty()) {
+            return;
+        }
+        Map<Integer, Integer> predators = new LinkedHashMap<>();
+        for (int s : out) {
+            predators.put(s, predator(s));
+        }
+        for (int s : out) {
+            int pred = predators.get(s);
+            if (pred >= 0) {
+                PlayerState p = players.get(pred);
+                p.vp = p.vp.plus(Vp.ONE);
+                if (!out.contains(pred)) {
+                    p.pool += 6;
+                }
+            }
+        }
+        for (int s : out) {
+            PlayerState p = players.get(s);
+            p.ousted = true;
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+                for (int iid : List.copyOf(p.zone(z))) {
+                    removeFromGame(iid);
+                }
+            }
+            // ENGINE-CONV-019: the rulebook does not say; the Edge returns to the central area, uncontrolled
+            if (edge == s) {
+                edge = -1;
+            }
+            log(p.name + " is ousted");
+        }
+        List<Integer> alive = alive();
+        if (alive.size() <= 1) {
+            if (alive.size() == 1) {
+                PlayerState last = players.get(alive.getFirst());
+                last.vp = last.vp.plus(Vp.ONE);
+            }
+            over = true;
+            log("the game is over");
+        }
+    }
+
+    /** Removed from the game, not burned: no "when burned" effects; cards on it are burned (Rulebook p. 15). */
+    void removeFromGame(int iid) {
+        CardInstance c = card(iid);
+        for (int on : List.copyOf(c.attached)) {
+            burn(on);
+        }
+        c.counters = 0;
+        move(iid, Zone.REMOVED, c.owner);
+    }
+
+    ActionState startAction(int acting, String kind, int target) {
+        action = new ActionState(nextActionId++, acting, controller(acting), kind, target);
+        return action;
+    }
+
+    /** Modifiers of the action expire with it (Rulebook p. 26). */
+    void endAction() {
+        int id = action.id;
+        modifiers.removeIf(m -> m.action() == id);
+        action = null;
+    }
+}

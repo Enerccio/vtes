@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.enerccio</groupId>
+    <artifactId>vtes-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <!-- The kernel: game state, the task stack that runs turns, actions and card plays, agent questions, and the
+       interpreter of the card IR. Plain Java, deterministic (seed + answers), copyable at every question. -->
+  <artifactId>vtes-engine</artifactId>
+  <name>vtes-engine</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>vtes-dsl</artifactId>
+    </dependency>
+    <!-- the scenarios run the real card scripts -->
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>vtes-scripts</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

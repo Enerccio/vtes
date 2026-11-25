@@ -1,0 +1,62 @@
+package com.github.enerccio.vtes.engine;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The turn player's ready unlocked minions take actions one at a time (Rulebook pp. 18-19). A ready unlocked vampire
+ * with no blood must hunt, and while one has a hunt to make no other action can be taken (p. 21).
+ */
+final class MinionPhase extends Task {
+
+    private boolean finished;
+
+    @Override
+    protected Step step(Game g) {
+        if (finished) {
+            return DONE;
+        }
+        int seat = g.turnPlayer;
+        List<Question.Option> options = new ArrayList<>();
+        List<Integer> mandatory = new ArrayList<>();
+        for (int m : g.readyUnlocked(seat)) {
+            if (g.isVampire(m) && g.card(m).counters == 0) {
+                mandatory.add(m);
+            }
+        }
+        if (!mandatory.isEmpty()) {
+            for (int m : mandatory) {
+                options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
+            }
+        } else {
+            int prey = g.prey(seat);
+            for (int m : g.readyUnlocked(seat)) {
+                // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
+                if (prey >= 0 && g.card(m).bledTurn != g.turnNumber) {
+                    options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
+                }
+                if (g.isVampire(m)) {
+                    options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
+                }
+            }
+            if (options.isEmpty()) {
+                return DONE;
+            }
+            options.add(Question.Option.pass("end the minion phase"));
+        }
+        return ask(new Question(seat, "minion.action", "Minion phase", options, true));
+    }
+
+    @Override
+    protected void answer(Game g, Question q, Question.Option chosen) {
+        if (chosen.pass()) {
+            finished = true;
+            return;
+        }
+        String[] parts = chosen.id().split(":");
+        int minion = Integer.parseInt(parts[1]);
+        int target = parts[0].equals("bleed") ? g.prey(q.seat()) : -1;
+        g.push(new ActionTask(minion, parts[0], target));
+    }
+
+}

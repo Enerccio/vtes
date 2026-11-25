@@ -46,8 +46,31 @@ answers gives deterministic replay, undo, and state cloning for search.
   source. Every ruling should eventually be covered by a scenario or tagged as not testable.
   Group rulings (for example `G00022|Usable during the polling step`) cover cross-cutting timing questions
   and are a good guide to which windows the kernel needs.
-- Planned first step: write about 20 known nasty interactions as scenarios, then design the kernel
-  until all of them can be expressed.
+- First step (done): the known nasty interactions are written as scenarios (`NastyInteractionsTest`), each disabled with the
+  kernel piece or script it waits for; the kernel grows until each can be enabled. The base rules it runs have their own
+  scenarios with rulebook pages (`BaseRulesTest`).
+- **The scenario DSL is Java** (`vtes-engine/src/test/.../Scenario.java`), not a text format yet: a table in a few lines
+  (`s.ready("Anna", "Ayelech", 3)`, `s.hand(...)`, `s.pool(...)`, `s.turn("Anna", Phase.MINION)`), then a script of answers
+  (`s.run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks")`) matched against the labels of the options the engine offers.
+  A question the script doesn't answer gets its pass option; the run stops at the turn player's next phase-level question.
+  So a scenario exercises the real legal-move generation, and a failure prints the question with its options.
+
+## Engine kernel (Design)
+Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
+- **An explicit task stack**, not a call stack: a phase, an action, a combat is a `Task` that runs until it finishes, pushes
+  children, or asks a question. Where the game is inside an action is data, so a game can be copied at any question and the
+  copy continues on its own (bot search). Tasks hold only immutable values, so copying a task is a shallow clone.
+- **Mutable state with a deep `copy()`**, instead of the immutable/persistent state first planned (Technology and modules): a table holds a few hundred
+  cards, so a copy is a few microseconds, and the code stays plain. Revisit only if profiling bot search says so.
+- **Questions** carry every legal option, each with a stable id; the answers by id plus the seed replay the game exactly
+  (`FullGameTest` replays random games with both precons). A question whose only option is to pass is not asked: the engine
+  moves on. That is invisible in the game state; the app hides the timing (docs: no tells from legal moves).
+- **Cards the kernel can't run yet are not offered**: legal-move generation evaluates the card's program and leaves it out on
+  anything unsupported, never guessing. So far action modifiers and reactions whose effect is stealth, intercept or bleed
+  modifiers run, with discipline modes, blood and pool costs, the once-per-action rule (Rulebook p. 25), the bleed limit
+  (p. 20), and stealth/intercept only when needed (p. 26).
+- Not yet: master cards, action cards, political actions, combat cards (combat is the default: one round of hand strikes),
+  reactions outside a block attempt, target changes, triggers, statics, the event pipeline's replacement stage, contests.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -55,7 +78,7 @@ SQLite + Flyway, WAR on Jetty, Maven multi-module.
 
 **The engine is not entity/repo/service shaped.** Bots need to simulate thousands of games per decision, so the
 engine core is plain Java, with no Spring, JPA or proxies. It is deterministic (seed + agent answers → same game)
-and has cheap state copies (immutable/persistent state). Entity → repository → service is used only around it, for
+and has cheap state copies (in the end a deep copy of mutable state, see Engine kernel). Entity → repository → service is used only around it, for
 persisted data.
 
 ```
@@ -138,6 +161,17 @@ card 101654 "Rötschreck" {
   on unlock_phase(bearer.controller) { burn(self) }
 }
 ```
+
+### ENGINE-CONV-018: a card with stealth and something else is playable for the other part (Convention)
+Stealth "can be added during an action only when needed", and intercept likewise (Rulebook p. 26). The rulebook doesn't say
+what happens to a card that gives stealth **and** something else, such as Bonding [DOM] ("+1 stealth and +1 bleed"). The engine
+lets it be played whenever one of its parts may be used (the bleed, with no block in progress), and **all of it applies**, the
+stealth included. A card whose effects are all stealth (or all intercept) is offered only when needed, unless the card says
+"even if not needed" (`stealth(+1, even_if_not_needed: true)`).
+
+### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
+The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
+what happens to it. The engine returns it to the central area, uncontrolled, as when it is burned for a vote (p. 28).
 
 ### ENGINE-CONV-008: "each" is simultaneous (Convention)
 `for each` in a script acts on every match at once, as one event batch ("each Methuselah burns 1 pool for each point",
@@ -1103,8 +1137,9 @@ The V5 rulebook leaves them out and points to the VEKN appendix (vekn.net/rulebo
 Project:
 - Online multiplayer vs local play against bots only.
 - Strictness: fully enforced, or a JOL-style table with the engine plus a judge.
-- Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, and scripts for every Milestone 1 card. Next: `vtes-engine`
-  (state, event pipeline, windows, agent questions) interpreting the IR, and the scenario DSL, then the Milestone 1 kernel.
+- Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and the first
+  `vtes-engine` slice with the scenario DSL (see Engine kernel). Next: the rest of the Milestone 1 kernel (master cards, action
+  cards, politics, combat cards, reactions and target changes), enabling the nasty scenarios as their pieces land.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).
@@ -1123,6 +1158,8 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-015: "at the end of combat" effects (Illusions of the Kindred's removal) resolve as combat ends, before the "after combat" window; no ruling.
 - ENGINE-CONV-017: Soul Gem's "younger" reads the burned vampire's (layered) capacity as it was at the burn, title card still on it; no ruling on the moment.
 - ENGINE-CONV-016: allies' "X or Y" play-as-vampire grants are exclusive (as Grey Thorne's ruling); Samuel Haight and Talaq have no ruling.
+- ENGINE-CONV-018: a card giving stealth and something else (Bonding [DOM]) is playable for the other part, and its stealth applies too.
+- ENGINE-CONV-019: the Edge of an ousted Methuselah returns to the central area, uncontrolled.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.

@@ -1,0 +1,19 @@
+package com.github.enerccio.vtes.engine;
+
+/**
+ * Where a card is. Each zone but {@link #ON_CARD} belongs to one Methuselah's area; a card on a minion lives in its
+ * host's list of attached cards. Library and crypt lists are ordered top first.
+ */
+public enum Zone {
+    LIBRARY, HAND, CRYPT, UNCONTROLLED, READY, TORPOR, ASH_HEAP, REMOVED,
+    /** Master cards in play (locations, titles) in their controller's area. */
+    IN_PLAY,
+    /** Played and set aside until it resolves (an action card, Rulebook p. 25). */
+    SET_ASIDE,
+    ON_CARD;
+
+    /** The controlled region: minions here are controlled (Rulebook p. 14). */
+    public boolean controlled() {
+        return this == READY || this == TORPOR;
+    }
+}

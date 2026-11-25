@@ -1,0 +1,55 @@
+package com.github.enerccio.vtes.engine;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/** The action in progress (Rulebook pp. 25-26). */
+public final class ActionState {
+
+    final int id;
+    final int acting;
+    final int actingSeat;
+    final String kind;
+    /** The Methuselah a directed action is directed at; -1 for an undirected action. */
+    int target;
+    int blocker = -1;
+    boolean blocked;
+    boolean resolved;
+    boolean bleedSuccessful;
+    /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
+    Set<String> played = new HashSet<>();
+
+    ActionState(int id, int acting, int actingSeat, String kind, int target) {
+        this.id = id;
+        this.acting = acting;
+        this.actingSeat = actingSeat;
+        this.kind = kind;
+        this.target = target;
+    }
+
+    ActionState copy() {
+        ActionState a = new ActionState(id, acting, actingSeat, kind, target);
+        a.blocker = blocker;
+        a.blocked = blocked;
+        a.resolved = resolved;
+        a.bleedSuccessful = bleedSuccessful;
+        a.played = new HashSet<>(played);
+        return a;
+    }
+
+    public boolean directed() {
+        return target >= 0;
+    }
+
+    public String kind() {
+        return kind;
+    }
+
+    public int acting() {
+        return acting;
+    }
+
+    public int target() {
+        return target;
+    }
+}

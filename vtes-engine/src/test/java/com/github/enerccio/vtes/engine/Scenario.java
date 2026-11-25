@@ -1,0 +1,251 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.dsl.CardScripts;
+import com.github.enerccio.vtes.scripts.CardScriptSources;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.fail;
+
+/**
+ * The scenario DSL: set up a table in a few lines, run a script of answers, assert on the result.
+ * <pre>
+ * Scenario s = Scenario.table("Anna", "Bob");
+ * int ayelech = s.ready("Anna", "Ayelech", 3);
+ * s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob");
+ * </pre>
+ * Each step is {@code "<player>: <option>"}, matched against the labels of the options offered (exact, then a unique
+ * substring, case-sensitive so [dom] and [DOM] differ, then case-insensitive). A question the next step does not
+ * answer gets its pass option ("no block", "pass", "end the minion phase"); one without a pass option fails the run.
+ * Once every step is used the run continues on passes and stops at the next phase-level question of the turn player
+ * (the game is "settled"), or when the turn ends.
+ */
+final class Scenario {
+
+    static final CardRegistry REGISTRY = load();
+
+    final Game g;
+    /** Every question asked during the runs, in order. */
+    final List<Question> asked = new ArrayList<>();
+
+    private Scenario(Game g) {
+        this.g = g;
+    }
+
+    private static CardRegistry load() {
+        CardScripts.Result r = CardScripts.compileCardFiles(CardScriptSources.load(), null);
+        if (!r.ok()) {
+            throw new IllegalStateException("the card scripts do not compile: " + r.errors());
+        }
+        return new CardRegistry(r.scripts());
+    }
+
+    static Scenario table(String... names) {
+        return new Scenario(Game.table(REGISTRY, Arrays.asList(names), 1));
+    }
+
+    int seat(String name) {
+        for (PlayerState p : g.players) {
+            if (p.name.equals(name)) {
+                return p.seat;
+            }
+        }
+        throw new IllegalArgumentException("no player " + name);
+    }
+
+    // ---- setup ----------------------------------------------------------------------------------------------------
+
+    int card(String player, String card, Zone zone) {
+        return g.newCard(REGISTRY.byName(card).id(), seat(player), zone);
+    }
+
+    int ready(String player, String card, int blood) {
+        int iid = card(player, card, Zone.READY);
+        g.card(iid).counters = blood;
+        return iid;
+    }
+
+    int uncontrolled(String player, String card, int blood) {
+        int iid = card(player, card, Zone.UNCONTROLLED);
+        g.card(iid).counters = blood;
+        return iid;
+    }
+
+    Scenario hand(String player, String... cards) {
+        for (String c : cards) {
+            card(player, c, Zone.HAND);
+        }
+        return this;
+    }
+
+    /** Top card first. */
+    Scenario library(String player, String... cards) {
+        for (String c : cards) {
+            card(player, c, Zone.LIBRARY);
+        }
+        return this;
+    }
+
+    Scenario crypt(String player, String... cards) {
+        for (String c : cards) {
+            card(player, c, Zone.CRYPT);
+        }
+        return this;
+    }
+
+    Scenario pool(String player, int pool) {
+        g.player(seat(player)).pool = pool;
+        return this;
+    }
+
+    Scenario edge(String player) {
+        g.edge = seat(player);
+        return this;
+    }
+
+    /** Starts the player's turn at the phase, as the game's turn {@code turnNumber} (default 4: full transfers). */
+    Scenario turn(String player, Phase phase, int turnNumber) {
+        g.turnNumber = turnNumber;
+        g.turnLimit(turnNumber);
+        g.beginTurn(seat(player), phase);
+        return this;
+    }
+
+    Scenario turn(String player, Phase phase) {
+        return turn(player, phase, 4);
+    }
+
+    // ---- running --------------------------------------------------------------------------------------------------
+
+    private record Step(int seat, String text) {
+    }
+
+    Scenario run(String... steps) {
+        Deque<Step> queue = new ArrayDeque<>();
+        for (String s : steps) {
+            int colon = s.indexOf(':');
+            queue.add(new Step(seat(s.substring(0, colon).trim()), s.substring(colon + 1).trim()));
+        }
+        for (int guard = 0; guard < 2000; guard++) {
+            Question q = g.next();
+            if (q == null) {
+                if (!queue.isEmpty()) {
+                    fail("the game stopped with steps left: " + queue + "\nlog:\n" + String.join("\n", g.log));
+                }
+                return this;
+            }
+            Step step = queue.peek();
+            if (step != null && step.seat == q.seat()) {
+                Question.Option o = match(q, step.text);
+                if (o != null) {
+                    asked.add(q);
+                    queue.pop();
+                    g.answer(o.id());
+                    continue;
+                }
+            }
+            if (step == null && q.main()) {
+                return this;
+            }
+            Question.Option pass = q.options().stream().filter(Question.Option::pass).findFirst().orElse(null);
+            if (pass == null) {
+                if (step == null) {
+                    return this;
+                }
+                fail("no option matches \"" + step.text + "\" for " + g.seatName(step.seat) + ", and this has no pass:\n" + q);
+            }
+            asked.add(q);
+            g.answer(pass.id());
+        }
+        fail("the run did not settle; steps left: " + queue);
+        return this;
+    }
+
+    /** Answers the pending question with one step, nothing automatic before or after. */
+    Scenario answer(String step) {
+        int colon = step.indexOf(':');
+        int seat = seat(step.substring(0, colon).trim());
+        Question q = g.next();
+        if (q == null || q.seat() != seat) {
+            fail("expected a question for " + g.seatName(seat) + ", got " + q);
+        }
+        Question.Option o = match(q, step.substring(colon + 1).trim());
+        if (o == null) {
+            fail("no option matches \"" + step + "\":\n" + q);
+        }
+        asked.add(q);
+        g.answer(o.id());
+        return this;
+    }
+
+    private static Question.Option match(Question q, String text) {
+        for (Question.Option o : q.options()) {
+            if (o.label().equals(text) || o.id().equals(text)) {
+                return o;
+            }
+        }
+        List<Question.Option> found = q.options().stream().filter(o -> o.label().contains(text)).toList();
+        if (found.isEmpty()) {
+            String lower = text.toLowerCase();
+            found = q.options().stream().filter(o -> o.label().toLowerCase().contains(lower)).toList();
+        }
+        if (found.size() > 1) {
+            fail("\"" + text + "\" is ambiguous:\n" + q);
+        }
+        return found.isEmpty() ? null : found.getFirst();
+    }
+
+    /** The question the game is waiting on, or null. */
+    Question pending() {
+        return g.next();
+    }
+
+    List<String> labels() {
+        Question q = pending();
+        return q == null ? List.of() : q.options().stream().map(Question.Option::label).toList();
+    }
+
+    /** Questions asked of a player, by kind. */
+    List<Question> asked(String player, String kind) {
+        int seat = seat(player);
+        return asked.stream().filter(q -> q.seat() == seat && q.kind().equals(kind)).toList();
+    }
+
+    // ---- reading --------------------------------------------------------------------------------------------------
+
+    int pool(String player) {
+        return g.player(seat(player)).pool;
+    }
+
+    Vp vp(String player) {
+        return g.player(seat(player)).vp;
+    }
+
+    boolean ousted(String player) {
+        return g.player(seat(player)).ousted;
+    }
+
+    String edge() {
+        return g.edge < 0 ? null : g.seatName(g.edge);
+    }
+
+    CardInstance c(int iid) {
+        return g.card(iid);
+    }
+
+    /** Several Methuselahs burn pool at once, as a card's "each Methuselah burns" does (ENGINE-CONV-008). */
+    Scenario burnPool(Object... playerAmountPairs) {
+        Map<Integer, Integer> m = new LinkedHashMap<>();
+        for (int i = 0; i < playerAmountPairs.length; i += 2) {
+            m.put(seat((String) playerAmountPairs[i]), (Integer) playerAmountPairs[i + 1]);
+        }
+        g.burnPool(m);
+        return this;
+    }
+}

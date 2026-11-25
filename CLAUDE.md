@@ -2,7 +2,8 @@
 
 A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggle** (V5 rules).
 Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`) are built; the
-engine, bots and app are not started. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
+engine kernel (`vtes-engine`) runs the base turn, bleed and hunt, blocks, a default combat, ousting, and stealth/intercept/bleed
+modifiers from scripts, with scenario tests; bots and app are not started. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
 built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
 The language is documented in `docs/dsl.md`.
 
@@ -55,12 +56,13 @@ Design notes: @docs/design.md
   and the design-doc hard cases each deck triggers. Needs PyYAML.
 
 ## Build
-Maven reactor at the root (`vtes-parent`): `vtes-cards`, `vtes-dsl`, `vtes-scripts`. JDK 25+ (the default `java` here may be older, so set it):
+Maven reactor at the root (`vtes-parent`): `vtes-cards`, `vtes-dsl`, `vtes-scripts`, `vtes-engine`. JDK 25+ (the default `java` here may be older, so set it):
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 mvn install                                   # everything, with tests
 mvn test -pl vtes-dsl -am                     # the language
 mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
+mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, NastyInteractionsTest) and full games
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`
