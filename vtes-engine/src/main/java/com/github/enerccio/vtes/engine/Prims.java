@@ -17,13 +17,14 @@ final class Prims {
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "damage", "steal_blood", "end_combat", "dodge", "hand_strike",
-            "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver");
+            "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
+            "wake", "attempt_block");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action");
+    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock");
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
-    static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round");
+    static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
@@ -382,6 +383,20 @@ final class Prims {
                     c.optionalManeuvers[c.side(m)] += n;
                 } else if (g.action != null) {
                     g.pendingManeuvers.add(new int[]{m, n, g.action.id}); // for the resulting combat
+                }
+            }
+            case "wake" -> {
+                // as though unlocked for reactions and block attempts until the end of the action (glossary p. 44)
+                int m = cardArg(g, a.get(0), env);
+                if (g.action != null && g.card(m).locked && g.action.woken.add(m)) {
+                    g.log(g.name(m) + " wakes");
+                }
+            }
+            case "attempt_block" -> {
+                ActionState action = g.action;
+                if (action != null && action.blocker < 0 && !action.ended) {
+                    action.blocker = cardArg(g, a.get(0), env);
+                    action.blockDeclared = true;
                 }
             }
             case "end_action" -> {

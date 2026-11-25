@@ -136,11 +136,19 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   for the whole of that combat. **"Do not replace until your next discard phase"** (Mirror Walk) leaves the hand short
   (FAQ p. 50); the card is replaced as that discard phase starts, before its discard phase action. That is the only
   release point so far.
+- **Locked minions and wakes.** Only ready unlocked minions play reactions and attempt to block (Rulebook pp. 12, 25). A
+  woken minion (`wake`: Eyes of Argus [AUS], On the Qui Vive) does both as though unlocked until the end of the action
+  (glossary p. 44; `ActionState.woken`). A card "only usable by a locked minion" (its requirements include
+  `this.locked`) is offered to locked minions. A card that declares a block attempt (`attempt_block`: Second Tradition's
+  "unlock and attempt to block") is a block declaration: only in state A, by a Methuselah who may block the action and
+  hasn't declined to (p. 26), and the action goes to state B. Card limits per unlock cycle ("one On the Qui Vive between
+  their unlock phases") count the minion's controller's unlock phases (`PlayerState.unlocks`, counted as the unlocking is
+  done), and so does `lasting next_unlock` (an ally under On the Qui Vive doesn't unlock in its next unlock phase).
+  Wakes in another card's as-played window wait for cancels.
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots), blood
-  hunts, triggers of cards in play (`on` as a card member: Rötschreck), other trigger timings, `lasting next_unlock`,
-  other replacement delays, additional strikes, retainers, the end of combat's
-  stages (below), wakes and locked reactions, out-of-turn masters, cancels, contests, the event pipeline's replacement
-  stage.
+  hunts, triggers of cards in play (`on` as a card member: Rötschreck), other trigger timings, other replacement delays,
+  additional strikes, retainers, the end of combat's stages (below), out-of-turn masters, cancels and the as-played
+  window, contests, the event pipeline's replacement stage.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -654,7 +662,10 @@ be blocked, and action modifiers and reaction cards cannot be played."
 - **The replacement count depends on how the play resolves.** Concealed Weapon (100392) takes two cards from hand (itself + the weapon). Infernal Pursuit rulings: "If
   canceled as it is played, its effect is not applied and **only one card is drawn as a replacement**". A later cancelled combat card draws an extra
   replacement (ANK 20191211). No card is replaced during the "as played" window (G00058). So the replacement count is computed **after** that window closes, from the
-  cards that actually left the hand. A cancelled card's "do not replace until" clause is cancelled too.
+  cards that actually left the hand. A cancelled card's "do not replace until" clause, or alternate replacement (Steely
+  Tenacity), is cancelled too, and the card is replaced normally, at once (G00058, LSJ 20080630, LSJ 20011023). So the
+  delay is decided only after the window: today `PlayTask` records it as the card is played (there are no cancels yet),
+  and it must move when cancels arrive.
 - **Committed hidden cards** (Gift of Proteus, Blessing of the Beast, Persistent Echo, Charming Lobby): the **count** is announced when the card is played,
   and those cards must be in hand before the replacement draw (PIB 20150428). Charming Lobby: kept aside face down, not shown. At resolution they are placed (if
   fewer remain, e.g. after Form of Mist, all of them are). If the play is cancelled or fails, they stay in hand. → A **committed sub-zone of the hand** (still in hand, hidden,
@@ -1046,7 +1057,10 @@ The worst offender. Its 10 rulings (7 more mention it) define kernel primitives 
 - **Pending strikes as objects** that cards can inspect. Separate windows after each strike declaration (it can be
   played before or after the opponent declares).
 - **Events visible at each pipeline stage.** It looks at the *declared* aggravated damage: it still works if the opponent's strike
-  is dodge or combat-ends, or if the aggravated damage is treated as normal. So a dry run of the full pipeline is wrong here.
+  is dodge or combat-ends (LSJ 20011005, ANK 20211102: a vampire that chose Majesty is still Rötschrecked, and Majesty never
+  resolves), or if the aggravated damage is treated as normal. Derived, no ruling names it: a vampire that chose Anesthetic
+  Touch is Rötschrecked the same way, since no strike resolves (LSJ 19990217), so "combat ends after this strike's resolution"
+  never applies, and [OBE]'s first strike doesn't help: it orders resolution, and Rötschreck comes before resolution starts. So a dry run of the full pipeline is wrong here.
 - Strike typed fields: source (strike vs non-strike: no from non-strike effects, ANK 2022 reversal), range
   validity, damage profile.
 - **Combat abort:** the combat scope closes, pending strikes are dropped, no damage prevention, no second Rötschreck.
@@ -1061,7 +1075,9 @@ The worst offender. Its 10 rulings (7 more mention it) define kernel primitives 
   The player controls the card even when it's on someone else's vampire. So you cannot Rötschreck your own vampire on your own turn.
 - Its text structure matches ENGINE-CONV-002: "Combat ends." then "locked and sent to torpor" (a group joined by "and").
 
-Use it as the first acceptance test for the DSL: if Rötschreck is clean, the primitives are right.
+Use it as the first acceptance test for the DSL: if Rötschreck is clean, the primitives are right. **Its scenarios need an
+opposing strike declared aggravated and usable at the range**, and the precons have none: Flamethrower (100742, "Strike: 2R
+aggravated damage", ranged) is scripted ahead of its deck for them (`NastyInteractionsTest`).
 
 ## Milestone 1: two precons (V5 Toreador vs V5 Tremere)
 First vertical slice: script exactly the cards in `data/decks/v5-toreador.txt` and `data/decks/v5-tremere.txt` (12 crypt + 77 library each, no shared cards,
@@ -1265,8 +1281,9 @@ Project:
 - Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and
   `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards, and abilities of
   cards in play, political actions with referendums, combat with the Milestone 1 combat cards, and delayed triggers
-  and lasting effects around a block (see Engine kernel). Next for Milestone 1: wakes and locked reactions (On the Qui
-  Vive, Second Tradition).
+  and lasting effects around a block, and wakes and locked reactions (see Engine kernel). Every Milestone 1 card now runs.
+  Next for Milestone 1: its "done when": every ruling on the 62 cards a scenario or tagged not-testable (the ruling
+  annotations of Rulings storage), and a scripted bot for full games.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).

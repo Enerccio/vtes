@@ -117,6 +117,7 @@ final class EffectTask extends Task {
                 int key = switch (l.scope()) {
                     case "turn" -> g.turnNumber;
                     case "action" -> g.action.id;
+                    case "next_unlock" -> g.player(seat).unlocks + 1; // through their next unlock phase
                     default -> g.combat != null ? g.combat.id : g.nextCombatId; // combat, first_round: the resulting one
                 };
                 g.lasting.add(new Game.LastingEffect(g.nextLastingId++, l.scope(), key, g.action == null ? -1 : g.action.id,

@@ -41,8 +41,6 @@ final class ActionTask extends Task {
     private State state;
     private Map<String, Object> env = Map.of();
     private int targetIndex;
-    /** Methuselahs who declined to block: final for the rest of the action unless the target changes (p. 25). */
-    private List<Integer> passed = List.of();
     /** Index into the sequencing order of who has the impulse. */
     private int impulse;
 
@@ -87,9 +85,14 @@ final class ActionTask extends Task {
         ActionState a = g.action;
         if (a != null && a.retargeted) {
             a.retargeted = false;
-            passed = List.of();
+            a.passed = List.of();
             impulse = 0;
             state = State.A_IMPULSE;
+        }
+        if (a != null && a.blockDeclared && !a.ended) {
+            a.blockDeclared = false; // a card declared the block attempt (Second Tradition): state B
+            g.log(g.name(a.blocker) + " attempts to block");
+            state = State.B;
         }
         if (a != null && a.ended && state != State.END) {
             state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
@@ -207,17 +210,17 @@ final class ActionTask extends Task {
             }
             case A_BLOCKERS -> {
                 for (int m : eligible(g, a)) {
-                    if (passed.contains(m)) {
+                    if (a.passed.contains(m)) {
                         continue;
                     }
                     List<Question.Option> options = new ArrayList<>();
-                    for (int b : g.readyUnlocked(m)) {
+                    for (int b : g.mayReact(m)) {
                         if (!Statics.cannotBlock(g, b) && !Statics.cannotBeBlocked(g, acting, kind, b)) {
                             options.add(Question.Option.of("block:" + b, g.name(b) + " blocks"));
                         }
                     }
                     if (options.isEmpty()) {
-                        passed = append(passed, m);
+                        a.passed = append(a.passed, m);
                         continue;
                     }
                     options.add(Question.Option.pass("no block"));
@@ -324,7 +327,7 @@ final class ActionTask extends Task {
             case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW -> impulse++;
             case A_BLOCKERS -> {
                 if (chosen.pass()) {
-                    passed = append(passed, q.seat());
+                    a.passed = append(a.passed, q.seat());
                 } else {
                     a.blocker = Integer.parseInt(chosen.id().split(":")[1]);
                     g.log(g.name(a.blocker) + " attempts to block");
@@ -354,7 +357,7 @@ final class ActionTask extends Task {
     }
 
     /** The Methuselahs who may block, in order (p. 25). */
-    private static List<Integer> eligible(Game g, ActionState a) {
+    static List<Integer> eligible(Game g, ActionState a) {
         if (a.directed()) {
             return List.of(a.target);
         }

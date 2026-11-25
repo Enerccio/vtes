@@ -17,6 +17,8 @@ public final class PlayerState {
     boolean ousted;
     /** Transfers left in the current influence phase. */
     int transfers;
+    /** Unlock phases this Methuselah has had: "between their unlock phases" limits and "next unlock phase" effects. */
+    int unlocks;
     final EnumMap<Zone, ArrayList<Integer>> zones = new EnumMap<>(Zone.class);
 
     PlayerState(int seat, String name) {
@@ -35,6 +37,7 @@ public final class PlayerState {
         p.vp = vp;
         p.ousted = ousted;
         p.transfers = transfers;
+        p.unlocks = unlocks;
         for (Map.Entry<Zone, ArrayList<Integer>> e : zones.entrySet()) {
             p.zones.put(e.getKey(), new ArrayList<>(e.getValue()));
         }

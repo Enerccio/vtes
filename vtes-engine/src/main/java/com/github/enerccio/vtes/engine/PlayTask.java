@@ -57,6 +57,7 @@ final class PlayTask extends Task {
             }
             case PAY -> {
                 g.log(g.seatName(seat) + ": " + CardPlays.label(g, play));
+                Abilities.recordUse(g, p.limits(), env, -program.id(), play.mode(), seat);
                 if (play.minion() >= 0) {
                     CardInstance m = g.card(play.minion());
                     m.counters -= CardPlays.bloodCost(program);
@@ -76,7 +77,9 @@ final class PlayTask extends Task {
                 if (p.replaceUntil() == null) {
                     g.draw(seat);
                 } else {
-                    // "do not replace until your next discard phase": the hand is short until then (p. 16)
+                    // "do not replace until your next discard phase": the hand is short until then (p. 16). When
+                    // cancels come, this decision moves after the as-played window: a cancelled card loses the
+                    // clause and is replaced normally, at once (G00058, LSJ 20080630, LSJ 20011023)
                     Ir.TimingUse u = p.replaceUntil();
                     int whose = u.args().isEmpty() || u.args().getFirst() == null ? seat : Prims.seatArg(g, u.args().getFirst(), env);
                     g.delayed.add(new Game.Delayed(seat, u.timing().name(), whose));

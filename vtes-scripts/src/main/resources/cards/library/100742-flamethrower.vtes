@@ -1,0 +1,14 @@
+card 100742 "Flamethrower" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 4
+    text: """Weapon.
+Strike: 2R aggravated damage."""
+  }
+  tags weapon
+  // scripted ahead of its deck: the ranged aggravated strike the Rötschreck scenarios need
+  strike "2R aggravated damage" {
+    range ranged
+    effect { damage(opponent, 2, aggravated: true) }
+  }
+}

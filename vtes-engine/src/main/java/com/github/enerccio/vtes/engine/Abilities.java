@@ -227,7 +227,7 @@ final class Abilities {
         return switch (w) {
             case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat && minion == act.acting;
             case INTERCEPT -> minion == act.blocker;
-            case REACT, REACT_DECLINED -> act.actingSeat != seat && g.readyUnlocked(seat).contains(minion);
+            case REACT, REACT_DECLINED -> act.actingSeat != seat && g.mayReact(seat).contains(minion);
             default -> false;
         };
     }
@@ -410,6 +410,11 @@ final class Abilities {
                 yield "combat:" + g.combat.id + ":round:" + g.combat.round;
             }
             case "game" -> "game";
+            case "unlock_cycle" -> {
+                // "between their unlock phases": the minion's controller's unlock phases
+                int seat = g.controller(minionOf(g, env));
+                yield "cycle:" + seat + ":" + g.player(seat).unlocks;
+            }
             default -> throw new Unsupported("limit per " + l.scope());
         };
         String subject = switch (l.subject() == null ? "card" : l.subject()) {

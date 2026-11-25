@@ -75,7 +75,7 @@ final class CardPlays {
                     minions.add(a.acting);
                     type = CardType.ACTION_MODIFIER;
                 } else {
-                    minions.addAll(g.readyUnlocked(seat));
+                    minions.addAll(g.readyMinions(seat)); // the locked ones only for wakes and locked-only cards
                     type = CardType.REACTION;
                 }
             }
@@ -94,11 +94,12 @@ final class CardPlays {
                 type = CardType.REACTION;
             }
             case ANNOUNCED_REACT, REACT, REACT_DECLINED, BLOCKED_REACT -> {
-                // reactions: other Methuselahs' ready unlocked minions (Rulebook p. 25)
+                // reactions: other Methuselahs' ready unlocked minions (Rulebook p. 25); woken ones as though
+                // unlocked (glossary p. 44); locked ones for cards "only usable by a locked minion"
                 if (a == null || a.actingSeat == seat) {
                     return out;
                 }
-                minions.addAll(g.readyUnlocked(seat));
+                minions.addAll(g.readyMinions(seat));
                 type = CardType.REACTION;
             }
             case MASTER -> {
@@ -150,6 +151,15 @@ final class CardPlays {
         if (!meetsRequirements(g, seat, program, mode, p.minion)) {
             return false;
         }
+        if (type == CardType.REACTION && p.minion >= 0 && !g.mayReact(seat).contains(p.minion) && !lockedOnly(play.requires())) {
+            return false;
+        }
+        if (Prims.contains(play.effect(), "attempt_block") && !mayDeclareBlock(g, seat, w)) {
+            return false;
+        }
+        if (!play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env(g, seat, p), -program.id(), p.mode, seat)) {
+            return false; // "only one On the Qui Vive between their unlock phases"
+        }
         Set<String> windows = switch (w) {
             case ANNOUNCED, ANNOUNCED_REACT -> Set.of("action_announced");
             case POLLING -> Set.of("polling");
@@ -197,6 +207,25 @@ final class CardPlays {
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.bleed() || shape.other() || shape.evenIfNotNeeded();
         };
+    }
+
+    /** A card "only usable by a locked minion": its requirements include {@code this.locked}. */
+    static boolean lockedOnly(Ir.Expr e) {
+        return switch (e) {
+            case Ir.Binary b when b.op().equals("and") -> lockedOnly(b.left()) || lockedOnly(b.right());
+            case Ir.Prop pr -> pr.property().name().equals("locked") && pr.target() instanceof Ir.Var v && v.name().equals("this");
+            case null, default -> false;
+        };
+    }
+
+    /**
+     * A card that declares a block attempt (Second Tradition's "attempt to block") is a block declaration: only in state
+     * A (p. 26), by a Methuselah who may block this action and hasn't declined to.
+     */
+    private static boolean mayDeclareBlock(Game g, int seat, Window w) {
+        ActionState a = g.action;
+        return a != null && w == Window.REACT && a.blocker < 0 && !a.blocked && !a.passed.contains(seat)
+                && ActionTask.eligible(g, a).contains(seat);
     }
 
     /** An action card or equipment the minion could use for an action now (Rulebook pp. 19-21). */
@@ -324,7 +353,7 @@ final class CardPlays {
     static void checkRunnable(Ir.CardProgram program, Ir.Play play) {
         if (play == null || !empty(play.terms()) || !empty(play.passes())
                 || play.replaceUntil() != null && (play.act() != null || !play.replaceUntil().timing().name().equals("discard_phase"))
-                || !play.limits().isEmpty() || program.traits().requirement() != null) {
+                || play.limits().stream().anyMatch(l -> !l.scope().equals("unlock_cycle")) || program.traits().requirement() != null) {
             throw new Unsupported("not runnable yet");
         }
         Prims.check(play.cost());

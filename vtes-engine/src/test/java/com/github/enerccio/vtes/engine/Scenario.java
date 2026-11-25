@@ -38,9 +38,20 @@ final class Scenario {
 
     /**
      * Test-only cards, for rules no scripted card can reach yet (ids above the VEKN range). A vampire with superior
-     * Obeah, so Anesthetic Touch [obe]/[OBE] can be played: every real Obeah vampire has text needing triggers.
+     * Obeah, so Anesthetic Touch [obe]/[OBE] can be played: every real Obeah vampire has text needing triggers. An ally
+     * with no text, for the rules about allies (the precons have none).
      */
-    static final Map<String, String> TEST_CARDS = Map.of("crypt/999001-test-obeah.vtes",
+    static final Map<String, String> TEST_CARDS = Map.of("library/999002-test-ally.vtes",
+            "card 999002 \"Test Ally\" {\n"
+            + "  traits {\n"
+            + "    type: [ALLY]\n"
+            + "    life: 2\n"
+            + "    strength: 1\n"
+            + "    bleed: 1\n"
+            + "    text: \"\"\n"
+            + "  }\n"
+            + "}\n",
+            "crypt/999001-test-obeah.vtes",
             "card 999001 \"Test Obeah\" {\n"
             + "  traits {\n"
             + "    type: [VAMPIRE]\n"

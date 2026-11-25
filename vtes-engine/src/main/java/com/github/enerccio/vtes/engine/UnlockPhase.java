@@ -28,6 +28,7 @@ final class UnlockPhase extends Task {
                 }
             }
             all.stream().filter(iid -> !Statics.doesNotUnlock(g, iid)).forEach(g::unlock);
+            p.unlocks++; // the unlocking is the boundary between unlock cycles
         }
         if (finished) {
             return DONE;

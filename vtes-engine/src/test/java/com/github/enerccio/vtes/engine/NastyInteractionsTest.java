@@ -26,14 +26,36 @@ class NastyInteractionsTest {
         Scenario s = Scenario.table("Anna", "Bob", "Carl");
         int ayelech = s.ready("Anna", "Ayelech", 4);
         int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        // Rötschreck needs an opposing strike declared aggravated and usable at the range: a Flamethrower
+        s.on("Bob", "Flamethrower", tamoszius);
         s.hand("Bob", "Psyche!");
         s.hand("Carl", "Rötschreck");
         s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
-                "Carl: play Rötschreck", "Bob: play Psyche!");
+                "Bob: strike with Flamethrower", "Carl: play Rötschreck", "Bob: play Psyche!");
         assertEquals(Zone.READY, s.c(ayelech).zone());
         assertFalse(s.c(ayelech).locked());
         assertEquals(1, s.c(ayelech).attached().size());
         assertTrue(s.c(tamoszius).locked());
+    }
+
+    /**
+     * Rötschreck against a vampire that chose Majesty: still playable and effective (LSJ 20011005, ANK 20211102); combat
+     * ends at once with no strike resolved, Majesty included (LSJ 19990217), so no Majesty blood cost refund and no
+     * damage, then the vampire is locked and goes to torpor.
+     */
+    @Test
+    @Disabled("kernel: strike_declared window, out-of-turn masters, end_combat(abort), cards that stay on a minion")
+    void rotschreckThroughMajesty() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int tamoszius = s.ready("Anna", "Tamoszius", 4);
+        int trevon = s.ready("Bob", "Trevon Parker", 4);
+        s.on("Bob", "Flamethrower", trevon);
+        s.hand("Anna", "Majesty");
+        s.hand("Carl", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Trevon Parker blocks",
+                "Anna: strike with Majesty [pre]", "Bob: strike with Flamethrower", "Carl: play Rötschreck");
+        assertEquals(Zone.TORPOR, s.c(tamoszius).zone());
+        assertEquals(4, s.c(trevon).counters());
     }
 
     /** Rötschreck's "Combat ends." replaced by Telepathic Tracking: combat continues, so no lock and no torpor. */
@@ -42,11 +64,12 @@ class NastyInteractionsTest {
     void rotschreckAgainstTelepathicTracking() {
         Scenario s = Scenario.table("Anna", "Bob", "Carl");
         int ayelech = s.ready("Anna", "Ayelech", 4);
-        s.ready("Bob", "Tamoszius", 4);
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.on("Bob", "Flamethrower", tamoszius); // the aggravated strike Rötschreck needs
         s.hand("Bob", "Telepathic Tracking");
         s.hand("Carl", "Rötschreck");
         s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Tamoszius blocks",
-                "Carl: play Rötschreck", "Bob: play Telepathic Tracking");
+                "Bob: strike with Flamethrower", "Carl: play Rötschreck", "Bob: play Telepathic Tracking");
         assertEquals(Zone.READY, s.c(ayelech).zone());
     }
 

@@ -88,7 +88,8 @@ public final class Game {
     /**
      * A lasting effect. Its body holds modifiers read like statics ({@code cannot_repeat_action}) or a {@code grant}ed
      * ability. Scopes: {@code turn} (key: the turn number), {@code action} (the action id), {@code combat} and
-     * {@code first_round} (the combat id: the current combat, or the action's resulting combat while none has started).
+     * {@code first_round} (the combat id: the current combat, or the action's resulting combat while none has started),
+     * {@code next_unlock} (through the next unlock phase of {@code seat}: the count of unlock phases it waits for).
      */
     record LastingEffect(int id, String scope, int key, int action, Ir.Effect body, Map<String, Object> env, int seat, int source) {
         boolean alive(Game g) {
@@ -98,6 +99,7 @@ public final class Game {
                 case "combat", "first_round" -> g.combat != null
                         ? g.combat.id == key && (scope.equals("combat") || g.combat.round == 1)
                         : g.nextCombatId == key && g.action != null && g.action.id == action;
+                case "next_unlock" -> g.player(seat).unlocks < key;
                 default -> false;
             };
         }
@@ -443,6 +445,31 @@ public final class Game {
     int strength(int iid) {
         Integer s = program(iid).traits().strength();
         return s == null ? 1 : s;
+    }
+
+    /**
+     * The minions that may play reactions and attempt to block now: ready and unlocked (Rulebook pp. 12, 25), or locked
+     * but woken this action (glossary p. 44).
+     */
+    List<Integer> mayReact(int seat) {
+        List<Integer> out = new ArrayList<>();
+        for (int iid : players.get(seat).zone(Zone.READY)) {
+            if (isMinion(iid) && (!card(iid).locked || action != null && action.woken.contains(iid))) {
+                out.add(iid);
+            }
+        }
+        return out;
+    }
+
+    /** Ready minions the Methuselah controls, locked or not (for cards "only usable by a locked minion"). */
+    List<Integer> readyMinions(int seat) {
+        List<Integer> out = new ArrayList<>();
+        for (int iid : players.get(seat).zone(Zone.READY)) {
+            if (isMinion(iid)) {
+                out.add(iid);
+            }
+        }
+        return out;
     }
 
     /** Ready, unlocked minions the Methuselah controls. */

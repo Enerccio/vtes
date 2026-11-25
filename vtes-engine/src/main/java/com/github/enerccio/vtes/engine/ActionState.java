@@ -25,6 +25,12 @@ public final class ActionState {
      * providing it, else the basic action with its target.
      */
     String key = "";
+    /** Minions woken this action: they block and play reactions as though unlocked (Rulebook glossary p. 44). */
+    Set<Integer> woken = new HashSet<>();
+    /** Methuselahs who declined to block: final for the action unless the target changes (p. 26). */
+    java.util.List<Integer> passed = java.util.List.of();
+    /** A card declared a block attempt ({@code attempt_block}: Second Tradition); the action goes to state B. */
+    boolean blockDeclared;
     /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
     Set<String> played = new HashSet<>();
 
@@ -45,6 +51,9 @@ public final class ActionState {
         a.retargeted = retargeted;
         a.ended = ended;
         a.key = key;
+        a.woken = new HashSet<>(woken);
+        a.passed = passed;
+        a.blockDeclared = blockDeclared;
         a.played = new HashSet<>(played);
         return a;
     }
