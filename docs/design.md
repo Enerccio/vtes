@@ -544,13 +544,14 @@ Taken over from the sibling project Joi. The point is cost: a cheaper model may 
 it later, in batches, on the user's request. The longer the wait, the more later commits build on a mistake, so the user
 verifies at the end of a feature. [verification.md](../verification.md) at the root has three parts: the list of
 unverified commits, a table of verifications (date, the model id that verified, the reasoning level it ran at, the
-commits it checked, notes on how) and a table of who wrote each commit (hash and model id, filled in one commit behind,
-since a commit cannot contain its own hash). The verifier is `claude-opus-5-5` at `medium` reasoning, and it writes most
+commits it checked, notes on how) and a table of who wrote each commit, each row written in that commit by its author (who
+alone knows it) and keyed by the commit's parent, since a commit cannot contain its own hash. A commit with no row (a
+person's, a forgotten row) is unverified, so a gap never passes for a verified commit. The verifier is `claude-opus-5-5` at `medium` reasoning, and it writes most
 of the code: **a commit it writes is verified as it is written**, its "Written by" row saying so; only commits by other
 models wait on the Unverified list. A verification runs only when the user asks; it reads the code around each diff,
 fixes what it finds, and its own fix commits are verified with it. A verification row records that a model reviewed
 the commits, not that they are correct. Verified history is never rebased or squashed. The rules are in `CLAUDE.md`.
-The model id is not written into commit messages.
+The model id is not written into commit messages, nor `Co-Authored-By`.
 
 ## Timing (Rulebook, p. 8 and glossary)
 **Sequencing / impulse** applies "at every stage":

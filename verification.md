@@ -3,7 +3,7 @@
 A log of which model verified which commits. The rules are in `CLAUDE.md`, the reason is in `docs/design.md` → Who wrote
 and who verified the code.
 
-**Unverified:** none. Every commit is verified: written by the verifier, or reviewed in a row of Verifications.
+**Unverified:** none. Every commit up to `4608828` and the one after it is verified: written by the verifier, or reviewed in a row of Verifications. Any later commit with no row under Written by is unverified as well.
 
 **Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
@@ -26,37 +26,44 @@ point at nothing.
 
 ## Written by
 
-A row for every commit a model writes, added one commit behind (a commit cannot contain its own hash). **Verified**
-says whether it was auto-verified: written by the verifier at its reasoning level. One that wasn't goes on the
-Unverified list above until a verification reviews it. Commits that only touched this file have no row.
+A row for every commit a model writes, **written in that commit by its author**. A commit cannot contain its own hash,
+so the row names its **parent** (`git rev-parse HEAD` before committing): "the commit whose parent is `<Parent commit>` was
+written by `<model>`". Everything in the row is known to the author as they commit; nothing is filled in later from memory or
+guesswork. **Commit** is the commit's own hash, for people, added later by anyone when it is handy (`git log --format='%h %p'`
+or `git blame` on the row give it); a blank one changes nothing. **Verified** says whether it was auto-verified: written
+by the verifier at its reasoning level. One that wasn't goes on the Unverified list above (as "child of `<parent>`") until
+a verification reviews it. **A commit with no row** (written by a person, a row forgotten) is unverified, whatever
+wrote it. The rows before `4608828` were converted from the old one-commit-behind table, whose hash was the commit's own.
 
-| Commit | Written by | Verified |
-|--------|------------|----------|
-| `777ddce` | `claude-opus-5-5` | yes (auto) |
-| `54dc27a` | `claude-opus-5-5` | yes (auto) |
-| `2f72cdb` | `claude-opus-5-5` | yes (auto) |
-| `7b89242` | `claude-opus-5-5` | yes (auto) |
-| `2cf2bbb` | `claude-opus-5-5` | yes (auto) |
-| `923c562` | `claude-opus-5-5` | yes (auto) |
-| `974f2f5` | `claude-opus-5-5` | yes (auto) |
-| `0573968` | `claude-sonnet-5-5` | no; reviewed 2026-11-26 |
-| `b33e112` | `claude-opus-5-5` | yes (auto) |
-| `3b84bd9` | `claude-opus-5-5` | yes (auto) |
-| `ab1ef46` | `claude-opus-5-5` | yes (auto) |
-| `db4e243` | `claude-opus-5-5` | yes (auto) |
-| `8d4b877` | `claude-opus-5-5` | yes (auto) |
-| `7b8283e` | `claude-opus-5-5` | yes (auto) |
-| `9fdd1b0` | `claude-opus-5-5` | yes (auto) |
-| `33b94de` | `claude-opus-5-5` | yes (auto) |
-| `700b585` | `claude-opus-5-5` | yes (auto) |
-| `b4dce4f` | `claude-opus-5-5` | yes (auto) |
-| `49f9a11` | `claude-opus-5-5` | yes (auto) |
-| `8dcd8b4` | `claude-opus-5-5` | yes (auto) |
-| `e496fac` | `claude-opus-5-5` | yes (auto) |
-| `96e28df` | `claude-opus-5-5` | yes (auto) |
-| `b86687d` | `claude-opus-5-5` | yes (auto) |
-| `c0f219f` | `claude-opus-5-5` | yes (auto) |
-| `094cf51` | `claude-opus-5-5` | yes (auto) |
-| `ad9ce1f` | `claude-opus-5-5` | yes (auto) |
-| `440d1a9` | `claude-sonnet-5-5` | no; reviewed 2026-11-26 |
-| `47223a6` | `claude-opus-5-5` | yes (auto) |
+| Parent commit | Commit | Written by | Verified |
+|---------------|--------|------------|----------|
+| (none: the first commit) | `777ddce` | `claude-opus-5-5` | yes (auto) |
+| `777ddce` | `54dc27a` | `claude-opus-5-5` | yes (auto) |
+| `54dc27a` | `2f72cdb` | `claude-opus-5-5` | yes (auto) |
+| `2f72cdb` | `7b89242` | `claude-opus-5-5` | yes (auto) |
+| `7b89242` | `2cf2bbb` | `claude-opus-5-5` | yes (auto) |
+| `2cf2bbb` | `923c562` | `claude-opus-5-5` | yes (auto) |
+| `923c562` | `974f2f5` | `claude-opus-5-5` | yes (auto) |
+| `974f2f5` | `0573968` | `claude-sonnet-5-5` | no; reviewed 2026-11-26 |
+| `0573968` | `b33e112` | `claude-opus-5-5` | yes (auto) |
+| `b33e112` | `3b84bd9` | `claude-opus-5-5` | yes (auto) |
+| `bbfefb8` | `ab1ef46` | `claude-opus-5-5` | yes (auto) |
+| `ab1ef46` | `db4e243` | `claude-opus-5-5` | yes (auto) |
+| `db4e243` | `8d4b877` | `claude-opus-5-5` | yes (auto) |
+| `8d4b877` | `7b8283e` | `claude-opus-5-5` | yes (auto) |
+| `7b8283e` | `9fdd1b0` | `claude-opus-5-5` | yes (auto) |
+| `9fdd1b0` | `33b94de` | `claude-opus-5-5` | yes (auto) |
+| `33b94de` | `700b585` | `claude-opus-5-5` | yes (auto) |
+| `700b585` | `b4dce4f` | `claude-opus-5-5` | yes (auto) |
+| `b4dce4f` | `49f9a11` | `claude-opus-5-5` | yes (auto) |
+| `49f9a11` | `8dcd8b4` | `claude-opus-5-5` | yes (auto) |
+| `8dcd8b4` | `e496fac` | `claude-opus-5-5` | yes (auto) |
+| `e496fac` | `96e28df` | `claude-opus-5-5` | yes (auto) |
+| `96e28df` | `b86687d` | `claude-opus-5-5` | yes (auto) |
+| `b86687d` | `c0f219f` | `claude-opus-5-5` | yes (auto) |
+| `c0f219f` | `094cf51` | `claude-opus-5-5` | yes (auto) |
+| `094cf51` | `ad9ce1f` | `claude-opus-5-5` | yes (auto) |
+| `ad9ce1f` | `440d1a9` | `claude-sonnet-5-5` | no; reviewed 2026-11-26 |
+| `440d1a9` | `47223a6` | `claude-opus-5-5` | yes (auto) |
+| `47223a6` | `4608828` | `claude-opus-5-5` | yes (auto) |
+| `4608828` | | `claude-opus-5-5` | yes (auto) |

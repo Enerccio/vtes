@@ -102,17 +102,19 @@ replacement, no rules for a card with rules), cites a ruling that is not the car
   → Who wrote and who verified the code). The verifier is `claude-opus-5-5` at `medium` reasoning (named in
   `verification.md`): **a commit it writes is verified as it is written** (auto-verified), its "Written by" row records
   that. A commit written by any other model (or by the verifier at a lower reasoning level) is unverified until a
-  verification reviews it, and goes on the "Unverified" list in `verification.md` when its row is added.
-  - **Written by, every time, one commit behind.** A commit cannot contain its own hash, so the row of a commit you made
-    goes into your **next commit**, together with that commit's own change, never into a commit made only to hold the
-    row (that one would need a row of its own, for ever). So before each commit, add rows (hash, your model id as the
-    environment reports it) to "Written by" for every commit of yours since the last row (`git log` shows them), put the
-    ones not auto-verified on the Unverified list, and commit that file with the rest. The row of the commit you are making
-    now waits for the next one. Only commits you made yourself; skip a commit that only touched `verification.md`. Do
-    not put the model id into commit messages.
+  verification reviews it, and goes on the "Unverified" list in `verification.md` with its row; a commit with no row is unverified too.
+  - **Written by, in the commit itself, keyed by its parent.** A commit cannot contain its own hash, so before each
+    commit add one row to "Written by": **Parent commit** = the current `HEAD` (`git rev-parse --short HEAD`, the new commit's
+    parent), **Written by** = your model id as the environment reports it, **Verified** = `yes (auto)` only if you are
+    the verifier at its reasoning level, else `no` and put "child of `<parent>`" on the Unverified list. Commit that file
+    with the rest. Leave **Commit** blank (anyone may fill in hashes later; it changes nothing). Write a row only for the
+    commit you are making, never for another commit: you can't know who wrote it. A commit with no row is unverified.
+    Skip the row for a commit that only touches `verification.md`. Do not put the model id or `Co-Authored-By` into
+    commit messages.
   - **Verify only when the user asks:** review every commit on the Unverified list, reading the code around each diff,
     not only the diff; fix what you find, add a row to Verifications (date, your model id, your reasoning level as the
     environment reports it (`CLAUDE_EFFORT`, e.g. `medium`; say so if it is not reported), the commits checked, notes:
     what you read, whether you ran the tests, what you fixed) and take them off the list. The commits you make during the
-    verification (fixes, docs) are verified with it. Never mark a commit as verified without really reviewing it or
-    having written it as the verifier. Never rebase or squash verified history.
+    verification (fixes, docs) are verified with it. A verification also covers every commit with no row (`git log`
+    against the Parent commit column). Never mark a commit as verified without really reviewing it or having written it as the
+    verifier. Never rebase or squash verified history.
