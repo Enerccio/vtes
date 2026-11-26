@@ -269,7 +269,7 @@ vtes/
   platform-free, so the engine remains plain, fast Java for bulk simulation.
 - **Built: `vtes-app`, a first view** (a WAR, `mvn jetty:run` in `vtes-app/`). Its Spring XML, persistence unit and
   migrations are its own, modeled on the platform's `test-application-config.xml` (the platform ships none): the platform's
-  services and entities, the platform's two migrations copied as the app's first ones (`vtes-migration/`), and
+  services and entities, the platform's two test migrations folded into the app's first one (`vtes-migration/V1__platform.sql`), and
   `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `marginalia.data` names another folder.
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
   platform's login with the header: `/` and `/play`), `ui.home` (the home page and the administration), `ui.replay` (the
@@ -470,6 +470,9 @@ Plan (layers, mixed per decision through the agent interface):
    This bot handles the bulk simulation and tactics, and is needed early to test the engine.
 2. **LLM as strategist/diplomat** at rare decisions with high stakes: overall plan, who to target or help, votes,
    deals. Roughly 10–30 calls per game. LLM-only bots are just a mode for the full experience.
+   **Deck strategy notes** (planned): a deck can carry a plain-text note on how it is meant to play (its combo, what to
+   hold, when to bleed or vote, which events go first); the LLM reads it for the grand strategy, so a rule or search
+   bot playing an unfamiliar deck still follows its plan.
 3. **Later, a learned value network** replacing the hand-written evaluation function, trained on the logs of games played by layers 1 and 2.
 
 **Training data comes from game logs only.** The engine is deterministic, so seed + answers replays every state.
@@ -518,7 +521,7 @@ to pool via the **marginal value of pool** (score with +1 pool minus current sco
 
 **Built: `RuleBot`** (`vtes-bots`), the start of layer 1 without its search: it scores each legal option with fixed rules
 of thumb (leave and rescue torpor, hunt when low, bleed and play action cards; block bleeds and political actions aimed
-at it; play every modifier and reaction offered; vote for its own referendums; influence while pool lasts; never press),
+at it; play every modifier and reaction offered; vote for its own referendums; influence while pool lasts; put events in play as its discard phase action; never press),
 ties broken by its seeded random, and sees only its `PlayerView` (which now shows the public action and card scripts).
 `BotGamesTest` plays 20 precon games to the end (all end with an oust, in 11 to 20 turns). **Declining is the agent's
 part:** a minion may attempt to block as often as its Methuselah wishes (p. 25), so an agent that always tries again

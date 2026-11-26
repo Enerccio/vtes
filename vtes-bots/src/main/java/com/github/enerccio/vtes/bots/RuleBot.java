@@ -22,8 +22,9 @@ import java.util.Set;
  * The rules, in short: leave and rescue torpor first, hunt when low, then bleed and play action cards; block bleeds and
  * political actions aimed at it; play every modifier and reaction the engine offers (stealth and intercept are offered
  * only when needed); vote for its own referendums and against the others', and for a blood hunt unless the
- * diablerist is its own; influence the vampire nearest to its capacity while pool lasts; never press or maneuver. It
- * knows a few cards by name (whose targets are hostile) and reads "burn" in a card's text as an allocation that hurts.
+ * diablerist is its own; influence the vampire nearest to its capacity while pool lasts; put events in play in the
+ * discard phase; never press or maneuver. It knows a few cards by name (whose targets are hostile) and reads "burn" in
+ * a card's text as an allocation that hurts.
  */
 public final class RuleBot implements Agent {
 
@@ -97,7 +98,7 @@ public final class RuleBot implements Agent {
             case "master" -> master(v, o);
             case "influence" -> influence(v, o);
             case "unlock" -> o.pass() ? 0 : 40;
-            case "discard" -> o.pass() ? 1 : 0;
+            case "discard" -> discard(o);
             case "action.block" -> block(v, o);
             case "action.announced", "action.modifiers", "action.reactions", "action.after", "action.blocked",
                  "block.stealth", "block.intercept", "combat.prevent" -> o.pass() ? 0 : 20;
@@ -191,6 +192,17 @@ public final class RuleBot implements Agent {
                 return 0;
             }
         }
+    }
+
+    /**
+     * The discard phase: put an event in play whenever one is offered (the engine offers only those it can run, each once
+     * a game), use the phase's abilities, and otherwise keep the hand rather than cycle a card.
+     */
+    private double discard(Question.Option o) {
+        if (o.pass()) {
+            return 1;
+        }
+        return o.id().startsWith("play:") ? 30 : o.id().startsWith("use:") ? 20 : 0;
     }
 
     // ---- responses ------------------------------------------------------------------------------------------------

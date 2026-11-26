@@ -37,6 +37,9 @@
             <!-- the default (grouped) asks the SQLite driver for the columns of all tables in one compound SELECT,
                  which SQLite refuses above 500 terms (columns of all tables together); the schema passed it -->
             <property name="hibernate.hbm2ddl.jdbc_metadata_extraction_strategy" value="individually" />
+            <!-- Hibernate's helper tables for bulk mutations (HTE_*, HT_*) are made by the V1 migration; left on, Hibernate
+                 would try to create them at every startup and log the failure -->
+            <property name="hibernate.query.mutation_strategy.persistent.create_tables" value="false" />
         </properties>
     </persistence-unit>
 </persistence>

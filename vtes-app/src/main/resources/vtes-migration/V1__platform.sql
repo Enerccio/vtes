@@ -1,9 +1,8 @@
--- The tables of the platform, for the platform's own tests only (never shipped: the test-jar has them in
--- platform-test-migration, an application keeps its own Flyway history, Marginalia's is src/main/resources/migration).
--- Generated from Marginalia's schema at the migration below; PlatformSchemaTest (in Marginalia's tests) checks that the
--- columns still match, a change of a platform table there is copied here as a new migration. Hibernate's temporary
--- tables (HTE_*, HT_*) are left out, Hibernate creates them when it needs them.
--- Marginalia schema version: 31
+-- The platform's tables, the app's first migration: marginalia-platform's test migrations (platform-test-migration,
+-- V1 and V2 there) folded into one, since this app had no schema before them. A later change of a platform table is
+-- copied here as a new migration of the app. Hibernate's helper tables for bulk mutations (HTE_*, HT_*) are at the
+-- end: the persistence unit turns off their creation at startup, so a new entity hierarchy needs its own here.
+-- Marginalia schema version: 32
 
 CREATE TABLE users
 (
@@ -252,6 +251,16 @@ CREATE TABLE gpu_lock_release_steps
     primary key (lock_id, ordinal)
 );
 
+-- The always steps of a GPU lock, in order: they run before every job of the lock, whether the GPU holds it or not (before its acquire steps
+-- when it does not), for what must be made sure of each time (another program on the same server may have loaded a model of its own).
+CREATE TABLE gpu_lock_always_steps
+(
+    lock_id  bigint  not null REFERENCES gpu_locks (id),
+    step_id  bigint  not null REFERENCES gpu_steps (id),
+    ordinal  integer not null,
+    primary key (lock_id, ordinal)
+);
+
 CREATE TABLE permissions
 (
     id              bigint      not null primary key,
@@ -438,3 +447,29 @@ CREATE INDEX ix_gpu_locks_gpu ON gpu_locks (gpu_id);
 CREATE INDEX ix_permissions_holder ON permissions (holder_id, permissionType, is_deleted);
 
 CREATE INDEX ix_api_keys_owner ON api_keys (userId, is_deleted);
+
+-- Hibernate's helper tables for bulk updates and deletes (its persistent mutation strategy on SQLite: one per entity
+-- table, rows keyed by session), as Hibernate 7.3 generates them for this persistence unit.
+CREATE TABLE HTE_ais(aiType tinyint, deleted boolean, enabledReasoning boolean, maxCompletionTokens integer, maxContext integer, needsJailbreak boolean, rn_ integer not null, shared boolean, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), _fulltext clob, extendedContent blob, jailbreak clob, name clob, reasoningEffort varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_ais_extension(aiType tinyint, deleted boolean, enabledReasoning boolean, maxCompletionTokens integer, maxContext integer, needsJailbreak boolean, rn_ integer not null, shared boolean, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), _fulltext clob, extendedContent blob, extensionId varchar(255), jailbreak clob, name clob, reasoningEffort varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_ais_openaicompat(aiType tinyint, deleted boolean, enabledReasoning boolean, maxCompletionTokens integer, maxContext integer, needsJailbreak boolean, rn_ integer not null, shared boolean, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), _fulltext clob, apiKey clob, extendedContent blob, jailbreak clob, model clob, modelName clob, name clob, reasoningEffort varchar(255), uri clob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_api_keys(deleted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, owner_id bigint, keyPrefix varchar(32), hib_sess_id char not null, uuid varchar(36), secretHash varchar(64), _fulltext clob, extendedContent blob, name varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_gpu_locks(deleted boolean, maxConcurrent integer, rn_ integer not null, creation timestamp, gpu_id bigint, id bigint, modification timestamp, hib_sess_id char not null, uuid varchar(36), name varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_gpu_steps(deleted boolean, rn_ integer not null, timeoutSeconds integer, waitSeconds integer, creation timestamp, id bigint, modification timestamp, method varchar(16), hib_sess_id char not null, uuid varchar(36), url varchar(2000), body clob, headers clob, name varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_gpus(deleted boolean, rn_ integer not null, usedOutside boolean, creation timestamp, id bigint, modification timestamp, hib_sess_id char not null, uuid varchar(36), name varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_job_calls(deleted boolean, rn_ integer not null, creation timestamp, endedAt timestamp, id bigint, job_id bigint, modification timestamp, startedAt timestamp, callType varchar(16), status varchar(16), hib_sess_id char not null, uuid varchar(36), error varchar(1000), backend varchar(255), model varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_jobs(callCount integer, deleted boolean, failedCalls integer, rn_ integer not null, creation timestamp, endedAt timestamp, id bigint, modification timestamp, owner_id bigint, startedAt timestamp, status varchar(16), hib_sess_id char not null, uuid varchar(36), kind varchar(64), label varchar(255), ownerLogin varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_permissions(deleted boolean, granted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, owner_id bigint, permissionHolder_id bigint, hib_sess_id char not null, uuid varchar(36), permissionType varchar(64), _fulltext clob, extendedContent blob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_protocols(deleted boolean, maxTokens integer, protocolType tinyint, replyTokens integer, rn_ integer not null, shared boolean, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), _fulltext clob, extendedContent blob, name clob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_protocols_chatcompletion(deleted boolean, maxTokens integer, protocolType tinyint, replyTokens integer, rn_ integer not null, shared boolean, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), _fulltext clob, extendedContent blob, name clob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_resources(deleted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, objectId bigint, owner_id bigint, size bigint, hib_sess_id char not null, uuid varchar(36), clazz varchar(255), hash clob, mimeType varchar(255), originalName clob, path varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_settings(deleted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), key varchar(64), _fulltext clob, dtype varchar(255), extendedContent blob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_settings1(deleted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), key varchar(64), _fulltext clob, dtype varchar(255), extendedContent blob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_settings2(deleted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), key varchar(64), _fulltext clob, dtype varchar(255), extendedContent blob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_settings3(deleted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), key varchar(64), _fulltext clob, dtype varchar(255), extendedContent blob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_t2e(deleted boolean, negative boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, objectId bigint, owner_id bigint, tag_id bigint, hib_sess_id char not null, uuid varchar(36), _fulltext clob, clazz varchar(255), extendedContent blob, primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_tags(deleted boolean, rn_ integer not null, creation timestamp, id bigint, modification timestamp, owner_id bigint, hib_sess_id char not null, uuid varchar(36), _fulltext clob, extendedContent blob, value varchar(255), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_usages(deleted boolean, rn_ integer not null, ai_id bigint, creation timestamp, generatedTokens bigint, id bigint, lastUsed timestamp, modification timestamp, owner_id bigint, periodGeneratedTokens bigint, periodPrefillTokens bigint, prefillTokens bigint, requests bigint, hib_sess_id char not null, uuid varchar(36), primary key (rn_, hib_sess_id));
+CREATE TABLE HTE_users(deleted boolean, failedLogins integer, isAdmin boolean, rn_ integer not null, creation timestamp, id bigint, lockedUntil bigint, modification timestamp, hib_sess_id char not null, uuid varchar(36), login varchar(64), fullName clob, passwordHash clob, savedLogins clob, primary key (rn_, hib_sess_id));
+CREATE TABLE HT_ais(id bigint not null, hib_sess_id char not null, primary key (id, hib_sess_id));
+CREATE TABLE HT_protocols(id bigint not null, hib_sess_id char not null, primary key (id, hib_sess_id));

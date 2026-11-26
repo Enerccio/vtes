@@ -145,6 +145,28 @@ class BotGamesTest {
         System.out.println(report);
     }
 
+    /** The Nephando deck is mostly events: the bots put them in play as their discard phase action. */
+    @Test
+    void eventsArePlayed() throws IOException {
+        Path dir = Path.of(System.getProperty("vtes.root", "..")).resolve("data/decks");
+        List<Deck> decks = new ArrayList<>();
+        for (String f : List.of("Nephando events V5.txt", "v5-toreador.txt")) {
+            Deck.Read r = Deck.read(dir.resolve(f), REGISTRY);
+            assertTrue(r.complete(), f + ": " + r.unknown());
+            decks.add(r.deck());
+        }
+        long events = 0;
+        for (long seed = 1; seed <= 3; seed++) {
+            Game g = Game.start(REGISTRY, decks, seed);
+            g.turnLimit(TURNS);
+            Agent[] bots = {new RuleBot(seed * 31), new SearchBot(seed * 37, 2)};
+            g.play(x -> bots[x], 100_000);
+            events += g.log().stream().filter(l -> l.matches(".*: (play )?(Wormwood|The Unmasking|Unmasking, The|Blood Trade"
+                    + "|Blood Weakens|Fall of the Camarilla|Thirst|Torpid Blood|Restricted Vitae)\\b.*")).count();
+        }
+        assertTrue(events > 0, "no event was played");
+    }
+
     @Test
     void deterministic() throws IOException {
         Game a = play(5, false);
