@@ -24,6 +24,10 @@ import java.util.stream.IntStream;
  * candidate among {@code players} seats a bot as strong as the baseline scores 1/{@code players} of the games. It also
  * counts the candidate's decisions by question kind, to show which rules are used at all.
  * <p>
+ * {@link Scoring#TOURNAMENT} scores as a VEKN tournament round does instead (Tournament Rules 3.1.1, 3.7): the turn
+ * limit stands for the round's time limit, each Methuselah not ousted when it is reached gets 1/2 victory point, and
+ * only a game win counts: at least 2 victory points and more than anyone else, so a timed-out game often has no winner.
+ * <p>
  * Games are independent and seeded, so they run in parallel and the result is the same for the same arguments.
  */
 public final class Tournament {
@@ -32,24 +36,40 @@ public final class Tournament {
     public record Entry(String name, LongFunction<Agent> make) {
     }
 
-    /** One game's outcome for the candidate. */
+    /** How a game is scored. */
+    public enum Scoring {
+        /** The rulebook's: the most victory points wins, even with one, and a tie of k shares the win (p. 37). */
+        RULEBOOK,
+        /**
+         * A VEKN tournament round's: at the time limit (the turn limit here) each Methuselah still in the game gets
+         * 1/2 victory point (Tournament Rules 3.7.2), and a game win needs at least 2 victory points and more than
+         * any other Methuselah; a tie is no win for anyone (3.7.1).
+         */
+        TOURNAMENT
+    }
+
+    /** One game's outcome for the candidate; {@code decided} if anyone won it. */
     record Game1(int seat, String deck, boolean won, boolean tie, double share, double vp, double othersVp, int turns,
-                 boolean over, boolean stuck, Map<String, Integer> kinds, String error) {
+                 boolean over, boolean stuck, boolean decided, Map<String, Integer> kinds, String error) {
     }
 
     /** The candidate's record over the games. */
     public record Result(String candidate, String baseline, int players, int games, int wins, int ties, int losses,
                          double share, double meanVp, double baselineMeanVp, double meanTurns, int unfinished, int stuck,
-                         long millis, List<String> perDeck, Map<String, Integer> kinds, List<String> errors) {
+                         long millis, List<String> perDeck, Map<String, Integer> kinds, List<String> errors,
+                         Scoring scoring, int decided) {
 
         /** The share of games won, a tie of k counting 1/k: an equal bot scores 1/{@code players}. */
         public double winRate() {
             return games == 0 ? 0 : share / games;
         }
 
-        /** What an equal bot wins: one seat in {@code players}. */
+        /**
+         * What an equal bot wins: one seat in {@code players}, of the games anyone won under {@link Scoring#TOURNAMENT}
+         * (a rulebook tie still shares the win).
+         */
         public double expected() {
-            return 1.0 / players;
+            return scoring == Scoring.RULEBOOK || games == 0 ? 1.0 / players : (double) decided / games / players;
         }
 
         /** The Wilson 95% interval of the win rate. */
@@ -66,9 +86,10 @@ public final class Tournament {
         public String toString() {
             double[] ci = interval();
             StringBuilder b = new StringBuilder(String.format(Locale.ROOT,
-                    "%s vs %s, %d players, %d games: %d won, %d tied, %d lost; score %.1f%% (95%% %.1f-%.1f%%, "
+                    "%s vs %s, %d players, %d games%s: %d won, %d tied, %d lost; score %.1f%% (95%% %.1f-%.1f%%, "
                             + "equal %.1f%%); VP %.2f vs %.2f a seat; %.1f turns; %d at the turn limit, %d stuck; %d ms",
-                    candidate, baseline, players, games, wins, ties, losses, 100 * winRate(), 100 * ci[0], 100 * ci[1],
+                    candidate, baseline, players, games,
+                    scoring == Scoring.TOURNAMENT ? " (tournament scoring, " + decided + " won by anyone)" : "", wins, ties, losses, 100 * winRate(), 100 * ci[0], 100 * ci[1],
                     100 * expected(), meanVp, baselineMeanVp, meanTurns, unfinished, stuck, millis));
             for (String d : perDeck) {
                 b.append("\n  ").append(d);
@@ -91,9 +112,15 @@ public final class Tournament {
      */
     public static Result run(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
                              int games, long seed, int turnLimit) {
+        return run(registry, decks, candidate, baseline, players, games, seed, turnLimit, Scoring.RULEBOOK);
+    }
+
+    /** As {@link #run(CardRegistry, List, Entry, Entry, int, int, long, int)}, scored by {@code scoring}. */
+    public static Result run(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
+                             int games, long seed, int turnLimit, Scoring scoring) {
         long start = System.nanoTime();
         List<Game1> all = IntStream.range(0, games).parallel()
-                .mapToObj(i -> one(registry, decks, candidate, baseline, players, i, seed, turnLimit))
+                .mapToObj(i -> one(registry, decks, candidate, baseline, players, i, seed, turnLimit, scoring))
                 .toList();
         // a game the engine failed in is reported, not scored
         List<String> errors = all.stream().filter(r -> r.error != null).map(Game1::error).toList();
@@ -103,6 +130,7 @@ public final class Tournament {
         int ties = 0;
         int unfinished = 0;
         int stuck = 0;
+        int decided = 0;
         double vp = 0;
         double others = 0;
         double turns = 0;
@@ -125,6 +153,9 @@ public final class Tournament {
             if (r.stuck) {
                 stuck++;
             }
+            if (r.decided) {
+                decided++;
+            }
         }
         List<String> perDeck = new ArrayList<>();
         for (String d : results.stream().map(Game1::deck).distinct().sorted().toList()) {
@@ -135,11 +166,11 @@ public final class Tournament {
         int n = Math.max(1, games);
         return new Result(candidate.name(), baseline.name(), players, games, wins, ties, games - wins - ties, share,
                 vp / n, others / n, turns / n, unfinished, stuck, (System.nanoTime() - start) / 1_000_000, perDeck, kinds,
-                errors);
+                errors, scoring, decided);
     }
 
     private static Game1 one(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
-                             int i, long seed, int turnLimit) {
+                             int i, long seed, int turnLimit, Scoring scoring) {
         int seat = i % players;
         int rotation = i / players;
         List<Deck> table = new ArrayList<>();
@@ -173,7 +204,8 @@ public final class Tournament {
         try {
             done = g.play(x -> bots[x], 200_000);
         } catch (RuntimeException e) {
-            return new Game1(seat, table.get(seat).name(), false, false, 0, 0, 0, g.turnNumber(), false, false, kinds,
+            return new Game1(seat, table.get(seat).name(), false, false, 0, 0, 0, g.turnNumber(), false, false, false,
+                    kinds,
                     "game " + i + " (seed " + gameSeed + ", candidate in seat " + seat + ", decks "
                             + table.stream().map(Deck::name).toList() + ", turn " + g.turnNumber() + "): " + e);
         }
@@ -182,14 +214,25 @@ public final class Tournament {
             Vp v = p.vp();
             vps[p.seat()] = (double) v.num() / v.den();
         }
+        boolean timedOut = done && !g.over();
+        if (scoring == Scoring.TOURNAMENT && timedOut) {
+            // 3.7.2: 1/2 victory point to each Methuselah still in the game at the time limit
+            for (PlayerState p : g.players()) {
+                if (!p.ousted()) {
+                    vps[p.seat()] += 0.5;
+                }
+            }
+        }
         double best = IntStream.range(0, players).mapToDouble(s -> vps[s]).max().orElse(0);
         long top = IntStream.range(0, players).filter(s -> vps[s] == best).count();
-        boolean won = vps[seat] == best && top == 1;
+        // 3.7.1: a game win needs at least 2 victory points and more than anyone else
+        boolean decided = scoring == Scoring.RULEBOOK || top == 1 && best >= 2;
+        boolean won = vps[seat] == best && top == 1 && decided;
         boolean tie = vps[seat] == best && top > 1;
         double othersVp = players < 2 ? 0
                 : (IntStream.range(0, players).mapToDouble(s -> vps[s]).sum() - vps[seat]) / (players - 1);
-        double share = vps[seat] == best ? 1.0 / top : 0;
+        double share = scoring == Scoring.RULEBOOK ? (vps[seat] == best ? 1.0 / top : 0) : (won ? 1 : 0);
         return new Game1(seat, table.get(seat).name(), won, tie, share, vps[seat], othersVp, g.turnNumber(), g.over(),
-                !done, kinds, null);
+                !done, decided, kinds, null);
     }
 }

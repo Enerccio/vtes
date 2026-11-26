@@ -77,7 +77,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | Member | Meaning |
 |---|---|
 | `traits { … }` | The card's data (see above). Required, once, at card level. |
-| `tags a, b` | Keyword tags (`unique`, `location`, `trifle`, `gun`, `wake`, `frenzy`, …). Keywords printed on the card's first line are required (`CardDataCheck`). |
+| `tags a, b` | Keyword tags (`unique`, `location`, `trifle`, `gun`, `wake`, `frenzy`, …). Keywords printed on the card's first line are required (`CardDataCheck`). `usable_locked`: "usable by a locked minion", locked or not (a ready one: never in torpor), as against `requires this.locked` for "only usable by a locked minion". |
 | `mode [pre] "label" { … }` | A mode, selected by discipline levels (`[cel][pre]`: both), a card type (`[COMBAT]`, `[REACTION]`, `[ACTION MODIFIER]`), or both. Modes must match the card text's line markers one to one. The label tells apart modes with the same selector (Second Tradition). |
 | `requires <bool>` | Extra requirement to play/use. |
 | `when <timing> [if <bool>]` | The window it is used in. Without it, the card type's default window applies. |

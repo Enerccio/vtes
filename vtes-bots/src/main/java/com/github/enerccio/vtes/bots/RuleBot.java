@@ -48,18 +48,32 @@ public final class RuleBot implements Agent {
      * @param political    a political action
      * @param diablerise   diablerising another Methuselah's vampire
      * @param discardDead  discarding a card it can't play, as the discard phase action
+     * @param blockBleed   blocking a bleed at it, plus the blocker's blood (against 0 for not blocking)
+     * @param blockPolitical blocking a political action, plus the blocker's blood
+     * @param blockTorpor  blocking a leave torpor or a rescue, plus the blocker's blood
+     * @param master       playing a master card it can afford (against 0 for passing)
+     * @param modifier     playing an action modifier, reaction or prevention it is offered (against 0)
+     * @param cryptMargin  pool above the reserve it needs to draw a crypt card when its uncontrolled region is empty
      */
     public record Params(int reserve, int maxMinions, int huntLow, double bleed, double actionCard, double equip,
-                         double political, double diablerise, double discardDead) {
+                         double political, double diablerise, double discardDead, double blockBleed,
+                         double blockPolitical, double blockTorpor, double master, double modifier, int cryptMargin) {
 
         /** The first version's numbers, and no dead-card discard. */
-        public static final Params V1 = new Params(5, 5, 1, 50, 55, 60, 45, 40, 0);
+        public static final Params V1 = new Params(5, 5, 1, 50, 55, 60, 45, 40, 0, 60, 40, 50, 30, 20, 4);
         /**
-         * Tuned by hand with the tournament harness against the first version (2026-11-26): keeping 8 pool and stopping
-         * transfers at 3 minions, and hunting only at 0 blood, scored 60% at 2 seats (1000 games) and 32% at 4 (2000
-         * games, an equal bot scores 25%). Every other single change measured was neutral or worse.
+         * The numbers tuned by hand against the first version (2026-11-26: 8 pool kept, transfers stopped at 3 minions,
+         * hunting only at 0 blood; 60% at 2 seats, 32% at 4), the hunt, bleed and block numbers as they were then.
          */
-        public static final Params DEFAULT = new Params(8, 3, 0, 50, 55, 60, 45, 40, 25);
+        public static final Params HAND = new Params(8, 3, 0, 50, 55, 60, 45, 40, 25, 60, 40, 50, 30, 20, 4);
+        /**
+         * Tuned by CMA-ES against {@link #HAND} at 5 seats (TuneTest, 150 evaluations of 500 games, 2026-11-26) and
+         * rounded: hunt at 2 blood or less, bleed and play action cards before equipping, block bleeds eagerly and a
+         * torpor action only with 2 blood or more, draw crypt cards only with 9 pool to spare. Checked on unseen seeds against HAND: 22.8%
+         * at 5 seats (1000 games, equal 20%) and 29.8% at 4 (equal 25%); with a time limit of 10 rounds, scored as a
+         * tournament round, 18.9% against 16.0%.
+         */
+        public static final Params DEFAULT = new Params(8, 3, 2, 70, 74, 29, 37, 68, 15, 87, 40, -1, 43, 23, 9);
     }
 
     private final Params params;
@@ -138,7 +152,7 @@ public final class RuleBot implements Agent {
             case "action.block" -> block(v, o);
             case "action.after" -> o.pass() ? 0 : o.id().startsWith("after:") ? 5 : 20; // cards before the damage
             case "action.announced", "action.modifiers", "action.reactions", "action.blocked",
-                 "block.stealth", "block.intercept", "combat.prevent" -> o.pass() ? 0 : 20;
+                 "block.stealth", "block.intercept", "combat.prevent" -> o.pass() ? 0 : params.modifier();
             case "referendum.polling" -> polling(v, q, o);
             case "effect.allocate" -> allocate(v, q, o);
             case "effect.choose", "play.target", "ability.target", "action.target" -> target(v, q, o);
@@ -210,7 +224,7 @@ public final class RuleBot implements Agent {
         }
         Ir.CardProgram c = v.program(num(o.id().split(":")[1]));
         int cost = cost(c.traits().poolCost());
-        return v.pool(v.seat()) - cost < params.reserve() ? -1 : 30 + (c.tags().contains("trifle") ? 5 : 0);
+        return v.pool(v.seat()) - cost < params.reserve() ? -1 : params.master() + (c.tags().contains("trifle") ? 5 : 0);
     }
 
     private double influence(PlayerView v, Question.Option o) {
@@ -229,7 +243,7 @@ public final class RuleBot implements Agent {
                 return 40 + 10.0 * v.card(m).counters() / capacity;
             }
             case "crypt" -> {
-                return v.uncontrolled().isEmpty() && pool > params.reserve() + 4 ? 30 : -1;
+                return v.uncontrolled().isEmpty() && pool > params.reserve() + params.cryptMargin() ? 30 : -1;
             }
             case "withdraw" -> {
                 return -1;
@@ -315,9 +329,9 @@ public final class RuleBot implements Agent {
             return -1;
         }
         return switch (a.kind()) {
-            case "bleed" -> a.target() == v.seat() ? 60 + blood : -1;
-            case "political" -> 40 + blood;
-            case "leave_torpor", "rescue" -> 50 + blood;
+            case "bleed" -> a.target() == v.seat() ? params.blockBleed() + blood : -1;
+            case "political" -> params.blockPolitical() + blood;
+            case "leave_torpor", "rescue" -> params.blockTorpor() + blood;
             case "diablerise" -> controller(v, a.victim()) == v.seat() ? 70 + blood : -1;
             default -> -1;
         };

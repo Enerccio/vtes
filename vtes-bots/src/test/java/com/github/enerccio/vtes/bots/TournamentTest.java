@@ -18,15 +18,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The tournament harness (docs/design.md, Bots). The checks here are small; a real measurement is run by hand:
  * <pre>
  * mvn test -pl vtes-bots -am -Dtest=TournamentTest -Dsurefire.failIfNoSpecifiedTests=false \
- *     -Dtournament=rules:v1 -Dtournament.games=300 -Dtournament.players=2
+ *     -Dtournament=rules:v1 -Dtournament.games=300 -Dtournament.players=5
  * </pre>
  * {@code tournament} is {@code candidate:baseline}, each one of {@code rules}, {@code v1} (the frozen first rule bot)
  * or {@code search} ({@code search3} for 3 samples), {@code look} (the lookahead alone: the decisions inside an action
  * searched to its end; {@code look3@combat.strike,action.block} for 3 samples and only those kinds) or {@code full}
- * (the turn search and the lookahead, the same suffixes), each with {@code ~0.6} at the end for the prey's weight in
- * the score; a rule bot's numbers can be changed one by one,
- * {@code rules@reserve=3@huntLow=2} ({@code rules.v1@...} starts from the first version's numbers);
- * {@code tournament.decks} is a comma-separated list of deck files (all six by default).
+ * (the turn search and the lookahead, the same suffixes) or {@code turn} (the turn search alone, as {@code search} but
+ * with the suffixes), each with {@code ~0.6} for the prey's weight in the score
+ * and {@code +edge=5+threat=-10} at the end for the evaluation's weights (by {@link Evaluation.Feature}); a rule bot's numbers can be changed one by one,
+ * {@code rules@reserve=3@huntLow=2} ({@code rules.v1@...} starts from the first version's numbers, {@code rules.hand}
+ * from the hand-tuned ones);
+ * {@code tournament.decks} is a comma-separated list of deck files (all six by default); {@code tournament.players}
+ * is 5 by default, the table that matters most (4 and 5 seats are what is played; 2 is only a quick check).
+ * {@code tournament.rounds} is the time limit in rounds, 12 by default (about what a two-hour round reaches at the
+ * user's table), scored as a tournament round ({@link Tournament.Scoring#TOURNAMENT}: 1/2 victory point for each
+ * Methuselah still in at the limit, a win only with 2 or more victory points); {@code tournament.rounds=0} plays to
+ * 30 rounds ({@code tournament.turns}) scored by the rulebook.
  */
 class TournamentTest {
 
@@ -55,8 +62,23 @@ class TournamentTest {
     }
 
     static Tournament.Entry bot(String name) {
-        if (name.startsWith("look") || name.startsWith("full")) {
+        if (name.startsWith("look") || name.startsWith("full") || name.startsWith("turn")) {
             // look[N][@kind,kind]: the lookahead alone; full[N][@kinds]: the turn search and the lookahead
+            // +feature=weight (repeatable): the evaluation's weights changed from the default
+            Evaluation eval = Evaluation.DEFAULT;
+            int plus = name.indexOf('+');
+            if (plus >= 0) {
+                for (String w : name.substring(plus + 1).split("\\+")) {
+                    if (w.equals("fitted") || w.equals("first")) { // a named evaluation to start from
+                        eval = w.equals("fitted") ? Evaluation.FITTED : Evaluation.FIRST;
+                        continue;
+                    }
+                    eval = eval.with(Evaluation.Feature.valueOf(w.split("=")[0].toUpperCase(java.util.Locale.ROOT)),
+                            Double.parseDouble(w.split("=")[1]));
+                }
+                name = name.substring(0, plus);
+            }
+            Evaluation e = eval;
             double prey = 0;
             int p = name.indexOf("~");
             if (p >= 0) { // ~0.6: the prey's weight in the score
@@ -68,13 +90,19 @@ class TournamentTest {
             int k = head.length() > 4 ? Integer.parseInt(head.substring(4)) : 2;
             java.util.Set<String> kinds = parts.length > 1 ? java.util.Set.of(parts[1].split(",")) : SearchBot.ACTION;
             SearchBot.Config c = head.startsWith("look") ? SearchBot.Config.lookahead(k, kinds)
+                    : head.startsWith("turn") ? SearchBot.Config.turnOnly(k)
                     : new SearchBot.Config(k, SearchBot.TURN, kinds, 0);
-            SearchBot.Config cp = c.withPrey(prey);
-            return new Tournament.Entry(name + (prey > 0 ? "~" + prey : ""), s -> new SearchBot(s, cp));
+            SearchBot.Config cp = c.withPrey(prey).with(e);
+            return new Tournament.Entry(name + (prey > 0 ? "~" + prey : "") + (e.equals(Evaluation.DEFAULT) ? "" : " " + e),
+                    s -> new SearchBot(s, cp));
         }
-        if (name.startsWith("rules@") || name.startsWith("rules.v1")) {
+        if (name.startsWith("rules@") || name.startsWith("rules.v1") || name.startsWith("rules.hand")) {
             String[] parts = name.split("@");
-            RuleBot.Params p = parts[0].equals("rules.v1") ? RuleBot.Params.V1 : RuleBot.Params.DEFAULT;
+            RuleBot.Params p = switch (parts[0]) {
+                case "rules.v1" -> RuleBot.Params.V1;
+                case "rules.hand" -> RuleBot.Params.HAND;
+                default -> RuleBot.Params.DEFAULT;
+            };
             for (int i = 1; i < parts.length; i++) {
                 p = with(p, parts[i].split("=")[0], Double.parseDouble(parts[i].split("=")[1]));
             }
@@ -122,13 +150,14 @@ class TournamentTest {
     void measure() {
         String[] who = System.getProperty("tournament").split(":");
         int games = Integer.getInteger("tournament.games", 120);
-        int players = Integer.getInteger("tournament.players", 2);
-        int turns = Integer.getInteger("tournament.turns", BotGamesTest.TURNS);
+        int players = Integer.getInteger("tournament.players", 5);
+        int rounds = Integer.getInteger("tournament.rounds", TuneTest.ROUNDS);
+        int turns = rounds > 0 ? rounds * players : Integer.getInteger("tournament.turns", 30 * players);
         long seed = Long.getLong("tournament.seed", 1);
         String files = System.getProperty("tournament.decks");
         List<Deck> decks = decks(files == null ? DECKS : List.of(files.split(",")));
         Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks, bot(who[0]), bot(who[1]), players, games,
-                seed, turns);
+                seed, turns, rounds > 0 ? Tournament.Scoring.TOURNAMENT : Tournament.Scoring.RULEBOOK);
         System.out.println(r);
         assertTrue(r.errors().isEmpty(), "games failed in the engine:\n" + r);
     }

@@ -529,8 +529,11 @@ final class Prims {
             }
             case "attempt_block" -> {
                 ActionState action = g.action;
-                if (action != null && action.blocker < 0 && !action.ended) {
-                    action.blocker = cardArg(g, a.get(0), env);
+                int blocker = cardArg(g, a.get(0), env);
+                // only ready minions attempt to block (Rulebook p. 25): a vampire in torpor "cannot block or play
+                // reaction cards" (p. 34), unless a card says it may (none scripted yet)
+                if (action != null && action.blocker < 0 && !action.ended && g.card(blocker).zone == Zone.READY) {
+                    action.blocker = blocker;
                     action.blockDeclared = true;
                 }
             }
@@ -543,7 +546,11 @@ final class Prims {
             case "press" -> press(g, g.combat.side(thisMinion(env)));
             case "grant_optional_press" -> {
                 CombatState c = g.combat;
-                c.optionalPresses[c.side(cardArg(g, a.get(0), env))] += intArg(g, a.get(1), env);
+                int m = cardArg(g, a.get(0), env);
+                if (c == null || c.side(m) < 0) {
+                    break; // the combat it was granted for is over already (it ended as it began): nothing to grant
+                }
+                c.optionalPresses[c.side(m)] += intArg(g, a.get(1), env);
             }
             case "prevent" -> {
                 CombatState c = g.combat;

@@ -49,6 +49,12 @@
         <version>1.14.1</version>
       </dependency>
       <dependency>
+        <!-- CMA-ES for tuning the bots' evaluation (docs/design.md, Bots) -->
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-math3</artifactId>
+        <version>3.6.1</version>
+      </dependency>
+      <dependency>
         <groupId>org.yaml</groupId>
         <artifactId>snakeyaml</artifactId>
         <version>2.5</version>

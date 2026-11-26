@@ -242,7 +242,11 @@ final class CardPlays {
         if (!meetsRequirements(g, seat, program, mode, p.minion)) {
             return false;
         }
-        if (type == CardType.REACTION && p.minion >= 0 && !g.mayReact(seat).contains(p.minion) && !lockedOnly(play.requires())) {
+        // a reaction is played by a ready unlocked minion (Rulebook p. 25), a woken one as though unlocked; a locked ready
+        // one only plays cards "only usable by a locked minion" and those "usable by a locked" one too (Organized
+        // Resistance, tag usable_locked: locked or not). Never one in torpor: the candidates are ready minions (p. 34).
+        if (type == CardType.REACTION && p.minion >= 0 && !g.mayReact(seat).contains(p.minion) && !lockedOnly(play.requires())
+                && !(program.tags().contains("usable_locked") && g.readyMinions(seat).contains(p.minion))) {
             return false;
         }
         if (Prims.contains(play.effect(), "attempt_block") && !mayDeclareBlock(g, seat, w)) {

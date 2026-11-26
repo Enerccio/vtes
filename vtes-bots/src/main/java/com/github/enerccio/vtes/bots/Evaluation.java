@@ -1,42 +1,120 @@
 package com.github.enerccio.vtes.bots;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.CardInstance;
 import com.github.enerccio.vtes.engine.Game;
 import com.github.enerccio.vtes.engine.PlayerState;
 import com.github.enerccio.vtes.engine.Zone;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * How good a position is for one seat (docs/design.md, Bots: the evaluation function of layer 1). Hand-set weights for
- * now, to be tuned by self-play later: victory points first, then pool, then the minions that bring and protect it.
- * The score is the seat's own value minus the mean of the others', so taking pool from a rival counts twice.
+ * How good a position is for one seat (docs/design.md, Bots: the evaluation function of layer 1): a weighted sum of
+ * features of each Methuselah ({@link Feature}), the seat's own value minus the others' (their mean, or the prey
+ * weighted more), so taking pool from a rival counts twice. The weights are a vector, so a tuner can move them
+ * (CMA-ES over the tournament harness); {@link #FIRST} is the first hand-set evaluation, {@link #DEFAULT} the one bots
+ * use.
+ *
+ * @param weights one per {@link Feature}, in its order
  */
-public final class Evaluation {
+public record Evaluation(double[] weights) {
 
-    static final double VP = 25;
-    static final double POOL = 1;
-    static final double READY_MINION = 3;
-    static final double BLOOD_READY = 0.5;
-    static final double TORPOR_MINION = 1;
-    static final double UNCONTROLLED_BLOOD = 0.4;
-    static final double OUSTED = -60;
+    /** What a Methuselah's value is made of. */
+    public enum Feature {
+        /** Victory points (Rulebook p. 37). */
+        VP,
+        /** Pool. */
+        POOL,
+        /** Ready minions. */
+        READY_MINION,
+        /** Blood (or life) on ready minions. */
+        BLOOD_READY,
+        /** Minions in torpor. */
+        TORPOR_MINION,
+        /** Blood on minions in torpor. */
+        BLOOD_TORPOR,
+        /** Blood on vampires in the uncontrolled region. */
+        UNCONTROLLED_BLOOD,
+        /** Ousted: the player's value is this plus the victory points only. */
+        OUSTED,
+        /** Holding the Edge. */
+        EDGE,
+        /** Ready unlocked minions: those that can still act or block this turn. */
+        UNLOCKED,
+        /** Cards on its minions (equipment, master cards) and its cards in play (locations, events). */
+        CARDS_IN_PLAY,
+        /** Cards in hand (short of the hand size while a replacement is delayed). */
+        HAND,
+        /** Uncontrolled vampires with enough blood to come into play (blood at least capacity). */
+        UNCONTROLLED_READY,
+        /**
+         * The predator's threat: the bleed of its ready unlocked minions over this Methuselah's pool, capped at 1 (1:
+         * one turn of bleeds could oust it).
+         */
+        THREAT,
+        /** How close the prey is to being ousted: (10 - its pool) / 10, 0 when it has 10 or more. */
+        PREY_LOW
+    }
 
-    private Evaluation() {
+    /** The first hand-set evaluation: the features it had, the new ones at 0. */
+    public static final Evaluation FIRST = of(25, 1, 3, 0.5, 1, 0.25, 0.4, -60, 0, 0, 0, 0, 0, 0, 0);
+    /**
+     * Fitted to game outcomes ({@link EvaluationFit}: 1500 rule bot games at each of 2 and 4 seats, 271,524 records,
+     * 2026-11-26), except the ousted weight: no record has an ousted Methuselah at 2 seats (the game ends) and at 4 the
+     * fit confounds it with the victory point the predator took, so it is set to 60 pool as in {@link #FIRST}. The fit
+     * puts a victory point at 24 pool, as the first evaluation did by hand.
+     */
+    public static final Evaluation FITTED = of(1.36, 0.0563, 0.225, 0.0390, -0.0689, 0.0374, 0.0164, -60 * 0.0563,
+            0.156, 0.0892, 0.0738, 0.0315, -0.197, -0.304, 1.68);
+    /** The one the search bots use. */
+    public static final Evaluation DEFAULT = FIRST;
+
+    public Evaluation {
+        if (weights.length != Feature.values().length) {
+            throw new IllegalArgumentException("one weight per feature: " + Arrays.toString(Feature.values()));
+        }
+        weights = weights.clone();
+    }
+
+    public static Evaluation of(double... weights) {
+        return new Evaluation(weights);
+    }
+
+    public double weight(Feature f) {
+        return weights[f.ordinal()];
+    }
+
+    /** A copy with one weight changed. */
+    public Evaluation with(Feature f, double w) {
+        double[] out = weights.clone();
+        out[f.ordinal()] = w;
+        return new Evaluation(out);
+    }
+
+    @Override
+    public double[] weights() {
+        return weights.clone();
     }
 
     /** The position for {@code seat}: its value minus the mean value of the others. */
     public static double score(Game g, int seat) {
-        return score(g, seat, 0);
+        return DEFAULT.of(g, seat, 0);
+    }
+
+    /** As {@link #of(Game, int, double)} with the default weights. */
+    public static double score(Game g, int seat, double prey) {
+        return DEFAULT.of(g, seat, prey);
     }
 
     /**
      * The position for {@code seat}: its value minus the others', the prey weighted {@code prey} (0 for none) and the
-     * rest sharing what is left. The prey matters most: its pool is the next victory point (Rulebook p. 37). The
-     * prey is the seat's prey at the start of the game ({@code seat + 1}), so an ousted prey still counts as one, and
-     * the weights stay the same through a rollout. With two seats the prey is the only other, whatever the weight.
+     * rest sharing what is left. The prey is the seat's prey at the start of the game ({@code seat + 1}), so an ousted
+     * prey still counts as one and the weights stay the same through a rollout. With two seats the prey is the only
+     * other, whatever the weight.
      */
-    public static double score(Game g, int seat, double prey) {
+    public double of(Game g, int seat, double prey) {
         List<PlayerState> players = g.players();
         int n = players.size();
         if (n < 2) {
@@ -59,22 +137,86 @@ public final class Evaluation {
     }
 
     /** One Methuselah's value, on its own. */
-    static double value(Game g, PlayerState p) {
-        double vp = (double) p.vp().num() / p.vp().den();
-        if (p.ousted()) {
-            return OUSTED + VP * vp;
-        }
-        double v = VP * vp + POOL * p.pool();
-        for (int m : p.cards(Zone.READY)) {
-            CardInstance c = g.card(m);
-            v += READY_MINION + BLOOD_READY * c.counters();
-        }
-        for (int m : p.cards(Zone.TORPOR)) {
-            v += TORPOR_MINION + 0.25 * g.card(m).counters();
-        }
-        for (int m : p.cards(Zone.UNCONTROLLED)) {
-            v += UNCONTROLLED_BLOOD * g.card(m).counters();
+    double value(Game g, PlayerState p) {
+        double[] f = features(g, p);
+        double v = 0;
+        for (int i = 0; i < f.length; i++) {
+            v += weights[i] * f[i];
         }
         return v;
+    }
+
+    /** A Methuselah's features, in {@link Feature} order; an ousted one has only its victory points and the flag. */
+    static double[] features(Game g, PlayerState p) {
+        double[] f = new double[Feature.values().length];
+        f[Feature.VP.ordinal()] = (double) p.vp().num() / p.vp().den();
+        if (p.ousted()) {
+            f[Feature.OUSTED.ordinal()] = 1;
+            return f;
+        }
+        f[Feature.POOL.ordinal()] = p.pool();
+        for (int m : p.cards(Zone.READY)) {
+            CardInstance c = g.card(m);
+            f[Feature.READY_MINION.ordinal()]++;
+            f[Feature.BLOOD_READY.ordinal()] += c.counters();
+            if (!c.locked()) {
+                f[Feature.UNLOCKED.ordinal()]++;
+            }
+            f[Feature.CARDS_IN_PLAY.ordinal()] += c.attached().size();
+        }
+        for (int m : p.cards(Zone.TORPOR)) {
+            f[Feature.TORPOR_MINION.ordinal()]++;
+            f[Feature.BLOOD_TORPOR.ordinal()] += g.card(m).counters();
+        }
+        for (int m : p.cards(Zone.UNCONTROLLED)) {
+            CardInstance c = g.card(m);
+            f[Feature.UNCONTROLLED_BLOOD.ordinal()] += c.counters();
+            Integer cap = g.registry().get(c.cardId()).traits().capacity();
+            if (cap != null && c.counters() >= cap) {
+                f[Feature.UNCONTROLLED_READY.ordinal()]++;
+            }
+        }
+        f[Feature.CARDS_IN_PLAY.ordinal()] += p.cards(Zone.IN_PLAY).size();
+        f[Feature.HAND.ordinal()] = p.cards(Zone.HAND).size();
+        f[Feature.EDGE.ordinal()] = g.edge() == p.seat() ? 1 : 0;
+        int predator = g.predator(p.seat());
+        if (predator >= 0 && predator != p.seat()) {
+            double bleed = 0;
+            for (int m : g.player(predator).cards(Zone.READY)) {
+                CardInstance c = g.card(m);
+                if (!c.locked()) {
+                    Ir.CardProgram prog = g.registry().get(c.cardId());
+                    Integer b = prog.traits().bleed();
+                    bleed += b == null ? 1 : b;
+                }
+            }
+            f[Feature.THREAT.ordinal()] = Math.min(1, bleed / Math.max(1, p.pool()));
+        }
+        int prey = g.prey(p.seat());
+        if (prey >= 0 && prey != p.seat()) {
+            f[Feature.PREY_LOW.ordinal()] = Math.max(0, 10 - g.player(prey).pool()) / 10.0;
+        }
+        return f;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder b = new StringBuilder("Evaluation[");
+        for (Feature f : Feature.values()) {
+            b.append(f.name().toLowerCase(Locale.ROOT)).append('=')
+                    .append(String.format(Locale.ROOT, "%.3g", weights[f.ordinal()]))
+                    .append(f.ordinal() + 1 < weights.length ? ", " : "]");
+        }
+        return b.toString();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Evaluation e && Arrays.equals(weights, e.weights);
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.hashCode(weights);
     }
 }

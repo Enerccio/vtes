@@ -66,8 +66,11 @@ mvn test -pl vtes-dsl -am                     # the language
 mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
 mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, TorporTest, RulingsTest, NastyInteractionsTest, ReplacementTest, NewDecksTest, KernelPiecesTest, ArikaTurboTest, DeckRulingsTest), full games, and RulingCoverageTest (every ruling of Milestone 1 and the Milestone 2, 3 and 4 decks annotated in rulings-coverage.yaml)
 mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays full precon games (RuleBots, and SearchBot against RuleBot);
-                                              # TournamentTest checks the harness (a measurement by hand: -Dtest=TournamentTest
-                                              # -Dtournament=rules:v1 -Dtournament.games=1000 -Dtournament.players=4)
+                                              # TournamentTest checks the harness (a measurement by hand: -Dtest=TournamentTest#measure
+                                              # -Dtournament=rules:rules.hand -Dtournament.games=1000; 5 seats and a time limit of
+                                              # 12 rounds scored as a tournament round by default, -Dtournament.rounds=0 untimed);
+                                              # EvaluationFitTest fits the evaluation (-Dfit=N), TuneTest tunes by CMA-ES
+                                              # (-Dtest=TuneTest -Dtune=rules|look|turn, -Dtune.players, -Dtune.rounds)
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080 (after mvn install); data in ~/.vtes,
                                               # -Dmarginalia.data=target/dev-data for a throwaway one; the decks and

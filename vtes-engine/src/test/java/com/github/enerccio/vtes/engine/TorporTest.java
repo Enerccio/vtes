@@ -151,4 +151,25 @@ class TorporTest {
         assertEquals(Zone.TORPOR, s.c(trevon).zone());
         assertFalse(offeredAnywhere(s, "Ayelech diablerises"));
     }
+
+    /**
+     * A vampire in torpor "cannot block or play reaction cards" (Rulebook p. 34): Saiz has Dominate but, in torpor, is
+     * offered neither Deflection nor a block; ready, she is offered both.
+     */
+    @Test
+    void noReactionsOrBlocksFromTorpor() {
+        for (boolean inTorpor : new boolean[]{true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob", "Carl"); // Carl: somewhere for Deflection to send the bleed
+            s.ready("Anna", "Tamoszius", 3);
+            if (inTorpor) {
+                s.torpor("Bob", "Saiz", 2);
+            } else {
+                s.ready("Bob", "Saiz", 2);
+            }
+            s.hand("Bob", "Deflection");
+            s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob");
+            assertEquals(!inTorpor, offeredAnywhere(s, "play Deflection"), log(s));
+            assertEquals(!inTorpor, offeredAnywhere(s, "Saiz blocks"), log(s));
+        }
+    }
 }

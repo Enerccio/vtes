@@ -38,9 +38,14 @@ public final class SearchBot implements Agent {
      * @param turn       question kinds played on to the end of the next turn
      * @param action     question kinds asked during an action, played on until the action is over; a kind in both
      *                   uses the turn horizon
-     * @param prey       the prey's weight in the score ({@link Evaluation#score(Game, int, double)}), 0 for the mean
+     * @param prey       the prey's weight in the score ({@link Evaluation#of(Game, int, double)}), 0 for the mean
+     * @param evaluation how positions are scored
      */
-    public record Config(int samples, Set<String> turn, Set<String> action, double prey) {
+    public record Config(int samples, Set<String> turn, Set<String> action, double prey, Evaluation evaluation) {
+
+        public Config(int samples, Set<String> turn, Set<String> action, double prey) {
+            this(samples, turn, action, prey, Evaluation.DEFAULT);
+        }
 
         /** The first search: turn decisions only. */
         public static Config turnOnly(int samples) {
@@ -53,7 +58,11 @@ public final class SearchBot implements Agent {
         }
 
         public Config withPrey(double weight) {
-            return new Config(samples, turn, action, weight);
+            return new Config(samples, turn, action, weight, evaluation);
+        }
+
+        public Config with(Evaluation e) {
+            return new Config(samples, turn, action, prey, e);
         }
     }
 
@@ -100,8 +109,8 @@ public final class SearchBot implements Agent {
                 Game g = v.sample(s);
                 int actionId = g.action() == null ? -1 : g.action().id();
                 g.answer(options.get(i).id());
-                total[i] += turn ? rollout(g, s, v.turnNumber() + 1, v.seat(), config.prey())
-                        : actionRollout(g, s, actionId, v.turnNumber(), v.seat(), config.prey());
+                total[i] += turn ? rollout(g, s, v.turnNumber() + 1, v.seat())
+                        : actionRollout(g, s, actionId, v.turnNumber(), v.seat());
             }
         }
         int best = 0;
@@ -115,18 +124,18 @@ public final class SearchBot implements Agent {
     }
 
     /** Plays the sample on with rule bots to the end of turn {@code lastTurn}, and scores it for {@code seat}. */
-    private static double rollout(Game g, long s, int lastTurn, int seat, double prey) {
+    private double rollout(Game g, long s, int lastTurn, int seat) {
         g.turnLimit(lastTurn);
         Agent[] bots = bots(g, s);
         g.play(x -> bots[x], 20_000);
-        return Evaluation.score(g, seat, prey);
+        return config.evaluation().of(g, seat, config.prey());
     }
 
     /**
      * Plays the sample on with rule bots until the action {@code actionId} is over (no action, another one, or another
      * turn), and scores it for {@code seat}.
      */
-    private static double actionRollout(Game g, long s, int actionId, int turn, int seat, double prey) {
+    private double actionRollout(Game g, long s, int actionId, int turn, int seat) {
         Agent[] bots = bots(g, s);
         for (int i = 0; i < ACTION_ROLLOUT; i++) {
             Question q = g.next();
@@ -136,7 +145,7 @@ public final class SearchBot implements Agent {
             }
             g.answer(bots[q.seat()].choose(g.view(q.seat()), q));
         }
-        return Evaluation.score(g, seat, prey);
+        return config.evaluation().of(g, seat, config.prey());
     }
 
     private static Agent[] bots(Game g, long s) {

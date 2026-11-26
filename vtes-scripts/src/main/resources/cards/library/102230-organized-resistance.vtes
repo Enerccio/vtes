@@ -11,7 +11,9 @@ An Anarch you control gets +1 intercept. Also usable to unlock a locked Anarch y
     either {
       choose a: minion where a.controller == you and a.sect == Anarch { intercept(a, +1) }
     } or {
-      choose a: minion where a.controller == you and a.sect == Anarch and a.locked {
+      // only a ready minion attempts to block (Rulebook p. 25): a vampire in torpor is locked, but "cannot block"
+      // (p. 34)
+      choose a: minion where a.controller == you and a.sect == Anarch and a.locked and a.ready {
         unlock(a)
         together {
           attempt_block(a)

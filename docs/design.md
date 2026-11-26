@@ -291,6 +291,13 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - An ability action is offered only if a target exists that the actor's actions may target: Restricted Vitae's
     special hunt with only a younger vampire under another Methuselah's Secure Haven was offered with no target to
     choose (found by the tournament harness; action cards were already checked that way).
+  - A vampire in torpor "cannot block or play reaction cards" (Rulebook p. 34; only ready minions do either, p. 25),
+    unless a card says it may (Abandoning the Flesh, not scripted). The reactions were already offered only to ready
+    minions (`TorporTest.noReactionsOrBlocksFromTorpor`), but a card's own block declaration was not checked:
+    `attempt_block` now does nothing for a minion that isn't ready, and Organized Resistance unlocks only a ready
+    Anarch. It had picked a locked one in torpor, whose combat ended as it began. Its "usable by a locked baron" (tag `usable_locked`) was not
+    read either, so a locked baron was never offered it; now a locked ready minion may play a reaction with that tag. A trigger of a combat that is already over
+    (Nephandus's optional press "each combat") then grants nothing (also found by the harness).
   - Scripts: Archon Investigation targets the bleeding vampire (Secure Haven: +1 pool, LSJ 20010817), Liquidation needs 7
     library cards (LSJ 20070901), Constant Revolution takes no more cards than the hand holds (LSJ 20090618), Ashur
     Tablets moves the chosen card to hand (its `choose` had no body, so it did nothing) and shows it (LSJ 20081129).
@@ -666,6 +673,38 @@ It is cheap: 1000 two-seat games take about 10 s. Measured against the rule bot 
   victory point) changed nothing measurable at 4 seats (0.5 to 0.9: 28% each), so the score stays the mean of the others.
 - So the evaluation, not the horizon, is what limits the search now, at 4 seats above all. The app seats it as the
   "Lookahead bot" (4 samples).
+
+**Built: the evaluation as a weights vector, fitted and tuned** (`Evaluation`, `EvaluationFit`, `TuneTest`).
+- **Features** (`Evaluation.Feature`, 15): victory points, pool, ready minions and their blood, minions in torpor and
+  their blood, blood in the uncontrolled region and vampires there ready to come in, ousted, the Edge, unlocked minions,
+  cards in play, hand, the predator's threat (its unlocked ready bleed over the pool, capped at 1) and how close the
+  prey is to being ousted. The score is the seat's value minus the others' (their mean, or the prey weighted more).
+  `Evaluation.FIRST` is the first hand-set one (the new features at 0) and stays the default.
+- **Fitted** (`EvaluationFit`): a logistic regression of each seat's features minus the others', recorded at the start
+  of every turn of rule bot games, on how its game ended (`Evaluation.FITTED`: 1500 games at each of 2 and 4 seats). It
+  puts a victory point at 24 pool, as the hand-set one did; the ousted weight can't be fitted (no record after an oust
+  at 2 seats), so it is set by hand. Searching with it was neutral.
+- **Tuned by CMA-ES** (`CMAESOptimizer`, Commons Math, test scope): `TuneTest` moves the evaluation's weights
+  (`-Dtune=look|turn`) or the rule bot's numbers (`-Dtune=rules`) to maximise the score over the harness against the
+  untuned bot.
+- **At 5 seats** (2026-11-26; `TournamentTest` and the tuner now default to 5 seats, the table that is played; these
+  untimed games ran to 30 rounds, since 80 turns had left most search games unfinished). The search does not carry over from 2 seats:
+  the turn search scores 18.5% against the rule bot (300 games, equal 20%), the lookahead 22.7% (500 games), and with
+  search bots in every seat games stall (60% reached 80 turns). The rule bot's numbers are the lever: they are cheap to
+  tune (500 five-seat games in about 16 s) and the search's rollouts use them. All of its scores are now `Params` (the
+  block thresholds for bleeds, political and torpor actions, master cards, modifiers, crypt draws), and CMA-ES over
+  them at 5 seats (150 evaluations of 500 games) gave `RuleBot.Params.DEFAULT`: against the earlier hand-tuned numbers
+  (`Params.HAND`) **22.8% at 5 seats and 29.8% at 4** on seeds the tuner never saw (1000 games each; equal 20% and 25%).
+- **Timed games, scored as a tournament round** (`Tournament.Scoring.TOURNAMENT`, `-Dtournament.rounds=N`,
+  `-Dtune.rounds=N`). Tournament rounds have a time limit of at least two hours (VEKN Tournament Rules 3.1.1); at the
+  limit each Methuselah still in the game gets 1/2 victory point (3.7.2), and a game win needs at least 2 victory points
+  and more than anyone else (3.7.1). The rulebook knows no time limit: its winner is the most victory points, even 1
+  (p. 37). The harness has no clock, so the turn limit, in rounds, stands for the time limit, and the game stops at the
+  end of a turn rather than after the current action or phase (3.1.1). With the tuned rule bots at 5 seats, a limit of
+  6 rounds leaves 9% of games won by anyone, 8 rounds 50%, 10 rounds 80%, 12 rounds 88% (1000 games each); the tuned
+  numbers keep their edge under it (10 rounds: 18.9% against an equal 16.0%). A two-hour game reaches about 12 rounds at
+  the user's table, so measurements and tuning now default to a limit of 12 rounds scored as a tournament round
+  (`tournament.rounds=0` / `tune.rounds=0` for the untimed rulebook game to 30 rounds).
 
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.
@@ -1559,7 +1598,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   `extra_replacement_draw`), global rewrites (`sect_rewrite`, `capacity_cap`), and the Gehenna events' release points
   (`diablerie`, `successful_hunt`, `leaves_torpor`, `leaves_play`, the last also for "Do not replace as long as this card
   is in play"). Two cards' wording is marked by tags the kernel will read: Illegalism's "more than one Discipline can be used"
-  (`combine_modes`), Organized Resistance's "usable by a locked baron" (`usable_locked`: locked or not). Milestone 4
+  (`combine_modes`), Organized Resistance's "usable by a locked baron" (`usable_locked`: locked or not; read since
+  the tournament harness work, `DeckRulingsTest.organizedResistanceByALockedBaron`). Milestone 4
   (Arika Turbo) came after (below). `Deck.parse(name, lines, registry)` reads VDB text exports as well as the precon
   lists, resolving the CSV names against the scripts (a crypt name by its group and "(ADV)" when several scripts share it)
   and naming the cards it can't resolve, so the app offers the three decks and `BotGamesTest.theNewDecksPlay` plays them

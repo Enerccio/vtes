@@ -847,6 +847,26 @@ class DeckRulingsTest {
     }
 
     /**
+     * Organized Resistance is "usable by a locked baron": a locked Bituin plays it, unlocking Leumeah to block with
+     * +1 intercept even if not needed; an unlocked baron could too (tag usable_locked).
+     */
+    @Test
+    void organizedResistanceByALockedBaron() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int bituin = s.ready("Bob", "Bituin", 3);
+        int leumeah = s.ready("Bob", "Leumeah", 3);
+        s.g.lock(bituin);
+        s.g.lock(leumeah);
+        s.hand("Bob", "Organized Resistance");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: play Organized Resistance with Bituin",
+                "Bob: unlock, attempt_block and intercept", "Bob: Leumeah");
+        assertTrue(s.g.log().contains("Leumeah attempts to block"), log(s));
+        assertTrue(s.g.log().contains("Tamoszius is blocked by Leumeah"), log(s));
+        assertEquals(30, s.pool("Bob"), "no bleed");
+    }
+
+    /**
      * Restricted Vitae's special hunt is not offered when the only younger vampire is another Methuselah's under Secure
      * Haven: its actions can't target it (LSJ 20031010). Found by the tournament harness, where the engine offered the
      * hunt and then had no target for it.
@@ -862,6 +882,30 @@ class DeckRulingsTest {
         s.turn("Anna", Phase.MINION).run();
         assertFalse(s.labels().stream().anyMatch(l -> l.contains("Restricted Vitae")), s.labels().toString());
         assertTrue(s.labels().contains("Lauren hunts"), "the basic hunt: " + s.labels());
+    }
+
+    /**
+     * Organized Resistance's "unlock a locked Anarch you control; that Anarch attempts to block" can't pick an Anarch
+     * in torpor: it is locked, but a vampire in torpor "cannot block or play reaction cards" (Rulebook p. 34; only
+     * ready minions block, p. 25). Found by the tournament harness: the combat began and ended at once, and Nephandus's
+     * optional press for it had no combat left.
+     */
+    @Test
+    void organizedResistanceNotFromTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Bituin", 3);
+        int casey = s.torpor("Bob", "Casey Snyder", 1);
+        s.g.lock(casey);
+        s.hand("Bob", "Organized Resistance");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: play Organized Resistance with Bituin",
+                "Bob: unlock, attempt_block and intercept");
+        // the second use finds no Anarch to unlock (Casey Snyder is the only locked one, in torpor), so does nothing
+        assertFalse(s.labels().contains("Casey Snyder"), s.labels().toString());
+        s.run();
+        assertFalse(s.g.log().contains("Casey Snyder attempts to block"), log(s));
+        assertTrue(s.c(casey).locked(), log(s));
+        assertEquals(Zone.TORPOR, s.c(casey).zone());
     }
 
     /**
