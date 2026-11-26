@@ -33,6 +33,8 @@ public final class ActionState {
     java.util.List<Integer> passed = java.util.List.of();
     /** A card declared a block attempt ({@code attempt_block}: Second Tradition); the action goes to state B. */
     boolean blockDeclared;
+    /** An effect made the current block attempt fail (block_fails: Call of the Hungry Dead, The Kiss of Ra). */
+    boolean blockFailed;
     /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
     Set<String> played = new HashSet<>();
 
@@ -57,6 +59,7 @@ public final class ActionState {
         a.woken = new HashSet<>(woken);
         a.passed = passed;
         a.blockDeclared = blockDeclared;
+        a.blockFailed = blockFailed;
         a.played = new HashSet<>(played);
         return a;
     }

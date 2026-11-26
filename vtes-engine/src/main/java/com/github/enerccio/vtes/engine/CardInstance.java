@@ -31,6 +31,17 @@ public final class CardInstance {
     /** The mode it was played in, and its play's bindings (targets): its statics read them (Toreador Grand Ball). */
     int mode;
     java.util.Map<String, Object> bindings = java.util.Map.of();
+    /** In a hand, face up for everyone (a card drawn from the prey's library through Agaitas). */
+    boolean faceUp;
+    /** The turn an ally was recruited: it cannot act that turn (Rulebook p. 22). */
+    int recruitedTurn = -1;
+    /** A sect set by an effect (Anarch Convert), null for the printed one. */
+    String sect;
+    /** The turn number this vampire last hunted in its controller's minion phase (Thirst). */
+    int huntedTurn = -1;
+    /** The turn number this vampire last committed diablerie; and whether it did since the last Gehenna event. */
+    int diablerieTurn = -1;
+    boolean diablerieSinceGehenna;
 
     CardInstance(int iid, int cardId, int owner, Zone zone, int zoneSeat) {
         this.iid = iid;
@@ -52,6 +63,12 @@ public final class CardInstance {
         c.attached = new ArrayList<>(attached);
         c.mode = mode;
         c.bindings = bindings;
+        c.faceUp = faceUp;
+        c.recruitedTurn = recruitedTurn;
+        c.sect = sect;
+        c.huntedTurn = huntedTurn;
+        c.diablerieTurn = diablerieTurn;
+        c.diablerieSinceGehenna = diablerieSinceGehenna;
         return c;
     }
 
@@ -81,6 +98,10 @@ public final class CardInstance {
 
     public int host() {
         return host;
+    }
+
+    public boolean faceUp() {
+        return faceUp;
     }
 
     public List<Integer> attached() {

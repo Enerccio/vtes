@@ -1,0 +1,43 @@
+package com.github.enerccio.vtes.engine;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The hand rule (Rulebook p. 16): "Whenever an effect changes your hand size or adds or removes cards from your hand,
+ * immediately discard down to or draw up to match your hand size", less the replacements still owed. Draws up at once;
+ * discarding down is the Methuselah's choice of cards, not replaced. Learjet's "discard afterward" is this discard.
+ */
+final class HandTask extends Task {
+
+    private final int seat;
+
+    HandTask(int seat) {
+        this.seat = seat;
+    }
+
+    @Override
+    protected Step step(Game g) {
+        PlayerState p = g.player(seat);
+        List<Integer> hand = p.zone(Zone.HAND);
+        int want = Math.max(0, g.handWanted(seat));
+        while (!p.ousted && hand.size() < want && !p.zone(Zone.LIBRARY).isEmpty()) {
+            g.draw(seat);
+        }
+        if (p.ousted || hand.size() <= want) {
+            return DONE;
+        }
+        List<Question.Option> options = new ArrayList<>();
+        for (int c : hand) {
+            options.add(Question.Option.of("discard:" + c, "discard " + g.name(c)));
+        }
+        return ask(new Question(seat, "hand.discard", "Discard down to your hand size (" + want + ")", options, false));
+    }
+
+    @Override
+    protected void answer(Game g, Question q, Question.Option chosen) {
+        int c = Integer.parseInt(chosen.id().split(":")[1]);
+        g.log(g.seatName(seat) + " discards " + g.name(c) + " down to hand size");
+        g.move(c, Zone.ASH_HEAP, g.card(c).owner);
+    }
+}

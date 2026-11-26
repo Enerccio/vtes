@@ -19,6 +19,14 @@ public final class PlayerState {
     int transfers;
     /** Unlock phases this Methuselah has had: "between their unlock phases" limits and "next unlock phase" effects. */
     int unlocks;
+    /** Cards whose effects this Methuselah ignores for the rest of the game (Recalled to the Founder): card iids. */
+    List<Integer> exempt = List.of();
+    /** An out-of-turn master card played since this Methuselah's last turn (Rulebook p. 9): one at most. */
+    boolean outOfTurnPlayed;
+    /** Master phase actions this Methuselah loses in their next master phase (out-of-turn masters, p. 9). */
+    int masterDebt;
+    /** The turn number of this Methuselah's last turn, -1 before their first. */
+    int lastTurn = -1;
     final EnumMap<Zone, ArrayList<Integer>> zones = new EnumMap<>(Zone.class);
 
     PlayerState(int seat, String name) {
@@ -38,6 +46,10 @@ public final class PlayerState {
         p.ousted = ousted;
         p.transfers = transfers;
         p.unlocks = unlocks;
+        p.exempt = exempt;
+        p.outOfTurnPlayed = outOfTurnPlayed;
+        p.masterDebt = masterDebt;
+        p.lastTurn = lastTurn;
         for (Map.Entry<Zone, ArrayList<Integer>> e : zones.entrySet()) {
             p.zones.put(e.getKey(), new ArrayList<>(e.getValue()));
         }

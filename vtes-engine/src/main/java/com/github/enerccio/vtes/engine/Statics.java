@@ -15,16 +15,74 @@ import java.util.Map;
 final class Statics {
 
     /** One static contribution, already evaluated. */
-    record Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by) {
+    record Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by,
+                  int source) {
+        Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by) {
+            this(primitive, minion, amount, cardName, player, target, except, by, -1);
+        }
+
         Effect(String primitive, int minion, int amount, String cardName, int player, int target) {
-            this(primitive, minion, amount, cardName, player, target, null, null);
+            this(primitive, minion, amount, cardName, player, target, null, null, -1);
+        }
+
+        Effect from(int card) {
+            return new Effect(primitive, minion, amount, cardName, player, target, except, by, card);
         }
     }
+
+    /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
+    static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block",
+            "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
+            "sect_rewrite", "replacement_source", "extra_replacement_draw", "kind_cost", "no_more", "no_blood_hunt",
+            "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost");
 
     private Statics() {
     }
 
+    static void check(Ir.Effect e) {
+        switch (e) {
+            case null -> {
+            }
+            case Ir.Seq s -> s.steps().forEach(Statics::check);
+            case Ir.Together t -> t.parts().forEach(Statics::check);
+            case Ir.ForEach f -> {
+                Prims.checkExpr(f.zone());
+                Prims.checkExpr(f.where());
+                check(f.body());
+            }
+            case Ir.If i -> {
+                Prims.checkExpr(i.condition());
+                check(i.then());
+                check(i.otherwise());
+            }
+            case Ir.Invoke inv -> {
+                if (!APPLIED.contains(inv.primitive().name())) {
+                    throw new Unsupported("static " + inv.primitive().name());
+                }
+                inv.args().forEach(Prims::checkExpr);
+            }
+            default -> throw new Unsupported("static " + e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Every static contribution now. A static's own conditions and amounts are read without statics ("for each vampire
+     * with capacity above this card's counters" under Wormwood's cap): the layer below, as for linked attributes
+     * (ENGINE-CONV-004), so statics never read each other and never loop.
+     */
     static List<Effect> all(Game g) {
+        if (g.readingStatics) {
+            return List.of();
+        }
+        g.readingStatics = true;
+        try {
+            return collectAll(g);
+        } finally {
+            g.readingStatics = false;
+        }
+    }
+
+    private static List<Effect> collectAll(Game g) {
         List<Effect> out = new ArrayList<>();
         for (PlayerState p : g.players) {
             for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
@@ -39,7 +97,7 @@ final class Statics {
         // lasting effects hold modifiers too, with the bindings they were made with
         for (Game.LastingEffect l : g.lastingAlive()) {
             try {
-                walk(g, l.body(), l.env(), out);
+                walk(g, l.body(), l.env(), out, l.source());
             } catch (Unsupported e) {
                 // not applied yet
             }
@@ -71,22 +129,75 @@ final class Statics {
                 if (s.during() != null || s.condition() != null && !Eval.bool(g, s.condition(), env)) {
                     continue;
                 }
-                walk(g, s.body(), env, out);
+                walk(g, s.body(), env, out, iid);
             } catch (Unsupported e) {
                 // not applied yet
             }
         }
     }
 
-    private static void walk(Game g, Ir.Effect e, Map<String, Object> env, List<Effect> out) {
+    private static void walk(Game g, Ir.Effect e, Map<String, Object> env, List<Effect> out, int source) {
         switch (e) {
-            case Ir.Seq s -> s.steps().forEach(x -> walk(g, x, env, out));
-            case Ir.Together t -> t.parts().forEach(x -> walk(g, x, env, out));
+            case Ir.Seq s -> s.steps().forEach(x -> walk(g, x, env, out, source));
+            case Ir.Together t -> t.parts().forEach(x -> walk(g, x, env, out, source));
+            case Ir.If i -> walk(g, Eval.bool(g, i.condition(), env) ? i.then() : i.otherwise(), env, out, source);
+            case Ir.ForEach f -> {
+                // "for each vampire with capacity above X": the matches now, each with the modifier
+                Map<String, Object> e2 = new HashMap<>(env);
+                for (Object o : Choices.candidates(g, f.name(), f.type(), f.zone(), f.where(), env)) {
+                    e2.put(f.name(), o);
+                    walk(g, f.body(), Map.copyOf(e2), out, source);
+                }
+            }
             case Ir.Invoke inv -> {
+                int before = out.size();
+                invoke(g, inv, env, out);
+                for (int i = before; i < out.size(); i++) {
+                    out.set(i, out.get(i).from(source));
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static void invoke(Game g, Ir.Invoke inv, Map<String, Object> env, List<Effect> out) {
+        {
+            {
                 List<Ir.Expr> a = inv.args();
                 switch (inv.primitive().name()) {
-                    case "stealth", "intercept", "bleed" -> out.add(new Effect(inv.primitive().name(),
+                    case "stealth", "bleed" -> out.add(new Effect(inv.primitive().name(),
                             a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    // against: only against acting minions of that kind (Carlton Van Wyk: vampires)
+                    case "intercept" -> out.add(new Effect("intercept", a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
+                    case "hand_size" -> out.add(new Effect("hand_size", -1, Prims.intArg(g, a.get(1), env), null,
+                            Prims.seatArg(g, a.get(0), env), -1));
+                    case "capacity_cap" -> out.add(new Effect("capacity_cap", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
+                    case "sect_rewrite" -> out.add(new Effect("sect_rewrite", -1, 0, (String) Eval.expr(g, a.get(0), env),
+                            -1, -1, (String) Eval.expr(g, a.get(1), env), null));
+                    case "replacement_source" -> out.add(new Effect("replacement_source", -1,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? 1 : 0, null,
+                            Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
+                    case "extra_replacement_draw", "sterile", "must_hunt", "cannot_hunt", "untargetable", "damage_reduction",
+                         "delayed_discipline_replacement" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null && inv.primitive().name().equals("damage_reduction")
+                            ? Prims.intArg(g, a.get(1), env) : 0, null, -1, -1));
+                    case "discipline_card_cost" -> out.add(new Effect("discipline_card_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "superior_only" : null));
+                    case "action_cost" -> out.add(new Effect("action_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "rescue_cost" -> out.add(new Effect("rescue_cost", -1, Prims.intArg(g, a.get(0), env), null, -1, -1,
+                            null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "older_only" : null));
+                    case "no_more" -> out.add(new Effect("no_more", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
+                    case "no_blood_hunt" -> out.add(new Effect("no_blood_hunt", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
+                            null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "younger_victim_only" : null));
+                    case "kind_cost" -> out.add(new Effect("kind_cost", Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(2), env),
+                            (String) Eval.expr(g, a.get(1), env), -1, -1));
+                    case "targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "cannot_block", "does_not_unlock" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "title" -> out.add(new Effect("title", Prims.cardArg(g, a.get(0), env), 0,
@@ -94,6 +205,8 @@ final class Statics {
                     case "cannot_be_blocked" -> out.add(new Effect("cannot_be_blocked", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1, a.get(1) == null ? null : (String) Eval.expr(g, a.get(1), env),
                             a.get(2) == null ? null : (String) Eval.expr(g, a.get(2), env)));
+                    case "player_cannot_repeat_action" -> out.add(new Effect("player_cannot_repeat_action", -1, 0,
+                            ((Eval.ActionKey) Eval.expr(g, a.get(1), env)).key(), Prims.seatArg(g, a.get(0), env), -1));
                     case "cannot_repeat_action" -> out.add(new Effect("cannot_repeat_action", Prims.cardArg(g, a.get(0), env),
                             0, ((Eval.ActionKey) Eval.expr(g, a.get(1), env)).key(), -1, -1));
                     case "cost_change" -> out.add(new Effect("cost_change", -1, Prims.intArg(g, a.get(1), env),
@@ -104,8 +217,6 @@ final class Statics {
                     }
                 }
             }
-            default -> {
-            }
         }
     }
 
@@ -113,11 +224,25 @@ final class Statics {
         String name = stat.name().toLowerCase(java.util.Locale.ROOT);
         int total = 0;
         for (Effect e : all(g)) {
+            if (e.by() != null && name.equals("intercept")
+                    && (g.action == null || e.by().equals("vampires") != g.isVampire(g.action.acting))) {
+                continue; // intercept against vampires only
+            }
             if (e.primitive().equals(name) && e.minion() == minion) {
                 total += e.amount();
             }
         }
         return total;
+    }
+
+    /** Whether a static of that primitive applies to the minion (sterile, must_hunt, cannot_hunt, untargetable...). */
+    static boolean has(Game g, String primitive, int minion) {
+        return all(g).stream().anyMatch(e -> e.primitive().equals(primitive) && e.minion() == minion);
+    }
+
+    /** The statics of that primitive. */
+    static List<Effect> of(Game g, String primitive) {
+        return all(g).stream().filter(e -> e.primitive().equals(primitive)).toList();
     }
 
     static boolean cannotBlock(Game g, int minion) {
@@ -131,6 +256,8 @@ final class Statics {
     /** A lasting "cannot perform the same action again" on the minion (Change of Target). */
     static boolean cannotRepeat(Game g, int minion, String key) {
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_repeat_action") && e.minion() == minion
+                && e.cardName().equals(key)
+                || e.primitive().equals("player_cannot_repeat_action") && e.player() == g.controller(minion)
                 && e.cardName().equals(key));
     }
 

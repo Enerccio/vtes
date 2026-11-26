@@ -63,22 +63,80 @@ public final class Game {
 
     /** Replacements waiting ("do not replace until"): {@code seat} draws when {@code timing} of {@code whose} comes. */
     ArrayList<Delayed> delayed = new ArrayList<>();
-
-    record Delayed(int seat, String timing, int whose) {
-    }
+    /** Names of the events played this game: each event only once per game, across all players (Rulebook p. 13). */
+    List<String> eventsPlayed = List.of();
+    /** Actions announced in the current minion phase (Channel 10: "not usable during the first action"). */
+    int actionsThisPhase;
+    /** Set by {@code instead()} in a "would" trigger: the event it caught does not happen (Visit from the Capuchin). */
+    boolean insteadDone;
+    /** Master phase actions gained during the current master phase (The Parthenon). */
+    int extraMasterActions;
 
     /**
-     * Draws the replacements released by the start of {@code whose}'s {@code timing}: before any other effect of that
-     * moment (docs/design.md, Replacement obligations).
+     * A replacement waiting ("do not replace until X"): {@code seat} draws when {@code timing} comes: of Methuselah
+     * {@code whose} for a phase, of card {@code card} for leaves_play, any for diablerie, successful_hunt and
+     * leaves_torpor. {@code minion} played the card as the acting minion (Learjet's extra draw comes with the delayed
+     * replacement, PIB 20110718), else -1.
      */
-    void release(String timing, int whose) {
+    record Delayed(int seat, String timing, int whose, int card, int minion) {
+        boolean releasedBy(String t, int w, int subject) {
+            if (!timing.equals(t)) {
+                return false;
+            }
+            return switch (t) {
+                case "leaves_play" -> card == subject;
+                case "diablerie", "successful_hunt", "leaves_torpor" -> true;
+                default -> whose == w;
+            };
+        }
+    }
+
+    /** A trigger of a card in play, due to run: its body with the bindings of the event (catalog: on). */
+    record Firing(int card, Ir.Effect body, Map<String, Object> env, int seat) {
+    }
+
+    /** Triggers raised by events, run at the next step boundary (before the task under them goes on). */
+    ArrayList<Firing> queued = new ArrayList<>();
+    /** Delayed replacements released, drawn at the next step boundary, before any other effect (LSJ 20100527). */
+    ArrayList<Delayed> released = new ArrayList<>();
+    /** The hand rule of p. 16 (draw up or discard down) is applied: on for a dealt game, off on a scenario table. */
+    boolean handRule;
+    /** A hand or a hand size may have changed since the hand rule was last checked. */
+    boolean handsDirty;
+    /** Statics are being read: values read meanwhile see none (Statics.all). Never set between steps. */
+    boolean readingStatics;
+
+    /**
+     * An event happened: the triggers of cards in play on {@code timing} are queued, with {@code bound} (and
+     * {@code turn_player}, for a phase: {@code whose}), and the delayed replacements it releases are drawn first.
+     * {@code subject} is the card the event is about (enters_play, leaves_play), else -1.
+     */
+    /** The card whose "as it enters play" abilities are being offered (Abilities.Window.ENTERS), else -1. */
+    int entering = -1;
+    /** Cards that entered play and have "as it enters play" abilities to offer, at the next step boundary. */
+    ArrayList<Integer> entered = new ArrayList<>();
+
+    void raise(String timing, int whose, int subject, Map<String, Object> bound) {
+        if (timing.equals("enters_play") && subject >= 0 && hasEntersAbility(subject)) {
+            entered.add(subject);
+        }
         for (Delayed d : List.copyOf(delayed)) {
-            if (d.timing().equals(timing) && d.whose() == whose) {
+            if (d.releasedBy(timing, whose, subject)) {
                 delayed.remove(d);
-                draw(d.seat());
-                log(seatName(d.seat()) + " replaces a card");
+                released.add(d);
             }
         }
+        queued.addAll(Triggers.matching(this, timing, whose, subject, bound));
+    }
+
+    private boolean hasEntersAbility(int iid) {
+        Ir.CardProgram p = registry.find(card(iid).cardId).orElse(null);
+        return p != null && p.modes().stream().anyMatch(m -> m.abilities().stream()
+                .anyMatch(a -> a.play().when() != null && a.play().when().timing().name().equals("enters_play")));
+    }
+
+    void release(String timing, int whose) {
+        raise(timing, whose, -1, Map.of());
     }
 
     /** A delayed trigger: when {@code timing} happens during action {@code action}, run {@code body} if the condition holds. */
@@ -172,6 +230,7 @@ public final class Game {
                 g.drawCrypt(s);
             }
         }
+        g.handRule = true;
         g.beginTurn(0, Phase.UNLOCK);
         return g;
     }
@@ -215,6 +274,16 @@ public final class Game {
         g.nextCombatId = nextCombatId;
         g.triggers = new ArrayList<>(triggers);
         g.delayed = new ArrayList<>(delayed);
+        g.queued = new ArrayList<>(queued);
+        g.entered = new ArrayList<>(entered);
+        g.entering = entering;
+        g.released = new ArrayList<>(released);
+        g.handRule = handRule;
+        g.handsDirty = handsDirty;
+        g.eventsPlayed = eventsPlayed;
+        g.actionsThisPhase = actionsThisPhase;
+        g.insteadDone = insteadDone;
+        g.extraMasterActions = extraMasterActions;
         g.lasting = new ArrayList<>(lasting);
         g.nextLastingId = nextLastingId;
         for (int[] m : pendingManeuvers) {
@@ -286,6 +355,9 @@ public final class Game {
             return pending;
         }
         while (!over && !stack.isEmpty()) {
+            if (drain()) {
+                continue;
+            }
             Task t = stack.peek();
             Task.Step s = t.step(this);
             if (over) {
@@ -313,6 +385,51 @@ public final class Game {
             stack.clear();
         }
         return null;
+    }
+
+    /**
+     * At a step boundary: released replacements are drawn first, then queued triggers run (pushed in reverse, so in
+     * the order raised), then the hand rule (p. 16) at a quiet point, never while a card or an effect is resolving.
+     */
+    private boolean drain() {
+        Task top = stack.peek();
+        if (top instanceof EffectTask || top instanceof PlayTask || top instanceof ReplaceTask || top instanceof AbilityTask) {
+            return false; // a card or an effect is resolving: its events wait until it is done
+        }
+        if (!entered.isEmpty()) {
+            int iid = entered.removeFirst();
+            if (inPlay(card(iid).zone)) {
+                push(new EntersPlay(iid));
+            }
+            return true;
+        }
+        if (!queued.isEmpty() || !released.isEmpty()) {
+            List<Firing> due = List.copyOf(queued);
+            queued.clear();
+            for (int i = due.size() - 1; i >= 0; i--) {
+                Firing f = due.get(i);
+                push(new EffectTask(f.body(), f.env(), f.seat(), f.card()));
+            }
+            List<Delayed> draws = List.copyOf(released);
+            released.clear();
+            for (int i = draws.size() - 1; i >= 0; i--) {
+                Delayed d = draws.get(i);
+                if (!players.get(d.seat()).ousted) {
+                    push(new ReplaceTask(d.seat(), -1, d.minion(), false));
+                }
+            }
+            return true;
+        }
+        if (handRule && handsDirty && !(top instanceof HandTask)) {
+            handsDirty = false;
+            for (PlayerState p : players) {
+                if (!p.ousted && p.zone(Zone.HAND).size() != handWanted(p.seat)) {
+                    push(new HandTask(p.seat));
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public void answer(String optionId) {
@@ -480,9 +597,95 @@ public final class Game {
         return isVampire(iid) || isAlly(iid);
     }
 
+    /**
+     * Capacity: printed, capped by a capacity cap in play (Wormwood: "including effects that have changed it",
+     * LSJ 20051205; minimum 1). Only vampires in play and in an uncontrolled region are capped.
+     */
     int capacity(int iid) {
         Integer c = program(iid).traits().capacity();
-        return c == null ? 0 : c;
+        int cap = c == null ? 0 : c;
+        if (isVampire(iid)) {
+            for (Statics.Effect e : Statics.all(this)) {
+                if (e.primitive().equals("capacity_cap")) {
+                    cap = Math.min(cap, Math.max(1, e.amount()));
+                }
+            }
+        }
+        return cap;
+    }
+
+    /** The sect: one set by an effect, else printed, then global rewrites (Fall of the Camarilla). */
+    String sect(int iid) {
+        CardInstance c = card(iid);
+        String s = c.sect != null ? c.sect : java.util.Objects.requireNonNullElse(program(iid).traits().sect(), "");
+        for (Statics.Effect e : Statics.all(this)) {
+            if (e.primitive().equals("sect_rewrite") && e.cardName().equals(s)) {
+                s = e.except();
+            }
+        }
+        return s;
+    }
+
+    /** Unique: crypt cards (unless "Non-unique"), library cards tagged unique (Rulebook p. 17). */
+    boolean unique(int iid) {
+        Ir.CardProgram p = program(iid);
+        if (p.traits().crypt()) {
+            return !p.traits().text().contains("Non-unique");
+        }
+        return p.tags().contains("unique");
+    }
+
+    /** Hand size: 7 plus modifiers of cards in play (Rulebook p. 16). */
+    int handSize(int seat) {
+        int n = 7;
+        for (Statics.Effect e : Statics.all(this)) {
+            if (e.primitive().equals("hand_size") && e.player() == seat) {
+                n += e.amount();
+            }
+        }
+        return Math.max(0, n);
+    }
+
+    /**
+     * Cards the Methuselah is owed but not yet drawn: delayed replacements (Rulebook p. 16: "cards that are replaced
+     * later reduce your hand size").
+     */
+    int owed(int seat) {
+        int n = 0;
+        for (Delayed d : delayed) {
+            if (d.seat() == seat) {
+                n++;
+            }
+        }
+        for (Delayed d : released) {
+            if (d.seat() == seat) {
+                n++;
+            }
+        }
+        for (Task t : stack) {
+            if (t instanceof ReplaceTask r && r.owes(seat)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Gehenna events in play (the events' requirements, Wormwood's counters). */
+    int gehennaEvents() {
+        int n = 0;
+        for (PlayerState p : players) {
+            for (int iid : p.zone(Zone.IN_PLAY)) {
+                if (program(iid).tags().contains("gehenna")) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    /** How many cards the hand should hold now (p. 16): the hand size, less the replacements still owed. */
+    int handWanted(int seat) {
+        return handSize(seat) - owed(seat);
     }
 
     /** Has the discipline at that level ([aus]: any level, [AUS]: superior). */
@@ -556,7 +759,7 @@ public final class Game {
         // hunt, equip, political and leave torpor actions have +1 stealth by default (Rulebook pp. 21-23); rescue and
         // diablerise +1 when the vampire in torpor is the acting Methuselah's own (undirected), 0 otherwise (p. 23)
         int base = action != null && action.acting == minion
-                && (List.of("hunt", "equip", "political", "leave_torpor").contains(action.kind)
+                && (List.of("hunt", "equip", "political", "leave_torpor", "recruit").contains(action.kind)
                 || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
         return base + sum(Modifier.Stat.STEALTH, minion) + Statics.sum(this, Modifier.Stat.STEALTH, minion);
     }
@@ -613,24 +816,56 @@ public final class Game {
     /** Moves a card to the bottom (end) of a zone in a Methuselah's area. */
     void move(int iid, Zone to, int seat) {
         CardInstance c = card(iid);
-        detach(c);
         if (to == Zone.ON_CARD) {
             throw new IllegalArgumentException("use putOn");
         }
+        boolean wasInPlay = inPlay(c.zone);
+        Zone from = c.zone;
+        detach(c);
         if (!to.controlled() && to != Zone.IN_PLAY) {
             c.locked = false;
+        }
+        if (to != Zone.HAND) {
+            c.faceUp = false;
         }
         c.zone = to;
         c.zoneSeat = seat;
         players.get(seat).zone(to).add(iid);
+        handsDirty = true;
+        events(iid, from, wasInPlay);
+    }
+
+    static boolean inPlay(Zone z) {
+        return z == Zone.READY || z == Zone.TORPOR || z == Zone.IN_PLAY || z == Zone.ON_CARD;
+    }
+
+    /** The events of a card changing zone: entering or leaving play, going to or leaving torpor. */
+    private void events(int iid, Zone from, boolean wasInPlay) {
+        CardInstance c = card(iid);
+        boolean now = inPlay(c.zone);
+        if (now && !wasInPlay) {
+            raise("enters_play", -1, iid, Map.of());
+        } else if (!now && wasInPlay) {
+            raise("leaves_play", -1, iid, Map.of());
+        }
+        if (c.zone == Zone.TORPOR && from != Zone.TORPOR && isVampire(iid)) {
+            raise("goes_to_torpor", -1, iid, Map.of("vampire", new Eval.CardRef(iid)));
+        } else if (from == Zone.TORPOR && c.zone == Zone.READY) {
+            raise("leaves_torpor", -1, iid, Map.of("vampire", new Eval.CardRef(iid)));
+        }
     }
 
     void putOn(int iid, int host) {
         CardInstance c = card(iid);
+        boolean wasInPlay = inPlay(c.zone);
+        Zone from = c.zone;
         detach(c);
         c.zone = Zone.ON_CARD;
         c.host = host;
+        c.faceUp = false;
         card(host).attached.add(iid);
+        handsDirty = true;
+        events(iid, from, wasInPlay);
     }
 
     private void detach(CardInstance c) {
@@ -640,6 +875,32 @@ public final class Game {
         } else {
             players.get(c.zoneSeat).zone(c.zone).remove(Integer.valueOf(c.iid));
         }
+    }
+
+    /**
+     * Replaces a card played from hand (Rulebook p. 16): now, or later when the card says "do not replace until X"
+     * ({@code until}, read with the card's bindings). {@code minion}: the acting minion that played it, else -1.
+     */
+    void replace(int seat, int card, int minion, Ir.TimingUse until, Map<String, Object> env) {
+        if (until == null) {
+            push(new ReplaceTask(seat, card, minion, true));
+            return;
+        }
+        String t = until.timing().name();
+        Ir.Expr arg = until.args().isEmpty() ? null : until.args().getFirst();
+        int whose = seat;
+        int on = card;
+        if (t.equals("leaves_play")) {
+            on = arg == null ? card : Prims.cardArg(this, arg, env);
+        } else if (arg != null) {
+            whose = Prims.seatArg(this, arg, env);
+        }
+        delayed.add(new Delayed(seat, t, whose, on, minion));
+    }
+
+    /** The acting minion, if it is the one playing: Learjet counts the cards a minion plays as an acting minion. */
+    int actingIf(int minion) {
+        return action != null && minion >= 0 && action.acting == minion ? minion : -1;
     }
 
     /** Draws the top library card; an empty library draws nothing and does not oust (Rulebook p. 16). */
@@ -699,7 +960,10 @@ public final class Game {
     }
 
     void lock(int iid) {
-        card(iid).locked = true;
+        if (!card(iid).locked) {
+            card(iid).locked = true;
+            raise("card_locks", -1, iid, Map.of("locked", new Eval.CardRef(iid)));
+        }
     }
 
     void unlock(int iid) {

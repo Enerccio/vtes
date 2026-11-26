@@ -481,6 +481,7 @@ public final class Catalog {
         prop(ACTION, "requires_discipline", BOOL, "The action's card requires a Discipline: a real one (Discipline.Kind), "
                 + "not Maleficia or Striga, which say \"(not a Discipline)\", nor a virtue or Flight.");
         prop(ACTION, "successful", BOOL, "The action succeeded (read after resolution).");
+        prop(ACTION, "ended", BOOL, "An effect ended the action before resolution (Change of Target, Kiss of Ra).");
         prop(ACTION, "bleed_amount", INT, "The bleed amount as it stands now, with every modifier.");
         prop(ACTION, "first_in_phase", BOOL, "The first action of the current minion phase (Channel 10).");
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));

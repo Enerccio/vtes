@@ -26,7 +26,7 @@ final class Eval {
     }
 
     /** An action as a lasting effect remembers it ("cannot perform the same action again"): its identity, see ActionState#key. */
-    record ActionKey(String key) {
+    record ActionKey(String key, int acting) {
     }
 
     /** Damage waiting for damage resolution in combat, on the minion of that side. */
@@ -34,7 +34,18 @@ final class Eval {
     }
 
     /** The referendum in progress. */
+    /** The combat in progress. */
+    record CombatRef() {
+    }
+
     record ReferendumRef() {
+    }
+
+    /** Some cards, as a zone to choose from: the top cards of a library, the cards selected from a zone. */
+    record Cards(List<Integer> iids) {
+        Cards {
+            iids = List.copyOf(iids);
+        }
     }
 
     /** Points allocated among Methuselahs ({@code allocate}), by seat. */
@@ -53,7 +64,7 @@ final class Eval {
             case Ir.Var v -> {
                 Object val = env.get(v.name());
                 if (val == null) {
-                    throw new Unsupported("name " + v.name() + " is not bound here");
+                    throw new Unbound("name " + v.name() + " is not bound here");
                 }
                 yield val;
             }
@@ -62,6 +73,25 @@ final class Eval {
                 case "uncontrolled" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.UNCONTROLLED);
                 case "library" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.LIBRARY);
                 case "torpor" -> new Choices.ZoneRef(-1, Zone.TORPOR);
+                case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
+                case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);
+                case "top" -> {
+                    List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
+                    if (z.isEmpty()) {
+                        throw new Unbound("the top card of an empty zone"); // nothing there: the statement does nothing
+                    }
+                    yield new CardRef(z.getFirst());
+                }
+                case "top_cards" -> {
+                    List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
+                    yield new Cards(z.subList(0, Math.min(z.size(), integer(g, q.args().get(1), env))));
+                }
+                case "count" -> Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
+                case "gehenna_events" -> g.gehennaEvents();
+                case "methuselah_count" -> g.alive().size();
+                case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
+                        && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
+                case "minion" -> expr(g, q.args().getFirst(), env);
                 default -> throw new Unsupported("query " + q.primitive().name());
             };
             case Ir.Unary u -> u.op().equals("not") ? !bool(g, u.operand(), env) : -integer(g, u.operand(), env);
@@ -139,11 +169,53 @@ final class Eval {
                     }
                     yield n;
                 }
+                case "has_edge" -> g.edge == m.seat();
+                case "hand_size" -> g.handSize(m.seat());
+                case "ready_vampires" -> {
+                    Object clan = args.size() > 0 && args.get(0) != null ? expr(g, args.get(0), env) : null;
+                    Object sect = args.size() > 1 && args.get(1) != null ? expr(g, args.get(1), env) : null;
+                    Object title = args.size() > 2 && args.get(2) != null ? expr(g, args.get(2), env) : null;
+                    boolean unique = args.size() > 3 && args.get(3) != null && bool(g, args.get(3), env);
+                    int n = 0;
+                    for (int iid : g.player(m.seat()).zone(Zone.READY)) {
+                        if (g.isVampire(iid) && (clan == null || g.program(iid).traits().clans().contains(clan))
+                                && (sect == null || sect.equals(g.sect(iid)))
+                                && (title == null || title.equals(g.title(iid)))
+                                && (!unique || g.unique(iid))) {
+                            n++;
+                        }
+                    }
+                    yield n;
+                }
+                case "copies_controlled" -> {
+                    String n = g.name(((CardRef) expr(g, args.getFirst(), env)).iid());
+                    int count = 0;
+                    for (int iid : Abilities.inPlay(g)) {
+                        if (g.controller(iid) == m.seat() && g.name(iid).equals(n)) {
+                            count++;
+                        }
+                    }
+                    yield count;
+                }
+                case "exempt_from" -> g.player(m.seat()).exempt.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                 default -> throw new Unsupported("methuselah." + name);
             };
             case CardRef c -> card(g, c.iid(), name, args, env);
+            case ActionKey k when name.equals("acting") -> new CardRef(k.acting());
             case ActionRef a -> action(g, name, args, env);
             case ReferendumRef r -> referendum(g, name, args, env);
+            case CombatRef r -> {
+                CombatState c = g.combat;
+                if (c == null) {
+                    throw new Unsupported("combat outside combat");
+                }
+                yield switch (name) {
+                    case "involves" -> c.side(((CardRef) expr(g, args.getFirst(), env)).iid()) >= 0;
+                    case "opponent_of" -> new CardRef(c.opponent(((CardRef) expr(g, args.getFirst(), env)).iid()));
+                    case "acting" -> new CardRef(c.minions[0]);
+                    default -> throw new Unsupported("combat." + name);
+                };
+            }
             case DamageRef d -> {
                 CombatState c = g.combat;
                 yield switch (name) {
@@ -178,7 +250,7 @@ final class Eval {
                 List<String> clans = g.program(iid).traits().clans();
                 yield clans.isEmpty() ? "" : clans.getFirst();
             }
-            case "sect" -> Objects.requireNonNullElse(g.program(iid).traits().sect(), "");
+            case "sect" -> g.sect(iid);
             case "has" -> g.has(iid, (DisciplineLevel) expr(g, args.getFirst(), env));
             case "younger_than" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
@@ -191,8 +263,66 @@ final class Eval {
             case "has_tag" -> g.program(iid).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
             case "titled" -> g.title(iid) != null;
             case "title" -> Objects.requireNonNullElse(g.title(iid), "");
+            case "counters" -> c.counters;
+            case "in_play" -> List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.ON_CARD).contains(c.zone);
+            case "in_ash_heap" -> c.zone == Zone.ASH_HEAP;
+            case "unique" -> g.unique(iid);
+            case "library_card" -> !g.program(iid).traits().crypt();
+            case "minion_card" -> g.program(iid).traits().types().stream().anyMatch(CardType::playedByMinion);
+            case "master_discipline" -> g.program(iid).traits().types().contains(CardType.MASTER)
+                    && g.program(iid).traits().text().startsWith("Master: Discipline");
+            case "pool_cost" -> CardPlays.poolCost(g.program(iid));
+            case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
+                    && firstSentence(g, iid).contains("mortal");
+            case "of_kind" -> firstSentence(g, iid).contains(String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT));
+            case "requires_sect" -> {
+                String s = String.valueOf(expr(g, args.getFirst(), env));
+                yield g.program(iid).traits().text().contains("Requires an " + s) || g.program(iid).traits().text().contains("Requires a " + s);
+            }
+            case "must_hunt" -> g.isVampire(iid) && c.counters == 0;
+            case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
+            case "diablerist_since_gehenna" -> c.diablerieSinceGehenna;
+            case "sterile" -> Statics.has(g, "sterile", iid);
+            case "strike_damage" -> strikeDamage(g, iid, false);
+            case "strike_aggravated" -> strikeDamage(g, iid, true) > 0;
+            case "meets_requirements" -> {
+                // this minion could play the card: its disciplines and clan (Antonio d'Erlette's mages)
+                int card = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                Ir.CardProgram p = g.program(card);
+                yield !p.modes().isEmpty() && CardPlays.meetsRequirements(g, g.controller(iid), p, p.modes().getFirst(), iid);
+            }
+            case "diablerized_since_turn_of" -> {
+                int last = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).lastTurn;
+                yield c.diablerieTurn >= 0 && c.diablerieTurn >= last;
+            }
             default -> throw new Unsupported("card." + name);
         };
+    }
+
+    /**
+     * The damage of a card's strikes (a weapon's): the most any of its strikes inflicts, or of its aggravated strikes
+     * (Concealed Weapon: "a weapon that does not inflict aggravated damage and inflicts less than 4 damage").
+     */
+    private static int strikeDamage(Game g, int iid, boolean aggravatedOnly) {
+        int most = 0;
+        for (Ir.ModeProgram m : g.program(iid).modes()) {
+            for (Ir.Strike s : m.strikes()) {
+                for (Ir.Invoke inv : Prims.invokes(s.play().effect(), "damage")) {
+                    boolean agg = inv.args().size() > 2 && inv.args().get(2) instanceof Ir.Const k && Boolean.TRUE.equals(k.value());
+                    if (inv.args().get(1) instanceof Ir.Const k && k.value() instanceof Number n && (!aggravatedOnly || agg)) {
+                        most = Math.max(most, n.intValue());
+                    }
+                }
+            }
+        }
+        return most;
+    }
+
+    /** An ally's or retainer's first sentence, lowercased: "wraith with 2 life", "unique mortal with 2 life". */
+    private static String firstSentence(Game g, int iid) {
+        String t = g.program(iid).traits().text();
+        int dot = t.indexOf('.');
+        return (dot < 0 ? t : t.substring(0, dot)).toLowerCase(java.util.Locale.ROOT);
     }
 
     private static Object referendum(Game g, String name, List<Ir.Expr> args, Map<String, Object> env) {
@@ -205,6 +335,8 @@ final class Eval {
             case "political" -> r.political;
             case "margin" -> r.votesFor - r.votesAgainst;
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
+            case "called_by_card" -> r.card >= 0;
+            case "card" -> new CardRef(r.card);
             default -> throw new Unsupported("referendum." + name);
         };
     }
@@ -222,6 +354,10 @@ final class Eval {
             case "undirected" -> !a.directed();
             case "blocked" -> a.blocked;
             case "bleed_successful" -> a.bleedSuccessful;
+            case "successful" -> a.resolved && !a.blocked && !a.ended;
+            case "ended" -> a.ended;
+            case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
+            case "first_in_phase" -> g.actionsThisPhase <= 1;
             // no card targets yet: a directed action is directed at its target Methuselah only
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);

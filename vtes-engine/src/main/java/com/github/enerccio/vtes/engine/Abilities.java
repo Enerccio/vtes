@@ -18,7 +18,8 @@ import java.util.function.Predicate;
 final class Abilities {
 
     /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
-    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER, PREVENT }
+    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER, PREVENT,
+        ENTERS }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -85,6 +86,9 @@ final class Abilities {
         }
         if (g.referendum != null) {
             env.put("referendum", new Eval.ReferendumRef());
+        }
+        if (g.combat != null) {
+            env.put("combat", new Eval.CombatRef());
         }
         if (g.combat != null && g.combat.preventing >= 0) {
             env.put("damage", new Eval.DamageRef(g.combat.preventing));
@@ -199,7 +203,7 @@ final class Abilities {
         }
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
-        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT).contains(w)
+        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT, Window.ENTERS).contains(w)
                 && !actionMinionOk(g, seat, w, minion)) {
             return false;
         }
@@ -211,7 +215,7 @@ final class Abilities {
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT -> true;
+            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.anyTime();
@@ -236,8 +240,14 @@ final class Abilities {
         String t = when.timing().name();
         return switch (w) {
             case PHASE -> {
+                if (t.equals("any_time")) {
+                    yield true; // no timing given: whenever its controller has the impulse (here: in the phases)
+                }
                 if (!t.equals(g.phase.name().toLowerCase(java.util.Locale.ROOT) + "_phase")) {
                     yield false;
+                }
+                if (when.args().size() > 1 && when.args().get(1) != null && Eval.bool(g, when.args().get(1), env)) {
+                    yield true; // any Methuselah's phase
                 }
                 Ir.Expr player = when.args().isEmpty() ? null : when.args().getFirst();
                 int whose = player == null ? ((Eval.Meth) env.get("you")).seat() : Prims.seatArg(g, player, env);
@@ -246,6 +256,7 @@ final class Abilities {
             case ANNOUNCED -> t.equals("action_announced");
             case POLLING -> t.equals("polling") && g.referendum != null && !g.referendum.resolved;
             case AFTER -> t.equals("after_resolution");
+            case ENTERS -> t.equals("enters_play") && env.get("self") instanceof Eval.CardRef c && c.iid() == g.entering;
             case PREVENT -> t.equals("damage_prevention") && g.combat != null && g.combat.preventing >= 0;
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             default -> t.equals("during_action");
@@ -253,15 +264,15 @@ final class Abilities {
     }
 
     static void checkRunnable(Ir.Play play) {
-        // a phase of any Methuselah (unlock_phase(any: true)): not yet
-        if (play.when() != null && play.when().args().size() > 1 && play.when().args().get(1) != null) {
-            throw new Unsupported("a phase of any Methuselah");
+        // the minion phase has no window for abilities (actions only), so "during any minion phase" is not offered
+        if (play.when() != null && play.when().timing().name().equals("minion_phase")) {
+            throw new Unsupported("a minion phase ability");
         }
         if (!CardPlays.empty(play.terms()) || !CardPlays.empty(play.passes()) || play.replaceUntil() != null) {
             throw new Unsupported("not runnable yet");
         }
         for (Ir.Limit l : play.limits()) {
-            if (!List.of("turn", "action", "combat", "round", "game").contains(l.scope())) {
+            if (!CardPlays.SCOPES.contains(l.scope())) {
                 throw new Unsupported("limit per " + l.scope());
             }
         }

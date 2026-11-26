@@ -21,9 +21,12 @@ final class MinionPhase extends Task {
         List<Integer> mandatory = new ArrayList<>();
         List<Integer> free = new ArrayList<>();
         for (int m : g.readyUnlocked(seat)) {
+            if (g.card(m).recruitedTurn == g.turnNumber) {
+                continue; // an ally cannot act the turn it is recruited (p. 22)
+            }
             if (g.isVampire(m) && g.card(m).counters == 0) {
                 // a vampire that must hunt but may not (Change of Target) is stuck and cannot act (LSJ 19980112)
-                if (g.mayTake(m, "basic:hunt:-1")) {
+                if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
                     mandatory.add(m);
                 }
             } else {
@@ -41,7 +44,7 @@ final class MinionPhase extends Task {
                 if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && g.mayTake(m, "basic:bleed:" + prey)) {
                     options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
                 }
-                if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1")) {
+                if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
                     options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
                 }
                 if (g.isVampire(m)) {
@@ -50,7 +53,7 @@ final class MinionPhase extends Task {
             }
             // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
             for (int m : g.player(seat).zone(Zone.TORPOR)) {
-                if (g.isVampire(m) && !g.card(m).locked && g.card(m).counters >= 2
+                if (g.isVampire(m) && !g.card(m).locked && g.card(m).counters >= 2 + Torpor.actionCost(g, m)
                         && g.mayTake(m, ActionTask.basicKey("leave_torpor", -1, -1))) {
                     options.add(Question.Option.of("leave_torpor:" + m, g.name(m) + " leaves torpor"));
                 }

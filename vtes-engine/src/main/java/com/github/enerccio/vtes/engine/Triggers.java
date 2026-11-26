@@ -1,0 +1,83 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Triggers of cards in play ({@code on} as a card member): which ones an event sets off. A trigger whose body the kernel
+ * can't run is left out and logged, never half run. The phase timings take a player (default: the card's controller)
+ * or {@code any: true}, and bind {@code turn_player}; enters_play and leaves_play take a card (default: this card).
+ */
+final class Triggers {
+
+    private static final Set<String> PHASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase",
+            "discard_phase", "minion_phase_ends");
+
+    /** The events the kernel raises ({@link Game#raise}). */
+    static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
+            "minion_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
+            "replacing", "combat_begins");
+
+    private Triggers() {
+    }
+
+    static List<Game.Firing> matching(Game g, String timing, int whose, int subject, Map<String, Object> bound) {
+        List<Integer> cards = new ArrayList<>(Abilities.inPlay(g));
+        // a card leaving play still hears its own leaving ("after this card leaves play")
+        if (subject >= 0 && !cards.contains(subject) && timing.equals("leaves_play")) {
+            cards.add(subject);
+        }
+        List<Game.Firing> out = new ArrayList<>();
+        for (int card : cards) {
+            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            if (program == null || program.modes().isEmpty()) {
+                continue;
+            }
+            Ir.ModeProgram mode = program.modes().get(Math.min(g.card(card).mode, program.modes().size() - 1));
+            for (Ir.Trigger t : mode.triggers()) {
+                if (!t.on().timing().name().equals(timing)) {
+                    continue;
+                }
+                try {
+                    Map<String, Object> env = new HashMap<>(Abilities.env(g, card, -1));
+                    env.putAll(bound);
+                    if (PHASES.contains(timing) && whose >= 0) {
+                        env.put("turn_player", new Eval.Meth(whose));
+                    }
+                    if (!argsMatch(g, timing, t.on(), env, whose, subject, card)
+                            || t.condition() != null && !Eval.bool(g, t.condition(), env)) {
+                        continue;
+                    }
+                    Prims.check(t.body());
+                    out.add(new Game.Firing(card, t.body(), Map.copyOf(env), g.controller(card)));
+                } catch (Unsupported e) {
+                    g.log(g.name(card) + ": its " + timing + " trigger is not run yet (" + e.getMessage() + ")");
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean argsMatch(Game g, String timing, Ir.TimingUse on, Map<String, Object> env, int whose, int subject,
+                                     int card) {
+        List<Ir.Expr> args = on.args();
+        Ir.Expr first = args.isEmpty() ? null : args.getFirst();
+        if (PHASES.contains(timing) || timing.equals("replacing")) {
+            if (args.size() > 1 && args.get(1) != null && Eval.bool(g, args.get(1), env)) {
+                return true; // any: every Methuselah's
+            }
+            int seat = first == null ? g.controller(card) : Prims.seatArg(g, first, env);
+            return seat == whose;
+        }
+        if (timing.equals("enters_play") || timing.equals("leaves_play")) {
+            int c = first == null ? card : Prims.cardArg(g, first, env);
+            return c == subject;
+        }
+        return true;
+    }
+}

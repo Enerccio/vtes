@@ -25,7 +25,7 @@ final class InfluencePhase extends Task {
         }
         if (finished || p.ousted) {
             p.transfers = 0;
-            return DONE;
+            return p.ousted ? DONE : end(g);
         }
         List<Question.Option> options = new ArrayList<>();
         for (int v : p.zone(Zone.UNCONTROLLED)) {
@@ -46,7 +46,8 @@ final class InfluencePhase extends Task {
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         if (options.isEmpty()) {
-            return DONE;
+            finished = true;
+            return AGAIN;
         }
         options.add(Question.Option.pass("end the influence phase"));
         return ask(new Question(seat, "influence", "Influence phase: " + p.transfers + " transfers left", options, true));
@@ -95,5 +96,17 @@ final class InfluencePhase extends Task {
             }
             default -> throw new IllegalStateException(chosen.id());
         }
+    }
+
+    private boolean others;
+
+    /** The turn player is done: the others may use the phase's effects (OthersInPhase), then the phase ends. */
+    private Step end(Game g) {
+        if (!others) {
+            others = true;
+            g.push(new OthersInPhase());
+            return AGAIN;
+        }
+        return DONE;
     }
 }

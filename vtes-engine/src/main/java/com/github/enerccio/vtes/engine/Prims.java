@@ -18,18 +18,24 @@ final class Prims {
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "damage", "steal_blood", "end_combat", "dodge", "hand_strike",
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
-            "wake", "attempt_block");
+            "wake", "attempt_block",
+            "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
+            "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
+            "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action",
+            "put_ally_in_play", "cancel_referendum");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock");
+    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
+            "player_cannot_repeat_action");
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
-    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution");
+    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
-    static final Set<String> QUERIES = Set.of("uncontrolled", "library", "torpor", "allocate", "limit_allocation");
+    static final Set<String> QUERIES = Set.of("uncontrolled", "library", "torpor", "allocate", "limit_allocation",
+            "hand", "ash_heap", "top", "top_cards", "select", "count", "gehenna_events", "methuselah_count", "in_phase", "minion");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
             "pool", "prey", "predator", "vampire_count",
@@ -37,7 +43,12 @@ final class Prims {
             "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "titled", "title",
             "passed", "political", "margin", "has_cast",
             "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "directed_at",
-            "amount", "from_strike", "weapon_has", "of");
+            "amount", "from_strike", "weapon_has", "of",
+            "has_edge", "hand_size", "ready_vampires", "copies_controlled", "exempt_from",
+            "counters", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
+            "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
+            "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "first_in_phase", "called_by_card", "card",
+            "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated");
 
     private Prims() {
     }
@@ -117,23 +128,14 @@ final class Prims {
                 check(f.body());
             }
             case Ir.May m -> {
-                if (m.by() != null) {
-                    throw new Unsupported("may by another Methuselah");
-                }
+                checkExpr(m.by());
                 check(m.body());
             }
             case Ir.Either x -> {
-                if (x.by() != null) {
-                    throw new Unsupported("either by another Methuselah");
-                }
+                checkExpr(x.by());
                 x.options().forEach(Prims::check);
             }
-            case Ir.Let l -> {
-                if (l.value() instanceof Ir.Query q && !List.of("allocate", "limit_allocation").contains(q.primitive().name())) {
-                    throw new Unsupported("let of a query");
-                }
-                checkExpr(l.value());
-            }
+            case Ir.Let l -> checkExpr(l.value());
             case Ir.Lasting l when l.scope().equals("referendum") -> check(l.body()); // applied as the terms are chosen
             case Ir.Lasting l -> {
                 if (!LASTING.contains(l.scope())) {
@@ -310,6 +312,23 @@ final class Prims {
         return ((Eval.CardRef) env.get("this")).iid();
     }
 
+    /**
+     * Damage made by the opposing minion against the minion on {@code side} is reduced (Nephandus: 1 less, once per
+     * strike or damaging effect, unpreventable damage included; not environmental damage, PIB 20111017, LSJ 20010626).
+     */
+    static int reduction(Game g, CombatState c, int side, Map<String, Object> env) {
+        if (!(env.get("this") instanceof Eval.CardRef by) || by.iid() != c.minions[1 - side]) {
+            return 0;
+        }
+        int r = 0;
+        for (Statics.Effect e : Statics.of(g, "damage_reduction")) {
+            if (e.minion() == c.minions[side]) {
+                r += e.amount();
+            }
+        }
+        return r;
+    }
+
     static int cardArg(Game g, Ir.Expr e, Map<String, Object> env) {
         return ((Eval.CardRef) Eval.expr(g, e, env)).iid();
     }
@@ -410,7 +429,7 @@ final class Prims {
                 }
                 int side = c.side(cardArg(g, a.get(0), env));
                 if (side >= 0) {
-                    int amount = intArg(g, a.get(1), env);
+                    int amount = Math.max(0, intArg(g, a.get(1), env) - reduction(g, c, side, env));
                     if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         c.aggravated[side] += amount;
                     } else {
@@ -425,7 +444,7 @@ final class Prims {
                 int m = thisMinion(env);
                 if (!c.longRange) {
                     int side = 1 - c.side(m);
-                    c.normal[side] += g.strength(m);
+                    c.normal[side] += Math.max(0, g.strength(m) - reduction(g, c, side, env));
                     c.fromStrike[side] = true;
                 }
             }
@@ -530,6 +549,151 @@ final class Prims {
                 int minion = who == null ? ((Eval.CardRef) env.get("this")).iid() : cardArg(g, who, env);
                 boolean limited = stat == Modifier.Stat.BLEED && Boolean.TRUE.equals(env.get("$limited"));
                 g.modifiers.add(new Modifier(stat, minion, intArg(g, a.get(1), env), g.action.id, source, limited));
+            }
+            case "draw" -> {
+                int p = seatArg(g, a.get(0), env);
+                for (int i = intArg(g, a.get(1), env); i > 0; i--) {
+                    g.draw(p);
+                }
+            }
+            case "draw_up" -> {
+                int p = seatArg(g, a.get(0), env);
+                while (g.player(p).zone(Zone.HAND).size() < g.handWanted(p) && !g.player(p).zone(Zone.LIBRARY).isEmpty()) {
+                    g.draw(p);
+                }
+            }
+            case "discard_down" -> g.push(new HandTask(seatArg(g, a.get(0), env)));
+            case "discard" -> {
+                int c = cardArg(g, a.get(0), env);
+                int holder = g.card(c).zoneSeat;
+                boolean replace = a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env);
+                boolean later = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
+                g.log(g.seatName(holder) + " discards " + g.name(c));
+                g.move(c, Zone.ASH_HEAP, g.card(c).owner);
+                if (later) {
+                    // "not replaced until the discarding Methuselah's next master phase" (Nightmares upon Nightmares)
+                    g.delayed.add(new Game.Delayed(holder, "master_phase", holder, c, -1));
+                } else if (replace) {
+                    g.replace(holder, c, -1, null, env);
+                }
+            }
+            case "burn_random" -> {
+                List<Integer> cards = new java.util.ArrayList<>(Choices.zoneCards(g, Eval.expr(g, a.get(0), env)));
+                for (int i = intArg(g, a.get(1), env); i > 0 && !cards.isEmpty(); i--) {
+                    int c = cards.remove(g.rng.nextInt(cards.size()));
+                    g.log(g.name(c) + " is burned at random");
+                    g.burn(c);
+                }
+            }
+            case "move_to_hand" -> {
+                int c = cardArg(g, a.get(0), env);
+                g.move(c, Zone.HAND, g.card(c).owner);
+            }
+            case "move_to_library" -> {
+                // the owner's library (RTR 19970425, LSJ 20060921): on top, or at the bottom
+                int c = cardArg(g, a.get(0), env);
+                int owner = g.card(c).owner;
+                g.move(c, Zone.LIBRARY, owner);
+                if (a.size() < 2 || a.get(1) == null || !Eval.bool(g, a.get(1), env)) {
+                    List<Integer> lib = g.player(owner).zone(Zone.LIBRARY);
+                    lib.remove(Integer.valueOf(c));
+                    lib.addFirst(c);
+                }
+            }
+            case "move_to_ash_heap" -> {
+                int c = cardArg(g, a.get(0), env);
+                g.move(c, Zone.ASH_HEAP, g.card(c).owner);
+            }
+            case "reveal" -> g.log(g.seatName(you) + " reveals " + g.name(cardArg(g, a.get(0), env)));
+            case "add_counters" -> {
+                g.card(cardArg(g, a.get(0), env)).counters += intArg(g, a.get(1), env);
+                g.handsDirty = true;
+            }
+            case "remove_counters" -> {
+                CardInstance c = g.card(cardArg(g, a.get(0), env));
+                c.counters -= Math.min(c.counters, intArg(g, a.get(1), env));
+                g.handsDirty = true;
+            }
+            case "move_blood" -> {
+                CardInstance from = g.card(cardArg(g, a.get(0), env));
+                int amount = Math.min(from.counters, intArg(g, a.get(2), env));
+                from.counters -= amount;
+                g.gainBlood(cardArg(g, a.get(1), env), amount);
+            }
+            case "distribute_blood" -> {
+                int from = cardArg(g, a.get(0), env);
+                Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(2), env);
+                String clan = a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null;
+                g.push(PointTask.distribute(you, from, intArg(g, a.get(1), env), z, clan));
+            }
+            case "burn_controlled_blood" -> {
+                int p = seatArg(g, a.get(0), env);
+                int n = intArg(g, a.get(1), env);
+                if (n > 0) {
+                    g.push(PointTask.burnControlled(p, n));
+                }
+            }
+            case "burn_edge" -> {
+                if (g.edge == seatArg(g, a.get(0), env)) {
+                    g.edge = -1;
+                    g.log("the Edge is burned");
+                }
+            }
+            case "set_sect" -> {
+                int v = cardArg(g, a.get(0), env);
+                g.card(v).sect = (String) Eval.expr(g, a.get(1), env);
+                g.log(g.name(v) + " becomes " + g.card(v).sect);
+            }
+            case "exempt" -> {
+                PlayerState p = g.player(seatArg(g, a.get(0), env));
+                List<Integer> ex = new java.util.ArrayList<>(p.exempt);
+                ex.add(cardArg(g, a.get(1), env));
+                p.exempt = List.copyOf(ex);
+            }
+            case "take_control" -> {
+                int c = cardArg(g, a.get(0), env);
+                int p = seatArg(g, a.get(1), env);
+                CardInstance ci = g.card(c);
+                // control of a card in play changes: it moves to that Methuselah's area, still in play
+                if (ci.zone != Zone.ON_CARD) {
+                    g.player(ci.zoneSeat).zone(ci.zone).remove(Integer.valueOf(c));
+                    g.player(p).zone(ci.zone).add(c);
+                }
+                ci.zoneSeat = p;
+                g.log(g.seatName(p) + " takes control of " + g.name(c));
+            }
+            case "instead" -> g.insteadDone = true;
+            case "cancel_referendum" -> {
+                // no votes are counted: it neither passes nor fails
+                if (g.referendum != null && !g.referendum.resolved) {
+                    g.referendum.cancelled = true;
+                    g.log("the referendum is cancelled");
+                }
+            }
+            case "block_fails" -> {
+                // the current block attempt fails: the action goes on as if it had not been attempted (back to state A)
+                ActionState action = g.action;
+                if (action != null && action.blocker >= 0 && !action.blocked) {
+                    action.blockFailed = true;
+                }
+            }
+            case "choose_circle" -> g.log(g.name(cardArg(g, a.get(0), env)) + " chooses a circle"); // no circles read yet
+            case "gain_master_phase_action" -> g.extraMasterActions += intArg(g, a.get(1), env);
+            case "put_ally_in_play" -> {
+                // in the effect's controller's ready region with its life; its cost paid unless pay_cost is false; put
+                // into play other than by recruiting, so it can act this turn (Rulebook p. 22)
+                int c = cardArg(g, a.get(0), env);
+                var program = g.program(c);
+                if (a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env)) {
+                    int pool = CardPlays.poolCost(program);
+                    if (pool > 0) {
+                        g.burnPool(you, pool);
+                    }
+                }
+                g.enterReady(c, you);
+                Integer life = program.traits().life();
+                g.card(c).counters = life == null ? 1 : life;
+                g.log(g.name(c) + " is put into play");
             }
             default -> throw new Unsupported("primitive " + inv.primitive().name());
         }

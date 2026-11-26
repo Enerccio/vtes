@@ -41,7 +41,19 @@ final class Scenario {
      * Obeah, so Anesthetic Touch [obe]/[OBE] can be played: every real Obeah vampire has text needing triggers. An ally
      * with no text, for the rules about allies (the precons have none).
      */
-    static final Map<String, String> TEST_CARDS = Map.of("library/999002-test-ally.vtes",
+    static final Map<String, String> TEST_CARDS = Map.of("crypt/999003-test-bleeder.vtes",
+            "card 999003 \"Test Bleeder\" {\n"
+            + "  traits {\n"
+            + "    type: [VAMPIRE]\n"
+            + "    clan: Caitiff\n"
+            + "    capacity: 4\n"
+            + "    sect: Independent\n"
+            + "    group: 4\n"
+            + "    text: \"\"\"Independent: +3 bleed.\"\"\"\n"
+            + "  }\n"
+            + "  static { bleed(self, +3) }\n"
+            + "}\n",
+            "library/999002-test-ally.vtes",
             "card 999002 \"Test Ally\" {\n"
             + "  traits {\n"
             + "    type: [ALLY]\n"

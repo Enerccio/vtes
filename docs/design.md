@@ -165,10 +165,35 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   political action card for a vote; polling from the turn player (ENGINE-CONV-001); no action modifiers or reactions; if
   it passes the diablerist is burned. Diablerie steps 4 and 5 (a Discipline for an older victim, Red List) wait for the
   first master Discipline card or Red List vampire; Milestone 1 has none.
+- **For the Milestone 2 and 3 decks** (`NewDecksTest`, `ReplacementTest`):
+  - **Triggers of cards in play** (`on` as a card member, `Triggers`): the kernel raises events (`Game.raise`: the
+    phases of every Methuselah, enters and leaves play, goes to and leaves torpor, a card locks, a card is played,
+    combat begins, a successful hunt, diablerie). A raise queues the triggers it sets off and releases the delayed
+    replacements waiting for it; `Game.drain` runs them at the next step boundary, never inside a running effect, play,
+    replacement or ability, so a trigger never cuts into the middle of a sentence. A trigger whose body the kernel can't
+    run is logged and skipped.
+  - **Entering play**: an "as enters play" window (`EntersPlay`, Anarch Convert) after the "when enters play" triggers.
+  - **Replacement draws** are a task (`ReplaceTask`): an "instead" (Visit from the Capuchin) or another library
+    (Agaitas, only as the card is played: LSJ 20020718; only while Agaitas is in play: LSJ 20100304), then Learjet's
+    additional draw. Delays ("do not replace until") wait as `Game.Delayed` until their release point. **The hand rule**
+    (p. 16: the hand matches the hand size) is a task too (`HandTask`): after the step that changed a hand or a hand size,
+    draw up or discard down (to the owner's ash heap, not replaced), counting the replacements still owed. Scenario
+    tables have it off unless a test turns it on, so a scenario's hand stays as written.
+  - **Events** as the discard phase action (each once a game, p. 13); out-of-turn masters (one between your turns, a
+    master phase action of your next master phase, p. 9; Archon Investigation); recruiting allies (p. 22, with cost
+    changes: Erebus); the other Methuselahs' abilities in a phase (`OthersInPhase`, ENGINE-CONV-023; Keith Moody);
+    zones, counters and the queries over them (`top`, `select`, `count`, the hand and ash heap); global rewrites read
+    with the layer below (`capacity_cap`, `sect_rewrite`; ENGINE-CONV-022); damage reductions (Nephandus), the strike's
+    and the hand strike's alike.
+  - A statement naming something that doesn't exist (a `choose` with no candidate, the top card of an empty library)
+    does nothing (`Unbound`), and the rest of the effect goes on.
+  - Still not run (the cards are not offered): Enkil Cog (an action in another phase), FBI Special Affairs Division
+    (burned in combat), Childe of the Revolution (becoming a vampire), Bollix and Direct Intervention (cancels as
+    played), Hell-for-Leather (additional strikes), Secure Haven (untargetable), The Shard (cost reduction of another
+    card), Blood Weakens (delayed replacement of Discipline cards).
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
-  diablerie's Discipline and trophies, triggers of cards in play (`on` as a card member: Rötschreck), other trigger timings, other replacement delays,
-  additional strikes, retainers, the end of combat's stages (below), out-of-turn masters, cancels and the as-played
-  window, contests, the event pipeline's replacement stage.
+  diablerie's Discipline and trophies, additional strikes, retainers, the end of combat's stages (below), cancels and the
+  as-played window, contests, the event pipeline's replacement stage.
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -323,6 +348,18 @@ A successful block has two simultaneous consequences: the blocker locks and comb
 says only that "there is no combat" and that the blocking vampire may diablerise instead (p. 23); it says nothing of
 the lock. The engine reads "instead" as replacing the combat only, so the blocker still locks, whether it diablerises or
 not. No ruling found.
+
+### ENGINE-CONV-022: a static's own condition reads values without statics (Convention)
+A static that depends on a value other statics change (Fueled by Heart's Blood counting vampires by capacity while
+Wormwood caps capacity) would read itself in a loop. The engine evaluates the conditions and amounts of statics with no
+statics applied, the layer below them, as linked attributes do (ENGINE-CONV-004). The rules give no dependency order.
+
+### ENGINE-CONV-023: the other Methuselahs' phase abilities come after the turn player's (Convention)
+Sequencing applies at every stage (Rulebook p. 8), so another Methuselah may use an ability "during your unlock phase"
+(Keith Moody: "your prey can burn the Edge ...") whenever they get the impulse. Until phase-level impulse windows are
+built (see Effects with no timing), the engine asks the other Methuselahs, clockwise, once the turn player is done with
+the phase (`OthersInPhase`), and the phase ends after them. It's the order sequencing gives when the turn player plays
+first and then passes; what it leaves out is the impulse going back to the turn player after another Methuselah's use.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -1355,8 +1392,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (Arika Turbo) is not scripted yet. `Deck.parse(name, lines, registry)` reads VDB text exports as well as the precon
   lists, resolving the CSV names against the scripts (a crypt name by its group and "(ADV)" when several scripts share it)
   and naming the cards it can't resolve, so the app offers the three decks and `BotGamesTest.theNewDecksPlay` plays them
-  (rule bots, every game to an oust). They play as their cards the kernel can already run: most of their own cards are
-  left out, and their vampires' abilities do nothing yet.
+  (rule bots, every game to an oust).
+- **Run (2026-11-26):** the kernel runs most of the three decks (by the static check: 28 of 30 Agaitas cards, 32 of 35
+  Only Barons, 28 of 32 Nephando); the pieces it gained and the nine cards still not offered are under Engine kernel.
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -1560,6 +1598,8 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-019: the Edge of an ousted Methuselah returns to the central area, uncontrolled.
 - ENGINE-CONV-020: a master card's pool cost and its effect are one batch for ousts, as the Villein ruling (LSJ 20020620) says for Villein.
 - ENGINE-CONV-021: the blocker of a leave torpor action still locks; the rulebook replaces only the combat.
+- ENGINE-CONV-022: statics' own conditions read values without statics (no dependency order in the rules).
+- ENGINE-CONV-023: the other Methuselahs' phase abilities are asked once the turn player is done with the phase.
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
 - Phase-level impulse windows for every Methuselah (Heidelberg Castle, Madness Network) and `any_time` abilities (Warsaw Station's burn).

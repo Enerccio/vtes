@@ -69,6 +69,7 @@ final class CombatTask extends Task {
             started = true;
             g.combat = new CombatState(g.nextCombatId++, first, second);
             g.log("combat: " + g.name(first) + " and " + g.name(second));
+            g.raise("combat_begins", -1, -1, java.util.Map.of("combat", new Eval.CombatRef()));
             // optional maneuvers granted for the action's resulting combat; not carried to a later combat (LSJ 20010819-2)
             if (g.action != null) {
                 int id = g.action.id;
@@ -362,7 +363,7 @@ final class CombatTask extends Task {
         }
         CardPlays.checkRunnable(program, play);
         if (!CardPlays.meetsRequirements(g, seat, program, mode, p.minion())
-                || CardPlays.bloodCost(program) > g.card(p.minion()).counters
+                || CardPlays.bloodCost(g, program, p.mode(), p.minion()) > g.card(p.minion()).counters
                 || CardPlays.poolCost(program) > g.player(seat).pool) {
             return false;
         }
@@ -467,7 +468,7 @@ final class CombatTask extends Task {
                 Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
                 if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT
                         || !CardPlays.meetsRequirements(g, seat, program, mode, m)
-                        || CardPlays.bloodCost(program) > g.card(m).counters
+                        || CardPlays.bloodCost(g, program, Integer.parseInt(desc.split(":")[2]), m) > g.card(m).counters
                         || program.traits().requirement() != null) {
                     return false;
                 }
@@ -560,7 +561,7 @@ final class CombatTask extends Task {
         }
         if (s.equals("hand")) {
             if (!c.longRange) {
-                c.normal[1 - side] += g.strength(m);
+                c.normal[1 - side] += Math.max(0, g.strength(m) - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m))));
                 c.fromStrike[1 - side] = true;
             }
             return;
@@ -679,10 +680,10 @@ final class CombatTask extends Task {
                 if (desc.startsWith("card:")) {
                     // a strike card is played as the strike is chosen: its cost, set aside, replaced
                     int card = sourceCard(desc);
-                    g.card(m).counters -= CardPlays.bloodCost(g.program(card));
+                    g.card(m).counters -= CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m);
                     g.card(card).mode = Integer.parseInt(desc.split(":")[2]);
                     g.move(card, Zone.SET_ASIDE, q.seat());
-                    g.draw(q.seat());
+                    g.replace(q.seat(), card, g.actingIf(m), null, java.util.Map.of());
                     c.strikeCards.add(card);
                 } else if (desc.startsWith("on:")) {
                     Ir.Strike s = strikeOf(g, desc);

@@ -26,7 +26,7 @@ final class CardPlays {
      * action modifiers with the acting minion and the others reactions (p. 28).
      */
     enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER,
-        BLOCKED, BLOCKED_REACT, MASTER }
+        BLOCKED, BLOCKED_REACT, MASTER, DISCARD }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion) {
@@ -109,6 +109,10 @@ final class CardPlays {
                 minions.add(-1);
                 type = CardType.MASTER;
             }
+            case DISCARD -> {
+                minions.add(-1);
+                type = CardType.EVENT;
+            }
             default -> throw new IllegalStateException(w.toString());
         }
         Set<String> seen = new HashSet<>();
@@ -134,11 +138,47 @@ final class CardPlays {
                 }
             }
         }
+        // out-of-turn master cards, in another Methuselah's turn: one between your turns, using a master phase action
+        // of your next master phase (Rulebook p. 9)
+        if (w != Window.MASTER && w != Window.DISCARD && seat != g.turnPlayer && !g.player(seat).outOfTurnPlayed) {
+            for (int c : g.player(seat).zone(Zone.HAND)) {
+                Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
+                if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")) {
+                    continue;
+                }
+                for (int i = 0; i < program.modes().size(); i++) {
+                    Play p = new Play(c, i, -1);
+                    if (!seen.add(program.id() + ":" + i + ":-1")) {
+                        continue;
+                    }
+                    try {
+                        if (legal(g, seat, w, CardType.MASTER, program, p)) {
+                            out.add(p);
+                        }
+                    } catch (Unsupported e) {
+                        // not offered
+                    }
+                }
+            }
+        }
         return out;
+    }
+
+    /** "No more cards with the tag can be put in play" (Blood Trade: boons). */
+    static boolean banned(Game g, Ir.CardProgram program) {
+        for (Statics.Effect e : Statics.of(g, "no_more")) {
+            if (program.tags().contains(e.cardName().replace("#", ""))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean legal(Game g, int seat, Window w, CardType type, Ir.CardProgram program, Play p) {
         ActionState a = g.action;
+        if (banned(g, program)) {
+            return false;
+        }
         Ir.ModeProgram mode = program.modes().get(p.mode);
         Ir.Play play = mode.play();
         checkRunnable(program, play);
@@ -148,8 +188,11 @@ final class CardPlays {
         if (mode.selector().type() != null && mode.selector().type() != type) {
             return false;
         }
-        if (type == CardType.MASTER && program.tags().contains("out_of_turn")) {
+        if (type == CardType.MASTER && program.tags().contains("out_of_turn") == (w == Window.MASTER)) {
             return false;
+        }
+        if (type == CardType.EVENT && g.eventsPlayed.contains(program.name())) {
+            return false; // each event only once in a game (p. 13)
         }
         if (!meetsRequirements(g, seat, program, mode, p.minion)) {
             return false;
@@ -170,11 +213,13 @@ final class CardPlays {
             case BLOCKED, BLOCKED_REACT -> Set.of("blocked_before_resolution");
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
             case MASTER -> Set.of("master_phase");
+            case DISCARD -> Set.of("discard_phase");
+            case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())
                 : List.of(Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.AFTER, Window.BLOCKED,
-                Window.BLOCKED_REACT).contains(w)) {
+                Window.BLOCKED_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
         }
         Map<String, Object> env = env(g, seat, p);
@@ -189,7 +234,8 @@ final class CardPlays {
             return false;
         }
         // only a vampire with enough blood, a Methuselah with enough pool, can play a card with that cost (p. 8)
-        if (p.minion >= 0 && bloodCost(program) > g.card(p.minion).counters || poolCost(program) > g.player(seat).pool) {
+        if (p.minion >= 0 && bloodCost(g, program, p.mode, p.minion) > g.card(p.minion).counters
+                || poolCost(program) > g.player(seat).pool) {
             return false;
         }
         // the cost with its changes for the chosen targets must be payable ("Villein costs +1 pool to play on this
@@ -197,13 +243,16 @@ final class CardPlays {
         if (!Abilities.exists(g, play.targets(), 0, env, e -> affordable(g, program, seat, e))) {
             return false;
         }
-        if (w == Window.MASTER) {
+        if (w == Window.MASTER || w == Window.DISCARD || type == CardType.MASTER) {
             return true;
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         if (limited(program, mode) && shape.bleed()
                 && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0)) {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
+        }
+        if (play.when() != null && play.when().timing().name().equals("block_attempted")) {
+            return true; // "only usable if a minion attempts to block": during the attempt, whoever it helps
         }
         return switch (w) {
             // stealth and intercept only when needed (Rulebook p. 26), even on a card that also does something else
@@ -250,7 +299,11 @@ final class CardPlays {
             }
             boolean equipment = CardRegistry.is(program, CardType.EQUIPMENT);
             boolean political = CardRegistry.is(program, CardType.POLITICAL_ACTION);
-            if (!equipment && !political && !CardRegistry.is(program, CardType.ACTION)) {
+            boolean ally = CardRegistry.is(program, CardType.ALLY);
+            if (!equipment && !political && !ally && !CardRegistry.is(program, CardType.ACTION)) {
+                continue;
+            }
+            if (banned(g, program)) {
                 continue;
             }
             for (int i = 0; i < Math.max(1, program.modes().size()); i++) {
@@ -259,7 +312,7 @@ final class CardPlays {
                         continue;
                     }
                     try {
-                        ActionPlay a = equipment ? equip(g, seat, program, c, m)
+                        ActionPlay a = ally ? recruit(g, seat, program, c, m) : equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
                         if (a != null && g.mayTake(m, "card:" + program.id())) {
                             out.add(a);
@@ -271,6 +324,53 @@ final class CardPlays {
             }
         }
         return out;
+    }
+
+    /**
+     * Recruit ally (Rulebook p. 22): any ready minion, undirected, +1 stealth, the cost paid on success. A unique ally
+     * you already control would contest your own card, which you cannot do voluntarily (p. 17).
+     */
+    private static ActionPlay recruit(Game g, int seat, Ir.CardProgram program, int c, int m) {
+        checkMembers(program);
+        Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
+        int[] cost = allyCost(g, program, m);
+        if (mode != null && !meetsRequirements(g, seat, program, mode, m)
+                || cost[0] > g.card(m).counters || cost[1] > g.player(seat).pool) {
+            return null;
+        }
+        if (program.tags().contains("unique") || program.traits().text().startsWith("Unique")) {
+            for (int iid : Abilities.inPlay(g)) {
+                if (g.controller(iid) == seat && g.name(iid).equals(program.name())) {
+                    return null;
+                }
+            }
+        }
+        return new ActionPlay(c, 0, m, "recruit", -1, g.name(m) + " recruits " + program.name());
+    }
+
+    /**
+     * An ally's or retainer's cost for the minion: blood and pool, less what cards for its kind take off ("Wraiths cost
+     * Erebus 1 fewer blood or pool": the pool first, then the blood).
+     */
+    static int[] allyCost(Game g, Ir.CardProgram program, int minion) {
+        int blood = bloodCost(program);
+        int pool = poolCost(program);
+        String first = program.traits().text();
+        int dot = first.indexOf('.');
+        String kind = (dot < 0 ? first : first.substring(0, dot)).toLowerCase(java.util.Locale.ROOT);
+        for (Statics.Effect e : Statics.of(g, "kind_cost")) {
+            if (e.minion() == minion && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))) {
+                int change = e.amount();
+                if (change < 0) {
+                    int off = Math.min(pool, -change);
+                    pool -= off;
+                    blood = Math.max(0, blood - (-change - off));
+                } else {
+                    pool += change;
+                }
+            }
+        }
+        return new int[]{blood, pool};
     }
 
     private static ActionPlay equip(Game g, int seat, Ir.CardProgram program, int c, int m) {
@@ -297,7 +397,7 @@ final class CardPlays {
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
-                || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool
+                || bloodCost(g, program, i, m) > g.card(m).counters || poolCost(program) > g.player(seat).pool
                 || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)) {
             return null;
         }
@@ -343,7 +443,7 @@ final class CardPlays {
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
-                || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
+                || bloodCost(g, program, i, m) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
             return null;
         }
         List<Ir.Target> targets = new ArrayList<>(play.targets());
@@ -371,15 +471,44 @@ final class CardPlays {
     /** Throws {@link Unsupported} unless the kernel can run every part of the play. */
     static void checkRunnable(Ir.CardProgram program, Ir.Play play) {
         if (play == null || !empty(play.terms()) || !empty(play.passes())
-                || play.replaceUntil() != null && (play.act() != null || !play.replaceUntil().timing().name().equals("discard_phase"))
-                || play.limits().stream().anyMatch(l -> !l.scope().equals("unlock_cycle")) || program.traits().requirement() != null) {
+                || play.limits().stream().anyMatch(l -> !SCOPES.contains(l.scope()))
+                || program.traits().requirement() != null && play.requires() == null) {
             throw new Unsupported("not runnable yet");
         }
+        if (play.replaceUntil() != null && !RELEASES.contains(play.replaceUntil().timing().name())) {
+            throw new Unsupported("replace until " + play.replaceUntil().timing().name());
+        }
+        checkMembers(program);
         Prims.checkTargets(play.targets());
         Prims.check(play.cost());
         Prims.check(play.effect());
         if (play.act() != null) {
             Prims.check(play.act().modifiers());
+        }
+    }
+
+    /** Limit scopes the kernel counts. */
+    static final Set<String> SCOPES = Set.of("turn", "action", "combat", "round", "game", "unlock_cycle");
+    /** Release points of "do not replace until" the kernel raises. */
+    static final Set<String> RELEASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
+            "leaves_play", "diablerie", "successful_hunt", "leaves_torpor");
+
+    /**
+     * What the card does once in play must be runnable too: its statics applied ({@link Statics#APPLIED}) and its
+     * triggers' bodies. A card that would stay in play half working is not offered.
+     */
+    static void checkMembers(Ir.CardProgram program) {
+        for (Ir.ModeProgram m : program.modes()) {
+            for (Ir.StaticEffect st : m.statics()) {
+                Statics.check(st.body());
+            }
+            for (Ir.Trigger t : m.triggers()) {
+                if (!Triggers.RAISED.contains(t.on().timing().name())) {
+                    throw new Unsupported("trigger on " + t.on().timing().name());
+                }
+                Prims.checkExpr(t.condition());
+                Prims.check(t.body());
+            }
         }
     }
 
@@ -429,6 +558,31 @@ final class CardPlays {
         return cost(program.traits().bloodCost());
     }
 
+    /**
+     * The blood the minion pays to play the card in that mode, with the changes of cards in play: "cards requiring a
+     * Discipline at the superior level cost +1 blood" (The Slow Withering; superior_only).
+     */
+    static int bloodCost(Game g, Ir.CardProgram program, int mode, int minion) {
+        int cost = bloodCost(program);
+        if (minion < 0 || program.modes().isEmpty()) {
+            return cost;
+        }
+        List<DisciplineLevel> sel = program.modes().get(Math.min(mode, program.modes().size() - 1)).selector().disciplines();
+        if (sel.isEmpty() && program.modes().size() == 1 && !program.traits().disciplines().isEmpty()) {
+            sel = program.traits().disciplines().getFirst();
+        }
+        if (sel.isEmpty()) {
+            return cost;
+        }
+        boolean superior = sel.stream().anyMatch(DisciplineLevel::superior);
+        for (Statics.Effect e : Statics.of(g, "discipline_card_cost")) {
+            if (e.minion() == minion && (e.by() == null || superior)) {
+                cost += e.amount();
+            }
+        }
+        return cost;
+    }
+
     /** The card's pool cost, changed by cost changes for these targets (Statics.costChange). */
     static int poolCost(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
         List<Integer> targets = new ArrayList<>();
@@ -469,9 +623,15 @@ final class CardPlays {
         env.put("self", new Eval.CardRef(p.card));
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
+            if (g.action.blocker >= 0 && !g.action.blocked) {
+                env.put("blocker", new Eval.CardRef(g.action.blocker));
+            }
         }
         if (g.referendum != null) {
             env.put("referendum", new Eval.ReferendumRef());
+        }
+        if (g.combat != null) {
+            env.put("combat", new Eval.CombatRef());
         }
         if (g.combat != null && p.minion >= 0 && g.combat.side(p.minion) >= 0) {
             env.put("opponent", new Eval.CardRef(g.combat.opponent(p.minion)));

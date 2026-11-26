@@ -22,17 +22,23 @@ final class MasterPhase extends Task {
         int seat = g.turnPlayer;
         if (!started) {
             started = true;
-            actions = 1;
+            // an out-of-turn master card played since your last turn used one of this phase's actions (p. 9)
+            PlayerState p = g.player(seat);
+            actions = Math.max(0, 1 - p.masterDebt);
+            p.masterDebt = 0;
+            g.extraMasterActions = 0;
         }
+        actions += g.extraMasterActions; // gained during the phase (The Parthenon)
+        g.extraMasterActions = 0;
         if (finished) {
-            return DONE;
+            return end(g);
         }
         // abilities of cards in play used during the master phase (Chantry) take no master phase action
         List<CardPlays.Play> plays = actions > 0 ? CardPlays.legal(g, seat, CardPlays.Window.MASTER) : List.of();
         List<Question.Option> options = new ArrayList<>(CardPlays.options(g, plays));
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         if (options.isEmpty()) {
-            return DONE;
+            return end(g);
         }
         options.add(Question.Option.pass("end the master phase"));
         return ask(new Question(seat, "master", "Master phase: " + actions + " master phase action(s)", options, true));
@@ -56,5 +62,17 @@ final class MasterPhase extends Task {
             actions++;
         }
         g.push(new PlayTask(g, q.seat(), p));
+    }
+
+    private boolean others;
+
+    /** The turn player is done: the others may use the phase's effects (OthersInPhase), then the phase ends. */
+    private Step end(Game g) {
+        if (!others) {
+            others = true;
+            g.push(new OthersInPhase());
+            return AGAIN;
+        }
+        return DONE;
     }
 }

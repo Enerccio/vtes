@@ -29,9 +29,12 @@ final class UnlockPhase extends Task {
             }
             all.stream().filter(iid -> !Statics.doesNotUnlock(g, iid)).forEach(g::unlock);
             p.unlocks++; // the unlocking is the boundary between unlock cycles
+            // then the unlock phase's effects: delayed replacements, triggers (Rulebook p. 17)
+            g.raise("unlock_phase", seat, -1, java.util.Map.of());
+            return AGAIN;
         }
         if (finished) {
-            return DONE;
+            return end(g);
         }
         List<Question.Option> options = new ArrayList<>();
         if (!edgeDone && g.edge == seat) {
@@ -39,7 +42,7 @@ final class UnlockPhase extends Task {
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         if (options.isEmpty()) {
-            return DONE;
+            return end(g);
         }
         options.add(Question.Option.pass("end the unlock phase"));
         return ask(new Question(seat, "unlock", "Unlock phase", options, false));
@@ -56,5 +59,17 @@ final class UnlockPhase extends Task {
         } else {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
         }
+    }
+
+    private boolean others;
+
+    /** The turn player is done: the others may use the phase's effects (OthersInPhase), then the phase ends. */
+    private Step end(Game g) {
+        if (!others) {
+            others = true;
+            g.push(new OthersInPhase());
+            return AGAIN;
+        }
+        return DONE;
     }
 }

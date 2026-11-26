@@ -199,6 +199,7 @@ PROP	action	requires_vampire	bool	-	Only a vampire can take it: hunt, political 
 PROP	action	requires_clan	bool	-	The action's card requires a clan.
 PROP	action	requires_discipline	bool	-	The action's card requires a Discipline: a real one (Discipline.Kind), not Maleficia or Striga, which say "(not a Discipline)", nor a virtue or Flight.
 PROP	action	successful	bool	-	The action succeeded (read after resolution).
+PROP	action	ended	bool	-	An effect ended the action before resolution (Change of Target, Kiss of Ra).
 PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every modifier.
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.

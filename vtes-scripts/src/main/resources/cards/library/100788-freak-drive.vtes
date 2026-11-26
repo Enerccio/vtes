@@ -13,7 +13,8 @@ card 100788 "Freak Drive" {
     effect { unlock(this) }
   }
   mode [FOR] {
-    requires action.blocked
+    ruling "RTR 20180719": "not if the action failed without a successful block, nor if it was ended"
+    requires action.blocked and not action.ended
     effect { unlock(this) }
   }
 }

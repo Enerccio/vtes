@@ -20,12 +20,35 @@ final class Torpor {
     /** Ways the rescue cost of 2 blood can be split: blood paid by the acting vampire (the rest by the rescued one). */
     static List<Integer> rescueSplits(Game g, int acting, int rescued) {
         List<Integer> out = new ArrayList<>();
-        for (int k = 0; k <= 2; k++) {
-            if (g.card(acting).counters >= k && g.card(rescued).counters >= 2 - k) {
+        int cost = rescueCost(g, acting, rescued);
+        for (int k = 0; k <= cost; k++) {
+            if (g.card(acting).counters >= k && g.card(rescued).counters >= cost - k) {
                 out.add(k);
             }
         }
         return out;
+    }
+
+    /** 2 blood (p. 23), more under Torpid Blood ("+1 to rescue a vampire older than the rescuer": older_only). */
+    static int rescueCost(Game g, int acting, int rescued) {
+        int cost = 2;
+        for (Statics.Effect e : Statics.of(g, "rescue_cost")) {
+            if (e.by() == null || g.capacity(rescued) > g.capacity(acting)) {
+                cost += e.amount();
+            }
+        }
+        return cost;
+    }
+
+    /** Extra blood the minion's actions cost (Torpid Blood: +1 for a vampire in torpor). */
+    static int actionCost(Game g, int minion) {
+        int cost = 0;
+        for (Statics.Effect e : Statics.of(g, "action_cost")) {
+            if (e.minion() == minion) {
+                cost += e.amount();
+            }
+        }
+        return cost;
     }
 
     /** Pays the rescue cost (Rulebook p. 23), asking how to split it when there is a choice, then moves the vampire. */
@@ -50,15 +73,15 @@ final class Torpor {
             }
             List<Integer> splits = rescueSplits(g, acting, rescued);
             if (splits.size() <= 1) {
-                pay(g, splits.isEmpty() ? Math.min(2, g.card(acting).counters) : splits.getFirst());
+                pay(g, splits.isEmpty() ? Math.min(rescueCost(g, acting, rescued), g.card(acting).counters) : splits.getFirst());
                 return AGAIN;
             }
             List<Question.Option> options = new ArrayList<>();
             for (int k : splits) {
                 options.add(Question.Option.of("rescue:" + k, g.name(acting) + " pays " + k + ", " + g.name(rescued)
-                        + " pays " + (2 - k)));
+                        + " pays " + (rescueCost(g, acting, rescued) - k)));
             }
-            return ask(new Question(g.controller(acting), "rescue.cost", "Rescue: who pays the 2 blood", options, false));
+            return ask(new Question(g.controller(acting), "rescue.cost", "Rescue: who pays the blood", options, false));
         }
 
         @Override
@@ -71,7 +94,7 @@ final class Torpor {
             CardInstance r = g.card(rescued);
             int x = Math.min(fromActing, a.counters);
             a.counters -= x;
-            r.counters -= Math.min(2 - x, r.counters);
+            r.counters -= Math.min(rescueCost(g, acting, rescued) - x, r.counters);
             paid = true;
         }
     }
@@ -152,7 +175,16 @@ final class Torpor {
             }
             g.burn(victim);
             done = true;
-            g.push(ReferendumTask.bloodHunt(diablerist));
+            CardInstance d = g.card(diablerist);
+            d.diablerieTurn = g.turnNumber;
+            d.diablerieSinceGehenna = true;
+            g.raise("diablerie", -1, diablerist, java.util.Map.of("diablerist", new Eval.CardRef(diablerist),
+                    "victim", new Eval.CardRef(victim)));
+            if (noBloodHunt(g, diablerist, victim)) {
+                g.log("no blood hunt is called");
+            } else {
+                g.push(ReferendumTask.bloodHunt(diablerist));
+            }
             return AGAIN;
         }
 
@@ -166,5 +198,18 @@ final class Torpor {
                 g.putOn(e, diablerist);
             }
         }
+    }
+
+    /**
+     * "No blood hunt is called when the vampire commits diablerie" (Fueled by Heart's Blood: on an older diablerist,
+     * younger_victim_only, read with the victim's capacity as it was when burned).
+     */
+    static boolean noBloodHunt(Game g, int diablerist, int victim) {
+        for (Statics.Effect e : Statics.of(g, "no_blood_hunt")) {
+            if (e.minion() == diablerist && (e.by() == null || g.capacity(victim) < g.capacity(diablerist))) {
+                return true;
+            }
+        }
+        return false;
     }
 }

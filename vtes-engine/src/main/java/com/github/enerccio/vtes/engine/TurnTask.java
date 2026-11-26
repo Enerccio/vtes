@@ -27,17 +27,23 @@ final class TurnTask extends Task {
             }
             case MINION -> {
                 next = Phase.INFLUENCE;
+                g.actionsThisPhase = 0;
                 g.push(new MinionPhase());
             }
             case INFLUENCE -> {
                 next = Phase.DISCARD;
+                g.raise("minion_phase_ends", g.turnPlayer, -1, java.util.Map.of());
                 g.push(new InfluencePhase());
             }
             case DISCARD -> {
                 ended = true;
-                g.release("discard_phase", g.turnPlayer);
                 g.push(new DiscardPhase());
             }
+        }
+        // the phase's start: its delayed replacements first, then "during your X phase" triggers (the unlock phase
+        // raises its own, after unlocking)
+        if (g.phase != Phase.UNLOCK) {
+            g.raise(g.phase.name().toLowerCase(java.util.Locale.ROOT) + "_phase", g.turnPlayer, -1, java.util.Map.of());
         }
         return AGAIN;
     }
@@ -49,9 +55,11 @@ final class TurnTask extends Task {
             return DONE;
         }
         g.turnPlayer = nextSeat;
+        g.player(nextSeat).outOfTurnPlayed = false;
         g.uses.removeIf(k -> k.startsWith("turn:" + g.turnNumber + ":"));
         g.turnNumber++;
         g.lasting.removeIf(l -> !l.alive(g));
+        g.player(nextSeat).lastTurn = g.turnNumber;
         g.log("turn " + g.turnNumber + ": " + g.seatName(nextSeat));
         next = Phase.UNLOCK;
         ended = false;

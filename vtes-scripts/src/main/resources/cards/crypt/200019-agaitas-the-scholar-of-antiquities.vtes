@@ -11,5 +11,7 @@ card 200019 "Agaitas, The Scholar of Antiquities" {
   ruling "LSJ 20011202": "additional draws (Learjet, Infernal Pursuit) are not subject to his ability"
   ruling "LSJ 20020718": "only when the card is played: a delayed replacement prevents it"
   ruling "RTR 19970425": "the prey's cards go back to their owner's zones"
+  ruling "LSJ 20060921": "also through Heart of Nizchetus: to the bottom of the owner's library"
+  ruling "LSJ 20100304": "once he is burned, the prey's cards in front of you can still be played and discarded, but no new draws from the prey's library until you control him anew"
   static { replacement_source(you, you.prey, face_up: true) }
 }

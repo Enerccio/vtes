@@ -60,17 +60,26 @@ final class Choices {
         return out;
     }
 
-    private static List<Integer> cards(Game g, Ir.Expr zone, Map<String, Object> env) {
-        List<Integer> out = new ArrayList<>();
-        if (zone != null) {
-            ZoneRef z = (ZoneRef) Eval.expr(g, zone, env);
-            for (PlayerState p : g.players) {
-                if (z.seat() < 0 || z.seat() == p.seat) {
-                    out.addAll(p.zone(z.zone()));
-                }
-            }
-            return out;
+    /** The cards of a zone value: a {@link ZoneRef} (in the zone's order, top first) or {@link Eval.Cards}. */
+    static List<Integer> zoneCards(Game g, Object zone) {
+        if (zone instanceof Eval.Cards c) {
+            return c.iids();
         }
+        ZoneRef z = (ZoneRef) zone;
+        List<Integer> out = new ArrayList<>();
+        for (PlayerState p : g.players) {
+            if (z.seat() < 0 || z.seat() == p.seat) {
+                out.addAll(p.zone(z.zone()));
+            }
+        }
+        return out;
+    }
+
+    private static List<Integer> cards(Game g, Ir.Expr zone, Map<String, Object> env) {
+        if (zone != null) {
+            return zoneCards(g, Eval.expr(g, zone, env));
+        }
+        List<Integer> out = new ArrayList<>();
         for (PlayerState p : g.players) {
             for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
                 for (int iid : p.zone(z)) {

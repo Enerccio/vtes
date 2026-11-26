@@ -60,24 +60,31 @@ final class PlayTask extends Task {
                 Abilities.recordUse(g, p.limits(), env, -program.id(), play.mode(), seat);
                 if (play.minion() >= 0) {
                     CardInstance m = g.card(play.minion());
-                    m.counters -= CardPlays.bloodCost(program);
+                    m.counters -= Math.min(m.counters, CardPlays.bloodCost(g, program, play.mode(), play.minion()));
                     if (g.action != null) {
                         g.action.played.add(play.minion() + ":" + program.id());
                     }
                 }
                 int pool = CardPlays.poolCost(g, program, seat, env);
+                if (CardRegistry.is(program, CardType.EVENT)) {
+                    List<String> ev = new ArrayList<>(g.eventsPlayed);
+                    ev.add(program.name());
+                    g.eventsPlayed = List.copyOf(ev);
+                } else if (master(g) && seat != g.turnPlayer) {
+                    // an out-of-turn master: one between your turns, a master phase action of your next one (p. 9)
+                    g.player(seat).outOfTurnPlayed = true;
+                    g.player(seat).masterDebt++;
+                }
                 g.card(play.card()).mode = play.mode();
                 g.move(play.card(), Zone.SET_ASIDE, seat);
-                if (p.replaceUntil() == null) {
-                    g.draw(seat);
-                } else {
-                    // "do not replace until your next discard phase": the hand is short until then (p. 16). When
-                    // cancels come, this decision moves after the as-played window: a cancelled card loses the
-                    // clause and is replaced normally, at once (G00058, LSJ 20080630, LSJ 20011023)
-                    Ir.TimingUse u = p.replaceUntil();
-                    int whose = u.args().isEmpty() || u.args().getFirst() == null ? seat : Prims.seatArg(g, u.args().getFirst(), env);
-                    g.delayed.add(new Game.Delayed(seat, u.timing().name(), whose));
+                // "do not replace until your next discard phase": the hand is short until then (p. 16). When cancels
+                // come, this decision moves after the as-played window: a cancelled card loses the clause and is
+                // replaced normally, at once (G00058, LSJ 20080630, LSJ 20011023)
+                boolean replaceNow = p.replaceUntil() == null;
+                if (!replaceNow) {
+                    g.replace(seat, play.card(), g.actingIf(play.minion()), p.replaceUntil(), env);
                 }
+                g.raise("card_played", -1, play.card(), Map.of("played", new Eval.CardRef(play.card())));
                 state = State.EFFECT;
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("$limited", CardPlays.limited(program, mode(g)));
@@ -92,6 +99,9 @@ final class PlayTask extends Task {
                 }
                 if (!CardPlays.empty(p.cost())) {
                     g.push(new EffectTask(p.cost(), env, seat, play.card(), true));
+                }
+                if (replaceNow) {
+                    g.replace(seat, play.card(), g.actingIf(play.minion()), null, env); // first, before its cost block
                 }
                 return AGAIN;
             }
@@ -110,8 +120,10 @@ final class PlayTask extends Task {
                 c.bindings = Map.copyOf(bindings);
                 if (c.zone == Zone.SET_ASIDE) {
                     Ir.ModeProgram m = mode(g);
-                    boolean stays = CardRegistry.is(program, CardType.MASTER)
-                            && (program.tags().contains("location") || !m.abilities().isEmpty() || !m.statics().isEmpty());
+                    // an event is put in play (p. 13); a master card with nothing left to do but stay stays (p. 9)
+                    boolean stays = CardRegistry.is(program, CardType.EVENT) || CardRegistry.is(program, CardType.MASTER)
+                            && (program.tags().contains("location") || !m.abilities().isEmpty() || !m.statics().isEmpty()
+                            || !m.triggers().isEmpty());
                     if (stays) {
                         g.move(play.card(), Zone.IN_PLAY, seat);
                     } else {

@@ -80,9 +80,16 @@ final class ReferendumTask extends Task {
     @Override
     protected Step step(Game g) {
         ActionState a = g.action;
+        if (g.referendum != null && g.referendum.cancelled && state != State.END) {
+            g.referendum.resolved = true; // neither passed nor failed: nothing more is counted
+            state = State.END;
+        }
         switch (state) {
             case TERMS -> {
                 g.referendum = bloodHunt() ? new ReferendumState(-1, false) : new ReferendumState(a.id, true);
+                if (!bloodHunt()) {
+                    g.referendum.card = card;
+                }
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("referendum", new Eval.ReferendumRef());
                 env = Map.copyOf(e);
@@ -216,7 +223,7 @@ final class ReferendumTask extends Task {
             int c = Integer.parseInt(p[2]);
             g.log(g.seatName(q.seat()) + " discards " + g.name(c) + " for 1 vote");
             g.move(c, Zone.ASH_HEAP, g.card(c).owner);
-            g.draw(q.seat());
+            g.replace(q.seat(), c, -1, null, Map.of());
             source = "card:" + p[1];
         } else if (source.startsWith("edge:")) {
             g.edge = -1; // burned: back to the central area, uncontrolled (p. 28)

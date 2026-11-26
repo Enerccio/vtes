@@ -15,7 +15,11 @@ import java.util.Map;
  */
 final class EffectTask extends Task {
 
-    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, Allocate {
+    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, Allocate, Select {
+    }
+
+    /** Choosing cards one at a time ({@code select}): the cards left to choose from, those chosen, how many more. */
+    private record Select(String name, List<Integer> pool, List<Integer> chosen, int left, boolean exact, int by) implements Work {
     }
 
     /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
@@ -44,6 +48,8 @@ final class EffectTask extends Task {
     /** The decision asked, while waiting for its answer. */
     private Ir.Effect asking;
     private Allocate allocating;
+    private Select selecting;
+    private int nextTemp;
 
     /** @param env binds you, self, this and the play's targets */
     EffectTask(Ir.Effect effect, Map<String, Object> env, int seat, int source) {
@@ -70,10 +76,34 @@ final class EffectTask extends Task {
                 case Allocate a -> {
                     return allocate(g, a);
                 }
+                case Select x -> {
+                    if (x.left() <= 0 || x.pool().isEmpty()) {
+                        bind(x.name(), new Eval.Cards(x.chosen()));
+                        continue;
+                    }
+                    List<Question.Option> options = new ArrayList<>();
+                    for (int c : x.pool()) {
+                        options.add(Question.Option.of("card:" + c, g.name(c)));
+                    }
+                    if (!x.exact()) {
+                        options.add(Question.Option.pass("done"));
+                    }
+                    selecting = x;
+                    return ask(new Question(x.by(), "effect.select", about(g) + "choose " + x.left() + " more card(s)", options, false));
+                }
                 case Run r -> {
-                    Step s = run(g, r.effect());
+                    Step s;
+                    try {
+                        s = run(g, r.effect());
+                    } catch (Unbound u) {
+                        g.log(about(g) + "nothing to do (" + u.getMessage() + ")");
+                        s = null;
+                    }
                     if (s != null) {
                         return s;
+                    }
+                    if (g.stack.peek() != this) {
+                        return AGAIN; // a primitive pushed a task (discard down, a point-by-point choice)
                     }
                 }
             }
@@ -121,6 +151,8 @@ final class EffectTask extends Task {
                     prepend(List.of(new Allocate(l.name(), List.copyOf(zero), max, 0, -1, alloc.points())));
                 }
             }
+            case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("select") ->
+                    prepend(List.of(select(g, l.name(), q, null, null)));
             case Ir.Let l -> bind(l.name(), Eval.expr(g, l.value(), env));
             case Ir.Lasting l when l.scope().equals("referendum") ->
                     prepend(List.of(new Run(l.body()))); // "in this referendum": applied now, ends with it
@@ -128,7 +160,7 @@ final class EffectTask extends Task {
                 // the action is remembered as it is now, not read again later (cannot_repeat_action)
                 Map<String, Object> frozen = new HashMap<>(env);
                 if (g.action != null) {
-                    frozen.put("action", new Eval.ActionKey(g.action.key));
+                    frozen.put("action", new Eval.ActionKey(g.action.key, g.action.acting));
                 }
                 int key = switch (l.scope()) {
                     case "turn" -> g.turnNumber;
@@ -141,6 +173,13 @@ final class EffectTask extends Task {
             }
             case Ir.On o -> g.triggers.add(new Game.Trigger(o.timing().timing().name(), o.condition(), o.body(), env, seat,
                     source, g.action.id));
+            case Ir.ForEach f when f.zone() instanceof Ir.Query q && q.primitive().name().equals("select") -> {
+                // "for each of N cards chosen from Z where W": the choice first (among the cards meeting W), then each
+                String tmp = "$select" + nextTemp++;
+                prepend(List.of(select(g, tmp, q, f.name(), f.where()),
+                        new Run(new Ir.ForEach(f.name(), f.type(), new Ir.Var(tmp, com.github.enerccio.vtes.dsl.catalog.Type.ZONE),
+                                f.where(), f.body()))));
+            }
             case Ir.ForEach f -> {
                 List<Work> w = new ArrayList<>();
                 w.add(new BeginBatch());
@@ -173,7 +212,7 @@ final class EffectTask extends Task {
             }
             case Ir.May m -> {
                 asking = e;
-                return ask(new Question(seat, "effect.may", about(g) + "optional effect",
+                return ask(new Question(m.by() == null ? seat : Prims.seatArg(g, m.by(), env), "effect.may", about(g) + "optional effect",
                         List.of(Question.Option.of("yes", "yes"), Question.Option.pass("no")), false));
             }
             case Ir.Either x -> {
@@ -184,13 +223,41 @@ final class EffectTask extends Task {
                     }
                     options.add(Question.Option.of("option:" + i, describe(x.options().get(i))));
                 }
+                if (options.isEmpty()) {
+                    return null; // no option can be done now
+                }
                 asking = e;
-                return ask(new Question(seat, "effect.either", about(g) + "choose one", options, false));
+                return ask(new Question(x.by() == null ? seat : Prims.seatArg(g, x.by(), env), "effect.either",
+                        about(g) + "choose one", options, false));
             }
             case Ir.Invoke inv -> Prims.exec(g, inv, env, source);
             default -> throw new Unsupported(e.getClass().getSimpleName());
         }
         return null;
+    }
+
+    /** A {@code select(zone, max, by:, exact:)}: the pool is the zone's cards meeting {@code where} (as {@code name}). */
+    private Select select(Game g, String bindAs, Ir.Query q, String name, Ir.Expr where) {
+        List<Ir.Expr> a = q.args();
+        List<Integer> pool = new ArrayList<>();
+        Map<String, Object> e = new HashMap<>(env);
+        for (int c : Choices.zoneCards(g, Eval.expr(g, a.get(0), env))) {
+            if (where != null) {
+                e.put(name, new Eval.CardRef(c));
+                if (!Eval.bool(g, where, e)) {
+                    continue;
+                }
+            }
+            pool.add(c);
+        }
+        int max = Prims.intArg(g, a.get(1), env);
+        int by = a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : seat;
+        boolean exact = a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env);
+        // exactly max, or all if fewer: then nothing is left to choose
+        if (exact && pool.size() <= max) {
+            return new Select(bindAs, List.of(), List.copyOf(pool), 0, true, by);
+        }
+        return new Select(bindAs, List.copyOf(pool), List.of(), max, exact, by);
     }
 
     /** The card the effect comes from, opening the prompt ("Kine Resources Contested: allocate 3 point(s)"). */
@@ -215,6 +282,21 @@ final class EffectTask extends Task {
 
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
+        if (selecting != null) {
+            Select x = selecting;
+            selecting = null;
+            if (chosen.pass()) {
+                bind(x.name(), new Eval.Cards(x.chosen()));
+                return;
+            }
+            int c = Integer.parseInt(chosen.id().substring("card:".length()));
+            List<Integer> pool = new ArrayList<>(x.pool());
+            pool.remove(Integer.valueOf(c));
+            List<Integer> picked = new ArrayList<>(x.chosen());
+            picked.add(c);
+            prepend(List.of(new Select(x.name(), List.copyOf(pool), List.copyOf(picked), x.left() - 1, x.exact(), x.by())));
+            return;
+        }
         if (allocating != null) {
             Allocate a = allocating;
             allocating = null;

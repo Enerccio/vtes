@@ -1,0 +1,127 @@
+package com.github.enerccio.vtes.engine;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Drawing to replace a card (Rulebook p. 16), with what can change the draw (docs/design.md, Replacement obligations,
+ * Drawing from another library):
+ * <ul>
+ * <li>a replacement that comes "instead" ({@code on replacing} with {@code instead()}: Visit from the Capuchin). When
+ * one applies, the draw from your own library is not an option; the player chooses among the alternatives
+ * (ANK 20200905).</li>
+ * <li>another library as the source ({@code replacement_source}: Agaitas): only for the replacement as the card is
+ * played, never a delayed one (LSJ 20020718), and only while the card that gives it is in play (LSJ 20100304). The card
+ * drawn stays face up in the hand and keeps its owner (RTR 19970425).</li>
+ * <li>an additional draw after it ({@code extra_replacement_draw}: Learjet), optional and decided after seeing the
+ * replacement (LSJ 20050224-4), from your own library even with Agaitas (LSJ 20011202), and with a delayed replacement
+ * when that one is drawn (PIB 20110718). The discard afterward is the hand rule's discard down ({@link HandTask}).</li>
+ * </ul>
+ */
+final class ReplaceTask extends Task {
+
+    private enum State { SOURCE, EXTRA, END }
+
+    private final int seat;
+    /** The card being replaced (Capuchin: "a card other than this card"), -1 for a delayed replacement released. */
+    private final int card;
+    /** The acting minion that played it (Learjet), else -1. */
+    private final int minion;
+    private final boolean immediate;
+    private State state = State.SOURCE;
+    private boolean drawn;
+    private List<Game.Firing> insteads = List.of();
+
+    ReplaceTask(int seat, int card, int minion, boolean immediate) {
+        this.seat = seat;
+        this.card = card;
+        this.minion = minion;
+        this.immediate = immediate;
+    }
+
+    /** Still owes the Methuselah a card (the hand rule waits for it). */
+    boolean owes(int s) {
+        return s == seat && !drawn;
+    }
+
+    @Override
+    protected Step step(Game g) {
+        switch (state) {
+            case SOURCE -> {
+                List<Question.Option> options = new ArrayList<>();
+                insteads = List.copyOf(Triggers.matching(g, "replacing", seat, card,
+                        Map.of("replaced", new Eval.CardRef(Math.max(card, 0)))));
+                for (int i = 0; i < insteads.size(); i++) {
+                    options.add(Question.Option.of("instead:" + i, "instead: " + g.name(insteads.get(i).card())));
+                }
+                if (immediate) {
+                    for (Statics.Effect e : Statics.of(g, "replacement_source")) {
+                        int from = e.target();
+                        if (e.player() == seat && from != seat && from >= 0 && !g.player(from).ousted
+                                && !g.player(from).zone(Zone.LIBRARY).isEmpty()) {
+                            options.add(Question.Option.of("from:" + from + ":" + e.amount(),
+                                    "draw from " + g.seatName(from) + "'s library (" + g.name(e.source()) + ")"));
+                        }
+                    }
+                }
+                if (insteads.isEmpty()) {
+                    options.addFirst(Question.Option.of("own", "draw from your library"));
+                }
+                if (options.size() == 1) {
+                    choose(g, options.getFirst().id());
+                    return AGAIN;
+                }
+                return ask(new Question(seat, "replace", "Replace a card", options, false));
+            }
+            case END -> {
+                return DONE;
+            }
+            case EXTRA -> {
+                if (minion < 0 || !Game.inPlay(g.card(minion).zone) || !Statics.has(g, "extra_replacement_draw", minion)
+                        || g.player(seat).zone(Zone.LIBRARY).isEmpty()) {
+                    return DONE;
+                }
+                return ask(new Question(seat, "replace.extra", "Draw an additional card (discard afterward)",
+                        List.of(Question.Option.of("yes", "draw an additional card"), Question.Option.pass("no")), false));
+            }
+        }
+        throw new IllegalStateException(state.toString());
+    }
+
+    @Override
+    protected void answer(Game g, Question q, Question.Option chosen) {
+        if (state == State.SOURCE) {
+            choose(g, chosen.id());
+            return;
+        }
+        if (!chosen.pass()) {
+            g.draw(seat);
+            g.log(g.seatName(seat) + " draws an additional card");
+        }
+        state = State.END;
+        drawn = true;
+    }
+
+    private void choose(Game g, String id) {
+        drawn = true;
+        if (id.startsWith("instead:")) {
+            Game.Firing f = insteads.get(Integer.parseInt(id.substring("instead:".length())));
+            state = State.END;
+            g.push(new EffectTask(f.body(), f.env(), f.seat(), f.card()));
+            return;
+        }
+        if (id.startsWith("from:")) {
+            String[] p = id.split(":");
+            int from = Integer.parseInt(p[1]);
+            List<Integer> lib = g.player(from).zone(Zone.LIBRARY);
+            int top = lib.getFirst();
+            g.move(top, Zone.HAND, seat);
+            g.card(top).faceUp = p[2].equals("1");
+            g.log(g.seatName(seat) + " replaces from " + g.seatName(from) + "'s library: " + g.name(top));
+        } else {
+            g.draw(seat);
+        }
+        state = State.EXTRA;
+    }
+}
