@@ -59,3 +59,4 @@ Unverified list above until a verification reviews it. Commits that only touched
 | `094cf51` | `claude-opus-5-5` | yes (auto) |
 | `ad9ce1f` | `claude-opus-5-5` | yes (auto) |
 | `440d1a9` | `claude-sonnet-5-5` | no; reviewed 2026-11-26 |
+| `47223a6` | `claude-opus-5-5` | yes (auto) |

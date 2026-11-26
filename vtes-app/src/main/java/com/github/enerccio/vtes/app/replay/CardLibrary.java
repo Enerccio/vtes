@@ -15,22 +15,21 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
- * The compiled card scripts (compiled once, at start) and the deck lists. The deck lists of {@code data/decks/} are
- * bundled in the app (classpath {@code decks/}, named in {@code decks/index.txt}: read by name, never by scanning), so it
- * runs in any servlet container; a folder named by the setting
- * {@code vtes.decks} is read instead when it exists (the repository's {@code data/decks} under {@code mvn jetty:run},
- * so new lists show up without a rebuild). A deck is playable when it reads as a precon list or a VDB text export and
+ * The compiled card scripts (compiled once, at start) and the deck lists. The deck lists are the files named in
+ * {@code index.txt} ({@code data/decks/index.txt}, one file per line), read by name, never by listing a folder or scanning
+ * the classpath. {@code data/decks} is bundled in the app (classpath {@code decks/}), so it runs in any servlet container;
+ * a folder named by the setting {@code vtes.decks} is read instead when it exists (the repository's {@code data/decks}
+ * under {@code mvn jetty:run}, so lists edited there show up without a rebuild), by its own {@code index.txt}. A deck is playable when it reads as a precon list or a VDB text export and
  * every card in it has a script; the others are listed with the reason, so the view can show why they can't be chosen yet.
  */
 public final class CardLibrary {
 
     private static final Logger log = LoggerFactory.getLogger(CardLibrary.class);
 
-    /** One deck file name per line, written by the build (maven-antrun-plugin). */
-    static final String INDEX = "decks/index.txt";
+    /** The list of deck files, one name per line: {@code data/decks/index.txt}, bundled as {@code decks/index.txt}. */
+    static final String INDEX_FILE = "index.txt";
 
     /** A deck list: {@code deck} is null when it can't be played, and {@code problem} says why. */
     public record DeckOption(String name, String source, Deck deck, String problem) {
@@ -66,42 +65,42 @@ public final class CardLibrary {
         return folder == null ? "bundled" : folder.toString();
     }
 
-    /** Every deck list, playable ones first, each group by name. A list that can't be read is shown with why. */
+    /**
+     * Every deck list, playable ones first, each group by name. A list that can't be read is shown with why. The lists
+     * are the files named in {@code index.txt} (one per line), read by name from the folder or the classpath alike.
+     */
     public List<DeckOption> decks() {
         List<DeckOption> out = new ArrayList<>();
         try {
-            if (folder != null) {
-                try (Stream<Path> files = Files.list(folder)) {
-                    for (Path p : files.filter(x -> x.toString().endsWith(".txt")).sorted().toList()) {
-                        out.add(option(p.getFileName().toString(), p.toString(), Files.readAllLines(p)));
-                    }
+            String index = read(INDEX_FILE);
+            if (index == null) {
+                log.warn("{} has no {}: no deck lists", decksSource(), INDEX_FILE);
+                return out;
+            }
+            for (String file : index.lines().map(String::strip).filter(l -> !l.isEmpty()).toList()) {
+                String text = read(file);
+                if (text == null) {
+                    log.warn("{} in {} names {}, which is not there", INDEX_FILE, decksSource(), file);
+                    continue;
                 }
-            } else {
-                ClassLoader cl = getClass().getClassLoader();
-                String index;
-                try (InputStream in = cl.getResourceAsStream(INDEX)) {
-                    if (in == null) {
-                        log.warn("{} is not on the classpath: no bundled deck lists", INDEX);
-                        return out;
-                    }
-                    index = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-                }
-                for (String file : index.lines().map(String::strip).filter(l -> !l.isEmpty()).toList()) {
-                    try (InputStream in = cl.getResourceAsStream("decks/" + file)) {
-                        if (in == null) {
-                            log.warn("{} names {}, which is not on the classpath", INDEX, file);
-                            continue;
-                        }
-                        List<String> lines = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
-                        out.add(option(file, "decks/" + file, lines));
-                    }
-                }
+                out.add(option(file, folder == null ? "decks/" + file : folder.resolve(file).toString(), text.lines().toList()));
             }
         } catch (IOException e) {
             log.error("The deck lists of {} could not be read", decksSource(), e);
         }
         out.sort(Comparator.comparing((DeckOption d) -> !d.playable()).thenComparing(DeckOption::name));
         return out;
+    }
+
+    /** A file of the deck lists by name, from the folder or the bundled {@code decks/}; null when it isn't there. */
+    private String read(String file) throws IOException {
+        if (folder != null) {
+            Path p = folder.resolve(file);
+            return Files.isRegularFile(p) ? Files.readString(p, StandardCharsets.UTF_8) : null;
+        }
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("decks/" + file)) {
+            return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     private DeckOption option(String file, String source, List<String> lines) {

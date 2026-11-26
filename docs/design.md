@@ -301,11 +301,12 @@ vtes/
     whole stack turns, so the titles stick out to the right. Counters sit on a card's top corner, inside the visible
     band for a tucked card: blood red, life green (allies, retainers, imbued; the engine doesn't run them yet). A replay is a finished game, so hands and uncontrolled regions are shown; a live game will draw
     one player's view (`PlayerView`).
-  - **Resources by index, not by scanning.** The build writes `cards/index.txt` (vtes-scripts) and `decks/index.txt`
-    (vtes-app, the deck lists of `data/decks` bundled as `decks/`), one file per line, and the loaders read each file by
-    name with `getResourceAsStream`, the same in a folder, a jar or a WAR in any container. `CardScriptSources` walks the
-    folder only when the index is missing (an IDE build). A folder named by `vtes.decks` replaces the bundled decks
-    (`jetty:run` points it at `data/decks`); a missing one falls back to them.
+  - **Resources by index, not by scanning.** Each set of files has a list, one file per line, and the loaders read each
+    file by name, the same in a folder, a jar or a WAR in any container: `cards/index.txt`, written by the vtes-scripts
+    build (`CardScriptSources` walks the folder only when the index is missing, an IDE build), and
+    `data/decks/index.txt`, committed with the deck lists and bundled with them as `decks/` (a test fails when a deck file
+    has no line or a line no file). A folder named by `vtes.decks` replaces the bundled decks and is read by its own
+    `index.txt` the same way (`jetty:run` points it at `data/decks`); a missing folder falls back to the bundled ones.
   - Not yet: saving a game (seed + decks + answers + `CardRegistry.version()` replay it), playing
     against the bots, refreshing images after errata (the download fetches only missing ones).
 

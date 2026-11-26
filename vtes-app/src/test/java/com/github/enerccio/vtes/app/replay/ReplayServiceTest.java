@@ -3,7 +3,11 @@ package com.github.enerccio.vtes.app.replay;
 import com.github.enerccio.vtes.engine.Deck;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The replay behind the view: decks from data/decks, a bot game played to the end, a table at each step. */
 class ReplayServiceTest {
 
-    /** The bundled deck lists (copied from data/decks by the build). */
+    /** The bundled deck lists (data/decks and its index.txt, copied by the build). */
     static final CardLibrary LIBRARY = new CardLibrary(null);
 
     static Deck deck(String name) {
@@ -48,6 +52,21 @@ class ReplayServiceTest {
         assertFalse(folder.decksSource().equals("bundled"));
         assertEquals(LIBRARY.decks().stream().map(CardLibrary.DeckOption::name).toList(),
                 folder.decks().stream().map(CardLibrary.DeckOption::name).toList());
+    }
+
+    /** data/decks/index.txt names every deck file there and nothing else, so a list added without its line fails. */
+    @Test
+    void theIndexNamesEveryDeckFile() throws IOException {
+        Path decks = Path.of(System.getProperty("vtes.root", "..")).resolve("data/decks");
+        List<String> index = Files.readAllLines(decks.resolve(CardLibrary.INDEX_FILE)).stream()
+                .map(String::strip).filter(l -> !l.isEmpty()).sorted().toList();
+        List<String> files;
+        try (Stream<Path> list = Files.list(decks)) {
+            files = list.map(f -> f.getFileName().toString())
+                    .filter(f -> f.endsWith(".txt") && !f.equals(CardLibrary.INDEX_FILE)).sorted().toList();
+        }
+        assertEquals(files, index);
+        assertEquals(index.size(), LIBRARY.decks().size());
     }
 
     @Test

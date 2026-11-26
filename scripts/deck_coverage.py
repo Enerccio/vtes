@@ -6,7 +6,7 @@ resolves cards against the VEKN CSVs, and reports per deck: unresolved names, di
 (card + group), which design-doc "hard cases" it triggers, and what is new versus a baseline set of decks.
 
 Usage: scripts/deck_coverage.py [--baseline FILE ...] [DECK ...]
-Without DECK arguments, every file in data/decks/ is reported. Baseline decks default to Milestone 1.
+Without DECK arguments, every deck named in data/decks/index.txt is reported. Baseline decks default to Milestone 1.
 """
 import argparse
 import csv
@@ -201,7 +201,11 @@ def main():
     cards, by_name = load_cards()
     nrul = load_rulings()
     deckdir = os.path.join(ROOT, "data/decks")
-    paths = a.decks or sorted(os.path.join(deckdir, p) for p in os.listdir(deckdir))
+    if a.decks:
+        paths = a.decks
+    else:  # the deck lists named in data/decks/index.txt, one file per line
+        with open(os.path.join(deckdir, "index.txt"), encoding="utf-8") as f:
+            paths = [os.path.join(deckdir, l.strip()) for l in f if l.strip()]
     base = set()
     for b in a.baseline:
         base |= set(parse_deck(os.path.join(ROOT, b), cards, by_name)[1])

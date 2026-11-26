@@ -77,7 +77,7 @@
       <resource>
         <directory>src/main/resources</directory>
       </resource>
-      <!-- the deck lists of data/decks, bundled as classpath decks/ (CardLibrary) -->
+      <!-- the deck lists of data/decks with their list data/decks/index.txt, bundled as classpath decks/ (CardLibrary) -->
       <resource>
         <directory>${project.basedir}/../data/decks</directory>
         <targetPath>decks</targetPath>
@@ -87,31 +87,6 @@
       </resource>
     </resources>
     <plugins>
-      <!-- decks/index.txt: one path per line, so the files are read by name, never by scanning the classpath -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-antrun-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>decks-index</id>
-            <phase>process-resources</phase>
-            <goals>
-              <goal>run</goal>
-            </goals>
-            <configuration>
-              <target>
-                <pathconvert property="index.lines" pathsep="${line.separator}">
-                  <sort>
-                    <fileset dir="${project.basedir}/../data/decks" includes="*.txt"/>
-                  </sort>
-                  <flattenmapper/>
-                </pathconvert>
-                <echo file="${project.build.outputDirectory}/decks/index.txt" message="${index.lines}${line.separator}"/>
-              </target>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
       <!-- the UI classes are @Configurable (created with new, their fields autowired): compile-time weaving -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>

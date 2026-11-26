@@ -72,9 +72,9 @@ cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080
                                               # images of data/ (-Ddecks.dir=..., -Dimages.dir=... for others)
 ```
 The app needs `marginalia-platform` (1.9.1) in the local Maven repository (`mvn install` in `../marginalia`). The WAR runs in
-any servlet container (Tomcat too): the deck lists of `data/decks` are bundled in it, named in `decks/index.txt`, and
+any servlet container (Tomcat too): the deck lists of `data/decks` are bundled in it, named in `data/decks/index.txt` (add a line there for a new deck), and
 `-Dvtes.decks=<folder>` reads a folder instead (`jetty:run` sets it to `data/decks`). Resources are read by index files
-the build writes (`cards/index.txt` in vtes-scripts, `decks/index.txt`), never by scanning the classpath. Vaadin's
+(`cards/index.txt`, written by the vtes-scripts build; `data/decks/index.txt`, committed), never by scanning a folder or the classpath. Vaadin's
 generated frontend files in `vtes-app/` are not committed (`.gitignore`).
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`
 (add `--update` to refresh the traits of existing scripts after a CSV refresh).
