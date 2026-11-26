@@ -21,14 +21,25 @@ class VtesTable extends HTMLElement {
     root.innerHTML = '<style>:host{display:block;position:relative;min-height:300px;overflow:hidden}'
       + 'canvas{position:absolute;inset:0;width:100%;height:100%}'
       + 'img{position:absolute;display:none;width:240px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.7);pointer-events:none;z-index:2}'
-      + '</style><canvas></canvas><img alt="">';
+      + '.modal{position:absolute;inset:0;display:none;background:rgba(0,0,0,.6);z-index:3;align-items:center;justify-content:center}'
+      + '.panel{background:#102a18;border:1px solid #8a8a5a;border-radius:10px;max-width:90%;max-height:85%;display:flex;flex-direction:column;color:#e6f0e6;font:14px system-ui,sans-serif}'
+      + '.panel h3{margin:0;padding:10px 14px;display:flex;justify-content:space-between;font-size:15px}'
+      + '.panel button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}'
+      + '.grid{overflow:auto;padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:8px}'
+      + '.grid img{position:static;display:block;width:130px;pointer-events:auto;box-shadow:none;border-radius:8px}'
+      + '</style><canvas></canvas><img alt=""><div class="modal"><div class="panel"><h3><span></span><button>\u2715</button></h3><div class="grid"></div></div></div>';
+    this.modal = root.querySelector('.modal');
+    this.modal.addEventListener('click', e => { if (e.target === this.modal || e.target.tagName === 'BUTTON') this.modal.style.display = 'none'; });
     this.canvas = root.querySelector('canvas');
     this.preview = root.querySelector('img');
     this._state = null;
     this._view = 0;
     this._flip = false;
+    this._upright = false;
+    this.cardTurn = false;
     this.dpr = 1;
     this.hits = [];
+    this.zones = [];
     this.images = new Map();
     this.pending = false;
     this.resizer = new ResizeObserver(() => this.draw());
@@ -39,7 +50,7 @@ class VtesTable extends HTMLElement {
     this.canvas.addEventListener('mousedown', e => this.press(e));
     this.onUp = () => this.release();
     this.canvas.addEventListener('wheel', e => this.wheel(e), { passive: false });
-    this.canvas.addEventListener('dblclick', () => { this.cam = { x: 0, y: 0, k: 1 }; this.draw(); });
+    this.canvas.addEventListener('dblclick', e => this.dbl(e));
     this.canvas.addEventListener('mouseleave', () => { this.preview.style.display = 'none'; });
   }
 
@@ -59,6 +70,12 @@ class VtesTable extends HTMLElement {
     this._flip = !!v;
     this.draw();
   }
+  // `upright`: the seats are laid out upright, each in its place around the table, not turned toward its Methuselah
+  set upright(v) {
+    this._upright = !!v;
+    this.draw();
+  }
+  get upright() { return this._upright; }
   get flip() { return this._flip; }
   get viewSeat() { return this._view; }
   get state() { return this._state ? JSON.stringify(this._state) : null; }
@@ -117,6 +134,30 @@ class VtesTable extends HTMLElement {
     this.redraw();
   }
 
+  // double click: a graveyard opens its cards in a panel, anywhere else the view is reset
+  dbl(ev) {
+    const r = this.canvas.getBoundingClientRect();
+    const x = ev.clientX - r.left, y = ev.clientY - r.top;
+    for (const z of this.zones) {
+      const p = z.inv.transformPoint(new DOMPoint(x * this.dpr, y * this.dpr));
+      if (p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h) {
+        this.modal.querySelector('h3 span').textContent = `${z.title} (${z.list.length})`;
+        const grid = this.modal.querySelector('.grid');
+        grid.textContent = '';
+        for (const c of z.list) {
+          const im = document.createElement('img');
+          im.alt = c.name; im.title = c.name;
+          im.src = new URL(`card-image/${c.id}.jpg`, document.baseURI).href;
+          grid.appendChild(im);
+        }
+        this.modal.style.display = 'flex';
+        return;
+      }
+    }
+    this.cam = { x: 0, y: 0, k: 1 };
+    this.draw();
+  }
+
   hover(ev) {
     const r = this.canvas.getBoundingClientRect();
     const x = ev.clientX - r.left, y = ev.clientY - r.top;
@@ -142,6 +183,7 @@ class VtesTable extends HTMLElement {
 
   draw() {
     this.hits = [];
+    this.zones = [];
     const w = this.clientWidth, h = this.clientHeight;
     if (!w || !h) return;
     const dpr = window.devicePixelRatio || 1;
@@ -171,7 +213,7 @@ class VtesTable extends HTMLElement {
       sw = w; sh = (h - band) / 2; out = h / 2;
     } else {
       out = Math.min(w, h) / 2 - 2;
-      sh = out * (n === 3 ? 0.46 : n === 4 ? 0.4 : 0.34);
+      sh = out * (n === 3 ? 0.56 : n === 4 ? 0.5 : 0.48);
       sw = Math.min(1.7 * out, 1.92 * out * Math.tan(Math.PI / n));
       if (n === 4) sw = Math.min(sw, 2 * (out - sh));
       sw = Math.min(sw, w - 4);
@@ -180,7 +222,8 @@ class VtesTable extends HTMLElement {
       const p = seats[(view + r) % n];
       const ang = 2 * Math.PI * r / n; // r = 0 is at the bottom, then clockwise, as the seats are numbered
       g.save();
-      if (this._flip) {
+      this.cardTurn = this._flip && !this._upright && Math.cos(ang) < -1e-6; // the seats facing away: their cards turned
+      if (this._upright) {
         // upright, centred where the turned seat would be, narrower at the sides so the seats don't overlap
         const side = Math.abs(Math.sin(ang)) > 0.3;
         const fw = side ? Math.min(sw, w / 2 - 4) : sw;
@@ -232,10 +275,24 @@ class VtesTable extends HTMLElement {
   drawSeat(g, s, p, hh, w) {
     const VH = 520;
     const f = hh / VH;
+    // the seat is only as wide as its cards need (at least BASE units), up to the space there is
+    const wl = Math.min(w / f, Math.max(BASE, this.seatNeed(p, VH)));
     g.save();
+    g.translate((w - wl * f) / 2, 0);
     g.scale(f, f);
-    this.layoutSeat(g, s, p, VH, w / f);
+    this.layoutSeat(g, s, p, VH, wl);
     g.restore();
+  }
+
+  // the width (in seat units) at which no row has to shrink its cards
+  seatNeed(p, hh) {
+    const avail = hh - 22;
+    const rowH = sh => avail * sh - 20;
+    const need = (list, bh) => list && list.length ? cardsWidth(list, bh) + 8 : 0;
+    const bw = Math.max(need(p.inPlay, rowH(0.2)), need(p.ready, rowH(0.36)),
+      need(p.uncontrolled, rowH(0.2)) / SPLIT[0], need(p.torpor, rowH(0.2)) / SPLIT[1],
+      need(p.hand, rowH(0.24)) * 0.7 / SPLIT[3]);
+    return bw + 16;
   }
 
   layoutSeat(g, s, p, hh, w) {
@@ -267,11 +324,20 @@ class VtesTable extends HTMLElement {
     };
     row(0, 'In play', p.inPlay, pad, bw);
     row(1, 'Ready', p.ready, pad, bw);
-    row(2, 'Uncontrolled', p.uncontrolled, pad, bw * 0.6);
-    row(2, 'Torpor', p.torpor, pad + bw * 0.6, bw * 0.4);
+    const ux = pad, tx = pad + bw * SPLIT[0], gx = tx + bw * SPLIT[1];
+    row(2, 'Uncontrolled', p.uncontrolled, ux, bw * SPLIT[0]);
+    row(2, 'Torpor', p.torpor, tx, bw * SPLIT[1]);
+    // the graveyard: the ash heap, only its top card shown; a double click opens all of it
+    const ash = p.ash || [];
+    label(g, 'Graveyard' + (ash.length ? ` (${ash.length})` : ''), gx, ys[2] + 2);
+    const gh = hs[2] - 20;
+    if (ash.length) this.cards(g, [ash[ash.length - 1]], gx, ys[2] + 16, bw * SPLIT[2] - 8, gh);
+    else { g.strokeStyle = 'rgba(255,255,255,0.15)'; g.strokeRect(gx, ys[2] + 16, gh * 0.72, gh); }
+    this.zones.push({ x: gx, y: ys[2] + 16, w: Math.max(gh * 0.72, 20), h: gh, list: ash, title: p.name + ': graveyard', inv: g.getTransform().inverse() });
     g.fillStyle = 'rgba(255,255,255,0.08)';
-    g.fillRect(pad + bw * 0.6 - 4, ys[2] + 4, 1, hs[2] - 8);
-    row(3, 'Hand', p.hand, pad, bw * 0.5);
+    g.fillRect(tx - 4, ys[2] + 4, 1, hs[2] - 8);
+    g.fillRect(gx - 4, ys[2] + 4, 1, hs[2] - 8);
+    row(3, 'Hand', p.hand, pad, bw * SPLIT[3]);
 
     // the Methuselah
     g.fillStyle = 'rgba(0,0,0,0.3)';
@@ -324,6 +390,18 @@ class VtesTable extends HTMLElement {
   // or life (green) on an ally, retainer or imbued; a card tucked under another (`band`: the strip of it that shows)
   // gets a counter small enough to stay in that strip.
   face(g, c, x, y, w, h, sideways, band) {
+    if (this.cardTurn) {
+      // the card alone is turned 180 degrees about its own middle
+      g.save();
+      g.translate(x + w / 2, y + h / 2);
+      g.rotate(Math.PI);
+      g.translate(-x - w / 2, -y - h / 2);
+      this.face1(g, c, x, y, w, h, sideways, band);
+      g.restore();
+    } else this.face1(g, c, x, y, w, h, sideways, band);
+  }
+
+  face1(g, c, x, y, w, h, sideways, band) {
     this.hits.push({ x, y, w, h, id: c.id, inv: g.getTransform().inverse() });
     const img = this.image(c.id);
     const r = Math.min(8, Math.min(w, h) / 8);
@@ -362,6 +440,17 @@ class VtesTable extends HTMLElement {
       counter(g, c.counters, x + w - 2, y + (band ? Math.max(1, band / 2 - cr) : 2), cr, LIFE.has(c.kind));
     }
   }
+}
+
+// a seat's minimum width in seat units, and how the uncontrolled / torpor / graveyard row and the hand share its width
+const BASE = 760;
+const SPLIT = [0.5, 0.3, 0.2, 0.6];
+
+// the width a row of cards takes at the size a box of height bh gives them
+function cardsWidth(list, bh) {
+  const rise = Math.max(0, ...list.map(c => c.locked ? 0 : stacked(c).length));
+  const ch = Math.max(10, bh / (1 + PEEK * rise));
+  return list.reduce((a, c) => a + (c.locked ? ch + stacked(c).length * PEEK * ch : ch * 0.72) + 6, 0);
 }
 
 // how far a card under another sticks out: about the title band of a card's image

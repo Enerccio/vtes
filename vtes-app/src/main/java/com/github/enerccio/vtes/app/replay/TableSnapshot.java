@@ -20,7 +20,7 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
 
     public record Seat(int seat, String name, int pool, String vp, boolean ousted, int library, int crypt,
                        int ashHeap, List<Card> hand, List<Card> uncontrolled, List<Card> ready, List<Card> torpor,
-                       List<Card> inPlay) {
+                       List<Card> inPlay, List<Card> ash) {
     }
 
     /**
@@ -40,7 +40,8 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
         return new Seat(p.seat(), p.name(), p.pool(), p.vp().toString(), p.ousted(), p.cards(Zone.LIBRARY).size(),
                 p.cards(Zone.CRYPT).size(), p.cards(Zone.ASH_HEAP).size(), cards(g, p.cards(Zone.HAND)),
                 cards(g, p.cards(Zone.UNCONTROLLED)), cards(g, p.cards(Zone.READY)), cards(g, p.cards(Zone.TORPOR)),
-                cards(g, concat(p.cards(Zone.IN_PLAY), p.cards(Zone.SET_ASIDE))));
+                cards(g, concat(p.cards(Zone.IN_PLAY), p.cards(Zone.SET_ASIDE))),
+                cards(g, p.cards(Zone.ASH_HEAP)));
     }
 
     private static List<Integer> concat(List<Integer> a, List<Integer> b) {
@@ -97,6 +98,7 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
             list(b, "ready", s.ready());
             list(b, "torpor", s.torpor());
             list(b, "inPlay", s.inPlay());
+            list(b, "ash", s.ash());
             b.append('}');
         }
         return b.append("]}").toString();

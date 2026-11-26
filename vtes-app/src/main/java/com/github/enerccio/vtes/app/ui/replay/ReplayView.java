@@ -52,6 +52,7 @@ public class ReplayView extends VerticalLayout {
     private final List<Select<Bot>> bots = new ArrayList<>();
     private final Select<Integer> camera = new Select<>();
     private final Checkbox follow = new Checkbox("Follow turn", true);
+    private final Checkbox upright = new Checkbox("Upright layout", false);
     private final Checkbox flip = new Checkbox("Flip cards", false);
     private final HorizontalLayout seatRow = new HorizontalLayout();
     private final TextField seed = new TextField("Seed");
@@ -118,8 +119,13 @@ public class ReplayView extends VerticalLayout {
             }
         });
         follow.setTooltipText("Turn the table so the Methuselah whose turn it is faces you");
-        HorizontalLayout options2 = new HorizontalLayout(players, seed, random, start, camera, follow, flip);
-        flip.setTooltipText("Draw every seat upright, facing you, keeping its place around the table");
+        HorizontalLayout options2 = new HorizontalLayout(players, seed, random, start, camera, follow, upright, flip);
+        upright.setTooltipText("Lay every seat out upright, facing you, keeping its place around the table");
+        upright.addValueChangeListener(e -> {
+            table.upright(e.getValue());
+            flip.setEnabled(!e.getValue());
+        });
+        flip.setTooltipText("In the turned layout, draw the cards of the seats facing away from you upside down, so they read straight");
         flip.addValueChangeListener(e -> table.flip(e.getValue()));
         options2.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         VerticalLayout setup = new VerticalLayout(options2, seatRow);
@@ -326,6 +332,7 @@ public class ReplayView extends VerticalLayout {
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
+        table.upright(upright.getValue());
         table.flip(flip.getValue());
         table.viewSeat(camera.getValue() == null ? 0 : camera.getValue());
         table.show(replay == null ? null : replay.steps().get(step).table());

@@ -16,7 +16,12 @@ public class TableCanvas extends Component implements HasSize {
         getElement().setProperty("viewSeat", seat);
     }
 
-    /** Draw every seat upright, facing the viewer, instead of turned toward its Methuselah. */
+    /** Lay the seats out upright, each in its place around the table, instead of turned toward its Methuselah. */
+    public void upright(boolean upright) {
+        getElement().setProperty("upright", upright);
+    }
+
+    /** In the turned (polygon) layout, draw the cards of seats that face away from the viewer turned 180 degrees. */
     public void flip(boolean flip) {
         getElement().setProperty("flip", flip);
     }
