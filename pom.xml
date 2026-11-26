@@ -18,6 +18,7 @@
     <module>vtes-scripts</module>
     <module>vtes-engine</module>
     <module>vtes-bots</module>
+    <module>vtes-app</module>
   </modules>
 
   <properties>

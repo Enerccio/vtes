@@ -207,6 +207,26 @@ vtes/
   so VTES doesn't build auth or LLM plumbing. Accepted cost: VTES follows marginalia's release cycle (pin the version, bump deliberately).
   **Only `vtes-app` (and the LLM agents in `vtes-bots`, behind an interface) may depend on it.** `vtes-cards`, `vtes-dsl` and `vtes-engine` stay
   platform-free, so the engine remains plain, fast Java for bulk simulation.
+- **Built: `vtes-app`, a first view** (a WAR, `mvn jetty:run` in `vtes-app/`). Its Spring XML, persistence unit and
+  migrations are its own, modeled on the platform's `test-application-config.xml` (the platform ships none): the platform's
+  services and entities, the platform's two migrations copied as the app's first ones (`vtes-migration/`), and
+  `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `marginalia.data` names another folder.
+  Packages: `ui.main` (the bootstrap: initializer, servlet, app shell, the `/` route behind the platform's login),
+  `ui.replay` (the view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
+  `domain` (entities).
+  - **The replay view**: a deck and a bot for each of two seats (decks from `data/decks/`, only those whose every card has a
+    script; the others are listed with the reason), a seed, Play. The game is played to the end at once and kept as
+    steps: each step is a decision that wrote to the log, with a `TableSnapshot` of the table after it. A step ends where
+    the engine stops for the next question, since it writes the lines of a decision as it runs on (a play is logged as
+    it resolves), so the log is read after `next()`, not after `answer()`. Back, forward, first, last, autoplay (a poll
+    interval) and the arrow keys move through the steps; the log shows the lines so far, the current step's marked.
+  - **The table is drawn on a canvas** in the browser (`frontend/vtes-table.js`, a custom element): the server sends
+    only the snapshot as JSON. Two seats, facing each other: ready region nearest the middle (locked cards turned
+    sideways, blood as a counter, cards on a minion as chips under it), torpor and cards in play, then the uncontrolled
+    region and the hand. A replay is a finished game, so hands and uncontrolled regions are shown; a live game will draw
+    one player's view (`PlayerView`).
+  - Not yet: saving a game (seed + decks + answers + `CardRegistry.version()` replay it), card images on the canvas
+    (`data/images/`, local only), more than two seats, playing against the bots.
 
 ## Card scripting (Design)
 - Card behaviour lives in an **external DSL** (ANTLR 4, `antlr4-maven-plugin`) and is compiled to engine
@@ -1279,6 +1299,9 @@ stealth/intercept bleed (Govern, Bonding, Deflection, Eyes of Argus); combat (Ma
 + equip (Magic of the Smith); 2× crypt copies (no self-contest); simultaneous ousts (Kine Resources Contested). Not covered: cancels as played, out-of-turn masters, combat aborts → next pair.
 Playable head to head (each player is the other's predator and prey) or with copies at 4–5 players. Done when: full games run to the end between scripted bots and every ruling
 on these 62 cards is a scenario or tagged not-testable. Precon lists come from CSV set codes like `V5:PTo1` (the `P<deck><count>` part).
+**Done (2026-11-26):** RuleBot and SearchBot play the precons to an oust (`BotGamesTest`), and the 73 rulings are 47
+tested and 26 not testable with these cards (`RulingCoverageTest`). Played 2-player only so far; the 10 disabled
+scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 
 ## Milestones 2–4: user's tournament decks (`scripts/deck_coverage.py`)
 - **Milestone 2: "Agaitas Takes a Learjet to the Slaughterhouse" vs "Only Barons"**: 56 new cards beyond Milestone 1, none shared between the two, 119 rulings.

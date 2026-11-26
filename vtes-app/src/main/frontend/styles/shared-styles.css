@@ -1,0 +1,31 @@
+/* The look of the platform (CssStyles), from the platform JAR: first, so the app's rules below come after it */
+@import "../generated/jar-resources/styles/platform-styles.css";
+
+/* The replay view (ui.replay.ReplayView): the game log beside the table */
+.replay-log {
+    font-family: var(--lumo-font-family);
+    font-size: var(--lumo-font-size-s);
+    overflow-y: auto;
+    padding: var(--lumo-space-s);
+    box-sizing: border-box;
+}
+
+.replay-log .log-line {
+    padding: 1px 4px;
+    white-space: pre-wrap;
+}
+
+.replay-log .log-line.future {
+    display: none;
+}
+
+.replay-log .log-line.current {
+    background-color: var(--lumo-primary-color-10pct);
+    border-left: 3px solid var(--lumo-primary-color);
+}
+
+.replay-log .log-turn {
+    margin-top: var(--lumo-space-s);
+    font-weight: bold;
+    color: var(--lumo-primary-text-color);
+}

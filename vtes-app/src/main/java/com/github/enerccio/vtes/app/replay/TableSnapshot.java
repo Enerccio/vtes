@@ -1,0 +1,147 @@
+package com.github.enerccio.vtes.app.replay;
+
+import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.github.enerccio.vtes.engine.ActionState;
+import com.github.enerccio.vtes.engine.CardInstance;
+import com.github.enerccio.vtes.engine.Game;
+import com.github.enerccio.vtes.engine.PlayerState;
+import com.github.enerccio.vtes.engine.Zone;
+
+import java.util.List;
+
+/**
+ * The whole table at one moment of a replay, as plain values: everything a viewer of a finished game may see, hidden
+ * zones included (hands and the uncontrolled region by name, library and crypt by count). {@link #toJson()} is what the
+ * table canvas draws.
+ */
+public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, String action, boolean over,
+                            List<Seat> seats) {
+
+    public record Seat(int seat, String name, int pool, String vp, boolean ousted, int library, int crypt,
+                       int ashHeap, List<Card> hand, List<Card> uncontrolled, List<Card> ready, List<Card> torpor,
+                       List<Card> inPlay) {
+    }
+
+    /**
+     * A card: {@code kind} is its first card type (vampire, action, master...), {@code capacity} a vampire's capacity
+     * or an ally's life (0 for other cards), {@code attached} the cards on it.
+     */
+    public record Card(int iid, String name, String kind, int capacity, int counters, boolean locked, List<Card> attached) {
+    }
+
+    public static TableSnapshot of(Game g) {
+        List<Seat> seats = g.players().stream().map(p -> seat(g, p)).toList();
+        return new TableSnapshot(g.turnNumber(), g.phase().name().toLowerCase(), g.turnPlayer(), g.edge(),
+                action(g), g.over(), seats);
+    }
+
+    private static Seat seat(Game g, PlayerState p) {
+        return new Seat(p.seat(), p.name(), p.pool(), p.vp().toString(), p.ousted(), p.cards(Zone.LIBRARY).size(),
+                p.cards(Zone.CRYPT).size(), p.cards(Zone.ASH_HEAP).size(), cards(g, p.cards(Zone.HAND)),
+                cards(g, p.cards(Zone.UNCONTROLLED)), cards(g, p.cards(Zone.READY)), cards(g, p.cards(Zone.TORPOR)),
+                cards(g, concat(p.cards(Zone.IN_PLAY), p.cards(Zone.SET_ASIDE))));
+    }
+
+    private static List<Integer> concat(List<Integer> a, List<Integer> b) {
+        return java.util.stream.Stream.concat(a.stream(), b.stream()).toList();
+    }
+
+    private static List<Card> cards(Game g, List<Integer> iids) {
+        return iids.stream().map(i -> card(g, i)).toList();
+    }
+
+    private static Card card(Game g, int iid) {
+        CardInstance c = g.card(iid);
+        Ir.CardProgram p = g.registry().get(c.cardId());
+        List<CardType> types = p.traits().types();
+        String kind = types.isEmpty() ? "card" : types.getFirst().name().toLowerCase();
+        Integer cap = p.traits().capacity() != null ? p.traits().capacity() : p.traits().life();
+        return new Card(iid, p.name(), kind, cap == null ? 0 : cap, c.counters(), c.locked(), cards(g, c.attached()));
+    }
+
+    private static String action(Game g) {
+        ActionState a = g.action();
+        if (a == null) {
+            return null;
+        }
+        StringBuilder b = new StringBuilder(g.name(a.acting())).append(": ").append(a.kind().replace('_', ' '));
+        if (a.target() >= 0) {
+            b.append(" at ").append(g.seatName(a.target()));
+        }
+        if (a.victim() >= 0) {
+            b.append(" (").append(g.name(a.victim())).append(')');
+        }
+        return b.toString();
+    }
+
+    // ---- JSON for the canvas (no library: the values are plain) ------------------------------------------------
+
+    public String toJson() {
+        StringBuilder b = new StringBuilder("{");
+        b.append("\"turn\":").append(turn).append(",\"phase\":");
+        str(b, phase);
+        b.append(",\"turnPlayer\":").append(turnPlayer).append(",\"edge\":").append(edge).append(",\"action\":");
+        str(b, action);
+        b.append(",\"over\":").append(over).append(",\"seats\":[");
+        for (int i = 0; i < seats.size(); i++) {
+            Seat s = seats.get(i);
+            b.append(i == 0 ? "" : ",").append("{\"seat\":").append(s.seat()).append(",\"name\":");
+            str(b, s.name());
+            b.append(",\"pool\":").append(s.pool()).append(",\"vp\":");
+            str(b, s.vp());
+            b.append(",\"ousted\":").append(s.ousted()).append(",\"library\":").append(s.library())
+                    .append(",\"crypt\":").append(s.crypt()).append(",\"ashHeap\":").append(s.ashHeap());
+            list(b, "hand", s.hand());
+            list(b, "uncontrolled", s.uncontrolled());
+            list(b, "ready", s.ready());
+            list(b, "torpor", s.torpor());
+            list(b, "inPlay", s.inPlay());
+            b.append('}');
+        }
+        return b.append("]}").toString();
+    }
+
+    private static void list(StringBuilder b, String key, List<Card> cards) {
+        b.append(",\"").append(key).append("\":[");
+        for (int i = 0; i < cards.size(); i++) {
+            card(b.append(i == 0 ? "" : ","), cards.get(i));
+        }
+        b.append(']');
+    }
+
+    private static void card(StringBuilder b, Card c) {
+        b.append("{\"iid\":").append(c.iid()).append(",\"name\":");
+        str(b, c.name());
+        b.append(",\"kind\":");
+        str(b, c.kind());
+        b.append(",\"capacity\":").append(c.capacity()).append(",\"counters\":").append(c.counters()).append(",\"locked\":").append(c.locked());
+        list(b, "attached", c.attached());
+        b.append('}');
+    }
+
+    static void str(StringBuilder b, String s) {
+        if (s == null) {
+            b.append("null");
+            return;
+        }
+        b.append('"');
+        for (char ch : s.toCharArray()) {
+            switch (ch) {
+                case '"' -> b.append("\\\"");
+                case '\\' -> b.append("\\\\");
+                case '\n' -> b.append("\\n");
+                case '\r' -> b.append("\\r");
+                case '\t' -> b.append("\\t");
+                default -> {
+                    if (ch < 0x20) {
+                        b.append(String.format("\\u%04x", (int) ch));
+                    } else {
+                        b.append(ch);
+                    }
+                }
+            }
+        }
+        b.append('"');
+    }
+}

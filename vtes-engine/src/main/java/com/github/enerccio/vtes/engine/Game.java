@@ -326,6 +326,11 @@ public final class Game {
         stack.peek().answer(this, q, o);
     }
 
+    /** What the Methuselah in {@code seat} can see now: the view an agent is given with each question. */
+    public PlayerView view(int seat) {
+        return new PlayerView(this, seat);
+    }
+
     /** Plays until the game ends or {@code maxQuestions} were answered; returns false if it stopped early. */
     public boolean play(IntFunction<Agent> agents, int maxQuestions) {
         for (int i = 0; i < maxQuestions; i++) {
@@ -333,7 +338,7 @@ public final class Game {
             if (q == null) {
                 return true;
             }
-            answer(agents.apply(q.seat()).choose(new PlayerView(this, q.seat()), q));
+            answer(agents.apply(q.seat()).choose(view(q.seat()), q));
         }
         return next() == null;
     }

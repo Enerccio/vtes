@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vtes-app",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "export JAVA_HOME=$(/usr/libexec/java_home -v 25+) && cd vtes-app && mvn jetty:run"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "vtes-app-scratch",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "export JAVA_HOME=$(/usr/libexec/java_home -v 25+) && cd vtes-app && mvn jetty:run -Dmarginalia.data=target/dev-data"
+      ],
+      "port": 8080
+    }
+  ]
+}

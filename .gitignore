@@ -6,3 +6,15 @@ target/
 
 # card art (copyrighted): local use only, never commit (CLAUDE.md)
 /data/images/
+
+# Vaadin's generated frontend (vtes-app, made by the build and the dev server)
+/vtes-app/node_modules/
+/vtes-app/src/main/frontend/generated/
+/vtes-app/src/main/frontend/index.html
+/vtes-app/src/main/bundles/
+/vtes-app/package.json
+/vtes-app/package-lock.json
+/vtes-app/tsconfig.json
+/vtes-app/types.d.ts
+/vtes-app/vite.config.ts
+/vtes-app/vite.generated.ts
