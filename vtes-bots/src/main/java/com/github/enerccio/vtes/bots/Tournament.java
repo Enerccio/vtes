@@ -1,0 +1,195 @@
+package com.github.enerccio.vtes.bots;
+
+import com.github.enerccio.vtes.engine.Agent;
+import com.github.enerccio.vtes.engine.CardRegistry;
+import com.github.enerccio.vtes.engine.Deck;
+import com.github.enerccio.vtes.engine.Game;
+import com.github.enerccio.vtes.engine.PlayerState;
+import com.github.enerccio.vtes.engine.Vp;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.LongFunction;
+import java.util.stream.IntStream;
+
+/**
+ * Measures one bot against another (docs/design.md, Bots: the tournament harness). Each game seats the candidate in one
+ * seat and the baseline in all the others; the candidate's seat and the decks' seats rotate from game to game, so every
+ * deck is played by both bots from every seat. A game is won by the Methuselah with the most victory points, even if
+ * ousted, and a tie has no winner (Rulebook p. 37); a game stopped by the turn limit is scored the same way, on the
+ * victory points so far. The candidate's score counts a win as 1 and a tie of k Methuselahs as 1/k, so with one
+ * candidate among {@code players} seats a bot as strong as the baseline scores 1/{@code players} of the games. It also
+ * counts the candidate's decisions by question kind, to show which rules are used at all.
+ * <p>
+ * Games are independent and seeded, so they run in parallel and the result is the same for the same arguments.
+ */
+public final class Tournament {
+
+    /** A bot and how to make one for a game from a seed. */
+    public record Entry(String name, LongFunction<Agent> make) {
+    }
+
+    /** One game's outcome for the candidate. */
+    record Game1(int seat, String deck, boolean won, boolean tie, double share, double vp, double othersVp, int turns,
+                 boolean over, boolean stuck, Map<String, Integer> kinds, String error) {
+    }
+
+    /** The candidate's record over the games. */
+    public record Result(String candidate, String baseline, int players, int games, int wins, int ties, int losses,
+                         double share, double meanVp, double baselineMeanVp, double meanTurns, int unfinished, int stuck,
+                         long millis, List<String> perDeck, Map<String, Integer> kinds, List<String> errors) {
+
+        /** The share of games won, a tie of k counting 1/k: an equal bot scores 1/{@code players}. */
+        public double winRate() {
+            return games == 0 ? 0 : share / games;
+        }
+
+        /** What an equal bot wins: one seat in {@code players}. */
+        public double expected() {
+            return 1.0 / players;
+        }
+
+        /** The Wilson 95% interval of the win rate. */
+        public double[] interval() {
+            double z = 1.96;
+            double n = games;
+            double p = winRate();
+            double centre = (p + z * z / (2 * n)) / (1 + z * z / n);
+            double half = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n);
+            return new double[]{centre - half, centre + half};
+        }
+
+        @Override
+        public String toString() {
+            double[] ci = interval();
+            StringBuilder b = new StringBuilder(String.format(Locale.ROOT,
+                    "%s vs %s, %d players, %d games: %d won, %d tied, %d lost; score %.1f%% (95%% %.1f-%.1f%%, "
+                            + "equal %.1f%%); VP %.2f vs %.2f a seat; %.1f turns; %d at the turn limit, %d stuck; %d ms",
+                    candidate, baseline, players, games, wins, ties, losses, 100 * winRate(), 100 * ci[0], 100 * ci[1],
+                    100 * expected(), meanVp, baselineMeanVp, meanTurns, unfinished, stuck, millis));
+            for (String d : perDeck) {
+                b.append("\n  ").append(d);
+            }
+            for (String e : errors) {
+                b.append("\n  ERROR ").append(e);
+            }
+            b.append("\n  the candidate's decisions (2 or more options): ").append(kinds);
+            return b.toString();
+        }
+    }
+
+    private Tournament() {
+    }
+
+    /**
+     * Plays {@code games} games of {@code players} seats, the decks dealt to the seats in rotation from {@code decks}.
+     *
+     * @param turnLimit the last turn of a game
+     */
+    public static Result run(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
+                             int games, long seed, int turnLimit) {
+        long start = System.nanoTime();
+        List<Game1> all = IntStream.range(0, games).parallel()
+                .mapToObj(i -> one(registry, decks, candidate, baseline, players, i, seed, turnLimit))
+                .toList();
+        // a game the engine failed in is reported, not scored
+        List<String> errors = all.stream().filter(r -> r.error != null).map(Game1::error).toList();
+        List<Game1> results = all.stream().filter(r -> r.error == null).toList();
+        games = results.size();
+        int wins = 0;
+        int ties = 0;
+        int unfinished = 0;
+        int stuck = 0;
+        double vp = 0;
+        double others = 0;
+        double turns = 0;
+        double share = 0;
+        Map<String, Integer> kinds = new TreeMap<>();
+        for (Game1 r : results) {
+            share += r.share;
+            r.kinds.forEach((k, n) -> kinds.merge(k, n, Integer::sum));
+            if (r.won) {
+                wins++;
+            } else if (r.tie) {
+                ties++;
+            }
+            vp += r.vp;
+            others += r.othersVp;
+            turns += r.turns;
+            if (!r.over) {
+                unfinished++;
+            }
+            if (r.stuck) {
+                stuck++;
+            }
+        }
+        List<String> perDeck = new ArrayList<>();
+        for (String d : results.stream().map(Game1::deck).distinct().sorted().toList()) {
+            List<Game1> rs = results.stream().filter(r -> r.deck.equals(d)).toList();
+            double w = rs.stream().mapToDouble(Game1::share).sum();
+            perDeck.add(String.format(Locale.ROOT, "as %s: %.1f of %d", d, w, rs.size()));
+        }
+        int n = Math.max(1, games);
+        return new Result(candidate.name(), baseline.name(), players, games, wins, ties, games - wins - ties, share,
+                vp / n, others / n, turns / n, unfinished, stuck, (System.nanoTime() - start) / 1_000_000, perDeck, kinds,
+                errors);
+    }
+
+    private static Game1 one(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
+                             int i, long seed, int turnLimit) {
+        int seat = i % players;
+        int rotation = i / players;
+        List<Deck> table = new ArrayList<>();
+        int n = decks.size();
+        // the seats' decks are spaced by a step that grows each time the rotation has gone round all the decks, so over
+        // n * (n - 1) rotations every pair of decks meets
+        int step = n < 2 ? 0 : 1 + (rotation / n) % (n - 1);
+        for (int s = 0; s < players; s++) {
+            table.add(decks.get((rotation + s * step) % n));
+        }
+        long gameSeed = seed * 1_000_003L + i;
+        Game g = Game.start(registry, table, gameSeed);
+        g.turnLimit(turnLimit);
+        Agent[] bots = new Agent[players];
+        Map<String, Integer> kinds = new TreeMap<>();
+        for (int s = 0; s < players; s++) {
+            long botSeed = gameSeed * 31 + s;
+            if (s == seat) {
+                Agent a = candidate.make().apply(botSeed);
+                bots[s] = (v, q) -> {
+                    if (q.options().size() > 1) {
+                        kinds.merge(q.kind(), 1, Integer::sum);
+                    }
+                    return a.choose(v, q);
+                };
+            } else {
+                bots[s] = baseline.make().apply(botSeed);
+            }
+        }
+        boolean done;
+        try {
+            done = g.play(x -> bots[x], 200_000);
+        } catch (RuntimeException e) {
+            return new Game1(seat, table.get(seat).name(), false, false, 0, 0, 0, g.turnNumber(), false, false, kinds,
+                    "game " + i + " (seed " + gameSeed + ", candidate in seat " + seat + ", decks "
+                            + table.stream().map(Deck::name).toList() + ", turn " + g.turnNumber() + "): " + e);
+        }
+        double[] vps = new double[players];
+        for (PlayerState p : g.players()) {
+            Vp v = p.vp();
+            vps[p.seat()] = (double) v.num() / v.den();
+        }
+        double best = IntStream.range(0, players).mapToDouble(s -> vps[s]).max().orElse(0);
+        long top = IntStream.range(0, players).filter(s -> vps[s] == best).count();
+        boolean won = vps[seat] == best && top == 1;
+        boolean tie = vps[seat] == best && top > 1;
+        double othersVp = players < 2 ? 0
+                : (IntStream.range(0, players).mapToDouble(s -> vps[s]).sum() - vps[seat]) / (players - 1);
+        double share = vps[seat] == best ? 1.0 / top : 0;
+        return new Game1(seat, table.get(seat).name(), won, tie, share, vps[seat], othersVp, g.turnNumber(), g.over(),
+                !done, kinds, null);
+    }
+}

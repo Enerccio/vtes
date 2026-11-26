@@ -317,7 +317,8 @@ final class Abilities {
                                 || play.condition() != null && !Eval.bool(g, play.condition(), env)
                                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                                 || !payable(g, play.cost(), env)
-                                || !exists(g, play.targets(), 0, env, e -> limitsOk(g, play.limits(), e, card, -1, seat))) {
+                                || !exists(g, play.targets(), 0, env, e -> limitsOk(g, play.limits(), e, card, -1, seat))
+                                || !Choices.targetsExist(g, actionTargets(play), 0, env, seat)) {
                             continue;
                         }
                         // an action directed at a card is directed at its controller; at your own card, it is
@@ -336,6 +337,20 @@ final class Abilities {
                 }
             }
         }
+        return out;
+    }
+
+    /**
+     * An ability action's targets as {@code ActionTask} chooses them: the target Methuselah first, then the card's, each
+     * without the minions the actor's actions can't target (Secure Haven). Checked as the action is offered, so a hunt
+     * with no younger vampire to steal from but one under Secure Haven (Restricted Vitae) is not offered.
+     */
+    private static List<Ir.Target> actionTargets(Ir.Play play) {
+        List<Ir.Target> out = new ArrayList<>();
+        if (play.act().at() != null) {
+            out.add(play.act().at());
+        }
+        out.addAll(play.targets());
         return out;
     }
 

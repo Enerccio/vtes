@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.bots;
 
 import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.Agent;
 import com.github.enerccio.vtes.engine.CardInstance;
@@ -25,14 +26,43 @@ import java.util.Set;
  * diablerist is its own; influence the vampire nearest to its capacity while pool lasts; put events in play in the
  * discard phase; never press or maneuver. It knows a few cards by name (whose targets are hostile) and reads "burn" in
  * a card's text as an allocation that hurts.
+ * <p>
+ * Since the first version (kept as {@code RuleBotV1} in the tests, the tournaments' baseline): whether a card hurts its
+ * target is read from its script ({@link CardSense}), not from a list of names; it answers the questions the first
+ * version declined by default (cancels as a card is played, Learjet's extra draw, the Enkil Cog's action, The Shard's
+ * reduction, drawing from the prey's library with Agaitas, the "as enters play" and others' phase abilities); it
+ * discards the cards it can't play (no vampire of its own has their Discipline or clan) in the discard phase and when
+ * discarding down; and its numbers are a {@link Params} record, so a tournament can compare and tune them.
  */
 public final class RuleBot implements Agent {
 
-    /** Cards whose target the bot gives to an opponent's minion: the effect hurts its target. */
-    private static final Set<String> HOSTILE = Set.of("Pentex(TM) Subversion", "Scalpel Tongue", "Rötschreck");
-    /** Pool the bot keeps out of reach of master cards and transfers. */
-    private static final int RESERVE = 5;
+    /**
+     * The rule bot's numbers: the scores it gives each kind of option, and the pool it keeps.
+     *
+     * @param reserve      pool kept out of reach of master cards and transfers
+     * @param maxMinions   minions (ready and in torpor) above which it stops transferring
+     * @param huntLow      a minion with this much blood or less hunts first
+     * @param bleed        a bleed (plus the minion's bleed)
+     * @param actionCard   an action card
+     * @param equip        equipping
+     * @param political    a political action
+     * @param diablerise   diablerising another Methuselah's vampire
+     * @param discardDead  discarding a card it can't play, as the discard phase action
+     */
+    public record Params(int reserve, int maxMinions, int huntLow, double bleed, double actionCard, double equip,
+                         double political, double diablerise, double discardDead) {
 
+        /** The first version's numbers, and no dead-card discard. */
+        public static final Params V1 = new Params(5, 5, 1, 50, 55, 60, 45, 40, 0);
+        /**
+         * Tuned by hand with the tournament harness against the first version (2026-11-26): keeping 8 pool and stopping
+         * transfers at 3 minions, and hunting only at 0 blood, scored 60% at 2 seats (1000 games) and 32% at 4 (2000
+         * games, an equal bot scores 25%). Every other single change measured was neutral or worse.
+         */
+        public static final Params DEFAULT = new Params(8, 3, 0, 50, 55, 60, 45, 40, 25);
+    }
+
+    private final Params params;
     private final Random random;
     /** Abilities used this turn, so a repeatable one can't loop: option id → count. */
     private final Map<String, Integer> uses = new HashMap<>();
@@ -45,7 +75,12 @@ public final class RuleBot implements Agent {
     private final java.util.Set<String> attempts = new java.util.HashSet<>();
 
     public RuleBot(long seed) {
+        this(seed, Params.DEFAULT);
+    }
+
+    public RuleBot(long seed, Params params) {
         this.random = new Random(seed);
+        this.params = params;
     }
 
     @Override
@@ -99,7 +134,7 @@ public final class RuleBot implements Agent {
             case "influence" -> influence(v, o);
             case "unlock" -> o.pass() ? 0 : o.id().startsWith("trigger:") ? 30 : 40; // its own effects first
             case "unlock.contest" -> o.id().startsWith("contest:pay") ? 10 : 0; // keep a title while blood lasts
-            case "discard" -> discard(o);
+            case "discard" -> discard(v, o);
             case "action.block" -> block(v, o);
             case "action.after" -> o.pass() ? 0 : o.id().startsWith("after:") ? 5 : 20; // cards before the damage
             case "action.announced", "action.modifiers", "action.reactions", "action.blocked",
@@ -112,6 +147,15 @@ public final class RuleBot implements Agent {
             case "combat.strike" -> strike(v, q, o);
             case "combat.maneuver", "combat.press" -> o.pass() ? 0 : -1;
             case "rescue.cost" -> rescueCost(v, q, o);
+            case "minion.take_action" -> o.pass() ? 0 : minionAction(v, o); // the Enkil Cog: take the action
+            // a cancel of another Methuselah's card as it is played (Bollix, Direct Intervention), a card as a block is
+            // attempted, a cost reduction (The Shard), an "as enters play" ability, phase abilities of the others
+            case "card.as_played", "block.attempt", "play.cost", "enters_play", "minion.others", "phase.others" ->
+                    o.pass() ? 0 : 15;
+            case "play.reduce" -> o.id().equals("pool") ? 1 : 0; // blood is a minion's life; pool is the bot's
+            case "replace.extra" -> o.pass() ? 0 : 10; // Learjet: more cards to choose from
+            case "replace" -> o.id().startsWith("from:") ? 10 : o.id().equals("own") ? 5 : 1; // Agaitas: the prey's
+            case "hand.discard" -> -keep(v, num(o.id().split(":")[1]));
             default -> o.pass() ? 1 : 0; // a question it doesn't know: decline, so it never loops on one
         };
     }
@@ -131,22 +175,22 @@ public final class RuleBot implements Agent {
                 return controller(v, num(p[2])) == v.seat() ? 80 : -1;
             }
             case "diablerise" -> {
-                return controller(v, num(p[2])) == v.seat() ? -1 : 40;
+                return controller(v, num(p[2])) == v.seat() ? -1 : params.diablerise();
             }
             case "hunt" -> {
                 int m = num(p[1]);
                 int blood = v.card(m).counters();
                 int capacity = capacity(v, m);
-                return blood <= 1 ? 70 : blood < capacity ? 20 : -1;
+                return blood <= params.huntLow() ? 70 : blood < capacity ? 20 : -1;
             }
             case "bleed" -> {
                 Integer b = v.program(num(p[1])).traits().bleed();
-                return 50 + (b == null ? 1 : b);
+                return params.bleed() + (b == null ? 1 : b);
             }
             case "act" -> {
                 Ir.CardProgram c = v.program(num(p[1]));
-                return c.traits().types().contains(CardType.EQUIPMENT) ? 60
-                        : c.traits().types().contains(CardType.POLITICAL_ACTION) ? 45 : 55;
+                return c.traits().types().contains(CardType.EQUIPMENT) ? params.equip()
+                        : c.traits().types().contains(CardType.POLITICAL_ACTION) ? params.political() : params.actionCard();
             }
             case "useact" -> {
                 return controller(v, num(p[1])) == v.seat() ? -1 : 45; // burn an opponent's card
@@ -166,7 +210,7 @@ public final class RuleBot implements Agent {
         }
         Ir.CardProgram c = v.program(num(o.id().split(":")[1]));
         int cost = cost(c.traits().poolCost());
-        return v.pool(v.seat()) - cost < RESERVE ? -1 : 30 + (c.tags().contains("trifle") ? 5 : 0);
+        return v.pool(v.seat()) - cost < params.reserve() ? -1 : 30 + (c.tags().contains("trifle") ? 5 : 0);
     }
 
     private double influence(PlayerView v, Question.Option o) {
@@ -177,7 +221,7 @@ public final class RuleBot implements Agent {
                 return 100;
             }
             case "transfer" -> {
-                if (pool <= RESERVE || readyMinions(v) >= 5) {
+                if (pool <= params.reserve() || readyMinions(v) >= params.maxMinions()) {
                     return -1;
                 }
                 int m = num(p[1]);
@@ -185,7 +229,7 @@ public final class RuleBot implements Agent {
                 return 40 + 10.0 * v.card(m).counters() / capacity;
             }
             case "crypt" -> {
-                return v.uncontrolled().isEmpty() && pool > RESERVE + 4 ? 30 : -1;
+                return v.uncontrolled().isEmpty() && pool > params.reserve() + 4 ? 30 : -1;
             }
             case "withdraw" -> {
                 return -1;
@@ -200,11 +244,62 @@ public final class RuleBot implements Agent {
      * The discard phase: put an event in play whenever one is offered (the engine offers only those it can run, each once
      * a game), use the phase's abilities, and otherwise keep the hand rather than cycle a card.
      */
-    private double discard(Question.Option o) {
+    private double discard(PlayerView v, Question.Option o) {
         if (o.pass()) {
             return 1;
         }
+        if (o.id().startsWith("discard:")) {
+            return keep(v, num(o.id().split(":")[1])) == 0 ? params.discardDead() : 0;
+        }
         return o.id().startsWith("play:") ? 30 : o.id().startsWith("use:") ? 20 : 0;
+    }
+
+    /**
+     * How much the bot wants to keep a card in hand: 0 for one it can't play (a Discipline or clan none of its
+     * vampires, ready, in torpor or uncontrolled, has), else 1, a little more for the cheap and the defensive.
+     */
+    private double keep(PlayerView v, int card) {
+        Ir.CardProgram c = v.program(card);
+        if (!playable(v, c)) {
+            return 0;
+        }
+        List<CardType> types = c.traits().types();
+        return 1 + (types.contains(CardType.REACTION) || types.contains(CardType.COMBAT) ? 0.3 : 0)
+                + (types.contains(CardType.MASTER) && v.pool(v.seat()) <= params.reserve() ? -0.5 : 0)
+                + 0.01 * random.nextDouble();
+    }
+
+    /** Whether some vampire of the bot's could meet the card's Discipline and clan requirements. */
+    private static boolean playable(PlayerView v, Ir.CardProgram c) {
+        List<List<DisciplineLevel>> groups = c.traits().disciplines();
+        List<String> clans = c.traits().clans();
+        if (groups.isEmpty() && clans.isEmpty()) {
+            return true;
+        }
+        java.util.List<Integer> mine = new java.util.ArrayList<>(v.uncontrolled());
+        mine.addAll(v.publicZone(v.seat(), Zone.READY));
+        mine.addAll(v.publicZone(v.seat(), Zone.TORPOR));
+        for (int m : mine) {
+            Ir.CardProgram vamp = v.program(m);
+            if (!vamp.traits().crypt()) {
+                continue;
+            }
+            if (!clans.isEmpty() && vamp.traits().clans().stream().noneMatch(clans::contains)) {
+                continue;
+            }
+            if (groups.isEmpty()) {
+                return true;
+            }
+            List<DisciplineLevel> has = vamp.traits().disciplines().isEmpty() ? List.of() : vamp.traits().disciplines().getFirst();
+            for (List<DisciplineLevel> need : groups) {
+                if (need.stream().allMatch(d -> has.stream().anyMatch(h -> h.discipline() == d.discipline()
+                        && (h.superior() || !d.superior())))) {
+                    return true;
+                }
+            }
+        }
+        // no vampire seen yet (an empty uncontrolled region at the start): keep it
+        return mine.stream().noneMatch(m -> v.program(m).traits().crypt());
     }
 
     // ---- responses ------------------------------------------------------------------------------------------------
@@ -278,7 +373,7 @@ public final class RuleBot implements Agent {
                 int c = num(p[1]);
                 int owner = controller(v, c);
                 boolean mine = owner < 0 || owner == v.seat();
-                boolean hostile = source != null && HOSTILE.contains(source.name());
+                boolean hostile = source != null && CardSense.hostile(source);
                 double blood = visible(v, c) ? v.card(c).counters() / 10.0 : 0;
                 return mine != hostile ? 20 + blood : -1;
             }

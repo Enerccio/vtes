@@ -288,6 +288,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - A card that requires a baron counts as requiring an Anarch (Childe of the Revolution for Garibaldi-Meucci Museum,
     LSJ 20080603, ANK 20250320). Blood Trade's "no more boons" stops boons that go into play, not Consanguineous Boon, a
     political action (LSJ 20040531-2).
+  - An ability action is offered only if a target exists that the actor's actions may target: Restricted Vitae's
+    special hunt with only a younger vampire under another Methuselah's Secure Haven was offered with no target to
+    choose (found by the tournament harness; action cards were already checked that way).
   - Scripts: Archon Investigation targets the bleeding vampire (Secure Haven: +1 pool, LSJ 20010817), Liquidation needs 7
     library cards (LSJ 20070901), Constant Revolution takes no more cards than the hand holds (LSJ 20090618), Ashur
     Tablets moves the chosen card to hand (its `choose` had no body, so it did nothing) and shows it (LSJ 20081129).
@@ -622,6 +625,31 @@ decisions go to its RuleBot, which also keeps what both remember (a block alread
 again). With 2 samples it beats RuleBot 9 games to 3 over 12 precon games (`BotGamesTest.searchBeatsRules`), a game
 taking well under a second. Not yet: the known-facts log (a revealed card can be dealt elsewhere in a sample), tuned
 weights (CMA-ES), deeper search (ISMCTS).
+
+**Built: the tournament harness** (`Tournament`, run by hand through `TournamentTest`, see its class comment). It
+measures a candidate bot against a baseline: each game seats the candidate in one seat and the baseline in the others,
+the candidate's seat and the decks' seats rotating so every deck meets every other from every seat. The winner is the
+Methuselah with the most victory points, even if ousted, and a tie has no winner (Rulebook p. 37); a game stopped by the
+turn limit is scored on the victory points so far. The score counts a win as 1 and a tie of k as 1/k, so an equal bot
+scores 1/players; it is reported with its 95% interval, per deck, with the candidate's decisions counted by question
+kind (which rules are used at all), and with the seed of any game the engine failed in. Games are seeded and run in
+parallel: 1000 two-seat rule bot games take about 5 s. Measured (2026-11-26): two identical rule bots score 47–50% at 2
+seats over 1000 games and 24% at 4 over 600, so differences of a few points need about 1000 games.
+- **The first rule bot is frozen** as `RuleBotV1` (test sources), the baseline later versions are measured against.
+- **What changed in `RuleBot`**, each measured: whether a card hurts its target is read from its script (`CardSense`:
+  the primitives it calls), not a list of names; questions the first version declined by default are answered (cancels
+  as a card is played, Learjet's extra draw, the Enkil Cog's action, The Shard's reduction, Agaitas's library, the
+  "as enters play" and other Methuselahs' phase abilities); cards none of its vampires can play are discarded first.
+  Those were neutral (49.5% over 1000 games). The gain came from its numbers, now a `Params` record: keeping 8 pool
+  instead of 5, stopping transfers at 3 minions instead of 5, and hunting only at 0 blood. Against the first version it
+  scores **60% at 2 seats (1000 games) and 32% at 4 (2000 games; equal is 25%)**; every other single change measured
+  (bleeding before action cards, politics, diablerie) was neutral or worse. SearchBot, whose rollouts now use it, still
+  beats it 60% (240 games).
+- **It found an engine bug**: an ability action (Restricted Vitae's special hunt) was offered when its only target was
+  another Methuselah's vampire under Secure Haven, and then had no target to choose (Engine kernel, "Found by the
+  Milestone 2 and 3 rulings").
+- Next: a lookahead for the small decisions (votes resolved both ways, blocks, strikes and modifiers to the end of the
+  action), a richer evaluation tuned by CMA-ES on this harness, and searching more decision kinds.
 
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.

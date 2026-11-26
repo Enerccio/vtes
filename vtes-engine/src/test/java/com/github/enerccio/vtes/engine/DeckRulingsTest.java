@@ -847,6 +847,24 @@ class DeckRulingsTest {
     }
 
     /**
+     * Restricted Vitae's special hunt is not offered when the only younger vampire is another Methuselah's under Secure
+     * Haven: its actions can't target it (LSJ 20031010). Found by the tournament harness, where the engine offered the
+     * hunt and then had no target for it.
+     */
+    @Test
+    void restrictedVitaeAndSecureHaven() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lauren", 0);
+        s.ready("Anna", "Ayelech", 3); // older than Lauren
+        s.card("Bob", "Restricted Vitae", Zone.IN_PLAY);
+        int rosalina = s.ready("Bob", "Rosalina Cortez", 2);
+        s.on("Bob", "Secure Haven", rosalina);
+        s.turn("Anna", Phase.MINION).run();
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Restricted Vitae")), s.labels().toString());
+        assertTrue(s.labels().contains("Lauren hunts"), "the basic hunt: " + s.labels());
+    }
+
+    /**
      * Secure Haven: choosing is targeting, so Toreador Grand Ball choosing the vampire costs 1 more, its controller's
      * included (LSJ 20031010).
      */
