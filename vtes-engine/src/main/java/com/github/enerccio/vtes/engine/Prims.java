@@ -57,7 +57,7 @@ final class Prims {
             case Ir.May m -> check(m.body());
             case Ir.Either x -> x.options().forEach(Prims::check);
             case Ir.Let l -> {
-                if (l.value() instanceof Ir.Query q && !q.primitive().name().equals("allocate")) {
+                if (l.value() instanceof Ir.Query q && !List.of("allocate", "limit_allocation").contains(q.primitive().name())) {
                     throw new Unsupported("let of a query");
                 }
             }

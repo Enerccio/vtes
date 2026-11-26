@@ -76,6 +76,7 @@ PRIM	cannot_repeat_action	MODIFIER	void	false	minion:minion:r,action:action:r	Th
 PRIM	title	MODIFIER	void	false	minion:minion:r,title:title:r	The vampire has the title (a card representing a title).
 PRIM	cost_change	MODIFIER	void	false	card_name:string:r,pool:int:r,player:methuselah:o,target:minion:o	Cards named card_name cost more or less pool to play (for player, or on target).
 PRIM	allocate	QUERY	allocation	false	points:int:r,min_recipients:int:o,exclude:methuselah:o	The player allocates points among Methuselahs (exclude: not to that one).
+PRIM	limit_allocation	QUERY	allocation	false	allocation:allocation:r,max:int:r	The allocation, if it totals at most max points; otherwise the player keeps max of its points, choosing them one at a time, each Methuselah getting no more than allocated ("within the bounds of the terms": Parity Shift against a target with less pool, LSJ 20010606). A max of 0 or less keeps none.
 PRIM	uncontrolled	QUERY	zone	false	player:methuselah:r	A Methuselah's uncontrolled region.
 PRIM	torpor	QUERY	zone	false		Every torpor region at the table.
 PRIM	library	QUERY	zone	false	player:methuselah:r	A Methuselah's library (searching it is a choice from a hidden zone).

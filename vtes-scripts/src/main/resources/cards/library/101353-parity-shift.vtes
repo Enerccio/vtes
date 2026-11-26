@@ -5,11 +5,13 @@ card 101353 "Parity Shift" {
 Choose a Methuselah who has more pool than you do and allocate 3 of their pool among 1 or more other Methuselahs (including you). Successful referendum means the pool is distributed as you chose."""
   }
   requires this.title in {prince, justicar}
+  ruling "LSJ 20010606": "a target with less than 3 pool: the caller distributes what there is within the terms"
   terms {
     choose m: methuselah where m.pool > you.pool
     let shift = allocate(3, min_recipients: 1, exclude: m)
   }
   passes {
-    for each r: methuselah where r != m { move_pool(m, r, shift.of(r)) }
+    let paid = limit_allocation(shift, m.pool)
+    for each r: methuselah where r != m { move_pool(m, r, paid.of(r)) }
   }
 }

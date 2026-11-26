@@ -235,6 +235,11 @@ public final class Catalog {
         // queries
         query("allocate", ALLOCATION, "The player allocates points among Methuselahs (exclude: not to that one).",
                 req("points", INT), opt("min_recipients", INT), opt("exclude", METHUSELAH));
+        query("limit_allocation", ALLOCATION, "The allocation, if it totals at most max points; otherwise the player keeps "
+                        + "max of its points, choosing them one at a time, each Methuselah getting no more than allocated "
+                        + "(\"within the bounds of the terms\": Parity Shift against a target with less pool, LSJ 20010606). "
+                        + "A max of 0 or less keeps none.",
+                req("allocation", ALLOCATION), req("max", INT));
         query("uncontrolled", ZONE, "A Methuselah's uncontrolled region.", req("player", METHUSELAH));
         query("torpor", ZONE, "Every torpor region at the table.");
         query("library", ZONE, "A Methuselah's library (searching it is a choice from a hidden zone).", req("player", METHUSELAH));

@@ -19,7 +19,8 @@ final class EffectTask extends Task {
     }
 
     /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
-    private record Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude) implements Work {
+    private record Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude,
+                            List<Integer> within) implements Work {
     }
 
     private record Run(Ir.Effect effect) implements Work {
@@ -103,7 +104,22 @@ final class EffectTask extends Task {
                 g.players.forEach(p -> zero.add(0));
                 prepend(List.of(new Allocate(l.name(), List.copyOf(zero), Prims.intArg(g, a.get(0), env),
                         a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 1,
-                        a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1)));
+                        a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, null)));
+            }
+            case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("limit_allocation") -> {
+                // within the bounds of the terms (LSJ 20010606): asked only when the allocation is over the limit
+                Eval.Alloc alloc = (Eval.Alloc) Eval.expr(g, q.args().get(0), env);
+                int max = Prims.intArg(g, q.args().get(1), env);
+                int total = alloc.points().stream().mapToInt(Integer::intValue).sum();
+                List<Integer> zero = new ArrayList<>();
+                g.players.forEach(p -> zero.add(0));
+                if (total <= max) {
+                    bind(l.name(), alloc);
+                } else if (max <= 0) {
+                    bind(l.name(), new Eval.Alloc(List.copyOf(zero)));
+                } else {
+                    prepend(List.of(new Allocate(l.name(), List.copyOf(zero), max, 0, -1, alloc.points())));
+                }
             }
             case Ir.Let l -> bind(l.name(), Eval.expr(g, l.value(), env));
             case Ir.Lasting l when l.scope().equals("referendum") ->
@@ -183,7 +199,8 @@ final class EffectTask extends Task {
         boolean forceNew = a.minRecipients() - given >= a.left();
         List<Question.Option> options = new ArrayList<>();
         for (int seat : g.alive()) {
-            if (seat != a.exclude() && (!forceNew || a.points().get(seat) == 0)) {
+            if (seat != a.exclude() && (!forceNew || a.points().get(seat) == 0)
+                    && (a.within() == null || a.points().get(seat) < a.within().get(seat))) {
                 options.add(Question.Option.of("methuselah:" + seat, "1 point to " + g.seatName(seat)));
             }
         }
@@ -200,7 +217,7 @@ final class EffectTask extends Task {
             int to = ((Eval.Meth) Choices.parse(chosen.id())).seat();
             points.set(to, points.get(to) + 1);
             prepend(List.of(a.left() > 1
-                    ? new Allocate(a.name(), List.copyOf(points), a.left() - 1, a.minRecipients(), a.exclude())
+                    ? new Allocate(a.name(), List.copyOf(points), a.left() - 1, a.minRecipients(), a.exclude(), a.within())
                     : new Bind(a.name(), new Eval.Alloc(List.copyOf(points)))));
             return;
         }

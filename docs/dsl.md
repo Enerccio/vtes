@@ -125,7 +125,8 @@ take modifiers only; `lasting` takes modifiers, `on` and `grant`.
 Literals: `2`, `+1`, `"Blood Doll"`, `true`, `[aus]` / `[AUS]` (a discipline level: `v.has([aus])` is any level,
 `[AUS]` superior), `#gun` (a tag). Operators: `+ - * /`, `== != < <= > >=`, `and or not`, `x in { a, b }`.
 Properties: `v.blood`, `v.clan`, `action.acting.controller`, and predicates with arguments: `v.younger_than(this)`,
-`referendum.has_cast(v)`, `points.of(m)`. Queries: `uncontrolled(you)`, `torpor()`, `library(you)`, `allocate(4, …)`.
+`referendum.has_cast(v)`, `points.of(m)`. Queries: `uncontrolled(you)`, `torpor()`, `library(you)`, `allocate(4, …)`,
+`limit_allocation(points, m.pool)` (keep at most that many of the allocated points, the player choosing which).
 
 Constants: clans (`Toreador`, `Tremere_antitribu`; `Follower_of_Set` is the Ministry), sects (`Camarilla`), titles
 (`prince`, `justicar`, `inner_circle`), action kinds (`bleed`, `political`), card types (`Equipment`, `Action_Modifier`).

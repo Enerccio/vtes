@@ -29,8 +29,8 @@
 - ruling_of: 100323  # Change of Target: Actions provided by different cards in play are not the same, even if the cards have the s
   ref: "LSJ 20080725"
   hash: "b0540741"
-  status: todo
-  why: "a scenario with two copies of a card in play giving the same action (Pentex(TM) Subversion on two minions) and a Change of Target between them"
+  status: tested
+  scenarios: [RulingsTest.changeOfTargetDifferentCardsInPlay]
 - ruling_of: 100323  # Change of Target: Is played after a minion successfully blocks, before the blocker is locked and combat begi
   ref: "LSJ 19980224"
   hash: "7cc1e8a6"
@@ -144,8 +144,8 @@
 - ruling_of: 101353  # Parity Shift: If the target has less than 3 pool when referendum passes, the Methuselah calling the refe
   ref: "LSJ 20010606"
   hash: "c1a9dcf5"
-  status: todo
-  why: "kernel: when the target has less than 3 pool at resolution, the caller redistributes within the terms; not asked yet"
+  status: tested
+  scenarios: [RulingsTest.parityShiftTargetWithLessThanThree]
 - ruling_of: 101353  # Parity Shift: Changes in pool during the referendum (after terms are chosen) do not affect the outcome. 
   ref: "LSJ 20041004"
   hash: "3f5163d4"
@@ -316,8 +316,8 @@
 - ruling_of: 102180  # Wider View: Cards removed from the game are public. [LSJ 20080314]
   ref: "LSJ 20080314"
   hash: "1a8b348a"
-  status: todo
-  why: "kernel: per-player views and the known-facts log"
+  status: tested
+  scenarios: [RulingsTest.widerViewRemovedCardsArePublic]
 - ruling_of: "G00106"  # Deflection: Can be used after a block attempt fails (after declining to block). [ANK 20211003] [REMIND
   ref: "ANK 20211003"
   hash: "04cc1a69"

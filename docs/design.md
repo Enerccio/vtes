@@ -757,6 +757,38 @@ burned by a blood hunt (LSJ 20070417); removed from the game, not burned, so no 
 - The blood hunt ruling stands alone: the diablerist is ready and the card's text would fit, so the engine keeps it as a per-card exception
   (`requires` against the cause of the burn), not a general rule about blood hunts.
 
+### Cloak of Blood (100360): a diablerie with extras, and its blood hunt
+"Requires a vampire with capacity above 5 who can commit diablerie. (D) Diablerize a vampire in torpor, and this vampire may gain one level of a
+Discipline the victim had. In the resulting blood hunt referendum, this vampire gets an additional 2 votes." No rulings, no deck yet.
+- **"Who can commit diablerie" is a query**, not "is a ready vampire": cards that forbid it (Cursed, p. 41: "cannot commit diablerie"; an ally
+  playing as a vampire, G00011) remove the action from legal moves. The same query decides the blocker's chance in a blocked leave torpor.
+- **Always directed** ("(D)"), unlike the basic diablerise action, which is directed only at another Methuselah's vampire (p. 23). Aimed at
+  your own vampire in torpor it is directed at your own card, so blocked by prey and predator (p. 24), and its stealth is 0.
+- **"The resulting blood hunt"**: the diablerie remembers the action that caused it, so a `lasting referendum` from the action card can find
+  that blood hunt (+2 votes for the diablerist, counted only if it is ready, p. 28). If the diablerie is cancelled (Abandoning the Flesh) there
+  is no blood hunt and no Discipline.
+- **A Discipline gained**: one level of a Discipline the victim had, read **as the diablerie happens** (the victim is burned at once, so its
+  last layered Disciplines). One level: basic if the diablerist had none, superior if it had basic. It is a permanent change of the base layer
+  (like Dual Form's reduction), not an effect that ends when the card goes to the ash heap.
+
+### Carver's Meat Packing and Storage (100303): hostage counters
+"Unique location. After a vampire with capacity 3 or less goes to torpor, put 1 hostage counter on them. Vampires with any hostage counters
+cannot be moved to the ready region or be diablerized. Lock during your master phase to add X blood to a ready vampire you control, where X is the
+number of vampires with any hostage counters. During any unlock phase, any ready vampire can burn 2 blood to burn any vampire's hostage counters.
+After this card leaves play, burn all the hostage counters." Ruling: burning the counters can be done only once each turn (ANK 20200729,
+"During X, do Y", Rulebook p. 16).
+- **Typed counters.** A hostage counter is not blood. `CardInstance.counters` is one number today (blood, life, or a card's counters), so the
+  first card that puts a second kind of counter on a vampire needs counters by kind. The X of the lock counts vampires, not counters.
+- **A trigger on going to torpor**, at any table seat, on the capacity as the vampire goes (layered). Milestone 1 has 3-capacity vampires
+  (Rosalina Cortez).
+- **Prohibitions read by legal-move generation**: with a hostage counter, no leave torpor, no rescue, no diablerise, and no other move to the ready
+  region (a card's effect); and the blocker of a leave torpor gets no diablerie chance (it can't happen anyway: no leave torpor). If the counter
+  arrives after such an action was announced, the move or the diablerie simply doesn't happen at resolution (`Torpor` already rechecks the zone).
+- **An ability of a location used by anyone's vampire, in anyone's unlock phase**: `by` any ready vampire, cost 2 blood, `limit 1 per turn`
+  counted for the card. The card's controller doesn't choose who uses it.
+- **"After this card leaves play"**: a trigger on the card itself leaving (burned, contested, its controller ousted), clearing every vampire's
+  hostage counters.
+
 ### Replacement draws and committed hidden cards
 - **The replacement count depends on how the play resolves.** Concealed Weapon (100392) takes two cards from hand (itself + the weapon). Infernal Pursuit rulings: "If
   canceled as it is played, its effect is not applied and **only one card is drawn as a replacement**". A later cancelled combat card draws an extra
@@ -1382,9 +1414,8 @@ Project:
   cards in play, political actions with referendums, combat with the Milestone 1 combat cards, and delayed triggers
   and lasting effects around a block, wakes and locked reactions, and the torpor actions with diablerie and the blood
   hunt (see Engine kernel). Every Milestone 1 card now runs.
-  Every ruling on the 62 cards is annotated (Rulings storage): 73 rulings, 44 tested, 26 not testable with these cards,
-  3 still to do (one per-player views, one Parity Shift against less than 3 pool, one Change of Target between two
-  copies of a card in play). Next for Milestone 1: those 3, and a scripted bot for full games.
+  Every ruling on the 62 cards is annotated (Rulings storage): 73 rulings, 47 tested, 26 not testable with these cards,
+  none left to do. Next for Milestone 1: a scripted bot for full games.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).

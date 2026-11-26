@@ -6,6 +6,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -131,6 +132,34 @@ class RulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Ayelech equips with Sport Bike", "Bob: Trevon Parker blocks",
                 "Bob: play Precognition [aus]", "Anna: play Change of Target");
         assertTrue(s.labels().contains("Ayelech equips with .44 Magnum"), String.valueOf(s.labels()));
+    }
+
+    /**
+     * Actions provided by different cards in play are not the same, even if the cards have the same name
+     * (LSJ 20080725): after Change of Target on burning one Toreador Grand Ball, the minion may still burn the other
+     * copy, but not the first one.
+     */
+    @Test
+    void changeOfTargetDifferentCardsInPlay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Anna", "Bret Stryker", 3);
+        s.ready("Anna", "Ayelech", 3);
+        int lauren = s.ready("Bob", "Lauren", 3);
+        int first = s.card("Anna", "Toreador Grand Ball", Zone.HAND);
+        s.turn("Anna", Phase.MASTER, 1).run("Anna: play Toreador Grand Ball", "Anna: Tamoszius", "Anna: Bret Stryker");
+        int second = s.card("Anna", "Toreador Grand Ball", Zone.HAND);
+        s.turn("Anna", Phase.MASTER, 3).run("Anna: play Toreador Grand Ball", "Anna: Tamoszius", "Anna: Bret Stryker");
+        assertEquals(Zone.IN_PLAY, s.c(first).zone(), log(s));
+        assertEquals(Zone.IN_PLAY, s.c(second).zone(), log(s));
+        s.hand("Bob", "Change of Target");
+        s.turn("Bob", Phase.MINION, 4).run("Bob: useact:" + first + ":0:" + lauren, "Anna: Ayelech blocks",
+                "Bob: play Change of Target");
+        assertEquals(Zone.IN_PLAY, s.c(first).zone(), log(s));
+        assertFalse(s.c(lauren).locked());
+        List<String> ids = s.pending().options().stream().map(Question.Option::id).toList();
+        assertTrue(ids.contains("useact:" + second + ":0:" + lauren), "the other copy: " + ids);
+        assertFalse(ids.contains("useact:" + first + ":0:" + lauren), "the same card in play: " + ids);
     }
 
     /**
@@ -303,6 +332,48 @@ class RulingsTest {
         s.pool("Bob", 31);
         s.turn("Anna", Phase.MINION);
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("Parity Shift")), String.valueOf(s.labels()));
+    }
+
+    /**
+     * If the target has less than 3 pool when the referendum passes, the caller chooses how to distribute it within
+     * the bounds of the terms (LSJ 20010606): 2 points to Anna and 1 to Carl, but Bob has only 2 pool.
+     */
+    @Test
+    void parityShiftTargetWithLessThanThree() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Ayelech", 3);
+        s.pool("Anna", 1);
+        s.pool("Bob", 2);
+        s.hand("Anna", "Parity Shift");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Parity Shift", "Anna: Bob",
+                "Anna: 1 point to Anna", "Anna: 1 point to Anna", "Anna: 1 point to Carl",
+                "Anna: Ayelech: 2 votes for", "Anna: 1 point to Carl", "Anna: 1 point to Anna");
+        assertTrue(s.g.log().contains("the referendum passes, 2 to 0"), log(s));
+        List<Question> keep = s.asked("Anna", "effect.allocate");
+        assertEquals(5, keep.size(), log(s));
+        assertEquals(1, keep.get(4).options().size(), "Carl got his 1 point: only Anna has room left");
+        assertTrue(s.ousted("Bob"), "0 pool");
+        assertEquals(31, s.pool("Carl"));
+        assertEquals(1 + 1 + 6, s.pool("Anna"), "her point, and 6 for ousting her prey");
+    }
+
+    // ---- Wider View ---------------------------------------------------------------------------------------------
+
+    /**
+     * Cards removed from the game are public (LSJ 20080314): Bob can't see the vampire in Anna's uncontrolled region,
+     * and can once Wider View removes it.
+     */
+    @Test
+    void widerViewRemovedCardsArePublic() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lauren = s.uncontrolled("Anna", "Lauren", 0);
+        s.crypt("Anna", "Nassir");
+        s.card("Anna", "Wider View", Zone.IN_PLAY);
+        PlayerView bob = new PlayerView(s.g, s.seat("Bob"));
+        assertThrows(IllegalArgumentException.class, () -> bob.cardName(lauren));
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: use Wider View \"draw from crypt\"", "Anna: Lauren");
+        assertEquals("Lauren", bob.cardName(lauren));
+        assertTrue(bob.publicZone(s.seat("Anna"), Zone.REMOVED).contains(lauren));
     }
 
     // ---- Perfect Paragon (G00102) -----------------------------------------------------------------------------------
