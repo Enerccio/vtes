@@ -67,8 +67,8 @@ stmt
     | 'choose' name=ident ':' type=ident ('in' zone=expr)? ('where' cond=expr)? ('by' who=expr)? block?   # chooseStmt
     | 'for' 'each' name=ident ':' type=ident ('in' zone=expr)? ('where' cond=expr)? block             # forEachStmt
     | 'let' ident '=' expr ';'?                                                   # letStmt
-    | 'may' block                                                                 # mayStmt
-    | 'either' block ('or' block)+                                                # eitherStmt
+    | 'may' ('by' who=expr)? block                                                # mayStmt
+    | 'either' ('by' who=expr)? block ('or' block)+                               # eitherStmt
     | 'lasting' scope=ident block                                                       # lastingStmt
     | 'on' timing ('if' expr)? block                                              # onStmt
     | 'grant' label=STRING? '{' member* '}'                                             # grantStmt

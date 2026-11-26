@@ -1,0 +1,19 @@
+card 100903 "Heart of Nizchetus" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+If the bearer is ready during your unlock phase, you can draw up to 3 cards without discarding and then move the same number of cards from your hand to the bottom of your library."""
+  }
+  tags unique
+  ability {
+    when unlock_phase(you) if bearer.ready
+    // "During X, do Y": once each unlock phase (Rulebook p. 16)
+    limit 1 per turn
+    effect {
+      choose n: int where n >= 0 and n <= 3
+      draw(you, n)
+      for each c: card in select(hand(you), n, exact: true) { move_to_library(c, bottom: true) }
+    }
+  }
+}

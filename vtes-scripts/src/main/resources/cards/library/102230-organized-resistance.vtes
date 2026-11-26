@@ -1,0 +1,23 @@
+card 102230 "Organized Resistance" {
+  traits {
+    type: [REACTION]
+    text: """Requires a baron. Usable by a locked baron.
+An Anarch you control gets +1 intercept. Also usable to unlock a locked Anarch you control; that Anarch attempts to block with +1 intercept, even if intercept is not yet needed."""
+  }
+  tags usable_locked
+  // "Usable by a locked baron": by an unlocked one too (tag usable_locked); "Also usable to ...": a second use
+  requires this.title == baron
+  effect {
+    either {
+      choose a: minion where a.controller == you and a.sect == Anarch { intercept(a, +1) }
+    } or {
+      choose a: minion where a.controller == you and a.sect == Anarch and a.locked {
+        unlock(a)
+        together {
+          attempt_block(a)
+          intercept(a, +1, even_if_not_needed: true)
+        }
+      }
+    }
+  }
+}

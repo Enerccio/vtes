@@ -1,0 +1,23 @@
+card 100052 "Anarch Free Press, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    requirement: "anarch"
+    text: """Unique. Requires a ready Anarch.
+Put this card in play. You can lock this card to give an Anarch you control +1 intercept. You can lock this card after an Anarch successfully hunts to add 1 blood to that Anarch."""
+  }
+  tags unique
+  requires you.ready_vampires(sect: Anarch) >= 1
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action
+    cost { lock(self) }
+    target m: minion where m.controller == you and m.sect == Anarch
+    effect { intercept(m, +1) }
+  }
+  ability "blood" {
+    when after_resolution if action.kind == hunt and action.successful and action.acting.sect == Anarch
+    cost { lock(self) }
+    effect { gain_blood(action.acting, 1) }
+  }
+}

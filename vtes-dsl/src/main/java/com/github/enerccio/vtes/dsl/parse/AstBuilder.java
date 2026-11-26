@@ -152,8 +152,8 @@ final class AstBuilder {
                     c.block() == null ? null : block(c.block()));
             case ForEachStmtContext c -> new Ast.ForEach(p, id(c.name), id(c.type), opt(c.zone), opt(c.cond), block(c.block()));
             case LetStmtContext c -> new Ast.Let(p, id(c.ident()), expr(c.expr()));
-            case MayStmtContext c -> new Ast.May(p, block(c.block()));
-            case EitherStmtContext c -> new Ast.Either(p, c.block().stream().map(this::block).toList());
+            case MayStmtContext c -> new Ast.May(p, opt(c.who), block(c.block()));
+            case EitherStmtContext c -> new Ast.Either(p, opt(c.who), c.block().stream().map(this::block).toList());
             case LastingStmtContext c -> new Ast.Lasting(p, id(c.scope), block(c.block()));
             case OnStmtContext c -> new Ast.On(p, timing(c.timing()), c.expr() == null ? null : expr(c.expr()), block(c.block()));
             case GrantStmtContext c -> new Ast.Grant(p, c.label == null ? null : string(c.label), members(c.member()));

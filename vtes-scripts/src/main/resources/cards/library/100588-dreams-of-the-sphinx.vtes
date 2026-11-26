@@ -1,0 +1,30 @@
+card 100588 "Dreams of the Sphinx" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique.
+Put this card in play. Add 1 counter to this card each time you lock it. You can lock this card to get +2 hand size until the end of the turn. You can lock this card during your unlock phase to gain 1 pool if you have the Edge. You can lock this card to add 1 blood to a vampire in your uncontrolled region. Burn this card if it has 3 counters."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on card_locks if locked == self {
+    add_counters(self, 1)
+    if self.counters >= 3 { burn(self) }
+  }
+  ability "hand size" {
+    when any_time
+    cost { lock(self) }
+    effect { lasting turn { hand_size(you, +2) } }
+  }
+  ability "pool" {
+    when unlock_phase(you) if you.has_edge
+    cost { lock(self) }
+    effect { gain_pool(you, 1) }
+  }
+  ability "blood" {
+    when any_time
+    cost { lock(self) }
+    target v: vampire in uncontrolled(you)
+    effect { add_blood(v, 1) }
+  }
+}

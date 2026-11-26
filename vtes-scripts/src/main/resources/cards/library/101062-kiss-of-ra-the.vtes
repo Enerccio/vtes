@@ -1,0 +1,31 @@
+card 101062 "Kiss of Ra, The" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 3
+    disciplines: [for]
+    text: """Only usable when a vampire who does not have Fortitude [for] attempts to block this acting minion.
+[for] The block attempt is canceled, the blocking vampire burns 2 blood, and the current action is ended (without combat).
+[FOR] As above, and send the blocking vampire to torpor."""
+  }
+  when block_attempted if action.acting == this and blocker.is_vampire and not blocker.has([for])
+  mode [for] {
+    effect {
+      together {
+        block_fails()
+        burn_blood(blocker, 2)
+        end_action()
+      }
+    }
+  }
+  mode [FOR] {
+    effect {
+      together {
+        block_fails()
+        burn_blood(blocker, 2)
+        end_action()
+        // the blocker is a vampire (the window's condition); named as one to send it to torpor
+        choose v: vampire where v == blocker { send_to_torpor(v) }
+      }
+    }
+  }
+}

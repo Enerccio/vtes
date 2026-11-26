@@ -1,0 +1,19 @@
+card 100788 "Freak Drive" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [for]
+    text: """Only usable after action resolution.
+[for] Only usable if the action was successful. Unlock this vampire.
+[FOR] Only usable if the action was blocked. Unlock this vampire."""
+  }
+  when after_resolution if action.acting == this
+  mode [for] {
+    requires action.successful
+    effect { unlock(this) }
+  }
+  mode [FOR] {
+    requires action.blocked
+    effect { unlock(this) }
+  }
+}

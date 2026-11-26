@@ -1,0 +1,16 @@
+card 101133 "Lupine Assault" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master. Do not replace until your influence phase.
+Each Methuselah (including you) discards 5 cards of his or her choice, then draws back up to his or her hand size. Only one Lupine Assault may be played in a game."""
+  }
+  replace until influence_phase(you)
+  limit 1 per game per name
+  effect {
+    for each m: methuselah {
+      for each c: card in select(hand(m), 5, by: m, exact: true) { discard(c, replace: false) }
+    }
+    for each m: methuselah { draw_up(m) }
+  }
+}

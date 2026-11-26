@@ -1,0 +1,13 @@
+card 100135 "Barrens, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+You can lock this card to discard a card (draw up afterward)."""
+  }
+  tags unique, location
+  ability {
+    when any_time
+    cost { lock(self) }
+    effect { choose h: card in hand(you) { discard(h) } }
+  }
+}

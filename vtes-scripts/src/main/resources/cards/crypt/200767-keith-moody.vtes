@@ -1,0 +1,19 @@
+card 200767 "Keith Moody" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 3
+    disciplines: [DOM]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Your prey can burn the Edge during your unlock phase to burn 1 blood from Keith."""
+  }
+  ability {
+    by you.prey
+    when unlock_phase(you)
+    // "During X, do Y": once each unlock phase (Rulebook p. 16)
+    limit 1 per turn
+    cost { burn_edge(you.prey) }
+    effect { burn_blood(self, 1) }
+  }
+}

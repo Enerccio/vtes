@@ -1,0 +1,21 @@
+card 102244 "Shard, London, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+If you have the Edge, you can lock this card to reduce the cost of a card you play by 2 pool or blood. Vampires can steal this location as a (D) action; Ventrue get +1 stealth during that action."""
+  }
+  tags unique, location
+  ability "reduce cost" {
+    when paying_cost if you.has_edge and played.controller == you
+    cost { lock(self) }
+    effect { reduce_cost(played, 2) }
+  }
+  ability "steal" {
+    act other directed {
+      if this.clan == Ventrue { stealth(+1) }
+    }
+    requires this.is_vampire
+    effect { take_control(self, you) }
+  }
+}

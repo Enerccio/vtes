@@ -1,0 +1,30 @@
+card 100910 "Hell-for-Leather" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani], [cel], [obt]
+    text: """Requires an Anarch. Only one Hell-for-Leather can be played at a given Discipline each combat.
+[ani] Strike: dodge, with 1 additional strike (limited).
+[cel] Additional strike that does not count against the limit.
+[obt] Only usable if this Anarch is ready and the opposing minion is not. The opposing minion's controller burns 2 pool."""
+  }
+  tags limited
+  requires this.sect == Anarch
+  mode [ani] {
+    limit 1 per combat per name
+    strike {
+      effect {
+        dodge()
+        additional_strike(this, 1, limited: true)
+      }
+    }
+  }
+  mode [cel] {
+    limit 1 per combat per name
+    effect { additional_strike(this, 1) }
+  }
+  mode [obt] {
+    limit 1 per combat per name
+    requires this.ready and not opponent.ready
+    effect { burn_pool(opponent.controller, 2) }
+  }
+}

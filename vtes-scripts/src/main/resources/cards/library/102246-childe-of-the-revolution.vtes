@@ -1,0 +1,29 @@
+card 102246 "Childe of the Revolution" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    requirement: "non-sterile,baron"
+    text: """+1 stealth action. Requires a non-sterile baron.
+Put this card in play. It becomes a 1-capacity (non-unique) Anarch vampire of the same clan as the acting vampire and must hunt this turn. You can search your library (shuffle afterward), hand and/or ash heap for a Discipline master card and put it on this new vampire."""
+  }
+  requires this.title == baron and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 1, Anarch, clan_of: this)
+      lasting turn { must_hunt(minion(self)) }
+    }
+    let v = minion(self)
+    may {
+      either {
+        choose d: card in library(you) where d.master_discipline { put_on(d, v) }
+        shuffle(library(you))
+      } or {
+        choose d: card in hand(you) where d.master_discipline { put_on(d, v) }
+      } or {
+        choose d: card in ash_heap(you) where d.master_discipline { put_on(d, v) }
+      }
+    }
+  }
+}

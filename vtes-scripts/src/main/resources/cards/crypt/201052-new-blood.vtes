@@ -1,0 +1,18 @@
+card 201052 "New Blood" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 2
+    disciplines: [san]
+    sect: Sabbat
+    group: ANY
+    text: """Sabbat: As New Blood enters play during your influence phase, choose any circle and draw 1 card from your crypt. New Blood belongs to the chosen circle. Sterile."""
+  }
+  on enters_play if in_phase("influence", you) {
+    together {
+      choose_circle(self)
+      draw_crypt(you, 1)
+    }
+  }
+  static { sterile(self) }
+}

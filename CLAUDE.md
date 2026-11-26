@@ -1,7 +1,8 @@
 # VTES Simulator
 
 A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggle** (V5 rules).
-Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`) are built; the
+Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`: every card of the two precons and of
+Milestones 2 and 3, though the engine runs only the precons' cards) are built; the
 engine kernel (`vtes-engine`) runs the base turn, actions and blocks with sequencing, reactions and target changes, action,
 equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, and ousting, with scenario tests; scripted bots (`vtes-bots`: `RuleBot` by rules of thumb, `SearchBot` by shallow search over sampled copies) play full precon games; the app (`vtes-app`, on marginalia-platform) has a home page with an administration (downloading the scripted cards' images) and `/play`, which replays a bot game step by step on a canvas table with the card images. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
 built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
@@ -51,7 +52,8 @@ Design notes: @docs/design.md
   "Non-unique"). Even so, **images are for display only, and the engine never reads rules from them.** The engine reads only the
   card scripts; the CSVs are their import source (below). To refresh images after errata, re-download them (ETag-based like VDB, or delete and re-run).
 
-- `data/decks/`: deck lists. The precons use `count<TAB>id<TAB>name`, and the user's decks are VDB text exports. `scripts/deck_coverage.py [--baseline ...] [deck ...]`
+- `data/decks/`: deck lists. The precons use `count<TAB>id<TAB>name`, and the user's decks are VDB text exports; the
+  engine's `Deck.parse(name, lines, registry)` reads both (VDB names resolved against the card scripts). `scripts/deck_coverage.py [--baseline ...] [deck ...]`
   parses both formats, resolves names against the CSVs (handles "Name, The" articles and the clan:group suffix), and reports new cards vs the baseline, rulings,
   and the design-doc hard cases each deck triggers. Needs PyYAML.
 

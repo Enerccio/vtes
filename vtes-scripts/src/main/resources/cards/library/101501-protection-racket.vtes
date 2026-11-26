@@ -1,0 +1,14 @@
+card 101501 "Protection Racket" {
+  traits {
+    type: [REACTION]
+    text: """Requires an Anarch.
++1 intercept, with an additional +1 intercept if the acting minion is titled."""
+  }
+  requires this.sect == Anarch
+  effect {
+    together {
+      intercept(+1)
+      if action.acting.titled { intercept(+1) }
+    }
+  }
+}

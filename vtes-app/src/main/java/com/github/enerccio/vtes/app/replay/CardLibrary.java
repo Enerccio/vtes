@@ -22,8 +22,8 @@ import java.util.stream.Stream;
  * bundled in the app (classpath {@code decks/}, named in {@code decks/index.txt}: read by name, never by scanning), so it
  * runs in any servlet container; a folder named by the setting
  * {@code vtes.decks} is read instead when it exists (the repository's {@code data/decks} under {@code mvn jetty:run},
- * so new lists show up without a rebuild). A deck is playable when it reads as a precon list and every card in it has
- * a script; the others are listed with the reason, so the view can show why they can't be chosen yet.
+ * so new lists show up without a rebuild). A deck is playable when it reads as a precon list or a VDB text export and
+ * every card in it has a script; the others are listed with the reason, so the view can show why they can't be chosen yet.
  */
 public final class CardLibrary {
 
@@ -106,15 +106,13 @@ public final class CardLibrary {
 
     private DeckOption option(String file, String source, List<String> lines) {
         String name = file.replaceFirst("\\.txt$", "");
-        Deck d = Deck.parse(name, lines);
-        if (d.crypt().isEmpty() || d.library().isEmpty()) {
-            return new DeckOption(name, source, null, "not in the precon format (count, id, name)");
+        Deck.Read r = Deck.parse(name, lines, registry);
+        if (!r.unknown().isEmpty()) {
+            return new DeckOption(name, source, null, r.unknown().size() + " cards not scripted yet");
         }
-        long missing = Stream.concat(d.crypt().stream(), d.library().stream()).distinct()
-                .filter(id -> registry.find(id).isEmpty()).count();
-        if (missing > 0) {
-            return new DeckOption(name, source, null, missing + " cards not scripted yet");
+        if (r.deck().crypt().isEmpty() || r.deck().library().isEmpty()) {
+            return new DeckOption(name, source, null, "not a deck list (precon format, or a VDB text export)");
         }
-        return new DeckOption(name, source, d, null);
+        return new DeckOption(name, source, r.deck(), null);
     }
 }

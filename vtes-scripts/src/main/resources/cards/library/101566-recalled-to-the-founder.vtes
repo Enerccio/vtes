@@ -1,0 +1,20 @@
+card 101566 "Recalled to the Founder" {
+  traits {
+    type: [EVENT]
+    requirement: "2 Gehenna"
+    text: """Gehenna. Requires 2 or more other Gehenna events in play. Do not replace as long as this card is in play.
+During each Methuselah's unlock phase, if that Methuselah controls 3 or more vampires of the same clan, they burn one of those vampires. If that vampire's capacity is 6 or more, that Methuselah ignores this effect until the end of the game."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 2
+  replace until leaves_play
+  on unlock_phase(any: true) if not turn_player.exempt_from(self) {
+    choose c: clan where turn_player.vampire_count(c) >= 3 by turn_player {
+      choose v: vampire where v.controller == turn_player and v.clan == c by turn_player {
+        let cap = v.capacity
+        burn(v)
+        if cap >= 6 { exempt(turn_player, self) }
+      }
+    }
+  }
+}

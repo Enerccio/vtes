@@ -1,0 +1,18 @@
+card 100519 "Delaying Tactics" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Only usable during the polling step of a political action.
+Cancel the referendum. Unlock the acting vampire. If a political action card [POLITICAL ACTION] was played to call this referendum, return it to its owner's hand (discard down afterward). Minions controlled by the acting Methuselah cannot perform the same political action again this turn."""
+  }
+  when polling if referendum.political
+  effect {
+    cancel_referendum()
+    unlock(action.acting)
+    if referendum.called_by_card {
+      move_to_hand(referendum.card)
+      discard_down(referendum.card.owner)
+    }
+    lasting turn { player_cannot_repeat_action(action.acting.controller, action) }
+  }
+}

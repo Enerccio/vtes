@@ -1,0 +1,13 @@
+card 101239 "Monkey Wrench" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: X
+    text: """Requires an Anarch. Only usable during a bleed action.
++X bleed (limited). X must be 1, 2 or 3."""
+  }
+  tags limited
+  requires this.sect == Anarch
+  requires X >= 1 and X <= 3
+  when during_action if action.kind == bleed
+  effect { bleed(X) }
+}

@@ -1,0 +1,13 @@
+card 201586 "Elisha Tucker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 6
+    disciplines: [cel] [obf] [PRE] [pro]
+    sect: Anarch
+    title: baron
+    city: "Pittsburgh"
+    group: 6
+    text: """Anarch Baron of Pittsburgh."""
+  }
+}

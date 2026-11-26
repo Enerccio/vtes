@@ -139,10 +139,11 @@ public final class Ast {
     public record Let(Pos pos, String name, Expr value) implements Stmt {
     }
 
-    public record May(Pos pos, Block block) implements Stmt {
+    /** {@code by}: who decides (null: the card's controller). */
+    public record May(Pos pos, Expr by, Block block) implements Stmt {
     }
 
-    public record Either(Pos pos, List<Block> options) implements Stmt {
+    public record Either(Pos pos, Expr by, List<Block> options) implements Stmt {
     }
 
     public record Lasting(Pos pos, String scope, Block block) implements Stmt {

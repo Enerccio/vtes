@@ -1,0 +1,20 @@
+card 201576 "Aline Gädeke" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [cel] [POT] [PRE]
+    sect: Anarch
+    title: baron
+    city: "Mannheim"
+    group: 6
+    text: """Anarch Baron of Mannheim: Once each turn, Aline can burn 1 blood to unlock after another Anarch you control performs a successful action."""
+  }
+  ability {
+    when after_resolution if action.successful and action.acting != self and action.acting.controller == you
+      and action.acting.sect == Anarch
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

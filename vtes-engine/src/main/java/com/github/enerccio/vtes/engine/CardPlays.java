@@ -375,6 +375,7 @@ final class CardPlays {
                 || play.limits().stream().anyMatch(l -> !l.scope().equals("unlock_cycle")) || program.traits().requirement() != null) {
             throw new Unsupported("not runnable yet");
         }
+        Prims.checkTargets(play.targets());
         Prims.check(play.cost());
         Prims.check(play.effect());
         if (play.act() != null) {

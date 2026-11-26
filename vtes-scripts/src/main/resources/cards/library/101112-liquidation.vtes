@@ -1,0 +1,13 @@
+card 101112 "Liquidation" {
+  traits {
+    type: [MASTER]
+    text: """Do not replace until your discard phase.
+Burn 7 cards from the top of your library to gain 3 pool."""
+  }
+  replace until discard_phase(you)
+  // "Burn 7 cards ... to gain 3 pool": the burn is a cost
+  cost {
+    for each c: card in top_cards(library(you), 7) { burn(c) }
+  }
+  effect { gain_pool(you, 3) }
+}

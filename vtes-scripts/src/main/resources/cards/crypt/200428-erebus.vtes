@@ -1,0 +1,14 @@
+card 200428 "Erebus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 7
+    disciplines: [AUS] [dem] [FOR] [NEC]
+    sect: Independent
+    group: 3
+    text: """Independent: Wraiths (allies and retainers) cost Erebus 1 fewer blood or pool."""
+  }
+  static {
+    kind_cost(self, "wraith", -1)
+  }
+}

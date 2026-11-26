@@ -1,0 +1,13 @@
+card 201525 "Bituin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [ani] [cel] [dom] [THA]
+    sect: Anarch
+    title: baron
+    city: "Manila"
+    group: 6
+    text: """Anarch Baron of Manila."""
+  }
+}

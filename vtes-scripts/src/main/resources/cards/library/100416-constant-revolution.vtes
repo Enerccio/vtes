@@ -1,0 +1,31 @@
+card 100416 "Constant Revolution" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires an Anarch. Unique.
+Put this card in play with 1 counter. During your unlock phase, add 1 counter to this card. During each other Methuselah's unlock phase, that Methuselah burns X pool and/or cards at random from their hand, where X is the number of counters on this card. Vampires can burn this card as a (D) action that costs 1 pool."""
+  }
+  tags unique
+  requires this.sect == Anarch
+  act other undirected { stealth(+1) }
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, 1)
+    }
+  }
+  on unlock_phase(you) { add_counters(self, 1) }
+  // "X pool and/or cards at random": how many of each is that Methuselah's choice
+  on unlock_phase(any: true) if turn_player != you {
+    choose n: int where n >= 0 and n <= self.counters by turn_player
+    together {
+      burn_pool(turn_player, n)
+      burn_random(hand(turn_player), self.counters - n)
+    }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    cost { burn_pool(you, 1) }
+    effect { burn(self) }
+  }
+}

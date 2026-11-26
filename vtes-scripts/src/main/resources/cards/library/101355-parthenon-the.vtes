@@ -1,0 +1,14 @@
+card 101355 "Parthenon, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+During your master phase, you can lock this card to get +1 master phase action."""
+  }
+  tags unique, location
+  ability {
+    when master_phase(you)
+    cost { lock(self) }
+    effect { gain_master_phase_action(you, 1) }
+  }
+}

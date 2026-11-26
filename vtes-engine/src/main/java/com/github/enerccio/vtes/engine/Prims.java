@@ -28,7 +28,63 @@ final class Prims {
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
+    /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
+    static final Set<String> QUERIES = Set.of("uncontrolled", "library", "torpor", "allocate", "limit_allocation");
+    /** Properties {@link Eval} evaluates, of any owner type. */
+    static final Set<String> PROPERTIES = Set.of(
+            "pool", "prey", "predator", "vampire_count",
+            "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
+            "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "titled", "title",
+            "passed", "political", "margin", "has_cast",
+            "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "directed_at",
+            "amount", "from_strike", "weapon_has", "of");
+
     private Prims() {
+    }
+
+    /**
+     * Throws {@link Unsupported} if the expression uses a query or property the kernel doesn't evaluate. Checked before
+     * a card is offered, so a card is never left half-resolved when its effect reaches one (Liquidation's top_cards).
+     */
+    static void checkExpr(Ir.Expr e) {
+        switch (e) {
+            case null -> {
+            }
+            case Ir.Query q -> {
+                if (!QUERIES.contains(q.primitive().name())) {
+                    throw new Unsupported("query " + q.primitive().name());
+                }
+                q.args().forEach(Prims::checkExpr);
+            }
+            case Ir.Prop p -> {
+                if (!PROPERTIES.contains(p.property().name())) {
+                    throw new Unsupported("property " + p.property().name());
+                }
+                checkExpr(p.target());
+                if (p.args() != null) {
+                    p.args().forEach(Prims::checkExpr);
+                }
+            }
+            case Ir.Unary u -> checkExpr(u.operand());
+            case Ir.Binary b -> {
+                checkExpr(b.left());
+                checkExpr(b.right());
+            }
+            case Ir.In in -> {
+                checkExpr(in.value());
+                in.options().forEach(Prims::checkExpr);
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** The targets' zones and conditions, likewise. */
+    static void checkTargets(List<Ir.Target> targets) {
+        for (Ir.Target t : targets) {
+            checkExpr(t.zone());
+            checkExpr(t.where());
+        }
     }
 
     /** Throws {@link Unsupported} if the kernel cannot run the effect. */
@@ -39,6 +95,7 @@ final class Prims {
             case Ir.Seq s -> s.steps().forEach(Prims::check);
             case Ir.Together t -> t.parts().forEach(Prims::check);
             case Ir.If i -> {
+                checkExpr(i.condition());
                 check(i.then());
                 check(i.otherwise());
             }
@@ -46,20 +103,36 @@ final class Prims {
                 if (!CHOOSABLE.contains(c.type())) {
                     throw new Unsupported("choose " + c.type());
                 }
+                checkExpr(c.zone());
+                checkExpr(c.where());
+                checkExpr(c.by());
                 check(c.body());
             }
             case Ir.ForEach f -> {
                 if (!CHOOSABLE.contains(f.type())) {
                     throw new Unsupported("for each " + f.type());
                 }
+                checkExpr(f.zone());
+                checkExpr(f.where());
                 check(f.body());
             }
-            case Ir.May m -> check(m.body());
-            case Ir.Either x -> x.options().forEach(Prims::check);
+            case Ir.May m -> {
+                if (m.by() != null) {
+                    throw new Unsupported("may by another Methuselah");
+                }
+                check(m.body());
+            }
+            case Ir.Either x -> {
+                if (x.by() != null) {
+                    throw new Unsupported("either by another Methuselah");
+                }
+                x.options().forEach(Prims::check);
+            }
             case Ir.Let l -> {
                 if (l.value() instanceof Ir.Query q && !List.of("allocate", "limit_allocation").contains(q.primitive().name())) {
                     throw new Unsupported("let of a query");
                 }
+                checkExpr(l.value());
             }
             case Ir.Lasting l when l.scope().equals("referendum") -> check(l.body()); // applied as the terms are chosen
             case Ir.Lasting l -> {
@@ -79,6 +152,7 @@ final class Prims {
                 if (!EFFECTS.contains(n) && !ACTION_MODIFIERS.contains(n)) {
                     throw new Unsupported("primitive " + n);
                 }
+                inv.args().forEach(Prims::checkExpr);
             }
             default -> throw new Unsupported(e.getClass().getSimpleName());
         }

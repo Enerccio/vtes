@@ -1,0 +1,14 @@
+card 101807 "Slow Withering, The" {
+  traits {
+    type: [EVENT]
+    requirement: "1 Gehenna"
+    text: """Gehenna. Requires 1 or more other Gehenna events in play. Do not replace until a vampire commits diablerie.
+Cards requiring 1 or more Disciplines at the superior level cost +1 blood. Vampires who commit diablerie ignore this effect until a Gehenna event is played."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 1
+  replace until diablerie
+  static {
+    for each m: minion where not m.diablerist_since_gehenna { discipline_card_cost(m, +1, superior_only: true) }
+  }
+}

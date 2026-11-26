@@ -1,0 +1,13 @@
+card 201526 "Leumeah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [cel] [for] [pot] [PRE]
+    sect: Anarch
+    title: baron
+    city: "Canberra"
+    group: 6
+    text: """Anarch Baron of Canberra."""
+  }
+}

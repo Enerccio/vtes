@@ -1,0 +1,13 @@
+card 201521 "Casey Snyder" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ani] [cel] [for] [PRO]
+    sect: Anarch
+    title: baron
+    city: "Columbus"
+    group: 6
+    text: """Anarch Baron of Columbus."""
+  }
+}

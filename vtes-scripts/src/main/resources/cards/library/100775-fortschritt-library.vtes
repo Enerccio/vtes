@@ -1,0 +1,16 @@
+card 100775 "Fortschritt Library" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Search your library for a Gehenna event card. Show it to all players and add it to your hand. Discard down to your hand size afterward. Only one Fortschritt Library may be played per game."""
+  }
+  limit 1 per game per name
+  effect {
+    choose e: card in library(you) where e.has_tag(#gehenna) {
+      reveal(e)
+      move_to_hand(e)
+    }
+    shuffle(library(you))
+    discard_down(you)
+  }
+}

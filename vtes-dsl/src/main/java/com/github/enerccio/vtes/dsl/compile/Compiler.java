@@ -159,8 +159,13 @@ public final class Compiler {
         List<CardType> types = selector.type() != null ? List.of(selector.type()) : traits.types();
         Scope scope = new Scope(null);
         boolean crypt = traits.crypt();
-        scope.bind("self", crypt ? Type.VAMPIRE : Type.CARD);
+        // an ally is a minion: its own abilities and strikes name it as self
+        scope.bind("self", crypt ? Type.VAMPIRE : traits.types().contains(CardType.ALLY) ? Type.MINION : Type.CARD);
         scope.bind("you", Type.METHUSELAH);
+        // a cost of X ("+X bleed. X must be 1, 2 or 3."): the X chosen as the card is played
+        if ("X".equals(traits.poolCost()) || "X".equals(traits.bloodCost()) || "X".equals(traits.convictionCost())) {
+            scope.bind("X", Type.INT);
+        }
         if (crypt) {
             scope.bind("this", Type.VAMPIRE);
         } else {
@@ -527,11 +532,13 @@ public final class Compiler {
             }
             case Ast.May m -> {
                 allowed(s, ctx, Ctx.EFFECT);
-                return new Ir.May(block(m.block(), scope, Ctx.EFFECT));
+                Ir.Expr by = m.by() == null ? null : typed(m.by(), scope, Type.METHUSELAH, "by");
+                return new Ir.May(block(m.block(), scope, Ctx.EFFECT), by);
             }
             case Ast.Either e -> {
                 allowed(s, ctx, Ctx.EFFECT, Ctx.COST);
-                return new Ir.Either(e.options().stream().map(b -> block(b, scope, ctx)).toList());
+                Ir.Expr by = e.by() == null ? null : typed(e.by(), scope, Type.METHUSELAH, "by");
+                return new Ir.Either(e.options().stream().map(b -> block(b, scope, ctx)).toList(), by);
             }
             case Ast.Lasting l -> {
                 allowed(s, ctx, Ctx.EFFECT);

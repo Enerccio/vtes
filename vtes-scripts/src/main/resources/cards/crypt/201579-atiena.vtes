@@ -1,0 +1,13 @@
+card 201579 "Atiena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [obf] [pot] [pre]
+    sect: Anarch
+    title: baron
+    city: "Mombasa"
+    group: 6
+    text: """Anarch Baron of Mombasa."""
+  }
+}

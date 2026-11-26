@@ -1,0 +1,19 @@
+card 100215 "Blood Trade" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna.
+Burn all boons. No more boons can be put in play. During each Methuselah's unlock phase, that Methuselah can move 1 blood from a vampire they control to a vampire controlled by another Methuselah."""
+  }
+  tags gehenna
+  effect {
+    for each c: card where c.in_play and c.has_tag(#boon) { burn(c) }
+  }
+  static { no_more(#boon) }
+  on unlock_phase(any: true) {
+    may by turn_player {
+      choose a: vampire where a.controller == turn_player by turn_player {
+        choose b: vampire where b.controller != turn_player by turn_player { move_blood(a, b, 1) }
+      }
+    }
+  }
+}

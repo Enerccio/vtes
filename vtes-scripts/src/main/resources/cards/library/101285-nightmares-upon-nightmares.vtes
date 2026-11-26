@@ -1,0 +1,19 @@
+card 101285 "Nightmares upon Nightmares" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace until your next discard phase.
+During each Methuselah's unlock phase, for each minion they control, they lock that minion unless they discard a card; cards discarded this way are not replaced until the master phase. Mortal allies and vampires with capacity greater than the number of Gehenna events in play ignore this effect."""
+  }
+  tags gehenna
+  replace until discard_phase(you)
+  on unlock_phase(any: true) {
+    for each m: minion where m.controller == turn_player and not (m.is_ally and m.mortal)
+      and not (m.is_vampire and m.capacity > gehenna_events()) {
+      either by turn_player {
+        lock(m)
+      } or {
+        choose c: card in hand(turn_player) by turn_player { discard(c, replace_later: true) }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+card 100016 "Acheron Vortex" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Harbinger_of_Skulls
+    text: """Minions without Necromancy [nec] or Obtenebration [obt] get -1 intercept."""
+  }
+  when during_action
+  effect {
+    for each m: minion where not m.has([nec]) and not m.has([obt]) { intercept(m, -1) }
+  }
+}

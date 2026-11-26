@@ -1,0 +1,14 @@
+card 100796 "Fueled by Heart's Blood" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace until a vampire commits diablerie.
+This card comes into play with 10 counters. After another Gehenna event is played, burn 1 counter from this card. Blood hunts cannot be called on vampires with capacity greater than the number of counters on this card who diablerize a younger vampire."""
+  }
+  tags gehenna
+  replace until diablerie
+  on enters_play { add_counters(self, 10) }
+  on card_played if played != self and played.has_tag(#gehenna) { remove_counters(self, 1) }
+  static {
+    for each v: vampire where v.capacity > self.counters { no_blood_hunt(v, younger_victim_only: true) }
+  }
+}

@@ -66,7 +66,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   (`FullGameTest` replays random games with both precons). A question whose only option is to pass is not asked: the engine
   moves on. That is invisible in the game state; the app hides the timing (docs: no tells from legal moves).
 - **Cards the kernel can't run yet are not offered**: legal-move generation checks the card's whole program against the
-  primitives the kernel runs (`Prims`) and leaves it out on anything else, never guessing.
+  primitives, queries and properties the kernel runs (`Prims`) and leaves it out on anything else, never guessing. The
+  expressions are checked too, so a card is never left half-resolved when its effect reaches a query the kernel can't
+  evaluate (Liquidation's `top_cards`, found by the games with the Milestone 2 and 3 decks).
 - **Effects run as a task** (`EffectTask`) with the remaining work and the bindings as values: `choose`, `may` and `either`
   ask the controller; `together` and `for each` are one batch, ousts waiting until the batch ends (ENGINE-CONV-008). Targets
   are chosen as the card is played, only from combinations where every target exists; a card target defaults to cards in
@@ -1338,6 +1340,23 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   effects ordered by the acting player (Freak Drive before or after the damage, LSJ ruling on Force of Will); damage after resolution even if blocked or
   ended (ANK 20220331); Praxis Seizure's title as a card with a derived capacity bonus; Distraction (draw 5, discard down). **First scenario test:** the
   full loop, plus the variant with a contested Praxis title (no +1, so the next Arika goes to the uncontrolled region and the Gem burns).
+- **Scripted (2026-11-26): every card of Milestones 2 and 3** (75 cards: 59 library, 16 crypt, 7 of them vanilla), compiled
+  and checked against their text, so the three decks are complete as scripts. The engine runs none of their new parts yet:
+  each new primitive, property, timing and statement form is in the catalog with its doc, and `Prims` and the ability check
+  turn away what the kernel doesn't run (a `may`/`either` decided by another Methuselah, a phase of any Methuselah), so
+  such cards are not offered, never guessed at. What the language gained for them: `may by` / `either by` ("that Methuselah
+  can ..."), phases of every Methuselah (`unlock_phase(any: true)`, binding `turn_player`), hand, ash heap and library
+  zones (`top`, `top_cards`, `select`, `count`), card counters, `limit ... per name`, the `X` of a variable cost, cancels
+  (`as_played`, `cancel`), replacements of replacement draws (`replacing` with `instead()`, `replacement_source`,
+  `extra_replacement_draw`), global rewrites (`sect_rewrite`, `capacity_cap`), and the Gehenna events' release points
+  (`diablerie`, `successful_hunt`, `leaves_torpor`, `leaves_play`, the last also for "Do not replace as long as this card
+  is in play"). Two cards' wording is marked by tags the kernel will read: Illegalism's "more than one Discipline can be used"
+  (`combine_modes`), Organized Resistance's "usable by a locked baron" (`usable_locked`: locked or not). Milestone 4
+  (Arika Turbo) is not scripted yet. `Deck.parse(name, lines, registry)` reads VDB text exports as well as the precon
+  lists, resolving the CSV names against the scripts (a crypt name by its group and "(ADV)" when several scripts share it)
+  and naming the cards it can't resolve, so the app offers the three decks and `BotGamesTest.theNewDecksPlay` plays them
+  (rule bots, every game to an oust). They play as their cards the kernel can already run: most of their own cards are
+  left out, and their vampires' abilities do nothing yet.
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

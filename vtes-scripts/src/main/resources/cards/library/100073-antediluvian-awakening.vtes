@@ -1,0 +1,22 @@
+card 100073 "Antediluvian Awakening" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play. During each Methuselah's unlock phase, that Methuselah burns 1 pool unless they burn a vampire they control with capacity 4 or more to burn this card."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  // "burns 1 pool unless they burn a vampire ... to burn this card": the choice is that Methuselah's
+  on unlock_phase(any: true) {
+    either by turn_player {
+      burn_pool(turn_player, 1)
+    } or {
+      choose v: vampire where v.controller == turn_player and v.capacity >= 4 by turn_player {
+        together {
+          burn(v)
+          burn(self)
+        }
+      }
+    }
+  }
+}

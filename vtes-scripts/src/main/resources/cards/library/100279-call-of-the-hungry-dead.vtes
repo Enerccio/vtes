@@ -1,0 +1,21 @@
+card 100279 "Call of the Hungry Dead" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [nec]
+    text: """Only usable if a minion attempts to block.
+[nec] The blocking minion gets -1 intercept.
+[NEC] Burn 1 blood to have that attempt fail; the blocking minion cannot attempt to block this action again."""
+  }
+  when block_attempted if action.acting == this
+  mode [nec] { effect { intercept(blocker, -1) } }
+  mode [NEC] {
+    // "Burn 1 blood to have that attempt fail": the burn is a cost
+    cost { burn_blood(this, 1) }
+    effect {
+      together {
+        block_fails()
+        lasting action { cannot_block(blocker) }
+      }
+    }
+  }
+}

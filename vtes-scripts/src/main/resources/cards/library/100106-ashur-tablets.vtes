@@ -1,0 +1,22 @@
+card 100106 "Ashur Tablets" {
+  traits {
+    type: [MASTER]
+    text: """Only one Ashur Tablets can be played each turn.
+Put this card in play. If you control three copies of this card, remove all copies in play (even controlled by other Methuselahs) from the game to gain 3 pool and choose up to thirteen library cards from your ash heap; move one of the chosen cards to your hand and shuffle the others into your library."""
+  }
+  limit 1 per turn per name
+  effect {
+    put_in_play(self)
+    if you.copies_controlled(self) >= 3 {
+      together {
+        for each c: card where c.in_play and c.name == self.name { remove_from_game(c) }
+        gain_pool(you, 3)
+      }
+      let chosen = select(ash_heap(you), 13)
+      choose h: card in chosen where h.library_card
+      move_to_hand(h)
+      for each c: card in chosen where c != h and c.library_card { move_to_library(c) }
+      shuffle(library(you))
+    }
+  }
+}

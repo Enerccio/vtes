@@ -1,0 +1,13 @@
+card 101697 "Scourge of the Enochians" {
+  traits {
+    type: [EVENT]
+    text: """During your discard phase, you can burn a vampire with capacity 2 or less, and your predator takes control of this card (even if you do not burn a vampire)."""
+  }
+  ruling "ANK 20200508-1": "the predator takes it at once if a vampire is burned, else at the next chance to play an effect"
+  on discard_phase(you) {
+    may {
+      choose v: vampire where v.capacity <= 2 { burn(v) }
+    }
+    take_control(self, you.predator)
+  }
+}

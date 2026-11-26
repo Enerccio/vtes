@@ -86,7 +86,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `effect { … }` | What it does (for an action card: on successful resolution). |
 | `act <kind> directed\|undirected [at <name>: methuselah [where <bool>]] [{ modifiers }]` | Using it is an action of that kind; the block holds the action's own modifiers (`+1 stealth action`). Kinds: `bleed hunt political equip recruit employ burn other`. `at` chooses the target Methuselah of a directed action as it is announced, when it is not the default (a bleed's default is your prey): Kindred Spirits is `act bleed directed at m: methuselah where m != you`. |
 | `terms { … }` / `passes { … }` | Political action: choosing the terms (after the action succeeds), and what a passed referendum does. `passes` sees the names `terms` bound. |
-| `replace until <event>` | Delayed replacement draw. Must agree with "Do not replace until" in the text. |
+| `replace until <event>` | Delayed replacement draw. Must agree with "Do not replace until" (or "Do not replace as long as this card is in play": `replace until leaves_play`) in the text. |
 | `limit N per <scope> [per <subject>] [shared <tag>]` | Scopes `action combat round turn game unlock_cycle`; subject `card` (default) `minion player` (the minion using it, else the minion it targets); `shared hunting_ground`: one limit across all cards with that tag. Several limits all apply. "During X, do Y" allows one Y per X with the card (Rulebook p. 16): write `limit 1 per turn` (or `per action` for "during an action"). A card whose text says "During ..." fails to compile if an ability with a `when` has neither a limit nor a lock cost (a lock makes it once already). |
 | `holding_limit N [tag <tag>]` | A minion can have only N of this card (or of cards with the tag). |
 | `static [during <timing>] [if <bool>] { modifiers }` | Continuous, while the card is in play; recomputed on every read. |
@@ -110,8 +110,8 @@ This is ENGINE-CONV-002 (`design.md`).
 | `choose x: <type> [in <zone>] [where <bool>] [by <methuselah>] [{ … }]` | A decision. Without a block, `x` is bound for the rest of the enclosing block. Choosing an `int` needs a `where` that bounds it. |
 | `for each x: <type> [in <zone>] [where <bool>] { … }` | Over every match **at once** (one batch; ENGINE-CONV-008). |
 | `let x = <expr>` | Names a value. |
-| `may { … }` | Optional ("may", "can"): a decision. |
-| `either { … } or { … }` | The controller picks one. |
+| `may [by <methuselah>] { … }` | Optional ("may", "can"): a decision of the controller, or of `by` ("that Methuselah can move 1 blood": Blood Trade). |
+| `either [by <methuselah>] { … } or { … }` | The controller (or `by`) picks one: "that Methuselah burns 1 pool unless they burn a vampire" (Antediluvian Awakening) is `either by turn_player`. |
 | `lasting <scope> { … }` | Modifiers, `on` triggers and `grant`s that hold for `action combat round first_round turn referendum game next_unlock`. |
 | `on <event> [if <bool>] { … }` | A delayed trigger, alive as long as the enclosing scope (by default the current action). |
 | `grant ["label"] { … }` | Gives an ability for the enclosing `lasting` scope. |
@@ -128,12 +128,21 @@ Properties: `v.blood`, `v.clan`, `action.acting.controller`, and predicates with
 `referendum.has_cast(v)`, `points.of(m)`. Queries: `uncontrolled(you)`, `torpor()`, `library(you)`, `allocate(4, …)`,
 `limit_allocation(points, m.pool)` (keep at most that many of the allocated points, the player choosing which).
 
+Phases of every Methuselah: `on unlock_phase(any: true) { … turn_player … }` ("During each Methuselah's unlock phase,
+that Methuselah ..."). Zones: `hand(m)`, `ash_heap(m)`, `library(m)`, `uncontrolled(m)`, `torpor()`, the top of one
+(`top(library(m))`, `top_cards(zone, n)`), a selection from one (`select(hand(m), 5, by: m, exact: true)`: "discards 5 cards
+of their choice"), its size (`count(zone)`). `limit 1 per turn per name` counts every copy of the card ("Only one Ashur
+Tablets can be played each turn"). A trigger on a "would" event replaces it with `instead()` (Visit from the Capuchin's
+`on replacing(you)`).
+
 Constants: clans (`Toreador`, `Tremere_antitribu`; `Follower_of_Set` is the Ministry), sects (`Camarilla`), titles
 (`prince`, `justicar`, `inner_circle`), action kinds (`bleed`, `political`), card types (`Equipment`, `Action_Modifier`).
 
-Bound names: `self` (this card; the vampire on a crypt card), `you` (the controller), `this` (the minion that plays or
-uses it), `bearer` (the minion the card is on), plus what the window binds: `action`, `referendum`, `combat`,
-`opponent`, `blocker`, `damage`. A card type binds its default window's names (an action modifier has `action`, a
+Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
+(the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
+it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:
+`action`, `referendum`, `combat`, `opponent`, `blocker`, `damage`, `played` (the card being played: `as_played`,
+`paying_cost`, `card_played`), `turn_player` (whose phase it is: every phase timing). A card type binds its default window's names (an action modifier has `action`, a
 combat card has `combat` and `opponent`). Using a name the window does not bind is an error (`this` on a master card).
 
 Arguments: up to as many positional arguments as there are required parameters fill the required ones

@@ -1,0 +1,18 @@
+card 101800 "Slaughterhouse, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    burn_option: true
+    clan: Harbinger_of_Skulls
+    text: """Master: location.
+Lock to burn two cards from the top of your prey's library."""
+  }
+  tags location
+  ability {
+    when any_time
+    cost { lock(self) }
+    effect {
+      for each c: card in top_cards(library(you.prey), 2) { burn(c) }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 100327 "Channel 10" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+You can lock this card to give a minion you control +2 intercept. Not usable during the first action in a minion phase."""
+  }
+  tags unique, location
+  ability {
+    when during_action if not action.first_in_phase
+    cost { lock(self) }
+    target m: minion where m.controller == you
+    effect { intercept(m, +2) }
+  }
+}

@@ -1,0 +1,11 @@
+card 201222 "Saiz" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 3
+    disciplines: [aus] [dom]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

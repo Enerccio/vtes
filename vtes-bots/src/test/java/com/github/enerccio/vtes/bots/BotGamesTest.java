@@ -116,6 +116,35 @@ class BotGamesTest {
 
     static final int GAMES = 12;
 
+    /**
+     * The decks of Milestones 2 and 3 (VDB exports), scripted but mostly not run by the kernel yet: rule bots play them
+     * against each other and the precons without the engine failing, each game to an oust or the turn limit.
+     */
+    @Test
+    void theNewDecksPlay() throws IOException {
+        List<String> files = List.of("Agaitas Takes a Learjet to the Slaughterhouse.txt", "Only Barons.txt",
+                "Nephando events V5.txt", "v5-toreador.txt", "v5-tremere.txt");
+        StringBuilder report = new StringBuilder();
+        for (long seed = 1; seed <= 10; seed++) {
+            String a = files.get((int) (seed % 3));
+            String b = files.get((int) ((seed + 1) % files.size()));
+            List<Deck> decks = new ArrayList<>();
+            for (String f : List.of(a, b)) {
+                Deck.Read r = Deck.read(Path.of(System.getProperty("vtes.root", "..")).resolve("data/decks").resolve(f), REGISTRY);
+                assertTrue(r.complete(), f + ": " + r.unknown());
+                decks.add(r.deck());
+            }
+            Game g = Game.start(REGISTRY, decks, seed);
+            g.turnLimit(TURNS);
+            Agent[] bots = {new RuleBot(seed * 31), new RuleBot(seed * 37)};
+            g.play(x -> bots[x], 100_000);
+            report.append(a).append(" vs ").append(b).append(", seed ").append(seed).append(": turn ")
+                    .append(g.turnNumber()).append(g.over() ? " over" : " not over").append('\n');
+            assertTrue(g.over() || g.turnNumber() >= TURNS, report.toString());
+        }
+        System.out.println(report);
+    }
+
     @Test
     void deterministic() throws IOException {
         Game a = play(5, false);

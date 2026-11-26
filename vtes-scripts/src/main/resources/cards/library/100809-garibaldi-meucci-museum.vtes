@@ -1,0 +1,30 @@
+card 100809 "Garibaldi-Meucci Museum" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+You can lock this location and burn 1 pool during your unlock phase to exchange one card from your hand for one card in your ash heap requiring an Anarch. You can lock this location before range is determined to end a combat involving an Anarch you control and another Anarch."""
+  }
+  tags unique, location
+  ability "exchange" {
+    when unlock_phase(you)
+    cost {
+      lock(self)
+      burn_pool(you, 1)
+    }
+    target h: card in hand(you)
+    target a: card in ash_heap(you) where a.requires_sect(Anarch)
+    effect {
+      together {
+        move_to_ash_heap(h)
+        move_to_hand(a)
+      }
+    }
+  }
+  ability "end combat" {
+    when before_range
+    target m: minion where combat.involves(m) and m.controller == you and m.sect == Anarch
+      and combat.opponent_of(m).sect == Anarch
+    cost { lock(self) }
+    effect { end_combat() }
+  }
+}

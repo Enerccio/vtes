@@ -1,0 +1,12 @@
+card 100709 "FBI Special Affairs Division" {
+  traits {
+    type: [EVENT]
+    text: """Government.
+If an ally is burned in combat with an acting vampire, add 1 counter to this card and inflict 2 unpreventable environmental damage on the acting vampire after the combat ends. If this card has 4 counters, burn it."""
+  }
+  on burned_in_combat if minion.is_ally and combat.acting.is_vampire and combat.acting != minion {
+    add_counters(self, 1)
+    on combat_ends { damage(combat.acting, 2, unpreventable: true, environmental: true) }
+    if self.counters >= 4 { burn(self) }
+  }
+}

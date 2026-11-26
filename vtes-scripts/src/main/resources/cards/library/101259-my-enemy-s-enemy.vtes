@@ -1,0 +1,18 @@
+card 101259 "My Enemy's Enemy" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] Only usable if a minion controlled by your predator is bleeding you, after blocks are declined. Not usable if there are only two Methuselahs left. Lock this reacting vampire. Change the target of the bleed to your predator's predator (that Methuselah can attempt to block)."""
+  }
+  mode [aus] { effect { intercept(+1) } }
+  mode [AUS] {
+    when blocks_declined if action.kind == bleed and action.target == you
+      and action.acting.controller == you.predator and methuselah_count() > 2
+    effect {
+      lock(this)
+      // back to state A: the new target may attempt to block (Rulebook p. 26)
+      change_target(action, you.predator.predator)
+    }
+  }
+}

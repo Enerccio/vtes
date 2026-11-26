@@ -93,7 +93,8 @@ public final class ScriptChecks {
         if (text.contains("(limited)") && !tags.contains("limited")) {
             out.add(Diagnostic.error(decl.pos(), "the card text says (limited): add tag limited"));
         }
-        boolean textDelays = text.contains("Do not replace until");
+        // "Do not replace as long as this card is in play" (the Falls, Recalled to the Founder) is a delay too
+        boolean textDelays = text.contains("Do not replace until") || text.contains("Do not replace as long as");
         if (textDelays != replace) {
             out.add(Diagnostic.error(decl.pos(), textDelays ? "the card text delays replacement: add 'replace until ...'"
                     : "'replace until' but the card text has no \"Do not replace until\""));

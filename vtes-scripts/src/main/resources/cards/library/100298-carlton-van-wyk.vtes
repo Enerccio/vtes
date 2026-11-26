@@ -1,0 +1,30 @@
+card 100298 "Carlton Van Wyk" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    life: 2
+    strength: 0
+    bleed: 0
+    text: """Unique mortal with 2 life. 0 strength, 0 bleed.
+Carlton can strike: 1R damage. Once each combat, he can strike: dodge. Carlton gets +1 intercept against vampires. During your discard phase, you can burn Carlton to burn a vampire who has committed diablerie since your last turn."""
+  }
+  tags unique
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+  static { intercept(self, +1, against: vampires) }
+  ability {
+    when discard_phase(you)
+    // "During X, do Y": once each discard phase (Rulebook p. 16); burning him makes it once anyway
+    limit 1 per turn
+    target v: vampire where v.diablerized_since_turn_of(you)
+    // "burn Carlton to burn a vampire": the burn is a cost
+    cost { burn(self) }
+    effect { burn(v) }
+  }
+}

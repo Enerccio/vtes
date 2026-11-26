@@ -1,0 +1,17 @@
+card 101711 "Secure Haven" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location. Haven.
+Put this card on a minion you control. This minion cannot be the target of other Methuselahs' actions. Master cards targeting this minion cost 1 additional pool. Burn this card after this minion goes to torpor. A minion can have only one haven."""
+  }
+  tags unique, location, haven
+  holding_limit 1 tag haven
+  target m: minion where m.controller == you
+  effect { put_on(self, m) }
+  static {
+    untargetable(bearer)
+    targeting_cost(bearer, Master, 1)
+  }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

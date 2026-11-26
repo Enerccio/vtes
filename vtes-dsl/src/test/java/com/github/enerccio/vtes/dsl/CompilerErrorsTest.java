@@ -65,6 +65,22 @@ class CompilerErrorsTest {
     }
 
     @Test
+    void anotherMethuselahDecides() {
+        int awakening = 100073; // Antediluvian Awakening: "that Methuselah burns 1 pool unless they burn a vampire"
+        assertEquals("", errors(card(awakening, "tags unique on unlock_phase(any: true) { either by turn_player "
+                + "{ burn_pool(turn_player, 1) } or { burn(self) } may by turn_player { gain_pool(turn_player, 1) } }")));
+        assertError(card(awakening, "tags unique on unlock_phase(any: true) { may by 3 { gain_pool(you, 1) } }"),
+                "by: expected methuselah");
+    }
+
+    @Test
+    void aCostOfXBindsX() {
+        int wrench = 101239; // Monkey Wrench: blood cost X, "+X bleed (limited). X must be 1, 2 or 3."
+        assertEquals("", errors(card(wrench, "tags limited requires X >= 1 and X <= 3 effect { bleed(X) }")));
+        assertError(card(MISDIRECTION, "effect { bleed(X) }"), "X");
+    }
+
+    @Test
     void unknownPrimitive() {
         assertError(card(MISDIRECTION, "target m: minion effect { lock_up(m) }"), "unknown primitive 'lock_up'");
     }

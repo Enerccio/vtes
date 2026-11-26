@@ -1,0 +1,25 @@
+card 102126 "Visit from the Capuchin" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play with 4 counters. You get +1 hand size for each counter on this card. Each time you would replace a card other than this card, instead burn 1 counter from this card. Burn this card if it has no counters."""
+  }
+  tags unique
+  ruling "PIB 20121031": "cannot be played while you have another one"
+  requires you.copies_controlled(self) == 0
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, 4)
+    }
+  }
+  static { hand_size(you, self.counters) }
+  ruling "ANK 20200905": "with another replacement effect (Steely Tenacity) you choose which applies"
+  on replacing(you) if replaced != self {
+    together {
+      instead()
+      remove_counters(self, 1)
+    }
+    if self.counters == 0 { burn(self) }
+  }
+}

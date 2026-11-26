@@ -1,0 +1,13 @@
+card 101994 "Torpid Blood" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace until a vampire moves from torpor to the ready region.
+Actions performed by vampires in torpor cost +1 blood. Rescuing an older vampire from torpor costs +1 blood."""
+  }
+  tags gehenna
+  replace until leaves_torpor
+  static {
+    for each v: vampire where v.in_torpor { action_cost(v, +1) }
+    rescue_cost(+1, older_only: true)
+  }
+}

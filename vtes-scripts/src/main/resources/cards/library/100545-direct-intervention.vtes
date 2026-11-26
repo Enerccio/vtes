@@ -1,0 +1,12 @@
+card 100545 "Direct Intervention" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Out-of-turn.
+Cancel a minion card as it is played, and its cost is not paid. (If it was an action card, the acting minion does not lock. If it was a strike card, the minion chooses another strike.)"""
+  }
+  tags out_of_turn, cancel_as_played
+  when as_played if played.minion_card
+  // the parenthesis is the rulebook's default for a cancelled card (p. 16)
+  effect { cancel(played, cost_paid: false) }
+}

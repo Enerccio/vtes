@@ -1,0 +1,26 @@
+card 100297 "Carfax Abbey" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    requirement: "anarch"
+    text: """Requires a ready Anarch. Unique location. Hunting ground.
+During your unlock phase, a ready Anarch you control can gain 1 blood, and, if you control a ready baron, another ready Anarch you control can gain 1 blood as well. A vampire can gain blood from only one hunting ground each turn."""
+  }
+  tags unique, location, hunting_ground
+  requires you.ready_vampires(sect: Anarch) >= 1
+  ability {
+    when unlock_phase(you)
+    // "During X, do Y": once each unlock phase with this card (Rulebook p. 16)
+    limit 1 per turn
+    effect {
+      choose a: vampire where a.ready and a.controller == you and a.sect == Anarch {
+        gain_blood(a, 1)
+        if you.ready_vampires(sect: Anarch, title: baron) >= 1 {
+          may {
+            choose b: vampire where b != a and b.ready and b.controller == you and b.sect == Anarch { gain_blood(b, 1) }
+          }
+        }
+      }
+    }
+  }
+}

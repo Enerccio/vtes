@@ -1,0 +1,16 @@
+card 102194 "Wormwood" {
+  traits {
+    type: [EVENT]
+    requirement: "1 Gehenna"
+    text: """Gehenna. Requires 1 or more other Gehenna events in play. Do not replace until your next discard phase.
+This card comes into play with 10 counters. After another Gehenna event is played, burn 1 counter from this card. Vampires with capacity greater than X are considered vampires with capacity X (minimum of 1), where X is the number of counters on this card."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 1
+  replace until discard_phase(you)
+  on enters_play { add_counters(self, 10) }
+  on card_played if played != self and played.has_tag(#gehenna) { remove_counters(self, 1) }
+  ruling "LSJ 20051205": "caps the capacity, including effects that have changed it"
+  ruling "LSJ 20100902": "excess blood drains before a contest and before as-enters-play effects"
+  static { capacity_cap(self.counters) }
+}

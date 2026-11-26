@@ -1,0 +1,23 @@
+card 100952 "Illegalism" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel], [chi], [pre]
+    text: """Requires an Anarch. More than one Discipline can be used to play this card. (D) Bleed.
+[cel] Unlock this Anarch if the bleed is successful.
+[chi] This {is} a +1 stealth action.
+[pre] The bleed is with +1 bleed."""
+  }
+  tags combine_modes
+  // "More than one Discipline can be used to play this card": the modes played add up (tag combine_modes)
+  requires this.sect == Anarch
+  mode [cel] {
+    act bleed directed
+    effect { if action.bleed_successful { unlock(this) } }
+  }
+  mode [chi] {
+    act bleed directed { stealth(+1) }
+  }
+  mode [pre] {
+    act bleed directed { bleed(+1) }
+  }
+}

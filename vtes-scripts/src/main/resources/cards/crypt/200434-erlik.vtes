@@ -1,0 +1,16 @@
+card 200434 "Erlik" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 10
+    disciplines: [AUS] [CEL] [FOR] [NEC] [THN]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: As Erlik enters play, you can distribute up to 5 blood from him to any of your uncontrolled Harbingers of Skulls. +1 bleed. +1 hand size."""
+  }
+  on enters_play { distribute_blood(self, 5, uncontrolled(you), clan: Harbinger_of_Skulls) }
+  static {
+    bleed(self, +1)
+    hand_size(you, +1)
+  }
+}

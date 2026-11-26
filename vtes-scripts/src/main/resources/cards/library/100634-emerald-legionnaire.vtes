@@ -1,0 +1,29 @@
+card 100634 "Emerald Legionnaire" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    clan: Harbinger_of_Skulls
+    life: 2
+    strength: 2
+    bleed: 1
+    text: """Wraith with 2 life. 2 strength, 1 bleed.
+During your unlock phase, if you control fewer copies of Emerald Legionnaire than ready unique Harbinger of Skulls, you can remove 7 cards in your ash heap from the game to move an Emerald Legionnaire from your ash heap to the ready region with 2 life."""
+  }
+  ability {
+    when unlock_phase(you) if self.in_ash_heap
+      and you.copies_controlled(self) < you.ready_vampires(clan: Harbinger_of_Skulls, unique: true)
+    // "During X, do Y": once each unlock phase (Rulebook p. 16)
+    limit 1 per turn
+    requires count(ash_heap(you)) >= 8
+    // "remove 7 cards ... to move": the removal is a cost; this card is not one of them
+    cost {
+      for each c: card in select(ash_heap(you), 7, exact: true) where c != self { remove_from_game(c) }
+    }
+    effect {
+      together {
+        move_to_ready(self)
+        gain_blood(self, 2)
+      }
+    }
+  }
+}

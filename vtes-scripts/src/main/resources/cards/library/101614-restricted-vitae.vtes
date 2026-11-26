@@ -1,0 +1,18 @@
+card 101614 "Restricted Vitae" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace until a vampire successfully hunts.
+Vampires cannot hunt unless they must hunt. Vampires who must hunt can steal 1 blood from a younger vampire as a (D) hunt action."""
+  }
+  tags gehenna
+  replace until successful_hunt
+  static {
+    for each v: vampire where not v.must_hunt { cannot_hunt(v) }
+  }
+  ability "steal" {
+    act hunt directed
+    requires this.is_vampire and this.must_hunt
+    target y: vampire where y.younger_than(this)
+    effect { steal_blood(y, this, 1) }
+  }
+}

@@ -1,0 +1,25 @@
+card 100761 "Forced March" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [cel] [for]
+    text: """A vampire can play only one Forced March each turn.
+[cel][for] Only usable after resolution of a successful action. Unlock this vampire.
+[CEL][FOR] +1 stealth. After action resolution, if the action was successful, this vampire can burn 1 blood to unlock."""
+  }
+  limit 1 per turn per minion
+  mode [cel][for] {
+    when after_resolution if action.acting == this and action.successful
+    effect { unlock(this) }
+  }
+  mode [CEL][FOR] {
+    effect {
+      stealth(+1)
+      on action_resolved if action.successful {
+        may {
+          burn_blood(this, 1)
+          unlock(this)
+        }
+      }
+    }
+  }
+}

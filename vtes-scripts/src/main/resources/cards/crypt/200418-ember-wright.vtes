@@ -1,0 +1,11 @@
+card 200418 "Ember Wright" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 3
+    disciplines: [aus] [dom]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

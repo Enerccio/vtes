@@ -1,0 +1,14 @@
+card 100695 "Fall of the Camarilla" {
+  traits {
+    type: [EVENT]
+    requirement: "3 Gehenna"
+    text: """Gehenna. Requires 3 or more other Gehenna events in play. Do not replace as long as this card is in play.
+There is no Camarilla. Instead, Camarilla vampires are considered Independent."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 3
+  replace until leaves_play
+  ruling "LSJ 20080510": "a temporary override of the underlying sect, which returns when the Fall leaves play"
+  ruling "LSJ 20060904": "Camarilla titles give no benefit while it is in play"
+  static { sect_rewrite(Camarilla, Independent) }
+}

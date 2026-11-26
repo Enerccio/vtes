@@ -1,0 +1,12 @@
+card 100217 "Blood Weakens" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace until a vampire commits diablerie.
+During an action, cards minions play requiring 1 or more Disciplines are not replaced until the end of that action or until a Methuselah's hand is empty (whichever comes first). Vampires who commit diablerie ignore this effect until a Gehenna event is played."""
+  }
+  tags gehenna
+  replace until diablerie
+  static {
+    for each m: minion where not m.diablerist_since_gehenna { delayed_discipline_replacement(m) }
+  }
+}

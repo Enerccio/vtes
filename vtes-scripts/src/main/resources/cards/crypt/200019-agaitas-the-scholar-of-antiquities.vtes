@@ -1,0 +1,15 @@
+card 200019 "Agaitas, The Scholar of Antiquities" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 6
+    disciplines: [AUS] [for] [NEC]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: When you play a card, you may draw its replacement from your prey's library instead of your own. Put the card drawn face-up in front of you. It is still considered to be in your hand, to be played or discarded as normal."""
+  }
+  ruling "LSJ 20011202": "additional draws (Learjet, Infernal Pursuit) are not subject to his ability"
+  ruling "LSJ 20020718": "only when the card is played: a delayed replacement prevents it"
+  ruling "RTR 19970425": "the prey's cards go back to their owner's zones"
+  static { replacement_source(you, you.prey, face_up: true) }
+}

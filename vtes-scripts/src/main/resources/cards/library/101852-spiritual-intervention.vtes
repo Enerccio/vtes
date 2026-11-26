@@ -1,0 +1,10 @@
+card 101852 "Spiritual Intervention" {
+  traits {
+    type: [COMBAT]
+    disciplines: [nec]
+    text: """[nec] Strike: dodge.
+[NEC] Strike: combat ends."""
+  }
+  mode [nec] { strike { effect { dodge() } } }
+  mode [NEC] { strike { effect { end_combat() } } }
+}

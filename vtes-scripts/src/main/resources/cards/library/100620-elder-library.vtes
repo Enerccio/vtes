@@ -1,0 +1,10 @@
+card 100620 "Elder Library" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
++1 hand size."""
+  }
+  tags unique, location
+  static { hand_size(you, +1) }
+}

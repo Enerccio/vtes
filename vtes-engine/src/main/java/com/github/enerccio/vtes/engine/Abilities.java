@@ -253,6 +253,10 @@ final class Abilities {
     }
 
     static void checkRunnable(Ir.Play play) {
+        // a phase of any Methuselah (unlock_phase(any: true)): not yet
+        if (play.when() != null && play.when().args().size() > 1 && play.when().args().get(1) != null) {
+            throw new Unsupported("a phase of any Methuselah");
+        }
         if (!CardPlays.empty(play.terms()) || !CardPlays.empty(play.passes()) || play.replaceUntil() != null) {
             throw new Unsupported("not runnable yet");
         }
@@ -261,6 +265,7 @@ final class Abilities {
                 throw new Unsupported("limit per " + l.scope());
             }
         }
+        Prims.checkTargets(play.targets());
         Prims.check(play.cost());
         Prims.check(play.effect());
         if (play.act() != null) {

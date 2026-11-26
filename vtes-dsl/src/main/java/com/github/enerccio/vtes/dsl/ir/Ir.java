@@ -152,12 +152,21 @@ public final class Ir {
     public record Let(String name, Expr value) implements Effect {
     }
 
-    /** An optional effect ("may", "can"): a decision of the controller (docs/design.md, Optional effects). */
-    public record May(Effect body) implements Effect {
+    /**
+     * An optional effect ("may", "can"): a decision of the controller (docs/design.md, Optional effects), or of
+     * {@code by} when it is not null ("that Methuselah can ...").
+     */
+    public record May(Effect body, Expr by) implements Effect {
+        public May(Effect body) {
+            this(body, null);
+        }
     }
 
-    /** The controller picks one option. */
-    public record Either(List<Effect> options) implements Effect {
+    /** The controller (or {@code by}, when not null: "that Methuselah burns 1 pool unless ...") picks one option. */
+    public record Either(List<Effect> options, Expr by) implements Effect {
+        public Either(List<Effect> options) {
+            this(options, null);
+        }
     }
 
     /** Modifiers, triggers and grants that hold for the scope. */

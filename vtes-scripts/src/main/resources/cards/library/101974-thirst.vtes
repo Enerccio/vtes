@@ -1,0 +1,14 @@
+card 101974 "Thirst" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna.
+After each Methuselah's minion phase ends, each ready vampire controlled by that Methuselah with capacity less than the number of Gehenna events in play who did not hunt during that minion phase burns 1 blood."""
+  }
+  tags gehenna
+  on minion_phase_ends(any: true) {
+    for each v: vampire where v.controller == turn_player and v.ready and v.capacity < gehenna_events()
+      and not v.hunted_this_phase {
+      burn_blood(v, 1)
+    }
+  }
+}

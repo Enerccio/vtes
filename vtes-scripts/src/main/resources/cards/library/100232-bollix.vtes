@@ -1,0 +1,30 @@
+card 100232 "Bollix" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel], [pre], [tha]
+    text: """Requires an Anarch.
+[cel] Maneuver or press.
+[pre] Cancel an aim, frenzy, or grapple card as it is played by the opposing minion, and its cost is not paid.
+[tha] Strike: hand strike at +1 damage. This damage cannot be prevented by cards requiring Fortitude [for]. The opposing vampire's strikes with weapons inflict no damage this round."""
+  }
+  requires this.sect == Anarch
+  mode [cel] {
+    effect {
+      either { maneuver() } or { press() }
+    }
+  }
+  mode [pre] {
+    tags cancel_as_played
+    when as_played if played.played_by == opponent
+      and (played.has_tag(#aim) or played.has_tag(#frenzy) or played.has_tag(#grapple))
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [tha] {
+    strike {
+      effect {
+        hand_strike(bonus: 1, unpreventable_by: [for])
+        lasting round { weapon_strikes_no_damage(opponent) }
+      }
+    }
+  }
+}

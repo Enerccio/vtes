@@ -1,0 +1,18 @@
+card 200405 "Egothha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 7
+    disciplines: [AUS] [FOR] [NEC] [obf]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: During your unlock phase, if Egothha is ready, your prey burns the top card of his or her library, and if that card is a master card, Egothha gains 1 blood."""
+  }
+  on unlock_phase(you) if self.ready {
+    let c = top(library(you.prey))
+    together {
+      burn(c)
+      if c.card_type == Master { gain_blood(self, 1) }
+    }
+  }
+}

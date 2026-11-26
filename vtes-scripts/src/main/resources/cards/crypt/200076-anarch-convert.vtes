@@ -1,0 +1,24 @@
+card 200076 "Anarch Convert" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: none
+    sect: Anarch
+    group: ANY
+    text: """Anarch: As the convert enters play, you can remove him from the game to make a non-titled vampire you control Anarch and either gain 1 pool or draw 1 card from your crypt."""
+  }
+  ruling "LSJ 20080526": "usable before he enters a contest with another copy; not self-contesting"
+  ruling "PIB 20121031": "can convert an already anarch vampire if untitled"
+  ability {
+    when enters_play
+    target v: vampire where v.controller == you and v != self and not v.titled
+    cost { remove_from_game(self) }
+    effect {
+      together {
+        set_sect(v, Anarch)
+        either { gain_pool(you, 1) } or { draw_crypt(you, 1) }
+      }
+    }
+  }
+}

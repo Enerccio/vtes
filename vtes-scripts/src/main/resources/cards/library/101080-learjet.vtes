@@ -1,0 +1,13 @@
+card 101080 "Learjet" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Vehicle.
+Each time you draw to replace a card this minion played as an acting minion, you may draw an additional card (discard afterward). A minion may have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  ruling "LSJ 20050224-4": "optional, decided after seeing the normal replacement"
+  ruling "PIB 20110718": "with a delayed replacement, the additional card comes when the replacement is drawn"
+  static { extra_replacement_draw(bearer) }
+}

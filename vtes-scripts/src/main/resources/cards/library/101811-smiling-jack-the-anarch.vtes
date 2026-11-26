@@ -1,0 +1,28 @@
+card 101811 "Smiling Jack, The Anarch" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play. During your unlock phase, move 1 counter from your pool to this card. During each other Methuselah's unlock phase, for each counter on this card, that Methuselah burns 1 pool or burns 1 blood from a vampire they control. Vampires can burn this card as a (D) action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on unlock_phase(you) {
+    together {
+      burn_pool(you, 1)
+      add_counters(self, 1)
+    }
+  }
+  // "for each counter ... burns 1 pool or burns 1 blood": that Methuselah splits it
+  on unlock_phase(any: true) if turn_player != you {
+    choose n: int where n >= 0 and n <= self.counters by turn_player
+    together {
+      burn_pool(turn_player, n)
+      burn_controlled_blood(turn_player, self.counters - n)
+    }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

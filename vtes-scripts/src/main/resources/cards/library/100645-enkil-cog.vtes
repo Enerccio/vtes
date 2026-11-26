@@ -1,0 +1,20 @@
+card 100645 "Enkil Cog" {
+  traits {
+    type: [ACTION MODIFIER]
+    requirement: "capacity 10 or more"
+    text: """Unique. Requires a vampire with capacity 10 or more. Only usable after resolution of a successful bleed against your prey.
+Put this card on this vampire. This vampire gets +1 bleed. During any Methuselah's minion phase, this vampire can lock this card to take an action."""
+  }
+  tags unique
+  requires this.capacity >= 10
+  when after_resolution if action.acting == this and action.kind == bleed and action.bleed_successful
+    and action.target == you.prey
+  effect { put_on(self, this) }
+  static { bleed(bearer, +1) }
+  ability {
+    when minion_phase(any: true)
+    cost { lock(self) }
+    ruling "LSJ 20081213-1": "if the action is cancelled as it is played, the Cog stays locked and the vampire may act again"
+    effect { take_action(bearer) }
+  }
+}

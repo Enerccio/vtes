@@ -1,0 +1,23 @@
+card 200116 "Antonio d'Erlette" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 5
+    disciplines: [dom] [for] [pot] [THA]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: While Antonio is ready, you can use 4 transfers to search your library (shuffle afterward) and/or hand for a mage ally he could play. Put that ally in play with life equal to its starting life and pay its cost as normal."""
+  }
+  ability {
+    when influence_phase(you) if self.ready
+    cost { spend_transfers(4) }
+    effect {
+      either {
+        choose a: card in library(you) where a.of_kind("mage") and self.meets_requirements(a) { put_ally_in_play(a) }
+        shuffle(library(you))
+      } or {
+        choose a: card in hand(you) where a.of_kind("mage") and self.meets_requirements(a) { put_ally_in_play(a) }
+      }
+    }
+  }
+}

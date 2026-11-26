@@ -1,0 +1,12 @@
+card 102079 "Unmasking, The" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace until your next discard phase.
+Allies get +1 intercept against vampires."""
+  }
+  tags gehenna
+  replace until discard_phase(you)
+  static {
+    for each a: minion where a.is_ally { intercept(a, +1, against: vampires) }
+  }
+}
