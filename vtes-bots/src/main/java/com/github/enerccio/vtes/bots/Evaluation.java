@@ -5,6 +5,8 @@ import com.github.enerccio.vtes.engine.Game;
 import com.github.enerccio.vtes.engine.PlayerState;
 import com.github.enerccio.vtes.engine.Zone;
 
+import java.util.List;
+
 /**
  * How good a position is for one seat (docs/design.md, Bots: the evaluation function of layer 1). Hand-set weights for
  * now, to be tuned by self-play later: victory points first, then pool, then the minions that bring and protect it.
@@ -25,19 +27,35 @@ public final class Evaluation {
 
     /** The position for {@code seat}: its value minus the mean value of the others. */
     public static double score(Game g, int seat) {
+        return score(g, seat, 0);
+    }
+
+    /**
+     * The position for {@code seat}: its value minus the others', the prey weighted {@code prey} (0 for none) and the
+     * rest sharing what is left. The prey matters most: its pool is the next victory point (Rulebook p. 37). The
+     * prey is the seat's prey at the start of the game ({@code seat + 1}), so an ousted prey still counts as one, and
+     * the weights stay the same through a rollout. With two seats the prey is the only other, whatever the weight.
+     */
+    public static double score(Game g, int seat, double prey) {
+        List<PlayerState> players = g.players();
+        int n = players.size();
+        if (n < 2) {
+            return value(g, players.getFirst());
+        }
+        int preySeat = (seat + 1) % n;
+        double p = n == 2 ? 1 : prey <= 0 ? 1.0 / (n - 1) : prey;
+        double rest = n == 2 ? 0 : (1 - p) / (n - 2);
         double mine = 0;
         double others = 0;
-        int n = 0;
-        for (PlayerState p : g.players()) {
-            double v = value(g, p);
-            if (p.seat() == seat) {
+        for (PlayerState ps : players) {
+            double v = value(g, ps);
+            if (ps.seat() == seat) {
                 mine = v;
             } else {
-                others += v;
-                n++;
+                others += (ps.seat() == preySeat ? p : rest) * v;
             }
         }
-        return mine - (n == 0 ? 0 : others / n);
+        return mine - others;
     }
 
     /** One Methuselah's value, on its own. */

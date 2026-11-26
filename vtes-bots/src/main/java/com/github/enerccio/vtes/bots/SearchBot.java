@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.bots;
 
+import com.github.enerccio.vtes.engine.ActionState;
 import com.github.enerccio.vtes.engine.Agent;
 import com.github.enerccio.vtes.engine.Game;
 import com.github.enerccio.vtes.engine.PlayerView;
@@ -9,32 +10,77 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Layer 1 of the bot plan (docs/design.md, Bots): a shallow search over copied games. At the decisions that shape a
- * turn (minion phase actions, master cards, blocks) it tries every option on a few samples of the game as its player
- * could imagine it ({@link PlayerView#sample}: hidden cards dealt again at random), plays each sample on with
- * {@link RuleBot}s for every seat to the end of the next turn, and keeps the option whose positions score best on
- * average ({@link Evaluation}). Every option sees the same samples, so they are compared on equal luck. Other
- * decisions go to its own RuleBot. Deterministic: the samples' seeds come from its seed and a count of its searches.
+ * Layer 1 of the bot plan (docs/design.md, Bots): a shallow search over copied games. At a decision it searches, it
+ * tries every option on a few samples of the game as its player could imagine it ({@link PlayerView#sample}: hidden
+ * cards dealt again at random), plays each sample on with {@link RuleBot}s for every seat, and keeps the option whose
+ * positions score best on average ({@link Evaluation}). Every option sees the same samples, so they are compared on
+ * equal luck. Other decisions go to its own RuleBot. Deterministic: the samples' seeds come from its seed and a count of
+ * its searches.
+ * <p>
+ * Two horizons, by question kind ({@link Config}): the decisions that shape a turn (minion phase actions, master cards)
+ * are played on to the end of the next turn; the small decisions inside an action (votes, blocks, strikes, modifiers and
+ * reactions) only until that action is over (the lookahead), which is far cheaper and settles them.
  */
 public final class SearchBot implements Agent {
 
-    static final Set<String> SEARCHED = Set.of("minion.action", "master", "action.block");
+    /** Decisions played on to the end of the next turn. */
+    public static final Set<String> TURN = Set.of("minion.action", "master", "action.block");
+    /** Decisions inside an action, played on until it is over: every kind the lookahead may take. */
+    public static final Set<String> ACTION = Set.of("action.block", "referendum.polling", "combat.strike",
+            "combat.maneuver", "combat.press", "combat.prevent", "action.modifiers", "action.reactions", "action.announced",
+            "action.blocked", "action.after", "block.stealth", "block.intercept", "effect.choose", "effect.may",
+            "effect.either", "play.target", "action.target", "torpor.diablerie");
+
+    /**
+     * What it searches.
+     *
+     * @param samples    how many sampled games each option is played on
+     * @param turn       question kinds played on to the end of the next turn
+     * @param action     question kinds asked during an action, played on until the action is over; a kind in both
+     *                   uses the turn horizon
+     * @param prey       the prey's weight in the score ({@link Evaluation#score(Game, int, double)}), 0 for the mean
+     */
+    public record Config(int samples, Set<String> turn, Set<String> action, double prey) {
+
+        /** The first search: turn decisions only. */
+        public static Config turnOnly(int samples) {
+            return new Config(samples, TURN, Set.of(), 0);
+        }
+
+        /** The lookahead alone: the rule bot's turn, the action's decisions searched. */
+        public static Config lookahead(int samples, Set<String> kinds) {
+            return new Config(samples, Set.of(), kinds, 0);
+        }
+
+        public Config withPrey(double weight) {
+            return new Config(samples, turn, action, weight);
+        }
+    }
+
+    /** Questions a rollout to the end of an action may take at most, in case an action never ends. */
+    static final int ACTION_ROLLOUT = 5_000;
 
     private final long seed;
-    private final int samples;
+    private final Config config;
     private final RuleBot rules;
     private long searches;
 
     /** @param samples how many sampled games each option is played on */
     public SearchBot(long seed, int samples) {
+        this(seed, Config.turnOnly(samples));
+    }
+
+    public SearchBot(long seed, Config config) {
         this.seed = seed;
-        this.samples = samples;
+        this.config = config;
         this.rules = new RuleBot(seed);
     }
 
     @Override
     public String choose(PlayerView v, Question q) {
-        if (!SEARCHED.contains(q.kind()) || q.options().size() < 2) {
+        boolean turn = config.turn().contains(q.kind());
+        boolean action = !turn && config.action().contains(q.kind()) && v.action() != null;
+        if (!turn && !action || q.options().size() < 2) {
             return rules.choose(v, q);
         }
         rules.observe(v);
@@ -48,12 +94,14 @@ public final class SearchBot implements Agent {
         }
         long search = searches++;
         double[] total = new double[options.size()];
-        for (int k = 0; k < samples; k++) {
+        for (int k = 0; k < config.samples(); k++) {
             long s = mix(seed, search, k);
             for (int i = 0; i < total.length; i++) {
                 Game g = v.sample(s);
+                int actionId = g.action() == null ? -1 : g.action().id();
                 g.answer(options.get(i).id());
-                total[i] += rollout(g, s, v.turnNumber() + 1, v.seat());
+                total[i] += turn ? rollout(g, s, v.turnNumber() + 1, v.seat(), config.prey())
+                        : actionRollout(g, s, actionId, v.turnNumber(), v.seat(), config.prey());
             }
         }
         int best = 0;
@@ -67,15 +115,37 @@ public final class SearchBot implements Agent {
     }
 
     /** Plays the sample on with rule bots to the end of turn {@code lastTurn}, and scores it for {@code seat}. */
-    private static double rollout(Game g, long s, int lastTurn, int seat) {
+    private static double rollout(Game g, long s, int lastTurn, int seat, double prey) {
         g.turnLimit(lastTurn);
+        Agent[] bots = bots(g, s);
+        g.play(x -> bots[x], 20_000);
+        return Evaluation.score(g, seat, prey);
+    }
+
+    /**
+     * Plays the sample on with rule bots until the action {@code actionId} is over (no action, another one, or another
+     * turn), and scores it for {@code seat}.
+     */
+    private static double actionRollout(Game g, long s, int actionId, int turn, int seat, double prey) {
+        Agent[] bots = bots(g, s);
+        for (int i = 0; i < ACTION_ROLLOUT; i++) {
+            Question q = g.next();
+            ActionState a = g.action();
+            if (q == null || a == null || a.id() != actionId || g.turnNumber() != turn) {
+                break;
+            }
+            g.answer(bots[q.seat()].choose(g.view(q.seat()), q));
+        }
+        return Evaluation.score(g, seat, prey);
+    }
+
+    private static Agent[] bots(Game g, long s) {
         int n = g.players().size();
         Agent[] bots = new Agent[n];
         for (int i = 0; i < n; i++) {
             bots[i] = new RuleBot(s * 31 + i);
         }
-        g.play(x -> bots[x], 20_000);
-        return Evaluation.score(g, seat);
+        return bots;
     }
 
     private static long mix(long seed, long search, int k) {

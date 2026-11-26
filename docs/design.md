@@ -648,8 +648,24 @@ seats over 1000 games and 24% at 4 over 600, so differences of a few points need
 - **It found an engine bug**: an ability action (Restricted Vitae's special hunt) was offered when its only target was
   another Methuselah's vampire under Secure Haven, and then had no target to choose (Engine kernel, "Found by the
   Milestone 2 and 3 rulings").
-- Next: a lookahead for the small decisions (votes resolved both ways, blocks, strikes and modifiers to the end of the
-  action), a richer evaluation tuned by CMA-ES on this harness, and searching more decision kinds.
+- Next: a richer evaluation tuned by CMA-ES on this harness, and searching more decision kinds.
+
+**Built: the lookahead** (`SearchBot.Config`: a second horizon). The decisions inside an action (block attempts,
+votes, strikes, maneuvers, presses and prevention, modifiers and reactions, the targets and choices of cards, `may`
+and `either`, diablerie) are searched like the turn's, on the same samples, but each option is played on only **until
+that action is over** (no action any more, another action, or another turn; `ActionState.id` tells), then scored. A vote
+is so resolved both ways, a block played through its combat, a modifier through the bleed. The rest is the rule bot's.
+It is cheap: 1000 two-seat games take about 10 s. Measured against the rule bot (2026-11-26):
+- **56% at 2 seats with 2 samples (1000 games), 59% with 4 (600 games)**; at 4 seats 27–28% (600 games; equal is 25%),
+  so most of the gain is lost there.
+- Each kind of decision alone is neutral (49–51% over 800 games each: blocks, votes, combat, modifiers and reactions,
+  targets, `may`/`either`, diablerie); the gain shows only with all of them searched, consistently within one action.
+- Turn search and lookahead together are no better than the turn search alone at 2 seats (51%, 240 games) and cost
+  twice the time; at 4 seats 32% against the turn search's 30% (300 games each, within the noise).
+- Weighting the prey more in the score (`Evaluation.score(g, seat, prey)`, `Config.prey`: the prey's pool is the next
+  victory point) changed nothing measurable at 4 seats (0.5 to 0.9: 28% each), so the score stays the mean of the others.
+- So the evaluation, not the horizon, is what limits the search now, at 4 seats above all. The app seats it as the
+  "Lookahead bot" (4 samples).
 
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.

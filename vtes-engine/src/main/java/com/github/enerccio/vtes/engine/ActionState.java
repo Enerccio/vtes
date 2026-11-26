@@ -73,6 +73,11 @@ public final class ActionState {
         return a;
     }
 
+    /** The action's number in the game: a copy keeps it, so a search can tell when the action it began in is over. */
+    public int id() {
+        return id;
+    }
+
     public boolean directed() {
         return target >= 0;
     }

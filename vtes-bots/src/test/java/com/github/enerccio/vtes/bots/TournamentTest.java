@@ -21,7 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *     -Dtournament=rules:v1 -Dtournament.games=300 -Dtournament.players=2
  * </pre>
  * {@code tournament} is {@code candidate:baseline}, each one of {@code rules}, {@code v1} (the frozen first rule bot)
- * or {@code search} ({@code search3} for 3 samples); a rule bot's numbers can be changed one by one,
+ * or {@code search} ({@code search3} for 3 samples), {@code look} (the lookahead alone: the decisions inside an action
+ * searched to its end; {@code look3@combat.strike,action.block} for 3 samples and only those kinds) or {@code full}
+ * (the turn search and the lookahead, the same suffixes), each with {@code ~0.6} at the end for the prey's weight in
+ * the score; a rule bot's numbers can be changed one by one,
  * {@code rules@reserve=3@huntLow=2} ({@code rules.v1@...} starts from the first version's numbers);
  * {@code tournament.decks} is a comma-separated list of deck files (all six by default).
  */
@@ -52,6 +55,23 @@ class TournamentTest {
     }
 
     static Tournament.Entry bot(String name) {
+        if (name.startsWith("look") || name.startsWith("full")) {
+            // look[N][@kind,kind]: the lookahead alone; full[N][@kinds]: the turn search and the lookahead
+            double prey = 0;
+            int p = name.indexOf("~");
+            if (p >= 0) { // ~0.6: the prey's weight in the score
+                prey = Double.parseDouble(name.substring(p + 1));
+                name = name.substring(0, p);
+            }
+            String[] parts = name.split("@", 2);
+            String head = parts[0];
+            int k = head.length() > 4 ? Integer.parseInt(head.substring(4)) : 2;
+            java.util.Set<String> kinds = parts.length > 1 ? java.util.Set.of(parts[1].split(",")) : SearchBot.ACTION;
+            SearchBot.Config c = head.startsWith("look") ? SearchBot.Config.lookahead(k, kinds)
+                    : new SearchBot.Config(k, SearchBot.TURN, kinds, 0);
+            SearchBot.Config cp = c.withPrey(prey);
+            return new Tournament.Entry(name + (prey > 0 ? "~" + prey : ""), s -> new SearchBot(s, cp));
+        }
         if (name.startsWith("rules@") || name.startsWith("rules.v1")) {
             String[] parts = name.split("@");
             RuleBot.Params p = parts[0].equals("rules.v1") ? RuleBot.Params.V1 : RuleBot.Params.DEFAULT;
@@ -121,6 +141,20 @@ class TournamentTest {
     @Test
     void rulesBeatTheFirstRules() {
         Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks(DECKS), bot("rules"), bot("v1"), 2, 300, 1,
+                BotGamesTest.TURNS);
+        System.out.println(r);
+        assertTrue(r.errors().isEmpty(), r.toString());
+        assertTrue(r.winRate() > 0.53, r.toString());
+    }
+
+    /**
+     * The lookahead (the decisions inside an action searched to its end, the rest the rule bot's) beats the rule bot
+     * it is built on: about 56% over 1000 games with 2 samples, 59% over 600 with 4, at 2 seats. Seeded, so it either
+     * always passes or always fails.
+     */
+    @Test
+    void lookaheadBeatsRules() {
+        Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks(DECKS), bot("look4"), bot("rules"), 2, 240, 1,
                 BotGamesTest.TURNS);
         System.out.println(r);
         assertTrue(r.errors().isEmpty(), r.toString());

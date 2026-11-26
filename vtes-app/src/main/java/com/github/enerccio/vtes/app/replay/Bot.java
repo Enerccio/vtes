@@ -7,7 +7,8 @@ import com.github.enerccio.vtes.engine.Agent;
 /** The bots a seat can be played by. */
 public enum Bot {
     RULES("Rule bot"),
-    SEARCH("Search bot");
+    SEARCH("Search bot"),
+    LOOKAHEAD("Lookahead bot");
 
     private final String label;
 
@@ -23,6 +24,7 @@ public enum Bot {
         return switch (this) {
             case RULES -> new RuleBot(seed);
             case SEARCH -> new SearchBot(seed, 2);
+            case LOOKAHEAD -> new SearchBot(seed, SearchBot.Config.lookahead(4, SearchBot.ACTION));
         };
     }
 }
