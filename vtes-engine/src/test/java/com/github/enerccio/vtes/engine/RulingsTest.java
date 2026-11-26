@@ -251,6 +251,44 @@ class RulingsTest {
         assertFalse(offeredAnywhere(s, "play Change of Target"), log(s));
     }
 
+    /**
+     * [THA] If the action is blocked and it was leaving torpor, the blocker does not get an opportunity for diablerie
+     * (PIB 20121216): the action ends before block resolution.
+     */
+    @Test
+    void mirrorWalkLeavingTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.torpor("Anna", "Ayelech", 3);
+        int trevon = s.ready("Bob", "Trevon Parker", 3);
+        s.on("Bob", "Sport Bike", trevon);
+        s.hand("Anna", "Mirror Walk");
+        s.hand("Bob", "Spirit's Touch");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech leaves torpor", "Bob: Trevon Parker blocks",
+                "Anna: play Mirror Walk [THA]", "Bob: play Spirit's Touch [aus]");
+        assertTrue(s.g.log().contains("Ayelech is blocked by Trevon Parker"), log(s));
+        assertTrue(s.g.log().contains("the action ends"), log(s));
+        assertTrue(s.asked("Bob", "torpor.diablerie").isEmpty(), log(s));
+        assertEquals(Zone.TORPOR, s.c(ayelech).zone());
+        assertTrue(s.c(trevon).locked(), "locked by Mirror Walk");
+    }
+
+    /** Change of Target used while leaving torpor: the blocker gets no opportunity for diablerie (LSJ 20050105-2). */
+    @Test
+    void changeOfTargetLeavingTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.torpor("Anna", "Ayelech", 3);
+        int trevon = s.ready("Bob", "Trevon Parker", 3);
+        s.on("Bob", "Sport Bike", trevon);
+        s.hand("Anna", "Change of Target");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech leaves torpor", "Bob: Trevon Parker blocks",
+                "Anna: play Change of Target");
+        assertTrue(s.g.log().contains("Ayelech is blocked by Trevon Parker"), log(s));
+        assertTrue(s.asked("Bob", "torpor.diablerie").isEmpty(), log(s));
+        assertEquals(Zone.TORPOR, s.c(ayelech).zone());
+        assertFalse(s.c(ayelech).locked(), "unlocked by Change of Target");
+        assertEquals(3, s.c(ayelech).counters(), "the action failed: no cost");
+    }
+
     // ---- Parity Shift, Toreador Justicar (G00158) ------------------------------------------------------------------
 
     /** A political action whose terms can't be met can't be played (G00158): Parity Shift with no richer Methuselah. */

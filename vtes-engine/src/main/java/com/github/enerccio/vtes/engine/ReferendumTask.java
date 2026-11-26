@@ -26,17 +26,51 @@ final class ReferendumTask extends Task {
 
     private enum State { TERMS, TERMS_READ, POLLING, RESOLVE, END }
 
-    /** The political action card that called it. */
+    /** The political action card that called it; -1 for a blood hunt. */
     private final int card;
     private final int mode;
+    /** The diablerist of a blood hunt, burned if it passes (Rulebook p. 35); -1 for a political action's referendum. */
+    private final int diablerist;
     private State state = State.TERMS;
     private Map<String, Object> env;
     private int impulse;
 
     ReferendumTask(int card, int mode, Map<String, Object> env) {
+        this(card, mode, env, -1);
+    }
+
+    private ReferendumTask(int card, int mode, Map<String, Object> env, int diablerist) {
         this.card = card;
         this.mode = mode;
         this.env = Map.copyOf(env);
+        this.diablerist = diablerist;
+    }
+
+    /**
+     * The blood hunt called on a diablerist (Rulebook p. 35): not an action, so no action modifiers or reactions; no
+     * card called it, so every Methuselah may discard a political action card for 1 vote; it starts with the turn
+     * player (ENGINE-CONV-001). If it passes, the diablerist is burned.
+     */
+    static ReferendumTask bloodHunt(int diablerist) {
+        return new ReferendumTask(-1, 0, Map.of(), diablerist);
+    }
+
+    private boolean bloodHunt() {
+        return card < 0;
+    }
+
+    private String title(Game g) {
+        return bloodHunt() ? "blood hunt on " + g.name(diablerist) : g.name(card);
+    }
+
+    /** Polling order: the impulse order of an undirected action of the acting Methuselah, or of the turn player. */
+    private List<Integer> order(Game g) {
+        return bloodHunt() ? ActionTask.order(g, g.turnPlayer, -1) : ActionTask.order(g, g.action);
+    }
+
+    /** Who called it: they may not discard a political action card for a vote (p. 28); nobody for a blood hunt. */
+    private int caller(Game g) {
+        return bloodHunt() ? -1 : g.action.actingSeat;
     }
 
     private Ir.Play play(Game g) {
@@ -48,12 +82,12 @@ final class ReferendumTask extends Task {
         ActionState a = g.action;
         switch (state) {
             case TERMS -> {
-                g.referendum = new ReferendumState(a.id, true);
+                g.referendum = bloodHunt() ? new ReferendumState(-1, false) : new ReferendumState(a.id, true);
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("referendum", new Eval.ReferendumRef());
                 env = Map.copyOf(e);
-                g.log("referendum: " + g.name(card));
-                Ir.Effect terms = play(g).terms();
+                g.log("referendum: " + title(g));
+                Ir.Effect terms = bloodHunt() ? null : play(g).terms();
                 if (CardPlays.empty(terms)) {
                     state = State.POLLING;
                 } else {
@@ -71,13 +105,13 @@ final class ReferendumTask extends Task {
                 return AGAIN;
             }
             case POLLING -> {
-                List<Integer> order = ActionTask.order(g, a);
+                List<Integer> order = order(g);
                 while (impulse < order.size()) {
                     int seat = order.get(impulse);
                     List<Question.Option> options = options(g, seat);
                     if (!options.isEmpty()) {
                         options.add(Question.Option.pass("done voting"));
-                        return ask(new Question(seat, "referendum.polling", "Polling: " + g.name(card), options, false));
+                        return ask(new Question(seat, "referendum.polling", "Polling: " + title(g), options, false));
                     }
                     impulse++;
                 }
@@ -98,12 +132,22 @@ final class ReferendumTask extends Task {
                 r.resolved = true;
                 r.passed = r.votesFor > r.votesAgainst; // ties fail (p. 28)
                 g.log("the referendum " + (r.passed ? "passes" : "fails") + ", " + r.votesFor + " to " + r.votesAgainst);
-                if (r.passed && !CardPlays.empty(play(g).passes())) {
+                if (bloodHunt()) {
+                    if (r.passed && g.card(diablerist).zone.controlled()) {
+                        g.log(g.name(diablerist) + " is burned by the blood hunt");
+                        g.burn(diablerist);
+                    }
+                } else if (r.passed && !CardPlays.empty(play(g).passes())) {
                     g.push(new EffectTask(play(g).passes(), env, a.actingSeat, card));
                 }
                 return AGAIN;
             }
             case END -> {
+                if (bloodHunt()) {
+                    // inside an action that is not a political action (no Milestone 1 card nests it in one), so no
+                    // other referendum to go back to
+                    g.referendum = null;
+                }
                 return DONE;
             }
         }
@@ -113,7 +157,7 @@ final class ReferendumTask extends Task {
     /** What {@code seat} may do in polling now, "done" aside. */
     private List<Question.Option> options(Game g, int seat) {
         ReferendumState r = g.referendum;
-        ActionState a = g.action;
+        int caller = caller(g);
         List<Question.Option> out = new ArrayList<>();
         for (int v : g.player(seat).zone(Zone.READY)) {
             int n = g.votes(v);
@@ -121,14 +165,14 @@ final class ReferendumTask extends Task {
                 votes(out, "minion:" + v, g.name(v) + ": " + n + (n == 1 ? " vote" : " votes"));
             }
         }
-        if (seat == a.actingSeat && !r.cast.containsKey("caller")) {
+        if (seat == caller && !r.cast.containsKey("caller")) {
             votes(out, "caller", g.name(card) + ": 1 vote");
         }
         if (g.edge == seat && !r.cast.containsKey("edge:" + seat)) {
             votes(out, "edge:" + seat, "burn the Edge: 1 vote");
         }
         // the caller's political action card is their 1 vote from such cards (p. 28)
-        if (seat != a.actingSeat && !r.cast.containsKey("card:" + seat)) {
+        if (seat != caller && !r.cast.containsKey("card:" + seat)) {
             Set<String> seen = new LinkedHashSet<>();
             for (int c : g.player(seat).zone(Zone.HAND)) {
                 Ir.CardProgram p = g.registry.find(g.card(c).cardId).orElse(null);

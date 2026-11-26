@@ -55,8 +55,8 @@
 - ruling_of: 100323  # Change of Target: If used while leaving torpor, the blocker does not get an opportunity for diablerie. [LSJ 
   ref: "LSJ 20050105-2"
   hash: "c6355cd3"
-  status: todo
-  why: "kernel: the leave torpor action and diablerie"
+  status: tested
+  scenarios: [RulingsTest.changeOfTargetLeavingTorpor]
 - ruling_of: "G00102"  # Perfect Paragon: Can be played any time during the action before resolution; a block attempt is not require
   ref: "LSJ 20020612"
   hash: "5eb3a703"
@@ -248,8 +248,8 @@
 - ruling_of: 101223  # Mirror Walk: [THA] If the action is blocked and it was leaving torpor, the blocker does not get an oppo
   ref: "PIB 20121216"
   hash: "a36e0792"
-  status: todo
-  why: "kernel: the leave torpor action and diablerie"
+  status: tested
+  scenarios: [RulingsTest.mirrorWalkLeavingTorpor]
 - ruling_of: "G00105"  # Mirror Walk: When blocked, all "if blocked" effects must be applied, ordered by the acting Methuselah, 
   ref: "ANK 20220116"
   hash: "e1ab0fd4"

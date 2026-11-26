@@ -495,9 +495,11 @@ public final class Game {
 
     /** The acting minion's stealth: the action's inherent stealth (hunt and equip +1, pp. 21) plus modifiers (p. 26). */
     int stealth(int minion) {
-        // hunt, equip and political actions have +1 stealth by default (Rulebook pp. 21-22)
+        // hunt, equip, political and leave torpor actions have +1 stealth by default (Rulebook pp. 21-23); rescue and
+        // diablerise +1 when the vampire in torpor is the acting Methuselah's own (undirected), 0 otherwise (p. 23)
         int base = action != null && action.acting == minion
-                && List.of("hunt", "equip", "political").contains(action.kind) ? 1 : 0;
+                && (List.of("hunt", "equip", "political", "leave_torpor").contains(action.kind)
+                || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
         return base + sum(Modifier.Stat.STEALTH, minion) + Statics.sum(this, Modifier.Stat.STEALTH, minion);
     }
 

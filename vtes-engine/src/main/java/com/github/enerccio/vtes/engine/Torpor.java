@@ -1,0 +1,170 @@
+package com.github.enerccio.vtes.engine;
+
+import com.github.enerccio.vtes.cards.CardType;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The torpor actions and diablerie (Rulebook pp. 22-23, 34-35): leave torpor (2 blood, +1 stealth; blocked, no combat
+ * but the blocking vampire may diablerise), rescue (2 blood split between the two vampires as the acting Methuselah
+ * chooses) and diablerise (a vampire in torpor; directed when it is another Methuselah's, with no stealth then). The
+ * diablerie itself: the victim's blood moves to the diablerist (excess drains), the diablerist may take its equipment,
+ * the victim is burned with what is on it, then a blood hunt referendum (p. 35).
+ */
+final class Torpor {
+
+    private Torpor() {
+    }
+
+    /** Ways the rescue cost of 2 blood can be split: blood paid by the acting vampire (the rest by the rescued one). */
+    static List<Integer> rescueSplits(Game g, int acting, int rescued) {
+        List<Integer> out = new ArrayList<>();
+        for (int k = 0; k <= 2; k++) {
+            if (g.card(acting).counters >= k && g.card(rescued).counters >= 2 - k) {
+                out.add(k);
+            }
+        }
+        return out;
+    }
+
+    /** Pays the rescue cost (Rulebook p. 23), asking how to split it when there is a choice, then moves the vampire. */
+    static final class Rescue extends Task {
+
+        private final int acting;
+        private final int rescued;
+        private boolean paid;
+
+        Rescue(int acting, int rescued) {
+            this.acting = acting;
+            this.rescued = rescued;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (paid) {
+                // moved to the ready region, neither locked nor unlocked by it; no longer wounded (p. 23)
+                g.move(rescued, Zone.READY, g.card(rescued).zoneSeat);
+                g.log(g.name(rescued) + " is rescued from torpor");
+                return DONE;
+            }
+            List<Integer> splits = rescueSplits(g, acting, rescued);
+            if (splits.size() <= 1) {
+                pay(g, splits.isEmpty() ? Math.min(2, g.card(acting).counters) : splits.getFirst());
+                return AGAIN;
+            }
+            List<Question.Option> options = new ArrayList<>();
+            for (int k : splits) {
+                options.add(Question.Option.of("rescue:" + k, g.name(acting) + " pays " + k + ", " + g.name(rescued)
+                        + " pays " + (2 - k)));
+            }
+            return ask(new Question(g.controller(acting), "rescue.cost", "Rescue: who pays the 2 blood", options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            pay(g, Integer.parseInt(chosen.id().substring("rescue:".length())));
+        }
+
+        private void pay(Game g, int fromActing) {
+            CardInstance a = g.card(acting);
+            CardInstance r = g.card(rescued);
+            int x = Math.min(fromActing, a.counters);
+            a.counters -= x;
+            r.counters -= Math.min(2 - x, r.counters);
+            paid = true;
+        }
+    }
+
+    /** The blocker of a leave torpor action may diablerise the acting vampire instead of combat (Rulebook p. 23). */
+    static final class OfferDiablerie extends Task {
+
+        private final int blocker;
+        private final int victim;
+        private boolean answered;
+
+        OfferDiablerie(int blocker, int victim) {
+            this.blocker = blocker;
+            this.victim = victim;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (answered) {
+                return DONE;
+            }
+            List<Question.Option> options = List.of(
+                    Question.Option.of("diablerie:" + blocker, g.name(blocker) + " diablerises " + g.name(victim)),
+                    Question.Option.pass("no diablerie: the action fails"));
+            return ask(new Question(g.controller(blocker), "torpor.diablerie", "Leave torpor blocked", options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            answered = true;
+            if (chosen.pass()) {
+                g.log(g.name(victim) + " stays in torpor");
+            } else {
+                g.push(new Diablerie(blocker, victim));
+            }
+        }
+    }
+
+    /**
+     * Diablerie (Rulebook p. 34), one unit nothing can interrupt: blood, then the equipment the diablerist chooses to
+     * take, then the burn; then the blood hunt (p. 35). Steps 4 and 5 (a Discipline for diablerising an older vampire, Red
+     * List trophies) are advanced rules no Milestone 1 card reaches: no master Discipline cards and no Red List.
+     */
+    static final class Diablerie extends Task {
+
+        private final int diablerist;
+        private final int victim;
+        private boolean bloodMoved;
+        /** Equipment already asked about. */
+        private List<Integer> asked = List.of();
+        private boolean done;
+
+        Diablerie(int diablerist, int victim) {
+            this.diablerist = diablerist;
+            this.victim = victim;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (done) {
+                return DONE;
+            }
+            if (!bloodMoved) {
+                bloodMoved = true;
+                CardInstance v = g.card(victim);
+                int blood = v.counters;
+                v.counters = 0;
+                g.log(g.name(diablerist) + " diablerises " + g.name(victim) + " and takes " + blood + " blood");
+                g.gainBlood(diablerist, blood); // excess over capacity drains (p. 34)
+            }
+            for (int e : g.card(victim).attached) {
+                if (asked.contains(e) || !CardRegistry.is(g.program(e), CardType.EQUIPMENT)) {
+                    continue;
+                }
+                return ask(new Question(g.controller(diablerist), "diablerie.equipment", "Diablerie: take equipment",
+                        List.of(Question.Option.of("take:" + e, g.name(diablerist) + " takes " + g.name(e)),
+                                Question.Option.pass("leave " + g.name(e))), false));
+            }
+            g.burn(victim);
+            done = true;
+            g.push(ReferendumTask.bloodHunt(diablerist));
+            return AGAIN;
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            int e = Integer.parseInt(q.options().getFirst().id().substring("take:".length()));
+            List<Integer> a = new ArrayList<>(asked);
+            a.add(e);
+            asked = List.copyOf(a);
+            if (!chosen.pass()) {
+                g.putOn(e, diablerist);
+            }
+        }
+    }
+}

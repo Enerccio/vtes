@@ -12,6 +12,8 @@ public final class ActionState {
     final String kind;
     /** The Methuselah a directed action is directed at; -1 for an undirected action. */
     int target;
+    /** The vampire in torpor a rescue or diablerise action is aimed at (Rulebook p. 23); -1 for none. */
+    int victim = -1;
     int blocker = -1;
     boolean blocked;
     boolean resolved;
@@ -44,6 +46,7 @@ public final class ActionState {
 
     ActionState copy() {
         ActionState a = new ActionState(id, acting, actingSeat, kind, target);
+        a.victim = victim;
         a.blocker = blocker;
         a.blocked = blocked;
         a.resolved = resolved;
@@ -72,5 +75,9 @@ public final class ActionState {
 
     public int target() {
         return target;
+    }
+
+    public int victim() {
+        return victim;
     }
 }

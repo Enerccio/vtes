@@ -71,6 +71,9 @@ final class CardPlays {
                 if (a == null || (w == Window.POLLING ? r == null || r.resolved : !a.resolved)) {
                     return out;
                 }
+                if (w == Window.POLLING && !r.political) {
+                    return out; // a blood hunt is not an action: no action modifiers or reactions (Rulebook p. 35)
+                }
                 if (a.actingSeat == seat) {
                     minions.add(a.acting);
                     type = CardType.ACTION_MODIFIER;

@@ -108,6 +108,12 @@ final class Scenario {
         return iid;
     }
 
+    int torpor(String player, String card, int blood) {
+        int iid = card(player, card, Zone.TORPOR);
+        g.card(iid).counters = blood;
+        return iid;
+    }
+
     int uncontrolled(String player, String card, int blood) {
         int iid = card(player, card, Zone.UNCONTROLLED);
         g.card(iid).counters = blood;

@@ -44,6 +44,16 @@ final class MinionPhase extends Task {
                 if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1")) {
                     options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
                 }
+                if (g.isVampire(m)) {
+                    torporActions(g, m, options);
+                }
+            }
+            // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
+            for (int m : g.player(seat).zone(Zone.TORPOR)) {
+                if (g.isVampire(m) && !g.card(m).locked && g.card(m).counters >= 2
+                        && g.mayTake(m, ActionTask.basicKey("leave_torpor", -1, -1))) {
+                    options.add(Question.Option.of("leave_torpor:" + m, g.name(m) + " leaves torpor"));
+                }
             }
             for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, free)) {
                 options.add(Question.Option.of(a.id(), a.label()));
@@ -85,8 +95,33 @@ final class MinionPhase extends Task {
             return;
         }
         int minion = Integer.parseInt(parts[1]);
+        if (parts[0].equals("rescue") || parts[0].equals("diablerise")) {
+            g.push(ActionTask.atVictim(g, minion, parts[0], Integer.parseInt(parts[2])));
+            return;
+        }
         int target = parts[0].equals("bleed") ? g.prey(q.seat()) : -1;
         g.push(new ActionTask(minion, parts[0], target));
+    }
+
+    /**
+     * A ready vampire may rescue or diablerise a vampire in any Methuselah's torpor region (Rulebook p. 23); a rescue
+     * costs 2 blood, from either vampire or split between them.
+     */
+    private static void torporActions(Game g, int m, List<Question.Option> options) {
+        for (int seat : g.alive()) {
+            for (int v : g.player(seat).zone(Zone.TORPOR)) {
+                if (v == m || !g.isVampire(v)) {
+                    continue;
+                }
+                int at = ActionTask.victimTarget(g, m, v);
+                if (!Torpor.rescueSplits(g, m, v).isEmpty() && g.mayTake(m, ActionTask.basicKey("rescue", at, v))) {
+                    options.add(Question.Option.of("rescue:" + m + ":" + v, g.name(m) + " rescues " + g.name(v)));
+                }
+                if (g.mayTake(m, ActionTask.basicKey("diablerise", at, v))) {
+                    options.add(Question.Option.of("diablerise:" + m + ":" + v, g.name(m) + " diablerises " + g.name(v)));
+                }
+            }
+        }
     }
 
 }

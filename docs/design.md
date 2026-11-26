@@ -152,8 +152,19 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   there, so no "after resolution" cards (RTR 19951110); the strikes' steals of blood resolving together are moved as one
   net change before damage resolution, so two Thefts of Vitae net out and nothing drains in between (ANK 20200123); a
   master card's cost and its effect are one batch for ousts (ENGINE-CONV-020).
-- Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots), blood
-  hunts, triggers of cards in play (`on` as a card member: Rötschreck), other trigger timings, other replacement delays,
+- **Torpor actions and diablerie** (`Torpor`, Rulebook pp. 22-23, 34-35): leave torpor (an unlocked vampire in torpor,
+  2 blood paid on success, +1 stealth); rescue and diablerise a vampire in any torpor region (directed at its controller
+  with 0 stealth when it is another Methuselah's, else undirected with +1); the rescue's 2 blood split between the two
+  vampires as the acting Methuselah chooses. A blocked leave torpor has no combat: the blocker locks (ENGINE-CONV-021)
+  and, if a vampire, may diablerise the acting vampire, else the action fails with no cost. An effect that ends the action
+  before block resolution (Change of Target, Mirror Walk [THA]) leaves no chance for diablerie (LSJ 20050105-2,
+  PIB 20121216). Diablerie: the victim's blood to the diablerist (excess drains), the equipment it chooses to take, the
+  victim burned, then the **blood hunt** (`ReferendumTask.bloodHunt`): no caller, so every Methuselah may discard a
+  political action card for a vote; polling from the turn player (ENGINE-CONV-001); no action modifiers or reactions; if
+  it passes the diablerist is burned. Diablerie steps 4 and 5 (a Discipline for an older victim, Red List) wait for the
+  first master Discipline card or Red List vampire; Milestone 1 has none.
+- Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
+  diablerie's Discipline and trophies, triggers of cards in play (`on` as a card member: Rötschreck), other trigger timings, other replacement delays,
   additional strikes, retainers, the end of combat's stages (below), out-of-turn masters, cancels and the as-played
   window, contests, the event pipeline's replacement stage.
 
@@ -266,6 +277,12 @@ intercept (Perfect Paragon [PRE]) is not adding any, so it is usable at any time
 Villein: "Pay the cost (if any) at the same time you gain pool from it, you do not get ousted in between" (LSJ 20020620).
 The engine applies that to every master card: its pool cost and its effect are one batch, so a Methuselah who pays their
 last pool for a master card is ousted only if they still have none once the effect has resolved. Only Villein is ruled.
+
+### ENGINE-CONV-021: the blocker of a leave torpor action locks (Convention)
+A successful block has two simultaneous consequences: the blocker locks and combat begins (Rulebook p. 26). Leave torpor
+says only that "there is no combat" and that the blocking vampire may diablerise instead (p. 23); it says nothing of
+the lock. The engine reads "instead" as replacing the combat only, so the blocker still locks, whether it diablerises or
+not. No ruling found.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -1341,11 +1358,11 @@ Project:
 - Done: the Maven skeleton with `vtes-cards`, `vtes-dsl` and `vtes-scripts`, scripts for every Milestone 1 card, and
   `vtes-engine` with the scenario DSL running actions, reactions, target changes, action and master cards, and abilities of
   cards in play, political actions with referendums, combat with the Milestone 1 combat cards, and delayed triggers
-  and lasting effects around a block, and wakes and locked reactions (see Engine kernel). Every Milestone 1 card now runs.
-  Every ruling on the 62 cards is annotated (Rulings storage): 73 rulings, 42 tested, 26 not testable with these cards,
-  5 still to do (two need the leave torpor action and diablerie, one per-player views, one Parity Shift against less
-  than 3 pool, one Change of Target between two copies of a card in play). Next for Milestone 1: those 5, and a
-  scripted bot for full games.
+  and lasting effects around a block, wakes and locked reactions, and the torpor actions with diablerie and the blood
+  hunt (see Engine kernel). Every Milestone 1 card now runs.
+  Every ruling on the 62 cards is annotated (Rulings storage): 73 rulings, 44 tested, 26 not testable with these cards,
+  3 still to do (one per-player views, one Parity Shift against less than 3 pool, one Change of Target between two
+  copies of a card in play). Next for Milestone 1: those 3, and a scripted bot for full games.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).
@@ -1367,6 +1384,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-018: a card giving stealth and something else is usable only when the stealth is needed, as the Bonding [DOM] ruling (TOM 19951109) says for Bonding.
 - ENGINE-CONV-019: the Edge of an ousted Methuselah returns to the central area, uncontrolled.
 - ENGINE-CONV-020: a master card's pool cost and its effect are one batch for ousts, as the Villein ruling (LSJ 20020620) says for Villein.
+- ENGINE-CONV-021: the blocker of a leave torpor action still locks; the rulebook replaces only the combat.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.

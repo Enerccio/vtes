@@ -38,22 +38,45 @@ final class ActionTask extends Task {
     private final int mode;
     /** An ability of a card in play (Pentex(TM) Subversion's burn action), not an action card. */
     private final boolean ability;
+    /** The vampire in torpor of a rescue or diablerise action, -1 for none. */
+    private final int victim;
     private State state;
     private Map<String, Object> env = Map.of();
     private int targetIndex;
     /** Index into the sequencing order of who has the impulse. */
     private int impulse;
 
-    /** A basic action: bleed (target: the prey) or hunt. */
+    /** A basic action: bleed (target: the prey), hunt or leave torpor. */
     ActionTask(int acting, String kind, int target) {
-        this(acting, kind, target, -1, 0);
+        this(acting, kind, target, -1, 0, false, -1);
+    }
+
+    /** A basic action aimed at a vampire in torpor: rescue or diablerise, directed at its controller if not yours. */
+    static ActionTask atVictim(Game g, int acting, String kind, int victim) {
+        return new ActionTask(acting, kind, victimTarget(g, acting, victim), -1, 0, false, victim);
+    }
+
+    /** Directed at the vampire's controller when it is another Methuselah's (Rulebook p. 23), else undirected. */
+    static int victimTarget(Game g, int acting, int victim) {
+        int seat = g.controller(victim);
+        return seat == g.controller(acting) ? -1 : seat;
+    }
+
+    /** What counts as the same basic action (p. 24, RTR 19950509): its kind and its target. */
+    static String basicKey(String kind, int target, int victim) {
+        return "basic:" + kind + ":" + target + (victim >= 0 ? ":" + victim : "");
     }
 
     ActionTask(int acting, String kind, int target, int card, int mode) {
-        this(acting, kind, target, card, mode, false);
+        this(acting, kind, target, card, mode, false, -1);
     }
 
     ActionTask(int acting, String kind, int target, int card, int mode, boolean ability) {
+        this(acting, kind, target, card, mode, ability, -1);
+    }
+
+    private ActionTask(int acting, String kind, int target, int card, int mode, boolean ability, int victim) {
+        this.victim = victim;
         this.acting = acting;
         this.kind = kind;
         this.target = target;
@@ -131,7 +154,8 @@ final class ActionTask extends Task {
                     at = ((Eval.Meth) env.get(play(g).act().at().name())).seat();
                 }
                 a = g.startAction(acting, kind, at);
-                a.key = ability ? "ability:" + card + ":" + mode : card >= 0 ? "card:" + g.card(card).cardId : "basic:" + kind + ":" + at;
+                a.victim = victim;
+                a.key = ability ? "ability:" + card + ":" + mode : card >= 0 ? "card:" + g.card(card).cardId : basicKey(kind, at, victim);
                 g.taken(acting, a.key);
                 g.lock(acting);
                 if (kind.equals("bleed")) {
@@ -167,7 +191,13 @@ final class ActionTask extends Task {
                         g.push(new EffectTask(act.modifiers(), env, seat, card));
                     }
                 } else {
-                    g.log(g.name(acting) + (kind.equals("bleed") ? " bleeds " + g.seatName(at) : " " + kind + "s"));
+                    g.log(g.name(acting) + switch (kind) {
+                        case "bleed" -> " bleeds " + g.seatName(at);
+                        case "leave_torpor" -> " tries to leave torpor";
+                        case "rescue" -> " tries to rescue " + g.name(victim);
+                        case "diablerise" -> " tries to diablerise " + g.name(victim);
+                        default -> " " + kind + "s";
+                    });
                 }
                 return AGAIN;
             }
@@ -259,7 +289,17 @@ final class ActionTask extends Task {
                 // the block resolves: the blocker locks and enters combat, both at once (p. 26)
                 state = State.END;
                 g.lock(a.blocker);
-                g.push(new CombatTask(acting, a.blocker));
+                if (kind.equals("leave_torpor")) {
+                    // no combat with a vampire in torpor; a blocking vampire may diablerise it instead, else the
+                    // action fails and no cost is paid (p. 23). The lock stays (ENGINE-CONV-021).
+                    if (g.isVampire(a.blocker)) {
+                        g.push(new Torpor.OfferDiablerie(a.blocker, acting));
+                    } else {
+                        g.log(g.name(acting) + " stays in torpor");
+                    }
+                } else {
+                    g.push(new CombatTask(acting, a.blocker));
+                }
                 return AGAIN;
             }
             case END -> {
@@ -380,16 +420,22 @@ final class ActionTask extends Task {
 
     /** Sequencing order (p. 8): acting, then the target or prey and predator, then the rest clockwise. */
     static List<Integer> order(Game g, ActionState a) {
+        return order(g, a.actingSeat, a.target);
+    }
+
+    /** The sequencing order of an action by {@code seat} directed at {@code target} (-1: undirected). */
+    static List<Integer> order(Game g, int seat, int target) {
         List<Integer> out = new ArrayList<>();
-        out.add(a.actingSeat);
-        for (int s : eligible(g, a)) {
-            if (!out.contains(s)) {
+        out.add(seat);
+        List<Integer> eligible = target >= 0 ? List.of(target) : List.of(g.prey(seat), g.predator(seat));
+        for (int s : eligible) {
+            if (s >= 0 && !out.contains(s)) {
                 out.add(s);
             }
         }
         int n = g.players.size();
         for (int i = 1; i < n; i++) {
-            int s = (a.actingSeat + i) % n;
+            int s = (seat + i) % n;
             if (!g.players.get(s).ousted && !out.contains(s)) {
                 out.add(s);
             }
@@ -428,6 +474,24 @@ final class ActionTask extends Task {
             case "equip" -> {
                 g.putOn(card, acting);
                 g.log(g.name(acting) + " equips with " + g.name(card));
+            }
+            case "leave_torpor" -> {
+                // 2 blood, paid on success; moves to the ready region, no longer wounded (p. 23)
+                CardInstance m = g.card(acting);
+                m.counters -= Math.min(2, m.counters);
+                g.move(acting, Zone.READY, m.zoneSeat);
+                g.log(g.name(acting) + " leaves torpor");
+            }
+            case "rescue" -> {
+                if (g.card(victim).zone == Zone.TORPOR) {
+                    g.push(new Torpor.Rescue(acting, victim));
+                }
+            }
+            case "diablerise" -> {
+                // only ready vampires commit diablerie (p. 34), on a vampire still in torpor
+                if (g.card(victim).zone == Zone.TORPOR && g.card(acting).zone == Zone.READY) {
+                    g.push(new Torpor.Diablerie(acting, victim));
+                }
             }
             default -> g.log(g.name(acting) + "'s action succeeds");
         }
