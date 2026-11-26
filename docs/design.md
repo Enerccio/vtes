@@ -663,7 +663,8 @@ impulse only inside actions, combat and polling, and asks the turn player alone 
     action to bring back a vampire sent to torpor in that action, the action ends and can't be continued (Ambulance; ANK 20220218,
     LSJ 20090325-2). It moves the vampire from torpor without the leave torpor action, so no block and no diablerie chance.
   - DSL: a timing `any_time` for abilities, offered in every impulse window to its controller (in sequencing order), never in an "as played"
-    window. Carver's hostage counters ("cannot be moved to the ready region") would stop it.
+    window. "Any time" still means holding the impulse: there is none between another copy being played and the contest (p. 17; see Unique
+    cards and contests), so the burn can't be used to dodge a contest. Carver's hostage counters ("cannot be moved to the ready region") would stop it.
 - **Heidelberg Castle, Germany** (100908, unique location): "Lock to move blood, equipment and/or retainers between any two ready vampires you
   control. Cannot be used during an action."
   - Usable whenever its controller has the impulse **outside an action**: any phase of any Methuselah's turn, between two actions of the
@@ -707,6 +708,12 @@ change. Needs a source; no rulings exist for Reversal of Fortunes.
   Each contesting player pays 1 pool during each of their unlock phases or yields (the yielded card is burned, with everything on it). When the others have all yielded,
   the remaining card unlocks and turns face up during its controller's next unlock phase. Titles contest separately (1 blood per unlock phase, vampires in torpor must
   yield). Advanced and base versions of a vampire contest each other.
+- **No impulse before the contest.** The second copy "is immediately contested" as it is brought into play (p. 17), so
+  the copy already in play can't be used "in response" to save its effect: Dreams of the Sphinx can't be locked as another copy
+  is played (RBK 2-card-types), and Warsaw Station can't be burned then either. While the new copy is played, only its "as
+  played" window is open (cancels and wakes, see Timing): a cancel of the new copy (Sudden Reversal, or Wash from its
+  player's predator or prey, on the second Warsaw Station) keeps the first in play untouched, and that is the only answer; otherwise the card enters play and the contest starts within the same event,
+  with no window in between. So the entering-play pipeline (below) runs the contest check with no sequencing before it.
 - **No voluntary self-contest:** if an effect would force you to contest your own card, the incoming copy is burned.
 - Contest decisions happen in the unlock phase, *after* "start of unlock phase" expiries (Malkavian Dementia ends before unlocking or deciding contests).
 
