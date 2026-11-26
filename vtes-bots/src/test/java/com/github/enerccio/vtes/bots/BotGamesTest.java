@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Milestone 1's goal (docs/design.md): full games between scripted bots with the two V5 precons run to the end. Each
@@ -72,6 +73,48 @@ class BotGamesTest {
         System.out.println(report + "Toreador wins " + wins[0] + ", Tremere wins " + wins[1]);
         assertEquals(20, finished, "every game ends with an oust before turn " + TURNS + ":\n" + report);
     }
+
+    /**
+     * The search bot against the rule bot, each deck and seat in turn: it should win more often than it loses. Games
+     * that don't finish count for neither.
+     */
+    @Test
+    void searchBeatsRules() throws IOException {
+        int won = 0;
+        int lost = 0;
+        StringBuilder report = new StringBuilder();
+        for (long seed = 1; seed <= GAMES; seed++) {
+            boolean swap = seed % 2 == 0; // the decks' seats
+            int searchSeat = (int) (seed / 2 % 2); // the search bot's seat
+            List<Deck> decks = new ArrayList<>(List.of(deck("v5-toreador.txt"), deck("v5-tremere.txt")));
+            if (swap) {
+                decks = decks.reversed();
+            }
+            Game g = Game.start(REGISTRY, decks, seed);
+            g.turnLimit(TURNS);
+            Agent[] bots = new Agent[2];
+            bots[searchSeat] = new SearchBot(seed * 41, 2);
+            bots[1 - searchSeat] = new RuleBot(seed * 43);
+            long start = System.nanoTime();
+            g.play(x -> bots[x], 100_000);
+            boolean searchOusted = g.player(searchSeat).ousted();
+            boolean ruleOusted = g.player(1 - searchSeat).ousted();
+            if (ruleOusted && !searchOusted) {
+                won++;
+            } else if (searchOusted && !ruleOusted) {
+                lost++;
+            }
+            report.append("seed ").append(seed).append(": search plays ").append(g.player(searchSeat).name())
+                    .append(searchOusted ? " and loses" : ruleOusted ? " and wins" : ", no result").append(" in ")
+                    .append(g.turnNumber()).append(" turns, ").append((System.nanoTime() - start) / 1_000_000)
+                    .append(" ms\n");
+            System.out.println(report.substring(report.lastIndexOf("seed ")).trim());
+        }
+        System.out.println(report + "search " + won + " - " + lost + " rules");
+        assertTrue(won > lost, report.toString());
+    }
+
+    static final int GAMES = 12;
 
     @Test
     void deterministic() throws IOException {

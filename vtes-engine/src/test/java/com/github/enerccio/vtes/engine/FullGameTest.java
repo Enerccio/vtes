@@ -64,4 +64,29 @@ class FullGameTest {
         assertEquals(g.log(), copy.log());
         assertEquals(g.answers(), copy.answers());
     }
+
+    /**
+     * A sample for seat 0 keeps what seat 0 sees (its hand, the public zones, every zone's size) and deals the
+     * opponent's hand and library again, so a search can't read the real hand.
+     */
+    @Test
+    void sampleHidesTheOpponentsCards() throws IOException {
+        Game g = newGame(3);
+        Agent[] agents = {random(1), random(2)};
+        g.play(s -> agents[s], 200);
+        boolean redealt = false;
+        for (long seed = 1; seed <= 5; seed++) {
+            Game x = g.sample(0, seed);
+            assertEquals(g.player(0).cards(Zone.HAND), x.player(0).cards(Zone.HAND));
+            assertEquals(g.player(1).cards(Zone.READY), x.player(1).cards(Zone.READY));
+            for (Zone z : Zone.values()) {
+                if (z != Zone.ON_CARD) {
+                    assertEquals(g.player(1).cards(z).size(), x.player(1).cards(z).size(), z.toString());
+                }
+            }
+            redealt |= !g.player(1).cards(Zone.HAND).equals(x.player(1).cards(Zone.HAND));
+            assertTrue(x.log().isEmpty());
+        }
+        assertTrue(redealt, "the opponent's hand is dealt again");
+    }
 }

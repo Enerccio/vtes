@@ -408,8 +408,19 @@ at it; play every modifier and reaction offered; vote for its own referendums; i
 ties broken by its seeded random, and sees only its `PlayerView` (which now shows the public action and card scripts).
 `BotGamesTest` plays 20 precon games to the end (all end with an oust, in 11 to 20 turns). **Declining is the agent's
 part:** a minion may attempt to block as often as its Methuselah wishes (p. 25), so an agent that always tries again
-loops forever; the bot attempts once per minion and action. Next: the evaluation function and shallow search over
-copied states.
+loops forever; the bot attempts once per minion and action.
+
+**Built: `SearchBot`**, layer 1's shallow search. At minion phase actions, master cards and blocks it tries every option
+on a few **samples** of the game (`PlayerView.sample` → `Game.sample(seat, seed)`: a copy where what the seat can't see is
+dealt again at random: its own library and crypt reshuffled, each other Methuselah's hand and library pooled and dealt
+back, their uncontrolled region and crypt likewise with the blood staying in place; no log or answers copied), plays
+each on with `RuleBot`s for every seat to the end of the next turn, and keeps the option with the best mean
+`Evaluation` (hand-set weights: victory points, pool, ready minions and their blood, minions in torpor, blood in the
+uncontrolled region; its own value minus the mean of the others'). Every option is played on the same samples. Other
+decisions go to its RuleBot, which also keeps what both remember (a block already attempted this action is never searched
+again). With 2 samples it beats RuleBot 9 games to 3 over 12 precon games (`BotGamesTest.searchBeatsRules`), a game
+taking well under a second. Not yet: the known-facts log (a revealed card can be dealt elsewhere in a sample), tuned
+weights (CMA-ES), deeper search (ISMCTS).
 
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.

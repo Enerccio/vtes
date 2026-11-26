@@ -177,6 +177,11 @@ public final class Game {
     }
 
     public Game copy() {
+        return copy(true);
+    }
+
+    /** @param history copy the log and the answers too (a sample for search starts with none: it is never replayed) */
+    private Game copy(boolean history) {
         Game g = new Game(registry, 0);
         for (PlayerState p : players) {
             g.players.add(p.copy());
@@ -192,8 +197,10 @@ public final class Game {
         g.nextActionId = nextActionId;
         g.modifiers = new ArrayList<>(modifiers);
         g.rng = rng.copy();
-        g.log = new ArrayList<>(log);
-        g.answers = new ArrayList<>(answers);
+        if (history) {
+            g.log = new ArrayList<>(log);
+            g.answers = new ArrayList<>(answers);
+        }
         for (Iterator<Task> it = stack.descendingIterator(); it.hasNext(); ) {
             g.stack.push(it.next().copy());
         }
@@ -214,6 +221,52 @@ public final class Game {
             g.pendingManeuvers.add(m.clone());
         }
         return g;
+    }
+
+    /**
+     * A copy as {@code seat} could imagine it (docs/design.md, Bots: search with hidden cards sampled): what that
+     * Methuselah can't see is dealt again at random, so a search on the copy learns nothing hidden. Its own library and
+     * crypt are reshuffled; each other Methuselah's hand and library are pooled and dealt back (the hand keeping its
+     * size), and their uncontrolled region and crypt likewise, the blood on uncontrolled vampires staying where it is.
+     * The copy's own random draws are reseeded. Not yet: the known-facts log (cards revealed to {@code seat}) is not
+     * kept, so a revealed card may be dealt elsewhere. The copy has no log or answers of the game so far.
+     */
+    public Game sample(int seat, long seed) {
+        Game g = copy(false);
+        g.rng = new Rng(seed);
+        for (PlayerState p : g.players) {
+            if (p.seat == seat) {
+                g.rng.shuffle(p.zone(Zone.LIBRARY));
+                g.rng.shuffle(p.zone(Zone.CRYPT));
+            } else {
+                g.redeal(p, Zone.HAND, Zone.LIBRARY);
+                g.redeal(p, Zone.UNCONTROLLED, Zone.CRYPT);
+            }
+        }
+        return g;
+    }
+
+    /** Pools two hidden zones and deals them back at random, the first keeping its size and its cards' counters. */
+    private void redeal(PlayerState p, Zone first, Zone second) {
+        List<Integer> a = p.zone(first);
+        List<Integer> b = p.zone(second);
+        List<Integer> counters = new ArrayList<>();
+        for (int iid : a) {
+            counters.add(card(iid).counters);
+        }
+        List<Integer> all = new ArrayList<>(a);
+        all.addAll(b);
+        rng.shuffle(all);
+        int n = a.size();
+        a.clear();
+        b.clear();
+        for (int i = 0; i < all.size(); i++) {
+            CardInstance c = card(all.get(i));
+            c.zone = i < n ? first : second;
+            c.counters = i < n ? counters.get(i) : 0;
+            c.locked = false;
+            (i < n ? a : b).add(c.iid);
+        }
     }
 
     // ---- running ------------------------------------------------------------------------------------------------

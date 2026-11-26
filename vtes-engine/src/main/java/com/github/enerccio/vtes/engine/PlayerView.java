@@ -89,6 +89,11 @@ public final class PlayerView {
         return game.name(iid);
     }
 
+    /** A copy of the game as this Methuselah could imagine it: everything hidden from them dealt again at random. */
+    public Game sample(long seed) {
+        return game.sample(seat, seed);
+    }
+
     /** A visible card's program: its traits and text are public knowledge. */
     public com.github.enerccio.vtes.dsl.ir.Ir.CardProgram program(int iid) {
         card(iid);

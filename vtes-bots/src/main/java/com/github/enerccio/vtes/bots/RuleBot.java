@@ -49,33 +49,49 @@ public final class RuleBot implements Agent {
 
     @Override
     public String choose(PlayerView v, Question q) {
-        if (v.turnNumber() != usesTurn) {
-            uses.clear();
-            attempts.clear();
-            usesTurn = v.turnNumber();
-        }
+        observe(v);
         Question.Option best = null;
         double bestScore = Double.NEGATIVE_INFINITY;
         for (Question.Option o : q.options()) {
-            double s = score(v, q, o) + random.nextDouble() * 0.01;
+            double s = (excluded(v, q, o) ? -1 : score(v, q, o)) + random.nextDouble() * 0.01;
             if (s > bestScore) {
                 best = o;
                 bestScore = s;
             }
         }
-        if (best.id().startsWith("use:")) {
-            uses.merge(best.id(), 1, Integer::sum);
-        }
-        if (q.kind().equals("action.block") && !best.pass() && v.action() != null) {
-            attempts.add(v.action().acting() + ":" + best.id());
-        }
+        record(v, q, best);
         return best.id();
     }
 
-    private double score(PlayerView v, Question q, Question.Option o) {
-        if (o.id().startsWith("use:") && uses.getOrDefault(o.id(), 0) >= 2) {
-            return -1;
+    /** Starts a new turn's memory when the turn changes. */
+    void observe(PlayerView v) {
+        if (v.turnNumber() != usesTurn) {
+            uses.clear();
+            attempts.clear();
+            usesTurn = v.turnNumber();
         }
+    }
+
+    /** An option the bot won't take again: a block it already attempted this action, an ability used twice this turn. */
+    boolean excluded(PlayerView v, Question q, Question.Option o) {
+        if (o.id().startsWith("use:") && uses.getOrDefault(o.id(), 0) >= 2) {
+            return true;
+        }
+        return q.kind().equals("action.block") && !o.pass() && v.action() != null
+                && attempts.contains(v.action().acting() + ":" + o.id());
+    }
+
+    /** Remembers the choice, whoever made it (the search bot records its own choices here too). */
+    void record(PlayerView v, Question q, Question.Option chosen) {
+        if (chosen.id().startsWith("use:")) {
+            uses.merge(chosen.id(), 1, Integer::sum);
+        }
+        if (q.kind().equals("action.block") && !chosen.pass() && v.action() != null) {
+            attempts.add(v.action().acting() + ":" + chosen.id());
+        }
+    }
+
+    private double score(PlayerView v, Question q, Question.Option o) {
         return switch (q.kind()) {
             case "minion.action" -> minionAction(v, o);
             case "master" -> master(v, o);
@@ -183,9 +199,6 @@ public final class RuleBot implements Agent {
         PlayerView.ActionInfo a = v.action();
         if (o.pass() || a == null) {
             return 0;
-        }
-        if (attempts.contains(a.acting() + ":" + o.id())) {
-            return -1;
         }
         int blocker = num(o.id().split(":")[1]);
         int blood = v.card(blocker).counters();
