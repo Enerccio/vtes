@@ -480,6 +480,9 @@ public final class Catalog {
         prop(ACTION, "directed", BOOL, "");
         prop(ACTION, "undirected", BOOL, "");
         prop(ACTION, "blocked", BOOL, "");
+        prop(ACTION, "hunt_successful", BOOL, "A hunt that gained the hunter blood: the basic hunt's 1, or what a card's hunt "
+                + "action gave (Restricted Vitae's steal); one that gained none is a successful action but not a successful "
+                + "hunt (LSJ 20050720-2).");
         prop(ACTION, "bleed_successful", BOOL, "A bleed whose amount was 1 or more on success (Rulebook p. 20, FAQ p. 46); "
                 + "an action card's effect runs after the bleed itself resolved.");
         prop(ACTION, "costs_blood", BOOL, "The action's cost, as announced, includes blood (its card's or the basic action's: "

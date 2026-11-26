@@ -273,6 +273,24 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Triggers of the unlock phase are effects the turn player orders** (p. 17: "you may choose the order"): raised as
     the phase's effects begin, they are offered beside the Edge and the abilities, so Arika's prey can use a location
     before burning it (ANK 20200629); with nothing to order them against they resolve in the order raised.
+- **Found by the Milestone 2 and 3 rulings** (`DeckRulingsTest`):
+  - **Cards usable "as a minion attempts to block"** (The Kiss of Ra) are offered to the side the attempt already
+    favours too, not only to the side that needs stealth or intercept: a vampire leaving torpor (+1 stealth) can play it,
+    since a vampire in torpor plays action modifiers during its action (Rulebook p. 34; RBK leave-torpor).
+  - **An action ended before resolution without a successful block** (The Kiss of Ra) is effectively cancelled: the
+    minion may take the same action again (ANK 20211015), though it took an action (the Enkil Cog's is used, ANK 20210124).
+  - **A vampire that must hunt** may take any hunt action, Restricted Vitae's special hunt included, not only the basic
+    one. A hunt from a card gains only what its effect gives (all of it from the target, RTR 20180511), and is a
+    **successful hunt** only if it gained blood (`action.hunt_successful`; LSJ 20050720-2: The Anarch Free Press). A hunt
+    counts as hunted from its announcement, blocked or not (Thirst, LSJ 20050727).
+  - "Since your last turn" (Carlton Van Wyk) runs from the end of that Methuselah's previous turn, so a diablerie in
+    another Methuselah's turn counts (LSJ 20020429; `PlayerState.previousTurn`).
+  - A card that requires a baron counts as requiring an Anarch (Childe of the Revolution for Garibaldi-Meucci Museum,
+    LSJ 20080603, ANK 20250320). Blood Trade's "no more boons" stops boons that go into play, not Consanguineous Boon, a
+    political action (LSJ 20040531-2).
+  - Scripts: Archon Investigation targets the bleeding vampire (Secure Haven: +1 pool, LSJ 20010817), Liquidation needs 7
+    library cards (LSJ 20070901), Constant Revolution takes no more cards than the hand holds (LSJ 20090618), Ashur
+    Tablets moves the chosen card to hand (its `choose` had no body, so it did nothing) and shows it (LSJ 20081129).
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, retainers, the end of combat's stages (below), wakes in the as-played window,
   contests of unique cards (going face down, the pool cost; titles are done), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -515,8 +533,9 @@ ally**. The engine:
   (`scenarios`: test methods, which must exist and not be disabled), `convention` (`convention`: an ENGINE-CONV of this
   document), `not-testable` (`why`, and `needs`: the card ids it waits for; once all are scripted the check asks for the
   scenario), `todo` (`why`: what it waits for, usually a kernel piece). `RulingCoverageTest` checks it, in place of the
-  JSON Schema first planned, and fails on any ruling of the Milestone 1 cards or the Milestone 4 deck with no annotation. Scenarios written for rulings no
-  other scenario covers are in `RulingsTest`.
+  JSON Schema first planned, and fails on any ruling of the Milestone 1 cards or the Milestone 2, 3 and 4 decks with no
+  annotation. Scenarios written for rulings no other scenario covers are in `RulingsTest` (Milestone 1) and
+  `DeckRulingsTest` (Milestones 2 and 3).
 - Judge answers from the escape hatch use the same pattern: situation key → answer + scenario.
 
 ## Bots (Design)
@@ -1512,9 +1531,15 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   contested Praxis (the Gem fails) and Wormwood (it fails too). RuleBots play the deck (`BotGamesTest.theNewDecksPlay`)
   but rarely line up the whole combo: it needs a plan over several cards, the job of the deck strategy notes (Bots).
   Its 23 rulings are annotated in `rulings-coverage.yaml` with Milestone 1's (`RulingCoverageTest`: 96 rulings, 65
-  tested, 31 not testable with the cards scripted); Milestones 2 and 3 are not annotated yet. The gaps found while
-  running it are closed: contested titles, the order of after-resolution effects, the order of unlock-phase triggers,
-  fizzled actions (Engine kernel).
+  tested, 31 not testable with the cards scripted). The gaps found while running it are closed: contested titles, the
+  order of after-resolution effects, the order of unlock-phase triggers, fizzled actions (Engine kernel).
+- **Milestones 2 and 3 annotated (2026-11-26):** their 130 rulings (`DeckRulingsTest` for the ones no other scenario
+  covered), so `RulingCoverageTest` now covers all four milestones: 226 rulings, 138 tested, 77 not testable with the
+  cards scripted, 11 to do. The fixes they found are under Engine kernel ("Found by the Milestone 2 and 3 rulings").
+  Left to do: contests of unique cards (Erlik, Anarch Convert, Dreams of the Sphinx, Elder Library, Secure Haven),
+  Illegalism's several Disciplines (`combine_modes`), Concealed Weapon's weapon named as it is played, and The Shard
+  before the cost is paid (from the announcement, for a cost paid inside an effect, and to make an unaffordable card
+  playable).
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

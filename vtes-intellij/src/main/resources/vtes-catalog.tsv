@@ -196,6 +196,7 @@ PROP	action	target	methuselah	-	The Methuselah a directed action is directed at.
 PROP	action	directed	bool	-	
 PROP	action	undirected	bool	-	
 PROP	action	blocked	bool	-	
+PROP	action	hunt_successful	bool	-	A hunt that gained the hunter blood: the basic hunt's 1, or what a card's hunt action gave (Restricted Vitae's steal); one that gained none is a successful action but not a successful hunt (LSJ 20050720-2).
 PROP	action	bleed_successful	bool	-	A bleed whose amount was 1 or more on success (Rulebook p. 20, FAQ p. 46); an action card's effect runs after the bleed itself resolved.
 PROP	action	costs_blood	bool	-	The action's cost, as announced, includes blood (its card's or the basic action's: rescue from torpor).
 PROP	action	requires_vampire	bool	-	Only a vampire can take it: hunt, political action, rescue, diablerie (Rulebook pp. 20-23), or a card that requires a vampire.

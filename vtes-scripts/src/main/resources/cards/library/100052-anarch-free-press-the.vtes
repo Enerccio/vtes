@@ -16,7 +16,8 @@ Put this card in play. You can lock this card to give an Anarch you control +1 i
     effect { intercept(m, +1) }
   }
   ability "blood" {
-    when after_resolution if action.kind == hunt and action.successful and action.acting.sect == Anarch
+    // "after an Anarch successfully hunts": the hunt gained blood (LSJ 20050720-2)
+    when after_resolution if action.kind == hunt and action.hunt_successful and action.acting.sect == Anarch
     cost { lock(self) }
     effect { gain_blood(action.acting, 1) }
   }

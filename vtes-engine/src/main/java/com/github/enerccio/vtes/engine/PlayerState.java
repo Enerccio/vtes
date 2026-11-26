@@ -27,6 +27,8 @@ public final class PlayerState {
     int masterDebt;
     /** The turn number of this Methuselah's last turn, -1 before their first. */
     int lastTurn = -1;
+    /** The turn number of this Methuselah's turn before {@link #lastTurn}, -1 if none. */
+    int previousTurn = -1;
     final EnumMap<Zone, ArrayList<Integer>> zones = new EnumMap<>(Zone.class);
 
     PlayerState(int seat, String name) {
@@ -50,6 +52,7 @@ public final class PlayerState {
         p.outOfTurnPlayed = outOfTurnPlayed;
         p.masterDebt = masterDebt;
         p.lastTurn = lastTurn;
+        p.previousTurn = previousTurn;
         for (Map.Entry<Zone, ArrayList<Integer>> e : zones.entrySet()) {
             p.zones.put(e.getKey(), new ArrayList<>(e.getValue()));
         }

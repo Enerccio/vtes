@@ -52,6 +52,8 @@ final class ActionTask extends Task {
     private int prevPolitical;
     /** The paying_cost window of the action card has been offered. */
     private boolean costAsked;
+    /** In state B, the side the block attempt already favours has passed on its "as a block is attempted" cards. */
+    private boolean attemptPassed;
 
     /** A basic action: bleed (target: the prey), hunt or leave torpor. */
     ActionTask(int acting, String kind, int target) {
@@ -134,6 +136,7 @@ final class ActionTask extends Task {
             a.blockDeclared = false; // a card declared the block attempt (Second Tradition): state B
             g.log(g.name(a.blocker) + " attempts to block");
             state = State.B;
+            attemptPassed = false;
         }
         if (a != null && !a.ended && (g.over || g.players.get(a.actingSeat).ousted)) {
             // the acting Methuselah is ousted (their minion removed with their cards, p. 37): nothing more of the
@@ -142,6 +145,15 @@ final class ActionTask extends Task {
         }
         if (a != null && a.ended && state != State.END) {
             state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
+            if (!a.resolved && !a.blocked && a.key != null) {
+                // ended before resolution without a successful block (The Kiss of Ra): effectively cancelled, so the
+                // minion may take the same action again (ANK 20211015); it still took an action (ANK 20210124)
+                List<String> keys = new ArrayList<>(g.card(acting).actedKeys);
+                keys.remove(a.key);
+                g.card(acting).actedKeys = List.copyOf(keys);
+                g.card(acting).bledTurn = prevBled;
+                g.card(acting).politicalTurn = prevPolitical;
+            }
         }
         switch (state) {
             case TARGETS -> {
@@ -186,6 +198,9 @@ final class ActionTask extends Task {
                     g.card(acting).bledTurn = g.turnNumber;
                 } else if (kind.equals("political")) {
                     g.card(acting).politicalTurn = g.turnNumber;
+                } else if (kind.equals("hunt")) {
+                    // it has hunted, successful or not (Thirst, LSJ 20050727)
+                    g.card(acting).huntedTurn = g.turnNumber;
                 }
                 state = State.ANNOUNCED;
                 if (ability) {
@@ -340,6 +355,19 @@ final class ActionTask extends Task {
             }
             case B -> {
                 boolean wouldBlock = g.intercept(a.blocker) >= g.stealth(acting);
+                if (!attemptPassed) {
+                    // cards "only usable when a minion attempts to block" (The Kiss of Ra) for the side the attempt
+                    // already favours: it needs no stealth or intercept, but may still use them (Rulebook p. 34: a
+                    // vampire leaving torpor plays action modifiers during its action)
+                    int other = wouldBlock ? g.controller(a.blocker) : a.actingSeat;
+                    List<Question.Option> attempt = options(g, other, CardPlays.Window.ATTEMPT);
+                    if (!attempt.isEmpty()) {
+                        attempt.add(Question.Option.pass("pass"));
+                        return ask(new Question(other, "block.attempt", g.name(a.blocker) + " attempts to block "
+                                + g.name(acting), attempt, false));
+                    }
+                    attemptPassed = true;
+                }
                 int seat = wouldBlock ? a.actingSeat : g.controller(a.blocker);
                 List<Question.Option> options = options(g, seat,
                         wouldBlock ? CardPlays.Window.STEALTH : CardPlays.Window.INTERCEPT);
@@ -429,7 +457,7 @@ final class ActionTask extends Task {
             case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
-            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED -> null;
+            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -490,9 +518,16 @@ final class ActionTask extends Task {
                     a.blocker = Integer.parseInt(chosen.id().split(":")[1]);
                     g.log(g.name(a.blocker) + " attempts to block");
                     state = State.B;
+                    attemptPassed = false;
                 }
             }
-            case B -> resolveBlock(g, a, q.kind().equals("block.stealth"));
+            case B -> {
+                if (q.kind().equals("block.attempt")) {
+                    attemptPassed = true;
+                } else {
+                    resolveBlock(g, a, q.kind().equals("block.stealth"));
+                }
+            }
             default -> throw new IllegalStateException(state.toString());
         }
     }
@@ -596,10 +631,18 @@ final class ActionTask extends Task {
                 g.burnPool(a.target, amount);
             }
             case "hunt" -> {
-                g.gainBlood(acting, 1);
                 g.card(acting).huntedTurn = g.turnNumber;
-                g.log(g.name(acting) + " hunts");
-                g.raise("successful_hunt", -1, acting, Map.of("action", new Eval.ActionRef()));
+                if (card < 0) {
+                    g.gainBlood(acting, 1);
+                    g.log(g.name(acting) + " hunts");
+                    a.huntSuccessful = true;
+                    g.raise("successful_hunt", -1, acting, Map.of("action", new Eval.ActionRef()));
+                } else if (!g.over) {
+                    // a hunt from a card (Restricted Vitae's steal): the blood is what its effect gives, all of it from
+                    // the target (RTR 20180511); with none gained the hunt is unsuccessful, though the action succeeds
+                    // (LSJ 20050720-2). Checked once the effect, pushed below, has run.
+                    g.push(new HuntResult(acting, g.card(acting).counters));
+                }
             }
             case "political" -> g.push(new ReferendumTask(card, mode, env));
             case "equip" -> {
@@ -652,6 +695,29 @@ final class ActionTask extends Task {
     }
 
     private static final String UNPAYABLE = "its cost can't be paid in full";
+
+    /** After a card's hunt action resolved: a successful hunt if it gained the hunter blood. */
+    static final class HuntResult extends Task {
+        private final int hunter;
+        private final int before;
+
+        HuntResult(int hunter, int before) {
+            this.hunter = hunter;
+            this.before = before;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            ActionState a = g.action;
+            if (g.card(hunter).counters > before && a != null) {
+                a.huntSuccessful = true;
+                g.raise("successful_hunt", -1, hunter, Map.of("action", new Eval.ActionRef()));
+            } else {
+                g.log(g.name(hunter) + "'s hunt gains no blood: not a successful hunt");
+            }
+            return DONE;
+        }
+    }
 
     /**
      * Why the action fizzles as it resolves unblocked, or null (G00077): the action card's requirements (its

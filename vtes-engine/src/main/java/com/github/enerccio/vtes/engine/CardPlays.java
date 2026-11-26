@@ -27,7 +27,9 @@ final class CardPlays {
      * window, for cancels only (p. 16): combat cards by the Methuselah's combatant, out-of-turn master cards.
      */
     enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER,
-        BLOCKED, BLOCKED_REACT, MASTER, DISCARD, AS_PLAYED }
+        BLOCKED, BLOCKED_REACT, MASTER, DISCARD, AS_PLAYED,
+        /** A block attempt, for the side it already favours: only cards usable as a minion attempts to block. */
+        ATTEMPT }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion, int x) {
@@ -108,6 +110,14 @@ final class CardPlays {
                 }
                 minions.add(a.blocker);
                 type = CardType.REACTION;
+            }
+            case ATTEMPT -> {
+                if (a == null || a.blocker < 0) {
+                    return out;
+                }
+                boolean acting = a.actingSeat == seat;
+                minions.add(acting ? a.acting : a.blocker);
+                type = acting ? CardType.ACTION_MODIFIER : CardType.REACTION;
             }
             case ANNOUNCED_REACT, REACT, REACT_DECLINED, BLOCKED_REACT -> {
                 // reactions: other Methuselahs' ready unlocked minions (Rulebook p. 25); woken ones as though
@@ -194,10 +204,15 @@ final class CardPlays {
         return out;
     }
 
-    /** "No more cards with the tag can be put in play" (Blood Trade: boons). */
+    /**
+     * "No more cards with the tag can be put in play" (Blood Trade: boons): a card with the tag that would go into play.
+     * One that never does (Consanguineous Boon, a political action) is still played (LSJ 20040531-2).
+     */
     static boolean banned(Game g, Ir.CardProgram program) {
         for (Statics.Effect e : Statics.of(g, "no_more")) {
-            if (program.tags().contains(e.cardName().replace("#", ""))) {
+            if (program.tags().contains(e.cardName().replace("#", "")) && program.modes().stream()
+                    .anyMatch(m -> m.play() != null && (Prims.contains(m.play().effect(), "put_in_play")
+                            || Prims.contains(m.play().effect(), "put_on")))) {
                 return true;
             }
         }
@@ -246,6 +261,7 @@ final class CardPlays {
             case DISCARD -> Set.of("discard_phase");
             case AS_PLAYED -> Set.of("as_played");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
+            case ATTEMPT -> Set.of("block_attempted");
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())

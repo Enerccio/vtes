@@ -52,18 +52,32 @@ final class MinionPhase extends Task {
             boolean mustHunt = g.isVampire(m) && (c.counters == 0
                     || Statics.has(g, "must_hunt", m) && c.huntedTurn != g.turnNumber);
             if (mustHunt) {
-                // a vampire that must hunt but may not (Change of Target) is stuck and cannot act (LSJ 19980112)
-                if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
-                    mandatory.add(m);
-                }
+                mandatory.add(m);
             } else {
                 free.add(m);
             }
         }
-        if (!mandatory.isEmpty()) {
-            for (int m : mandatory) {
+        // a vampire that must hunt takes a hunt action: the basic one, or another hunt (Restricted Vitae's "can steal 1
+        // blood from a younger vampire as a (D) hunt action"); one that may take none (Change of Target) is stuck and
+        // cannot act (LSJ 19980112)
+        for (int m : mandatory) {
+            if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
                 options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
             }
+        }
+        if (!mandatory.isEmpty()) {
+            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, mandatory)) {
+                if (a.kind().equals("hunt")) {
+                    options.add(Question.Option.of(a.id(), a.label()));
+                }
+            }
+            for (CardPlays.ActionPlay a : Abilities.actions(g, seat, mandatory)) {
+                if (a.kind().equals("hunt")) {
+                    options.add(Question.Option.of(Abilities.actionId(a), a.label()));
+                }
+            }
+        }
+        if (!options.isEmpty()) {
             return new Offer(options, true);
         }
         int prey = g.prey(seat);

@@ -49,7 +49,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "titled", "title",
             "passed", "political", "margin", "has_cast",
-            "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "directed_at",
+            "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "hunt_successful", "directed_at",
             "amount", "from_strike", "weapon_has", "of",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "exempt_from",
             "counters", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",

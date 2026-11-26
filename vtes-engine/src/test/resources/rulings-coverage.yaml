@@ -1,4 +1,4 @@
-# Coverage of the official rulings (data/rulings) on the Milestone 1 cards and the Milestone 4 deck: see docs/design.md, Rulings storage.
+# Coverage of the official rulings (data/rulings) on the Milestone 1 cards and the Milestone 2, 3 and 4 decks: see docs/design.md, Rulings storage.
 # ruling_of: the card id, or the group id for a group ruling (annotated once for all its cards); ref: one of its references;
 # hash: first 8 hex digits of SHA-256 of the ruling text with whitespace collapsed (a changed text shows as stale).
 # status: tested (scenarios: Class.method), convention (convention: ENGINE-CONV-NNN), not-testable (why; needs: card
@@ -514,3 +514,703 @@
   hash: "4c89d293"
   status: tested
   scenarios: [ArikaTurboTest.theActionCardIsReplacedFirst]
+
+# Milestones 2 and 3 (Agaitas, Only Barons, Nephando events)
+- ruling_of: 200434  # Erlik: His "as he enters play" ability can be used before he enters contest (not after) if there is 
+  ref: "LSJ 20080526"
+  hash: "c572450e"
+  status: todo
+  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+- ruling_of: 200019  # Agaitas, The Scholar of Antiquities: Additional draws are not subject to his ability (eg. {100980|In
+  ref: "LSJ 20011202"
+  hash: "0285d448"
+  status: tested
+  scenarios: [ReplacementTest.learjetWithAgaitas]
+- ruling_of: 200019  # Agaitas, The Scholar of Antiquities: If Agaitas is burned while cards owned by your prey are still f
+  ref: "LSJ 20100304"
+  hash: "43716f78"
+  status: tested
+  scenarios: [ReplacementTest.afterAgaitasIsBurned]
+- ruling_of: 200019  # Agaitas, The Scholar of Antiquities: Cards from his ability that go into an ash heap, hand, or libra
+  ref: "RTR 19970425"
+  hash: "8e32d2b7"
+  status: tested
+  scenarios: [ReplacementTest.agaitasDrawsFromThePrey, ReplacementTest.afterAgaitasIsBurned]
+  note: "Heart of Nizchetus's bottom of the library is not run with a prey's card"
+- ruling_of: 200019  # Agaitas, The Scholar of Antiquities: A weapon available from his ability can be chosen for a {100392
+  ref: "LSJ 20050913"
+  hash: "ab2ff8a9"
+  status: tested
+  scenarios: [DeckRulingsTest.concealedWeaponWithThePreysWeapon]
+- ruling_of: 200019  # Agaitas, The Scholar of Antiquities: His ability only applies when the card is played. Any delay in 
+  ref: "LSJ 20020718"
+  hash: "d884cc80"
+  status: tested
+  scenarios: [ReplacementTest.agaitasNotForADelayedReplacement]
+  note: "Liquidation's delay stands in for The Meddling of Semsith and Bum's Rush"
+- ruling_of: 200076  # Anarch Convert: His "as he enters play" ability can be used before he enters contest if there is ano
+  ref: "LSJ 20080526"
+  hash: "f1ce1603"
+  status: todo
+  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+- ruling_of: 200076  # Anarch Convert: Can "convert" an already anarch vampire if he is not titled. [PIB 20121031]
+  ref: "PIB 20121031"
+  hash: "3aacbc8d"
+  status: tested
+  scenarios: [DeckRulingsTest.anarchConvertOnAnAnarch]
+- ruling_of: 100085  # Archon Investigation: Must be played before action resolution, before any modifier or reaction playe
+  ref: "LSJ 19980105"
+  hash: "1da683b0"
+  status: not-testable
+  why: "needs Spying Mission"
+  needs: [101857]
+- ruling_of: 100085  # Archon Investigation: Targets the bleeding vampire (eg. costs one more against {101711|Secure Haven}
+  ref: "LSJ 20010817"
+  hash: "e85e5c11"
+  status: tested
+  scenarios: [DeckRulingsTest.archonInvestigationAgainstSecureHaven]
+  note: "Mimir is not scripted"
+- ruling_of: 100135  # Barrens, The: Cannot be used when a card is played to draw a card that would cancel it "as it is pla
+  ref: "RTR 20040501"
+  hash: "230a8e33"
+  status: tested
+  scenarios: [DeckRulingsTest.noLocationsInTheAsPlayedWindow]
+- ruling_of: "G00023"  # Barrens, The: Can be used during an action, when the controller has the opportunity to play an effec
+  ref: "ANK 20200616"
+  hash: "b4fafbdf"
+  status: tested
+  scenarios: [DeckRulingsTest.noLocationsInTheAsPlayedWindow]
+- ruling_of: 100588  # Dreams of the Sphinx: Cannot move blood to Imbued in the uncontrolled region. [LSJ 20070516]
+  ref: "LSJ 20070516"
+  hash: "9edba701"
+  status: not-testable
+  why: "no imbued is scripted (hunters are not built)"
+- ruling_of: 100588  # Dreams of the Sphinx: Cannot be used when a card is played to draw a card that would cancel it "as i
+  ref: "RTR 20040501"
+  hash: "230a8e33"
+  status: tested
+  scenarios: [DeckRulingsTest.noLocationsInTheAsPlayedWindow]
+- ruling_of: 100588  # Dreams of the Sphinx: Cards that are not replaced count against the hand size. [ANK 20180318]
+  ref: "ANK 20180318"
+  hash: "c6556631"
+  status: tested
+  scenarios: [DeckRulingsTest.unreplacedCardsCountAgainstTheHandSize]
+- ruling_of: 100588  # Dreams of the Sphinx: The hand size bonus (as well as other "at the end of the turn" effects) ends a
+  ref: "LSJ 20100812"
+  hash: "0bb20934"
+  status: tested
+  scenarios: [DeckRulingsTest.dreamsHandSizeLastsTheDiscardPhase]
+  note: "a scenario plays one turn, so the end of the bonus with the turn is not run"
+- ruling_of: 100588  # Dreams of the Sphinx: You cannot lock the card "in response to" another copy being played (in order 
+  ref: "RBK 2-card-types"
+  hash: "e0aa7fb6"
+  status: todo
+  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+- ruling_of: 100298  # Carlton Van Wyk: He can use his ability to burn a vampire who has committed diablerie the turn he is
+  ref: "ANK 20180517"
+  hash: "8a6fb219"
+  status: tested
+  scenarios: [DeckRulingsTest.carltonTheTurnHeIsRecruited]
+- ruling_of: "G00010"  # Carlton Van Wyk: "Since your last turn" means between the end of your last turn and now. Your last t
+  ref: "LSJ 20020429"
+  hash: "be42a4b4"
+  status: tested
+  scenarios: [DeckRulingsTest.carltonSinceYourLastTurn, NewDecksTest.carltonBurnsADiablerist]
+- ruling_of: 100634  # Emerald Legionnaire: His ability cannot be used from the ash heap, he needs to be ready. [ANK 201805
+  ref: "ANK 20180511-1"
+  hash: "d7fb9a82"
+  status: tested
+  scenarios: [DeckRulingsTest.emeraldLegionnaireNotFromTheAshHeap]
+- ruling_of: 100634  # Emerald Legionnaire: When using his ability to put another one into play, it does not require a read
+  ref: "ANK 20180509"
+  hash: "6f0a3d2e"
+  status: tested
+  scenarios: [DeckRulingsTest.emeraldLegionnaireBringsAnother]
+- ruling_of: 101080  # Learjet: If a card played by the minion with Learjet has a delayed replacement, the additional card 
+  ref: "PIB 20110718"
+  hash: "36cde3d0"
+  status: tested
+  scenarios: [DeckRulingsTest.learjetWithADelayedReplacement]
+- ruling_of: 101080  # Learjet: The additional replacement is optionnal, you get to see the normal replacement before you d
+  ref: "LSJ 20050224-4"
+  hash: "d5fbe5df"
+  status: tested
+  scenarios: [ReplacementTest.learjetWithAgaitas]
+- ruling_of: 100645  # Enkil Cog: If locked to take an action and the action is canceled as it is played (not if it is canc
+  ref: "LSJ 20081213-1"
+  hash: "b38bd639"
+  status: tested
+  scenarios: [DeckRulingsTest.enkilCogAndCancelledActions]
+  note: "Tangle Atropos' Hand is not scripted"
+- ruling_of: 100761  # Forced March: [cel][for] Is played after resolution, but still during the action. Action modifiers a
+  ref: "LSJ 19981028"
+  hash: "616d8fce"
+  status: tested
+  scenarios: [DeckRulingsTest.forcedMarchThenTheFreePress]
+- ruling_of: 100761  # Forced March: Can be used to unlock if the action is successful, even if it has no effect due to lac
+  ref: "LSJ 20070411"
+  hash: "8941b47b"
+  status: tested
+  scenarios: [DeckRulingsTest.forcedMarchAfterAFizzledAction]
+- ruling_of: 101062  # Kiss of Ra, The: When used by an acting vampire in torpor, there is no opportunity to diablerize the
+  ref: "RBK leave-torpor"
+  hash: "f32bba68"
+  status: tested
+  scenarios: [DeckRulingsTest.kissOfRaLeavingTorpor]
+- ruling_of: 101062  # Kiss of Ra, The: The action has not reached resolution, it is effectively canceled. The same vampire
+  ref: "ANK 20211015"
+  hash: "9ed25f95"
+  status: tested
+  scenarios: [DeckRulingsTest.kissOfRaTheSameActionAgain]
+  note: "the Form of Mist exception needs Form of Mist (100771)"
+- ruling_of: 101062  # Kiss of Ra, The: The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|
+  ref: "ANK 20210124"
+  hash: "5c0a4045"
+  status: tested
+  scenarios: [DeckRulingsTest.enkilCogAndCancelledActions]
+  note: "Veil the Legions is not scripted"
+- ruling_of: "G00166"  # Kiss of Ra, The: The action ends immediately, no other action modifier or reaction can be played aft
+  ref: "RTR 20180719"
+  hash: "4673a5a3"
+  status: tested
+  scenarios: [DeckRulingsTest.kissOfRaLeavingTorpor]
+- ruling_of: 100709  # FBI Special Affairs Division: Does not trigger if the ally is saved by {101084|Left for Dead}. [PIB 
+  ref: "PIB 20121028"
+  hash: "aa0205cb"
+  status: not-testable
+  why: "needs Left for Dead"
+  needs: [101084]
+- ruling_of: 100709  # FBI Special Affairs Division: Does not trigger if the ally is considered the acting minion during th
+  ref: "ANK 20180913-2"
+  hash: "43192a10"
+  status: not-testable
+  why: "needs Nar-Sheptha"
+  needs: [101264]
+- ruling_of: 100709  # FBI Special Affairs Division: Does trigger if the ally burns by himself at the end of combat (eg. {1
+  ref: "LSJ 20100527"
+  hash: "bd4dfd1e"
+  status: not-testable
+  why: "needs Escaped Mental Patient"
+  needs: [100661]
+- ruling_of: 101285  # Nightmares upon Nightmares: You can handle the effect by locking an already locked minion, then use 
+  ref: "ANK 20210322-2"
+  hash: "dc8c8912"
+  status: not-testable
+  why: "no infernal minion is scripted"
+- ruling_of: 101285  # Nightmares upon Nightmares: Mortal allies are not affected, and vampires with capacity above the num
+  ref: "LSJ 20040415"
+  hash: "5a95779c"
+  status: tested
+  scenarios: [DeckRulingsTest.nightmaresSparesTheOld]
+  note: "no mortal ally is scripted; the capacity part is run"
+- ruling_of: 101285  # Nightmares upon Nightmares: The effect only triggers once each unlock phase. Any minions put into pl
+  ref: "ANK 20250121"
+  hash: "96400f18"
+  status: tested
+  scenarios: [DeckRulingsTest.nightmaresSparesTheOld]
+  note: "the minions put into play after the effect are not run"
+- ruling_of: 201576  # Aline Gädeke: Can unlock after a vampire performs an action to become Anarch. [ANK 20220814]
+  ref: "ANK 20220814"
+  hash: "7e0d1202"
+  status: not-testable
+  why: "no scripted action makes its acting vampire Anarch"
+- ruling_of: "G00027"  # Aline Gädeke: The ability can be used when in torpor. [LSJ 20011022]
+  ref: "LSJ 20011022"
+  hash: "fa03b0bb"
+  status: tested
+  scenarios: [DeckRulingsTest.alineInTorpor]
+- ruling_of: 100052  # Anarch Free Press, The: A hunt is not successful if no blood is gained, even if the hunt action is s
+  ref: "LSJ 20050720-2"
+  hash: "35d5b8b2"
+  status: tested
+  scenarios: [DeckRulingsTest.anUnsuccessfulHunt]
+- ruling_of: 100052  # Anarch Free Press, The: Using it for the hunt bonus does not make the hunt an action "requiring an A
+  ref: "ANK 20220317"
+  hash: "62ee2072"
+  status: not-testable
+  why: "needs a card that reads whether an action requires an Anarch"
+  needs: [101435]
+- ruling_of: 100327  # Channel 10: Cannot be used if the first action was cancelled "as played" ({100545|Direct Interventio
+  ref: "LSJ 20100505"
+  hash: "e7675d4e"
+  status: tested
+  scenarios: [DeckRulingsTest.channel10AfterACancelledAction]
+  note: "the other half (cancelled after it was played) needs Tangle Atropos' Hand (101935)"
+- ruling_of: 100620  # Elder Library: If there is another copy in play, it enters contest without modifying the hand size. 
+  ref: "ANK 20221028"
+  hash: "ba8af7cf"
+  status: todo
+  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+- ruling_of: 100809  # Garibaldi-Meucci Museum: When ending combat, cards that are played at the end of round/combat can st
+  ref: "RTR 20001020"
+  hash: "e8da2198"
+  status: not-testable
+  why: "needs Taste of Vitae and Disarm"
+  needs: [101945, 100549]
+- ruling_of: 100809  # Garibaldi-Meucci Museum: Can only retrieve cards whose requirements explicitly include Anarch (e.g. 
+  ref: "ANK 20250320"
+  hash: "a1b69e5e"
+  status: tested
+  scenarios: [DeckRulingsTest.garibaldiMeucciMuseum]
+  note: "the negative requirement (Jericho Founding, 101022) is not scripted"
+- ruling_of: "G00125"  # Garibaldi-Meucci Museum: Both the card in the ash heap and the card in hand have to be named when an
+  ref: "LSJ 20000222"
+  hash: "5f52b626"
+  status: tested
+  scenarios: [DeckRulingsTest.garibaldiMeucciMuseum]
+- ruling_of: 101811  # Smiling Jack, The Anarch: Each other player must burn a pool or a vampire blood for each counter on 
+  ref: "LSJ 19971212"
+  hash: "8c93a43a"
+  status: tested
+  scenarios: [DeckRulingsTest.smilingJackAnyCombination]
+- ruling_of: 101811  # Smiling Jack, The Anarch: Other Methuselah can pay with any combination of pool and different vampir
+  ref: "ANK 20181006"
+  hash: "3ba94464"
+  status: tested
+  scenarios: [DeckRulingsTest.smilingJackAnyCombination]
+- ruling_of: "G00037"  # Childe of the Revolution: Counts as requiring an Anarch (for eg. {101435|Powerbase: Los Angeles}). [
+  ref: "LSJ 20080603"
+  hash: "ff7ff076"
+  status: tested
+  scenarios: [DeckRulingsTest.garibaldiMeucciMuseum]
+  note: "read by Garibaldi-Meucci Museum; Powerbase: Los Angeles is not scripted"
+- ruling_of: "G00054"  # Childe of the Revolution: Is not a vampire in the ash heap (eg. {101423|Possession} cannot target it
+  ref: "LSJ 20020115"
+  hash: "432152b8"
+  status: tested
+  scenarios: [KernelPiecesTest.childeOfTheRevolution]
+- ruling_of: "G00054"  # Childe of the Revolution: If moved to the uncontrolled region (eg. by {100131|Banishment}), it stays
+  ref: "RTR 19990712"
+  hash: "5be9be8d"
+  status: not-testable
+  why: "needs Banishment"
+  needs: [100131]
+- ruling_of: "G00054"  # Childe of the Revolution: If it would be put into the crypt for any reason, it is burned instead [LS
+  ref: "LSJ 20041201-2"
+  hash: "2b945c20"
+  status: not-testable
+  why: "no scripted effect puts a card into a crypt"
+- ruling_of: 100416  # Constant Revolution: The cards are all discarded at once (no replace). One cannot discard more cards
+  ref: "LSJ 20090618"
+  hash: "6d1a0f50"
+  status: tested
+  scenarios: [DeckRulingsTest.constantRevolutionRestIsPool]
+- ruling_of: "G00086"  # Illegalism: When played, a multi-Disciplines card counts as requiring the Discipline(s) being used. 
+  ref: "LSJ 20011204-3"
+  hash: "99209c58"
+  status: todo
+  why: "Illegalism's combine_modes is not run yet: it is played with one Discipline at a time, and no scripted card reads what a card in hand requires"
+- ruling_of: 101501  # Protection Racket: The additional intercept is gained or lost if the acting vampire changes sect dur
+  ref: "ANK 20190416"
+  hash: "15d0e2f6"
+  status: not-testable
+  why: "needs The Red Question or Mask of a Thousand Faces"
+  needs: [101575, 101179]
+- ruling_of: 100232  # Bollix: [tha] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: "TOM 19960225"
+  hash: "f179a693"
+  status: not-testable
+  why: "no scripted card changes a hand strike's damage (aggravated, ranged) for the +1 to inherit"
+- ruling_of: 100232  # Bollix: [tha] Does not protect from weapons if played at long range. [ANK 20230823]
+  ref: "ANK 20230823"
+  hash: "5d337077"
+  status: tested
+  scenarios: [DeckRulingsTest.bollixAtLongRange]
+  note: "the engine does not offer a strike that is not usable at the range, with the same result"
+- ruling_of: "G00058"  # Bollix: Cards are not replaced during the "as played" window. The cancelation must be played immedia
+  ref: "LSJ 20061207"
+  hash: "7f28238b"
+  status: tested
+  scenarios: [DeckRulingsTest.noLocationsInTheAsPlayedWindow]
+- ruling_of: "G00058"  # Bollix: If the canceled card had a "do not replace until" clause (or alternate replacement like {101
+  ref: "LSJ 20080630"
+  hash: "f6c19547"
+  status: tested
+  scenarios: [DeckRulingsTest.directInterventionOnMirrorWalk]
+- ruling_of: "G00058"  # Bollix: The canceled card has still been played. The same reaction or modifier cannot be played agai
+  ref: "ANK 20190104"
+  hash: "737ee6a4"
+  status: tested
+  scenarios: [DeckRulingsTest.directInterventionOnMirrorWalk]
+- ruling_of: "G00058"  # Bollix: If a limited effect is canceled (bleed, additional strike), then the limit is not triggered 
+  ref: "LSJ 20030224"
+  hash: "9ea53033"
+  status: tested
+  scenarios: [DeckRulingsTest.aCancelledLimitedModifier]
+- ruling_of: "G00058"  # Bollix: A card played "as if from hand" can be canceled "as played" [LSJ 20060106]
+  ref: "LSJ 20060106"
+  hash: "dfd284b1"
+  status: not-testable
+  why: "no scripted card plays another as if from hand"
+- ruling_of: "G00141"  # Bollix: The opponent cannot play prevention cards of that discipline (eg. for cycling). [LSJ 2005062
+  ref: "LSJ 20050628"
+  hash: "850d8514"
+  status: not-testable
+  why: "no scripted prevention card requires Fortitude"
+- ruling_of: 100392  # Concealed Weapon: A weapon's "current damage" is the amount of damage that it would inflict if used 
+  ref: "RTR 19980623"
+  hash: "41459550"
+  status: tested
+  scenarios: [DeckRulingsTest.concealedWeaponWithThePreysWeapon]
+- ruling_of: 100392  # Concealed Weapon: Strength or other bonus from the minion or other cards in play are not counted for
+  ref: "LSJ 20020821"
+  hash: "ca7bb6a9"
+  status: not-testable
+  why: "no scripted card adds strength or damage to a minion's strikes"
+- ruling_of: 100392  # Concealed Weapon: Cost modifications that are not limited to cards "played" are considered before ch
+  ref: "LSJ 20040701"
+  hash: "9053c51b"
+  status: not-testable
+  why: "needs Black Cat, Combat Shotgun, Centralized Background Check"
+  needs: [200201, 100379, 100315]
+- ruling_of: 100392  # Concealed Weapon: Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the
+  ref: "LSJ 20080125"
+  hash: "8a5306e1"
+  status: not-testable
+  why: "needs Alan Sovereign (ADV)"
+  needs: [200041]
+- ruling_of: 100392  # Concealed Weapon: Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd
+  ref: "LSJ 20020729"
+  hash: "731922e4"
+  status: not-testable
+  why: "needs Poker"
+  needs: [101408]
+- ruling_of: "G00128"  # Concealed Weapon: The equipment or retainer must be announced by name, and in hand, when the card or
+  ref: "LSJ 20100130"
+  hash: "b7348db3"
+  status: todo
+  why: "Concealed Weapon's weapon is chosen as its effect resolves, not named as the card is played (before it is replaced)"
+- ruling_of: "G00128"  # Concealed Weapon: Cannot select cards that are "playable as if in hand" (e.g. from {100656|The Erciy
+  ref: "LSJ 20050913"
+  hash: "4640fc28"
+  status: not-testable
+  why: "needs The Erciyes Fragments"
+  needs: [100656]
+- ruling_of: "G00131"  # Concealed Weapon: Requirements apply but do not count as requirements for the action (eg. you cannot
+  ref: "LSJ 20100725"
+  hash: "cea6b961"
+  status: not-testable
+  why: "needs CrimethInc."
+  needs: [100446]
+- ruling_of: "G00131"  # Concealed Weapon: This does not count as performing the action to employ/recruit/equip this retainer
+  ref: "LSJ 20080815"
+  hash: "6ca75605"
+  status: tested
+  scenarios: [DeckRulingsTest.concealedWeaponIsNotAnEquipAction]
+- ruling_of: "G00131"  # Concealed Weapon: This is not an action, so cost reductions referring to an action do not apply. (e.
+  ref: "LSJ 20090115-1"
+  hash: "47b195f3"
+  status: not-testable
+  why: "needs Charisma, Erichtho"
+  needs: [100332, 200431]
+- ruling_of: "G00131"  # Concealed Weapon: The card is not "played" by the minion (e.g. {200860|Louhi}'s ability cannot cance
+  ref: "ANK 20201229"
+  hash: "eb91f4fc"
+  status: not-testable
+  why: "needs Louhi"
+  needs: [200860]
+- ruling_of: "G00131"  # Concealed Weapon: Cost reductions that are not referring to an action apply . [ANK 20230824] [RTR 20
+  ref: "ANK 20230824"
+  hash: "a80f0958"
+  status: todo
+  why: "the paying_cost window is not opened for a cost paid inside an effect (the weapon equipped by Concealed Weapon), so The Shard is not offered there"
+- ruling_of: 100910  # Hell-for-Leather: [cel] A limited additional strike can be played before or after. [LSJ 20001206] [A
+  ref: "LSJ 20001206"
+  hash: "92488512"
+  status: not-testable
+  why: "needs a limited additional strike from another card (Lightning Reflexes): Hell-for-Leather is one each combat"
+  needs: [101107]
+- ruling_of: 100215  # Blood Trade: Does not prevent {100410|Consanguineous Boon} to be played. [LSJ 20040531-2]
+  ref: "LSJ 20040531-2"
+  hash: "1b310949"
+  status: tested
+  scenarios: [DeckRulingsTest.bloodTradeAndConsanguineousBoon]
+- ruling_of: "G00008"  # Fueled by Heart's Blood: Is not replaced until the condition is met, even if it is burned. [LSJ 2008
+  ref: "LSJ 20080805"
+  hash: "2ec822e1"
+  status: tested
+  scenarios: [DeckRulingsTest.notReplacedEvenIfBurned]
+- ruling_of: "G00009"  # Recalled to the Founder: The "other Gehenna cards in play" requirement is only checked when playing 
+  ref: "PIB 20121031"
+  hash: "f79c124a"
+  status: tested
+  scenarios: [DeckRulingsTest.gehennaRequirementOnlyAsPlayed]
+- ruling_of: "G00064"  # Restricted Vitae: A minion can only perform this special hunt once per turn. [RBK action-card-or-car
+  ref: "RBK action-card-or-card-in-play"
+  hash: "dd81cc5a"
+  status: tested
+  scenarios: [DeckRulingsTest.restrictedVitaeSpecialHunt]
+- ruling_of: "G00121"  # Restricted Vitae: This special hunt cannot steal more blood than the target has. It can target a vam
+  ref: "LSJ 20050720-2"
+  hash: "9c622796"
+  status: tested
+  scenarios: [DeckRulingsTest.restrictedVitaeSpecialHunt, DeckRulingsTest.anUnsuccessfulHunt]
+- ruling_of: "G00121"  # Restricted Vitae: The blood stolen by this special hunt goes to the blood bank if it cannot be gaine
+  ref: "LSJ 20010809-1"
+  hash: "5792fb04"
+  status: not-testable
+  why: "a vampire that must hunt has room for the stolen blood, and no scripted card raises the steal"
+- ruling_of: "G00121"  # Restricted Vitae: This special hunt must be directed at a vampire, even if none has any blood. It ca
+  ref: "LSJ 19970224"
+  hash: "f6a7a5d9"
+  status: tested
+  scenarios: [DeckRulingsTest.restrictedVitaeSpecialHunt, DeckRulingsTest.restrictedVitaeNeedsAVampire]
+- ruling_of: "G00121"  # Restricted Vitae: Is affected by Hunt value. All blood that is gained from the Hunt is taken from th
+  ref: "RTR 20180511"
+  hash: "0b3f66da"
+  status: not-testable
+  why: "needs a card changing the hunt value (Festivo dello Estinto)"
+  needs: [100723]
+- ruling_of: 101807  # Slow Withering, The: The additional cost is paid at the same time the normal cost is paid. [ANK 2019
+  ref: "ANK 20190625"
+  hash: "1914ff2e"
+  status: tested
+  scenarios: [DeckRulingsTest.slowWitheringPaidWithTheCost]
+- ruling_of: 200116  # Antonio d'Erlette: Cost reductions apply (eg. {101443|Powerbase: Tshwane}), except if they require a
+  ref: "LSJ 20090920-2"
+  hash: "902eea8d"
+  status: not-testable
+  why: "needs Powerbase: Tshwane, Charisma"
+  needs: [101443, 100332]
+- ruling_of: 201052  # New Blood: A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609]
+  ref: "LSJ 20020609"
+  hash: "db4f9dc6"
+  status: not-testable
+  why: "no scripted card reads circles (choose_circle only logs the choice)"
+- ruling_of: 201052  # New Blood: New Blood can be in the "unique circle of one" of any vampire, including another copy of 
+  ref: "ANK 20211113"
+  hash: "5f73ea7c"
+  status: not-testable
+  why: "needs Unwholesome Bond"
+  needs: [102082]
+- ruling_of: 201052  # New Blood: Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title 
+  ref: "ANK 20190117-2"
+  hash: "fec4c768"
+  status: not-testable
+  why: "no scripted card reads circles (choose_circle only logs the choice), so the title is never affected"
+- ruling_of: 100106  # Ashur Tablets: Can be played with no card in the ash heap. [PIB 20130119]
+  ref: "PIB 20130119"
+  hash: "0914f0d8"
+  status: tested
+  scenarios: [DeckRulingsTest.ashurTablets]
+- ruling_of: 100106  # Ashur Tablets: Is played without announcing targets: they are only chosen once the third copy get in
+  ref: "LSJ 20091030"
+  hash: "8f15735e"
+  status: tested
+  scenarios: [DeckRulingsTest.ashurTablets]
+- ruling_of: 100106  # Ashur Tablets: You must show which one goes in hand. [LSJ 20081129]
+  ref: "LSJ 20081129"
+  hash: "d991f187"
+  status: tested
+  scenarios: [DeckRulingsTest.ashurTablets]
+- ruling_of: "G00061"  # Direct Intervention: If an action is canceled, it is not performed and the minion is free to attempt
+  ref: "RBK cancel-a-card"
+  hash: "498594cd"
+  status: tested
+  scenarios: [KernelPiecesTest.directInterventionCancelsAnActionCard]
+- ruling_of: "G00061"  # Direct Intervention: Cannot cancel cards that are not played from the hand in the normal fashion (e.
+  ref: "RTR 20001020"
+  hash: "f28f38ba"
+  status: not-testable
+  why: "needs Piper"
+  needs: [101401]
+- ruling_of: "G00061"  # Direct Intervention: Can be used to cancel all action cards, including employ retainer, recruit ally
+  ref: "ANK 20200813-2"
+  hash: "4e7da68a"
+  status: tested
+  scenarios: [DeckRulingsTest.directInterventionOnAPoliticalAction]
+  note: "no scripted employ action; recruiting is not cancelled here"
+- ruling_of: 101112  # Liquidation: Is not playable if you have less than 7 cards in your library. [LSJ 20070901]
+  ref: "LSJ 20070901"
+  hash: "55987e94"
+  status: tested
+  scenarios: [DeckRulingsTest.liquidationNeedsSevenCards]
+- ruling_of: 101711  # Secure Haven: All Methuselahs, including the target vampire's controller, must pay one extra pool wh
+  ref: "TOM 19951208-1"
+  hash: "1d7c5927"
+  status: tested
+  scenarios: [KernelPiecesTest.secureHaven]
+- ruling_of: 101711  # Secure Haven: Choosing is targeting: cards that "choose" the vampire like {101536|The Rack}, {101989
+  ref: "LSJ 20031010"
+  hash: "9999f0c7"
+  status: tested
+  scenarios: [DeckRulingsTest.secureHavenAndToreadorGrandBall, KernelPiecesTest.secureHaven]
+  note: "the action examples (Propaganda, Spirit Marionette, Shattering Crescendo) are not scripted; Test Hex stands in"
+- ruling_of: 101711  # Secure Haven: Actions that target retainers, equipment, or other cards on the minion are allowed, as
+  ref: "TOM 19951208-1"
+  hash: "c704dbf4"
+  status: not-testable
+  why: "no scripted action targets a card on another Methuselah's minion"
+- ruling_of: 101711  # Secure Haven: There is no additional cost for using the effects of cards already in play (eg. {10106
+  ref: "ANK 20221120"
+  hash: "2ce38b0f"
+  status: not-testable
+  why: "needs KRCG News Radio"
+  needs: [101067]
+- ruling_of: 101711  # Secure Haven: Can be played on a vampire in torpor. [LSJ 20010610]
+  ref: "LSJ 20010610"
+  hash: "aef29fe3"
+  status: tested
+  scenarios: [DeckRulingsTest.secureHavenOnAVampireInTorpor]
+- ruling_of: 101711  # Secure Haven: If contested, it will not be burned when the target (vampire) goes to torpor, nor will
+  ref: "RTR 19960124"
+  hash: "8e599a7b"
+  status: todo
+  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+- ruling_of: 102244  # Shard, London, The: The cost reduction applies to minion cards, they are also played by the Methusel
+  ref: "ANK 20221102"
+  hash: "338cdd49"
+  status: tested
+  scenarios: [DeckRulingsTest.theShardOnAMinionCard]
+- ruling_of: 102244  # Shard, London, The: Can allow allies to play cards that otherwise cost blood (eg. {101491|Procurer})
+  ref: "ANK 20230721"
+  hash: "b167f160"
+  status: not-testable
+  why: "needs Procurer"
+  needs: [101491]
+- ruling_of: "G00130"  # Shard, London, The: Can be locked to reduce the cost at any point before resolution, from when the a
+  ref: "ANK 20230620"
+  hash: "3d9f1d71"
+  status: todo
+  why: "The Shard is offered only as the cost is paid, not from when the action is announced (so it is never locked for an action cancelled as played, as the ruling says, but can't be used earlier)"
+- ruling_of: "G00130"  # Shard, London, The: Can reduce the cost of an action card even if it is not played as an action (e.g
+  ref: "ANK 20230824"
+  hash: "2b155578"
+  status: todo
+  why: "the paying_cost window is not opened for a cost paid inside an effect (the weapon equipped by Concealed Weapon), so The Shard is not offered there"
+- ruling_of: "G00130"  # Shard, London, The: Allows to play a card that could otherwise not be afforded, in which case, it mu
+  ref: "LSJ 20090705"
+  hash: "1c6f456b"
+  status: todo
+  why: "a card is offered only if its cost is payable without The Shard: a card affordable only with it is not offered"
+- ruling_of: 102126  # Visit from the Capuchin: Cannot be played if you have another one, even if it has only one counter l
+  ref: "PIB 20121031"
+  hash: "af44528f"
+  status: tested
+  scenarios: [DeckRulingsTest.capuchinNotWithAnother]
+- ruling_of: 102126  # Visit from the Capuchin: If another effect offers an alternative for card replacement (eg. {101869|S
+  ref: "ANK 20200905"
+  hash: "ac311a53"
+  status: tested
+  scenarios: [ReplacementTest.capuchin]
+- ruling_of: 101272  # Nephandus: His life total can exceed his starting life capacity (it is the case for all allies). [AN
+  ref: "ANK 20171109"
+  hash: "b5c0be60"
+  status: tested
+  scenarios: [DeckRulingsTest.nephandusAboveStartingLife]
+- ruling_of: 101272  # Nephandus: Damage reduction applies to damage done outside of or after combat if it comes from a str
+  ref: "LSJ 20080630"
+  hash: "aa702a44"
+  status: not-testable
+  why: "needs Catatonic Fear"
+  needs: [100307]
+- ruling_of: 101272  # Nephandus: Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PI
+  ref: "PIB 20111017"
+  hash: "0f83930c"
+  status: not-testable
+  why: "needs Carrion Crows"
+  needs: [100301]
+- ruling_of: 101272  # Nephandus: Damage reduction applies to unpreventable damage. [LSJ 20100519]
+  ref: "LSJ 20100519"
+  hash: "22ee2437"
+  status: not-testable
+  why: "no scripted strike that can hit Nephandus is unpreventable"
+- ruling_of: 101272  # Nephandus: Additional damage provided by Aim cards are not reduced separately. [LSJ 20091123-2]
+  ref: "LSJ 20091123-2"
+  hash: "cb5ded74"
+  status: not-testable
+  why: "no Aim card is scripted"
+- ruling_of: 101272  # Nephandus: Damage done by a weapon is reduced if it is wielded by the opposing minion. [LSJ 20091123
+  ref: "LSJ 20091123-2"
+  hash: "ae305e67"
+  status: tested
+  scenarios: [DeckRulingsTest.nephandusAgainstAWeapon]
+- ruling_of: 100519  # Delaying Tactics: May be played before, during, or after votes and ballots have been cast. [LSJ 1998
+  ref: "LSJ 19980130"
+  hash: "97a09b98"
+  status: tested
+  scenarios: [DeckRulingsTest.delayingTactics]
+- ruling_of: 100519  # Delaying Tactics: The acting minion is still considered to have taken a political action, so cannot 
+  ref: "RTR 19970630"
+  hash: "6df83ce1"
+  status: tested
+  scenarios: [DeckRulingsTest.delayingTactics]
+- ruling_of: 100519  # Delaying Tactics: If played on a referendum called by a {100334|Charming Lobby}, the political actio
+  ref: "ANK 20201029-2"
+  hash: "620f165f"
+  status: not-testable
+  why: "needs Charming Lobby"
+  needs: [100334]
+- ruling_of: 100519  # Delaying Tactics: Will only retrieve a political action card played from the hand (eg. it does not r
+  ref: "LSJ 20041130"
+  hash: "f2d34b78"
+  status: not-testable
+  why: "needs Rumors of Gehenna, Bujo"
+  needs: [101663, 100265]
+- ruling_of: 100519  # Delaying Tactics: It retrieves the political action card before it is burned (eg. if it was played f
+  ref: "LSJ 20050324"
+  hash: "5bdd0c70"
+  status: not-testable
+  why: "needs The Erciyes Fragments"
+  needs: [100656]
+- ruling_of: 100519  # Delaying Tactics: The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have 
+  ref: "LSJ 20010209"
+  hash: "f5909632"
+  status: not-testable
+  why: "needs Scorn of Adonis, Bribes"
+  needs: [101692, 100251]
+- ruling_of: 100519  # Delaying Tactics: If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}),
+  ref: "LSJ 20020201"
+  hash: "84965e5b"
+  status: not-testable
+  why: "needs Anarch Revolt"
+  needs: [100055]
+- ruling_of: 100217  # Blood Weakens: You do not replace cards that require a discipline during any action. [ANK 20201015]
+  ref: "ANK 20201015"
+  hash: "28173151"
+  status: tested
+  scenarios: [DeckRulingsTest.bloodWeakensOnAnActionCard]
+- ruling_of: 100695  # Fall of the Camarilla: Cards that change a vampire's sect to Camarilla can still be played, but he b
+  ref: "LSJ 20040519"
+  hash: "33398bd4"
+  status: not-testable
+  why: "no scripted card sets a vampire's sect to Camarilla"
+- ruling_of: 100695  # Fall of the Camarilla: Is a temporary effect that overrides the underlying sect. The most recent ove
+  ref: "LSJ 20080510"
+  hash: "07d1d113"
+  status: tested
+  scenarios: [DeckRulingsTest.fallOfTheCamarillaOverride]
+- ruling_of: 100695  # Fall of the Camarilla: Vampires with a Camarilla title lose the benefit from it until they becomre C
+  ref: "LSJ 20060904"
+  hash: "233ce8fe"
+  status: tested
+  scenarios: [DeckRulingsTest.fallTakesTheTitleVotes]
+  note: "the immediate yield of a contested or new title under the Fall is not run"
+- ruling_of: 100695  # Fall of the Camarilla: An "impersonator" (eg. {201456|Vlad Tepes}) can still play cards requiring Ca
+  ref: "LSJ 20050124"
+  hash: "b91b3ee7"
+  status: not-testable
+  why: "needs Vlad Tepes"
+  needs: [201456]
+- ruling_of: 101697  # Scourge of the Enochians: If the option to burn a vampire is used, the card goes to the predator imm
+  ref: "ANK 20200508-1"
+  hash: "4ad833d9"
+  status: tested
+  scenarios: [DeckRulingsTest.scourgeOfTheEnochians]
+  note: "the order against a mandatory effect needs Dragonbound (100581)"
+- ruling_of: 101974  # Thirst: The hunt need not be successful for a vampire to avoid the effect. [LSJ 20050727]
+  ref: "LSJ 20050727"
+  hash: "f6820bbc"
+  status: tested
+  scenarios: [DeckRulingsTest.thirstBlockedHunt]
+- ruling_of: 102194  # Wormwood: Ceils the vampire's capacity, including effects that have changed it, to X. {101331|Orun} 
+  ref: "LSJ 20051205"
+  hash: "7e615897"
+  status: not-testable
+  why: "needs Orun"
+  needs: [101331]
+- ruling_of: 102194  # Wormwood: When a vampire is influenced, the excess blood drains off before entering contest (if any)
+  ref: "LSJ 20100902"
+  hash: "ff4b119e"
+  status: tested
+  scenarios: [DeckRulingsTest.wormwoodDrainsBeforeEnteringPlay]

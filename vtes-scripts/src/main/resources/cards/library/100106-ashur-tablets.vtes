@@ -13,9 +13,11 @@ Put this card in play. If you control three copies of this card, remove all copi
         gain_pool(you, 3)
       }
       let chosen = select(ash_heap(you), 13)
-      choose h: card in chosen where h.library_card
-      move_to_hand(h)
-      for each c: card in chosen where c != h and c.library_card { move_to_library(c) }
+      choose h: card in chosen where h.library_card {
+        reveal(h)
+        move_to_hand(h)
+        for each c: card in chosen where c != h and c.library_card { move_to_library(c) }
+      }
       shuffle(library(you))
     }
   }

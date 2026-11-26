@@ -278,8 +278,17 @@ final class Eval {
                     && firstSentence(g, iid).contains("mortal");
             case "of_kind" -> firstSentence(g, iid).contains(String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT));
             case "requires_sect" -> {
+                // the card's requirement names the sect, or a title of it: a baron is an Anarch title (Rulebook
+                // p. 40), so "requires a non-sterile baron" counts as requiring an Anarch (LSJ 20080603, ANK 20250320)
                 String s = String.valueOf(expr(g, args.getFirst(), env));
-                yield g.program(iid).traits().text().contains("Requires an " + s) || g.program(iid).traits().text().contains("Requires a " + s);
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("Requires (an? [^.]*)\\.")
+                        .matcher(g.program(iid).traits().text());
+                boolean found = false;
+                while (m.find()) {
+                    String req = m.group(1);
+                    found |= req.contains(s) || s.equals("Anarch") && req.matches(".*\\bbarons?\\b.*");
+                }
+                yield found;
             }
             case "must_hunt" -> g.isVampire(iid) && (c.counters == 0 || Statics.has(g, "must_hunt", iid) && c.huntedTurn != g.turnNumber);
             case "played_by" -> {
@@ -303,8 +312,10 @@ final class Eval {
                 yield !p.modes().isEmpty() && CardPlays.meetsRequirements(g, g.controller(iid), p, p.modes().getFirst(), iid);
             }
             case "diablerized_since_turn_of" -> {
-                int last = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).lastTurn;
-                yield c.diablerieTurn >= 0 && c.diablerieTurn >= last;
+                // "since your last turn": from the end of their previous turn to now, the current turn included
+                // (LSJ 20020429)
+                int previous = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
+                yield c.diablerieTurn >= 0 && c.diablerieTurn > previous;
             }
             default -> throw new Unsupported("card." + name);
         };
@@ -365,6 +376,7 @@ final class Eval {
             case "undirected" -> !a.directed();
             case "blocked" -> a.blocked;
             case "bleed_successful" -> a.bleedSuccessful;
+            case "hunt_successful" -> a.huntSuccessful;
             case "successful" -> a.resolved && !a.blocked && !a.ended;
             case "ended" -> a.ended;
             case "fizzled" -> a.fizzled;

@@ -59,6 +59,7 @@ final class TurnTask extends Task {
         g.uses.removeIf(k -> k.startsWith("turn:" + g.turnNumber + ":"));
         g.turnNumber++;
         g.lasting.removeIf(l -> !l.alive(g));
+        g.player(nextSeat).previousTurn = g.player(nextSeat).lastTurn;
         g.player(nextSeat).lastTurn = g.turnNumber;
         g.log("turn " + g.turnNumber + ": " + g.seatName(nextSeat));
         next = Phase.UNLOCK;

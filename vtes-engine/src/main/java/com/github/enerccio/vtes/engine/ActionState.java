@@ -18,6 +18,8 @@ public final class ActionState {
     boolean blocked;
     boolean resolved;
     boolean bleedSuccessful;
+    /** A hunt that gained the hunter blood (LSJ 20050720-2). */
+    boolean huntSuccessful;
     /** Set by a target change; the action goes back to state A with the block passes cleared (Rulebook p. 26). */
     boolean retargeted;
     /** An effect ended the action (Change of Target, Mirror Walk): no resolution, no block consequences (p. 26). */
@@ -58,6 +60,7 @@ public final class ActionState {
         a.blocked = blocked;
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;
+        a.huntSuccessful = huntSuccessful;
         a.retargeted = retargeted;
         a.ended = ended;
         a.fizzled = fizzled;

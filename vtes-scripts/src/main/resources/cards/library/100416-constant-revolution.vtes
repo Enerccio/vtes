@@ -15,8 +15,9 @@ Put this card in play with 1 counter. During your unlock phase, add 1 counter to
   }
   on unlock_phase(you) { add_counters(self, 1) }
   // "X pool and/or cards at random": how many of each is that Methuselah's choice
+  ruling "LSJ 20090618": "the cards all at once, no more than the hand holds: the rest is pool"
   on unlock_phase(any: true) if turn_player != you {
-    choose n: int where n >= 0 and n <= self.counters by turn_player
+    choose n: int where n >= 0 and n <= self.counters and n >= self.counters - count(hand(turn_player)) by turn_player
     together {
       burn_pool(turn_player, n)
       burn_random(hand(turn_player), self.counters - n)

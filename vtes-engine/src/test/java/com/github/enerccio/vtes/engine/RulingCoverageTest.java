@@ -28,7 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Every official ruling on the Milestone 1 cards (the two V5 precons) and the Milestone 4 deck has an annotation in {@code rulings-coverage.yaml}
+ * Every official ruling on the Milestone 1 cards (the two V5 precons) and the Milestone 2, 3 and 4 decks has an annotation
+ * in {@code rulings-coverage.yaml}
  * (docs/design.md, Rulings storage): tested by named scenarios, an engine convention, not testable (with why, and the
  * cards it needs), or still to do. An annotation is linked to its ruling by the card or group and a hash of the ruling's
  * text, so a changed upstream ruling shows up as stale.
@@ -37,7 +38,7 @@ class RulingCoverageTest {
 
     static final List<String> DECKS = List.of("v5-toreador.txt", "v5-tremere.txt");
     /** Decks of later milestones whose rulings are annotated too (VDB lists, read against the scripts). */
-    static final List<String> VDB_DECKS = List.of(DeckTest.ARIKA);
+    static final List<String> VDB_DECKS = List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA);
     static final Set<String> STATUSES = Set.of("tested", "convention", "not-testable", "todo");
     static final Pattern SCRIPT_ID = Pattern.compile("(?:library|crypt)/(\\d+)-");
 

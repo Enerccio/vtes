@@ -64,7 +64,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 mvn install                                   # everything, with tests
 mvn test -pl vtes-dsl -am                     # the language
 mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
-mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, TorporTest, RulingsTest, NastyInteractionsTest, ReplacementTest, NewDecksTest, KernelPiecesTest, ArikaTurboTest), full games, and RulingCoverageTest (every ruling of Milestone 1 and the Milestone 4 deck annotated in rulings-coverage.yaml)
+mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, TorporTest, RulingsTest, NastyInteractionsTest, ReplacementTest, NewDecksTest, KernelPiecesTest, ArikaTurboTest, DeckRulingsTest), full games, and RulingCoverageTest (every ruling of Milestone 1 and the Milestone 2, 3 and 4 decks annotated in rulings-coverage.yaml)
 mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays full precon games (RuleBots, and SearchBot against RuleBot)
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080 (after mvn install); data in ~/.vtes,

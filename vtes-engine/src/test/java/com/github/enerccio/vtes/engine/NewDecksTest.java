@@ -79,7 +79,7 @@ class NewDecksTest {
         Scenario s = Scenario.table("Anna", "Bob");
         int bleeder = s.ready("Bob", "Test Bleeder", 3); // bleed 1 + 3
         s.hand("Anna", "Archon Investigation");
-        s.turn("Bob", Phase.MINION).run("Bob: Test Bleeder bleeds Anna", "Anna: play Archon Investigation");
+        s.turn("Bob", Phase.MINION).run("Bob: Test Bleeder bleeds Anna", "Anna: play Archon Investigation", "Anna: Test Bleeder");
         assertEquals(Zone.ASH_HEAP, s.c(bleeder).zone());
         assertEquals(27, s.pool("Anna"), "the bleed is not made; its cost of 3 is paid");
         PlayerState anna = s.g.player(s.seat("Anna"));

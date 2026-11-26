@@ -9,8 +9,9 @@ Burn the acting minion. (The action is not successful.)"""
   when blocks_declined if action.kind == bleed and action.target == you and action.bleed_amount >= 4
   ruling "LSJ 19980105": "before resolution, before cards played as the bleed would be successful (Spying Mission)"
   ruling "LSJ 20010817": "it targets the bleeding vampire (Secure Haven makes it cost 1 more)"
+  target v: minion where v == action.acting
   effect {
-    burn(action.acting)
+    burn(v)
     end_action(successful: false)
   }
 }
