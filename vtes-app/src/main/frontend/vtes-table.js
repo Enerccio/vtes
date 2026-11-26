@@ -1,10 +1,12 @@
 // <vtes-table>: the table of a VTES game drawn on a canvas. Each card is drawn with its image (card-image/<id>.jpg,
 // served to logged-in users only) once it has loaded, or as a coloured card with its name when there is none; hovering a
 // card shows its image large. The server sets `state` to a JSON snapshot
-// (vtes-app TableSnapshot.toJson); the element redraws on every change and on resize. Two seats: seat 1 at the top,
-// seat 0 at the bottom, each with its ready region nearest the middle, then torpor, cards in play, the uncontrolled
-// region and the hand in one row, then a line with the Methuselah. Locked cards are turned sideways, and cards on a minion are
-// tucked under it with their titles showing, as at a table; life counters (allies, retainers) are green.
+// (vtes-app TableSnapshot.toJson); the element redraws on every change and on resize. The seats sit around the table as
+// at a real one: a regular polygon (two face each other, three a triangle, four a square...), each seat turned to face its
+// Methuselah, and `viewSeat` is the one at the bottom, read straight. Each seat has its ready region nearest the middle,
+// then torpor, cards in play, the uncontrolled region and the hand in one row, then a line with the Methuselah. Locked
+// cards are turned sideways, and cards on a minion are tucked under it with their titles showing, as at a table; life
+// counters (allies, retainers) are green.
 
 const KIND = {
   vampire: '#6b1d24', imbued: '#6b4a1d', ally: '#25502f', retainer: '#2f4f4f', equipment: '#34455e',
@@ -23,11 +25,21 @@ class VtesTable extends HTMLElement {
     this.canvas = root.querySelector('canvas');
     this.preview = root.querySelector('img');
     this._state = null;
+    this._view = 0;
+    this._flip = false;
+    this.dpr = 1;
     this.hits = [];
     this.images = new Map();
     this.pending = false;
     this.resizer = new ResizeObserver(() => this.draw());
-    this.canvas.addEventListener('mousemove', e => this.hover(e));
+    this.cam = { x: 0, y: 0, k: 1 }; // the viewport: the table is drawn scaled by k and moved by (x, y)
+    this.drag = null;
+    this.canvas.style.cursor = 'grab';
+    this.canvas.addEventListener('mousemove', e => this.move(e));
+    this.canvas.addEventListener('mousedown', e => this.press(e));
+    window.addEventListener('mouseup', () => this.release());
+    this.canvas.addEventListener('wheel', e => this.wheel(e), { passive: false });
+    this.canvas.addEventListener('dblclick', () => { this.cam = { x: 0, y: 0, k: 1 }; this.draw(); });
     this.canvas.addEventListener('mouseleave', () => { this.preview.style.display = 'none'; });
   }
 
@@ -38,6 +50,17 @@ class VtesTable extends HTMLElement {
     this._state = json ? JSON.parse(json) : null;
     this.draw();
   }
+  set viewSeat(v) {
+    this._view = Number.isInteger(v) ? v : 0;
+    this.draw();
+  }
+  // `flip`: every seat keeps its place around the table but is drawn upright, facing the viewer
+  set flip(v) {
+    this._flip = !!v;
+    this.draw();
+  }
+  get flip() { return this._flip; }
+  get viewSeat() { return this._view; }
   get state() { return this._state ? JSON.stringify(this._state) : null; }
 
   // the card's image: null until it has loaded (then the table is drawn again), false when there is none
@@ -59,12 +82,48 @@ class VtesTable extends HTMLElement {
     requestAnimationFrame(() => { this.pending = false; this.draw(); });
   }
 
+  press(ev) {
+    if (ev.button !== 0) return;
+    this.drag = { x: ev.clientX, y: ev.clientY, moved: false };
+    this.canvas.style.cursor = 'grabbing';
+    this.preview.style.display = 'none';
+  }
+
+  release() {
+    this.drag = null;
+    this.canvas.style.cursor = 'grab';
+  }
+
+  move(ev) {
+    if (!this.drag) { this.hover(ev); return; }
+    this.cam.x += ev.clientX - this.drag.x;
+    this.cam.y += ev.clientY - this.drag.y;
+    this.drag.x = ev.clientX;
+    this.drag.y = ev.clientY;
+    this.redraw();
+  }
+
+  // zoom around the pointer, so the point under it stays put
+  wheel(ev) {
+    ev.preventDefault();
+    const r = this.canvas.getBoundingClientRect();
+    const x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const k = Math.min(8, Math.max(0.2, this.cam.k * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0015))));
+    const f = k / this.cam.k;
+    this.cam.x = x - (x - this.cam.x) * f;
+    this.cam.y = y - (y - this.cam.y) * f;
+    this.cam.k = k;
+    this.preview.style.display = 'none';
+    this.redraw();
+  }
+
   hover(ev) {
     const r = this.canvas.getBoundingClientRect();
     const x = ev.clientX - r.left, y = ev.clientY - r.top;
     let hit = null;
     for (const c of this.hits) {
-      if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) hit = c; // the last drawn is on top
+      const p = c.inv.transformPoint(new DOMPoint(x * this.dpr, y * this.dpr)); // into the card's own frame
+      if (p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h) hit = c; // the last drawn is on top
     }
     const img = hit ? this.image(hit.id) : null;
     if (!img) { this.preview.style.display = 'none'; return; }
@@ -86,6 +145,7 @@ class VtesTable extends HTMLElement {
     const w = this.clientWidth, h = this.clientHeight;
     if (!w || !h) return;
     const dpr = window.devicePixelRatio || 1;
+    this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     const g = this.canvas.getContext('2d');
@@ -94,34 +154,102 @@ class VtesTable extends HTMLElement {
     g.fillRect(0, 0, w, h);
     const s = this._state;
     if (!s) {
-      text(g, 'Choose two decks and a seed, then press Play.', w / 2, h / 2, 16, '#cfd8cf', 'center');
+      text(g, 'Choose the decks and a seed, then press Play.', w / 2, h / 2, 16, '#cfd8cf', 'center');
       return;
     }
-    const band = 44;
-    const half = (h - band) / 2;
+    g.save();
+    g.translate(this.cam.x, this.cam.y);
+    g.scale(this.cam.k, this.cam.k);
     const seats = s.seats;
-    if (seats[1]) this.drawSeat(g, s, seats[1], 0, half, w, true);
-    if (seats[0]) this.drawSeat(g, s, seats[0], half + band, half, w, false);
-    // the middle band: turn, phase, the action running
-    g.fillStyle = 'rgba(0,0,0,0.35)';
-    g.fillRect(0, half, w, band);
+    const n = seats.length;
+    const view = Math.min(Math.max(0, this._view), n - 1);
+    const cx = w / 2, cy = h / 2;
+    const band = 44;
+    // the size of one seat, and how far its outer edge is from the middle
+    let sw, sh, out;
+    if (n <= 2) {
+      sw = w; sh = (h - band) / 2; out = h / 2;
+    } else {
+      out = Math.min(w, h) / 2 - 2;
+      sh = out * (n === 3 ? 0.46 : n === 4 ? 0.4 : 0.34);
+      sw = Math.min(1.7 * out, 1.92 * out * Math.tan(Math.PI / n));
+      if (n === 4) sw = Math.min(sw, 2 * (out - sh));
+      sw = Math.min(sw, w - 4);
+    }
+    for (let r = 0; r < n; r++) {
+      const p = seats[(view + r) % n];
+      const ang = 2 * Math.PI * r / n; // r = 0 is at the bottom, then clockwise, as the seats are numbered
+      g.save();
+      if (this._flip && n > 2) {
+        // upright, centred where the turned seat would be, narrower at the sides so the seats don't overlap
+        const side = Math.abs(Math.sin(ang)) > 0.3;
+        const fw = side ? Math.min(sw, w / 2 - 4) : sw;
+        const d = out - sh / 2;
+        const px = Math.min(Math.max(cx - d * Math.sin(ang), fw / 2 + 2), w - fw / 2 - 2);
+        g.translate(px - fw / 2, cy + d * Math.cos(ang) - sh / 2);
+        this.drawSeat(g, s, p, 0, sh, fw, false);
+      } else {
+        g.translate(cx, cy);
+        g.rotate(ang);
+        g.translate(-sw / 2, out - sh);
+        this.drawSeat(g, s, p, 0, sh, sw, false);
+      }
+      g.restore();
+    }
+    // the middle: turn, phase, the action running
     const turnName = seats[s.turnPlayer] ? seats[s.turnPlayer].name : '?';
     let line = `Turn ${s.turn} · ${turnName} · ${s.phase} phase`;
     if (s.over) line += ' · game over';
-    text(g, line, 12, half + band / 2, 15, '#f2e6c9', 'left', 'bold');
-    if (s.action) text(g, s.action, w - 12, half + band / 2, 14, '#ffd27a', 'right');
+    if (n <= 2) {
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      g.fillRect(0, cy - band / 2, w, band);
+      text(g, line, 12, cy, 15, '#f2e6c9', 'left', 'bold');
+      if (s.action) text(g, s.action, w - 12, cy, 14, '#ffd27a', 'right');
+    } else {
+      const inner = Math.max(80, 2 * (out - sh) - 16);
+      const rows = [[line, 13, '#f2e6c9', 'bold']];
+      if (s.action) rows.push([s.action, 12, '#ffd27a', 'normal']);
+      const lh = 18, bh = rows.length * lh + 10;
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      roundRect(g, cx - inner / 2, cy - bh / 2, inner, bh, 6);
+      g.fill();
+      rows.forEach(([t, size, color, weight], i) => {
+        g.save();
+        g.beginPath();
+        g.rect(cx - inner / 2, cy - bh / 2, inner, bh);
+        g.clip();
+        text(g, t, cx, cy - bh / 2 + 5 + lh * (i + 0.5), size, color, 'center', weight);
+        g.restore();
+      });
+    }
+    g.restore();
   }
 
-  // one Methuselah's half, in three rows: the ready region; torpor, cards in play, the uncontrolled region and the hand
-  // side by side; a line with the Methuselah. `top` mirrors the order, so the ready regions face each other.
+  // one Methuselah's half, top to bottom: the cards in play (masters, locations...); the minions (ready region); the
+  // uncontrolled region and torpor; the hand, narrow and overlapped; a line with the Methuselah.
+  // The seat is laid out at a fixed height (VH) and scaled to the space it has, so the rows keep their proportions
+  // however short or wide the space is, and the cards get the room a row of that height gives them.
   drawSeat(g, s, p, y0, hh, w, top) {
+    const VH = 520;
+    const f = hh / VH;
+    g.save();
+    g.translate(0, y0);
+    g.scale(f, f);
+    this.layoutSeat(g, s, p, VH, w / f);
+    g.restore();
+  }
+
+  layoutSeat(g, s, p, hh, w) {
+    const y0 = 0;
     const pad = 8;
     const infoH = 22;
-    const readyH = (hh - infoH) * 0.55;
-    const restH = hh - infoH - readyH;
-    const readyY = top ? y0 + infoH + restH : y0;
-    const restY = top ? y0 + infoH : y0 + readyH;
-    const infoY = top ? y0 : y0 + hh - infoH;
+    const avail = hh - infoH;
+    const shares = [0.2, 0.36, 0.2, 0.24];
+    const ys = [];
+    let yy = y0;
+    for (const sh of shares) { ys.push(yy); yy += avail * sh; }
+    const hs = shares.map(sh => avail * sh);
+    const infoY = y0 + hh - infoH;
 
     if (s.turnPlayer === p.seat && !s.over) {
       g.strokeStyle = 'rgba(255,210,122,0.55)';
@@ -133,25 +261,18 @@ class VtesTable extends HTMLElement {
       g.fillRect(0, y0, w, hh);
     }
 
-    // ready region
-    label(g, 'Ready', pad, readyY + 2);
-    this.cards(g, p.ready, pad, readyY + 16, w - 2 * pad, readyH - 20);
-
-    // torpor, in play, uncontrolled, hand: boxes in one row, separated by a faint line
-    const boxes = [['Torpor', p.torpor, 0.18], ['In play', p.inPlay, 0.24],
-      ['Uncontrolled', p.uncontrolled, 0.24], ['Hand', p.hand, 0.34]];
-    let bx = pad;
     const bw = w - 2 * pad;
-    for (const [name, list, share] of boxes) {
-      const width = bw * share;
-      if (bx > pad) {
-        g.fillStyle = 'rgba(255,255,255,0.08)';
-        g.fillRect(bx - 4, restY + 4, 1, restH - 8);
-      }
-      label(g, name + (list.length ? ` (${list.length})` : ''), bx, restY + 2);
-      this.cards(g, list, bx, restY + 16, width - 8, restH - 20);
-      bx += width;
-    }
+    const row = (i, name, list, x, width) => {
+      label(g, name + (list.length ? ` (${list.length})` : ''), x, ys[i] + 2);
+      this.cards(g, list, x, ys[i] + 16, width - 8, hs[i] - 20);
+    };
+    row(0, 'In play', p.inPlay, pad, bw);
+    row(1, 'Ready', p.ready, pad, bw);
+    row(2, 'Uncontrolled', p.uncontrolled, pad, bw * 0.6);
+    row(2, 'Torpor', p.torpor, pad + bw * 0.6, bw * 0.4);
+    g.fillStyle = 'rgba(255,255,255,0.08)';
+    g.fillRect(pad + bw * 0.6 - 4, ys[2] + 4, 1, hs[2] - 8);
+    row(3, 'Hand', p.hand, pad, bw * 0.5);
 
     // the Methuselah
     g.fillStyle = 'rgba(0,0,0,0.3)';
@@ -204,7 +325,7 @@ class VtesTable extends HTMLElement {
   // or life (green) on an ally, retainer or imbued; a card tucked under another (`band`: the strip of it that shows)
   // gets a counter small enough to stay in that strip.
   face(g, c, x, y, w, h, sideways, band) {
-    this.hits.push({ x, y, w, h, id: c.id });
+    this.hits.push({ x, y, w, h, id: c.id, inv: g.getTransform().inverse() });
     const img = this.image(c.id);
     const r = Math.min(8, Math.min(w, h) / 8);
     g.save();

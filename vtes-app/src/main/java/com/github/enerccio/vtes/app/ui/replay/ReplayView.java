@@ -11,6 +11,7 @@ import com.vaadin.flow.component.Shortcuts;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -31,7 +32,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Watch a bot game: choose a deck and a bot for each of the two seats, type a seed, press Play. The game is played to
+ * Watch a bot game: choose the number of seats (2 to 5) and a deck and a bot for each, type a seed, press Play. The game is played to
  * the end at once ({@link ReplayService}); then the buttons (or the arrow keys) step through it, the table drawn on a
  * canvas and the log beside it, lines of the current step marked and later lines hidden.
  */
@@ -43,10 +44,16 @@ public class ReplayView extends VerticalLayout {
     @Autowired
     private ReplayService replays;
 
-    private final Select<DeckOption> deck0 = deckSelect("Seat 1 (goes first)");
-    private final Select<DeckOption> deck1 = deckSelect("Seat 2");
-    private final Select<Bot> bot0 = botSelect();
-    private final Select<Bot> bot1 = botSelect();
+    static final int MAX_SEATS = 5;
+
+    private final Select<Integer> players = new Select<>();
+    /** One deck and one bot per possible seat; the first {@code players} are shown. */
+    private final List<Select<DeckOption>> decks = new ArrayList<>();
+    private final List<Select<Bot>> bots = new ArrayList<>();
+    private final Select<Integer> camera = new Select<>();
+    private final Checkbox follow = new Checkbox("Follow turn", true);
+    private final Checkbox flip = new Checkbox("Flip cards", false);
+    private final HorizontalLayout seatRow = new HorizontalLayout();
     private final TextField seed = new TextField("Seed");
     private final Span result = new Span();
 
@@ -73,14 +80,22 @@ public class ReplayView extends VerticalLayout {
         setPadding(true);
         setSpacing(true);
 
-        List<DeckOption> decks = replays.library().decks();
-        deck0.setItems(decks);
-        deck1.setItems(decks);
-        List<DeckOption> playable = decks.stream().filter(DeckOption::playable).toList();
-        if (!playable.isEmpty()) {
-            deck0.setValue(playable.getFirst());
-            deck1.setValue(playable.size() > 1 ? playable.get(1) : playable.getFirst());
+        List<DeckOption> options = replays.library().decks();
+        List<DeckOption> playable = options.stream().filter(DeckOption::playable).toList();
+        for (int i = 0; i < MAX_SEATS; i++) {
+            Select<DeckOption> d = deckSelect(i == 0 ? "Seat 1 (goes first)" : "Seat " + (i + 1));
+            d.setItems(options);
+            if (!playable.isEmpty()) {
+                d.setValue(playable.get(i % playable.size()));
+            }
+            decks.add(d);
+            bots.add(botSelect());
         }
+        players.setLabel("Players");
+        players.setItems(2, 3, 4, 5);
+        players.setValue(2);
+        players.setWidth("6em");
+        players.addValueChangeListener(e -> showSeats());
         seed.setValue("1");
         seed.setPattern("-?\\d{1,18}");
         seed.setWidth("9em");
@@ -90,9 +105,26 @@ public class ReplayView extends VerticalLayout {
         Button start = new Button("Play", VaadinIcon.PLAY_CIRCLE.create(), e -> start());
         start.addThemeVariants(ButtonVariant.PRIMARY);
 
-        HorizontalLayout setup = new HorizontalLayout(deck0, bot0, new Span("vs"), deck1, bot1, seed, random, start);
-        setup.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
-        setup.setWrap(true);
+        seatRow.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        seatRow.setWrap(true);
+        seatRow.setWidthFull();
+        showSeats();
+        camera.setLabel("Camera");
+        camera.setWidth("14em");
+        camera.setEnabled(false);
+        camera.addValueChangeListener(e -> {
+            if (e.getValue() != null) {
+                table.viewSeat(e.getValue());
+            }
+        });
+        follow.setTooltipText("Turn the table so the Methuselah whose turn it is faces you");
+        HorizontalLayout options2 = new HorizontalLayout(players, seed, random, start, camera, follow, flip);
+        flip.setTooltipText("Draw every seat upright, facing you, keeping its place around the table");
+        flip.addValueChangeListener(e -> table.flip(e.getValue()));
+        options2.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        VerticalLayout setup = new VerticalLayout(options2, seatRow);
+        setup.setPadding(false);
+        setup.setSpacing(false);
         setup.setWidthFull();
 
         table.setSizeFull();
@@ -123,6 +155,14 @@ public class ReplayView extends VerticalLayout {
         update();
     }
 
+    /** The deck and bot selects of the chosen number of seats, in seat order. */
+    private void showSeats() {
+        seatRow.removeAll();
+        for (int i = 0; i < players.getValue(); i++) {
+            seatRow.add(decks.get(i), bots.get(i));
+        }
+    }
+
     private static Select<DeckOption> deckSelect(String label) {
         Select<DeckOption> s = new Select<>();
         s.setLabel(label);
@@ -150,18 +190,28 @@ public class ReplayView extends VerticalLayout {
             error("The seed must be a whole number.");
             return;
         }
-        if (deck0.getValue() == null || deck1.getValue() == null) {
-            error("Choose a deck for both seats.");
-            return;
+        int n = players.getValue();
+        List<com.github.enerccio.vtes.engine.Deck> chosen = new ArrayList<>();
+        List<Bot> chosenBots = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            if (decks.get(i).getValue() == null) {
+                error("Choose a deck for every seat.");
+                return;
+            }
+            chosen.add(decks.get(i).getValue().deck());
+            chosenBots.add(bots.get(i).getValue());
         }
         stopAutoplay();
         try {
-            replay = replays.play(List.of(deck0.getValue().deck(), deck1.getValue().deck()),
-                    List.of(bot0.getValue(), bot1.getValue()), s);
+            replay = replays.play(chosen, chosenBots, s);
         } catch (RuntimeException e) {
             error("The game failed: " + e.getMessage());
             return;
         }
+        camera.setItems(java.util.stream.IntStream.range(0, n).boxed().toList());
+        camera.setItemLabelGenerator(i -> "Seat " + (i + 1) + ": " + replay.deckNames().get(i));
+        camera.setValue(0);
+        camera.setEnabled(true);
         logPanel.removeAll();
         lines.clear();
         for (String line : replay.log()) {
@@ -196,6 +246,9 @@ public class ReplayView extends VerticalLayout {
         step = to;
         Replay.Step s = replay.steps().get(step);
         showLog(s.logFrom(), s.logTo());
+        if (follow.getValue()) {
+            camera.setValue(s.table().turnPlayer());
+        }
         table.show(s.table());
         if (step == n - 1) {
             stopAutoplay();
@@ -273,6 +326,8 @@ public class ReplayView extends VerticalLayout {
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
+        table.flip(flip.getValue());
+        table.viewSeat(camera.getValue() == null ? 0 : camera.getValue());
         table.show(replay == null ? null : replay.steps().get(step).table());
     }
 }
