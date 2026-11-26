@@ -1,0 +1,82 @@
+package com.github.enerccio.vtes.app.ui.home;
+
+import com.github.enerccio.marginalia.domain.security.AdminGuard;
+import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
+import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.ui.main.PlayPage;
+import com.github.enerccio.vtes.dsl.ir.Ir;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.orderedlayout.FlexLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.RouterLink;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.List;
+
+/**
+ * The home page: what the app can do now (a summary of the scripted cards and the decks, the way to /play), and for
+ * administrators the administration ({@link AdminPanel}).
+ */
+@Configurable(preConstruction = true)
+public class HomeView extends VerticalLayout {
+
+    private static final Logger log = LoggerFactory.getLogger(HomeView.class);
+
+    @Autowired
+    private ReplayService replays;
+
+    @Autowired
+    private AdminGuard adminGuard;
+
+    public HomeView() {
+        setWidthFull();
+        setMaxWidth("1100px");
+        getStyle().set("margin", "0 auto");
+        addClassName("vtes-home");
+
+        List<Ir.CardProgram> cards = replays.library().registry().cards();
+        long crypt = cards.stream().filter(c -> c.traits().crypt()).count();
+        List<DeckOption> decks = replays.library().decks();
+        long playable = decks.stream().filter(DeckOption::playable).count();
+
+        FlexLayout tiles = new FlexLayout(
+                tile("Play", "Watch two bots play a game with the decks you choose, step by step on the table.",
+                        new RouterLink("Open the table", PlayPage.class)),
+                tile("Cards", cards.size() + " cards scripted: " + crypt + " crypt, " + (cards.size() - crypt)
+                        + " library. Only decks made of scripted cards can be played.", null),
+                tile("Decks", playable + " of " + decks.size() + " deck lists playable (" + replays.library().decksSource()
+                        + ").", null));
+        tiles.setFlexWrap(FlexLayout.FlexWrap.WRAP);
+        tiles.addClassName("vtes-tiles");
+        tiles.setWidthFull();
+
+        add(new H2("Vampire: The Eternal Struggle"), tiles);
+        if (isAdmin()) {
+            add(new AdminPanel(cards.stream().map(Ir.CardProgram::id).toList()));
+        }
+    }
+
+    private boolean isAdmin() {
+        try {
+            return adminGuard.isAdmin();
+        } catch (Exception e) {
+            log.warn("Could not check whether the user is an administrator", e);
+            return false;
+        }
+    }
+
+    private static Div tile(String title, String text, RouterLink link) {
+        Div d = new Div(new H3(title), new Paragraph(text));
+        if (link != null) {
+            d.add(link);
+        }
+        d.addClassName("vtes-tile");
+        return d;
+    }
+}

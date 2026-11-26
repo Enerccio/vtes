@@ -23,6 +23,9 @@
     <spring.version>7.0.8</spring.version>
     <aspectj.version>1.9.27</aspectj.version>
     <jetty.version>12.1.15</jetty.version>
+    <!-- the folders jetty:run gives the app (-Ddecks.dir=..., -Dimages.dir=... on the command line to change them) -->
+    <decks.dir>${project.basedir}/../data/decks</decks.dir>
+    <images.dir>${project.basedir}/../data/images</images.dir>
   </properties>
 
   <dependencyManagement>
@@ -70,7 +73,45 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- the deck lists of data/decks, bundled as classpath decks/ (CardLibrary) -->
+      <resource>
+        <directory>${project.basedir}/../data/decks</directory>
+        <targetPath>decks</targetPath>
+        <includes>
+          <include>*.txt</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
+      <!-- decks/index.txt: one path per line, so the files are read by name, never by scanning the classpath -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>decks-index</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <pathconvert property="index.lines" pathsep="${line.separator}">
+                  <sort>
+                    <fileset dir="${project.basedir}/../data/decks" includes="*.txt"/>
+                  </sort>
+                  <flattenmapper/>
+                </pathconvert>
+                <echo file="${project.build.outputDirectory}/decks/index.txt" message="${index.lines}${line.separator}"/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <!-- the UI classes are @Configurable (created with new, their fields autowired): compile-time weaving -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
@@ -145,8 +186,10 @@
             <contextPath>/</contextPath>
           </webApp>
           <systemProperties>
-            <!-- the repository root: the deck lists of data/decks -->
-            <vtes.root>${project.basedir}/..</vtes.root>
+            <!-- the repository's deck lists, read live instead of the bundled copy (CardLibrary) -->
+            <vtes.decks>${decks.dir}</vtes.decks>
+            <!-- the repository's card images (scripts/fetch_images.sh), shared with the app -->
+            <vtes.images>${images.dir}</vtes.images>
           </systemProperties>
         </configuration>
         <dependencies>

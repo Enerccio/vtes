@@ -18,10 +18,15 @@ public record Deck(String name, List<Integer> crypt, List<Integer> library) {
      * then {@code [library]}); named after the file.
      */
     public static Deck read(Path file) throws IOException {
+        return parse(file.getFileName().toString(), Files.readAllLines(file));
+    }
+
+    /** The same format from lines read elsewhere (a deck bundled as a resource). */
+    public static Deck parse(String name, List<String> lines) {
         List<Integer> crypt = new ArrayList<>();
         List<Integer> library = new ArrayList<>();
         List<Integer> into = crypt;
-        for (String line : Files.readAllLines(file)) {
+        for (String line : lines) {
             if (line.startsWith("[library]")) {
                 into = library;
             }
@@ -32,6 +37,6 @@ public record Deck(String name, List<Integer> crypt, List<Integer> library) {
                 }
             }
         }
-        return new Deck(file.getFileName().toString(), crypt, library);
+        return new Deck(name, crypt, library);
     }
 }

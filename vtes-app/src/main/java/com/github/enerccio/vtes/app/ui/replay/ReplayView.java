@@ -68,7 +68,7 @@ public class ReplayView extends VerticalLayout {
     private int currentFrom;
     private Registration poll;
 
-    public ReplayView(Runnable logout) {
+    public ReplayView() {
         setSizeFull();
         setPadding(true);
         setSpacing(true);
@@ -89,16 +89,11 @@ public class ReplayView extends VerticalLayout {
         random.setTooltipText("A random seed");
         Button start = new Button("Play", VaadinIcon.PLAY_CIRCLE.create(), e -> start());
         start.addThemeVariants(ButtonVariant.PRIMARY);
-        Button exit = new Button("Log out", VaadinIcon.SIGN_OUT.create(), e -> logout.run());
-        exit.addThemeVariants(ButtonVariant.TERTIARY);
 
         HorizontalLayout setup = new HorizontalLayout(deck0, bot0, new Span("vs"), deck1, bot1, seed, random, start);
         setup.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         setup.setWrap(true);
-        HorizontalLayout header = new HorizontalLayout(setup, exit);
-        header.setWidthFull();
-        header.expand(setup);
-        header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        setup.setWidthFull();
 
         table.setSizeFull();
         logPanel.addClassName("replay-log");
@@ -119,7 +114,7 @@ public class ReplayView extends VerticalLayout {
         footer.expand(controls);
         footer.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
 
-        add(header, split, footer);
+        add(setup, split, footer);
         expand(split);
 
         Shortcuts.addShortcutListener(this, () -> go(step - 1), Key.ARROW_LEFT).listenOn(this);

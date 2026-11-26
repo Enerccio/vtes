@@ -15,6 +15,7 @@ import java.util.jar.JarOutputStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CardScriptSourcesTest {
@@ -25,6 +26,14 @@ class CardScriptSourcesTest {
         assertTrue(files.containsKey("library/101654-rotschreck.vtes"));
         assertTrue(files.containsKey("crypt/201540-catalina-vega.vtes"));
         assertTrue(files.keySet().stream().allMatch(f -> f.endsWith(".vtes")));
+    }
+
+    /** The build's cards/index.txt names every script: reading by the index gives what walking the folder gives. */
+    @Test
+    void theIndexNamesEveryScript() {
+        assertNotNull(CardScriptSources.class.getClassLoader().getResource(CardScriptSources.INDEX),
+                "the build writes " + CardScriptSources.INDEX);
+        assertEquals(CardScriptSources.walk(), CardScriptSources.load());
     }
 
     /** The engine gets the scripts from this module's jar. */

@@ -269,9 +269,14 @@
 
     <!-- ===== VTES ===== -->
 
-    <!-- the compiled card scripts and the deck lists of data/decks (vtes.root: the repository root) -->
+    <!-- the compiled card scripts and the deck lists: bundled, or the folder vtes.decks (-Dvtes.decks=...) when set -->
     <bean id="cardLibrary" class="com.github.enerccio.vtes.app.replay.CardLibrary">
-        <constructor-arg index="0" value="${vtes.root:..}" />
+        <constructor-arg index="0" value="${vtes.decks:}" />
+    </bean>
+    <!-- the card images: images in the data folder, or the folder vtes.images (-Dvtes.images=...) -->
+    <bean class="com.github.enerccio.vtes.app.images.CardImages" depends-on="configuration">
+        <constructor-arg index="0" value="${vtes.images:}" />
+        <constructor-arg index="1" ref="configuration" />
     </bean>
     <bean class="com.github.enerccio.vtes.app.replay.ReplayService">
         <constructor-arg index="0" ref="cardLibrary" />

@@ -26,6 +26,31 @@
 
   <build>
     <plugins>
+      <!-- cards/index.txt: one path per line, so the files are read by name, never by scanning the classpath -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>cards-index</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <pathconvert property="index.lines" pathsep="${line.separator}">
+                  <sort>
+                    <fileset dir="${project.basedir}/src/main/resources/cards" includes="**/*.vtes"/>
+                  </sort>
+                  <map from="${project.basedir}/src/main/resources/cards${file.separator}" to=""/>
+                </pathconvert>
+                <echo file="${project.build.outputDirectory}/cards/index.txt" message="${index.lines}${line.separator}"/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <!-- mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or deck files>" (run from the repository root) -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>

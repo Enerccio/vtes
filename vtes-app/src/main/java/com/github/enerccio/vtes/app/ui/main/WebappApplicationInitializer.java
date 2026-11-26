@@ -10,7 +10,10 @@ import org.springframework.web.context.ContextLoaderListener;
 import org.springframework.web.context.request.RequestContextListener;
 import org.springframework.web.context.support.XmlWebApplicationContext;
 
-/** Starts the Spring context of the app (META-INF/spring/application-config.xml), as Marginalia does. */
+/**
+ * Starts the Spring context of the app (META-INF/spring/application-config.xml), as Marginalia does, and the servlet
+ * of the card images beside Vaadin's.
+ */
 public class WebappApplicationInitializer implements WebApplicationInitializer {
 
     @Override
@@ -23,5 +26,6 @@ public class WebappApplicationInitializer implements WebApplicationInitializer {
         servletContext.addListener(new ContextLoaderListener(rootContext));
         servletContext.addListener(new RequestContextListener());
         servletContext.addListener(new SessionTrackingListener(rootContext));
+        servletContext.addServlet("CardImageServlet", new CardImageServlet()).addMapping(CardImageServlet.PATH);
     }
 }

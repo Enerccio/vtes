@@ -15,9 +15,9 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",
-        "export JAVA_HOME=$(/usr/libexec/java_home -v 25+) && cd vtes-app && mvn jetty:run -Dmarginalia.data=target/dev-data"
+        "export JAVA_HOME=$(/usr/libexec/java_home -v 25+) && cd vtes-app && mvn jetty:run -Dmarginalia.data=target/dev-data -Dimages.dir=target/dev-data/images -Djetty.http.port=8081"
       ],
-      "port": 8080
+      "port": 8081
     }
   ]
 }

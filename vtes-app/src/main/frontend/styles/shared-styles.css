@@ -29,3 +29,40 @@
     font-weight: bold;
     color: var(--lumo-primary-text-color);
 }
+
+/* The header of every page (ui.main.VtesPage) */
+.vtes-header {
+    padding: var(--lumo-space-xs) var(--lumo-space-m);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+    box-sizing: border-box;
+}
+
+.vtes-title {
+    font-weight: bold;
+    font-size: var(--lumo-font-size-l);
+    color: #c9302c;
+    margin-right: var(--lumo-space-m);
+}
+
+.vtes-nav a[highlight] {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+/* The home page (ui.home) */
+.vtes-tiles {
+    gap: var(--lumo-space-m);
+}
+
+.vtes-tile {
+    flex: 1 1 260px;
+    padding: var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-l);
+    background: var(--lumo-contrast-5pct);
+    box-sizing: border-box;
+}
+
+.vtes-tile h3 {
+    margin-top: 0;
+}

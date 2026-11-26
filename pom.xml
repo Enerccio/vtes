@@ -87,6 +87,12 @@
   <build>
     <pluginManagement>
       <plugins>
+        <!-- writes the index files of resources (cards/index.txt, decks/index.txt): read without scanning the classpath -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-antrun-plugin</artifactId>
+          <version>3.1.0</version>
+        </plugin>
         <plugin>
           <groupId>org.antlr</groupId>
           <artifactId>antlr4-maven-plugin</artifactId>

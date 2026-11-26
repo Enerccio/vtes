@@ -13,7 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The replay behind the view: decks from data/decks, a bot game played to the end, a table at each step. */
 class ReplayServiceTest {
 
-    static final CardLibrary LIBRARY = new CardLibrary(System.getProperty("vtes.root", ".."));
+    /** The bundled deck lists (copied from data/decks by the build). */
+    static final CardLibrary LIBRARY = new CardLibrary(null);
 
     static Deck deck(String name) {
         return LIBRARY.decks().stream().filter(d -> d.name().equals(name)).findFirst().orElseThrow().deck();
@@ -26,6 +27,22 @@ class ReplayServiceTest {
         assertTrue(decks.stream().anyMatch(d -> d.name().equals("v5-tremere") && d.playable()));
         // the VDB exports are not in the precon format, or have cards with no script yet
         assertTrue(decks.stream().filter(d -> !d.playable()).allMatch(d -> d.problem() != null));
+    }
+
+    @Test
+    void aMissingFolderFallsBackToTheBundledLists() {
+        CardLibrary missing = new CardLibrary("/no/such/folder");
+        assertEquals("bundled", missing.decksSource());
+        assertEquals(LIBRARY.decks().stream().map(CardLibrary.DeckOption::name).toList(),
+                missing.decks().stream().map(CardLibrary.DeckOption::name).toList());
+    }
+
+    @Test
+    void theRepositoryFolderListsTheSameDecks() {
+        CardLibrary folder = new CardLibrary(System.getProperty("vtes.root", "..") + "/data/decks");
+        assertFalse(folder.decksSource().equals("bundled"));
+        assertEquals(LIBRARY.decks().stream().map(CardLibrary.DeckOption::name).toList(),
+                folder.decks().stream().map(CardLibrary.DeckOption::name).toList());
     }
 
     @Test

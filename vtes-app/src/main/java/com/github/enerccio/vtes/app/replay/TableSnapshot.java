@@ -24,10 +24,10 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
     }
 
     /**
-     * A card: {@code kind} is its first card type (vampire, action, master...), {@code capacity} a vampire's capacity
+     * A card: {@code cardId} its VEKN id (its image is {@code card-image/<id>.jpg}), {@code kind} is its first card type (vampire, action, master...), {@code capacity} a vampire's capacity
      * or an ally's life (0 for other cards), {@code attached} the cards on it.
      */
-    public record Card(int iid, String name, String kind, int capacity, int counters, boolean locked, List<Card> attached) {
+    public record Card(int iid, int cardId, String name, String kind, int capacity, int counters, boolean locked, List<Card> attached) {
     }
 
     public static TableSnapshot of(Game g) {
@@ -57,7 +57,7 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
         List<CardType> types = p.traits().types();
         String kind = types.isEmpty() ? "card" : types.getFirst().name().toLowerCase();
         Integer cap = p.traits().capacity() != null ? p.traits().capacity() : p.traits().life();
-        return new Card(iid, p.name(), kind, cap == null ? 0 : cap, c.counters(), c.locked(), cards(g, c.attached()));
+        return new Card(iid, c.cardId(), p.name(), kind, cap == null ? 0 : cap, c.counters(), c.locked(), cards(g, c.attached()));
     }
 
     private static String action(Game g) {
@@ -111,7 +111,7 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
     }
 
     private static void card(StringBuilder b, Card c) {
-        b.append("{\"iid\":").append(c.iid()).append(",\"name\":");
+        b.append("{\"iid\":").append(c.iid()).append(",\"id\":").append(c.cardId()).append(",\"name\":");
         str(b, c.name());
         b.append(",\"kind\":");
         str(b, c.kind());

@@ -47,6 +47,11 @@ public final class CardRegistry {
         return all.getFirst();
     }
 
+    /** Every scripted card, in the script set's order. */
+    public List<Ir.CardProgram> cards() {
+        return scripts.cards();
+    }
+
     public Optional<Ir.CardProgram> find(int id) {
         return Optional.ofNullable(byId.get(id));
     }

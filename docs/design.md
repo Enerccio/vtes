@@ -211,9 +211,18 @@ vtes/
   migrations are its own, modeled on the platform's `test-application-config.xml` (the platform ships none): the platform's
   services and entities, the platform's two migrations copied as the app's first ones (`vtes-migration/`), and
   `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `marginalia.data` names another folder.
-  Packages: `ui.main` (the bootstrap: initializer, servlet, app shell, the `/` route behind the platform's login),
-  `ui.replay` (the view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
-  `domain` (entities).
+  Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
+  platform's login with the header: `/` and `/play`), `ui.home` (the home page and the administration), `ui.replay` (the
+  replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
+  `images` (the card images), `domain` (entities).
+  - **Home (`/`)**: what the app has (scripted cards, playable decks, the way to `/play`) and, for administrators, the
+    administration. Its first part is **card images**: how many of the scripted cards' images are on disk, and a download
+    of the missing ones. The download reads KRCG's card data (`static.krcg.org/data/vtes.json`, about 10 MB, streamed for
+    each card's `id` and `url` only; the URLs aren't derived from names, e.g. `catalinavegag6.jpg`), then fetches each
+    image in a background thread, its progress pushed to the page. The images are kept in `images` in the app's data
+    folder, or the folder named by `vtes.images` (`jetty:run` uses the repository's `data/images`, the folder of
+    `scripts/fetch_images.sh`). **The art is copyrighted**: never bundled in the app, and `/card-image/<id>.jpg` serves it
+    only to a logged-in user.
   - **The replay view**: a deck and a bot for each of two seats (decks from `data/decks/`, only those whose every card has a
     script; the others are listed with the reason), a seed, Play. The game is played to the end at once and kept as
     steps: each step is a decision that wrote to the log, with a `TableSnapshot` of the table after it. A step ends where
@@ -221,12 +230,21 @@ vtes/
     it resolves), so the log is read after `next()`, not after `answer()`. Back, forward, first, last, autoplay (a poll
     interval) and the arrow keys move through the steps; the log shows the lines so far, the current step's marked.
   - **The table is drawn on a canvas** in the browser (`frontend/vtes-table.js`, a custom element): the server sends
-    only the snapshot as JSON. Two seats, facing each other: ready region nearest the middle (locked cards turned
-    sideways, blood as a counter, cards on a minion as chips under it), torpor and cards in play, then the uncontrolled
-    region and the hand. A replay is a finished game, so hands and uncontrolled regions are shown; a live game will draw
+    only the snapshot as JSON. Two seats, facing each other: ready region nearest the middle, then torpor, cards in
+    play, the uncontrolled region and the hand in one row, then a line with the Methuselah. Each card is drawn with its
+    image once loaded (a coloured card with its name when there is none), and hovering a card shows it large. As at a
+    table: a locked card is turned sideways, and **the cards on a minion are tucked under it**, each sticking out by its
+    title band, a card on one of those further out (the tree flattened, nearest first); when the minion is locked the
+    whole stack turns, so the titles stick out to the right. Counters sit on a card's top corner, inside the visible
+    band for a tucked card: blood red, life green (allies, retainers, imbued; the engine doesn't run them yet). A replay is a finished game, so hands and uncontrolled regions are shown; a live game will draw
     one player's view (`PlayerView`).
-  - Not yet: saving a game (seed + decks + answers + `CardRegistry.version()` replay it), card images on the canvas
-    (`data/images/`, local only), more than two seats, playing against the bots.
+  - **Resources by index, not by scanning.** The build writes `cards/index.txt` (vtes-scripts) and `decks/index.txt`
+    (vtes-app, the deck lists of `data/decks` bundled as `decks/`), one file per line, and the loaders read each file by
+    name with `getResourceAsStream`, the same in a folder, a jar or a WAR in any container. `CardScriptSources` walks the
+    folder only when the index is missing (an IDE build). A folder named by `vtes.decks` replaces the bundled decks
+    (`jetty:run` points it at `data/decks`); a missing one falls back to them.
+  - Not yet: saving a game (seed + decks + answers + `CardRegistry.version()` replay it), more than two seats, playing
+    against the bots, refreshing images after errata (the download fetches only missing ones).
 
 ## Card scripting (Design)
 - Card behaviour lives in an **external DSL** (ANTLR 4, `antlr4-maven-plugin`) and is compiled to engine

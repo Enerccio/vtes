@@ -3,7 +3,7 @@
 A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggle** (V5 rules).
 Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`) are built; the
 engine kernel (`vtes-engine`) runs the base turn, actions and blocks with sequencing, reactions and target changes, action,
-equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, and ousting, with scenario tests; scripted bots (`vtes-bots`: `RuleBot` by rules of thumb, `SearchBot` by shallow search over sampled copies) play full precon games; the app (`vtes-app`, on marginalia-platform) has a first view that replays a bot game step by step, the table drawn on a canvas. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
+equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, and ousting, with scenario tests; scripted bots (`vtes-bots`: `RuleBot` by rules of thumb, `SearchBot` by shallow search over sampled copies) play full precon games; the app (`vtes-app`, on marginalia-platform) has a home page with an administration (downloading the scripted cards' images) and `/play`, which replays a bot game step by step on a canvas table with the card images. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
 built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
 The language is documented in `docs/dsl.md`.
 
@@ -66,13 +66,19 @@ mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRules
 mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays full precon games (RuleBots, and SearchBot against RuleBot)
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080 (after mvn install); data in ~/.vtes,
-                                              # -Dmarginalia.data=target/dev-data for a throwaway one
+                                              # -Dmarginalia.data=target/dev-data for a throwaway one; the decks and
+                                              # images of data/ (-Ddecks.dir=..., -Dimages.dir=... for others)
 ```
-The app needs `marginalia-platform` (1.9.1) in the local Maven repository (`mvn install` in `../marginalia`). Vaadin's
+The app needs `marginalia-platform` (1.9.1) in the local Maven repository (`mvn install` in `../marginalia`). The WAR runs in
+any servlet container (Tomcat too): the deck lists of `data/decks` are bundled in it, named in `decks/index.txt`, and
+`-Dvtes.decks=<folder>` reads a folder instead (`jetty:run` sets it to `data/decks`). Resources are read by index files
+the build writes (`cards/index.txt` in vtes-scripts, `decks/index.txt`), never by scanning the classpath. Vaadin's
 generated frontend files in `vtes-app/` are not committed (`.gitignore`).
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`
 (add `--update` to refresh the traits of existing scripts after a CSV refresh).
-Tests read the CSVs and `data/rulings` from the repository root (system property `vtes.root`, set by the parent POM).
+Tests read the CSVs and `data/rulings` from the repository root (system property `vtes.root`, set by the parent POM) from
+`maven.multiModuleProjectDirectory`). The empty `.mvn/maven.config` marks the root for that, so a module built on its own
+(`-f vtes-cards/pom.xml`, the IDE) still finds the data; don't delete it.
 Card scripts are one file per card in `vtes-scripts/src/main/resources/cards/`: `library/<id>-<slug>.vtes` or `crypt/<id>-<slug>.vtes`; deck
 membership lives only in `data/decks/`. A card script that is misplaced, does not compile, disagrees with its own `text` (modes, keyword tags, delayed
 replacement, no rules for a card with rules), cites a ruling that is not the card's, or drifts from the CSV fails the build.

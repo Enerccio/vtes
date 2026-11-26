@@ -1,0 +1,103 @@
+package com.github.enerccio.vtes.app.ui.main;
+
+import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.marginalia.ui.main.LoginCheckRoute;
+import com.github.enerccio.marginalia.utils.UIUtils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasSize;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.server.VaadinSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+/**
+ * A page of the app behind the platform's login (or the first user's dialog): once someone is logged in, the header
+ * (the app's name, the pages, who is logged in, log out) and the page's own content under it. A reload or another page
+ * in the same session skips the login.
+ */
+@Configurable(preConstruction = true)
+public abstract class VtesPage extends LoginCheckRoute {
+
+    @Autowired
+    protected User user;
+
+    protected VtesPage() {
+        showLogin();
+    }
+
+    /** The page under the header, made once the user is logged in. */
+    protected abstract Component content();
+
+    @Override
+    protected String getAppTitle() {
+        return "VTES";
+    }
+
+    @Override
+    protected String getAppDescription() {
+        return "Vampire: The Eternal Struggle simulator";
+    }
+
+    @Override
+    protected String authenticatedSessionUser() {
+        return user.getId() == null ? null : user.getLogin();
+    }
+
+    @Override
+    protected boolean authenticate(String userName, String password) throws Exception {
+        return userService.authenticate(userName, password, clientAddress());
+    }
+
+    @Override
+    protected void proceedWithLogin(String username) {
+        try {
+            User u = userService.findByName(username);
+            user.setId(u.getId());
+            user.setLogin(u.getLogin());
+            user.setFullName(u.getFullName());
+            sessionManager.userLoggedIn(user, VaadinSession.getCurrent());
+            removeAll();
+            Component content = content();
+            if (content instanceof HasSize sized) {
+                // the space under the header, not the page's full height (which would push the page down by the header)
+                sized.setHeight(null);
+                sized.setMinHeight("0");
+            }
+            VerticalLayout page = new VerticalLayout(header(), content);
+            page.setSizeFull();
+            page.setPadding(false);
+            page.setSpacing(false);
+            page.expand(content);
+            add(page);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    private Component header() {
+        Span title = new Span("VTES");
+        title.addClassName("vtes-title");
+        RouterLink home = new RouterLink("Home", Main.class);
+        RouterLink play = new RouterLink("Play", PlayPage.class);
+        home.setHighlightCondition((link, event) -> event.getLocation().getPath().isEmpty());
+        HorizontalLayout nav = new HorizontalLayout(title, home, play);
+        nav.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        nav.addClassName("vtes-nav");
+        Span who = new Span(user.getFullName() == null || user.getFullName().isBlank() ? user.getLogin() : user.getFullName());
+        Button exit = new Button("Log out", VaadinIcon.SIGN_OUT.create(), e -> logout());
+        exit.addThemeVariants(ButtonVariant.TERTIARY);
+        HorizontalLayout header = new HorizontalLayout(nav, who, exit);
+        header.setWidthFull();
+        header.expand(nav);
+        header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        header.addClassName("vtes-header");
+        return header;
+    }
+}
