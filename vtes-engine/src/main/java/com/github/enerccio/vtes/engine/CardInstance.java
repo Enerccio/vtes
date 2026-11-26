@@ -53,6 +53,16 @@ public final class CardInstance {
      * compares with it); -1 for none. Cleared once the card is in play again.
      */
     int lastCapacity = -1;
+    /**
+     * The vampire has lost its printed title: it gained a title from a card, or yielded the printed one (Rulebook
+     * pp. 18, 39). Cleared once the card is a new minion again.
+     */
+    boolean printedTitleLost;
+    /**
+     * The unique title (its key, see {@code Game.uniqueKey}) the vampire won a contest for by the others yielding: it is
+     * still treated as having no title until its controller's next unlock phase (Rulebook p. 18); null if none.
+     */
+    String titleWaits;
 
     /** The traits a card that became a vampire has instead of its printed ones. */
     record Minted(int capacity, String clan, boolean unique) {
@@ -86,6 +96,8 @@ public final class CardInstance {
         c.diablerieSinceGehenna = diablerieSinceGehenna;
         c.minted = minted;
         c.lastCapacity = lastCapacity;
+        c.printedTitleLost = printedTitleLost;
+        c.titleWaits = titleWaits;
         return c;
     }
 

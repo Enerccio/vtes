@@ -1,4 +1,4 @@
-# Coverage of the official rulings (data/rulings) on the Milestone 1 cards: see docs/design.md, Rulings storage.
+# Coverage of the official rulings (data/rulings) on the Milestone 1 cards and the Milestone 4 deck: see docs/design.md, Rulings storage.
 # ruling_of: the card id, or the group id for a group ruling (annotated once for all its cards); ref: one of its references;
 # hash: first 8 hex digits of SHA-256 of the ruling text with whitespace collapsed (a changed text shows as stale).
 # status: tested (scenarios: Class.method), convention (convention: ENGINE-CONV-NNN), not-testable (why; needs: card
@@ -389,3 +389,130 @@
   status: not-testable
   why: "needs a second block on the same action (Form of Mist)"
   needs: [100771]
+
+# Milestone 4 (Arika Turbo)
+- ruling_of: 200135  # Arika: Arika's prey can use a location during her unlock phase before burning it. [ANK 20200629]
+  ref: "ANK 20200629"
+  hash: "be168696"
+  status: tested
+  scenarios: [ArikaTurboTest.arikasPreyUsesALocationFirst]
+- ruling_of: 200135  # Arika: The effect only triggers once each unlock phase. Any Locations put into play after the effect
+  ref: "ANK 20250121"
+  hash: "86f4d99b"
+  status: tested
+  scenarios: [ArikaTurboTest.arikaTaxesOnce]
+  note: "locations put in play later: the trigger is of the unlock phase only"
+- ruling_of: "G00160"  # Distraction: You can draw more cards than are in the library or crypt (even from an empty library or
+  ref: "LSJ 20060620"
+  hash: "9f8ce678"
+  status: tested
+  scenarios: [ArikaTurboTest.soulGemWithNothingToDraw]
+- ruling_of: 100759  # Force of Will: The damage is applied if the action reaches resolution, even if it ends before combat
+  ref: "ANK 20220331"
+  hash: "95fef5a1"
+  status: tested
+  scenarios: [ArikaTurboTest.theDamageComesWhenTheActionIsEnded]
+  note: "ended before combat; the 'no effect' case waits for fizzled actions"
+- ruling_of: 100759  # Force of Will: The damage is not applied if the action is canceled before resolution (eg. {101935|Ta
+  ref: "ANK 20220401"
+  hash: "c4b66e1b"
+  status: tested
+  scenarios: [ArikaTurboTest.noDamageWhenEndedBeforeResolution]
+  note: "The Kiss of Ra; Tangle Atropos' Hand is not scripted"
+- ruling_of: 100759  # Force of Will: {101179|Mask of a Thousand Faces} cannot be used to take over, since it requires an u
+  ref: "LSJ 20020927"
+  hash: "802b83cc"
+  status: not-testable
+  why: "Mask of a Thousand Faces is not scripted"
+  needs: [101179]
+- ruling_of: 100759  # Force of Will: Cards usable after action resolution (eg. {100788|Freak Drive}) can be played before 
+  ref: "LSJ 20010715"
+  hash: "99360a5f"
+  status: tested
+  scenarios: [ArikaTurboTest.freakDriveBeforeTheDamage, ArikaTurboTest.freakDriveAfterTheDamage]
+- ruling_of: "G00038"  # Praxis Seizure: Berlin: The additional capacity is lost if the title is lost. [TOM 19960210]
+  ref: "TOM 19960210"
+  hash: "7be03c24"
+  status: tested
+  scenarios: [ArikaTurboTest.aContestedPraxisBreaksTheLoop, ArikaTurboTest.aContestedTitleCostsBlood]
+- ruling_of: 101832  # Soul Gem of Etrius: If the new vampire is the same as the one who burned, he is still considered a n
+  ref: "LSJ 20100213"
+  hash: "70b3682b"
+  status: tested
+  scenarios: [ArikaTurboTest.theNextArikaGoesAgain]
+- ruling_of: 101832  # Soul Gem of Etrius: Does not trigger if the bearer is removed from the game (eg. {100842|Golconda: I
+  ref: "LSJ 20000113"
+  hash: "b5267b83"
+  status: not-testable
+  why: "no scripted card removes a vampire from the game"
+  needs: [100842]
+- ruling_of: 101832  # Soul Gem of Etrius: Functions even if the bearer (now burned) was prohibited from using equipments (
+  ref: "LSJ 20010729"
+  hash: "d04ec07a"
+  status: not-testable
+  why: "no scripted card prohibits equipment"
+  needs: [100585]
+- ruling_of: 101832  # Soul Gem of Etrius: If the drawn vampire (B) is younger and would be put into play with Gem but is b
+  ref: "RTR 20010711"
+  hash: "5ea8f49c"
+  status: tested
+  scenarios: [ArikaTurboTest.soulGemChain]
+- ruling_of: 101832  # Soul Gem of Etrius: Can grab an imbued. In that case, the imbued is either placed in the uncontrolle
+  ref: "LSJ 20060323"
+  hash: "65cf2eba"
+  status: not-testable
+  why: "imbued are not built (no incapacitated region); no imbued is scripted"
+- ruling_of: 101832  # Soul Gem of Etrius: Still produces its full effect if the new younger vampire cannot use equipment (
+  ref: "LSJ 20100527"
+  hash: "95befa1d"
+  status: not-testable
+  why: "no scripted vampire cannot use equipment"
+  needs: [200179]
+- ruling_of: "G00032"  # Awe: X can be zero, but not less than zero. [LSJ 20030502]
+  ref: "LSJ 20030502"
+  hash: "9d6166db"
+  status: tested
+  scenarios: [ArikaTurboTest.aweCostsX]
+- ruling_of: 100492  # Daring the Dawn: If the action is blocked, damage is applied after combat [RTR 19980623]
+  ref: "RTR 19980623"
+  hash: "370450a6"
+  status: tested
+  scenarios: [ArikaTurboTest.daringTheDawnAfterCombat]
+- ruling_of: 100492  # Daring the Dawn: The damage is applied if the action reaches resolution, even if it ends before comb
+  ref: "ANK 20220331"
+  hash: "95fef5a1"
+  status: tested
+  scenarios: [ArikaTurboTest.theDamageComesWhenTheActionIsEnded]
+  note: "ended before combat; the 'no effect' case waits for fizzled actions"
+- ruling_of: 100492  # Daring the Dawn: The damage is not applied if the action is canceled before resolution (eg. {101935|
+  ref: "ANK 20220401"
+  hash: "c4b66e1b"
+  status: tested
+  scenarios: [ArikaTurboTest.noDamageWhenEndedBeforeResolution]
+  note: "shown with Force of Will: both are the action's own after-resolution damage"
+- ruling_of: 100788  # Freak Drive: [FOR] Cannot be played if the action "failed" unless there was a successful block attem
+  ref: "RTR 20180719"
+  hash: "535281ce"
+  status: tested
+  scenarios: [NewDecksTest.freakDriveBlocked]
+  note: "a successful action is not blocked; no scripted card makes an action fail otherwise"
+- ruling_of: 100788  # Freak Drive: [FOR] Cannot be played if the action was "ended." [RTR 20180719]
+  ref: "RTR 20180719"
+  hash: "23ee0704"
+  status: tested
+  scenarios: [ArikaTurboTest.theDamageComesWhenTheActionIsEnded]
+- ruling_of: "G00077"  # Freak Drive: The after action resolution effect can be used if the action "fizzles" (is unblocked at
+  ref: "ANK 20220218"
+  hash: "ceafee72"
+  status: todo
+  why: "the kernel has no fizzled action yet (unblocked at resolution, its cost or requirement not met)"
+- ruling_of: "G00052"  # Seduction: Must be played (as well as other "as the action is announced" action modifiers) before ac
+  ref: "ANK 20190425"
+  hash: "3ad31867"
+  status: tested
+  scenarios: [ArikaTurboTest.seductionComesFirst]
+- ruling_of: "G00052"  # Seduction: Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: "ANK 20181208"
+  hash: "4c89d293"
+  status: tested
+  scenarios: [ArikaTurboTest.theActionCardIsReplacedFirst]

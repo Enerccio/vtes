@@ -114,6 +114,63 @@ class ArikaTurboTest {
         assertEquals("prince", s.g.title(arika));
         assertEquals(12, s.g.capacity(arika));
         assertEquals(2, s.g.votes(arika), "a prince's 2 votes, not the Inner Circle's 4");
+        assertEquals(Zone.ASH_HEAP, s.c(find(s, "Praxis Seizure: Berlin")).zone(), "a lost title's card is burned (glossary)");
+    }
+
+    /**
+     * A contested title costs 1 blood in each unlock phase, or the vampire yields it (Rulebook p. 18); once the others
+     * have yielded, it acquires the title in its controller's next unlock phase.
+     */
+    @Test
+    void aContestedTitleCostsBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        int berlin = s.on("Anna", "Praxis Seizure: Berlin", arika);
+        int ayelech = s.ready("Bob", "Ayelech", 3);
+        int bobs = s.on("Bob", "Praxis Seizure: Berlin", ayelech);
+        assertEquals(null, s.g.title(arika));
+        s.turn("Anna", Phase.UNLOCK).run("Anna: Arika pays 1 blood to contest the title");
+        assertEquals(4, s.c(arika).counters());
+        s.turn("Bob", Phase.UNLOCK).run("Bob: Ayelech yields the title");
+        assertEquals(Zone.ASH_HEAP, s.c(bobs).zone(), "a yielded title's card is burned (glossary)");
+        assertEquals(null, s.g.title(ayelech), "her printed Prince of Addis Ababa was lost to Berlin (p. 39)");
+        assertEquals(null, s.g.title(arika), "not until Anna's next unlock phase");
+        assertEquals(11, s.g.capacity(arika));
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertEquals("prince", s.g.title(arika), log(s));
+        assertEquals(12, s.g.capacity(arika));
+        assertEquals(4, s.c(arika).counters(), "nothing more to pay");
+        assertEquals(arika, s.c(berlin).host());
+    }
+
+    /** A vampire in torpor must yield (Rulebook p. 18). */
+    @Test
+    void aVampireInTorporYields() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        s.on("Anna", "Praxis Seizure: Berlin", arika);
+        int ayelech = s.torpor("Bob", "Ayelech", 3);
+        int bobs = s.on("Bob", "Praxis Seizure: Berlin", ayelech);
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertEquals(Zone.ASH_HEAP, s.c(bobs).zone(), log(s));
+        assertTrue(s.asked("Bob", "unlock.contest").isEmpty(), "no choice to make");
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertEquals("prince", s.g.title(arika));
+    }
+
+    /** Losing a title card brings no printed title back: it was lost as she gained the new one (Rulebook p. 39). */
+    @Test
+    void aYieldedPraxisLeavesNoTitle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        s.on("Anna", "Praxis Seizure: Berlin", arika);
+        int ayelech = s.ready("Bob", "Ayelech", 3);
+        s.on("Bob", "Praxis Seizure: Berlin", ayelech);
+        s.turn("Anna", Phase.UNLOCK).run("Anna: Arika yields the title");
+        assertEquals(null, s.g.title(arika), "not Inner Circle again");
+        assertEquals(0, s.g.votes(arika));
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertEquals("prince", s.g.title(ayelech));
     }
 
     /** Force of Will's damage comes "even if the action is blocked": after the combat (RTR 19980623). */
@@ -130,6 +187,99 @@ class ArikaTurboTest {
         int damage = log.indexOf("Arika takes 2 unpreventable damage");
         assertTrue(blocked >= 0 && damage > blocked, log(s));
         assertEquals(30, s.pool("Bob"));
+    }
+
+    /**
+     * Cards usable after resolution (Freak Drive) can be played before or after Force of Will's damage (LSJ 20010715): the
+     * acting Methuselah chooses. Before it, Arika unlocks and then goes to torpor.
+     */
+    @Test
+    void freakDriveBeforeTheDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        s.c(arika).locked = true;
+        s.hand("Anna", "Force of Will", "Freak Drive");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Force of Will [for]", "Anna: play Freak Drive [for] with Arika");
+        List<String> log = s.g.log();
+        int drive = indexOf(log, "Freak Drive");
+        int damage = indexOf(log, "Arika takes 2 unpreventable damage");
+        assertTrue(drive >= 0 && damage > drive, log(s));
+        assertEquals(Zone.TORPOR, s.c(arika).zone());
+        assertEquals(Zone.ASH_HEAP, s.c(find(s, "Freak Drive")).zone());
+    }
+
+    /** ... or after it: then Arika is in torpor and Freak Drive can't be played. */
+    @Test
+    void freakDriveAfterTheDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        s.c(arika).locked = true;
+        s.hand("Anna", "Force of Will", "Freak Drive");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Force of Will [for]", "Anna: resolve the effect of Force of Will");
+        assertEquals(Zone.TORPOR, s.c(arika).zone(), log(s));
+        assertEquals(Zone.HAND, s.c(find(s, "Freak Drive")).zone(), "no longer usable");
+    }
+
+    private static int indexOf(List<String> log, String part) {
+        for (int i = 0; i < log.size(); i++) {
+            if (log.get(i).contains(part)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Blocked, then ended before block resolution (Change of Target): the action reached resolution, so Force of Will's
+     * and Daring the Dawn's damage still comes (ANK 20220331), and Freak Drive [FOR] is not usable on an ended action
+     * (RTR 20180719).
+     */
+    @Test
+    void theDamageComesWhenTheActionIsEnded() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        s.c(arika).locked = true;
+        s.ready("Bob", "Test Ally", 2);
+        s.hand("Anna", "Force of Will", "Daring the Dawn", "Change of Target", "Freak Drive");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Force of Will [FOR]", "Anna: play Daring the Dawn [FOR] with Arika",
+                "Bob: Test Ally blocks", "Anna: play Change of Target");
+        List<String> log = s.g.log();
+        assertEquals(2, log.stream().filter(l -> l.startsWith("Arika takes 1 unpreventable")).count(), log(s));
+        assertEquals(Zone.TORPOR, s.c(arika).zone(), "two points of aggravated damage\n" + log(s));
+        assertFalse(log.stream().anyMatch(l -> l.startsWith("combat")), "no combat");
+        assertEquals(Zone.HAND, s.c(find(s, "Freak Drive")).zone(), "not usable after an ended action");
+        assertTrue(s.asked("Anna", "action.after").isEmpty());
+    }
+
+    /** Ended before it reached resolution (The Kiss of Ra on the block attempt): no damage (ANK 20220401). */
+    @Test
+    void noDamageWhenEndedBeforeResolution() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        s.c(arika).locked = true;
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Force of Will", "Kiss of Ra, The");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Force of Will [for]", "Bob: Ayelech blocks",
+                "Anna: play Kiss of Ra, The [for]");
+        assertTrue(s.g.log().stream().noneMatch(l -> l.contains("unpreventable")), log(s));
+        assertEquals(Zone.READY, s.c(arika).zone());
+        assertEquals(30, s.pool("Bob"));
+    }
+
+    /** Daring the Dawn's damage, when an ally blocks, comes after the combat (RTR 19980623). */
+    @Test
+    void daringTheDawnAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 5);
+        s.ready("Bob", "Test Ally", 2);
+        s.hand("Anna", "Daring the Dawn");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Anna: play Daring the Dawn [for] with Arika",
+                "Bob: Test Ally blocks");
+        List<String> log = s.g.log();
+        int blocked = log.indexOf("Arika is blocked by Test Ally");
+        int damage = indexOf(log, "Arika takes 2 unpreventable damage");
+        assertTrue(blocked >= 0 && damage > blocked, log(s));
+        assertTrue(log.subList(blocked, damage).stream().anyMatch(l -> l.startsWith("combat")), "after the combat\n" + log(s));
     }
 
     /** Daring the Dawn: vampires cannot block; the bearer takes the damage after resolution. */
@@ -170,6 +320,38 @@ class ArikaTurboTest {
         s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Anna: play Seduction [dom] with Arika", "Anna: Ayelech");
         assertTrue(s.asked("Bob", "action.block").isEmpty(), log(s));
         assertEquals(27, s.pool("Bob"));
+    }
+
+    /**
+     * "As the action is announced" modifiers come before the others (ANK 20190425): once Conditioning is played,
+     * Seduction is no longer offered.
+     */
+    @Test
+    void seductionComesFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 5);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Seduction", "Conditioning");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Anna: play Conditioning [DOM] with Arika");
+        assertTrue(s.asked("Anna", "action.announced").getFirst().options().stream()
+                .anyMatch(o -> o.label().contains("Seduction")), log(s));
+        assertTrue(s.asked("Anna", "action.modifiers").stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Seduction")), "not after the announcement");
+    }
+
+    /** The action card is replaced before an "as announced" modifier is played (ANK 20181208). */
+    @Test
+    void theActionCardIsReplacedFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        s.c(arika).locked = true;
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Force of Will", "Seduction");
+        s.library("Anna", "Awe");
+        s.turn("Anna", Phase.MINION).answer("Anna: Arika plays Force of Will [for]");
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Seduction")), String.valueOf(s.labels()));
+        assertTrue(s.g.player(0).cards(Zone.HAND).stream().anyMatch(c -> s.g.name(c).equals("Awe")),
+                "Force of Will already replaced");
     }
 
     /** Distraction [CEL] (Arika has only [cel]) locks a minion of the prey or predator, directed at them; [cel] draws 5 and discards down. */
@@ -242,6 +424,33 @@ class ArikaTurboTest {
         s.turn("Bob", Phase.UNLOCK).run("Bob: burn_pool", "Bob: burn");
         assertEquals(29, s.pool("Bob"), log(s));
         assertEquals(1, (s.c(museum).zone() == Zone.ASH_HEAP ? 1 : 0) + (s.c(library).zone() == Zone.ASH_HEAP ? 1 : 0));
+    }
+
+    /** Arika's effect triggers once each unlock phase (ANK 20250121): one choice per location, once. */
+    @Test
+    void arikaTaxesOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 5);
+        s.ready("Bob", "Ayelech", 3);
+        s.card("Bob", "Art Museum", Zone.IN_PLAY);
+        s.turn("Bob", Phase.UNLOCK).run("Bob: burn_pool");
+        assertEquals(1, s.asked("Bob", "effect.either").size(), log(s));
+        assertEquals(29, s.pool("Bob"));
+    }
+
+    /** Arika's prey can use a location during her unlock phase before burning it (ANK 20200629). */
+    @Test
+    void arikasPreyUsesALocationFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 5);
+        int tamoszius = s.ready("Bob", "Tamoszius", 1);
+        int ground = s.card("Bob", "Academic Hunting Ground", Zone.IN_PLAY);
+        s.turn("Bob", Phase.UNLOCK).run("Bob: use Academic Hunting Ground", "Bob: Tamoszius", "Bob: burn");
+        assertTrue(s.asked("Bob", "unlock").getFirst().options().stream()
+                .anyMatch(o -> o.label().equals("resolve the effect of Arika")), "Bob orders it with the hunting ground");
+        assertEquals(2, s.c(tamoszius).counters(), "the hunting ground was used\n" + log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(ground).zone(), "then burned");
+        assertEquals(30, s.pool("Bob"));
     }
 
     /** The Soul Gem's chain: a drawn vampire burned as it comes in (a unique copy you control) sets it off again (RTR 20010711). */

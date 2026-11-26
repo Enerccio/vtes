@@ -199,20 +199,30 @@ public final class Game {
 
     /** Runs the delayed triggers of {@code timing} (pushed, so they run before the caller's next step). */
     void fire(String timing, Map<String, Object> bindings) {
+        List<Trigger> due = due(timing);
+        // pushed in reverse, so they run in the order they were made
+        for (int i = due.size() - 1; i >= 0; i--) {
+            run(due.get(i), bindings);
+        }
+    }
+
+    /** The current action's delayed triggers for {@code timing}, in the order they were made. */
+    List<Trigger> due(String timing) {
         List<Trigger> due = new ArrayList<>();
         for (Trigger t : triggers) {
             if (t.timing().equals(timing) && action != null && t.action() == action.id) {
                 due.add(t);
             }
         }
-        // pushed in reverse, so they run in the order they were made
-        for (int i = due.size() - 1; i >= 0; i--) {
-            Trigger t = due.get(i);
-            Map<String, Object> env = new HashMap<>(t.env());
-            env.putAll(bindings);
-            if (t.condition() == null || Eval.bool(this, t.condition(), env)) {
-                push(new EffectTask(t.body(), env, t.seat(), t.source()));
-            }
+        return due;
+    }
+
+    /** Runs a delayed trigger if its condition holds. */
+    void run(Trigger t, Map<String, Object> bindings) {
+        Map<String, Object> env = new HashMap<>(t.env());
+        env.putAll(bindings);
+        if (t.condition() == null || Eval.bool(this, t.condition(), env)) {
+            push(new EffectTask(t.body(), env, t.seat(), t.source()));
         }
     }
 
@@ -881,7 +891,7 @@ public final class Game {
                 h = new Held(e.cardName(), e.by(), e.source());
             }
         }
-        if (h == null && program(minion).traits().title() != null) {
+        if (h == null && program(minion).traits().title() != null && !card(minion).printedTitleLost) {
             h = new Held(program(minion).traits().title(), program(minion).traits().city(), -1);
         }
         return h;
@@ -891,7 +901,7 @@ public final class Game {
      * What makes a title unique (p. 18, p. 39): a prince's or baron's city (any title to the same city contests it), a
      * clan's justicar and Inner Circle titles; null for a title that is not unique (primogen).
      */
-    private String uniqueKey(Held h, int minion) {
+    String uniqueKey(Held h, int minion) {
         if (h.city() != null) {
             return "city:" + h.city();
         }
@@ -907,19 +917,48 @@ public final class Game {
         if (key == null) {
             return false;
         }
+        return key.equals(card(minion).titleWaits) || !rivals(all, minion, key).isEmpty();
+    }
+
+    /** The other vampires in play (ready or in torpor) claiming the unique title {@code key}. */
+    List<Integer> rivals(List<Statics.Effect> all, int minion, String key) {
+        List<Integer> out = new ArrayList<>();
         for (PlayerState p : players) {
             for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
                 for (int v : p.zone(z)) {
                     if (v != minion && isVampire(v)) {
                         Held o = held(all, v);
                         if (o != null && key.equals(uniqueKey(o, v))) {
-                            return true;
+                            out.add(v);
                         }
                     }
                 }
             }
         }
-        return false;
+        return out;
+    }
+
+    /**
+     * The vampire yields its title (Rulebook p. 18): a title card is burned (glossary, "Title"), a printed title is lost
+     * for the rest of the game. A rival left alone by the yield acquires the title in its controller's next unlock phase.
+     */
+    void yieldTitle(int minion) {
+        List<Statics.Effect> all = Statics.all(this);
+        Held h = held(all, minion);
+        if (h == null) {
+            return;
+        }
+        String key = uniqueKey(h, minion);
+        List<Integer> rivals = key == null ? List.of() : rivals(all, minion, key);
+        log(name(minion) + " yields the title");
+        if (h.source() >= 0) {
+            burn(h.source());
+        } else {
+            card(minion).printedTitleLost = true;
+        }
+        for (int r : rivals) {
+            card(r).titleWaits = key;
+        }
     }
 
     /** The vampire holds the title the card gives it: claimed, not replaced by a later one, not contested. */
@@ -1023,9 +1062,41 @@ public final class Game {
         c.zone = Zone.ON_CARD;
         c.host = host;
         c.faceUp = false;
+        boolean title = program(iid).tags().contains("title") && isVampire(host);
+        if (title) {
+            losesTitle(host);
+        }
         card(host).attached.add(iid);
         handsDirty = true;
         events(iid, from, wasInPlay);
+    }
+
+    /**
+     * A vampire gaining a title loses the one it had, even a contested one, which it yields (Rulebook p. 39): the printed
+     * title is lost, and an earlier title card is burned (glossary, "Title"). Rivals of a contested title it held acquire
+     * it in their next unlock phase, as after a yield.
+     */
+    private void losesTitle(int host) {
+        CardInstance v = card(host);
+        List<Statics.Effect> all = Statics.all(this);
+        Held h = held(all, host);
+        if (h != null) {
+            String key = uniqueKey(h, host);
+            if (key != null) {
+                for (int r : rivals(all, host, key)) {
+                    card(r).titleWaits = key;
+                }
+            }
+        }
+        for (int other : List.copyOf(v.attached)) {
+            if (program(other).tags().contains("title")) {
+                log(name(host) + " gives up the title of " + name(other));
+                burn(other);
+            }
+        }
+        if (program(host).traits().title() != null) {
+            v.printedTitleLost = true;
+        }
     }
 
     private void detach(CardInstance c) {
@@ -1201,6 +1272,8 @@ public final class Game {
     void enterReady(int iid, int seat) {
         CardInstance c = card(iid);
         c.lastCapacity = -1;
+        c.printedTitleLost = false;
+        c.titleWaits = null;
         move(iid, Zone.READY, seat);
         c.locked = false;
         c.bledTurn = -1;

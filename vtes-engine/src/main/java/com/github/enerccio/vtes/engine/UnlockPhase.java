@@ -4,13 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Unlock all your cards, except those that do not unlock as normal; then the unlock-phase effects in the order you
- * choose (Rulebook p. 17): gaining 1 pool if you have the Edge, which is optional, and the abilities of your cards that
+ * Unlock all your cards, except those that do not unlock as normal, and deal with contested titles (Rulebook pp. 3, 18):
+ * a vampire left alone by the others' yielding acquires its title, a ready vampire pays 1 blood or yields, one with no
+ * blood or in torpor yields. Then the unlock-phase effects in the order you choose (Rulebook p. 17): gaining 1 pool if you have the Edge, which is optional, and the abilities of your cards that
  * are used during your unlock phase (hunting grounds, Vessel).
  */
 final class UnlockPhase extends Task {
 
     private boolean unlocked;
+    private boolean contestsDone;
+    /** The vampires whose title contest has been dealt with this phase (immutable: tasks are copied shallowly). */
+    private List<Integer> contested = List.of();
+    /** The triggers of the phase the turn player has not resolved yet (immutable). */
+    private List<Game.Firing> triggers = List.of();
     private boolean edgeDone;
     private boolean finished;
 
@@ -29,11 +35,39 @@ final class UnlockPhase extends Task {
             }
             all.stream().filter(iid -> !Statics.doesNotUnlock(g, iid)).forEach(g::unlock);
             p.unlocks++; // the unlocking is the boundary between unlock cycles
-            // then the unlock phase's effects: delayed replacements, triggers (Rulebook p. 17)
+            for (int v : vampires(g, seat)) {
+                CardInstance c = g.card(v);
+                if (c.titleWaits != null) {
+                    c.titleWaits = null; // the others yielded: it has the title now, unless another claims it already
+                    if (g.title(v) != null) {
+                        g.log(g.name(v) + " acquires the title");
+                    }
+                }
+            }
+            return AGAIN;
+        }
+        if (!contestsDone) {
+            Question contest = contest(g, seat);
+            if (contest != null) {
+                return ask(contest);
+            }
+            contestsDone = true;
+            // then the unlock phase's effects: delayed replacements, triggers (Rulebook p. 17). The triggers are
+            // effects of the phase, which the turn player orders with the others ("you may choose the order"): kept
+            // here as options, so Arika's prey can use a location before burning it (ANK 20200629)
+            int before = g.queued.size();
             g.raise("unlock_phase", seat, -1, java.util.Map.of());
+            List<Game.Firing> raised = List.copyOf(g.queued.subList(before, g.queued.size()));
+            g.queued.subList(before, g.queued.size()).clear();
+            triggers = raised;
             return AGAIN;
         }
         if (finished) {
+            if (!triggers.isEmpty()) {
+                fire(g, triggers); // what the turn player left for last
+                triggers = List.of();
+                return AGAIN;
+            }
             return end(g);
         }
         List<Question.Option> options = new ArrayList<>();
@@ -42,15 +76,92 @@ final class UnlockPhase extends Task {
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         if (options.isEmpty()) {
+            if (!triggers.isEmpty()) {
+                fire(g, triggers); // nothing to order them against: in the order raised
+                triggers = List.of();
+                return AGAIN;
+            }
             return end(g);
+        }
+        for (int i = 0; i < triggers.size(); i++) {
+            options.add(Question.Option.of("trigger:" + i, "resolve the effect of " + g.name(triggers.get(i).card())));
         }
         options.add(Question.Option.pass("end the unlock phase"));
         return ask(new Question(seat, "unlock", "Unlock phase", options, false));
     }
 
+    /** Runs triggers raised by the phase, in order (pushed in reverse). */
+    private static void fire(Game g, List<Game.Firing> fs) {
+        for (int i = fs.size() - 1; i >= 0; i--) {
+            Game.Firing f = fs.get(i);
+            g.push(new EffectTask(f.body(), f.env(), f.seat(), f.card()));
+        }
+    }
+
+    private static List<Integer> vampires(Game g, int seat) {
+        List<Integer> out = new ArrayList<>();
+        for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+            for (int v : g.player(seat).zone(z)) {
+                if (g.isVampire(v)) {
+                    out.add(v);
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The next contested title of the seat's vampires: yielded at once when the vampire must (in torpor, or no blood to
+     * pay), else a question; null when none is left.
+     */
+    private Question contest(Game g, int seat) {
+        for (int v : vampires(g, seat)) {
+            if (contested.contains(v)) {
+                continue;
+            }
+            List<Statics.Effect> all = Statics.all(g);
+            Game.Held h = g.held(all, v);
+            String key = h == null ? null : g.uniqueKey(h, v);
+            if (key == null || g.rivals(all, v, key).isEmpty()) {
+                continue;
+            }
+            contested = append(contested, v);
+            CardInstance c = g.card(v);
+            if (c.zone != Zone.READY || c.counters == 0) {
+                g.yieldTitle(v); // only ready vampires can contest titles; no blood, no contest (p. 18)
+                continue;
+            }
+            return new Question(seat, "unlock.contest", g.name(v) + "'s title is contested", List.of(
+                    Question.Option.of("contest:pay:" + v, g.name(v) + " pays 1 blood to contest the title"),
+                    Question.Option.of("contest:yield:" + v, g.name(v) + " yields the title")), false);
+        }
+        return null;
+    }
+
+    private static List<Integer> append(List<Integer> l, int v) {
+        List<Integer> out = new ArrayList<>(l);
+        out.add(v);
+        return List.copyOf(out);
+    }
+
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
-        if (chosen.pass()) {
+        if (chosen.id().startsWith("contest:")) {
+            String[] parts = chosen.id().split(":");
+            int v = Integer.parseInt(parts[2]);
+            if (parts[1].equals("pay")) {
+                g.card(v).counters--;
+                g.log(g.name(v) + " pays 1 blood to contest the title");
+            } else {
+                g.yieldTitle(v);
+            }
+        } else if (chosen.id().startsWith("trigger:")) {
+            int i = Integer.parseInt(chosen.id().substring("trigger:".length()));
+            List<Game.Firing> left = new ArrayList<>(triggers);
+            Game.Firing f = left.remove(i);
+            triggers = List.copyOf(left);
+            fire(g, List.of(f));
+        } else if (chosen.pass()) {
             finished = true;
         } else if (chosen.id().equals("edge")) {
             edgeDone = true;

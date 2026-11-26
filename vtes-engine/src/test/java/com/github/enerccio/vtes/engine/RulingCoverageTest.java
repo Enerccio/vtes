@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Every official ruling on the Milestone 1 cards (the two V5 precons) has an annotation in {@code rulings-coverage.yaml}
+ * Every official ruling on the Milestone 1 cards (the two V5 precons) and the Milestone 4 deck has an annotation in {@code rulings-coverage.yaml}
  * (docs/design.md, Rulings storage): tested by named scenarios, an engine convention, not testable (with why, and the
  * cards it needs), or still to do. An annotation is linked to its ruling by the card or group and a hash of the ruling's
  * text, so a changed upstream ruling shows up as stale.
@@ -36,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 class RulingCoverageTest {
 
     static final List<String> DECKS = List.of("v5-toreador.txt", "v5-tremere.txt");
+    /** Decks of later milestones whose rulings are annotated too (VDB lists, read against the scripts). */
+    static final List<String> VDB_DECKS = List.of(DeckTest.ARIKA);
     static final Set<String> STATUSES = Set.of("tested", "convention", "not-testable", "todo");
     static final Pattern SCRIPT_ID = Pattern.compile("(?:library|crypt)/(\\d+)-");
 
@@ -65,6 +67,12 @@ class RulingCoverageTest {
                 if (p.length >= 3 && p[1].matches("\\d+")) {
                     ids.put(Integer.parseInt(p[1]), p[2]);
                 }
+            }
+        }
+        for (String deck : VDB_DECKS) {
+            Deck d = DeckTest.read(deck).deck();
+            for (int id : RunnableCardsTest.ids(d)) {
+                ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
             }
         }
         return ids;
@@ -128,7 +136,7 @@ class RulingCoverageTest {
     }
 
     @Test
-    void everyMilestoneOneRulingIsAnnotated() throws IOException {
+    void everyCoveredRulingIsAnnotated() throws IOException {
         Map<String, Required> required = required();
         List<String> problems = new ArrayList<>();
         Set<String> seen = new TreeSet<>();
@@ -144,7 +152,7 @@ class RulingCoverageTest {
             String where = "annotation " + key + " (" + a.get("ref") + ")";
             Required r = required.get(key);
             if (r == null) {
-                problems.add(where + ": no such ruling on a Milestone 1 card (stale: the ruling text changed?)");
+                problems.add(where + ": no such ruling on a card of the covered decks (stale: the ruling text changed?)");
                 continue;
             }
             if (!seen.add(key)) {
@@ -204,7 +212,7 @@ class RulingCoverageTest {
         if (!missing.isEmpty()) {
             problems.add("rulings with no annotation:\n" + missing);
         }
-        System.out.println("Milestone 1 rulings: " + required.size() + " " + counts);
+        System.out.println("Rulings of the covered decks: " + required.size() + " " + counts);
         if (!problems.isEmpty()) {
             fail(String.join("\n", problems));
         }

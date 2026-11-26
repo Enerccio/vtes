@@ -251,12 +251,24 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     offered the Gem (`diablerist_cannot_take`). A unique equipment you control already is not offered for equipping.
   - Distraction [CEL]'s "(D) lock a minion controlled by your predator or prey": `act ... at m` is chosen before the
     card's targets, so the minion is chosen among m's.
+  - **Contested titles** (Rulebook p. 18): in its controller's unlock phase, after the unlocking (p. 3: "unlock all your
+    cards and deal with any active contests"), a ready vampire whose unique title another vampire in play claims pays
+    1 blood or yields; with no blood, or in torpor, it yields at once. A yielded title card is burned (glossary, "Title"),
+    a yielded printed title is lost for the rest of the game, and a rival left alone by the yield acquires the title in
+    its controller's next unlock phase (`CardInstance.titleWaits`); a rival gone any other way ends the contest at once
+    (ENGINE-CONV-024). A vampire gaining a title loses the one it had (p. 39): its printed title is lost, an earlier
+    title card is burned, so a yielded Praxis Seizure leaves Arika with no title, not Inner Circle again.
+  - **The action's own "after resolution" effects are ordered with the cards** (Force of Will's damage, Daring the
+    Dawn's): they wait in the after-resolution window, and the acting Methuselah may resolve them before or after
+    playing cards there (Freak Drive, LSJ 20010715), in any order (LSJ 20040120-2); whatever is left resolves as the
+    window closes. When the acting Methuselah has nothing to play there they resolve first, in the order made.
+  - **Triggers of the unlock phase are effects the turn player orders** (p. 17: "you may choose the order"): raised as
+    the phase's effects begin, they are offered beside the Edge and the abilities, so Arika's prey can use a location
+    before burning it (ANK 20200629); with nothing to order them against they resolve in the order raised.
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, retainers, the end of combat's stages (below), wakes in the as-played window,
-  contests (a contested title is detected, but its unlock-phase cost of 1 blood or yield is not run; no deck can contest
-  one), the order of "after resolution" effects (a card's own damage, Force of Will's, comes before the cards played after
-  resolution, where LSJ 20010715 lets Freak Drive go before or after it), Arika's "your prey can use a location before
-  burning it" (ANK 20200629: her trigger runs as the prey's unlock phase begins), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
+  contests of unique cards (going face down, the pool cost; titles are done), fizzled actions (unblocked at resolution with
+  no effect: G00077 lets after-resolution cards be used then), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
 
 ## Technology and modules (Design)
@@ -429,6 +441,14 @@ built (see Effects with no timing), the engine asks the other Methuselahs, clock
 the phase (`OthersInPhase`), and the phase ends after them. It's the order sequencing gives when the turn player plays
 first and then passes; what it leaves out is the impulse going back to the turn player after another Methuselah's use.
 
+### ENGINE-CONV-024: a title contest ends at once when a rival goes without yielding (Convention)
+"If all other vampires contesting a title with your vampire have yielded the contest, then your vampire acquires the
+title during your next unlock phase" (Rulebook p. 18). The rulebook says nothing of a rival that stops claiming the
+title another way: burned (Arika with her Praxis Seizure, the Soul Gem bringing the next one), its title card burned,
+sent out of play. The engine waits for the next unlock phase only after a yield (and after a rival gains another title,
+which yields the contested one, p. 39); otherwise the contest ends at once, since there is nothing left to contest. No
+ruling found.
+
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
 what happens to it. The engine returns it to the central area, uncontrolled, as when it is burned for a vote (p. 28).
@@ -481,7 +501,7 @@ ally**. The engine:
   (`scenarios`: test methods, which must exist and not be disabled), `convention` (`convention`: an ENGINE-CONV of this
   document), `not-testable` (`why`, and `needs`: the card ids it waits for; once all are scripted the check asks for the
   scenario), `todo` (`why`: what it waits for, usually a kernel piece). `RulingCoverageTest` checks it, in place of the
-  JSON Schema first planned, and fails on any Milestone 1 ruling with no annotation. Scenarios written for rulings no
+  JSON Schema first planned, and fails on any ruling of the Milestone 1 cards or the Milestone 4 deck with no annotation. Scenarios written for rulings no
   other scenario covers are in `RulingsTest`.
 - Judge answers from the escape hatch use the same pattern: situation key → answer + scenario.
 
@@ -1477,7 +1497,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Will bleeds for 8, she burns, and the next Arika comes in with 11 blood and the Gem and may go again that turn; plus the
   contested Praxis (the Gem fails) and Wormwood (it fails too). RuleBots play the deck (`BotGamesTest.theNewDecksPlay`)
   but rarely line up the whole combo: it needs a plan over several cards, the job of the deck strategy notes (Bots).
-  Its rulings are cited in the scripts; `rulings-coverage.yaml` still covers Milestone 1 only, as for Milestones 2 and 3.
+  Its 23 rulings are annotated in `rulings-coverage.yaml` with Milestone 1's (`RulingCoverageTest`: 96 rulings, 64
+  tested, 31 not testable with the cards scripted, 1 to do: fizzled actions); Milestones 2 and 3 are not annotated yet.
+  The gaps found while running it are closed: contested titles, the order of after-resolution effects, the order of
+  unlock-phase triggers (Engine kernel).
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -1683,6 +1706,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-021: the blocker of a leave torpor action still locks; the rulebook replaces only the combat.
 - ENGINE-CONV-022: statics' own conditions read values without statics (no dependency order in the rules).
 - ENGINE-CONV-023: the other Methuselahs' phase abilities are asked once the turn player is done with the phase.
+- ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
 - Phase-level impulse windows for every Methuselah outside the minion phase (Heidelberg Castle), off-turn actions for a whole clan (Madness Network), and `any_time` abilities inside actions and combat (Warsaw Station's burn).

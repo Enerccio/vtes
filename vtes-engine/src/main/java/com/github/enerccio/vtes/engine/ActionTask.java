@@ -45,6 +45,8 @@ final class ActionTask extends Task {
     private int targetIndex;
     /** Index into the sequencing order of who has the impulse. */
     private int impulse;
+    /** The action's own "after resolution" effects not resolved yet (immutable: tasks are copied shallowly). */
+    private List<Game.Trigger> afterEffects = List.of();
     /** The acting minion's bleed and political action records before this action, restored if it is cancelled. */
     private int prevBled;
     private int prevPolitical;
@@ -277,6 +279,18 @@ final class ActionTask extends Task {
                         default -> impulse == 0 ? CardPlays.Window.BLOCKS_DECLINED : CardPlays.Window.REACT_DECLINED;
                     };
                     List<Question.Option> options = options(g, seat, w);
+                    if (state == State.AFTER && impulse == 0 && !afterEffects.isEmpty() && options.isEmpty()) {
+                        // nothing for the acting Methuselah to play now: its effects resolve first, in order
+                        fireAfter(g);
+                        return AGAIN;
+                    }
+                    if (state == State.AFTER && impulse == 0 && !options.isEmpty()) {
+                        // ordering the action's own effects against cards matters only when there are cards to play
+                        for (int i = 0; i < afterEffects.size(); i++) {
+                            Game.Trigger t = afterEffects.get(i);
+                            options.add(Question.Option.of("after:" + i, "resolve the effect of " + g.name(t.source())));
+                        }
+                    }
                     if (!options.isEmpty()) {
                         options.add(Question.Option.pass("pass"));
                         String kindName = state == State.ANNOUNCED ? "action.announced"
@@ -288,6 +302,11 @@ final class ActionTask extends Task {
                     impulse++;
                 }
                 impulse = 0;
+                if (state == State.AFTER && !afterEffects.isEmpty()) {
+                    fireAfter(g); // the acting Methuselah left them for after the cards
+                    state = State.END;
+                    return AGAIN;
+                }
                 state = switch (state) {
                     case ANNOUNCED -> State.A_IMPULSE;
                     case A_IMPULSE -> State.A_BLOCKERS;
@@ -353,10 +372,13 @@ final class ActionTask extends Task {
                 // after resolution (of a successful action, its referendum included; of a blocked one, after its
                 // combat): "after action resolution" triggers (Forced March [CEL]), then the window for cards usable
                 // "after resolution" (Voter Captivation, Freak Drive)
+                // The action's own "after resolution" effects (Force of Will's damage) wait in that window: the acting
+                // Methuselah may resolve them before or after the cards (LSJ 20010715), and in any order
+                // (LSJ 20040120-2); whatever is left resolves as the window closes.
                 a.resolved = true;
                 state = State.AFTER;
                 impulse = 0;
-                g.fire("action_resolved", Map.of("action", new Eval.ActionRef()));
+                afterEffects = List.copyOf(g.due("action_resolved"));
                 return AGAIN;
             }
             case BLOCKED -> {
@@ -444,6 +466,16 @@ final class ActionTask extends Task {
             g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
             return;
         }
+        if (chosen.id().startsWith("after:")) {
+            impulse = 0;
+            int i = Integer.parseInt(chosen.id().substring("after:".length()));
+            Game.Trigger t = afterEffects.get(i);
+            List<Game.Trigger> left = new ArrayList<>(afterEffects);
+            left.remove(i);
+            afterEffects = List.copyOf(left);
+            g.run(t, Map.of("action", new Eval.ActionRef()));
+            return;
+        }
         if (chosen.id().startsWith("use:")) {
             impulse = 0; // so does an effect used
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
@@ -462,6 +494,15 @@ final class ActionTask extends Task {
             }
             case B -> resolveBlock(g, a, q.kind().equals("block.stealth"));
             default -> throw new IllegalStateException(state.toString());
+        }
+    }
+
+    /** The action's own "after resolution" effects left, in the order they were made. */
+    private void fireAfter(Game g) {
+        List<Game.Trigger> left = afterEffects;
+        afterEffects = List.of();
+        for (int i = left.size() - 1; i >= 0; i--) { // pushed in reverse, so they run in order
+            g.run(left.get(i), Map.of("action", new Eval.ActionRef()));
         }
     }
 

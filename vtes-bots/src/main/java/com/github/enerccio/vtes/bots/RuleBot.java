@@ -97,10 +97,12 @@ public final class RuleBot implements Agent {
             case "minion.action" -> minionAction(v, o);
             case "master" -> master(v, o);
             case "influence" -> influence(v, o);
-            case "unlock" -> o.pass() ? 0 : 40;
+            case "unlock" -> o.pass() ? 0 : o.id().startsWith("trigger:") ? 30 : 40; // its own effects first
+            case "unlock.contest" -> o.id().startsWith("contest:pay") ? 10 : 0; // keep a title while blood lasts
             case "discard" -> discard(o);
             case "action.block" -> block(v, o);
-            case "action.announced", "action.modifiers", "action.reactions", "action.after", "action.blocked",
+            case "action.after" -> o.pass() ? 0 : o.id().startsWith("after:") ? 5 : 20; // cards before the damage
+            case "action.announced", "action.modifiers", "action.reactions", "action.blocked",
                  "block.stealth", "block.intercept", "combat.prevent" -> o.pass() ? 0 : 20;
             case "referendum.polling" -> polling(v, q, o);
             case "effect.allocate" -> allocate(v, q, o);
