@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Which cards of the decks the kernel runs, read from the programs alone (the checks legal-move generation makes):
- * each mode of a library card, and the statics, triggers and abilities of every card. The precons run completely;
- * for the other decks the test prints what is still missing.
+ * each mode of a library card, and the statics, triggers and abilities of every card. The precons and the Milestone 2
+ * and 3 decks run completely; the report prints what is still missing in a deck.
  */
 class RunnableCardsTest {
 
@@ -72,6 +72,16 @@ class RunnableCardsTest {
     void preconsRunCompletely() throws IOException {
         for (String f : List.of("v5-toreador.txt", "v5-tremere.txt")) {
             for (int id : ids(FullGameTest.deck(f))) {
+                Ir.CardProgram p = Scenario.REGISTRY.get(id);
+                assertEquals(List.of(), missing(p), p.name());
+            }
+        }
+    }
+
+    @Test
+    void milestoneTwoAndThreeDecksRunCompletely() throws IOException {
+        for (String f : List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO)) {
+            for (int id : ids(DeckTest.read(f).deck())) {
                 Ir.CardProgram p = Scenario.REGISTRY.get(id);
                 assertEquals(List.of(), missing(p), p.name());
             }

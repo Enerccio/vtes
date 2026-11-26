@@ -11,7 +11,7 @@ Cancel the referendum. Unlock the acting vampire. If a political action card [PO
     unlock(action.acting)
     if referendum.called_by_card {
       move_to_hand(referendum.card)
-      discard_down(referendum.card.owner)
+      // "discard down afterward" restates the hand rule (Rulebook p. 16), which the engine applies
     }
     lasting turn { player_cannot_repeat_action(action.acting.controller, action) }
   }

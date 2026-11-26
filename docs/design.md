@@ -187,13 +187,46 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     and the hand strike's alike.
   - A statement naming something that doesn't exist (a `choose` with no candidate, the top card of an empty library)
     does nothing (`Unbound`), and the rest of the effect goes on.
-  - Still not run (the cards are not offered): Enkil Cog (an action in another phase), FBI Special Affairs Division
-    (burned in combat), Childe of the Revolution (becoming a vampire), Bollix and Direct Intervention (cancels as
-    played), Hell-for-Leather (additional strikes), Secure Haven (untargetable), The Shard (cost reduction of another
-    card), Blood Weakens (delayed replacement of Discipline cards).
+- **The last nine cards of those decks** (`KernelPiecesTest`; `RunnableCardsTest` now asserts that every card of the
+  three decks runs):
+  - **The "as played" window** (`AsPlayedTask`, p. 16): every card played (from `PlayTask`, an action card as it is
+    announced, a strike card as it is chosen) opens one, under sequencing (the acting Methuselah first, else the turn
+    player), and only cancels go into it: combat cards by the opposing combatant (Bollix [pre]: `played.played_by`),
+    out-of-turn master cards (Direct Intervention). Windows stack (`Game.asPlayed`), so a cancel can be cancelled. A
+    cancelled card still counts as played (the same minion can't play it again this action, its limits are used, an
+    out-of-turn master still takes a master phase action), its cost is paid unless the cancel says otherwise, and it is
+    replaced at once, its "do not replace until" lost; nothing is drawn while the window is open. A cancelled action
+    card: the minion doesn't lock and may play it again (its action record is undone); a cancelled strike card: another
+    strike is chosen. Not yet: wakes in the window (no deck needs them; none in combat anyway, ANK 20210817).
+  - **The paying_cost window** (`CostWindow`): before a card's cost is paid (a card played, or an action card's cost
+    as the action succeeds), its player may use cost reductions (The Shard: 2 pool or blood, its player choosing which
+    when the card costs both; minion cards too, ANK 20221102). Not yet for strike cards.
+  - **Additional strikes** (p. 31): see Combat.
+  - **Targeting** (Secure Haven): other Methuselahs' actions can't choose the minion as a target (LSJ 20031010), and
+    cards targeting it cost more pool by type (master cards +1, its controller included, TOM 19951208-1). Not yet: a
+    `choose` inside an action's effect or a referendum's terms (no deck card does that to another's minion).
+  - **Blood Weakens**: during an action, a card requiring a Discipline played by a minion under it (action cards too:
+    "during any action", ANK 20201015) is replaced at the end of the action, or at the next step boundary when any
+    Methuselah's hand is empty, whichever comes first (`Delayed` with `end_of_action`).
+  - **Minions burned in combat** raise `burned_in_combat`, and `on combat_ends` fires once the combat is over, reading
+    it as `combat` (`Game.lastCombat`): FBI Special Affairs Division's 2 unpreventable damage, resolved by itself
+    (`Game.damage`: the mend step with no prevention; only unpreventable damage is run outside combat).
+  - **A card that becomes a vampire** (`become_vampire`, Childe of the Revolution): `CardInstance.minted` holds the
+    traits the effect gave (capacity, clan copied once from the acting vampire per ENGINE-CONV-013, uniqueness), the sect
+    is set, and the card moves to the ready region with no blood; `isVampire`, `capacity`, `clans`, `has` and `unique`
+    read it, and it is dropped once the card leaves play (not a vampire in the ash heap, LSJ 20020115). Master:
+    Discipline cards on any vampire give +1 level and +1 capacity. A lasting `must_hunt` makes the hunt mandatory until
+    the vampire has hunted that turn.
+  - **The minion phase as an impulse window** (ENGINE-CONV-005): the turn player may also use phase abilities between
+    actions (`any_time` ones too: The Barrens, Dreams of the Sphinx); once they pass, the other Methuselahs clockwise
+    may use theirs, anything used giving the impulse back to the turn player, and the phase ends when all pass in a
+    row. `take_action` (Enkil Cog) lets a minion take an action now (`TakeActionTask`): its controller is the acting
+    Methuselah, the turn player stays; offered only when the minion could take one; if the action card is cancelled
+    as played, the minion may choose again (LSJ 20081213-1).
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
-  diablerie's Discipline and trophies, additional strikes, retainers, the end of combat's stages (below), cancels and the
-  as-played window, contests, the event pipeline's replacement stage.
+  diablerie's Discipline and trophies, retainers, the end of combat's stages (below), wakes in the as-played window,
+  contests, the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
+  are still asked once after the turn player, ENGINE-CONV-023).
 
 ## Technology and modules (Design)
 Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
@@ -933,8 +966,7 @@ After this card leaves play, burn all the hostage counters." Ruling: burning the
   replacement (ANK 20191211). No card is replaced during the "as played" window (G00058). So the replacement count is computed **after** that window closes, from the
   cards that actually left the hand. A cancelled card's "do not replace until" clause, or alternate replacement (Steely
   Tenacity), is cancelled too, and the card is replaced normally, at once (G00058, LSJ 20080630, LSJ 20011023). So the
-  delay is decided only after the window: today `PlayTask` records it as the card is played (there are no cancels yet),
-  and it must move when cancels arrive.
+  delay is decided only after the window, and `PlayTask` and `ActionTask` do so.
 - **Committed hidden cards** (Gift of Proteus, Blessing of the Beast, Persistent Echo, Charming Lobby): the **count** is announced when the card is played,
   and those cards must be in hand before the replacement draw (PIB 20150428). Charming Lobby: kept aside face down, not shown. At resolution they are placed (if
   fewer remain, e.g. after Form of Mist, all of them are). If the play is cancelled or fails, they stay in hand. → A **committed sub-zone of the hand** (still in hand, hidden,
@@ -1279,8 +1311,12 @@ What `CombatTask` does, and the traps it has to keep, built or not:
   Whether a dodge also takes the extra away needs a ruling before such a card is scripted.
 - **Optional presses** last the current round only (G00096). A press to continue can be cancelled by an opposing press
   (p. 32); "only usable to continue combat" presses (Apportation [tha]) can't cancel.
-- **Additional strikes** (not built; no Milestone 1 card): announced after the first pair, the acting minion first, at
-  the same range, one source of them per round per minion ("limited", p. 31). A minion can (uselessly) gain additional
+- **Additional strikes** (built for Hell-for-Leather): announced after the first pair, the acting minion first, at
+  the same range, one source of them per round per minion ("limited", p. 31). The engine offers the announcing
+  alternately, the acting minion first, until both pass, then a choose-and-resolve pair in which only minions with
+  additional strikes left strike, then the announcing again, until none are left; a card with a limited additional
+  strike is not playable once its minion has used a limited source this round, even for its other part (Dust Up,
+  ANK 20220204). A minion can (uselessly) gain additional
   strikes even if it cannot strike (G00093, LSJ 19970814-2); a minion under "cannot play additional strikes" can't play
   such a card even for its other effect (G00137, Acrobatics, LSJ 20011214-5). For additional strikes the strike commitment
   doesn't apply (p. 30).
@@ -1393,8 +1429,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   lists, resolving the CSV names against the scripts (a crypt name by its group and "(ADV)" when several scripts share it)
   and naming the cards it can't resolve, so the app offers the three decks and `BotGamesTest.theNewDecksPlay` plays them
   (rule bots, every game to an oust).
-- **Run (2026-11-26):** the kernel runs most of the three decks (by the static check: 28 of 30 Agaitas cards, 32 of 35
-  Only Barons, 28 of 32 Nephando); the pieces it gained and the nine cards still not offered are under Engine kernel.
+- **Run (2026-11-26):** the kernel runs every card of the three decks (by the static check, `RunnableCardsTest`); the
+  pieces it gained are under Engine kernel, the last nine cards' with `KernelPiecesTest`.
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -1602,7 +1638,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-023: the other Methuselahs' phase abilities are asked once the turn player is done with the phase.
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
-- Phase-level impulse windows for every Methuselah (Heidelberg Castle, Madness Network) and `any_time` abilities (Warsaw Station's burn).
+- Phase-level impulse windows for every Methuselah outside the minion phase (Heidelberg Castle), off-turn actions for a whole clan (Madness Network), and `any_time` abilities inside actions and combat (Warsaw Station's burn).
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.

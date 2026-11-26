@@ -121,14 +121,30 @@ final class Choices {
 
     /** Whether the targets can all be chosen together (a later target's {@code where} may name an earlier one). */
     static boolean targetsExist(Game g, List<Ir.Target> targets, int index, Map<String, Object> env) {
+        return targetsExist(g, targets, index, env, -1);
+    }
+
+    /**
+     * The candidates for a target of an action by {@code seat}: minions that can't be the target of that Methuselah's
+     * actions are left out (Secure Haven). {@code seat} -1: not an action's target.
+     */
+    static List<Object> targetCandidates(Game g, Ir.Target t, Map<String, Object> env, int seat) {
+        List<Object> out = new ArrayList<>(candidates(g, t.name(), t.type(), t.zone(), t.where(), env));
+        if (seat >= 0) {
+            out.removeIf(o -> o instanceof Eval.CardRef c && g.isMinion(c.iid()) && Statics.untargetable(g, c.iid(), seat));
+        }
+        return out;
+    }
+
+    static boolean targetsExist(Game g, List<Ir.Target> targets, int index, Map<String, Object> env, int seat) {
         if (index == targets.size()) {
             return true;
         }
         Ir.Target t = targets.get(index);
-        for (Object o : candidates(g, t.name(), t.type(), t.zone(), t.where(), env)) {
+        for (Object o : targetCandidates(g, t, env, seat)) {
             Map<String, Object> e = new HashMap<>(env);
             e.put(t.name(), o);
-            if (targetsExist(g, targets, index + 1, e)) {
+            if (targetsExist(g, targets, index + 1, e, seat)) {
                 return true;
             }
         }

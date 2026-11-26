@@ -11,6 +11,6 @@ Search your library for a Gehenna event card. Show it to all players and add it 
       move_to_hand(e)
     }
     shuffle(library(you))
-    discard_down(you)
+    // "Discard down to your hand size afterward" restates the hand rule (Rulebook p. 16), which the engine applies
   }
 }

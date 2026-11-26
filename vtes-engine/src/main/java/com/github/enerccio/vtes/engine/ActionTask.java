@@ -25,7 +25,7 @@ import java.util.Map;
 final class ActionTask extends Task {
 
     private enum State {
-        TARGETS, ANNOUNCE, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, RESOLVED, AFTER, BLOCKED_TRIGGERS,
+        TARGETS, ANNOUNCE, AS_PLAYED, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, RESOLVED, AFTER, BLOCKED_TRIGGERS,
         BLOCKED_WINDOW, BLOCKED, END
     }
 
@@ -45,6 +45,11 @@ final class ActionTask extends Task {
     private int targetIndex;
     /** Index into the sequencing order of who has the impulse. */
     private int impulse;
+    /** The acting minion's bleed and political action records before this action, restored if it is cancelled. */
+    private int prevBled;
+    private int prevPolitical;
+    /** The paying_cost window of the action card has been offered. */
+    private boolean costAsked;
 
     /** A basic action: bleed (target: the prey), hunt or leave torpor. */
     ActionTask(int acting, String kind, int target) {
@@ -146,10 +151,11 @@ final class ActionTask extends Task {
                 }
                 Ir.Target t = ts.get(targetIndex);
                 List<Question.Option> options = new ArrayList<>();
-                for (Object o : Choices.candidates(g, t.name(), t.type(), t.zone(), t.where(), env)) {
+                int seat = g.controller(acting);
+                for (Object o : Choices.targetCandidates(g, t, env, seat)) {
                     Map<String, Object> e = new HashMap<>(env);
                     e.put(t.name(), o);
-                    if (Choices.targetsExist(g, ts, targetIndex + 1, e)) {
+                    if (Choices.targetsExist(g, ts, targetIndex + 1, e, seat)) {
                         options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
                     }
                 }
@@ -167,7 +173,11 @@ final class ActionTask extends Task {
                 a.victim = victim;
                 a.key = ability ? "ability:" + card + ":" + mode : card >= 0 ? "card:" + g.card(card).cardId : basicKey(kind, at, victim);
                 g.taken(acting, a.key);
-                g.lock(acting);
+                prevBled = g.card(acting).bledTurn;
+                prevPolitical = g.card(acting).politicalTurn;
+                if (ability || card < 0) {
+                    g.lock(acting); // an action card locks the minion once it is not cancelled as played
+                }
                 if (kind.equals("bleed")) {
                     g.card(acting).bledTurn = g.turnNumber;
                 } else if (kind.equals("political")) {
@@ -188,19 +198,10 @@ final class ActionTask extends Task {
                 } else if (card >= 0) {
                     // played face up and set aside until the action resolves (p. 25); hidden targets stay unnamed
                     g.log(g.name(acting) + " takes an action with " + g.name(card) + (at >= 0 ? " at " + g.seatName(at) : ""));
+                    g.card(card).mode = mode;
                     g.move(card, Zone.SET_ASIDE, seat);
-                    if (env.isEmpty()) {
-                        env = Map.copyOf(baseEnv(g));
-                    }
-                    Map<String, Object> e = new HashMap<>(env);
-                    e.put("action", new Eval.ActionRef());
-                    env = Map.copyOf(e);
-                    Ir.Act act = play(g) == null ? null : play(g).act();
-                    if (act != null && !CardPlays.empty(act.modifiers())) {
-                        g.push(new EffectTask(act.modifiers(), env, seat, card));
-                    }
-                    g.raise("card_played", -1, card, Map.of("played", new Eval.CardRef(card)));
-                    g.replace(seat, card, acting, play(g) == null ? null : play(g).replaceUntil(), env);
+                    state = State.AS_PLAYED;
+                    g.push(new AsPlayedTask(card, acting, seat));
                 } else {
                     g.log(g.name(acting) + switch (kind) {
                         case "bleed" -> " bleeds " + g.seatName(at);
@@ -209,6 +210,46 @@ final class ActionTask extends Task {
                         case "diablerise" -> " tries to diablerise " + g.name(victim);
                         default -> " " + kind + "s";
                     });
+                }
+                return AGAIN;
+            }
+            case AS_PLAYED -> {
+                int seat = a.actingSeat;
+                Game.AsPlayed f = g.lastAsPlayed;
+                if (f != null && f.card() == card && f.cancelled()) {
+                    // a cancelled action card: the minion does not lock, pays nothing, and may play it again (p. 16)
+                    List<String> keys = new ArrayList<>(g.card(acting).actedKeys);
+                    keys.remove(a.key);
+                    g.card(acting).actedKeys = List.copyOf(keys);
+                    g.card(acting).bledTurn = prevBled;
+                    g.card(acting).politicalTurn = prevPolitical;
+                    g.actionsThisPhase--;
+                    g.cancelledActions++;
+                    g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+                    g.replace(seat, card, -1, null, env);
+                    g.raise("card_played", -1, card, Map.of("played", new Eval.CardRef(card)));
+                    a.ended = true;
+                    state = State.END;
+                    return AGAIN;
+                }
+                g.lock(acting);
+                state = State.ANNOUNCED;
+                if (env.isEmpty()) {
+                    env = Map.copyOf(baseEnv(g));
+                }
+                Map<String, Object> e = new HashMap<>(env);
+                e.put("action", new Eval.ActionRef());
+                env = Map.copyOf(e);
+                Ir.Act act = play(g) == null ? null : play(g).act();
+                if (act != null && !CardPlays.empty(act.modifiers())) {
+                    g.push(new EffectTask(act.modifiers(), env, seat, card));
+                }
+                g.raise("card_played", -1, card, Map.of("played", new Eval.CardRef(card)));
+                Ir.TimingUse until = play(g) == null ? null : play(g).replaceUntil();
+                if (until == null) {
+                    g.replacePlayed(seat, card, acting, null, env);
+                } else {
+                    g.replace(seat, card, acting, until, env);
                 }
                 return AGAIN;
             }
@@ -291,6 +332,17 @@ final class ActionTask extends Task {
                 return ask(new Question(seat, wouldBlock ? "block.stealth" : "block.intercept", prompt, options, false));
             }
             case RESOLVE -> {
+                if (card >= 0 && !ability && !costAsked) {
+                    // its cost is paid now (p. 25): the paying_cost window first (The Shard)
+                    costAsked = true;
+                    int[] cost = cost(g);
+                    g.reducedPool = 0;
+                    g.reducedBlood = 0;
+                    if (cost[0] + cost[1] > 0) {
+                        g.push(new CostWindow(a.actingSeat, card, cost[0], cost[1]));
+                        return AGAIN;
+                    }
+                }
                 state = State.RESOLVED;
                 resolve(g, a);
                 return AGAIN;
@@ -346,7 +398,7 @@ final class ActionTask extends Task {
             case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
-            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT -> null;
+            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -468,12 +520,12 @@ final class ActionTask extends Task {
         int seat = a.actingSeat;
         if (card >= 0 && !ability) {
             // the action's cost is paid when it succeeds (p. 25)
-            Ir.CardProgram program = g.program(card);
             CardInstance m = g.card(acting);
-            int[] cost = kind.equals("recruit") ? CardPlays.allyCost(g, program, acting)
-                    : new int[]{CardPlays.bloodCost(g, program, mode, acting), CardPlays.poolCost(program)};
-            m.counters -= Math.min(m.counters, cost[0]);
-            int pool = cost[1];
+            int[] cost = cost(g);
+            m.counters -= Math.min(m.counters, Math.max(0, cost[0] - g.reducedBlood));
+            int pool = Math.max(0, cost[1] - g.reducedPool);
+            g.reducedPool = 0;
+            g.reducedBlood = 0;
             if (pool > 0) {
                 g.burnPool(seat, pool);
             }
@@ -542,6 +594,13 @@ final class ActionTask extends Task {
                 g.push(new EffectTask(p.effect(), env, seat, card));
             }
         }
+    }
+
+    /** The action card's cost: blood, pool. */
+    private int[] cost(Game g) {
+        Ir.CardProgram program = g.program(card);
+        return kind.equals("recruit") ? CardPlays.allyCost(g, program, acting)
+                : new int[]{CardPlays.bloodCost(g, program, mode, acting), CardPlays.poolCost(program)};
     }
 
     private static List<Integer> append(List<Integer> list, int x) {

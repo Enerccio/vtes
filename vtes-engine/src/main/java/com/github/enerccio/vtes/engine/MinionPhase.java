@@ -5,26 +5,46 @@ import java.util.List;
 
 /**
  * The turn player's ready unlocked minions take actions one at a time (Rulebook pp. 18-19). A ready unlocked vampire
- * with no blood must hunt, and while one has a hunt to make no other action can be taken (p. 21).
+ * with no blood must hunt, and while one has a hunt to make no other action can be taken (p. 21); so must one a card
+ * says must hunt this turn (Childe of the Revolution), until it has.
+ * <p>
+ * Sequencing applies at every stage (p. 8): the turn player may also use abilities usable in the minion phase; once
+ * they are done, the other Methuselahs, clockwise, may use theirs ("during any Methuselah's minion phase, this
+ * vampire can lock this card to take an action": Enkil Cog), and anything used gives the impulse back to the turn
+ * player. The phase ends when all pass in a row. An action taken that way has its minion's controller as the acting
+ * Methuselah, while the turn player stays who it is (ENGINE-CONV-005).
  */
 final class MinionPhase extends Task {
 
-    private boolean finished;
+    /** The turn player has passed: the others are asked, from {@link #other} places to the turn player's left. */
+    private boolean passed;
+    private int other = 1;
 
-    @Override
-    protected Step step(Game g) {
-        if (finished) {
-            return DONE;
-        }
-        int seat = g.turnPlayer;
+    /** The actions offered, and whether a hunt is mandatory (then nothing else is offered and there is no pass). */
+    record Offer(List<Question.Option> options, boolean mandatory) {
+    }
+
+    /**
+     * The actions {@code minions} (ready unlocked ones, and ones in torpor, which may only leave it) of {@code seat}
+     * may take now.
+     */
+    static Offer actions(Game g, int seat, List<Integer> minions) {
         List<Question.Option> options = new ArrayList<>();
         List<Integer> mandatory = new ArrayList<>();
         List<Integer> free = new ArrayList<>();
-        for (int m : g.readyUnlocked(seat)) {
-            if (g.card(m).recruitedTurn == g.turnNumber) {
+        List<Integer> torpor = new ArrayList<>();
+        for (int m : minions) {
+            CardInstance c = g.card(m);
+            if (c.zone == Zone.TORPOR) {
+                torpor.add(m);
+                continue;
+            }
+            if (c.zone != Zone.READY || c.locked || !g.isMinion(m) || c.recruitedTurn == g.turnNumber) {
                 continue; // an ally cannot act the turn it is recruited (p. 22)
             }
-            if (g.isVampire(m) && g.card(m).counters == 0) {
+            boolean mustHunt = g.isVampire(m) && (c.counters == 0
+                    || Statics.has(g, "must_hunt", m) && c.huntedTurn != g.turnNumber);
+            if (mustHunt) {
                 // a vampire that must hunt but may not (Change of Target) is stuck and cannot act (LSJ 19980112)
                 if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
                     mandatory.add(m);
@@ -37,53 +57,103 @@ final class MinionPhase extends Task {
             for (int m : mandatory) {
                 options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
             }
-        } else {
-            int prey = g.prey(seat);
-            for (int m : free) {
-                // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
-                if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && g.mayTake(m, "basic:bleed:" + prey)) {
-                    options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
-                }
-                if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
-                    options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
-                }
-                if (g.isVampire(m)) {
-                    torporActions(g, m, options);
-                }
-            }
-            // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
-            for (int m : g.player(seat).zone(Zone.TORPOR)) {
-                if (g.isVampire(m) && !g.card(m).locked && g.card(m).counters >= 2 + Torpor.actionCost(g, m)
-                        && g.mayTake(m, ActionTask.basicKey("leave_torpor", -1, -1))) {
-                    options.add(Question.Option.of("leave_torpor:" + m, g.name(m) + " leaves torpor"));
-                }
-            }
-            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, free)) {
-                options.add(Question.Option.of(a.id(), a.label()));
-            }
-            for (CardPlays.ActionPlay a : Abilities.actions(g, seat, free)) {
-                options.add(Question.Option.of(Abilities.actionId(a), a.label()));
-            }
-            if (options.isEmpty()) {
-                return DONE;
-            }
-            options.add(Question.Option.pass("end the minion phase"));
+            return new Offer(options, true);
         }
-        return ask(new Question(seat, "minion.action", "Minion phase", options, true));
+        int prey = g.prey(seat);
+        for (int m : free) {
+            // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
+            if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && g.mayTake(m, "basic:bleed:" + prey)) {
+                options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
+            }
+            if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
+                options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
+            }
+            if (g.isVampire(m)) {
+                torporActions(g, m, options);
+            }
+        }
+        // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
+        for (int m : torpor) {
+            if (g.isVampire(m) && !g.card(m).locked && g.card(m).counters >= 2 + Torpor.actionCost(g, m)
+                    && g.mayTake(m, ActionTask.basicKey("leave_torpor", -1, -1))) {
+                options.add(Question.Option.of("leave_torpor:" + m, g.name(m) + " leaves torpor"));
+            }
+        }
+        for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, free)) {
+            options.add(Question.Option.of(a.id(), a.label()));
+        }
+        for (CardPlays.ActionPlay a : Abilities.actions(g, seat, free)) {
+            options.add(Question.Option.of(Abilities.actionId(a), a.label()));
+        }
+        return new Offer(options, false);
+    }
+
+    @Override
+    protected Step step(Game g) {
+        int seat = g.turnPlayer;
+        if (!passed) {
+            List<Integer> minions = new ArrayList<>(g.readyUnlocked(seat));
+            minions.addAll(g.player(seat).zone(Zone.TORPOR));
+            Offer c = actions(g, seat, minions);
+            List<Question.Option> options = new ArrayList<>(c.options());
+            if (!c.mandatory()) {
+                options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
+            }
+            if (!options.isEmpty()) {
+                if (!c.mandatory()) {
+                    options.add(Question.Option.pass("end the minion phase"));
+                }
+                return ask(new Question(seat, "minion.action", "Minion phase", options, true));
+            }
+            passed = true;
+            other = 1;
+        }
+        int n = g.players.size();
+        while (other < n) {
+            int s = (seat + other) % n;
+            if (!g.player(s).ousted) {
+                List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, s, Abilities.Window.PHASE)));
+                if (!options.isEmpty()) {
+                    options.add(Question.Option.pass("done"));
+                    return ask(new Question(s, "minion.others", "minion phase of " + g.seatName(seat), options, false));
+                }
+            }
+            other++;
+        }
+        return DONE;
     }
 
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
-        if (chosen.pass()) {
-            finished = true;
+        if (q.kind().equals("minion.others")) {
+            if (chosen.pass()) {
+                other++;
+            } else {
+                passed = false; // anything used gives the impulse back to the turn player (p. 8)
+                g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+            }
             return;
         }
-        String[] parts = chosen.id().split(":");
+        if (chosen.pass()) {
+            passed = true;
+            other = 1;
+            return;
+        }
+        if (chosen.id().startsWith("use:")) {
+            g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+            return;
+        }
+        start(g, q.seat(), chosen.id());
+    }
+
+    /** Starts the action an option of {@link #actions} stands for. */
+    static void start(Game g, int seat, String id) {
+        String[] parts = id.split(":");
         if (parts[0].equals("act")) {
             int card = Integer.parseInt(parts[1]);
             int mode = Integer.parseInt(parts[2]);
             int minion = Integer.parseInt(parts[3]);
-            CardPlays.ActionPlay a = CardPlays.actions(g, q.seat(), List.of(minion)).stream()
+            CardPlays.ActionPlay a = CardPlays.actions(g, seat, List.of(minion)).stream()
                     .filter(x -> x.card() == card && x.mode() == mode).findFirst().orElseThrow();
             g.push(new ActionTask(minion, a.kind(), a.target(), card, mode));
             return;
@@ -92,7 +162,7 @@ final class MinionPhase extends Task {
             int card = Integer.parseInt(parts[1]);
             int index = Integer.parseInt(parts[2]);
             int minion = Integer.parseInt(parts[3]);
-            CardPlays.ActionPlay a = Abilities.actions(g, q.seat(), List.of(minion)).stream()
+            CardPlays.ActionPlay a = Abilities.actions(g, seat, List.of(minion)).stream()
                     .filter(x -> x.card() == card && x.mode() == index).findFirst().orElseThrow();
             g.push(new ActionTask(minion, a.kind(), a.target(), card, index, true));
             return;
@@ -102,7 +172,7 @@ final class MinionPhase extends Task {
             g.push(ActionTask.atVictim(g, minion, parts[0], Integer.parseInt(parts[2])));
             return;
         }
-        int target = parts[0].equals("bleed") ? g.prey(q.seat()) : -1;
+        int target = parts[0].equals("bleed") ? g.prey(seat) : -1;
         g.push(new ActionTask(minion, parts[0], target));
     }
 

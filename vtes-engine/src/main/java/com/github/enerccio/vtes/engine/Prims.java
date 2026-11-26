@@ -22,12 +22,13 @@ final class Prims {
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action",
-            "put_ally_in_play", "cancel_referendum");
+            "put_ally_in_play", "cancel_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
+            "become_vampire");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
-            "player_cannot_repeat_action");
+            "player_cannot_repeat_action", "must_hunt");
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
-    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved");
+    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "combat_ends");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
@@ -48,7 +49,7 @@ final class Prims {
             "counters", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "first_in_phase", "called_by_card", "card",
-            "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated");
+            "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by");
 
     private Prims() {
     }
@@ -425,7 +426,17 @@ final class Prims {
             case "damage" -> {
                 CombatState c = g.combat;
                 if (c == null) {
-                    throw new Unsupported("damage outside combat");
+                    // outside combat ("after the combat ends"): resolved at once, with no prevention step, so only
+                    // unpreventable damage is run
+                    if (a.size() < 4 || a.get(3) == null || !Eval.bool(g, a.get(3), env)) {
+                        throw new Unsupported("preventable damage outside combat");
+                    }
+                    int target = cardArg(g, a.get(0), env);
+                    int amount = intArg(g, a.get(1), env);
+                    boolean agg = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
+                    g.log(g.name(target) + " takes " + amount + " unpreventable damage");
+                    g.damage(target, agg ? 0 : amount, agg ? amount : 0);
+                    return;
                 }
                 int side = c.side(cardArg(g, a.get(0), env));
                 if (side >= 0) {
@@ -444,7 +455,8 @@ final class Prims {
                 int m = thisMinion(env);
                 if (!c.longRange) {
                     int side = 1 - c.side(m);
-                    c.normal[side] += Math.max(0, g.strength(m) - reduction(g, c, side, env));
+                    int bonus = a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0;
+                    c.normal[side] += Math.max(0, g.strength(m) + bonus - reduction(g, c, side, env));
                     c.fromStrike[side] = true;
                 }
             }
@@ -694,6 +706,56 @@ final class Prims {
                 Integer life = program.traits().life();
                 g.card(c).counters = life == null ? 1 : life;
                 g.log(g.name(c) + " is put into play");
+            }
+            case "reduce_cost" -> {
+                // during the paying_cost window of that card (CostWindow)
+                if (g.paying == cardArg(g, a.get(0), env)) {
+                    g.costReduction += intArg(g, a.get(1), env);
+                }
+            }
+            case "cancel" -> {
+                int card = cardArg(g, a.get(0), env);
+                boolean costPaid = a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env);
+                for (int i = g.asPlayed.size() - 1; i >= 0; i--) {
+                    Game.AsPlayed f = g.asPlayed.get(i);
+                    if (f.card() == card && !f.cancelled()) {
+                        g.asPlayed.set(i, new Game.AsPlayed(f.card(), f.minion(), f.seat(), true, costPaid));
+                        g.log(g.name(card) + " is cancelled" + (costPaid ? "" : ", its cost not paid"));
+                        break;
+                    }
+                }
+            }
+            case "additional_strike" -> {
+                CombatState c = g.combat;
+                int m = cardArg(g, a.get(0), env);
+                if (c != null && c.side(m) >= 0) {
+                    int side = c.side(m);
+                    c.additional[side] += intArg(g, a.get(1), env);
+                    if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
+                        c.limitedAdditional[side] = true; // one limited source of additional strikes each round (p. 31)
+                    }
+                    g.log(g.name(m) + " gets " + intArg(g, a.get(1), env) + " additional strike(s)");
+                }
+            }
+            case "take_action" -> g.push(new TakeActionTask(cardArg(g, a.get(0), env)));
+            case "become_vampire" -> {
+                // the card's type layer becomes vampire, with traits read once now (ENGINE-CONV-013), in the ready region
+                int c = cardArg(g, a.get(0), env);
+                String clan = null;
+                if (a.size() > 3 && a.get(3) != null) {
+                    List<String> clans = g.clans(cardArg(g, a.get(3), env));
+                    clan = clans.isEmpty() ? null : clans.getFirst();
+                }
+                boolean unique = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
+                CardInstance ci = g.card(c);
+                ci.minted = new CardInstance.Minted(intArg(g, a.get(1), env), clan, unique);
+                ci.sect = String.valueOf(Eval.expr(g, a.get(2), env));
+                ci.counters = 0;
+                if (ci.zone != Zone.READY) {
+                    g.enterReady(c, g.controller(c));
+                }
+                g.log(g.name(c) + " becomes a " + ci.minted.capacity() + "-capacity " + ci.sect + " vampire"
+                        + (clan == null ? "" : " of clan " + clan));
             }
             default -> throw new Unsupported("primitive " + inv.primitive().name());
         }

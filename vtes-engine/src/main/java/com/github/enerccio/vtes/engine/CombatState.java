@@ -42,6 +42,10 @@ public final class CombatState {
     boolean ended;
     /** Combat ends right after this strike resolution (Anesthetic Touch's "immediately after the resolution", LSJ 20011210). */
     boolean endAfterResolution;
+    /** Additional strikes still to make this round, by side (Rulebook p. 31). */
+    int[] additional = new int[2];
+    /** A limited source of additional strikes was used this round, by side: one only (p. 31, "(limited)"). */
+    boolean[] limitedAdditional = new boolean[2];
     /** Strike cards played this round, to the ash heap once the round is over. */
     List<Integer> strikeCards = new ArrayList<>();
 
@@ -70,6 +74,8 @@ public final class CombatState {
         c.ended = ended;
         c.endAfterResolution = endAfterResolution;
         c.strikeCards = new ArrayList<>(strikeCards);
+        c.additional = additional.clone();
+        c.limitedAdditional = limitedAdditional.clone();
         return c;
     }
 
@@ -92,6 +98,8 @@ public final class CombatState {
         lastPress = -1;
         committed = new String[2];
         optionalPresses = new int[2]; // an optional press is usable only during the current round (G00096)
+        additional = new int[2];
+        limitedAdditional = new boolean[2];
     }
 
     public boolean longRange() {

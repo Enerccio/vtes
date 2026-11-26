@@ -34,7 +34,8 @@ final class Statics {
     static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "replacement_source", "extra_replacement_draw", "kind_cost", "no_more", "no_blood_hunt",
-            "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost");
+            "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost",
+            "untargetable", "targeting_cost", "delayed_discipline_replacement");
 
     private Statics() {
     }
@@ -266,6 +267,29 @@ final class Statics {
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_be_blocked") && e.minion() == minion
                 && (e.except() == null || !e.except().equals(kind))
                 && (e.by() == null || e.by().equals("vampires") == g.isVampire(blocker)));
+    }
+
+    /**
+     * Whether {@code seat}'s actions may not target the minion (Secure Haven: "cannot be the target of other
+     * Methuselahs' actions"; choosing is targeting, LSJ 20031010).
+     */
+    static boolean untargetable(Game g, int minion, int seat) {
+        return g.controller(minion) != seat && has(g, "untargetable", minion);
+    }
+
+    /**
+     * Extra pool for a card of that program targeting any of {@code targets} (Secure Haven: master cards on the minion
+     * cost 1 more pool, for every Methuselah, its controller included: TOM 19951208-1).
+     */
+    static int targetingCost(Game g, com.github.enerccio.vtes.dsl.ir.Ir.CardProgram program, List<Integer> targets) {
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals("targeting_cost") && targets.contains(e.minion())
+                    && program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.cardName()))) {
+                total += e.amount();
+            }
+        }
+        return total;
     }
 
     /** Extra pool to play a card named {@code name} for {@code player}, on any of {@code targets}. */

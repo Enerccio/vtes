@@ -45,7 +45,7 @@ final class PointTask extends Task {
                 return DONE;
             }
             for (int v : Choices.zoneCards(g, zone)) {
-                if (v != from && g.isVampire(v) && (clan == null || g.program(v).traits().clans().contains(clan))) {
+                if (v != from && g.isVampire(v) && (clan == null || g.clans(v).contains(clan))) {
                     options.add(Question.Option.of("card:" + v, "1 blood to " + g.name(v)));
                 }
             }

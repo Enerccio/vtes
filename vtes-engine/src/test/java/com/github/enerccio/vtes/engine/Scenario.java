@@ -39,9 +39,29 @@ final class Scenario {
     /**
      * Test-only cards, for rules no scripted card can reach yet (ids above the VEKN range). A vampire with superior
      * Obeah, so Anesthetic Touch [obe]/[OBE] can be played: every real Obeah vampire has text needing triggers. An ally
-     * with no text, for the rules about allies (the precons have none).
+     * with no text, for the rules about allies (the precons have none). An action card that targets any vampire (Secure
+     * Haven: no scripted action targets another Methuselah's minion), and a grapple strike card (Bollix [pre]).
      */
-    static final Map<String, String> TEST_CARDS = Map.of("crypt/999003-test-bleeder.vtes",
+    static final Map<String, String> TEST_CARDS = Map.of("library/999004-test-hex.vtes",
+            "card 999004 \"Test Hex\" {\n"
+            + "  traits {\n"
+            + "    type: [ACTION]\n"
+            + "    text: \"\"\"+1 stealth action.\nBurn 1 blood from a vampire.\"\"\"\n"
+            + "  }\n"
+            + "  target v: vampire\n"
+            + "  act other undirected { stealth(+1) }\n"
+            + "  effect { burn_blood(v, 1) }\n"
+            + "}\n",
+            "library/999005-test-grapple.vtes",
+            "card 999005 \"Test Grapple\" {\n"
+            + "  traits {\n"
+            + "    type: [COMBAT]\n"
+            + "    text: \"\"\"Grapple.\nStrike: hand strike at +1 damage.\"\"\"\n"
+            + "  }\n"
+            + "  tags grapple\n"
+            + "  strike { effect { hand_strike(bonus: 1) } }\n"
+            + "}\n",
+            "crypt/999003-test-bleeder.vtes",
             "card 999003 \"Test Bleeder\" {\n"
             + "  traits {\n"
             + "    type: [VAMPIRE]\n"

@@ -161,7 +161,7 @@ final class Eval {
                     int n = 0;
                     for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
                         for (int iid : g.player(m.seat()).zone(z)) {
-                            List<String> clans = g.program(iid).traits().clans();
+                            List<String> clans = g.clans(iid);
                             if (g.isVampire(iid) && (c == null || clans.contains(c))) {
                                 n++;
                             }
@@ -178,7 +178,7 @@ final class Eval {
                     boolean unique = args.size() > 3 && args.get(3) != null && bool(g, args.get(3), env);
                     int n = 0;
                     for (int iid : g.player(m.seat()).zone(Zone.READY)) {
-                        if (g.isVampire(iid) && (clan == null || g.program(iid).traits().clans().contains(clan))
+                        if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan))
                                 && (sect == null || sect.equals(g.sect(iid)))
                                 && (title == null || title.equals(g.title(iid)))
                                 && (!unique || g.unique(iid))) {
@@ -205,7 +205,8 @@ final class Eval {
             case ActionRef a -> action(g, name, args, env);
             case ReferendumRef r -> referendum(g, name, args, env);
             case CombatRef r -> {
-                CombatState c = g.combat;
+                // a combat just ended is still read by its "after the combat ends" effects
+                CombatState c = g.combat != null ? g.combat : g.lastCombat;
                 if (c == null) {
                     throw new Unsupported("combat outside combat");
                 }
@@ -247,7 +248,7 @@ final class Eval {
             case "is_ally" -> g.isAlly(iid);
             case "capacity" -> g.capacity(iid);
             case "clan" -> {
-                List<String> clans = g.program(iid).traits().clans();
+                List<String> clans = g.clans(iid);
                 yield clans.isEmpty() ? "" : clans.getFirst();
             }
             case "sect" -> g.sect(iid);
@@ -279,7 +280,16 @@ final class Eval {
                 String s = String.valueOf(expr(g, args.getFirst(), env));
                 yield g.program(iid).traits().text().contains("Requires an " + s) || g.program(iid).traits().text().contains("Requires a " + s);
             }
-            case "must_hunt" -> g.isVampire(iid) && c.counters == 0;
+            case "must_hunt" -> g.isVampire(iid) && (c.counters == 0 || Statics.has(g, "must_hunt", iid) && c.huntedTurn != g.turnNumber);
+            case "played_by" -> {
+                // the minion playing it, as it is played (its "as played" window)
+                for (Game.AsPlayed f : g.asPlayed) {
+                    if (f.card() == iid && f.minion() >= 0) {
+                        yield new CardRef(f.minion());
+                    }
+                }
+                throw new Unbound("no minion is playing " + g.name(iid));
+            }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
             case "diablerist_since_gehenna" -> c.diablerieSinceGehenna;
             case "sterile" -> Statics.has(g, "sterile", iid);

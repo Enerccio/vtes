@@ -71,6 +71,27 @@ public final class Game {
     boolean insteadDone;
     /** Master phase actions gained during the current master phase (The Parthenon). */
     int extraMasterActions;
+    /** The card whose cost is being paid (the "paying_cost" window: The Shard), else -1; and the reduction gained. */
+    int paying = -1;
+    int costReduction;
+    /** The cost a {@link CostWindow} settled for its card: how much less pool and blood is paid. */
+    int reducedPool;
+    int reducedBlood;
+    /**
+     * The "as played" windows open, innermost last (docs/design.md, "As played" window): only cancels go into them. A
+     * cancel can itself be cancelled, so they stack.
+     */
+    ArrayList<AsPlayed> asPlayed = new ArrayList<>();
+    /** The window that closed last, read by the task that opened it. */
+    AsPlayed lastAsPlayed;
+    /** Action cards cancelled as played so far (Enkil Cog: the minion may then take an action again, LSJ 20081213-1). */
+    int cancelledActions;
+    /** The combat that ended last: "after the combat ends" effects still read it (FBI Special Affairs Division). */
+    CombatState lastCombat;
+
+    /** A card in its "as played" window: who plays it (with which minion, -1 for none), and whether it was cancelled. */
+    record AsPlayed(int card, int minion, int seat, boolean cancelled, boolean costPaid) {
+    }
 
     /**
      * A replacement waiting ("do not replace until X"): {@code seat} draws when {@code timing} comes: of Methuselah
@@ -86,6 +107,8 @@ public final class Game {
             return switch (t) {
                 case "leaves_play" -> card == subject;
                 case "diablerie", "successful_hunt", "leaves_torpor" -> true;
+                // Blood Weakens: the end of that action (whose: the action id), or a hand emptied (w: -1)
+                case "end_of_action" -> w < 0 || whose == w;
                 default -> whose == w;
             };
         }
@@ -284,6 +307,14 @@ public final class Game {
         g.actionsThisPhase = actionsThisPhase;
         g.insteadDone = insteadDone;
         g.extraMasterActions = extraMasterActions;
+        g.paying = paying;
+        g.costReduction = costReduction;
+        g.reducedPool = reducedPool;
+        g.reducedBlood = reducedBlood;
+        g.asPlayed = new ArrayList<>(asPlayed);
+        g.lastAsPlayed = lastAsPlayed;
+        g.cancelledActions = cancelledActions;
+        g.lastCombat = lastCombat == null ? null : lastCombat.copy();
         g.lasting = new ArrayList<>(lasting);
         g.nextLastingId = nextLastingId;
         for (int[] m : pendingManeuvers) {
@@ -393,8 +424,11 @@ public final class Game {
      */
     private boolean drain() {
         Task top = stack.peek();
-        if (top instanceof EffectTask || top instanceof PlayTask || top instanceof ReplaceTask || top instanceof AbilityTask) {
-            return false; // a card or an effect is resolving: its events wait until it is done
+        if (top instanceof EffectTask || top instanceof PlayTask || top instanceof ReplaceTask || top instanceof AbilityTask
+                || top instanceof AsPlayedTask || top instanceof CostWindow) {
+            // a card or an effect is resolving, or a card is being played (its "as played" window: even drawing to
+            // replace comes after it, p. 16): its events wait until it is done
+            return false;
         }
         if (!entered.isEmpty()) {
             int iid = entered.removeFirst();
@@ -402,6 +436,11 @@ public final class Game {
                 push(new EntersPlay(iid));
             }
             return true;
+        }
+        // Blood Weakens: "until the end of that action or until a Methuselah's hand is empty"
+        if (delayed.stream().anyMatch(d -> d.timing().equals("end_of_action"))
+                && players.stream().anyMatch(p -> !p.ousted && p.zone(Zone.HAND).isEmpty())) {
+            release("end_of_action", -1);
         }
         if (!queued.isEmpty() || !released.isEmpty()) {
             List<Firing> due = List.copyOf(queued);
@@ -586,7 +625,28 @@ public final class Game {
     }
 
     boolean isVampire(int iid) {
-        return CardRegistry.is(program(iid), CardType.VAMPIRE);
+        return card(iid).minted != null || CardRegistry.is(program(iid), CardType.VAMPIRE);
+    }
+
+    /** The vampire's clans: printed, or the one a card that became a vampire was given (ENGINE-CONV-013). */
+    List<String> clans(int iid) {
+        CardInstance.Minted m = card(iid).minted;
+        if (m != null) {
+            return m.clan() == null ? List.of() : List.of(m.clan());
+        }
+        return program(iid).traits().clans();
+    }
+
+    /** Master: Discipline cards on a vampire: each "+1 level of X and +1 capacity". */
+    List<Integer> masterDisciplines(int iid) {
+        List<Integer> out = new ArrayList<>();
+        for (int on : card(iid).attached) {
+            Ir.CardProgram p = program(on);
+            if (p.traits().types().contains(CardType.MASTER) && p.traits().text().startsWith("Master: Discipline")) {
+                out.add(on);
+            }
+        }
+        return out;
     }
 
     boolean isAlly(int iid) {
@@ -602,8 +662,9 @@ public final class Game {
      * LSJ 20051205; minimum 1). Only vampires in play and in an uncontrolled region are capped.
      */
     int capacity(int iid) {
-        Integer c = program(iid).traits().capacity();
-        int cap = c == null ? 0 : c;
+        CardInstance.Minted minted = card(iid).minted;
+        Integer c = minted != null ? Integer.valueOf(minted.capacity()) : program(iid).traits().capacity();
+        int cap = (c == null ? 0 : c) + (isVampire(iid) ? masterDisciplines(iid).size() : 0);
         if (isVampire(iid)) {
             for (Statics.Effect e : Statics.all(this)) {
                 if (e.primitive().equals("capacity_cap")) {
@@ -629,6 +690,9 @@ public final class Game {
     /** Unique: crypt cards (unless "Non-unique"), library cards tagged unique (Rulebook p. 17). */
     boolean unique(int iid) {
         Ir.CardProgram p = program(iid);
+        if (card(iid).minted != null) {
+            return card(iid).minted.unique();
+        }
         if (p.traits().crypt()) {
             return !p.traits().text().contains("Non-unique");
         }
@@ -690,16 +754,28 @@ public final class Game {
 
     /** Has the discipline at that level ([aus]: any level, [AUS]: superior). */
     boolean has(int iid, DisciplineLevel level) {
-        List<List<DisciplineLevel>> groups = program(iid).traits().disciplines();
-        if (groups.isEmpty() || !isMinion(iid)) {
+        if (!isMinion(iid)) {
             return false;
         }
-        for (DisciplineLevel d : groups.getFirst()) {
-            if (d.discipline() == level.discipline() && (d.superior() || !level.superior())) {
-                return true;
+        // printed levels (none for a card that became a vampire), then +1 level for each Master: Discipline card on it
+        int levels = 0;
+        List<List<DisciplineLevel>> groups = card(iid).minted != null ? List.of() : program(iid).traits().disciplines();
+        if (!groups.isEmpty()) {
+            for (DisciplineLevel d : groups.getFirst()) {
+                if (d.discipline() == level.discipline()) {
+                    levels = d.superior() ? 2 : 1;
+                }
             }
         }
-        return false;
+        if (isVampire(iid)) {
+            for (int on : masterDisciplines(iid)) {
+                List<List<DisciplineLevel>> mg = program(on).traits().disciplines();
+                if (!mg.isEmpty() && mg.getFirst().stream().anyMatch(d -> d.discipline() == level.discipline())) {
+                    levels++;
+                }
+            }
+        }
+        return levels >= (level.superior() ? 2 : 1);
     }
 
     /** Strength: 1 for a vampire; an ally's from its traits (Rulebook glossary p. 44: the damage of a hand strike). */
@@ -822,6 +898,9 @@ public final class Game {
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
         detach(c);
+        if (c.minted != null && to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.IN_PLAY) {
+            c.minted = null; // a card that became a vampire is not one outside play (G00054, LSJ 20020115)
+        }
         if (!to.controlled() && to != Zone.IN_PLAY) {
             c.locked = false;
         }
@@ -896,6 +975,30 @@ public final class Game {
             whose = Prims.seatArg(this, arg, env);
         }
         delayed.add(new Delayed(seat, t, whose, on, minion));
+    }
+
+    /**
+     * Replaces a card a minion ({@code minion}, -1 for none) played, unless Blood Weakens delays it: during an action,
+     * a card requiring a Discipline that such a minion plays is not replaced until the end of that action or until a
+     * Methuselah's hand is empty (ANK 20201015: during any action, action cards included).
+     */
+    void replacePlayed(int seat, int card, int minion, Ir.TimingUse until, Map<String, Object> env) {
+        if (until == null && action != null && minion >= 0 && requiresDiscipline(card)
+                && Statics.has(this, "delayed_discipline_replacement", minion)) {
+            delayed.add(new Delayed(seat, "end_of_action", action.id, card, actingIf(minion)));
+            log(name(card) + " is not replaced until the end of the action");
+            return;
+        }
+        replace(seat, card, actingIf(minion), until, env);
+    }
+
+    /** The card, in the mode it is played, requires a Discipline. */
+    boolean requiresDiscipline(int card) {
+        Ir.CardProgram p = program(card);
+        if (!p.modes().isEmpty() && !p.modes().get(Math.min(card(card).mode, p.modes().size() - 1)).selector().disciplines().isEmpty()) {
+            return true;
+        }
+        return !p.traits().disciplines().isEmpty();
     }
 
     /** The acting minion, if it is the one playing: Learjet counts the cards a minion plays as an acting minion. */
@@ -973,11 +1076,23 @@ public final class Game {
     /** Burns a card to its owner's ash heap, with every card on it (Rulebook p. 15). */
     void burn(int iid) {
         CardInstance c = card(iid);
+        boolean combatant = combat != null && combat.side(iid) >= 0 && c.zone == Zone.READY && isMinion(iid);
         for (int on : List.copyOf(c.attached)) {
             burn(on);
         }
         c.counters = 0;
         move(iid, Zone.ASH_HEAP, c.owner);
+        if (combatant) {
+            raise("burned_in_combat", -1, iid, Map.of("minion", new Eval.CardRef(iid), "combat", new Eval.CombatRef()));
+        }
+    }
+
+    /**
+     * Damage resolved by itself, outside combat ("after the combat ends", FBI Special Affairs Division): the mend step of
+     * p. 31 with no prevention, which only unpreventable damage may skip (the caller checks).
+     */
+    void damage(int iid, int normal, int aggravated) {
+        CombatTask.mend(this, iid, normal, aggravated);
     }
 
     void sendToTorpor(int iid) {
@@ -1090,6 +1205,7 @@ public final class Game {
     /** Modifiers of the action expire with it (Rulebook p. 26). */
     void endAction() {
         int id = action.id;
+        release("end_of_action", id);
         modifiers.removeIf(m -> m.action() == id);
         uses.removeIf(k -> k.startsWith("action:" + id + ":"));
         triggers.removeIf(t -> t.action() == id);

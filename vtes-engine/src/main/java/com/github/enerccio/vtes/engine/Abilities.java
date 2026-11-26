@@ -19,7 +19,7 @@ final class Abilities {
 
     /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
     enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER, PREVENT,
-        ENTERS }
+        ENTERS, PAYING }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -92,6 +92,9 @@ final class Abilities {
         }
         if (g.combat != null && g.combat.preventing >= 0) {
             env.put("damage", new Eval.DamageRef(g.combat.preventing));
+        }
+        if (g.paying >= 0) {
+            env.put("played", new Eval.CardRef(g.paying));
         }
     }
 
@@ -203,7 +206,7 @@ final class Abilities {
         }
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
-        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT, Window.ENTERS).contains(w)
+        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT, Window.ENTERS, Window.PAYING).contains(w)
                 && !actionMinionOk(g, seat, w, minion)) {
             return false;
         }
@@ -213,9 +216,13 @@ final class Abilities {
                 || !exists(g, play.targets(), 0, env, e -> limitsOk(g, play.limits(), e, card, index, seat))) {
             return false;
         }
+        // "lock this card to take an action" (Enkil Cog): only if the minion could take one now
+        if (Prims.contains(play.effect(), "take_action") && (minion < 0 || TakeActionTask.choices(g, minion).options().isEmpty())) {
+            return false;
+        }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS -> true;
+            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS, PAYING -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.anyTime();
@@ -258,16 +265,13 @@ final class Abilities {
             case AFTER -> t.equals("after_resolution");
             case ENTERS -> t.equals("enters_play") && env.get("self") instanceof Eval.CardRef c && c.iid() == g.entering;
             case PREVENT -> t.equals("damage_prevention") && g.combat != null && g.combat.preventing >= 0;
+            case PAYING -> t.equals("paying_cost") && g.paying >= 0;
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             default -> t.equals("during_action");
         };
     }
 
     static void checkRunnable(Ir.Play play) {
-        // the minion phase has no window for abilities (actions only), so "during any minion phase" is not offered
-        if (play.when() != null && play.when().timing().name().equals("minion_phase")) {
-            throw new Unsupported("a minion phase ability");
-        }
         if (!CardPlays.empty(play.terms()) || !CardPlays.empty(play.passes()) || play.replaceUntil() != null) {
             throw new Unsupported("not runnable yet");
         }

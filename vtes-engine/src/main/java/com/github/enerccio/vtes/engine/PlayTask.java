@@ -10,17 +10,23 @@ import java.util.Map;
 
 /**
  * Playing a card that is not an action: an action modifier, a reaction, a master card. Its targets are chosen as it is
- * played; then its costs are paid (blood by the minion, pool by the Methuselah, Rulebook p. 8), it is replaced from
- * the library, its {@code cost} block runs, then its effect. A card that ends up nowhere goes to its owner's ash heap;
- * a master card with nothing to do but stay (a location) stays in play (p. 9).
+ * played; then its "as played" window, where it may be cancelled (p. 16); then its costs are paid (blood by the minion,
+ * pool by the Methuselah, Rulebook p. 8, less what the paying_cost window takes off), it is replaced from the library,
+ * its {@code cost} block runs, then its effect. A card that ends up nowhere goes to its owner's ash heap; a master card
+ * with nothing to do but stay (a location) stays in play (p. 9).
+ * <p>
+ * A cancelled card has no effect but still counts as played (p. 16, G00058): the same minion can't play it again this
+ * action, limits it is under are used, an out-of-turn master still takes a master phase action; its cost is paid
+ * unless the cancel says otherwise, and it is replaced at once, its "do not replace until" cancelled too (LSJ 20080630).
  */
 final class PlayTask extends Task {
 
-    private enum State { TARGETS, PAY, EFFECT, END }
+    private enum State { TARGETS, PLAYED, WINDOW, COST, EFFECT, END }
 
     private final int seat;
     private final CardPlays.Play play;
     private State state = State.TARGETS;
+    private boolean cancelled;
     private int targetIndex;
     private Map<String, Object> env;
 
@@ -41,7 +47,7 @@ final class PlayTask extends Task {
         switch (state) {
             case TARGETS -> {
                 if (targetIndex >= p.targets().size()) {
-                    state = State.PAY;
+                    state = State.PLAYED;
                     return AGAIN;
                 }
                 Ir.Target t = p.targets().get(targetIndex);
@@ -55,17 +61,13 @@ final class PlayTask extends Task {
                 }
                 return ask(new Question(seat, "play.target", program.name() + ": choose " + t.name(), options, false));
             }
-            case PAY -> {
+            case PLAYED -> {
+                // played: it counts as played from now on, cancelled or not (p. 16, G00058)
                 g.log(g.seatName(seat) + ": " + CardPlays.label(g, play));
                 Abilities.recordUse(g, p.limits(), env, -program.id(), play.mode(), seat);
-                if (play.minion() >= 0) {
-                    CardInstance m = g.card(play.minion());
-                    m.counters -= Math.min(m.counters, CardPlays.bloodCost(g, program, play.mode(), play.minion()));
-                    if (g.action != null) {
-                        g.action.played.add(play.minion() + ":" + program.id());
-                    }
+                if (play.minion() >= 0 && g.action != null) {
+                    g.action.played.add(play.minion() + ":" + program.id());
                 }
-                int pool = CardPlays.poolCost(g, program, seat, env);
                 if (CardRegistry.is(program, CardType.EVENT)) {
                     List<String> ev = new ArrayList<>(g.eventsPlayed);
                     ev.add(program.name());
@@ -77,9 +79,48 @@ final class PlayTask extends Task {
                 }
                 g.card(play.card()).mode = play.mode();
                 g.move(play.card(), Zone.SET_ASIDE, seat);
-                // "do not replace until your next discard phase": the hand is short until then (p. 16). When cancels
-                // come, this decision moves after the as-played window: a cancelled card loses the clause and is
-                // replaced normally, at once (G00058, LSJ 20080630, LSJ 20011023)
+                state = State.WINDOW;
+                g.push(new AsPlayedTask(play.card(), play.minion(), seat));
+                return AGAIN;
+            }
+            case WINDOW -> {
+                Game.AsPlayed f = g.lastAsPlayed;
+                if (f != null && f.card() == play.card() && f.cancelled()) {
+                    // no effect; the cost paid unless the cancel says not; replaced now (G00058, LSJ 20080630)
+                    if (f.costPaid()) {
+                        if (play.minion() >= 0) {
+                            CardInstance m = g.card(play.minion());
+                            m.counters -= Math.min(m.counters, CardPlays.bloodCost(g, program, play.mode(), play.minion()));
+                        }
+                        int pool = CardPlays.poolCost(g, program, seat, env);
+                        if (pool > 0) {
+                            g.burnPool(seat, pool);
+                        }
+                    }
+                    g.move(play.card(), Zone.ASH_HEAP, g.card(play.card()).owner);
+                    g.replacePlayed(seat, play.card(), play.minion(), null, env);
+                    g.raise("card_played", -1, play.card(), Map.of("played", new Eval.CardRef(play.card())));
+                    cancelled = true;
+                    state = State.END;
+                    return AGAIN;
+                }
+                state = State.COST;
+                int blood = play.minion() >= 0 ? CardPlays.bloodCost(g, program, play.mode(), play.minion()) : 0;
+                g.reducedPool = 0;
+                g.reducedBlood = 0;
+                g.push(new CostWindow(seat, play.card(), blood, CardPlays.poolCost(g, program, seat, env)));
+                return AGAIN;
+            }
+            case COST -> {
+                if (play.minion() >= 0) {
+                    CardInstance m = g.card(play.minion());
+                    int blood = CardPlays.bloodCost(g, program, play.mode(), play.minion()) - g.reducedBlood;
+                    m.counters -= Math.min(m.counters, Math.max(0, blood));
+                }
+                int pool = Math.max(0, CardPlays.poolCost(g, program, seat, env) - g.reducedPool);
+                g.reducedPool = 0;
+                g.reducedBlood = 0;
+                // "do not replace until your next discard phase": the hand is short until then (p. 16)
                 boolean replaceNow = p.replaceUntil() == null;
                 if (!replaceNow) {
                     g.replace(seat, play.card(), g.actingIf(play.minion()), p.replaceUntil(), env);
@@ -101,7 +142,7 @@ final class PlayTask extends Task {
                     g.push(new EffectTask(p.cost(), env, seat, play.card(), true));
                 }
                 if (replaceNow) {
-                    g.replace(seat, play.card(), g.actingIf(play.minion()), null, env); // first, before its cost block
+                    g.replacePlayed(seat, play.card(), play.minion(), null, env); // first, before its cost block
                 }
                 return AGAIN;
             }
@@ -111,6 +152,9 @@ final class PlayTask extends Task {
                 return AGAIN;
             }
             case END -> {
+                if (cancelled) {
+                    return DONE;
+                }
                 if (master(g)) {
                     g.endBatch();
                 }

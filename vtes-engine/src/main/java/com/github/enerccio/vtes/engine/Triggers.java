@@ -21,7 +21,7 @@ final class Triggers {
     /** The events the kernel raises ({@link Game#raise}). */
     static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "minion_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
-            "replacing", "combat_begins");
+            "replacing", "combat_begins", "burned_in_combat");
 
     private Triggers() {
     }

@@ -29,13 +29,21 @@ import java.util.Set;
  * Using a maneuver that comes with a strike (.44 Magnum) commits the minion to that strike as its initial strike of
  * the round; if it then cannot be used, the minion does not strike (pp. 29-30, FAQ p. 47).
  * <p>
+ * Additional strikes (p. 31): after the first pair of strikes is resolved, the acting minion then the opposing one may
+ * play cards that give additional strikes (alternating until both pass); then another choose strike and resolve strike
+ * step, in which only the minions with additional strikes strike, at the same range, repeated as long as any are left.
+ * One limited source of additional strikes per minion each round. A strike card is played as the strike is chosen,
+ * with its "as played" window: a cancelled one is not used, and the minion chooses another strike (p. 16).
+ * <p>
  * Ending: the combat ends (combat-ends strike, no press to continue, a combatant gone), its strike cards go to the
- * ash heap. Not yet: the "would end" replacement (Telepathic Tracking), the "about to end" window and the action's one
- * queued combat (Psyche!), additional strikes, retainers, end-of-round cards (docs/design.md, Combat).
+ * ash heap, then "after the combat ends" delayed triggers run (FBI Special Affairs Division). Not yet: the "would end"
+ * replacement (Telepathic Tracking), the "about to end" window and the action's one queued combat (Psyche!), retainers,
+ * end-of-round cards, the paying_cost window for strike cards (docs/design.md, Combat).
  */
 final class CombatTask extends Task {
 
-    private enum State { BEFORE_RANGE, RANGE, CHOOSE, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN, PREVENT, MEND, PRESS, END }
+    private enum State { BEFORE_RANGE, RANGE, CHOOSE, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN, PREVENT, MEND, ADDITIONAL,
+        PRESS, END, AFTER_END }
 
     private final int first;
     private final int second;
@@ -49,6 +57,10 @@ final class CombatTask extends Task {
     /** Strike groups: 0 = the first strikers (if only one side has first strike), 1 = the rest. */
     private int group;
     private int preventSide;
+    /** The strikes being chosen are additional strikes (p. 31): only minions with additional strikes left strike. */
+    private boolean additionalPair;
+    /** A strike card chosen and in its "as played" window, waiting to be used or cancelled; null if none. */
+    private String pendingStrike;
 
     CombatTask(int first, int second) {
         this.first = first;
@@ -82,6 +94,9 @@ final class CombatTask extends Task {
                 g.pendingManeuvers.removeIf(pm -> pm[2] == id);
             }
         }
+        if (state == State.AFTER_END) {
+            return DONE;
+        }
         CombatState c = g.combat;
         if (state != State.END && (c.ended || !ready(g, first) || !ready(g, second))) {
             state = State.END;
@@ -112,7 +127,15 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case CHOOSE -> {
+                if (pendingStrike != null) {
+                    chosen(g, c);
+                    return AGAIN; // its replacement first
+                }
                 while (turn < 2) {
+                    if (additionalPair && c.additional[turn] <= 0) {
+                        turn++; // no additional strike for this minion
+                        continue;
+                    }
                     List<Question.Option> options = strikeOptions(g, c, turn);
                     if (options.size() == 1 && options.getFirst().pass()) {
                         answer(g, new Question(g.controller(minion(turn)), "combat.strike", "", options, false), options.getFirst());
@@ -203,8 +226,8 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case MEND -> {
-                mend(g, 0, c.normal[0], c.aggravated[0]);
-                mend(g, 1, c.normal[1], c.aggravated[1]);
+                mend(g, first, c.normal[0], c.aggravated[0]);
+                mend(g, second, c.normal[1], c.aggravated[1]);
                 c.normal = new int[2];
                 c.aggravated = new int[2];
                 if (c.endAfterResolution) {
@@ -215,6 +238,27 @@ final class CombatTask extends Task {
                     state = State.GROUP;
                     return AGAIN;
                 }
+                beginAlternating(State.ADDITIONAL);
+                c.step = "additional";
+                return AGAIN;
+            }
+            case ADDITIONAL -> {
+                // additional strikes are announced after the pair is completed, the acting minion first (p. 31)
+                c.step = "additional";
+                Step s = alternate(g, c, "combat.additional");
+                if (s != null) {
+                    return s;
+                }
+                if (c.additional[0] > 0 || c.additional[1] > 0) {
+                    additionalPair = true;
+                    state = State.CHOOSE;
+                    turn = 0;
+                    strike0 = null;
+                    strike1 = null;
+                    c.step = "strike";
+                    return AGAIN;
+                }
+                additionalPair = false;
                 // the round's strike cards have been played: to the ash heap
                 for (int card : c.strikeCards) {
                     if (g.card(card).zone == Zone.SET_ASIDE) {
@@ -233,6 +277,7 @@ final class CombatTask extends Task {
                     return s;
                 }
                 if (c.pressContinue) {
+                    additionalPair = false;
                     c.nextRound();
                     g.log("round " + c.round);
                     beginAlternating(State.BEFORE_RANGE);
@@ -248,8 +293,16 @@ final class CombatTask extends Task {
                         g.move(card, Zone.ASH_HEAP, g.card(card).owner);
                     }
                 }
+                g.lastCombat = c;
                 g.combat = null;
                 g.log("combat ends");
+                state = State.AFTER_END;
+                if (g.action != null) {
+                    g.fire("combat_ends", Map.of("combat", new Eval.CombatRef())); // "after the combat ends"
+                }
+                return AGAIN;
+            }
+            case AFTER_END -> {
                 return DONE;
             }
         }
@@ -307,6 +360,9 @@ final class CombatTask extends Task {
         }
         if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] > 0) {
             out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
+        }
+        if (c.step.equals("additional")) {
+            return CardPlays.options(g, plays(g, side, "additional"));
         }
         if (c.step.equals("press") && c.optionalPresses[side] > 0 && Prims.pressUsable(g, side, false)) {
             out.add(Question.Option.of("optional_press", "use an optional press"));
@@ -372,6 +428,7 @@ final class CombatTask extends Task {
         boolean timing = switch (step) {
             case "maneuver" -> (when == null || when.equals("maneuver")) && Prims.can(g, play.effect(), "maneuver", env);
             case "press" -> when == null && Prims.can(g, play.effect(), "press", env);
+            case "additional" -> when == null && Prims.contains(play.effect(), "additional_strike") && additionalOk(g, play.effect(), p.minion());
             default -> step.equals(when);
         };
         return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))
@@ -413,7 +470,7 @@ final class CombatTask extends Task {
         int m = minion(side);
         int seat = g.controller(m);
         List<Question.Option> out = new ArrayList<>();
-        String committed = c.committed[side];
+        String committed = additionalPair ? null : c.committed[side]; // any strike for an additional one (p. 30)
         if (committed != null) {
             // a maneuver from a strike chose the strike; if it cannot be used now, no strike at all (FAQ p. 47)
             if (strikeUsable(g, c, m, committed)) {
@@ -474,6 +531,9 @@ final class CombatTask extends Task {
                 }
             }
             Map<String, Object> env = strikeEnv(g, m, src);
+            if (!additionalOk(g, s.play().effect(), m)) {
+                return false;
+            }
             return (s.play().condition() == null || Eval.bool(g, s.play().condition(), env))
                     && Abilities.limitsOk(g, s.play().limits(), env, src, 1000 + Integer.parseInt(desc.split(":")[desc.startsWith("card:") ? 3 : 2]), seat);
         } catch (Unsupported e) {
@@ -511,6 +571,17 @@ final class CombatTask extends Task {
             return "strike with " + g.name(src) + (sel.isEmpty() ? "" : " " + sel);
         }
         return g.name(src) + ": " + (s.label() == null ? "strike" : s.label());
+    }
+
+    /**
+     * A card whose effect includes a limited additional strike can't be played once the minion has used its limited
+     * source this round, even for its other parts (p. 31; Dust Up, ANK 20220204).
+     */
+    private static boolean additionalOk(Game g, Ir.Effect e, int minion) {
+        CombatState c = g.combat;
+        int side = c == null ? -1 : c.side(minion);
+        return side < 0 || !c.limitedAdditional[side] || Prims.invokes(e, "additional_strike").stream()
+                .noneMatch(inv -> inv.args().size() > 2 && inv.args().get(2) instanceof Ir.Const k && Boolean.TRUE.equals(k.value()));
     }
 
     /** A combat-ends strike: it ends combat as it resolves, not "after the resolution" (Anesthetic Touch). */
@@ -604,8 +675,7 @@ final class CombatTask extends Task {
      * burned (p. 32). A wounded vampire goes to torpor after all the damage. Allies burn 1 life per point, aggravated
      * or not, and are burned at 0 life.
      */
-    private void mend(Game g, int side, int normal, int aggravated) {
-        int m = minion(side);
+    static void mend(Game g, int m, int normal, int aggravated) {
         CardInstance c = g.card(m);
         if (normal + aggravated <= 0 || c.zone != Zone.READY) {
             return;
@@ -638,6 +708,45 @@ final class CombatTask extends Task {
         }
     }
 
+    /**
+     * A strike card's "as played" window is over: cancelled, it goes to the ash heap (its cost paid unless the cancel
+     * says otherwise) and is replaced, and the minion chooses another strike (p. 16); else its cost is paid, it is
+     * replaced, and it is the strike.
+     */
+    private void chosen(Game g, CombatState c) {
+        String desc = pendingStrike;
+        pendingStrike = null;
+        int m = minion(turn);
+        int seat = g.controller(m);
+        int card = sourceCard(desc);
+        int blood = CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m);
+        Game.AsPlayed f = g.lastAsPlayed;
+        if (f != null && f.card() == card && f.cancelled()) {
+            if (f.costPaid()) {
+                g.card(m).counters -= Math.min(g.card(m).counters, blood);
+            }
+            g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+            g.replace(seat, card, -1, null, Map.of());
+            return;
+        }
+        g.card(m).counters -= Math.min(g.card(m).counters, blood);
+        g.replacePlayed(seat, card, m, null, Map.of());
+        c.strikeCards.add(card);
+        strikeChosen(c, desc);
+    }
+
+    private void strikeChosen(CombatState c, String desc) {
+        if (additionalPair) {
+            c.additional[turn]--;
+        }
+        if (turn == 0) {
+            strike0 = desc;
+        } else {
+            strike1 = desc;
+        }
+        turn++;
+    }
+
     // ---- answers ----------------------------------------------------------------------------------------------------
 
     @Override
@@ -645,7 +754,7 @@ final class CombatTask extends Task {
         CombatState c = g.combat;
         String id = chosen.id();
         switch (state) {
-            case BEFORE_RANGE, RANGE, PRESS -> {
+            case BEFORE_RANGE, RANGE, PRESS, ADDITIONAL -> {
                 if (chosen.pass()) {
                     passes++;
                 } else {
@@ -678,25 +787,22 @@ final class CombatTask extends Task {
                 String desc = chosen.pass() ? "hand" : id.substring("strike:".length());
                 int m = minion(turn);
                 if (desc.startsWith("card:")) {
-                    // a strike card is played as the strike is chosen: its cost, set aside, replaced
+                    // a strike card is played as the strike is chosen: set aside, then its "as played" window (p. 16)
                     int card = sourceCard(desc);
-                    g.card(m).counters -= CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m);
                     g.card(card).mode = Integer.parseInt(desc.split(":")[2]);
+                    g.log(g.name(m) + " strikes: " + chosen.label());
                     g.move(card, Zone.SET_ASIDE, q.seat());
-                    g.replace(q.seat(), card, g.actingIf(m), null, java.util.Map.of());
-                    c.strikeCards.add(card);
-                } else if (desc.startsWith("on:")) {
+                    pendingStrike = desc;
+                    g.push(new AsPlayedTask(card, m, q.seat()));
+                    return;
+                }
+                if (desc.startsWith("on:")) {
                     Ir.Strike s = strikeOf(g, desc);
                     Abilities.recordUse(g, s.play().limits(), strikeEnv(g, m, sourceCard(desc)), sourceCard(desc),
                             1000 + Integer.parseInt(desc.split(":")[2]), q.seat());
                 }
                 g.log(g.name(m) + " strikes: " + (chosen.pass() ? "hand strike" : chosen.label()));
-                if (turn == 0) {
-                    strike0 = desc;
-                } else {
-                    strike1 = desc;
-                }
-                turn++;
+                strikeChosen(c, desc);
             }
             case PREVENT -> {
                 if (chosen.pass()) {

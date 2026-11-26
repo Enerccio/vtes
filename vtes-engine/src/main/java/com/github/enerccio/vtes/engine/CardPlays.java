@@ -23,10 +23,11 @@ final class CardPlays {
      * REACT / REACT_DECLINED: other Methuselahs' reactions in state A / C; MASTER: a master phase action; ANNOUNCED /
      * ANNOUNCED_REACT: cards played "as the action is announced", before any other (p. 24); POLLING: the polling step of
      * the referendum (p. 27); AFTER: after the action's resolution. In POLLING and AFTER the acting Methuselah plays
-     * action modifiers with the acting minion and the others reactions (p. 28).
+     * action modifiers with the acting minion and the others reactions (p. 28). AS_PLAYED: another card's "as played"
+     * window, for cancels only (p. 16): combat cards by the Methuselah's combatant, out-of-turn master cards.
      */
     enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER,
-        BLOCKED, BLOCKED_REACT, MASTER, DISCARD }
+        BLOCKED, BLOCKED_REACT, MASTER, DISCARD, AS_PLAYED }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion) {
@@ -112,6 +113,18 @@ final class CardPlays {
             case DISCARD -> {
                 minions.add(-1);
                 type = CardType.EVENT;
+            }
+            case AS_PLAYED -> {
+                // combat cards with the Methuselah's combatant; out-of-turn master cards below
+                CombatState c = g.combat;
+                if (c != null) {
+                    for (int m : c.minions) {
+                        if (g.controller(m) == seat) {
+                            minions.add(m);
+                        }
+                    }
+                }
+                type = CardType.COMBAT;
             }
             default -> throw new IllegalStateException(w.toString());
         }
@@ -214,6 +227,7 @@ final class CardPlays {
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
             case MASTER -> Set.of("master_phase");
             case DISCARD -> Set.of("discard_phase");
+            case AS_PLAYED -> Set.of("as_played");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             default -> Set.of("during_action");
         };
@@ -250,6 +264,9 @@ final class CardPlays {
         if (limited(program, mode) && shape.bleed()
                 && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0)) {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
+        }
+        if (w == Window.AS_PLAYED) {
+            return true;
         }
         if (play.when() != null && play.when().timing().name().equals("block_attempted")) {
             return true; // "only usable if a minion attempts to block": during the attempt, whoever it helps
@@ -450,7 +467,7 @@ final class CardPlays {
         if (play.act().at() != null) {
             targets.add(play.act().at());
         }
-        if (!Choices.targetsExist(g, targets, 0, env)) {
+        if (!Choices.targetsExist(g, targets, 0, env, seat)) {
             return null;
         }
         String kind = play.act().kind();
@@ -546,7 +563,7 @@ final class CardPlays {
         if (clans.isEmpty()) {
             return true;
         }
-        List<String> own = g.program(minion).traits().clans();
+        List<String> own = g.clans(minion);
         return !own.isEmpty() && clans.contains(own.getFirst());
     }
 
@@ -591,7 +608,9 @@ final class CardPlays {
                 targets.add(c.iid());
             }
         }
-        return poolCost(program) + Statics.costChange(g, program.name(), seat, targets);
+        targets.remove(env.get("self") instanceof Eval.CardRef s ? Integer.valueOf(s.iid()) : null);
+        return poolCost(program) + Statics.costChange(g, program.name(), seat, targets)
+                + Statics.targetingCost(g, program, targets);
     }
 
     static boolean affordable(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
@@ -635,6 +654,9 @@ final class CardPlays {
         }
         if (g.combat != null && p.minion >= 0 && g.combat.side(p.minion) >= 0) {
             env.put("opponent", new Eval.CardRef(g.combat.opponent(p.minion)));
+        }
+        if (!g.asPlayed.isEmpty()) {
+            env.put("played", new Eval.CardRef(g.asPlayed.getLast().card()));
         }
         return env;
     }

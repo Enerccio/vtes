@@ -42,6 +42,16 @@ public final class CardInstance {
     /** The turn number this vampire last committed diablerie; and whether it did since the last Gehenna event. */
     int diablerieTurn = -1;
     boolean diablerieSinceGehenna;
+    /**
+     * A library card that became a vampire (Childe of the Revolution, group G00054): its base traits, set once by the
+     * effect (ENGINE-CONV-013); null for any other card, and again once it leaves play (in the ash heap it is not a
+     * vampire, LSJ 20020115).
+     */
+    Minted minted;
+
+    /** The traits a card that became a vampire has instead of its printed ones. */
+    record Minted(int capacity, String clan, boolean unique) {
+    }
 
     CardInstance(int iid, int cardId, int owner, Zone zone, int zoneSeat) {
         this.iid = iid;
@@ -69,6 +79,7 @@ public final class CardInstance {
         c.huntedTurn = huntedTurn;
         c.diablerieTurn = diablerieTurn;
         c.diablerieSinceGehenna = diablerieSinceGehenna;
+        c.minted = minted;
         return c;
     }
 
