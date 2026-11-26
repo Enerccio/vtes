@@ -283,15 +283,18 @@ vtes/
     folder, or the folder named by `vtes.images` (`jetty:run` uses the repository's `data/images`, the folder of
     `scripts/fetch_images.sh`). **The art is copyrighted**: never bundled in the app, and `/card-image/<id>.jpg` serves it
     only to a logged-in user.
-  - **The replay view**: a deck and a bot for each of two seats (decks from `data/decks/`, only those whose every card has a
+  - **The replay view**: 2 to 5 seats, a deck and a bot for each (decks from `data/decks/`, only those whose every card has a
     script; the others are listed with the reason), a seed, Play. The game is played to the end at once and kept as
     steps: each step is a decision that wrote to the log, with a `TableSnapshot` of the table after it. A step ends where
     the engine stops for the next question, since it writes the lines of a decision as it runs on (a play is logged as
     it resolves), so the log is read after `next()`, not after `answer()`. Back, forward, first, last, autoplay (a poll
     interval) and the arrow keys move through the steps; the log shows the lines so far, the current step's marked.
   - **The table is drawn on a canvas** in the browser (`frontend/vtes-table.js`, a custom element): the server sends
-    only the snapshot as JSON. Two seats, facing each other: ready region nearest the middle, then torpor, cards in
-    play, the uncontrolled region and the hand in one row, then a line with the Methuselah. Each card is drawn with its
+    only the snapshot as JSON. The seats sit around the table as at a real one, a regular polygon (two face each
+    other), each turned toward its Methuselah, the camera's seat at the bottom read straight ("follow turn" moves the
+    camera to the turn player; "flip cards" draws every seat upright in its place). A seat, from the middle out: cards
+    in play, the ready region, the uncontrolled region beside torpor, the hand, then a line with the Methuselah. The
+    wheel zooms around the pointer, dragging pans, a double click resets the view. Each card is drawn with its
     image once loaded (a coloured card with its name when there is none), and hovering a card shows it large. As at a
     table: a locked card is turned sideways, and **the cards on a minion are tucked under it**, each sticking out by its
     title band, a card on one of those further out (the tree flattened, nearest first); when the minion is locked the
@@ -303,7 +306,7 @@ vtes/
     name with `getResourceAsStream`, the same in a folder, a jar or a WAR in any container. `CardScriptSources` walks the
     folder only when the index is missing (an IDE build). A folder named by `vtes.decks` replaces the bundled decks
     (`jetty:run` points it at `data/decks`); a missing one falls back to them.
-  - Not yet: saving a game (seed + decks + answers + `CardRegistry.version()` replay it), more than two seats, playing
+  - Not yet: saving a game (seed + decks + answers + `CardRegistry.version()` replay it), playing
     against the bots, refreshing images after errata (the download fetches only missing ones).
 
 ## Card scripting (Design)
@@ -536,18 +539,17 @@ Engine requirements from day one, whatever the bot: legal move generation for ev
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.
 
 ## Who wrote and who verified the code (Design)
-Taken over from the sibling project Joi. The point is cost: a cheaper model writes the code, and the strongest one reads
+Taken over from the sibling project Joi. The point is cost: a cheaper model may write code, and the strongest one reads
 it later, in batches, on the user's request. The longer the wait, the more later commits build on a mistake, so the user
-verifies at the end of a feature. [verification.md](../verification.md) at the root is mainly a log of verifications: a
-line saying up to which commit the code is verified and a table with one row per verification (date, the model id that
-verified, the reasoning level it ran at, the commits it checked, notes on how). A commit that is not in it is simply
-unverified, and the next verification goes over all of them. A verification runs only when the user asks; it reads the
-code around each diff, fixes what it finds, and the commits it makes meanwhile belong to its row ("Verified up to" moves
-to the newest of them). A row records that a model reviewed the commits, not that they are correct. Verified history is
-never rebased or squashed. The log started before the first commit, so the first verification goes over the whole code.
-The verifier of choice is `claude-opus-5-5` at `medium` reasoning; it also writes much of the code, and its own commits
-need no "Written by" row. Who wrote a commit is secondary: an optional table of hash and model id for commits by other models, filled in one commit behind (a commit cannot
-contain its own hash). The rules are in `CLAUDE.md`. The model id is not written into commit messages.
+verifies at the end of a feature. [verification.md](../verification.md) at the root has three parts: the list of
+unverified commits, a table of verifications (date, the model id that verified, the reasoning level it ran at, the
+commits it checked, notes on how) and a table of who wrote each commit (hash and model id, filled in one commit behind,
+since a commit cannot contain its own hash). The verifier is `claude-opus-5-5` at `medium` reasoning, and it writes most
+of the code: **a commit it writes is verified as it is written**, its "Written by" row saying so; only commits by other
+models wait on the Unverified list. A verification runs only when the user asks; it reads the code around each diff,
+fixes what it finds, and its own fix commits are verified with it. A verification row records that a model reviewed
+the commits, not that they are correct. Verified history is never rebased or squashed. The rules are in `CLAUDE.md`.
+The model id is not written into commit messages.
 
 ## Timing (Rulebook, p. 8 and glossary)
 **Sequencing / impulse** applies "at every stage":

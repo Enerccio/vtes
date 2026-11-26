@@ -11,8 +11,22 @@ import java.util.Set;
 
 /** Small navigation helpers over the flat token tree. */
 final class VtesPsi {
+    /** Names the card type binds; the timings bind more ({@link #boundNames()}). */
     static final Set<String> BOUND_NAMES = Set.of("self", "you", "this", "bearer", "action", "referendum", "combat",
             "opponent", "blocker", "damage");
+
+    private static volatile Set<String> allBound;
+
+    /** Every name the language binds: the card type's and every timing's ({@code turn_player}, {@code played}…). */
+    static Set<String> boundNames() {
+        Set<String> s = allBound;
+        if (s == null) {
+            java.util.Set<String> all = new java.util.TreeSet<>(BOUND_NAMES);
+            CatalogData.get().timings.values().forEach(t -> all.addAll(t.bindings().keySet()));
+            s = allBound = java.util.Collections.unmodifiableSet(all);
+        }
+        return s;
+    }
     static final Set<String> MEMBER_HEADERS = Set.of("card", "mode", "ability", "strike", "grant");
 
     private VtesPsi() {
@@ -92,15 +106,37 @@ final class VtesPsi {
         return null;
     }
 
-    /** The first word of the item a block belongs to ({@code effect}, {@code mode}, {@code if}…), or null. */
+    /** Words that go on an expression from the line before, so they never start an item. */
+    private static final Set<String> CONTINUATIONS = Set.of("and", "or", "not", "in", "where", "else");
+
+    /**
+     * The first word of the item a block belongs to ({@code effect}, {@code mode}, {@code if}…), or null. Members are
+     * not separated by semicolons ({@code tags frenzy} on one line, {@code mode [pre] { … }} on the next), so the item starts
+     * at the nearest keyword that begins a line, or after a brace or semicolon.
+     */
     static @Nullable String blockHeader(PsiElement block) {
         PsiElement first = null;
         PsiElement p = prev(block.getFirstChild());
         while (p != null && !is(p, VtesTokens.LBRACE) && !is(p, VtesTokens.RBRACE) && !is(p, VtesTokens.SEMI)) {
             first = p;
-            p = prev(p);
+            PsiElement before = prev(p);
+            if (is(p, VtesTokens.KEYWORD) && !CONTINUATIONS.contains(p.getText()) && before != null
+                    && newlineBetween(before, p)) {
+                break;
+            }
+            p = before;
         }
         return first == null ? null : first.getText();
+    }
+
+    private static boolean newlineBetween(PsiElement a, PsiElement b) {
+        CharSequence text = b.getContainingFile().getViewProvider().getContents();
+        for (int i = a.getTextRange().getEndOffset(); i < b.getTextRange().getStartOffset(); i++) {
+            if (text.charAt(i) == '\n') {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean isItemStartPosition(PsiElement position, CharSequence text, int offset) {

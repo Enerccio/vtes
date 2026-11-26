@@ -98,21 +98,21 @@ replacement, no rules for a card with rules), cites a ruling that is not the car
 ## Other
 - When creating new files, add them to git (`git add`), except generated or downloaded assets. Commit or push only when
   the user asks.
-- **Who verified (and who wrote):** `verification.md` is mainly a log of verifications (see `docs/design.md` → Who wrote
-  and who verified the code). A commit that is not in it is simply unverified. Verify only when the user asks: review every
-  commit after the "Verified up to" line (the whole code while it says "nothing yet"), reading the code around each diff,
-  not only the diff; fix what you find, add a row to Verifications (date, `<your model id>` as the environment reports it,
-  e.g. `claude-sonnet-5-5`, your reasoning level as the environment reports it (`CLAUDE_EFFORT`, e.g. `medium`; say so if it is
-  not reported), the commits checked, notes: what you read, whether you ran the tests, what you fixed) and
-  move "Verified up to" to the newest of them. The commits you make during the verification (fixes, docs, stamps, and work
-  the user asks for meanwhile that you reviewed) are verified with it: list them in its row and move "Verified up to" to the
-  newest of them yourself, without being asked. Never mark a commit as verified without really reviewing it. Never rebase or
-  squash verified history. The verifier of choice is `claude-opus-5-5` at `medium` reasoning (named in `verification.md`).
-  "Written by" is secondary, and only for commits written by another model (the verifier's own commits get no row); for
-  those, follow it every time: **always write one commit behind.** A commit
-  cannot contain its own hash, so the row of a commit you made goes into your **next commit**, together with that commit's
-  own change, never into a commit made only to hold the row (that one would need a row of its own, for ever). So before each
-  commit, add rows (hash, your model id) to "Written by" in `verification.md` for every commit of yours since the last row
-  (`git log` shows them), and commit that file with the rest. The row of the commit you are making now waits for the next
-  one. Only commits you made yourself; skip a commit that only touched `verification.md`. Do not put the model id into
-  commit messages.
+- **Who wrote and who verified:** `verification.md` logs who wrote each commit and who verified it (see `docs/design.md`
+  → Who wrote and who verified the code). The verifier is `claude-opus-5-5` at `medium` reasoning (named in
+  `verification.md`): **a commit it writes is verified as it is written** (auto-verified), its "Written by" row records
+  that. A commit written by any other model (or by the verifier at a lower reasoning level) is unverified until a
+  verification reviews it, and goes on the "Unverified" list in `verification.md` when its row is added.
+  - **Written by, every time, one commit behind.** A commit cannot contain its own hash, so the row of a commit you made
+    goes into your **next commit**, together with that commit's own change, never into a commit made only to hold the
+    row (that one would need a row of its own, for ever). So before each commit, add rows (hash, your model id as the
+    environment reports it) to "Written by" for every commit of yours since the last row (`git log` shows them), put the
+    ones not auto-verified on the Unverified list, and commit that file with the rest. The row of the commit you are making
+    now waits for the next one. Only commits you made yourself; skip a commit that only touched `verification.md`. Do
+    not put the model id into commit messages.
+  - **Verify only when the user asks:** review every commit on the Unverified list, reading the code around each diff,
+    not only the diff; fix what you find, add a row to Verifications (date, your model id, your reasoning level as the
+    environment reports it (`CLAUDE_EFFORT`, e.g. `medium`; say so if it is not reported), the commits checked, notes:
+    what you read, whether you ran the tests, what you fixed) and take them off the list. The commits you make during the
+    verification (fixes, docs) are verified with it. Never mark a commit as verified without really reviewing it or
+    having written it as the verifier. Never rebase or squash verified history.

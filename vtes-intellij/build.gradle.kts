@@ -22,9 +22,13 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     intellijPlatform {
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
-        // Build against the IDE installed on this machine, so nothing large is downloaded. Override with
-        // -PideaPath=... ; to build against a downloadable IDE instead, replace this with intellijIdeaCommunity("2025.2").
-        local(providers.gradleProperty("ideaPath").orElse("/Users/enerccio/Applications/IntelliJ IDEA.app").get())
+        // Build against the IDE installed on this machine, so nothing large is downloaded: the macOS application or the
+        // Toolbox install on Linux. Override with -PideaPath=... ; to build against a downloadable IDE instead, replace
+        // this with intellijIdeaCommunity("2025.2").
+        val home = System.getProperty("user.home")
+        val installed = if (System.getProperty("os.name").startsWith("Mac")) "$home/Applications/IntelliJ IDEA.app"
+            else "$home/.local/share/JetBrains/Toolbox/apps/intellij-idea-ultimate"
+        local(providers.gradleProperty("ideaPath").orElse(installed).get())
     }
 }
 

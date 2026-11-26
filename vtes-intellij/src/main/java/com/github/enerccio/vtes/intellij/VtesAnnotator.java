@@ -43,7 +43,7 @@ public final class VtesAnnotator implements Annotator {
         if (VtesPsi.is(next, VtesTokens.LPAREN) && c.primitives.containsKey(w)) {
             return VtesColors.PRIMITIVE;
         }
-        if (VtesPsi.BOUND_NAMES.contains(w)) {
+        if (VtesPsi.boundNames().contains(w)) {
             return VtesColors.BOUND_NAME;
         }
         if (c.constants.containsKey(w)) {

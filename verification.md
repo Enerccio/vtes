@@ -3,9 +3,10 @@
 A log of which model verified which commits. The rules are in `CLAUDE.md`, the reason is in `docs/design.md` → Who wrote
 and who verified the code.
 
-**Verified up to:** the commit "Verification fixes: rulings tags and overrides, quoted names, two card scripts" (on top of `2cf2bbb`). Later commits are unverified.
+**Unverified:** none. Every commit is verified: written by the verifier, or reviewed in a row of Verifications.
 
-**Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another.
+**Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
+commit it writes is verified as it is written (auto-verified).
 
 **Latest commit when the log started:** none (the repository had no commits yet).
 
@@ -15,18 +16,46 @@ A row says a model reviewed the commits, not that they are correct. The notes sa
 tests were run, what was fixed. **Reasoning** is the reasoning (effort) level the verifying model ran at, as its
 environment reports it (`CLAUDE_EFFORT`); a lower level reads less carefully, so a later verification may want to redo
 it. The commits the verifying model makes during a verification (fixes, docs, stamps) are part of its row and verified
-with it: "Verified up to" moves to the newest of them. Do not rebase or squash verified history: the hashes here would
+with it, and the commits it checked come off the Unverified list. Do not rebase or squash verified history: the hashes here would
 point at nothing.
 
 | Date | Verified by | Reasoning | Commits | Notes |
 |------|-------------|-----------|---------|-------|
 | 2026-11-25 | `claude-opus-5-5` | `medium` | `777ddce`, `54dc27a`, `2f72cdb`, `7b89242`, `2cf2bbb`, and the fix commit "Verification fixes: rulings tags and overrides, quoted names, two card scripts" | First verification, the whole code: read every main source of vtes-cards, vtes-dsl (grammar, AST builder, parser, compiler, trait compiler, script checks, catalog, CSV import) and vtes-scripts (sources, importer), and all 67 card scripts against their text and rulings; tests skimmed, not reviewed line by line. Ran `mvn install` before and after the fixes: passes. Fixed: `Rulings` dropped reference tags that are not dated (44 `[RBK section]` tags, so a script could not cite them) and ignored the per-card wording of group rulings (`overrides`); `ImportCards` wrote card names with quotes unescaped (33 cards, e.g. Felix "Fix" Hessian), which broke the skeleton; Wasserschloss Anif lacked its once-per-turn limit (RTR 19960221); Wider View chose only a vampire where the text says a crypt card. Rötschreck comment now names Psyche! (card stays, no lock or torpor). Tests added for each code fix. Not checked: docs/design.md rules claims against the rulebook. |
+| 2026-11-26 | `claude-opus-5-5` | `medium` | `0573968`, `440d1a9`, and the fix commit "Verify the IntelliJ plugin and the table view; verifier-written commits count as verified" | The two commits written by `claude-sonnet-5-5`. Read all of `vtes-intellij` (lexer against the grammar's tokens and keywords, the flat parser, completion, annotator, documentation, parameter hints, folding, the build) and `CatalogExport` with its staleness test; and the diff of `ReplayView`, `TableCanvas` and `vtes-table.js` with the code around it. Ran: `CatalogExportTest` (passes), `vtes-app` compiled, the plugin compiled against the local IDE (`./gradlew compileJava`). Not run: the plugin's own tests (the IntelliJ test framework isn't in the offline Gradle cache) and the canvas in a browser (checked by reading). Fixed: completion took the wrong block header when members weren't separated by a brace (a `mode` block after a `tags` line was offered statements, not members; test added); names bound by timings (`turn_player`, `played`...) weren't highlighted, completed or documented; the build's default IDE path was a macOS one only (now the Toolbox install elsewhere); "Flip cards" did nothing with two seats; the canvas left a window `mouseup` listener behind when detached; the design notes still said two seats only. Noted, not fixed: the commit message of `440d1a9` says "seats stacked in rows", but it lays the seats out as a polygon. |
 
-## Written by (secondary)
+## Written by
 
-Optional. A commit that has no row here is simply not recorded. Commits written by the verifier (`claude-opus-5-5`) get
-no row: who wrote them is the default.
+A row for every commit a model writes, added one commit behind (a commit cannot contain its own hash). **Verified**
+says whether it was auto-verified: written by the verifier at its reasoning level. One that wasn't goes on the
+Unverified list above until a verification reviews it. Commits that only touched this file have no row.
 
-| Commit | Written by |
-|--------|------------|
-| `0573968` | `claude-sonnet-5-5` |
+| Commit | Written by | Verified |
+|--------|------------|----------|
+| `777ddce` | `claude-opus-5-5` | yes (auto) |
+| `54dc27a` | `claude-opus-5-5` | yes (auto) |
+| `2f72cdb` | `claude-opus-5-5` | yes (auto) |
+| `7b89242` | `claude-opus-5-5` | yes (auto) |
+| `2cf2bbb` | `claude-opus-5-5` | yes (auto) |
+| `923c562` | `claude-opus-5-5` | yes (auto) |
+| `974f2f5` | `claude-opus-5-5` | yes (auto) |
+| `0573968` | `claude-sonnet-5-5` | no; reviewed 2026-11-26 |
+| `b33e112` | `claude-opus-5-5` | yes (auto) |
+| `3b84bd9` | `claude-opus-5-5` | yes (auto) |
+| `ab1ef46` | `claude-opus-5-5` | yes (auto) |
+| `db4e243` | `claude-opus-5-5` | yes (auto) |
+| `8d4b877` | `claude-opus-5-5` | yes (auto) |
+| `7b8283e` | `claude-opus-5-5` | yes (auto) |
+| `9fdd1b0` | `claude-opus-5-5` | yes (auto) |
+| `33b94de` | `claude-opus-5-5` | yes (auto) |
+| `700b585` | `claude-opus-5-5` | yes (auto) |
+| `b4dce4f` | `claude-opus-5-5` | yes (auto) |
+| `49f9a11` | `claude-opus-5-5` | yes (auto) |
+| `8dcd8b4` | `claude-opus-5-5` | yes (auto) |
+| `e496fac` | `claude-opus-5-5` | yes (auto) |
+| `96e28df` | `claude-opus-5-5` | yes (auto) |
+| `b86687d` | `claude-opus-5-5` | yes (auto) |
+| `c0f219f` | `claude-opus-5-5` | yes (auto) |
+| `094cf51` | `claude-opus-5-5` | yes (auto) |
+| `ad9ce1f` | `claude-opus-5-5` | yes (auto) |
+| `440d1a9` | `claude-sonnet-5-5` | no; reviewed 2026-11-26 |

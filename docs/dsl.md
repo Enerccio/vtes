@@ -182,5 +182,6 @@ java -cp vtes-dsl/target/classes:vtes-cards/target/classes com.github.enerccio.v
 ```
 Build and install: the Gradle wrapper needs a JDK 17+ to run (the plugin compiles with JDK 26 at `--release 25`, as the IDE runs on 25);
 `cd vtes-intellij && ./gradlew buildPlugin`, then Settings → Plugins → ⚙ → Install Plugin from Disk with `build/distributions/vtes-intellij-0.1.0.zip`.
-`./gradlew test` runs the plugin tests in a headless IDE. It builds against the IDE in `~/Applications/IntelliJ IDEA.app`
+`./gradlew test` runs the plugin tests in a headless IDE. It builds against the IDE in `~/Applications/IntelliJ IDEA.app` on macOS,
+`~/.local/share/JetBrains/Toolbox/apps/intellij-idea-ultimate` elsewhere
 (`-PideaPath=...` to change). If `~/.gradle` is not writable, set `GRADLE_USER_HOME` to another folder.

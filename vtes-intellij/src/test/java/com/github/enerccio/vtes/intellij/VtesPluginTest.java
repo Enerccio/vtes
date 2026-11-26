@@ -55,6 +55,15 @@ public class VtesPluginTest extends BasePlatformTestCase {
         assertTrue(items.contains("effect") && items.contains("traits"));
     }
 
+    /** Members are not separated by semicolons: a mode block after a {@code tags} line is still a mode block. */
+    public void testMembersInModeAfterTagsLine() {
+        myFixture.configureByText("a.vtes", "card 1 \"x\" {\n  tags frenzy\n  mode [pre] {\n    <caret>\n  }\n}\n");
+        myFixture.complete(CompletionType.BASIC);
+        List<String> items = myFixture.getLookupElementStrings();
+        assertNotNull(items);
+        assertTrue(String.valueOf(items), items.contains("effect") && !items.contains("together"));
+    }
+
     public void testDocForPrimitive() throws Exception {
         myFixture.configureByText("a.vtes", "card 1 \"x\" {\n  effect { lo<caret>ck(this) }\n}\n");
         var el = myFixture.getFile().findElementAt(myFixture.getCaretOffset());

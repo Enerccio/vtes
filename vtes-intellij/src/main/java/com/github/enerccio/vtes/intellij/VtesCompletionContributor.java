@@ -154,7 +154,7 @@ public final class VtesCompletionContributor extends CompletionContributor {
         // expression context (and a continuation line after one)
         EXPRESSION_WORDS.forEach(w -> result.addElement(keyword(w)));
         c.primitives.values().forEach(pr -> result.addElement(primitive(pr)));
-        VtesPsi.BOUND_NAMES.forEach(n -> result.addElement(LookupElementBuilder.create(new VtesDocTarget("bound", n), n)
+        VtesPsi.boundNames().forEach(n -> result.addElement(LookupElementBuilder.create(new VtesDocTarget("bound", n), n)
                 .withTypeText("bound name", true)));
         c.constants.values().forEach(k -> result.addElement(LookupElementBuilder.create(new VtesDocTarget("const", k.name()), k.name())
                 .withTypeText(k.type(), true)));

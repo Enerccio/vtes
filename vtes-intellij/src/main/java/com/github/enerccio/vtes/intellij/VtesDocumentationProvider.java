@@ -90,7 +90,7 @@ public final class VtesDocumentationProvider extends AbstractDocumentationProvid
         if (c.primitives.containsKey(w)) {
             return new VtesDocTarget("primitive", w);
         }
-        if (VtesPsi.BOUND_NAMES.contains(w)) {
+        if (VtesPsi.boundNames().contains(w)) {
             return new VtesDocTarget("bound", w);
         }
         if (c.constants.containsKey(w)) {
@@ -159,7 +159,12 @@ public final class VtesDocumentationProvider extends AbstractDocumentationProvid
             }
             case "bound" -> {
                 definition(b, t.name());
-                content(b, VtesDocs.BOUND.getOrDefault(t.name(), ""));
+                String bound = VtesDocs.BOUND.get(t.name());
+                if (bound == null) {
+                    bound = "Bound by " + c.timings.values().stream().filter(tm -> tm.bindings().containsKey(t.name()))
+                            .map(tm -> "<code>" + tm.name() + "</code>").collect(Collectors.joining(", ")) + ".";
+                }
+                content(b, bound);
                 sections(b, "Note", "A name is usable only when the card type or the <code>when</code> window binds it.");
             }
             case "trait" -> {

@@ -37,14 +37,14 @@ class VtesTable extends HTMLElement {
     this.canvas.style.cursor = 'grab';
     this.canvas.addEventListener('mousemove', e => this.move(e));
     this.canvas.addEventListener('mousedown', e => this.press(e));
-    window.addEventListener('mouseup', () => this.release());
+    this.onUp = () => this.release();
     this.canvas.addEventListener('wheel', e => this.wheel(e), { passive: false });
     this.canvas.addEventListener('dblclick', () => { this.cam = { x: 0, y: 0, k: 1 }; this.draw(); });
     this.canvas.addEventListener('mouseleave', () => { this.preview.style.display = 'none'; });
   }
 
-  connectedCallback() { this.resizer.observe(this); this.draw(); }
-  disconnectedCallback() { this.resizer.disconnect(); }
+  connectedCallback() { this.resizer.observe(this); window.addEventListener('mouseup', this.onUp); this.draw(); }
+  disconnectedCallback() { this.resizer.disconnect(); window.removeEventListener('mouseup', this.onUp); }
 
   set state(json) {
     this._state = json ? JSON.parse(json) : null;
@@ -180,19 +180,19 @@ class VtesTable extends HTMLElement {
       const p = seats[(view + r) % n];
       const ang = 2 * Math.PI * r / n; // r = 0 is at the bottom, then clockwise, as the seats are numbered
       g.save();
-      if (this._flip && n > 2) {
+      if (this._flip) {
         // upright, centred where the turned seat would be, narrower at the sides so the seats don't overlap
         const side = Math.abs(Math.sin(ang)) > 0.3;
         const fw = side ? Math.min(sw, w / 2 - 4) : sw;
         const d = out - sh / 2;
         const px = Math.min(Math.max(cx - d * Math.sin(ang), fw / 2 + 2), w - fw / 2 - 2);
         g.translate(px - fw / 2, cy + d * Math.cos(ang) - sh / 2);
-        this.drawSeat(g, s, p, 0, sh, fw, false);
+        this.drawSeat(g, s, p, sh, fw);
       } else {
         g.translate(cx, cy);
         g.rotate(ang);
         g.translate(-sw / 2, out - sh);
-        this.drawSeat(g, s, p, 0, sh, sw, false);
+        this.drawSeat(g, s, p, sh, sw);
       }
       g.restore();
     }
@@ -229,11 +229,10 @@ class VtesTable extends HTMLElement {
   // uncontrolled region and torpor; the hand, narrow and overlapped; a line with the Methuselah.
   // The seat is laid out at a fixed height (VH) and scaled to the space it has, so the rows keep their proportions
   // however short or wide the space is, and the cards get the room a row of that height gives them.
-  drawSeat(g, s, p, y0, hh, w, top) {
+  drawSeat(g, s, p, hh, w) {
     const VH = 520;
     const f = hh / VH;
     g.save();
-    g.translate(0, y0);
     g.scale(f, f);
     this.layoutSeat(g, s, p, VH, w / f);
     g.restore();
