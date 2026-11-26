@@ -35,7 +35,7 @@ final class Statics {
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "replacement_source", "extra_replacement_draw", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost",
-            "untargetable", "targeting_cost", "delayed_discipline_replacement");
+            "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take");
 
     private Statics() {
     }
@@ -201,8 +201,14 @@ final class Statics {
                             Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "cannot_block", "does_not_unlock" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    // the city rides in "by" (Game.held)
                     case "title" -> out.add(new Effect("title", Prims.cardArg(g, a.get(0), env), 0,
-                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1, null,
+                            a.size() > 2 && a.get(2) != null ? (String) Eval.expr(g, a.get(2), env) : null));
+                    case "capacity" -> out.add(new Effect("capacity", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "diablerist_cannot_take" -> out.add(new Effect("diablerist_cannot_take", -1, 0, null, -1,
+                            Prims.cardArg(g, a.get(0), env)));
                     case "cannot_be_blocked" -> out.add(new Effect("cannot_be_blocked", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1, a.get(1) == null ? null : (String) Eval.expr(g, a.get(1), env),
                             a.get(2) == null ? null : (String) Eval.expr(g, a.get(2), env)));

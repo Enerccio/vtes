@@ -677,6 +677,20 @@ final class CombatTask extends Task {
      */
     static void mend(Game g, int m, int normal, int aggravated) {
         CardInstance c = g.card(m);
+        if (c.zone == Zone.TORPOR && g.isVampire(m)) {
+            // a vampire in torpor is wounded already: each point of aggravated damage burns 1 blood or burns it
+            // (Rulebook p. 31; Force of Will and Daring the Dawn after its combat, two damages one after the other)
+            for (int i = 0; i < aggravated; i++) {
+                if (c.counters > 0) {
+                    c.counters--;
+                } else {
+                    g.log(g.name(m) + " is burned by aggravated damage");
+                    g.burn(m);
+                    return;
+                }
+            }
+            return;
+        }
         if (normal + aggravated <= 0 || c.zone != Zone.READY) {
             return;
         }

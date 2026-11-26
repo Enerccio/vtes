@@ -1,0 +1,25 @@
+card 100492 "Daring the Dawn" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [for]
+    text: """[for] Vampires cannot block this action. This vampire takes 2 unpreventable environmental aggravated damage after action resolution.
+[FOR] As above, but this vampire takes 1 unpreventable environmental aggravated damage."""
+  }
+  // the damage comes once the action has reached resolution: after its combat if blocked, even if an effect then ended
+  // it (Mirror Walk, Change of Target), but not if it was cancelled or ended before (Kiss of Ra)
+  ruling "RTR 19980623": "if the action is blocked, the damage comes after combat"
+  ruling "ANK 20220331": "the damage comes if the action reaches resolution, even if it ends before combat or has no effect"
+  ruling "ANK 20220401": "no damage if the action is cancelled before resolution"
+  mode [for] {
+    effect {
+      cannot_be_blocked(this, by: vampires)
+      on action_resolved { damage(this, 2, aggravated: true, unpreventable: true, environmental: true) }
+    }
+  }
+  mode [FOR] {
+    effect {
+      cannot_be_blocked(this, by: vampires)
+      on action_resolved { damage(this, 1, aggravated: true, unpreventable: true, environmental: true) }
+    }
+  }
+}

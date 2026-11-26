@@ -85,6 +85,11 @@ public final class ScriptChecks {
             checkDisciplines(traits, modes, out);
         }
         String first = firstLine(text);
+        if (traits.crypt() && first.contains(":")) {
+            // a crypt card's keywords are its sect, clan and title before the colon; the ability after it may name
+            // locations or weapons without being one (Arika)
+            first = first.substring(0, first.indexOf(':'));
+        }
         for (Map.Entry<Pattern, String> k : KEYWORDS.entrySet()) {
             if (k.getKey().matcher(first).find() && !tags.contains(k.getValue())) {
                 out.add(Diagnostic.error(decl.pos(), "the card text says \"" + first + "\": add tag " + k.getValue()));

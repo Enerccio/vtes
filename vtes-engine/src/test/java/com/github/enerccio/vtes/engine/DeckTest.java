@@ -15,6 +15,7 @@ class DeckTest {
     static final String AGAITAS = "Agaitas Takes a Learjet to the Slaughterhouse.txt";
     static final String BARONS = "Only Barons.txt";
     static final String NEPHANDO = "Nephando events V5.txt";
+    static final String ARIKA = "Arika Turbo.txt";
 
     static Deck.Read read(String file) throws IOException {
         return Deck.read(Path.of(System.getProperty("vtes.root", "..")).resolve("data/decks").resolve(file), Scenario.REGISTRY);
@@ -22,7 +23,7 @@ class DeckTest {
 
     @Test
     void vdbListsReadAgainstTheScripts() throws IOException {
-        for (String file : List.of(AGAITAS, BARONS, NEPHANDO)) {
+        for (String file : List.of(AGAITAS, BARONS, NEPHANDO, ARIKA)) {
             Deck.Read r = read(file);
             assertTrue(r.complete(), file + ": " + r.unknown());
             // the counts the list's own section headers give ("Library (66 cards)")
@@ -61,7 +62,7 @@ class DeckTest {
      */
     @Test
     void gamesWithTheNewDecksRun() throws IOException {
-        List<String> files = List.of(AGAITAS, BARONS, NEPHANDO, "v5-toreador.txt");
+        List<String> files = List.of(AGAITAS, BARONS, NEPHANDO, ARIKA, "v5-toreador.txt");
         for (long seed = 1; seed <= 12; seed++) {
             String a = files.get((int) (seed % files.size()));
             String b = files.get((int) ((seed + 1) % files.size()));

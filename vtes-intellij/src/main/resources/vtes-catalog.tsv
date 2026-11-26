@@ -102,7 +102,9 @@ PRIM	strike_cost	MODIFIER	void	false	minion:minion:r,amount:int:r,against:minion
 PRIM	may_decline_strike	MODIFIER	void	false	minion:minion:r	The minion may choose not to strike (a decision when strikes are chosen). It releases a minion committed to a strike only if it came into effect after the commitment (LSJ 20071017, LSJ 20090528-2-2; ENGINE-CONV-012).
 PRIM	does_not_unlock	MODIFIER	void	false	minion:minion:r	The minion does not unlock as normal.
 PRIM	cannot_repeat_action	MODIFIER	void	false	minion:minion:r,action:action:r	The minion cannot perform the same action again.
-PRIM	title	MODIFIER	void	false	minion:minion:r,title:title:r	The vampire has the title (a card representing a title).
+PRIM	title	MODIFIER	void	false	minion:minion:r,title:title:r,city:string:o	The vampire has the title (a card representing a title; city: a prince's or baron's city). A vampire holds one title: one gained replaces the one it had (Rulebook p. 39). Two vampires in play claiming the same city, or the same unique title, contest it and are treated as having no title (p. 18).
+PRIM	capacity	MODIFIER	void	false	minion:minion:r,amount:int:r	The vampire's capacity changes. From a card representing a title, only while the bearer holds that title: none while it is contested or replaced (G00038, TOM 19960210).
+PRIM	diablerist_cannot_take	MODIFIER	void	false	card:card:r	A vampire diablerizing the bearer cannot take this card (Soul Gem of Etrius).
 PRIM	cost_change	MODIFIER	void	false	card_name:string:r,pool:int:r,player:methuselah:o,target:minion:o	Cards named card_name cost more or less pool to play (for player, or on target).
 PRIM	hand_size	MODIFIER	void	false	player:methuselah:r,amount:int:r	The Methuselah's hand size changes (Rulebook p. 16: unreplaced cards count against it).
 PRIM	cannot_hunt	MODIFIER	void	false	minion:minion:r	The vampire cannot take the hunt action (Restricted Vitae: unless it must hunt).
@@ -130,6 +132,7 @@ PRIM	uncontrolled	QUERY	zone	false	player:methuselah:r	A Methuselah's uncontroll
 PRIM	torpor	QUERY	zone	false		Every torpor region at the table.
 PRIM	library	QUERY	zone	false	player:methuselah:r	A Methuselah's library (searching it is a choice from a hidden zone).
 PRIM	hand	QUERY	zone	false	player:methuselah:r	A Methuselah's hand.
+PRIM	crypt	QUERY	zone	false	player:methuselah:r	A Methuselah's crypt (hidden; its top card is drawn by top).
 PRIM	ash_heap	QUERY	zone	false	player:methuselah:r	A Methuselah's ash heap.
 PRIM	top	QUERY	card	false	zone:zone:r	The top card of a zone (a library).
 PRIM	top_cards	QUERY	zone	false	zone:zone:r,amount:int:r	The top cards of a zone (as many as there are, up to the amount).
@@ -137,7 +140,7 @@ PRIM	select	QUERY	zone	false	zone:zone:r,max:int:r,by:methuselah:o,exact:bool:o	
 PRIM	count	QUERY	int	false	zone:zone:r	How many cards a zone holds.
 PRIM	gehenna_events	QUERY	int	false		How many Gehenna events are in play.
 PRIM	methuselah_count	QUERY	int	false		How many Methuselahs are left in the game.
-PRIM	minion	QUERY	minion	false	card:card:r	The card as a minion: a card that has become one (become_vampire).
+PRIM	minion	QUERY	minion	false	card:card:r	The card as a minion: a card that has become one (become_vampire), or a crypt card out of play (the top card of a crypt: Soul Gem of Etrius).
 PRIM	in_phase	QUERY	bool	false	phase:string:r,player:methuselah:r	It is that phase (unlock, master, minion, influence, discard) of the Methuselah's turn.
 PROP	card	name	string	-	The card's name.
 PROP	card	controller	methuselah	-	Derived on read (docs/design.md, Ownership vs control).
@@ -239,6 +242,7 @@ TIM	successful_hunt	EVENT		action:action	A vampire has successfully hunted.
 TIM	diablerie	EVENT		diablerist:vampire,victim:vampire	A vampire has committed diablerie.
 TIM	leaves_torpor	EVENT		vampire:vampire	A vampire moves from torpor to the ready region (any way).
 TIM	goes_to_torpor	EVENT		vampire:vampire	A vampire goes to torpor.
+TIM	bearer_burned	EVENT		minion:minion	The minion this card is on is burned (not removed from the game). The card is not burned with it: it is kept aside, in play, until this trigger has run, which must then put it somewhere (Soul Gem of Etrius).
 TIM	burned_in_combat	EVENT		minion:minion,combat:combat	A minion is burned during combat.
 TIM	during_action	WINDOW		action:action	Any time during an action (action modifiers, reactions).
 TIM	action_announced	WINDOW		action:action	As the action is announced.

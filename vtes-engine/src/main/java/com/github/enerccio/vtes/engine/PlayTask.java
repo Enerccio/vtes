@@ -90,7 +90,7 @@ final class PlayTask extends Task {
                     if (f.costPaid()) {
                         if (play.minion() >= 0) {
                             CardInstance m = g.card(play.minion());
-                            m.counters -= Math.min(m.counters, CardPlays.bloodCost(g, program, play.mode(), play.minion()));
+                            m.counters -= Math.min(m.counters, CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()));
                         }
                         int pool = CardPlays.poolCost(g, program, seat, env);
                         if (pool > 0) {
@@ -105,7 +105,7 @@ final class PlayTask extends Task {
                     return AGAIN;
                 }
                 state = State.COST;
-                int blood = play.minion() >= 0 ? CardPlays.bloodCost(g, program, play.mode(), play.minion()) : 0;
+                int blood = play.minion() >= 0 ? CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) : 0;
                 g.reducedPool = 0;
                 g.reducedBlood = 0;
                 g.push(new CostWindow(seat, play.card(), blood, CardPlays.poolCost(g, program, seat, env)));
@@ -114,7 +114,7 @@ final class PlayTask extends Task {
             case COST -> {
                 if (play.minion() >= 0) {
                     CardInstance m = g.card(play.minion());
-                    int blood = CardPlays.bloodCost(g, program, play.mode(), play.minion()) - g.reducedBlood;
+                    int blood = CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) - g.reducedBlood;
                     m.counters -= Math.min(m.counters, Math.max(0, blood));
                 }
                 int pool = Math.max(0, CardPlays.poolCost(g, program, seat, env) - g.reducedPool);

@@ -1,0 +1,20 @@
+card 200135 "Arika" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 11
+    disciplines: [aus] [cel] [DOM] [FOR] [OBF] [PRE]
+    sect: Camarilla
+    title: inner_circle
+    group: 2
+    text: """Camarilla Ventrue Inner Circle: If Arika is ready during your prey's unlock phase, your prey chooses which locations he or she keeps in play. For each location he or she controls, your prey burns 1 pool or burns the location. +2 bleed."""
+  }
+  static { bleed(self, +2) }
+  // "your prey chooses which locations he or she keeps": for each, the prey burns 1 pool or the location
+  on unlock_phase(any: true) if turn_player == you.prey and self.ready {
+    for each l: card where l.controller == turn_player and l.has_tag(#location) {
+      either by turn_player { burn_pool(turn_player, 1) } or { burn(l) }
+    }
+  }
+  ruling "ANK 20250121": "once each unlock phase; locations put in play afterwards are safe until the next one"
+}

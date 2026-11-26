@@ -1,0 +1,20 @@
+card 100617 "Elder Impersonation" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """[obf] +1 stealth.
+[OBF] Only usable if a minion attempts to block. That attempt fails and the blocking minion cannot attempt to block this action again."""
+  }
+  mode [obf] { effect { stealth(+1) } }
+  mode [OBF] {
+    when block_attempted if action.acting == this
+    effect {
+      // "cannot attempt to block this action again": a modifier in an effect lasts the action
+      together {
+        block_fails()
+        cannot_block(blocker)
+      }
+    }
+  }
+}

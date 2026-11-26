@@ -1,0 +1,14 @@
+card 100401 "Conditioning" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [dom]
+    text: """Only usable during a bleed action.
+[dom] +2 bleed (limited).
+[DOM] +3 bleed (limited)."""
+  }
+  tags limited
+  when during_action if action.kind == bleed
+  mode [dom] { effect { bleed(+2) } }
+  mode [DOM] { effect { bleed(+3) } }
+}

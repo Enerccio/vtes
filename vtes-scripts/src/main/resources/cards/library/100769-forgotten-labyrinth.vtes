@@ -1,0 +1,13 @@
+card 100769 "Forgotten Labyrinth" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """Not usable during a bleed action.
+[obf] +2 stealth.
+[OBF] +3 stealth."""
+  }
+  when during_action if action.kind != bleed
+  mode [obf] { effect { stealth(+2) } }
+  mode [OBF] { effect { stealth(+3) } }
+}

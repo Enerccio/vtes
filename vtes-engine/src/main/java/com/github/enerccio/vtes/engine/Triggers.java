@@ -21,7 +21,17 @@ final class Triggers {
     /** The events the kernel raises ({@link Game#raise}). */
     static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "minion_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
-            "replacing", "combat_begins", "burned_in_combat");
+            "replacing", "combat_begins", "burned_in_combat", "bearer_burned");
+
+    /** The card has a trigger on that timing (in its current mode). */
+    static boolean has(Game g, int card, String timing) {
+        Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+        if (program == null || program.modes().isEmpty()) {
+            return false;
+        }
+        Ir.ModeProgram mode = program.modes().get(Math.min(g.card(card).mode, program.modes().size() - 1));
+        return mode.triggers().stream().anyMatch(t -> t.on().timing().name().equals(timing));
+    }
 
     private Triggers() {
     }
@@ -73,6 +83,9 @@ final class Triggers {
             }
             int seat = first == null ? g.controller(card) : Prims.seatArg(g, first, env);
             return seat == whose;
+        }
+        if (timing.equals("bearer_burned")) {
+            return card == subject; // the card on the burned minion, nothing else
         }
         if (timing.equals("enters_play") || timing.equals("leaves_play")) {
             int c = first == null ? card : Prims.cardArg(g, first, env);

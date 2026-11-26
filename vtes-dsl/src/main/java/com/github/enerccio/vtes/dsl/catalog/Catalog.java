@@ -308,7 +308,15 @@ public final class Catalog {
                 req("minion", MINION));
         modifier("does_not_unlock", "The minion does not unlock as normal.", req("minion", MINION));
         modifier("cannot_repeat_action", "The minion cannot perform the same action again.", req("minion", MINION), req("action", ACTION));
-        modifier("title", "The vampire has the title (a card representing a title).", req("minion", MINION), req("title", TITLE));
+        modifier("title", "The vampire has the title (a card representing a title; city: a prince's or baron's city). A vampire "
+                + "holds one title: one gained replaces the one it had (Rulebook p. 39). Two vampires in play claiming the same "
+                + "city, or the same unique title, contest it and are treated as having no title (p. 18).",
+                req("minion", MINION), req("title", TITLE), opt("city", STRING));
+        modifier("capacity", "The vampire's capacity changes. From a card representing a title, only while the bearer holds "
+                + "that title: none while it is contested or replaced (G00038, TOM 19960210).", req("minion", MINION),
+                req("amount", INT));
+        modifier("diablerist_cannot_take", "A vampire diablerizing the bearer cannot take this card (Soul Gem of Etrius).",
+                req("card", CARD));
         modifier("cost_change", "Cards named card_name cost more or less pool to play (for player, or on target).",
                 req("card_name", STRING), req("pool", INT), opt("player", METHUSELAH), opt("target", MINION));
 
@@ -376,6 +384,7 @@ public final class Catalog {
         query("torpor", ZONE, "Every torpor region at the table.");
         query("library", ZONE, "A Methuselah's library (searching it is a choice from a hidden zone).", req("player", METHUSELAH));
         query("hand", ZONE, "A Methuselah's hand.", req("player", METHUSELAH));
+        query("crypt", ZONE, "A Methuselah's crypt (hidden; its top card is drawn by top).", req("player", METHUSELAH));
         query("ash_heap", ZONE, "A Methuselah's ash heap.", req("player", METHUSELAH));
         query("top", CARD, "The top card of a zone (a library).", req("zone", ZONE));
         query("top_cards", ZONE, "The top cards of a zone (as many as there are, up to the amount).", req("zone", ZONE),
@@ -385,7 +394,7 @@ public final class Catalog {
         query("count", INT, "How many cards a zone holds.", req("zone", ZONE));
         query("gehenna_events", INT, "How many Gehenna events are in play.");
         query("methuselah_count", INT, "How many Methuselahs are left in the game.");
-        query("minion", MINION, "The card as a minion: a card that has become one (become_vampire).", req("card", CARD));
+        query("minion", MINION, "The card as a minion: a card that has become one (become_vampire), or a crypt card out of play (the top card of a crypt: Soul Gem of Etrius).", req("card", CARD));
         query("in_phase", BOOL, "It is that phase (unlock, master, minion, influence, discard) of the Methuselah's turn.",
                 req("phase", STRING), req("player", METHUSELAH));
     }
@@ -551,6 +560,9 @@ public final class Catalog {
         timing("leaves_torpor", Timing.Kind.EVENT, "A vampire moves from torpor to the ready region (any way).",
                 Map.of("vampire", VAMPIRE));
         timing("goes_to_torpor", Timing.Kind.EVENT, "A vampire goes to torpor.", Map.of("vampire", VAMPIRE));
+        timing("bearer_burned", Timing.Kind.EVENT, "The minion this card is on is burned (not removed from the game). The card "
+                + "is not burned with it: it is kept aside, in play, until this trigger has run, which must then put it "
+                + "somewhere (Soul Gem of Etrius).", Map.of("minion", MINION));
         timing("burned_in_combat", Timing.Kind.EVENT, "A minion is burned during combat.", ordered("minion", MINION, "combat", COMBAT));
         timing("during_action", Timing.Kind.WINDOW, "Any time during an action (action modifiers, reactions).", act);
         timing("action_announced", Timing.Kind.WINDOW, "As the action is announced.", act);

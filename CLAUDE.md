@@ -2,7 +2,7 @@
 
 A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggle** (V5 rules).
 Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`: every card of the two precons and of
-Milestones 2 and 3; the engine runs all of them) are built; the
+Milestones 2, 3 and 4; the engine runs all of them) are built; the
 engine kernel (`vtes-engine`) runs the base turn, actions and blocks with sequencing, reactions and target changes, action,
 equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, and ousting, with scenario tests; scripted bots (`vtes-bots`: `RuleBot` by rules of thumb, `SearchBot` by shallow search over sampled copies) play full precon games; the app (`vtes-app`, on marginalia-platform) has a home page with an administration (downloading the scripted cards' images) and `/play`, which replays a bot game step by step on a canvas table with the card images. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
 built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
@@ -64,7 +64,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 mvn install                                   # everything, with tests
 mvn test -pl vtes-dsl -am                     # the language
 mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
-mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, TorporTest, RulingsTest, NastyInteractionsTest, ReplacementTest, NewDecksTest, KernelPiecesTest), full games, and RulingCoverageTest (every Milestone 1 ruling annotated in rulings-coverage.yaml)
+mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, TorporTest, RulingsTest, NastyInteractionsTest, ReplacementTest, NewDecksTest, KernelPiecesTest, ArikaTurboTest), full games, and RulingCoverageTest (every Milestone 1 ruling annotated in rulings-coverage.yaml)
 mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays full precon games (RuleBots, and SearchBot against RuleBot)
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080 (after mvn install); data in ~/.vtes,

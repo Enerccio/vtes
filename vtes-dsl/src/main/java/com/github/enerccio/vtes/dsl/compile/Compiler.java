@@ -37,6 +37,8 @@ public final class Compiler {
         COST,
         /** {@code static} and {@code act}: modifiers only, recomputed on read. */
         MODIFIERS,
+        /** {@code act}: the action's own modifiers, and its delayed triggers (Force of Will's damage "even if blocked"). */
+        ACT,
         /** {@code lasting}: modifiers, delayed triggers and grants. */
         LASTING
     }
@@ -267,7 +269,7 @@ public final class Compiler {
                     error(act.pos(), "an action is directed at a methuselah, not a " + at.type());
                 }
             }
-            Ir.Effect mods = act.modifiers() == null ? Ir.Seq.EMPTY : block(act.modifiers(), play, Ctx.MODIFIERS);
+            Ir.Effect mods = act.modifiers() == null ? Ir.Seq.EMPTY : block(act.modifiers(), play, Ctx.ACT);
             irAct = new Ir.Act(act.kind(), "directed".equals(act.direction()), at, mods);
         } else if (where == Where.ABILITY && when == null) {
             error(pos, "an ability needs a 'when' window or an 'act'");
@@ -548,7 +550,7 @@ public final class Compiler {
                 return new Ir.Lasting(l.scope(), block(l.block(), scope, Ctx.LASTING));
             }
             case Ast.On o -> {
-                allowed(s, ctx, Ctx.EFFECT, Ctx.LASTING);
+                allowed(s, ctx, Ctx.EFFECT, Ctx.LASTING, Ctx.ACT);
                 Ir.Trigger t = trigger(o.timing(), o.condition(), o.block(), scope);
                 return new Ir.On(t.on(), t.condition(), t.body());
             }
@@ -568,7 +570,7 @@ public final class Compiler {
         switch (p.kind()) {
             case QUERY -> error(call.pos(), "'" + p.name() + "' is a query; use it in an expression or a let");
             case EFFECT -> {
-                if (ctx == Ctx.MODIFIERS || ctx == Ctx.LASTING) {
+                if (ctx == Ctx.MODIFIERS || ctx == Ctx.LASTING || ctx == Ctx.ACT) {
                     error(call.pos(), "'" + p.name() + "' is a one-shot effect; only modifiers are allowed here");
                 } else if (ctx == Ctx.COST && !p.costable()) {
                     error(call.pos(), "'" + p.name() + "' cannot be a cost");

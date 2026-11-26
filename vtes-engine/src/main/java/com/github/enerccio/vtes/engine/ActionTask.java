@@ -95,16 +95,18 @@ final class ActionTask extends Task {
         return ability ? Abilities.ability(g, card, mode).play() : g.program(card).modes().get(mode).play();
     }
 
-    /** The action card's targets, plus "directed at m" (Kindred Spirits). */
+    /** "Directed at m" (Kindred Spirits), then the action card's targets. */
     private List<Ir.Target> targets(Game g) {
         Ir.Play p = play(g);
         if (p == null) {
             return List.of();
         }
-        List<Ir.Target> out = new ArrayList<>(p.targets());
+        // the target Methuselah first, so the card's targets may be chosen among theirs (Distraction [CEL])
+        List<Ir.Target> out = new ArrayList<>();
         if (p.act() != null && p.act().at() != null) {
             out.add(p.act().at());
         }
+        out.addAll(p.targets());
         return out;
     }
 
@@ -375,6 +377,13 @@ final class ActionTask extends Task {
                 return AGAIN;
             }
             case END -> {
+                if (a.blocked && !a.resolved) {
+                    // blocked, then ended before block resolution (Mirror Walk, Change of Target): the action still
+                    // reached resolution, so its "after resolution" damage comes (Force of Will, ANK 20220331)
+                    a.resolved = true;
+                    g.fire("action_resolved", Map.of("action", new Eval.ActionRef()));
+                    return AGAIN;
+                }
                 if (card >= 0 && !ability && g.card(card).zone == Zone.SET_ASIDE) {
                     g.move(card, Zone.ASH_HEAP, g.card(card).owner);
                 }

@@ -223,9 +223,40 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     row. `take_action` (Enkil Cog) lets a minion take an action now (`TakeActionTask`): its controller is the acting
     Methuselah, the turn player stays; offered only when the minion could take one; if the action card is cancelled
     as played, the minion may choose again (LSJ 20081213-1).
+- **For the Milestone 4 deck** (`ArikaTurboTest`: the Arika Turbo loop and each new card):
+  - **Costs of X** (Awe, and Monkey Wrench, which the kernel had silently never offered): each X the cost can be paid
+    with is a play of its own (`play:card:mode:minion:X`), bound as `X` for the card's `requires` and effect; 0 or more
+    (G00032).
+  - **Action cards for locked minions** (Force of Will, "only usable by a locked vampire"): a locked ready minion is
+    offered only the action cards whose requirements include `this.locked`; it stays locked.
+  - **The action's own delayed triggers**: an `act` block may hold `on` (Force of Will's damage "even if the action is
+    blocked"), made as the action is announced. `action_resolved` fires after a successful action's resolution, after
+    the combat of a blocked one, and also when a blocked action is ended before its block resolves (Mirror Walk, Change of
+    Target): it reached resolution (ANK 20220331). An action cancelled or ended before (The Kiss of Ra) fires nothing.
+  - **Modifiers in an effect last the action**: a modifier other than the action's numbers (`cannot_block`,
+    `cannot_be_blocked`) written in an effect is a `lasting action` (Seduction, Daring the Dawn, Elder Impersonation).
+  - **Aggravated damage to a vampire in torpor** (outside combat): it is wounded already, so each point burns 1 blood or
+    burns it (Rulebook p. 31). Two damages one after the other (Force of Will's, then Daring the Dawn's) send Arika to
+    torpor with the first and burn her with the second, as one damage of 3 would.
+  - **Titles** (Rulebook pp. 18, 39): a vampire holds one title, a title card's replacing the printed one and a later card
+    an earlier one, so Arika with Praxis Seizure is a prince (2 votes), not Inner Circle. A prince or baron title has its
+    city (`title(bearer, prince, city: "Berlin")`, printed `city` for crypt cards); two vampires in play claiming the same
+    city, or a clan's justicar or Inner Circle title, both count as having none. A capacity given by a title card
+    (`capacity`) holds only while the bearer holds that title (G00038), so a contested Praxis gives no +1.
+  - **Soul Gem of Etrius** (`on bearer_burned`): a card with that trigger is not burned with its bearer but moved aside
+    in play, and its trigger puts it somewhere. A burned vampire keeps its capacity as it burned (`lastCapacity`, the title
+    card still on it: ENGINE-CONV-017), read by `younger_than` once it is in the ash heap. `move_to_ready` from out of play
+    is a new minion (fresh per-turn records, so the next Arika acts again), and a unique copy of a card its controller
+    already has in play is burned instead (p. 17), which sets the Gem off again (RTR 20010711). The diablerist is not
+    offered the Gem (`diablerist_cannot_take`). A unique equipment you control already is not offered for equipping.
+  - Distraction [CEL]'s "(D) lock a minion controlled by your predator or prey": `act ... at m` is chosen before the
+    card's targets, so the minion is chosen among m's.
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, retainers, the end of combat's stages (below), wakes in the as-played window,
-  contests, the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
+  contests (a contested title is detected, but its unlock-phase cost of 1 blood or yield is not run; no deck can contest
+  one), the order of "after resolution" effects (a card's own damage, Force of Will's, comes before the cards played after
+  resolution, where LSJ 20010715 lets Freak Drive go before or after it), Arika's "your prey can use a location before
+  burning it" (ANK 20200629: her trigger runs as the prey's unlock phase begins), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
 
 ## Technology and modules (Design)
@@ -1432,12 +1463,21 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (`diablerie`, `successful_hunt`, `leaves_torpor`, `leaves_play`, the last also for "Do not replace as long as this card
   is in play"). Two cards' wording is marked by tags the kernel will read: Illegalism's "more than one Discipline can be used"
   (`combine_modes`), Organized Resistance's "usable by a locked baron" (`usable_locked`: locked or not). Milestone 4
-  (Arika Turbo) is not scripted yet. `Deck.parse(name, lines, registry)` reads VDB text exports as well as the precon
+  (Arika Turbo) came after (below). `Deck.parse(name, lines, registry)` reads VDB text exports as well as the precon
   lists, resolving the CSV names against the scripts (a crypt name by its group and "(ADV)" when several scripts share it)
   and naming the cards it can't resolve, so the app offers the three decks and `BotGamesTest.theNewDecksPlay` plays them
   (rule bots, every game to an oust).
 - **Run (2026-11-26):** the kernel runs every card of the three decks (by the static check, `RunnableCardsTest`); the
   pieces it gained are under Engine kernel, the last nine cards' with `KernelPiecesTest`.
+- **Milestone 4 scripted and run (2026-11-26):** the 13 new cards (Arika, Awe, Conditioning, Daring the Dawn,
+  Distraction, Elder Impersonation, Force of Will, Forgotten Labyrinth, the three Praxis Seizures, Seduction, Soul Gem
+  of Etrius; Freak Drive and Majesty were scripted already), with the kernel pieces under Engine kernel.
+  `ArikaTurboTest` plays the loop: Praxis Seizure passes **24 to 0** (Awe [PRE] at X = 9 for 19, her Inner Circle 4, the
+  card 1; the deck's notes say 22, counting her as a prince already, but she becomes one only once it passes), Force of
+  Will bleeds for 8, she burns, and the next Arika comes in with 11 blood and the Gem and may go again that turn; plus the
+  contested Praxis (the Gem fails) and Wormwood (it fails too). RuleBots play the deck (`BotGamesTest.theNewDecksPlay`)
+  but rarely line up the whole combo: it needs a plan over several cards, the job of the deck strategy notes (Bots).
+  Its rulings are cited in the scripts; `rulings-coverage.yaml` still covers Milestone 1 only, as for Milestones 2 and 3.
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

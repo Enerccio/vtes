@@ -1,0 +1,18 @@
+card 101712 "Seduction" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom]
+    text: """Only usable as the action is announced.
+[dom] Choose a younger vampire. The chosen vampire cannot block this action.
+[DOM] As above, but choose any vampire."""
+  }
+  when action_announced if action.acting == this
+  mode [dom] {
+    target v: vampire where v.younger_than(this)
+    effect { cannot_block(v) }
+  }
+  mode [DOM] {
+    target v: vampire
+    effect { cannot_block(v) }
+  }
+}

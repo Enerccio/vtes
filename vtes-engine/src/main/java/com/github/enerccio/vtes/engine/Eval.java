@@ -72,6 +72,7 @@ final class Eval {
             case Ir.Query q -> switch (q.primitive().name()) {
                 case "uncontrolled" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.UNCONTROLLED);
                 case "library" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.LIBRARY);
+                case "crypt" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.CRYPT);
                 case "torpor" -> new Choices.ZoneRef(-1, Zone.TORPOR);
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
                 case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);

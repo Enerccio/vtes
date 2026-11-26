@@ -1,0 +1,23 @@
+card 100560 "Distraction" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """+1 stealth action.
+[cel] Draw 5 cards. Discard down to your hand size afterward.
+[CEL] (D) Lock a minion controlled by your predator or prey."""
+  }
+  mode [cel] {
+    act other undirected { stealth(+1) }
+    effect {
+      draw(you, 5)
+      discard_down(you)
+    }
+  }
+  mode [CEL] {
+    // the Methuselah is chosen first, then one of their minions
+    act other directed at m: methuselah where m in {you.prey, you.predator} { stealth(+1) }
+    target t: minion where t.controller == m
+    effect { lock(t) }
+  }
+}

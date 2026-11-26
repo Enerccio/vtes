@@ -1,0 +1,15 @@
+card 100119 "Awe" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: X
+    disciplines: [pre]
+    text: """Only usable during the polling step of a political action.
+[pre] This vampire gets +X+1 votes.
+[PRE] This vampire gets +2X+1 votes."""
+  }
+  when polling if referendum.political
+  requires X >= 0
+  ruling "LSJ 20030502": "X can be zero, but not less"
+  mode [pre] { effect { votes(X + 1) } }
+  mode [PRE] { effect { votes(2 * X + 1) } }
+}

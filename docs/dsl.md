@@ -84,7 +84,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `target <name>: <type> [in <zone>] [where <bool>] [hidden]` | Chosen as played. `hidden`: not revealed (Govern the Unaligned). |
 | `cost { … }` | Paid before the effect; only costable primitives. "Lock X **to** do Y" is a cost. |
 | `effect { … }` | What it does (for an action card: on successful resolution). |
-| `act <kind> directed\|undirected [at <name>: methuselah [where <bool>]] [{ modifiers }]` | Using it is an action of that kind; the block holds the action's own modifiers (`+1 stealth action`). Kinds: `bleed hunt political equip recruit employ burn other`. `at` chooses the target Methuselah of a directed action as it is announced, when it is not the default (a bleed's default is your prey): Kindred Spirits is `act bleed directed at m: methuselah where m != you`. |
+| `act <kind> directed\|undirected [at <name>: methuselah [where <bool>]] [{ modifiers }]` | Using it is an action of that kind; the block holds the action's own modifiers (`+1 stealth action`) and its delayed triggers (`on action_resolved { … }`: Force of Will's damage "even if the action is blocked"). The target Methuselah of `at` is chosen before the card's `target`s, so a target may name it (Distraction: `target t: minion where t.controller == m`). Kinds: `bleed hunt political equip recruit employ burn other`. `at` chooses the target Methuselah of a directed action as it is announced, when it is not the default (a bleed's default is your prey): Kindred Spirits is `act bleed directed at m: methuselah where m != you`. |
 | `terms { … }` / `passes { … }` | Political action: choosing the terms (after the action succeeds), and what a passed referendum does. `passes` sees the names `terms` bound. |
 | `replace until <event>` | Delayed replacement draw. Must agree with "Do not replace until" (or "Do not replace as long as this card is in play": `replace until leaves_play`) in the text. |
 | `limit N per <scope> [per <subject>] [shared <tag>]` | Scopes `action combat round turn game unlock_cycle`; subject `card` (default) `minion player` (the minion using it, else the minion it targets); `shared hunting_ground`: one limit across all cards with that tag. Several limits all apply. "During X, do Y" allows one Y per X with the card (Rulebook p. 16): write `limit 1 per turn` (or `per action` for "during an action"). A card whose text says "During ..." fails to compile if an ability with a `when` has neither a limit nor a lock cost (a lock makes it once already). |
@@ -137,6 +137,15 @@ Tablets can be played each turn"). A trigger on a "would" event replaces it with
 
 Constants: clans (`Toreador`, `Tremere_antitribu`; `Follower_of_Set` is the Ministry), sects (`Camarilla`), titles
 (`prince`, `justicar`, `inner_circle`), action kinds (`bleed`, `political`), card types (`Equipment`, `Action_Modifier`).
+
+Costs of X: `blood_cost: X` or `pool_cost: X`. The player chooses X as the card is played, from 0 up to what they can
+pay (G00032), and `requires` narrows it (Monkey Wrench: `requires X >= 1 and X <= 3`); Awe's votes are `votes(2 * X + 1)`.
+
+Titles: `title(bearer, prince, city: "Berlin")` on a card representing a title. A vampire holds one title (the latest
+gained replaces the one it had), and two claiming the same city contest it (no title for either). `capacity(bearer, +1)`
+on a title card holds only while the title does. `crypt(m)` is a Methuselah's crypt; `minion(top(crypt(you)))` treats
+its top card as a vampire (Soul Gem of Etrius). `on bearer_burned { … minion … }` runs when the card's bearer is burned:
+the card is kept aside, in play, and the trigger must put it somewhere.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

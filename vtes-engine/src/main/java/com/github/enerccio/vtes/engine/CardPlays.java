@@ -30,15 +30,26 @@ final class CardPlays {
         BLOCKED, BLOCKED_REACT, MASTER, DISCARD, AS_PLAYED }
 
     /** @param minion the minion playing it, -1 for a master card */
-    record Play(int card, int mode, int minion) {
+    record Play(int card, int mode, int minion, int x) {
+        /** A card with a fixed cost. */
+        Play(int card, int mode, int minion) {
+            this(card, mode, minion, -1);
+        }
+
         String id() {
-            return "play:" + card + ":" + mode + ":" + minion;
+            return "play:" + card + ":" + mode + ":" + minion + (x >= 0 ? ":" + x : "");
         }
 
         static Play parse(String id) {
             String[] p = id.split(":");
-            return new Play(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
+            return new Play(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]),
+                    p.length > 4 ? Integer.parseInt(p[4]) : -1);
         }
+    }
+
+    /** The card's blood or pool cost is X, chosen as it is played (Awe, Monkey Wrench; G00032: 0 or more). */
+    static boolean xCost(Ir.CardProgram program) {
+        return "X".equals(program.traits().bloodCost()) || "X".equals(program.traits().poolCost());
     }
 
     private CardPlays() {
@@ -58,7 +69,8 @@ final class CardPlays {
         if (mode.selector().label() != null) {
             sel = (sel.isEmpty() ? "" : sel + " ") + "\"" + mode.selector().label() + "\"";
         }
-        return "play " + g.name(p.card) + (sel.isEmpty() ? "" : " " + sel) + (p.minion < 0 ? "" : " with " + g.name(p.minion));
+        return "play " + g.name(p.card) + (sel.isEmpty() ? "" : " " + sel) + (p.minion < 0 ? "" : " with " + g.name(p.minion))
+                + (p.x >= 0 ? " (X = " + p.x + ")" : "");
     }
 
     static List<Play> legal(Game g, int seat, Window w) {
@@ -136,17 +148,22 @@ final class CardPlays {
             }
             for (int i = 0; i < program.modes().size(); i++) {
                 for (int m : minions) {
-                    Play p = new Play(c, i, m);
                     // copies of a card in hand are the same play: offer one
                     if (!seen.add(program.id() + ":" + i + ":" + m)) {
                         continue;
                     }
-                    try {
-                        if (legal(g, seat, w, type, program, p)) {
-                            out.add(p);
+                    // a cost of X: each X the cost can be paid with is a play of its own
+                    int maxX = !xCost(program) ? -1 : "X".equals(program.traits().bloodCost())
+                            ? (m < 0 ? -1 : g.card(m).counters) : g.player(seat).pool;
+                    for (int x = xCost(program) ? 0 : -1; x <= maxX; x++) {
+                        Play p = new Play(c, i, m, x);
+                        try {
+                            if (legal(g, seat, w, type, program, p)) {
+                                out.add(p);
+                            }
+                        } catch (Unsupported e) {
+                            // the kernel cannot run this mode yet: not offered
                         }
-                    } catch (Unsupported e) {
-                        // the kernel cannot run this mode yet: not offered
                     }
                 }
             }
@@ -248,8 +265,8 @@ final class CardPlays {
             return false;
         }
         // only a vampire with enough blood, a Methuselah with enough pool, can play a card with that cost (p. 8)
-        if (p.minion >= 0 && bloodCost(g, program, p.mode, p.minion) > g.card(p.minion).counters
-                || poolCost(program) > g.player(seat).pool) {
+        if (p.minion >= 0 && bloodCost(g, program, p.mode, p.minion, p.x) > g.card(p.minion).counters
+                || poolCost(program, p.x) > g.player(seat).pool) {
             return false;
         }
         // the cost with its changes for the chosen targets must be payable ("Villein costs +1 pool to play on this
@@ -396,6 +413,9 @@ final class CardPlays {
                 || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
             return null;
         }
+        if (program.tags().contains("unique") && g.controlsCopy(seat, c)) {
+            return null; // a unique equipment you control already: you cannot contest your own card (p. 17)
+        }
         return new ActionPlay(c, 0, m, "equip", -1, g.name(m) + " equips with " + program.name());
     }
 
@@ -463,10 +483,11 @@ final class CardPlays {
                 || bloodCost(g, program, i, m) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
             return null;
         }
-        List<Ir.Target> targets = new ArrayList<>(play.targets());
+        List<Ir.Target> targets = new ArrayList<>();
         if (play.act().at() != null) {
-            targets.add(play.act().at());
+            targets.add(play.act().at()); // first, as ActionTask chooses them
         }
+        targets.addAll(play.targets());
         if (!Choices.targetsExist(g, targets, 0, env, seat)) {
             return null;
         }
@@ -580,7 +601,12 @@ final class CardPlays {
      * Discipline at the superior level cost +1 blood" (The Slow Withering; superior_only).
      */
     static int bloodCost(Game g, Ir.CardProgram program, int mode, int minion) {
-        int cost = bloodCost(program);
+        return bloodCost(g, program, mode, minion, -1);
+    }
+
+    /** The same, for a card played with X chosen ({@code x}, -1 for a fixed cost). */
+    static int bloodCost(Game g, Ir.CardProgram program, int mode, int minion, int x) {
+        int cost = x >= 0 && "X".equals(program.traits().bloodCost()) ? x : bloodCost(program);
         if (minion < 0 || program.modes().isEmpty()) {
             return cost;
         }
@@ -601,6 +627,10 @@ final class CardPlays {
     }
 
     /** The card's pool cost, changed by cost changes for these targets (Statics.costChange). */
+    static int poolCost(Ir.CardProgram program, int x) {
+        return x >= 0 && "X".equals(program.traits().poolCost()) ? x : poolCost(program);
+    }
+
     static int poolCost(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
         List<Integer> targets = new ArrayList<>();
         for (Object v : env.values()) {
@@ -609,7 +639,8 @@ final class CardPlays {
             }
         }
         targets.remove(env.get("self") instanceof Eval.CardRef s ? Integer.valueOf(s.iid()) : null);
-        return poolCost(program) + Statics.costChange(g, program.name(), seat, targets)
+        int x = env.get("X") instanceof Integer i ? i : -1;
+        return poolCost(program, x) + Statics.costChange(g, program.name(), seat, targets)
                 + Statics.targetingCost(g, program, targets);
     }
 
@@ -640,6 +671,9 @@ final class CardPlays {
         }
         env.put("you", new Eval.Meth(seat));
         env.put("self", new Eval.CardRef(p.card));
+        if (p.x >= 0) {
+            env.put("X", p.x);
+        }
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
             if (g.action.blocker >= 0 && !g.action.blocked) {

@@ -48,6 +48,11 @@ public final class CardInstance {
      * vampire, LSJ 20020115).
      */
     Minted minted;
+    /**
+     * A vampire's capacity as it was burned, the cards on it still in place (ENGINE-CONV-017: Soul Gem of Etrius
+     * compares with it); -1 for none. Cleared once the card is in play again.
+     */
+    int lastCapacity = -1;
 
     /** The traits a card that became a vampire has instead of its printed ones. */
     record Minted(int capacity, String clan, boolean unique) {
@@ -80,6 +85,7 @@ public final class CardInstance {
         c.diablerieTurn = diablerieTurn;
         c.diablerieSinceGehenna = diablerieSinceGehenna;
         c.minted = minted;
+        c.lastCapacity = lastCapacity;
         return c;
     }
 

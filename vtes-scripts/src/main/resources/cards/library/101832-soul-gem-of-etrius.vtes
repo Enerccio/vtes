@@ -1,0 +1,38 @@
+card 101832 "Soul Gem of Etrius" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique equipment.
+If this vampire is burned, draw the top card from your crypt. If it is younger, put the Soul Gem on him or her and move him or her to your ready region with blood from the blood bank equal to his or her capacity; otherwise, move that card to your uncontrolled region (and burn the Soul Gem). If bearer is diablerized, the diablerizing vampire cannot take the Soul Gem."""
+  }
+  tags unique
+  // "if this vampire is burned": the Gem is not burned with its bearer but kept aside until this has run
+  on bearer_burned {
+    if count(crypt(you)) == 0 {
+      burn(self)
+    } else {
+      let c = minion(top(crypt(you)))
+      reveal(c)
+      // younger: by the burned vampire's capacity as it was burned (ENGINE-CONV-017)
+      if c.is_vampire and c.younger_than(minion) {
+        // the Gem first: a copy burned as it comes in (yours already in play, Rulebook p. 17) sets it off again
+        together {
+          put_on(self, c)
+          move_to_ready(c)
+          gain_blood(c, c.capacity)
+        }
+      } else {
+        together {
+          draw_crypt(you, 1)
+          burn(self)
+        }
+      }
+    }
+  }
+  static { diablerist_cannot_take(self) }
+  ruling "LSJ 20100213": "the new vampire is a new vampire for all purposes, even with the same name"
+  ruling "LSJ 20000113": "no effect if the bearer is removed from the game"
+  ruling "LSJ 20010729": "works even if the bearer could not use equipment"
+  ruling "RTR 20010711": "if the drawn vampire is burned as it comes in, the Gem works again, against its capacity"
+  ruling "LSJ 20100527": "full effect even if the new vampire cannot use equipment"
+  ruling "LSJ 20060620": "draws nothing from an empty crypt"
+}

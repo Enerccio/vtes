@@ -166,8 +166,9 @@ final class Torpor {
                 g.gainBlood(diablerist, blood); // excess over capacity drains (p. 34)
             }
             for (int e : g.card(victim).attached) {
-                if (asked.contains(e) || !CardRegistry.is(g.program(e), CardType.EQUIPMENT)) {
-                    continue;
+                if (asked.contains(e) || !CardRegistry.is(g.program(e), CardType.EQUIPMENT)
+                        || Statics.of(g, "diablerist_cannot_take").stream().anyMatch(x -> x.target() == e)) {
+                    continue; // "the diablerizing vampire cannot take the Soul Gem"
                 }
                 return ask(new Question(g.controller(diablerist), "diablerie.equipment", "Diablerie: take equipment",
                         List.of(Question.Option.of("take:" + e, g.name(diablerist) + " takes " + g.name(e)),

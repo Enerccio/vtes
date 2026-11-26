@@ -1,5 +1,7 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,14 +35,19 @@ final class MinionPhase extends Task {
         List<Integer> mandatory = new ArrayList<>();
         List<Integer> free = new ArrayList<>();
         List<Integer> torpor = new ArrayList<>();
+        List<Integer> locked = new ArrayList<>();
         for (int m : minions) {
             CardInstance c = g.card(m);
             if (c.zone == Zone.TORPOR) {
                 torpor.add(m);
                 continue;
             }
-            if (c.zone != Zone.READY || c.locked || !g.isMinion(m) || c.recruitedTurn == g.turnNumber) {
+            if (c.zone != Zone.READY || !g.isMinion(m) || c.recruitedTurn == g.turnNumber) {
                 continue; // an ally cannot act the turn it is recruited (p. 22)
+            }
+            if (c.locked) {
+                locked.add(m); // only for action cards "only usable by a locked vampire" (Force of Will)
+                continue;
             }
             boolean mustHunt = g.isVampire(m) && (c.counters == 0
                     || Statics.has(g, "must_hunt", m) && c.huntedTurn != g.turnNumber);
@@ -82,6 +89,14 @@ final class MinionPhase extends Task {
         for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, free)) {
             options.add(Question.Option.of(a.id(), a.label()));
         }
+        // a locked minion takes no action (p. 18) but with a card that says it may (Force of Will)
+        for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, locked)) {
+            Ir.CardProgram program = g.program(a.card());
+            Ir.Play play = program.modes().isEmpty() ? null : program.modes().get(a.mode()).play();
+            if (play != null && CardPlays.lockedOnly(play.requires())) {
+                options.add(Question.Option.of(a.id(), a.label()));
+            }
+        }
         for (CardPlays.ActionPlay a : Abilities.actions(g, seat, free)) {
             options.add(Question.Option.of(Abilities.actionId(a), a.label()));
         }
@@ -92,7 +107,7 @@ final class MinionPhase extends Task {
     protected Step step(Game g) {
         int seat = g.turnPlayer;
         if (!passed) {
-            List<Integer> minions = new ArrayList<>(g.readyUnlocked(seat));
+            List<Integer> minions = new ArrayList<>(g.readyMinions(seat));
             minions.addAll(g.player(seat).zone(Zone.TORPOR));
             Offer c = actions(g, seat, minions);
             List<Question.Option> options = new ArrayList<>(c.options());

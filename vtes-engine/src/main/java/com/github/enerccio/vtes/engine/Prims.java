@@ -26,7 +26,13 @@ final class Prims {
             "become_vampire");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
-            "player_cannot_repeat_action", "must_hunt");
+            "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked");
+
+    /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
+    static boolean impliedLasting(Ir.Invoke inv) {
+        return inv.primitive().kind() == com.github.enerccio.vtes.dsl.catalog.Primitive.Kind.MODIFIER
+                && !ACTION_MODIFIERS.contains(inv.primitive().name()) && LASTING_MODIFIERS.contains(inv.primitive().name());
+    }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "combat_ends");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
@@ -35,7 +41,7 @@ final class Prims {
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
-    static final Set<String> QUERIES = Set.of("uncontrolled", "library", "torpor", "allocate", "limit_allocation",
+    static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
             "hand", "ash_heap", "top", "top_cards", "select", "count", "gehenna_events", "methuselah_count", "in_phase", "minion");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
@@ -152,7 +158,7 @@ final class Prims {
             }
             case Ir.Invoke inv -> {
                 String n = inv.primitive().name();
-                if (!EFFECTS.contains(n) && !ACTION_MODIFIERS.contains(n)) {
+                if (!EFFECTS.contains(n) && !ACTION_MODIFIERS.contains(n) && !impliedLasting(inv)) {
                     throw new Unsupported("primitive " + n);
                 }
                 inv.args().forEach(Prims::checkExpr);
@@ -383,7 +389,17 @@ final class Prims {
             case "remove_from_game" -> g.removeFromGame(cardArg(g, a.get(0), env));
             case "move_to_ready" -> {
                 int m = cardArg(g, a.get(0), env);
-                g.move(m, Zone.READY, g.controller(m));
+                CardInstance c = g.card(m);
+                int seat = g.controller(m);
+                if (Game.inPlay(c.zone)) {
+                    g.move(m, Zone.READY, seat); // from torpor
+                } else if (g.unique(m) && g.controlsCopy(seat, m)) {
+                    // you cannot contest your own card: an effect that would make you burns the incoming copy (p. 17)
+                    g.log(g.name(m) + " would contest " + g.seatName(seat) + "'s own copy and is burned");
+                    g.burn(m);
+                } else {
+                    g.enterReady(m, seat); // a new minion (docs/design.md, Soul Gem)
+                }
             }
             case "send_to_torpor" -> g.sendToTorpor(cardArg(g, a.get(0), env));
             case "draw_crypt" -> {

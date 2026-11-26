@@ -230,6 +230,10 @@ final class EffectTask extends Task {
                 return ask(new Question(x.by() == null ? seat : Prims.seatArg(g, x.by(), env), "effect.either",
                         about(g) + "choose one", options, false));
             }
+            // a modifier in an effect other than the action's own numbers ("the chosen vampire cannot block this
+            // action", Seduction) lasts the current action: a lasting action block (catalog: effect)
+            case Ir.Invoke inv when Prims.impliedLasting(inv) && g.action != null ->
+                    run(g, new Ir.Lasting("action", inv));
             case Ir.Invoke inv -> Prims.exec(g, inv, env, source);
             default -> throw new Unsupported(e.getClass().getSimpleName());
         }

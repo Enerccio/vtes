@@ -1,0 +1,14 @@
+card 101451 "Praxis Seizure: Berlin" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire. Title.
+If this referendum is successful, put this card on the acting vampire to represent the unique Camarilla title of Prince of Berlin. This could lead to a contested title. If the prince is Ventrue, his or her capacity increases by 1."""
+  }
+  tags title
+  requires this.sect == Camarilla
+  passes { put_on(self, this) }
+  static { title(bearer, prince, city: "Berlin") }
+  // a capacity from a title card holds only while the title does: not while it is contested (Rulebook p. 18)
+  static if bearer.clan == Ventrue { capacity(bearer, +1) }
+  ruling "TOM 19960210": "the additional capacity is lost if the title is lost"
+}

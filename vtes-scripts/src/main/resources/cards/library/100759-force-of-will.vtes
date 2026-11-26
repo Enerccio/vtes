@@ -1,0 +1,27 @@
+card 100759 "Force of Will" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [for]
+    text: """Only usable by a locked vampire.
+[for] (D) Bleed with +1 bleed. After resolution, this vampire takes 2 unpreventable aggravated damage even if the action is blocked.
+[FOR] As above, but with +2 bleed, and the acting vampire takes only 1 unpreventable aggravated damage."""
+  }
+  requires this.locked
+  ruling "ANK 20220331": "the damage comes if the action reaches resolution, even if it ends before combat or has no effect"
+  ruling "ANK 20220401": "no damage if the action is cancelled before resolution"
+  ruling "LSJ 20020927": "Mask of a Thousand Faces cannot take it over: it needs an unlocked vampire"
+  mode [for] {
+    // "even if the action is blocked": a trigger of the action itself, so the damage comes after its combat
+    act bleed directed {
+      bleed(+1)
+      on action_resolved { damage(this, 2, aggravated: true, unpreventable: true) }
+    }
+  }
+  mode [FOR] {
+    act bleed directed {
+      bleed(+2)
+      on action_resolved { damage(this, 1, aggravated: true, unpreventable: true) }
+    }
+  }
+}

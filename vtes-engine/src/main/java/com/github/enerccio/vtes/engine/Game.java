@@ -662,11 +662,23 @@ public final class Game {
      * LSJ 20051205; minimum 1). Only vampires in play and in an uncontrolled region are capped.
      */
     int capacity(int iid) {
+        CardInstance self = card(iid);
+        if (self.lastCapacity >= 0 && (self.zone == Zone.ASH_HEAP || self.zone == Zone.REMOVED)) {
+            return self.lastCapacity;
+        }
         CardInstance.Minted minted = card(iid).minted;
         Integer c = minted != null ? Integer.valueOf(minted.capacity()) : program(iid).traits().capacity();
         int cap = (c == null ? 0 : c) + (isVampire(iid) ? masterDisciplines(iid).size() : 0);
         if (isVampire(iid)) {
-            for (Statics.Effect e : Statics.all(this)) {
+            List<Statics.Effect> all = Statics.all(this);
+            for (Statics.Effect e : all) {
+                // a capacity from a title card only while its bearer holds that title (G00038, TOM 19960210)
+                if (e.primitive().equals("capacity") && e.minion() == iid
+                        && (e.source() < 0 || !program(e.source()).tags().contains("title") || holdsTitleFrom(all, iid, e.source()))) {
+                    cap += e.amount();
+                }
+            }
+            for (Statics.Effect e : all) {
                 if (e.primitive().equals("capacity_cap")) {
                     cap = Math.min(cap, Math.max(1, e.amount()));
                 }
@@ -685,6 +697,16 @@ public final class Game {
             }
         }
         return s;
+    }
+
+    /** The Methuselah controls another card in play with the same name. */
+    boolean controlsCopy(int seat, int iid) {
+        for (int other : Abilities.inPlay(this)) {
+            if (other != iid && controller(other) == seat && name(other).equals(name(iid))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Unique: crypt cards (unless "Non-unique"), library cards tagged unique (Rulebook p. 17). */
@@ -844,14 +866,73 @@ public final class Game {
         return sum(Modifier.Stat.INTERCEPT, minion) + Statics.sum(this, Modifier.Stat.INTERCEPT, minion);
     }
 
-    /** The vampire's title: from a title card on it (Toreador Justicar), else printed; null if none. */
-    String title(int minion) {
-        for (Statics.Effect e : Statics.all(this)) {
+    /** A title a vampire claims: the title, its city (a prince's or baron's), and the title card (-1: printed). */
+    record Held(String title, String city, int source) {
+    }
+
+    /**
+     * The title the vampire claims: one gained from a title card replaces the printed one, and a later one an earlier one
+     * ("a vampire cannot have more than one title", Rulebook p. 39); null if none.
+     */
+    Held held(List<Statics.Effect> all, int minion) {
+        Held h = null;
+        for (Statics.Effect e : all) {
             if (e.primitive().equals("title") && e.minion() == minion) {
-                return e.cardName();
+                h = new Held(e.cardName(), e.by(), e.source());
             }
         }
-        return program(minion).traits().title();
+        if (h == null && program(minion).traits().title() != null) {
+            h = new Held(program(minion).traits().title(), program(minion).traits().city(), -1);
+        }
+        return h;
+    }
+
+    /**
+     * What makes a title unique (p. 18, p. 39): a prince's or baron's city (any title to the same city contests it), a
+     * clan's justicar and Inner Circle titles; null for a title that is not unique (primogen).
+     */
+    private String uniqueKey(Held h, int minion) {
+        if (h.city() != null) {
+            return "city:" + h.city();
+        }
+        return switch (h.title()) {
+            case "justicar", "inner_circle" -> h.title() + ":" + String.join("/", clans(minion));
+            default -> null;
+        };
+    }
+
+    /** Another vampire in play claims the same unique title: both are treated as having no title (p. 18). */
+    boolean titleContested(List<Statics.Effect> all, int minion, Held h) {
+        String key = uniqueKey(h, minion);
+        if (key == null) {
+            return false;
+        }
+        for (PlayerState p : players) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                for (int v : p.zone(z)) {
+                    if (v != minion && isVampire(v)) {
+                        Held o = held(all, v);
+                        if (o != null && key.equals(uniqueKey(o, v))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The vampire holds the title the card gives it: claimed, not replaced by a later one, not contested. */
+    private boolean holdsTitleFrom(List<Statics.Effect> all, int minion, int card) {
+        Held h = held(all, minion);
+        return h != null && h.source() == card && !titleContested(all, minion, h);
+    }
+
+    /** The vampire's title: claimed (see {@link #held}) and not contested; null if none. */
+    String title(int minion) {
+        List<Statics.Effect> all = Statics.all(this);
+        Held h = held(all, minion);
+        return h == null || titleContested(all, minion, h) ? null : h.title();
     }
 
     /**
@@ -1025,6 +1106,9 @@ public final class Game {
     /** Gains blood from the bank; a vampire's excess over capacity drains at once (Rulebook p. 21). */
     void gainBlood(int iid, int amount) {
         CardInstance c = card(iid);
+        if (!inPlay(c.zone) && c.zone != Zone.UNCONTROLLED) {
+            return; // burned on its way into play (a Soul Gem's second copy): nothing to gain blood
+        }
         c.counters += amount;
         if (isVampire(iid) && c.zone.controlled() && c.counters > capacity(iid)) {
             c.counters = capacity(iid);
@@ -1073,11 +1157,24 @@ public final class Game {
         card(iid).locked = false;
     }
 
-    /** Burns a card to its owner's ash heap, with every card on it (Rulebook p. 15). */
+    /**
+     * Burns a card to its owner's ash heap, with every card on it (Rulebook p. 15), except a card that acts on its
+     * bearer's burning (Soul Gem of Etrius, {@code on bearer_burned}): that one is kept aside in play, in its
+     * controller's area, and its trigger decides where it goes.
+     */
     void burn(int iid) {
         CardInstance c = card(iid);
         boolean combatant = combat != null && combat.side(iid) >= 0 && c.zone == Zone.READY && isMinion(iid);
+        if (isVampire(iid) && inPlay(c.zone)) {
+            c.lastCapacity = capacity(iid); // as it burns, the title card still on it (ENGINE-CONV-017)
+        }
         for (int on : List.copyOf(c.attached)) {
+            if (Triggers.has(this, on, "bearer_burned") && isMinion(iid)) {
+                int seat = controller(on);
+                move(on, Zone.IN_PLAY, seat);
+                raise("bearer_burned", -1, on, Map.of("minion", new Eval.CardRef(iid)));
+                continue;
+            }
             burn(on);
         }
         c.counters = 0;
@@ -1103,6 +1200,7 @@ public final class Game {
     /** A minion entering the ready region is a new minion for per-turn records (docs/design.md, Soul Gem). */
     void enterReady(int iid, int seat) {
         CardInstance c = card(iid);
+        c.lastCapacity = -1;
         move(iid, Zone.READY, seat);
         c.locked = false;
         c.bledTurn = -1;

@@ -29,12 +29,11 @@ class ReplayServiceTest {
         List<CardLibrary.DeckOption> decks = LIBRARY.decks();
         assertTrue(decks.stream().anyMatch(d -> d.name().equals("v5-toreador") && d.playable()));
         assertTrue(decks.stream().anyMatch(d -> d.name().equals("v5-tremere") && d.playable()));
-        // VDB text exports read too: Milestones 2 and 3 are scripted, Arika Turbo is not yet
-        for (String vdb : List.of("Agaitas Takes a Learjet to the Slaughterhouse", "Only Barons", "Nephando events V5")) {
+        // VDB text exports read too: Milestones 2, 3 and 4 are scripted
+        for (String vdb : List.of("Agaitas Takes a Learjet to the Slaughterhouse", "Only Barons", "Nephando events V5",
+                "Arika Turbo")) {
             assertTrue(decks.stream().anyMatch(d -> d.name().equals(vdb) && d.playable()), vdb);
         }
-        assertTrue(decks.stream().anyMatch(d -> d.name().equals("Arika Turbo") && !d.playable()
-                && d.problem().contains("not scripted")));
         assertTrue(decks.stream().filter(d -> !d.playable()).allMatch(d -> d.problem() != null));
     }
 
