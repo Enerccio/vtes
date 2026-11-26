@@ -3,9 +3,7 @@ package com.github.enerccio.vtes.engine;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -16,22 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FullGameTest {
 
     static Deck deck(String file) throws IOException {
-        Path root = Path.of(System.getProperty("vtes.root", "..."));
-        List<Integer> crypt = new ArrayList<>();
-        List<Integer> library = new ArrayList<>();
-        List<Integer> into = crypt;
-        for (String line : Files.readAllLines(root.resolve("data/decks").resolve(file))) {
-            if (line.startsWith("[library]")) {
-                into = library;
-            }
-            String[] f = line.split("\t");
-            if (f.length >= 3 && f[0].matches("\\d+")) {
-                for (int i = 0; i < Integer.parseInt(f[0]); i++) {
-                    into.add(Integer.parseInt(f[1]));
-                }
-            }
-        }
-        return new Deck(file, crypt, library);
+        return Deck.read(Path.of(System.getProperty("vtes.root", "...")).resolve("data/decks").resolve(file));
     }
 
     /** Picks uniformly among the options, from its own seeded random. */

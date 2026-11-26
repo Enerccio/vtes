@@ -17,6 +17,7 @@
     <module>vtes-dsl</module>
     <module>vtes-scripts</module>
     <module>vtes-engine</module>
+    <module>vtes-bots</module>
   </modules>
 
   <properties>
@@ -64,6 +65,11 @@
       <dependency>
         <groupId>io.github.enerccio</groupId>
         <artifactId>vtes-scripts</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.enerccio</groupId>
+        <artifactId>vtes-engine</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>

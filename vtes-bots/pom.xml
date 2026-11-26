@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.enerccio</groupId>
+    <artifactId>vtes-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <!-- Agents that play through the engine's Agent interface, seeing only their player's view: the scripted bots first
+       (docs/design.md, Bots). Plain Java, no platform dependency (only the LLM agents, later, may have one). -->
+  <artifactId>vtes-bots</artifactId>
+  <name>vtes-bots</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>vtes-engine</artifactId>
+    </dependency>
+    <!-- the games run the real card scripts -->
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>vtes-scripts</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

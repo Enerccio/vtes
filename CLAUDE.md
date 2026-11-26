@@ -3,7 +3,7 @@
 A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggle** (V5 rules).
 Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`) are built; the
 engine kernel (`vtes-engine`) runs the base turn, actions and blocks with sequencing, reactions and target changes, action,
-equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, and ousting, with scenario tests; bots and app are not started. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
+equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, and ousting, with scenario tests; a first scripted bot (`vtes-bots`, `RuleBot`) plays full precon games, and the app is not started. Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
 built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
 The language is documented in `docs/dsl.md`.
 
@@ -56,13 +56,14 @@ Design notes: @docs/design.md
   and the design-doc hard cases each deck triggers. Needs PyYAML.
 
 ## Build
-Maven reactor at the root (`vtes-parent`): `vtes-cards`, `vtes-dsl`, `vtes-scripts`, `vtes-engine`. JDK 25+ (the default `java` here may be older, so set it):
+Maven reactor at the root (`vtes-parent`): `vtes-cards`, `vtes-dsl`, `vtes-scripts`, `vtes-engine`, `vtes-bots`. JDK 25+ (the default `java` here may be older, so set it):
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 mvn install                                   # everything, with tests
 mvn test -pl vtes-dsl -am                     # the language
 mvn test -pl vtes-scripts -am                 # the card scripts; CardScriptsTest compiles every one
 mvn test -pl vtes-engine -am                  # the kernel: scenarios (BaseRulesTest, CardScenariosTest, AbilitiesTest, PoliticsTest, CombatTest, TriggersTest, WakeTest, TorporTest, RulingsTest, NastyInteractionsTest), full games, and RulingCoverageTest (every Milestone 1 ruling annotated in rulings-coverage.yaml)
+mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays full precon games between RuleBots
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 Import cards (from the repository root): `mvn -q -pl vtes-scripts exec:java -Dexec.args="<ids or precon deck files>"`

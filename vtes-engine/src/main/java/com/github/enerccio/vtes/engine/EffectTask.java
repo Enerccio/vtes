@@ -169,11 +169,11 @@ final class EffectTask extends Task {
                     options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
                 }
                 asking = e;
-                return ask(new Question(by, "effect.choose", "Choose " + c.name(), options, false));
+                return ask(new Question(by, "effect.choose", about(g) + "choose " + c.name(), options, false));
             }
             case Ir.May m -> {
                 asking = e;
-                return ask(new Question(seat, "effect.may", "Optional effect",
+                return ask(new Question(seat, "effect.may", about(g) + "optional effect",
                         List.of(Question.Option.of("yes", "yes"), Question.Option.pass("no")), false));
             }
             case Ir.Either x -> {
@@ -185,12 +185,17 @@ final class EffectTask extends Task {
                     options.add(Question.Option.of("option:" + i, describe(x.options().get(i))));
                 }
                 asking = e;
-                return ask(new Question(seat, "effect.either", "Choose one", options, false));
+                return ask(new Question(seat, "effect.either", about(g) + "choose one", options, false));
             }
             case Ir.Invoke inv -> Prims.exec(g, inv, env, source);
             default -> throw new Unsupported(e.getClass().getSimpleName());
         }
         return null;
+    }
+
+    /** The card the effect comes from, opening the prompt ("Kine Resources Contested: allocate 3 point(s)"). */
+    private String about(Game g) {
+        return source >= 0 ? g.name(source) + ": " : "";
     }
 
     /** Asks for the next point; once fewer points are left than recipients still needed, only new ones are offered. */
@@ -205,7 +210,7 @@ final class EffectTask extends Task {
             }
         }
         allocating = a;
-        return ask(new Question(seat, "effect.allocate", "Allocate " + a.left() + " point(s)", options, false));
+        return ask(new Question(seat, "effect.allocate", about(g) + "allocate " + a.left() + " point(s)", options, false));
     }
 
     @Override

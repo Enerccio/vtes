@@ -402,6 +402,15 @@ to pool via the **marginal value of pool** (score with +1 pool minus current sco
 - Deck simulation reports **theoretical** (perfect bots) and **practical** (human-like error rates) strength. Decks that rely on easily missed triggers
   or fiddly timing score lower in practice. Error rates can later be calibrated from human game logs.
 
+**Built: `RuleBot`** (`vtes-bots`), the start of layer 1 without its search: it scores each legal option with fixed rules
+of thumb (leave and rescue torpor, hunt when low, bleed and play action cards; block bleeds and political actions aimed
+at it; play every modifier and reaction offered; vote for its own referendums; influence while pool lasts; never press),
+ties broken by its seeded random, and sees only its `PlayerView` (which now shows the public action and card scripts).
+`BotGamesTest` plays 20 precon games to the end (all end with an oust, in 11 to 20 turns). **Declining is the agent's
+part:** a minion may attempt to block as often as its Methuselah wishes (p. 25), so an agent that always tries again
+loops forever; the bot attempts once per minion and action. Next: the evaluation function and shallow search over
+copied states.
+
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.
 
@@ -637,6 +646,40 @@ a non-Malkavian can't take over the action with Mask of a Thousand Faces (LSJ 19
   and the acting Methuselah is the Ankou's controller (ENGINE-CONV-005).
 - Generalization: **off-turn action grants**, each with a scope (all Malkavians vs one vampire), a cost/trigger (none, lock the Cog, a successful hunt),
   a lifetime (permanent vs until end of turn), an optional fixed target, and their own rulings on what happens when cancelled. Each grant is just another source of "may declare an action now" in the minion-phase window.
+
+### Effects with no timing, and impulse outside actions: Warsaw Station, Heidelberg Castle
+Sequencing applies "at every stage" (Rulebook p. 8), not only inside actions. The kernel today gives other Methuselahs the
+impulse only inside actions, combat and polling, and asks the turn player alone at phase level. Two locations need more:
+- **Warsaw Station** (102149, Nosferatu, unique location): "You can lock this card as a Nosferatu announces an undirected action; after action
+  resolution, if that action was successful, unlock the acting Nosferatu. You can burn this card (even if it is locked) to move a Nosferatu in
+  torpor to the ready region."
+  - The lock is an "as the action is announced" ability (the window Creepshow Casino uses). Its unlock is a **delayed effect owned by the
+    action, not the card**: it applies after resolution and after the referendum, if any; it still applies if Warsaw Station has left play
+    (ANK 20250120); and only if the acting vampire is still a Nosferatu then (LSJ 20090216, ANK 20180922).
+  - The burn has **no timing**, so it can be used whenever its controller has the impulse: in any phase, during anyone's action and in
+    combat (as The Barrens, "at any time (including in combat)", FAQ p. 47), but not in an "as played" window (only cancels and wakes go
+    there). Rulings: burned after a diablerise action against the Nosferatu is announced, the action still succeeds if unblocked but no
+    diablerie happens (ANK 20220218, ANK 20181107; `Torpor` already checks the victim is still in torpor at resolution); burned during an
+    action to bring back a vampire sent to torpor in that action, the action ends and can't be continued (Ambulance; ANK 20220218,
+    LSJ 20090325-2). It moves the vampire from torpor without the leave torpor action, so no block and no diablerie chance.
+  - DSL: a timing `any_time` for abilities, offered in every impulse window to its controller (in sequencing order), never in an "as played"
+    window. Carver's hostage counters ("cannot be moved to the ready region") would stop it.
+- **Heidelberg Castle, Germany** (100908, unique location): "Lock to move blood, equipment and/or retainers between any two ready vampires you
+  control. Cannot be used during an action."
+  - Usable whenever its controller has the impulse **outside an action**: any phase of any Methuselah's turn, between two actions of the
+    minion phase. So the phases themselves need impulse windows for **every** Methuselah: the turn player first, then the others clockwise,
+    the impulse going back to the turn player after anything is used, the step ending when all pass in a row (p. 8). This is the same window
+    Madness Network needs for its off-turn actions (above).
+  - "During an action" lasts until the action is over: not after resolution while its damage is still to come (Force of Will, Daring the
+    Dawn; ANK 20171124), not between two combats of one action (Siren's Lure, ANK 20170918-2), not between a diablerie (or Abactor) and its blood
+    hunt, which is part of the action's resolution (LSJ 20090722-2, LSJ 20030618, LSJ 20100112, PIB 20121028).
+  - It can't be used "in response": an effect resolves at once, so there is nothing to answer except while holding the impulse
+    (LSJ 20010110, LSJ 20050111). The engine needs nothing special for that: a window is only ever offered with the impulse.
+  - It can't put a card on a vampire that may not have it (Enkidu and equipment, LSJ 19980831): moving a card checks the same holding rules
+    as equipping (`holding_limit`).
+- **The cost for play:** a phase-level window for each non-turn Methuselah at every stage would ask a lot of questions. The engine skips
+  questions whose only option is to pass, so they appear only for a player who holds such a card, and the app's stops and the simultaneous
+  windows (Timing, above) hide that from the table.
 
 ### Seating, turn order and direction
 Three separate things, never one list:
@@ -1415,7 +1458,8 @@ Project:
   and lasting effects around a block, wakes and locked reactions, and the torpor actions with diablerie and the blood
   hunt (see Engine kernel). Every Milestone 1 card now runs.
   Every ruling on the 62 cards is annotated (Rulings storage): 73 rulings, 47 tested, 26 not testable with these cards,
-  none left to do. Next for Milestone 1: a scripted bot for full games.
+  none left to do. A first scripted bot (`RuleBot`) plays full games to the end. Next: its evaluation function and
+  search.
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).
@@ -1440,6 +1484,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-021: the blocker of a leave torpor action still locks; the rulebook replaces only the combat.
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
+- Phase-level impulse windows for every Methuselah (Heidelberg Castle, Madness Network) and `any_time` abilities (Warsaw Station's burn).
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.

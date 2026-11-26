@@ -88,4 +88,38 @@ public final class PlayerView {
         card(iid);
         return game.name(iid);
     }
+
+    /** A visible card's program: its traits and text are public knowledge. */
+    public com.github.enerccio.vtes.dsl.ir.Ir.CardProgram program(int iid) {
+        card(iid);
+        return game.program(iid);
+    }
+
+    /** Every card's script: card texts are public. */
+    public CardRegistry registry() {
+        return game.registry;
+    }
+
+    /** Whose turn it is, prey and predator: seating is public. */
+    public int prey(int seat) {
+        return game.prey(seat);
+    }
+
+    public int predator(int seat) {
+        return game.predator(seat);
+    }
+
+    public int turnNumber() {
+        return game.turnNumber;
+    }
+
+    /** The action in progress as everyone at the table sees it, or null. A hidden target (Enchant Kindred) is not in it. */
+    public ActionInfo action() {
+        ActionState a = game.action;
+        return a == null ? null : new ActionInfo(a.acting, a.actingSeat, a.kind, a.target, a.victim, a.blocker, a.blocked);
+    }
+
+    /** @param target the Methuselah a directed action is directed at, -1 if undirected */
+    public record ActionInfo(int acting, int actingSeat, String kind, int target, int victim, int blocker, boolean blocked) {
+    }
 }
