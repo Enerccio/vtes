@@ -367,6 +367,7 @@ final class Eval {
             case "bleed_successful" -> a.bleedSuccessful;
             case "successful" -> a.resolved && !a.blocked && !a.ended;
             case "ended" -> a.ended;
+            case "fizzled" -> a.fizzled;
             case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
             case "first_in_phase" -> g.actionsThisPhase <= 1;
             // no card targets yet: a directed action is directed at its target Methuselah only

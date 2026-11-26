@@ -266,6 +266,45 @@ class ArikaTurboTest {
         assertEquals(30, s.pool("Bob"));
     }
 
+    /**
+     * A fizzled action (G00077): unblocked, but Force of Will's 1 blood can't be paid in full once Conditioning has
+     * taken her last one. It has no effect (no bleed, no Edge), its cost isn't paid (ENGINE-CONV-025), and its own
+     * damage still comes: it reached resolution (ANK 20220331, "or has no effect").
+     */
+    @Test
+    void forceOfWillFizzlesWithNoBloodToPay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 1);
+        s.c(arika).locked = true;
+        s.hand("Anna", "Force of Will", "Conditioning");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Force of Will [for]", "Anna: play Conditioning [dom] with Arika");
+        assertTrue(s.g.log().contains("Arika's action fizzles: its cost can't be paid in full"), log(s));
+        assertEquals(30, s.pool("Bob"), "no bleed");
+        assertEquals(null, s.edge(), "not a successful bleed");
+        assertTrue(indexOf(s.g.log(), "Arika takes 2 unpreventable damage") >= 0, "the damage still comes\n" + log(s));
+    }
+
+    /**
+     * Fizzled because its target is gone (G00078: a target no longer met when it resolves), with the cost paid; it is
+     * still a successful action, so Freak Drive [for] can be played after it (G00077).
+     */
+    @Test
+    void aFizzledActionIsSuccessful() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        int younger = s.uncontrolled("Anna", "Ayelech", 0);
+        s.ready("Bob", "Tamoszius", 3);
+        s.hand("Anna", "Govern the Unaligned", "Freak Drive");
+        s.turn("Anna", Phase.MINION).answer("Anna: Arika plays Govern the Unaligned [DOM]").answer("Anna: Ayelech");
+        s.pending(); // Bob's block question: the action is under way
+        s.g.move(younger, Zone.ASH_HEAP, 0); // an effect burns the target before resolution
+        s.run("Bob: no block", "Anna: play Freak Drive [for] with Arika");
+        assertTrue(s.g.log().contains("Arika's action fizzles: Ayelech is no longer a target it can have"), log(s));
+        assertEquals(0, s.c(younger).counters());
+        assertFalse(s.c(arika).locked(), "Freak Drive [for]: the action was successful");
+        assertEquals(3, s.c(arika).counters(), "Govern's 1 blood, paid as it fizzled, and Freak Drive's 1");
+    }
+
     /** Daring the Dawn's damage, when an ally blocks, comes after the combat (RTR 19980623). */
     @Test
     void daringTheDawnAfterCombat() {

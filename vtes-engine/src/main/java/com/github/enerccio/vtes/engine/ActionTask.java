@@ -568,17 +568,22 @@ final class ActionTask extends Task {
     private void resolve(Game g, ActionState a) {
         a.resolved = true;
         int seat = a.actingSeat;
-        if (card >= 0 && !ability) {
-            // the action's cost is paid when it succeeds (p. 25)
-            CardInstance m = g.card(acting);
-            int[] cost = cost(g);
-            m.counters -= Math.min(m.counters, Math.max(0, cost[0] - g.reducedBlood));
-            int pool = Math.max(0, cost[1] - g.reducedPool);
+        String fizzle = fizzle(g);
+        if (fizzle != null) {
+            // successful, with no effect (G00077); the cost is paid unless it is what can't be paid (ENGINE-CONV-025)
+            a.fizzled = true;
+            g.log(g.name(acting) + "'s action fizzles: " + fizzle);
+            if (!fizzle.equals(UNPAYABLE) && card >= 0 && !ability) {
+                payCost(g, seat);
+            }
             g.reducedPool = 0;
             g.reducedBlood = 0;
-            if (pool > 0) {
-                g.burnPool(seat, pool);
-            }
+            return;
+        }
+        if (card >= 0 && !ability) {
+            payCost(g, seat); // the action's cost is paid when it succeeds (p. 25)
+            g.reducedPool = 0;
+            g.reducedBlood = 0;
         }
         switch (kind) {
             case "bleed" -> {
@@ -643,6 +648,65 @@ final class ActionTask extends Task {
             if (p != null && !CardPlays.empty(p.effect())) {
                 g.push(new EffectTask(p.effect(), env, seat, card));
             }
+        }
+    }
+
+    private static final String UNPAYABLE = "its cost can't be paid in full";
+
+    /**
+     * Why the action fizzles as it resolves unblocked, or null (G00077): the action card's requirements (its
+     * Discipline, clan, {@code requires}: G00079's "a vampire in torpor", Force of Will's "a locked vampire") or a
+     * chosen target's condition no longer met (G00078, G00080), its cost not payable in full, or the card in play
+     * providing it gone from the acting minion (G00139). The windows a card was played in (its {@code when}) are not
+     * checked again: they decided only when it could be played. A basic action has nothing of the kind.
+     */
+    private String fizzle(Game g) {
+        if (card < 0) {
+            return null;
+        }
+        if (ability) {
+            CardInstance c = g.card(card);
+            boolean equipmentMoved = CardRegistry.is(g.program(card), CardType.EQUIPMENT)
+                    && !(c.zone == Zone.ON_CARD && c.host == acting);
+            if (!Game.inPlay(c.zone) || equipmentMoved) {
+                return g.name(card) + " no longer provides it";
+            }
+            return null;
+        }
+        Ir.CardProgram program = g.program(card);
+        Ir.ModeProgram m = program.modes().isEmpty() ? null : program.modes().get(mode);
+        int seat = g.controller(acting);
+        if (m != null && !CardPlays.meetsRequirements(g, seat, program, m, acting)) {
+            return g.name(acting) + " no longer meets the card's requirements";
+        }
+        Ir.Play p = play(g);
+        if (p != null && p.requires() != null && !Eval.bool(g, p.requires(), env)) {
+            return g.name(acting) + " no longer meets the card's requirements";
+        }
+        List<Ir.Target> ts = targets(g);
+        for (int i = 0; i < ts.size(); i++) {
+            Ir.Target t = ts.get(i);
+            Object chosen = env.get(t.name());
+            if (chosen != null && !Choices.targetCandidates(g, t, env, seat).contains(chosen)) {
+                return Choices.label(g, chosen) + " is no longer a target it can have";
+            }
+        }
+        int[] cost = cost(g);
+        if (Math.max(0, cost[0] - g.reducedBlood) > g.card(acting).counters
+                || Math.max(0, cost[1] - g.reducedPool) > g.player(seat).pool) {
+            return UNPAYABLE;
+        }
+        return null;
+    }
+
+    /** The action card's cost, as reduced in its paying_cost window, paid as it succeeds (p. 25). */
+    private void payCost(Game g, int seat) {
+        CardInstance m = g.card(acting);
+        int[] cost = cost(g);
+        m.counters -= Math.min(m.counters, Math.max(0, cost[0] - g.reducedBlood));
+        int pool = Math.max(0, cost[1] - g.reducedPool);
+        if (pool > 0) {
+            g.burnPool(seat, pool);
         }
     }
 

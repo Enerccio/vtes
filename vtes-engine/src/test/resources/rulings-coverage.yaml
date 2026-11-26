@@ -411,8 +411,7 @@
   ref: "ANK 20220331"
   hash: "95fef5a1"
   status: tested
-  scenarios: [ArikaTurboTest.theDamageComesWhenTheActionIsEnded]
-  note: "ended before combat; the 'no effect' case waits for fizzled actions"
+  scenarios: [ArikaTurboTest.theDamageComesWhenTheActionIsEnded, ArikaTurboTest.forceOfWillFizzlesWithNoBloodToPay]
 - ruling_of: 100759  # Force of Will: The damage is not applied if the action is canceled before resolution (eg. {101935|Ta
   ref: "ANK 20220401"
   hash: "c4b66e1b"
@@ -482,8 +481,7 @@
   ref: "ANK 20220331"
   hash: "95fef5a1"
   status: tested
-  scenarios: [ArikaTurboTest.theDamageComesWhenTheActionIsEnded]
-  note: "ended before combat; the 'no effect' case waits for fizzled actions"
+  scenarios: [ArikaTurboTest.theDamageComesWhenTheActionIsEnded, ArikaTurboTest.forceOfWillFizzlesWithNoBloodToPay]
 - ruling_of: 100492  # Daring the Dawn: The damage is not applied if the action is canceled before resolution (eg. {101935|
   ref: "ANK 20220401"
   hash: "c4b66e1b"
@@ -504,8 +502,8 @@
 - ruling_of: "G00077"  # Freak Drive: The after action resolution effect can be used if the action "fizzles" (is unblocked at
   ref: "ANK 20220218"
   hash: "ceafee72"
-  status: todo
-  why: "the kernel has no fizzled action yet (unblocked at resolution, its cost or requirement not met)"
+  status: tested
+  scenarios: [ArikaTurboTest.aFizzledActionIsSuccessful]
 - ruling_of: "G00052"  # Seduction: Must be played (as well as other "as the action is announced" action modifiers) before ac
   ref: "ANK 20190425"
   hash: "3ad31867"

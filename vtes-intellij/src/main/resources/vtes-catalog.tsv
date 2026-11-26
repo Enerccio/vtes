@@ -201,7 +201,8 @@ PROP	action	costs_blood	bool	-	The action's cost, as announced, includes blood (
 PROP	action	requires_vampire	bool	-	Only a vampire can take it: hunt, political action, rescue, diablerie (Rulebook pp. 20-23), or a card that requires a vampire.
 PROP	action	requires_clan	bool	-	The action's card requires a clan.
 PROP	action	requires_discipline	bool	-	The action's card requires a Discipline: a real one (Discipline.Kind), not Maleficia or Striga, which say "(not a Discipline)", nor a virtue or Flight.
-PROP	action	successful	bool	-	The action succeeded (read after resolution).
+PROP	action	successful	bool	-	The action succeeded (read after resolution), a fizzled one included.
+PROP	action	fizzled	bool	-	The action resolved unblocked but had no effect: a requirement or a target no longer met, or its cost not payable in full (G00077, G00078, G00139; ENGINE-CONV-025). It still counts as successful.
 PROP	action	ended	bool	-	An effect ended the action before resolution (Change of Target, Kiss of Ra).
 PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every modifier.
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).

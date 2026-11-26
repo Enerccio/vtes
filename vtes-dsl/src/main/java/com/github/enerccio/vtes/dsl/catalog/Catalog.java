@@ -489,7 +489,10 @@ public final class Catalog {
         prop(ACTION, "requires_clan", BOOL, "The action's card requires a clan.");
         prop(ACTION, "requires_discipline", BOOL, "The action's card requires a Discipline: a real one (Discipline.Kind), "
                 + "not Maleficia or Striga, which say \"(not a Discipline)\", nor a virtue or Flight.");
-        prop(ACTION, "successful", BOOL, "The action succeeded (read after resolution).");
+        prop(ACTION, "successful", BOOL, "The action succeeded (read after resolution), a fizzled one included.");
+        prop(ACTION, "fizzled", BOOL, "The action resolved unblocked but had no effect: a requirement or a target no longer "
+                + "met, or its cost not payable in full (G00077, G00078, G00139; ENGINE-CONV-025). It still counts as "
+                + "successful.");
         prop(ACTION, "ended", BOOL, "An effect ended the action before resolution (Change of Target, Kiss of Ra).");
         prop(ACTION, "bleed_amount", INT, "The bleed amount as it stands now, with every modifier.");
         prop(ACTION, "first_in_phase", BOOL, "The first action of the current minion phase (Channel 10).");

@@ -23,6 +23,11 @@ public final class ActionState {
     /** An effect ended the action (Change of Target, Mirror Walk): no resolution, no block consequences (p. 26). */
     boolean ended;
     /**
+     * Resolved unblocked with no effect (G00077): a requirement or a target no longer met, or the cost not payable in
+     * full. Still a successful action (ENGINE-CONV-025).
+     */
+    boolean fizzled;
+    /**
      * What counts as "the same action" (Rulebook p. 24; Change of Target rulings): the action card or the card in play
      * providing it, else the basic action with its target.
      */
@@ -55,6 +60,7 @@ public final class ActionState {
         a.bleedSuccessful = bleedSuccessful;
         a.retargeted = retargeted;
         a.ended = ended;
+        a.fizzled = fizzled;
         a.key = key;
         a.woken = new HashSet<>(woken);
         a.passed = passed;

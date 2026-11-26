@@ -262,13 +262,20 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Dawn's): they wait in the after-resolution window, and the acting Methuselah may resolve them before or after
     playing cards there (Freak Drive, LSJ 20010715), in any order (LSJ 20040120-2); whatever is left resolves as the
     window closes. When the acting Methuselah has nothing to play there they resolve first, in the order made.
+  - **Fizzled actions** (G00077, G00078, G00079, G00139; the rulebook has no word for it): an action card's action
+    that resolves unblocked is checked once more. If the acting minion no longer meets the card's requirements (its
+    Discipline and clan, its `requires`), a chosen target no longer meets its condition, the cost can't be paid in
+    full, or the card in play that gives the action is gone (equipment no longer on the acting minion), the action
+    **fizzles**: it is successful (`action.successful`, and `action.fizzled`; after-resolution cards such as Freak Drive
+    [for] can follow it, and it counts as the same action) but has none of its effects (no bleed, so no Edge). The
+    windows the card was played in (`when`) are not checked again. Its own after-resolution triggers still fire
+    (ANK 20220331: Force of Will's damage). The cost is paid, unless the cost is the reason (ENGINE-CONV-025).
   - **Triggers of the unlock phase are effects the turn player orders** (p. 17: "you may choose the order"): raised as
     the phase's effects begin, they are offered beside the Edge and the abilities, so Arika's prey can use a location
     before burning it (ANK 20200629); with nothing to order them against they resolve in the order raised.
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, retainers, the end of combat's stages (below), wakes in the as-played window,
-  contests of unique cards (going face down, the pool cost; titles are done), fizzled actions (unblocked at resolution with
-  no effect: G00077 lets after-resolution cards be used then), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
+  contests of unique cards (going face down, the pool cost; titles are done), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
 
 ## Technology and modules (Design)
@@ -448,6 +455,13 @@ title another way: burned (Arika with her Praxis Seizure, the Soul Gem bringing 
 sent out of play. The engine waits for the next unlock phase only after a yield (and after a rival gains another title,
 which yields the contested one, p. 39); otherwise the contest ends at once, since there is nothing left to contest. No
 ruling found.
+
+### ENGINE-CONV-025: a fizzled action's cost (Convention)
+The rulings say that an action that fizzles because of its target or its requirements "is considered successful" and
+"cost, if any, is paid" (G00078, G00079). The one ruling that lists a cost that "can't be paid in full" among the reasons
+to fizzle (G00077, ANK 20220218) doesn't say what is paid then. The engine pays **nothing** in that case: a cost is paid
+in full or not at all, as only a vampire with enough blood, or a Methuselah with enough pool, can play a card with that
+cost (Rulebook p. 8). In every other fizzle the whole cost is paid.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -1497,10 +1511,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Will bleeds for 8, she burns, and the next Arika comes in with 11 blood and the Gem and may go again that turn; plus the
   contested Praxis (the Gem fails) and Wormwood (it fails too). RuleBots play the deck (`BotGamesTest.theNewDecksPlay`)
   but rarely line up the whole combo: it needs a plan over several cards, the job of the deck strategy notes (Bots).
-  Its 23 rulings are annotated in `rulings-coverage.yaml` with Milestone 1's (`RulingCoverageTest`: 96 rulings, 64
-  tested, 31 not testable with the cards scripted, 1 to do: fizzled actions); Milestones 2 and 3 are not annotated yet.
-  The gaps found while running it are closed: contested titles, the order of after-resolution effects, the order of
-  unlock-phase triggers (Engine kernel).
+  Its 23 rulings are annotated in `rulings-coverage.yaml` with Milestone 1's (`RulingCoverageTest`: 96 rulings, 65
+  tested, 31 not testable with the cards scripted); Milestones 2 and 3 are not annotated yet. The gaps found while
+  running it are closed: contested titles, the order of after-resolution effects, the order of unlock-phase triggers,
+  fizzled actions (Engine kernel).
 - **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -1706,6 +1720,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-021: the blocker of a leave torpor action still locks; the rulebook replaces only the combat.
 - ENGINE-CONV-022: statics' own conditions read values without statics (no dependency order in the rules).
 - ENGINE-CONV-023: the other Methuselahs' phase abilities are asked once the turn player is done with the phase.
+- ENGINE-CONV-025: a fizzled action pays its cost in full, except when the cost is what can't be paid; then nothing.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
