@@ -735,6 +735,28 @@ be blocked, and action modifiers and reaction cards cannot be played."
 - **ENGINE-CONV-007 (Convention): a card keeps its identity when it changes zone.** It isn't a new object as in MTG. Going to the ash heap or
   removed from the game → effects on it end. Going to the uncontrolled region via Lay Low, or into a contest → effects are **paused**, not ended, and resume when it returns.
 
+### Abandoning the Flesh (100005): a reaction from torpor that cancels a diablerie
+"Combat/Reaction. Only usable if this vampire would be burned. Usable by a vampire in torpor. [dem] Instead, remove this vampire from the game
+(diablerie, if any, is canceled) and put this card in play. You can lock this card during a bleed action to give an acting vampire with
+Dementation [dem] +1 bleed. A Methuselah can have only one Abandoning the Flesh." No deck has it yet. Rulings: not playable when the vampire is
+burned by a blood hunt (LSJ 20070417); removed from the game, not burned, so no Soul Gem of Etrius (LSJ 20021010).
+- **A reaction from torpor.** A vampire in torpor cannot play reactions (Rulebook p. 34); the card's "usable by a vampire in torpor" lifts that for
+  itself only, so "who may play reactions" is a query a card can extend (like the locked-minion cards, `this.locked`), never a zone check.
+- **A replacement on the burn, with a window before it.** "Would be burned" must be asked before the burn, and "instead" replaces it with a
+  removal: the Lay Low pattern (a burn event in the pipeline that replacements can catch), from any source of burning (aggravated damage in
+  combat, diablerie, a card's "burn this vampire").
+- **"Diablerie is canceled", although nothing can interrupt diablerie** (p. 34: "effects may be played either before or after"). So the
+  burn the diablerie will cause has to be known **before step 1**: the window for "would be burned" opens as the diablerie begins, and if it is
+  used, none of the diablerie happens: no blood moves, no equipment is taken, the victim is not burned, and there is no blood hunt, since no
+  diablerie was committed (derived from "canceled", no ruling says so about the blood hunt). Today `Torpor.Diablerie` moves the blood first,
+  so it needs that window first when the card comes.
+- **Who plays it in which role.** Against a diablerise action the victim's controller is not acting, so a reaction is the normal kind of card.
+  In a **blocked leave torpor** the victim is the acting vampire, and the acting Methuselah normally plays only action modifiers (p. 25); the
+  card's own window ("would be burned") is what makes it playable, so the reaction type is not checked against the role there (open: no
+  ruling found). In combat, burned by aggravated damage, it is played as a combat card.
+- The blood hunt ruling stands alone: the diablerist is ready and the card's text would fit, so the engine keeps it as a per-card exception
+  (`requires` against the cause of the burn), not a general rule about blood hunts.
+
 ### Replacement draws and committed hidden cards
 - **The replacement count depends on how the play resolves.** Concealed Weapon (100392) takes two cards from hand (itself + the weapon). Infernal Pursuit rulings: "If
   canceled as it is played, its effect is not applied and **only one card is drawn as a replacement**". A later cancelled combat card draws an extra
@@ -1385,6 +1407,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-019: the Edge of an ousted Methuselah returns to the central area, uncontrolled.
 - ENGINE-CONV-020: a master card's pool cost and its effect are one batch for ousts, as the Villein ruling (LSJ 20020620) says for Villein.
 - ENGINE-CONV-021: the blocker of a leave torpor action still locks; the rulebook replaces only the combat.
+- Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
