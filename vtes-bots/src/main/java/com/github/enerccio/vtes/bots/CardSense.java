@@ -47,6 +47,18 @@ final class CardSense {
         });
     }
 
+    /** The primitives one ability calls ({@code use:card:index:minion}): the first mode with that many abilities. */
+    static Set<String> abilityCalls(Ir.CardProgram p, int index) {
+        Set<String> out = new HashSet<>();
+        for (Ir.ModeProgram m : p.modes()) {
+            if (index < m.abilities().size()) {
+                play(m.abilities().get(index).play(), out);
+                break;
+            }
+        }
+        return out;
+    }
+
     /**
      * Whether the card hurts its target: more hurting calls than helping ones in its effects, the cost left out (a
      * "lock this vampire" cost is the player's own).

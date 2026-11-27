@@ -349,6 +349,14 @@ public final class RuleBot implements Agent {
         if (o.pass()) {
             return 0;
         }
+        if (o.id().startsWith("use:")) {
+            // blood stored on a card (Wasserschloss Anif) is worth it only if an uncontrolled vampire can take it later,
+            // while the bot still brings minions in
+            String[] u = o.id().split(":");
+            if (CardSense.abilityCalls(v.program(num(u[1])), num(u[2])).contains("move_blood_to_card")) {
+                return building(v) && !v.uncontrolled().isEmpty() ? 20 : -1;
+            }
+        }
         if (!o.id().startsWith("play:")) {
             return 20;
         }
@@ -379,6 +387,15 @@ public final class RuleBot implements Agent {
                             : roles.contains(DeckPlan.Role.COMBO) ? 20 : roles.contains(DeckPlan.Role.ACTS) ? 10 : 0;
                 }
                 return 40 + first + 10.0 * v.card(m).counters() / capacity;
+            }
+            case "use" -> {
+                // blood for an uncontrolled vampire (Arcane Library, Wasserschloss Anif's release) is free, so before the
+                // transfers, but only while the bot still brings minions in: otherwise it stays there
+                Set<String> calls = CardSense.abilityCalls(v.program(num(p[1])), num(p[2]));
+                if (calls.contains("add_blood") || calls.contains("move_counters")) {
+                    return building(v) ? 60 : -1;
+                }
+                return 0;
             }
             case "crypt" -> {
                 return v.uncontrolled().isEmpty() && pool > params.reserve() + params.cryptMargin() ? 30 : -1;
@@ -653,6 +670,11 @@ public final class RuleBot implements Agent {
             }
         }
         return false;
+    }
+
+    /** Whether the bot still brings minions in: the transfers' rule (pool aside), its minions below the limit. */
+    private boolean building(PlayerView v) {
+        return readyMinions(v) < params.maxMinions();
     }
 
     private static int readyMinions(PlayerView v) {

@@ -699,6 +699,13 @@ seats over 1000 games and 24% at 4 over 600, so differences of a few points need
   scores **60% at 2 seats (1000 games) and 32% at 4 (2000 games; equal is 25%)**; every other single change measured
   (bleeding before action cards, politics, diablerie) was neutral or worse. SearchBot, whose rollouts now use it, still
   beats it 60% (240 games).
+- **Locations that feed the uncontrolled region** (seen in replays, 2026-11-27): the bot scored any master phase ability
+  20 and an influence phase ability like passing, so it stored blood on Wasserschloss Anif with no uncontrolled vampire
+  to release it to (86 of 387 uses over 200 precon games) and used Arcane Library after it had stopped transferring at
+  3 minions (108 of its uses), the blood left in the uncontrolled region. It now reads the ability's script
+  (`CardSense.abilityCalls`): storing blood on a card (`move_blood_to_card`) only with an uncontrolled vampire to take it,
+  and blood for an uncontrolled vampire (`add_blood`, `move_counters` in the influence phase) first, but only while it
+  still brings minions in. Neutral on strength: the Tremere precon wins 71.3% against 72.8% before (1000 games each).
 - **It found an engine bug**: an ability action (Restricted Vitae's special hunt) was offered when its only target was
   another Methuselah's vampire under Secure Haven, and then had no target to choose (Engine kernel, "Found by the
   Milestone 2 and 3 rulings").
