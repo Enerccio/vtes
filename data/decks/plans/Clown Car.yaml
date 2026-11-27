@@ -1,0 +1,12 @@
+# The plan for Clown Car (docs/design.md, Bots → Deck plans).
+deck: Clown Car
+notes: >
+  A Ravnos swarm: Embraces and Mozambique Allure bring a crowd of small vampires and Week of Nightmares makes them bleed.
+  The rule bot stops transfers at 3 minions; letting the swarm grow is the whole plan. Without a plan 26.4% of 500 games
+  were won by the deck's seat (5 seats, 12 rounds, equal 18.4%, 2026-11-27); by maxMinions 2: 16.6%, 4: 33.6%, 5: 37.2%,
+  6: 37.4%, 8: 38.4% (500 games each), so 6: 26.9% -> 37.3% over 1000 games. Alone, Week of Nightmares at 90 (25.6%), Ravnos Carnival at 90 (27.2%), the
+  action card score at 90 (37.4% with 5 minions, as without) and political actions at 60 (37.0%) changed nothing.
+
+priorities:
+  influence:
+    maxMinions: 6

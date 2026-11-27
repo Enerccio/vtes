@@ -966,6 +966,7 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
   | Gangrel Anarch Toolbox | 47.0% | 52.7% | four minions; Smiling Jack and Constant Revolution first |
   | Only Barons | 33.5% / 31.0% | 35.2% / 35.4% | never Antediluvian Awakening (it costs its player pool too) |
   | v5-tremere | 17.8% / 16.4% | 18.5% / 17.8% | four minions |
+| Clown Car | 26.9% | 37.3% | six minions: the swarm is the deck (2 minions 16.6%) |
 
   The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
   Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
@@ -1916,7 +1917,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   pieces under Engine kernel ("For the Milestone 7 deck"). Adds counters by kind, stored cards, a card that becomes an ally,
   cancels by cards in play, Ravnos Carnival's cost help. Its rulings are annotated (`RulingCoverageTest`: 377 rulings, 253
   tested, 112 not testable with the cards scripted, 12 to do). Rule bots play the deck to an oust
-  (`BotGamesTest.theNewDecksPlay`). No deck plan yet.
+  (`BotGamesTest.theNewDecksPlay`). Its deck plan only lets the swarm grow (six minions): 26.9% to 37.3% over 1000 games.
 - **Still uncovered after these:** combat abort (Rötschreck), temporary control during an action or combat, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
