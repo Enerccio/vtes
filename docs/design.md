@@ -382,10 +382,10 @@ vtes/
   services and entities, the platform's two test migrations folded into the app's first one (`vtes-migration/V1__platform.sql`), and
   `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `marginalia.data` names another folder.
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
-  platform's login with the header: `/` and `/play`), `ui.home` (the home page and the administration), `ui.replay` (the
+  platform's login with the header: `/`, `/play` and `/replay`), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
   `images` (the card images), `domain` (entities).
-  - **Home (`/`)**: what the app has (scripted cards, playable decks, the way to `/play`) and, for administrators, the
+  - **Home (`/`)**: what the app has (scripted cards, playable decks, the ways to `/play` and `/replay`) and, for administrators, the
     administration. Its first part is **card images**: how many of the scripted cards' images are on disk, and a download
     of the missing ones. The download reads KRCG's card data (`static.krcg.org/data/vtes.json`, about 10 MB, streamed for
     each card's `id` and `url` only; the URLs aren't derived from names, e.g. `catalinavegag6.jpg`), then fetches each
@@ -393,7 +393,7 @@ vtes/
     folder, or the folder named by `vtes.images` (`jetty:run` uses the repository's `data/images`, the folder of
     `scripts/fetch_images.sh`). **The art is copyrighted**: never bundled in the app, and `/card-image/<id>.jpg` serves it
     only to a logged-in user.
-  - **The replay view**: 2 to 5 seats, a deck and a bot for each (decks from `data/decks/`, only those whose every card has a
+  - **The replay view** (`/replay`; `/play` is the live game, below): 2 to 5 seats, a deck and a bot for each (decks from `data/decks/`, only those whose every card has a
     script; the others are listed with the reason), a seed, Play. The game is played to the end at once and kept as
     steps: each step is a decision that wrote to the log, with a `TableSnapshot` of the table after it. A step ends where
     the engine stops for the next question, since it writes the lines of a decision as it runs on (a play is logged as
@@ -411,14 +411,39 @@ vtes/
     whole stack turns, so the titles stick out to the right. Counters sit on a card's top corner, inside the visible
     band for a tucked card: blood red, life green (allies, retainers, imbued; the engine doesn't run them yet). A replay is a finished game, so hands and uncontrolled regions are shown; a live game will draw
     one player's view (`PlayerView`).
+  - **The play view** (`/play`, `ui.play.PlayView`, `play.LiveGame`): 2 to 5 seats, a deck for each, one seat "You" and the
+    others bots, a seed, Start. The table is the replay's canvas, drawn for the person's seat: the other Methuselahs'
+    hands and uncontrolled regions are cards face down with no id (`TableSnapshot.of(game, viewer)`). `LiveGame` runs
+    the engine, answering the bots' questions, until it asks the person; the question goes to the canvas as a `Prompt`
+    (the options with the cards each is about, read from the option ids: `LiveGame.refs`) and the answer comes back as
+    the `vtes-answer` event (question number and option id, a stale number is ignored). On the canvas a card with options
+    is highlighted and the first option is written on it, a click opens all of them, and a hand card can be dragged onto
+    the table to play it; options that are not about a card on the table are buttons in the bar under the table, and "All
+    options" lists every one. **What stops the game** (`Prompt.Mode`): `MANDATORY` (no way to decline: a forced hunt, a
+    target, a contested title; orange, steady), `TURN` (the person's own phases: the game waits, nothing is required, "Next
+    phase" or the N key passes; gold), `DECISION` (a block, the votes, the strike: the game waits for the explicit decline,
+    as in Timing; gold), and `WINDOW` (everything else that is optional: reactions and modifiers in others' actions, the
+    abilities of others' phases, and the unlock phase when only the Edge, abilities and triggers are left to use). A
+    window does **not** wait: its cards flash lightly, a bar counts down, and the table passes for the person when the
+    time (3, 5, 10 s or "wait for me", a setting) runs out; the timer stops while a menu is open or a card is dragged.
+    **Acting implies passing**: in the person's own turn the options of the phases still to come are offered too, dashed,
+    found by playing the question on a copy of the game with the phases passed (`LiveGame.later`); choosing one passes the
+    phases in between (a master card dropped in the unlock phase skips the rest of it, the Edge with it) and, if the play
+    is no longer there when its phase arrives, the person gets the question as it is, with a notice.
+  - **Saved games** (`replay.SavedGames`, `SavedGame`): a game is its decks (as card ids), its seed and every answer by
+    option id, which replay it exactly, in a text file of `games` in the data folder (`vtes.games` names another). The play
+    view saves on the Save button, when the game ends, when another game is started and when the page is left; `/replay`
+    lists them (the latest first) and plays one again to where it was saved (`ReplayService.replay`), failing with a
+    message if the card scripts changed so that an answer is no longer an option.
   - **Resources by index, not by scanning.** Each set of files has a list, one file per line, and the loaders read each
     file by name, the same in a folder, a jar or a WAR in any container: `cards/index.txt`, written by the vtes-scripts
     build (`CardScriptSources` walks the folder only when the index is missing, an IDE build), and
     `data/decks/index.txt`, committed with the deck lists and bundled with them as `decks/` (a test fails when a deck file
     has no line or a line no file). A folder named by `vtes.decks` replaces the bundled decks and is read by its own
     `index.txt` the same way (`jetty:run` points it at `data/decks`); a missing folder falls back to the bundled ones.
-  - Not yet: saving a game (seed + decks + answers + `CardRegistry.version()` replay it), playing
-    against the bots, refreshing images after errata (the download fetches only missing ones).
+  - Not yet: resuming a saved game in the play view (a save replays in `/replay`; feeding its answers into a `LiveGame`
+    to carry on from where it stopped is possible, since the game is deterministic, but not built), refreshing images after errata (the download fetches only missing ones), the simultaneous
+    windows for several people.
 
 ## Card scripting (Design)
 - Card behaviour lives in an **external DSL** (ANTLR 4, `antlr4-maven-plugin`) and is compiled to engine

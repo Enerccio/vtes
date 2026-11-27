@@ -1,0 +1,147 @@
+package com.github.enerccio.vtes.app.replay;
+
+import com.github.enerccio.marginalia.Configuration;
+import com.github.enerccio.vtes.engine.Deck;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * The saved games, one text file each in {@code games} of the app's data folder (or the folder named by the setting
+ * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the result), the decks
+ * as card ids, and the answers one per line. Plain text, so a save can be read and kept.
+ */
+public class SavedGames {
+
+    private static final Logger log = LoggerFactory.getLogger(SavedGames.class);
+
+    private static final String MAGIC = "vtes-save 1";
+    private static final String EXT = ".vtes-game";
+
+    private final String override;
+    private final Configuration configuration;
+    private volatile Path folder;
+
+    /** @param override a folder for the saves; blank for {@code games} in the app's data folder */
+    public SavedGames(String override, Configuration configuration) {
+        this.override = override;
+        this.configuration = configuration;
+    }
+
+    public Path folder() {
+        if (folder == null) {
+            Path f = override == null || override.isBlank()
+                    ? configuration.getFolder().toPath().resolve("games") : Path.of(override);
+            folder = f.toAbsolutePath().normalize();
+        }
+        return folder;
+    }
+
+    /** Writes the game (a save with the same id is replaced); returns the id. */
+    public synchronized String save(SavedGame game) throws IOException {
+        Files.createDirectories(folder());
+        StringBuilder b = new StringBuilder(MAGIC).append('\n');
+        b.append("title\t").append(one(game.title())).append('\n');
+        b.append("saved\t").append(game.saved()).append('\n');
+        b.append("version\t").append(game.version()).append('\n');
+        b.append("seed\t").append(game.seed()).append('\n');
+        b.append("human\t").append(game.human()).append('\n');
+        b.append("result\t").append(game.result() == null ? "" : one(game.result())).append('\n');
+        for (Deck d : game.decks()) {
+            b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
+                    .append(csv(d.library())).append('\n');
+        }
+        b.append("answers\n");
+        game.answers().forEach(a -> b.append(a).append('\n'));
+        Path tmp = folder().resolve(game.id() + EXT + ".tmp");
+        Files.writeString(tmp, b.toString(), StandardCharsets.UTF_8);
+        Files.move(tmp, folder().resolve(game.id() + EXT), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        return game.id();
+    }
+
+    /** The saved games, the latest first; a file that can't be read is left out (and logged). */
+    public List<SavedGame> list() {
+        List<SavedGame> out = new ArrayList<>();
+        if (!Files.isDirectory(folder())) {
+            return out;
+        }
+        try (Stream<Path> files = Files.list(folder())) {
+            for (Path f : files.filter(p -> p.getFileName().toString().endsWith(EXT)).toList()) {
+                try {
+                    out.add(read(f));
+                } catch (IOException | RuntimeException e) {
+                    log.warn("The saved game {} can't be read: {}", f, e.toString());
+                }
+            }
+        } catch (IOException e) {
+            log.warn("The saved games in {} can't be listed", folder(), e);
+        }
+        out.sort(Comparator.comparing(SavedGame::saved).reversed());
+        return out;
+    }
+
+    /** A fresh id for a save: the time, to the second, then a number if taken. */
+    public String newId() {
+        String base = "game-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        String id = base;
+        for (int i = 2; Files.exists(folder().resolve(id + EXT)); i++) {
+            id = base + "-" + i;
+        }
+        return id;
+    }
+
+    private static SavedGame read(Path file) throws IOException {
+        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        if (lines.isEmpty() || !lines.getFirst().equals(MAGIC)) {
+            throw new IOException("not a saved game");
+        }
+        String title = "", version = "", result = null;
+        Instant saved = Instant.EPOCH;
+        long seed = 0;
+        int human = -1;
+        List<Deck> decks = new ArrayList<>();
+        List<String> answers = new ArrayList<>();
+        boolean inAnswers = false;
+        for (String line : lines.subList(1, lines.size())) {
+            if (inAnswers) {
+                answers.add(line);
+                continue;
+            }
+            String[] f = line.split("\t", -1);
+            switch (f[0]) {
+                case "title" -> title = f[1];
+                case "saved" -> saved = Instant.parse(f[1]);
+                case "version" -> version = f[1];
+                case "seed" -> seed = Long.parseLong(f[1]);
+                case "human" -> human = Integer.parseInt(f[1]);
+                case "result" -> result = f[1].isEmpty() ? null : f[1];
+                case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
+                case "answers" -> inAnswers = true;
+                default -> throw new IOException("unknown line " + f[0]);
+            }
+        }
+        String name = file.getFileName().toString();
+        return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, answers, result);
+    }
+
+    private static String one(String s) {
+        return s.replaceAll("[\\t\\r\\n]+", " ");
+    }
+
+    private static String csv(List<Integer> ids) {
+        return String.join(",", ids.stream().map(String::valueOf).toList());
+    }
+
+    private static List<Integer> ids(String csv) {
+        return csv.isEmpty() ? List.of() : java.util.Arrays.stream(csv.split(",")).map(Integer::valueOf).toList();
+    }
+}

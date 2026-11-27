@@ -1,0 +1,103 @@
+package com.github.enerccio.vtes.app.play;
+
+import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.replay.Replay;
+import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.replay.SavedGame;
+import com.github.enerccio.vtes.app.replay.SavedGames;
+import com.github.enerccio.vtes.app.replay.TableSnapshot;
+import com.github.enerccio.vtes.engine.Deck;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The game with a person at the table, played here by a random one: prompts, options on cards, saving, replaying. */
+class LiveGameTest {
+
+    static final CardLibrary LIBRARY = new CardLibrary(null);
+
+    static Deck deck(String name) {
+        return LIBRARY.decks().stream().filter(d -> d.name().equals(name)).findFirst().orElseThrow().deck();
+    }
+
+    /** A person who picks a random option about half the time, else declines (or takes the first if they can't). */
+    private static LiveGame play(long seed, int maxPrompts, Map<Prompt.Mode, Integer> modes, int[] laterUsed) {
+        List<Deck> decks = List.of(deck("v5-toreador"), deck("v5-tremere"), deck("Arika Turbo"));
+        LiveGame live = LiveGame.start(LIBRARY, decks, java.util.Arrays.asList(null, Bot.RULES, Bot.RULES), 0, seed);
+        Random rnd = new Random(seed);
+        for (int n = 0; n < maxPrompts && live.prompt() != null; n++) {
+            Prompt p = live.prompt();
+            modes.merge(p.mode(), 1, Integer::sum);
+            var shown = live.table().iids();
+            for (Prompt.Choice c : p.choices()) {
+                assertTrue(shown.containsAll(c.cards()), "an option is about a card that is not on the table: " + c);
+                assertEquals(c.cards().stream().sorted().toList(), c.texts().keySet().stream().sorted().toList());
+            }
+            Prompt.Choice pick = null;
+            if (!p.choices().isEmpty() && (p.passId() == null || rnd.nextInt(3) > 0)) {
+                pick = p.choices().get(rnd.nextInt(p.choices().size()));
+            }
+            if (pick != null && pick.later()) {
+                laterUsed[0]++;
+            }
+            live.answer(p.seq(), pick != null ? pick.id() : p.passId());
+        }
+        return live;
+    }
+
+    @Test
+    void aPersonPlaysAndTheOthersAreHidden() {
+        Map<Prompt.Mode, Integer> modes = new EnumMap<>(Prompt.Mode.class);
+        int[] later = new int[1];
+        LiveGame live = play(7, 600, modes, later);
+        assertFalse(live.log().isEmpty());
+        assertTrue(modes.getOrDefault(Prompt.Mode.TURN, 0) > 0, modes.toString());
+        assertTrue(later[0] > 0, "plays of later phases were offered and used: " + later[0]);
+        TableSnapshot t = live.table();
+        for (TableSnapshot.Seat s : t.seats()) {
+            if (s.seat() != live.human()) {
+                assertTrue(s.hand().stream().allMatch(TableSnapshot.Card::back), "hand of seat " + s.seat() + " is hidden");
+                assertTrue(s.uncontrolled().stream().allMatch(TableSnapshot.Card::back));
+            } else {
+                assertTrue(s.hand().stream().noneMatch(TableSnapshot.Card::back));
+            }
+        }
+    }
+
+    @Test
+    void optionsAreWrittenOnTheirCards() {
+        assertEquals("Hunt", LiveGame.text("Anna hunts", "Anna"));
+        assertEquals("Bleed Bob", LiveGame.text("Anna bleeds Bob", "Anna"));
+        assertEquals("Leave torpor", LiveGame.text("Anna leaves torpor", "Anna"));
+        assertEquals("Move 1 pool to Anna", LiveGame.text("move 1 pool to Anna", "Anna"));
+        assertEquals("Play Govern with Anna", LiveGame.text("play Govern with Anna", "Govern"));
+    }
+
+    @Test
+    void aSavedGameReplaysToTheSameLog(@TempDir Path dir) throws IOException {
+        LiveGame live = play(11, 150, new EnumMap<>(Prompt.Mode.class), new int[1]);
+        SavedGames saves = new SavedGames(dir.toString(), null);
+        String id = saves.newId();
+        saves.save(live.toSave(id, "test game", LIBRARY.registry().version()));
+        List<SavedGame> list = saves.list();
+        assertEquals(1, list.size());
+        SavedGame loaded = list.getFirst();
+        assertEquals(live.game().answers(), loaded.answers());
+        assertEquals(3, loaded.decks().size());
+        Replay replay = new ReplayService(LIBRARY).replay(loaded);
+        assertEquals(live.log(), replay.log());
+        assertEquals(live.game().answers(), replay.answers());
+        assertTrue(replay.steps().size() > 10);
+    }
+}

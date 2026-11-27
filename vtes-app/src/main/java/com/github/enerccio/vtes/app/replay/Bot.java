@@ -20,7 +20,7 @@ public enum Bot {
         return label;
     }
 
-    Agent create(long seed) {
+    public Agent create(long seed) {
         return switch (this) {
             case RULES -> new RuleBot(seed);
             case SEARCH -> new SearchBot(seed, 2);

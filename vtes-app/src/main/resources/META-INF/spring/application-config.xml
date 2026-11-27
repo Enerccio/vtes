@@ -278,6 +278,11 @@
         <constructor-arg index="0" value="${vtes.images:}" />
         <constructor-arg index="1" ref="configuration" />
     </bean>
+    <!-- the saved games: games in the data folder, or the folder vtes.games (-Dvtes.games=...) -->
+    <bean class="com.github.enerccio.vtes.app.replay.SavedGames" depends-on="configuration">
+        <constructor-arg index="0" value="${vtes.games:}" />
+        <constructor-arg index="1" ref="configuration" />
+    </bean>
     <bean class="com.github.enerccio.vtes.app.replay.ReplayService">
         <constructor-arg index="0" ref="cardLibrary" />
     </bean>

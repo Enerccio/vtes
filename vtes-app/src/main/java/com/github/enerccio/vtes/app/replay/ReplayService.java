@@ -36,6 +36,31 @@ public final class ReplayService {
         for (int i = 0; i < agents.length; i++) {
             agents[i] = bots.get(i).create(seed * 31 + i * 7 + 1);
         }
+        return run(g, seed, q -> agents[q.seat()].choose(g.view(q.seat()), q));
+    }
+
+    /**
+     * A saved game played again from its answers, which gives the same game; a game saved in the middle stops where it
+     * was. Fails when an answer is no longer one of the options (the card scripts changed since).
+     */
+    public Replay replay(SavedGame save) {
+        Game g = Game.start(library.registry(), save.decks(), save.seed());
+        java.util.Iterator<String> answers = save.answers().iterator();
+        String note = library.registry().version().equals(save.version()) ? null
+                : "the card scripts changed since this game was played";
+        try {
+            Replay r = run(g, save.seed(), q -> answers.hasNext() ? answers.next() : null);
+            String result = save.result() != null ? save.result() : r.result();
+            return new Replay(r.seed(), r.deckNames(), r.log(), r.steps(), r.answers(), r.scripts(),
+                    note == null ? result : result + " (" + note + ")");
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("The saved game no longer replays" + (note == null ? "" : " (" + note + ")")
+                    + ": " + e.getMessage(), e);
+        }
+    }
+
+    /** Steps the game, each question answered by {@code answerer} (null: stop here), a snapshot at each step. */
+    private Replay run(Game g, long seed, java.util.function.Function<Question, String> answerer) {
         List<Replay.Step> steps = new ArrayList<>();
         int logged = 0;
         String decision = null;
@@ -56,15 +81,19 @@ public final class ReplayService {
                 result = "stopped after " + MAX_QUESTIONS + " decisions";
                 break;
             }
-            String id = agents[q.seat()].choose(g.view(q.seat()), q);
+            String id = answerer.apply(q);
+            if (id == null) {
+                result = "saved at turn " + g.turnNumber();
+                break;
+            }
             g.answer(id);
             decision = decision(g, q, id);
         }
         if (result == null) {
             result = result(g);
         }
-        return new Replay(seed, decks.stream().map(Deck::name).toList(), g.log(), steps, g.answers(),
-                library.registry().version(), result);
+        List<String> names = g.players().stream().map(PlayerState::name).toList();
+        return new Replay(seed, names, g.log(), steps, g.answers(), library.registry().version(), result);
     }
 
     /** "seat: option", with the question's prompt when the option alone says nothing ("5", "yes"). */

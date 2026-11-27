@@ -4,6 +4,8 @@ import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.Replay;
 import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.replay.SavedGame;
+import com.github.enerccio.vtes.app.replay.SavedGames;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.Key;
@@ -44,6 +46,9 @@ public class ReplayView extends VerticalLayout {
     @Autowired
     private ReplayService replays;
 
+    @Autowired
+    private SavedGames saves;
+
     static final int MAX_SEATS = 5;
 
     private final Select<Integer> players = new Select<>();
@@ -56,6 +61,7 @@ public class ReplayView extends VerticalLayout {
     private final Checkbox flip = new Checkbox("Flip cards", false);
     private final HorizontalLayout seatRow = new HorizontalLayout();
     private final TextField seed = new TextField("Seed");
+    private final Select<SavedGame> saved = new Select<>();
     private final Span result = new Span();
 
     private final TableCanvas table = new TableCanvas();
@@ -128,7 +134,17 @@ public class ReplayView extends VerticalLayout {
         flip.setTooltipText("In the turned layout, draw the cards of the seats facing away from you upside down, so they read straight");
         flip.addValueChangeListener(e -> table.flip(e.getValue()));
         options2.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
-        VerticalLayout setup = new VerticalLayout(options2, seatRow);
+        saved.setLabel("Saved games");
+        saved.setWidth("32em");
+        saved.setItemLabelGenerator(g -> g.title() + " · " + g.saved().atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) + (g.result() == null ? " · unfinished" : ""));
+        Button load = new Button("Replay it", VaadinIcon.FOLDER_OPEN.create(), e -> loadSaved());
+        Button reload = new Button(VaadinIcon.REFRESH.create(), e -> refreshSaved());
+        reload.setTooltipText("Look for saved games again");
+        refreshSaved();
+        HorizontalLayout savedRow = new HorizontalLayout(saved, load, reload);
+        savedRow.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
+        VerticalLayout setup = new VerticalLayout(options2, seatRow, savedRow);
         setup.setPadding(false);
         setup.setSpacing(false);
         setup.setWidthFull();
@@ -214,6 +230,32 @@ public class ReplayView extends VerticalLayout {
             error("The game failed: " + e.getMessage());
             return;
         }
+        show(n);
+    }
+
+    private void refreshSaved() {
+        saved.setItems(saves.list());
+    }
+
+    /** A game saved in the play page, replayed from its answers. */
+    private void loadSaved() {
+        SavedGame g = saved.getValue();
+        if (g == null) {
+            error("Choose a saved game.");
+            return;
+        }
+        stopAutoplay();
+        try {
+            replay = replays.replay(g);
+        } catch (RuntimeException e) {
+            error(e.getMessage());
+            return;
+        }
+        show(g.decks().size());
+    }
+
+    /** Shows the replay just made, from its first step. */
+    private void show(int n) {
         camera.setItems(java.util.stream.IntStream.range(0, n).boxed().toList());
         camera.setItemLabelGenerator(i -> "Seat " + (i + 1) + ": " + replay.deckNames().get(i));
         camera.setValue(0);

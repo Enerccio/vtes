@@ -1,0 +1,388 @@
+package com.github.enerccio.vtes.app.play;
+
+import com.github.enerccio.vtes.app.play.Prompt.Choice;
+import com.github.enerccio.vtes.app.play.Prompt.Mode;
+import com.github.enerccio.vtes.app.replay.Bot;
+import com.github.enerccio.vtes.app.replay.CardLibrary;
+import com.github.enerccio.vtes.app.replay.SavedGame;
+import com.github.enerccio.vtes.app.replay.TableSnapshot;
+import com.github.enerccio.vtes.engine.Agent;
+import com.github.enerccio.vtes.engine.Deck;
+import com.github.enerccio.vtes.engine.Game;
+import com.github.enerccio.vtes.engine.Phase;
+import com.github.enerccio.vtes.engine.PlayerState;
+import com.github.enerccio.vtes.engine.Question;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * A game in which one seat is played by a person and the others by bots. The engine runs on until it asks the person
+ * something; {@link #prompt()} is that question, {@link #answer} the answer, after which the bots play on to the next
+ * question for the person.
+ * <p>
+ * The game waits only where the person has to decide (docs/design.md, Playing a game): a question that can't be declined
+ * is {@linkplain Mode#MANDATORY mandatory}; the person's own phases wait but are optional ({@code TURN}); a block or a
+ * vote waits for its explicit decline ({@code DECISION}); everything else, optional plays in the windows of other
+ * Methuselahs' actions and phases and the Edge of the unlock phase, is a {@code WINDOW}: the table shows it and passes for
+ * the person when it is not used in a few seconds.
+ * <p>
+ * <b>Acting implies passing</b>: in the person's own turn the options of the phases still to come are offered too
+ * ({@link Choice#later()}), found by playing the phases on a copy of the game. Choosing one passes the phases between
+ * (dropping a master card in the unlock phase skips the rest of it), and if the play is no longer there when its phase
+ * arrives, the person gets the question as it is, with a notice.
+ */
+public final class LiveGame {
+
+    /** The phase-level questions of a turn: the ones a play of a later phase passes. */
+    private static final Set<String> TURN_KINDS = Set.of("unlock", "master", "minion.action", "influence", "discard");
+
+    /** Questions with a decline the game waits for: nothing is decided if the person doesn't answer. */
+    private static final Set<String> DECISIONS = Set.of("action.block", "referendum.polling", "combat.strike", "torpor.diablerie");
+
+    static final int MAX_QUESTIONS = 1_000_000;
+
+    /** Phase and option id of a play the person chose that waits for its phase. */
+    private record Intent(String optionId, Phase phase) {
+    }
+
+    private final Game g;
+    private final int human;
+    private final Agent[] agents;
+    private final List<Deck> decks;
+    private final long seed;
+    private int graceMs = 5000;
+
+    private Question question;
+    private Prompt prompt;
+    private int seq;
+    private Intent intent;
+    private String notice;
+
+    private LiveGame(Game g, int human, Agent[] agents, List<Deck> decks, long seed) {
+        this.decks = List.copyOf(decks);
+        this.seed = seed;
+        this.g = g;
+        this.human = human;
+        this.agents = agents;
+    }
+
+    /**
+     * @param bots one per deck, null for the seat the person plays
+     * @param human the person's seat
+     */
+    public static LiveGame start(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
+        Game g = Game.start(library.registry(), decks, seed);
+        Agent[] agents = new Agent[decks.size()];
+        for (int i = 0; i < agents.length; i++) {
+            agents[i] = i == human ? null : bots.get(i).create(seed * 31 + i * 7 + 1);
+        }
+        LiveGame live = new LiveGame(g, human, agents, decks, seed);
+        live.advance();
+        return live;
+    }
+
+    /**
+     * The game so far as a save: decks, seed and every answer (the person's and the bots'), which replay it exactly. The
+     * question the person is looking at is not answered yet, so a replay stops there.
+     */
+    public SavedGame toSave(String id, String title, String scripts) {
+        return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, g.answers(), result());
+    }
+
+    public int human() {
+        return human;
+    }
+
+    public Game game() {
+        return g;
+    }
+
+    /** How long a {@link Mode#WINDOW} waits for the person before the table passes; 0: it waits. */
+    public void graceMs(int ms) {
+        this.graceMs = Math.max(0, ms);
+        if (prompt != null && prompt.mode() == Mode.WINDOW) {
+            prompt = new Prompt(prompt.seq(), prompt.mode(), prompt.text(), prompt.passId(), prompt.passLabel(), this.graceMs,
+                    prompt.choices());
+        }
+    }
+
+    public List<String> log() {
+        return g.log();
+    }
+
+    /** The question for the person now, null when the game is over (or the person is out of it). */
+    public Prompt prompt() {
+        return prompt;
+    }
+
+    /** A line for the person about what just happened to what they asked (a play that was no longer possible). */
+    public String notice() {
+        return notice;
+    }
+
+    public boolean over() {
+        return question == null;
+    }
+
+    public TableSnapshot table() {
+        return TableSnapshot.of(g, human);
+    }
+
+    public String result() {
+        if (g.player(human).ousted()) {
+            return "You were ousted on turn " + g.turnNumber();
+        }
+        if (!g.over()) {
+            return null;
+        }
+        List<String> standing = g.players().stream().filter(p -> !p.ousted()).map(PlayerState::name).toList();
+        return standing.size() == 1 ? standing.getFirst() + " wins on turn " + g.turnNumber() : "Game over on turn " + g.turnNumber();
+    }
+
+    // ---- running ------------------------------------------------------------------------------------------------
+
+    /** Answers the question with {@code optionId} (an option of the prompt, or a later play), then plays on. */
+    public void answer(int seq, String optionId) {
+        if (prompt == null || seq != prompt.seq()) {
+            return; // a late answer to a question that is gone
+        }
+        Choice later = prompt.choices().stream().filter(c -> c.id().equals(optionId) && c.later()).findFirst().orElse(null);
+        if (later != null) {
+            intent = new Intent(optionId, Phase.valueOf(later.phase().toUpperCase()));
+            if (!applyIntent(question)) {
+                return;
+            }
+        } else {
+            boolean known = question.options().stream().anyMatch(o -> o.id().equals(optionId));
+            if (!known) {
+                return;
+            }
+            g.answer(optionId);
+        }
+        advance();
+    }
+
+    private void advance() {
+        notice = null;
+        prompt = null;
+        question = null;
+        for (int n = 0; n < MAX_QUESTIONS; n++) {
+            if (g.player(human).ousted()) {
+                return; // the rest of the game is the bots' and of no use to the person
+            }
+            Question q = g.next();
+            if (q == null) {
+                return;
+            }
+            if (q.seat() != human) {
+                g.answer(agents[q.seat()].choose(g.view(q.seat()), q));
+                continue;
+            }
+            if (intent != null && applyIntent(q)) {
+                continue;
+            }
+            intent = null;
+            question = q;
+            prompt = prompt(q);
+            return;
+        }
+        throw new IllegalStateException("the game does not stop asking");
+    }
+
+    /**
+     * The person chose a play of a later phase. Answers {@code q} with a pass while its phase is before it, or with the
+     * play itself once there. False (and the intent dropped, with a notice) when the play is not there to be made.
+     */
+    private boolean applyIntent(Question q) {
+        Intent in = intent;
+        if (q.options().stream().anyMatch(o -> o.id().equals(in.optionId()))) {
+            intent = null;
+            g.answer(in.optionId());
+            return true;
+        }
+        if (turnLevel(q) && g.phase().ordinal() < in.phase().ordinal()) {
+            g.answer(passId(q));
+            return true;
+        }
+        intent = null;
+        notice = "That can't be played any more.";
+        return false;
+    }
+
+    // ---- the prompt ---------------------------------------------------------------------------------------------
+
+    private Prompt prompt(Question q) {
+        Set<Integer> shown = TableSnapshot.of(g, human).iids();
+        Mode mode = classify(q);
+        List<Choice> choices = new ArrayList<>();
+        Set<String> have = new LinkedHashSet<>();
+        String passId = null;
+        String passLabel = null;
+        for (Question.Option o : q.options()) {
+            if (o.pass()) {
+                passId = o.id();
+                passLabel = o.label();
+            } else {
+                choices.add(choice(q, o, shown, false, null));
+                have.add(o.id());
+            }
+        }
+        if (turnLevel(q)) {
+            choices.addAll(later(q, shown, have));
+        }
+        String text = q.prompt() == null || q.prompt().isBlank() ? q.kind() : q.prompt();
+        return new Prompt(++seq, mode, text, passId, passLabel, mode == Mode.WINDOW ? graceMs : 0, choices);
+    }
+
+    private static boolean hasPass(Question q) {
+        return q.options().stream().anyMatch(Question.Option::pass);
+    }
+
+    private static String passId(Question q) {
+        return q.options().stream().filter(Question.Option::pass).findFirst().orElseThrow().id();
+    }
+
+    /** One of the person's own phases, which can be left by passing. */
+    private boolean turnLevel(Question q) {
+        return q.seat() == human && g.turnPlayer() == human && TURN_KINDS.contains(q.kind()) && hasPass(q);
+    }
+
+    private Mode classify(Question q) {
+        if (!hasPass(q)) {
+            return Mode.MANDATORY;
+        }
+        if (turnLevel(q)) {
+            // the unlock phase with only the Edge, abilities and triggers to use: nothing is waiting on the person
+            boolean ambient = q.kind().equals("unlock") && q.options().stream().filter(o -> !o.pass())
+                    .allMatch(o -> o.id().equals("edge") || o.id().startsWith("use:") || o.id().startsWith("trigger:"));
+            return ambient ? Mode.WINDOW : Mode.TURN;
+        }
+        return DECISIONS.contains(q.kind()) ? Mode.DECISION : Mode.WINDOW;
+    }
+
+    /**
+     * The options of the phases after this one of the person's turn: each phase's question on a copy of the game, as it
+     * would be asked after passing the ones before.
+     */
+    private List<Choice> later(Question q, Set<Integer> shown, Set<String> have) {
+        List<Choice> out = new ArrayList<>();
+        Game c = g.copy();
+        Question cq = c.next();
+        Phase last = c.phase();
+        for (int hop = 0; hop < TURN_KINDS.size(); hop++) {
+            if (cq == null || cq.seat() != human || !TURN_KINDS.contains(cq.kind()) || !hasPass(cq)) {
+                break;
+            }
+            c.answer(passId(cq));
+            cq = null;
+            for (int guard = 0; guard < 500; guard++) {
+                Question n = c.next();
+                if (n == null || n.seat() == human) {
+                    cq = n;
+                    break;
+                }
+                c.answer(hasPass(n) ? passId(n) : n.options().getFirst().id()); // the others, who pass where they can
+            }
+            if (cq == null || c.turnPlayer() != human || c.phase().ordinal() <= last.ordinal()
+                    || !TURN_KINDS.contains(cq.kind())) {
+                break;
+            }
+            last = c.phase();
+            for (Question.Option o : cq.options()) {
+                if (!o.pass() && have.add(o.id())) {
+                    out.add(choice(cq, o, shown, true, c.phase().name().toLowerCase()));
+                }
+            }
+        }
+        return out;
+    }
+
+    // ---- options and the cards they are about -------------------------------------------------------------------
+
+    private Choice choice(Question q, Question.Option o, Set<Integer> shown, boolean later, String phase) {
+        String id = o.id();
+        boolean edge = id.equals("edge") || id.startsWith("vote:edge:");
+        List<Integer> cards = new ArrayList<>();
+        for (int iid : refs(q, o)) {
+            if (shown.contains(iid) && !cards.contains(iid)) {
+                cards.add(iid);
+            }
+        }
+        Map<Integer, String> texts = new LinkedHashMap<>();
+        for (int i = 0; i < cards.size(); i++) {
+            texts.put(cards.get(i), text(o.label(), i == 0 ? g.name(cards.get(i)) : null));
+        }
+        return new Choice(id, capitalize(o.label()), later, phase, edge ? "edge" : null, cards, texts);
+    }
+
+    /**
+     * What an option is called on its card: its label without the card's name when the name is its subject ("Anna hunts"
+     * on Anna is "Hunt"); the whole label otherwise ("move 1 pool to Anna").
+     */
+    static String text(String label, String name) {
+        String t = label;
+        if (name != null && !name.isEmpty() && label.startsWith(name + " ")) {
+            t = label.substring(name.length()).strip();
+            t = t.replaceFirst("^(hunt|bleed|block|rescue|diablerise)s\\b", "$1").replaceFirst("^leaves\\b", "leave");
+        }
+        return capitalize(t);
+    }
+
+    private static String capitalize(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    /** The iids in an option's id, the card it is mainly about first (the engine's id formats are in the phase tasks). */
+    private static List<Integer> refs(Question q, Question.Option o) {
+        String[] p = o.id().split(":");
+        List<Integer> out = new ArrayList<>();
+        switch (p[0]) {
+            case "hunt", "bleed", "leave_torpor", "transfer", "withdraw", "ready", "take", "discard", "block", "diablerie",
+                 "blood", "card", "sability" -> ints(p, 1, p[0].equals("sability") ? 2 : p.length, out);
+            case "rescue", "diablerise" -> {
+                if (!q.kind().equals("rescue.cost")) {
+                    ints(p, 1, 3, out);
+                }
+            }
+            case "act", "useact" -> {
+                ints(p, 1, 2, out);
+                ints(p, 3, 4, out);
+            }
+            case "use", "play" -> {
+                ints(p, 1, 2, out);
+                ints(p, 3, 4, out); // -1 for no minion: dropped below
+            }
+            case "vote" -> {
+                if (p.length > 2 && p[1].equals("minion")) {
+                    ints(p, 2, 3, out);
+                } else if (p.length > 3 && p[1].equals("card")) {
+                    ints(p, 3, 4, out);
+                }
+            }
+            case "strike" -> {
+                if (p.length > 2 && (p[1].equals("card") || p[1].equals("on"))) {
+                    ints(p, 2, 3, out);
+                }
+            }
+            default -> {
+            }
+        }
+        out.removeIf(i -> i < 0);
+        return out;
+    }
+
+    private static void ints(String[] p, int from, int to, List<Integer> out) {
+        for (int i = from; i < Math.min(to, p.length); i++) {
+            try {
+                out.add(Integer.parseInt(p[i]));
+            } catch (NumberFormatException e) {
+                // a name or a word, not a card
+            }
+        }
+    }
+}

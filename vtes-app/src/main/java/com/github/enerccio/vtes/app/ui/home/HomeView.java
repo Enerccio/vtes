@@ -4,6 +4,7 @@ import com.github.enerccio.marginalia.domain.security.AdminGuard;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.ui.main.PlayPage;
+import com.github.enerccio.vtes.app.ui.main.ReplayPage;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -20,7 +21,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.List;
 
 /**
- * The home page: what the app can do now (a summary of the scripted cards and the decks, the way to /play), and for
+ * The home page: what the app can do now (a summary of the scripted cards and the decks, the ways to /play and /replay), and for
  * administrators the administration ({@link AdminPanel}).
  */
 @Configurable(preConstruction = true)
@@ -46,8 +47,10 @@ public class HomeView extends VerticalLayout {
         long playable = decks.stream().filter(DeckOption::playable).count();
 
         FlexLayout tiles = new FlexLayout(
-                tile("Play", "Watch two bots play a game with the decks you choose, step by step on the table.",
-                        new RouterLink("Open the table", PlayPage.class)),
+                tile("Play", "Play a game against bots with one of the decks: the options are written on the cards, "
+                        + "and only what must be decided stops the game.", new RouterLink("Sit at the table", PlayPage.class)),
+                tile("Replay", "Watch bots play a game with the decks you choose, or a saved game, step by step on the table.",
+                        new RouterLink("Open the replay", ReplayPage.class)),
                 tile("Cards", cards.size() + " cards scripted: " + crypt + " crypt, " + (cards.size() - crypt)
                         + " library. Only decks made of scripted cards can be played.", null),
                 tile("Decks", playable + " of " + decks.size() + " deck lists playable (" + replays.library().decksSource()

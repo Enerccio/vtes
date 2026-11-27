@@ -27,21 +27,66 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
      * A card: {@code cardId} its VEKN id (its image is {@code card-image/<id>.jpg}), {@code kind} is its first card type (vampire, action, master...), {@code capacity} a vampire's capacity
      * or an ally's life (0 for other cards), {@code attached} the cards on it.
      */
-    public record Card(int iid, int cardId, String name, String kind, int capacity, int counters, boolean locked, List<Card> attached) {
+    public record Card(int iid, int cardId, String name, String kind, int capacity, int counters, boolean locked,
+                       List<Card> attached, boolean back) {
+
+        public Card(int iid, int cardId, String name, String kind, int capacity, int counters, boolean locked, List<Card> attached) {
+            this(iid, cardId, name, kind, capacity, counters, locked, attached, false);
+        }
+
+        /** A card face down: the viewer can't see it (iid -1, nothing about it). */
+        static Card faceDown() {
+            return new Card(-1, 0, "?", "card", 0, 0, false, List.of(), true);
+        }
     }
 
+    /** The table as everything may see it, hidden zones included (a finished game's replay). */
     public static TableSnapshot of(Game g) {
-        List<Seat> seats = g.players().stream().map(p -> seat(g, p)).toList();
+        return of(g, -1);
+    }
+
+    /**
+     * The table as the Methuselah in {@code viewer} sees it: the other Methuselahs' hands and uncontrolled regions are
+     * cards face down (only their number is known). {@code viewer} -1 sees everything.
+     */
+    public static TableSnapshot of(Game g, int viewer) {
+        List<Seat> seats = g.players().stream().map(p -> seat(g, p, viewer < 0 || viewer == p.seat())).toList();
         return new TableSnapshot(g.turnNumber(), g.phase().name().toLowerCase(), g.turnPlayer(), g.edge(),
                 action(g), g.over(), seats);
     }
 
-    private static Seat seat(Game g, PlayerState p) {
+    private static Seat seat(Game g, PlayerState p, boolean sees) {
         return new Seat(p.seat(), p.name(), p.pool(), p.vp().toString(), p.ousted(), p.cards(Zone.LIBRARY).size(),
-                p.cards(Zone.CRYPT).size(), p.cards(Zone.ASH_HEAP).size(), cards(g, p.cards(Zone.HAND)),
-                cards(g, p.cards(Zone.UNCONTROLLED)), cards(g, p.cards(Zone.READY)), cards(g, p.cards(Zone.TORPOR)),
+                p.cards(Zone.CRYPT).size(), p.cards(Zone.ASH_HEAP).size(),
+                sees ? cards(g, p.cards(Zone.HAND)) : faceDown(p.cards(Zone.HAND).size()),
+                sees ? cards(g, p.cards(Zone.UNCONTROLLED)) : faceDown(p.cards(Zone.UNCONTROLLED).size()),
+                cards(g, p.cards(Zone.READY)), cards(g, p.cards(Zone.TORPOR)),
                 cards(g, concat(p.cards(Zone.IN_PLAY), p.cards(Zone.SET_ASIDE))),
                 cards(g, p.cards(Zone.ASH_HEAP)));
+    }
+
+    private static List<Card> faceDown(int n) {
+        return java.util.Collections.nCopies(n, Card.faceDown());
+    }
+
+    /** The iids of every card drawn in the snapshot, those on other cards included (the cards a viewer can point at). */
+    public java.util.Set<Integer> iids() {
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        for (Seat s : seats) {
+            for (List<Card> list : List.of(s.hand(), s.uncontrolled(), s.ready(), s.torpor(), s.inPlay(), s.ash())) {
+                collect(list, out);
+            }
+        }
+        return out;
+    }
+
+    private static void collect(List<Card> list, java.util.Set<Integer> out) {
+        for (Card c : list) {
+            if (c.iid() >= 0) {
+                out.add(c.iid());
+            }
+            collect(c.attached(), out);
+        }
     }
 
     private static List<Integer> concat(List<Integer> a, List<Integer> b) {
@@ -117,12 +162,15 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
         str(b, c.name());
         b.append(",\"kind\":");
         str(b, c.kind());
+        if (c.back()) {
+            b.append(",\"back\":true");
+        }
         b.append(",\"capacity\":").append(c.capacity()).append(",\"counters\":").append(c.counters()).append(",\"locked\":").append(c.locked());
         list(b, "attached", c.attached());
         b.append('}');
     }
 
-    static void str(StringBuilder b, String s) {
+    public static void str(StringBuilder b, String s) {
         if (s == null) {
             b.append("null");
             return;
