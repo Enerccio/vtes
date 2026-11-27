@@ -1,0 +1,11 @@
+# The plan for Only Barons (docs/design.md, Bots → Deck plans).
+deck: Only Barons
+notes: >
+  Anarch barons bouncing bleeds with Bait and Switch and blocking with Organized Resistance. Antediluvian Awakening
+  costs its player 1 pool each unlock phase too, unless they burn a 4-capacity vampire; never playing it took the
+  deck from 33.5% to 35.2%, and on other seeds from 31.0% to 35.4% (5 seats, 1000 games each, 2026-11-27). Never
+  playing Smiling Jack lost 4 points, never playing Childe of the Revolution 2, and playing Jack and Constant
+  Revolution first changed nothing.
+
+cards:
+  Antediluvian Awakening: -1

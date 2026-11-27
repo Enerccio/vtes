@@ -1,0 +1,14 @@
+# The plan for the 25th Anniversary (Stanislava) precon (docs/design.md, Bots → Deck plans).
+deck: 25th Anniversary (Stanislava)
+notes: >
+  Big Gangrel with votes (Stanislava's Inner Circle, princes, archbishops) and 18 political actions. Calling the
+  referendums more often (political 80 instead of 37) took it from 23.8% to 27.9% (5 seats, 1000 games,
+  2026-11-27). Never using Khobar Towers (it removes one of your own minions for pool) gave as much alone (27.2%),
+  but nothing on top of the politics; both are kept.
+
+priorities:
+  minion:
+    political: 80
+
+cards:
+  Khobar Towers, Al-Khubar: -1

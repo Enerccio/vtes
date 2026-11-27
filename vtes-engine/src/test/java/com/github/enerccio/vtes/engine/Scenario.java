@@ -40,7 +40,8 @@ final class Scenario {
      * Test-only cards, for rules no scripted card can reach yet (ids above the VEKN range). A vampire with superior
      * Obeah, so Anesthetic Touch [obe]/[OBE] can be played: every real Obeah vampire has text needing triggers. An ally
      * with no text, for the rules about allies (the precons have none). An action card that targets any vampire (Secure
-     * Haven: no scripted action targets another Methuselah's minion), and a grapple strike card (Bollix [pre]).
+     * Haven: no scripted action targets another Methuselah's minion), and a grapple strike card (Bollix [pre]). A vampire with superior Obtenebration (Entombment: no scripted vampire
+     * has it), and a Fortitude combat card costing 3 blood (Una's reduction with The Ankara Citadel's halving).
      */
     static final Map<String, String> TEST_CARDS = Map.of("library/999004-test-hex.vtes",
             "card 999004 \"Test Hex\" {\n"
@@ -95,6 +96,28 @@ final class Scenario {
             + "    bleed: 1\n"
             + "    text: \"\"\n"
             + "  }\n"
+            + "}\n",
+            "crypt/999007-test-shadow.vtes",
+            "card 999007 \"Test Shadow\" {\n"
+            + "  traits {\n"
+            + "    type: [VAMPIRE]\n"
+            + "    clan: Lasombra\n"
+            + "    capacity: 6\n"
+            + "    disciplines: [OBT] [pot]\n"
+            + "    sect: Sabbat\n"
+            + "    group: 4\n"
+            + "    text: \"\"\"Sabbat.\"\"\"\n"
+            + "  }\n"
+            + "}\n",
+            "library/999008-test-endurance.vtes",
+            "card 999008 \"Test Endurance\" {\n"
+            + "  traits {\n"
+            + "    type: [COMBAT]\n"
+            + "    blood_cost: 3\n"
+            + "    disciplines: [for]\n"
+            + "    text: \"\"\"[for] Strike: dodge.\"\"\"\n"
+            + "  }\n"
+            + "  mode [for] { strike { effect { dodge() } } }\n"
             + "}\n",
             "crypt/999001-test-obeah.vtes",
             "card 999001 \"Test Obeah\" {\n"

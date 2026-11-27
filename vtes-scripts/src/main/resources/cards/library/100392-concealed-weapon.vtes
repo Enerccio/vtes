@@ -8,10 +8,8 @@ This minion equips with a non-unique weapon card from your hand (requirements an
   ruling "RTR 19980623": "a weapon's damage is what it would inflict as a strike against a generic opponent"
   ruling "LSJ 20020821": "strength and other bonuses do not count for the damage limit"
   ruling "LSJ 20020729": "conditional aggravated damage does not count"
-  effect {
-    choose w: card in hand(you) where w.has_tag(#weapon) and not w.unique and w.pool_cost < 3
-      and not w.strike_aggravated and w.strike_damage < 4 {
-      equip(this, w)
-    }
-  }
+  // the weapon is named, and in hand, as the card is played, before it is replaced (G00128, LSJ 20100130)
+  target w: card in hand(you) where w.has_tag(#weapon) and not w.unique and w.pool_cost < 3
+    and not w.strike_aggravated and w.strike_damage < 4
+  effect { equip(this, w) }
 }

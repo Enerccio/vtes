@@ -15,15 +15,30 @@ final class CostWindow extends Task {
     private final int card;
     private final int blood;
     private final int pool;
+    /** The minion paying the blood, -1 for none: with the pool, what decides whether the cost can be paid unreduced. */
+    private final int minion;
     private boolean started;
     private boolean done;
     private boolean settled;
 
-    CostWindow(int seat, int card, int blood, int pool) {
+    CostWindow(int seat, int card, int blood, int pool, int minion) {
         this.seat = seat;
         this.card = card;
         this.blood = blood;
         this.pool = pool;
+        this.minion = minion;
+    }
+
+    /** Whether the cost can be paid with this much taken off one of its kinds (a card played only thanks to it). */
+    private boolean payable(Game g, int r, boolean onPool) {
+        int haveBlood = minion >= 0 ? g.card(minion).counters : Integer.MAX_VALUE;
+        int b = onPool ? blood : Math.max(0, blood - r);
+        int p = onPool ? Math.max(0, pool - r) : pool;
+        return b <= haveBlood && p <= g.player(seat).pool();
+    }
+
+    private boolean payable(Game g, int r) {
+        return payable(g, r, true) || payable(g, r, false);
     }
 
     @Override
@@ -40,11 +55,20 @@ final class CostWindow extends Task {
         if (!done && r < blood + pool) {
             List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PAYING)));
             if (!options.isEmpty()) {
-                options.add(Question.Option.pass("pay"));
+                if (payable(g, r)) {
+                    // a card affordable only with the reduction must use it (LSJ 20090705): no paying without it
+                    options.add(Question.Option.pass("pay"));
+                }
                 return ask(new Question(seat, "play.cost", g.name(card) + ": pay its cost", options, false));
             }
         }
         if (r > 0 && pool > 0 && blood > 0) {
+            boolean onPool = payable(g, r, true);
+            boolean onBlood = payable(g, r, false);
+            if (onPool != onBlood) {
+                settle(g, onPool); // only one way pays it
+                return DONE;
+            }
             List<Question.Option> options = List.of(Question.Option.of("pool", r + " less pool"),
                     Question.Option.of("blood", r + " less blood"));
             return ask(new Question(seat, "play.reduce", g.name(card) + ": reduce which cost", options, false));

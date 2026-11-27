@@ -1,0 +1,14 @@
+# The plan for Gangrel Anarch Toolbox (docs/design.md, Bots → Deck plans).
+deck: Gangrel Anarch Toolbox
+notes: >
+  Small Gangrel Anarchs bleeding with Deep Song and Thing feeding the uncontrolled region. Four minions instead of
+  three took it from 47.0% to 50.4%, and putting Smiling Jack and Constant Revolution out first to 52.7% (5 seats,
+  1000 games, 2026-11-27). Never playing Smiling Jack lost 0.7 points against the baseline: its pool drain pays.
+
+priorities:
+  influence:
+    maxMinions: 4
+
+cards:
+  Smiling Jack, The Anarch: 70
+  Constant Revolution: 85

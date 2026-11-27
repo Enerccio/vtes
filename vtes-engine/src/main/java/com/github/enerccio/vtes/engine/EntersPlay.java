@@ -6,12 +6,14 @@ import java.util.List;
 /**
  * The "as it enters play" step of a card (docs/design.md, Unique cards and contests: the entering-play pipeline): its
  * controller may use the card's abilities timed {@code when enters_play} (Anarch Convert: "as the convert enters play,
- * you can remove him from the game to ..."), once, before anything else happens.
+ * you can remove him from the game to ..."), once, before anything else happens. Then the contest check
+ * ({@link Game#checkContest}): those abilities come before the contest, not after (LSJ 20080526).
  */
 final class EntersPlay extends Task {
 
     private final int card;
     private boolean asked;
+    private boolean checked;
 
     EntersPlay(int card) {
         this.card = card;
@@ -20,7 +22,7 @@ final class EntersPlay extends Task {
     @Override
     protected Step step(Game g) {
         if (asked) {
-            return DONE;
+            return contest(g);
         }
         asked = true;
         int seat = g.controller(card);
@@ -32,11 +34,19 @@ final class EntersPlay extends Task {
             g.entering = -1;
         }
         if (uses.isEmpty()) {
-            return DONE;
+            return contest(g);
         }
         List<Question.Option> options = new ArrayList<>(Abilities.options(g, uses));
         options.add(Question.Option.pass("no"));
         return ask(new Question(seat, "enters_play", g.name(card) + " enters play", options, false));
+    }
+
+    private Step contest(Game g) {
+        if (!checked) {
+            checked = true;
+            g.checkContest(card);
+        }
+        return DONE;
     }
 
     @Override

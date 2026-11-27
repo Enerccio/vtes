@@ -1,5 +1,7 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.cards.CardType;
+
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
@@ -92,6 +94,7 @@ final class MinionPhase extends Task {
             if (g.isVampire(m)) {
                 torporActions(g, m, options);
             }
+            equipFrom(g, seat, m, options);
         }
         // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
         for (int m : torpor) {
@@ -197,12 +200,37 @@ final class MinionPhase extends Task {
             return;
         }
         int minion = Integer.parseInt(parts[1]);
+        if (parts[0].equals("equipfrom")) {
+            g.push(ActionTask.equipFrom(minion, Integer.parseInt(parts[2])));
+            return;
+        }
         if (parts[0].equals("rescue") || parts[0].equals("diablerise")) {
             g.push(ActionTask.atVictim(g, minion, parts[0], Integer.parseInt(parts[2])));
             return;
         }
         int target = parts[0].equals("bleed") ? g.prey(seat) : -1;
         g.push(new ActionTask(minion, parts[0], target));
+    }
+
+    /**
+     * Equip with an equipment card one of your other minions has (Rulebook p. 21): no cost, and the card's own
+     * requirements are not checked, since it is not played (Femur of Toomler, ANK 20180719-3). One card per action.
+     */
+    private static void equipFrom(Game g, int seat, int m, List<Question.Option> options) {
+        List<Integer> others = new ArrayList<>(g.player(seat).zone(Zone.READY));
+        others.addAll(g.player(seat).zone(Zone.TORPOR));
+        for (int o : others) {
+            if (o == m || !g.isMinion(o)) {
+                continue;
+            }
+            for (int e : g.card(o).attached) {
+                if (CardRegistry.is(g.program(e), CardType.EQUIPMENT)
+                        && g.mayTake(m, ActionTask.basicKey("equip", -1, e))) {
+                    options.add(Question.Option.of("equipfrom:" + m + ":" + e,
+                            g.name(m) + " takes " + g.name(e) + " from " + g.name(o)));
+                }
+            }
+        }
     }
 
     /**

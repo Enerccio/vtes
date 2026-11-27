@@ -239,6 +239,9 @@ final class CardPlays {
         if (type == CardType.MASTER && program.tags().contains("out_of_turn") == (w == Window.MASTER)) {
             return false;
         }
+        if (type == CardType.MASTER && g.contestable(p.card) && g.controlsCopy(seat, p.card)) {
+            return false; // a unique card you have in play or contested: you cannot contest your own (p. 17)
+        }
         if (type == CardType.EVENT && g.eventsPlayed.contains(program.name())) {
             return false; // each event only once in a game (p. 13)
         }
@@ -289,9 +292,9 @@ final class CardPlays {
             return false;
         }
         // only a vampire with enough blood, a Methuselah with enough pool, can play a card with that cost (p. 8)
-        if (p.minion >= 0 && bloodCost(g, program, p.mode, p.minion, p.x) > g.card(p.minion).counters
-                || poolCost(program, p.x) > g.player(seat).pool) {
-            return false;
+        if (!g.canPay(seat, p.card, p.minion, p.minion >= 0 ? bloodCost(g, program, p.mode, p.minion, p.x) : 0,
+                poolCost(program, p.x))) {
+            return false; // affordable, if need be with a cost reduction (The Shard, LSJ 20090705)
         }
         // the cost with its changes for the chosen targets must be payable ("Villein costs +1 pool to play on this
         // vampire": a third one with 1 pool is not playable, ANK 20210714)
@@ -394,8 +397,7 @@ final class CardPlays {
         checkMembers(program);
         Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
         int[] cost = allyCost(g, program, m);
-        if (mode != null && !meetsRequirements(g, seat, program, mode, m)
-                || cost[0] > g.card(m).counters || cost[1] > g.player(seat).pool) {
+        if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])) {
             return null;
         }
         if (program.tags().contains("unique") || program.traits().text().startsWith("Unique")) {
@@ -417,8 +419,7 @@ final class CardPlays {
         checkMembers(program);
         Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().get(i);
         int[] cost = allyCost(g, program, m);
-        if (mode != null && !meetsRequirements(g, seat, program, mode, m)
-                || cost[0] > g.card(m).counters || cost[1] > g.player(seat).pool) {
+        if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])) {
             return null;
         }
         if (program.tags().contains("unique") && g.controlsCopy(seat, c)) {
@@ -462,7 +463,7 @@ final class CardPlays {
     private static ActionPlay equip(Game g, int seat, Ir.CardProgram program, int c, int m) {
         Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
         if (mode != null && !meetsRequirements(g, seat, program, mode, m)
-                || bloodCost(program) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
+                || !g.canPay(seat, c, m, bloodCost(program), poolCost(program))) {
             return null;
         }
         if (program.tags().contains("unique") && g.controlsCopy(seat, c)) {
@@ -486,7 +487,7 @@ final class CardPlays {
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
-                || bloodCost(g, program, i, m) > g.card(m).counters || poolCost(program) > g.player(seat).pool
+                || !g.canPay(seat, c, m, bloodCost(g, program, i, m), poolCost(program))
                 || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)
                 || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
             return null;
@@ -535,7 +536,7 @@ final class CardPlays {
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
-                || bloodCost(g, program, i, m) > g.card(m).counters || poolCost(program) > g.player(seat).pool) {
+                || !g.canPay(seat, c, m, bloodCost(g, program, i, m), poolCost(program))) {
             return null;
         }
         List<Ir.Target> targets = new ArrayList<>();

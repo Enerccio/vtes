@@ -42,6 +42,11 @@ final class ActionTask extends Task {
     private final int victim;
     private State state;
     private Map<String, Object> env = Map.of();
+    /** The cost reduction settled as the action was announced (a card affordable only with it), for the payment. */
+    private boolean preReduced;
+    private boolean capture;
+    private int preBlood;
+    private int prePool;
     private int targetIndex;
     /** Index into the sequencing order of who has the impulse. */
     private int impulse;
@@ -63,6 +68,14 @@ final class ActionTask extends Task {
     /** A basic action aimed at a vampire in torpor: rescue or diablerise, directed at its controller if not yours. */
     static ActionTask atVictim(Game g, int acting, String kind, int victim) {
         return new ActionTask(acting, kind, victimTarget(g, acting, victim), -1, 0, false, victim);
+    }
+
+    /**
+     * The equip action from another minion you control (Rulebook p. 21): no cost, undirected, +1 stealth; the
+     * equipment, named as the action is announced, moves to the acting minion only if the action succeeds.
+     */
+    static ActionTask equipFrom(int acting, int equipment) {
+        return new ActionTask(acting, "equip", -1, -1, 0, false, equipment);
     }
 
     /** Directed at the vampire's controller when it is another Methuselah's (Rulebook p. 23), else undirected. */
@@ -116,6 +129,13 @@ final class ActionTask extends Task {
 
     @Override
     protected Step step(Game g) {
+        if (capture) {
+            capture = false;
+            preBlood = g.reducedBlood;
+            prePool = g.reducedPool;
+            g.reducedBlood = 0;
+            g.reducedPool = 0;
+        }
         ActionState a = g.action;
         if (a != null && a.retargeted) {
             a.retargeted = false;
@@ -231,6 +251,7 @@ final class ActionTask extends Task {
                         case "leave_torpor" -> " tries to leave torpor";
                         case "rescue" -> " tries to rescue " + g.name(victim);
                         case "diablerise" -> " tries to diablerise " + g.name(victim);
+                        case "equip" -> " tries to take " + g.name(victim) + " from " + g.name(g.card(victim).host);
                         default -> " " + kind + "s";
                     });
                 }
@@ -273,6 +294,16 @@ final class ActionTask extends Task {
                     g.replacePlayed(seat, card, acting, null, env);
                 } else {
                     g.replace(seat, card, acting, until, env);
+                }
+                int[] owed = cost(g);
+                if (owed[0] > g.card(acting).counters || owed[1] > g.player(seat).pool) {
+                    // played only thanks to a cost reduction (The Shard): it is used now, as the action is announced
+                    // (LSJ 20090705), and its result kept for the payment (not if the card is cancelled as played)
+                    preReduced = true;
+                    capture = true;
+                    g.reducedPool = 0;
+                    g.reducedBlood = 0;
+                    g.push(new CostWindow(seat, card, owed[0], owed[1], acting));
                 }
                 return AGAIN;
             }
@@ -391,8 +422,11 @@ final class ActionTask extends Task {
                     int[] cost = cost(g);
                     g.reducedPool = 0;
                     g.reducedBlood = 0;
-                    if (cost[0] + cost[1] > 0) {
-                        g.push(new CostWindow(a.actingSeat, card, cost[0], cost[1]));
+                    if (preReduced) {
+                        g.reducedBlood = preBlood; // settled as the action was announced
+                        g.reducedPool = prePool;
+                    } else if (cost[0] + cost[1] > 0) {
+                        g.push(new CostWindow(a.actingSeat, card, cost[0], cost[1], acting));
                         return AGAIN;
                     }
                 }
@@ -434,6 +468,10 @@ final class ActionTask extends Task {
             case AFTER_COMBAT -> {
                 // "continue the action with +1 stealth as if unblocked" (Form of Mist [PRO]): back to state A, no
                 // block on it now; the Methuselahs who declined to block still may not (p. 26), the blocker is locked
+                if (a.continueUnblocked && g.card(acting).zone == Zone.READY && !g.over && !cardBack(g)) {
+                    a.continueUnblocked = false;
+                    g.log(g.name(acting) + "'s action card is no longer in the ash heap: the action can't continue");
+                }
                 if (a.continueUnblocked && g.card(acting).zone == Zone.READY && !g.over) {
                     a.continueUnblocked = false;
                     a.blocked = false;
@@ -623,6 +661,7 @@ final class ActionTask extends Task {
     private void resolve(Game g, ActionState a) {
         a.resolved = true;
         int seat = a.actingSeat;
+        renamed(g);
         String fizzle = fizzle(g);
         if (fizzle != null) {
             // successful, with no effect (G00077); the cost is paid unless it is what can't be paid (ENGINE-CONV-025)
@@ -670,8 +709,15 @@ final class ActionTask extends Task {
             }
             case "political" -> g.push(ability ? ReferendumTask.ofAbility(card, play(g), env) : new ReferendumTask(card, mode, env));
             case "equip" -> {
-                g.putOn(card, acting);
-                g.log(g.name(acting) + " equips with " + g.name(card));
+                if (card >= 0) {
+                    g.putOn(card, acting);
+                    g.log(g.name(acting) + " equips with " + g.name(card));
+                } else if (g.card(victim).zone == Zone.ON_CARD && g.card(victim).host != acting
+                        && g.isMinion(g.card(victim).host) && g.controller(g.card(victim).host) == g.controller(acting)) {
+                    // from another minion: still where it was, on a minion the acting Methuselah controls
+                    g.putOn(victim, acting);
+                    g.log(g.name(acting) + " takes " + g.name(victim));
+                }
             }
             case "recruit" -> {
                 // in your ready region with its life; it cannot act this turn (p. 22)
@@ -748,6 +794,61 @@ final class ActionTask extends Task {
                 g.log(g.name(hunter) + "'s hunt gains no blood: not a successful hunt");
             }
             return DONE;
+        }
+    }
+
+    /**
+     * "Continue the action as if unblocked" (Form of Mist [PRO]) with an action card: the card, burned when the action
+     * was blocked, goes back from the ash heap to where it waits for resolution; if it is no longer there, the action
+     * can't be continued (LSJ 20070808-1). Nothing to move for a basic action or an ability's.
+     */
+    private boolean cardBack(Game g) {
+        if (card < 0 || ability) {
+            return true;
+        }
+        CardInstance c = g.card(card);
+        if (c.zone != Zone.ASH_HEAP) {
+            return false;
+        }
+        g.move(card, Zone.SET_ASIDE, g.controller(acting));
+        return true;
+    }
+
+    /**
+     * A card chosen in a zone (the ash heap: The Sargon Fragment's "move a library card from your ash heap") is named,
+     * not pointed at: if that copy is gone at resolution, any copy of the named card still there is taken
+     * (LSJ 20010627, LSJ 20050228).
+     */
+    private void renamed(Game g) {
+        if (card < 0) {
+            return;
+        }
+        Ir.Play p = play(g);
+        if (p == null) {
+            return;
+        }
+        int seat = g.controller(acting);
+        Map<String, Object> e = new java.util.HashMap<>(env);
+        boolean changed = false;
+        for (Ir.Target t : p.targets()) {
+            if (t.zone() == null || !(e.get(t.name()) instanceof Eval.CardRef chosen)) {
+                continue;
+            }
+            List<Object> now = Choices.targetCandidates(g, t, e, seat);
+            if (now.contains(chosen)) {
+                continue;
+            }
+            String name = g.name(chosen.iid());
+            for (Object o : now) {
+                if (o instanceof Eval.CardRef other && g.name(other.iid()).equals(name)) {
+                    e.put(t.name(), other);
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if (changed) {
+            env = Map.copyOf(e);
         }
     }
 

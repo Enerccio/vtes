@@ -556,7 +556,7 @@ class ArikaTurboTest {
         s.ready("Anna", "Ayelech", 3);
         s.hand("Anna", "Soul Gem of Etrius");
         s.turn("Anna", Phase.MINION);
-        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Soul Gem")), s.labels().toString());
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("equips with Soul Gem")), s.labels().toString());
     }
 
     /**

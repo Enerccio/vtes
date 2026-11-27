@@ -72,6 +72,9 @@ public final class CardInstance {
      * still treated as having no title until its controller's next unlock phase (Rulebook p. 18); null if none.
      */
     String titleWaits;
+    /** A contested card: where it was in play (READY, TORPOR, IN_PLAY or ON_CARD), and its host for ON_CARD. */
+    Zone contestFrom;
+    int contestHost = -1;
 
     /** The traits a card that became a vampire has instead of its printed ones. */
     record Minted(int capacity, String clan, boolean unique) {
@@ -110,6 +113,8 @@ public final class CardInstance {
         c.lastCapacity = lastCapacity;
         c.printedTitleLost = printedTitleLost;
         c.titleWaits = titleWaits;
+        c.contestFrom = contestFrom;
+        c.contestHost = contestHost;
         return c;
     }
 

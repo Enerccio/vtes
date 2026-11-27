@@ -1,0 +1,11 @@
+# The plan for the V5 Tremere precon (docs/design.md, Bots → Deck plans).
+deck: v5-tremere
+notes: >
+  Stealth bleed with Govern the Unaligned and Bonding, and intercept to block. Bringing in a fourth minion is a small
+  but steady gain: 17.8% to 18.5% and, on other seeds, 16.4% to 17.8% (5 seats, 1000 games each, 2026-11-27).
+  Never playing Pentex(TM) Subversion, or always bleeding with Govern [dom] rather than storing blood with [DOM],
+  changed nothing.
+
+priorities:
+  influence:
+    maxMinions: 4

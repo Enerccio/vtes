@@ -167,6 +167,10 @@ final class Abilities {
             if (program == null || program.modes().isEmpty() || Statics.silenced(g, card)) {
                 continue;
             }
+            if (program.tags().contains("title") && g.card(card).zone == Zone.ON_CARD && g.isVampire(g.card(card).host)
+                    && !g.holdsTitleFrom(card)) {
+                continue; // a contested title card is face down, out of play: its action can't be used (LSJ 20070808-2)
+            }
             List<Ir.Ability> abilities = mode(g, card).abilities();
             for (int i = 0; i < abilities.size(); i++) {
                 Ir.Ability a = abilities.get(i);
@@ -264,7 +268,9 @@ final class Abilities {
             case POLLING -> t.equals("polling") && g.referendum != null && !g.referendum.resolved;
             case AFTER -> t.equals("after_resolution");
             case ENTERS -> t.equals("enters_play") && env.get("self") instanceof Eval.CardRef c && c.iid() == g.entering;
-            case PREVENT -> t.equals("damage_prevention") && g.combat != null && g.combat.preventing >= 0;
+            // damage resolution is a stage where its Methuselah has the impulse, so an ability with no timing is usable
+            // there too, before the damage is mended (The Coven, PIB 20121031)
+            case PREVENT -> (t.equals("damage_prevention") || t.equals("any_time")) && g.combat != null && g.combat.preventing >= 0;
             case PAYING -> t.equals("paying_cost") && g.paying >= 0;
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             default -> t.equals("during_action");
@@ -309,6 +315,10 @@ final class Abilities {
             if (program == null || program.modes().isEmpty() || Statics.silenced(g, card)) {
                 continue;
             }
+            if (program.tags().contains("title") && g.card(card).zone == Zone.ON_CARD && g.isVampire(g.card(card).host)
+                    && !g.holdsTitleFrom(card)) {
+                continue; // a contested title card is face down, out of play: its action can't be used (LSJ 20070808-2)
+            }
             List<Ir.Ability> abilities = mode(g, card).abilities();
             for (int i = 0; i < abilities.size(); i++) {
                 Ir.Ability a = abilities.get(i);
@@ -333,14 +343,16 @@ final class Abilities {
                                 || play.condition() != null && !Eval.bool(g, play.condition(), env)
                                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                                 || !payable(g, play.cost(), env)
-                                || !exists(g, play.targets(), 0, env, e -> limitsOk(g, play.limits(), e, card, -1, seat))
+                                || !exists(g, actionTargets(play), 0, env, e -> limitsOk(g, play.limits(), e, card, -1, seat))
                                 || !Choices.targetsExist(g, actionTargets(play), 0, env, seat)) {
                             continue;
                         }
                         // an action directed at a card is directed at its controller; at your own card, it is
                         // blocked as an undirected one, by your prey and predator (Rulebook p. 24)
                         int target = -1;
-                        if (play.act().directed()) {
+                        // "directed at m" (Talbot's Chainsaw's "enter combat with a minion as a (D) action"): the
+                        // Methuselah chosen as the action is announced, as for action cards (ActionTask)
+                        if (play.act().directed() && play.act().at() == null) {
                             int owner = g.controller(card);
                             target = owner == seat ? -1 : owner;
                         }
@@ -368,6 +380,31 @@ final class Abilities {
         }
         out.addAll(play.targets());
         return out;
+    }
+
+    /** How much a paying_cost ability takes off: the amount of its {@code reduce_cost}, 0 if none. */
+    static int reductionOf(Game g, Use u) {
+        Ir.Ability a = ability(g, u.card(), u.index());
+        Map<String, Object> env = env(g, u);
+        int[] r = {0};
+        find(a.play().effect(), inv -> {
+            if (inv.primitive().name().equals("reduce_cost") && inv.args().size() > 1) {
+                r[0] += Eval.integer(g, inv.args().get(1), env);
+            }
+        });
+        return r[0];
+    }
+
+    private static void find(Ir.Effect e, java.util.function.Consumer<Ir.Invoke> f) {
+        switch (e) {
+            case null -> {
+            }
+            case Ir.Seq s -> s.steps().forEach(x -> find(x, f));
+            case Ir.Together t -> t.parts().forEach(x -> find(x, f));
+            case Ir.Invoke inv -> f.accept(inv);
+            default -> {
+            }
+        }
     }
 
     static String actionId(CardPlays.ActionPlay a) {

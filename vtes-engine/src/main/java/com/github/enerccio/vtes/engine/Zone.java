@@ -10,6 +10,11 @@ public enum Zone {
     IN_PLAY,
     /** Played and set aside until it resolves (an action card, Rulebook p. 25). */
     SET_ASIDE,
+    /**
+     * Contested unique cards (Rulebook p. 17): face down and out of play in their controller's area, with the cards and
+     * counters on them, until the contest ends.
+     */
+    CONTESTED,
     ON_CARD;
 
     /** The controlled region: minions here are controlled (Rulebook p. 14). */

@@ -941,4 +941,102 @@ class DeckRulingsTest {
         assertEquals(0, s.c(leumeah).counters());
         assertFalse(offered(s, "Anna", "Anarch Free Press"), asked(s));
     }
+
+    /**
+     * Illegalism: more than one Discipline can be used to play it, and played so it requires each Discipline used
+     * (G00086, LSJ 20011204-3): Leumeah ([pre], [cel]) plays it at both, a successful bleed with +1 bleed that unlocks
+     * her; Bituin ([cel], no [pre]) is offered only [cel].
+     */
+    @Test
+    void illegalismWithTwoDisciplines() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int leumeah = s.ready("Anna", "Leumeah", 4);
+        s.c(leumeah).sect = "Anarch";
+        int bituin = s.ready("Anna", "Bituin", 4);
+        s.c(bituin).sect = "Anarch";
+        s.hand("Anna", "Illegalism");
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.labels().contains("Leumeah plays Illegalism [cel][pre]"), s.labels().toString());
+        assertTrue(s.labels().contains("Bituin plays Illegalism [cel]"), s.labels().toString());
+        assertFalse(s.labels().stream().anyMatch(l -> l.startsWith("Bituin plays Illegalism [cel][")), s.labels().toString());
+        s.run("Anna: Leumeah plays Illegalism [cel][pre]");
+        assertEquals(28, s.pool("Bob"), "bleed 1, +1 from [pre]: " + log(s));
+        assertFalse(s.c(leumeah).locked(), "unlocked by [cel]");
+    }
+
+    /**
+     * Concealed Weapon: the weapon is named, and in hand, as the card is played, before the card is replaced (G00128,
+     * LSJ 20100130): the replacement is still in the library when the weapon is chosen.
+     */
+    @Test
+    void concealedWeaponNamedAsPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lauren = s.ready("Anna", "Lauren", 4);
+        s.hand("Anna", "Concealed Weapon");
+        int magnum = s.card("Anna", ".44 Magnum", Zone.HAND);
+        int next = s.card("Anna", "Bonding", Zone.LIBRARY);
+        s.ready("Bob", "Trevon Parker", 4);
+        s.turn("Anna", Phase.MINION).run();
+        s.answer("Anna: Lauren bleeds Bob");
+        while (s.labels().stream().noneMatch(l -> l.contains("play Concealed Weapon"))) {
+            Question q = s.pending();
+            Question.Option block = q.options().stream().filter(o -> o.label().equals("Trevon Parker blocks")).findFirst().orElse(null);
+            s.g.answer(block != null ? block.id()
+                    : q.options().stream().filter(Question.Option::pass).findFirst().orElse(q.options().getFirst()).id());
+        }
+        s.answer("Anna: play Concealed Weapon");
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains(".44 Magnum")), s.pending().toString());
+        assertEquals(Zone.LIBRARY, s.c(next).zone(), "not replaced yet");
+        s.answer("Anna: .44 Magnum");
+        s.run();
+        assertEquals(lauren, s.c(magnum).host(), log(s));
+    }
+
+    /**
+     * The Shard reduces the cost of a weapon equipped by Concealed Weapon, which is not an action: cost reductions that
+     * don't refer to an action apply (G00130, G00131, ANK 20230824).
+     */
+    @Test
+    void shardOnConcealedWeaponsWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob").edge("Anna");
+        int lauren = s.ready("Anna", "Lauren", 4);
+        s.card("Anna", "Shard, London, The", Zone.IN_PLAY);
+        s.hand("Anna", "Concealed Weapon");
+        int magnum = s.card("Anna", ".44 Magnum", Zone.HAND);
+        s.ready("Bob", "Trevon Parker", 4);
+        s.turn("Anna", Phase.MINION).run();
+        s.answer("Anna: Lauren bleeds Bob");
+        while (s.labels().stream().noneMatch(l -> l.contains("play Concealed Weapon"))) {
+            Question q = s.pending();
+            Question.Option block = q.options().stream().filter(o -> o.label().equals("Trevon Parker blocks")).findFirst().orElse(null);
+            s.g.answer(block != null ? block.id()
+                    : q.options().stream().filter(Question.Option::pass).findFirst().orElse(q.options().getFirst()).id());
+        }
+        s.run("Anna: play Concealed Weapon", "Anna: .44 Magnum", "Anna: use Shard, London, The");
+        assertEquals(lauren, s.c(magnum).host(), log(s));
+        assertEquals(30, s.pool("Anna"), "its 2 pool reduced to 0: " + log(s));
+    }
+
+    /**
+     * The Shard lets a card be played that could not otherwise be afforded, and then it must be locked as the action is
+     * announced (LSJ 20090705): with 2 pool, Ayelech recruits an ally costing 3 pool and 1 blood.
+     */
+    @Test
+    void shardMakesACardAffordable() {
+        Scenario s = Scenario.table("Anna", "Bob").edge("Anna").pool("Anna", 2);
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        int shard = s.card("Anna", "Shard, London, The", Zone.IN_PLAY);
+        int mage = s.card("Anna", "Test Blood Mage", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.labels().contains("Ayelech recruits Test Blood Mage"), s.labels().toString());
+        s.answer("Anna: Ayelech recruits Test Blood Mage");
+        Question q = s.pending();
+        assertEquals("play.cost", q.kind(), "the reduction as the action is announced: " + q);
+        assertFalse(s.labels().contains("pay"), "it must be used");
+        s.run("Anna: use Shard, London, The");
+        assertTrue(s.c(shard).locked());
+        assertEquals(Zone.READY, s.c(mage).zone(), log(s));
+        assertEquals(1, s.pool("Anna"), log(s));
+        assertEquals(3, s.c(ayelech).counters());
+    }
 }

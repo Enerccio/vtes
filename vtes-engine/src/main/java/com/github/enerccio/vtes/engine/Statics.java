@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
@@ -134,6 +135,18 @@ final class Statics {
             } catch (Unsupported e) {
                 // not applied yet
             }
+        }
+        // equipment its bearer cannot use gives nothing (Hand of Conrad's Potence under Form of the Bat, RTR 20010711)
+        java.util.Set<Integer> noEquipment = new java.util.HashSet<>();
+        for (Effect e : out) {
+            if (e.primitive().equals("cannot_use_equipment")) {
+                noEquipment.add(e.minion());
+            }
+        }
+        if (!noEquipment.isEmpty()) {
+            out.removeIf(e -> e.source() >= 0 && g.card(e.source()).zone == Zone.ON_CARD
+                    && noEquipment.contains(g.card(e.source()).host)
+                    && CardRegistry.is(g.program(e.source()), CardType.EQUIPMENT));
         }
         return out;
     }

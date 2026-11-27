@@ -6,7 +6,8 @@ import java.util.List;
 /**
  * Unlock all your cards, except those that do not unlock as normal, and deal with contested titles (Rulebook pp. 3, 18):
  * a vampire left alone by the others' yielding acquires its title, a ready vampire pays 1 blood or yields, one with no
- * blood or in torpor yields. Then the unlock-phase effects in the order you choose (Rulebook p. 17): gaining 1 pool if you have the Edge, which is optional, and the abilities of your cards that
+ * blood or in torpor yields; a contested card is turned face up when its rivals are gone, else its controller pays 1 pool
+ * or yields it (p. 17). Then the unlock-phase effects in the order you choose (Rulebook p. 17): gaining 1 pool if you have the Edge, which is optional, and the abilities of your cards that
  * are used during your unlock phase (hunting grounds, Vessel).
  */
 final class UnlockPhase extends Task {
@@ -135,6 +136,24 @@ final class UnlockPhase extends Task {
                     Question.Option.of("contest:pay:" + v, g.name(v) + " pays 1 blood to contest the title"),
                     Question.Option.of("contest:yield:" + v, g.name(v) + " yields the title")), false);
         }
+        // contested cards (p. 17): left alone by the others' yielding, the card is unlocked and turned face up; else
+        // 1 pool to go on contesting it, or it is yielded (burned, with the cards and counters on it)
+        for (int card : List.copyOf(g.player(seat).zone(Zone.CONTESTED))) {
+            if (contested.contains(card)) {
+                continue;
+            }
+            contested = append(contested, card);
+            if (g.contestRivals(card).isEmpty()) {
+                g.endContest(card);
+                continue;
+            }
+            List<Question.Option> options = new ArrayList<>();
+            if (g.player(seat).pool() >= 1) {
+                options.add(Question.Option.of("contestcard:pay:" + card, "pay 1 pool to go on contesting " + g.name(card)));
+            }
+            options.add(Question.Option.of("contestcard:yield:" + card, "yield " + g.name(card) + " (burn it)"));
+            return new Question(seat, "unlock.contest_card", g.name(card) + " is contested", options, false);
+        }
         return null;
     }
 
@@ -146,7 +165,17 @@ final class UnlockPhase extends Task {
 
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
-        if (chosen.id().startsWith("contest:")) {
+        if (chosen.id().startsWith("contestcard:")) {
+            String[] parts = chosen.id().split(":");
+            int card = Integer.parseInt(parts[2]);
+            if (parts[1].equals("pay")) {
+                g.log(g.seatName(q.seat()) + " pays 1 pool to contest " + g.name(card));
+                g.burnPool(q.seat(), 1);
+            } else {
+                g.log(g.seatName(q.seat()) + " yields " + g.name(card));
+                g.burn(card);
+            }
+        } else if (chosen.id().startsWith("contest:")) {
             String[] parts = chosen.id().split(":");
             int v = Integer.parseInt(parts[2]);
             if (parts[1].equals("pay")) {

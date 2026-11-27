@@ -12,7 +12,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,7 +46,9 @@ class DeckPlanTest {
         assertEquals(3, a.groups().get("Praxis Seizure").size());
         assertEquals(new DeckPlan.X(true, 2), a.combos().getFirst().steps().get(3).x());
         assertEquals(1, a.params(RuleBot.Params.DEFAULT).maxMinions());
-        assertNull(plans.forDeck("v5-toreador"));
+        DeckPlan t = plans.forDeck("v5-toreador");
+        assertNotNull(t);
+        assertEquals(-1.0, t.cards().get(101989)); // Toreador Grand Ball: never
     }
 
     @Test

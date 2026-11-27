@@ -516,8 +516,8 @@
 - ruling_of: 200434  # Erlik: His "as he enters play" ability can be used before he enters contest (not after) if there is 
   ref: "LSJ 20080526"
   hash: "c572450e"
-  status: todo
-  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+  status: tested
+  scenarios: [ContestTest.erlikBeforeTheContest]
 - ruling_of: 200019  # Agaitas, The Scholar of Antiquities: Additional draws are not subject to his ability (eg. {100980|In
   ref: "LSJ 20011202"
   hash: "0285d448"
@@ -548,8 +548,8 @@
 - ruling_of: 200076  # Anarch Convert: His "as he enters play" ability can be used before he enters contest if there is ano
   ref: "LSJ 20080526"
   hash: "f1ce1603"
-  status: todo
-  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+  status: tested
+  scenarios: [ContestTest.anarchConvertBeforeTheContest]
 - ruling_of: 200076  # Anarch Convert: Can "convert" an already anarch vampire if he is not titled. [PIB 20121031]
   ref: "PIB 20121031"
   hash: "3aacbc8d"
@@ -601,8 +601,8 @@
 - ruling_of: 100588  # Dreams of the Sphinx: You cannot lock the card "in response to" another copy being played (in order 
   ref: "RBK 2-card-types"
   hash: "e0aa7fb6"
-  status: todo
-  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+  status: tested
+  scenarios: [ContestTest.dreamsOfTheSphinxNotInResponse]
 - ruling_of: 100298  # Carlton Van Wyk: He can use his ability to burn a vampire who has committed diablerie the turn he is
   ref: "ANK 20180517"
   hash: "8a6fb219"
@@ -736,8 +736,8 @@
 - ruling_of: 100620  # Elder Library: If there is another copy in play, it enters contest without modifying the hand size. 
   ref: "ANK 20221028"
   hash: "ba8af7cf"
-  status: todo
-  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+  status: tested
+  scenarios: [ContestTest.elderLibraryContest]
 - ruling_of: 100809  # Garibaldi-Meucci Museum: When ending combat, cards that are played at the end of round/combat can st
   ref: "RTR 20001020"
   hash: "e8da2198"
@@ -794,8 +794,9 @@
 - ruling_of: "G00086"  # Illegalism: When played, a multi-Disciplines card counts as requiring the Discipline(s) being used. 
   ref: "LSJ 20011204-3"
   hash: "99209c58"
-  status: todo
-  why: "Illegalism's combine_modes is not run yet: it is played with one Discipline at a time, and no scripted card reads what a card in hand requires"
+  status: tested
+  scenarios: [DeckRulingsTest.illegalismWithTwoDisciplines]
+  note: "in hand it requires any and all of them: no scripted card reads what a card in hand requires"
 - ruling_of: 101501  # Protection Racket: The additional intercept is gained or lost if the acting vampire changes sect dur
   ref: "ANK 20190416"
   hash: "15d0e2f6"
@@ -874,8 +875,8 @@
 - ruling_of: "G00128"  # Concealed Weapon: The equipment or retainer must be announced by name, and in hand, when the card or
   ref: "LSJ 20100130"
   hash: "b7348db3"
-  status: todo
-  why: "Concealed Weapon's weapon is chosen as its effect resolves, not named as the card is played (before it is replaced)"
+  status: tested
+  scenarios: [DeckRulingsTest.concealedWeaponNamedAsPlayed]
 - ruling_of: "G00128"  # Concealed Weapon: Cannot select cards that are "playable as if in hand" (e.g. from {100656|The Erciy
   ref: "LSJ 20050913"
   hash: "4640fc28"
@@ -908,8 +909,8 @@
 - ruling_of: "G00131"  # Concealed Weapon: Cost reductions that are not referring to an action apply . [ANK 20230824] [RTR 20
   ref: "ANK 20230824"
   hash: "a80f0958"
-  status: todo
-  why: "the paying_cost window is not opened for a cost paid inside an effect (the weapon equipped by Concealed Weapon), so The Shard is not offered there"
+  status: tested
+  scenarios: [DeckRulingsTest.shardOnConcealedWeaponsWeapon]
 - ruling_of: 100910  # Hell-for-Leather: [cel] A limited additional strike can be played before or after. [LSJ 20001206] [A
   ref: "LSJ 20001206"
   hash: "92488512"
@@ -1051,8 +1052,8 @@
 - ruling_of: 101711  # Secure Haven: If contested, it will not be burned when the target (vampire) goes to torpor, nor will
   ref: "RTR 19960124"
   hash: "8e599a7b"
-  status: todo
-  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+  status: tested
+  scenarios: [ContestTest.secureHavenContested]
 - ruling_of: 102244  # Shard, London, The: The cost reduction applies to minion cards, they are also played by the Methusel
   ref: "ANK 20221102"
   hash: "338cdd49"
@@ -1067,18 +1068,19 @@
 - ruling_of: "G00130"  # Shard, London, The: Can be locked to reduce the cost at any point before resolution, from when the a
   ref: "ANK 20230620"
   hash: "3d9f1d71"
-  status: todo
-  why: "The Shard is offered only as the cost is paid, not from when the action is announced (so it is never locked for an action cancelled as played, as the ruling says, but can't be used earlier)"
+  status: tested
+  scenarios: [DeckRulingsTest.shardMakesACardAffordable, DeckRulingsTest.theShardOnAMinionCard]
+  note: "used as the action is announced only when the card needs it, after its as-played window (so a cancelled card leaves it unlocked); otherwise as the cost is paid"
 - ruling_of: "G00130"  # Shard, London, The: Can reduce the cost of an action card even if it is not played as an action (e.g
   ref: "ANK 20230824"
   hash: "2b155578"
-  status: todo
-  why: "the paying_cost window is not opened for a cost paid inside an effect (the weapon equipped by Concealed Weapon), so The Shard is not offered there"
+  status: tested
+  scenarios: [DeckRulingsTest.shardOnConcealedWeaponsWeapon]
 - ruling_of: "G00130"  # Shard, London, The: Allows to play a card that could otherwise not be afforded, in which case, it mu
   ref: "LSJ 20090705"
   hash: "1c6f456b"
-  status: todo
-  why: "a card is offered only if its cost is payable without The Shard: a card affordable only with it is not offered"
+  status: tested
+  scenarios: [DeckRulingsTest.shardMakesACardAffordable]
 - ruling_of: 102126  # Visit from the Capuchin: Cannot be played if you have another one, even if it has only one counter l
   ref: "PIB 20121031"
   hash: "af44528f"
@@ -1215,7 +1217,7 @@
   ref: ANK 20180524
   hash: "936135df"
   status: todo
-  why: "merging advanced vampires is not built"
+  why: "merging advanced vampires is not built; no scripted deck holds both versions of a vampire (only Xaviar (ADV))"
 - ruling_of: 200634  # Ingrid Rossler: When she is influenced out, her bonus transfers do not apply for the ongoing influence phase. [RTR 20180303]
   ref: RTR 20180303
   hash: "20e985ea"
@@ -1224,18 +1226,20 @@
 - ruling_of: 100435  # Coven, The: Can be locked during damage resolution, but not while healing damage or preventing destruction (you cannot take 2, lock The Coven, then take the rest). [PIB 20121031]
   ref: PIB 20121031
   hash: "9d1caf47"
-  status: todo
-  why: "The Coven's lock during damage resolution needs an any-time window inside combat"
+  status: tested
+  scenarios: [GangrelRulingsTest.covenDuringDamageResolution]
+  note: "offered in damage prevention, before the mend; the other Methuselahs are not asked there"
 - ruling_of: 100435  # Coven, The: The predator must take control of it when he gets the opportunity to play effects. If the controller declares his turn ends, he does not get the opportunity to use The Coven before it is moved to his predator, even retroactively if the mandatory effect was forgotten. [LSJ 20100723] [PIB 20111002]
   ref: LSJ 20100723
   hash: "913be8e5"
-  status: todo
-  why: "The Coven moving to the predator needs the predator's impulse at every stage of the turn"
+  status: tested
+  scenarios: [GangrelRulingsTest.covenGoesToThePredator]
+  note: "moved as the discard phase starts, the predator's first chance (ENGINE-CONV-023)"
 - ruling_of: G00082  # Coven, The: You still gain the trifle master phase action, even if this card contests when played. [RBK contested-cards]
   ref: RBK contested-cards
   hash: "284047f9"
-  status: todo
-  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+  status: tested
+  scenarios: [ContestTest.contestedTrifleStillGivesTheAction]
 - ruling_of: 100646  # Ennoia's Theater: Only requires one clan or the other (Gangrel or Gangrel antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "680195d7"
@@ -1276,8 +1280,8 @@
 - ruling_of: 100908  # Heidelberg Castle, Germany: Cannot be used after a diablerie or an {100004|Abactor} resolution and before the Blood Hunt: the Blood Hunt is part of the action although it is independent from it. [LSJ 20090722-2] [LSJ 20030618]
   ref: LSJ 20090722-2
   hash: "4fc2399c"
-  status: todo
-  why: "a scenario of a diablerie's blood hunt with Heidelberg in play (it is inside the action, where no phase-level ability is offered)"
+  status: tested
+  scenarios: [GangrelRulingsTest.heidelbergNotDuringTheBloodHunt]
 - ruling_of: 100908  # Heidelberg Castle, Germany: Can be used to move more blood than the target can hold: the excess goes to the blood bank. [ANK 20170804]
   ref: ANK 20170804
   hash: "6e67e9f2"
@@ -1303,7 +1307,7 @@
   ref: LSJ 20030519-2
   hash: "3afe09f8"
   status: todo
-  why: "merging advanced vampires is not built"
+  why: "merging advanced vampires is not built; no scripted deck holds both versions of a vampire (only Xaviar (ADV))"
 - ruling_of: 101103  # Life Boon: If a player is saved more than once by Life Boon, the various Boons reserve a series of victory points, rather than competing with each other for a single victory point. [RTR 19951017]
   ref: RTR 19951017
   hash: "f201ab28"
@@ -1333,7 +1337,7 @@
   ref: LSJ 20031106
   hash: "3dedb334"
   status: todo
-  why: "temporary control (stealing a minion) is not built"
+  why: "temporary control (stealing a minion) is not built; no scripted card steals one"
 - ruling_of: 100064  # Ancient Influence: Applies a pool gain then a pool loss. {101406|Poison Pill} register a 5 pool loss in all cases, a Methuselah cannot withdraw even if the total was positive. [ANK 20180813]
   ref: ANK 20180813
   hash: "89af372e"
@@ -1343,8 +1347,8 @@
 - ruling_of: G00030  # Ancient Influence: Burning the card for a vote is not considered playing it. [ANK 20210309-2]
   ref: ANK 20210309-2
   hash: "17416c9c"
-  status: todo
-  why: "a scenario discarding Ancient Influence for a vote, then playing another copy"
+  status: tested
+  scenarios: [GangrelRulingsTest.ancientInfluenceDiscardedForAVote]
 - ruling_of: 100131  # Banishment: Is not directed (eg. {101711|Secure Haven} offers no protection). [ANK 20221019-3]
   ref: ANK 20221019-3
   hash: "480b2fe1"
@@ -1382,13 +1386,14 @@
 - ruling_of: 100071  # Ankara Citadel, Turkey, The: Concerning the cost of the cards, multiplications and divisions are applied first, followed by additions and subtractions. [RTR 20070707]
   ref: RTR 20070707
   hash: "617b8512"
-  status: todo
-  why: "a scenario of The Ankara Citadel with a blood cost change (Una)"
+  status: tested
+  scenarios: [GangrelRulingsTest.ankaraHalvesFirst]
+  note: "Una's reduction on a test Fortitude combat card costing 3 blood (no scripted one has a blood cost)"
 - ruling_of: G00047  # Ankara Citadel, Turkey, The: May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]
   ref: RTR 19960112
   hash: "89e71923"
   status: todo
-  why: "temporary control (a change of controller) is not built"
+  why: "temporary control (a change of controller) is not built; no scripted card changes a minion's controller"
 - ruling_of: G00047  # Ankara Citadel, Turkey, The: An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ 20090324]"
   ref: LSJ 20090324
   hash: "1043620b"
@@ -1403,13 +1408,13 @@
 - ruling_of: G00013  # Femur of Toomler: Once in play, can be equipped from the minion it's on (rulebook action) by another minion that does not meet the requirements. [ANK 20180719-3]
   ref: ANK 20180719-3
   hash: "23a70179"
-  status: todo
-  why: "equipping from another minion (the rulebook's equip action from a minion) is not built"
+  status: tested
+  scenarios: [GangrelRulingsTest.femurFromAnotherMinion]
 - ruling_of: 100882  # Hand of Conrad: The minion cannot use the discipline provided if some effect prevents him to use the equipment (eg. {100585|Drawing Out the Beast}). [RTR 20010711]
   ref: RTR 20010711
   hash: "945dfc17"
-  status: todo
-  why: "Hand of Conrad's Discipline while the bearer cannot use equipment (Form of the Bat's restriction) is not checked"
+  status: tested
+  scenarios: [GangrelRulingsTest.handOfConradUnderFormOfTheBat]
 - ruling_of: G00139  # Hand of Conrad: The action provided by the equipment to the attached minion fizzles (resolves successfully for no effect) if the equipment is not attached to the acting minion when the action resolves unblocked. [RTR 19960221]
   ref: RTR 19960221
   hash: "c8df98b7"
@@ -1418,13 +1423,13 @@
 - ruling_of: 101681  # Sargon Fragment, The: When using the provided action, the card to retrieve must be named when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "0ca32b2d"
-  status: todo
-  why: "a scenario naming the card as The Sargon Fragment's action is announced"
+  status: tested
+  scenarios: [GangrelRulingsTest.sargonFragmentNamesTheCard]
 - ruling_of: 101681  # Sargon Fragment, The: Upon resolution, any copy of the named card in the ash heap can be fetched. [LSJ 20050228]
   ref: LSJ 20050228
   hash: "8f9b540f"
-  status: todo
-  why: "a scenario with two copies of the named card in the ash heap"
+  status: tested
+  scenarios: [GangrelRulingsTest.sargonFragmentNamesTheCard]
 - ruling_of: 101781  # Signet of King Saul, The: {102076|Unleash Hell's Fury} cannot block the bearer. [ANK 20190501]
   ref: ANK 20190501
   hash: "ae6344b8"
@@ -1434,8 +1439,8 @@
 - ruling_of: 101931  # Talbot's Chainsaw: Using the Chainsaw action to enter combat or preventing damage with it does not force the minion to strike with it. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "065b3044"
-  status: todo
-  why: "a scenario of the Chainsaw's enter-combat action with a hand strike"
+  status: tested
+  scenarios: [GangrelRulingsTest.chainsawActionThenAHandStrike]
 - ruling_of: 101931  # Talbot's Chainsaw: The damage inflicted during the unlock phase is weapon damage, it is neither inflicted by the wearer nor environmental. {200984|Mictlantecuhtli} can be chosen and would take no damage. [LSJ 20090304-1] [LSJ 20100514]
   ref: LSJ 20090304-1
   hash: "52678c88"
@@ -1467,8 +1472,8 @@
 - ruling_of: 100146  # Beast Meld: [ani][pro] The damage prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "436b5fa4"
-  status: todo
-  why: "a scenario with a vampire with [ani][pro] and [PRO] (Form of Mist) blocked twice"
+  status: tested
+  scenarios: [GangrelRulingsTest.beastMeldOnASecondBlock]
 - ruling_of: 100146  # Beast Meld: [ANI][PRO] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "cc167b62"
@@ -1477,8 +1482,8 @@
 - ruling_of: 100146  # Beast Meld: [ANI][PRO] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "06362f44"
-  status: todo
-  why: "a scenario of an action card replaced before Beast Meld is played as the action is announced"
+  status: tested
+  scenarios: [GangrelRulingsTest.beastMeldAfterTheReplacement]
 - ruling_of: 100765  # Foreshadowing Destruction: [DOM] Can be played against a target with 10 or more pool and does not count against the limit in this case: it will only have a lingering effect (+3 bleed if the target happens to have 9 or less). [PIB 20110817] [RTR 20191031]
   ref: PIB 20110817
   hash: "1c3a06ae"
@@ -1487,8 +1492,9 @@
 - ruling_of: 100765  # Foreshadowing Destruction: [DOM] If the bleed bonus is lost during the action (eg. {100518|Deflection} to another target), it does not count against the limit anymore and an additional bleed modifier can be used. [RTR 20191031] [ANK 20211019-2]
   ref: RTR 20191031
   hash: "2b9e048d"
-  status: todo
-  why: "a scenario bouncing Foreshadowing Destruction's bleed with Deflection, then a second limited bleed modifier"
+  status: tested
+  scenarios: [GangrelRulingsTest.foreshadowingBouncedOffTheLimit]
+  note: "Conditioning [dom] is the second limited modifier: a minion plays each card once in an action"
 - ruling_of: 100994  # Instantaneous Transformation: [CEL][PRO] Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]
   ref: LSJ 20070411
   hash: "bd7798e3"
@@ -1504,8 +1510,9 @@
 - ruling_of: 100651  # Entombment: Only effective at close range. [RBK resolve-strike] [LSJ 20000110]
   ref: RBK resolve-strike
   hash: "9dfe0c57"
-  status: todo
-  why: "a scenario of Entombment at long range"
+  status: tested
+  scenarios: [GangrelRulingsTest.entombmentAtLongRange]
+  note: "a test vampire with superior Obtenebration: no scripted vampire has it; at long range the strike is not offered"
 - ruling_of: 100651  # Entombment: [OBT] The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "c41bf018"
@@ -1538,8 +1545,8 @@
 - ruling_of: G00099  # Form of Mist: For actions resulting from an action card, "continue as if unblocked" moves the action card from the ash heap (where it went when the action was blocked) to limbo (where it should be if the action is not blocked). If the action card is not in the ash heap, then the action cannot be continued. [LSJ 20070808-1]
   ref: LSJ 20070808-1
   hash: "8594b82e"
-  status: todo
-  why: "the action card is not moved back from the ash heap when the action continues, nor checked there"
+  status: tested
+  scenarios: [GangrelRulingsTest.formOfMistTakesTheActionCardBack]
 - ruling_of: 201574  # Kuyén: Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "7601b13a"
@@ -1583,12 +1590,12 @@
   ref: ANK 20180307-1
   hash: "b6c5d1e5"
   status: todo
-  why: "the prisci sub-referendum is not built"
+  why: "the prisci sub-referendum is not built; no scripted vampire is a priscus"
 - ruling_of: G00042  # Fee Stake: Perth: If the title is contested, the card is turned face down out of play and the provided action cannot be used. [LSJ 20070808-2]
   ref: LSJ 20070808-2
   hash: "e336f555"
-  status: todo
-  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are: a contested title card going face down"
+  status: tested
+  scenarios: [ContestTest.contestedTitleCardGivesNoAction]
 - ruling_of: G00036  # Rewilding: An action directed at a card controlled by another Methuselah is directed at that Methuselah. [RBK who-may-attempt-to-block] [LSJ 20090324]
   ref: RBK who-may-attempt-to-block
   hash: "3d11c320"
@@ -1603,10 +1610,10 @@
 - ruling_of: 102223  # Form of the Bat: The maneuver, and equipment restriction, apply again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "d8d4ab60"
-  status: todo
-  why: "a scenario of Form of the Bat blocked twice after Form of Mist (on blocked fires again, as Spirit's Touch's does)"
+  status: tested
+  scenarios: [GangrelRulingsTest.formOfTheBatOnASecondBlock]
 - ruling_of: G00112  # Claws of the Dead: The ability to make the damage from the vampire's strikes aggravated that round must be used before strike resolution and damage prevention in order to affect the current strike. Can be played after both strikes have been chosen. [RTR 19960112]
   ref: RTR 19960112
   hash: "8eb702d8"
-  status: todo
-  why: "Claws of the Dead is offered before range only (an effect-only combat card); after both strikes are chosen is not built"
+  status: tested
+  scenarios: [GangrelRulingsTest.clawsAfterTheStrikesAreChosen]

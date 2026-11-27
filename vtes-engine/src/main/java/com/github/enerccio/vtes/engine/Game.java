@@ -149,7 +149,7 @@ public final class Game {
     ArrayList<Integer> entered = new ArrayList<>();
 
     void raise(String timing, int whose, int subject, Map<String, Object> bound) {
-        if (timing.equals("enters_play") && subject >= 0 && hasEntersAbility(subject)) {
+        if (timing.equals("enters_play") && subject >= 0 && (hasEntersAbility(subject) || contestable(subject))) {
             entered.add(subject);
         }
         for (Delayed d : List.copyOf(delayed)) {
@@ -159,6 +159,111 @@ public final class Game {
             }
         }
         queued.addAll(Triggers.matching(this, timing, whose, subject, bound));
+    }
+
+    /**
+     * A unique card that contests by its name as it enters play (Rulebook p. 17). A title card is not: its title is
+     * contested instead, with blood (p. 18; the glossary, "Title").
+     */
+    boolean contestable(int iid) {
+        return registry.find(card(iid).cardId).isPresent() && unique(iid) && !program(iid).tags().contains("title");
+    }
+
+    /** In play: in a controlled region or among the master cards in play, or on such a card (not on a contested one). */
+    boolean inPlayNow(int iid) {
+        CardInstance c = card(iid);
+        return c.zone == Zone.ON_CARD ? inPlayNow(c.host) : inPlay(c.zone);
+    }
+
+    /** The other copies of a unique card, by name, in play or contested: what it contests as it enters play. */
+    List<Integer> contestRivals(int iid) {
+        List<Integer> out = new ArrayList<>();
+        String n = name(iid);
+        for (CardInstance o : cards) {
+            if (o.iid != iid && (o.zone == Zone.CONTESTED || inPlayNow(o.iid)) && contestable(o.iid) && name(o.iid).equals(n)) {
+                out.add(o.iid);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The contest check, after the card's "as it enters play" window (docs/design.md, the entering-play pipeline): a
+     * unique card brought into play while another copy is in play or contested is contested, every copy in play turned
+     * face down and out of play (Rulebook p. 17). A copy its controller already has is burned instead: you cannot
+     * contest your own card (p. 17). Nobody gets the impulse in between (RBK 2-card-types: Dreams of the Sphinx).
+     */
+    void checkContest(int iid) {
+        if (!inPlayNow(iid) || !contestable(iid)) {
+            return;
+        }
+        List<Integer> rivals = contestRivals(iid);
+        if (rivals.isEmpty()) {
+            return;
+        }
+        int seat = controller(iid);
+        if (rivals.stream().anyMatch(r -> controller(r) == seat)) {
+            log(name(iid) + " would contest " + seatName(seat) + "'s own copy and is burned");
+            burn(iid);
+            return;
+        }
+        for (int r : rivals) {
+            if (card(r).zone != Zone.CONTESTED) {
+                toContest(r);
+            }
+        }
+        toContest(iid);
+        log(name(iid) + " is contested: every copy is turned face down, out of play");
+    }
+
+    /** Turns a card face down, out of play, with what is on it (no leaving-play events: it waits, ENGINE-CONV-007). */
+    private void toContest(int iid) {
+        CardInstance c = card(iid);
+        int seat = controller(iid);
+        c.contestFrom = c.zone;
+        c.contestHost = c.zone == Zone.ON_CARD ? c.host : -1;
+        detach(c);
+        c.zone = Zone.CONTESTED;
+        c.zoneSeat = seat;
+        players.get(seat).zone(Zone.CONTESTED).add(iid);
+        handsDirty = true;
+    }
+
+    /**
+     * The others yielded: the card is unlocked and turned face up (Rulebook p. 17), where it was. A card that was on a
+     * minion goes back on it, or is burned if that minion is no longer in play under its controller (ENGINE-CONV-028).
+     */
+    void endContest(int iid) {
+        CardInstance c = card(iid);
+        int seat = c.zoneSeat;
+        Zone to = c.contestFrom == null ? Zone.IN_PLAY : c.contestFrom;
+        int host = c.contestHost;
+        c.contestFrom = null;
+        c.contestHost = -1;
+        c.locked = false;
+        if (to == Zone.ON_CARD) {
+            if (host < 0 || !inPlayNow(host) || controller(host) != seat || !isMinion(rootOf(host))) {
+                log(name(iid) + " wins its contest, but its minion is gone: it is burned");
+                burn(iid);
+                return;
+            }
+            detach(c);
+            c.zone = Zone.ON_CARD;
+            c.host = host;
+            card(host).attached.add(iid);
+        } else {
+            detach(c);
+            c.zone = to;
+            c.zoneSeat = seat;
+            players.get(seat).zone(to).add(iid);
+        }
+        handsDirty = true;
+        log(name(iid) + " wins its contest and is turned face up");
+    }
+
+    private int rootOf(int iid) {
+        CardInstance c = card(iid);
+        return c.zone == Zone.ON_CARD ? rootOf(c.host) : iid;
     }
 
     private boolean hasEntersAbility(int iid) {
@@ -461,13 +566,6 @@ public final class Game {
             push(new OustWindow(List.copyOf(oustPending)));
             return true;
         }
-        if (!entered.isEmpty()) {
-            int iid = entered.removeFirst();
-            if (inPlay(card(iid).zone)) {
-                push(new EntersPlay(iid));
-            }
-            return true;
-        }
         // Blood Weakens: "until the end of that action or until a Methuselah's hand is empty"
         if (delayed.stream().anyMatch(d -> d.timing().equals("end_of_action"))
                 && players.stream().anyMatch(p -> !p.ousted && p.zone(Zone.HAND).isEmpty())) {
@@ -487,6 +585,15 @@ public final class Game {
                 if (!players.get(d.seat()).ousted) {
                     push(new ReplaceTask(d.seat(), -1, d.minion(), false));
                 }
+            }
+            return true;
+        }
+        // then the "as it enters play" window and the contest check, after the "when it enters play" triggers
+        // (docs/design.md, the entering-play pipeline: Erlik distributes his blood before he is contested, LSJ 20080526)
+        if (!entered.isEmpty()) {
+            int iid = entered.removeFirst();
+            if (inPlay(card(iid).zone)) {
+                push(new EntersPlay(iid));
             }
             return true;
         }
@@ -739,6 +846,11 @@ public final class Game {
     boolean controlsCopy(int seat, int iid) {
         for (int other : Abilities.inPlay(this)) {
             if (other != iid && controller(other) == seat && name(other).equals(name(iid))) {
+                return true;
+            }
+        }
+        for (int other : players.get(seat).zone(Zone.CONTESTED)) { // a contested copy is still yours (p. 17)
+            if (other != iid && name(other).equals(name(iid))) {
                 return true;
             }
         }
@@ -998,6 +1110,43 @@ public final class Game {
         for (int r : rivals) {
             card(r).titleWaits = key;
         }
+    }
+
+    /**
+     * The cost reduction the Methuselah could use on the card now, in its paying_cost window (The Shard: 2 if it is
+     * unlocked and they have the Edge): what lets them play a card they could not otherwise afford (LSJ 20090705).
+     */
+    int reductionFor(int seat, int card) {
+        int was = paying;
+        int wasReduction = costReduction;
+        paying = card;
+        costReduction = 0;
+        try {
+            int r = 0;
+            for (Abilities.Use u : Abilities.legal(this, seat, Abilities.Window.PAYING)) {
+                r += Abilities.reductionOf(this, u);
+            }
+            return r;
+        } finally {
+            paying = was;
+            costReduction = wasReduction;
+        }
+    }
+
+    /** A cost of blood (paid by the minion, -1 for none) and pool the Methuselah can pay, with a reduction if need be. */
+    boolean canPay(int seat, int card, int minion, int blood, int pool) {
+        int shortBlood = Math.max(0, blood - (minion >= 0 ? card(minion).counters : 0));
+        int shortPool = Math.max(0, pool - player(seat).pool);
+        if (shortBlood + shortPool == 0) {
+            return true;
+        }
+        // a reduction comes off one kind (The Shard: "2 pool or blood")
+        return (shortBlood == 0 || shortPool == 0) && reductionFor(seat, card) >= shortBlood + shortPool;
+    }
+
+    /** The vampire the title card is on holds the title the card gives: not contested, not replaced. */
+    boolean holdsTitleFrom(int card) {
+        return holdsTitleFrom(Statics.all(this), card(card).host, card);
     }
 
     /** The vampire holds the title the card gives it: claimed, not replaced by a later one, not contested. */
@@ -1366,7 +1515,7 @@ public final class Game {
         for (int s : out) {
             PlayerState p = players.get(s);
             p.ousted = true;
-            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.CONTESTED)) {
                 for (int iid : List.copyOf(p.zone(z))) {
                     removeFromGame(iid);
                 }

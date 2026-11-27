@@ -421,18 +421,9 @@ final class Prims {
                 Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(0), env);
                 g.rng.shuffle(g.player(z.seat()).zone(z.zone()));
             }
-            case "equip" -> {
-                // the equipment's own cost applies as normal (catalog: equip)
-                int minion = cardArg(g, a.get(0), env);
-                int equipment = cardArg(g, a.get(1), env);
-                var program = g.program(equipment);
-                g.card(minion).counters -= Math.min(g.card(minion).counters, CardPlays.bloodCost(program));
-                g.putOn(equipment, minion);
-                int pool = CardPlays.poolCost(program);
-                if (pool > 0) {
-                    g.burnPool(g.controller(minion), pool);
-                }
-            }
+            // the equipment's own cost applies as normal (catalog: equip), with its paying_cost window: cost reductions
+            // that don't refer to an action apply (The Shard on Concealed Weapon's weapon: G00130, G00131, ANK 20230824)
+            case "equip" -> g.push(new EquipTask(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env)));
             case "move_blood_to_card" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
                 int amount = Math.min(from.counters, intArg(g, a.get(2), env));

@@ -42,7 +42,7 @@ import java.util.Set;
  */
 final class CombatTask extends Task {
 
-    private enum State { BEFORE_RANGE, RANGE, CHOOSE, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN, PREVENT, MEND, ADDITIONAL,
+    private enum State { BEFORE_RANGE, RANGE, CHOOSE, AFTER_STRIKES, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN, PREVENT, MEND, ADDITIONAL,
         PRESS, END, AFTER_END }
 
     private final int first;
@@ -148,6 +148,18 @@ final class CombatTask extends Task {
                     g.log(g.name(minion(turn)) + " has no strike");
                     turn++;
                 }
+                beginAlternating(State.AFTER_STRIKES);
+                return AGAIN;
+            }
+            case AFTER_STRIKES -> {
+                // after both strikes are chosen, before they resolve: the combat cards that name no step still may
+                // be played (Claws of the Dead [pro], RTR 19960112), the acting minion first
+                c.step = "after_strikes";
+                Step s = alternate(g, c, "combat.after_strikes");
+                if (s != null) {
+                    return s;
+                }
+                c.step = "strike";
                 state = State.COMBAT_ENDS;
                 return AGAIN;
             }
@@ -448,6 +460,7 @@ final class CombatTask extends Task {
             // a combat card that is no maneuver, press, strike or prevention and names no step (Claws of the Dead [pro]:
             // "damage from this vampire's hand strikes is aggravated this round"): before range, the round's first step
             case "before_range" -> step.equals(when) || when == null && untimed(play.effect());
+            case "after_strikes" -> when == null && untimed(play.effect());
             default -> step.equals(when);
         };
         return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))
@@ -809,7 +822,7 @@ final class CombatTask extends Task {
         CombatState c = g.combat;
         String id = chosen.id();
         switch (state) {
-            case BEFORE_RANGE, RANGE, PRESS, ADDITIONAL -> {
+            case BEFORE_RANGE, RANGE, AFTER_STRIKES, PRESS, ADDITIONAL -> {
                 if (chosen.pass()) {
                     passes++;
                 } else {

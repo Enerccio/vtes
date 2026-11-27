@@ -1,0 +1,10 @@
+# The plan for the V5 Toreador precon (docs/design.md, Bots → Deck plans). Every name is checked against the deck list.
+deck: v5-toreador
+notes: >
+  A political deck: Kine Resources Contested, Parity Shift and Consanguineous Boon, with vote modifiers. The rule bot
+  played Toreador Grand Ball, which locks one of its two Toreador for good; never playing it is the whole gain
+  (14.1% to 23.7% at 5 seats, 1000 games, 2026-11-27). Keeping 4 minions instead of 3 helped without that fix and
+  cost 2 points with it; Toreador Justicar played early changed nothing.
+
+cards:
+  Toreador Grand Ball: -1     # locks a Toreador that does not unlock as normal

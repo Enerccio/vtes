@@ -1,0 +1,9 @@
+# The plan for Nephando events V5 (docs/design.md, Bots → Deck plans).
+deck: Nephando events V5
+notes: >
+  A Gehenna events and Nephandus deck that needs few vampires: two minions instead of three took it from 31.4% to
+  35.6% (5 seats, 1000 games, 2026-11-27); four lost (28.0% at 500 games). Never playing Liquidation lost 5 points.
+
+priorities:
+  influence:
+    maxMinions: 2

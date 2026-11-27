@@ -203,6 +203,8 @@ public final class RuleBot implements Agent {
             case "influence" -> influence(v, o);
             case "unlock" -> o.pass() ? 0 : o.id().startsWith("trigger:") ? 30 : 40; // its own effects first
             case "unlock.contest" -> o.id().startsWith("contest:pay") ? 10 : 0; // keep a title while blood lasts
+            // a contested card: 1 pool each turn while the pool is well clear of the reserve's half
+            case "unlock.contest_card" -> o.id().startsWith("contestcard:pay") == v.pool(v.seat()) > params.reserve() / 2 + 1 ? 10 : 0;
             case "discard" -> discard(v, o);
             case "action.block" -> block(v, o);
             case "action.after" -> o.pass() ? 0 : o.id().startsWith("after:") ? 5 : 20; // cards before the damage
@@ -338,6 +340,9 @@ public final class RuleBot implements Agent {
             }
             case "useact" -> {
                 return controller(v, num(p[1])) == v.seat() ? -1 : 45; // burn an opponent's card
+            }
+            case "equipfrom" -> {
+                return -1; // moving equipment between its own minions: no rule of thumb says when it helps
             }
             default -> {
                 return 0;

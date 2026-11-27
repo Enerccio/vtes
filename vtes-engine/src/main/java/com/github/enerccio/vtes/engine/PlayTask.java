@@ -108,7 +108,7 @@ final class PlayTask extends Task {
                 int blood = play.minion() >= 0 ? CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) : 0;
                 g.reducedPool = 0;
                 g.reducedBlood = 0;
-                g.push(new CostWindow(seat, play.card(), blood, CardPlays.poolCost(g, program, seat, env)));
+                g.push(new CostWindow(seat, play.card(), blood, CardPlays.poolCost(g, program, seat, env), play.minion()));
                 return AGAIN;
             }
             case COST -> {

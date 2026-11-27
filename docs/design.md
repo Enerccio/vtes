@@ -315,8 +315,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Continuing as if unblocked** (Form of Mist [PRO]): after the block's combat the action goes back to state A,
     unblocked, with +1 stealth even if not needed. The Methuselahs who declined to block still may not (ANK 20190116),
     the modifiers and reactions played stay in effect (RTR 19941109), and a card's "on blocked" trigger fires again on a
-    second block, so Spirit's Touch's maneuver and Precognition's prevention come again (LSJ 20010814-2). Not yet: moving
-    the burned action card back from the ash heap (LSJ 20070808-1), and a combat that continues or is queued (Psyche!).
+    second block, so Spirit's Touch's maneuver and Precognition's prevention come again (LSJ 20010814-2). The burned action
+    card comes back from the ash heap to be set aside again, and if it is no longer there the action can't continue
+    (LSJ 20070808-1). Not yet: a combat that continues or is queued (Psyche!).
   - **Political abilities of cards in play** ("vampires can call a referendum to burn this card": Anarch Revolt, Fee
     Stake: Perth): a political action of the vampire, the referendum called by no card (`ReferendumTask.ofAbility`), so
     its caller may discard a political action card for a vote. After the tally, `referendum_resolved` (Hartmut Stover).
@@ -333,9 +334,43 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     with its cards (Banishment; its cards paused there, PIB 20140122), "pick one or more Methuselahs" in an effect.
   - The runnable check now reads an ability's or card's `when ... if` and `requires` expressions too: Heidelberg's
     `in_action()` had passed it unimplemented, so the ability was silently never offered.
+- **Found by the Milestone 5 rulings and the last open ones** (`ContestTest`, `GangrelRulingsTest`, `DeckRulingsTest`):
+  - **Contests of unique cards** (Rulebook p. 17): a unique card entering play (a master card put in play, a vampire
+    moved to the ready region, equipment) while another copy is in play turns both face down and out of play
+    (`Zone.CONTESTED`), with no impulse in between (Dreams of the Sphinx can't be locked "in response", RBK
+    2-card-types); the check comes after the "as enters play" window, so Anarch Convert can remove himself and Erlik
+    hands out his blood first (LSJ 20080526). Your own second copy is not offered (master cards, equipment), and one
+    brought in another way is burned. In each unlock phase, after the title contests, its controller pays 1 pool or
+    yields (burned); a card left alone turns face up in its controller's next unlock phase (ENGINE-CONV-028 for one that
+    was on a minion). A contested card gives nothing (Elder Library's hand size, ANK 20221028), but a trifle played into
+    a contest still gives its master phase action (RBK contested-cards). A title card whose title is contested gives no
+    action (Fee Stake: Perth, LSJ 20070808-2). Titles keep their own contest, with blood (p. 18).
+  - **A step after the strikes are chosen** (`combat.after_strikes`, before resolution): cards with no timing of their
+    own in combat (Claws of the Dead) are played there, alternating from the acting minion.
+  - **Illegalism's several Disciplines** (`combine_modes`): the registry adds a mode for each set of two or more of its
+    modes, their costs, effects and requirements combined.
+  - **Equipping inside an effect** (`equip`, Concealed Weapon) is not an action (G00131): `EquipTask` pays the
+    equipment's own cost through the paying_cost window. Concealed Weapon's weapon is a target named as it is played
+    (G00128, LSJ 20100130).
+  - **The Shard before the cost is paid**: legality counts the reductions available (`Game.canPay`), so an otherwise
+    unaffordable card or action is offered; an action card whose cost can't be paid without them asks for the
+    reduction as it is announced, and the reduced cost is paid on success.
+  - **Equipping from another minion you control** (Rulebook p. 21): a basic action, `equipfrom`, with no cost and
+    +1 stealth; the card's requirements aren't checked, since it isn't played (Femur of Toomler, ANK 20180719-3); one
+    card per action (the rulebook allows several named at once); blocked, it stays where it is. The rule bot never
+    takes it.
+  - **Equipment its bearer cannot use gives nothing** (Form of the Bat): its statics are dropped, so Hand of Conrad's
+    Potence goes too (RTR 20010711).
+  - **Abilities with no timing during damage resolution**: offered to the damaged minion's controller with the
+    prevention, before the mend (The Coven, PIB 20121031). The other Methuselahs aren't asked there yet.
+  - Smaller fixes: an ability action with its own `at` (Talbot's Chainsaw) was never offered (the directed target was
+    read from its controller); a zone target whose card left before resolution is the next one of that name (The
+    Sargon Fragment, LSJ 20010627).
+  - Left to do, each waiting for a card that can bring it about: merging advanced vampires (no deck holds both
+    versions), temporary control (no card steals a minion), the prisci sub-referendum (no priscus).
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
-  diablerie's Discipline and trophies, retainers, the end of combat's stages (below), wakes in the as-played window,
-  contests of unique cards (going face down, the pool cost; titles are done), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
+  diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
+  the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
 
 ## Technology and modules (Design)
@@ -563,6 +598,12 @@ card that costs both blood and pool. The engine reads "blood or pool" as whichev
 comes off each: a wraith costing 3 pool and 1 blood costs Erebus 2 pool and no blood. A cost never goes below 0. A card
 that names one (Grimgroth: "2 fewer pool", `kind_cost(..., of: "pool")`) reduces only that one, so a mage's blood cost
 stays. No ruling found.
+
+### ENGINE-CONV-028: a contested card that was on a minion (Convention)
+A contested card is out of play (Rulebook p. 17), and the rulebook doesn't say where a card that was on a minion (equipment,
+Secure Haven) goes when it wins its contest. The engine puts it back on that minion if it is still in play and still
+controlled by the card's controller, in torpor too (a Secure Haven is not burned when its vampire goes to torpor while
+contested, RTR 19960124); otherwise it is burned, as a card whose bearer leaves play is. No ruling covers the second case.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -846,7 +887,24 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
     that sounded right, scored 6.5%.
 - Equal for these two decks is 18.3% and 16.3% (the share of games anyone won, over the seats). With its plan, Arika Turbo
   plays about evenly with the others at the table, and the Agaitas deck above them.
-- Not yet: plans for the other decks; plans for the search bot measured (its rollouts read them); conditions on
+- **Plans for the other six decks** (2026-11-27), each part measured against the same bot without it (5 seats, 12
+  rounds, 1000 games; a gain under 2 points rechecked on other seeds). First a sweep of single numbers at 500 games
+  per deck: almost all were flat or worse. The big gains came from cards the rule bot plays against itself:
+
+  | Deck | Without plan | With plan | What the plan says |
+  |---|---|---|---|
+  | v5-toreador | 14.1% | 23.7% | never Toreador Grand Ball (it locks a Toreador for good) |
+  | 25th Anniversary (Stanislava) | 23.8% | 27.9% | political actions at 80; never Khobar Towers |
+  | Nephando events V5 | 31.4% | 35.6% | two minions |
+  | Gangrel Anarch Toolbox | 47.0% | 52.7% | four minions; Smiling Jack and Constant Revolution first |
+  | Only Barons | 33.5% / 31.0% | 35.2% / 35.4% | never Antediluvian Awakening (it costs its player pool too) |
+  | v5-tremere | 17.8% / 16.4% | 18.5% / 17.8% | four minions |
+
+  What didn't help is in each plan's notes (Smiling Jack and Liquidation help the bot that plays them; Toreador's
+  four minions helped only before the Grand Ball fix). The baselines are on the kernel of this date: the contests and
+  the other fixes of "Found by the Milestone 5 rulings" moved them (Stanislava 15% to 24%), so earlier figures don't
+  compare.
+- Not yet: plans for the search bot measured (its rollouts read them); conditions on
   other Methuselahs' minions or on the current action's card; master-phase steps (a combo step needs a minion).
 
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
@@ -1767,15 +1825,14 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Milestones 2 and 3 annotated (2026-11-26):** their 130 rulings (`DeckRulingsTest` for the ones no other scenario
   covered), so `RulingCoverageTest` now covers all four milestones: 226 rulings, 138 tested, 77 not testable with the
   cards scripted, 11 to do. The fixes they found are under Engine kernel ("Found by the Milestone 2 and 3 rulings").
-  Left to do: contests of unique cards (Erlik, Anarch Convert, Dreams of the Sphinx, Elder Library, Secure Haven),
-  Illegalism's several Disciplines (`combine_modes`), Concealed Weapon's weapon named as it is played, and The Shard
-  before the cost is paid (from the announcement, for a cost paid inside an effect, and to make an unaffordable card
-  playable).
+  The ones left then (contests, Illegalism's several Disciplines, Concealed Weapon, The Shard before the cost is paid)
+  are done since (Engine kernel, "Found by the Milestone 5 rulings and the last open ones").
 - **Milestone 5: "25th Anniversary (Stanislava)" (the 2019 precon) and "Gangrel Anarch Toolbox"** (2026-11-27): 71 new
   cards, scripted against their text and all run by the kernel (`RunnableCardsTest`), with the pieces under Engine kernel
   ("For the Milestone 5 decks"). Adds retainers, the first boon in play (Life Boon), Form of Mist's continuation, abilities
   that call a referendum, Heidelberg Castle. Their 75 rulings are annotated, with the 4 earlier annotations that waited
-  for their cards (`RulingCoverageTest`: 301 rulings, 175 tested, 91 not testable with the cards scripted, 35 to do). Camarilla
+  for their cards (`RulingCoverageTest`: 301 rulings, 175 tested, 91 not testable with the cards scripted, 35 to do; since then 206
+  tested and 4 to do, which no scripted card can bring about). Camarilla
   Vitae Slave requires a Lasombra (the CSV and KRCG agree), so the precon's Gangrel can't employ it. Rule bots play both decks to an oust
   (`BotGamesTest.theNewDecksPlay`).
 - **Still uncovered after these:** combat abort (Rötschreck), temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
@@ -1985,6 +2042,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-023: the other Methuselahs' phase abilities are asked once the turn player is done with the phase.
 - ENGINE-CONV-025: a fizzled action pays its cost in full, except when the cost is what can't be paid; then nothing.
 - ENGINE-CONV-026: the "being ousted" window (Life Boon) opens at the next step boundary, from the turn player; the ousts are then checked all at once.
+- ENGINE-CONV-028: a contested card that wins its contest goes back on the minion it was on, or is burned if that minion is gone.
 - ENGINE-CONV-027: "X fewer blood or pool" (Erebus, Kuyén) reduces the blood cost and the pool cost alike, never below 0; "fewer pool" (Grimgroth) only the pool.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.

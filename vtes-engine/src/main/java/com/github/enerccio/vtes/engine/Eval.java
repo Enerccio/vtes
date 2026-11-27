@@ -295,7 +295,7 @@ final class Eval {
             case "titled" -> g.title(iid) != null;
             case "title" -> Objects.requireNonNullElse(g.title(iid), "");
             case "counters" -> c.counters;
-            case "in_play" -> List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.ON_CARD).contains(c.zone);
+            case "in_play" -> g.inPlayNow(iid);
             case "in_ash_heap" -> c.zone == Zone.ASH_HEAP;
             case "unique" -> g.unique(iid);
             case "library_card" -> !g.program(iid).traits().crypt();
