@@ -1,0 +1,18 @@
+card 201478 "Xaviar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ABO] [ANI] [aus] [cel] [FOR] [pot] [PRO]
+    sect: Camarilla
+    title: justicar
+    group: 3
+    advanced: true
+    text: """Camarilla Gangrel Justicar: You can unlock Xaviar after a referendum called by him passes."""
+  }
+  ability {
+    when after_resolution if action.kind == political and action.acting == self and referendum.passed
+    limit 1 per action
+    effect { unlock(self) }
+  }
+}

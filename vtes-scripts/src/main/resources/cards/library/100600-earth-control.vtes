@@ -1,0 +1,11 @@
+card 100600 "Earth Control" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] +1 stealth.
+[PRO] +2 stealth."""
+  }
+  mode [pro] { effect { stealth(+1) } }
+  mode [PRO] { effect { stealth(+2) } }
+}

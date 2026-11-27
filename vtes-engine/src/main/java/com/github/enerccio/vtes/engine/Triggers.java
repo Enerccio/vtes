@@ -16,12 +16,13 @@ import java.util.Set;
 final class Triggers {
 
     private static final Set<String> PHASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase",
-            "discard_phase", "minion_phase_ends");
+            "discard_phase", "minion_phase_ends", "unlock_phase_ends");
 
     /** The events the kernel raises ({@link Game#raise}). */
     static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "minion_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
-            "replacing", "combat_begins", "burned_in_combat", "bearer_burned");
+            "replacing", "combat_begins", "burned_in_combat", "bearer_burned", "unlock_phase_ends", "referendum_resolved",
+            "successful_bleed", "edge_gained");
 
     /** The card has a trigger on that timing (in its current mode). */
     static boolean has(Game g, int card, String timing) {

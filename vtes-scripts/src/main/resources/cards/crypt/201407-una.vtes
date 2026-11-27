@@ -1,0 +1,14 @@
+card 201407 "Una" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 9
+    disciplines: [ANI] [dem] [FOR] [PRE] [PRO]
+    sect: Sabbat
+    title: archbishop
+    city: "Dublin"
+    group: 3
+    text: """Sabbat Archbishop of Dublin: Combat cards requiring Fortitude [for] cost Una 1 fewer blood."""
+  }
+  static { blood_cost_change(self, -1, card_type: Combat, discipline: [for]) }
+}

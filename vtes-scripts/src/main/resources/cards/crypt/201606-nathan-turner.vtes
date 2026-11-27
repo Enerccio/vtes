@@ -1,0 +1,11 @@
+card 201606 "Nathan Turner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [ani] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

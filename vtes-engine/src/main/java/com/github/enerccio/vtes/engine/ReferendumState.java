@@ -21,6 +21,8 @@ public final class ReferendumState {
     final boolean political;
     /** The card that called it (a political action card), -1 for none. */
     int card = -1;
+    /** The vampire that called it (the acting minion of its political action), -1 for none (a blood hunt). */
+    int caller = -1;
     /** Cancelled (Delaying Tactics): polling stops, no votes are counted, it neither passes nor fails. */
     boolean cancelled;
     /** Source → true for, false against, in casting order. */
@@ -40,6 +42,7 @@ public final class ReferendumState {
     ReferendumState copy() {
         ReferendumState r = new ReferendumState(action, political);
         r.card = card;
+        r.caller = caller;
         r.cancelled = cancelled;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);

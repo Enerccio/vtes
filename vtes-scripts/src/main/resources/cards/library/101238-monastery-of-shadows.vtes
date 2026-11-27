@@ -1,0 +1,16 @@
+card 101238 "Monastery of Shadows" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Unique location.
++1 hand size. Lock to give a vampire with capacity 8 or more +1 stealth."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static { hand_size(you, +1) }
+  ability {
+    when during_action if action.acting.capacity >= 8
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

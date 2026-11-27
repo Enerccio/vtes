@@ -39,6 +39,15 @@ public final class CardInstance {
     String sect;
     /** The turn number this vampire last hunted in its controller's minion phase (Thirst). */
     int huntedTurn = -1;
+    /** The turn it was moved from the uncontrolled region to the ready region by influence, -1 if never (Legendary Vampire). */
+    int influencedTurn = -1;
+    /** A Methuselah this card in play is linked to (Life Boon's "that Methuselah"), -1 for none. */
+    int linked = -1;
+    /** +1 level of a Discipline until its controller's master phase count reaches {@code until} (Camarilla Vitae Slave). */
+    record Raised(com.github.enerccio.vtes.cards.Discipline discipline, int until) {
+    }
+
+    java.util.List<Raised> raised = java.util.List.of();
     /** The turn number this vampire last committed diablerie; and whether it did since the last Gehenna event. */
     int diablerieTurn = -1;
     boolean diablerieSinceGehenna;
@@ -92,6 +101,9 @@ public final class CardInstance {
         c.recruitedTurn = recruitedTurn;
         c.sect = sect;
         c.huntedTurn = huntedTurn;
+        c.influencedTurn = influencedTurn;
+        c.linked = linked;
+        c.raised = raised;
         c.diablerieTurn = diablerieTurn;
         c.diablerieSinceGehenna = diablerieSinceGehenna;
         c.minted = minted;

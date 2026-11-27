@@ -1,0 +1,11 @@
+card 201592 "Indira" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

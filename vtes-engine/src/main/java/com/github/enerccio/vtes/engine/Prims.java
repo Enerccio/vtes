@@ -23,10 +23,12 @@ final class Prims {
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action",
             "put_ally_in_play", "cancel_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
-            "become_vampire");
+            "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
+            "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
-            "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked");
+            "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
+            "cannot_use_equipment");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -36,13 +38,14 @@ final class Prims {
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "combat_ends");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
-    static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock");
+    static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
-            "hand", "ash_heap", "top", "top_cards", "select", "count", "gehenna_events", "methuselah_count", "in_phase", "minion");
+            "hand", "ash_heap", "top", "top_cards", "select", "count", "gehenna_events", "methuselah_count", "in_phase", "minion",
+            "pick_methuselahs", "in_action");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
             "pool", "prey", "predator", "vampire_count",
@@ -55,7 +58,9 @@ final class Prims {
             "counters", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "first_in_phase", "called_by_card", "card",
-            "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by");
+            "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by",
+            "minion_count", "vampires_with", "cast_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
+            "first_copy", "entered_ready_last_influence", "linked");
 
     private Prims() {
     }
@@ -221,6 +226,10 @@ final class Prims {
                     yield new Shape(s ? amount : 0, s ? 0 : amount, false, false, always);
                 }
                 case "bleed" -> new Shape(0, 0, true, false, false);
+                // a bonus that doesn't apply now increases nothing, so the limit doesn't stop it (PIB 20110817)
+                case "conditional_bleed" -> g.action != null && g.action.target >= 0
+                        && g.player(g.action.target).pool <= Eval.integer(g, inv.args().get(1), env)
+                        ? new Shape(0, 0, true, false, false) : new Shape(0, 0, false, true, false);
                 default -> new Shape(0, 0, false, true, false);
             };
             // a trigger or lasting effect rides with the rest of the card ("as above, and if blocked ..."): it alone
@@ -457,6 +466,11 @@ final class Prims {
                 int side = c.side(cardArg(g, a.get(0), env));
                 if (side >= 0) {
                     int amount = Math.max(0, intArg(g, a.get(1), env) - reduction(g, c, side, env));
+                    // "strikes with weapons inflict no damage" this round (Bollix [tha])
+                    if (env.get("$weapon") instanceof Integer w && w >= 0 && env.get("this") instanceof Eval.CardRef t
+                            && Statics.has(g, "weapon_strikes_no_damage", t.iid())) {
+                        amount = 0;
+                    }
                     if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         c.aggravated[side] += amount;
                     } else {
@@ -472,7 +486,12 @@ final class Prims {
                 if (!c.longRange) {
                     int side = 1 - c.side(m);
                     int bonus = a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0;
-                    c.normal[side] += Math.max(0, g.strength(m) + bonus - reduction(g, c, side, env));
+                    int amount = Math.max(0, g.strength(m) + bonus - reduction(g, c, side, env));
+                    if (Statics.has(g, "aggravated_hand_strikes", m)) {
+                        c.aggravated[side] += amount; // Claws of the Dead
+                    } else {
+                        c.normal[side] += amount;
+                    }
                     c.fromStrike[side] = true;
                 }
             }
@@ -544,6 +563,42 @@ final class Prims {
                 }
             }
             case "press" -> press(g, g.combat.side(thisMinion(env)));
+            case "forced_press" -> {
+                CombatState c = g.combat;
+                int m = cardArg(g, a.get(0), env);
+                if (c != null && c.side(m) >= 0) {
+                    c.forcedPress[c.side(m)] = true;
+                }
+            }
+            case "enter_combat" -> {
+                // "enter combat with X" (Deep Song [ANI]: the target is the acting minion in that combat, so it goes first)
+                int m = cardArg(g, a.get(0), env);
+                int other = cardArg(g, a.get(1), env);
+                int acting = a.size() > 2 && a.get(2) != null ? cardArg(g, a.get(2), env) : m;
+                if (g.card(m).zone == Zone.READY && g.card(other).zone == Zone.READY) {
+                    g.push(acting == other ? new CombatTask(other, m) : new CombatTask(m, other));
+                }
+            }
+            case "move_to_uncontrolled" -> {
+                // to the last permanent controller's uncontrolled region (Banishment, ANK 20200408-2), an ash heap's
+                // card to its owner's; its cards and counters stay, out of play, their effects paused (PIB 20140122)
+                int v = cardArg(g, a.get(0), env);
+                CardInstance c = g.card(v);
+                int to = c.zone == Zone.ASH_HEAP ? c.owner : g.controller(v);
+                g.move(v, Zone.UNCONTROLLED, to);
+                g.log(g.name(v) + " goes to " + g.seatName(to) + "'s uncontrolled region");
+            }
+            case "continue_as_unblocked" -> {
+                if (g.action != null && g.action.blocked) {
+                    int m = cardArg(g, a.get(0), env);
+                    g.action.continueUnblocked = true;
+                    // the stealth applies even if not yet needed: it is part of the action now
+                    g.modifiers.add(new Modifier(Modifier.Stat.STEALTH, m, intArg(g, a.get(1), env), g.action.id, source, false));
+                }
+            }
+            case "link" -> g.card(cardArg(g, a.get(0), env)).linked = seatArg(g, a.get(1), env);
+            case "raise_inferior_discipline" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env)));
+            case "rearrange" -> g.push(new Rearrange(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env)));
             case "grant_optional_press" -> {
                 CombatState c = g.combat;
                 int m = cardArg(g, a.get(0), env);
@@ -574,6 +629,21 @@ final class Prims {
                 action.target = seatArg(g, a.get(1), env);
                 action.retargeted = true;
                 g.log("the action now targets " + g.seatName(action.target));
+            }
+            case "conditional_bleed" -> {
+                if (g.action == null) {
+                    throw new IllegalStateException("conditional_bleed outside an action");
+                }
+                Ir.Expr who = a.size() > 2 ? a.get(2) : null;
+                int minion = who == null ? ((Eval.CardRef) env.get("this")).iid() : cardArg(g, who, env);
+                boolean limited = Boolean.TRUE.equals(env.get("$limited"));
+                g.modifiers.add(new Modifier(Modifier.Stat.BLEED, minion, intArg(g, a.get(0), env), g.action.id, source,
+                        limited, intArg(g, a.get(1), env)));
+            }
+            case "transfers" -> {
+                // "+1 transfer" from an effect: for the influence phase under way (Ennoia's Theater)
+                PlayerState p = g.player(seatArg(g, a.get(0), env));
+                p.transfers = Math.max(0, p.transfers + intArg(g, a.get(1), env));
             }
             case "bleed", "stealth", "intercept", "votes" -> {
                 if (g.action == null) {

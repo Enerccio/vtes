@@ -1,0 +1,21 @@
+card 101091 "Legendary Vampire" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique.
+Put this card on a vampire with capacity 7 or more who entered your ready region during your last influence phase. This vampire gets +2 bleed and +2 votes. Any vampire can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  tags unique
+  ruling "LSJ 20030519-2": "not on a vampire that merged: merging is not entering play"
+  target v: vampire where v.capacity >= 7 and v.controller == you and v.entered_ready_last_influence
+  effect { put_on(self, v) }
+  static {
+    bleed(bearer, +2)
+    standing_votes(bearer, 2)
+  }
+  ability "burn" {
+    act political undirected
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

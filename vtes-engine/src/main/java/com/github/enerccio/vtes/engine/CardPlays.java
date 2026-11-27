@@ -28,6 +28,8 @@ final class CardPlays {
      */
     enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER,
         BLOCKED, BLOCKED_REACT, MASTER, DISCARD, AS_PLAYED,
+        /** A Methuselah would be ousted ({@link Game#beingOusted}): only out-of-turn master cards for that moment (Life Boon). */
+        OUSTING,
         /** A block attempt, for the side it already favours: only cards usable as a minion attempts to block. */
         ATTEMPT }
 
@@ -136,6 +138,7 @@ final class CardPlays {
                 minions.add(-1);
                 type = CardType.EVENT;
             }
+            case OUSTING -> type = CardType.MASTER; // out-of-turn master cards only, below
             case AS_PLAYED -> {
                 // combat cards with the Methuselah's combatant; out-of-turn master cards below
                 CombatState c = g.combat;
@@ -264,6 +267,7 @@ final class CardPlays {
             case MASTER -> Set.of("master_phase");
             case DISCARD -> Set.of("discard_phase");
             case AS_PLAYED -> Set.of("as_played");
+            case OUSTING -> Set.of("being_ousted");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             case ATTEMPT -> Set.of("block_attempted");
             default -> Set.of("during_action");
@@ -299,7 +303,7 @@ final class CardPlays {
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         if (limited(program, mode) && shape.bleed()
-                && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0)) {
+                && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0 && m.applies(g))) {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
         }
         if (w == Window.AS_PLAYED) {
@@ -354,7 +358,8 @@ final class CardPlays {
             boolean equipment = CardRegistry.is(program, CardType.EQUIPMENT);
             boolean political = CardRegistry.is(program, CardType.POLITICAL_ACTION);
             boolean ally = CardRegistry.is(program, CardType.ALLY);
-            if (!equipment && !political && !ally && !CardRegistry.is(program, CardType.ACTION)) {
+            boolean retainer = CardRegistry.is(program, CardType.RETAINER);
+            if (!equipment && !political && !ally && !retainer && !CardRegistry.is(program, CardType.ACTION)) {
                 continue;
             }
             if (banned(g, program)) {
@@ -366,7 +371,8 @@ final class CardPlays {
                         continue;
                     }
                     try {
-                        ActionPlay a = ally ? recruit(g, seat, program, c, m) : equipment ? equip(g, seat, program, c, m)
+                        ActionPlay a = ally ? recruit(g, seat, program, c, m) : retainer ? employ(g, seat, program, c, i, m)
+                                : equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
                         if (a != null && g.mayTake(m, "card:" + program.id())) {
                             out.add(a);
@@ -400,6 +406,26 @@ final class CardPlays {
             }
         }
         return new ActionPlay(c, 0, m, "recruit", -1, g.name(m) + " recruits " + program.name());
+    }
+
+    /**
+     * Employ retainer (Rulebook p. 22): any ready minion, undirected, +1 stealth, the cost paid on success; each mode
+     * requiring its Discipline is an action of its own (Homunculus [pro] or [PRO]). A unique retainer you already
+     * control would contest your own card (p. 17).
+     */
+    private static ActionPlay employ(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
+        checkMembers(program);
+        Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().get(i);
+        int[] cost = allyCost(g, program, m);
+        if (mode != null && !meetsRequirements(g, seat, program, mode, m)
+                || cost[0] > g.card(m).counters || cost[1] > g.player(seat).pool) {
+            return null;
+        }
+        if (program.tags().contains("unique") && g.controlsCopy(seat, c)) {
+            return null;
+        }
+        String sel = mode == null ? "" : String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+        return new ActionPlay(c, i, m, "employ", -1, g.name(m) + " employs " + program.name() + (sel.isEmpty() ? "" : " " + sel));
     }
 
     /**
@@ -455,7 +481,8 @@ final class CardPlays {
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                 || bloodCost(g, program, i, m) > g.card(m).counters || poolCost(program) > g.player(seat).pool
-                || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)) {
+                || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)
+                || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
             return null;
         }
         return new ActionPlay(c, i, m, "political", -1, g.name(m) + " plays " + program.name());
@@ -476,7 +503,9 @@ final class CardPlays {
     }
 
     static void checkPolitical(Ir.CardProgram program, Ir.Play play) {
-        if (play == null || play.act() != null || play.replaceUntil() != null || !play.limits().isEmpty()
+        // "Only one Ancient Influence can be played or called in a game": a limit per game
+        if (play == null || play.act() != null || play.replaceUntil() != null
+                || play.limits().stream().anyMatch(l -> !l.scope().equals("game"))
                 || program.traits().requirement() != null || !play.targets().isEmpty() || !empty(play.effect())) {
             throw new Unsupported("political action not runnable yet");
         }
@@ -538,6 +567,12 @@ final class CardPlays {
         }
         checkMembers(program);
         Prims.checkTargets(play.targets());
+        if (play.condition() != null) {
+            Prims.checkExpr(play.condition());
+        }
+        if (play.requires() != null) {
+            Prims.checkExpr(play.requires());
+        }
         Prims.check(play.cost());
         Prims.check(play.effect());
         if (play.act() != null) {
@@ -558,7 +593,7 @@ final class CardPlays {
     static void checkMembers(Ir.CardProgram program) {
         for (Ir.ModeProgram m : program.modes()) {
             for (Ir.StaticEffect st : m.statics()) {
-                Statics.check(st.body());
+                Statics.check(st);
             }
             for (Ir.Trigger t : m.triggers()) {
                 if (!Triggers.RAISED.contains(t.on().timing().name())) {
@@ -630,9 +665,25 @@ final class CardPlays {
         if (minion < 0 || program.modes().isEmpty()) {
             return cost;
         }
+        // multiplication and division first, then additions and subtractions (The Ankara Citadel, RTR 20070707)
+        for (Statics.Effect e : Statics.of(g, "half_blood_cost")) {
+            if (e.minion() == minion && cost > 0 && (e.except() == null
+                    || program.traits().types().stream().noneMatch(t -> String.valueOf(t).equals(e.except())))) {
+                cost /= 2;
+            }
+        }
         List<DisciplineLevel> sel = program.modes().get(Math.min(mode, program.modes().size() - 1)).selector().disciplines();
         if (sel.isEmpty() && program.modes().size() == 1 && !program.traits().disciplines().isEmpty()) {
             sel = program.traits().disciplines().getFirst();
+        }
+        List<DisciplineLevel> required = sel;
+        // "combat cards requiring Fortitude cost Una 1 fewer blood": of the type, requiring the Discipline at any level
+        for (Statics.Effect e : Statics.of(g, "blood_cost_change")) {
+            if (e.minion() == minion && cost > 0
+                    && (e.except() == null || program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.except())))
+                    && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
+                cost = Math.max(0, cost + e.amount());
+            }
         }
         if (sel.isEmpty()) {
             return cost;
@@ -702,6 +753,9 @@ final class CardPlays {
         }
         if (g.referendum != null) {
             env.put("referendum", new Eval.ReferendumRef());
+        }
+        if (g.beingOusted >= 0) {
+            env.put("ousted", new Eval.Meth(g.beingOusted));
         }
         if (g.combat != null) {
             env.put("combat", new Eval.CombatRef());

@@ -301,6 +301,38 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - Scripts: Archon Investigation targets the bleeding vampire (Secure Haven: +1 pool, LSJ 20010817), Liquidation needs 7
     library cards (LSJ 20070901), Constant Revolution takes no more cards than the hand holds (LSJ 20090618), Ashur
     Tablets moves the chosen card to hand (its `choose` had no body, so it did nothing) and shows it (LSJ 20081129).
+- **For the Milestone 5 decks** (`GangrelDecksTest`: each kernel piece with a card that uses it, then the rulings):
+  - **Retainers**: employ retainer (Rulebook p. 22: any ready minion, undirected, +1 stealth, the cost paid on success),
+    each mode its own action (Homunculus [pro] or [PRO], fixed once in play: RTR 19941109); the retainer goes on the
+    employer with its life as counters, the text's "with N life" or `starting_life` (Homunculus [PRO]: 2). A retainer that
+    has lost its abilities (Stanislava: "retainers employed by minions opposing Stanislava in combat") has no statics and
+    no abilities. Retainers aren't struck yet (a ranged strike may target one, p. 32).
+  - **The "being ousted" window** (Life Boon, ENGINE-CONV-026): a Methuselah at 0 pool or less whom another could keep in
+    the game with a card is not ousted at once; the window opens at the next step boundary, under sequencing from the turn
+    player, and the ousts are then checked again, all at once. Victory points go through `awardVp`, so a Life Boon takes
+    the point its target would gain (the earliest Boon first, RTR 19951017), not while the booner is being ousted
+    (RTR 20000501); the 6 pool stays with the target (LSJ 20021029). Half points are not awarded by the engine yet.
+  - **Continuing as if unblocked** (Form of Mist [PRO]): after the block's combat the action goes back to state A,
+    unblocked, with +1 stealth even if not needed. The Methuselahs who declined to block still may not (ANK 20190116),
+    the modifiers and reactions played stay in effect (RTR 19941109), and a card's "on blocked" trigger fires again on a
+    second block, so Spirit's Touch's maneuver and Precognition's prevention come again (LSJ 20010814-2). Not yet: moving
+    the burned action card back from the ash heap (LSJ 20070808-1), and a combat that continues or is queued (Psyche!).
+  - **Political abilities of cards in play** ("vampires can call a referendum to burn this card": Anarch Revolt, Fee
+    Stake: Perth): a political action of the vampire, the referendum called by no card (`ReferendumTask.ofAbility`), so
+    its caller may discard a political action card for a vote. After the tally, `referendum_resolved` (Hartmut Stover).
+  - **Other pieces**: `static during combat` and `during_action` (read only while one is under way); strength, transfers
+    (set as the influence phase starts, so Ingrid Rossler influenced out gives none that phase, RTR 20180303), standing
+    votes, a Discipline from a card in play (Hand of Conrad) or raised until the next master phase (Camarilla Vitae
+    Slave: the card's text, where the ruling's summary says unlock phase; it stays if the retainer goes, LSJ 19970224),
+    halved and changed blood costs (The Ankara Citadel, Una), "cannot be blocked by vampires with capacity N or more"
+    (The Signet of King Saul), a bleed bonus read live against the target's pool (Foreshadowing Destruction [DOM]),
+    entering combat as an effect with the target as the acting minion (Deep Song [ANI]), a forced press (Talbot's
+    Chainsaw), aggravated hand strikes and lasting `round` effects (Claws of the Dead; Bollix [tha]'s, never run before),
+    an optional additional strike each round (Black Metamorphosis, a limited source), moving blood and cards between
+    two vampires (Heidelberg Castle, excess blood to the bank, ANK 20170804), moving a vampire to the uncontrolled region
+    with its cards (Banishment; its cards paused there, PIB 20140122), "pick one or more Methuselahs" in an effect.
+  - The runnable check now reads an ability's or card's `when ... if` and `requires` expressions too: Heidelberg's
+    `in_action()` had passed it unimplemented, so the ability was silently never offered.
 - Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, retainers, the end of combat's stages (below), wakes in the as-played window,
   contests of unique cards (going face down, the pool cost; titles are done), the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -491,6 +523,15 @@ to fizzle (G00077, ANK 20220218) doesn't say what is paid then. The engine pays 
 in full or not at all, as only a vampire with enough blood, or a Methuselah with enough pool, can play a card with that
 cost (Rulebook p. 8). In every other fizzle the whole cost is paid.
 
+### ENGINE-CONV-026: when the "being ousted" window opens (Convention)
+"Give pool to a Methuselah with no pool to keep them in the game" (Life Boon) has to come before the oust, and the
+rulebook says only that a Methuselah who runs out of pool is ousted (p. 37), with no window. The engine holds the oust back
+only when another Methuselah could play such a card, and opens the window at the next step boundary (after the effect
+or the batch that emptied the pool), offering it under sequencing from the turn player, the impulse going back to the
+first after any card. Then every Methuselah still at 0 pool or less is ousted at once, as one batch (p. 38), whether the
+pools emptied together or not while the window waited. With nobody holding such a card, ousts are immediate as before.
+No ruling covers the order.
+
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
 what happens to it. The engine returns it to the central area, uncontrolled, as when it is burned for a vote (p. 28).
@@ -543,9 +584,9 @@ ally**. The engine:
   (`scenarios`: test methods, which must exist and not be disabled), `convention` (`convention`: an ENGINE-CONV of this
   document), `not-testable` (`why`, and `needs`: the card ids it waits for; once all are scripted the check asks for the
   scenario), `todo` (`why`: what it waits for, usually a kernel piece). `RulingCoverageTest` checks it, in place of the
-  JSON Schema first planned, and fails on any ruling of the Milestone 1 cards or the Milestone 2, 3 and 4 decks with no
+  JSON Schema first planned, and fails on any ruling of the Milestone 1 cards or the Milestone 2 to 5 decks with no
   annotation. Scenarios written for rulings no other scenario covers are in `RulingsTest` (Milestone 1) and
-  `DeckRulingsTest` (Milestones 2 and 3).
+  `DeckRulingsTest` (Milestones 2 and 3), `GangrelDecksTest` (Milestone 5).
 - Judge answers from the escape hatch use the same pattern: situation key → answer + scenario.
 
 ## Bots (Design)
@@ -1643,7 +1684,14 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Illegalism's several Disciplines (`combine_modes`), Concealed Weapon's weapon named as it is played, and The Shard
   before the cost is paid (from the announcement, for a cost paid inside an effect, and to make an unaffordable card
   playable).
-- **Still uncovered after these:** combat abort (Rötschreck), boons in play, temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
+- **Milestone 5: "25th Anniversary (Stanislava)" (the 2019 precon) and "Gangrel Anarch Toolbox"** (2026-11-27): 71 new
+  cards, scripted against their text and all run by the kernel (`RunnableCardsTest`), with the pieces under Engine kernel
+  ("For the Milestone 5 decks"). Adds retainers, the first boon in play (Life Boon), Form of Mist's continuation, abilities
+  that call a referendum, Heidelberg Castle. Their 75 rulings are annotated, with the 4 earlier annotations that waited
+  for their cards (`RulingCoverageTest`: 301 rulings, 175 tested, 91 not testable with the cards scripted, 35 to do). Camarilla
+  Vitae Slave requires a Lasombra (the CSV and KRCG agree), so the precon's Gangrel can't employ it. Rule bots play both decks to an oust
+  (`BotGamesTest.theNewDecksPlay`).
+- **Still uncovered after these:** combat abort (Rötschreck), temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
@@ -1849,6 +1897,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-022: statics' own conditions read values without statics (no dependency order in the rules).
 - ENGINE-CONV-023: the other Methuselahs' phase abilities are asked once the turn player is done with the phase.
 - ENGINE-CONV-025: a fizzled action pays its cost in full, except when the cost is what can't be paid; then nothing.
+- ENGINE-CONV-026: the "being ousted" window (Life Boon) opens at the next step boundary, from the turn player; the ousts are then checked all at once.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.

@@ -1,0 +1,11 @@
+card 100824 "Giant's Blood" {
+  traits {
+    type: [MASTER]
+    text: """Only one Giant's Blood can be played in a game.
+Choose a vampire. The chosen vampire gains enough blood to reach full capacity."""
+  }
+  limit 1 per game per name
+  ruling "LSJ 20061109": "cannot target an uncontrolled vampire"
+  target v: vampire
+  effect { gain_blood(v, v.capacity - v.blood) }
+}

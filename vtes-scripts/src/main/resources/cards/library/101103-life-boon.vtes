@@ -1,0 +1,28 @@
+card 101103 "Life Boon" {
+  traits {
+    type: [MASTER]
+    text: """Out-of-turn. Boon.
+Give pool to a Methuselah with no pool to keep them in the game, and put this card in play. During each of their unlock phases, you can steal 1 pool from that Methuselah. You gain any victory point gained by that Methuselah instead of them, until you are being ousted or until you have gained 1 victory point from this card. Burn this card after you have gained 1 victory point from this card."""
+  }
+  tags out_of_turn, boon
+  when being_ousted if ousted != you
+  ruling "RTR 19970630": "enough pool to make up for a negative pool or a cost owed"
+  ruling "RTR 19951017": "several Life Boons reserve a series of victory points"
+  ruling "RTR 19991206": "half victory points are redirected too; burned only after a full one"
+  ruling "LSJ 20021029": "the target ousting its prey as it is ousted: the booner gets the VP, the target the 6 pool"
+  ruling "RTR 20000501": "a Life Boon on your predator does not give you the VP when they oust you"
+  requires you.pool >= 2
+  effect {
+    choose n: int where n >= 1 - ousted.pool and n >= 1 and n < you.pool {
+      together {
+        move_pool(you, ousted, n)
+        put_in_play(self)
+        link(self, ousted)
+      }
+    }
+  }
+  on unlock_phase(any: true) if turn_player == self.linked {
+    may { move_pool(turn_player, you, 1) }
+  }
+  static { redirect_victory_points(self.linked, you, 1) }
+}

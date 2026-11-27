@@ -34,9 +34,16 @@ class RunnableCardsTest {
                     out.add("mode " + i + ": " + e.getMessage());
                 }
             }
+            for (Ir.Strike st : m.strikes()) {
+                try {
+                    Prims.check(st.play().effect());
+                } catch (Unsupported e) {
+                    out.add("strike: " + e.getMessage());
+                }
+            }
             for (Ir.StaticEffect s : m.statics()) {
                 try {
-                    Statics.check(s.body());
+                    Statics.check(s);
                 } catch (Unsupported e) {
                     out.add(e.getMessage());
                 }
@@ -97,8 +104,19 @@ class RunnableCardsTest {
     }
 
     @Test
+    void milestoneFiveDecksRunCompletely() throws IOException {
+        for (String f : List.of(DeckTest.STANISLAVA, DeckTest.GANGREL)) {
+            for (int id : ids(DeckTest.read(f).deck())) {
+                Ir.CardProgram p = Scenario.REGISTRY.get(id);
+                assertEquals(List.of(), missing(p), p.name());
+            }
+        }
+    }
+
+    @Test
     void report() throws IOException {
-        for (String f : List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA)) {
+        for (String f : List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA,
+                DeckTest.STANISLAVA, DeckTest.GANGREL)) {
             int runs = 0;
             List<String> lines = new ArrayList<>();
             Set<Integer> ids = ids(DeckTest.read(f).deck());

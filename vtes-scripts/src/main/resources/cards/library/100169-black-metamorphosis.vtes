@@ -1,0 +1,22 @@
+card 100169 "Black Metamorphosis" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [obt]
+    text: """+1 stealth action.
+[obt] Put this card on this vampire. This vampire gets 1 optional additional strike (limited) each round. A vampire can have only one Black Metamorphosis.
+[OBT] As above, and this vampire gets 1 optional press each combat."""
+  }
+  act other undirected { stealth(+1) }
+  holding_limit 1
+  tags limited
+  mode [obt] {
+    effect { put_on(self, this) }
+    static { optional_additional_strike(bearer, 1, limited: true) }
+  }
+  mode [OBT] {
+    effect { put_on(self, this) }
+    static { optional_additional_strike(bearer, 1, limited: true) }
+    on combat_begins if combat.involves(bearer) { grant_optional_press(bearer, 1) }
+  }
+}

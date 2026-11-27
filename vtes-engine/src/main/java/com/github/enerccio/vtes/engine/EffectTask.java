@@ -15,7 +15,7 @@ import java.util.Map;
  */
 final class EffectTask extends Task {
 
-    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, Allocate, Select {
+    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, Allocate, Select, Pick {
     }
 
     /** Choosing cards one at a time ({@code select}): the cards left to choose from, those chosen, how many more. */
@@ -25,6 +25,10 @@ final class EffectTask extends Task {
     /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
     private record Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude,
                             List<Integer> within) implements Work {
+    }
+
+    /** Choosing Methuselahs one at a time ({@code pick_methuselahs}): 1 by seat for each chosen, at least min. */
+    private record Pick(String name, List<Integer> chosen, int min) implements Work {
     }
 
     private record Run(Ir.Effect effect) implements Work {
@@ -48,6 +52,7 @@ final class EffectTask extends Task {
     /** The decision asked, while waiting for its answer. */
     private Ir.Effect asking;
     private Allocate allocating;
+    private Pick picking;
     private Select selecting;
     private int nextTemp;
 
@@ -75,6 +80,9 @@ final class EffectTask extends Task {
                 case EndBatch b -> g.endBatch();
                 case Allocate a -> {
                     return allocate(g, a);
+                }
+                case Pick p -> {
+                    return pick(g, p);
                 }
                 case Select x -> {
                     if (x.left() <= 0 || x.pool().isEmpty()) {
@@ -136,6 +144,11 @@ final class EffectTask extends Task {
                         a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 1,
                         a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, null)));
             }
+            case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("pick_methuselahs") -> {
+                List<Integer> none = new ArrayList<>();
+                g.players.forEach(p -> none.add(0));
+                prepend(List.of(new Pick(l.name(), List.copyOf(none), Prims.intArg(g, q.args().getFirst(), env))));
+            }
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("limit_allocation") -> {
                 // within the bounds of the terms (LSJ 20010606): asked only when the allocation is over the limit
                 Eval.Alloc alloc = (Eval.Alloc) Eval.expr(g, q.args().get(0), env);
@@ -166,6 +179,7 @@ final class EffectTask extends Task {
                     case "turn" -> g.turnNumber;
                     case "action" -> g.action.id;
                     case "next_unlock" -> g.player(seat).unlocks + 1; // through their next unlock phase
+                    case "round" -> g.combat.id * Game.LastingEffect.ROUNDS + g.combat.round;
                     default -> g.combat != null ? g.combat.id : g.nextCombatId; // combat, first_round: the resulting one
                 };
                 g.lasting.add(new Game.LastingEffect(g.nextLastingId++, l.scope(), key, g.action == null ? -1 : g.action.id,
@@ -284,8 +298,40 @@ final class EffectTask extends Task {
         return ask(new Question(seat, "effect.allocate", about(g) + "allocate " + a.left() + " point(s)", options, false));
     }
 
+    /** Asks for one more Methuselah ("choose one or more Methuselahs"); done once there are enough. */
+    private Step pick(Game g, Pick p) {
+        List<Question.Option> options = new ArrayList<>();
+        long n = p.chosen().stream().filter(x -> x > 0).count();
+        for (int s : g.alive()) {
+            if (p.chosen().get(s) == 0) {
+                options.add(Question.Option.of("methuselah:" + s, "choose " + g.seatName(s)));
+            }
+        }
+        if (n >= p.min()) {
+            if (options.isEmpty()) {
+                bind(p.name(), new Eval.Alloc(p.chosen()));
+                return AGAIN;
+            }
+            options.add(Question.Option.pass("done choosing"));
+        }
+        picking = p;
+        return ask(new Question(seat, "effect.pick", about(g) + "choose Methuselahs", options, false));
+    }
+
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
+        if (picking != null) {
+            Pick p = picking;
+            picking = null;
+            if (chosen.pass()) {
+                bind(p.name(), new Eval.Alloc(p.chosen()));
+                return;
+            }
+            List<Integer> c = new ArrayList<>(p.chosen());
+            c.set(((Eval.Meth) Choices.parse(chosen.id())).seat(), 1);
+            prepend(List.of(new Pick(p.name(), List.copyOf(c), p.min())));
+            return;
+        }
         if (selecting != null) {
             Select x = selecting;
             selecting = null;

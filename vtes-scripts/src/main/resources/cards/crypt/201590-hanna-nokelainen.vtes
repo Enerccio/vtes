@@ -1,0 +1,11 @@
+card 201590 "Hanna Nokelainen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [ani] [for] [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

@@ -12,17 +12,13 @@ import java.util.List;
  */
 final class InfluencePhase extends Task {
 
-    private boolean started;
     private boolean finished;
 
     @Override
     protected Step step(Game g) {
         int seat = g.turnPlayer;
         PlayerState p = g.player(seat);
-        if (!started) {
-            started = true;
-            p.transfers = Math.min(g.turnNumber, 4);
-        }
+        // the transfers were set as the phase started (TurnTask)
         if (finished || p.ousted) {
             p.transfers = 0;
             return p.ousted ? DONE : end(g);
@@ -91,6 +87,7 @@ final class InfluencePhase extends Task {
             case "ready" -> {
                 int v = Integer.parseInt(parts[1]);
                 g.enterReady(v, q.seat());
+                g.card(v).influencedTurn = g.turnNumber;
                 g.gainBlood(v, 0);
                 g.log(p.name + " influences " + g.name(v));
             }

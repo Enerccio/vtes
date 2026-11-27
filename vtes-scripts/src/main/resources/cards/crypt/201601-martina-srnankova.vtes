@@ -1,0 +1,12 @@
+card 201601 "Martina Srnankova" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ani] [FOR] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: Martina gets +1 intercept during bleed actions."""
+  }
+  static during during_action if action.kind == bleed { intercept(self, +1) }
+}

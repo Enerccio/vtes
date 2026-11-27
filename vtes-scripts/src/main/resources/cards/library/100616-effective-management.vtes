@@ -1,0 +1,11 @@
+card 100616 "Effective Management" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Move the top card from your crypt to your uncontrolled region."""
+  }
+  // "cannot be played when the target crypt is empty" (G00126)
+  ruling "RTR 20000501": "not playable with an empty crypt"
+  requires count(crypt(you)) >= 1
+  effect { draw_crypt(you, 1) }
+}

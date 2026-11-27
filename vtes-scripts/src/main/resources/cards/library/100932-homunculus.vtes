@@ -1,0 +1,28 @@
+card 100932 "Homunculus" {
+  traits {
+    type: [RETAINER]
+    disciplines: [pro]
+    text: """Retainer with 1 life.
+[pro] During any Methuselah's unlock phase, the employer can burn 1 blood to unlock.
+[PRO] As above, but Homunculus has 2 life."""
+  }
+  mode [pro] {
+    ability {
+      when unlock_phase(any: true) if bearer.locked
+      by bearer.controller
+      limit 1 per turn
+      cost { burn_blood(bearer, 1) }
+      effect { unlock(bearer) }
+    }
+  }
+  mode [PRO] {
+    static { starting_life(self, 2) }
+    ability {
+      when unlock_phase(any: true) if bearer.locked
+      by bearer.controller
+      limit 1 per turn
+      cost { burn_blood(bearer, 1) }
+      effect { unlock(bearer) }
+    }
+  }
+}

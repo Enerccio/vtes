@@ -1,0 +1,15 @@
+card 101632 "Rewilding" {
+  traits {
+    type: [ACTION]
+    clan: Gangrel
+    text: """(D) Burn a location and burn 2 pool from its controller."""
+  }
+  act burn directed at m: methuselah where m != you
+  target l: card where l.has_tag(#location) and l.controller == m
+  effect {
+    together {
+      burn(l)
+      burn_pool(m, 2)
+    }
+  }
+}

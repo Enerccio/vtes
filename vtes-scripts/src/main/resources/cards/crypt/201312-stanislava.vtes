@@ -1,0 +1,17 @@
+card 201312 "Stanislava" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 11
+    disciplines: [ANI] [CEL] [DOM] [FOR] [PRO]
+    sect: Camarilla
+    title: inner_circle
+    group: 2
+    text: """Camarilla Gangrel Inner Circle: Retainers employed by minions opposing Stanislava in combat lose their abilities. Allies cannot block her. +2 bleed."""
+  }
+  static during combat if combat.involves(self) { retainers_lose_abilities(combat.opponent_of(self)) }
+  static {
+    cannot_be_blocked(self, by: allies)
+    bleed(self, +2)
+  }
+}

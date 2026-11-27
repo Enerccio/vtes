@@ -1,0 +1,15 @@
+card 100994 "Instantaneous Transformation" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [cel] [pro]
+    text: """[cel][pro] +1 stealth.
+[CEL][PRO] Only usable after resolution of a successful action. Unlock this vampire. A vampire can play only one Instantaneous Transformation at superior each turn."""
+  }
+  mode [cel][pro] { effect { stealth(+1) } }
+  mode [CEL][PRO] {
+    when after_resolution if action.acting == this and action.successful
+    limit 1 per turn per minion
+    ruling "LSJ 20070411": "playable after an unblocked action with no effect for lack of a target"
+    effect { unlock(this) }
+  }
+}

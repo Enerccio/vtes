@@ -218,8 +218,9 @@ public final class Compiler {
             boolean ok = switch (m) {
                 case Ast.Range r -> where == Where.STRIKE;
                 case Ast.By b -> where == Where.ABILITY || where == Where.GRANT;
-                case Ast.Terms t -> where == Where.CARD;
-                case Ast.Passes p -> where == Where.CARD;
+                // an ability that is a political action ("can call a referendum to burn this card") has its own
+                case Ast.Terms t -> where == Where.CARD || where == Where.ABILITY;
+                case Ast.Passes p -> where == Where.CARD || where == Where.ABILITY;
                 case Ast.Replace r -> where == Where.CARD;
                 case Ast.HoldingLimit h -> where == Where.CARD;
                 case Ast.Mode md -> where == Where.CARD;
@@ -300,7 +301,9 @@ public final class Compiler {
         Scope termsScope = play.child();
         Ir.Effect irTerms = terms == null ? Ir.Seq.EMPTY : stmts(terms.block().statements(), termsScope, Ctx.EFFECT);
         Ir.Effect irPasses = passes == null ? Ir.Seq.EMPTY : block(passes.block(), termsScope, Ctx.EFFECT);
-        if ((terms != null || passes != null) && !traits.types().contains(CardType.POLITICAL_ACTION)) {
+        boolean political = where == Where.ABILITY ? irAct != null && "political".equals(irAct.kind())
+                : traits.types().contains(CardType.POLITICAL_ACTION);
+        if ((terms != null || passes != null) && !political) {
             error(terms != null ? terms.pos() : passes.pos(), "terms/passes are for political actions");
         }
 

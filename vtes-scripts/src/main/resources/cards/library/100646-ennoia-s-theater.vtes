@@ -1,0 +1,22 @@
+card 100646 "Ennoia's Theater" {
+  traits {
+    type: [MASTER]
+    clan: Gangrel, Gangrel_antitribu
+    text: """Unique location.
+Lock to get +1 hand size this turn. Lock during your influence phase to get +1 transfer."""
+  }
+  tags unique, location
+  ruling "ANK 20190203": "requires either clan"
+  ruling "RTR 20180303": "the transfer can be taken at any moment of the influence phase"
+  effect { put_in_play(self) }
+  ability "hand size" {
+    when any_time
+    cost { lock(self) }
+    effect { lasting turn { hand_size(you, +1) } }
+  }
+  ability "transfer" {
+    when influence_phase(you)
+    cost { lock(self) }
+    effect { transfers(you, +1) }
+  }
+}

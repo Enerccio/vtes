@@ -19,6 +19,8 @@ public final class PlayerState {
     int transfers;
     /** Unlock phases this Methuselah has had: "between their unlock phases" limits and "next unlock phase" effects. */
     int unlocks;
+    /** Master phases begun: "until their next master phase" (Camarilla Vitae Slave). */
+    int masters;
     /** Cards whose effects this Methuselah ignores for the rest of the game (Recalled to the Founder): card iids. */
     List<Integer> exempt = List.of();
     /** An out-of-turn master card played since this Methuselah's last turn (Rulebook p. 9): one at most. */
@@ -48,6 +50,7 @@ public final class PlayerState {
         p.ousted = ousted;
         p.transfers = transfers;
         p.unlocks = unlocks;
+        p.masters = masters;
         p.exempt = exempt;
         p.outOfTurnPlayed = outOfTurnPlayed;
         p.masterDebt = masterDebt;

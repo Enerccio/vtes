@@ -1,0 +1,27 @@
+card 100771 "Form of Mist" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pro]
+    text: """[pro] Strike: dodge.
+[PRO] Strike: combat ends. After combat ends, if this vampire was blocked, they can burn 1 blood to continue the action with +1 stealth as if unblocked, even if stealth is not yet needed. A vampire can play only one Form of Mist at superior each action."""
+  }
+  mode [pro] { strike { effect { dodge() } } }
+  mode [PRO] {
+    limit 1 per action per minion
+    strike {
+      effect {
+        end_combat()
+        if combat.acting == this {
+          on combat_ends {
+            may {
+              together {
+                burn_blood(this, 1)
+                continue_as_unblocked(this, 1)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

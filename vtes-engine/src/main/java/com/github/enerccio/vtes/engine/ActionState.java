@@ -16,8 +16,12 @@ public final class ActionState {
     int victim = -1;
     int blocker = -1;
     boolean blocked;
+    /** After its combat, the blocked action continues as if unblocked (Form of Mist [PRO]). */
+    boolean continueUnblocked;
     boolean resolved;
     boolean bleedSuccessful;
+    /** The pool the bleed's target lost (Alamut): the amount, or what they had. */
+    int poolLost;
     /** A hunt that gained the hunter blood (LSJ 20050720-2). */
     boolean huntSuccessful;
     /** Set by a target change; the action goes back to state A with the block passes cleared (Rulebook p. 26). */
@@ -58,8 +62,10 @@ public final class ActionState {
         a.victim = victim;
         a.blocker = blocker;
         a.blocked = blocked;
+        a.continueUnblocked = continueUnblocked;
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;
+        a.poolLost = poolLost;
         a.huntSuccessful = huntSuccessful;
         a.retargeted = retargeted;
         a.ended = ended;

@@ -1,0 +1,24 @@
+card 200575 "Hartmut Stover" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 10
+    disciplines: [CEL] [dom] [for] [OBF] [PRO]
+    sect: Sabbat
+    title: archbishop
+    city: "Berlin"
+    group: 3
+    text: """Sabbat Archbishop of Berlin: Any vampire casting votes or ballots against a referendum called by Hartmut burns 1 blood once results are tallied. You can burn the Edge during your discard phase to gain 1 pool."""
+  }
+  // "once results are tallied": as the referendum is resolved, every vampire that cast votes or ballots against it
+  on referendum_resolved if referendum.caller == self {
+    for each v: vampire where referendum.cast_against(v) { burn_blood(v, 1) }
+  }
+  ability "edge" {
+    when discard_phase(you)
+    // "During X, do Y": once each discard phase (Rulebook p. 16)
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { gain_pool(you, 1) }
+  }
+}

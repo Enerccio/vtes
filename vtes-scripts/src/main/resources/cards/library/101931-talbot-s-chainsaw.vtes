@@ -1,0 +1,30 @@
+card 101931 "Talbot's Chainsaw" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 3
+    text: """Unique weapon.
+Strike: 3 damage. If the bearer is ready during your unlock phase, this weapon inflicts 3 unpreventable damage on a ready minion you control. The bearer cannot hunt. The bearer can enter combat with a minion as a +1 stealth (D) action. The bearer gets 1 press (mandatory), only usable to continue combat during the first round, and can prevent 1 damage each combat."""
+  }
+  tags unique, weapon
+  ruling "LSJ 19971215": "entering combat or preventing damage with it does not force a strike with it"
+  ruling "LSJ 20090304-1": "the unlock phase damage is weapon damage, neither the bearer's nor environmental"
+  strike "3 damage" {
+    effect { damage(opponent, 3) }
+  }
+  on unlock_phase(you) if bearer.ready {
+    choose m: minion where m.ready and m.controller == you { damage(m, 3, unpreventable: true) }
+  }
+  static { cannot_hunt(bearer) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == bearer
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  on combat_begins if combat.involves(bearer) { forced_press(bearer) }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

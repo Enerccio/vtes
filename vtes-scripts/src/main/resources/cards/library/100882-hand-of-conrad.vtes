@@ -1,0 +1,17 @@
+card 100882 "Hand of Conrad" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+This vampire gets superior Potence [POT]. This vampire can move a vampire from your ash heap to your uncontrolled region as an action."""
+  }
+  tags unique
+  ruling "RTR 20010711": "the Discipline is unusable while the equipment cannot be used"
+  static { discipline(bearer, [POT]) }
+  ability "retrieve" {
+    act other undirected
+    requires this == bearer
+    target c: card in ash_heap(you) where not c.library_card
+    effect { move_to_uncontrolled(c) }
+  }
+}

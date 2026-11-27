@@ -23,6 +23,7 @@ final class TurnTask extends Task {
             }
             case MASTER -> {
                 next = Phase.MINION;
+                g.player(g.turnPlayer).masters++;
                 g.push(new MasterPhase());
             }
             case MINION -> {
@@ -33,6 +34,10 @@ final class TurnTask extends Task {
             case INFLUENCE -> {
                 next = Phase.DISCARD;
                 g.raise("minion_phase_ends", g.turnPlayer, -1, java.util.Map.of());
+                // the transfers are set as the phase starts, before its triggers run ("if Ingrid is ready at the start
+                // of your influence phase, you get +2 transfers"): the first three turns get fewer (Rulebook p. 35)
+                PlayerState p = g.player(g.turnPlayer);
+                p.transfers = Math.max(0, Math.min(g.turnNumber, 4) + Statics.playerTotal(g, "transfers", g.turnPlayer));
                 g.push(new InfluencePhase());
             }
             case DISCARD -> {

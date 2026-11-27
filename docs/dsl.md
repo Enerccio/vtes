@@ -147,6 +147,22 @@ on a title card holds only while the title does. `crypt(m)` is a Methuselah's cr
 its top card as a vampire (Soul Gem of Etrius). `on bearer_burned { … minion … }` runs when the card's bearer is burned:
 the card is kept aside, in play, and the trigger must put it somewhere.
 
+Abilities that call a referendum: "Vampires can call a referendum to burn this card" (Anarch Revolt, Fee Stake: Perth)
+is an `ability { act political undirected … passes { burn(self) } }`, with `terms` too when the card has some. It is a
+political action of the vampire that takes it (one each turn, +1 stealth), and the referendum is called by no card: its
+caller has no card's vote, and may discard a political action card for one like the others (`referendum.caller`,
+`referendum.called_by_card`).
+
+Windows and events added for the Milestone 5 decks: `being_ousted` (binds `ousted`: "a Methuselah with no pool", Life
+Boon, an out-of-turn master card), `unlock_phase_ends` (Anarch Revolt: "by the end of the unlock phase"),
+`referendum_resolved` (Hartmut Stover: once the results are tallied), `successful_bleed`, `edge_gained` (binds
+`gainer`). `static during combat` and `static during during_action` hold only while one is under way, with `combat` or
+`action` bound (Martina Srnankova's intercept during bleeds, Stanislava against her opponents' retainers). Retainers are
+employed with `act employ` implied by their card type (Rulebook p. 22): the life is the text's "with N life", or
+`starting_life(self, N)` in a mode (Homunculus [PRO]). `in_action()` is true until the action is over (Heidelberg Castle's
+"cannot be used during an action"). A combat card with no strike, maneuver, press or prevention and no `when` (Claws of the
+Dead) is offered before range.
+
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
 it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:

@@ -1,0 +1,11 @@
+card 101972 "Thing" {
+  traits {
+    type: [ACTION]
+    clan: Gangrel
+    text: """+1 stealth action.
+Add 2 blood to a Gangrel in your uncontrolled region."""
+  }
+  act other undirected { stealth(+1) }
+  target v: vampire in uncontrolled(you) where v.clan == Gangrel
+  effect { add_blood(v, 2) }
+}

@@ -1,0 +1,19 @@
+card 100435 "Coven, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique. Trifle.
+Put this card in play. You can lock this card to add 2 blood to a ready vampire you control. During your discard phase, your predator takes control of The Coven."""
+  }
+  tags unique, trifle
+  effect { put_in_play(self) }
+  ruling "PIB 20121031": "usable during damage resolution, not while mending damage or preventing destruction"
+  ability {
+    when any_time
+    cost { lock(self) }
+    target v: vampire where v.ready and v.controller == you
+    effect { gain_blood(v, 2) }
+  }
+  // the predator takes it as soon as they can play effects (LSJ 20100723): as the phase starts
+  ruling "LSJ 20100723": "mandatory, as soon as the predator gets the opportunity"
+  on discard_phase(you) { take_control(self, you.predator) }
+}

@@ -1,0 +1,29 @@
+card 100037 "Alamut" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Assamite
+    text: """Unique location.
+After an Assamite you control successfully bleeds a Methuselah, put the pool lost by that Methuselah on this card. During the polling step of a political action, you can burn X counters from this card to give a vampire you control +X votes."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  on successful_bleed if action.acting.clan == Assamite and action.acting.controller == you {
+    add_counters(self, action.pool_lost)
+  }
+  ability "votes" {
+    when polling if referendum.political
+    // "During X, do Y": once each polling step (Rulebook p. 16)
+    limit 1 per action
+    requires self.counters >= 1
+    target v: vampire where v.controller == you and v.ready
+    effect {
+      choose n: int where n >= 1 and n <= self.counters {
+        together {
+          remove_counters(self, n)
+          votes(v, n)
+        }
+      }
+    }
+  }
+}

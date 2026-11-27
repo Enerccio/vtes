@@ -1,0 +1,18 @@
+card 100765 "Foreshadowing Destruction" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom]
+    text: """Only usable during a bleed action.
+[dom] +1 bleed (limited).
+[DOM] +3 bleed if the target Methuselah has 9 or fewer pool (limited)."""
+  }
+  tags limited
+  when during_action if action.kind == bleed
+  mode [dom] { effect { bleed(+1) } }
+  mode [DOM] {
+    ruling "PIB 20110817": "playable against a target with 10 or more pool, then it does not count against the limit"
+    ruling "ANK 20211019-2": "a bonus lost to a target change no longer counts against the limit"
+    // read live, as the bleed's target is (ENGINE-CONV-014)
+    effect { conditional_bleed(+3, target_pool_at_most: 9) }
+  }
+}

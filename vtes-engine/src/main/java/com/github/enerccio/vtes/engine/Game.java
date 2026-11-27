@@ -31,6 +31,15 @@ public final class Game {
     Phase phase = Phase.UNLOCK;
     /** The seat that has the Edge, -1 while it is uncontrolled (Rulebook p. 14). */
     int edge = -1;
+    /**
+     * Methuselahs at 0 pool or less whose oust waits for the "being ousted" window (Life Boon: "a Methuselah with no
+     * pool"), opened at the next step boundary ({@link OustWindow}); empty when nobody holds a card for it.
+     */
+    List<Integer> oustPending = new ArrayList<>();
+    /** The Methuselah the "being ousted" window is open for, -1 for none. */
+    int beingOusted = -1;
+    /** The window has been offered for the pending ousts: the next check ousts them. */
+    boolean oustWindowDone;
     ActionState action;
     int nextActionId = 1;
     ArrayList<Modifier> modifiers = new ArrayList<>();
@@ -173,6 +182,9 @@ public final class Game {
      * {@code next_unlock} (through the next unlock phase of {@code seat}: the count of unlock phases it waits for).
      */
     record LastingEffect(int id, String scope, int key, int action, Ir.Effect body, Map<String, Object> env, int seat, int source) {
+        /** A round's key: its combat id times this, plus the round. */
+        static final int ROUNDS = 1000;
+
         boolean alive(Game g) {
             return switch (scope) {
                 case "turn" -> key == g.turnNumber;
@@ -181,6 +193,8 @@ public final class Game {
                         ? g.combat.id == key && (scope.equals("combat") || g.combat.round == 1)
                         : g.nextCombatId == key && g.action != null && g.action.id == action;
                 case "next_unlock" -> g.player(seat).unlocks < key;
+                // "this round": the combat and round it was made in
+                case "round" -> g.combat != null && g.combat.id * ROUNDS + g.combat.round == key;
                 default -> false;
             };
         }
@@ -285,6 +299,9 @@ public final class Game {
         g.turnNumber = turnNumber;
         g.phase = phase;
         g.edge = edge;
+        g.oustPending = new ArrayList<>(oustPending);
+        g.beingOusted = beingOusted;
+        g.oustWindowDone = oustWindowDone;
         g.action = action == null ? null : action.copy();
         g.nextActionId = nextActionId;
         g.modifiers = new ArrayList<>(modifiers);
@@ -439,6 +456,10 @@ public final class Game {
             // a card or an effect is resolving, or a card is being played (its "as played" window: even drawing to
             // replace comes after it, p. 16): its events wait until it is done
             return false;
+        }
+        if (!oustPending.isEmpty() && !(top instanceof OustWindow)) {
+            push(new OustWindow(List.copyOf(oustPending)));
+            return true;
         }
         if (!entered.isEmpty()) {
             int iid = entered.removeFirst();
@@ -804,6 +825,19 @@ public final class Game {
                 }
             }
         }
+        // +1 level until the controller's next master phase (Camarilla Vitae Slave), which stays if the retainer goes
+        // (LSJ 19970224)
+        for (CardInstance.Raised r : card(iid).raised) {
+            if (r.discipline() == level.discipline() && player(controller(iid)).masters < r.until()) {
+                levels++;
+            }
+        }
+        // a Discipline a card in play gives (Hand of Conrad: superior Potence)
+        for (Statics.Effect e : Statics.of(this, "discipline")) {
+            if (e.minion() == iid && e.value() instanceof DisciplineLevel d && d.discipline() == level.discipline()) {
+                levels = Math.max(levels, d.superior() ? 2 : 1);
+            }
+        }
         if (isVampire(iid)) {
             for (int on : masterDisciplines(iid)) {
                 List<List<DisciplineLevel>> mg = program(on).traits().disciplines();
@@ -818,7 +852,7 @@ public final class Game {
     /** Strength: 1 for a vampire; an ally's from its traits (Rulebook glossary p. 44: the damage of a hand strike). */
     int strength(int iid) {
         Integer s = program(iid).traits().strength();
-        return s == null ? 1 : s;
+        return (s == null ? 1 : s) + Statics.minionTotal(this, "strength", iid);
     }
 
     /**
@@ -860,7 +894,7 @@ public final class Game {
     int sum(Modifier.Stat stat, int minion) {
         int total = 0;
         for (Modifier m : modifiers) {
-            if (m.stat() == stat && m.minion() == minion) {
+            if (m.stat() == stat && m.minion() == minion && m.applies(this)) {
                 total += m.amount();
             }
         }
@@ -872,7 +906,7 @@ public final class Game {
         // hunt, equip, political and leave torpor actions have +1 stealth by default (Rulebook pp. 21-23); rescue and
         // diablerise +1 when the vampire in torpor is the acting Methuselah's own (undirected), 0 otherwise (p. 23)
         int base = action != null && action.acting == minion
-                && (List.of("hunt", "equip", "political", "leave_torpor", "recruit").contains(action.kind)
+                && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ").contains(action.kind)
                 || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
         return base + sum(Modifier.Stat.STEALTH, minion) + Statics.sum(this, Modifier.Stat.STEALTH, minion);
     }
@@ -995,7 +1029,8 @@ public final class Game {
             case "inner_circle", "regent" -> 4;
             default -> 0;
         };
-        return base + sum(Modifier.Stat.VOTES, minion);
+        // votes a card in play gives it in every referendum (Legendary Vampire), counted like a title's
+        return base + sum(Modifier.Stat.VOTES, minion) + Statics.minionTotal(this, "standing_votes", minion);
     }
 
     /** By default all minions bleed for 1 (Rulebook p. 20). */
@@ -1219,7 +1254,10 @@ public final class Game {
 
     /** The successful bleed's controller gets the Edge, taking it from whoever has it (Rulebook p. 20). */
     void giveEdge(int seat) {
-        edge = seat;
+        if (edge != seat) {
+            edge = seat;
+            raise("edge_gained", -1, -1, Map.of("gainer", new Eval.Meth(seat))); // "gets the Edge anew"
+        }
     }
 
     void lock(int iid) {
@@ -1301,6 +1339,16 @@ public final class Game {
         if (out.isEmpty()) {
             return;
         }
+        if (!oustWindowDone) {
+            // "would be ousted": a card for that moment (Life Boon) is offered first, at the next step boundary
+            if (!oustPending.isEmpty()) {
+                return; // the window is coming: these ousts wait with the others, all at once
+            }
+            if (out.stream().anyMatch(s -> OustWindow.anyone(this, s))) {
+                oustPending.addAll(out);
+                return;
+            }
+        }
         Map<Integer, Integer> predators = new LinkedHashMap<>();
         for (int s : out) {
             predators.put(s, predator(s));
@@ -1309,9 +1357,9 @@ public final class Game {
             int pred = predators.get(s);
             if (pred >= 0) {
                 PlayerState p = players.get(pred);
-                p.vp = p.vp.plus(Vp.ONE);
+                awardVp(pred, out);
                 if (!out.contains(pred)) {
-                    p.pool += 6;
+                    p.pool += 6; // the pool stays with the predator, the point may not (LSJ 20021029)
                 }
             }
         }
@@ -1332,12 +1380,33 @@ public final class Game {
         List<Integer> alive = alive();
         if (alive.size() <= 1) {
             if (alive.size() == 1) {
-                PlayerState last = players.get(alive.getFirst());
-                last.vp = last.vp.plus(Vp.ONE);
+                awardVp(alive.getFirst(), out);
             }
             over = true;
             log("the game is over");
         }
+    }
+
+    /**
+     * A victory point for the Methuselah, or for whoever takes it instead: Life Boon's "you gain any victory point gained
+     * by that Methuselah instead of them, until you are being ousted or until you have gained 1 victory point from this
+     * card", the earliest Life Boon first when there are several (RTR 19951017). A booner ousted at the same moment is
+     * "being ousted", so a Life Boon on your predator gives you nothing when they oust you (RTR 20000501).
+     */
+    private void awardVp(int seat, List<Integer> beingOusted) {
+        for (Statics.Effect e : Statics.of(this, "redirect_victory_points")) {
+            if (e.player() == seat && e.target() >= 0 && !players.get(e.target()).ousted && !beingOusted.contains(e.target())) {
+                PlayerState to = players.get(e.target());
+                to.vp = to.vp.plus(Vp.ONE);
+                log(to.name + " gains the victory point " + players.get(seat).name + " would gain (" + name(e.source()) + ")");
+                if (e.source() >= 0) {
+                    burn(e.source()); // "burn this card after you have gained 1 victory point from this card"
+                }
+                return;
+            }
+        }
+        PlayerState p = players.get(seat);
+        p.vp = p.vp.plus(Vp.ONE);
     }
 
     /** Removed from the game, not burned: no "when burned" effects; cards on it are burned (Rulebook p. 15). */

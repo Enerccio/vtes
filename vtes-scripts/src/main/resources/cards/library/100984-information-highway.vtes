@@ -1,0 +1,10 @@
+card 100984 "Information Highway" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
++2 transfers."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static { transfers(you, +2) }
+}

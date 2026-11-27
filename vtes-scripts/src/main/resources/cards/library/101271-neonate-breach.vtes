@@ -1,0 +1,12 @@
+card 101271 "Neonate Breach" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose one or more Methuselahs. Successful referendum means each chosen Methuselah burns 1 pool, plus 3 additional pool if they control a ready vampire with capacity 4 or less."""
+  }
+  terms { let chosen = pick_methuselahs(1) }
+  passes {
+    for each m: methuselah where chosen.of(m) >= 1 {
+      if m.vampires_with(max_capacity: 4, ready_only: true) >= 1 { burn_pool(m, 4) } else { burn_pool(m, 1) }
+    }
+  }
+}

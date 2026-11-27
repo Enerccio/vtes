@@ -1,0 +1,30 @@
+card 100146 "Beast Meld" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 2
+    disciplines: [ani] [pro]
+    text: """[ani][pro] +1 stealth. If this vampire is blocked, they can prevent 1 damage during the resulting combat.
+[ANI][PRO] Only usable as a non-bleed action is announced. Vampires cannot block this action."""
+  }
+  mode [ani][pro] {
+    ruling "LSJ 20010813": "only in the combat resulting from the block, not a follow-up combat"
+    ruling "LSJ 20010814-2": "again if a second block happens on the same action"
+    effect {
+      stealth(+1)
+      on blocked {
+        lasting combat {
+          grant "prevent 1" {
+            when damage_prevention if damage.target == this
+            limit 1 per combat
+            effect { prevent(damage, 1) }
+          }
+        }
+      }
+    }
+  }
+  mode [ANI][PRO] {
+    when action_announced if action.acting == this and action.kind != bleed
+    ruling "ANK 20190425": "played as the action is announced, before regular modifiers and reactions"
+    effect { cannot_be_blocked(this, by: vampires) }
+  }
+}

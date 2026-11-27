@@ -1,0 +1,25 @@
+card 102219 "Deep Ecology" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani], [for], [pro]
+    text: """Requires an Anarch.
+[ani] Only usable during an action directed at you (or a card you control). +2 intercept.
+[for] Reduce a bleed against you by 2.
+[pro] Only usable by a locked vampire. This vampire burns 1 blood to unlock."""
+  }
+  requires this.sect == Anarch
+  mode [ani] {
+    when during_action if action.directed_at(you)
+    effect { intercept(+2) }
+  }
+  mode [for] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(action.acting, -2) }
+  }
+  mode [pro] {
+    requires this.locked
+    when during_action
+    cost { burn_blood(this, 1) }
+    effect { unlock(this) }
+  }
+}

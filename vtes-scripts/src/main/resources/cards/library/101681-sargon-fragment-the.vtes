@@ -1,0 +1,20 @@
+card 101681 "Sargon Fragment, The" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+This vampire gets superior Necromancy [NEC]. This vampire can move a library card from your ash heap to your hand as an action that costs 1 blood (discard down afterward)."""
+  }
+  tags unique
+  static { discipline(bearer, [NEC]) }
+  ability "retrieve" {
+    act other undirected
+    requires this == bearer
+    ruling "LSJ 20010627": "the card is named as the action is announced"
+    ruling "LSJ 20050228": "any copy of the named card can be fetched on resolution"
+    target c: card in ash_heap(you) where c.library_card
+    cost { burn_blood(this, 1) }
+    // "discard down afterward" restates the hand rule (Rulebook p. 16), which the engine applies
+    effect { move_to_hand(c) }
+  }
+}

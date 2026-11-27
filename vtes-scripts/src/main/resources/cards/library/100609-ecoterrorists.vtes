@@ -1,0 +1,17 @@
+card 100609 "Ecoterrorists" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Gangrel
+    text: """Unique location.
+Lock during your influence phase to add 1 blood to a Gangrel in your uncontrolled region."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability {
+    when influence_phase(you)
+    cost { lock(self) }
+    target v: vampire in uncontrolled(you) where v.clan == Gangrel
+    effect { add_blood(v, 1) }
+  }
+}

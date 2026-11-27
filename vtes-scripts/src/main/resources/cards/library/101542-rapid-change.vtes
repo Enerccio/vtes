@@ -1,0 +1,11 @@
+card 101542 "Rapid Change" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] [ACTION MODIFIER] +1 stealth.
+[PRO] [COMBAT] Strike: combat ends."""
+  }
+  mode [pro][ACTION MODIFIER] { effect { stealth(+1) } }
+  mode [PRO][COMBAT] { strike { effect { end_combat() } } }
+}

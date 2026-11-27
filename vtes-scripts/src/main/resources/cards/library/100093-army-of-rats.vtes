@@ -1,0 +1,18 @@
+card 100093 "Army of Rats" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani]
+    text: """+1 stealth action.
+[ani] Put this card in play. During your unlock phase, your prey burns 1 pool. You can burn only 1 pool each turn with Army of Rats cards. Minions can burn this card as a (D) action."""
+  }
+  act other undirected { stealth(+1) }
+  mode [ani] {
+    effect { put_in_play(self) }
+    // "You can burn only 1 pool each turn with Army of Rats cards": the first copy's trigger alone
+    on unlock_phase(you) if self.first_copy { burn_pool(you.prey, 1) }
+    ability "burn" {
+      act burn directed
+      effect { burn(self) }
+    }
+  }
+}

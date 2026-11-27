@@ -181,6 +181,8 @@ final class UnlockPhase extends Task {
             g.push(new OthersInPhase());
             return AGAIN;
         }
+        // "by the end of the unlock phase" (Anarch Revolt, LSJ 20080106)
+        g.raise("unlock_phase_ends", g.turnPlayer, -1, java.util.Map.of());
         return DONE;
     }
 }

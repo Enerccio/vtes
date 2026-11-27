@@ -1,0 +1,16 @@
+card 100126 "Backways" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Gangrel
+    text: """Unique location.
+Lock to give a Gangrel you control +1 stealth."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability {
+    when during_action if action.acting.clan == Gangrel and action.acting.controller == you
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

@@ -1,0 +1,21 @@
+card 101256 "Murmur of the False Will" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [dom]
+    text: """[dom] [ACTION MODIFIER] Only usable during a bleed action. +1 bleed (limited).
+[DOM] [REACTION] Only usable if a younger vampire is bleeding you, after blocks are declined. {Lock this reacting vampire.} Change the target of the bleed to another Methuselah other than the acting vampire's controller (that Methuselah can attempt to block)."""
+  }
+  tags limited
+  mode [dom][ACTION MODIFIER] {
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [DOM][REACTION] {
+    when blocks_declined if action.kind == bleed and action.target == you and action.acting.younger_than(this)
+    target m: methuselah where m != you and m != action.acting.controller
+    effect {
+      lock(this)
+      change_target(action, m)
+    }
+  }
+}

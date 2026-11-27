@@ -1,0 +1,18 @@
+card 100601 "Earth Meld" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pro]
+    text: """[pro] Strike: combat ends.
+[PRO] As above, and unlock this vampire before combat ends."""
+  }
+  mode [pro] { strike { effect { end_combat() } } }
+  mode [PRO] {
+    ruling "RTR 20020501": "the vampire still unlocks if combat continues or a new one begins"
+    strike {
+      effect {
+        unlock(this)
+        end_combat()
+      }
+    }
+  }
+}

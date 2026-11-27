@@ -1,0 +1,12 @@
+card 100131 "Banishment" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a ready younger vampire. Successful referendum means the chosen vampire is moved to the uncontrolled region (breaking any temporary control effects); any cards and counters on the chosen vampire stay with them but are out of play as long as the chosen vampire remains uncontrolled."""
+  }
+  ruling "ANK 20221019-3": "not directed: Secure Haven gives no protection"
+  ruling "PIB 20140122": "cards on the banished vampire that change capacity are paused while uncontrolled"
+  ruling "LSJ 20010809-3": "the vampire remembers every effect applied to it if influenced back"
+  ruling "ANK 20200408-2": "to the last permanent controller's uncontrolled region"
+  terms { choose v: vampire where v.ready and v.younger_than(this) }
+  passes { move_to_uncontrolled(v) }
+}

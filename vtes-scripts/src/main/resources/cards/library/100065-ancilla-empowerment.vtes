@@ -1,0 +1,9 @@
+card 100065 "Ancilla Empowerment" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each Methuselah burns 1 pool for each minion they control."""
+  }
+  passes {
+    for each m: methuselah { burn_pool(m, m.minion_count) }
+  }
+}

@@ -1,0 +1,15 @@
+card 200937 "Mark Decker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ani] [CEL] [for] [obf] [pot] [PRO]
+    sect: Camarilla
+    title: prince
+    city: "Milwaukee"
+    group: 3
+    text: """Camarilla Prince of Milwaukee: Mark gets an additional +1 strength in combat with a werewolf. +1 strength."""
+  }
+  static { strength(self, +1) }
+  static during combat if combat.involves(self) and combat.opponent_of(self).of_kind("werewolf") { strength(self, +1) }
+}

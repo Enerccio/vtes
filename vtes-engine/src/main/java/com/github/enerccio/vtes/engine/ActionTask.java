@@ -26,7 +26,7 @@ final class ActionTask extends Task {
 
     private enum State {
         TARGETS, ANNOUNCE, AS_PLAYED, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, RESOLVED, AFTER, BLOCKED_TRIGGERS,
-        BLOCKED_WINDOW, BLOCKED, END
+        BLOCKED_WINDOW, BLOCKED, AFTER_COMBAT, END
     }
 
     private final int acting;
@@ -198,6 +198,10 @@ final class ActionTask extends Task {
                     g.card(acting).bledTurn = g.turnNumber;
                 } else if (kind.equals("political")) {
                     g.card(acting).politicalTurn = g.turnNumber;
+                    // "only one can be played or called in a game": counted as it is played
+                    if (card >= 0 && !ability && play(g) != null && !play(g).limits().isEmpty()) {
+                        Abilities.recordUse(g, play(g).limits(), env, -g.program(card).id(), mode, seat);
+                    }
                 } else if (kind.equals("hunt")) {
                     // it has hunted, successful or not (Thirst, LSJ 20050727)
                     g.card(acting).huntedTurn = g.turnNumber;
@@ -422,8 +426,24 @@ final class ActionTask extends Task {
                         g.log(g.name(acting) + " stays in torpor");
                     }
                 } else {
+                    state = State.AFTER_COMBAT;
                     g.push(new CombatTask(acting, a.blocker));
                 }
+                return AGAIN;
+            }
+            case AFTER_COMBAT -> {
+                // "continue the action with +1 stealth as if unblocked" (Form of Mist [PRO]): back to state A, no
+                // block on it now; the Methuselahs who declined to block still may not (p. 26), the blocker is locked
+                if (a.continueUnblocked && g.card(acting).zone == Zone.READY && !g.over) {
+                    a.continueUnblocked = false;
+                    a.blocked = false;
+                    a.blocker = -1;
+                    impulse = 0;
+                    state = State.A_IMPULSE;
+                    g.log(g.name(acting) + "'s action continues as if unblocked");
+                    return AGAIN;
+                }
+                state = State.RESOLVED;
                 return AGAIN;
             }
             case END -> {
@@ -457,7 +477,7 @@ final class ActionTask extends Task {
             case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
-            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT -> null;
+            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -624,11 +644,15 @@ final class ActionTask extends Task {
             case "bleed" -> {
                 int amount = Math.max(0, g.bleedAmount(acting));
                 g.log(g.name(acting) + " bleeds " + g.seatName(a.target) + " for " + amount);
+                a.poolLost = Math.min(amount, Math.max(0, g.player(a.target).pool));
                 if (amount >= 1) {
                     a.bleedSuccessful = true;
                     g.giveEdge(seat);
                 }
                 g.burnPool(a.target, amount);
+                if (a.bleedSuccessful) {
+                    g.raise("successful_bleed", -1, acting, Map.of("action", new Eval.ActionRef()));
+                }
             }
             case "hunt" -> {
                 g.card(acting).huntedTurn = g.turnNumber;
@@ -644,7 +668,7 @@ final class ActionTask extends Task {
                     g.push(new HuntResult(acting, g.card(acting).counters));
                 }
             }
-            case "political" -> g.push(new ReferendumTask(card, mode, env));
+            case "political" -> g.push(ability ? ReferendumTask.ofAbility(card, play(g), env) : new ReferendumTask(card, mode, env));
             case "equip" -> {
                 g.putOn(card, acting);
                 g.log(g.name(acting) + " equips with " + g.name(card));
@@ -657,6 +681,14 @@ final class ActionTask extends Task {
                 ally.counters = life == null ? 1 : life;
                 ally.recruitedTurn = g.turnNumber;
                 g.log(g.name(acting) + " recruits " + g.name(card));
+            }
+            case "employ" -> {
+                // on the acting minion, with its life as counters from the blood bank (p. 22)
+                g.putOn(card, acting);
+                CardInstance r = g.card(card);
+                r.mode = mode;
+                r.counters = Rearrange.startingLife(g, card);
+                g.log(g.name(acting) + " employs " + g.name(card));
             }
             case "leave_torpor" -> {
                 // 2 blood, paid on success; moves to the ready region, no longer wounded (p. 23)
@@ -686,7 +718,7 @@ final class ActionTask extends Task {
                 g.push(new EffectTask(p.cost(), env, seat, card, true));
             }
         } else if (card >= 0 && !g.over && !CardRegistry.is(g.program(card), CardType.EQUIPMENT)
-                && !kind.equals("recruit")) {
+                && !kind.equals("recruit") && !kind.equals("employ")) {
             Ir.Play p = play(g);
             if (p != null && !CardPlays.empty(p.effect())) {
                 g.push(new EffectTask(p.effect(), env, seat, card));
@@ -779,7 +811,7 @@ final class ActionTask extends Task {
     /** The action card's cost: blood, pool. */
     private int[] cost(Game g) {
         Ir.CardProgram program = g.program(card);
-        return kind.equals("recruit") ? CardPlays.allyCost(g, program, acting)
+        return kind.equals("recruit") || kind.equals("employ") ? CardPlays.allyCost(g, program, acting)
                 : new int[]{CardPlays.bloodCost(g, program, mode, acting), CardPlays.poolCost(program)};
     }
 

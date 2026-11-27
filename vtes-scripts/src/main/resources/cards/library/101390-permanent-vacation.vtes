@@ -1,0 +1,8 @@
+card 101390 "Permanent Vacation" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a ready ally. Successful referendum means the chosen ally is removed from the game."""
+  }
+  terms { choose a: minion where a.is_ally and a.ready }
+  passes { remove_from_game(a) }
+}

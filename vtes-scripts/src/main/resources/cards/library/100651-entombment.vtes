@@ -1,0 +1,19 @@
+card 100651 "Entombment" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [obt]
+    text: """[obt] Strike: burn the opposing ally.
+[OBT] Strike: send the opposing vampire to torpor."""
+  }
+  ruling "LSJ 20000110": "only effective at close range"
+  mode [obt] {
+    requires opponent.is_ally
+    strike { effect { burn(opponent) } }
+  }
+  mode [OBT] {
+    requires opponent.is_vampire
+    ruling "LSJ 20090622-2": "the opponent is wounded"
+    strike { effect { choose v: vampire where v == opponent { send_to_torpor(v) } } }
+  }
+}

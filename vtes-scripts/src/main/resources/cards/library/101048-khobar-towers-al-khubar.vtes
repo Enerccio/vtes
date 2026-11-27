@@ -1,0 +1,25 @@
+card 101048 "Khobar Towers, Al-Khubar" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Ministry
+    text: """Unique location.
+Lock during your unlock phase to remove a ready minion you control from the game and gain X pool, where X is their capacity or cost."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ruling "ANK 20170716": "an ally with a cost of X gives the X paid when it was recruited"
+  ruling "ANK 20170625": "ordered with the other unlock-phase effects (a Nocturn before it burns)"
+  ability {
+    when unlock_phase(you)
+    cost { lock(self) }
+    target m: minion where m.ready and m.controller == you
+    effect {
+      let x = m.capacity_or_cost
+      together {
+        remove_from_game(m)
+        gain_pool(you, x)
+      }
+    }
+  }
+}

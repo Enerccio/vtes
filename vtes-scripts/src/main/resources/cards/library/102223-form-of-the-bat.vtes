@@ -1,0 +1,29 @@
+card 102223 "Form of the Bat" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [pro]
+    text: """[pro] [ACTION MODIFIER] Only usable if a minion attempts to block. The blocking minion gets -1 intercept. If this action is blocked, this vampire gets 1 optional maneuver and cannot use equipment during the resulting combat.
+[PRO] [REACTION] +1 intercept. If this vampire blocks, they get 1 optional maneuver and cannot use equipment during the resulting combat."""
+  }
+  ruling "LSJ 20010813": "only in the combat resulting from the block, not a follow-up combat"
+  ruling "LSJ 20010814-2": "again if a second block happens on the same action"
+  mode [pro][ACTION MODIFIER] {
+    when block_attempted if action.acting == this
+    effect {
+      intercept(blocker, -1)
+      on blocked {
+        grant_optional_maneuver(this, 1)
+        lasting combat { cannot_use_equipment(this) }
+      }
+    }
+  }
+  mode [PRO][REACTION] {
+    effect {
+      intercept(+1)
+      on blocked if blocker == this {
+        grant_optional_maneuver(this, 1)
+        lasting combat { cannot_use_equipment(this) }
+      }
+    }
+  }
+}

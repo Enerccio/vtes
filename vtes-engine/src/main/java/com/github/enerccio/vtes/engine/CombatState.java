@@ -21,6 +21,8 @@ public final class CombatState {
     boolean pressContinue;
     int lastPress = -1;
     int[] optionalPresses = new int[2];
+    /** A press the side must use to continue combat in the first round (Talbot's Chainsaw), by side. */
+    boolean[] forcedPress = new boolean[2];
     /** Optional maneuvers for the whole combat (Spirit's Touch: "during the resulting combat"), by side. */
     int[] optionalManeuvers = new int[2];
     /** The strike a side committed to by using a maneuver that comes with it (pp. 29-30), null if none. */
@@ -46,6 +48,8 @@ public final class CombatState {
     int[] additional = new int[2];
     /** A limited source of additional strikes was used this round, by side: one only (p. 31, "(limited)"). */
     boolean[] limitedAdditional = new boolean[2];
+    /** An optional additional strike from a card in play was taken this round, by side (Black Metamorphosis: 1 each round). */
+    boolean[] optionalAdditionalUsed = new boolean[2];
     /** Strike cards played this round, to the ash heap once the round is over. */
     List<Integer> strikeCards = new ArrayList<>();
 
@@ -63,6 +67,7 @@ public final class CombatState {
         c.pressContinue = pressContinue;
         c.lastPress = lastPress;
         c.optionalPresses = optionalPresses.clone();
+        c.forcedPress = forcedPress.clone();
         c.optionalManeuvers = optionalManeuvers.clone();
         c.committed = committed.clone();
         c.normal = normal.clone();
@@ -76,6 +81,7 @@ public final class CombatState {
         c.strikeCards = new ArrayList<>(strikeCards);
         c.additional = additional.clone();
         c.limitedAdditional = limitedAdditional.clone();
+        c.optionalAdditionalUsed = optionalAdditionalUsed.clone();
         return c;
     }
 
@@ -100,6 +106,7 @@ public final class CombatState {
         optionalPresses = new int[2]; // an optional press is usable only during the current round (G00096)
         additional = new int[2];
         limitedAdditional = new boolean[2];
+        optionalAdditionalUsed = new boolean[2];
     }
 
     public boolean longRange() {

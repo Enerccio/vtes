@@ -1,0 +1,11 @@
+card 101417 "Political Stranglehold" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Only one Political Stranglehold can be played or called in a game.
+Successful referendum means each Methuselah gains 3 pool for each vampire they control with capacity 8 or more."""
+  }
+  limit 1 per game per name
+  passes {
+    for each m: methuselah { gain_pool(m, 3 * m.vampires_with(min_capacity: 8)) }
+  }
+}

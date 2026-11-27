@@ -1,0 +1,9 @@
+card 102207 "Zillah's Valley" {
+  traits {
+    type: [MASTER]
+    pool_cost: 5
+    text: """Add 4 blood to a vampire in your uncontrolled region with capacity 8 or more."""
+  }
+  target v: vampire in uncontrolled(you) where v.capacity >= 8
+  effect { add_blood(v, 4) }
+}

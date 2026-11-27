@@ -1,0 +1,11 @@
+card 101781 "Signet of King Saul, The" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+Vampires with capacity 8 or more cannot attempt to block the bearer."""
+  }
+  tags unique
+  ruling "ANK 20190501": "Unleash Hell's Fury cannot block the bearer"
+  static { cannot_be_blocked_by_capacity(bearer, 8) }
+}

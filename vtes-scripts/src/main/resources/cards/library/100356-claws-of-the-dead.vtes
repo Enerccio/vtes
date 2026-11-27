@@ -1,0 +1,15 @@
+card 100356 "Claws of the Dead" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] Damage from this vampire's hand strikes is aggravated this round.
+[PRO] Maneuver."""
+  }
+  mode [pro] {
+    effect { lasting round { aggravated_hand_strikes(this) } }
+  }
+  mode [PRO] {
+    effect { maneuver() }
+  }
+}

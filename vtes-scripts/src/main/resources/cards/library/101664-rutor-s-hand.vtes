@@ -1,0 +1,41 @@
+card 101664 "Rutor's Hand" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """+1 stealth action.
+[tha] Put this card on this vampire, locked; this vampire takes 1 unpreventable environmental aggravated damage. During your minion phase, this vampire can lock this card to unlock. A vampire can have only one Rutor's Hand.
+[THA] As above, and this vampire can burn 3 blood to be immune to this aggravated damage."""
+  }
+  act other undirected { stealth(+1) }
+  holding_limit 1
+  ruling "LSJ 20031106": "a stolen vampire's Hand gives no unlock until a Methuselah begins a turn with it"
+  mode [tha] {
+    effect {
+      together {
+        put_on(self, this)
+        lock(self)
+      }
+      damage(this, 1, aggravated: true, unpreventable: true, environmental: true)
+    }
+    ability {
+      when minion_phase(you)
+      cost { lock(self) }
+      effect { unlock(bearer) }
+    }
+  }
+  mode [THA] {
+    effect {
+      together {
+        put_on(self, this)
+        lock(self)
+      }
+      either { burn_blood(this, 3) } or { damage(this, 1, aggravated: true, unpreventable: true, environmental: true) }
+    }
+    ability {
+      when minion_phase(you)
+      cost { lock(self) }
+      effect { unlock(bearer) }
+    }
+  }
+}

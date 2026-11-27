@@ -1,0 +1,17 @@
+card 100286 "Camarilla Vitae Slave" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 2
+    clan: Lasombra
+    text: """Retainer with 1 life.
+This vampire gets +1 capacity. During their master phase, they can choose a Discipline they have at inferior and get +1 level of the chosen Discipline until their next master phase."""
+  }
+  ruling "ANK 20230308": "neither a ghoul nor a mortal: no subtype"
+  ruling "LSJ 19970224": "the chosen Discipline lasts even if the retainer is burned or stolen"
+  static { capacity(bearer, +1) }
+  ability {
+    when master_phase(bearer.controller)
+    limit 1 per turn
+    effect { raise_inferior_discipline(bearer) }
+  }
+}

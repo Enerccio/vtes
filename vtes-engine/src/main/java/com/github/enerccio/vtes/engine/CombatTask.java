@@ -268,6 +268,12 @@ final class CombatTask extends Task {
                 c.strikeCards = new ArrayList<>();
                 beginAlternating(State.PRESS);
                 c.step = "press";
+                // "1 press (mandatory), only usable to continue combat during the first round" (Talbot's Chainsaw)
+                for (int side = 0; side < 2; side++) {
+                    if (c.round == 1 && c.forcedPress[side] && !c.pressContinue) {
+                        Prims.press(g, side);
+                    }
+                }
                 return AGAIN;
             }
             case PRESS -> {
@@ -362,7 +368,17 @@ final class CombatTask extends Task {
             out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
         }
         if (c.step.equals("additional")) {
-            return CardPlays.options(g, plays(g, side, "additional"));
+            List<Question.Option> add = new ArrayList<>(CardPlays.options(g, plays(g, side, "additional")));
+            // "gets 1 optional additional strike (limited) each round" (Black Metamorphosis): a source like a card's
+            if (!c.optionalAdditionalUsed[side]) {
+                for (Statics.Effect e : Statics.of(g, "optional_additional_strike")) {
+                    if (e.minion() == m && !(e.by() != null && c.limitedAdditional[side])) {
+                        add.add(Question.Option.of("optional_additional", "use the additional strike from " + g.name(e.source())));
+                        break;
+                    }
+                }
+            }
+            return add;
         }
         if (c.step.equals("press") && c.optionalPresses[side] > 0 && Prims.pressUsable(g, side, false)) {
             out.add(Question.Option.of("optional_press", "use an optional press"));
@@ -429,11 +445,23 @@ final class CombatTask extends Task {
             case "maneuver" -> (when == null || when.equals("maneuver")) && Prims.can(g, play.effect(), "maneuver", env);
             case "press" -> when == null && Prims.can(g, play.effect(), "press", env);
             case "additional" -> when == null && Prims.contains(play.effect(), "additional_strike") && additionalOk(g, play.effect(), p.minion());
+            // a combat card that is no maneuver, press, strike or prevention and names no step (Claws of the Dead [pro]:
+            // "damage from this vampire's hand strikes is aggravated this round"): before range, the round's first step
+            case "before_range" -> step.equals(when) || when == null && untimed(play.effect());
             default -> step.equals(when);
         };
         return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))
                 && (play.requires() == null || Eval.bool(g, play.requires(), env))
                 && Choices.targetsExist(g, play.targets(), 0, env);
+    }
+
+    private static boolean untimed(Ir.Effect e) {
+        for (String p : List.of("maneuver", "press", "additional_strike", "prevent", "dodge", "end_combat")) {
+            if (Prims.contains(e, p)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // ---- strikes ----------------------------------------------------------------------------------------------------
@@ -442,7 +470,12 @@ final class CombatTask extends Task {
     private static List<Integer> strikeSources(Game g, int m) {
         List<Integer> out = new ArrayList<>();
         out.add(m);
-        out.addAll(g.card(m).attached);
+        boolean noEquipment = Statics.has(g, "cannot_use_equipment", m); // Form of the Bat
+        for (int on : g.card(m).attached) {
+            if (!noEquipment || !CardRegistry.is(g.program(on), CardType.EQUIPMENT)) {
+                out.add(on);
+            }
+        }
         return out;
     }
 
@@ -632,7 +665,12 @@ final class CombatTask extends Task {
         }
         if (s.equals("hand")) {
             if (!c.longRange) {
-                c.normal[1 - side] += Math.max(0, g.strength(m) - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m))));
+                int amount = Math.max(0, g.strength(m) - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m))));
+                if (Statics.has(g, "aggravated_hand_strikes", m)) {
+                    c.aggravated[1 - side] += amount; // "damage from this vampire's hand strikes is aggravated"
+                } else {
+                    c.normal[1 - side] += amount;
+                }
                 c.fromStrike[1 - side] = true;
             }
             return;
@@ -657,6 +695,9 @@ final class CombatTask extends Task {
         env.put("self", new Eval.CardRef(src));
         if (g.card(src).zone == Zone.ON_CARD) {
             env.put("bearer", new Eval.CardRef(g.card(src).host));
+        }
+        if (g.combat != null) {
+            env.put("combat", new Eval.CombatRef());
         }
         if (g.combat != null && g.combat.side(m) >= 0) {
             env.put("opponent", new Eval.CardRef(g.combat.opponent(m)));
@@ -793,6 +834,19 @@ final class CombatTask extends Task {
                     } else if (id.equals("optional_press")) {
                         c.optionalPresses[turn]--;
                         Prims.press(g, turn);
+                    } else if (id.equals("optional_additional")) {
+                        int m = minion(turn);
+                        for (Statics.Effect e : Statics.of(g, "optional_additional_strike")) {
+                            if (e.minion() == m) {
+                                c.optionalAdditionalUsed[turn] = true;
+                                c.additional[turn] += e.amount();
+                                if (e.by() != null) {
+                                    c.limitedAdditional[turn] = true; // its source counts against the limit (p. 31)
+                                }
+                                g.log(g.name(m) + " gets " + e.amount() + " additional strike(s) from " + g.name(e.source()));
+                                break;
+                            }
+                        }
                     }
                 }
                 turn = 1 - turn;

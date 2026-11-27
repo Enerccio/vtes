@@ -1,0 +1,17 @@
+card 100064 "Ancient Influence" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Only one Ancient Influence can be played or called in a game.
+Successful referendum means each Methuselah can choose a ready vampire they control. Each Methuselah gains pool equal to their chosen vampire's capacity, then burns 5 pool."""
+  }
+  limit 1 per game per name
+  ruling "ANK 20180813": "a pool gain, then a pool loss"
+  passes {
+    for each m: methuselah {
+      may by m {
+        choose v: vampire where v.ready and v.controller == m by m { gain_pool(m, v.capacity) }
+      }
+      burn_pool(m, 5)
+    }
+  }
+}

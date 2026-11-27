@@ -1,0 +1,25 @@
+card 100515 "Deep Song" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani]
+    text: """[ani] (D) Bleed with +1 bleed.
+[ANI] Frenzy. (D) Enter combat with and lock a vampire. The target vampire is considered the acting minion during that combat."""
+  }
+  // "[ANI] Frenzy.": the tag is the card's, the mode is the only frenzy one
+  tags frenzy
+  mode [ani] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [ANI] {
+    act other directed at m: methuselah where m != you
+    target v: vampire where v.ready and v.controller == m
+    ruling "ANK 20200702": "the lock and the combat are simultaneous, both lost if the action ends first"
+    ruling "ANK 20211022": "a later change of the acting minion in combat takes precedence"
+    effect {
+      together {
+        lock(v)
+        enter_combat(this, v, acting: v)
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 201522 "Grimgroth" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [AUS] [DOM] [for] [PRE] [THA]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: While Grimgroth is ready, mage allies cost Tremere you control 2 fewer pool to recruit. +2 bleed."""
+  }
+  static if self.ready {
+    for each v: vampire where v.controller == you and v.clan == Tremere { kind_cost(v, "mage", -2) }
+  }
+  static { bleed(self, +2) }
+}

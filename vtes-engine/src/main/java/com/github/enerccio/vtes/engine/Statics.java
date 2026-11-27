@@ -16,7 +16,12 @@ final class Statics {
 
     /** One static contribution, already evaluated. */
     record Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by,
-                  int source) {
+                  int source, Object value) {
+        Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by,
+               int source) {
+            this(primitive, minion, amount, cardName, player, target, except, by, source, null);
+        }
+
         Effect(String primitive, int minion, int amount, String cardName, int player, int target, String except, String by) {
             this(primitive, minion, amount, cardName, player, target, except, by, -1);
         }
@@ -26,7 +31,11 @@ final class Statics {
         }
 
         Effect from(int card) {
-            return new Effect(primitive, minion, amount, cardName, player, target, except, by, card);
+            return new Effect(primitive, minion, amount, cardName, player, target, except, by, card, value);
+        }
+
+        Effect with(Object v) {
+            return new Effect(primitive, minion, amount, cardName, player, target, except, by, source, v);
         }
     }
 
@@ -35,9 +44,22 @@ final class Statics {
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "replacement_source", "extra_replacement_draw", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost",
-            "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take");
+            "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
+            "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
+            "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike");
+    /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
+    static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action");
 
     private Statics() {
+    }
+
+    /** A static of a card in play, its window included. */
+    static void check(Ir.StaticEffect s) {
+        if (s.during() != null && !DURING.contains(s.during().timing().name())) {
+            throw new Unsupported("static during " + s.during().timing().name());
+        }
+        Prims.checkExpr(s.condition());
+        check(s.body());
     }
 
     static void check(Ir.Effect e) {
@@ -95,6 +117,16 @@ final class Statics {
                 }
             }
         }
+        // "retainers employed by minions opposing Stanislava in combat lose their abilities": theirs are dropped
+        java.util.Set<Integer> silenced = new java.util.HashSet<>();
+        for (Effect e : out) {
+            if (e.primitive().equals("retainers_lose_abilities")) {
+                silenced.add(e.minion());
+            }
+        }
+        if (!silenced.isEmpty()) {
+            out.removeIf(e -> e.source() >= 0 && retainerOf(g, e.source(), silenced));
+        }
         // lasting effects hold modifiers too, with the bindings they were made with
         for (Game.LastingEffect l : g.lastingAlive()) {
             try {
@@ -127,10 +159,32 @@ final class Statics {
         }
         for (Ir.StaticEffect s : mode.statics()) {
             try {
-                if (s.during() != null || s.condition() != null && !Eval.bool(g, s.condition(), env)) {
+                Map<String, Object> e = env;
+                if (s.during() != null) {
+                    // "static during combat": while a combat is under way, with it bound; "during_action" likewise
+                    e = new HashMap<>(env);
+                    switch (s.during().timing().name()) {
+                        case "combat" -> {
+                            if (g.combat == null) {
+                                continue;
+                            }
+                            e.put("combat", new Eval.CombatRef());
+                        }
+                        case "during_action" -> {
+                            if (g.action == null) {
+                                continue;
+                            }
+                            e.put("action", new Eval.ActionRef());
+                        }
+                        default -> {
+                            continue;
+                        }
+                    }
+                }
+                if (s.condition() != null && !Eval.bool(g, s.condition(), e)) {
                     continue;
                 }
-                walk(g, s.body(), env, out, iid);
+                walk(g, s.body(), e, out, iid);
             } catch (Unsupported e) {
                 // not applied yet
             }
@@ -173,8 +227,28 @@ final class Statics {
                     case "intercept" -> out.add(new Effect("intercept", a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
-                    case "hand_size" -> out.add(new Effect("hand_size", -1, Prims.intArg(g, a.get(1), env), null,
-                            Prims.seatArg(g, a.get(0), env), -1));
+                    case "hand_size", "transfers" -> out.add(new Effect(inv.primitive().name(), -1, Prims.intArg(g, a.get(1), env),
+                            null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "strength", "standing_votes", "cannot_be_blocked_by_capacity" -> out.add(new Effect(
+                            inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    // the card type rides in except
+                    case "half_blood_cost" -> out.add(new Effect("half_blood_cost", Prims.cardArg(g, a.get(0), env), 0, null,
+                            -1, -1, a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : null, null));
+                    case "blood_cost_change" -> out.add(new Effect("blood_cost_change", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1,
+                            a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null)
+                            .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
+                    case "discipline" -> out.add(new Effect("discipline", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                            .with(Eval.expr(g, a.get(1), env)));
+                    case "redirect_victory_points" -> out.add(new Effect("redirect_victory_points", -1, Prims.intArg(g, a.get(2), env),
+                            null, Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
+                    // limited rides in "by"
+                    case "optional_additional_strike" -> out.add(new Effect("optional_additional_strike", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "limited" : null));
+                    case "starting_life", "retainers_lose_abilities" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
+                            null, -1, -1));
                     case "capacity_cap" -> out.add(new Effect("capacity_cap", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
                     case "sect_rewrite" -> out.add(new Effect("sect_rewrite", -1, 0, (String) Eval.expr(g, a.get(0), env),
                             -1, -1, (String) Eval.expr(g, a.get(1), env), null));
@@ -199,7 +273,8 @@ final class Statics {
                             (String) Eval.expr(g, a.get(1), env), -1, -1));
                     case "targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
-                    case "cannot_block", "does_not_unlock" -> out.add(new Effect(inv.primitive().name(),
+                    case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
+                         "cannot_use_equipment" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     // the city rides in "by" (Game.held)
                     case "title" -> out.add(new Effect("title", Prims.cardArg(g, a.get(0), env), 0,
@@ -242,6 +317,18 @@ final class Statics {
         return total;
     }
 
+    private static boolean retainerOf(Game g, int card, java.util.Set<Integer> minions) {
+        CardInstance c = g.card(card);
+        return c.zone == Zone.ON_CARD && minions.contains(c.host)
+                && CardRegistry.is(g.program(card), com.github.enerccio.vtes.cards.CardType.RETAINER);
+    }
+
+    /** A retainer that has lost its abilities (Stanislava): its abilities are not offered, its statics not read. */
+    static boolean silenced(Game g, int card) {
+        CardInstance c = g.card(card);
+        return c.zone == Zone.ON_CARD && has(g, "retainers_lose_abilities", c.host) && retainerOf(g, card, java.util.Set.of(c.host));
+    }
+
     /** Whether a static of that primitive applies to the minion (sterile, must_hunt, cannot_hunt, untargetable...). */
     static boolean has(Game g, String primitive, int minion) {
         return all(g).stream().anyMatch(e -> e.primitive().equals(primitive) && e.minion() == minion);
@@ -272,7 +359,32 @@ final class Statics {
     static boolean cannotBeBlocked(Game g, int minion, String kind, int blocker) {
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_be_blocked") && e.minion() == minion
                 && (e.except() == null || !e.except().equals(kind))
-                && (e.by() == null || e.by().equals("vampires") == g.isVampire(blocker)));
+                && (e.by() == null || e.by().equals("vampires") == g.isVampire(blocker))
+                // "vampires with capacity 8 or more cannot attempt to block the bearer" (The Signet of King Saul)
+                || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && g.isVampire(blocker)
+                && g.capacity(blocker) >= e.amount());
+    }
+
+    /** The total of a static that applies to a minion (strength, standing votes). */
+    static int minionTotal(Game g, String primitive, int minion) {
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals(primitive) && e.minion() == minion) {
+                total += e.amount();
+            }
+        }
+        return total;
+    }
+
+    /** The total of a static that applies to a Methuselah (transfers). */
+    static int playerTotal(Game g, String primitive, int seat) {
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals(primitive) && e.player() == seat) {
+                total += e.amount();
+            }
+        }
+        return total;
     }
 
     /**

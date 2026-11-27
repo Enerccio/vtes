@@ -138,9 +138,8 @@
 - ruling_of: 101353  # Parity Shift: The pool awarded can be used to play {101103|Life Boon} to save the target from an oust. [
   ref: "LSJ 20100527"
   hash: "6c44e375"
-  status: not-testable
-  why: "needs Life Boon"
-  needs: [101103]
+  status: tested
+  scenarios: [GangrelDecksTest.lifeBoonWithParityShiftPool]
 - ruling_of: 101353  # Parity Shift: If the target has less than 3 pool when referendum passes, the Methuselah calling the refe
   ref: "LSJ 20010606"
   hash: "c1a9dcf5"
@@ -374,9 +373,8 @@
 - ruling_of: 101475  # Precognition: [AUS] The prevention is provided again if a second block happens on the same action (eg. a
   ref: "LSJ 20010814-2"
   hash: "d0f3324f"
-  status: not-testable
-  why: "needs a second block on the same action (Form of Mist)"
-  needs: [100771]
+  status: tested
+  scenarios: [GangrelDecksTest.secondBlockPrecognition]
 - ruling_of: 101850  # Spirit's Touch: [AUS] The maneuver can only be used if the block is successful, and only in the resulting 
   ref: "LSJ 20010813"
   hash: "15ef56fa"
@@ -386,9 +384,8 @@
 - ruling_of: 101850  # Spirit's Touch: [AUS] The maneuver is provided again if a second block happens on the same action (eg. aft
   ref: "LSJ 20010814-2"
   hash: "b891a247"
-  status: not-testable
-  why: "needs a second block on the same action (Form of Mist)"
-  needs: [100771]
+  status: tested
+  scenarios: [GangrelDecksTest.secondBlockAfterFormOfMist]
 
 # Milestone 4 (Arika Turbo)
 - ruling_of: 200135  # Arika: Arika's prey can use a location during her unlock phase before burning it. [ANK 20200629]
@@ -782,9 +779,8 @@
 - ruling_of: "G00054"  # Childe of the Revolution: If moved to the uncontrolled region (eg. by {100131|Banishment}), it stays
   ref: "RTR 19990712"
   hash: "5be9be8d"
-  status: not-testable
-  why: "needs Banishment"
-  needs: [100131]
+  status: tested
+  scenarios: [GangrelDecksTest.banishedChildeStaysAVampire]
 - ruling_of: "G00054"  # Childe of the Revolution: If it would be put into the crypt for any reason, it is burned instead [LS
   ref: "LSJ 20041201-2"
   hash: "2b945c20"
@@ -1162,9 +1158,8 @@
 - ruling_of: 100519  # Delaying Tactics: If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}),
   ref: "LSJ 20020201"
   hash: "84965e5b"
-  status: not-testable
-  why: "needs Anarch Revolt"
-  needs: [100055]
+  status: tested
+  scenarios: [GangrelDecksTest.delayingTacticsOnAnarchRevolt]
 - ruling_of: 100217  # Blood Weakens: You do not replace cards that require a discipline during any action. [ANK 20201015]
   ref: "ANK 20201015"
   hash: "28173151"
@@ -1214,3 +1209,404 @@
   hash: "ff4b119e"
   status: tested
   scenarios: [DeckRulingsTest.wormwoodDrainsBeforeEnteringPlay]
+
+# ---- Milestone 5: 25th Anniversary (Stanislava), Gangrel Anarch Toolbox -------------------------------------------
+- ruling_of: 201478  # Xaviar: [MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
+  ref: ANK 20180524
+  hash: "936135df"
+  status: todo
+  why: "merging advanced vampires is not built"
+- ruling_of: 200634  # Ingrid Rossler: When she is influenced out, her bonus transfers do not apply for the ongoing influence phase. [RTR 20180303]
+  ref: RTR 20180303
+  hash: "20e985ea"
+  status: tested
+  scenarios: [GangrelDecksTest.ingridInfluencedOut]
+- ruling_of: 100435  # Coven, The: Can be locked during damage resolution, but not while healing damage or preventing destruction (you cannot take 2, lock The Coven, then take the rest). [PIB 20121031]
+  ref: PIB 20121031
+  hash: "9d1caf47"
+  status: todo
+  why: "The Coven's lock during damage resolution needs an any-time window inside combat"
+- ruling_of: 100435  # Coven, The: The predator must take control of it when he gets the opportunity to play effects. If the controller declares his turn ends, he does not get the opportunity to use The Coven before it is moved to his predator, even retroactively if the mandatory effect was forgotten. [LSJ 20100723] [PIB 20111002]
+  ref: LSJ 20100723
+  hash: "913be8e5"
+  status: todo
+  why: "The Coven moving to the predator needs the predator's impulse at every stage of the turn"
+- ruling_of: G00082  # Coven, The: You still gain the trifle master phase action, even if this card contests when played. [RBK contested-cards]
+  ref: RBK contested-cards
+  hash: "284047f9"
+  status: todo
+  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are"
+- ruling_of: 100646  # Ennoia's Theater: Only requires one clan or the other (Gangrel or Gangrel antitribu) to be played. [ANK 20190203]
+  ref: ANK 20190203
+  hash: "680195d7"
+  status: tested
+  scenarios: [GangrelDecksTest.ennoiasTheater]
+- ruling_of: 100646  # Ennoia's Theater: Can be used at any moment during the influence phase to get the additional transfer. [RTR 20180303]
+  ref: RTR 20180303
+  hash: "69c19740"
+  status: tested
+  scenarios: [GangrelDecksTest.ennoiasTheater]
+- ruling_of: 100710  # Fear of Mekhet: Can be moved (not played) on a vampire in torpor. [ANK 20210109]
+  ref: ANK 20210109
+  hash: "a7066145"
+  status: tested
+  scenarios: [GangrelDecksTest.fearOfMekhetMovesIntoTorpor]
+- ruling_of: 100824  # Giant's Blood: Cannot target an uncontrolled vampire. [LSJ 20061109]
+  ref: LSJ 20061109
+  hash: "26c6394b"
+  status: tested
+  scenarios: [GangrelDecksTest.giantsBloodNotUncontrolled]
+- ruling_of: 100908  # Heidelberg Castle, Germany: May not be locked "in response" to an effect: all effects are instantaneous except for actions and certain combat effects. [LSJ 20010110] [LSJ 20050111]
+  ref: LSJ 20010110
+  hash: "4a94e2f9"
+  status: not-testable
+  why: "nothing to run: an effect resolves at once, and the engine offers abilities only to a Methuselah with the impulse"
+- ruling_of: 100908  # Heidelberg Castle, Germany: Cannot be used to put a card on a vampire who is prohibited to have it (eg. an equipment on {200424|Enkidu, The Noah}). [LSJ 19980831]
+  ref: LSJ 19980831
+  hash: "208d6515"
+  status: not-testable
+  why: "needs Enkidu, The Noah"
+  needs: [200424]
+- ruling_of: 100908  # Heidelberg Castle, Germany: Cannot be used before damage is inflicted after action resolution (eg. {100759|Force of Will}, {100492|Daring the Dawn}): this is still during the action. [ANK 20171124]
+  ref: ANK 20171124
+  hash: "a226c2e3"
+  status: tested
+  scenarios: [GangrelDecksTest.heidelbergNotDuringAnAction]
+  note: "a bleed's windows; Force of Will's damage after resolution is inside the action the same way"
+- ruling_of: 100908  # Heidelberg Castle, Germany: Cannot be used after a diablerie or an {100004|Abactor} resolution and before the Blood Hunt: the Blood Hunt is part of the action although it is independent from it. [LSJ 20090722-2] [LSJ 20030618]
+  ref: LSJ 20090722-2
+  hash: "4fc2399c"
+  status: todo
+  why: "a scenario of a diablerie's blood hunt with Heidelberg in play (it is inside the action, where no phase-level ability is offered)"
+- ruling_of: 100908  # Heidelberg Castle, Germany: Can be used to move more blood than the target can hold: the excess goes to the blood bank. [ANK 20170804]
+  ref: ANK 20170804
+  hash: "6e67e9f2"
+  status: tested
+  scenarios: [GangrelDecksTest.heidelbergCastle]
+- ruling_of: 100908  # Heidelberg Castle, Germany: Can be used between two actions during another Methuselah's turn. [ANK 20210608]
+  ref: ANK 20210608
+  hash: "a55ba79e"
+  status: tested
+  scenarios: [GangrelDecksTest.heidelbergInAnotherTurn]
+- ruling_of: 101048  # Khobar Towers, Al-Khubar: If used on an ally with a cost of X, X pool are gained. The value of X is the one set when the ally was recruited . [ANK 20170716] [RTR 20020501]
+  ref: ANK 20170716
+  hash: "45941ec7"
+  status: not-testable
+  why: "no ally with a cost of X is scripted"
+- ruling_of: 101048  # Khobar Towers, Al-Khubar: The effect is ordered as the acting Methuselah wishes during his unlock phase (eg. can be used on {101293|Nocturn} before it burns). [ANK 20170625]
+  ref: ANK 20170625
+  hash: "1a8736df"
+  status: not-testable
+  why: "needs Nocturn"
+  needs: [101293]
+- ruling_of: 101091  # Legendary Vampire: Cannot be used on a vampire who merged last turn: merging is not entering play. [LSJ 20030519-2]
+  ref: LSJ 20030519-2
+  hash: "3afe09f8"
+  status: todo
+  why: "merging advanced vampires is not built"
+- ruling_of: 101103  # Life Boon: If a player is saved more than once by Life Boon, the various Boons reserve a series of victory points, rather than competing with each other for a single victory point. [RTR 19951017]
+  ref: RTR 19951017
+  hash: "f201ab28"
+  status: tested
+  scenarios: [GangrelDecksTest.lifeBoonsInSeries]
+- ruling_of: 101103  # Life Boon: If a player has gone to negative pool, or has to pay more than he has, the Life Boon player must give her enough pool to compensate for that. [RTR 19970630] [ANK 20230817-2]
+  ref: RTR 19970630
+  hash: "fdffa0d1"
+  status: tested
+  scenarios: [GangrelDecksTest.lifeBoonCoversNegativePool]
+- ruling_of: 101103  # Life Boon: If the target receives half of a victory point, then the Methuselah who played the Boon receives that half. The Boon is not burned until a total of one victory point has been awarded. [RTR 19991206]
+  ref: RTR 19991206
+  hash: "e2dd153e"
+  status: not-testable
+  why: "no effect awards half a victory point (the time limit's half points are the tournament harness's)"
+- ruling_of: 101103  # Life Boon: If the effect ousting the target simultaneously ousts the target's prey (eg. {101056|Kine Resources Contested}), the victory point goes to the Mathusalah who played Life Boon and the target gets 6 pool. [LSJ 20021029]
+  ref: LSJ 20021029
+  hash: "4535712c"
+  status: tested
+  scenarios: [GangrelDecksTest.lifeBoonAndSimultaneousOusts]
+- ruling_of: 101103  # Life Boon: If you played a Life Boon on your predator, you will not get the VP when you are ousted. (Reversal of RTR 19990712) [RTR 20000501] [LSJ 20020620-2]
+  ref: RTR 20000501
+  hash: "5f787d78"
+  status: tested
+  scenarios: [GangrelDecksTest.lifeBoonAndSimultaneousOusts]
+- ruling_of: 101664  # Rutor's Hand: If the vampire is stolen before "your next turn", the Hand will not allow the vampire an extra unlock until a Methuselah begins a turn with the vampire with the Hand under her control. [LSJ 20031106]
+  ref: LSJ 20031106
+  hash: "3dedb334"
+  status: todo
+  why: "temporary control (stealing a minion) is not built"
+- ruling_of: 100064  # Ancient Influence: Applies a pool gain then a pool loss. {101406|Poison Pill} register a 5 pool loss in all cases, a Methuselah cannot withdraw even if the total was positive. [ANK 20180813]
+  ref: ANK 20180813
+  hash: "89af372e"
+  status: not-testable
+  why: "needs Poison Pill"
+  needs: [101406]
+- ruling_of: G00030  # Ancient Influence: Burning the card for a vote is not considered playing it. [ANK 20210309-2]
+  ref: ANK 20210309-2
+  hash: "17416c9c"
+  status: todo
+  why: "a scenario discarding Ancient Influence for a vote, then playing another copy"
+- ruling_of: 100131  # Banishment: Is not directed (eg. {101711|Secure Haven} offers no protection). [ANK 20221019-3]
+  ref: ANK 20221019-3
+  hash: "480b2fe1"
+  status: tested
+  scenarios: [GangrelDecksTest.banishmentPastSecureHaven]
+- ruling_of: 100131  # Banishment: A banished vampire can be re-influenced normally. Cards on the banished vampire that change their capacity do not apply while uncontrolled, but additional blood for increased capacity does not drain off when they get controlled as these effects resume. [PIB 20140122] [TOM 19951209]
+  ref: PIB 20140122
+  hash: "8d3fec05"
+  status: tested
+  scenarios: [GangrelDecksTest.banishedVampireComesBack]
+- ruling_of: 100131  # Banishment: A banished vampire will remember all effects applied to them if they are influenced back. This includes gained or lost titles and continuous effects (eg. {101536|The Rack}). [LSJ 20010809-3] [LSJ 20010809-2] [TOM 19960210] [RTR 20000501]
+  ref: LSJ 20010809-3
+  hash: "43a074c7"
+  status: tested
+  scenarios: [GangrelDecksTest.banishedVampireComesBack]
+  note: "the Slave's capacity stands for any continuous effect; The Rack is not scripted"
+- ruling_of: 100131  # Banishment: The vampire and all cards on them come back unlocked. This is not unlocking (ie. for {100068|Anima Gathering}, {102088|Vampiric Disease}) [LSJ 20060213] [LSJ 20060908]
+  ref: LSJ 20060213
+  hash: "5826eb2e"
+  status: tested
+  scenarios: [GangrelDecksTest.banishedVampireComesBack]
+  note: "Anima Gathering and Vampiric Disease are not scripted"
+- ruling_of: 100131  # Banishment: The vampire is placed in their last permanent controller's uncontrolled region: it might not be the card owner. It is removed from the game when the controller is ousted. [ANK 20200408-2] [RTR 20000501]
+  ref: ANK 20200408-2
+  hash: "31b7c2b7"
+  status: tested
+  scenarios: [GangrelDecksTest.banishment]
+  note: "removed when the controller is ousted: ousting removes every card the Methuselah controls"
+- ruling_of: 101591  # Reins of Power: Applies a pool gain then a pool loss. {101406|Poison Pill} ignores the gain and only takes the loss into account, a Methuselah cannot withdraw even if the total was positive. [ANK 20180813]
+  ref: ANK 20180813
+  hash: "1344a82b"
+  status: not-testable
+  why: "needs Poison Pill"
+  needs: [101406]
+- ruling_of: 100071  # Ankara Citadel, Turkey, The: Concerning the cost of the cards, multiplications and divisions are applied first, followed by additions and subtractions. [RTR 20070707]
+  ref: RTR 20070707
+  hash: "617b8512"
+  status: todo
+  why: "a scenario of The Ankara Citadel with a blood cost change (Una)"
+- ruling_of: G00047  # Ankara Citadel, Turkey, The: May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]
+  ref: RTR 19960112
+  hash: "89e71923"
+  status: todo
+  why: "temporary control (a change of controller) is not built"
+- ruling_of: G00047  # Ankara Citadel, Turkey, The: An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ 20090324]"
+  ref: LSJ 20090324
+  hash: "1043620b"
+  status: tested
+  scenarios: [GangrelDecksTest.rewildingIsDirectedAtTheController]
+  note: "Conceal is not scripted; Rewilding targets the location the same way"
+- ruling_of: G00047  # Ankara Citadel, Turkey, The: Is an equipment while in hand, library or ash heap, both equipment and location when played (eg. for cost-related effects), and just a location while in play. [LSJ 20080114]
+  ref: LSJ 20080114
+  hash: "1bbbbb9c"
+  status: not-testable
+  why: "no scripted effect reads an equipment's cost or type in hand"
+- ruling_of: G00013  # Femur of Toomler: Once in play, can be equipped from the minion it's on (rulebook action) by another minion that does not meet the requirements. [ANK 20180719-3]
+  ref: ANK 20180719-3
+  hash: "23a70179"
+  status: todo
+  why: "equipping from another minion (the rulebook's equip action from a minion) is not built"
+- ruling_of: 100882  # Hand of Conrad: The minion cannot use the discipline provided if some effect prevents him to use the equipment (eg. {100585|Drawing Out the Beast}). [RTR 20010711]
+  ref: RTR 20010711
+  hash: "945dfc17"
+  status: todo
+  why: "Hand of Conrad's Discipline while the bearer cannot use equipment (Form of the Bat's restriction) is not checked"
+- ruling_of: G00139  # Hand of Conrad: The action provided by the equipment to the attached minion fizzles (resolves successfully for no effect) if the equipment is not attached to the acting minion when the action resolves unblocked. [RTR 19960221]
+  ref: RTR 19960221
+  hash: "c8df98b7"
+  status: tested
+  scenarios: [GangrelDecksTest.handOfConradActionFizzles]
+- ruling_of: 101681  # Sargon Fragment, The: When using the provided action, the card to retrieve must be named when declaring the action. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "0ca32b2d"
+  status: todo
+  why: "a scenario naming the card as The Sargon Fragment's action is announced"
+- ruling_of: 101681  # Sargon Fragment, The: Upon resolution, any copy of the named card in the ash heap can be fetched. [LSJ 20050228]
+  ref: LSJ 20050228
+  hash: "8f9b540f"
+  status: todo
+  why: "a scenario with two copies of the named card in the ash heap"
+- ruling_of: 101781  # Signet of King Saul, The: {102076|Unleash Hell's Fury} cannot block the bearer. [ANK 20190501]
+  ref: ANK 20190501
+  hash: "ae6344b8"
+  status: not-testable
+  why: "needs Unleash Hell's Fury"
+  needs: [102076]
+- ruling_of: 101931  # Talbot's Chainsaw: Using the Chainsaw action to enter combat or preventing damage with it does not force the minion to strike with it. [LSJ 19971215]
+  ref: LSJ 19971215
+  hash: "065b3044"
+  status: todo
+  why: "a scenario of the Chainsaw's enter-combat action with a hand strike"
+- ruling_of: 101931  # Talbot's Chainsaw: The damage inflicted during the unlock phase is weapon damage, it is neither inflicted by the wearer nor environmental. {200984|Mictlantecuhtli} can be chosen and would take no damage. [LSJ 20090304-1] [LSJ 20100514]
+  ref: LSJ 20090304-1
+  hash: "52678c88"
+  status: not-testable
+  why: "needs Mictlantecuhtli"
+  needs: [200984]
+- ruling_of: 100286  # Camarilla Vitae Slave: Is neither a Ghoul nor a mortal, it has no subtype. [ANK 20230308]
+  ref: ANK 20230308
+  hash: "dbeb0dc5"
+  status: not-testable
+  why: "no scripted card reads a retainer's kind (ghoul, mortal)"
+- ruling_of: 100286  # Camarilla Vitae Slave: The vampire keeps his chosen Discipline at superior until his controller's next unlock phase even if the retainer is burned or stolen. [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "855b0776"
+  status: tested
+  scenarios: [GangrelDecksTest.vitaeSlaveDisciplineStays, GangrelDecksTest.camarillaVitaeSlave]
+  note: "the card's text says until the next master phase, the ruling's summary the next unlock phase; the engine follows the text"
+- ruling_of: G00018  # Homunculus: The discipline level used to recruit it decides which version it is (inferior or superior). This does not change once it is in play. [RTR 19941109] [ANK 20180612]
+  ref: RTR 19941109
+  hash: "6ac45a5a"
+  status: tested
+  scenarios: [GangrelDecksTest.employRetainers]
+- ruling_of: 100146  # Beast Meld: [ani][pro] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
+  ref: LSJ 20010813
+  hash: "57e0fde9"
+  status: not-testable
+  why: "needs a follow-up combat (Psyche!)"
+  needs: [101507]
+- ruling_of: 100146  # Beast Meld: [ani][pro] The damage prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
+  ref: LSJ 20010814-2
+  hash: "436b5fa4"
+  status: todo
+  why: "a scenario with a vampire with [ani][pro] and [PRO] (Form of Mist) blocked twice"
+- ruling_of: 100146  # Beast Meld: [ANI][PRO] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "cc167b62"
+  status: tested
+  scenarios: [GangrelDecksTest.beastMeldAsAnnounced]
+- ruling_of: 100146  # Beast Meld: [ANI][PRO] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: ANK 20181208
+  hash: "06362f44"
+  status: todo
+  why: "a scenario of an action card replaced before Beast Meld is played as the action is announced"
+- ruling_of: 100765  # Foreshadowing Destruction: [DOM] Can be played against a target with 10 or more pool and does not count against the limit in this case: it will only have a lingering effect (+3 bleed if the target happens to have 9 or less). [PIB 20110817] [RTR 20191031]
+  ref: PIB 20110817
+  hash: "1c3a06ae"
+  status: tested
+  scenarios: [GangrelDecksTest.foreshadowingDestruction]
+- ruling_of: 100765  # Foreshadowing Destruction: [DOM] If the bleed bonus is lost during the action (eg. {100518|Deflection} to another target), it does not count against the limit anymore and an additional bleed modifier can be used. [RTR 20191031] [ANK 20211019-2]
+  ref: RTR 20191031
+  hash: "2b9e048d"
+  status: todo
+  why: "a scenario bouncing Foreshadowing Destruction's bleed with Deflection, then a second limited bleed modifier"
+- ruling_of: 100994  # Instantaneous Transformation: [CEL][PRO] Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]
+  ref: LSJ 20070411
+  hash: "bd7798e3"
+  status: tested
+  scenarios: [GangrelDecksTest.instantaneousTransformation]
+  note: "the action with no effect for lack of a target is not run"
+- ruling_of: 100601  # Earth Meld: [PRO] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "e5d88700"
+  status: not-testable
+  why: "needs Telepathic Tracking"
+  needs: [101950]
+- ruling_of: 100651  # Entombment: Only effective at close range. [RBK resolve-strike] [LSJ 20000110]
+  ref: RBK resolve-strike
+  hash: "9dfe0c57"
+  status: todo
+  why: "a scenario of Entombment at long range"
+- ruling_of: 100651  # Entombment: [OBT] The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
+  ref: LSJ 20090622-2
+  hash: "c41bf018"
+  status: not-testable
+  why: "needs Undying Tenacity"
+  needs: [102068]
+- ruling_of: G00071  # Form of Mist: If the combat continues or another combat is queued, the after combat effect does not happen/is not usable (e.g. {101507|Psyche!}, {101950|Telepathic Tracking}, {102328|Hedonism}). (Partial reversal of RTR 20010711). [RTR 20020501] [LSJ 19980109] [ANK 20250613]
+  ref: RTR 20020501
+  hash: "2febb9c4"
+  status: not-testable
+  why: "needs a follow-up combat (Psyche!)"
+  needs: [101507]
+- ruling_of: G00098  # Form of Mist: An action cannot continue "as if unblocked" after a combat resulting from a successful action (e.g. {100266|Bum's Rush}). [RTR 19970630]
+  ref: RTR 19970630
+  hash: "66796849"
+  status: tested
+  scenarios: [GangrelDecksTest.formOfMistAfterASuccessfulAction]
+  note: "Deep Song's combat stands in for Bum's Rush"
+- ruling_of: G00099  # Form of Mist: If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining to a successful block. [RTR 19941109] [ANK 20190116]
+  ref: RTR 19941109
+  hash: "a7f110ae"
+  status: tested
+  scenarios: [GangrelDecksTest.secondBlockAfterFormOfMist]
+  note: "Spirit's Touch's intercept still counts in the second block"
+- ruling_of: G00099  # Form of Mist: If the action continues "as if unblocked", any Methuselahs that have declined to block before do not get another opportunity to block. [ANK 20190116]
+  ref: ANK 20190116
+  hash: "850354c1"
+  status: tested
+  scenarios: [GangrelDecksTest.formOfMistDeclinersStayDeclined]
+- ruling_of: G00099  # Form of Mist: For actions resulting from an action card, "continue as if unblocked" moves the action card from the ash heap (where it went when the action was blocked) to limbo (where it should be if the action is not blocked). If the action card is not in the ash heap, then the action cannot be continued. [LSJ 20070808-1]
+  ref: LSJ 20070808-1
+  hash: "8594b82e"
+  status: todo
+  why: "the action card is not moved back from the ash heap when the action continues, nor checked there"
+- ruling_of: 201574  # Kuyén: Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
+  ref: ANK 20210913
+  hash: "7601b13a"
+  status: not-testable
+  why: "needs Piper"
+  needs: [101401]
+- ruling_of: 100055  # Anarch Revolt: The cost is cumulative if they are multiple copies in play. [LSJ 19980225]
+  ref: LSJ 19980225
+  hash: "cbc53af4"
+  status: tested
+  scenarios: [GangrelDecksTest.anarchRevoltsAreCumulative]
+- ruling_of: 100055  # Anarch Revolt: If a Methuselah controls no ready Anarch by the end of the unlock phase, they must burn 1 pool, even if they had a ready Anarch at some point during the unlock phase. [LSJ 20080106]
+  ref: LSJ 20080106
+  hash: "5df1ab84"
+  status: tested
+  scenarios: [GangrelDecksTest.anarchRevolt]
+- ruling_of: 100366  # Club Illusion: Does not make the action an action "requiring an Anarch". [ANK 20220317]
+  ref: ANK 20220317
+  hash: "c17cd867"
+  status: not-testable
+  why: "needs a card that reads whether an action requires an Anarch"
+  needs: [101435]
+- ruling_of: G00126  # Effective Management: Cannot be played when the target crypt is empty. [RTR 20000501] [LSJ 20070411-2]
+  ref: RTR 20000501
+  hash: "78def0c3"
+  status: tested
+  scenarios: [GangrelDecksTest.effectiveManagementNeedsACrypt]
+- ruling_of: 100515  # Deep Song: [ANI] The lock and enter combat effects are simultaneous. Both are lost if the action ends before that (eg. {101309|Obedience}). [ANK 20200702]
+  ref: ANK 20200702
+  hash: "3af885d6"
+  status: tested
+  scenarios: [GangrelDecksTest.deepSong]
+  note: "Obedience is not scripted: the action ending before the lock is not run"
+- ruling_of: 100515  # Deep Song: [ANI] If another effect changes the acting minion in combat later on, it takes precedence (eg. {101264|Nar-Sheptha}). [ANK 20211022]
+  ref: ANK 20211022
+  hash: "4f325714"
+  status: not-testable
+  why: "needs Nar-Sheptha"
+  needs: [101264]
+- ruling_of: G00021  # Fee Stake: Perth: The votes provided by the Priscii sub-referendum are not affected. [ANK 20180307-1]
+  ref: ANK 20180307-1
+  hash: "b6c5d1e5"
+  status: todo
+  why: "the prisci sub-referendum is not built"
+- ruling_of: G00042  # Fee Stake: Perth: If the title is contested, the card is turned face down out of play and the provided action cannot be used. [LSJ 20070808-2]
+  ref: LSJ 20070808-2
+  hash: "e336f555"
+  status: todo
+  why: "contests of unique cards (face down, out of play, the pool each unlock phase) are not built yet; titles are: a contested title card going face down"
+- ruling_of: G00036  # Rewilding: An action directed at a card controlled by another Methuselah is directed at that Methuselah. [RBK who-may-attempt-to-block] [LSJ 20090324]
+  ref: RBK who-may-attempt-to-block
+  hash: "3d11c320"
+  status: tested
+  scenarios: [GangrelDecksTest.rewildingIsDirectedAtTheController]
+- ruling_of: 102223  # Form of the Bat: The maneuver, and equipment restriction, apply only in the combat resulting from a successful block. They do not carry over to follow-up combats (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
+  ref: LSJ 20010813
+  hash: "40fa4721"
+  status: not-testable
+  why: "needs a follow-up combat (Psyche!)"
+  needs: [101507]
+- ruling_of: 102223  # Form of the Bat: The maneuver, and equipment restriction, apply again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
+  ref: LSJ 20010814-2
+  hash: "d8d4ab60"
+  status: todo
+  why: "a scenario of Form of the Bat blocked twice after Form of Mist (on blocked fires again, as Spirit's Touch's does)"
+- ruling_of: G00112  # Claws of the Dead: The ability to make the damage from the vampire's strikes aggravated that round must be used before strike resolution and damage prevention in order to affect the current strike. Can be played after both strikes have been chosen. [RTR 19960112]
+  ref: RTR 19960112
+  hash: "8eb702d8"
+  status: todo
+  why: "Claws of the Dead is offered before range only (an effect-only combat card); after both strikes are chosen is not built"

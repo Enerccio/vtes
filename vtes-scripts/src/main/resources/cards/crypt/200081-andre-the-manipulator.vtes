@@ -1,0 +1,12 @@
+card 200081 "André the Manipulator" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [FOR] [PRO]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: While André is ready, you get +2 hand size."""
+  }
+  static if self.ready { hand_size(you, +2) }
+}

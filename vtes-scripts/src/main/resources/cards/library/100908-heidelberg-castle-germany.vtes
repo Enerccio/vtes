@@ -1,0 +1,23 @@
+card 100908 "Heidelberg Castle, Germany" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+Lock to move blood, equipment and/or retainers between any two ready vampires you control. Cannot be used during an action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ruling "LSJ 20010110": "cannot be locked in response to an effect"
+  ruling "LSJ 19980831": "cannot put a card on a vampire who may not have it"
+  ruling "ANK 20171124": "not after resolution while the action's damage is still to come"
+  ruling "LSJ 20090722-2": "not between a diablerie and its blood hunt"
+  ruling "ANK 20170804": "excess blood moved goes to the blood bank"
+  ruling "ANK 20210608": "can be used between two actions in another Methuselah's turn"
+  ability {
+    when any_time if not in_action()
+    cost { lock(self) }
+    target a: vampire where a.ready and a.controller == you
+    target b: vampire where b.ready and b.controller == you and b != a
+    effect { rearrange(a, b) }
+  }
+}

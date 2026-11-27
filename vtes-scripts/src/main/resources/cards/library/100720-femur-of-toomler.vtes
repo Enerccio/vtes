@@ -1,0 +1,13 @@
+card 100720 "Femur of Toomler" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    clan: Tzimisce
+    text: """Unique melee weapon.
+Strike: strength+1 aggravated damage."""
+  }
+  tags unique, weapon, melee
+  strike "strength+1 aggravated damage" {
+    effect { damage(opponent, bearer.strength + 1, aggravated: true) }
+  }
+}

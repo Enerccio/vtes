@@ -1,0 +1,13 @@
+card 100071 "Ankara Citadel, Turkey, The" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    clan: Tremere
+    text: """While in play, this equipment card represents a location and does not count as equipment. Unique.
+Non-action modifier cards costing blood cost this vampire half as much blood to play, rounded down (multiplication and division are handled first, followed by addition and subtraction)."""
+  }
+  // "represents a location and does not count as equipment": a location on the vampire
+  tags unique, location
+  ruling "RTR 20070707": "multiplication and division first, then additions and subtractions"
+  static { half_blood_cost(bearer, except_card_type: Action_Modifier) }
+}

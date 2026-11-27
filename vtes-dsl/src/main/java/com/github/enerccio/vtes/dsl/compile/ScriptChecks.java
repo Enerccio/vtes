@@ -33,7 +33,8 @@ public final class ScriptChecks {
 
     static {
         KEYWORDS.put(Pattern.compile("^Unique\\b"), "unique");
-        KEYWORDS.put(Pattern.compile("\\blocation\\b", Pattern.CASE_INSENSITIVE), "location");
+        // "Burn a location" (Rewilding) names one without being one
+        KEYWORDS.put(Pattern.compile("(?<!burn a )\\blocation\\b", Pattern.CASE_INSENSITIVE), "location");
         KEYWORDS.put(Pattern.compile("\\bHunting ground\\b", Pattern.CASE_INSENSITIVE), "hunting_ground");
         KEYWORDS.put(Pattern.compile("^Trifle\\."), "trifle");
         KEYWORDS.put(Pattern.compile("^Boon\\."), "boon");

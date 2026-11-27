@@ -1,0 +1,12 @@
+card 201597 "Kamile Paukstys" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ani] [for] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

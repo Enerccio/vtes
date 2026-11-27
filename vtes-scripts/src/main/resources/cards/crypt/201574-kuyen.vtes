@@ -1,0 +1,15 @@
+card 201574 "Kuyén" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ANI] [PRO]
+    sect: Anarch
+    title: baron
+    city: "Santiago"
+    group: 6
+    text: """Anarch Baron of Santiago: Animals (allies and retainers) cost Kuyén -1 blood or pool."""
+  }
+  ruling "ANK 20210913": "also allies recruited in a non-standard way (Piper)"
+  static { kind_cost(self, "animal", -1) }
+}

@@ -164,7 +164,7 @@ final class Abilities {
         List<Use> out = new ArrayList<>();
         for (int card : inPlay(g)) {
             Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
-            if (program == null || program.modes().isEmpty()) {
+            if (program == null || program.modes().isEmpty() || Statics.silenced(g, card)) {
                 continue;
             }
             List<Ir.Ability> abilities = mode(g, card).abilities();
@@ -272,8 +272,13 @@ final class Abilities {
     }
 
     static void checkRunnable(Ir.Play play) {
-        if (!CardPlays.empty(play.terms()) || !CardPlays.empty(play.passes()) || play.replaceUntil() != null) {
+        boolean political = play.act() != null && play.act().kind().equals("political");
+        if (!political && (!CardPlays.empty(play.terms()) || !CardPlays.empty(play.passes())) || play.replaceUntil() != null) {
             throw new Unsupported("not runnable yet");
+        }
+        if (political) {
+            Prims.check(play.terms());
+            Prims.check(play.passes());
         }
         for (Ir.Limit l : play.limits()) {
             if (!CardPlays.SCOPES.contains(l.scope())) {
@@ -281,6 +286,12 @@ final class Abilities {
             }
         }
         Prims.checkTargets(play.targets());
+        if (play.condition() != null) {
+            Prims.checkExpr(play.condition());
+        }
+        if (play.requires() != null) {
+            Prims.checkExpr(play.requires());
+        }
         Prims.check(play.cost());
         Prims.check(play.effect());
         if (play.act() != null) {
@@ -295,7 +306,7 @@ final class Abilities {
         List<CardPlays.ActionPlay> out = new ArrayList<>();
         for (int card : inPlay(g)) {
             Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
-            if (program == null || program.modes().isEmpty()) {
+            if (program == null || program.modes().isEmpty() || Statics.silenced(g, card)) {
                 continue;
             }
             List<Ir.Ability> abilities = mode(g, card).abilities();
@@ -311,6 +322,11 @@ final class Abilities {
                         Map<String, Object> env = env(g, card, m);
                         env.remove("action");
                         env.put("you", new Eval.Meth(seat));
+                        // a political action: a ready vampire, one each turn (Rulebook p. 22)
+                        if (play.act().kind().equals("political")
+                                && (!g.isVampire(m) || g.card(m).politicalTurn == g.turnNumber)) {
+                            continue;
+                        }
                         // "any minion can ...": the ability belongs to whoever acts, unless it names who may use it
                         if (!g.mayTake(m, "ability:" + card + ":" + i)
                                 || a.by() != null && Prims.seatArg(g, a.by(), env) != seat
@@ -329,8 +345,8 @@ final class Abilities {
                             target = owner == seat ? -1 : owner;
                         }
                         String kind = play.act().kind();
-                        out.add(new CardPlays.ActionPlay(card, i, m, kind, target,
-                                g.name(m) + " " + kind + "s " + g.name(card)));
+                        out.add(new CardPlays.ActionPlay(card, i, m, kind, target, kind.equals("political")
+                                ? g.name(m) + " calls a referendum on " + g.name(card) : g.name(m) + " " + kind + "s " + g.name(card)));
                     } catch (Unsupported e) {
                         // not offered
                     }

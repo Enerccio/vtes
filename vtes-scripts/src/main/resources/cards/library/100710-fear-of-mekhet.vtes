@@ -1,0 +1,25 @@
+card 100710 "Fear of Mekhet" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Put this card on a ready justicar or Inner Circle member and lock them. During this vampire's unlock phase, they burn 5 blood. If they cannot burn the blood, they are burned; otherwise, their controller moves this card to another justicar or Inner Circle member, or burns this card if there are no others."""
+  }
+  target v: vampire where v.ready and v.title in { justicar, inner_circle }
+  ruling "ANK 20210109": "can be moved (not played) onto a vampire in torpor"
+  effect {
+    together {
+      put_on(self, v)
+      lock(v)
+    }
+  }
+  on unlock_phase(bearer.controller) {
+    let b = bearer
+    if b.blood >= 5 {
+      burn_blood(b, 5)
+      choose w: vampire where w != b and w.title in { justicar, inner_circle } { put_on(self, w) }
+      if self.bearer == b { burn(self) }
+    } else {
+      burn(b)
+    }
+  }
+}

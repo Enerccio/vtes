@@ -74,6 +74,8 @@ final class Eval {
                 case "library" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.LIBRARY);
                 case "crypt" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.CRYPT);
                 case "torpor" -> new Choices.ZoneRef(-1, Zone.TORPOR);
+                // until the action is over: its after-resolution effects and its blood hunt are part of it (ANK 20171124)
+                case "in_action" -> g.action != null;
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
                 case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);
                 case "top" -> {
@@ -199,6 +201,33 @@ final class Eval {
                     yield count;
                 }
                 case "exempt_from" -> g.player(m.seat()).exempt.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
+                // minions: vampires and allies, ready or in torpor (retainers are not minions)
+                case "minion_count" -> {
+                    int n = 0;
+                    for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                        for (int iid : g.player(m.seat()).zone(z)) {
+                            if (g.isMinion(iid)) {
+                                n++;
+                            }
+                        }
+                    }
+                    yield n;
+                }
+                case "vampires_with" -> {
+                    Integer min = args.size() > 0 && args.get(0) != null ? integer(g, args.get(0), env) : null;
+                    Integer max = args.size() > 1 && args.get(1) != null ? integer(g, args.get(1), env) : null;
+                    boolean readyOnly = args.size() > 2 && args.get(2) != null && bool(g, args.get(2), env);
+                    int n = 0;
+                    for (Zone z : readyOnly ? List.of(Zone.READY) : List.of(Zone.READY, Zone.TORPOR)) {
+                        for (int iid : g.player(m.seat()).zone(z)) {
+                            int cap = g.isVampire(iid) ? g.capacity(iid) : -1;
+                            if (cap >= 0 && (min == null || cap >= min) && (max == null || cap <= max)) {
+                                n++;
+                            }
+                        }
+                    }
+                    yield n;
+                }
                 default -> throw new Unsupported("methuselah." + name);
             };
             case CardRef c -> card(g, c.iid(), name, args, env);
@@ -301,6 +330,35 @@ final class Eval {
                 throw new Unbound("no minion is playing " + g.name(iid));
             }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
+            case "linked" -> {
+                if (c.linked < 0) {
+                    throw new Unbound(g.name(iid) + " is linked to no Methuselah");
+                }
+                yield new Meth(c.linked);
+            }
+            case "strength" -> g.strength(iid);
+            // the earliest copy of the card its controller has in play ("only 1 pool each turn with Army of Rats cards")
+            case "first_copy" -> {
+                for (int other : Abilities.inPlay(g)) {
+                    if (other < iid && g.controller(other) == g.controller(iid) && g.name(other).equals(g.name(iid))) {
+                        yield false;
+                    }
+                }
+                yield true;
+            }
+            // entered its controller's ready region by influence during their last influence phase (not by merging,
+            // LSJ 20030519-2): their previous turn, as the card is played in a master phase
+            case "entered_ready_last_influence" -> c.influencedTurn >= 0
+                    && (c.influencedTurn == g.player(g.controller(iid)).previousTurn
+                    || g.turnPlayer != g.controller(iid) && c.influencedTurn == g.player(g.controller(iid)).lastTurn);
+            case "bearer" -> {
+                if (c.zone != Zone.ON_CARD) {
+                    throw new Unbound(g.name(iid) + " is on no minion");
+                }
+                yield new CardRef(c.host);
+            }
+            // a vampire's capacity, else what the card cost (Khobar Towers)
+            case "capacity_or_cost" -> g.isVampire(iid) ? g.capacity(iid) : CardPlays.poolCost(g.program(iid));
             case "diablerist_since_gehenna" -> c.diablerieSinceGehenna;
             case "sterile" -> Statics.has(g, "sterile", iid);
             case "strike_damage" -> strikeDamage(g, iid, false);
@@ -357,6 +415,13 @@ final class Eval {
             case "political" -> r.political;
             case "margin" -> r.votesFor - r.votesAgainst;
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
+            case "cast_against" -> Boolean.FALSE.equals(r.cast.get("minion:" + ((CardRef) expr(g, args.getFirst(), env)).iid()));
+            case "caller" -> {
+                if (r.caller < 0) {
+                    throw new Unbound("no vampire called the referendum");
+                }
+                yield new CardRef(r.caller);
+            }
             case "called_by_card" -> r.card >= 0;
             case "card" -> new CardRef(r.card);
             default -> throw new Unsupported("referendum." + name);
@@ -382,6 +447,7 @@ final class Eval {
             case "fizzled" -> a.fizzled;
             case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
             case "first_in_phase" -> g.actionsThisPhase <= 1;
+            case "pool_lost" -> a.poolLost;
             // no card targets yet: a directed action is directed at its target Methuselah only
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);

@@ -126,6 +126,29 @@ PRIM	weapon_strikes_no_damage	MODIFIER	void	false	minion:minion:r	The minion's s
 PRIM	player_cannot_repeat_action	MODIFIER	void	false	player:methuselah:r,action:action:r	Minions the Methuselah controls cannot perform the same action again (Delaying Tactics).
 PRIM	replacement_source	MODIFIER	void	false	player:methuselah:r,library_of:methuselah:r,face_up:bool:o	The player may draw the replacement of a card they play from another Methuselah's library (Agaitas): only the replacement as the card is played, not a delayed one (LSJ 20020718) or an additional draw (LSJ 20011202). face_up: the card drawn stays face up in their hand; it goes to its owner's zones (RTR 19970425).
 PRIM	extra_replacement_draw	MODIFIER	void	false	minion:minion:r	Each time the minion's controller draws to replace a card the minion played as an acting minion, they may draw an additional card (discard afterward), after seeing the replacement (Learjet, LSJ 20050224-4); with a delayed replacement, when it is drawn (PIB 20110718).
+PRIM	strength	MODIFIER	void	false	minion:minion:r,amount:int:r	+X strength (Rulebook p. 4: a vampire's strength is 1 unless a card says otherwise).
+PRIM	transfers	MODIFIER	void	false	player:methuselah:r,amount:int:r	The Methuselah gets more (or fewer) transfers in their influence phase (Information Highway).
+PRIM	retainers_lose_abilities	MODIFIER	void	false	minion:minion:r	Retainers employed by the minion lose their abilities (Stanislava, against her opponents in combat).
+PRIM	blood_cost_change	MODIFIER	void	false	minion:minion:r,amount:int:r,card_type:card_type:o,discipline:discipline:o	Cards the minion plays cost more or less blood: only cards of card_type, and only cards requiring the discipline, if given (Una: combat cards requiring Fortitude, -1).
+PRIM	half_blood_cost	MODIFIER	void	false	minion:minion:r,except_card_type:card_type:o	Cards costing blood that the minion plays cost half as much blood, rounded down, applied before other cost changes (The Ankara Citadel, RTR 20070707); not cards of except_card_type.
+PRIM	optional_additional_strike	MODIFIER	void	false	minion:minion:r,amount:int:r,limited:bool:o	Each round the minion may take additional strikes (Black Metamorphosis); limited: it counts against the one source of additional strikes per round (Rulebook p. 31).
+PRIM	aggravated_hand_strikes	MODIFIER	void	false	minion:minion:r	Damage from the minion's hand strikes is aggravated (Claws of the Dead).
+PRIM	discipline	MODIFIER	void	false	minion:minion:r,discipline:discipline:r	The minion has the discipline at that level (equipment: Hand of Conrad's [POT]); unusable while the minion cannot use the card that gives it (RTR 20010711).
+PRIM	starting_life	MODIFIER	void	false	card:card:r,amount:int:r	The ally or retainer's starting life is the amount (Homunculus [PRO]).
+PRIM	standing_votes	MODIFIER	void	false	minion:minion:r,amount:int:r	The vampire has votes in every referendum while it is ready (Legendary Vampire), as a title's votes (Rulebook p. 28).
+PRIM	redirect_victory_points	MODIFIER	void	false	from:methuselah:r,to:methuselah:r,amount:int:r	Victory points the from Methuselah would gain go to the to Methuselah instead, half points included, until to has gained amount from this card, which is then burned; not while to is being ousted (Life Boon, RTR 19991206, RTR 19951017).
+PRIM	cannot_be_blocked_by_capacity	MODIFIER	void	false	minion:minion:r,capacity:int:r	Vampires with that capacity or more cannot attempt to block the minion (The Signet of King Saul).
+PRIM	cannot_use_equipment	MODIFIER	void	false	minion:minion:r	The minion cannot use equipment (Form of the Bat).
+PRIM	conditional_bleed	MODIFIER	void	false	amount:int:r,target_pool_at_most:int:r,minion:minion:o	+X bleed (default: this minion) while the action's target has that much pool or less, read live: it counts against the limit only while it applies (Foreshadowing Destruction [DOM], PIB 20110817, ANK 20211019-2; ENGINE-CONV-014).
+PRIM	raise_inferior_discipline	EFFECT	void	false	minion:minion:r	The minion's controller chooses a Discipline it has at inferior; it has it at superior until its controller's next master phase (Camarilla Vitae Slave).
+PRIM	enter_combat	EFFECT	void	false	minion:minion:r,other:minion:r,acting:minion:o	The minion enters combat with the other. acting: that minion is considered the acting minion during that combat (Deep Song [ANI]).
+PRIM	move_to_uncontrolled	EFFECT	void	false	card:card:r	Move a vampire to its last permanent controller's uncontrolled region, breaking temporary control (Banishment; from an ash heap: Hand of Conrad). Cards and counters on it stay, out of play, their effects paused (ENGINE-CONV-007, PIB 20140122).
+PRIM	continue_as_unblocked	EFFECT	void	false	minion:minion:r,stealth:int:r	After combat, the action continues as if unblocked, the minion with +stealth even if not yet needed (Form of Mist [PRO]); a combat queued after it (Psyche!) cancels it.
+PRIM	rearrange	EFFECT	void	false	a:minion:r,b:minion:r	Move blood, equipment and retainers between two minions, the controller choosing each; a card only where it may be held, excess blood to the bank (Heidelberg Castle).
+PRIM	link	EFFECT	void	false	card:card:r,player:methuselah:r	The card refers to the Methuselah from now on (a boon's other party); read as card.linked.
+PRIM	forced_press	EFFECT	void	false	minion:minion:r	The minion gets 1 press that it must use, only to continue combat, in the first round (Talbot's Chainsaw).
+PRIM	in_action	QUERY	bool	false		An action is under way (until it is over: its after-resolution damage and blood hunt included, ANK 20171124, LSJ 20090722-2).
+PRIM	pick_methuselahs	QUERY	allocation	false	min:int:r	The player chooses one or more Methuselahs (at least min); of(m) is 1 for a chosen one, else 0 (Neonate Breach).
 PRIM	allocate	QUERY	allocation	false	points:int:r,min_recipients:int:o,exclude:methuselah:o	The player allocates points among Methuselahs (exclude: not to that one).
 PRIM	limit_allocation	QUERY	allocation	false	allocation:allocation:r,max:int:r	The allocation, if it totals at most max points; otherwise the player keeps max of its points, choosing them one at a time, each Methuselah getting no more than allocated ("within the bounds of the terms": Parity Shift against a target with less pool, LSJ 20010606). A max of 0 or less keeps none.
 PRIM	uncontrolled	QUERY	zone	false	player:methuselah:r	A Methuselah's uncontrolled region.
@@ -161,6 +184,9 @@ PROP	card	strike_aggravated	bool	-	A weapon's regular strike inflicts aggravated
 PROP	card	played_by	minion	-	The minion playing the card, as it is played.
 PROP	card	of_kind	bool	kind:string:r	An ally or retainer of that kind ("mage", "wraith", "mortal"): the first words of its text.
 PROP	card	requires_sect	bool	sect:sect:r	The card requires a minion of that sect ("requiring an Anarch").
+PROP	card	bearer	minion	-	The minion the card is on, if any.
+PROP	card	linked	methuselah	-	The Methuselah the card refers to (link).
+PROP	card	first_copy	bool	-	The earliest of the copies of this card its controller has in play: "you can burn only 1 pool each turn with Army of Rats cards" is the first copy's trigger alone.
 PROP	minion	blood	int	-	Blood, or life for an ally.
 PROP	minion	ready	bool	-	In the ready region.
 PROP	minion	in_torpor	bool	-	
@@ -181,6 +207,9 @@ PROP	minion	hunted_this_phase	bool	-	The vampire took a hunt action during the c
 PROP	minion	diablerist_since_gehenna	bool	-	The vampire committed diablerie since the last Gehenna event was played (Blood Weakens, The Slow Withering: such vampires ignore the card).
 PROP	minion	diablerized_since_turn_of	bool	player:methuselah:r	The vampire committed diablerie since the Methuselah's last turn.
 PROP	minion	meets_requirements	bool	card:card:r	The minion could play the card (its requirements and costs).
+PROP	minion	strength	int	-	The minion's strength, with every modifier.
+PROP	minion	capacity_or_cost	int	-	A vampire's capacity, else the card's cost as paid (an ally's X as recruited, ANK 20170716).
+PROP	minion	entered_ready_last_influence	bool	-	The vampire entered its controller's ready region during their last influence phase (not by merging, LSJ 20030519-2).
 PROP	methuselah	pool	int	-	
 PROP	methuselah	prey	methuselah	-	
 PROP	methuselah	predator	methuselah	-	
@@ -190,6 +219,8 @@ PROP	methuselah	copies_controlled	int	card:card:r	Copies of the card (by name) t
 PROP	methuselah	exempt_from	bool	card:card:r	The Methuselah ignores the card's effects (exempt).
 PROP	methuselah	has_edge	bool	-	The Methuselah has the Edge.
 PROP	methuselah	hand_size	int	-	Hand size with every modifier.
+PROP	methuselah	minion_count	int	-	Minions the Methuselah controls.
+PROP	methuselah	vampires_with	int	min_capacity:int:o,max_capacity:int:o,ready_only:bool:o	Vampires the Methuselah controls with capacity at least min_capacity and at most max_capacity, ready ones only if ready_only.
 PROP	action	kind	action_kind	-	
 PROP	action	acting	minion	-	
 PROP	action	target	methuselah	-	The Methuselah a directed action is directed at.
@@ -208,12 +239,15 @@ PROP	action	ended	bool	-	An effect ended the action before resolution (Change of
 PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every modifier.
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
+PROP	action	pool_lost	int	-	The pool the bleed's target lost (Alamut).
 PROP	referendum	passed	bool	-	
 PROP	referendum	political	bool	-	Called by a political action, not by a blood hunt ("only usable during the polling step of a political action").
 PROP	referendum	margin	int	-	Votes for minus votes against.
 PROP	referendum	card	card	-	The political action card that called the referendum.
 PROP	referendum	called_by_card	bool	-	A political action card was played to call it (not a basic political action or a blood hunt).
 PROP	referendum	has_cast	bool	minion:minion:r	The vampire has cast votes or ballots in it.
+PROP	referendum	caller	minion	-	The vampire that called the referendum, if any.
+PROP	referendum	cast_against	bool	minion:minion:r	The vampire cast votes or ballots against it.
 PROP	combat	involves	bool	minion:minion:r	
 PROP	combat	opponent_of	minion	minion:minion:r	
 PROP	combat	strike_of	strike	minion:minion:r	The minion's pending (declared) strike this round.
@@ -263,6 +297,10 @@ TIM	minion_phase	WINDOW_AND_EVENT	player:methuselah:o,any:bool:o	turn_player:met
 TIM	influence_phase	WINDOW_AND_EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's phase (default: yours; any: every Methuselah's, "during each Methuselah's unlock phase"); as an event, its start. Binds turn_player, whose phase it is.
 TIM	discard_phase	WINDOW_AND_EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's phase (default: yours; any: every Methuselah's, "during each Methuselah's unlock phase"); as an event, its start. Binds turn_player, whose phase it is.
 TIM	minion_phase_ends	EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's minion phase has ended (default: yours; any: every Methuselah's). Binds turn_player.
+TIM	referendum_resolved	EVENT		action:action,referendum:referendum	The referendum's results are tallied ("once results are tallied": Hartmut Stover).
+TIM	unlock_phase_ends	EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's unlock phase has ended (default: yours; any: every Methuselah's): "by the end of the unlock phase" (Anarch Revolt, LSJ 20080106). Binds turn_player.
+TIM	edge_gained	EVENT		gainer:methuselah	A Methuselah gains the Edge anew (from another or the central area).
+TIM	being_ousted	WINDOW		ousted:methuselah	A Methuselah is about to be ousted (docs/design.md, Boons and ousting): out-of-turn cards that keep them in the game (Life Boon).
 TIM	blocked	EVENT		action:action,blocker:minion	A block attempt succeeded.
 TIM	combat_begins	EVENT		combat:combat	
 TIM	combat_ends	EVENT		combat:combat	

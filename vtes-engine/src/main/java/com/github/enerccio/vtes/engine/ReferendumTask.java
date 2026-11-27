@@ -31,6 +31,12 @@ final class ReferendumTask extends Task {
     private final int mode;
     /** The diablerist of a blood hunt, burned if it passes (Rulebook p. 35); -1 for a political action's referendum. */
     private final int diablerist;
+    /**
+     * The play of a card in play's ability that is a political action ("vampires can call a referendum to burn this
+     * card"), null for a political action card or a blood hunt. No card called it, so its caller may discard a political
+     * action card for a vote, as any Methuselah (p. 28).
+     */
+    private final Ir.Play own;
     private State state = State.TERMS;
     private Map<String, Object> env;
     private int impulse;
@@ -40,10 +46,25 @@ final class ReferendumTask extends Task {
     }
 
     private ReferendumTask(int card, int mode, Map<String, Object> env, int diablerist) {
+        this(card, mode, env, diablerist, null);
+    }
+
+    private ReferendumTask(int card, int mode, Map<String, Object> env, int diablerist, Ir.Play own) {
         this.card = card;
         this.mode = mode;
         this.env = Map.copyOf(env);
         this.diablerist = diablerist;
+        this.own = own;
+    }
+
+    /** The referendum of an ability of the card in play that is a political action. */
+    static ReferendumTask ofAbility(int card, Ir.Play play, Map<String, Object> env) {
+        return new ReferendumTask(card, -1, env, -1, play);
+    }
+
+    /** Called by playing a political action card. */
+    private boolean byCard() {
+        return !bloodHunt() && own == null;
     }
 
     /**
@@ -74,7 +95,7 @@ final class ReferendumTask extends Task {
     }
 
     private Ir.Play play(Game g) {
-        return g.program(card).modes().get(mode).play();
+        return own != null ? own : g.program(card).modes().get(mode).play();
     }
 
     @Override
@@ -87,8 +108,11 @@ final class ReferendumTask extends Task {
         switch (state) {
             case TERMS -> {
                 g.referendum = bloodHunt() ? new ReferendumState(-1, false) : new ReferendumState(a.id, true);
-                if (!bloodHunt()) {
+                if (byCard()) {
                     g.referendum.card = card;
+                }
+                if (!bloodHunt()) {
+                    g.referendum.caller = a.acting;
                 }
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("referendum", new Eval.ReferendumRef());
@@ -147,6 +171,9 @@ final class ReferendumTask extends Task {
                 } else if (r.passed && !CardPlays.empty(play(g).passes())) {
                     g.push(new EffectTask(play(g).passes(), env, a.actingSeat, card));
                 }
+                // "once results are tallied" (Hartmut Stover)
+                g.raise("referendum_resolved", -1, -1, Map.of("referendum", new Eval.ReferendumRef(),
+                        "action", new Eval.ActionRef()));
                 return AGAIN;
             }
             case END -> {
@@ -172,14 +199,14 @@ final class ReferendumTask extends Task {
                 votes(out, "minion:" + v, g.name(v) + ": " + n + (n == 1 ? " vote" : " votes"));
             }
         }
-        if (seat == caller && !r.cast.containsKey("caller")) {
+        if (seat == caller && byCard() && !r.cast.containsKey("caller")) {
             votes(out, "caller", g.name(card) + ": 1 vote");
         }
         if (g.edge == seat && !r.cast.containsKey("edge:" + seat)) {
             votes(out, "edge:" + seat, "burn the Edge: 1 vote");
         }
         // the caller's political action card is their 1 vote from such cards (p. 28)
-        if (seat != caller && !r.cast.containsKey("card:" + seat)) {
+        if ((seat != caller || !byCard()) && !r.cast.containsKey("card:" + seat)) {
             Set<String> seen = new LinkedHashSet<>();
             for (int c : g.player(seat).zone(Zone.HAND)) {
                 Ir.CardProgram p = g.registry.find(g.card(c).cardId).orElse(null);

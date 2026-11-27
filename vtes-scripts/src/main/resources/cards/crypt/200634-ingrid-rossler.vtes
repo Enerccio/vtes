@@ -1,0 +1,15 @@
+card 200634 "Ingrid Rossler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 9
+    disciplines: [ANI] [dom] [FOR] [PRO]
+    sect: Camarilla
+    title: prince
+    city: "Geneva"
+    group: 2
+    text: """Camarilla Prince of Geneva: If Ingrid is ready at the start of your influence phase, you get +2 transfers."""
+  }
+  ruling "RTR 20180303": "influenced out during the influence phase, she gives no transfers in that phase"
+  on influence_phase(you) if self.ready { transfers(you, +2) }
+}

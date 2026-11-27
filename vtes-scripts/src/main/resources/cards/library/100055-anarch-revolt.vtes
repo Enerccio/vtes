@@ -1,0 +1,16 @@
+card 100055 "Anarch Revolt" {
+  traits {
+    type: [MASTER]
+    text: """Put this card in play. A Methuselah not controlling a ready Anarch burns 1 pool during their unlock phase. Vampires can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  effect { put_in_play(self) }
+  // "by the end of the unlock phase" (LSJ 20080106); each copy burns its own pool (LSJ 19980225)
+  ruling "LSJ 19980225": "the cost is cumulative with several copies in play"
+  ruling "LSJ 20080106": "checked at the end of the unlock phase"
+  on unlock_phase_ends(any: true) if turn_player.ready_vampires(sect: Anarch) == 0 { burn_pool(turn_player, 1) }
+  ability "burn" {
+    act political undirected
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

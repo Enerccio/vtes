@@ -1,0 +1,14 @@
+card 201602 "Massimiliano" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [FOR] [pro]
+    sect: Anarch
+    title: baron
+    city: "Belo Horizonte"
+    group: 6
+    text: """Anarch Baron of Belo Horizonte: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

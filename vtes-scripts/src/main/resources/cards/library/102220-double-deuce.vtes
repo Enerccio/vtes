@@ -1,0 +1,12 @@
+card 102220 "Double Deuce" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Gangrel
+    text: """Unique werewolf with 3 life. 1 strength, 1 bleed.
+Double Deuce has +1 stealth. If Double Deuce has 2 or fewer life during your unlock phase, he gains 1 life."""
+  }
+  tags unique
+  static { stealth(self, +1) }
+  on unlock_phase(you) if self.blood <= 2 { gain_blood(self, 1) }
+}

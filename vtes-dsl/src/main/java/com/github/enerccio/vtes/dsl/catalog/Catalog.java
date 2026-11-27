@@ -372,6 +372,64 @@ public final class Catalog {
                         + "(Learjet, LSJ 20050224-4); with a delayed replacement, when it is drawn (PIB 20110718).",
                 req("minion", MINION));
 
+        // Milestone 5 (the 25th Anniversary and Gangrel Anarch Toolbox decks)
+        modifier("strength", "+X strength (Rulebook p. 4: a vampire's strength is 1 unless a card says otherwise).",
+                req("minion", MINION), req("amount", INT));
+        modifier("transfers", "The Methuselah gets more (or fewer) transfers in their influence phase (Information Highway).",
+                req("player", METHUSELAH), req("amount", INT));
+        modifier("retainers_lose_abilities", "Retainers employed by the minion lose their abilities (Stanislava, against her "
+                + "opponents in combat).", req("minion", MINION));
+        modifier("blood_cost_change", "Cards the minion plays cost more or less blood: only cards of card_type, and only "
+                        + "cards requiring the discipline, if given (Una: combat cards requiring Fortitude, -1).",
+                req("minion", MINION), req("amount", INT), opt("card_type", CARD_TYPE), opt("discipline", DISCIPLINE));
+        modifier("half_blood_cost", "Cards costing blood that the minion plays cost half as much blood, rounded down, applied "
+                        + "before other cost changes (The Ankara Citadel, RTR 20070707); not cards of except_card_type.",
+                req("minion", MINION), opt("except_card_type", CARD_TYPE));
+        modifier("optional_additional_strike", "Each round the minion may take additional strikes (Black Metamorphosis); "
+                + "limited: it counts against the one source of additional strikes per round (Rulebook p. 31).",
+                req("minion", MINION), req("amount", INT), opt("limited", BOOL));
+        modifier("aggravated_hand_strikes", "Damage from the minion's hand strikes is aggravated (Claws of the Dead).",
+                req("minion", MINION));
+        modifier("discipline", "The minion has the discipline at that level (equipment: Hand of Conrad's [POT]); unusable "
+                + "while the minion cannot use the card that gives it (RTR 20010711).", req("minion", MINION),
+                req("discipline", DISCIPLINE));
+        modifier("starting_life", "The ally or retainer's starting life is the amount (Homunculus [PRO]).", req("card", CARD),
+                req("amount", INT));
+        modifier("standing_votes", "The vampire has votes in every referendum while it is ready (Legendary Vampire), as a "
+                + "title's votes (Rulebook p. 28).", req("minion", MINION), req("amount", INT));
+        modifier("redirect_victory_points", "Victory points the from Methuselah would gain go to the to Methuselah instead, "
+                        + "half points included, until to has gained amount from this card, which is then burned; not while to "
+                        + "is being ousted (Life Boon, RTR 19991206, RTR 19951017).",
+                req("from", METHUSELAH), req("to", METHUSELAH), req("amount", INT));
+        modifier("cannot_be_blocked_by_capacity", "Vampires with that capacity or more cannot attempt to block the minion "
+                + "(The Signet of King Saul).", req("minion", MINION), req("capacity", INT));
+        modifier("cannot_use_equipment", "The minion cannot use equipment (Form of the Bat).", req("minion", MINION));
+        modifier("conditional_bleed", "+X bleed (default: this minion) while the action's target has that much pool or less, "
+                        + "read live: it counts against the limit only while it applies (Foreshadowing Destruction [DOM], "
+                        + "PIB 20110817, ANK 20211019-2; ENGINE-CONV-014).",
+                req("amount", INT), req("target_pool_at_most", INT), opt("minion", MINION));
+        effect("raise_inferior_discipline", "The minion's controller chooses a Discipline it has at inferior; it has it at "
+                + "superior until its controller's next master phase (Camarilla Vitae Slave).", req("minion", MINION));
+        effect("enter_combat", "The minion enters combat with the other. acting: that minion is considered the acting minion "
+                + "during that combat (Deep Song [ANI]).", req("minion", MINION), req("other", MINION), opt("acting", MINION));
+        effect("move_to_uncontrolled", "Move a vampire to its last permanent controller's uncontrolled region, breaking "
+                        + "temporary control (Banishment; from an ash heap: Hand of Conrad). Cards and counters on it stay, "
+                        + "out of play, their effects paused (ENGINE-CONV-007, PIB 20140122).",
+                req("card", CARD));
+        effect("continue_as_unblocked", "After combat, the action continues as if unblocked, the minion with +stealth even if "
+                + "not yet needed (Form of Mist [PRO]); a combat queued after it (Psyche!) cancels it.",
+                req("minion", MINION), req("stealth", INT));
+        effect("rearrange", "Move blood, equipment and retainers between two minions, the controller choosing each; a card "
+                + "only where it may be held, excess blood to the bank (Heidelberg Castle).", req("a", MINION), req("b", MINION));
+        effect("link", "The card refers to the Methuselah from now on (a boon's other party); read as card.linked.",
+                req("card", CARD), req("player", METHUSELAH));
+        effect("forced_press", "The minion gets 1 press that it must use, only to continue combat, in the first round "
+                + "(Talbot's Chainsaw).", req("minion", MINION));
+        query("in_action", BOOL, "An action is under way (until it is over: its after-resolution damage and blood hunt "
+                + "included, ANK 20171124, LSJ 20090722-2).");
+        query("pick_methuselahs", ALLOCATION, "The player chooses one or more Methuselahs (at least min); of(m) is 1 for a "
+                + "chosen one, else 0 (Neonate Breach).", req("min", INT));
+
         // queries
         query("allocate", ALLOCATION, "The player allocates points among Methuselahs (exclude: not to that one).",
                 req("points", INT), opt("min_recipients", INT), opt("exclude", METHUSELAH));
@@ -531,6 +589,22 @@ public final class Catalog {
         prop(DAMAGE, "from_strike", BOOL, "Provenance: inflicted as a strike.");
         pred(DAMAGE, "weapon_has", BOOL, "The strike was made with a weapon carrying the tag.", req("tag", TAG));
 
+        prop(ACTION, "pool_lost", INT, "The pool the bleed's target lost (Alamut).");
+        prop(REFERENDUM, "caller", MINION, "The vampire that called the referendum, if any.");
+        pred(REFERENDUM, "cast_against", BOOL, "The vampire cast votes or ballots against it.", req("minion", MINION));
+        prop(METHUSELAH, "minion_count", INT, "Minions the Methuselah controls.");
+        pred(METHUSELAH, "vampires_with", INT, "Vampires the Methuselah controls with capacity at least min_capacity and at "
+                + "most max_capacity, ready ones only if ready_only.", opt("min_capacity", INT), opt("max_capacity", INT),
+                opt("ready_only", BOOL));
+        prop(MINION, "strength", INT, "The minion's strength, with every modifier.");
+        prop(MINION, "capacity_or_cost", INT, "A vampire's capacity, else the card's cost as paid (an ally's X as recruited, "
+                + "ANK 20170716).");
+        prop(MINION, "entered_ready_last_influence", BOOL, "The vampire entered its controller's ready region during their "
+                + "last influence phase (not by merging, LSJ 20030519-2).");
+        prop(CARD, "bearer", MINION, "The minion the card is on, if any.");
+        prop(CARD, "linked", METHUSELAH, "The Methuselah the card refers to (link).");
+        prop(CARD, "first_copy", BOOL, "The earliest of the copies of this card its controller has in play: \"you can burn "
+                + "only 1 pool each turn with Army of Rats cards\" is the first copy's trigger alone.");
         pred(ALLOCATION, "of", INT, "Points allocated to the Methuselah.", req("player", METHUSELAH));
     }
 
@@ -592,6 +666,15 @@ public final class Catalog {
         }
         timing("minion_phase_ends", Timing.Kind.EVENT, "A Methuselah's minion phase has ended (default: yours; any: every "
                 + "Methuselah's). Binds turn_player.", Map.of("turn_player", METHUSELAH), opt("player", METHUSELAH), opt("any", BOOL));
+        timing("referendum_resolved", Timing.Kind.EVENT, "The referendum's results are tallied (\"once results are tallied\": "
+                + "Hartmut Stover).", ordered("action", ACTION, "referendum", REFERENDUM));
+        timing("unlock_phase_ends", Timing.Kind.EVENT, "A Methuselah's unlock phase has ended (default: yours; any: every "
+                + "Methuselah's): \"by the end of the unlock phase\" (Anarch Revolt, LSJ 20080106). Binds turn_player.",
+                Map.of("turn_player", METHUSELAH), opt("player", METHUSELAH), opt("any", BOOL));
+        timing("edge_gained", Timing.Kind.EVENT, "A Methuselah gains the Edge anew (from another or the central area).",
+                Map.of("gainer", METHUSELAH));
+        timing("being_ousted", Timing.Kind.WINDOW, "A Methuselah is about to be ousted (docs/design.md, Boons and ousting): "
+                + "out-of-turn cards that keep them in the game (Life Boon).", Map.of("ousted", METHUSELAH));
         timing("blocked", Timing.Kind.EVENT, "A block attempt succeeded.", ordered("action", ACTION, "blocker", MINION));
         timing("combat_begins", Timing.Kind.EVENT, "", Map.of("combat", COMBAT));
         timing("combat_ends", Timing.Kind.EVENT, "", Map.of("combat", COMBAT));

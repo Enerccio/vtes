@@ -1,0 +1,17 @@
+card 100366 "Club Illusion" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
+An Anarch can burn 1 blood once as they announce a bleed action to get +1 bleed during that action."""
+  }
+  tags unique, location
+  ruling "ANK 20220317": "does not make the action one requiring an Anarch"
+  effect { put_in_play(self) }
+  ability {
+    when action_announced if action.kind == bleed and action.acting.sect == Anarch and action.acting.controller == you
+    limit 1 per action
+    cost { burn_blood(action.acting, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+}

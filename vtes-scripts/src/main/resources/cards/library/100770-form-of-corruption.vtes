@@ -1,0 +1,34 @@
+card 100770 "Form of Corruption" {
+  traits {
+    type: [ACTION]
+    disciplines: [ser]
+    text: """[ser] Put this card in play. If your prey gets the Edge anew, you can add 1 counter to this card. If the number of counters on this card equals or exceeds the amount of blood on a vampire controlled by your prey during your master phase, you can burn this card to steal that vampire. A Methuselah can have only one Form of Corruption.
+[SER] As above, and your prey burns 1 pool after you burn this card."""
+  }
+  requires you.copies_controlled(self) == 0
+  mode [ser] {
+    effect { put_in_play(self) }
+    on edge_gained if gainer == you.prey { may { add_counters(self, 1) } }
+    ability {
+      when master_phase(you)
+      limit 1 per turn
+      target v: vampire where v.controller == you.prey and v.blood <= self.counters
+      cost { burn(self) }
+      effect { take_control(v, you) }
+    }
+  }
+  mode [SER] {
+    effect { put_in_play(self) }
+    on edge_gained if gainer == you.prey { may { add_counters(self, 1) } }
+    ability {
+      when master_phase(you)
+      limit 1 per turn
+      target v: vampire where v.controller == you.prey and v.blood <= self.counters
+      cost { burn(self) }
+      effect {
+        take_control(v, you)
+        burn_pool(you.prey, 1)
+      }
+    }
+  }
+}

@@ -117,16 +117,17 @@ class BotGamesTest {
     static final int GAMES = 12;
 
     /**
-     * The decks of Milestones 2 and 3 (VDB exports), scripted but mostly not run by the kernel yet: rule bots play them
-     * against each other and the precons without the engine failing, each game to an oust or the turn limit.
+     * The decks of Milestones 2 to 5 (VDB exports): rule bots play them against each other and the precons without the
+     * engine failing, each game to an oust or the turn limit.
      */
     @Test
     void theNewDecksPlay() throws IOException {
         List<String> files = List.of("Agaitas Takes a Learjet to the Slaughterhouse.txt", "Only Barons.txt",
-                "Nephando events V5.txt", "Arika Turbo.txt", "v5-toreador.txt", "v5-tremere.txt");
+                "Nephando events V5.txt", "Arika Turbo.txt", "25th Anniversary (Stanislava).txt",
+                "Gangrel Anarch Toolbox.txt", "v5-toreador.txt", "v5-tremere.txt");
         StringBuilder report = new StringBuilder();
-        for (long seed = 1; seed <= 12; seed++) {
-            String a = files.get((int) (seed % 4));
+        for (long seed = 1; seed <= 18; seed++) {
+            String a = files.get((int) (seed % 6));
             String b = files.get((int) ((seed + 1) % files.size()));
             List<Deck> decks = new ArrayList<>();
             for (String f : List.of(a, b)) {

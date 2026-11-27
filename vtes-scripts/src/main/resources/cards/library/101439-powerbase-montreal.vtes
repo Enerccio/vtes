@@ -1,0 +1,21 @@
+card 101439 "Powerbase: Montreal" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+During your influence phase, you can add 1 blood to a vampire in your uncontrolled region. Vampires can steal this location as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "blood" {
+    when influence_phase(you)
+    // "During X, do Y": once each influence phase (Rulebook p. 16)
+    limit 1 per turn
+    target v: vampire in uncontrolled(you)
+    effect { add_blood(v, 1) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire
+    effect { take_control(self, this.controller) }
+  }
+}
