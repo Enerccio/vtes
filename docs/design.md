@@ -407,6 +407,25 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - Found in a person's game: Nephandus's "burn a vampire in torpor" is (D), directed at the victim's controller, who
     may block it (p. 24); the script had it undirected. A Gangrel ousted there by Anarch Revolt was the card working
     as written.
+- **For the Milestone 7 deck** ("Clown Car", a Ravnos swarm of Embraces and Week of Nightmares; `ClownCarTest`):
+  - **Counters by kind** (`add_counters(..., kind:)`, `counters_of`): Week of Nightmares' nightmare counters on a card,
+    separate from blood and life. **Stored cards** (`store`, `stored`, `CardInstance.stored`, `Zone.STORED`): Shilmulo
+    Tarot's cards, face down and out of play, burned with it (G00028). **`become_ally`**: Jake Washington, a card that
+    becomes a mortal ally with 1 life, not an ally outside play (LSJ 20071014). `events()` (every event in play) and
+    `spend_discard_phase_action` (The Uncoiling's use by another Methuselah).
+  - **Abilities in the as-played window** (Bleeding the Vine, Wash cancel a master card as it is played) and **the master
+    phase action a cancel gives**: now, or at the next master phase for an out-of-turn master (`masterDebt`).
+    **A cancelled trifle gives no bonus action** (LSJ 20090626): `MasterPhase` decides the bonus once the play is through,
+    not as the card is chosen; Wash's own action is not a trifle bonus (ANK 20170124).
+  - **The paying_cost window knows who plays the card** (`Game.payingMinion`, `played_by`): Ravnos Carnival's counters pay
+    an action card's blood cost for a Ravnos (LSJ 20050408), and legality (`canPay`) counts them, so Sasha Miklos with 1 blood is
+    offered the Embrace. The counters are used one at a time as the cost is paid, not announced with the terms (RTR 20111202: todo).
+  - **An optional "instead" leaves the normal draw open** (`ReplaceTask`): a replacement trigger that is a `may` (Shilmulo
+    Tarot: "you can draw one of these cards instead") is offered beside the draw from the library; a mandatory one
+    (Visit from the Capuchin) is still the only option. Choosing it runs what is inside the `may`.
+  - A card trigger on a block (`on blocked`, Spleen) is raised with the blocker and action bound; the equip action runs
+    the equipment's own effect (Shilmulo Tarot's two cards, not for a card put on: LSJ 20090506); the Tarot, played from hand,
+    is replaced first, so its cards are the two after the replacement. Not scripted: Emergency Preparations' second use (unlock).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -1893,6 +1912,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   "before votes" sub-step, Sabbat Paths, allies as an engine (Antonio d'Erlette's mages). Their rulings are annotated
   (`RulingCoverageTest`: 361 rulings, 245 tested, 107 not testable with the cards scripted, 9 to do: the Puppet Master
   steals during an action or combat, and the earlier ones no scripted card can bring about).
+- **Milestone 7: "Clown Car"** (2026-11-27): 23 new cards, scripted and all run by the kernel (`RunnableCardsTest`), with the
+  pieces under Engine kernel ("For the Milestone 7 deck"). Adds counters by kind, stored cards, a card that becomes an ally,
+  cancels by cards in play, Ravnos Carnival's cost help. Its rulings are annotated (`RulingCoverageTest`: 377 rulings, 253
+  tested, 112 not testable with the cards scripted, 12 to do). Rule bots play the deck to an oust
+  (`BotGamesTest.theNewDecksPlay`). No deck plan yet.
 - **Still uncovered after these:** combat abort (Rötschreck), temporary control during an action or combat, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

@@ -56,16 +56,19 @@ PRIM	move_to_hand	EFFECT	void	false	card:card:r	Move a card to its owner's hand 
 PRIM	move_to_library	EFFECT	void	false	card:card:r,bottom:bool:o	Move a card into its owner's library: on top, or at the bottom when bottom is true; shuffle afterwards with shuffle() when the card says so.
 PRIM	move_to_ash_heap	EFFECT	void	false	card:card:r	Move a card to its owner's ash heap without burning or discarding it (an exchange with the ash heap: Garibaldi-Meucci Museum).
 PRIM	reveal	EFFECT	void	false	card:card:r	Show the card to all players (it goes into every player's known facts).
-PRIM	add_counters	EFFECT	void	true	card:card:r,amount:int:r	Put counters on a card (not blood: a card's own counters).
-PRIM	remove_counters	EFFECT	void	true	card:card:r,amount:int:r	Burn counters from a card.
+PRIM	add_counters	EFFECT	void	true	card:card:r,amount:int:r,kind:string:o	Put counters on a card (not blood: a card's own counters). kind: counters of a kind of their own, read by counters_of, on a minion too (Week of Nightmares' nightmare counters).
+PRIM	remove_counters	EFFECT	void	true	card:card:r,amount:int:r,kind:string:o	Burn counters from a card (of the kind, if given).
+PRIM	store	EFFECT	void	false	card:card:r,holder:card:r	Move the card face down and out of play onto the holder (group G00028: Shilmulo Tarot); its controller can look at it. Burned with the holder.
+PRIM	become_ally	EFFECT	void	false	card:card:r,life:int:r,strength:int:r,bleed:int:r,unique:bool:o	The card becomes a mortal ally (Jake Washington) with that life, strength and bleed, in the ready region; unique if unique is true. Not an ally outside play (LSJ 20071014).
 PRIM	move_blood	EFFECT	void	false	from:minion:r,to:minion:r,amount:int:r	Move blood from a minion to another minion (as much as it has, up to the amount); excess over capacity drains.
 PRIM	distribute_blood	EFFECT	void	false	from:minion:r,max:int:r,zone:zone:r,clan:clan:o	Move up to max blood from the minion, point by point, onto vampires in the zone (of the clan, if given), the controller choosing each point (Erlik as he enters play).
 PRIM	burn_controlled_blood	EFFECT	void	false	player:methuselah:r,amount:int:r	The Methuselah burns that much blood from vampires they control, choosing the vampire for each point ("for each counter, burn 1 blood from a vampire they control").
 PRIM	burn_edge	EFFECT	void	true	player:methuselah:r	The Methuselah burns the Edge (it returns to the central area, uncontrolled). As a cost, only the Methuselah holding the Edge can pay it.
 PRIM	take_control	EFFECT	void	false	card:card:r,player:methuselah:r,until_end_of_turn:bool:o	The Methuselah takes control of the card (a location stolen as an action, an event passed on: Scourge of the Enochians). until_end_of_turn: temporary control (G00001), back to the previous controller at the end of the turn (Puppet Master).
+PRIM	spend_discard_phase_action	EFFECT	void	true	player:methuselah:r	Use the discard phase action of this discard phase (The Uncoiling: "other Methuselahs can use a discard phase action ... to burn this card").
 PRIM	spend_master_phase_action	EFFECT	void	true	player:methuselah:r	Use a master phase action (Tension in the Ranks: "use a master phase action ... to burn this card").
 PRIM	put_ally_in_play	EFFECT	void	false	card:card:r,pay_cost:bool:o	Put an ally (or retainer) card into play with life equal to its starting life, under the controller of the effect; its cost is paid as normal unless pay_cost is false.
-PRIM	set_sect	EFFECT	void	false	vampire:vampire:r,sect:sect:r	The vampire's sect becomes the sect (a set-layer effect, docs/design.md, Events and global rule changes): permanent, unless in a lasting block.
+PRIM	set_sect	EFFECT	void	false	vampire:minion:r,sect:sect:r	The vampire's sect becomes the sect (a set-layer effect, docs/design.md, Events and global rule changes): permanent, unless in a lasting block.
 PRIM	become_vampire	EFFECT	void	false	card:card:r,capacity:int:r,sect:sect:r,clan_of:minion:o,unique:bool:o	The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its type layer becomes vampire, with the capacity and sect given and the clan of clan_of, read once as the effect resolves (ENGINE-CONV-013). Non-unique unless unique is true. Use minion(card) to name it afterwards.
 PRIM	choose_circle	EFFECT	void	false	vampire:vampire:r	The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); the vampire belongs to it.
 PRIM	exempt	EFFECT	void	false	player:methuselah:r,card:card:r	The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).
@@ -178,6 +181,8 @@ PRIM	select	QUERY	zone	false	zone:zone:r,max:int:r,by:methuselah:o,exact:bool:o,
 PRIM	count	QUERY	int	false	zone:zone:r	How many cards a zone holds.
 PRIM	count_vampires	QUERY	int	false	other_than:methuselah:o,ready:bool:o,titled:bool:o	How many vampires in play match: ready, titled, not controlled by other_than (Gerald Windham: "each ready titled vampire controlled by other Methuselahs").
 PRIM	gehenna_events	QUERY	int	false		How many Gehenna events are in play.
+PRIM	events	QUERY	zone	false	other_than:card:o	The events in play, every Methuselah's (other_than: leaving that one out).
+PRIM	stored	QUERY	zone	false	holder:card:r	The cards stored on a card (store).
 PRIM	methuselah_count	QUERY	int	false		How many Methuselahs are left in the game.
 PRIM	minion	QUERY	minion	false	card:card:r	The card as a minion: a card that has become one (become_vampire), or a crypt card out of play (the top card of a crypt: Soul Gem of Etrius).
 PRIM	in_phase	QUERY	bool	false	phase:string:r,player:methuselah:r	It is that phase (unlock, master, minion, influence, discard) of the Methuselah's turn.
@@ -201,6 +206,7 @@ PROP	card	strike_aggravated	bool	-	A weapon's regular strike inflicts aggravated
 PROP	card	played_by	minion	-	The minion playing the card, as it is played.
 PROP	card	of_kind	bool	kind:string:r	An ally or retainer of that kind ("mage", "wraith", "mortal"): the first words of its text.
 PROP	card	requires_sect	bool	sect:sect:r	The card requires a minion of that sect ("requiring an Anarch").
+PROP	card	counters_of	int	kind:string:r	The card's counters of a kind (add_counters with kind).
 PROP	card	bearer	minion	-	The minion the card is on, if any.
 PROP	card	linked	methuselah	-	The Methuselah the card refers to (link).
 PROP	card	first_copy	bool	-	The earliest of the copies of this card its controller has in play: "you can burn only 1 pool each turn with Army of Rats cards" is the first copy's trigger alone.

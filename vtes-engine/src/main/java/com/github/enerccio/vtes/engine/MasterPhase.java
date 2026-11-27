@@ -16,6 +16,8 @@ final class MasterPhase extends Task {
     private boolean finished;
     private int actions;
     private boolean trifleBonus;
+    /** A trifle just played whose bonus action is decided when the play is through, -1 for none. */
+    private int trifle = -1;
 
     @Override
     protected Step step(Game g) {
@@ -27,6 +29,15 @@ final class MasterPhase extends Task {
             actions = Math.max(0, 1 - p.masterDebt);
             p.masterDebt = 0;
             g.extraMasterActions = 0;
+        }
+        if (trifle >= 0) {
+            // the first trifle played successfully gives its action; a cancelled one gives none (LSJ 20090626)
+            Game.AsPlayed f = g.lastAsPlayed;
+            if (f == null || f.card() != trifle || !f.cancelled()) {
+                trifleBonus = true;
+                actions++;
+            }
+            trifle = -1;
         }
         actions += g.extraMasterActions; // gained during the phase (The Parthenon), or spent (Tension in the Ranks)
         actions = Math.max(0, actions);
@@ -60,8 +71,7 @@ final class MasterPhase extends Task {
         Ir.CardProgram program = g.program(p.card());
         actions--;
         if (program.tags().contains("trifle") && !trifleBonus) {
-            trifleBonus = true;
-            actions++;
+            trifle = p.card(); // its action is gained once the play is through (not if it is cancelled)
         }
         g.push(new PlayTask(g, q.seat(), p));
     }

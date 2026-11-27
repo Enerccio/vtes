@@ -49,6 +49,7 @@ final class CostWindow extends Task {
         if (!started) {
             started = true;
             g.paying = card;
+            g.payingMinion = minion;
             g.costReduction = 0;
         }
         int r = g.costReduction;
@@ -82,6 +83,7 @@ final class CostWindow extends Task {
         g.reducedPool = onPool ? Math.min(pool, r) : 0;
         g.reducedBlood = onPool ? 0 : Math.min(blood, r);
         g.paying = -1;
+        g.payingMinion = -1;
         g.costReduction = 0;
         if (r > 0) {
             g.log(g.name(card) + " costs " + r + " less " + (onPool ? "pool" : "blood"));

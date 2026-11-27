@@ -374,6 +374,9 @@ final class Eval {
                         yield new CardRef(f.minion());
                     }
                 }
+                if (g.paying == iid && g.payingMinion >= 0) {
+                    yield new CardRef(g.payingMinion); // its cost is being paid (Ravnos Carnival)
+                }
                 throw new Unbound("no minion is playing " + g.name(iid));
             }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;

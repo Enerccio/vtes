@@ -86,6 +86,8 @@ public final class Game {
     int masterActionsLeft;
     /** The card whose cost is being paid (the "paying_cost" window: The Shard), else -1; and the reduction gained. */
     int paying = -1;
+    /** The minion playing the card being paid for (the paying_cost window's {@code played_by}), -1 for none. */
+    int payingMinion = -1;
     int costReduction;
     /** The cost a {@link CostWindow} settled for its card: how much less pool and blood is paid. */
     int reducedPool;
@@ -446,6 +448,7 @@ public final class Game {
         g.discardActionUsed = discardActionUsed;
         g.masterActionsLeft = masterActionsLeft;
         g.paying = paying;
+        g.payingMinion = payingMinion;
         g.costReduction = costReduction;
         g.reducedPool = reducedPool;
         g.reducedBlood = reducedBlood;
@@ -1152,8 +1155,10 @@ public final class Game {
      * The cost reduction the Methuselah could use on the card now, in its paying_cost window (The Shard: 2 if it is
      * unlocked and they have the Edge): what lets them play a card they could not otherwise afford (LSJ 20090705).
      */
-    int reductionFor(int seat, int card) {
+    int reductionFor(int seat, int card, int minion) {
         int was = paying;
+        int wasMinion = payingMinion;
+        payingMinion = minion;
         int wasReduction = costReduction;
         paying = card;
         costReduction = 0;
@@ -1165,6 +1170,7 @@ public final class Game {
             return r;
         } finally {
             paying = was;
+            payingMinion = wasMinion;
             costReduction = wasReduction;
         }
     }
@@ -1177,7 +1183,7 @@ public final class Game {
             return true;
         }
         // a reduction comes off one kind (The Shard: "2 pool or blood")
-        return (shortBlood == 0 || shortPool == 0) && reductionFor(seat, card) >= shortBlood + shortPool;
+        return (shortBlood == 0 || shortPool == 0) && reductionFor(seat, card, minion) >= shortBlood + shortPool;
     }
 
     /** The vampire the title card is on holds the title the card gives: not contested, not replaced. */

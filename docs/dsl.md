@@ -117,6 +117,9 @@ This is ENGINE-CONV-002 (`design.md`).
 | `on <event> [if <bool>] { … }` | A delayed trigger, alive as long as the enclosing scope (by default the current action). |
 | `grant ["label"] { … }` | Gives an ability for the enclosing `lasting` scope. |
 
+A `may` that is the whole body of an `on replacing` trigger is the choice offered beside the normal replacement draw
+(Shilmulo Tarot); with `instead()` outside a `may` the replacement is mandatory (Visit from the Capuchin).
+
 Where statements are allowed: `effect`, `terms`, `passes` and trigger bodies take effects and modifiers (a modifier
 there lasts the current action); `cost` takes costable primitives, `choose`, `either`, `together`; `static` and `act`
 take modifiers only; `lasting` takes modifiers, `on` and `grant`.

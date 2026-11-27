@@ -1,6 +1,5 @@
 package com.github.enerccio.vtes.engine;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.asked;
@@ -12,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The Milestone 7 "Clown Car" deck (a Ravnos swarm of Embraces and Week of Nightmares): its kernel pieces and rulings. */
-@Disabled("work in progress: 4 scenarios still fail: lazarMovesBlood, ravnosCarnivalPaysTheEmbrace, shilmuloTarotStoresCards, spleenBlockedByAnOlderVampire")
 class ClownCarTest {
 
     // ---- The Embrace, Mozambique Allure -------------------------------------------------------------------------
@@ -191,6 +189,24 @@ class ClownCarTest {
         assertTrue(offered(s, "Anna", "play Week of Nightmares"), asked(s));
     }
 
+    /**
+     * Wash on a trifle: the cancelled trifle gives no extra master phase action (LSJ 20090626), and the action Wash gives
+     * is not a trifle bonus, so a trifle played afterwards still gives one (ANK 20170124).
+     */
+    @Test
+    void washOnATrifle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 7);
+        s.hand("Anna", "Villein", "Villein", "Villein", "Villein");
+        s.hand("Bob", "Wash");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Villein", "Anna: Ayelech", "Anna: 2", "Bob: play Wash",
+                "Anna: play Villein", "Anna: Ayelech", "Anna: 2",
+                "Anna: play Villein", "Anna: Ayelech", "Anna: 2");
+        // the action Wash gave, then the bonus of the second Villein (the first, cancelled, gave none): two on the vampire
+        assertEquals(2, s.c(ayelech).attached().size(), log(s));
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("play Villein")), "no fourth action: " + s.labels());
+    }
+
     /** Emergency Preparations burns 1 pool to cancel a Gehenna card as it is played. */
     @Test
     void emergencyPreparationsCancelsAGehennaEvent() {
@@ -235,14 +251,17 @@ class ClownCarTest {
     void shilmuloTarotStoresCards() {
         Scenario s = Scenario.table("Anna", "Bob");
         int andrei = s.ready("Anna", "Andrei Puxon", 3);
+        s.ready("Anna", "Zip", 3); // equipping locks Andrei, so Zip plays the Embrace
         int tarot = s.card("Anna", "Shilmulo Tarot", Zone.HAND);
         s.hand("Anna", "Embrace, The");
+        // the Tarot is replaced as it is played, so the first card is drawn and the next two are stored
+        s.library("Anna", "Thirst");
         int wash = s.card("Anna", "Wash", Zone.LIBRARY);
-        s.library("Anna", "Thirst", "Jake Washington", "Jake Washington");
+        s.library("Anna", "Jake Washington", "Jake Washington");
         s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon equips with Shilmulo Tarot");
         assertEquals(2, s.c(tarot).stored.size(), log(s));
         assertEquals(Zone.STORED, s.c(wash).zone(), log(s));
-        s.run("Anna: Andrei Puxon plays Embrace, The", "Anna: draw a stored card", "Anna: Wash");
+        s.run("Anna: Zip plays Embrace, The", "Anna: instead: Shilmulo Tarot", "Anna: Wash");
         assertEquals(Zone.HAND, s.c(wash).zone(), log(s));
         int left = s.c(tarot).stored.getFirst();
         s.g.burn(tarot);
@@ -288,7 +307,7 @@ class ClownCarTest {
         s.ready("Anna", "Lázár Dobrescu", 3);
         int mine = s.uncontrolled("Anna", "Zip", 0);
         int theirs = s.uncontrolled("Bob", "Sasha Miklos", 2);
-        s.turn("Anna", Phase.MINION).run("Anna: Lázár Dobrescu action: move blood", "Anna: Sasha Miklos");
+        s.turn("Anna", Phase.MINION).run("Anna: Lázár Dobrescu action: move blood", "Anna: Bob", "Anna: Sasha Miklos", "Anna: Zip");
         assertEquals(1, s.c(theirs).counters, log(s));
         assertEquals(1, s.c(mine).counters, log(s));
     }
@@ -310,7 +329,14 @@ class ClownCarTest {
         int spleen = s.ready("Anna", "Spleen, Georgio Gutterpunk", 2);
         s.ready("Bob", "Andrei Puxon", 3);
         s.turn("Anna", Phase.MINION).run("Anna: Spleen, Georgio Gutterpunk bleeds Bob", "Bob: Andrei Puxon blocks");
-        assertEquals(1, s.c(spleen).counters, log(s));
+        // 1 burned before block resolution, then the blocker's hand strike does 1 damage
+        assertEquals(0, s.c(spleen).counters, log(s));
+        // the control: a blocker that is not older (same capacity) costs him only the strike's damage
+        Scenario t = Scenario.table("Anna", "Bob");
+        int other = t.ready("Anna", "Spleen, Georgio Gutterpunk", 2);
+        t.ready("Bob", "Sasha Miklos", 2);
+        t.turn("Anna", Phase.MINION).run("Anna: Spleen, Georgio Gutterpunk bleeds Bob", "Bob: Sasha Miklos blocks");
+        assertEquals(1, t.c(other).counters, log(t));
     }
 
     /** Anka can enter combat with a Lasombra as a (D) action. */

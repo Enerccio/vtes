@@ -1,5 +1,7 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +67,8 @@ final class ReplaceTask extends Task {
                         }
                     }
                 }
-                if (insteads.isEmpty()) {
+                // an "instead" that is a "may" (Shilmulo Tarot) leaves the normal draw open; a mandatory one (Capuchin) does not
+                if (insteads.isEmpty() || insteads.stream().allMatch(f -> optional(f.body()))) {
                     options.addFirst(Question.Option.of("own", "draw from your library"));
                 }
                 if (options.size() == 1) {
@@ -103,12 +106,25 @@ final class ReplaceTask extends Task {
         drawn = true;
     }
 
+    /** The trigger is one optional effect ({@code may}): its player may draw as normal instead. */
+    private static boolean optional(Ir.Effect body) {
+        while (body instanceof Ir.Seq seq && seq.steps().size() == 1) {
+            body = seq.steps().getFirst();
+        }
+        return body instanceof Ir.May;
+    }
+
     private void choose(Game g, String id) {
         drawn = true;
         if (id.startsWith("instead:")) {
             Game.Firing f = insteads.get(Integer.parseInt(id.substring("instead:".length())));
             state = State.END;
-            g.push(new EffectTask(f.body(), f.env(), f.seat(), f.card()));
+            // the choice of this question was the "may": run what is inside it
+            Ir.Effect body = f.body();
+            while (body instanceof Ir.Seq seq && seq.steps().size() == 1) {
+                body = seq.steps().getFirst();
+            }
+            g.push(new EffectTask(body instanceof Ir.May m ? m.body() : body, f.env(), f.seat(), f.card()));
             return;
         }
         if (id.startsWith("from:")) {

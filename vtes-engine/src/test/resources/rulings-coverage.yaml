@@ -1926,3 +1926,92 @@
   hash: "4c241df0"
   status: tested
   scenarios: [CaineRulingsTest.tasteOfVitaeAfterTheOpponentBurned]
+- ruling_of: 200819  # Lázár Dobrescu: no vampire in the controller's uncontrolled region
+  ref: "LSJ 19990215"
+  hash: "a9a3ac7e"
+  status: tested
+  scenarios: [ClownCarTest.lazarNeedsAnUncontrolledVampire]
+- ruling_of: "G00155"  # Emergency Preparations: the cost of a cancelled non-action card is still paid
+  ref: "RBK cancel-a-card"
+  hash: "d7f1d81d"
+  status: not-testable
+  why: "the example needs Parijat, the Dark Oracle (and a Wraith to block), not scripted"
+  needs: [201726]
+- ruling_of: 101019  # Jake Washington: not an ally in the ash heap
+  ref: "LSJ 20071014"
+  hash: "89b58123"
+  status: tested
+  scenarios: [ClownCarTest.jakeWashington]
+- ruling_of: 101019  # Jake Washington: starting life 1
+  ref: "LSJ 20030520-2"
+  hash: "f9c3465f"
+  status: tested
+  scenarios: [ClownCarTest.jakeWashington]
+  note: "his life is 1; Vagabond Mystic is not scripted"
+- ruling_of: 101553  # Ravnos Carnival: a Ravnos can attempt an action he can pay only with the Carnival
+  ref: "LSJ 20050408"
+  hash: "f13c17a8"
+  status: tested
+  scenarios: [ClownCarTest.ravnosCarnivalPaysTheEmbrace]
+- ruling_of: 101553  # Ravnos Carnival: the counters used are announced as part of the terms
+  ref: "RTR 20111202"
+  hash: "3b90c3a7"
+  status: todo
+  why: "the counters are used one at a time in the paying_cost window as the cost is paid, not announced with the terms"
+- ruling_of: 101553  # Ravnos Carnival: not for a cardless action or an action of a card in play
+  ref: "ANK 20180109"
+  hash: "0c2e8ef4"
+  status: not-testable
+  why: "its ability exists only in the paying_cost window, opened for a card played; no cardless action has a blood cost to check"
+- ruling_of: 102151  # Wash: a cancelled trifle gives no extra master phase action
+  ref: "ANK 20170124"
+  hash: "40cadca1"
+  status: tested
+  scenarios: [ClownCarTest.washOnATrifle]
+- ruling_of: 102151  # Wash: its action is not a trifle bonus
+  ref: "ANK 20170124"
+  hash: "a587fc09"
+  status: tested
+  scenarios: [ClownCarTest.washOnATrifle]
+- ruling_of: 102151  # Wash: a cancelled out-of-turn master still blocks another before that master phase
+  ref: "LSJ 20070309-2"
+  hash: "4bc67469"
+  status: todo
+  why: "PlayTask counts a cancelled out-of-turn master as played, but no scenario checks it"
+- ruling_of: "G00120"  # Week of Nightmares: other non-standard hunts are still permitted
+  ref: "LSJ 20090606"
+  hash: "96e35db1"
+  status: not-testable
+  why: "the example needs Abactor, not scripted"
+  needs: [100004]
+- ruling_of: "G00138"  # Week of Nightmares: its action requires the listed clan/sect/capacity/title
+  ref: "LSJ 20080604"
+  hash: "68b0c33a"
+  status: not-testable
+  why: "the examples need Open War or The Gate of Acheron, not scripted"
+  needs: [101324, 102290]
+- ruling_of: 101248  # Mozambique Allure: not with a Laibon and an empty crypt
+  ref: "LSJ 20070411-2"
+  hash: "d2eb1c93"
+  status: tested
+  scenarios: [ClownCarTest.mozambiqueAllureNotWithAnEmptyCrypt]
+- ruling_of: 101767  # Shilmulo Tarot: no limit to the cards it can store
+  ref: "PIB 20110712-2"
+  hash: "c2579b8f"
+  status: not-testable
+  why: "nothing caps the cards stored, so there is nothing to check"
+- ruling_of: 101767  # Shilmulo Tarot: with another copy in play the cards are put on it before the contest
+  ref: "ANK 20221028"
+  hash: "26f1ecee"
+  status: todo
+  why: "no scenario of the order between storing and the contest"
+- ruling_of: 101767  # Shilmulo Tarot: put in play, not equipped, it gets no cards
+  ref: "LSJ 20090506"
+  hash: "feea07ae"
+  status: tested
+  scenarios: [ClownCarTest.shilmuloTarotPutOnGetsNoCards]
+- ruling_of: "G00028"  # Shilmulo Tarot: if it leaves play the cards on it are burned
+  ref: "LSJ 20021128"
+  hash: "dc32b272"
+  status: tested
+  scenarios: [ClownCarTest.shilmuloTarotStoresCards]
