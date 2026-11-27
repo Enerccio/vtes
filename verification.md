@@ -3,7 +3,7 @@
 A log of which model verified which commits. The rules are in `CLAUDE.md`, the reason is in `docs/design.md` → Who wrote
 and who verified the code.
 
-**Unverified:** child of `7d27fc3` (written by `claude-sonnet-5-5`: the Clown Car deck plan); child of `9360a52` (written by `claude-sonnet-5-5`: Clown Car finished: Carnival's paying minion, optional replacement, cancelled trifle bonus, ruling annotations); child of `92a2baf` (written by `claude-sonnet-5-5`: the action's stack, combat and target arrows on the table); child of `79d52cf` (written by `claude-sonnet-5-5`: play-view fixes: Ashur Tablets library cards, declining inside an accepted `may`, labels, the double replacement draw); child of `bda5fe5` (written by `claude-sonnet-5-5`: table layout, graveyard, flip and upright options); child of `cf17e6e` (written by `claude-sonnet-5-5`: the live play view, saved games, `/replay` rename). Every commit up to `4608828` and the one after it is verified: written by the verifier, or reviewed in a row of Verifications. Any later commit with no row under Written by is unverified as well.
+**Unverified:** child of `c2b7921` (written by `claude-sonnet-5-5`: Clown Car's last three rulings, Carnival announced with the action); child of `7d27fc3` (written by `claude-sonnet-5-5`: the Clown Car deck plan); child of `9360a52` (written by `claude-sonnet-5-5`: Clown Car finished: Carnival's paying minion, optional replacement, cancelled trifle bonus, ruling annotations); child of `92a2baf` (written by `claude-sonnet-5-5`: the action's stack, combat and target arrows on the table); child of `79d52cf` (written by `claude-sonnet-5-5`: play-view fixes: Ashur Tablets library cards, declining inside an accepted `may`, labels, the double replacement draw); child of `bda5fe5` (written by `claude-sonnet-5-5`: table layout, graveyard, flip and upright options); child of `cf17e6e` (written by `claude-sonnet-5-5`: the live play view, saved games, `/replay` rename). Every commit up to `4608828` and the one after it is verified: written by the verifier, or reviewed in a row of Verifications. Any later commit with no row under Written by is unverified as well.
 
 **Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
@@ -89,3 +89,4 @@ wrote it. The rows before `4608828` were converted from the old one-commit-behin
 | `270ccf7` |  | `claude-opus-5-5` | yes (auto) |
 | `9360a52` |  | `claude-sonnet-5-5` | no |
 | `7d27fc3` |  | `claude-sonnet-5-5` | no |
+| `c2b7921` |  | `claude-sonnet-5-5` | no |

@@ -1956,8 +1956,8 @@
 - ruling_of: 101553  # Ravnos Carnival: the counters used are announced as part of the terms
   ref: "RTR 20111202"
   hash: "3b90c3a7"
-  status: todo
-  why: "the counters are used one at a time in the paying_cost window as the cost is paid, not announced with the terms"
+  status: tested
+  scenarios: [ClownCarTest.ravnosCarnivalIsAnnouncedWithTheAction]
 - ruling_of: 101553  # Ravnos Carnival: not for a cardless action or an action of a card in play
   ref: "ANK 20180109"
   hash: "0c2e8ef4"
@@ -1976,8 +1976,8 @@
 - ruling_of: 102151  # Wash: a cancelled out-of-turn master still blocks another before that master phase
   ref: "LSJ 20070309-2"
   hash: "4bc67469"
-  status: todo
-  why: "PlayTask counts a cancelled out-of-turn master as played, but no scenario checks it"
+  status: tested
+  scenarios: [ClownCarTest.washOnAnOutOfTurnMasterStillUsesTheSlot]
 - ruling_of: "G00120"  # Week of Nightmares: other non-standard hunts are still permitted
   ref: "LSJ 20090606"
   hash: "96e35db1"
@@ -2003,8 +2003,8 @@
 - ruling_of: 101767  # Shilmulo Tarot: with another copy in play the cards are put on it before the contest
   ref: "ANK 20221028"
   hash: "26f1ecee"
-  status: todo
-  why: "no scenario of the order between storing and the contest"
+  status: tested
+  scenarios: [ClownCarTest.shilmuloTarotStoresBeforeTheContest]
 - ruling_of: 101767  # Shilmulo Tarot: put in play, not equipped, it gets no cards
   ref: "LSJ 20090506"
   hash: "feea07ae"

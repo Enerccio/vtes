@@ -6,7 +6,7 @@ card 101553 "Ravnos Carnival" {
     text: """Unique location.
 This location comes into play with 1 counter for each Ravnos you control. Ravnos you control can use those counters to pay some or all of the blood cost of action cards they play. If this location has no counters, burn it."""
   }
-  tags unique, location
+  tags unique, location, announced_cost
   ruling "LSJ 20050408": "a Ravnos may attempt an action he can pay for only with the Carnival"
   ruling "ANK 20180109": "only action cards played, not cardless actions or actions of cards in play"
   effect { put_in_play(self) }

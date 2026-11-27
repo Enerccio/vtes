@@ -1175,6 +1175,27 @@ public final class Game {
         }
     }
 
+    /** A reduction a card in play gives must be chosen as the action is announced (tag {@code announced_cost}). */
+    boolean announcedReduction(int seat, int card, int minion) {
+        int was = paying;
+        int wasMinion = payingMinion;
+        int wasReduction = costReduction;
+        paying = card;
+        payingMinion = minion;
+        try {
+            for (Abilities.Use u : Abilities.legal(this, seat, Abilities.Window.PAYING)) {
+                if (program(u.card()).tags().contains("announced_cost") && Abilities.reductionOf(this, u) > 0) {
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            paying = was;
+            payingMinion = wasMinion;
+            costReduction = wasReduction;
+        }
+    }
+
     /** A cost of blood (paid by the minion, -1 for none) and pool the Methuselah can pay, with a reduction if need be. */
     boolean canPay(int seat, int card, int minion, int blood, int pool) {
         int shortBlood = Math.max(0, blood - (minion >= 0 ? card(minion).counters : 0));

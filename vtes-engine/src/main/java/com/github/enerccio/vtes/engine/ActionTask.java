@@ -340,7 +340,8 @@ final class ActionTask extends Task {
                     g.replace(seat, card, acting, until, env);
                 }
                 int[] owed = cost(g);
-                if (owed[0] > g.card(acting).counters || owed[1] > g.player(seat).pool) {
+                if (owed[0] > g.card(acting).counters || owed[1] > g.player(seat).pool
+                        || owed[0] + owed[1] > 0 && g.announcedReduction(seat, card, acting)) {
                     // played only thanks to a cost reduction (The Shard): it is used now, as the action is announced
                     // (LSJ 20090705), and its result kept for the payment (not if the card is cancelled as played)
                     preReduced = true;

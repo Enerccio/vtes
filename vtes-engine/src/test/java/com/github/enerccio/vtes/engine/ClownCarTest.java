@@ -151,6 +151,24 @@ class ClownCarTest {
         assertEquals(Zone.ASH_HEAP, s.c(carnival).zone(), "no counters left: " + log(s));
     }
 
+    /**
+     * The counters of the Carnival used are chosen as the action is announced, with its terms, even when the Ravnos could
+     * pay alone (RTR 20111202): the blood is spared before the action is blocked or resolved.
+     */
+    @Test
+    void ravnosCarnivalIsAnnouncedWithTheAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int sasha = s.ready("Anna", "Sasha Miklos", 3);
+        s.ready("Anna", "Zip", 3);
+        int carnival = s.card("Anna", "Ravnos Carnival", Zone.HAND);
+        s.hand("Anna", "Embrace, The");
+        s.library("Anna", "Wash", "Wash", "Wash");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Ravnos Carnival");
+        s.turn("Anna", Phase.MINION).run("Anna: Sasha Miklos plays Embrace, The", "Anna: use Ravnos Carnival \"pay\"");
+        assertEquals(1, s.c(carnival).counters, "one counter used: " + log(s));
+        assertEquals(2, s.c(sasha).counters, "paid 1 blood of the 2: " + log(s));
+    }
+
     // ---- Bleeding the Vine, Wash, Emergency Preparations ----------------------------------------------------------
 
     /**
@@ -205,6 +223,27 @@ class ClownCarTest {
         // the action Wash gave, then the bonus of the second Villein (the first, cancelled, gave none): two on the vampire
         assertEquals(2, s.c(ayelech).attached().size(), log(s));
         assertFalse(s.labels().stream().anyMatch(l -> l.contains("play Villein")), "no fourth action: " + s.labels());
+    }
+
+    /**
+     * Wash on an out-of-turn master: the cancelled card still counts as the one out-of-turn master that Methuselah may play
+     * before their next master phase (LSJ 20070309-2).
+     */
+    @Test
+    void washOnAnOutOfTurnMasterStillUsesTheSlot() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carol");
+        s.ready("Anna", "Sasha Miklos", 3);
+        s.ready("Anna", "Zip", 3);
+        s.hand("Anna", "Embrace, The", "Embrace, The");
+        s.hand("Bob", "Direct Intervention", "Direct Intervention");
+        s.hand("Carol", "Wash");
+        s.pool("Bob", 10);
+        s.turn("Anna", Phase.MINION).run("Anna: Sasha Miklos plays Embrace, The", "Bob: play Direct Intervention",
+                "Carol: play Wash");
+        assertEquals(10, s.pool("Bob"), "cancelled, so not paid: " + log(s));
+        s.run("Anna: Embrace, The hunts", "Anna: Zip plays Embrace, The");
+        long offers = s.asked("Bob", "card.as_played").stream().filter(q -> q.options().stream().anyMatch(o -> o.label().contains("Direct Intervention"))).count();
+        assertEquals(1, offers, "Bob is offered an out-of-turn master only once: " + asked(s));
     }
 
     /** Emergency Preparations burns 1 pool to cancel a Gehenna card as it is played. */
@@ -266,6 +305,21 @@ class ClownCarTest {
         int left = s.c(tarot).stored.getFirst();
         s.g.burn(tarot);
         assertEquals(Zone.ASH_HEAP, s.c(left).zone(), log(s));
+    }
+
+    /** With another copy in play, the cards are put on the new Shilmulo Tarot before it enters the contest (ANK 20221028). */
+    @Test
+    void shilmuloTarotStoresBeforeTheContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 3);
+        int bobVampire = s.ready("Bob", "Zip", 3);
+        s.on("Bob", "Shilmulo Tarot", bobVampire);
+        int tarot = s.card("Anna", "Shilmulo Tarot", Zone.HAND);
+        s.hand("Anna", "Embrace, The");
+        s.library("Anna", "Thirst", "Wash", "Wash", "Jake Washington");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon equips with Shilmulo Tarot");
+        assertEquals(Zone.CONTESTED, s.c(tarot).zone(), log(s));
+        assertEquals(2, s.c(tarot).stored.size(), "stored before the contest: " + log(s));
     }
 
     /** Put on a vampire rather than equipped (Alastor), Shilmulo Tarot gets no cards (LSJ 20090506). */

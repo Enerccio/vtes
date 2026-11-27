@@ -419,7 +419,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     not as the card is chosen; Wash's own action is not a trifle bonus (ANK 20170124).
   - **The paying_cost window knows who plays the card** (`Game.payingMinion`, `played_by`): Ravnos Carnival's counters pay
     an action card's blood cost for a Ravnos (LSJ 20050408), and legality (`canPay`) counts them, so Sasha Miklos with 1 blood is
-    offered the Embrace. The counters are used one at a time as the cost is paid, not announced with the terms (RTR 20111202: todo).
+    offered the Embrace. Its counters are chosen as the action is announced (tag `announced_cost`, `Game.announcedReduction`), even when the Ravnos could pay alone (RTR 20111202); a reduction like The Shard's is still used at payment unless the cost is otherwise unaffordable.
   - **An optional "instead" leaves the normal draw open** (`ReplaceTask`): a replacement trigger that is a `may` (Shilmulo
     Tarot: "you can draw one of these cards instead") is offered beside the draw from the library; a mandatory one
     (Visit from the Capuchin) is still the only option. Choosing it runs what is inside the `may`.
@@ -1915,8 +1915,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   steals during an action or combat, and the earlier ones no scripted card can bring about).
 - **Milestone 7: "Clown Car"** (2026-11-27): 23 new cards, scripted and all run by the kernel (`RunnableCardsTest`), with the
   pieces under Engine kernel ("For the Milestone 7 deck"). Adds counters by kind, stored cards, a card that becomes an ally,
-  cancels by cards in play, Ravnos Carnival's cost help. Its rulings are annotated (`RulingCoverageTest`: 377 rulings, 253
-  tested, 112 not testable with the cards scripted, 12 to do). Rule bots play the deck to an oust
+  cancels by cards in play, Ravnos Carnival's cost help. Its rulings are annotated (`RulingCoverageTest`: 377 rulings, 256
+  tested, 112 not testable with the cards scripted, 9 to do). Rule bots play the deck to an oust
   (`BotGamesTest.theNewDecksPlay`). Its deck plan only lets the swarm grow (six minions): 26.9% to 37.3% over 1000 games.
 - **Still uncovered after these:** combat abort (Rötschreck), temporary control during an action or combat, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 

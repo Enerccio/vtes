@@ -442,4 +442,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,vampires
-WORDS	tags	aim,boon,cancel_as_played,combine_modes,first_strike,frenzy,gehenna,grapple,gun,haven,hunting_ground,limited,location,melee,out_of_turn,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon
+WORDS	tags	aim,announced_cost,boon,cancel_as_played,combine_modes,first_strike,frenzy,gehenna,grapple,gun,haven,hunting_ground,limited,location,melee,out_of_turn,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon
