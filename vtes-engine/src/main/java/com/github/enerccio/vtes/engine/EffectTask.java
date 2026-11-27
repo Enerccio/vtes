@@ -15,7 +15,7 @@ import java.util.Map;
  */
 final class EffectTask extends Task {
 
-    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, Allocate, Select, Pick {
+    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, MayEnd, Allocate, Select, Pick {
     }
 
     /** Choosing cards one at a time ({@code select}): the cards left to choose from, those chosen, how many more. */
@@ -41,6 +41,10 @@ final class EffectTask extends Task {
     }
 
     private record EndBatch() implements Work {
+    }
+
+    /** The end of an accepted {@code may}: a {@code choose} inside it may be declined, which drops the work up to here. */
+    private record MayEnd() implements Work {
     }
 
     private final int seat;
@@ -78,6 +82,8 @@ final class EffectTask extends Task {
                 case Bind b -> bind(b.name(), b.value());
                 case BeginBatch b -> g.batch++;
                 case EndBatch b -> g.endBatch();
+                case MayEnd b -> {
+                }
                 case Allocate a -> {
                     return allocate(g, a);
                 }
@@ -221,6 +227,9 @@ final class EffectTask extends Task {
                 for (Object o : found) {
                     options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
                 }
+                if (!cost && work.stream().anyMatch(x -> x instanceof MayEnd)) {
+                    options.add(Question.Option.pass("never mind")); // inside an optional effect already accepted: back out
+                }
                 asking = e;
                 return ask(new Question(by, "effect.choose", about(g) + "choose " + c.name(), options, false));
             }
@@ -259,7 +268,11 @@ final class EffectTask extends Task {
         List<Ir.Expr> a = q.args();
         List<Integer> pool = new ArrayList<>();
         Map<String, Object> e = new HashMap<>(env);
+        boolean libraryOnly = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
         for (int c : Choices.zoneCards(g, Eval.expr(g, a.get(0), env))) {
+            if (libraryOnly && g.program(c).traits().crypt()) {
+                continue;
+            }
             if (where != null) {
                 e.put(name, new Eval.CardRef(c));
                 if (!Eval.bool(g, where, e)) {
@@ -362,6 +375,14 @@ final class EffectTask extends Task {
         asking = null;
         switch (e) {
             case Ir.Choose c -> {
+                if (chosen.pass()) {
+                    int end = 0;
+                    while (!(work.get(end) instanceof MayEnd)) {
+                        end++;
+                    }
+                    work = work.subList(end + 1, work.size());
+                    return;
+                }
                 bind(c.name(), Choices.parse(chosen.id()));
                 if (c.body() != null) {
                     prepend(List.of(new Run(c.body())));
@@ -369,7 +390,7 @@ final class EffectTask extends Task {
             }
             case Ir.May m -> {
                 if (!chosen.pass()) {
-                    prepend(List.of(new Run(m.body())));
+                    prepend(List.of(new Run(m.body()), new MayEnd()));
                 }
             }
             case Ir.Either x -> prepend(List.of(new Run(x.options().get(Integer.parseInt(chosen.id().substring(7))))));
@@ -390,12 +411,14 @@ final class EffectTask extends Task {
     }
 
     /** A short label for an {@code either} option: the primitives it calls. */
-    private static String describe(Ir.Effect e) {
+    static String describe(Ir.Effect e) {
         return switch (e) {
             case Ir.Invoke inv -> inv.primitive().name();
             case Ir.Seq s -> String.join(", ", s.steps().stream().map(EffectTask::describe).toList());
             case Ir.Together t -> String.join(" and ", t.parts().stream().map(EffectTask::describe).toList());
-            case Ir.Choose c -> describe(c.body());
+            case Ir.Choose c -> c.zone() instanceof Ir.Query q
+                    ? "from " + q.primitive().name() + ": " + describe(c.body()) // "from library: put_ally_in_play"
+                    : describe(c.body());
             default -> e.getClass().getSimpleName().toLowerCase();
         };
     }

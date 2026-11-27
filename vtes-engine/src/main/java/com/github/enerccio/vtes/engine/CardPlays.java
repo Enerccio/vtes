@@ -646,6 +646,9 @@ final class CardPlays {
         if (clans.isEmpty()) {
             return true;
         }
+        if (!g.isVampire(minion)) {
+            return false; // an ally has no clan: Nephandus (an ally) can't recruit a second one (Tremere antitribu required)
+        }
         List<String> own = g.clans(minion);
         return !own.isEmpty() && clans.contains(own.getFirst());
     }

@@ -313,6 +313,17 @@ public final class LiveGame {
                 cards.add(iid);
             }
         }
+        if (id.startsWith("play:") && !cards.isEmpty()) {
+            // the engine offers one play for the copies of a card in hand: put it on every copy, any of them plays it
+            var first = g.card(cards.getFirst());
+            for (int iid : shown) {
+                var c = g.card(iid);
+                if (!cards.contains(iid) && c.zone() == first.zone() && c.cardId() == first.cardId()
+                        && first.zone() == com.github.enerccio.vtes.engine.Zone.HAND) {
+                    cards.add(iid);
+                }
+            }
+        }
         Map<Integer, String> texts = new LinkedHashMap<>();
         for (int i = 0; i < cards.size(); i++) {
             texts.put(cards.get(i), text(o.label(), i == 0 ? g.name(cards.get(i)) : null));

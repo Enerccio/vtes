@@ -1,6 +1,7 @@
 package com.github.enerccio.vtes.engine;
 
 import com.github.enerccio.vtes.cards.CardType;
+import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.ArrayList;
@@ -106,6 +107,21 @@ final class ActionTask extends Task {
         this.mode = mode;
         this.ability = ability;
         this.state = card >= 0 ? State.TARGETS : State.ANNOUNCE;
+    }
+
+    /** Which mode of the card this action is: its Discipline level and what it does (Deep Song: bleed or enter combat). */
+    private String modeNote(Game g) {
+        Ir.ModeProgram m = g.program(card).modes().get(mode);
+        String sel = String.join("", m.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+        Ir.Act act = m.play() == null ? null : m.play().act();
+        String does = act == null ? "" : act.kind().equals("other")
+                ? (m.play().effect() == null ? "" : EffectTask.describe(m.play().effect())) : act.kind();
+        return (sel.isEmpty() ? "" : " " + sel) + (does.isEmpty() ? "" : " (" + does + ")");
+    }
+
+    /** The action card's replacement is still to be drawn (after its "as played" window): the hand rule waits for it. */
+    boolean replacementPending() {
+        return state == State.AS_PLAYED;
     }
 
     private Ir.Play play(Game g) {
@@ -240,7 +256,7 @@ final class ActionTask extends Task {
                     }
                 } else if (card >= 0) {
                     // played face up and set aside until the action resolves (p. 25); hidden targets stay unnamed
-                    g.log(g.name(acting) + " takes an action with " + g.name(card) + (at >= 0 ? " at " + g.seatName(at) : ""));
+                    g.log(g.name(acting) + " takes an action with " + g.name(card) + modeNote(g) + (at >= 0 ? " at " + g.seatName(at) : ""));
                     g.card(card).mode = mode;
                     g.move(card, Zone.SET_ASIDE, seat);
                     state = State.AS_PLAYED;
@@ -754,7 +770,7 @@ final class ActionTask extends Task {
                     g.push(new Torpor.Diablerie(acting, victim));
                 }
             }
-            default -> g.log(g.name(acting) + "'s action succeeds");
+            default -> g.log(g.name(acting) + "'s action" + (card >= 0 ? " with " + g.name(card) : "") + " succeeds");
         }
         if (ability && !g.over) {
             // the ability's cost, paid when the action succeeds (p. 25), then its effect

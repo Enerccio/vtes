@@ -131,7 +131,7 @@ Properties: `v.blood`, `v.clan`, `action.acting.controller`, and predicates with
 Phases of every Methuselah: `on unlock_phase(any: true) { … turn_player … }` ("During each Methuselah's unlock phase,
 that Methuselah ..."). Zones: `hand(m)`, `ash_heap(m)`, `library(m)`, `uncontrolled(m)`, `torpor()`, the top of one
 (`top(library(m))`, `top_cards(zone, n)`), a selection from one (`select(hand(m), 5, by: m, exact: true)`: "discards 5 cards
-of their choice"), its size (`count(zone)`). `limit 1 per turn per name` counts every copy of the card ("Only one Ashur
+of their choice"; `library_only: true` leaves out crypt cards, as Ashur Tablets' ash heap choice does), its size (`count(zone)`). `limit 1 per turn per name` counts every copy of the card ("Only one Ashur
 Tablets can be played each turn"). A trigger on a "would" event replaces it with `instead()` (Visit from the Capuchin's
 `on replacing(you)`).
 

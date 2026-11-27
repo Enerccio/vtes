@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,7 +61,10 @@ final class UnlockPhase extends Task {
             g.raise("unlock_phase", seat, -1, java.util.Map.of());
             List<Game.Firing> raised = List.copyOf(g.queued.subList(before, g.queued.size()));
             g.queued.subList(before, g.queued.size()).clear();
-            triggers = raised;
+            // a trigger that opens with a choice nobody can make does nothing (Recalled to the Founder with no 3 of a
+            // clan): not offered, so the turn player isn't asked to order an effect that can't change anything
+            triggers = raised.stream().filter(f -> !(f.body() instanceof Ir.Choose c
+                    && Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), f.env()).isEmpty())).toList();
             return AGAIN;
         }
         if (finished) {

@@ -551,6 +551,9 @@ public final class RuleBot implements Agent {
 
     /** Targets: Methuselahs are opponents (its prey first); cards are its own, unless the card hurts its target. */
     private double target(PlayerView v, Question q, Question.Option o) {
+        if (o.pass()) {
+            return -1000; // backing out of an accepted optional effect: never
+        }
         String[] p = o.id().split(":", 2);
         Ir.CardProgram source = source(v, q);
         switch (p[0]) {

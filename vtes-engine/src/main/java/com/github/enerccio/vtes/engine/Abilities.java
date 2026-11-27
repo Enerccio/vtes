@@ -358,7 +358,10 @@ final class Abilities {
                         }
                         String kind = play.act().kind();
                         out.add(new CardPlays.ActionPlay(card, i, m, kind, target, kind.equals("political")
-                                ? g.name(m) + " calls a referendum on " + g.name(card) : g.name(m) + " " + kind + "s " + g.name(card)));
+                                ? g.name(m) + " calls a referendum on " + g.name(card)
+                                : m == card && a.label() != null && !a.label().isEmpty()
+                                ? g.name(m) + " action: " + a.label() // its own action (Nephandus "burn"), not "burns Nephandus"
+                                : g.name(m) + " " + kind + "s " + g.name(card)));
                     } catch (Unsupported e) {
                         // not offered
                     }

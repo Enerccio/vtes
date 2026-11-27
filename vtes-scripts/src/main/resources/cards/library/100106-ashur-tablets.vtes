@@ -12,7 +12,7 @@ Put this card in play. If you control three copies of this card, remove all copi
         for each c: card where c.in_play and c.name == self.name { remove_from_game(c) }
         gain_pool(you, 3)
       }
-      let chosen = select(ash_heap(you), 13)
+      let chosen = select(ash_heap(you), 13, library_only: true)
       choose h: card in chosen where h.library_card {
         reveal(h)
         move_to_hand(h)

@@ -224,6 +224,29 @@ class NewDecksTest {
         s.turn("Anna", Phase.DISCARD).run("Anna: play Fall of the Camarilla");
     }
 
+    /** Blood Trade: having said yes to the optional move, the person can still back out of choosing the vampires. */
+    @Test
+    void bloodTradeCanBeDeclinedWhileChoosing() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Bob", "Blood Trade", Zone.IN_PLAY);
+        int a = s.ready("Anna", "Ayelech", 3);
+        int b = s.ready("Bob", "Erlik", 3);
+        s.turn("Anna", Phase.UNLOCK).run("Anna: yes");
+        assertEquals(3, s.c(a).counters(), s.g.log().toString());
+        assertEquals(3, s.c(b).counters());
+    }
+
+    /** Recalled to the Founder with no 3 vampires of a clan does nothing, so it is not offered to be resolved. */
+    @Test
+    void recalledToTheFounderNotOfferedWhenItCannotAct() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Bob", "Recalled to the Founder", Zone.IN_PLAY);
+        s.card("Bob", "Blood Trade", Zone.IN_PLAY);
+        s.ready("Anna", "Ayelech", 3);
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertTrue(s.labels().stream().noneMatch(l -> l.contains("Recalled")), s.labels().toString());
+    }
+
     /** Thirst: after a minion phase, the Methuselah's ready vampires younger than the Gehenna event count that didn't hunt burn 1 blood. */
     @Test
     void thirst() {
@@ -319,6 +342,44 @@ class NewDecksTest {
         s.turn("Anna", Phase.DISCARD).run("Anna: use Carlton Van Wyk", "Anna: Erlik");
         assertEquals(Zone.ASH_HEAP, s.c(carlton).zone());
         assertEquals(Zone.ASH_HEAP, s.c(erlik).zone());
+    }
+
+    /** A clan requirement is met by a vampire of that clan only: Nephandus (an ally) can't recruit another Nephandus. */
+    @Test
+    void anAllyCannotRecruitAClanRestrictedAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Nephandus", Zone.READY);
+        s.hand("Anna", "Nephandus");
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.labels().stream().noneMatch(l -> l.contains("recruits")), s.labels().toString());
+    }
+
+    /** A recruited ally's card is replaced once: the hand rule doesn't draw for it too while its as-played window is over. */
+    @Test
+    void recruitingDrawsOneReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Antonio d'Erlette", 5);
+        int neph = s.card("Anna", "Nephandus", Zone.HAND);
+        s.hand("Anna", "Deflection", "Deflection", "Deflection", "Deflection", "Deflection", "Deflection");
+        for (int i = 0; i < 9; i++) {
+            s.library("Anna", "Bonding");
+        }
+        s.g.handRule = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Antonio d'Erlette recruits Nephandus");
+        assertEquals(7, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), s.g.log().toString());
+        assertEquals(Zone.READY, s.c(neph).zone());
+    }
+
+    /** Nephandus can burn another Methuselah's vampire in torpor as an action, and gains 1 life. */
+    @Test
+    void nephandusBurnsAVampireInTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int neph = s.card("Anna", "Nephandus", Zone.READY);
+        int victim = s.torpor("Bob", "Egothha", 2);
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Nephandus action: burn")), s.labels().toString());
+        s.answer("Anna: Nephandus action: burn");
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Egothha")), s.labels().toString());
     }
 
     /** Nephandus: each strike of the opposing minion against him in combat inflicts 1 less damage. */

@@ -499,6 +499,23 @@ class DeckRulingsTest {
         assertTrue(t.g.log().stream().anyMatch(l -> l.contains("Bonding")), "shown: " + log(t));
     }
 
+    /** Ashur Tablets chooses library cards only: a crypt card in the ash heap is not an option. */
+    @Test
+    void ashurTabletsLibraryCardsOnly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.card("Anna", "Ashur Tablets", Zone.IN_PLAY);
+        s.card("Anna", "Ashur Tablets", Zone.IN_PLAY);
+        s.card("Anna", "Anarch Convert", Zone.ASH_HEAP);
+        s.card("Anna", "Bonding", Zone.ASH_HEAP);
+        s.hand("Anna", "Ashur Tablets");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Ashur Tablets");
+        List<String> offered = s.asked.stream().filter(q -> q.kind().equals("effect.select"))
+                .flatMap(q -> q.options().stream()).map(Question.Option::label).toList();
+        assertTrue(offered.contains("Bonding"), offered.toString());
+        assertTrue(offered.stream().noneMatch(l -> l.contains("Anarch Convert")), offered.toString());
+    }
+
     /** Direct Intervention cancels any action card, a political action card included (ANK 20200813-2). */
     @Test
     void directInterventionOnAPoliticalAction() {
@@ -579,7 +596,7 @@ class DeckRulingsTest {
         s.c(nephandus).counters = 3;
         int lauren = s.torpor("Bob", "Lauren", 2);
         s.ready("Bob", "Ayelech", 4);
-        s.turn("Anna", Phase.MINION).run("Anna: Nephandus burns", "Anna: Lauren");
+        s.turn("Anna", Phase.MINION).run("Anna: Nephandus action: burn", "Anna: Lauren");
         assertEquals(Zone.ASH_HEAP, s.c(lauren).zone(), log(s));
         assertEquals(4, s.c(nephandus).counters(), "above his starting life of 3");
     }

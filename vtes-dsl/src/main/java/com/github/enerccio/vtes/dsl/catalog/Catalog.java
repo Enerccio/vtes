@@ -450,7 +450,8 @@ public final class Catalog {
         query("top_cards", ZONE, "The top cards of a zone (as many as there are, up to the amount).", req("zone", ZONE),
                 req("amount", INT));
         query("select", ZONE, "Cards chosen from a zone, up to max (exact: exactly max, or all if fewer), by the controller "
-                + "or by.", req("zone", ZONE), req("max", INT), opt("by", METHUSELAH), opt("exact", BOOL));
+                + "or by; library_only: true offers only library cards, not crypt cards (Ashur Tablets).", req("zone", ZONE), req("max", INT), opt("by", METHUSELAH), opt("exact", BOOL),
+                opt("library_only", BOOL));
         query("count", INT, "How many cards a zone holds.", req("zone", ZONE));
         query("gehenna_events", INT, "How many Gehenna events are in play.");
         query("methuselah_count", INT, "How many Methuselahs are left in the game.");
