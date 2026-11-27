@@ -539,15 +539,21 @@ vtes/
     option id, which replay it exactly, in a text file of `games` in the data folder (`vtes.games` names another). The play
     view saves on the Save button, when the game ends, when another game is started and when the page is left; `/replay`
     lists them (the latest first) and plays one again to where it was saved (`ReplayService.replay`), failing with a
-    message if the card scripts changed so that an answer is no longer an option.
+    message if the card scripts changed so that an answer is no longer an option. A save names the bot of each seat too.
+  - **Resuming a saved game** (`LiveGame.resume`): an unfinished game a person played is carried on in `/play` (Resume,
+    or "Carry on playing" in `/replay`, which opens `/play?resume=<id>`). The game is played again from its answers;
+    each bot is asked its old questions again and its answer thrown away, the saved one given, so that what it
+    remembers (a block already attempted, its random numbers) is as it was, and the game goes on as if it had never
+    stopped (`LiveGameTest`: the resumed game and the original stay the same, answer for answer). It then stops at the
+    question the person was looking at, and saves to the same file. A save from before the bots were written down gets
+    rule bots.
   - **Resources by index, not by scanning.** Each set of files has a list, one file per line, and the loaders read each
     file by name, the same in a folder, a jar or a WAR in any container: `cards/index.txt`, written by the vtes-scripts
     build (`CardScriptSources` walks the folder only when the index is missing, an IDE build), and
     `data/decks/index.txt`, committed with the deck lists and bundled with them as `decks/` (a test fails when a deck file
     has no line or a line no file). A folder named by `vtes.decks` replaces the bundled decks and is read by its own
     `index.txt` the same way (`jetty:run` points it at `data/decks`); a missing folder falls back to the bundled ones.
-  - Not yet: resuming a saved game in the play view (a save replays in `/replay`; feeding its answers into a `LiveGame`
-    to carry on from where it stopped is possible, since the game is deterministic, but not built), refreshing images after errata (the download fetches only missing ones), the simultaneous
+  - Not yet: refreshing images after errata (the download fetches only missing ones), the simultaneous
     windows for several people.
 
 ## Card scripting (Design)

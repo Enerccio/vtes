@@ -100,4 +100,54 @@ class LiveGameTest {
         assertEquals(live.game().answers(), replay.answers());
         assertTrue(replay.steps().size() > 10);
     }
+
+    @Test
+    void aSavedGameIsCarriedOnAsIfNeverStopped(@TempDir Path dir) throws IOException {
+        List<Deck> decks = List.of(deck("v5-toreador"), deck("v5-tremere"), deck("Arika Turbo"));
+        List<Bot> bots = java.util.Arrays.asList(Bot.LOOKAHEAD, null, Bot.RULES);
+        LiveGame live = LiveGame.start(LIBRARY, decks, bots, 1, 23);
+        Random rnd = new Random(23);
+        while (live.prompt() != null && live.game().turnNumber() < 6) {
+            answerRandomly(live, rnd);
+        }
+        SavedGames saves = new SavedGames(dir.toString(), null);
+        saves.save(live.toSave(saves.newId(), "test game", LIBRARY.registry().version()));
+        SavedGame loaded = saves.list().getFirst();
+        assertTrue(loaded.resumable(), loaded.result() + " / turn " + live.game().turnNumber());
+        assertEquals(bots, loaded.bots());
+
+        LiveGame resumed = LiveGame.resume(LIBRARY, loaded);
+        assertEquals(live.log(), resumed.log());
+        assertEquals(live.game().answers(), resumed.game().answers());
+        assertEquals(live.prompt().text(), resumed.prompt().text());
+        assertEquals(live.prompt().choices().stream().map(Prompt.Choice::id).toList(),
+                resumed.prompt().choices().stream().map(Prompt.Choice::id).toList());
+        // the same answers from here on give the same game: the bots remember what they did before the save
+        Random a = new Random(5), b = new Random(5);
+        for (int n = 0; n < 150 && live.prompt() != null; n++) {
+            answerRandomly(live, a);
+            answerRandomly(resumed, b);
+            assertEquals(live.log(), resumed.log(), "after " + n + " answers past the save");
+        }
+    }
+
+    @Test
+    void aGameOfBotsOrAFinishedOneIsNotCarriedOn() {
+        SavedGame bots = new SavedGame("x", "t", java.time.Instant.now(), "v", 1, -1, List.of(deck("v5-toreador"),
+                deck("v5-tremere")), List.of(Bot.RULES, Bot.RULES), List.of(), null);
+        assertFalse(bots.resumable());
+        SavedGame over = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, 0, List.of(deck("v5-toreador"),
+                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9");
+        assertFalse(over.resumable());
+        assertEquals(Bot.RULES, over.bot(1), "an old save names no bots: the rule bot");
+    }
+
+    private static void answerRandomly(LiveGame live, Random rnd) {
+        Prompt p = live.prompt();
+        Prompt.Choice pick = null;
+        if (!p.choices().isEmpty() && (p.passId() == null || rnd.nextInt(3) > 0)) {
+            pick = p.choices().get(rnd.nextInt(p.choices().size()));
+        }
+        live.answer(p.seq(), pick != null ? pick.id() : p.passId());
+    }
 }

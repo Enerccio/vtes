@@ -139,10 +139,19 @@ public class ReplayView extends VerticalLayout {
         saved.setItemLabelGenerator(g -> g.title() + " · " + g.saved().atZone(java.time.ZoneId.systemDefault())
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) + (g.result() == null ? " · unfinished" : ""));
         Button load = new Button("Replay it", VaadinIcon.FOLDER_OPEN.create(), e -> loadSaved());
+        Button carryOn = new Button("Carry on playing", VaadinIcon.FORWARD.create(), e -> {
+            SavedGame g = saved.getValue();
+            if (g == null || !g.resumable()) {
+                error("Choose an unfinished game you played.");
+            } else {
+                getUI().ifPresent(ui -> ui.navigate("play", com.vaadin.flow.router.QueryParameters.of("resume", g.id())));
+            }
+        });
+        carryOn.setTooltipText("Carry on an unfinished game in the play page, from where it was saved");
         Button reload = new Button(VaadinIcon.REFRESH.create(), e -> refreshSaved());
         reload.setTooltipText("Look for saved games again");
         refreshSaved();
-        HorizontalLayout savedRow = new HorizontalLayout(saved, load, reload);
+        HorizontalLayout savedRow = new HorizontalLayout(saved, load, carryOn, reload);
         savedRow.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         VerticalLayout setup = new VerticalLayout(options2, seatRow, savedRow);
         setup.setPadding(false);

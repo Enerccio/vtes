@@ -4,6 +4,7 @@ import com.github.enerccio.vtes.app.play.LiveGame;
 import com.github.enerccio.vtes.app.replay.Bot;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
+import com.github.enerccio.vtes.app.replay.SavedGame;
 import com.github.enerccio.vtes.app.replay.SavedGames;
 import com.github.enerccio.vtes.app.ui.replay.TableCanvas;
 import com.github.enerccio.vtes.engine.Deck;
@@ -39,7 +40,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * uncontrolled regions are face down, and what the game asks you is written on the cards ({@link LiveGame}): click a
  * highlighted card for its options, or drag a card from your hand onto the table to play it. Only what has to be
  * decided stops the game; optional plays flash lightly and pass by themselves after a few seconds. The game can be
- * saved, to be replayed in {@code /replay}; it is saved when it ends and when you leave the page.
+ * saved, to be replayed in {@code /replay}; it is saved when it ends and when you leave the page. An unfinished saved game
+ * can be carried on (Resume), from the question you were looking at when it was saved.
  */
 @Configurable(preConstruction = true)
 public class PlayView extends VerticalLayout {
@@ -79,6 +81,7 @@ public class PlayView extends VerticalLayout {
     private final Select<Grace> grace = new Select<>();
     private final Button save = new Button("Save", VaadinIcon.DOWNLOAD.create(), e -> save(true));
     private final Span status = new Span();
+    private final Select<SavedGame> resumable = new Select<>();
 
     private final TableCanvas table = new TableCanvas();
     private final Div logPanel = new Div();
@@ -161,7 +164,22 @@ public class PlayView extends VerticalLayout {
         showSeats();
         Button setupToggle = new Button("Setup", VaadinIcon.COG.create(), e -> seatRow.setVisible(!seatRow.isVisible()));
         setupToggle.setTooltipText("Show or hide the decks and who plays each seat");
-        HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, save, setupToggle);
+        resumable.setLabel("Unfinished games");
+        resumable.setWidth("26em");
+        resumable.setEmptySelectionAllowed(false);
+        resumable.setItemLabelGenerator(g -> g.title() + " · " + g.saved().atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+        refreshResumable();
+        Button resume = new Button("Resume", VaadinIcon.FORWARD.create(), e -> {
+            if (resumable.getValue() == null) {
+                error("Choose a saved game to carry on.");
+            } else {
+                resume(resumable.getValue());
+            }
+        });
+        resume.setTooltipText("Carry on a saved game from where it was saved");
+        HorizontalLayout top = new HorizontalLayout(players, seed, random, start, grace, save, setupToggle, resumable, resume);
+        top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.BASELINE);
         VerticalLayout setup = new VerticalLayout(top, seatRow);
         setup.setPadding(false);
@@ -186,6 +204,44 @@ public class PlayView extends VerticalLayout {
         expand(split);
         Shortcuts.addShortcutListener(this, table::pass, Key.KEY_N).listenOn(this);
         refresh();
+    }
+
+    /** Carries on the saved game with that id ({@code /play?resume=<id>}). */
+    public void resume(String id) {
+        saves.list().stream().filter(g -> g.id().equals(id)).findFirst().ifPresentOrElse(this::resume,
+                () -> error("There is no saved game " + id + "."));
+    }
+
+    private void refreshResumable() {
+        List<SavedGame> list = saves.list().stream().filter(SavedGame::resumable).toList();
+        resumable.setItems(list);
+        resumable.setEnabled(!list.isEmpty());
+    }
+
+    /** Carries on a saved game, saving to the same file. */
+    private void resume(SavedGame save) {
+        if (!save.resumable()) {
+            error("That game is over: it can only be replayed.");
+            return;
+        }
+        if (live != null && !savedAtEnd) {
+            save(false); // the game left behind is kept
+        }
+        LiveGame resumed;
+        try {
+            resumed = LiveGame.resume(replays.library(), save);
+        } catch (RuntimeException e) {
+            log.warn("The saved game {} can't be resumed", save.id(), e);
+            String changed = replays.library().registry().version().equals(save.version()) ? ""
+                    : " (the card scripts changed since it was saved)";
+            error("The game can't be carried on" + changed + ": " + e.getMessage());
+            return;
+        }
+        seed.setValue(String.valueOf(save.seed()));
+        begin(resumed, save.id(), save.title());
+        if (live.prompt() != null) {
+            Notification.show("Carried on from turn " + live.game().turnNumber() + ".", 3000, Notification.Position.BOTTOM_START);
+        }
     }
 
     private void showSeats() {
@@ -226,17 +282,23 @@ public class PlayView extends VerticalLayout {
         if (live != null && !savedAtEnd) {
             save(false); // the game left behind is kept
         }
+        LiveGame started;
         try {
-            live = LiveGame.start(replays.library(), chosen, bots, human, s);
+            started = LiveGame.start(replays.library(), chosen, bots, human, s);
         } catch (RuntimeException e) {
             log.error("The game failed to start", e);
             error("The game failed: " + e.getMessage());
             return;
         }
+        begin(started, saves.newId(), String.join(" vs ", chosen.stream().map(Deck::name).toList()) + " (you: "
+                + chosen.get(human).name() + ", seed " + s + ")");
+    }
+
+    private void begin(LiveGame game, String id, String title) {
+        live = game;
         live.graceMs(grace.getValue().ms());
-        saveId = saves.newId();
-        saveTitle = String.join(" vs ", chosen.stream().map(Deck::name).toList()) + " (you: " + chosen.get(human).name()
-                + ", seed " + s + ")";
+        saveId = id;
+        saveTitle = title;
         savedAtEnd = false;
         logPanel.removeAll();
         logLines.clear();
@@ -304,6 +366,7 @@ public class PlayView extends VerticalLayout {
         }
         try {
             saves.save(live.toSave(saveId, saveTitle, replays.library().registry().version()));
+            refreshResumable();
             if (tell) {
                 Notification n = Notification.show("Saved: it can be replayed in the replay page.", 4000, Notification.Position.BOTTOM_START);
                 n.addThemeVariants(NotificationVariant.SUCCESS);

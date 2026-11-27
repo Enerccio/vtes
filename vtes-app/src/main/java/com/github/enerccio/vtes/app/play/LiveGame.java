@@ -54,6 +54,7 @@ public final class LiveGame {
     private final int human;
     private final Agent[] agents;
     private final List<Deck> decks;
+    private final List<Bot> bots;
     private final long seed;
     private int graceMs = 5000;
 
@@ -63,8 +64,9 @@ public final class LiveGame {
     private Intent intent;
     private String notice;
 
-    private LiveGame(Game g, int human, Agent[] agents, List<Deck> decks, long seed) {
+    private LiveGame(Game g, int human, Agent[] agents, List<Deck> decks, List<Bot> bots, long seed) {
         this.decks = List.copyOf(decks);
+        this.bots = java.util.Collections.unmodifiableList(new ArrayList<>(bots));
         this.seed = seed;
         this.g = g;
         this.human = human;
@@ -76,12 +78,57 @@ public final class LiveGame {
      * @param human the person's seat
      */
     public static LiveGame start(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
+        LiveGame live = create(library, decks, bots, human, seed);
+        live.advance();
+        return live;
+    }
+
+    private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
         Game g = Game.start(library.registry(), decks, seed);
         Agent[] agents = new Agent[decks.size()];
+        List<Bot> seats = new ArrayList<>();
         for (int i = 0; i < agents.length; i++) {
-            agents[i] = i == human ? null : bots.get(i).create(seed * 31 + i * 7 + 1);
+            Bot b = i == human ? null : bots.get(i);
+            seats.add(b);
+            agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1);
         }
-        LiveGame live = new LiveGame(g, human, agents, decks, seed);
+        return new LiveGame(g, human, agents, decks, seats, seed);
+    }
+
+    /**
+     * A saved game carried on from where it was saved: the game is played again from its answers (the engine is
+     * deterministic), the bots seeing each of their questions again so that what they remember (a block already tried,
+     * their random numbers) is as it was, though the saved answer is the one given. Then it goes on to the person's next
+     * question, the one they were looking at. Fails when an answer is no longer one of the options (the card scripts
+     * changed since).
+     */
+    public static LiveGame resume(CardLibrary library, SavedGame save) {
+        if (save.human() < 0 || save.human() >= save.decks().size()) {
+            throw new IllegalArgumentException("Nobody played a seat of this game: it can only be replayed.");
+        }
+        List<Bot> bots = new ArrayList<>();
+        for (int i = 0; i < save.decks().size(); i++) {
+            bots.add(i == save.human() ? null : save.bot(i));
+        }
+        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed());
+        Game g = live.g;
+        int n = 0;
+        for (String id : save.answers()) {
+            Question q = g.next();
+            if (q == null) {
+                throw new IllegalStateException("The saved game ended before its answers did (answer " + (n + 1) + " of "
+                        + save.answers().size() + ")");
+            }
+            if (q.options().stream().noneMatch(o -> o.id().equals(id))) {
+                throw new IllegalStateException("The saved game no longer replays: answer " + (n + 1) + " (" + id
+                        + ") is not an option of " + q.kind());
+            }
+            if (q.seat() != live.human) {
+                live.agents[q.seat()].choose(g.view(q.seat()), q); // keeps the bot's memory; the saved answer stands
+            }
+            g.answer(id);
+            n++;
+        }
         live.advance();
         return live;
     }
@@ -91,7 +138,7 @@ public final class LiveGame {
      * question the person is looking at is not answered yet, so a replay stops there.
      */
     public SavedGame toSave(String id, String title, String scripts) {
-        return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, g.answers(), result());
+        return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, g.answers(), result());
     }
 
     public int human() {

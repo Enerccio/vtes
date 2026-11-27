@@ -17,7 +17,8 @@ import java.util.stream.Stream;
 
 /**
  * The saved games, one text file each in {@code games} of the app's data folder (or the folder named by the setting
- * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the result), the decks
+ * {@code vtes.games}): a header (title, time, script version, seed, the seat played by a person, the bot of each other
+ * seat, the result), the decks
  * as card ids, and the answers one per line. Plain text, so a save can be read and kept.
  */
 public class SavedGames {
@@ -55,6 +56,10 @@ public class SavedGames {
         b.append("version\t").append(game.version()).append('\n');
         b.append("seed\t").append(game.seed()).append('\n');
         b.append("human\t").append(game.human()).append('\n');
+        if (!game.bots().isEmpty()) {
+            b.append("bots\t").append(String.join(",", game.bots().stream().map(x -> x == null ? "-" : x.name()).toList()))
+                    .append('\n');
+        }
         b.append("result\t").append(game.result() == null ? "" : one(game.result())).append('\n');
         for (Deck d : game.decks()) {
             b.append("deck\t").append(one(d.name())).append('\t').append(csv(d.crypt())).append('\t')
@@ -109,6 +114,7 @@ public class SavedGames {
         long seed = 0;
         int human = -1;
         List<Deck> decks = new ArrayList<>();
+        List<Bot> bots = new ArrayList<>();
         List<String> answers = new ArrayList<>();
         boolean inAnswers = false;
         for (String line : lines.subList(1, lines.size())) {
@@ -123,6 +129,11 @@ public class SavedGames {
                 case "version" -> version = f[1];
                 case "seed" -> seed = Long.parseLong(f[1]);
                 case "human" -> human = Integer.parseInt(f[1]);
+                case "bots" -> {
+                    for (String b : f[1].split(",")) {
+                        bots.add(b.equals("-") ? null : Bot.valueOf(b));
+                    }
+                }
                 case "result" -> result = f[1].isEmpty() ? null : f[1];
                 case "deck" -> decks.add(new Deck(f[1], ids(f[2]), ids(f[3])));
                 case "answers" -> inAnswers = true;
@@ -130,7 +141,8 @@ public class SavedGames {
             }
         }
         String name = file.getFileName().toString();
-        return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, answers, result);
+        return new SavedGame(name.substring(0, name.length() - EXT.length()), title, saved, version, seed, human, decks, bots,
+                answers, result);
     }
 
     private static String one(String s) {
