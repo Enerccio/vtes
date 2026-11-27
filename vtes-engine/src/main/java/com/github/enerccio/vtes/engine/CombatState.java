@@ -116,4 +116,22 @@ public final class CombatState {
     public int round() {
         return round;
     }
+
+    /** The acting minion (side 0) and the opposing one (side 1). */
+    public int acting() {
+        return minions[0];
+    }
+
+    public int opposing() {
+        return minions[1];
+    }
+
+    public String step() {
+        return step;
+    }
+
+    /** The strike cards played this round, set aside until it is over. */
+    public List<Integer> strikeCards() {
+        return List.copyOf(strikeCards);
+    }
 }

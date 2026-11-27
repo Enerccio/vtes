@@ -144,6 +144,11 @@ class VtesTable extends HTMLElement {
 
   // the card (or the Edge) under a point; the last drawn is on top
   hitAt(x, y) {
+    // the action's strip floats above the table, in canvas pixels
+    for (let i = (this.stackHits || []).length - 1; i >= 0; i--) {
+      const c = this.stackHits[i];
+      if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) return { ...c, zone: 'stack', back: false };
+    }
     let hit = null;
     for (const c of this.hits) {
       const p = c.inv.transformPoint(new DOMPoint(x * this.dpr, y * this.dpr)); // into the card's own frame
@@ -172,6 +177,7 @@ class VtesTable extends HTMLElement {
     const { x, y } = this.pointer(ev);
     this.closeMenu();
     const hit = this.hitAt(x, y);
+    if (hit && hit.kind === 'toggle') { this._stackOpen = this._stackOpen === false; this.draw(); return; }
     const opts = this.optionsAt(x, y, hit);
     this.down = { x, y, cx: ev.clientX, cy: ev.clientY, hit, opts, moved: false };
     this.preview.style.display = 'none';
@@ -264,7 +270,7 @@ class VtesTable extends HTMLElement {
     const r = this.canvas.getBoundingClientRect();
     const x = ev.clientX - r.left, y = ev.clientY - r.top;
     const hit = this.hitAt(x, y);
-    this.canvas.style.cursor = this.optionsAt(x, y, hit) ? 'pointer' : 'grab';
+    this.canvas.style.cursor = hit && hit.kind === 'toggle' || this.optionsAt(x, y, hit) ? 'pointer' : 'grab';
     const img = hit && !hit.back ? this.image(hit.id) : null;
     if (!img) { this.preview.style.display = 'none'; return; }
     if (this.preview.dataset.id !== String(hit.id)) {
@@ -471,6 +477,9 @@ class VtesTable extends HTMLElement {
   draw() {
     this.hits = [];
     this.zones = [];
+    this.plates = {};
+    this.regions = {};
+    this.stackHits = [];
     this.edgeHit = null;
     const w = this.stage.clientWidth, h = this.stage.clientHeight;
     if (!w || !h) return;
@@ -554,6 +563,7 @@ class VtesTable extends HTMLElement {
       });
     }
     g.restore();
+    if (s.stack) this.drawStack(g, s, s.stack, w, h);
     if (this.ghost) {
       const gh = this.ghost, id = gh.hit && gh.hit.id, img = id ? this.image(id) : null;
       const gw = 78, gH = 109;
@@ -642,6 +652,9 @@ class VtesTable extends HTMLElement {
     row(3, 'Hand', p.hand, pad, bw * SPLIT[3]);
 
     // the Methuselah
+    this.plates[p.seat] = { m: g.getTransform(), x: 0, y: infoY, w, h: infoH };
+    this.regions[p.seat + ':uncontrolled'] = { m: g.getTransform(), x: ux, y: ys[2] + 16, w: bw * SPLIT[0], h: hs[2] - 20 };
+    this.regions[p.seat + ':hand'] = { m: g.getTransform(), x: pad, y: ys[3] + 16, w: bw * SPLIT[3], h: hs[3] - 20 };
     g.fillStyle = 'rgba(0,0,0,0.3)';
     g.fillRect(0, infoY, w, infoH);
     let info = `${p.name}   pool ${p.pool}   VP ${p.vp}`;
@@ -666,6 +679,160 @@ class VtesTable extends HTMLElement {
       x += 52;
     }
     text(g, `library ${p.library} · crypt ${p.crypt} · ash heap ${p.ashHeap}`, x, infoY + infoH / 2, 12, '#cfd8cf', 'left');
+  }
+
+  // the middle of a box (a card, a name plate, a region) in the canvas's own pixels, from where it was drawn
+  centre(rec) {
+    if (!rec) return null;
+    const m = rec.m || (rec.inv && rec.inv.inverse());
+    if (!m) return null;
+    const pt = m.transformPoint(new DOMPoint(rec.x + rec.w / 2, rec.y + rec.h / 2));
+    const k = this.dpr || 1;
+    return { x: pt.x / k, y: pt.y / k };
+  }
+
+  // the action running: the cards played in it beside the acting minion, in order (the action card first), and a curved
+  // arrow from the action to each of its targets: a Methuselah's name line for a bleed, a minion or a card, or the
+  // uncontrolled region or hand where the target is a card the viewer can't see. A "D" marks a directed action.
+  drawStack(g, s, st, w, h) {
+    this.stackHits = [];
+    const hitOf = iid => this.hits.slice().reverse().find(x => x.iid === iid);
+    const actor = hitOf(st.actor);
+    const ac = actor ? this.centre(actor) : null;
+    if (!ac) return;
+    const open = this._stackOpen !== false;
+    const cw = 58, ch = 81, step = cw * 0.62;
+    const n = st.entries.length;
+    const boxW = n ? cw + (n - 1) * step + 16 : 0;
+    // beside the acting minion: to its right, or its left when there is no room
+    const am = actor.inv.inverse();
+    const half = Math.hypot(am.a, am.b) * actor.w / (this.dpr || 1) / 2 || 30;
+    const tabW = 74, tabH = 18;
+    const wide = Math.max(boxW, tabW);
+    let x0 = ac.x + half + 8;
+    if (x0 + wide > w - 4) x0 = Math.max(4, ac.x - half - 8 - wide);
+    const y0 = Math.min(Math.max(ac.y - ch / 2 - 8, tabH + 6), Math.max(tabH + 6, h - ch - 40));
+    const colours = { action: '#ffd27a', ability: '#ffd27a', modifier: '#8fd3ff', reaction: '#7fe0b0', combat: '#ff8f7a', strike: '#ff8f7a', card: '#cfd8cf' };
+    let origin = ac;
+    // combat: the two minions, joined by arrows both ways, with the round and the range between them
+    if (st.combat) {
+      const ca = hitOf(st.combat.acting), cb = hitOf(st.combat.opposing);
+      const pa = ca && this.centre(ca), pb = cb && this.centre(cb);
+      if (pa && pb) {
+        this.arrow(g, pa, pb, null, '#ff6a4d');
+        this.arrow(g, pb, pa, null, '#ff6a4d');
+        const mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+        const label = `combat · round ${st.combat.round} · ${st.combat.range} range`;
+        g.save();
+        g.font = font(11, 'bold');
+        const lw = g.measureText(label).width + 14;
+        g.fillStyle = 'rgba(40,12,8,0.88)';
+        roundRect(g, mx - lw / 2, my - 10, lw, 20, 10);
+        g.fill();
+        g.strokeStyle = '#ff6a4d';
+        g.lineWidth = 1.5;
+        g.stroke();
+        g.restore();
+        text(g, label, mx, my, 11, '#ffb4a3', 'center', 'bold');
+      }
+    }
+    // the tab: collapses and opens the strip (its cards are hidden, the arrows stay)
+    if (n) {
+      this.stackHits.push({ x: x0, y: y0 - tabH - 4, w: tabW, h: tabH, kind: 'toggle' });
+      g.save();
+      g.fillStyle = 'rgba(8,24,14,0.9)';
+      roundRect(g, x0, y0 - tabH - 4, tabW, tabH, 6);
+      g.fill();
+      g.strokeStyle = '#ffd27a';
+      g.lineWidth = 1.2;
+      g.stroke();
+      g.restore();
+      text(g, `${open ? '▾' : '▸'} ${st.combat ? 'COMBAT' : 'ACTION'} ${n}`, x0 + 7, y0 - tabH / 2 - 4, 10, '#ffd27a', 'left', 'bold');
+      origin = { x: x0 + tabW / 2, y: y0 - tabH / 2 - 4 };
+    }
+    if (n && open) {
+      g.save();
+      g.fillStyle = 'rgba(8,24,14,0.82)';
+      roundRect(g, x0 - 4, y0 - 4, boxW, ch + 28, 8);
+      g.fill();
+      g.strokeStyle = '#ffd27a';
+      g.lineWidth = 1.5;
+      g.stroke();
+      st.entries.forEach((e, i) => {
+        const x = x0 + i * step;
+        const c = e.card;
+        const img = this.image(c.id);
+        g.save();
+        roundRect(g, x, y0, cw, ch, 6);
+        g.clip();
+        if (img) g.drawImage(img, x, y0, cw, ch);
+        else { g.fillStyle = KIND[c.kind] || KIND.card; g.fillRect(x, y0, cw, ch); wrap(g, c.name, x + 3, y0 + 3, cw - 6, ch - 6, 9); }
+        g.restore();
+        roundRect(g, x, y0, cw, ch, 6);
+        g.strokeStyle = colours[e.role] || colours.card;
+        g.lineWidth = 2;
+        g.stroke();
+        // a card is covered by the next one but its left strip stays on top of the one before: hover is by strip
+        this.stackHits.push({ x, y: y0, w: i === n - 1 ? cw : step, h: ch, kind: 'card', id: c.id, iid: c.iid, name: c.name });
+        const who = s.seats[e.seat] ? s.seats[e.seat].name : '';
+        g.save();
+        g.beginPath();
+        g.rect(x, y0 + ch + 1, step, 20);
+        g.clip();
+        text(g, e.role, x + 2, y0 + ch + 9, 9, colours[e.role] || colours.card, 'left', 'bold');
+        text(g, who.slice(0, 9), x + 2, y0 + ch + 19, 8, 'rgba(230,240,230,0.7)', 'left');
+        g.restore();
+      });
+      g.restore();
+      origin = { x: x0 + cw / 2, y: y0 + ch / 2 };
+    }
+    for (const a of st.aims) {
+      let to = null;
+      if (a.kind === 'seat') to = this.centre(this.plates[a.seat]);
+      else if (a.kind === 'card') to = this.centre(hitOf(a.iid));
+      else to = this.centre(this.regions[a.seat + ':' + a.region]);
+      if (to) this.arrow(g, origin, to, st.directed && a.kind !== 'region' ? 'D' : null);
+    }
+  }
+
+  // a curved arrow from one point to another, with an arrow head; `tag` is a small letter in a circle at its tip
+  arrow(g, from, to, tag, colour) {
+    const dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy);
+    if (d < 6) return;
+    const cx = (from.x + to.x) / 2 - dy * 0.22, cy = (from.y + to.y) / 2 + dx * 0.22;
+    // stop a little short of the target, along the curve's end tangent
+    const tx = to.x - cx, ty = to.y - cy, tl = Math.hypot(tx, ty) || 1;
+    const stop = Math.min(26, d / 3);
+    const ex = to.x - tx / tl * stop, ey = to.y - ty / tl * stop;
+    g.save();
+    g.strokeStyle = colour || '#ffd27a';
+    g.fillStyle = colour || '#ffd27a';
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.shadowColor = 'rgba(0,0,0,0.8)';
+    g.shadowBlur = 5;
+    g.beginPath();
+    g.moveTo(from.x, from.y);
+    g.quadraticCurveTo(cx, cy, ex, ey);
+    g.stroke();
+    const ux = tx / tl, uy = ty / tl;
+    g.beginPath();
+    g.moveTo(ex + ux * 10, ey + uy * 10);
+    g.lineTo(ex - uy * 7, ey + ux * 7);
+    g.lineTo(ex + uy * 7, ey - ux * 7);
+    g.closePath();
+    g.fill();
+    if (tag) {
+      g.shadowBlur = 0;
+      g.beginPath();
+      g.arc(ex + ux * 22, ey + uy * 22, 9, 0, 2 * Math.PI);
+      g.fillStyle = '#1b2d20';
+      g.fill();
+      g.lineWidth = 1.5;
+      g.stroke();
+      text(g, tag, ex + ux * 22, ey + uy * 22, 11, '#ffd27a', 'center', 'bold');
+    }
+    g.restore();
   }
 
   // a row of cards in a box, shrunk (then overlapped) to fit. A card with cards on it is a stack, as on a table: the

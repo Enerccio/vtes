@@ -49,6 +49,19 @@ public final class ActionState {
     /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
     Set<String> played = new HashSet<>();
 
+    /** The cards played in this action, in order (the table shows them next to the acting minion). */
+    java.util.List<Played> stack = java.util.List.of();
+    /** What the action is aimed at, as chosen: Methuselahs and cards (the table draws an arrow to each). */
+    java.util.List<Aim> aims = java.util.List.of();
+
+    /** A card played in the action: its role is action, ability, modifier, reaction or combat. */
+    public record Played(int card, int seat, int minion, String role) {
+    }
+
+    /** A target: kind {@code seat} (a Methuselah, bleeds and directed actions) or {@code card} (a minion, a card). */
+    public record Aim(String kind, int seat, int card) {
+    }
+
     ActionState(int id, int acting, int actingSeat, String kind, int target) {
         this.id = id;
         this.acting = acting;
@@ -76,6 +89,8 @@ public final class ActionState {
         a.blockDeclared = blockDeclared;
         a.blockFailed = blockFailed;
         a.played = new HashSet<>(played);
+        a.stack = stack;
+        a.aims = aims;
         return a;
     }
 
@@ -102,5 +117,27 @@ public final class ActionState {
 
     public int victim() {
         return victim;
+    }
+
+    public java.util.List<Played> stack() {
+        return stack;
+    }
+
+    public java.util.List<Aim> aims() {
+        return aims;
+    }
+
+    void play(Played p) {
+        java.util.List<Played> l = new java.util.ArrayList<>(stack);
+        l.add(p);
+        stack = java.util.List.copyOf(l);
+    }
+
+    void aim(Aim a) {
+        if (!aims.contains(a)) {
+            java.util.List<Aim> l = new java.util.ArrayList<>(aims);
+            l.add(a);
+            aims = java.util.List.copyOf(l);
+        }
     }
 }

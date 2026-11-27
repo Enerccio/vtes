@@ -702,6 +702,11 @@ public final class Game {
         return action;
     }
 
+    /** The combat in progress, null outside combat. */
+    public CombatState combat() {
+        return combat;
+    }
+
     public CardRegistry registry() {
         return registry;
     }

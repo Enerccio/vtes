@@ -370,6 +370,21 @@ class NewDecksTest {
         assertEquals(Zone.READY, s.c(neph).zone());
     }
 
+    /** The action in progress records what the table shows: its card in the stack, the cards played in it, and its aims. */
+    @Test
+    void actionStackAndAims() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        int bob = s.seat("Bob");
+        s.ready("Bob", "Erlik", 3);
+        s.turn("Anna", Phase.MINION).answer("Anna: Ayelech bleeds Bob");
+        s.g.next();
+        var a = s.g.action();
+        assertTrue(a.aims().contains(new ActionState.Aim("seat", bob, -1)), a.aims().toString());
+        assertTrue(a.directed());
+        assertEquals(ayelech, a.acting());
+    }
+
     /** Nephandus can burn another Methuselah's vampire in torpor as an action, and gains 1 life. */
     @Test
     void nephandusBurnsAVampireInTorpor() {

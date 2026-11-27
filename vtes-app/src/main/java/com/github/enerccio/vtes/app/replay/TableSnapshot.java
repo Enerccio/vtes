@@ -16,7 +16,24 @@ import java.util.List;
  * table canvas draws.
  */
 public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, String action, boolean over,
-                            List<Seat> seats) {
+                            List<Seat> seats, Stack stack) {
+
+    /**
+     * The action in progress as drawn next to its acting minion: the cards played in it, in order, and what it is
+     * aimed at ({@code kind} seat, card, or region for a hidden card: a Methuselah's uncontrolled region or hand).
+     */
+    public record Stack(int actor, boolean directed, List<Entry> entries, List<Aim> aims, Combat combat) {
+    }
+
+    /** The combat in progress: its two minions, the round, the range and the step. */
+    public record Combat(int acting, int opposing, int round, String range, String step) {
+    }
+
+    public record Entry(Card card, int seat, int minion, String role) {
+    }
+
+    public record Aim(String kind, int seat, int iid, String region) {
+    }
 
     public record Seat(int seat, String name, int pool, String vp, boolean ousted, int library, int crypt,
                        int ashHeap, List<Card> hand, List<Card> uncontrolled, List<Card> ready, List<Card> torpor,
@@ -50,18 +67,59 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
      * cards face down (only their number is known). {@code viewer} -1 sees everything.
      */
     public static TableSnapshot of(Game g, int viewer) {
-        List<Seat> seats = g.players().stream().map(p -> seat(g, p, viewer < 0 || viewer == p.seat())).toList();
+        Stack stack = stack(g, viewer);
+        java.util.Set<Integer> shown = new java.util.HashSet<>();
+        if (stack != null) {
+            stack.entries().forEach(e -> shown.add(e.card().iid()));
+        }
+        List<Seat> seats = g.players().stream().map(p -> seat(g, p, viewer < 0 || viewer == p.seat(), shown)).toList();
         return new TableSnapshot(g.turnNumber(), g.phase().name().toLowerCase(), g.turnPlayer(), g.edge(),
-                action(g), g.over(), seats);
+                action(g), g.over(), seats, stack);
     }
 
-    private static Seat seat(Game g, PlayerState p, boolean sees) {
+    /** The action's stack and aims as the viewer sees them: a card in another Methuselah's hidden zone is only a region. */
+    private static Stack stack(Game g, int viewer) {
+        ActionState a = g.action();
+        var cb = g.combat();
+        if (a == null && cb == null || a != null && a.stack().isEmpty() && a.aims().isEmpty() && cb == null) {
+            return null;
+        }
+        List<Entry> entries = new java.util.ArrayList<>();
+        List<Aim> aims = new java.util.ArrayList<>();
+        if (a != null) {
+            a.stack().forEach(p -> entries.add(new Entry(card(g, p.card()), p.seat(), p.minion(), p.role())));
+            for (ActionState.Aim x : a.aims()) {
+                if (x.kind().equals("seat")) {
+                    aims.add(new Aim("seat", x.seat(), -1, null));
+                    continue;
+                }
+                Zone z = g.card(x.card()).zone();
+                int owner = g.controller(x.card());
+                boolean hidden = (z == Zone.UNCONTROLLED || z == Zone.HAND) && viewer >= 0 && viewer != owner;
+                aims.add(hidden ? new Aim("region", owner, -1, z == Zone.HAND ? "hand" : "uncontrolled")
+                        : new Aim("card", owner, x.card(), null));
+            }
+        }
+        Combat combat = null;
+        if (cb != null) {
+            // the strike cards of the round, set aside until it ends, are played face up
+            for (int c : cb.strikeCards()) {
+                entries.add(new Entry(card(g, c), g.card(c).owner(), -1, "strike"));
+            }
+            combat = new Combat(cb.acting(), cb.opposing(), cb.round(), cb.longRange() ? "long" : "close", cb.step());
+        }
+        int actor = a != null ? a.acting() : cb.acting();
+        return new Stack(actor, a != null && a.directed(), List.copyOf(entries), List.copyOf(aims), combat);
+    }
+
+    private static Seat seat(Game g, PlayerState p, boolean sees, java.util.Set<Integer> shown) {
         return new Seat(p.seat(), p.name(), p.pool(), p.vp().toString(), p.ousted(), p.cards(Zone.LIBRARY).size(),
                 p.cards(Zone.CRYPT).size(), p.cards(Zone.ASH_HEAP).size(),
                 sees ? cards(g, p.cards(Zone.HAND)) : faceDown(p.cards(Zone.HAND).size()),
                 sees ? cards(g, p.cards(Zone.UNCONTROLLED)) : faceDown(p.cards(Zone.UNCONTROLLED).size()),
                 cards(g, p.cards(Zone.READY)), cards(g, p.cards(Zone.TORPOR)),
-                cards(g, concat(p.cards(Zone.IN_PLAY), p.cards(Zone.SET_ASIDE))),
+                // a card set aside for the action is drawn in its stack, not among the cards in play
+                cards(g, concat(p.cards(Zone.IN_PLAY), p.cards(Zone.SET_ASIDE).stream().filter(i -> !shown.contains(i)).toList())),
                 cards(g, p.cards(Zone.ASH_HEAP)));
     }
 
@@ -129,7 +187,40 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
         str(b, phase);
         b.append(",\"turnPlayer\":").append(turnPlayer).append(",\"edge\":").append(edge).append(",\"action\":");
         str(b, action);
-        b.append(",\"over\":").append(over).append(",\"seats\":[");
+        b.append(",\"over\":").append(over);
+        if (stack != null) {
+            b.append(",\"stack\":{\"actor\":").append(stack.actor()).append(",\"directed\":").append(stack.directed())
+                    .append(",\"entries\":[");
+            for (int i = 0; i < stack.entries().size(); i++) {
+                Entry e = stack.entries().get(i);
+                b.append(i == 0 ? "" : ",").append("{\"card\":");
+                card(b, e.card());
+                b.append(",\"seat\":").append(e.seat()).append(",\"minion\":").append(e.minion()).append(",\"role\":");
+                str(b, e.role());
+                b.append('}');
+            }
+            b.append("],\"aims\":[");
+            for (int i = 0; i < stack.aims().size(); i++) {
+                Aim x = stack.aims().get(i);
+                b.append(i == 0 ? "" : ",").append("{\"kind\":");
+                str(b, x.kind());
+                b.append(",\"seat\":").append(x.seat()).append(",\"iid\":").append(x.iid()).append(",\"region\":");
+                str(b, x.region());
+                b.append('}');
+            }
+            b.append(']');
+            if (stack.combat() != null) {
+                Combat c = stack.combat();
+                b.append(",\"combat\":{\"acting\":").append(c.acting()).append(",\"opposing\":").append(c.opposing())
+                        .append(",\"round\":").append(c.round()).append(",\"range\":");
+                str(b, c.range());
+                b.append(",\"step\":");
+                str(b, c.step());
+                b.append('}');
+            }
+            b.append('}');
+        }
+        b.append(",\"seats\":[");
         for (int i = 0; i < seats.size(); i++) {
             Seat s = seats.get(i);
             b.append(i == 0 ? "" : ",").append("{\"seat\":").append(s.seat()).append(",\"name\":");

@@ -3,7 +3,7 @@
 A log of which model verified which commits. The rules are in `CLAUDE.md`, the reason is in `docs/design.md` → Who wrote
 and who verified the code.
 
-**Unverified:** child of `79d52cf` (written by `claude-sonnet-5-5`: play-view fixes: Ashur Tablets library cards, declining inside an accepted `may`, labels, the double replacement draw); child of `bda5fe5` (written by `claude-sonnet-5-5`: table layout, graveyard, flip and upright options); child of `cf17e6e` (written by `claude-sonnet-5-5`: the live play view, saved games, `/replay` rename). Every commit up to `4608828` and the one after it is verified: written by the verifier, or reviewed in a row of Verifications. Any later commit with no row under Written by is unverified as well.
+**Unverified:** child of `92a2baf` (written by `claude-sonnet-5-5`: the action's stack, combat and target arrows on the table); child of `79d52cf` (written by `claude-sonnet-5-5`: play-view fixes: Ashur Tablets library cards, declining inside an accepted `may`, labels, the double replacement draw); child of `bda5fe5` (written by `claude-sonnet-5-5`: table layout, graveyard, flip and upright options); child of `cf17e6e` (written by `claude-sonnet-5-5`: the live play view, saved games, `/replay` rename). Every commit up to `4608828` and the one after it is verified: written by the verifier, or reviewed in a row of Verifications. Any later commit with no row under Written by is unverified as well.
 
 **Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
@@ -84,3 +84,4 @@ wrote it. The rows before `4608828` were converted from the old one-commit-behin
 | `cf17e6e` |  | `claude-sonnet-5-5` | no |
 | `d3ef6e0` |  | `claude-opus-5-5` | yes (auto) |
 | `79d52cf` |  | `claude-sonnet-5-5` | no |
+| `92a2baf` |  | `claude-sonnet-5-5` | no |

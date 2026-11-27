@@ -68,6 +68,11 @@ final class PlayTask extends Task {
                 if (play.minion() >= 0 && g.action != null) {
                     g.action.played.add(play.minion() + ":" + program.id());
                 }
+                if (g.action != null) {
+                    g.action.play(new ActionState.Played(play.card(), seat, play.minion(), CardRegistry.is(program, CardType.REACTION)
+                            ? "reaction" : CardRegistry.is(program, CardType.ACTION_MODIFIER) ? "modifier"
+                            : CardRegistry.is(program, CardType.COMBAT) ? "combat" : "card"));
+                }
                 if (CardRegistry.is(program, CardType.EVENT)) {
                     List<String> ev = new ArrayList<>(g.eventsPlayed);
                     ev.add(program.name());

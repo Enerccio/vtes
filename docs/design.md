@@ -465,6 +465,14 @@ vtes/
     found by playing the question on a copy of the game with the phases passed (`LiveGame.later`); choosing one passes the
     phases in between (a master card dropped in the unlock phase skips the rest of it, the Edge with it) and, if the play
     is no longer there when its phase arrives, the person gets the question as it is, with a notice.
+  - **The action on the table** (`TableSnapshot.Stack`, `ActionState.stack/aims`): while an action runs, the cards played in it
+    (the action card first, then each modifier, reaction and combat card, with who played it) are drawn in a strip beside
+    the acting minion, and a curved arrow runs from the action to each of its targets: a Methuselah's name line (a
+    bleed), a minion or a card, or a Methuselah's uncontrolled region or hand when the target is a card the viewer can't
+    see (Govern the Unaligned's hidden vampire: the snapshot never sends its id to another viewer). A "D" marks a directed
+    action. A card set aside for the action is shown in its strip, not among the cards in play. In a combat the two minions are
+    joined by arrows both ways with the round and the range between them, and the round's strike cards join the strip. The strip
+    has a tab that collapses it (the arrows stay) to see the cards below, and hovering one of its cards shows it large.
   - **Saved games** (`replay.SavedGames`, `SavedGame`): a game is its decks (as card ids), its seed and every answer by
     option id, which replay it exactly, in a text file of `games` in the data folder (`vtes.games` names another). The play
     view saves on the Save button, when the game ends, when another game is started and when the page is left; `/replay`

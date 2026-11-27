@@ -124,6 +124,29 @@ final class ActionTask extends Task {
         return state == State.AS_PLAYED;
     }
 
+    /** What the table shows of the action: the card it is played with and its targets (a Methuselah, a minion, a card). */
+    private void recordAims(Game g, ActionState a, int at) {
+        if (card >= 0) {
+            a.play(new ActionState.Played(card, g.controller(acting), acting, ability ? "ability" : "action"));
+        }
+        if (at >= 0) {
+            a.aim(new ActionState.Aim("seat", at, -1));
+        }
+        if (victim >= 0) {
+            a.aim(new ActionState.Aim("card", -1, victim));
+        }
+        if (card >= 0 && play(g) != null) {
+            for (Ir.Target t : targets(g)) {
+                Object o = env.get(t.name());
+                if (o instanceof Eval.CardRef r) {
+                    a.aim(new ActionState.Aim("card", -1, r.iid()));
+                } else if (o instanceof Eval.Meth m && m.seat() != at) {
+                    a.aim(new ActionState.Aim("seat", m.seat(), -1));
+                }
+            }
+        }
+    }
+
     private Ir.Play play(Game g) {
         return ability ? Abilities.ability(g, card, mode).play() : g.program(card).modes().get(mode).play();
     }
@@ -155,6 +178,10 @@ final class ActionTask extends Task {
         ActionState a = g.action;
         if (a != null && a.retargeted) {
             a.retargeted = false;
+            a.aims = a.aims.stream().filter(x -> !x.kind().equals("seat")).toList(); // a target change: aimed elsewhere now
+            if (a.target >= 0) {
+                a.aim(new ActionState.Aim("seat", a.target, -1));
+            }
             a.passed = List.of();
             impulse = 0;
             state = State.A_IMPULSE;
@@ -243,6 +270,7 @@ final class ActionTask extends Task {
                     g.card(acting).huntedTurn = g.turnNumber;
                 }
                 state = State.ANNOUNCED;
+                recordAims(g, a, at);
                 if (ability) {
                     g.log(g.name(acting) + " takes an action: " + kind + " " + g.name(card) + (at >= 0 ? " (" + g.seatName(at) + ")" : ""));
                     if (env.isEmpty()) {
