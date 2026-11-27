@@ -1,0 +1,15 @@
+card 102344 "Twisted Bloodhound" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 1
+    path: "Caine"
+    text: """Ghoul with 3 life.
+The employer can enter combat with a minion as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == bearer
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+}

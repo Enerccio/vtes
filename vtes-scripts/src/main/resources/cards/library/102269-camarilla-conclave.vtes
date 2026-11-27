@@ -1,0 +1,32 @@
+card 102269 "Camarilla Conclave" {
+  traits {
+    type: [MASTER]
+    requirement: "justicar,inner circle"
+    text: """Unique. Requires a justicar or Inner Circle member.
+Put this card in play with 4 counters. During a political action performed by a Camarilla vampire you control or its polling step, you can burn 1 counter from this card to give the acting vampire +1 stealth or to give each non-Camarilla vampire -1 vote. If this card has no counters, burn it."""
+  }
+  tags unique
+  requires you.ready_vampires(title: justicar) + you.ready_vampires(title: inner_circle) >= 1
+  effect {
+    put_in_play(self)
+    add_counters(self, 4)
+  }
+  ability "+1 stealth" {
+    when during_action if action.kind == political and action.acting.sect == Camarilla and action.acting.controller == you
+    limit 1 per action
+    cost { remove_counters(self, 1) }
+    effect {
+      stealth(action.acting, +1)
+      if self.counters == 0 { burn(self) }
+    }
+  }
+  ability "-1 vote" {
+    when polling if referendum.political and referendum.caller.sect == Camarilla and referendum.caller.controller == you
+    limit 1 per action
+    cost { remove_counters(self, 1) }
+    effect {
+      for each v: vampire where v.sect != Camarilla { votes(v, -1) }
+      if self.counters == 0 { burn(self) }
+    }
+  }
+}

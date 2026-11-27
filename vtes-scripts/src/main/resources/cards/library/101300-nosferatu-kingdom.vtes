@@ -1,0 +1,17 @@
+card 101300 "Nosferatu Kingdom" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Nosferatu_antitribu
+    text: """Master: unique location.
+During your influence phase, lock to move 1 blood from the blood bank to a Nosferatu antitribu in your uncontrolled region."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability {
+    when influence_phase(you)
+    cost { lock(self) }
+    target v: vampire in uncontrolled(you) where v.clan == Nosferatu_antitribu
+    effect { add_blood(v, 1) }
+  }
+}

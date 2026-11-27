@@ -42,6 +42,8 @@ public final class CombatState {
     int preventing = -1;
     /** Combat ends: a combat-ends strike resolved, or a combatant is no longer ready. */
     boolean ended;
+    /** Ended by an abort (Rötschreck: "the combat scope closes"): no end of the round either. */
+    boolean aborted;
     /** Combat ends right after this strike resolution (Anesthetic Touch's "immediately after the resolution", LSJ 20011210). */
     boolean endAfterResolution;
     /** Additional strikes still to make this round, by side (Rulebook p. 31). */
@@ -52,6 +54,18 @@ public final class CombatState {
     boolean[] optionalAdditionalUsed = new boolean[2];
     /** Strike cards played this round, to the ash heap once the round is over. */
     List<Integer> strikeCards = new ArrayList<>();
+    /** The damage each side's strikes inflicted this round after prevention (Disarm), and the blood each side lost to damage (Taste of Vitae). */
+    int[] inflicted = new int[2];
+    int[] bloodLost = new int[2];
+    /** Minions sent to torpor or burned at this round's damage resolution ("going to torpor", "being burned"). */
+    List<Integer> toTorpor = new ArrayList<>();
+    List<Integer> burned = new ArrayList<>();
+    /** The vampire about to go to torpor while the torpor_replacement window is open (Decapitate [POT]); -1 if none. */
+    int torporCandidate = -1;
+    /** The range was set for this round: the determine range step is skipped (Immortal Grapple [POT]'s next round). */
+    boolean rangeSet;
+    /** The round that is at close range with no determine range step (Immortal Grapple [POT]); -1 if none. */
+    int closeNextRound = -1;
 
     CombatState(int id, int acting, int opposing) {
         this.id = id;
@@ -77,11 +91,19 @@ public final class CombatState {
         c.stolen = stolen == null ? null : stolen.clone();
         c.preventing = preventing;
         c.ended = ended;
+        c.aborted = aborted;
         c.endAfterResolution = endAfterResolution;
         c.strikeCards = new ArrayList<>(strikeCards);
         c.additional = additional.clone();
         c.limitedAdditional = limitedAdditional.clone();
         c.optionalAdditionalUsed = optionalAdditionalUsed.clone();
+        c.inflicted = inflicted.clone();
+        c.bloodLost = bloodLost.clone();
+        c.toTorpor = new ArrayList<>(toTorpor);
+        c.burned = new ArrayList<>(burned);
+        c.torporCandidate = torporCandidate;
+        c.rangeSet = rangeSet;
+        c.closeNextRound = closeNextRound;
         return c;
     }
 
@@ -107,6 +129,11 @@ public final class CombatState {
         additional = new int[2];
         limitedAdditional = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
+        inflicted = new int[2];
+        bloodLost = new int[2];
+        toTorpor = new ArrayList<>();
+        burned = new ArrayList<>();
+        rangeSet = false;
     }
 
     public boolean longRange() {

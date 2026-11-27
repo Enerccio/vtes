@@ -37,6 +37,8 @@ public final class CardInstance {
     int recruitedTurn = -1;
     /** A sect set by an effect (Anarch Convert), null for the printed one. */
     String sect;
+    /** The Sabbat path the vampire took (1 blood in the influence phase), or null: then its printed one, if any. */
+    String path;
     /** The turn number this vampire last hunted in its controller's minion phase (Thirst). */
     int huntedTurn = -1;
     /** The turn it was moved from the uncontrolled region to the ready region by influence, -1 if never (Legendary Vampire). */
@@ -62,6 +64,11 @@ public final class CardInstance {
      * compares with it); -1 for none. Cleared once the card is in play again.
      */
     int lastCapacity = -1;
+    /**
+     * Under temporary control "until the end of your turn" (Puppet Master [DOM]): the seat it goes back to as the turn
+     * ends; -1 if none.
+     */
+    int controlReturnsTo = -1;
     /**
      * The vampire has lost its printed title: it gained a title from a card, or yielded the printed one (Rulebook
      * pp. 18, 39). Cleared once the card is a new minion again.
@@ -103,6 +110,7 @@ public final class CardInstance {
         c.faceUp = faceUp;
         c.recruitedTurn = recruitedTurn;
         c.sect = sect;
+        c.path = path;
         c.huntedTurn = huntedTurn;
         c.influencedTurn = influencedTurn;
         c.linked = linked;
@@ -111,6 +119,7 @@ public final class CardInstance {
         c.diablerieSinceGehenna = diablerieSinceGehenna;
         c.minted = minted;
         c.lastCapacity = lastCapacity;
+        c.controlReturnsTo = controlReturnsTo;
         c.printedTitleLost = printedTitleLost;
         c.titleWaits = titleWaits;
         c.contestFrom = contestFrom;

@@ -1,0 +1,18 @@
+card 200489 "Gabrielle di Righetti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [ANI] [AUS] [DOM] [obf] [pot] [THA]
+    sect: Camarilla
+    title: justicar
+    group: 5
+    text: """Camarilla Tremere Justicar: Gabrielle can steal 2 blood {or life (becoming blood)} from a ready minion as a +1 stealth (D) action."""
+  }
+  ability "steal 2 blood" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { steal_blood(t, self, 2) }
+  }
+}

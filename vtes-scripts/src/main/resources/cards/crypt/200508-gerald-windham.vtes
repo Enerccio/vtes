@@ -1,0 +1,14 @@
+card 200508 "Gerald Windham" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [AUS] [DOM] [FOR] [THA]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: While Gerald has no title, he gets +1 vote for each ready titled vampire controlled by other Methuselahs. +1 stealth."""
+  }
+  static { stealth(self, +1) }
+  // "+1 vote for each ready titled vampire controlled by other Methuselahs", while he has no title
+  static if not self.titled { standing_votes(self, count_vampires(other_than: you, ready: true, titled: true)) }
+}

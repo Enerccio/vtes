@@ -24,7 +24,7 @@ import java.util.Set;
  */
 final class ReferendumTask extends Task {
 
-    private enum State { TERMS, TERMS_READ, POLLING, RESOLVE, END }
+    private enum State { TERMS, TERMS_READ, BEFORE_VOTES, POLLING, RESOLVE, END }
 
     /** The political action card that called it; -1 for a blood hunt. */
     private final int card;
@@ -132,6 +132,26 @@ final class ReferendumTask extends Task {
                 Map<String, Object> e = new HashMap<>(env);
                 e.putAll(g.effectEnv);
                 env = Map.copyOf(e);
+                state = State.BEFORE_VOTES;
+                impulse = 0;
+                return AGAIN;
+            }
+            case BEFORE_VOTES -> {
+                // the polling step's first sub-step: cards usable "before votes and ballots are cast" (p. 27), in
+                // the polling order, anything played giving the impulse back to the acting Methuselah
+                List<Integer> order = order(g);
+                while (impulse < order.size()) {
+                    int seat = order.get(impulse);
+                    List<Question.Option> options = new ArrayList<>(
+                            CardPlays.options(g, CardPlays.legal(g, seat, CardPlays.Window.BEFORE_VOTES)));
+                    if (!options.isEmpty()) {
+                        options.add(Question.Option.pass("pass"));
+                        return ask(new Question(seat, "referendum.before_votes", "Before votes are cast: " + title(g),
+                                options, false));
+                    }
+                    impulse++;
+                }
+                impulse = 0;
                 state = State.POLLING;
                 return AGAIN;
             }
@@ -153,7 +173,8 @@ final class ReferendumTask extends Task {
                 state = State.END;
                 ReferendumState r = g.referendum;
                 for (Map.Entry<String, Boolean> c : r.cast.entrySet()) {
-                    int n = c.getKey().startsWith("minion:") ? g.votes(Integer.parseInt(c.getKey().substring(7))) : 1;
+                    // net negative votes don't subtract from the total (G00146: Camarilla Conclave)
+                    int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7)))) : 1;
                     if (c.getValue()) {
                         r.votesFor += n;
                     } else {
@@ -195,8 +216,14 @@ final class ReferendumTask extends Task {
         List<Question.Option> out = new ArrayList<>();
         for (int v : g.player(seat).zone(Zone.READY)) {
             int n = g.votes(v);
-            if (n > 0 && !r.cast.containsKey("minion:" + v) && !r.abstained.contains(v)) {
-                votes(out, "minion:" + v, g.name(v) + ": " + n + (n == 1 ? " vote" : " votes"));
+            // "cannot cast votes or ballots during this referendum" (Closed Session)
+            if (n > 0 && !r.cast.containsKey("minion:" + v) && !r.abstained.contains(v) && !Statics.has(g, "cannot_vote", v)) {
+                String label = g.name(v) + ": " + n + (n == 1 ? " vote" : " votes");
+                if (bloodHunt() && Statics.has(g, "no_votes_against_blood_hunt", v)) {
+                    out.add(Question.Option.of("vote:minion:" + v + ":for", label + " for")); // Troius
+                } else {
+                    votes(out, "minion:" + v, label);
+                }
             }
         }
         if (seat == caller && byCard() && !r.cast.containsKey("caller")) {

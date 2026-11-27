@@ -62,7 +62,8 @@ class ReplacementTest {
         }
         int own = s.card("Anna", "Bonding", Zone.LIBRARY);
         int bobs = s.card("Bob", "Bonding", Zone.LIBRARY);
-        s.turn("Anna", Phase.MASTER).run("Anna: play Liquidation", "Anna: end the minion phase");
+        // Agaitas is Sabbat with no path, so the influence phase asks (the Sabbat paths)
+        s.turn("Anna", Phase.MASTER).run("Anna: play Liquidation", "Anna: end the minion phase", "Anna: end the influence phase");
         assertEquals(33, s.pool("Anna"), "Liquidation: 7 library cards burned, 3 pool");
         assertEquals(Phase.DISCARD, s.g.phase(), "the run stops at the discard phase");
         assertEquals(Zone.HAND, s.c(own).zone(), "replaced as the discard phase starts, from Anna's own library");

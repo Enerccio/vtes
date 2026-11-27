@@ -1,0 +1,17 @@
+card 100985 "Information Network" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Nosferatu_antitribu
+    text: """Unique master.
+Put this card in play. Lock to give a Nosferatu antitribu you control +1 intercept."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability {
+    when during_action
+    cost { lock(self) }
+    target m: minion where m.controller == you and m.clan == Nosferatu_antitribu
+    effect { intercept(m, +1) }
+  }
+}

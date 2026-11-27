@@ -14,10 +14,11 @@ Nephandus can strike: 1R damage. Nephandus gets 1 optional press each combat. Ne
     effect { damage(opponent, 1) }
   }
   on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
-  ability "burn" {
-    act burn directed
+  ability "burn a vampire in torpor" {
+    // "(D)": directed at the victim's controller, who may block it (Rulebook p. 24); not at your own vampires yet
+    act burn directed at m: methuselah where m != you
     requires this == self
-    target v: vampire where v.in_torpor
+    target v: vampire where v.in_torpor and v.controller == m
     effect {
       burn(v)
       gain_blood(self, 1)

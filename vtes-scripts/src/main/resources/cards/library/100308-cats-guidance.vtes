@@ -1,0 +1,18 @@
+card 100308 "Cats' Guidance" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani]
+    text: """[ani] Only usable by a locked vampire who has blocked, after block resolution. Unlock this vampire.
+[ANI] +1 intercept."""
+  }
+  mode [ani] {
+    // "a locked vampire who has blocked, after block resolution": once the block has resolved, during that action
+    requires this.locked
+    when after_combat if action.blocker == this
+    effect { unlock(this) }
+  }
+  mode [ANI] {
+    when during_action
+    effect { intercept(+1) }
+  }
+}

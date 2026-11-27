@@ -1,0 +1,21 @@
+card 101951 "Telepathic Vote Counting" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [aus]
+    text: """Only usable during the polling step of a political action.
+[aus] Cancel the referendum. If you played a political action card to call this referendum, return it to its owner's hand (discard down afterward).
+[AUS] Force a vampire to abstain (this can cancel their votes and ballots)."""
+  }
+  mode [aus] {
+    when polling if referendum.political
+    effect {
+      cancel_referendum()
+      if referendum.called_by_card and referendum.card.owner == you { move_to_hand(referendum.card) }
+    }
+  }
+  mode [AUS] {
+    when polling if referendum.political
+    target v: vampire where v.ready
+    effect { abstain(v) }
+  }
+}

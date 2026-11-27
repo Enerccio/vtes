@@ -1,0 +1,20 @@
+card 100290 "Canine Horde" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani]
+    text: """[ani] Strike: 1R damage.
+[ANI] Strike: ranged; destroy equipment with first strike."""
+  }
+  mode [ani] { strike { range ranged effect { damage(opponent, 1) } } }
+  mode [ANI] {
+    tags first_strike
+    // "destroy equipment": an equipment card of the opposing minion is burned, the striking minion's controller
+    // choosing (Rulebook p. 34)
+    strike {
+      range ranged
+      // "cannot be used if there is no equipment to destroy" (RTR 19980928)
+      requires opponent.equipped
+      effect { choose e: card where e.card_type == Equipment and e.bearer == opponent { burn(e) } }
+    }
+  }
+}

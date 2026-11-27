@@ -1,0 +1,23 @@
+card 101419 "Ponticulus" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Tremere
+    text: """Unique wraith with 1 life. 0 strength, 0 bleed.
+Ponticulus gets +1 intercept during {}actions {directed at} you. He can lock to give any Tremere +1 intercept. He is immune to non-aggravated damage. He cannot act and he cannot have or use equipment."""
+  }
+  tags unique
+  static during during_action if action.directed_at(you) { intercept(self, +1) }
+  static {
+    immune_to_normal_damage(self)
+    cannot_act(self)
+    cannot_use_equipment(self)
+    cannot_have_equipment(self)
+  }
+  ability "+1 intercept" {
+    when during_action
+    cost { lock(self) }
+    target t: vampire where t.clan == Tremere and t.controller == you
+    effect { intercept(t, +1) }
+  }
+}

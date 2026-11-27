@@ -99,7 +99,7 @@ final class PlayTask extends Task {
                         }
                         int pool = CardPlays.poolCost(g, program, seat, env);
                         if (pool > 0) {
-                            g.burnPool(seat, pool);
+                            g.payPool(seat, pool, g.name(play.card()));
                         }
                     }
                     g.move(play.card(), Zone.ASH_HEAP, g.card(play.card()).owner);
@@ -141,7 +141,7 @@ final class PlayTask extends Task {
                     g.batch++;
                 }
                 if (pool > 0) {
-                    g.burnPool(seat, pool);
+                    g.payPool(seat, pool, g.name(play.card()));
                 }
                 if (!CardPlays.empty(p.cost())) {
                     g.push(new EffectTask(p.cost(), env, seat, play.card(), true));

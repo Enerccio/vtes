@@ -45,13 +45,14 @@ public final class CardDatabase {
             cards.put(id, new Card.Library(id, r.get("Name"), types(r.get("Type")), r.get("Clan"),
                     libraryDisciplines(r.get("Discipline")), r.get("Pool Cost"), r.get("Blood Cost"), r.get("Conviction Cost"),
                     r.get("Burn Option").startsWith("Y"), r.get("Card Text"),
-                    requirements.getOrDefault(r.get("Id"), "")));
+                    requirements.getOrDefault(r.get("Id"), ""), r.get("Path")));
         }
         for (CSVRecord r : read(root.resolve("vtescrypt.csv"))) {
             int id = Integer.parseInt(r.get("Id"));
             CardType type = CardType.find(r.get("Type")).orElseThrow(() -> new IllegalStateException("crypt type " + r.get("Type")));
             cards.put(id, new Card.Crypt(id, r.get("Name"), type, r.get("Clan"), parseInt(r.get("Capacity")), r.get("Group"),
-                    cryptDisciplines(r.get("Disciplines")), r.get("Title"), !r.get("Adv").isBlank(), r.get("Card Text")));
+                    cryptDisciplines(r.get("Disciplines")), r.get("Title"), !r.get("Adv").isBlank(), r.get("Card Text"),
+                    r.get("Path")));
         }
         return new CardDatabase(cards);
     }

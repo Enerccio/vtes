@@ -1,0 +1,37 @@
+card 102315 "Dance with the Devil" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obf], [tha]
+    path: "Caine"
+    text: """[obf] or [tha] Maneuver, only usable to get to close range.
+[OBF] or [THA] As above, and once this round, this vampire can burn 1 blood to get 1 additional maneuver, only usable to get to close range."""
+  }
+  mode [obf] { effect { maneuver(close_only: true) } }
+  mode [tha] { effect { maneuver(close_only: true) } }
+  mode [OBF] {
+    effect {
+      maneuver(close_only: true)
+      lasting round {
+        grant "maneuver" {
+          when maneuver
+          limit 1 per round
+          cost { burn_blood(this, 1) }
+          effect { maneuver(close_only: true) }
+        }
+      }
+    }
+  }
+  mode [THA] {
+    effect {
+      maneuver(close_only: true)
+      lasting round {
+        grant "maneuver" {
+          when maneuver
+          limit 1 per round
+          cost { burn_blood(this, 1) }
+          effect { maneuver(close_only: true) }
+        }
+      }
+    }
+  }
+}

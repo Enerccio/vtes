@@ -27,7 +27,7 @@ final class ActionTask extends Task {
 
     private enum State {
         TARGETS, ANNOUNCE, AS_PLAYED, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, RESOLVED, AFTER, BLOCKED_TRIGGERS,
-        BLOCKED_WINDOW, BLOCKED, AFTER_COMBAT, END
+        BLOCKED_WINDOW, BLOCKED, AFTER_COMBAT_WINDOW, AFTER_COMBAT, END
     }
 
     private final int acting;
@@ -360,7 +360,7 @@ final class ActionTask extends Task {
                 g.fire("blocked", b);
                 return AGAIN;
             }
-            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW -> {
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW, AFTER_COMBAT_WINDOW -> {
                 // cards and effects used "as the action is announced" come before the others (Rulebook p. 24)
                 List<Integer> order = order(g, a);
                 while (impulse < order.size()) {
@@ -369,6 +369,7 @@ final class ActionTask extends Task {
                         case ANNOUNCED -> impulse == 0 ? CardPlays.Window.ANNOUNCED : CardPlays.Window.ANNOUNCED_REACT;
                         case A_IMPULSE -> impulse == 0 ? CardPlays.Window.ACTING : CardPlays.Window.REACT;
                         case AFTER -> CardPlays.Window.AFTER;
+                        case AFTER_COMBAT_WINDOW -> CardPlays.Window.AFTER_COMBAT;
                         case BLOCKED_WINDOW -> impulse == 0 ? CardPlays.Window.BLOCKED : CardPlays.Window.BLOCKED_REACT;
                         default -> impulse == 0 ? CardPlays.Window.BLOCKS_DECLINED : CardPlays.Window.REACT_DECLINED;
                     };
@@ -390,6 +391,7 @@ final class ActionTask extends Task {
                         String kindName = state == State.ANNOUNCED ? "action.announced"
                                 : state == State.AFTER ? "action.after"
                                 : state == State.BLOCKED_WINDOW ? "action.blocked"
+                                : state == State.AFTER_COMBAT_WINDOW ? "action.after_combat"
                                 : impulse == 0 ? "action.modifiers" : "action.reactions";
                         return ask(new Question(seat, kindName, "Play cards during the action", options, false));
                     }
@@ -406,6 +408,7 @@ final class ActionTask extends Task {
                     case A_IMPULSE -> State.A_BLOCKERS;
                     case AFTER -> State.END;
                     case BLOCKED_WINDOW -> State.BLOCKED;
+                    case AFTER_COMBAT_WINDOW -> State.AFTER_COMBAT;
                     default -> State.RESOLVE;
                 };
                 return AGAIN;
@@ -498,13 +501,14 @@ final class ActionTask extends Task {
                 if (kind.equals("leave_torpor")) {
                     // no combat with a vampire in torpor; a blocking vampire may diablerise it instead, else the
                     // action fails and no cost is paid (p. 23). The lock stays (ENGINE-CONV-021).
-                    if (g.isVampire(a.blocker)) {
+                    if (g.isVampire(a.blocker) && !Statics.has(g, "cannot_diablerise", a.blocker)) {
                         g.push(new Torpor.OfferDiablerie(a.blocker, acting));
                     } else {
                         g.log(g.name(acting) + " stays in torpor");
                     }
                 } else {
-                    state = State.AFTER_COMBAT;
+                    state = State.AFTER_COMBAT_WINDOW;
+                    impulse = 0;
                     g.push(new CombatTask(acting, a.blocker));
                 }
                 return AGAIN;
@@ -559,7 +563,7 @@ final class ActionTask extends Task {
             case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
-            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING -> null;
+            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, AFTER_COMBAT -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -612,7 +616,7 @@ final class ActionTask extends Task {
             return;
         }
         switch (state) {
-            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW -> impulse++;
+            case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW, AFTER_COMBAT_WINDOW -> impulse++;
             case A_BLOCKERS -> {
                 if (chosen.pass()) {
                     a.passed = append(a.passed, q.seat());
@@ -732,7 +736,7 @@ final class ActionTask extends Task {
                     a.bleedSuccessful = true;
                     g.giveEdge(seat);
                 }
-                g.burnPool(a.target, amount);
+                g.burnPool(a.target, amount, "bled by " + g.name(acting));
                 if (a.bleedSuccessful) {
                     g.raise("successful_bleed", -1, acting, Map.of("action", new Eval.ActionRef()));
                 }
@@ -949,7 +953,7 @@ final class ActionTask extends Task {
         m.counters -= Math.min(m.counters, Math.max(0, cost[0] - g.reducedBlood));
         int pool = Math.max(0, cost[1] - g.reducedPool);
         if (pool > 0) {
-            g.burnPool(seat, pool);
+            g.payPool(seat, pool, card >= 0 ? g.name(card) : "the action");
         }
     }
 

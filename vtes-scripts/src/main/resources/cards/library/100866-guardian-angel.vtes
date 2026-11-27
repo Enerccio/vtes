@@ -1,0 +1,16 @@
+card 100866 "Guardian Angel" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Put this card on a ready vampire you control. This vampire gets +1 intercept during bleed actions directed at you. This vampire can prevent 1 damage each combat. If this vampire is in torpor, burn this card."""
+  }
+  target v: vampire where v.ready and v.controller == you
+  effect { put_on(self, v) }
+  static during during_action if action.kind == bleed and action.target == you { intercept(bearer, +1) }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

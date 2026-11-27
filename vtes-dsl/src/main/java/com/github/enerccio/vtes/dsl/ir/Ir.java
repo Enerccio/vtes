@@ -45,7 +45,7 @@ public final class Ir {
     public record Traits(List<CardType> types, String text, String poolCost, String bloodCost, String convictionCost,
                          boolean burnOption, List<String> clans, List<List<DisciplineLevel>> disciplines, String requirement,
                          Integer capacity, String sect, String title, String city, String group, boolean advanced,
-                         Integer life, Integer strength, Integer bleed, Integer playsAsCapacity) {
+                         Integer life, Integer strength, Integer bleed, Integer playsAsCapacity, String path) {
 
         public boolean crypt() {
             return types.stream().anyMatch(CardType::crypt);

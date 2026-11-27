@@ -42,8 +42,14 @@ import java.util.Set;
  */
 final class CombatTask extends Task {
 
-    private enum State { BEFORE_RANGE, RANGE, CHOOSE, AFTER_STRIKES, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN, PREVENT, MEND, ADDITIONAL,
-        PRESS, END, AFTER_END }
+    private enum State { BEFORE_RANGE, RANGE, BEFORE_STRIKES, CHOOSE, AFTER_STRIKES, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN,
+        PREVENT, MEND, TORPOR, ADDITIONAL, ROUND_ENDS, PRESS, END, AFTER_END }
+
+    /** This round's strikes have been resolved, so its end comes even if a minion left (Taste of Vitae after a torpor). */
+    /** The round's end window (Taste of Vitae, Disarm) has been run: after the presses, or as the combat ended early. */
+    private boolean roundEnded;
+    /** The vampires wounded at this mend step, each still to go to torpor after the torpor_replacement window. */
+    private List<Integer> wounded = List.of();
 
     private final int first;
     private final int second;
@@ -98,11 +104,24 @@ final class CombatTask extends Task {
             return DONE;
         }
         CombatState c = g.combat;
-        if (state != State.END && (c.ended || !ready(g, first) || !ready(g, second))) {
-            state = State.END;
+        boolean over = c.ended || !ready(g, first) || !ready(g, second);
+        if (over && state != State.END && state != State.ROUND_ENDS && state != State.TORPOR) {
+            // a round that ends early still has its end: Taste of Vitae and Disarm "can be played if the round ends
+            // prematurely" (RTR 20030519), the opponent burned too (LSJ 20031201-2); not after an abort (Rötschreck)
+            if (!roundEnded && !c.aborted) {
+                beginAlternating(State.ROUND_ENDS);
+            } else {
+                state = State.END;
+            }
         }
         switch (state) {
             case BEFORE_RANGE -> {
+                if (c.closeNextRound == c.round) {
+                    // "if another round of combat occurs, that round is at close range" (Immortal Grapple [POT])
+                    c.longRange = false;
+                    c.rangeSet = true;
+                    c.closeNextRound = -1;
+                }
                 c.step = "before_range";
                 Step s = alternate(g, c, "combat.before_range");
                 if (s != null) {
@@ -114,11 +133,21 @@ final class CombatTask extends Task {
             }
             case RANGE -> {
                 c.step = "maneuver";
-                Step s = alternate(g, c, "combat.maneuver");
+                Step s = c.rangeSet ? null : alternate(g, c, "combat.maneuver");
                 if (s != null) {
                     return s;
                 }
                 g.log("range: " + (c.longRange ? "long" : "close"));
+                beginAlternating(State.BEFORE_STRIKES);
+                return AGAIN;
+            }
+            case BEFORE_STRIKES -> {
+                // after range, before strikes are chosen (Immortal Grapple)
+                c.step = "before_strikes";
+                Step s = alternate(g, c, "combat.before_strikes");
+                if (s != null) {
+                    return s;
+                }
                 state = State.CHOOSE;
                 turn = 0;
                 strike0 = null;
@@ -238,10 +267,53 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case MEND -> {
-                mend(g, first, c.normal[0], c.aggravated[0]);
-                mend(g, second, c.normal[1], c.aggravated[1]);
+                List<Integer> w = new ArrayList<>();
+                for (int side = 0; side < 2; side++) {
+                    int m = minion(side);
+                    int before = g.card(m).counters;
+                    boolean wasReady = ready(g, m);
+                    c.inflicted[1 - side] += c.normal[side] + c.aggravated[side];
+                    if (wounds(g, m, c.normal[side], c.aggravated[side])) {
+                        w.add(m);
+                    }
+                    if (wasReady && g.card(m).zone == Zone.READY || g.card(m).zone == Zone.ASH_HEAP) {
+                        c.bloodLost[side] += Math.max(0, before - Math.max(0, g.card(m).counters));
+                    }
+                }
                 c.normal = new int[2];
                 c.aggravated = new int[2];
+                wounded = List.copyOf(w);
+                state = State.TORPOR;
+                beginAlternating(State.TORPOR);
+                return AGAIN;
+            }
+            case TORPOR -> {
+                // "should go into torpor": cards that do something instead (Decapitate [POT]) come first
+                while (!wounded.isEmpty()) {
+                    int v = wounded.getFirst();
+                    if (g.card(v).zone != Zone.READY) {
+                        wounded = wounded.subList(1, wounded.size());
+                        beginAlternating(State.TORPOR);
+                        continue;
+                    }
+                    c.torporCandidate = v;
+                    c.step = "torpor_replacement";
+                    Step s = alternate(g, c, "combat.torpor_replacement");
+                    if (s != null) {
+                        return s;
+                    }
+                    c.torporCandidate = -1;
+                    wounded = wounded.subList(1, wounded.size());
+                    beginAlternating(State.TORPOR);
+                    if (g.card(v).zone == Zone.READY) {
+                        g.log(g.name(v) + " is wounded and goes to torpor");
+                        c.toTorpor.add(v);
+                        g.sendToTorpor(v);
+                    }
+                }
+                wounded = List.of();
+                c.torporCandidate = -1;
+                c.step = "strike";
                 if (c.endAfterResolution) {
                     c.ended = true;
                 }
@@ -271,13 +343,6 @@ final class CombatTask extends Task {
                     return AGAIN;
                 }
                 additionalPair = false;
-                // the round's strike cards have been played: to the ash heap
-                for (int card : c.strikeCards) {
-                    if (g.card(card).zone == Zone.SET_ASIDE) {
-                        g.move(card, Zone.ASH_HEAP, g.card(card).owner);
-                    }
-                }
-                c.strikeCards = new ArrayList<>();
                 beginAlternating(State.PRESS);
                 c.step = "press";
                 // "1 press (mandatory), only usable to continue combat during the first round" (Talbot's Chainsaw)
@@ -294,8 +359,30 @@ final class CombatTask extends Task {
                 if (s != null) {
                     return s;
                 }
-                if (c.pressContinue) {
+                // the end of the round comes after the presses are handled (Disarm, Taste of Vitae: RTR 20030519)
+                beginAlternating(State.ROUND_ENDS);
+                return AGAIN;
+            }
+            case ROUND_ENDS -> {
+                // "at the end of a round" (Taste of Vitae, Disarm)
+                c.step = "round_ends";
+                Step s = alternate(g, c, "combat.round_ends");
+                if (s != null) {
+                    return s;
+                }
+                roundEnded = true;
+                // the round's strike cards go to the ash heap as it ends
+                for (int card : c.strikeCards) {
+                    if (g.card(card).zone == Zone.SET_ASIDE) {
+                        g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+                    }
+                }
+                c.strikeCards = new ArrayList<>();
+                if (c.ended || !ready(g, first) || !ready(g, second)) {
+                    state = State.END;
+                } else if (c.pressContinue) {
                     additionalPair = false;
+                    roundEnded = false;
                     c.nextRound();
                     g.log("round " + c.round);
                     beginAlternating(State.BEFORE_RANGE);
@@ -354,8 +441,12 @@ final class CombatTask extends Task {
     }
 
     private List<Question.Option> alternatingOptions(Game g, CombatState c, int side) {
+        if (!ready(g, minion(side))) {
+            return new ArrayList<>(); // sent to torpor or burned this round: out of the combat's last steps
+        }
         List<Question.Option> out = new ArrayList<>(CardPlays.options(g, plays(g, side, c.step)));
         int m = minion(side);
+        out.addAll(Abilities.options(g, Abilities.legal(g, g.controller(m), Abilities.Window.COMBAT)));
         if (c.step.equals("maneuver") && c.lastManeuver != side) {
             // maneuvers that come with a strike: weapons (.44 Magnum), committing the minion to that strike
             for (int src : strikeSources(g, m)) {
@@ -452,6 +543,9 @@ final class CombatTask extends Task {
             return false;
         }
         Map<String, Object> env = CardPlays.env(g, seat, p);
+        if (!play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), p.mode(), seat)) {
+            return false; // "a vampire can play only one Taste of Vitae each round"
+        }
         String when = play.when() == null ? null : play.when().timing().name();
         boolean timing = switch (step) {
             case "maneuver" -> (when == null || when.equals("maneuver")) && Prims.can(g, play.effect(), "maneuver", env);
@@ -564,6 +658,12 @@ final class CombatTask extends Task {
             if (!rangeOk(g, c, desc)) {
                 return false;
             }
+            // "cannot strike: combat ends" (Dr. John Dee); "strikes that are not hand strikes cannot be used" (Immortal
+            // Grapple): a strike that is a hand strike (Soulgrinder, Decapitate's hand strike) still can
+            if (combatEnds(s.play().effect()) && Statics.has(g, "cannot_use_combat_ends", m)
+                    || !Statics.of(g, "only_hand_strikes").isEmpty() && !Prims.contains(s.play().effect(), "hand_strike")) {
+                return false;
+            }
             int src = sourceCard(desc);
             int seat = g.controller(m);
             if (desc.startsWith("card:")) {
@@ -571,7 +671,8 @@ final class CombatTask extends Task {
                 Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
                 if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT
                         || !CardPlays.meetsRequirements(g, seat, program, mode, m)
-                        || CardPlays.bloodCost(g, program, Integer.parseInt(desc.split(":")[2]), m) > g.card(m).counters
+                        || CardPlays.bloodCost(g, program, Integer.parseInt(desc.split(":")[2]), m) + strikeCardCost(g, m)
+                        > g.card(m).counters
                         || program.traits().requirement() != null) {
                     return false;
                 }
@@ -581,6 +682,7 @@ final class CombatTask extends Task {
                 return false;
             }
             return (s.play().condition() == null || Eval.bool(g, s.play().condition(), env))
+                    && (s.play().requires() == null || Eval.bool(g, s.play().requires(), env))
                     && Abilities.limitsOk(g, s.play().limits(), env, src, 1000 + Integer.parseInt(desc.split(":")[desc.startsWith("card:") ? 3 : 2]), seat);
         } catch (Unsupported e) {
             return false;
@@ -730,6 +832,21 @@ final class CombatTask extends Task {
      * or not, and are burned at 0 life.
      */
     static void mend(Game g, int m, int normal, int aggravated) {
+        if (wounds(g, m, normal, aggravated)) {
+            g.log(g.name(m) + " is wounded and goes to torpor");
+            g.sendToTorpor(m);
+        }
+    }
+
+    /**
+     * Damage resolution's mend step for one minion: true if the vampire is wounded and goes to torpor, which the caller
+     * does (in combat, after the torpor_replacement window: Decapitate [POT]). A minion burned here is recorded on the
+     * combat ("being burned").
+     */
+    static boolean wounds(Game g, int m, int normal, int aggravated) {
+        if (Statics.has(g, "immune_to_normal_damage", m)) {
+            normal = 0; // Ponticulus: "immune to non-aggravated damage"
+        }
         CardInstance c = g.card(m);
         if (c.zone == Zone.TORPOR && g.isVampire(m)) {
             // a vampire in torpor is wounded already: each point of aggravated damage burns 1 blood or burns it
@@ -739,22 +856,22 @@ final class CombatTask extends Task {
                     c.counters--;
                 } else {
                     g.log(g.name(m) + " is burned by aggravated damage");
-                    g.burn(m);
-                    return;
+                    burnedInCombat(g, m);
+                    return false;
                 }
             }
-            return;
+            return false;
         }
         if (normal + aggravated <= 0 || c.zone != Zone.READY) {
-            return;
+            return false;
         }
         if (!g.isVampire(m)) {
             c.counters -= normal + aggravated;
             if (c.counters <= 0) {
                 g.log(g.name(m) + " is burned");
-                g.burn(m);
+                burnedInCombat(g, m);
             }
-            return;
+            return false;
         }
         int mended = Math.min(c.counters, normal);
         c.counters -= mended;
@@ -766,14 +883,18 @@ final class CombatTask extends Task {
                 c.counters--;
             } else {
                 g.log(g.name(m) + " is burned by aggravated damage");
-                g.burn(m);
-                return;
+                burnedInCombat(g, m);
+                return false;
             }
         }
-        if (wounded) {
-            g.log(g.name(m) + " is wounded and goes to torpor");
-            g.sendToTorpor(m);
+        return wounded;
+    }
+
+    private static void burnedInCombat(Game g, int m) {
+        if (g.combat != null && g.combat.side(m) >= 0) {
+            g.combat.burned.add(m);
         }
+        g.burn(m);
     }
 
     /**
@@ -797,10 +918,21 @@ final class CombatTask extends Task {
             g.replace(seat, card, -1, null, Map.of());
             return;
         }
-        g.card(m).counters -= Math.min(g.card(m).counters, blood);
+        g.card(m).counters -= Math.min(g.card(m).counters, blood + strikeCardCost(g, m));
         g.replacePlayed(seat, card, m, null, Map.of());
         c.strikeCards.add(card);
         strikeChosen(c, desc);
+    }
+
+    /** "Strike cards cost the acting minion +1 blood or life" (Ensnare a Beast [ANI]). */
+    private static int strikeCardCost(Game g, int m) {
+        int extra = 0;
+        for (Statics.Effect e : Statics.of(g, "strike_cost")) {
+            if (e.minion() == m) {
+                extra += e.amount();
+            }
+        }
+        return extra;
     }
 
     private void strikeChosen(CombatState c, String desc) {
@@ -822,13 +954,15 @@ final class CombatTask extends Task {
         CombatState c = g.combat;
         String id = chosen.id();
         switch (state) {
-            case BEFORE_RANGE, RANGE, AFTER_STRIKES, PRESS, ADDITIONAL -> {
+            case BEFORE_RANGE, RANGE, BEFORE_STRIKES, AFTER_STRIKES, TORPOR, PRESS, ROUND_ENDS, ADDITIONAL -> {
                 if (chosen.pass()) {
                     passes++;
                 } else {
                     passes = 0;
                     if (id.startsWith("play:")) {
                         g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
+                    } else if (id.startsWith("use:")) {
+                        g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(id)));
                     } else if (id.startsWith("sability:")) {
                         String[] f = id.split(":");
                         int src = Integer.parseInt(f[1]);

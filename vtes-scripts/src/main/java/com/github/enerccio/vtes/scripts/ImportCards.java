@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
 public final class ImportCards {
 
     private static final Pattern HEADER = Pattern.compile("^card \\d+ \"(?:[^\"\\\\]|\\\\.)*\" \\{\\n");
+    private static final Pattern HAND_TRAIT = Pattern.compile("    (life|strength|bleed|plays_as_capacity):.*");
     private static final Pattern TRAITS = Pattern.compile("(?m)^  traits \\{\\n(?:.*\\n)*?  }\\n");
     private static final Pattern MARKERS = Pattern.compile("(?m)^((?:\\[[^\\]]+]\\s*)+)");
 
@@ -92,7 +93,17 @@ public final class ImportCards {
         String block = CsvImport.traitsBlock(card, "  ");
         Matcher t = TRAITS.matcher(script);
         if (t.find()) {
-            return script.substring(0, t.start()) + block + script.substring(t.end());
+            // the CSV has no life, strength or bleed for allies and retainers: keep those written by hand
+            StringBuilder kept = new StringBuilder();
+            for (String line : t.group().split("\n")) {
+                Matcher k = HAND_TRAIT.matcher(line);
+                if (k.matches() && !block.contains("\n    " + k.group(1) + ":")) {
+                    kept.append(line).append('\n');
+                }
+            }
+            int close = block.lastIndexOf("  }\n");
+            return script.substring(0, t.start()) + block.substring(0, close) + kept + block.substring(close)
+                    + script.substring(t.end());
         }
         Matcher h = HEADER.matcher(script);
         int at = script.indexOf("\ncard ");

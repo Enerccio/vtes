@@ -173,8 +173,7 @@ final class UnlockPhase extends Task {
             String[] parts = chosen.id().split(":");
             int card = Integer.parseInt(parts[2]);
             if (parts[1].equals("pay")) {
-                g.log(g.seatName(q.seat()) + " pays 1 pool to contest " + g.name(card));
-                g.burnPool(q.seat(), 1);
+                g.payPool(q.seat(), 1, "the contest of " + g.name(card));
             } else {
                 g.log(g.seatName(q.seat()) + " yields " + g.name(card));
                 g.burn(card);
@@ -198,8 +197,7 @@ final class UnlockPhase extends Task {
             finished = true;
         } else if (chosen.id().equals("edge")) {
             edgeDone = true;
-            g.gainPool(q.seat(), 1);
-            g.log(g.seatName(q.seat()) + " gains 1 pool from the Edge");
+            g.gainPool(q.seat(), 1, "the Edge");
         } else {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
         }

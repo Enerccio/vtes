@@ -400,10 +400,27 @@ public final class RuleBot implements Agent {
                 if (calls.contains("add_blood") || calls.contains("move_counters")) {
                     return building(v) ? 60 : -1;
                 }
+                // an ally for transfers (Antonio d'Erlette's mages): a minion in play at once, before any transfer
+                if (calls.contains("put_ally_in_play")) {
+                    return 70;
+                }
                 return 0;
             }
             case "crypt" -> {
                 return v.uncontrolled().isEmpty() && pool > params.reserve() + params.cryptMargin() ? 30 : -1;
+            }
+            case "path" -> {
+                // a Sabbat Path costs a blood: take one only for the cards in hand that need it, the one most of them need
+                String path = com.github.enerccio.vtes.dsl.catalog.Catalog.PATHS.get(num(p[2]));
+                Map<String, Integer> needed = new HashMap<>();
+                for (int c : v.hand()) {
+                    String req = v.program(c).traits().path();
+                    if (req != null) {
+                        needed.merge(req, 1, Integer::sum);
+                    }
+                }
+                int most = needed.values().stream().max(Integer::compare).orElse(0);
+                return most > 0 && needed.getOrDefault(path, 0) == most ? 45 : -1;
             }
             case "withdraw" -> {
                 return -1;

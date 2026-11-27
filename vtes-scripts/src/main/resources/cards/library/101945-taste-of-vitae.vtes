@@ -1,0 +1,12 @@
+card 101945 "Taste of Vitae" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable at the end of a round of combat. Not usable by a vampire being burned or going to torpor. A vampire can play only one Taste of Vitae each round.
+This vampire gains blood equal to the amount of blood lost by the opposing vampire to damage this round."""
+  }
+  limit 1 per round per name
+  // "cannot be played against an ally" (PIB 20121028)
+  when round_ends if opponent.is_vampire
+  requires not this.going_to_torpor and not this.being_burned
+  effect { gain_blood(this, combat.blood_lost_to_damage(opponent)) }
+}

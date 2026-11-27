@@ -596,7 +596,7 @@ class DeckRulingsTest {
         s.c(nephandus).counters = 3;
         int lauren = s.torpor("Bob", "Lauren", 2);
         s.ready("Bob", "Ayelech", 4);
-        s.turn("Anna", Phase.MINION).run("Anna: Nephandus action: burn", "Anna: Lauren");
+        s.turn("Anna", Phase.MINION).run("Anna: Nephandus action: burn a vampire in torpor", "Anna: Bob", "Anna: Lauren");
         assertEquals(Zone.ASH_HEAP, s.c(lauren).zone(), log(s));
         assertEquals(4, s.c(nephandus).counters(), "above his starting life of 3");
     }

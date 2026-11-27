@@ -3,6 +3,11 @@ deck: Nephando events V5
 notes: >
   A Gehenna events and Nephandus deck that needs few vampires: two minions instead of three took it from 31.4% to
   35.6% (5 seats, 1000 games, 2026-11-27); four lost (28.0% at 500 games). Never playing Liquidation lost 5 points.
+  A person's game (won on turn 41) played it as an ally engine: Anarch Convert and Antonio d'Erlette out, then every
+  influence phase Antonio's 4 transfers for a Nephandus from the library, Ashur Tablets for more, Nephandi blocking and
+  bleeding with their optional press, an event every discard phase. The rule bot had scored Antonio's ability like
+  passing; scored above the transfers (RuleBot, `put_ally_in_play`) the plan went from 36.8% to 39.0%, and 37.9% to
+  39.7% on other seeds (1000 games each).
 
 priorities:
   influence:

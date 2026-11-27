@@ -1,0 +1,25 @@
+card 102319 "Ensnare a Beast" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani], [cel]
+    path: "Caine"
+    text: """[ani] or [cel] +1 intercept.
+[ANI] or [CEL] As above, and strike cards cost the acting minion +1 blood or life during the resulting combat if this vampire blocks."""
+  }
+  mode [ani] { when during_action effect { intercept(+1) } }
+  mode [cel] { when during_action effect { intercept(+1) } }
+  mode [ANI] {
+    when during_action
+    effect {
+      intercept(+1)
+      on blocked if blocker == this { lasting combat { strike_cost(action.acting, 1, cards_only: true) } }
+    }
+  }
+  mode [CEL] {
+    when during_action
+    effect {
+      intercept(+1)
+      on blocked if blocker == this { lasting combat { strike_cost(action.acting, 1, cards_only: true) } }
+    }
+  }
+}

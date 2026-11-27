@@ -1,0 +1,24 @@
+card 101717 "Sense the Savage Way" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani]
+    requirement: "capacity 7 or more"
+    text: """Requires a vampire with capacity 7 or more.
+[ani] +1 intercept.
+[ANI] Only usable by a locked vampire. This vampire unlocks and attempts to block."""
+  }
+  requires this.capacity >= 7
+  mode [ani] {
+    when during_action
+    effect { intercept(+1) }
+  }
+  mode [ANI] {
+    requires this.locked
+    effect {
+      together {
+        unlock(this)
+        attempt_block(this)
+      }
+    }
+  }
+}

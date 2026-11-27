@@ -1,0 +1,18 @@
+card 100909 "Helicopter" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 3
+    text: """Vehicle.
+When a minion equips with the Helicopter, lock it. After resolving a successful action, this minion may lock the Helicopter to unlock. A minion may have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  // "When a minion equips with the Helicopter, lock it": the Helicopter comes locked (LSJ 20100119)
+  effect { lock(self) }
+  ability "unlock" {
+    when after_resolution if action.acting == bearer and action.successful
+    limit 1 per action
+    cost { lock(self) }
+    effect { unlock(bearer) }
+  }
+}

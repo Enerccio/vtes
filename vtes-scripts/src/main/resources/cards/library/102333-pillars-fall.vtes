@@ -1,0 +1,15 @@
+card 102333 "Pillars Fall" {
+  traits {
+    type: [ACTION]
+    path: "Caine"
+    text: """(D) Enter combat with a vampire; at the end of that combat, if the opposing vampire is not ready, you can put this card on this acting vampire. This vampire gets +1 bleed. A vampire can have only one Pillars Fall."""
+  }
+  holding_limit 1
+  act other directed at m: methuselah where m != you
+  target t: vampire where t.ready and t.controller == m
+  effect {
+    enter_combat(this, t)
+    on combat_ends if not t.ready { may { put_on(self, this) } }
+  }
+  static { bleed(bearer, +1) }
+}

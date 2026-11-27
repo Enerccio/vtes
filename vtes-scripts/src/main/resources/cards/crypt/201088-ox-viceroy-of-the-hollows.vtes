@@ -1,0 +1,11 @@
+card 201088 "Ox, Viceroy of the Hollows" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 6
+    disciplines: [ANI] [OBF] [POT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,15 @@
+card 200958 "Mateusz Gryzbowsky" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 8
+    disciplines: [ANI] [OBF] [POT]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: At long range, Mateusz's strikes inflict 1 less damage. +2 strength."""
+  }
+  static {
+    strength(self, +2)
+    strike_damage(self, -1, at_long_range: true)
+  }
+}

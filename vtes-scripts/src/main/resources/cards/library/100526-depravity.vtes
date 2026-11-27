@@ -1,0 +1,17 @@
+card 100526 "Depravity" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique.
+Put this card on a ready vampire you control. This vampire gets +1 strength. This vampire gets +1 stealth during diablerie actions. This vampire cannot recruit allies or employ retainers."""
+  }
+  tags unique
+  target v: vampire where v.ready and v.controller == you
+  effect { put_on(self, v) }
+  static {
+    strength(bearer, +1)
+    cannot_recruit(bearer)
+    cannot_employ(bearer)
+  }
+  static during during_action if action.acting == bearer and action.diablerie { stealth(bearer, +1) }
+}

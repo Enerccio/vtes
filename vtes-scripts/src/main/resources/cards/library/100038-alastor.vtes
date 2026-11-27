@@ -1,0 +1,27 @@
+card 100038 "Alastor" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a justicar or Inner Circle member.
+Choose a ready Camarilla vampire. Successful referendum means you search your library for an equipment card and put this card and the equipment on the chosen vampire (ignore requirements; shuffle afterward); pay half the cost rounded down of the equipment. The attached vampire can enter combat with a vampire as a +1 stealth (D) action. The attached vampire cannot commit diablerie. A vampire can have only one Alastor."""
+  }
+  requires this.title in {justicar, inner_circle}
+  holding_limit 1
+  terms { choose v: vampire where v.ready and v.sect == Camarilla }
+  passes {
+    // "finding equipment is optional; when no equipment is found, Alastor is still attached" (LSJ 20050331-2)
+    put_on(self, v)
+    may {
+      choose e: card in library(you) where e.card_type == Equipment {
+        equip(v, e, ignore_requirements: true, half_cost: true)
+      }
+    }
+    shuffle(library(you))
+  }
+  static { cannot_diablerise(bearer) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == bearer
+    target t: vampire where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+}

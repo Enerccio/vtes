@@ -343,7 +343,8 @@ public final class Compiler {
             error(range.pos(), "range must be one of " + Catalog.RANGES);
         }
         Ast.By by = single(members, Ast.By.class, "by");
-        Ir.Expr irBy = by == null ? null : typed(by.who(), base, Type.METHUSELAH, "by");
+        // typed in the play's scope, so it can name what the window binds ("by turn_player": Tension in the Ranks)
+        Ir.Expr irBy = by == null ? null : typed(by.who(), play, Type.METHUSELAH, "by");
 
         Ir.Play irPlay = new Ir.Play(whenUse, whenCond, requires, List.copyOf(targets), irCost, irEffect, irAct, irTerms,
                 irPasses, replaceUntil, List.copyOf(limits));

@@ -19,7 +19,9 @@ final class Abilities {
 
     /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
     enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER, PREVENT,
-        ENTERS, PAYING }
+        ENTERS, PAYING,
+        /** A step of combat (before range, maneuvers, before strikes, the end of the round): an ability timed for it. */
+        COMBAT }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -210,8 +212,8 @@ final class Abilities {
         }
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
-        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT, Window.ENTERS, Window.PAYING).contains(w)
-                && !actionMinionOk(g, seat, w, minion)) {
+        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT, Window.ENTERS, Window.PAYING,
+                Window.COMBAT).contains(w) && !actionMinionOk(g, seat, w, minion)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -226,7 +228,7 @@ final class Abilities {
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS, PAYING -> true;
+            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS, PAYING, COMBAT -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.anyTime();
@@ -272,6 +274,8 @@ final class Abilities {
             // there too, before the damage is mended (The Coven, PIB 20121031)
             case PREVENT -> (t.equals("damage_prevention") || t.equals("any_time")) && g.combat != null && g.combat.preventing >= 0;
             case PAYING -> t.equals("paying_cost") && g.paying >= 0;
+            // "you can lock this location before range is determined to end a combat" (Garibaldi-Meucci Museum)
+            case COMBAT -> g.combat != null && t.equals(g.combat.step);
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             default -> t.equals("during_action");
         };
@@ -360,7 +364,7 @@ final class Abilities {
                         out.add(new CardPlays.ActionPlay(card, i, m, kind, target, kind.equals("political")
                                 ? g.name(m) + " calls a referendum on " + g.name(card)
                                 : m == card && a.label() != null && !a.label().isEmpty()
-                                ? g.name(m) + " action: " + a.label() // its own action (Nephandus "burn"), not "burns Nephandus"
+                                ? g.name(m) + " action: " + a.label() // its own action (Nephandus "burn a vampire in torpor")
                                 : g.name(m) + " " + kind + "s " + g.name(card)));
                     } catch (Unsupported e) {
                         // not offered
@@ -436,6 +440,9 @@ final class Abilities {
                     case "burn_pool" -> g.player(Prims.seatArg(g, a.get(0), env)).pool >= Prims.intArg(g, a.get(1), env);
                     case "burn_blood" -> g.card(Prims.cardArg(g, a.get(0), env)).counters >= Prims.intArg(g, a.get(1), env);
                     case "spend_transfers" -> g.player(((Eval.Meth) env.get("you")).seat()).transfers >= Prims.intArg(g, a.get(0), env);
+                    // a master phase action of the Methuselah's own master phase
+                    case "spend_master_phase_action" -> g.phase == Phase.MASTER && g.turnPlayer == Prims.seatArg(g, a.get(0), env)
+                            && g.masterActionsLeft > 0;
                     default -> true;
                 };
             }
@@ -513,7 +520,9 @@ final class Abilities {
             case "player" -> "player:" + user;
             default -> "card:" + card;
         };
-        String what = l.sharedTag() != null ? "tag:" + l.sharedTag() : "ability:" + card + ":" + index;
+        // "per name" counts every copy and every mode of the card ("only one Immortal Grapple each round")
+        String what = l.sharedTag() != null ? "tag:" + l.sharedTag()
+                : "name".equals(l.subject()) ? "name:" + card : "ability:" + card + ":" + index;
         return scope + ":" + subject + ":" + what;
     }
 

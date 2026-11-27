@@ -1,0 +1,20 @@
+card 102270 "Camarilla's Iron Fist" {
+  traits {
+    type: [POLITICAL ACTION]
+    blood_cost: 1
+    requirement: "camarilla,titled"
+    text: """Requires a titled Camarilla vampire.
+Choose a Methuselah and allocate 5 points among two or more other Methuselahs. Successful referendum means {each Methuselah burns 1 pool for each point allocated and the chosen Methuselah gains 1 pool.}"""
+  }
+  requires this.sect == Camarilla and this.titled
+  terms {
+    choose c: methuselah
+    let points = allocate(5, min_recipients: 2, exclude: c)
+  }
+  passes {
+    together {
+      for each m: methuselah { burn_pool(m, points.of(m)) }
+      gain_pool(c, 1)
+    }
+  }
+}

@@ -80,6 +80,8 @@ public final class Game {
     boolean insteadDone;
     /** Master phase actions gained during the current master phase (The Parthenon). */
     int extraMasterActions;
+    /** The turn player's master phase actions left, during their master phase (Tension in the Ranks spends one). */
+    int masterActionsLeft;
     /** The card whose cost is being paid (the "paying_cost" window: The Shard), else -1; and the reduction gained. */
     int paying = -1;
     int costReduction;
@@ -439,6 +441,7 @@ public final class Game {
         g.actionsThisPhase = actionsThisPhase;
         g.insteadDone = insteadDone;
         g.extraMasterActions = extraMasterActions;
+        g.masterActionsLeft = masterActionsLeft;
         g.paying = paying;
         g.costReduction = costReduction;
         g.reducedPool = reducedPool;
@@ -735,7 +738,9 @@ public final class Game {
     public int controller(int iid) {
         CardInstance c = card(iid);
         // a master card in play is controlled by the Methuselah who played it, even on another's card (Rulebook p. 9)
-        if (c.zone == Zone.ON_CARD && registry.find(c.cardId).map(p -> CardRegistry.is(p, CardType.MASTER)).orElse(false)) {
+        // and a card that says "you still control this card" (Puppet Master [DOM], tag still_controlled)
+        if (c.zone == Zone.ON_CARD && registry.find(c.cardId).map(p -> CardRegistry.is(p, CardType.MASTER)
+                || p.tags().contains("still_controlled")).orElse(false)) {
             return c.zoneSeat;
         }
         return areaSeat(c);
@@ -838,6 +843,23 @@ public final class Game {
     }
 
     /** The sect: one set by an effect, else printed, then global rewrites (Fall of the Camarilla). */
+    /** The path the vampire follows: one it took, else the one printed on it; null for none. */
+    String path(int iid) {
+        CardInstance c = card(iid);
+        if (c.path != null) {
+            return c.path;
+        }
+        return c.minted != null || !isVampire(iid) ? null : program(iid).traits().path();
+    }
+
+    /**
+     * Whether the vampire follows the path and receives its benefits: only a Sabbat vampire does (VEKN rulebook 1.1,
+     * 6 Vampire Sects: "A vampire must be Sabbat to receive the benefits of the above Paths").
+     */
+    boolean follows(int iid, String path) {
+        return path.equals(path(iid)) && "Sabbat".equals(sect(iid));
+    }
+
     String sect(int iid) {
         CardInstance c = card(iid);
         String s = c.sect != null ? c.sect : java.util.Objects.requireNonNullElse(program(iid).traits().sect(), "");
@@ -1217,6 +1239,9 @@ public final class Game {
         if (c.minted != null && to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.IN_PLAY) {
             c.minted = null; // a card that became a vampire is not one outside play (G00054, LSJ 20020115)
         }
+        if (to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.CONTESTED) {
+            c.path = null; // a path taken is the vampire's while it is in play or waits out of it (ENGINE-CONV-007)
+        }
         if (!to.controlled() && to != Zone.IN_PLAY) {
             c.locked = false;
         }
@@ -1386,6 +1411,38 @@ public final class Game {
         players.get(seat).pool += amount;
     }
 
+    /** Gains pool and logs it with what caused it ("gains 1 pool (the Edge), now 8"). */
+    void gainPool(int seat, int amount, String cause) {
+        if (amount <= 0) {
+            return;
+        }
+        gainPool(seat, amount);
+        log(seatName(seat) + " gains " + amount + " pool" + because(cause) + ", now " + players.get(seat).pool);
+    }
+
+    /** Burns pool and logs it with what caused it ("burns 1 pool (Anarch Revolt), 0 left"). */
+    void burnPool(int seat, int amount, String cause) {
+        if (amount <= 0) {
+            return;
+        }
+        log(seatName(seat) + " burns " + amount + " pool" + because(cause) + ", "
+                + (players.get(seat).pool - amount) + " left");
+        burnPool(seat, amount);
+    }
+
+    /** Pays a cost in pool and logs it ("pays 2 pool for Ashur Tablets, 6 left"). */
+    void payPool(int seat, int amount, String what) {
+        if (amount <= 0) {
+            return;
+        }
+        log(seatName(seat) + " pays " + amount + " pool for " + what + ", " + (players.get(seat).pool - amount) + " left");
+        burnPool(seat, amount);
+    }
+
+    private static String because(String cause) {
+        return cause == null ? "" : " (" + cause + ")";
+    }
+
     void burnPool(int seat, int amount) {
         Map<Integer, Integer> one = new LinkedHashMap<>();
         one.put(seat, amount);
@@ -1435,6 +1492,9 @@ public final class Game {
     void burn(int iid) {
         CardInstance c = card(iid);
         boolean combatant = combat != null && combat.side(iid) >= 0 && c.zone == Zone.READY && isMinion(iid);
+        boolean minionInPlay = isMinion(iid) && (c.zone == Zone.READY || c.zone == Zone.TORPOR);
+        boolean wasReady = c.zone == Zone.READY;
+        int formerController = minionInPlay ? controller(iid) : -1;
         if (isVampire(iid) && inPlay(c.zone)) {
             c.lastCapacity = capacity(iid); // as it burns, the title card still on it (ENGINE-CONV-017)
         }
@@ -1451,6 +1511,10 @@ public final class Game {
         move(iid, Zone.ASH_HEAP, c.owner);
         if (combatant) {
             raise("burned_in_combat", -1, iid, Map.of("minion", new Eval.CardRef(iid), "combat", new Eval.CombatRef()));
+        }
+        if (minionInPlay) { // Tension in the Ranks: "each time a ready minion is burned"
+            raise("minion_burned", -1, iid, Map.of("minion", new Eval.CardRef(iid), "was_ready", wasReady,
+                    "former_controller", new Eval.Meth(formerController)));
         }
     }
 
@@ -1516,6 +1580,7 @@ public final class Game {
                 awardVp(pred, out);
                 if (!out.contains(pred)) {
                     p.pool += 6; // the pool stays with the predator, the point may not (LSJ 20021029)
+                    log(p.name() + " gains 6 pool (ousting " + players.get(s).name() + "), now " + p.pool);
                 }
             }
         }
@@ -1563,6 +1628,33 @@ public final class Game {
         }
         PlayerState p = players.get(seat);
         p.vp = p.vp.plus(Vp.ONE);
+    }
+
+    /**
+     * As a turn ends, temporary control "until the end of your turn" ends (Puppet Master [DOM]): the minion goes back to
+     * its previous controller, in torpor too (LSJ 20010119), or is removed from the game if that Methuselah has been
+     * ousted (ANK 20181110). A card that left play meanwhile is no longer under it.
+     */
+    void endTemporaryControl() {
+        for (CardInstance c : cards) {
+            if (c.controlReturnsTo < 0) {
+                continue;
+            }
+            int back = c.controlReturnsTo;
+            c.controlReturnsTo = -1;
+            if (c.zone != Zone.READY && c.zone != Zone.TORPOR) {
+                continue;
+            }
+            if (players.get(back).ousted) {
+                log(name(c.iid) + " is removed from the game: its controller has been ousted");
+                removeFromGame(c.iid);
+                continue;
+            }
+            player(c.zoneSeat).zone(c.zone).remove(Integer.valueOf(c.iid));
+            player(back).zone(c.zone).add(c.iid);
+            c.zoneSeat = back;
+            log(seatName(back) + " takes back control of " + name(c.iid));
+        }
     }
 
     /** Removed from the game, not burned: no "when burned" effects; cards on it are burned (Rulebook p. 15). */

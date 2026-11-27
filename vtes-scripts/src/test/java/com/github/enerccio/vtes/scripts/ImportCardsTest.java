@@ -57,4 +57,17 @@ class ImportCardsTest {
         String bare = "card 101225 \"Misdirection\" {\n  target m: minion\n  effect { lock(m) }\n}\n";
         assertEquals(updated, ImportCards.withTraits(bare, misdirection));
     }
+
+    /** The CSV has no life, strength or bleed: an update keeps those of an ally written by hand. */
+    @Test
+    void updateKeepsAllyTraits() throws java.io.IOException {
+        Card legionnaire = TestData.CARDS.find(100634).orElseThrow();
+        String script = java.nio.file.Files.readString(java.nio.file.Path.of(System.getProperty("vtes.root", ".."))
+                .resolve("vtes-scripts/src/main/resources/cards/library/100634-emerald-legionnaire.vtes"));
+        String updated = ImportCards.withTraits(script, legionnaire);
+        for (String trait : new String[] {"    life: 2\n", "    strength: 2\n", "    bleed: 1\n"}) {
+            assertEquals(1, updated.split(trait, -1).length - 1, trait + updated);
+        }
+        assertEquals(updated, ImportCards.withTraits(updated, legionnaire));
+    }
 }

@@ -1,0 +1,21 @@
+card 101736 "Shadow Boxing" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [obf] [pot]
+    text: """[obf][pot] [COMBAT] Maneuver, only usable to get to close range, or press, only usable to continue combat.
+[OBF][POT] [ACTION MODIFIER] Only usable after a combat resulting from a block. Not usable if the blocking minion is ready. This vampire burns 1 blood to continue the action as if unblocked."""
+  }
+  mode [obf][pot] [COMBAT] {
+    effect { either { maneuver(close_only: true) } or { press(continue_only: true) } }
+  }
+  mode [OBF][POT] [ACTION MODIFIER] {
+    // "after a combat resulting from a block", the blocker no longer ready (in torpor or burned)
+    when after_combat if not action.blocker.ready
+    effect {
+      together {
+        burn_blood(this, 1)
+        continue_as_unblocked(this, 0)
+      }
+    }
+  }
+}

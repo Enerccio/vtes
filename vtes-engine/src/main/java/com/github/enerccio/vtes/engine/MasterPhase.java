@@ -28,8 +28,10 @@ final class MasterPhase extends Task {
             p.masterDebt = 0;
             g.extraMasterActions = 0;
         }
-        actions += g.extraMasterActions; // gained during the phase (The Parthenon)
+        actions += g.extraMasterActions; // gained during the phase (The Parthenon), or spent (Tension in the Ranks)
+        actions = Math.max(0, actions);
         g.extraMasterActions = 0;
+        g.masterActionsLeft = actions;
         if (finished) {
             return end(g);
         }
@@ -68,6 +70,7 @@ final class MasterPhase extends Task {
 
     /** The turn player is done: the others may use the phase's effects (OthersInPhase), then the phase ends. */
     private Step end(Game g) {
+        g.masterActionsLeft = 0;
         if (!others) {
             others = true;
             g.push(new OthersInPhase());

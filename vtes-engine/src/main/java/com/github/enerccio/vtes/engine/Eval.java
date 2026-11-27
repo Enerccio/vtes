@@ -90,6 +90,25 @@ final class Eval {
                     yield new Cards(z.subList(0, Math.min(z.size(), integer(g, q.args().get(1), env))));
                 }
                 case "count" -> Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
+                case "count_vampires" -> {
+                    Object other = q.args().size() > 0 && q.args().get(0) != null ? expr(g, q.args().get(0), env) : null;
+                    boolean ready = q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env);
+                    boolean titled = q.args().size() > 2 && q.args().get(2) != null && bool(g, q.args().get(2), env);
+                    int n = 0;
+                    for (int seat : g.alive()) {
+                        if (other instanceof Meth m && m.seat() == seat) {
+                            continue;
+                        }
+                        for (Zone z : ready ? List.of(Zone.READY) : List.of(Zone.READY, Zone.TORPOR)) {
+                            for (int v : g.player(seat).zone(z)) {
+                                if (g.isVampire(v) && (!titled || g.title(v) != null)) {
+                                    n++;
+                                }
+                            }
+                        }
+                    }
+                    yield n;
+                }
                 case "gehenna_events" -> g.gehennaEvents();
                 case "methuselah_count" -> g.alive().size();
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
@@ -172,6 +191,7 @@ final class Eval {
                     }
                     yield n;
                 }
+                case "torpor_vampires" -> (int) g.player(m.seat()).zone(Zone.TORPOR).stream().filter(g::isVampire).count();
                 case "has_edge" -> g.edge == m.seat();
                 case "hand_size" -> g.handSize(m.seat());
                 case "ready_vampires" -> {
@@ -244,6 +264,9 @@ final class Eval {
                     case "involves" -> c.side(((CardRef) expr(g, args.getFirst(), env)).iid()) >= 0;
                     case "opponent_of" -> new CardRef(c.opponent(((CardRef) expr(g, args.getFirst(), env)).iid()));
                     case "acting" -> new CardRef(c.minions[0]);
+                    case "range" -> c.longRange ? "long" : "close";
+                    case "damage_inflicted_by" -> c.inflicted[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
+                    case "blood_lost_to_damage" -> c.bloodLost[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     default -> throw new Unsupported("combat." + name);
                 };
             }
@@ -274,6 +297,10 @@ final class Eval {
             case "ready" -> c.zone == Zone.READY;
             case "in_torpor" -> c.zone == Zone.TORPOR;
             case "in_combat" -> g.combat != null && g.combat.side(iid) >= 0;
+            case "equipped" -> g.card(iid).attached.stream()
+                    .anyMatch(e -> CardRegistry.is(g.program(e), com.github.enerccio.vtes.cards.CardType.EQUIPMENT));
+            case "going_to_torpor" -> g.combat != null && (g.combat.toTorpor.contains(iid) || g.combat.torporCandidate == iid);
+            case "being_burned" -> g.combat != null && g.combat.burned.contains(iid);
             case "is_vampire" -> g.isVampire(iid);
             case "is_ally" -> g.isAlly(iid);
             case "capacity" -> g.capacity(iid);
@@ -292,6 +319,17 @@ final class Eval {
                 yield types.getFirst();
             }
             case "has_tag" -> g.program(iid).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
+            case "requires_discipline" -> {
+                Object d = expr(g, args.getFirst(), env);
+                String want = d instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name() : String.valueOf(d);
+                boolean found = false;
+                for (Ir.ModeProgram mode : g.program(iid).modes()) {
+                    for (com.github.enerccio.vtes.cards.DisciplineLevel l : mode.selector().disciplines()) {
+                        found |= l.discipline().name().equals(want);
+                    }
+                }
+                yield found;
+            }
             case "titled" -> g.title(iid) != null;
             case "title" -> Objects.requireNonNullElse(g.title(iid), "");
             case "counters" -> c.counters;
@@ -440,6 +478,13 @@ final class Eval {
             case "directed" -> a.directed();
             case "undirected" -> !a.directed();
             case "blocked" -> a.blocked;
+            case "blocker" -> {
+                if (a.blocker < 0) {
+                    throw new Unsupported("action.blocker with no blocker");
+                }
+                yield new CardRef(a.blocker);
+            }
+            case "diablerie" -> "diablerise".equals(a.kind);
             case "bleed_successful" -> a.bleedSuccessful;
             case "hunt_successful" -> a.huntSuccessful;
             case "successful" -> a.resolved && !a.blocked && !a.ended;

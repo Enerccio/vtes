@@ -17,11 +17,11 @@ public sealed interface Card {
 
     record Library(int id, String name, List<CardType> types, String clan, List<List<Discipline>> disciplines,
                    String poolCost, String bloodCost, String convictionCost, boolean burnOption, String text,
-                   String requirement) implements Card {
+                   String requirement, String path) implements Card {
     }
 
     record Crypt(int id, String name, CardType type, String clan, int capacity, String group,
-                 Map<Discipline, Boolean> disciplines, String title, boolean advanced, String text) implements Card {
+                 Map<Discipline, Boolean> disciplines, String title, boolean advanced, String text, String path) implements Card {
         @Override
         public List<CardType> types() {
             return List.of(type);

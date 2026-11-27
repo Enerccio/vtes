@@ -1,5 +1,7 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.dsl.catalog.Catalog;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +10,8 @@ import java.util.List;
  * transfer moves 1 pool to a vampire in your uncontrolled region; 2 move 1 blood from it back to your pool; 4 and 1
  * pool move a crypt card to the uncontrolled region. At any time a vampire with blood at least equal to its capacity
  * can move to the ready region, unlocked; the excess drains. You cannot voluntarily contest your own unique card
- * (p. 17), so a second copy of a vampire you control cannot be moved.
+ * (p. 17), so a second copy of a vampire you control cannot be moved. Each Sabbat vampire not following a path can burn
+ * 1 blood to follow one (VEKN rulebook 1.1, 6 Vampire Sects).
  */
 final class InfluencePhase extends Task {
 
@@ -35,6 +38,17 @@ final class InfluencePhase extends Task {
             }
             if (g.isVampire(v) && c.counters >= g.capacity(v) && !controlsSameName(g, seat, n)) {
                 options.add(Question.Option.of("ready:" + v, "move " + n + " to the ready region"));
+            }
+        }
+        // "each of your Sabbat vampires not following a Path can burn 1 blood to follow a Sabbat Path"
+        for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+            for (int v : p.zone(z)) {
+                if (g.isVampire(v) && "Sabbat".equals(g.sect(v)) && g.path(v) == null && g.card(v).counters >= 1) {
+                    for (int i = 0; i < Catalog.PATHS.size(); i++) {
+                        options.add(Question.Option.of("path:" + v + ":" + i,
+                                g.name(v) + " burns 1 blood to follow the Path of " + Catalog.PATHS.get(i)));
+                    }
+                }
             }
         }
         if (p.transfers >= 4 && p.pool >= 1 && !p.zone(Zone.CRYPT).isEmpty()) {
@@ -66,6 +80,13 @@ final class InfluencePhase extends Task {
         String[] parts = chosen.id().split(":");
         switch (parts[0]) {
             case "pass" -> finished = true;
+            case "path" -> {
+                int v = Integer.parseInt(parts[1]);
+                String path = Catalog.PATHS.get(Integer.parseInt(parts[2]));
+                g.card(v).counters -= 1;
+                g.card(v).path = path;
+                g.log(g.name(v) + " burns 1 blood to follow the Path of " + path);
+            }
             case "use" -> g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
             case "transfer" -> {
                 int v = Integer.parseInt(parts[1]);

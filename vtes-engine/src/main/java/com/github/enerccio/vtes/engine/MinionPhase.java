@@ -40,6 +40,9 @@ final class MinionPhase extends Task {
         List<Integer> locked = new ArrayList<>();
         for (int m : minions) {
             CardInstance c = g.card(m);
+            if (Statics.has(g, "cannot_act", m)) {
+                continue; // Ponticulus: "He cannot act"
+            }
             if (c.zone == Zone.TORPOR) {
                 torpor.add(m);
                 continue;
@@ -224,7 +227,7 @@ final class MinionPhase extends Task {
                 continue;
             }
             for (int e : g.card(o).attached) {
-                if (CardRegistry.is(g.program(e), CardType.EQUIPMENT)
+                if (CardRegistry.is(g.program(e), CardType.EQUIPMENT) && !Statics.has(g, "cannot_have_equipment", m)
                         && g.mayTake(m, ActionTask.basicKey("equip", -1, e))) {
                     options.add(Question.Option.of("equipfrom:" + m + ":" + e,
                             g.name(m) + " takes " + g.name(e) + " from " + g.name(o)));
@@ -247,7 +250,7 @@ final class MinionPhase extends Task {
                 if (!Torpor.rescueSplits(g, m, v).isEmpty() && g.mayTake(m, ActionTask.basicKey("rescue", at, v))) {
                     options.add(Question.Option.of("rescue:" + m + ":" + v, g.name(m) + " rescues " + g.name(v)));
                 }
-                if (g.mayTake(m, ActionTask.basicKey("diablerise", at, v))) {
+                if (g.mayTake(m, ActionTask.basicKey("diablerise", at, v)) && !Statics.has(g, "cannot_diablerise", m)) {
                     options.add(Question.Option.of("diablerise:" + m + ":" + v, g.name(m) + " diablerises " + g.name(v)));
                 }
             }

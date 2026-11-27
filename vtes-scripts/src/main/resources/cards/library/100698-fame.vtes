@@ -1,0 +1,12 @@
+card 100698 "Fame" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card on a ready vampire. After this vampire goes to torpor, their controller burns 3 pool. During each Methuselah's unlock phase, if this vampire is in torpor, that Methuselah burns 1 pool."""
+  }
+  tags unique
+  target v: vampire where v.ready
+  effect { put_on(self, v) }
+  on goes_to_torpor if vampire == bearer { burn_pool(bearer.controller, 3) }
+  on unlock_phase(any: true) if bearer.in_torpor { burn_pool(turn_player, 1) }
+}

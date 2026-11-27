@@ -1,0 +1,12 @@
+card 100581 "Dragonbound" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace as long as this card is in play.
+During each Methuselah's discard phase, that Methuselah burns 1 pool for each vampire in torpor they control."""
+  }
+  tags gehenna
+  replace until leaves_play
+  on discard_phase(any: true) {
+    burn_pool(turn_player, turn_player.torpor_vampires)
+  }
+}

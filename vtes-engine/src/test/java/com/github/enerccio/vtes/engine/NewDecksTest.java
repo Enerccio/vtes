@@ -3,6 +3,7 @@ package com.github.enerccio.vtes.engine;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -391,10 +392,17 @@ class NewDecksTest {
         Scenario s = Scenario.table("Anna", "Bob");
         int neph = s.card("Anna", "Nephandus", Zone.READY);
         int victim = s.torpor("Bob", "Egothha", 2);
+        s.ready("Bob", "Ayelech", 4);
         s.turn("Anna", Phase.MINION).run();
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("Nephandus action: burn")), s.labels().toString());
-        s.answer("Anna: Nephandus action: burn");
+        s.answer("Anna: Nephandus action: burn a vampire in torpor");
+        s.answer("Anna: Bob");
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("Egothha")), s.labels().toString());
+        s.answer("Anna: Egothha");
+        s.run();
+        // "(D)": directed at the victim's controller, so Bob may block it (found in a played game: it was undirected)
+        assertFalse(s.asked("Bob", "action.block").isEmpty(), s.g.log().toString());
+        assertEquals(Zone.ASH_HEAP, s.c(victim).zone(), s.g.log().toString());
     }
 
     /** Nephandus: each strike of the opposing minion against him in combat inflicts 1 less damage. */

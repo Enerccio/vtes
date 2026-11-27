@@ -1,0 +1,15 @@
+card 100006 "Abbot" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a Sabbat vampire.
+Put this card on this Sabbat vampire and unlock them. This Sabbat vampire gets +1 intercept during actions directed at their controller. A vampire can have only one Abbot."""
+  }
+  holding_limit 1
+  requires this.sect == Sabbat
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    unlock(this)
+  }
+  static during during_action if action.directed_at(bearer.controller) { intercept(bearer, +1) }
+}

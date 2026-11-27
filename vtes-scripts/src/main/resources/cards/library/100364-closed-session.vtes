@@ -1,0 +1,10 @@
+card 100364 "Closed Session" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Requires a prince, justicar or Inner Circle member. Only usable during the polling step of a political action before votes and ballots are cast.
+Non-Camarilla vampires cannot cast votes or ballots during this referendum."""
+  }
+  requires this.title in {prince, justicar, inner_circle}
+  when before_votes_cast if referendum.political
+  effect { lasting referendum { for each v: vampire where v.sect != Camarilla { cannot_vote(v) } } }
+}

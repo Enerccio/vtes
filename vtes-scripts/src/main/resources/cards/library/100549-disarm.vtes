@@ -1,0 +1,34 @@
+card 100549 "Disarm" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Only usable at close range at the end of a round during which this vampire successfully inflicted more damage than the opposing vampire. Not usable by a vampire being burned or going to torpor.
+[pot] Put this card on the opposing vampire and send them to torpor. The attached vampire gets -1 strength. They can burn 3 blood to burn this card. A vampire can have only one Disarm.
+[POT] As above, but the attached vampire gets -2 strength."""
+  }
+  holding_limit 1
+  // "at the end of a round during which this vampire successfully inflicted more damage than the opposing vampire"
+  when round_ends if combat.range == close_range and combat.damage_inflicted_by(this) > combat.damage_inflicted_by(opponent)
+  requires not this.going_to_torpor and not this.being_burned
+  target v: vampire where v == opponent
+  mode [pot] {
+    effect {
+      put_on(self, v)
+      send_to_torpor(v)
+    }
+    static { strength(bearer, -1) }
+  }
+  mode [POT] {
+    effect {
+      put_on(self, v)
+      send_to_torpor(v)
+    }
+    static { strength(bearer, -2) }
+  }
+  ability "burn" {
+    when any_time
+    by bearer.controller
+    cost { burn_blood(bearer, 3) }
+    effect { burn(self) }
+  }
+}

@@ -23,7 +23,7 @@ final class TraitCompiler {
 
     private enum Kind { ANY, LIBRARY, CRYPT, ALLY }
 
-    private enum Value { TYPES, TEXT, STRING, INT, COST, BOOL, CLANS, DISCIPLINES, SECT, TITLE, GROUP }
+    private enum Value { TYPES, TEXT, STRING, INT, COST, BOOL, CLANS, DISCIPLINES, SECT, TITLE, GROUP, PATH }
 
     private record Spec(Kind kind, Value value) {
     }
@@ -42,6 +42,8 @@ final class TraitCompiler {
             Map.entry("sect", new Spec(Kind.CRYPT, Value.SECT)),
             Map.entry("title", new Spec(Kind.CRYPT, Value.TITLE)),
             Map.entry("city", new Spec(Kind.CRYPT, Value.STRING)),
+            // a Sabbat path (VEKN rulebook 1.1, 6 Vampire Sects): printed on a vampire, or required by a library card
+            Map.entry("path", new Spec(Kind.ANY, Value.PATH)),
             Map.entry("group", new Spec(Kind.CRYPT, Value.GROUP)),
             Map.entry("advanced", new Spec(Kind.CRYPT, Value.BOOL)),
             Map.entry("life", new Spec(Kind.ALLY, Value.INT)),
@@ -82,7 +84,7 @@ final class TraitCompiler {
         boolean ally = types.contains(CardType.ALLY) || types.contains(CardType.RETAINER);
 
         String text = null, pool = null, blood = null, conviction = null, requirement = null, sect = null, title = null,
-                city = null, group = null;
+                city = null, group = null, path = null;
         boolean burn = false, advanced = false;
         List<String> clans = List.of();
         List<List<DisciplineLevel>> disciplines = List.of();
@@ -120,6 +122,7 @@ final class TraitCompiler {
                 case "sect" -> sect = constant(t, Type.SECT);
                 case "title" -> title = constant(t, Type.TITLE);
                 case "city" -> city = string(t);
+                case "path" -> path = path(t);
                 case "group" -> group = group(t);
                 case "advanced" -> advanced = bool(t);
                 case "life" -> life = integer(t);
@@ -144,7 +147,7 @@ final class TraitCompiler {
             }
         }
         return new Ir.Traits(types, text == null ? "" : text, pool, blood, conviction, burn, clans, disciplines, requirement,
-                capacity, sect, title, city, group, advanced, life, strength, bleed, playsAs);
+                capacity, sect, title, city, group, advanced, life, strength, bleed, playsAs, path);
     }
 
     // ---- value kinds --------------------------------------------------------------------------------------------
@@ -253,6 +256,16 @@ final class TraitCompiler {
         }
         error(t.pos(), "group takes a number or ANY");
         return null;
+    }
+
+    /** A Sabbat path, as the CSV names it ("Caine", "Death and the Soul"). */
+    private String path(Ast.Trait t) {
+        String s = string(t);
+        if (s != null && !Catalog.PATHS.contains(s)) {
+            error(t.pos(), "path: one of " + Catalog.PATHS);
+            return null;
+        }
+        return s;
     }
 
     private String constant(Ast.Trait t, Type type) {

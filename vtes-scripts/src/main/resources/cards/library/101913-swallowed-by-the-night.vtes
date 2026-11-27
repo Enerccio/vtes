@@ -1,0 +1,10 @@
+card 101913 "Swallowed by the Night" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [obf]
+    text: """[obf] [ACTION MODIFIER] +1 stealth.
+[OBF] [COMBAT] Maneuver."""
+  }
+  mode [obf] [ACTION MODIFIER] { effect { stealth(+1) } }
+  mode [OBF] [COMBAT] { effect { maneuver() } }
+}

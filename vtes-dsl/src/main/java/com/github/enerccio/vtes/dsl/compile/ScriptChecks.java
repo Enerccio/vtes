@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 public final class ScriptChecks {
 
     private static final Pattern MARKERS = Pattern.compile("^((?:\\[[^\\]]+]\\s*)+)");
+    private static final Pattern ALTERNATIVES = Pattern.compile("^\\[[^\\]]+](?:\\s+or\\s+\\[[^\\]]+])+");
     private static final Pattern ONE_MARKER = Pattern.compile("\\[([^\\]]+)]");
 
     /** Keyword in the card text → tag the script must carry. Checked on the first line, where keywords are printed. */
@@ -167,6 +168,15 @@ public final class ScriptChecks {
     private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out) {
         Map<String, Integer> expected = new TreeMap<>();
         for (String line : text.lines().toList()) {
+            Matcher alt = ALTERNATIVES.matcher(line.trim());
+            if (alt.find()) {
+                // "[obf] or [tha] ...": either Discipline plays the card, so each is a mode of its own
+                Matcher one = ONE_MARKER.matcher(alt.group());
+                while (one.find()) {
+                    expected.merge("[" + one.group(1).trim() + "]", 1, Integer::sum);
+                }
+                continue;
+            }
             Matcher m = MARKERS.matcher(line.trim());
             if (m.find()) {
                 List<String> parts = new ArrayList<>();

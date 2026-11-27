@@ -1,0 +1,24 @@
+card 200999 "Mistress Fanchon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 11
+    disciplines: [AUS] [CEL] [DOM] [OBF] [THA] [VIC]
+    sect: Camarilla
+    title: inner_circle
+    group: 4
+    text: """Camarilla Tremere Inner Circle: Mistress Fanchon can search your library for {a} minion card, reveal it, and move it to your hand as a +1 stealth action. +2 bleed."""
+  }
+  static { bleed(self, +2) }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose a: card in library(you) where a.minion_card {
+        reveal(a)
+        move_to_hand(a)
+      }
+      shuffle(library(you))
+    }
+  }
+}

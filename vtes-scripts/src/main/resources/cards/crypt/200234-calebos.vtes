@@ -1,0 +1,13 @@
+card 200234 "Calebos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 8
+    disciplines: [ANI] [cel] [OBF] [POT]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

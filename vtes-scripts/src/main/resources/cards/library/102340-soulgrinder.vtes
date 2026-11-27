@@ -1,0 +1,13 @@
+card 102340 "Soulgrinder" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot], [tha]
+    path: "Caine"
+    text: """[pot] or [tha] Strike: hand strike at +2 damage.
+[POT] or [THA] As above, and damage from this strike cannot be prevented by cards requiring Fortitude [for]."""
+  }
+  mode [pot] { strike { effect { hand_strike(bonus: 2) } } }
+  mode [tha] { strike { effect { hand_strike(bonus: 2) } } }
+  mode [POT] { strike { effect { hand_strike(bonus: 2, unpreventable_by: [for]) } } }
+  mode [THA] { strike { effect { hand_strike(bonus: 2, unpreventable_by: [for]) } } }
+}

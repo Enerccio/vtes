@@ -1,0 +1,34 @@
+card 101215 "Puppet Master" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [dom]
+    text: """[dom] (D) Bleed with +2 bleed.
+[DOM] (D) Put this card on a younger vampire and lock them; you still control this card. The attached vampire does not unlock as normal. During your next minion phase, burn this card to unlock the attached vampire and take control of them until the end of your turn."""
+  }
+  // "you still control this card" ([DOM], on another Methuselah's vampire)
+  tags still_controlled
+  mode [dom] {
+    act bleed directed { bleed(+2) }
+  }
+  mode [DOM] {
+    act other directed at m: methuselah where m != you
+    target v: vampire where v.controller == m and v.younger_than(this)
+    effect {
+      put_on(self, v)
+      lock(v)
+    }
+    static { does_not_unlock(bearer) }
+    // "you still control this card"; "during your next minion phase, burn this card to unlock ... and take control"
+    ability "take control" {
+      when minion_phase(you)
+      limit 1 per turn
+      effect {
+        let v = bearer
+        burn(self)
+        unlock(v)
+        take_control(v, you, until_end_of_turn: true)
+      }
+    }
+  }
+}

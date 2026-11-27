@@ -27,6 +27,10 @@ final class CardPlays {
      * window, for cancels only (p. 16): combat cards by the Methuselah's combatant, out-of-turn master cards.
      */
     enum Window { ANNOUNCED, ANNOUNCED_REACT, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER,
+        /** The sub-step of polling before votes and ballots are cast (Rulebook p. 27; Closed Session). */
+        BEFORE_VOTES,
+        /** After the combat resulting from a block, during the action (Cats' Guidance, Shadow Boxing). */
+        AFTER_COMBAT,
         BLOCKED, BLOCKED_REACT, MASTER, DISCARD, AS_PLAYED,
         /** A Methuselah would be ousted ({@link Game#beingOusted}): only out-of-turn master cards for that moment (Life Boon). */
         OUSTING,
@@ -83,12 +87,13 @@ final class CardPlays {
         List<Integer> minions = new ArrayList<>();
         CardType type;
         switch (w) {
-            case POLLING, AFTER -> {
+            case POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT -> {
                 ReferendumState r = g.referendum;
-                if (a == null || (w == Window.POLLING ? r == null || r.resolved : !a.resolved)) {
+                if (a == null || (w == Window.AFTER_COMBAT ? !a.blocked
+                        : w != Window.AFTER ? r == null || r.resolved : !a.resolved)) {
                     return out;
                 }
-                if (w == Window.POLLING && !r.political) {
+                if (w != Window.AFTER && w != Window.AFTER_COMBAT && !r.political) {
                     return out; // a blood hunt is not an action: no action modifiers or reactions (Rulebook p. 35)
                 }
                 if (a.actingSeat == seat) {
@@ -264,6 +269,8 @@ final class CardPlays {
         Set<String> windows = switch (w) {
             case ANNOUNCED, ANNOUNCED_REACT -> Set.of("action_announced");
             case POLLING -> Set.of("polling");
+            case BEFORE_VOTES -> Set.of("before_votes_cast");
+            case AFTER_COMBAT -> Set.of("after_combat");
             case AFTER -> Set.of("after_resolution");
             case BLOCKED, BLOCKED_REACT -> Set.of("blocked_before_resolution");
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
@@ -276,7 +283,8 @@ final class CardPlays {
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : List.of(Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.AFTER, Window.BLOCKED,
+                : List.of(Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                Window.BLOCKED,
                 Window.BLOCKED_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
         }
@@ -371,6 +379,13 @@ final class CardPlays {
             for (int i = 0; i < Math.max(1, program.modes().size()); i++) {
                 for (int m : minions) {
                     if (!seen.add(program.id() + ":" + i + ":" + m)) {
+                        continue;
+                    }
+                    // Depravity, Beast: "cannot recruit allies or employ retainers", "cannot have equipment", "cannot
+                    // play action cards" (political action cards are not action cards)
+                    if (ally && Statics.has(g, "cannot_recruit", m) || retainer && Statics.has(g, "cannot_employ", m)
+                            || equipment && Statics.has(g, "cannot_have_equipment", m)
+                            || !ally && !retainer && !equipment && !political && Statics.has(g, "cannot_play_action_cards", m)) {
                         continue;
                     }
                     try {
@@ -505,6 +520,14 @@ final class CardPlays {
             case Ir.Seq s -> s.steps().stream().allMatch(x -> termsPossible(g, x, env));
             case Ir.Together t -> t.parts().stream().allMatch(x -> termsPossible(g, x, env));
             case Ir.Choose c -> !Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), env).isEmpty();
+            // "allocate 5 points among two or more other Methuselahs" needs that many recipients (Camarilla's Iron
+            // Fist can't be played with one opponent left: LSJ 20100129)
+            case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("allocate") -> {
+                List<Ir.Expr> a = q.args();
+                int min = a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 1;
+                int excluded = a.size() > 2 && a.get(2) != null ? 1 : 0;
+                yield g.alive().size() - excluded >= min;
+            }
             default -> true;
         };
     }
@@ -513,7 +536,8 @@ final class CardPlays {
         // "Only one Ancient Influence can be played or called in a game": a limit per game
         if (play == null || play.act() != null || play.replaceUntil() != null
                 || play.limits().stream().anyMatch(l -> !l.scope().equals("game"))
-                || program.traits().requirement() != null || !play.targets().isEmpty() || !empty(play.effect())) {
+                || program.traits().requirement() != null && play.requires() == null || !play.targets().isEmpty()
+                || !empty(play.effect())) {
             throw new Unsupported("political action not runnable yet");
         }
         Prims.check(play.cost());
@@ -623,13 +647,21 @@ final class CardPlays {
      */
     static boolean meetsRequirements(Game g, int seat, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         if (minion >= 0) {
-            return meetsDisciplines(g, program, mode, minion) && meetsClan(g, program, minion);
+            return meetsDisciplines(g, program, mode, minion) && meetsClan(g, program, minion) && meetsPath(g, program, minion);
         }
-        if (mode.selector().disciplines().isEmpty() && program.traits().disciplines().isEmpty() && program.traits().clans().isEmpty()) {
+        if (mode.selector().disciplines().isEmpty() && program.traits().disciplines().isEmpty() && program.traits().clans().isEmpty()
+                && program.traits().path() == null) {
             return true;
         }
         return g.player(seat).zone(Zone.READY).stream()
-                .anyMatch(m -> g.isMinion(m) && meetsDisciplines(g, program, mode, m) && meetsClan(g, program, m));
+                .anyMatch(m -> g.isMinion(m) && meetsDisciplines(g, program, mode, m) && meetsClan(g, program, m)
+                        && meetsPath(g, program, m));
+    }
+
+    /** A card requiring a path needs a Sabbat vampire following it (VEKN rulebook 1.1, 6 Vampire Sects). */
+    private static boolean meetsPath(Game g, Ir.CardProgram program, int minion) {
+        String path = program.traits().crypt() ? null : program.traits().path();
+        return path == null || g.follows(minion, path);
     }
 
     private static boolean meetsDisciplines(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
@@ -757,7 +789,9 @@ final class CardPlays {
         }
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
-            if (g.action.blocker >= 0 && !g.action.blocked) {
+            // the minion attempting to block, or the one that blocked, until block resolution (Obedience: "about to
+            // enter combat with an acting younger vampire")
+            if (g.action.blocker >= 0) {
                 env.put("blocker", new Eval.CardRef(g.action.blocker));
             }
         }
@@ -769,6 +803,9 @@ final class CardPlays {
         }
         if (g.combat != null) {
             env.put("combat", new Eval.CombatRef());
+        }
+        if (g.combat != null && g.combat.torporCandidate >= 0) {
+            env.put("vampire", new Eval.CardRef(g.combat.torporCandidate)); // torpor_replacement
         }
         if (g.combat != null && p.minion >= 0 && g.combat.side(p.minion) >= 0) {
             env.put("opponent", new Eval.CardRef(g.combat.opponent(p.minion)));

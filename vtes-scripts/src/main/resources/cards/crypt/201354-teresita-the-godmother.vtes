@@ -1,0 +1,13 @@
+card 201354 "Teresita, The Godmother" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 7
+    disciplines: [ANI] [for] [OBF] [POT]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand Seraph: Teresita gets +1 intercept against Camarilla vampires."""
+  }
+  // "against Camarilla vampires": while blocking a Camarilla vampire's action
+  static during during_action if action.acting.is_vampire and action.acting.sect == Camarilla { intercept(self, +1) }
+}

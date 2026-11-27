@@ -1,0 +1,17 @@
+card 201388 "Troius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 8
+    disciplines: [AUS] [cel] [DOM] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Geneva"
+    group: 4
+    text: """Camarilla Prince of Geneva: Troius cannot cast votes or ballots against blood hunt referendums. +1 strength."""
+  }
+  static {
+    strength(self, +1)
+    no_votes_against_blood_hunt(self)
+  }
+}

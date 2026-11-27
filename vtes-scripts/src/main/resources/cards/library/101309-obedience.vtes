@@ -1,0 +1,25 @@
+card 101309 "Obedience" {
+  traits {
+    type: [REACTION]
+    disciplines: [dom]
+    text: """Only usable if this vampire is about to enter combat with an acting younger vampire.
+[dom] Unlock the acting vampire and end the action. (Do not lock this vampire if they are blocking.) The acting vampire cannot perform the same action this turn.
+[DOM] As above, but do not unlock the acting vampire."""
+  }
+  // "about to enter combat with an acting younger vampire": its block has succeeded and the combat is about to begin;
+  // ending the action then, neither the lock nor the combat happens (Rulebook p. 26)
+  when blocked_before_resolution if blocker == this and action.acting.younger_than(this)
+  mode [dom] {
+    effect {
+      unlock(action.acting)
+      cannot_repeat_action(action.acting, action)
+      end_action()
+    }
+  }
+  mode [DOM] {
+    effect {
+      cannot_repeat_action(action.acting, action)
+      end_action()
+    }
+  }
+}

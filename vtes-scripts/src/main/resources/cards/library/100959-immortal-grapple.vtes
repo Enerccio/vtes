@@ -1,0 +1,22 @@
+card 100959 "Immortal Grapple" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Grapple. Only usable at close range before strikes are chosen. A vampire can play only one Immortal Grapple each round.
+[pot] Strikes that are not hand strikes cannot be used this round (by either combatant).
+[POT] As above, with 1 optional press. If another round of combat occurs, that round is at close range (skip the determine range step for that round)."""
+  }
+  tags grapple
+  limit 1 per round per name
+  when before_strikes if combat.range == close_range
+  mode [pot] {
+    effect { lasting round { only_hand_strikes() } }
+  }
+  mode [POT] {
+    effect {
+      lasting round { only_hand_strikes() }
+      grant_optional_press(this, 1)
+      close_range_next_round()
+    }
+  }
+}

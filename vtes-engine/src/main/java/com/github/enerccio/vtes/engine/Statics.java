@@ -47,7 +47,10 @@ final class Statics {
             "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
-            "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike");
+            "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
+            "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
+            "cannot_play_action_cards", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
+            "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action");
 
@@ -82,6 +85,11 @@ final class Statics {
             case Ir.Invoke inv -> {
                 if (!APPLIED.contains(inv.primitive().name())) {
                     throw new Unsupported("static " + inv.primitive().name());
+                }
+                // only "strike cards cost more" (Ensnare a Beast) so far, not every strike (Lucian)
+                if (inv.primitive().name().equals("strike_cost")
+                        && (inv.args().size() < 4 || inv.args().get(3) == null || inv.args().get(2) != null)) {
+                    throw new Unsupported("strike_cost of every strike");
                 }
                 inv.args().forEach(Prims::checkExpr);
             }
@@ -287,7 +295,17 @@ final class Statics {
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
                     case "targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    case "only_hand_strikes" -> out.add(new Effect("only_hand_strikes", -1, 0, null, -1, -1));
+                    // at_long_range rides in "by"
+                    case "strike_damage" -> out.add(new Effect("strike_damage", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "long" : null));
+                    case "strike_cost" -> out.add(new Effect("strike_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
+                         "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
+                         "cannot_play_action_cards", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act",
+                         "cannot_vote",
                          "cannot_use_equipment" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     // the city rides in "by" (Game.held)

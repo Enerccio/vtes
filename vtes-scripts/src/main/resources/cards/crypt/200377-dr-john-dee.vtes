@@ -1,0 +1,26 @@
+card 200377 "Dr. John Dee" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [ANI] [AUS] [chi] [DOM] [THA]
+    sect: Camarilla
+    title: prince
+    city: "London"
+    group: 4
+    text: """Camarilla Prince of London: Ventrue in combat with John cannot strike: combat ends. During the polling step of any referendum, he can discard a card requiring Thaumaturgy [tha] to get +2 votes."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Ventrue {
+    cannot_use_combat_ends(combat.opponent_of(self))
+  }
+  ability "+2 votes" {
+    when polling
+    // "During the polling step ... he can discard": once each referendum
+    limit 1 per action
+    requires self.ready
+    cost {
+      choose c: card in hand(you) where c.requires_discipline([tha]) { discard(c) }
+    }
+    effect { votes(self, 2) }
+  }
+}

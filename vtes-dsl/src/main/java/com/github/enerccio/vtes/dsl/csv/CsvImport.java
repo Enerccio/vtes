@@ -43,11 +43,11 @@ public final class CsvImport {
         return switch (card) {
             case Card.Library l -> new Ir.Traits(l.types(), l.text(), blankToNull(l.poolCost()), blankToNull(l.bloodCost()),
                     blankToNull(l.convictionCost()), l.burnOption(), libraryClans(l.clan()), libraryDisciplines(l), requirement(l).raw(),
-                    null, null, null, null, null, false, null, null, null, null);
+                    null, null, null, null, null, false, null, null, null, null, blankToNull(l.path()));
             case Card.Crypt c -> new Ir.Traits(c.types(), c.text(), null, null, null, false,
                     Clans.canonical(c.clan()).map(List::of).orElse(List.of()), cryptDisciplines(c), null,
                     c.capacity(), sect(c), title(c.title()), city(c), c.group().isBlank() ? null : c.group(), c.advanced(),
-                    null, null, null, null);
+                    null, null, null, null, blankToNull(c.path()));
         };
     }
 
@@ -184,6 +184,9 @@ public final class CsvImport {
         if (t.city() != null) {
             b.append(in).append("city: ").append(quote(t.city())).append('\n');
         }
+        if (t.path() != null) {
+            b.append(in).append("path: ").append(quote(t.path())).append('\n');
+        }
         if (t.group() != null) {
             b.append(in).append("group: ").append(t.group()).append('\n');
         }
@@ -225,6 +228,7 @@ public final class CsvImport {
         compare(out, "sect", want.sect(), have.sect());
         compare(out, "title", want.title(), have.title());
         compare(out, "city", want.city(), have.city());
+        compare(out, "path", want.path(), have.path());
         compare(out, "group", want.group(), have.group());
         compare(out, "advanced", want.advanced(), have.advanced());
         return out;

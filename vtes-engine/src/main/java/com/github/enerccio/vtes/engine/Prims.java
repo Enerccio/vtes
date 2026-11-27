@@ -18,6 +18,7 @@ final class Prims {
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "damage", "steal_blood", "end_combat", "dodge", "hand_strike",
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
+            "close_range_next_round", "weapon_strike", "spend_master_phase_action",
             "wake", "attempt_block",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
@@ -28,7 +29,7 @@ final class Prims {
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
-            "cannot_use_equipment");
+            "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -44,11 +45,11 @@ final class Prims {
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
-            "hand", "ash_heap", "top", "top_cards", "select", "count", "gehenna_events", "methuselah_count", "in_phase", "minion",
+            "hand", "ash_heap", "top", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "in_phase", "minion",
             "pick_methuselahs", "in_action");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
-            "pool", "prey", "predator", "vampire_count",
+            "pool", "prey", "predator", "vampire_count", "torpor_vampires",
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "titled", "title",
             "passed", "political", "margin", "has_cast",
@@ -60,7 +61,8 @@ final class Prims {
             "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "first_in_phase", "called_by_card", "card",
             "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by",
             "minion_count", "vampires_with", "cast_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
-            "first_copy", "entered_ready_last_influence", "linked");
+            "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
+            "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline");
 
     private Prims() {
     }
@@ -232,10 +234,11 @@ final class Prims {
                         ? new Shape(0, 0, true, false, false) : new Shape(0, 0, false, true, false);
                 default -> new Shape(0, 0, false, true, false);
             };
-            // a trigger or lasting effect rides with the rest of the card ("as above, and if blocked ..."): it alone
-            // doesn't make stealth or intercept needed
-            case Ir.On o -> NOTHING;
-            case Ir.Lasting l -> NOTHING;
+            // a trigger or lasting effect rides with the rest of the card ("as above, and if blocked ..."): it doesn't
+            // make stealth or intercept needed, but it does something, so a card that is only that is playable when
+            // nothing is needed (Closed Session's "during this referendum")
+            case Ir.On o -> new Shape(0, 0, false, true, false);
+            case Ir.Lasting l -> new Shape(0, 0, false, true, false);
             default -> new Shape(0, 0, false, true, false);
         };
     }
@@ -290,7 +293,10 @@ final class Prims {
     static boolean usable(Game g, Ir.Invoke inv, Map<String, Object> env) {
         CombatState c = g.combat;
         return switch (inv.primitive().name()) {
-            case "maneuver" -> c != null && c.step.equals("maneuver") && c.lastManeuver != c.side(thisMinion(env));
+            // close_only: only usable to get to close range, so only at long range (Dance with the Devil)
+            case "maneuver" -> c != null && c.step.equals("maneuver") && c.lastManeuver != c.side(thisMinion(env))
+                    && !(inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env) && !c.longRange);
+            case "weapon_strike" -> c != null && meleeWeapon(g, thisMinion(env)) >= 0;
             case "press" -> c != null && pressUsable(g, c.side(thisMinion(env)),
                     inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env));
             default -> true;
@@ -300,7 +306,42 @@ final class Prims {
     /** Whether every maneuver and press in an {@code either} option is usable now. */
     static boolean optionUsable(Game g, Ir.Effect option, Map<String, Object> env) {
         return invokes(option, "maneuver").stream().allMatch(inv -> usable(g, inv, env))
-                && invokes(option, "press").stream().allMatch(inv -> usable(g, inv, env));
+                && invokes(option, "press").stream().allMatch(inv -> usable(g, inv, env))
+                && invokes(option, "weapon_strike").stream().allMatch(inv -> usable(g, inv, env));
+    }
+
+    /** The minion's first weapon with a strike that isn't ranged (a melee weapon: not a gun), or -1. */
+    static int meleeWeapon(Game g, int m) {
+        for (int w : g.card(m).attached) {
+            if (g.program(w).tags().contains("weapon") && meleeStrike(g, w) != null && !Statics.has(g, "cannot_use_equipment", m)) {
+                return w;
+            }
+        }
+        return -1;
+    }
+
+    private static Ir.Strike meleeStrike(Game g, int w) {
+        Ir.CardProgram p = g.program(w);
+        if (p.modes().isEmpty()) {
+            return null;
+        }
+        for (Ir.Strike s : p.modes().get(Math.min(g.card(w).mode, p.modes().size() - 1)).strikes()) {
+            if (!"ranged".equals(s.range())) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    /** A strike's damage changed by statics (Mateusz Gryzbowsky: 1 less at long range), and a strike card's bonus. */
+    static int strikeBonus(Game g, CombatState c, int m, Map<String, Object> env) {
+        int bonus = env.get("$bonus") instanceof Integer b ? b : 0;
+        for (Statics.Effect e : Statics.of(g, "strike_damage")) {
+            if (e.minion() == m && (e.by() == null || c.longRange)) {
+                bonus += e.amount();
+            }
+        }
+        return bonus;
     }
 
     /** A maneuver: close to long range or back (p. 29). */
@@ -357,6 +398,11 @@ final class Prims {
         return Eval.integer(g, e, env);
     }
 
+    /** What a primitive's pool change is logged with: the card whose effect it is. */
+    private static String cause(Game g, int source) {
+        return source >= 0 ? g.name(source) : null;
+    }
+
     /** Runs one primitive. {@code env} binds you, self, this and the script's names. */
     static void exec(Game g, Ir.Invoke inv, Map<String, Object> env, int source) {
         List<Ir.Expr> a = inv.args();
@@ -368,29 +414,29 @@ final class Prims {
                 CardInstance c = g.card(cardArg(g, a.get(0), env));
                 c.counters -= Math.min(c.counters, intArg(g, a.get(1), env));
             }
-            case "burn_pool" -> g.burnPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env));
+            case "burn_pool" -> g.burnPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env), cause(g, source));
             case "gain_blood" -> g.gainBlood(cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
             case "add_blood" -> g.card(cardArg(g, a.get(0), env)).counters += intArg(g, a.get(1), env);
-            case "gain_pool" -> g.gainPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env));
+            case "gain_pool" -> g.gainPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env), cause(g, source));
             case "move_pool" -> {
                 int from = seatArg(g, a.get(0), env);
                 int amount = intArg(g, a.get(2), env);
-                g.gainPool(seatArg(g, a.get(1), env), amount);
-                g.burnPool(from, amount);
+                g.burnPool(from, amount, cause(g, source));
+                g.gainPool(seatArg(g, a.get(1), env), amount, cause(g, source));
             }
             case "blood_to_pool" -> {
                 int m = cardArg(g, a.get(0), env);
                 int to = a.get(2) == null ? g.controller(m) : seatArg(g, a.get(2), env);
                 int amount = Math.min(g.card(m).counters, intArg(g, a.get(1), env));
                 g.card(m).counters -= amount;
-                g.gainPool(to, amount);
+                g.gainPool(to, amount, cause(g, source));
             }
             case "pool_to_blood" -> {
                 int m = cardArg(g, a.get(0), env);
                 int from = a.get(2) == null ? g.controller(m) : seatArg(g, a.get(2), env);
                 int amount = intArg(g, a.get(1), env);
                 g.gainBlood(m, amount);
-                g.burnPool(from, amount);
+                g.burnPool(from, amount, cause(g, source));
             }
             case "burn" -> g.burn(cardArg(g, a.get(0), env));
             case "put_on" -> g.putOn(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
@@ -423,7 +469,31 @@ final class Prims {
             }
             // the equipment's own cost applies as normal (catalog: equip), with its paying_cost window: cost reductions
             // that don't refer to an action apply (The Shard on Concealed Weapon's weapon: G00130, G00131, ANK 20230824)
-            case "equip" -> g.push(new EquipTask(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env)));
+            // ignore_requirements: the requirements of equipment put on by an effect aren't checked anyway (G00131)
+            case "equip" -> g.push(new EquipTask(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env),
+                    a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env),
+                    a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)));
+            case "close_range_next_round" -> g.combat.closeNextRound = g.combat.round + 1;
+            case "spend_master_phase_action" -> {
+                g.extraMasterActions--;
+                g.masterActionsLeft--;
+            }
+            case "weapon_strike" -> {
+                // "use a melee weapon strike" at +X (Decapitate): the minion's first melee weapon's strike
+                int m = thisMinion(env);
+                int w = meleeWeapon(g, m);
+                Map<String, Object> e = new java.util.HashMap<>(g.card(w).bindings);
+                e.put("this", new Eval.CardRef(m));
+                e.put("you", new Eval.Meth(g.controller(m)));
+                e.put("self", new Eval.CardRef(w));
+                e.put("bearer", new Eval.CardRef(m));
+                e.put("combat", new Eval.CombatRef());
+                e.put("opponent", new Eval.CardRef(g.combat.opponent(m)));
+                e.put("$weapon", w);
+                e.put("$strike", true);
+                e.put("$bonus", a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0);
+                g.push(new EffectTask(meleeStrike(g, w).play().effect(), e, g.controller(m), w));
+            }
             case "move_blood_to_card" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
                 int amount = Math.min(from.counters, intArg(g, a.get(2), env));
@@ -456,7 +526,8 @@ final class Prims {
                 }
                 int side = c.side(cardArg(g, a.get(0), env));
                 if (side >= 0) {
-                    int amount = Math.max(0, intArg(g, a.get(1), env) - reduction(g, c, side, env));
+                    int bonus = Boolean.TRUE.equals(env.get("$strike")) ? strikeBonus(g, c, thisMinion(env), env) : 0;
+                    int amount = Math.max(0, intArg(g, a.get(1), env) + bonus - reduction(g, c, side, env));
                     // "strikes with weapons inflict no damage" this round (Bollix [tha])
                     if (env.get("$weapon") instanceof Integer w && w >= 0 && env.get("this") instanceof Eval.CardRef t
                             && Statics.has(g, "weapon_strikes_no_damage", t.iid())) {
@@ -476,7 +547,7 @@ final class Prims {
                 int m = thisMinion(env);
                 if (!c.longRange) {
                     int side = 1 - c.side(m);
-                    int bonus = a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0;
+                    int bonus = (a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0) + strikeBonus(g, c, m, env);
                     int amount = Math.max(0, g.strength(m) + bonus - reduction(g, c, side, env));
                     if (Statics.has(g, "aggravated_hand_strikes", m)) {
                         c.aggravated[side] += amount; // Claws of the Dead
@@ -513,6 +584,7 @@ final class Prims {
                         c.endAfterResolution = true;
                     } else {
                         c.ended = true;
+                        c.aborted |= inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env);
                     }
                 }
             }
@@ -755,6 +827,9 @@ final class Prims {
                     g.player(ci.zoneSeat).zone(ci.zone).remove(Integer.valueOf(c));
                     g.player(p).zone(ci.zone).add(c);
                 }
+                if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) && ci.controlReturnsTo < 0) {
+                    ci.controlReturnsTo = ci.zoneSeat; // temporary: back to the previous controller (G00001)
+                }
                 ci.zoneSeat = p;
                 g.log(g.seatName(p) + " takes control of " + g.name(c));
             }
@@ -783,7 +858,7 @@ final class Prims {
                 if (a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env)) {
                     int pool = CardPlays.poolCost(program);
                     if (pool > 0) {
-                        g.burnPool(you, pool);
+                        g.payPool(you, pool, g.name(c));
                     }
                 }
                 g.enterReady(c, you);

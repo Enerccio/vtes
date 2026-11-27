@@ -9,11 +9,26 @@ final class EquipTask extends Task {
 
     private final int minion;
     private final int equipment;
+    /** "pay half the cost rounded down of the equipment" (Alastor). */
+    private final boolean half;
+    /**
+     * Put on the minion, requirements ignored (Alastor, group G00110), rather than equipped: the equipment's own "when
+     * equipped" effect doesn't apply (the Helicopter is not locked, LSJ 20090415), where an effect that equips does
+     * apply it (Magic of the Smith: LSJ 20100119).
+     */
+    private final boolean put;
     private boolean windowed;
+    private boolean equipped;
 
     EquipTask(int minion, int equipment) {
+        this(minion, equipment, false, false);
+    }
+
+    EquipTask(int minion, int equipment, boolean half, boolean put) {
         this.minion = minion;
         this.equipment = equipment;
+        this.half = half;
+        this.put = put;
     }
 
     @Override
@@ -21,6 +36,13 @@ final class EquipTask extends Task {
         var program = g.program(equipment);
         int blood = CardPlays.bloodCost(program);
         int pool = CardPlays.poolCost(program);
+        if (half) {
+            blood /= 2;
+            pool /= 2;
+        }
+        if (equipped) {
+            return DONE; // its effect has run
+        }
         if (!windowed) {
             windowed = true;
             g.reducedPool = 0;
@@ -35,8 +57,16 @@ final class EquipTask extends Task {
         g.reducedPool = 0;
         g.reducedBlood = 0;
         g.putOn(equipment, minion);
+        int seat = g.controller(minion);
         if (paid > 0) {
-            g.burnPool(g.controller(minion), paid);
+            g.payPool(seat, paid, g.name(equipment));
+        }
+        var mode = program.modes().isEmpty() ? null : program.modes().getFirst();
+        if (!put && mode != null && mode.play() != null && !CardPlays.empty(mode.play().effect())) {
+            equipped = true;
+            g.push(new EffectTask(mode.play().effect(), CardPlays.env(g, seat, new CardPlays.Play(equipment, 0, minion)),
+                    seat, equipment));
+            return AGAIN;
         }
         return DONE;
     }

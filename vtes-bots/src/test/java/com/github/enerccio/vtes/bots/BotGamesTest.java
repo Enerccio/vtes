@@ -124,10 +124,11 @@ class BotGamesTest {
     void theNewDecksPlay() throws IOException {
         List<String> files = List.of("Agaitas Takes a Learjet to the Slaughterhouse.txt", "Only Barons.txt",
                 "Nephando events V5.txt", "Arika Turbo.txt", "25th Anniversary (Stanislava).txt",
-                "Gangrel Anarch Toolbox.txt", "v5-toreador.txt", "v5-tremere.txt");
+                "Gangrel Anarch Toolbox.txt", "Magebabes.txt", "Polish Caine Murderhobos.txt", "v5-toreador.txt",
+                "v5-tremere.txt");
         StringBuilder report = new StringBuilder();
-        for (long seed = 1; seed <= 18; seed++) {
-            String a = files.get((int) (seed % 6));
+        for (long seed = 1; seed <= 20; seed++) {
+            String a = files.get((int) (seed % 8));
             String b = files.get((int) ((seed + 1) % files.size()));
             List<Deck> decks = new ArrayList<>();
             for (String f : List.of(a, b)) {

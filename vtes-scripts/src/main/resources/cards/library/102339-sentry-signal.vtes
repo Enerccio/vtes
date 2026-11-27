@@ -1,0 +1,26 @@
+card 102339 "Sentry Signal" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [ani], [tha]
+    path: "Caine"
+    text: """[ani] or [tha] Only usable by a locked vampire. This vampire unlocks and attempts to block.
+[ANI] or [THA] Reduce a bleed against you by 3."""
+  }
+  mode [ani] {
+    requires this.locked
+    effect { together { unlock(this); attempt_block(this) } }
+  }
+  mode [tha] {
+    requires this.locked
+    effect { together { unlock(this); attempt_block(this) } }
+  }
+  mode [ANI] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(action.acting, -3) }
+  }
+  mode [THA] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(action.acting, -3) }
+  }
+}

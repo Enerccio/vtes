@@ -1,0 +1,24 @@
+card 102310 "Augury of Doom" {
+  traits {
+    type: [ACTION]
+    path: "Caine"
+    text: """+1 stealth action.
+Put this card in play. During your prey's unlock phase, for each vampire in torpor they control, they burn 1 pool. If your prey controls no vampires in torpor or after they are ousted, burn this card. A Methuselah can have only one Augury of Doom."""
+  }
+  requires you.copies_controlled(self) == 0
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    link(self, you.prey)
+  }
+  // "If your prey controls no vampires in torpor or after they are ousted, burn this card": checked as it enters play,
+  // as a vampire leaves torpor and in every unlock phase (an ousted prey controls none)
+  on enters_play if self.linked.torpor_vampires == 0 { burn(self) }
+  on leaves_torpor if self.linked.torpor_vampires == 0 { burn(self) }
+  on unlock_phase(any: true) {
+    if self.linked.torpor_vampires == 0 { burn(self) }
+    if turn_player == self.linked and self.linked.torpor_vampires > 0 {
+      burn_pool(turn_player, turn_player.torpor_vampires)
+    }
+  }
+}

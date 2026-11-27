@@ -1,0 +1,19 @@
+card 100511 "Decapitate" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [pot]
+    text: """[pot] Strike: hand strike or use a melee weapon strike. This strike is at +2 damage.
+[POT] Only usable when the opposing vampire is going into torpor; not usable by a vampire being burned or going into torpor. Burn the opposing vampire instead of sending that vampire to torpor."""
+  }
+  mode [pot] {
+    // "hand strike or use a melee weapon strike": either at +2 damage
+    strike { effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } } }
+  }
+  mode [POT] {
+    requires not this.going_to_torpor and not this.being_burned
+    // "burn the opposing vampire instead of sending that vampire to torpor": burned, it no longer goes
+    when torpor_replacement if vampire == opponent
+    effect { burn(opponent) }
+  }
+}

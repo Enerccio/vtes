@@ -1,0 +1,70 @@
+Deck Name: Polish Caine Murderhobos
+Author: Enerccio
+Description: [2025-12-04] 
+[2025-11-03] 
+
+
+Crypt (12 cards, min=26 max=32 avg=7.33)
+========================================
+3x Calebos                                  8 ANI OBF POT cel   bishop   Nosferatu antitribu:2
+3x Mateusz Gryzbowsky                       8 ANI OBF POT                Nosferatu antitribu:3
+3x Beast, The Leatherface of Detroit        7 OBF POT ani cel            Nosferatu antitribu:2
+1x Teresita, The Godmother                  7 ANI OBF POT for            Nosferatu antitribu:3
+1x Christanius Lionel, The Mad Chronicler   6 ANI OBF pot                Nosferatu antitribu:2
+1x Ox, Viceroy of the Hollows               6 ANI OBF POT                Nosferatu antitribu:2
+
+Library (90 cards)
+==================
+Master (14; 4 trifle)
+----------------------
+1x Archon Investigation
+1x Depravity
+2x Fame
+1x Guardian Angel
+1x Information Network
+1x Nosferatu Kingdom
+1x Shanty Town Hunting Ground
+2x Tension in the Ranks
+4x Vessel
+
+Action (12)
+------------
+2x Abbot
+5x Abuse of Power
+1x Augury of Doom
+4x Pillars Fall
+
+Ally (1)
+---------
+1x Carlton Van Wyk
+
+Retainer (1)
+-------------
+1x Twisted Bloodhound
+
+Action Modifier/Combat (8)
+---------------------------
+4x Shadow Boxing
+4x Swallowed by the Night
+
+Reaction (24)
+--------------
+4x Cats' Guidance
+2x Delaying Tactics
+4x Ensnare a Beast
+6x Sense the Savage Way
+8x Sentry Signal
+
+Combat (29)
+------------
+1x Canine Horde
+5x Dance with the Devil
+1x Decapitate
+2x Disarm
+8x Immortal Grapple
+6x Soulgrinder
+6x Taste of Vitae
+
+Event (1)
+----------
+1x Dragonbound

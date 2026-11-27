@@ -1,0 +1,12 @@
+card 200272 "Christanius Lionel, The Mad Chronicler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 6
+    disciplines: [ANI] [OBF] [pot]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: While Christanius is ready, your hand size is increased by 1."""
+  }
+  static if self.ready { hand_size(you, +1) }
+}

@@ -1,0 +1,24 @@
+card 200179 "Beast, The Leatherface of Detroit" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 7
+    disciplines: [ani] [cel] [OBF] [POT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Beast cannot play action cards. He cannot have or use equipment or retainers. Beast may enter combat with any ready minion controlled by another Methuselah as a (D) action. +1 strength."""
+  }
+  static {
+    strength(self, +1)
+    cannot_play_action_cards(self)
+    cannot_use_equipment(self)
+    cannot_have_equipment(self)
+    cannot_employ(self)
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

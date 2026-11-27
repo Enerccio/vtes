@@ -55,6 +55,7 @@ final class TurnTask extends Task {
 
     /** The next turn goes to the next Methuselah still in the game, to the left (ENGINE-CONV-006: by seating). */
     private Step endTurn(Game g) {
+        g.endTemporaryControl(); // "until the end of your turn" (Puppet Master)
         int nextSeat = g.prey(g.turnPlayer);
         if (nextSeat < 0 || (g.turnLimit > 0 && g.turnNumber >= g.turnLimit)) {
             return DONE;

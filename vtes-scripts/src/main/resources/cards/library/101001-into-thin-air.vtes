@@ -1,0 +1,36 @@
+card 101001 "Into Thin Air" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf]
+    text: """Do not replace until your unlock phase.
+[obf] +1 stealth. Once this action, this vampire may burn 1 blood to give an ally or younger vampire -1 intercept. Into Thin Air and Lost in Crowds cannot both be played on the same action.
+[OBF] As above, but for +2 stealth."""
+  }
+  replace until unlock_phase(you)
+  mode [obf] {
+    effect {
+      stealth(+1)
+      lasting action {
+        grant "-1 intercept" {
+          limit 1 per action
+          cost { burn_blood(this, 1) }
+          target m: minion where m.is_ally or m.younger_than(this)
+          effect { intercept(m, -1) }
+        }
+      }
+    }
+  }
+  mode [OBF] {
+    effect {
+      stealth(+2)
+      lasting action {
+        grant "-1 intercept" {
+          limit 1 per action
+          cost { burn_blood(this, 1) }
+          target m: minion where m.is_ally or m.younger_than(this)
+          effect { intercept(m, -1) }
+        }
+      }
+    }
+  }
+}

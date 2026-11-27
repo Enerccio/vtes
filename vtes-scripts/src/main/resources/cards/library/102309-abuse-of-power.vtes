@@ -1,0 +1,15 @@
+card 102309 "Abuse of Power" {
+  traits {
+    type: [ACTION]
+    path: "Caine"
+    text: """+1 stealth action.
+(D) Enter combat with a minion. At the end of that combat, if only one combatant is ready, the controller of the opposing minion burns 1 pool."""
+  }
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  target t: minion where t.ready and t.controller == m
+  effect {
+    enter_combat(this, t)
+    // "the opposing minion": the one the acting minion entered combat with, whichever of them is the ready one
+    on combat_ends if this.ready != t.ready { burn_pool(t.controller, 1) }
+  }
+}

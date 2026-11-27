@@ -1,0 +1,22 @@
+card 101958 "Tension in the Ranks" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play. After a ready minion is burned or sent to torpor, their controller burns 1 pool. Methuselahs can use a master phase action and discard two master cards to burn this card."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on minion_burned if was_ready { burn_pool(former_controller, 1) }
+  on goes_to_torpor { burn_pool(vampire.controller, 1) }
+  ability "burn" {
+    when master_phase(any: true)
+    by turn_player
+    limit 1 per turn
+    cost {
+      spend_master_phase_action(turn_player)
+      choose a: card in hand(turn_player) where a.card_type == Master { discard(a) }
+      choose b: card in hand(turn_player) where b.card_type == Master { discard(b) }
+    }
+    effect { burn(self) }
+  }
+}

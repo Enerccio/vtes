@@ -1,0 +1,18 @@
+card 100842 "Golconda: Inner Peace" {
+  traits {
+    type: [MASTER]
+    text: """Remove a vampire with capacity 8 or more from the game. Their controller gains pool equal to the vampire's capacity. Their controller can burn 2 pool to cancel this card as it is played."""
+  }
+  target v: vampire where v.capacity >= 8
+  // "Their controller can burn 2 pool to cancel this card as it is played": the choice is theirs, before the effect;
+  // cancelled, the card still counts as played (Rulebook p. 16)
+  effect {
+    either by v.controller { burn_pool(v.controller, 2) }
+    or {
+      together {
+        gain_pool(v.controller, v.capacity)
+        remove_from_game(v)
+      }
+    }
+  }
+}

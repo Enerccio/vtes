@@ -368,7 +368,46 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Sargon Fragment, LSJ 20010627).
   - Left to do, each waiting for a card that can bring it about: merging advanced vampires (no deck holds both
     versions), temporary control (no card steals a minion), the prisci sub-referendum (no priscus).
-- Not yet: the "before votes and ballots are cast" sub-step (no card needs it), the prisci sub-referendum (ballots),
+- **For the Milestone 6 decks** ("Magebabes" and "Polish Caine Murderhobos"; `MagebabesRulingsTest`,
+  `CaineRulingsTest`, `RunnableCardsTest.milestoneSixDecksRunCompletely`):
+  - **The end of a round comes after the presses** (`CombatTask`: additional strikes, presses, then `round_ends`):
+    Disarm and Taste of Vitae are played there, the strike cards go to the ash heap after it, then the next round or
+    the end of combat. A round that ends early (combat ended by a strike, a card, an opponent burned) still has its
+    end, so those cards can be played (RTR 20030519, RTR 20001020, LSJ 20031201-2); an aborted combat has none.
+  - **An after-combat window** in a blocked action (`when after_combat`, `ActionTask.AFTER_COMBAT_WINDOW`), under
+    sequencing from the acting Methuselah, before the action is continued or ends: Cats' Guidance [ani] by the locked
+    blocker (not from torpor: Rulebook p. 34), Shadow Boxing [OBF][POT] continuing the action as if unblocked when the
+    blocker is no longer ready. `action.blocker` stays bound after the block.
+  - **The "before votes and ballots are cast" sub-step** (`when before_votes_cast`, Rulebook p. 27): a round of
+    sequencing between choosing the terms and polling (Closed Session). Votes below 0 are cast as 0 (Camarilla
+    Conclave, G00146).
+  - **Temporary control** (Puppet Master [DOM], group G00001): `take_control(..., until_end_of_turn: true)` keeps the
+    previous controller in `CardInstance.controlReturnsTo`; at the end of the turn the minion goes back to that seat,
+    in the same region (torpor too, LSJ 20010119), or is removed from the game when that Methuselah or the one who took
+    it has been ousted (ANK 20181110). A card tagged `still_controlled` stays its player's while on another's minion
+    (Puppet Master's card, like a master card, p. 9). Taking control during an action or combat is not offered yet
+    (G00108: todo).
+  - **`minion_burned`**, raised for a minion burned from the ready region or torpor (`was_ready`, `former_controller`):
+    Tension in the Ranks. Several at once are one batch, in the engine's order (LSJ 20090208-2 lets the acting
+    Methuselah order them; not built).
+  - **Abilities in combat** (`Abilities.Window.COMBAT`, `when` a combat step) are offered with the combat cards, and
+    combat cards' `limit`s are checked (Immortal Grapple's once per round counts a cancelled one, ANK 20200525-2). A
+    `limit ... per name` counts by card name across the card's modes.
+  - **Equipping runs the equipment's effect, putting doesn't** (`equip(..., ignore_requirements: true)` for Alastor's
+    "put"): Helicopter comes in locked when equipped, even through Magic of the Smith, and unlocked when put on
+    (LSJ 20100119, LSJ 20090415). Alastor's half cost is paid by the vampire chosen (LSJ 20040518).
+  - **Sabbat Paths** (VEKN rulebook 1.1, "Vampire Sects"; the V5 rulebook has none): the four paths of the CSV, a path
+    printed on the crypt card or taken in the influence phase, where each Sabbat vampire following none may burn 1 blood
+    to follow one (the user's rule, from the online rulebook). Only a Sabbat vampire follows its path
+    (`Game.follows`); a card requiring a path needs such a vampire. A path taken stays while the vampire is in play or
+    waits out of it (ENGINE-CONV-007). The rule bot takes a path only for the cards in hand that need one.
+  - **Pool changes are logged with their cause** (`Game.gainPool`, `burnPool`, `payPool`: "gains 1 pool (the Edge),
+    now 8", "burns 1 pool (Anarch Revolt), 0 left", "pays 2 pool for Ashur Tablets"), oust rewards included, so the
+    replay and play views show why a pool moved.
+  - Found in a person's game: Nephandus's "burn a vampire in torpor" is (D), directed at the victim's controller, who
+    may block it (p. 24); the script had it undirected. A Gangrel ousted there by Anarch Revolt was the card working
+    as written.
+- Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -667,7 +706,8 @@ ally**. The engine:
   scenario), `todo` (`why`: what it waits for, usually a kernel piece). `RulingCoverageTest` checks it, in place of the
   JSON Schema first planned, and fails on any ruling of the Milestone 1 cards or the Milestone 2 to 5 decks with no
   annotation. Scenarios written for rulings no other scenario covers are in `RulingsTest` (Milestone 1) and
-  `DeckRulingsTest` (Milestones 2 and 3), `GangrelDecksTest` (Milestone 5).
+  `DeckRulingsTest` (Milestones 2 and 3), `GangrelDecksTest` (Milestone 5), `MagebabesRulingsTest` and
+  `CaineRulingsTest` (Milestone 6).
 - Judge answers from the escape hatch use the same pattern: situation key → answer + scenario.
 
 ## Bots (Design)
@@ -903,11 +943,15 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
   |---|---|---|---|
   | v5-toreador | 14.1% | 23.7% | never Toreador Grand Ball (it locks a Toreador for good) |
   | 25th Anniversary (Stanislava) | 23.8% | 27.9% | political actions at 80; never Khobar Towers |
-  | Nephando events V5 | 31.4% | 35.6% | two minions |
+  | Nephando events V5 | 31.4% | 35.6% (39.0% with the ally engine below) | two minions |
   | Gangrel Anarch Toolbox | 47.0% | 52.7% | four minions; Smiling Jack and Constant Revolution first |
   | Only Barons | 33.5% / 31.0% | 35.2% / 35.4% | never Antediluvian Awakening (it costs its player pool too) |
   | v5-tremere | 17.8% / 16.4% | 18.5% / 17.8% | four minions |
 
+  The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
+  Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
+  transfers (`put_ally_in_play` in the ability's script), the plan went from 36.8% to 39.0% (37.9% to 39.7% on other
+  seeds, 1000 games each).
   What didn't help is in each plan's notes (Smiling Jack and Liquidation help the bot that plays them; Toreador's
   four minions helped only before the Grand Ball fix). The baselines are on the kernel of this date: the contests and
   the other fixes of "Found by the Milestone 5 rulings" moved them (Stanislava 15% to 24%), so earlier figures don't
@@ -1843,7 +1887,13 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   tested and 4 to do, which no scripted card can bring about). Camarilla
   Vitae Slave requires a Lasombra (the CSV and KRCG agree), so the precon's Gangrel can't employ it. Rule bots play both decks to an oust
   (`BotGamesTest.theNewDecksPlay`).
-- **Still uncovered after these:** combat abort (Rötschreck), temporary control, the master cancel chain (Sudden Reversal / Wash), Madness Network.
+- **Milestone 6: "Magebabes" and "Polish Caine Murderhobos"** (2026-11-27): 48 new cards, scripted and all run by the
+  kernel (`RunnableCardsTest.milestoneSixDecksRunCompletely`), with the pieces under Engine kernel ("For the
+  Milestone 6 decks"). Adds temporary control (Puppet Master), the end of a round, the after-combat window, the
+  "before votes" sub-step, Sabbat Paths, allies as an engine (Antonio d'Erlette's mages). Their rulings are annotated
+  (`RulingCoverageTest`: 361 rulings, 245 tested, 107 not testable with the cards scripted, 9 to do: the Puppet Master
+  steals during an action or combat, and the earlier ones no scripted card can bring about).
+- **Still uncovered after these:** combat abort (Rötschreck), temporary control during an action or combat, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
