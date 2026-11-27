@@ -125,10 +125,13 @@ public final class SearchBot implements Agent {
 
     /** Plays the sample on with rule bots to the end of turn {@code lastTurn}, and scores it for {@code seat}. */
     private double rollout(Game g, long s, int lastTurn, int seat) {
-        g.turnLimit(lastTurn);
+        // the game's own time limit (a tournament round's) may come first: then the rollout ends with the game
+        int limit = g.turnLimit();
+        boolean timeUp = limit > 0 && limit <= lastTurn;
+        g.turnLimit(timeUp ? limit : lastTurn);
         Agent[] bots = bots(g, s);
         g.play(x -> bots[x], 20_000);
-        return config.evaluation().of(g, seat, config.prey());
+        return config.evaluation().of(g, seat, config.prey(), timeUp && !g.over());
     }
 
     /**

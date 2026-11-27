@@ -12,6 +12,7 @@ import org.apache.commons.math3.random.MersenneTwister;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -22,37 +23,46 @@ import java.util.List;
  * mvn test -pl vtes-bots -am -Dtest=TuneTest -Dsurefire.failIfNoSpecifiedTests=false \
  *     -Dtune=turn -Dtune.games=150 -Dtune.players=5 -Dtune.evals=150
  * </pre>
- * {@code tune} is the bot whose evaluation is tuned: {@code look} (the lookahead, 2 samples) or {@code turn} (the turn
- * search, 1 sample), at {@code tune.players} seats (5 by default: the table that matters most). Each candidate weight vector plays {@code tune.games} games against the same bot with
- * {@link Evaluation#DEFAULT}, always on the same seeds (so the score of a vector is a fixed number, and vectors are
- * compared on equal luck); its fitness is the tournament score. The search runs in a space where 0 is the start
- * ({@code tune.from}: {@code fitted} or {@code first}) and 1 moves a weight by its own size, so every weight moves at
- * the same relative scale. It prints each improvement and the best vector, which must then be checked on other seeds.
+ * {@code tune} is the bot whose evaluation is tuned: {@code look} (the lookahead, 2 samples), {@code turn} (the turn
+ * search, 1 sample), or any search bot name of {@link TournamentTest} ({@code turn1@minion.action}; its {@code +}
+ * weights ignored), at {@code tune.players} seats (5 by default: the table that matters most). Each candidate weight
+ * vector plays {@code tune.games} games against {@code tune.against} (the same bot with {@link Evaluation#DEFAULT} by
+ * default; {@code rules} for the rule bot), always on the same seeds (so the score of a vector is a fixed number, and
+ * vectors are compared on equal luck); its fitness is the tournament score. The search runs in a space where 0 is the
+ * start ({@code tune.from}: {@code fitted}, {@code first}, with {@code +feature=weight} changes, as
+ * {@link TournamentTest#evaluation}) and 1 moves a weight by its own size, so every weight moves at the same relative
+ * scale. It prints each improvement and the best vector, which must then be checked on other seeds.
  */
 class TuneTest {
 
     @Test
-    @EnabledIfSystemProperty(named = "tune", matches = "look|turn")
+    @EnabledIfSystemProperty(named = "tune", matches = "(look|turn|full).*")
     void tune() {
         String bot = System.getProperty("tune");
         int games = Integer.getInteger("tune.games", 200);
         int players = Integer.getInteger("tune.players", 5);
         int evals = Integer.getInteger("tune.evals", 150);
-        Evaluation start = "first".equals(System.getProperty("tune.from")) ? Evaluation.FIRST : Evaluation.FITTED;
+        Evaluation start = TournamentTest.evaluation(System.getProperty("tune.from", "fitted"));
         List<Deck> decks = TournamentTest.decks(TournamentTest.DECKS);
         double[] base = start.weights();
+        // a weight at 0 moves by a fiftieth of the largest one: on the evaluation's own scale
+        double largest = Arrays.stream(base).map(Math::abs).max().orElse(1);
         double[] scale = new double[base.length];
         for (int i = 0; i < base.length; i++) {
-            scale[i] = Math.max(Math.abs(base[i]), 0.05);
+            scale[i] = Math.max(Math.abs(base[i]), largest / 50);
         }
-        Tournament.Entry baseline = entry(bot, Evaluation.DEFAULT);
+        String against = System.getProperty("tune.against");
+        Tournament.Entry baseline = against != null ? TournamentTest.bot(against) : entry(bot, Evaluation.DEFAULT);
         double[] best = {Double.NEGATIVE_INFINITY};
+        List<Scored<Evaluation>> seen = new ArrayList<>();
         ObjectiveFunction f = new ObjectiveFunction(x -> {
             Evaluation e = Evaluation.of(weights(base, scale, x));
             Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks, entry(bot, e), baseline, players, games,
                     101, turns(players), scoring());
             double score = r.winRate();
+            System.out.printf(java.util.Locale.ROOT, "  candidate %.1f%% in %d s%n", 100 * score, r.millis() / 1000);
             synchronized (best) {
+                seen.add(new Scored<>(score, e));
                 if (score > best[0]) {
                     best[0] = score;
                     System.out.printf(java.util.Locale.ROOT, "%.1f%% %s%n", 100 * score, e);
@@ -62,6 +72,7 @@ class TuneTest {
         });
         PointValuePair p = cmaes(base.length, evals, f);
         System.out.printf(java.util.Locale.ROOT, "best %.1f%% %s%n", 100 * p.getValue(), Evaluation.of(weights(base, scale, p.getPoint())));
+        recheck(seen, start, e -> entry(bot, e), baseline, decks, players);
     }
 
     /**
@@ -89,12 +100,14 @@ class TuneTest {
         }
         Tournament.Entry baseline = new Tournament.Entry("RuleBot", RuleBot::new);
         double[] best = {Double.NEGATIVE_INFINITY};
+        List<Scored<RuleBot.Params>> seen = new ArrayList<>();
         ObjectiveFunction f = new ObjectiveFunction(x -> {
             RuleBot.Params params = params(base, scale, x);
             Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks,
                     new Tournament.Entry("tuned", s -> new RuleBot(s, params)), baseline, players, games, 101,
                     turns(players), scoring());
             double score = r.winRate();
+            seen.add(new Scored<>(score, params));
             if (score > best[0]) {
                 best[0] = score;
                 System.out.printf(java.util.Locale.ROOT, "%.1f%% %s%n", 100 * score, params);
@@ -103,6 +116,34 @@ class TuneTest {
         });
         PointValuePair p = cmaes(base.length, evals, f);
         System.out.printf(java.util.Locale.ROOT, "best %.1f%% %s%n", 100 * p.getValue(), params(base, scale, p.getPoint()));
+        recheck(seen, RuleBot.Params.DEFAULT, q -> new Tournament.Entry("tuned", s -> new RuleBot(s, q)), baseline,
+                decks, players);
+    }
+
+    /** A candidate and its score on the tuning seeds. */
+    record Scored<T>(double score, T candidate) {
+    }
+
+    /**
+     * The best of many noisy scores is lucky (a tune of the rule bot at 12 rounds scored 20.4% on its seeds and 15.8%
+     * on others, below the start's 17.6%), so the {@code tune.recheck} (5) best candidates and the start are played
+     * again on seeds the tune never used, {@code tune.recheck.games} (1000) games each; those scores decide.
+     */
+    static <T> void recheck(List<Scored<T>> seen, T start, java.util.function.Function<T, Tournament.Entry> entry,
+                            Tournament.Entry baseline, List<Deck> decks, int players) {
+        int k = Integer.getInteger("tune.recheck", 5);
+        int games = Integer.getInteger("tune.recheck.games", 1000);
+        List<Scored<T>> top = seen.stream()
+                .sorted(java.util.Comparator.comparingDouble((Scored<T> x) -> x.score()).reversed()).limit(k).toList();
+        List<Scored<T>> all = new ArrayList<>(top);
+        all.add(new Scored<>(Double.NaN, start));
+        for (Scored<T> c : all) {
+            Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks, entry.apply(c.candidate()), baseline,
+                    players, games, 202, turns(players), scoring());
+            double[] ci = r.interval();
+            System.out.printf(java.util.Locale.ROOT, "recheck %.1f%% (95%% %.1f-%.1f, equal %.1f; tuning seeds %.1f%%) %s%n",
+                    100 * r.winRate(), 100 * ci[0], 100 * ci[1], 100 * r.expected(), 100 * c.score(), c.candidate());
+        }
     }
 
     static RuleBot.Params params(double[] base, double[] scale, double[] x) {
@@ -159,7 +200,8 @@ class TuneTest {
 
     static Tournament.Entry entry(String bot, Evaluation e) {
         SearchBot.Config c = bot.equals("look") ? SearchBot.Config.lookahead(2, SearchBot.ACTION).with(e)
-                : SearchBot.Config.turnOnly(1).with(e);
+                : bot.equals("turn") ? SearchBot.Config.turnOnly(1).with(e)
+                : TournamentTest.search(bot).config().with(e);
         return new Tournament.Entry(bot + " " + e, s -> new SearchBot(s, c));
     }
 }

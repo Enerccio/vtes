@@ -61,40 +61,63 @@ class TournamentTest {
         return out;
     }
 
+    /** An evaluation: {@code fitted} or {@code first} (else the default), then {@code +feature=weight} changes. */
+    static Evaluation evaluation(String spec) {
+        Evaluation eval = Evaluation.DEFAULT;
+        for (String w : spec.split("\\+")) {
+            if (w.isEmpty()) {
+                continue;
+            }
+            if (w.equals("fitted") || w.equals("first")) { // a named evaluation to start from
+                eval = w.equals("fitted") ? Evaluation.FITTED : Evaluation.FIRST;
+                continue;
+            }
+            eval = eval.with(Evaluation.Feature.valueOf(w.split("=")[0].toUpperCase(java.util.Locale.ROOT)),
+                    Double.parseDouble(w.split("=")[1]));
+        }
+        return eval;
+    }
+
+    /** A search bot's name (look, full, turn; see the class comment) and its configuration. */
+    record Search(String label, SearchBot.Config config) {
+    }
+
+    static boolean isSearch(String name) {
+        return name.startsWith("look") || name.startsWith("full") || name.startsWith("turn");
+    }
+
+    static Search search(String name) {
+        // look[N][@kind,kind]: the lookahead alone; full[N][@kinds]: the turn search and the lookahead;
+        // turn[N][@kinds]: the turn search, of those kinds only
+        // +feature=weight (repeatable): the evaluation's weights changed from the default
+        Evaluation e = Evaluation.DEFAULT;
+        int plus = name.indexOf('+');
+        if (plus >= 0) {
+            e = evaluation(name.substring(plus + 1));
+            name = name.substring(0, plus);
+        }
+        double prey = 0;
+        int p = name.indexOf("~");
+        if (p >= 0) { // ~0.6: the prey's weight in the score
+            prey = Double.parseDouble(name.substring(p + 1));
+            name = name.substring(0, p);
+        }
+        String[] parts = name.split("@", 2);
+        String head = parts[0];
+        int k = head.length() > 4 ? Integer.parseInt(head.substring(4)) : 2;
+        java.util.Set<String> kinds = parts.length > 1 ? java.util.Set.of(parts[1].split(",")) : SearchBot.ACTION;
+        SearchBot.Config c = head.startsWith("look") ? SearchBot.Config.lookahead(k, kinds)
+                : head.startsWith("turn") ? (parts.length > 1
+                ? new SearchBot.Config(k, kinds, java.util.Set.of(), 0) : SearchBot.Config.turnOnly(k))
+                : new SearchBot.Config(k, SearchBot.TURN, kinds, 0);
+        return new Search(name + (prey > 0 ? "~" + prey : "") + (e.equals(Evaluation.DEFAULT) ? "" : " " + e),
+                c.withPrey(prey).with(e));
+    }
+
     static Tournament.Entry bot(String name) {
-        if (name.startsWith("look") || name.startsWith("full") || name.startsWith("turn")) {
-            // look[N][@kind,kind]: the lookahead alone; full[N][@kinds]: the turn search and the lookahead
-            // +feature=weight (repeatable): the evaluation's weights changed from the default
-            Evaluation eval = Evaluation.DEFAULT;
-            int plus = name.indexOf('+');
-            if (plus >= 0) {
-                for (String w : name.substring(plus + 1).split("\\+")) {
-                    if (w.equals("fitted") || w.equals("first")) { // a named evaluation to start from
-                        eval = w.equals("fitted") ? Evaluation.FITTED : Evaluation.FIRST;
-                        continue;
-                    }
-                    eval = eval.with(Evaluation.Feature.valueOf(w.split("=")[0].toUpperCase(java.util.Locale.ROOT)),
-                            Double.parseDouble(w.split("=")[1]));
-                }
-                name = name.substring(0, plus);
-            }
-            Evaluation e = eval;
-            double prey = 0;
-            int p = name.indexOf("~");
-            if (p >= 0) { // ~0.6: the prey's weight in the score
-                prey = Double.parseDouble(name.substring(p + 1));
-                name = name.substring(0, p);
-            }
-            String[] parts = name.split("@", 2);
-            String head = parts[0];
-            int k = head.length() > 4 ? Integer.parseInt(head.substring(4)) : 2;
-            java.util.Set<String> kinds = parts.length > 1 ? java.util.Set.of(parts[1].split(",")) : SearchBot.ACTION;
-            SearchBot.Config c = head.startsWith("look") ? SearchBot.Config.lookahead(k, kinds)
-                    : head.startsWith("turn") ? SearchBot.Config.turnOnly(k)
-                    : new SearchBot.Config(k, SearchBot.TURN, kinds, 0);
-            SearchBot.Config cp = c.withPrey(prey).with(e);
-            return new Tournament.Entry(name + (prey > 0 ? "~" + prey : "") + (e.equals(Evaluation.DEFAULT) ? "" : " " + e),
-                    s -> new SearchBot(s, cp));
+        if (isSearch(name)) {
+            Search s = search(name);
+            return new Tournament.Entry(s.label(), seed -> new SearchBot(seed, s.config()));
         }
         if (name.startsWith("rules@") || name.startsWith("rules.v1") || name.startsWith("rules.hand")) {
             String[] parts = name.split("@");

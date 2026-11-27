@@ -513,6 +513,11 @@ public final class Game {
         this.turnLimit = lastTurn;
     }
 
+    /** The last turn of the game, 0 for none: a tournament round's time limit, or a search's horizon. */
+    public int turnLimit() {
+        return turnLimit;
+    }
+
     void push(Task t) {
         stack.push(t);
     }

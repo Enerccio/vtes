@@ -705,6 +705,25 @@ It is cheap: 1000 two-seat games take about 10 s. Measured against the rule bot 
   numbers keep their edge under it (10 rounds: 18.9% against an equal 16.0%). A two-hour game reaches about 12 rounds at
   the user's table, so measurements and tuning now default to a limit of 12 rounds scored as a tournament round
   (`tournament.rounds=0` / `tune.rounds=0` for the untimed rulebook game to 30 rounds).
+- **A tune's best is lucky.** CMA-ES keeps the best of many noisy scores: re-tuning the rule bot for 12 rounds scored
+  20.4% on its 500 seeds and 15.8% on 1000 others, below the default's 17.6%, so it was not adopted. The tuner now
+  plays the five best candidates and the start again on seeds it never used (`tune.recheck`, 1000 games each), and
+  those scores decide.
+- **Why the turn search loses at 5 seats** (12 rounds, 300 games against the rule bot, 2026-11-27): the lookahead
+  scores 20.7% (equal 17.5%), the turn search 14.3% (16.7%). Searched one kind at a time, master cards (19.0%) and
+  blocks (18.7%) are fine and minion actions lose (16.7%, equal 17.6%). Against what the rule bot would pick in the
+  same places, the search hunts seven times as often, ends its minion phase early (the rule bot never does) and plays
+  fewer action cards: a pool taken from the prey is worth 1/4 in a score against the mean of four others, a blood on
+  its own vampire 1/2. Weighting the prey more changed nothing; `PREY_LOW` at 20 lifts it to 17% (even). At the end of
+  a rollout that reaches the time limit, the score counts the tournament's 1/2 victory point and the game win
+  (`Evaluation.of(..., timeUp)`, `Feature.GAME_WIN`); rollouts rarely get there, so it changed nothing measurable.
+- **Tuning the minion-action search doesn't save it.** CMA-ES over its 16 weights against the rule bot (80 candidates of
+  400 games, from the hand-set weights with `PREY_LOW` at 20) found weights that put victory points near 50 pool and
+  `PREY_LOW` near 50, but on unseen seeds every one of the five best was even with the rule bot (16.6–17.7%, equal
+  17.2%; the start 16.5%; 1000 games each). So the turn search of minion actions is left off.
+- **The lookahead is the bot to use at 5 seats**: 23.1% against the rule bot (1000 games, 12 rounds, equal 17.4%; 53 s).
+  Adding the turn search of master cards and blocks to it gave 22.9% at three times the cost, and with 2 samples
+  21.6%. The app's "Lookahead bot" is it.
 
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.

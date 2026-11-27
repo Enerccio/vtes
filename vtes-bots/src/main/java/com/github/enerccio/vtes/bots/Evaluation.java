@@ -55,11 +55,16 @@ public record Evaluation(double[] weights) {
          */
         THREAT,
         /** How close the prey is to being ousted: (10 - its pool) / 10, 0 when it has 10 or more. */
-        PREY_LOW
+        PREY_LOW,
+        /**
+         * A game win, read only at the end of the game (all ousted but one, or the time limit): at least 2 victory
+         * points and more than anyone else (VEKN Tournament Rules 3.7.1).
+         */
+        GAME_WIN
     }
 
     /** The first hand-set evaluation: the features it had, the new ones at 0. */
-    public static final Evaluation FIRST = of(25, 1, 3, 0.5, 1, 0.25, 0.4, -60, 0, 0, 0, 0, 0, 0, 0);
+    public static final Evaluation FIRST = of(25, 1, 3, 0.5, 1, 0.25, 0.4, -60, 0, 0, 0, 0, 0, 0, 0, 0);
     /**
      * Fitted to game outcomes ({@link EvaluationFit}: 1500 rule bot games at each of 2 and 4 seats, 271,524 records,
      * 2026-11-26), except the ousted weight: no record has an ousted Methuselah at 2 seats (the game ends) and at 4 the
@@ -67,7 +72,7 @@ public record Evaluation(double[] weights) {
      * puts a victory point at 24 pool, as the first evaluation did by hand.
      */
     public static final Evaluation FITTED = of(1.36, 0.0563, 0.225, 0.0390, -0.0689, 0.0374, 0.0164, -60 * 0.0563,
-            0.156, 0.0892, 0.0738, 0.0315, -0.197, -0.304, 1.68);
+            0.156, 0.0892, 0.0738, 0.0315, -0.197, -0.304, 1.68, 0);
     /** The one the search bots use. */
     public static final Evaluation DEFAULT = FIRST;
 
@@ -115,10 +120,20 @@ public record Evaluation(double[] weights) {
      * other, whatever the weight.
      */
     public double of(Game g, int seat, double prey) {
+        return of(g, seat, prey, false);
+    }
+
+    /**
+     * As {@link #of(Game, int, double)}; {@code timeUp} when the game has reached its time limit, scored as a
+     * tournament round there (VEKN Tournament Rules 3.7.2): each Methuselah still in the game gets 1/2 victory point.
+     * A game over or timed up also has its {@link Feature#GAME_WIN}.
+     */
+    public double of(Game g, int seat, double prey, boolean timeUp) {
+        double[][] f = table(g, timeUp);
         List<PlayerState> players = g.players();
         int n = players.size();
         if (n < 2) {
-            return value(g, players.getFirst());
+            return value(f[players.getFirst().seat()]);
         }
         int preySeat = (seat + 1) % n;
         double p = n == 2 ? 1 : prey <= 0 ? 1.0 / (n - 1) : prey;
@@ -126,7 +141,7 @@ public record Evaluation(double[] weights) {
         double mine = 0;
         double others = 0;
         for (PlayerState ps : players) {
-            double v = value(g, ps);
+            double v = value(f[ps.seat()]);
             if (ps.seat() == seat) {
                 mine = v;
             } else {
@@ -136,9 +151,46 @@ public record Evaluation(double[] weights) {
         return mine - others;
     }
 
-    /** One Methuselah's value, on its own. */
-    double value(Game g, PlayerState p) {
-        double[] f = features(g, p);
+    /**
+     * Every Methuselah's features, by seat; at the end of the game ({@code timeUp}, or over) with the time limit's
+     * 1/2 victory point to those still in ({@code timeUp} only) and the game win.
+     */
+    static double[][] table(Game g, boolean timeUp) {
+        List<PlayerState> players = g.players();
+        double[][] f = new double[players.size()][];
+        for (PlayerState p : players) {
+            f[p.seat()] = features(g, p);
+        }
+        if (timeUp || g.over()) {
+            int vp = Feature.VP.ordinal();
+            for (PlayerState p : players) {
+                if (timeUp && !p.ousted()) {
+                    f[p.seat()][vp] += 0.5;
+                }
+            }
+            double best = -1;
+            int top = 0;
+            for (double[] x : f) {
+                if (x[vp] > best) {
+                    best = x[vp];
+                    top = 1;
+                } else if (x[vp] == best) {
+                    top++;
+                }
+            }
+            if (top == 1 && best >= 2) {
+                for (double[] x : f) {
+                    if (x[vp] == best) {
+                        x[Feature.GAME_WIN.ordinal()] = 1;
+                    }
+                }
+            }
+        }
+        return f;
+    }
+
+    /** One Methuselah's value from its features. */
+    double value(double[] f) {
         double v = 0;
         for (int i = 0; i < f.length; i++) {
             v += weights[i] * f[i];
