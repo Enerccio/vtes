@@ -1,0 +1,13 @@
+card 201677 "Marialena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [ani] [DOM] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch: If Marialena is blocked, she burns 1 blood before block resolution."""
+  }
+  // group G00107: a passive ability applies in torpor too (blocked leaving torpor)
+  on blocked if action.acting == self { burn_blood(self, 1) }
+}

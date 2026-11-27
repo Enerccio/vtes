@@ -82,6 +82,12 @@ public final class Game {
     int extraMasterActions;
     /** The turn player's discard phase action is used (DiscardPhase, and The Uncoiling's cost). */
     boolean discardActionUsed;
+    /** The vampire a passed blood hunt would burn, while its Lay Low window is open (SoloWindow); else -1. */
+    int bloodHuntBurning = -1;
+    /** The diablerie just committed, while its window before the blood hunt is open: diablerist, victim, victim's blood. */
+    int[] diablerieDone;
+    /** Discard phase actions gained this discard phase, beyond the one (Powerbase: Los Angeles). */
+    int extraDiscardActions;
     /** The turn player's master phase actions left, during their master phase (Tension in the Ranks spends one). */
     int masterActionsLeft;
     /** The card whose cost is being paid (the "paying_cost" window: The Shard), else -1; and the reduction gained. */
@@ -446,6 +452,9 @@ public final class Game {
         g.insteadDone = insteadDone;
         g.extraMasterActions = extraMasterActions;
         g.discardActionUsed = discardActionUsed;
+        g.extraDiscardActions = extraDiscardActions;
+        g.bloodHuntBurning = bloodHuntBurning;
+        g.diablerieDone = diablerieDone;
         g.masterActionsLeft = masterActionsLeft;
         g.paying = paying;
         g.payingMinion = payingMinion;
@@ -1064,7 +1073,26 @@ public final class Game {
     }
 
     int intercept(int minion) {
-        return sum(Modifier.Stat.INTERCEPT, minion) + Statics.sum(this, Modifier.Stat.INTERCEPT, minion);
+        int asVampire = 0;
+        if (!isMinion(minion)) {
+            // "considered a 9-capacity infernal vampire with +2 intercept during that attempt" (Unleash Hell's Fury)
+            for (Statics.Effect e : Statics.of(this, "blocks_as_vampire")) {
+                if (e.minion() == minion) {
+                    asVampire += e.target();
+                }
+            }
+        }
+        return asVampire + sum(Modifier.Stat.INTERCEPT, minion) + Statics.sum(this, Modifier.Stat.INTERCEPT, minion);
+    }
+
+    /** A card in play that blocks as a vampire (Unleash Hell's Fury): its capacity, else -1. */
+    int blocksAsVampire(int card) {
+        for (Statics.Effect e : Statics.of(this, "blocks_as_vampire")) {
+            if (e.minion() == card) {
+                return e.amount();
+            }
+        }
+        return -1;
     }
 
     /** A title a vampire claims: the title, its city (a prince's or baron's), and the title card (-1: printed). */
@@ -1760,6 +1788,15 @@ public final class Game {
         keys.add(key);
         c.actedKeys = List.copyOf(keys);
         c.actedTurn = turnNumber;
+    }
+
+    /** Spends one of the turn player's discard phase actions: a gained one first. */
+    void spendDiscardAction() {
+        if (extraDiscardActions > 0) {
+            extraDiscardActions--;
+        } else {
+            discardActionUsed = true;
+        }
     }
 
     ActionState startAction(int acting, String kind, int target) {

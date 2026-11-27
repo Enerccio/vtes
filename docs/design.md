@@ -430,6 +430,47 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     "Alternatively ... you may play this card during your minion phase to unlock a vampire with a capacity above 7" is a
     second mode (`mode "unlock"`, `when minion_phase(you)`), offered to the turn player between actions with the
     actions and phase abilities. It is still an out-of-turn master card (ENGINE-CONV-030).
+- **For the Milestone 8 decks** ("Unnamed with snakes" and "Taste of the bitter rose"; `SnakesRoseTest`):
+  - **Infernal** (Rulebook p. 41): an infernal minion does not unlock as normal; in its controller's unlock phase they may
+    burn 1 pool to unlock it (`UnlockPhase`, option `infernal:m`). The unnamed's strikes from his own card cost blood
+    (paid as the strike is chosen), and he gains pool after a successful bleed.
+  - **Counters owned by a Methuselah** (`add_counters(..., owner:)`, stored as `kind@seat`): The Platinum Protocol's
+    corruption counters belong to the Methuselah who put them, and Revelation of the Serpent and Enchanting Gaze burn only
+    their own. The minion getting one is chosen at resolution (ANK 20240706).
+  - **The bleed "would be successful" window** (`ActionTask` state `WOULD_SUCCEED`, a `SoloWindow` of the acting
+    Methuselah): after the others have declined to block and to play reactions, the acting Methuselah alone may play
+    cards there (Spying Mission [OBF]), and then `bleed_about_to_succeed` is raised for the Spying Missions already on the
+    vampire (+2 each, all at once). Nothing else is played after it until the action resolves (LSJ 19980105), so Archon
+    Investigation and Deflection come before. `bleed_fails` makes the action successful with an unsuccessful bleed: no
+    pool, no Edge.
+  - **Failed blockers** (`ActionState.failedBlockers`): Faceless Night [OBF] locks the minions whose attempt fails after
+    it is played, as the action resolves (ANK 20190509, ANK 20171017).
+  - **A card that blocks as a vampire** (Unleash Hell's Fury, `blocks_as_vampire`): offered with the minions to the
+    Methuselah an action is directed at, locked or not, with its own intercept; it is a vampire for that attempt
+    (`is_vampire`, so The Kiss of Ra answers it), the same blocker for every attempt (Elder Impersonation's "cannot attempt
+    to block again" holds it, LSJ 20100210), never locked (not a minion: Faceless Night leaves it); a block by it has no
+    lock and no combat, its trigger burning it and damaging the acting minion first.
+  - **Disciplines used in the action** (`ActionState.disciplines`, recorded as each card is played, before its "as played"
+    window, so a cancelled card counts: Dabbler, ANK 20220411). **Extra discard phase actions** (Powerbase: Los Angeles).
+  - **Costs read from cards in play**: a Discipline's cards cost other minions more blood while the bearer acts, blocks or
+    fights, not once its block has failed (Libertas, LSJ 20080818); cards that redirect a bleed cost +1 blood (Narrow
+    Minds); non-electronic, non-vehicle, non-weapon equipment costs 1 less blood and pool, from hand or not, the basic equip
+    action included (The British Museum, ANK 20221026; the reduction off each cost as ENGINE-CONV-027).
+  - **Equipment that is a location in play** (`not_equipment_in_play`, Living Manse): equipment in hand (the British
+    Museum's type is read there, ANK 20220824), not equipment in play (Donnybrook can't burn it, `equipped` doesn't see it).
+  - **The blood hunt's burn and the diablerie's end are windows** (`SoloWindow`): `blood_hunt_burns` before a passed blood
+    hunt burns the vampire (Lay Low moves it to the uncontrolled region instead, with its blood: it comes back by the
+    influence rule, TOM 19951209), and `after_diablerie` before the blood hunt (Ritual of the Bitter Rose, ANK 20201228;
+    ENGINE-CONV-031). **Diablerie in combat** (`diablerize`, Amaranth): the vampire that would go to torpor is
+    diablerised by its opponent instead, with the blood hunt after it.
+  - **Combat restrictions**: `cannot_strike` (no strike, no maneuver or press that comes with one, G00093; One With the
+    Land [PRO] for the first round of each block's combat), `cannot_play_strike_cards` (a weapon's strike still usable:
+    Thoughts Betrayed [DOM]), damage at the round's strike resolution (Thoughts Betrayed [dom], environmental, even
+    against a dodge).
+  - Smaller fixes: a per-minion limit on a location's ability counts the acting minion (The British Museum); a candidate
+    whose `where` names something that doesn't exist is no match, not an error (Donnybrook's equipment on a location).
+  - Not yet: Ritual of the Bitter Rose's "while in combat with this vampire" half; burn options (Unleash Hell's Fury's);
+    Lay Low under temporary control; a card changing the controller of a card on a minion (Living Manse's RTR 19960112).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -468,6 +509,18 @@ vtes/
   since the engine only ever reads compiled programs. Custom card ids come from their own range so they never collide
   with VEKN ids, and the game log records each custom card's script hash like an official one, so replays still work
   after the card is edited.
+- **Idea, not built (2026-11-27): a legacy script set, the cards exactly as printed.** A second set of scripts beside
+  `vtes-scripts` (say `vtes-scripts-legacy`, the same one-file-per-card layout), for playing a card as it was originally
+  written: the Jyhad printing and other pre-errata wordings, **with no rulings and no errata applied**: the script follows
+  the printed text alone (the `{…}` errata segments of the CSV dropped, the old text taken from the printing, e.g. the
+  Final Nights Aabbt Kindred's "are not unique and do not contest"), and its `ruling` lines are not allowed. A game names
+  its script set, the registry is built from that set (falling back to the current scripts for a card the legacy set
+  leaves out, or not, a choice for the table), and the game log records the set and each script's hash as it does
+  now, so a replay still finds the right version. What this needs: the printed text per printing (KRCG's `prints[]` has
+  the sets, not the old text, so it is typed in or taken from scans), the drift test checking a legacy script against
+  its printing instead of the CSV, and the engine conventions kept apart, since a convention that fills a gap the
+  rulings later closed may read differently there. The kernel stays one: rules changes between rulebooks (Jyhad's
+  rulebook vs V5) would be options of the base modules, not a second engine.
 - **Decided (2026-11-25): `vtes-app` depends on marginalia's `marginalia-platform`** (`io.github.enerccio:marginalia-platform`,
   1.9.1 at the time of the decision; module `../marginalia/marginalia/platform`). It provides users/login, settings, AI model config,
   OpenAI-compatible inference, the Vaadin UI shell (workspace, dialogs, jobs, notifications), and `MockLLMServer`/`PlatformTestBase` for tests,
@@ -695,6 +748,13 @@ action card's cost is paid only if the action succeeds (Rulebook p. 25). No ruli
 the action is blocked. The engine burns them as they are announced (they are the cost of the Carnival's ability, paid as it
 is used, like The Shard's lock), so a blocked action loses them though its blood cost is not paid. An action cancelled as
 it is played announces none: the announcement comes after the "as played" window.
+
+### ENGINE-CONV-031: Ritual of the Bitter Rose reads the victim's blood before the diablerie (Convention)
+"Only usable when a vampire is being burned either by diablerie or while in combat with this vampire. Each ready vampire you
+control gains blood equal to the amount of blood on the burning vampire" (Ritual of the Bitter Rose). It "can be played after a
+diablerie, before the blood hunt" (ANK 20201228), but by then the diablerist has taken the victim's blood (Rulebook p. 34),
+so "the blood on the burning vampire" would always be 0. The engine reads it as the blood the victim had as the diablerie
+began (`victim_blood`), so every ready vampire of the diablerist's Methuselah gains that much. No ruling says which.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -992,6 +1052,8 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
   | Only Barons | 33.5% / 31.0% | 35.2% / 35.4% | never Antediluvian Awakening (it costs its player pool too) |
   | v5-tremere | 17.8% / 16.4% | 18.5% / 17.8% | four minions |
 | Clown Car | 26.9% | 37.3% | six minions: the swarm is the deck (2 minions 16.6%) |
+| Unnamed with snakes | 15.9% | 22.0% | never Unleash Hell's Fury (an infernal vampire's action for one block) |
+| Taste of the bitter rose | 15.8% | 19.9% | Govern the Unaligned at 90, above a bleed |
 
   The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
   Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
@@ -1943,6 +2005,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   cancels by cards in play, Ravnos Carnival's cost help. Its rulings are annotated (`RulingCoverageTest`: 377 rulings, 256
   tested, 112 not testable with the cards scripted, 9 to do). Rule bots play the deck to an oust
   (`BotGamesTest.theNewDecksPlay`). Its deck plan only lets the swarm grow (six minions): 26.9% to 37.3% over 1000 games.
+- **Milestone 8: "Unnamed with snakes" and "Taste of the bitter rose"** (2026-11-27): 35 new cards, scripted and all
+  run by the kernel (`RunnableCardsTest`), with the pieces under Engine kernel ("For the Milestone 8 decks"). Adds infernal
+  minions, counters owned by a Methuselah, the "would be successful" window of a bleed (Spying Mission), a card that blocks
+  as a vampire (Unleash Hell's Fury), Lay Low and diablerie in combat. Their rulings are annotated (`RulingCoverageTest`:
+  425 rulings, 281 tested, 122 not testable with the cards scripted, 22 to do: burn options, Lay Low under temporary
+  control and a few scenarios not written). Rule bots play both decks to an oust (`BotGamesTest.theNewDecksPlay`).
 - **Still uncovered after these:** combat abort (Rötschreck), temporary control during an action or combat, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -2153,6 +2221,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-028: a contested card that wins its contest goes back on the minion it was on, or is burned if that minion is gone.
 - ENGINE-CONV-027: "X fewer blood or pool" (Erebus, Kuyén) reduces the blood cost and the pool cost alike, never below 0; "fewer pool" (Grimgroth) only the pool.
 - ENGINE-CONV-030: Emergency Preparations played in your own minion phase uses a master phase action of your next master phase and is your one out-of-turn master until then.
+- ENGINE-CONV-031: Ritual of the Bitter Rose gives the victim's blood as it was before the diablerie took it.
 - ENGINE-CONV-029: Ravnos Carnival's counters are burned as they are announced, so a blocked action loses them.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.

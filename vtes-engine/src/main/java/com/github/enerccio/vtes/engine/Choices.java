@@ -53,8 +53,13 @@ final class Choices {
         Map<String, Object> e = new HashMap<>(env);
         for (Object o : all) {
             e.put(name, o);
-            if (Eval.bool(g, where, e)) {
-                out.add(o);
+            try {
+                if (Eval.bool(g, where, e)) {
+                    out.add(o);
+                }
+            } catch (Unbound u) {
+                // the condition names something this candidate lacks ("e.bearer == opponent" for a card on no
+                // minion): not a match
             }
         }
         return out;

@@ -1,0 +1,11 @@
+card 201690 "Whisper" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [ANI] [DOM] [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

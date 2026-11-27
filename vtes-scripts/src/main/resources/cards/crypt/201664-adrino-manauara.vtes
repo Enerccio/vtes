@@ -1,0 +1,15 @@
+card 201664 "Adrino Manauara" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ANI] [DOM] [pot] [PRO]
+    sect: Anarch
+    title: baron
+    city: "Manaus"
+    group: 6
+    text: """Anarch Baron of Manaus: Adrino gets 1 press (mandatory) each combat, only usable to continue combat."""
+  }
+  // "1 press (mandatory) each combat": he must use it, to continue combat, at the first press step of each combat
+  on combat_begins if combat.involves(self) { forced_press(self) }
+}

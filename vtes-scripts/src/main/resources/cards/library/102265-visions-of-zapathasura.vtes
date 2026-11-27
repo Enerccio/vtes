@@ -1,0 +1,18 @@
+card 102265 "Visions of Zapathasura" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [obf] [pre]
+    text: """[obf][pre] Reduce a bleed against you by 3.
+[OBF][PRE] Lock this vampire to reduce a bleed against you to 0. (The acting minion can still increase the bleed amount.)"""
+  }
+  when during_action if action.kind == bleed and action.target == you
+  mode [obf][pre] {
+    effect { bleed(action.acting, -3) }
+  }
+  mode [OBF][PRE] {
+    // "reduce a bleed against you to 0. (The acting minion can still increase the bleed amount.)": by what it is now
+    cost { lock(this) }
+    effect { bleed(action.acting, 0 - action.bleed_amount) }
+  }
+}

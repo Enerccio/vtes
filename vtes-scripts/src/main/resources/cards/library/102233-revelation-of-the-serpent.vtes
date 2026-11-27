@@ -1,0 +1,35 @@
+card 102233 "Revelation of the Serpent" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pre] [pro]
+    text: """Only usable during a bleed action.
+[pre][pro] +1 bleed (limited), or +1 stealth and +1 bleed (limited).
+[PRE][PRO] As above, and if the bleed is successful, this vampire can burn 2 of your corruption counters from a minion controlled by the target Methuselah to unlock."""
+  }
+  tags limited
+  when during_action if action.kind == bleed
+  mode [pre][pro] {
+    effect {
+      either { bleed(+1) } or { together { stealth(+1); bleed(+1) } }
+    }
+  }
+  mode [PRE][PRO] {
+    effect {
+      either { bleed(+1) } or { together { stealth(+1); bleed(+1) } }
+      // not if the target was ousted by the bleed (ANK 20220210)
+      on successful_bleed {
+        if not action.target.ousted {
+          may {
+            choose m: minion where m.controller == action.target and m.counters_of("corruption", owner: you) >= 2 {
+              together {
+                remove_counters(m, 2, kind: "corruption", owner: you)
+                unlock(this)
+              }
+            }
+          }
+        }
+      }
+    }
+    ruling "ANK 20220210": "cannot be used to unlock if the target is ousted by the bleed"
+  }
+}

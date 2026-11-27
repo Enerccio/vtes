@@ -256,6 +256,18 @@ final class Eval {
                     }
                     yield n;
                 }
+                // cards with the tag in play that the Methuselah controls ("while you control no locations": Neserian)
+                case "controls_tagged" -> {
+                    String tag = String.valueOf(expr(g, args.getFirst(), env)).replace("#", "");
+                    int n = 0;
+                    for (int iid : Abilities.inPlay(g)) {
+                        if (g.controller(iid) == m.seat() && g.program(iid).tags().contains(tag)) {
+                            n++;
+                        }
+                    }
+                    yield n;
+                }
+                case "ousted" -> g.player(m.seat()).ousted;
                 default -> throw new Unsupported("methuselah." + name);
             };
             case CardRef c -> card(g, c.iid(), name, args, env);
@@ -273,6 +285,7 @@ final class Eval {
                     case "opponent_of" -> new CardRef(c.opponent(((CardRef) expr(g, args.getFirst(), env)).iid()));
                     case "acting" -> new CardRef(c.minions[0]);
                     case "range" -> c.longRange ? "long" : "close";
+                    case "round" -> c.round;
                     case "damage_inflicted_by" -> c.inflicted[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     case "blood_lost_to_damage" -> c.bloodLost[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     default -> throw new Unsupported("combat." + name);
@@ -306,10 +319,13 @@ final class Eval {
             case "in_torpor" -> c.zone == Zone.TORPOR;
             case "in_combat" -> g.combat != null && g.combat.side(iid) >= 0;
             case "equipped" -> g.card(iid).attached.stream()
-                    .anyMatch(e -> CardRegistry.is(g.program(e), com.github.enerccio.vtes.cards.CardType.EQUIPMENT));
+                    .anyMatch(e -> CardRegistry.is(g.program(e), com.github.enerccio.vtes.cards.CardType.EQUIPMENT)
+                            && !g.program(e).tags().contains("not_equipment_in_play"));
             case "going_to_torpor" -> g.combat != null && (g.combat.toTorpor.contains(iid) || g.combat.torporCandidate == iid);
             case "being_burned" -> g.combat != null && g.combat.burned.contains(iid);
-            case "is_vampire" -> g.isVampire(iid);
+            // a card attempting to block as a vampire (Unleash Hell's Fury) is one during that attempt (LSJ 19970707)
+            case "is_vampire" -> g.isVampire(iid)
+                    || g.action != null && g.action.blocker == iid && !g.isMinion(iid) && g.blocksAsVampire(iid) >= 0;
             case "is_ally" -> g.isAlly(iid);
             case "capacity" -> g.capacity(iid);
             case "clan" -> {
@@ -323,6 +339,9 @@ final class Eval {
                 yield g.isVampire(iid) && g.isVampire(other) && g.capacity(iid) < g.capacity(other);
             }
             case "card_type" -> {
+                if (Game.inPlay(c.zone) && g.program(iid).tags().contains("not_equipment_in_play")) {
+                    yield "Location"; // "while in play, this card does not count as equipment" (Living Manse)
+                }
                 List<CardType> types = g.program(iid).traits().types();
                 yield types.getFirst();
             }
@@ -341,7 +360,13 @@ final class Eval {
             case "titled" -> g.title(iid) != null;
             case "title" -> Objects.requireNonNullElse(g.title(iid), "");
             case "counters" -> c.counters;
-            case "counters_of" -> c.kinds.getOrDefault(String.valueOf(expr(g, args.getFirst(), env)), 0);
+            // "your corruption counters": the kind and its owner (The Platinum Protocol)
+            case "counters_of" -> c.kinds.getOrDefault(String.valueOf(expr(g, args.getFirst(), env))
+                    + (args.size() > 1 && args.get(1) != null ? "@" + ((Meth) expr(g, args.get(1), env)).seat() : ""), 0);
+            // a vampire that may commit diablerie (Amaranth): not under "cannot commit diablerie", not an ally (G00011)
+            case "can_diablerise" -> g.isVampire(iid) && !Statics.has(g, "cannot_diablerise", iid);
+            case "infernal" -> g.isMinion(iid) && g.program(iid).tags().contains("infernal");
+            case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
             case "in_ash_heap" -> c.zone == Zone.ASH_HEAP;
             case "unique" -> g.unique(iid);
@@ -505,6 +530,10 @@ final class Eval {
             case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
             case "first_in_phase" -> g.actionsThisPhase <= 1;
             case "pool_lost" -> a.poolLost;
+            case "disciplines_used_by" -> a.disciplinesUsedBy(((CardRef) expr(g, args.getFirst(), env)).iid());
+            // the action card requires the sect (CrimethInc.: "an action requiring an Anarch"), or the card in play that
+            // gives the action does (G00138); a basic action requires none
+            case "requires_sect" -> a.card >= 0 && (boolean) card(g, a.card, "requires_sect", args, env);
             // no card targets yet: a directed action is directed at its target Methuselah only
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);

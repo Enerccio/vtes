@@ -1,0 +1,12 @@
+card 101265 "Narrow Minds" {
+  traits {
+    type: [EVENT]
+    text: """Inconnu. Do not replace until your next unlock phase.
+Minion cards that change the target of a bleed action cost +1 blood or life."""
+  }
+  tags inconnu
+  replace until unlock_phase(you)
+  // replaced before unlocking (G00025)
+  effect { put_in_play(self) }
+  static { retarget_cost(1) }
+}

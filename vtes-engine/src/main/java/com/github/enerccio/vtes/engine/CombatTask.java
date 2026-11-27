@@ -223,6 +223,17 @@ final class CombatTask extends Task {
                         resolveStrike(g, c, side);
                     }
                 }
+                if (group == 1) {
+                    // "takes 1 damage at strike resolution": environmental, at the normal strike resolution, even
+                    // against a dodge (Thoughts Betrayed [dom], RTR 19970630)
+                    for (Statics.Effect e : Statics.of(g, "damage_at_strike_resolution")) {
+                        int side = c.side(e.minion());
+                        if (side >= 0 && ready(g, e.minion())) {
+                            c.normal[side] += e.amount();
+                            g.log(g.name(e.minion()) + " takes " + e.amount() + " damage at strike resolution");
+                        }
+                    }
+                }
                 return AGAIN;
             }
             case STOLEN -> {
@@ -305,6 +316,15 @@ final class CombatTask extends Task {
                     c.torporCandidate = -1;
                     wounded = wounded.subList(1, wounded.size());
                     beginAlternating(State.TORPOR);
+                    if (c.diablerist >= 0) {
+                        // "diablerize the opposing vampire instead" (Amaranth): the diablerie, then its blood hunt
+                        int d = c.diablerist;
+                        c.diablerist = -1;
+                        if (g.card(v).zone == Zone.READY && g.card(d).zone == Zone.READY) {
+                            g.push(new Torpor.Diablerie(d, v));
+                            return AGAIN;
+                        }
+                    }
                     if (g.card(v).zone == Zone.READY) {
                         g.log(g.name(v) + " is wounded and goes to torpor");
                         c.toTorpor.add(v);
@@ -491,8 +511,9 @@ final class CombatTask extends Task {
 
     private boolean strikeAbilityUsable(Game g, CombatState c, int m, int src, int j, int k, Ir.Strike s, Ir.Ability a) {
         Ir.Play play = a.play();
-        if (play.when() == null || !play.when().timing().name().equals("maneuver") || c.committed[c.side(m)] != null) {
-            return false;
+        if (play.when() == null || !play.when().timing().name().equals("maneuver") || c.committed[c.side(m)] != null
+                || Statics.has(g, "cannot_strike", m)) {
+            return false; // a minion that cannot strike cannot use the maneuver that comes with one (G00093)
         }
         Abilities.checkRunnable(play);
         Map<String, Object> env = strikeEnv(g, m, src);
@@ -610,6 +631,9 @@ final class CombatTask extends Task {
         int m = minion(side);
         int seat = g.controller(m);
         List<Question.Option> out = new ArrayList<>();
+        if (Statics.has(g, "cannot_strike", m)) {
+            return out; // no strike at all, not even a hand strike (One With the Land [PRO])
+        }
         String committed = additionalPair ? null : c.committed[side]; // any strike for an additional one (p. 30)
         if (committed != null) {
             // a maneuver from a strike chose the strike; if it cannot be used now, no strike at all (FAQ p. 47)
@@ -666,6 +690,16 @@ final class CombatTask extends Task {
             }
             int src = sourceCard(desc);
             int seat = g.controller(m);
+            if (desc.startsWith("card:") && Statics.has(g, "cannot_play_strike_cards", m)) {
+                return false; // "cannot play strike cards" (Thoughts Betrayed [DOM]): a weapon's strike is still usable
+            }
+            if (desc.startsWith("on:") && !CardPlays.empty(s.play().cost())) {
+                // a strike that costs something (the unnamed: "can burn 1 blood to strike"): payable
+                Prims.check(s.play().cost());
+                if (!Abilities.payable(g, s.play().cost(), strikeEnv(g, m, src))) {
+                    return false;
+                }
+            }
             if (desc.startsWith("card:")) {
                 Ir.CardProgram program = g.program(src);
                 Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
@@ -909,6 +943,9 @@ final class CombatTask extends Task {
         int seat = g.controller(m);
         int card = sourceCard(desc);
         int blood = CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m);
+        if (g.action != null) {
+            g.action.useDisciplines(m, g.program(card), Integer.parseInt(desc.split(":")[2])); // cancelled or not
+        }
         Game.AsPlayed f = g.lastAsPlayed;
         if (f != null && f.card() == card && f.cancelled()) {
             if (f.costPaid()) {
@@ -1015,6 +1052,9 @@ final class CombatTask extends Task {
                     Ir.Strike s = strikeOf(g, desc);
                     Abilities.recordUse(g, s.play().limits(), strikeEnv(g, m, sourceCard(desc)), sourceCard(desc),
                             1000 + Integer.parseInt(desc.split(":")[2]), q.seat());
+                    if (!CardPlays.empty(s.play().cost())) {
+                        g.push(new EffectTask(s.play().cost(), strikeEnv(g, m, sourceCard(desc)), q.seat(), sourceCard(desc)));
+                    }
                 }
                 g.log(g.name(m) + " strikes: " + (chosen.pass() ? "hand strike" : chosen.label()));
                 strikeChosen(c, desc);

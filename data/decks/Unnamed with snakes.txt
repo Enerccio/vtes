@@ -1,0 +1,72 @@
+Deck Name: Unnamed with snakes
+Author: Enerccio
+Description: [2024-10-22] 
+[2024-08-05] 
+
+
+Crypt (12 cards, min=8 max=40 avg=5.83)
+=======================================
+4x unnamed, The         10 CEL DAI OBF PRE PRO           Baali:6
+1x Crystal Lynn          6 OBF PRE PRO                   Ministry:6
+1x Elisha Tucker         6 PRE cel obf pro       baron   Ministry:6
+1x Aluc Romas de Leon    5 PRE aus obf pro               Ministry:6
+1x Doctor Morocco        5 PRO cel obf pre               Ministry:6
+1x Jenny Silver          5 PRE PRO obf                   Ministry:6
+3x Anarch Convert        1                               Caitiff:ANY
+
+Library (90 cards)
+==================
+Master (18; 8 trifle)
+----------------------
+1x Anarch Railroad
+2x Archon Investigation
+1x Barrens, The
+1x Bleeding the Vine
+2x Dabbler
+2x Dreams of the Sphinx
+1x Libertas
+1x Powerbase: Los Angeles
+1x Secure Haven
+2x Vessel
+3x Villein
+1x Wider View
+
+Action (17)
+------------
+14x Platinum Protocol, The
+3x Unleash Hell's Fury
+
+Retainer (2)
+-------------
+2x Homunculus
+
+Action Modifier (32)
+---------------------
+2x CrimethInc.
+5x Enchanting Gaze
+4x Enkil Cog
+4x Faceless Night
+3x Instantaneous Transformation
+4x Lost in Crowds
+6x Revelation of the Serpent
+4x Spying Mission
+
+Action Modifier/Combat (4)
+---------------------------
+4x Swallowed by the Night
+
+Reaction (7)
+-------------
+1x Delaying Tactics
+4x Party Out Of Bounds
+2x Visions of Zapathasura
+
+Combat (9)
+-----------
+1x Donnybrook
+4x Earth Meld
+4x Form of Mist
+
+Event (1)
+----------
+1x Narrow Minds

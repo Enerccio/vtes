@@ -1,0 +1,27 @@
+card 102221 "Enchanting Gaze" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pre] [pro]
+    text: """[pre][pro] +1 stealth.
+[PRE][PRO] As above, and once this action, you can burn 1 of your corruption counters from a blocking minion to have their block attempt fail, and they cannot attempt to block this action again."""
+  }
+  mode [pre][pro] {
+    effect { stealth(+1) }
+  }
+  mode [PRE][PRO] {
+    effect {
+      stealth(+1)
+      lasting action {
+        grant "corruption" {
+          when block_attempted if blocker.counters_of("corruption", owner: you) >= 1
+          limit 1 per action
+          cost { remove_counters(blocker, 1, kind: "corruption", owner: you) }
+          effect {
+            block_fails()
+            cannot_block(blocker)
+          }
+        }
+      }
+    }
+  }
+}

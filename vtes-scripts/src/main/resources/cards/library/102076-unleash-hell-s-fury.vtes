@@ -1,0 +1,35 @@
+card 102076 "Unleash Hell's Fury" {
+  traits {
+    type: [ACTION]
+    pool_cost: 2
+    burn_option: true
+    disciplines: [dai]
+    requirement: "infernal"
+    text: """+1 stealth action. Requires an infernal vampire. Unique.
+[dai] Put this card in play. This card can attempt to block an action directed at you (or a card you control) and is considered a 9-capacity infernal vampire with +2 intercept during that attempt; if successful, the acting minion takes 1 unpreventable environmental aggravated damage and this card is burned.
+[DAI] As above, and unlock this vampire."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  requires this.infernal
+  mode [dai] {
+    effect { put_in_play(self) }
+  }
+  mode [DAI] {
+    effect {
+      put_in_play(self)
+      unlock(this)
+    }
+  }
+  // "can attempt to block an action directed at you (or a card you control) and is considered a 9-capacity infernal vampire
+  // with +2 intercept during that attempt": a block by the card itself, locked or not (LSJ 20100210), with 0 blood
+  static { blocks_as_vampire(self, 9, 2) }
+  // "if successful": the damage and the burn come first, before any other effect, even if the action is then ended before
+  // block resolution (G00105, LSJ 20100301, ANK 20220116)
+  on blocked if blocker == self {
+    damage(action.acting, 1, aggravated: true, unpreventable: true, environmental: true)
+    burn(self)
+  }
+  ruling "LSJ 20100301": "the damage is inflicted and the card burned even if the action is ended before block resolution"
+  ruling "LSJ 20100210": "it can attempt to block even if locked, and is the same minion for every block attempt"
+}

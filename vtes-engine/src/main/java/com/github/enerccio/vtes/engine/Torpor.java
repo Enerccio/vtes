@@ -143,6 +143,9 @@ final class Torpor {
         private final int diablerist;
         private final int victim;
         private boolean bloodMoved;
+        /** The victim's blood before the diablerie (Ritual of the Bitter Rose, ENGINE-CONV-031). */
+        private int victimBlood;
+        private boolean window;
         /** Equipment already asked about. */
         private List<Integer> asked = List.of();
         private boolean done;
@@ -154,6 +157,17 @@ final class Torpor {
 
         @Override
         protected Step step(Game g) {
+            if (window) {
+                // the window after the diablerie is over: the blood hunt (Rulebook p. 35)
+                window = false;
+                g.diablerieDone = null;
+                if (noBloodHunt(g, diablerist, victim)) {
+                    g.log("no blood hunt is called");
+                } else {
+                    g.push(ReferendumTask.bloodHunt(diablerist));
+                }
+                return AGAIN;
+            }
             if (done) {
                 return DONE;
             }
@@ -161,6 +175,7 @@ final class Torpor {
                 bloodMoved = true;
                 CardInstance v = g.card(victim);
                 int blood = v.counters;
+                victimBlood = blood;
                 v.counters = 0;
                 g.log(g.name(diablerist) + " diablerises " + g.name(victim) + " and takes " + blood + " blood");
                 g.gainBlood(diablerist, blood); // excess over capacity drains (p. 34)
@@ -181,10 +196,12 @@ final class Torpor {
             d.diablerieSinceGehenna = true;
             g.raise("diablerie", -1, diablerist, java.util.Map.of("diablerist", new Eval.CardRef(diablerist),
                     "victim", new Eval.CardRef(victim)));
-            if (noBloodHunt(g, diablerist, victim)) {
-                g.log("no blood hunt is called");
-            } else {
-                g.push(ReferendumTask.bloodHunt(diablerist));
+            // after the diablerie, before its blood hunt (Ritual of the Bitter Rose, ANK 20201228): the diablerist's
+            // controller may play cards
+            window = true;
+            g.diablerieDone = new int[]{diablerist, victim, victimBlood};
+            if (g.card(diablerist).zone == Zone.READY) {
+                g.push(new SoloWindow(g.controller(diablerist), CardPlays.Window.AFTER_DIABLERIE));
             }
             return AGAIN;
         }

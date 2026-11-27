@@ -216,8 +216,7 @@
   ref: "ANK 20180817"
   hash: "a358e951"
   status: not-testable
-  why: "needs an equipment, retainer or ally with a requirement the action could lend (CrimethInc.)"
-  needs: [100446]
+  why: "the deck's CrimethInc. is played after an action, not with an equip action's card; no scripted equipment, retainer or ally requires an Anarch"
 - ruling_of: "G00132"  # Magic of the Smith: When choosing a card whose effect depend on Discipline level, the vampire decides in respe
   ref: "LSJ 20080803"
   hash: "c47bf808"
@@ -325,9 +324,8 @@
 - ruling_of: "G00106"  # Deflection: Must be used before action resolution, ie. before any modifier or reaction played "as the 
   ref: "LSJ 19980105"
   hash: "4d3ace3c"
-  status: not-testable
-  why: "needs a card played \"as the bleed would be successful\" (Spying Mission)"
-  needs: [101857]
+  status: tested
+  scenarios: [SnakesRoseTest.nothingAfterSpyingMission]
 - ruling_of: "G00106"  # Deflection: Cannot be used to direct a bleed to a Methuselah who would be an invalid target for a blee
   ref: "PIB 20130711"
   hash: "32fadc1d"
@@ -556,9 +554,8 @@
 - ruling_of: 100085  # Archon Investigation: Must be played before action resolution, before any modifier or reaction playe
   ref: "LSJ 19980105"
   hash: "1da683b0"
-  status: not-testable
-  why: "needs Spying Mission"
-  needs: [101857]
+  status: tested
+  scenarios: [SnakesRoseTest.nothingAfterSpyingMission]
 - ruling_of: 100085  # Archon Investigation: Targets the bleeding vampire (eg. costs one more against {101711|Secure Haven}
   ref: "LSJ 20010817"
   hash: "e85e5c11"
@@ -723,8 +720,7 @@
   ref: "ANK 20220317"
   hash: "62ee2072"
   status: not-testable
-  why: "needs a card that reads whether an action requires an Anarch"
-  needs: [101435]
+  why: "Powerbase: Los Angeles reads cards in hand, not actions; no scripted card reads whether an action requires an Anarch from the Free Press hunt"
 - ruling_of: 100327  # Channel 10: Cannot be used if the first action was cancelled "as played" ({100545|Direct Interventio
   ref: "LSJ 20100505"
   hash: "e7675d4e"
@@ -884,8 +880,7 @@
   ref: "LSJ 20100725"
   hash: "cea6b961"
   status: not-testable
-  why: "needs CrimethInc."
-  needs: [100446]
+  why: "no scripted equipment, retainer or ally requires an Anarch, so CrimethInc. never sees one"
 - ruling_of: "G00131"  # Concealed Weapon: This does not count as performing the action to employ/recruit/equip this retainer
   ref: "LSJ 20080815"
   hash: "6ca75605"
@@ -1430,9 +1425,8 @@
 - ruling_of: 101781  # Signet of King Saul, The: {102076|Unleash Hell's Fury} cannot block the bearer. [ANK 20190501]
   ref: ANK 20190501
   hash: "ae6344b8"
-  status: not-testable
-  why: "needs Unleash Hell's Fury"
-  needs: [102076]
+  status: todo
+  why: "the Signet is not in these decks; the Fury's block would be checked by cannot_be_blocked with capacity 9, no scenario written"
 - ruling_of: 101931  # Talbot's Chainsaw: Using the Chainsaw action to enter combat or preventing damage with it does not force the minion to strike with it. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "065b3044"
@@ -1563,9 +1557,8 @@
 - ruling_of: 100366  # Club Illusion: Does not make the action an action "requiring an Anarch". [ANK 20220317]
   ref: ANK 20220317
   hash: "c17cd867"
-  status: not-testable
-  why: "needs a card that reads whether an action requires an Anarch"
-  needs: [101435]
+  status: todo
+  why: "CrimethInc. reads whether an action requires an Anarch (`requires_sect`); no scenario with Club Illusion"
 - ruling_of: G00126  # Effective Management: Cannot be played when the target crypt is empty. [RTR 20000501] [LSJ 20070411-2]
   ref: RTR 20000501
   hash: "78def0c3"
@@ -2015,3 +2008,250 @@
   hash: "dc32b272"
   status: tested
   scenarios: [ClownCarTest.shilmuloTarotStoresCards]
+- ruling_of: 100485  # Dabbler: Cannot be used if the action is canceled. [ANK 20220411]
+  ref: ANK 20220411
+  hash: "96d55610"
+  status: tested
+  scenarios: [SnakesRoseTest.dabblerNotAfterACancel]
+- ruling_of: 100485  # Dabbler: Takes into account all the cards played, even if they are canceled. [ANK 20220411]
+  ref: ANK 20220411
+  hash: "0c081f2c"
+  status: tested
+  scenarios: [SnakesRoseTest.dabblerCountsACancelledCard]
+- ruling_of: G00014  # Dabbler: "Once each turn" means once during each player's turn. [ANK 20180719-4]
+  ref: ANK 20180719-4
+  hash: "01489065"
+  status: todo
+  why: "needs a scenario with the Enkil Cog's action in another Methuselah's turn; `limit 1 per turn` counts each turn"
+- ruling_of: 101100  # Libertas: The additional cost does not apply once the minion has failed to block, so it does not apply to the cost of the action card. [LSJ 20080818]
+  ref: LSJ 20080818
+  hash: "b2e077ff"
+  status: tested
+  scenarios: [SnakesRoseTest.libertasNotAfterAFailedBlock]
+- ruling_of: 101435  # Powerbase: Los Angeles: A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]
+  ref: LSJ 20050128
+  hash: "09ec3a8e"
+  status: not-testable
+  why: "needs a card requiring a baron that does not require an Anarch"
+  needs: [101324]
+- ruling_of: 102232  # Platinum Protocol, The: [pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]
+  ref: ANK 20240706
+  hash: "6688072d"
+  status: tested
+  scenarios: [SnakesRoseTest.platinumProtocolCorrupts]
+- ruling_of: 102232  # Platinum Protocol, The: [pro] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]
+  ref: ANK 20200925
+  hash: "03cd6bf4"
+  status: tested
+  scenarios: [SnakesRoseTest.platinumProtocolCorrupts]
+- ruling_of: 102076  # Unleash Hell's Fury: If the action is blocked, no other effect can be used (e.g. {100476|Crypt's Sons}, {100323|Change of Target}) before burning Unleash Hell's Fury and inflicting aggravated damage. However, effects that trigger at the same moment (e.g. {101223|Mirror Walk}) are still applied and ordered by the acting Methuselah. Other effects and modifiers can be played after (e.g. {100323|Change of Target}). [ANK 20210627] [ANK 20211207] [ANK 20220116]
+  ref: ANK 20210627
+  hash: "69ff0284"
+  status: tested
+  scenarios: [SnakesRoseTest.unleashHellsFuryBlocks]
+- ruling_of: 102076  # Unleash Hell's Fury: If the block is successful, the aggravated damage is inflicted and the card burned even if the action is ended (e.g. {101223|Mirror Walk}) before block resolution. [LSJ 20100301] [ANK 20220116]
+  ref: LSJ 20100301
+  hash: "2638089a"
+  status: todo
+  why: "a scenario with Mirror Walk [THA] against the Fury is not written (its trigger fires as the block succeeds, before the window Mirror Walk ends the action in)"
+- ruling_of: 102076  # Unleash Hell's Fury: If {101062|The Kiss of Ra} or {100617|Elder Impersonation} are used, the block does not happen. [LSJ 20100210]
+  ref: LSJ 20100210
+  hash: "ea9c3041"
+  status: tested
+  scenarios: [SnakesRoseTest.kissOfRaStopsUnleashHellsFury, SnakesRoseTest.elderImpersonationStopsUnleashHellsFury]
+- ruling_of: 102076  # Unleash Hell's Fury: Unleash Hell's Fury is not locked if {100687|Faceless Night} was played. Also, it can attempt to block even if locked. [LSJ 20100210]
+  ref: LSJ 20100210
+  hash: "1ebdffa0"
+  status: tested
+  scenarios: [SnakesRoseTest.unleashHellsFuryNotLockedByFacelessNight, SnakesRoseTest.unleashHellsFuryBlocks]
+- ruling_of: 102076  # Unleash Hell's Fury: It is a Vampire with 0 blood while attempting to block. It cannot pay blood costs to play cards (eg {100618|Elder Intervention}). It cannot "burn x blood to attempt to block" (eg {101957|Tenebrous Form}). It can block when "any vampire attempting to block burns 1 blood" (eg {100284|Camarilla Exemplary}). [LSJ 19970707] [ANK 20230226]
+  ref: LSJ 19970707
+  hash: "a796de7f"
+  status: not-testable
+  why: "it plays no cards (not a minion); the costs to block need Tenebrous Form or Elder Intervention"
+  needs: [100618, 101957]
+- ruling_of: 102076  # Unleash Hell's Fury: Once it is attempting to block, its intercept can be affected by other cards normally (e.g. {101067|KRCG News Radio}). [ANK 20211112-2]
+  ref: ANK 20211112-2
+  hash: "5c33e2bf"
+  status: not-testable
+  why: "needs a card that changes a blocker's intercept during the attempt"
+  needs: [101067]
+- ruling_of: 102076  # Unleash Hell's Fury: Is not a minion when it burns (e.g. does not trigger {101958|Tension in the Ranks}). [ANK 20230317]
+  ref: ANK 20230317
+  hash: "3201446f"
+  status: todo
+  why: "no scenario with Tension in the Ranks: `minion_burned` is raised only for minions in the ready region or torpor, so the Fury is never one"
+- ruling_of: 102076  # Unleash Hell's Fury: The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]
+  ref: LSJ 20091203
+  hash: "a62a70a7"
+  status: todo
+  why: "burn options are not built"
+- ruling_of: 102076  # Unleash Hell's Fury: Is considered the same minion for every block attempt. Cards that prevent future block attempts by the same minion (e.g. {100617|Elder Impersonation}) affect Unleash Hell's Fury normally. [LSJ 20100210]
+  ref: LSJ 20100210
+  hash: "8d4e11a0"
+  status: tested
+  scenarios: [SnakesRoseTest.elderImpersonationStopsUnleashHellsFury]
+- ruling_of: G00092  # Unleash Hell's Fury: The fact it is Unique has no bearing on the burn option. You cannot use the burn option if you meet the requirement, even if you already have a copy of the card in play. [LSJ 20100203-2]
+  ref: LSJ 20100203-2
+  hash: "d448a67e"
+  status: todo
+  why: "burn options are not built"
+- ruling_of: 100446  # CrimethInc.: Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]
+  ref: LSJ 20070411
+  hash: "b2520ce6"
+  status: tested
+  scenarios: [SnakesRoseTest.crimethIncUnlocks]
+- ruling_of: 100446  # CrimethInc.: An action requiring a Baron (eg. {101324|Open War}) is an action requiring an Anarch. [LSJ 20080603] [LSJ 20050128]
+  ref: LSJ 20080603
+  hash: "84b49cb3"
+  status: not-testable
+  why: "needs an action requiring a baron that does not require an Anarch"
+  needs: [101324]
+- ruling_of: 100687  # Faceless Night: [OBF] A minion attempting to block before it is played cannot back out. [LSJ 20081202]
+  ref: LSJ 20081202
+  hash: "71eeffc9"
+  status: tested
+  scenarios: [SnakesRoseTest.facelessNightLocksTheFailedBlocker]
+- ruling_of: 100687  # Faceless Night: [OBF] A minion that has attempted to block but failed before it was played is not affected. [ANK 20190509] [LSJ 20020101]
+  ref: ANK 20190509
+  hash: "051ac2fe"
+  status: not-testable
+  why: "with these cards Faceless Night adds stealth, so it is played only during an attempt (ENGINE-CONV-018); a failure before it needs a second blocker at a table of more seats, and lock_failed_blockers forgets the earlier failures"
+- ruling_of: 100687  # Faceless Night: [OBF] The aspirant blocker is locked at resolution. He can play {100518|Deflection} before that, and even attempt to block again if it is deflected back. He can play {100863|Guard Dogs} before the lock, not after. [ANK 20171017] [ANK 20230305]
+  ref: ANK 20171017
+  hash: "f026536b"
+  status: tested
+  scenarios: [SnakesRoseTest.facelessNightLocksTheFailedBlocker]
+- ruling_of: 102233  # Revelation of the Serpent: [PRE][PRO] Cannot be used to unlock if the target is ousted by the bleed. [ANK 20220210]
+  ref: ANK 20220210
+  hash: "16927036"
+  status: tested
+  scenarios: [SnakesRoseTest.revelationNotAfterAnOust]
+- ruling_of: 101857  # Spying Mission: [OBF] Cards and effects (e.g. {100085|Archon Investigation}) cannot be played or used after one or more Spying Missions are burned to increase a bleed, until after action resolution. [LSJ 19980105]
+  ref: LSJ 19980105
+  hash: "aee3997e"
+  status: tested
+  scenarios: [SnakesRoseTest.nothingAfterSpyingMission]
+- ruling_of: 101857  # Spying Mission: [OBF] Is played when a bleed is about to be successful, just before its resolution. Other modifiers and reactions cannot be played until after action resolution. [LSJ 19980105] [LSJ 20110502]
+  ref: LSJ 19980105
+  hash: "e0761a4a"
+  status: tested
+  scenarios: [SnakesRoseTest.nothingAfterSpyingMission]
+- ruling_of: 101857  # Spying Mission: [OBF] If it is cancelled (eg. {100545|Direct Intervention}), it is too late for the target to play reactions. If the cost of the cancellation ousts a player, handle the oust before resolving the bleed. [LSJ 20050607] [LSJ 20050608]
+  ref: LSJ 20050607
+  hash: "f341287d"
+  status: tested
+  scenarios: [SnakesRoseTest.spyingMissionCancelled]
+- ruling_of: 101857  # Spying Mission: [OBF] A minion can have multiple spying missions against the same Methuselah. They all burn at once as soon as a bleed against that methuselah is about to be successful, increasing the bleed by 2 each. [ANK 20200609]
+  ref: ANK 20200609
+  hash: "6e4f170f"
+  status: tested
+  scenarios: [SnakesRoseTest.spyingMissionWaitsForTheNextBleed]
+- ruling_of: G00136  # Visions of Zapathasura: If a minion who is attempting to block is locked, then that block will fail, unless they woke earlier during the action. [LSJ 20010702] [RTR 19941006] [LSJ 19991025] [LSJ 20100527]
+  ref: LSJ 20010702
+  hash: "b11286e1"
+  status: not-testable
+  why: "no card of these decks locks a minion while it attempts to block (Visions of Zapathasura locks the vampire playing it)"
+- ruling_of: 100576  # Donnybrook: [ser] can target a minion with less than 2 blood or life. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "1ba366b2"
+  status: not-testable
+  why: "no scripted vampire has Serpentis to play Donnybrook [ser]"
+- ruling_of: G00107  # Marialena: The passive ability applies even if the vampire is in torpor. [LSJ 20011022]
+  ref: LSJ 20011022
+  hash: "76bfe2dd"
+  status: todo
+  why: "Marialena blocked leaving torpor: the trigger is written for it, the scenario is not"
+- ruling_of: 102236  # British Museum, London, The: Checks the card type in hand, reduction and unlock apply to equipments that are locations when in play. [ANK 20220824]
+  ref: ANK 20220824
+  hash: "6bc697c6"
+  status: tested
+  scenarios: [SnakesRoseTest.britishMuseumEquipsAfterAnAction]
+- ruling_of: 102236  # British Museum, London, The: The reduction applies to all valid equipments, even without using the unlock or not equipping from hand. [ANK 20221026]
+  ref: ANK 20221026
+  hash: "7d6f67d8"
+  status: tested
+  scenarios: [SnakesRoseTest.britishMuseumReducesEveryEquip]
+- ruling_of: 101114  # Living Manse: An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ 20090324]
+  ref: LSJ 20090324
+  hash: "6535e183"
+  status: not-testable
+  why: "needs an action targeting a location on a minion"
+  needs: [100391]
+- ruling_of: 101114  # Living Manse: May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]
+  ref: RTR 19960112
+  hash: "89e71923"
+  status: not-testable
+  why: "no scripted card changes the controller of an equipment or location on a minion"
+- ruling_of: 101075  # Lay Low: The anarch can return to play when it again has blood >= capacity on it at the end of its Methuselah's influence phase. [TOM 19951209] [ANK 20210630]
+  ref: TOM 19951209
+  hash: "63c7d544"
+  status: tested
+  scenarios: [SnakesRoseTest.layLowReturnsByInfluence]
+- ruling_of: 101075  # Lay Low: The anarch will remember all effects that had been applied to him, just as contested vampires do. This includes gained or lost titles. [RTR 20000501] [ANK 20210630]
+  ref: RTR 20000501
+  hash: "66942875"
+  status: todo
+  why: "what a vampire that laid low keeps (paused, not ended: ENGINE-CONV-007) is not checked by a scenario"
+- ruling_of: 101075  # Lay Low: "for the rest of the game" effects pointing at the anarch from other sources will resume if and when the vampire comes back into play. [TOM 19960210] [ANK 20210630]
+  ref: TOM 19960210
+  hash: "4f626b3f"
+  status: todo
+  why: "what a vampire that laid low keeps (paused, not ended: ENGINE-CONV-007) is not checked by a scenario"
+- ruling_of: 101075  # Lay Low: "breaking any temporary control effects" means the anarch is placed in his last permanent controller's uncontrolled region. [RTR 20000501] [ANK 20210630]
+  ref: RTR 20000501
+  hash: "43a9ff64"
+  status: todo
+  why: "Lay Low under temporary control (Puppet Master) is not built: move_to_uncontrolled does not break the control yet"
+- ruling_of: 101075  # Lay Low: If the vampire is permanently controlled by a Methuselah other than his owner, it goes to that Methuselah uncontrolled region and is still controlled by him. It is removed from the game if that Methuselah is ousted and kept in game if his owner is ousted. [ANK 20200408-2] [ANK 20210630]
+  ref: ANK 20200408-2
+  hash: "b3a81632"
+  status: not-testable
+  why: "no scripted card takes permanent control of another Methuselah's vampire"
+- ruling_of: 101642  # Ritual of the Bitter Rose: Can be played after a diablerie, before the blood hunt. [ANK 20201228]
+  ref: ANK 20201228
+  hash: "2a9ede4c"
+  status: tested
+  scenarios: [SnakesRoseTest.ritualOfTheBitterRoseFeedsEveryone]
+- ruling_of: 102256  # One With the Land: [PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to follow-up combats (e.g. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
+  ref: LSJ 20010813
+  hash: "8ec70787"
+  status: not-testable
+  why: "needs a combat queued after the block's"
+  needs: [101507]
+- ruling_of: 102256  # One With the Land: [PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
+  ref: LSJ 20010814-2
+  hash: "edf59b19"
+  status: todo
+  why: "One With the Land with Form of Mist's second block: the trigger is made for each block, the scenario is not written"
+- ruling_of: G00093  # One With the Land: Minions that cannot strike, cannot play or use the maneuver from a strike (e.g. {100001|.44 Magnum}, {101982|Thrown Gate}). [LSJ 20001126]
+  ref: LSJ 20001126
+  hash: "0210cce9"
+  status: todo
+  why: "`cannot_strike` takes the strike maneuvers away; no scenario with a .44 Magnum"
+- ruling_of: G00093  # One With the Land: Minions can (uselessly) gain additional strikes even if they cannot strike. [LSJ 19970814-2]
+  ref: LSJ 19970814-2
+  hash: "74a22595"
+  status: not-testable
+  why: "no card of these decks gives additional strikes to a minion that cannot strike in the first round"
+- ruling_of: 101976  # Thoughts Betrayed: [dom] Damage is environmental. [RTR 19970630] [ANK 20200422]
+  ref: RTR 19970630
+  hash: "ca3bafa7"
+  status: tested
+  scenarios: [SnakesRoseTest.thoughtsBetrayedDamages]
+- ruling_of: 101976  # Thoughts Betrayed: [dom] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combatant going to torpor during first strike. [RTR 19941109] [TOM 19951216] [PIB 20140324] [ANK 20200422]
+  ref: RTR 19941109
+  hash: "8defc841"
+  status: not-testable
+  why: "no card of these decks dodges or ends combat against Thoughts Betrayed [dom]; the damage is applied with the strikes, not by them"
+- ruling_of: 101976  # Thoughts Betrayed: [DOM] Cards that merely provide the ability to strike (eg. {100001|.44 Magnum}), are allowed. [ANK 20210928-2]
+  ref: ANK 20210928-2
+  hash: "e6f5440b"
+  status: tested
+  scenarios: [SnakesRoseTest.thoughtsBetrayedNoStrikeCards]
+- ruling_of: 101976  # Thoughts Betrayed: [DOM] Strike cards that are played during the Determine Range step because they provide a maneuver (eg. {100029|Aid from Bats}) are not allowed. [ANK 20210928-2]
+  ref: ANK 20210928-2
+  hash: "0c362522"
+  status: not-testable
+  why: "needs a strike card played for its maneuver"
+  needs: [100029]

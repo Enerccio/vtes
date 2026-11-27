@@ -26,11 +26,13 @@ final class Prims {
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action",
             "put_ally_in_play", "cancel_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
-            "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked");
+            "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails",
+            "lock_failed_blockers", "diablerize");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
-            "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost");
+            "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
+            "damage_at_strike_resolution", "cannot_play_strike_cards");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -38,7 +40,8 @@ final class Prims {
                 && !ACTION_MODIFIERS.contains(inv.primitive().name()) && LASTING_MODIFIERS.contains(inv.primitive().name());
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
-    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "combat_ends");
+    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "combat_ends",
+            "successful_bleed");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
@@ -63,7 +66,8 @@ final class Prims {
             "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by",
             "minion_count", "vampires_with", "cast_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
-            "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline");
+            "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
+            "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round");
 
     private Prims() {
     }
@@ -387,6 +391,12 @@ final class Prims {
         return r;
     }
 
+    /** The key of counters of a kind (args 2), with their owner if given (args 3): "corruption@2". */
+    static String kindKey(Game g, List<Ir.Expr> a, Map<String, Object> env) {
+        String kind = String.valueOf(Eval.expr(g, a.get(2), env));
+        return a.size() > 3 && a.get(3) != null ? kind + "@" + seatArg(g, a.get(3), env) : kind;
+    }
+
     static int cardArg(Game g, Ir.Expr e, Map<String, Object> env) {
         return ((Eval.CardRef) Eval.expr(g, e, env)).iid();
     }
@@ -550,7 +560,8 @@ final class Prims {
                     int side = 1 - c.side(m);
                     int bonus = (a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0) + strikeBonus(g, c, m, env);
                     int amount = Math.max(0, g.strength(m) + bonus - reduction(g, c, side, env));
-                    if (Statics.has(g, "aggravated_hand_strikes", m)) {
+                    if (Statics.has(g, "aggravated_hand_strikes", m)
+                            || a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         c.aggravated[side] += amount; // Claws of the Dead
                     } else {
                         c.normal[side] += amount;
@@ -779,8 +790,9 @@ final class Prims {
                 int n = intArg(g, a.get(1), env);
                 if (a.size() > 2 && a.get(2) != null) {
                     String kind = String.valueOf(Eval.expr(g, a.get(2), env));
-                    c.kinds.merge(kind, n, Integer::sum);
-                    g.log(g.name(c.iid) + " gets " + n + " " + kind + " counter" + (n == 1 ? "" : "s"));
+                    c.kinds.merge(kindKey(g, a, env), n, Integer::sum);
+                    g.log(g.name(c.iid) + " gets " + n + " " + kind + " counter" + (n == 1 ? "" : "s")
+                            + (a.size() > 3 && a.get(3) != null ? " of " + g.seatName(seatArg(g, a.get(3), env)) : ""));
                 } else {
                     c.counters += n;
                 }
@@ -790,7 +802,7 @@ final class Prims {
                 CardInstance c = g.card(cardArg(g, a.get(0), env));
                 int n = intArg(g, a.get(1), env);
                 if (a.size() > 2 && a.get(2) != null) {
-                    String kind = String.valueOf(Eval.expr(g, a.get(2), env));
+                    String kind = kindKey(g, a, env);
                     int left = c.kinds.getOrDefault(kind, 0) - n;
                     if (left > 0) {
                         c.kinds.put(kind, left);
@@ -808,7 +820,41 @@ final class Prims {
                 g.store(c, holder);
                 g.log(g.seatName(g.areaSeat(g.card(holder))) + " stores a card face down on " + g.name(holder));
             }
-            case "spend_discard_phase_action" -> g.discardActionUsed = true;
+            case "spend_discard_phase_action" -> g.spendDiscardAction();
+            case "gain_discard_phase_action" -> {
+                // more discard phase actions this discard phase (Powerbase: Los Angeles), only in the Methuselah's own
+                int n = intArg(g, a.get(1), env);
+                if (g.phase == Phase.DISCARD && g.turnPlayer == seatArg(g, a.get(0), env) && n > 0) {
+                    if (g.discardActionUsed) {
+                        g.discardActionUsed = false;
+                        n--;
+                    }
+                    g.extraDiscardActions += n;
+                }
+            }
+            case "bleed_fails" -> {
+                // "the bleed burns no pool, is unsuccessful": the action still succeeds (Spying Mission [OBF])
+                if (g.action != null) {
+                    g.action.bleedFailed = true;
+                    g.log("the bleed will be unsuccessful");
+                }
+            }
+            case "lock_failed_blockers" -> {
+                // only the attempts that fail after it is played (Faceless Night [OBF], ANK 20190509)
+                if (g.action != null && !g.action.lockFailedBlockers) {
+                    g.action.failedBlockers.clear();
+                    g.action.lockFailedBlockers = true;
+                }
+            }
+            case "diablerize" -> {
+                // instead of going to torpor in combat, the victim is diablerized (Amaranth): the combat's torpor
+                // candidate is taken by the diablerie at the mend step (CombatTask)
+                CombatState c = g.combat;
+                int victim = cardArg(g, a.get(0), env);
+                if (c != null && c.torporCandidate == victim) {
+                    c.diablerist = thisMinion(env);
+                }
+            }
             case "become_ally" -> {
                 // a master card that becomes a mortal ally in the ready region (Jake Washington), its life as counters
                 int c = cardArg(g, a.get(0), env);

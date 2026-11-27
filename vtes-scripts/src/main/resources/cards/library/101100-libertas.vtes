@@ -1,0 +1,19 @@
+card 101100 "Libertas" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    requirement: "anarch"
+    text: """Requires an Anarch.
+Put this card on an Anarch. Allies cannot block this Anarch. Cards requiring Dominate [dom] or Presence [pre] cost other minions +1 blood while this Anarch is acting, attempting to block or in combat."""
+  }
+  requires you.ready_vampires(sect: Anarch) >= 1
+  target v: vampire where v.controller == you and v.sect == Anarch
+  effect { put_on(self, v) }
+  static {
+    cannot_be_blocked(bearer, by: allies)
+    // "cost other minions +1 blood while this Anarch is acting, attempting to block or in combat"; not once the block
+    // attempt has failed (LSJ 20080818)
+    opposing_discipline_cost(bearer, 1, [dom], or_discipline: [pre])
+  }
+  ruling "LSJ 20080818": "the additional cost does not apply once the minion has failed to block"
+}

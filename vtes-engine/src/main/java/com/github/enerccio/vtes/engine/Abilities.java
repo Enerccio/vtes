@@ -89,6 +89,9 @@ final class Abilities {
         env.putIfAbsent("turn_player", new Eval.Meth(g.turnPlayer));
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
+            if (g.action.blocker >= 0) {
+                env.put("blocker", new Eval.CardRef(g.action.blocker)); // block_attempted
+            }
         }
         if (g.referendum != null) {
             env.put("referendum", new Eval.ReferendumRef());
@@ -233,6 +236,9 @@ final class Abilities {
             return false;
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
+        if (play.when().timing().name().equals("block_attempted")) {
+            return true; // "as a minion attempts to block": during the attempt, whoever it helps (as cards)
+        }
         return switch (w) {
             case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED -> true;
             case STEALTH -> shape.stealth() > 0;
@@ -244,8 +250,18 @@ final class Abilities {
     /** An ability of a card on a minion, used during an action, is that minion's: acting, blocking, or reacting. */
     private static boolean actionMinionOk(Game g, int seat, Window w, int minion) {
         ActionState act = g.action;
-        if (act == null || minion < 0) {
+        if (act == null) {
             return false;
+        }
+        if (minion < 0) {
+            // a card on no minion (a location: Anarch Railroad; a granted ability: Enchanting Gaze): its user's side of
+            // the action, the acting Methuselah's in their windows, the others' in theirs
+            return switch (w) {
+                case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat;
+                case INTERCEPT -> act.blocker >= 0 && g.controller(act.blocker) == seat;
+                case REACT, REACT_DECLINED -> act.actingSeat != seat;
+                default -> false;
+            };
         }
         return switch (w) {
             case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat && minion == act.acting;
@@ -284,6 +300,8 @@ final class Abilities {
             case COMBAT -> g.combat != null && t.equals(g.combat.step);
             case AS_PLAYED -> t.equals("as_played") && !g.asPlayed.isEmpty() && !g.asPlayed.getLast().cancelled();
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
+            case STEALTH, INTERCEPT -> t.equals("during_action") || t.equals("block_attempted") && g.action != null
+                    && g.action.blocker >= 0;
             default -> t.equals("during_action");
         };
     }
@@ -469,7 +487,7 @@ final class Abilities {
                     case "remove_counters" -> {
                         CardInstance c = g.card(Prims.cardArg(g, a.get(0), env));
                         int n = Prims.intArg(g, a.get(1), env);
-                        yield a.size() > 2 && a.get(2) != null ? c.kinds.getOrDefault(String.valueOf(Eval.expr(g, a.get(2), env)), 0) >= n
+                        yield a.size() > 2 && a.get(2) != null ? c.kinds.getOrDefault(Prims.kindKey(g, a, env), 0) >= n
                                 : c.counters >= n;
                     }
                     default -> true;
@@ -565,6 +583,11 @@ final class Abilities {
                     && !List.of("self", "bearer").contains(e.getKey())) {
                 return c.iid();
             }
+        }
+        // a location's ability used for the acting minion: "a minion can unlock only once this way each turn" (The British
+        // Museum, London)
+        if (env.get("action") instanceof Eval.ActionRef && g.action != null) {
+            return g.action.acting;
         }
         throw new Unsupported("limit per minion without a minion");
     }

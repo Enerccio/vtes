@@ -1,0 +1,21 @@
+card 201411 "unnamed, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 10
+    disciplines: [CEL] [DAI] [OBF] [PRE] [PRO]
+    sect: Independent
+    group: 6
+    text: """Independent: The unnamed can burn 1 blood to strike: 2R aggravated damage. After it successfully bleeds, you can gain 2 pool. Infernal."""
+  }
+  // "Infernal" (Rulebook p. 41): does not unlock as normal; its controller may burn 1 pool to unlock it in their unlock phase
+  tags infernal
+  strike "aggravated" {
+    range ranged
+    cost { burn_blood(self, 1) }
+    effect { damage(opponent, 2, aggravated: true) }
+  }
+  on successful_bleed if action.acting == self {
+    may { gain_pool(you, 2) }
+  }
+}

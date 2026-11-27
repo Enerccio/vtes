@@ -35,7 +35,8 @@ final class UnlockPhase extends Task {
                     all.addAll(g.card(iid).attached);
                 }
             }
-            all.stream().filter(iid -> !Statics.doesNotUnlock(g, iid)).forEach(g::unlock);
+            // an infernal minion does not unlock as normal (Rulebook p. 41): its controller may pay for it below
+            all.stream().filter(iid -> !Statics.doesNotUnlock(g, iid) && !infernal(g, iid)).forEach(g::unlock);
             p.unlocks++; // the unlocking is the boundary between unlock cycles
             for (int v : vampires(g, seat)) {
                 CardInstance c = g.card(v);
@@ -78,6 +79,14 @@ final class UnlockPhase extends Task {
         List<Question.Option> options = new ArrayList<>();
         if (!edgeDone && g.edge == seat) {
             options.add(Question.Option.of("edge", "gain 1 pool from the Edge"));
+        }
+        // "during its controller's unlock phase, they may burn 1 pool to unlock that infernal minion" (Rulebook p. 41)
+        if (g.player(seat).pool() >= 1) {
+            for (int m : g.player(seat).zone(Zone.READY)) {
+                if (infernal(g, m) && g.card(m).locked && !Statics.doesNotUnlock(g, m)) {
+                    options.add(Question.Option.of("infernal:" + m, "burn 1 pool to unlock " + g.name(m)));
+                }
+            }
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         if (options.isEmpty()) {
@@ -195,12 +204,21 @@ final class UnlockPhase extends Task {
             fire(g, List.of(f));
         } else if (chosen.pass()) {
             finished = true;
+        } else if (chosen.id().startsWith("infernal:")) {
+            int m = Integer.parseInt(chosen.id().substring("infernal:".length()));
+            g.burnPool(q.seat(), 1, "unlocking " + g.name(m));
+            g.unlock(m);
         } else if (chosen.id().equals("edge")) {
             edgeDone = true;
             g.gainPool(q.seat(), 1, "the Edge");
         } else {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
         }
+    }
+
+    /** An infernal minion (Rulebook p. 41): the tag on its card. */
+    static boolean infernal(Game g, int iid) {
+        return g.isMinion(iid) && g.program(iid).tags().contains("infernal");
     }
 
     private boolean others;

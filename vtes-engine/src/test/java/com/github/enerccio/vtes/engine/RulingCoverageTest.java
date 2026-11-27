@@ -39,7 +39,8 @@ class RulingCoverageTest {
     static final List<String> DECKS = List.of("v5-toreador.txt", "v5-tremere.txt");
     /** Decks of later milestones whose rulings are annotated too (VDB lists, read against the scripts). */
     static final List<String> VDB_DECKS = List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA,
-            DeckTest.STANISLAVA, DeckTest.GANGREL, DeckTest.MAGEBABES, DeckTest.CAINE, DeckTest.CLOWN);
+            DeckTest.STANISLAVA, DeckTest.GANGREL, DeckTest.MAGEBABES, DeckTest.CAINE, DeckTest.CLOWN,
+            DeckTest.SNAKES, DeckTest.ROSE);
     static final Set<String> STATUSES = Set.of("tested", "convention", "not-testable", "todo");
     static final Pattern SCRIPT_ID = Pattern.compile("(?:library|crypt)/(\\d+)-");
 

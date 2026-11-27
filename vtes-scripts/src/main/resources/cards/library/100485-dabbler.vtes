@@ -1,0 +1,26 @@
+card 100485 "Dabbler" {
+  traits {
+    type: [MASTER]
+    text: """Archetype. Trifle.
+Put this card on a vampire you control. Once each turn, after an action (successful or not) is resolved during which this vampire used 3 or more Disciplines to play cards, this vampire can either burn 1 blood to unlock or gain 1 blood. A vampire can have only one archetype."""
+  }
+  tags archetype, trifle
+  holding_limit 1 tag archetype
+  target v: vampire where v.controller == you
+  effect { put_on(self, v) }
+  // "after an action (successful or not) is resolved": not when it is cancelled (ANK 20220411); every card played counts,
+  // cancelled ones too (ANK 20220411). "Once each turn": each Methuselah's turn (G00014)
+  ruling "ANK 20220411": "not usable if the action is canceled; cancelled cards played still count"
+  ability "after action" {
+    when after_resolution if action.disciplines_used_by(bearer) >= 3
+    by bearer.controller
+    limit 1 per turn
+    effect {
+      either {
+        together { burn_blood(bearer, 1); unlock(bearer) }
+      } or {
+        gain_blood(bearer, 1)
+      }
+    }
+  }
+}

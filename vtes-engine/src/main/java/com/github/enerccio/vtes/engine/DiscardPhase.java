@@ -19,6 +19,7 @@ final class DiscardPhase extends Task {
         if (!started) {
             started = true;
             g.discardActionUsed = false; // the phase's one discard phase action (p. 37), also spent by The Uncoiling
+            g.extraDiscardActions = 0;
         }
         if (finished) {
             return end(g);
@@ -49,7 +50,7 @@ final class DiscardPhase extends Task {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
             return;
         }
-        g.discardActionUsed = true;
+        g.spendDiscardAction();
         if (chosen.id().startsWith("play:")) {
             g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
             return;

@@ -1,0 +1,15 @@
+card 101125 "Lost in Crowds" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf]
+    text: """[obf] +1 stealth. Lost in Crowds and cards named /Into Thin Air/ cannot both be played during the same action.
+[OBF] As above, but for +2 stealth."""
+  }
+  // "cannot both be played with Into Thin Air during the same action": no scripted Into Thin Air
+  mode [obf] {
+    effect { stealth(+1) }
+  }
+  mode [OBF] {
+    effect { stealth(+2) }
+  }
+}

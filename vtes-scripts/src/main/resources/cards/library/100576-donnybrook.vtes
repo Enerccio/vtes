@@ -1,0 +1,35 @@
+card 100576 "Donnybrook" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obf], [pro], [ser]
+    text: """Requires an Anarch. Only usable at close range.
+[obf] Strike: burn equipment or retainer with first strike.
+[pro] Strike: hand strike, aggravated.
+[ser] Strike: steal 2 blood or life (becoming blood)."""
+  }
+  requires this.sect == Anarch
+  mode [obf] {
+    tags first_strike
+    strike {
+      range close
+      requires opponent.equipped or opponent.has_retainer
+      effect {
+        choose e: card where e.bearer == opponent and (e.card_type == Equipment or e.card_type == Retainer) { burn(e) }
+      }
+    }
+  }
+  mode [pro] {
+    strike {
+      range close
+      effect { hand_strike(aggravated: true) }
+    }
+  }
+  mode [ser] {
+    // on a minion with less than 2 blood or life too (RTR 20010711)
+    ruling "RTR 20010711": "can target a minion with less than 2 blood or life"
+    strike {
+      range close
+      effect { steal_blood(opponent, this, 2) }
+    }
+  }
+}

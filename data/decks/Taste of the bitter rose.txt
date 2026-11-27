@@ -1,0 +1,62 @@
+Deck Name: Taste of the bitter rose [by Enerccio]
+Author: Enerccio
+Description: [2026-02-14] 
+
+
+Crypt (12 cards, min=20 max=30 avg=6.17)
+========================================
+2x Adrino Manauara   8 ANI DOM PRO pot   baron   Tzimisce:6
+2x Ángel Guerrero    7 ANI DOM PRO       baron   Tzimisce:6
+2x Branimira         6 ANI dom pre pro   baron   Tzimisce:6
+2x Neserian          6 ANI DOM cel pro           Tzimisce:6
+2x Marialena         5 DOM PRO ani               Tzimisce:6
+2x Whisper           5 ANI DOM pro               Tzimisce:6
+
+Library (90 cards)
+==================
+Master (14; 7 trifle)
+----------------------
+1x Anarch Free Press, The
+1x British Museum, London, The
+1x Carfax Abbey
+3x Dreams of the Sphinx
+1x Elder Library
+2x Vessel
+4x Villein
+1x Wider View
+
+Action (8)
+-----------
+8x Govern the Unaligned
+
+Equipment (2)
+--------------
+2x Living Manse
+
+Action Modifier (10)
+---------------------
+5x Bonding
+3x Conditioning
+2x Earth Control
+
+Action Modifier/Combat (16)
+----------------------------
+6x Lay Low
+6x Obedient Flesh
+4x Ritual of the Bitter Rose
+
+Action Modifier/Reaction (4)
+-----------------------------
+4x Form of the Bat
+
+Reaction (18)
+--------------
+6x Bait and Switch
+4x One With the Land
+8x Organized Resistance
+
+Combat (18)
+------------
+6x Amaranth
+8x Donnybrook
+4x Thoughts Betrayed

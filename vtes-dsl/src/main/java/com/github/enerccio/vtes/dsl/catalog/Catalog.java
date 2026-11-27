@@ -51,7 +51,7 @@ public final class Catalog {
     public static final Set<String> TAGS = Set.of("unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
-            "still_controlled");
+            "still_controlled", "infernal", "archetype", "not_equipment_in_play", "inconnu", "electronic");
 
     public record Const(String name, Type type, Object value) {
     }
@@ -193,10 +193,11 @@ public final class Catalog {
 
         // counters, control, cards in play
         cost("add_counters", "Put counters on a card (not blood: a card's own counters). kind: counters of a kind of their "
-                + "own, read by counters_of, on a minion too (Week of Nightmares' nightmare counters).", req("card", CARD),
-                req("amount", INT), opt("kind", STRING));
-        cost("remove_counters", "Burn counters from a card (of the kind, if given).", req("card", CARD), req("amount", INT),
-                opt("kind", STRING));
+                + "own, read by counters_of, on a minion too (Week of Nightmares' nightmare counters). owner: the Methuselah whose "
+                + "counters they are (\"your corruption counters\": The Platinum Protocol).", req("card", CARD),
+                req("amount", INT), opt("kind", STRING), opt("owner", METHUSELAH));
+        cost("remove_counters", "Burn counters from a card (of the kind, and the owner, if given).", req("card", CARD),
+                req("amount", INT), opt("kind", STRING), opt("owner", METHUSELAH));
         effect("store", "Move the card face down and out of play onto the holder (group G00028: Shilmulo Tarot); its "
                 + "controller can look at it. Burned with the holder.", req("card", CARD), req("holder", CARD));
         effect("become_ally", "The card becomes a mortal ally (Jake Washington) with that life, strength and bleed, in the "
@@ -271,8 +272,8 @@ public final class Catalog {
                 + "a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210).", opt("abort", BOOL), opt("after_resolution", BOOL));
         effect("hand_strike", "Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33). "
                         + "bonus: at +X damage. unpreventable_by: its damage can't be prevented by cards requiring that "
-                        + "discipline (Bollix [tha]: Fortitude).",
-                opt("bonus", INT), opt("unpreventable_by", DISCIPLINE));
+                        + "discipline (Bollix [tha]: Fortitude). aggravated: its damage is aggravated (Donnybrook [pro]).",
+                opt("bonus", INT), opt("unpreventable_by", DISCIPLINE), opt("aggravated", BOOL));
         effect("additional_strike", "The minion gets additional strikes this round (Rulebook p. 31). limited: it counts "
                         + "against the one source of additional strikes per round (docs/design.md, Limited effects).",
                 req("minion", MINION), req("amount", INT), opt("limited", BOOL));
@@ -482,6 +483,38 @@ public final class Catalog {
         query("pick_methuselahs", ALLOCATION, "The player chooses one or more Methuselahs (at least min); of(m) is 1 for a "
                 + "chosen one, else 0 (Neonate Breach).", req("min", INT));
 
+        // Milestone 8 (Unnamed with snakes, Taste of the bitter rose)
+        modifier("opposing_discipline_cost", "Cards requiring the discipline (or or_discipline) cost other minions more blood "
+                        + "(life, for an ally) while the minion is acting, attempting to block or in combat (Libertas); not once its "
+                        + "block attempt has failed (LSJ 20080818).", req("minion", MINION), req("blood", INT),
+                req("discipline", DISCIPLINE), opt("or_discipline", DISCIPLINE));
+        modifier("lock_failed_blockers", "For the rest of the action, minions whose block attempt fails become locked as the "
+                + "action resolves, unless it is blocked after all (Faceless Night [OBF], ANK 20190509, ANK 20171017).");
+        modifier("retarget_cost", "Minion cards that change the target of a bleed action cost more blood (life, for an ally): "
+                + "Narrow Minds.", req("blood", INT));
+        effect("gain_discard_phase_action", "The Methuselah gets more discard phase actions this discard phase (Powerbase: Los "
+                + "Angeles).", req("player", METHUSELAH), req("amount", INT));
+        effect("bleed_fails", "\"Instead, the bleed burns no pool, is unsuccessful\": the current bleed action succeeds but its "
+                + "bleed does not (no pool burned, no Edge, not a successful bleed): Spying Mission [OBF].");
+        modifier("damage_at_strike_resolution", "The minion takes that much more damage, environmental, at the normal (not "
+                        + "first strike) strike resolution of the round, even against a dodge; none if combat ends first or a "
+                        + "combatant went to torpor from a first strike (Thoughts Betrayed [dom], RTR 19970630, RTR 19941109).",
+                req("minion", MINION), req("amount", INT));
+        modifier("cannot_play_strike_cards", "The minion cannot play strike cards (a card whose effect is a strike, its "
+                + "maneuver included); a weapon's strike is still usable (Thoughts Betrayed [DOM], ANK 20210928-2).",
+                req("minion", MINION));
+        modifier("blocks_as_vampire", "The card in play can attempt to block an action directed at its controller (or a card "
+                        + "they control), locked or not, as a vampire of that capacity with that intercept and 0 blood during the "
+                        + "attempt; it does not lock, and a successful block has no combat (Unleash Hell's Fury, LSJ 20100210).",
+                req("card", CARD), req("capacity", INT), req("intercept", INT));
+        modifier("plain_equipment_cost", "Non-electronic, non-vehicle, non-weapon equipment cards (by their type in hand, a "
+                + "location too: ANK 20220824) cost the Methuselah's minions that much more or less blood or pool to equip, "
+                + "never below 0 (The British Museum, London).", req("player", METHUSELAH), req("amount", INT));
+        modifier("cannot_strike", "The minion cannot strike: no strike, not the maneuver or press that comes with one (G00093), "
+                + "though it may still gain additional strikes (One With the Land [PRO]).", req("minion", MINION));
+        effect("diablerize", "The vampire playing the card commits diablerie on the vampire (Rulebook p. 34), with the blood "
+                + "hunt after it, instead of the victim going to torpor (Amaranth).", req("victim", MINION));
+
         // queries
         query("allocate", ALLOCATION, "The player allocates points among Methuselahs (exclude: not to that one).",
                 req("points", INT), opt("min_recipients", INT), opt("exclude", METHUSELAH));
@@ -572,7 +605,8 @@ public final class Catalog {
         prop(MINION, "capacity", INT, "Zone-dependent (docs/design.md, Capacity outside play).");
         pred(MINION, "has", BOOL, "Has the discipline at least at that level ([aus]: any level, [AUS]: superior).",
                 req("discipline", DISCIPLINE));
-        pred(CARD, "counters_of", INT, "The card's counters of a kind (add_counters with kind).", req("kind", STRING));
+        pred(CARD, "counters_of", INT, "The card's counters of a kind (add_counters with kind), only the owner's if given.",
+                req("kind", STRING), opt("owner", METHUSELAH));
         pred(MINION, "younger_than", BOOL, "A vampire younger than the other; false for allies.", req("other", MINION));
         prop(MINION, "sterile", BOOL, "The vampire is sterile.");
         prop(MINION, "mortal", BOOL, "A mortal ally or retainer.");
@@ -675,6 +709,17 @@ public final class Catalog {
         prop(MINION, "entered_ready_last_influence", BOOL, "The vampire entered its controller's ready region during their "
                 + "last influence phase (not by merging, LSJ 20030519-2).");
         prop(CARD, "bearer", MINION, "The minion the card is on, if any.");
+        pred(METHUSELAH, "controls_tagged", INT, "Cards with the tag in play that the Methuselah controls (\"while you "
+                + "control no locations\": Neserian).", req("tag", TAG));
+        prop(METHUSELAH, "ousted", BOOL, "The Methuselah has been ousted.");
+        prop(MINION, "can_diablerise", BOOL, "The vampire can commit diablerie: a vampire not under cannot_diablerise, not an "
+                + "ally playing as a vampire (G00011): Amaranth.");
+        prop(MINION, "infernal", BOOL, "An infernal minion (Rulebook p. 41: the tag infernal on its card).");
+        prop(MINION, "has_retainer", BOOL, "The minion has a retainer.");
+        pred(ACTION, "requires_sect", BOOL, "The action requires a minion of the sect: its card does, or the card in play "
+                + "that provides it (G00138); a baron's counts as an Anarch's (LSJ 20080603).", req("sect", SECT));
+        pred(ACTION, "disciplines_used_by", INT, "How many Disciplines the minion used to play cards during this action, the "
+                + "cancelled ones included (Dabbler, ANK 20220411).", req("minion", MINION));
         prop(CARD, "linked", METHUSELAH, "The Methuselah the card refers to (link).");
         prop(CARD, "first_copy", BOOL, "The earliest of the copies of this card its controller has in play: \"you can burn "
                 + "only 1 pool each turn with Army of Rats cards\" is the first copy's trigger alone.");
@@ -766,6 +811,17 @@ public final class Catalog {
                 + "in the ready region; former_controller: who controlled it.",
                 ordered("minion", MINION, "was_ready", BOOL, "former_controller", METHUSELAH));
         timing("successful_bleed", Timing.Kind.EVENT, "", act);
+        timing("bleed_would_succeed", Timing.Kind.WINDOW, "A bleed would be successful (for 1 or more): after action "
+                + "modifiers, once the other Methuselahs have declined to block and to play reactions, for the acting "
+                + "Methuselah (Spying Mission [OBF], FAQ p. 50); nothing else is played until the action resolves "
+                + "(LSJ 19980105).", act);
+        timing("bleed_about_to_succeed", Timing.Kind.EVENT, "The bleed is about to be successful, just before it resolves: "
+                + "triggers here may still change its amount (Spying Mission's +2).", act);
+        timing("blood_hunt_burns", Timing.Kind.WINDOW, "A blood hunt referendum has passed and would burn the vampire (Lay "
+                + "Low): played instead of the burn, by the vampire's controller.", Map.of("vampire", VAMPIRE));
+        timing("after_diablerie", Timing.Kind.WINDOW, "After a diablerie, before its blood hunt (Ritual of the Bitter Rose, "
+                + "ANK 20201228); victim_blood is the victim's blood before the diablerie (ENGINE-CONV-031).",
+                ordered("diablerist", VAMPIRE, "victim", VAMPIRE, "victim_blood", INT));
     }
 
     private static Map<String, Type> ordered(String k1, Type v1, String k2, Type v2, String k3, Type v3) {

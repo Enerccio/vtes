@@ -1,0 +1,21 @@
+card 100687 "Faceless Night" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf]
+    text: """[obf] +1 stealth.
+[OBF] As above, and minions who attempt to block this action and fail become locked before action resolution."""
+  }
+  mode [obf] {
+    effect { stealth(+1) }
+  }
+  mode [OBF] {
+    // only minions whose block attempt fails after it is played (ANK 20190509); they are locked as the action resolves,
+    // so Deflection and a new attempt can come before (ANK 20171017)
+    ruling "ANK 20190509": "a minion whose block attempt failed before it was played is not affected"
+    ruling "ANK 20171017": "the aspirant blocker is locked at resolution"
+    effect {
+      stealth(+1)
+      lock_failed_blockers()
+    }
+  }
+}

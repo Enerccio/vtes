@@ -1,0 +1,35 @@
+card 102256 "One With the Land" {
+  traits {
+    type: [REACTION]
+    clan: Tzimisce
+    disciplines: [pro]
+    text: """Only usable during an action directed at you (or a card you control).
+[pro] +2 intercept.
+[PRO] Only usable by a locked vampire. This vampire unlocks and attempts to block. If they block, neither combatant can strike during the first round of the resulting combat."""
+  }
+  tags wake
+  // "an action directed at you (or a card you control)"
+  when during_action if action.directed_at(you)
+  mode [pro] {
+    effect { intercept(+2) }
+  }
+  mode [PRO] {
+    // the restrictions on who may block still apply (G00124, ANK 20180623)
+    requires this.locked
+    effect {
+      together {
+        unlock(this)
+        attempt_block(this)
+      }
+      // the combat of each block (Form of Mist's second one too, LSJ 20010814-2), not a later combat (Psyche!, LSJ 20010813)
+      on blocked if blocker == this {
+        lasting first_round {
+          cannot_strike(this)
+          cannot_strike(action.acting)
+        }
+      }
+    }
+    ruling "LSJ 20010813": "the strike restriction applies only in the combat resulting from the block"
+    ruling "LSJ 20010814-2": "it applies again if a second block happens on the same action"
+  }
+}

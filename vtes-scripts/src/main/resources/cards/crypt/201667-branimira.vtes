@@ -1,0 +1,14 @@
+card 201667 "Branimira" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ANI] [dom] [pre] [pro]
+    sect: Anarch
+    title: baron
+    city: "Sofia"
+    group: 6
+    text: """Anarch Baron of Sofia: While you have 9 or fewer pool, Branimira gets +1 intercept."""
+  }
+  static if you.pool <= 9 { intercept(self, +1) }
+}

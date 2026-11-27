@@ -1,0 +1,13 @@
+card 101642 "Ritual of the Bitter Rose" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    text: """Each ready vampire you control gains an amount of blood from the blood bank equal to the amount of blood on a vampire being burned either by diablerie or while in combat with this vampire."""
+  }
+  // "a vampire being burned either by diablerie or while in combat with this vampire": after the diablerie, before the blood
+  // hunt (ANK 20201228), the victim's blood as it was before the diablerie (ENGINE-CONV-031)
+  when after_diablerie if diablerist == this
+  ruling "ANK 20201228": "can be played after a diablerie, before the blood hunt"
+  effect {
+    for each v: vampire where v.controller == you and v.ready { gain_blood(v, victim_blood) }
+  }
+}

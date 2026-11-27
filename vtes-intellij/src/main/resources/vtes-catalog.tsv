@@ -56,8 +56,8 @@ PRIM	move_to_hand	EFFECT	void	false	card:card:r	Move a card to its owner's hand 
 PRIM	move_to_library	EFFECT	void	false	card:card:r,bottom:bool:o	Move a card into its owner's library: on top, or at the bottom when bottom is true; shuffle afterwards with shuffle() when the card says so.
 PRIM	move_to_ash_heap	EFFECT	void	false	card:card:r	Move a card to its owner's ash heap without burning or discarding it (an exchange with the ash heap: Garibaldi-Meucci Museum).
 PRIM	reveal	EFFECT	void	false	card:card:r	Show the card to all players (it goes into every player's known facts).
-PRIM	add_counters	EFFECT	void	true	card:card:r,amount:int:r,kind:string:o	Put counters on a card (not blood: a card's own counters). kind: counters of a kind of their own, read by counters_of, on a minion too (Week of Nightmares' nightmare counters).
-PRIM	remove_counters	EFFECT	void	true	card:card:r,amount:int:r,kind:string:o	Burn counters from a card (of the kind, if given).
+PRIM	add_counters	EFFECT	void	true	card:card:r,amount:int:r,kind:string:o,owner:methuselah:o	Put counters on a card (not blood: a card's own counters). kind: counters of a kind of their own, read by counters_of, on a minion too (Week of Nightmares' nightmare counters). owner: the Methuselah whose counters they are ("your corruption counters": The Platinum Protocol).
+PRIM	remove_counters	EFFECT	void	true	card:card:r,amount:int:r,kind:string:o,owner:methuselah:o	Burn counters from a card (of the kind, and the owner, if given).
 PRIM	store	EFFECT	void	false	card:card:r,holder:card:r	Move the card face down and out of play onto the holder (group G00028: Shilmulo Tarot); its controller can look at it. Burned with the holder.
 PRIM	become_ally	EFFECT	void	false	card:card:r,life:int:r,strength:int:r,bleed:int:r,unique:bool:o	The card becomes a mortal ally (Jake Washington) with that life, strength and bleed, in the ready region; unique if unique is true. Not an ally outside play (LSJ 20071014).
 PRIM	move_blood	EFFECT	void	false	from:minion:r,to:minion:r,amount:int:r	Move blood from a minion to another minion (as much as it has, up to the amount); excess over capacity drains.
@@ -86,7 +86,7 @@ PRIM	abstain	EFFECT	void	false	minion:minion:r	The vampire abstains: its cast vo
 PRIM	damage	EFFECT	void	false	target:minion:r,amount:int:r,aggravated:bool:o,unpreventable:bool:o,environmental:bool:o	Inflict damage (a strike's damage when used in a strike). unpreventable: no prevention step; environmental: not inflicted by a minion (glossary): it can't be dodged and isn't reduced by effects keyed on the opposing minion (Nephandus, PIB 20111017).
 PRIM	prevent	EFFECT	void	false	damage:damage:r,amount:int:r	Prevent damage of a pending damage event.
 PRIM	end_combat	EFFECT	void	false	abort:bool:o,after_resolution:bool:o	Combat ends. In a strike it is a combat-ends strike: it resolves before all others and at any range (Rulebook p. 33). abort: pending strikes are dropped (Rötschreck). after_resolution: combat ends right after this strike's resolution instead; the strike is not a combat-ends strike, its damage is prevented and mended as normal, and a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210).
-PRIM	hand_strike	EFFECT	void	false	bonus:int:o,unpreventable_by:discipline:o	Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33). bonus: at +X damage. unpreventable_by: its damage can't be prevented by cards requiring that discipline (Bollix [tha]: Fortitude).
+PRIM	hand_strike	EFFECT	void	false	bonus:int:o,unpreventable_by:discipline:o,aggravated:bool:o	Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33). bonus: at +X damage. unpreventable_by: its damage can't be prevented by cards requiring that discipline (Bollix [tha]: Fortitude). aggravated: its damage is aggravated (Donnybrook [pro]).
 PRIM	additional_strike	EFFECT	void	false	minion:minion:r,amount:int:r,limited:bool:o	The minion gets additional strikes this round (Rulebook p. 31). limited: it counts against the one source of additional strikes per round (docs/design.md, Limited effects).
 PRIM	press	EFFECT	void	false	continue_only:bool:o	A press. continue_only: only usable to continue combat.
 PRIM	maneuver	EFFECT	void	false	close_only:bool:o	A maneuver. close_only: only usable to get to close range (Dance with the Devil).
@@ -167,6 +167,17 @@ PRIM	link	EFFECT	void	false	card:card:r,player:methuselah:r	The card refers to t
 PRIM	forced_press	EFFECT	void	false	minion:minion:r	The minion gets 1 press that it must use, only to continue combat, in the first round (Talbot's Chainsaw).
 PRIM	in_action	QUERY	bool	false		An action is under way (until it is over: its after-resolution damage and blood hunt included, ANK 20171124, LSJ 20090722-2).
 PRIM	pick_methuselahs	QUERY	allocation	false	min:int:r	The player chooses one or more Methuselahs (at least min); of(m) is 1 for a chosen one, else 0 (Neonate Breach).
+PRIM	opposing_discipline_cost	MODIFIER	void	false	minion:minion:r,blood:int:r,discipline:discipline:r,or_discipline:discipline:o	Cards requiring the discipline (or or_discipline) cost other minions more blood (life, for an ally) while the minion is acting, attempting to block or in combat (Libertas); not once its block attempt has failed (LSJ 20080818).
+PRIM	lock_failed_blockers	MODIFIER	void	false		For the rest of the action, minions whose block attempt fails become locked as the action resolves, unless it is blocked after all (Faceless Night [OBF], ANK 20190509, ANK 20171017).
+PRIM	retarget_cost	MODIFIER	void	false	blood:int:r	Minion cards that change the target of a bleed action cost more blood (life, for an ally): Narrow Minds.
+PRIM	gain_discard_phase_action	EFFECT	void	false	player:methuselah:r,amount:int:r	The Methuselah gets more discard phase actions this discard phase (Powerbase: Los Angeles).
+PRIM	bleed_fails	EFFECT	void	false		"Instead, the bleed burns no pool, is unsuccessful": the current bleed action succeeds but its bleed does not (no pool burned, no Edge, not a successful bleed): Spying Mission [OBF].
+PRIM	damage_at_strike_resolution	MODIFIER	void	false	minion:minion:r,amount:int:r	The minion takes that much more damage, environmental, at the normal (not first strike) strike resolution of the round, even against a dodge; none if combat ends first or a combatant went to torpor from a first strike (Thoughts Betrayed [dom], RTR 19970630, RTR 19941109).
+PRIM	cannot_play_strike_cards	MODIFIER	void	false	minion:minion:r	The minion cannot play strike cards (a card whose effect is a strike, its maneuver included); a weapon's strike is still usable (Thoughts Betrayed [DOM], ANK 20210928-2).
+PRIM	blocks_as_vampire	MODIFIER	void	false	card:card:r,capacity:int:r,intercept:int:r	The card in play can attempt to block an action directed at its controller (or a card they control), locked or not, as a vampire of that capacity with that intercept and 0 blood during the attempt; it does not lock, and a successful block has no combat (Unleash Hell's Fury, LSJ 20100210).
+PRIM	plain_equipment_cost	MODIFIER	void	false	player:methuselah:r,amount:int:r	Non-electronic, non-vehicle, non-weapon equipment cards (by their type in hand, a location too: ANK 20220824) cost the Methuselah's minions that much more or less blood or pool to equip, never below 0 (The British Museum, London).
+PRIM	cannot_strike	MODIFIER	void	false	minion:minion:r	The minion cannot strike: no strike, not the maneuver or press that comes with one (G00093), though it may still gain additional strikes (One With the Land [PRO]).
+PRIM	diablerize	EFFECT	void	false	victim:minion:r	The vampire playing the card commits diablerie on the vampire (Rulebook p. 34), with the blood hunt after it, instead of the victim going to torpor (Amaranth).
 PRIM	allocate	QUERY	allocation	false	points:int:r,min_recipients:int:o,exclude:methuselah:o	The player allocates points among Methuselahs (exclude: not to that one).
 PRIM	limit_allocation	QUERY	allocation	false	allocation:allocation:r,max:int:r	The allocation, if it totals at most max points; otherwise the player keeps max of its points, choosing them one at a time, each Methuselah getting no more than allocated ("within the bounds of the terms": Parity Shift against a target with less pool, LSJ 20010606). A max of 0 or less keeps none.
 PRIM	uncontrolled	QUERY	zone	false	player:methuselah:r	A Methuselah's uncontrolled region.
@@ -206,7 +217,7 @@ PROP	card	strike_aggravated	bool	-	A weapon's regular strike inflicts aggravated
 PROP	card	played_by	minion	-	The minion playing the card, as it is played.
 PROP	card	of_kind	bool	kind:string:r	An ally or retainer of that kind ("mage", "wraith", "mortal"): the first words of its text.
 PROP	card	requires_sect	bool	sect:sect:r	The card requires a minion of that sect ("requiring an Anarch").
-PROP	card	counters_of	int	kind:string:r	The card's counters of a kind (add_counters with kind).
+PROP	card	counters_of	int	kind:string:r,owner:methuselah:o	The card's counters of a kind (add_counters with kind), only the owner's if given.
 PROP	card	bearer	minion	-	The minion the card is on, if any.
 PROP	card	linked	methuselah	-	The Methuselah the card refers to (link).
 PROP	card	first_copy	bool	-	The earliest of the copies of this card its controller has in play: "you can burn only 1 pool each turn with Army of Rats cards" is the first copy's trigger alone.
@@ -236,6 +247,9 @@ PROP	minion	meets_requirements	bool	card:card:r	The minion could play the card (
 PROP	minion	strength	int	-	The minion's strength, with every modifier.
 PROP	minion	capacity_or_cost	int	-	A vampire's capacity, else the card's cost as paid (an ally's X as recruited, ANK 20170716).
 PROP	minion	entered_ready_last_influence	bool	-	The vampire entered its controller's ready region during their last influence phase (not by merging, LSJ 20030519-2).
+PROP	minion	can_diablerise	bool	-	The vampire can commit diablerie: a vampire not under cannot_diablerise, not an ally playing as a vampire (G00011): Amaranth.
+PROP	minion	infernal	bool	-	An infernal minion (Rulebook p. 41: the tag infernal on its card).
+PROP	minion	has_retainer	bool	-	The minion has a retainer.
 PROP	methuselah	pool	int	-	
 PROP	methuselah	prey	methuselah	-	
 PROP	methuselah	predator	methuselah	-	
@@ -248,6 +262,8 @@ PROP	methuselah	has_edge	bool	-	The Methuselah has the Edge.
 PROP	methuselah	hand_size	int	-	Hand size with every modifier.
 PROP	methuselah	minion_count	int	-	Minions the Methuselah controls.
 PROP	methuselah	vampires_with	int	min_capacity:int:o,max_capacity:int:o,ready_only:bool:o	Vampires the Methuselah controls with capacity at least min_capacity and at most max_capacity, ready ones only if ready_only.
+PROP	methuselah	controls_tagged	int	tag:tag:r	Cards with the tag in play that the Methuselah controls ("while you control no locations": Neserian).
+PROP	methuselah	ousted	bool	-	The Methuselah has been ousted.
 PROP	action	kind	action_kind	-	
 PROP	action	acting	minion	-	
 PROP	action	target	methuselah	-	The Methuselah a directed action is directed at.
@@ -269,6 +285,8 @@ PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every mod
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
 PROP	action	pool_lost	int	-	The pool the bleed's target lost (Alamut).
+PROP	action	requires_sect	bool	sect:sect:r	The action requires a minion of the sect: its card does, or the card in play that provides it (G00138); a baron's counts as an Anarch's (LSJ 20080603).
+PROP	action	disciplines_used_by	int	minion:minion:r	How many Disciplines the minion used to play cards during this action, the cancelled ones included (Dabbler, ANK 20220411).
 PROP	referendum	passed	bool	-	
 PROP	referendum	political	bool	-	Called by a political action, not by a blood hunt ("only usable during the polling step of a political action").
 PROP	referendum	margin	int	-	Votes for minus votes against.
@@ -342,6 +360,10 @@ TIM	torpor_replacement	WINDOW		vampire:vampire,combat:combat	A vampire is about 
 TIM	before_votes_cast	WINDOW		action:action,referendum:referendum	The polling step, before any vote or ballot is cast (Rulebook p. 28: cards usable "before votes and ballots are cast"; Closed Session).
 TIM	minion_burned	EVENT		minion:minion,was_ready:bool,former_controller:methuselah	A minion was burned from play (Tension in the Ranks). was_ready: it was in the ready region; former_controller: who controlled it.
 TIM	successful_bleed	EVENT		action:action	
+TIM	bleed_would_succeed	WINDOW		action:action	A bleed would be successful (for 1 or more): after action modifiers, once the other Methuselahs have declined to block and to play reactions, for the acting Methuselah (Spying Mission [OBF], FAQ p. 50); nothing else is played until the action resolves (LSJ 19980105).
+TIM	bleed_about_to_succeed	EVENT		action:action	The bleed is about to be successful, just before it resolves: triggers here may still change its amount (Spying Mission's +2).
+TIM	blood_hunt_burns	WINDOW		vampire:vampire	A blood hunt referendum has passed and would burn the vampire (Lay Low): played instead of the burn, by the vampire's controller.
+TIM	after_diablerie	WINDOW		diablerist:vampire,victim:vampire,victim_blood:int	After a diablerie, before its blood hunt (Ritual of the Bitter Rose, ANK 20201228); victim_blood is the victim's blood before the diablerie (ENGINE-CONV-031).
 CONST	Abomination	clan
 CONST	Action	card_type
 CONST	Action_Modifier	card_type
@@ -442,4 +464,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,vampires
-WORDS	tags	aim,announced_cost,boon,cancel_as_played,combine_modes,first_strike,frenzy,gehenna,grapple,gun,haven,hunting_ground,limited,location,melee,out_of_turn,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon
+WORDS	tags	aim,announced_cost,archetype,boon,cancel_as_played,combine_modes,electronic,first_strike,frenzy,gehenna,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,melee,not_equipment_in_play,out_of_turn,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon

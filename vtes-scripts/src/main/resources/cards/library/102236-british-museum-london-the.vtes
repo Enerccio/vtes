@@ -1,0 +1,27 @@
+card 102236 "British Museum, London, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
++1 hand size. Minions you control can unlock after resolution of a successful action to equip with a non-electronic, non-vehicle, non-weapon equipment card from your hand; a minion can unlock only once this way each turn. {Non-electronic, non-vehicle, non-weapon} equipment cards cost minions you control -1 blood or pool to equip."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static {
+    hand_size(you, +1)
+    // all such equipment, from hand or not, the unlock used or not (ANK 20221026); the type is read in hand, so a
+    // location that is equipment counts (ANK 20220824)
+    plain_equipment_cost(you, -1)
+  }
+  ruling "ANK 20221026": "the reduction applies to all valid equipment, even without the unlock"
+  ability "equip" {
+    when after_resolution if action.successful and action.acting.controller == you and action.acting.ready
+    limit 1 per turn per minion
+    target e: card in hand(you) where e.card_type == Equipment and not e.has_tag(#electronic) and not e.has_tag(#vehicle)
+      and not e.has_tag(#weapon)
+    effect {
+      unlock(action.acting)
+      equip(action.acting, e)
+    }
+  }
+}

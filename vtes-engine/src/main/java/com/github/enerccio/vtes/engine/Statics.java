@@ -50,7 +50,9 @@ final class Statics {
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
             "cannot_play_action_cards", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
-            "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment");
+            "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
+            "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution",
+            "cannot_play_strike_cards", "cannot_strike");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action");
 
@@ -154,7 +156,8 @@ final class Statics {
         if (!noEquipment.isEmpty()) {
             out.removeIf(e -> e.source() >= 0 && g.card(e.source()).zone == Zone.ON_CARD
                     && noEquipment.contains(g.card(e.source()).host)
-                    && CardRegistry.is(g.program(e.source()), CardType.EQUIPMENT));
+                    && CardRegistry.is(g.program(e.source()), CardType.EQUIPMENT)
+                    && !g.program(e.source()).tags().contains("not_equipment_in_play")); // a location (Living Manse)
         }
         return out;
     }
@@ -295,6 +298,20 @@ final class Statics {
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
                     case "targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    // the Disciplines ride in value
+                    case "opposing_discipline_cost" -> out.add(new Effect("opposing_discipline_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1).with(a.size() > 3 && a.get(3) != null
+                            ? List.of(Eval.expr(g, a.get(2), env), Eval.expr(g, a.get(3), env)) : List.of(Eval.expr(g, a.get(2), env))));
+                    case "retarget_cost" -> out.add(new Effect("retarget_cost", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
+                    case "plain_equipment_cost" -> out.add(new Effect("plain_equipment_cost", -1, Prims.intArg(g, a.get(1), env),
+                            null, Prims.seatArg(g, a.get(0), env), -1));
+                    // the capacity rides in amount, the intercept in target
+                    case "blocks_as_vampire" -> out.add(new Effect("blocks_as_vampire", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
+                    case "damage_at_strike_resolution" -> out.add(new Effect("damage_at_strike_resolution",
+                            Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "cannot_play_strike_cards", "cannot_strike" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "only_hand_strikes" -> out.add(new Effect("only_hand_strikes", -1, 0, null, -1, -1));
                     // at_long_range rides in "by"
                     case "strike_damage" -> out.add(new Effect("strike_damage", Prims.cardArg(g, a.get(0), env),
@@ -389,12 +406,17 @@ final class Statics {
 
     /** Whether {@code blocker} cannot block {@code minion}'s action of this kind (except: that kind can; by: only those). */
     static boolean cannotBeBlocked(Game g, int minion, String kind, int blocker) {
+        // a card blocking as a vampire counts as one, of its capacity (Unleash Hell's Fury)
+        int asVampire = g.isMinion(blocker) ? -1 : g.blocksAsVampire(blocker);
+        boolean vampire = g.isVampire(blocker) || asVampire >= 0;
+        int capacity = asVampire >= 0 ? asVampire : vampire ? g.capacity(blocker) : -1;
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_be_blocked") && e.minion() == minion
                 && (e.except() == null || !e.except().equals(kind))
-                && (e.by() == null || e.by().equals("vampires") == g.isVampire(blocker))
+                && (e.by() == null || (e.by().equals("vampires") ? vampire : e.by().equals("allies") ? g.isAlly(blocker)
+                : !vampire))
                 // "vampires with capacity 8 or more cannot attempt to block the bearer" (The Signet of King Saul)
-                || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && g.isVampire(blocker)
-                && g.capacity(blocker) >= e.amount());
+                || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && vampire
+                && capacity >= e.amount());
     }
 
     /** The total of a static that applies to a minion (strength, standing votes). */

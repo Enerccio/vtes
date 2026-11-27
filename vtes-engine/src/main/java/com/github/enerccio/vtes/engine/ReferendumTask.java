@@ -24,7 +24,7 @@ import java.util.Set;
  */
 final class ReferendumTask extends Task {
 
-    private enum State { TERMS, TERMS_READ, BEFORE_VOTES, POLLING, RESOLVE, END }
+    private enum State { TERMS, TERMS_READ, BEFORE_VOTES, POLLING, RESOLVE, BURN, END }
 
     /** The political action card that called it; -1 for a blood hunt. */
     private final int card;
@@ -186,13 +186,29 @@ final class ReferendumTask extends Task {
                 g.log("the referendum " + (r.passed ? "passes" : "fails") + ", " + r.votesFor + " to " + r.votesAgainst);
                 if (bloodHunt()) {
                     if (r.passed && g.card(diablerist).zone.controlled()) {
-                        g.log(g.name(diablerist) + " is burned by the blood hunt");
-                        g.burn(diablerist);
+                        // "when a blood hunt referendum passes and would burn this anarch": its controller may play a card
+                        // instead (Lay Low), then the burn, if the vampire is still there
+                        g.bloodHuntBurning = diablerist;
+                        state = State.BURN;
+                        g.push(new SoloWindow(g.controller(diablerist), CardPlays.Window.BLOOD_HUNT_BURNS));
+                        return AGAIN;
                     }
                 } else if (r.passed && !CardPlays.empty(play(g).passes())) {
                     g.push(new EffectTask(play(g).passes(), env, a.actingSeat, card));
                 }
                 // "once results are tallied" (Hartmut Stover)
+                g.raise("referendum_resolved", -1, -1, Map.of("referendum", new Eval.ReferendumRef(),
+                        "action", new Eval.ActionRef()));
+                return AGAIN;
+            }
+            case BURN -> {
+                g.bloodHuntBurning = -1;
+                state = State.END;
+                Zone z = g.card(diablerist).zone;
+                if (z == Zone.READY || z == Zone.TORPOR) {
+                    g.log(g.name(diablerist) + " is burned by the blood hunt");
+                    g.burn(diablerist);
+                }
                 g.raise("referendum_resolved", -1, -1, Map.of("referendum", new Eval.ReferendumRef(),
                         "action", new Eval.ActionRef()));
                 return AGAIN;

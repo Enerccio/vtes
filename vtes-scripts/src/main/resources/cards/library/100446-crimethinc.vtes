@@ -1,0 +1,33 @@
+card 100446 "CrimethInc." {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pro], [qui], [tha]
+    text: """Requires an Anarch. Only usable after resolution of a successful action requiring an Anarch or making this vampire Anarch.
+[pro] Unlock this Anarch.
+[qui] Unlock another ready Anarch.
+[tha] Put this card in play. During your minion phase, you can burn 1 pool to unlock a ready Anarch you control."""
+  }
+  requires this.sect == Anarch
+  // "after resolution of a successful action requiring an Anarch" (a baron's too, LSJ 20080603), even one with no effect for
+  // lack of a target (LSJ 20070411); "or making this vampire Anarch": no scripted action does
+  when after_resolution if action.acting == this and action.successful and action.requires_sect(Anarch)
+  ruling "LSJ 20070411": "can be played if the action is unblocked even if it has no effect"
+  ruling "LSJ 20080603": "an action requiring a baron is an action requiring an Anarch"
+  mode [pro] {
+    effect { unlock(this) }
+  }
+  mode [qui] {
+    target a: vampire where a != this and a.ready and a.sect == Anarch
+    effect { unlock(a) }
+  }
+  mode [tha] {
+    effect { put_in_play(self) }
+    ability "unlock" {
+      when minion_phase(you)
+      limit 1 per turn
+      cost { burn_pool(you, 1) }
+      target a: vampire where a.controller == you and a.ready and a.sect == Anarch
+      effect { unlock(a) }
+    }
+  }
+}

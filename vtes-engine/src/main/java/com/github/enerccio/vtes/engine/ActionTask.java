@@ -26,7 +26,7 @@ import java.util.Map;
 final class ActionTask extends Task {
 
     private enum State {
-        TARGETS, ANNOUNCE, AS_PLAYED, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, RESOLVE, RESOLVED, AFTER, BLOCKED_TRIGGERS,
+        TARGETS, ANNOUNCE, AS_PLAYED, ANNOUNCED, A_IMPULSE, A_BLOCKERS, B, C_IMPULSE, WOULD_SUCCEED, RESOLVE, RESOLVED, AFTER, BLOCKED_TRIGGERS,
         BLOCKED_WINDOW, BLOCKED, AFTER_COMBAT_WINDOW, AFTER_COMBAT, END
     }
 
@@ -60,6 +60,8 @@ final class ActionTask extends Task {
     private boolean costAsked;
     /** In state B, the side the block attempt already favours has passed on its "as a block is attempted" cards. */
     private boolean attemptPassed;
+    /** The acting Methuselah passed in the "bleed would be successful" window. */
+    private boolean wouldPassed;
 
     /** A basic action: bleed (target: the prey), hunt or leave torpor. */
     ActionTask(int acting, String kind, int target) {
@@ -131,6 +133,9 @@ final class ActionTask extends Task {
     private void recordAims(Game g, ActionState a, int at) {
         if (card >= 0) {
             a.play(new ActionState.Played(card, g.controller(acting), acting, ability ? "ability" : "action"));
+            if (!ability) {
+                a.useDisciplines(acting, g.program(card), mode);
+            }
         }
         if (at >= 0) {
             a.aim(new ActionState.Aim("seat", at, -1));
@@ -193,6 +198,7 @@ final class ActionTask extends Task {
             a.blockFailed = false;
             if (!a.ended) {
                 g.log(g.name(a.blocker) + "'s block attempt fails");
+                a.failedBlockers.add(a.blocker);
                 a.blocker = -1;
                 impulse = 0;
                 state = State.A_IMPULSE;
@@ -251,6 +257,7 @@ final class ActionTask extends Task {
                     at = ((Eval.Meth) env.get(play(g).act().at().name())).seat();
                 }
                 a = g.startAction(acting, kind, at);
+                a.card = card;
                 g.actionsThisPhase++;
                 a.victim = victim;
                 a.key = ability ? "ability:" + card + ":" + mode : card >= 0 ? "card:" + g.card(card).cardId : basicKey(kind, at, victim);
@@ -416,8 +423,27 @@ final class ActionTask extends Task {
                     case AFTER -> State.END;
                     case BLOCKED_WINDOW -> State.BLOCKED;
                     case AFTER_COMBAT_WINDOW -> State.AFTER_COMBAT;
-                    default -> State.RESOLVE;
+                    default -> kind.equals("bleed") ? State.WOULD_SUCCEED : State.RESOLVE;
                 };
+                return AGAIN;
+            }
+            case WOULD_SUCCEED -> {
+                // "only usable if a bleed would be successful": once the others have declined to block and to play
+                // reactions, for the acting Methuselah (Spying Mission [OBF], FAQ p. 50); then "about to be successful"
+                // (its +2 on the next bleed); nothing else is played before resolution (LSJ 19980105)
+                boolean succeeds = !a.bleedFailed && g.bleedAmount(acting) >= 1;
+                if (succeeds && !wouldPassed) {
+                    List<Question.Option> options = options(g, a.actingSeat, CardPlays.Window.BLEED_WOULD_SUCCEED);
+                    if (!options.isEmpty()) {
+                        options.add(Question.Option.pass("pass"));
+                        return ask(new Question(a.actingSeat, "action.would_succeed", "The bleed would be successful",
+                                options, false));
+                    }
+                }
+                state = State.RESOLVE;
+                if (succeeds) {
+                    g.raise("bleed_about_to_succeed", -1, acting, Map.of("action", new Eval.ActionRef()));
+                }
                 return AGAIN;
             }
             case A_BLOCKERS -> {
@@ -429,6 +455,19 @@ final class ActionTask extends Task {
                     for (int b : g.mayReact(m)) {
                         if (!Statics.cannotBlock(g, b) && !Statics.cannotBeBlocked(g, acting, kind, b)) {
                             options.add(Question.Option.of("block:" + b, g.name(b) + " blocks"));
+                        }
+                    }
+                    // a card in play that blocks as a vampire an action directed at its controller, locked or not
+                    // (Unleash Hell's Fury, LSJ 20100210)
+                    if (a.target == m) {
+                        for (Statics.Effect e : Statics.of(g, "blocks_as_vampire")) {
+                            int b = e.minion();
+                            // the same minion for every attempt, so Elder Impersonation's "cannot attempt to block
+                            // this action again" holds it too (LSJ 20100210)
+                            if (g.controller(b) == m && g.inPlayNow(b) && !Statics.cannotBlock(g, b)
+                                    && !Statics.cannotBeBlocked(g, acting, kind, b)) {
+                                options.add(Question.Option.of("block:" + b, g.name(b) + " blocks"));
+                            }
                         }
                     }
                     if (options.isEmpty()) {
@@ -504,6 +543,12 @@ final class ActionTask extends Task {
             case BLOCKED -> {
                 // the block resolves: the blocker locks and enters combat, both at once (p. 26)
                 state = State.RESOLVED;
+                if (!g.isMinion(a.blocker)) {
+                    // a card blocking as a vampire (Unleash Hell's Fury): no lock, no combat; its "if successful" has
+                    // burned it already
+                    g.log(g.name(acting) + "'s action is blocked, with no combat");
+                    return AGAIN;
+                }
                 g.lock(a.blocker);
                 if (kind.equals("leave_torpor")) {
                     // no combat with a vampire in torpor; a blocking vampire may diablerise it instead, else the
@@ -570,7 +615,8 @@ final class ActionTask extends Task {
             case REACT_DECLINED -> Abilities.Window.REACT_DECLINED;
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
-            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, AFTER_COMBAT, MINION_PHASE -> null;
+            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, AFTER_COMBAT, MINION_PHASE,
+                 BLOOD_HUNT_BURNS, AFTER_DIABLERIE, BLEED_WOULD_SUCCEED -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -624,6 +670,7 @@ final class ActionTask extends Task {
         }
         switch (state) {
             case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW, AFTER_COMBAT_WINDOW -> impulse++;
+            case WOULD_SUCCEED -> wouldPassed = true;
             case A_BLOCKERS -> {
                 if (chosen.pass()) {
                     a.passed = append(a.passed, q.seat());
@@ -665,6 +712,7 @@ final class ActionTask extends Task {
             state = State.BLOCKED_TRIGGERS;
         } else {
             g.log(g.name(a.blocker) + " fails to block");
+            a.failedBlockers.add(a.blocker);
             a.blocker = -1;
             impulse = 0;
             state = State.A_IMPULSE;
@@ -716,6 +764,15 @@ final class ActionTask extends Task {
     private void resolve(Game g, ActionState a) {
         a.resolved = true;
         int seat = a.actingSeat;
+        if (a.lockFailedBlockers) {
+            // "minions who attempt to block this action and fail become locked as the action resolves" (Faceless Night)
+            for (int b : a.failedBlockers) {
+                if (g.card(b).zone == Zone.READY && !g.card(b).locked) {
+                    g.log(g.name(b) + " failed to block and is locked");
+                    g.lock(b);
+                }
+            }
+        }
         renamed(g);
         String fizzle = fizzle(g);
         if (fizzle != null) {
@@ -737,6 +794,11 @@ final class ActionTask extends Task {
         switch (kind) {
             case "bleed" -> {
                 int amount = Math.max(0, g.bleedAmount(acting));
+                if (a.bleedFailed) {
+                    // the bleed burns no pool and is unsuccessful; the action succeeds (Spying Mission [OBF])
+                    g.log(g.name(acting) + "'s bleed of " + g.seatName(a.target) + " burns no pool");
+                    break;
+                }
                 g.log(g.name(acting) + " bleeds " + g.seatName(a.target) + " for " + amount);
                 a.poolLost = Math.min(amount, Math.max(0, g.player(a.target).pool));
                 if (amount >= 1) {
@@ -746,6 +808,7 @@ final class ActionTask extends Task {
                 g.burnPool(a.target, amount, "bled by " + g.name(acting));
                 if (a.bleedSuccessful) {
                     g.raise("successful_bleed", -1, acting, Map.of("action", new Eval.ActionRef()));
+                    g.fire("successful_bleed", Map.of("action", new Eval.ActionRef())); // the action's own (Revelation)
                 }
             }
             case "hunt" -> {
@@ -974,7 +1037,7 @@ final class ActionTask extends Task {
     private int[] cost(Game g) {
         Ir.CardProgram program = g.program(card);
         return kind.equals("recruit") || kind.equals("employ") ? CardPlays.allyCost(g, program, acting)
-                : new int[]{CardPlays.bloodCost(g, program, mode, acting), CardPlays.poolCost(program)};
+                : kind.equals("equip") ? CardPlays.equipCost(g, program, acting) : new int[]{CardPlays.bloodCost(g, program, mode, acting), CardPlays.poolCost(program)};
     }
 
     private static List<Integer> append(List<Integer> list, int x) {

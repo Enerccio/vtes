@@ -1,0 +1,13 @@
+card 201665 "Ángel Guerrero" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ANI] [DOM] [PRO]
+    sect: Anarch
+    title: baron
+    city: "Ciudad Juárez"
+    group: 6
+    text: """Anarch Baron of Ciudad Juárez."""
+  }
+}

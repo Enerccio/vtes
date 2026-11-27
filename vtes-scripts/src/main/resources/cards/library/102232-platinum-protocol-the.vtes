@@ -1,0 +1,29 @@
+card 102232 "Platinum Protocol, The" {
+  traits {
+    type: [ACTION]
+    disciplines: [obf], [pre], [pro]
+    text: """Requires an Anarch. More than one Discipline can be used to play this card. (D) Bleed.
+[obf] This is a +1 stealth action.
+[pre] The bleed is with +1 bleed.
+[pro] Put 1 corruption counter on a minion controlled by the target Methuselah if the bleed is successful (for 1 or more)."""
+  }
+  tags combine_modes
+  // "More than one Discipline can be used to play this card": the modes played add up (tag combine_modes)
+  requires this.sect == Anarch
+  mode [obf] {
+    act bleed directed { stealth(+1) }
+  }
+  mode [pre] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [pro] {
+    act bleed directed
+    // the minion is chosen at resolution (ANK 20240706); a corruption counter gives no chance to steal it (ANK 20200925)
+    ruling "ANK 20240706": "the minion getting the corruption counter is chosen at action resolution"
+    effect {
+      if action.bleed_successful {
+        choose m: minion where m.controller == action.target { add_counters(m, 1, kind: "corruption", owner: you) }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+card 101075 "Lay Low" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    text: """Requires an anarch.
+Only usable when a blood hunt referendum passes and would burn this anarch. Move this anarch to the uncontrolled region (breaking any temporary control effects). Any cards and counters on this vampire remain with him or her (but are out of play as long as the vampire remains uncontrolled)."""
+  }
+  requires this.sect == Anarch
+  // "Only usable when a blood hunt referendum passes and would burn this anarch": played in place of the burn, whatever the
+  // window rules say of action modifiers (docs/design.md, Blood hunt and Lay Low)
+  when blood_hunt_burns if vampire == this
+  ruling "TOM 19951209": "it returns by the normal influence rule"
+  effect { move_to_uncontrolled(this) }
+}

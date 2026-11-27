@@ -167,6 +167,28 @@ employed with `act employ` implied by their card type (Rulebook p. 22): the life
 "cannot be used during an action"). A combat card with no strike, maneuver, press or prevention and no `when` (Claws of the
 Dead) is offered before range.
 
+Added for the Milestone 8 decks ("Unnamed with snakes", "Taste of the bitter rose"):
+- Windows: `bleed_would_succeed` (the acting Methuselah alone, once the others have declined to block and to play
+  reactions: Spying Mission; nothing else is played after it until the action resolves, LSJ 19980105) and the event
+  `bleed_about_to_succeed` just before the bleed resolves (Spying Missions already on the vampire, +2 each);
+  `blood_hunt_burns` (binds `vampire`: Lay Low, played in place of the burn) and `after_diablerie` (binds `diablerist`,
+  `victim`, `victim_blood`, the victim's blood before the diablerie: Ritual of the Bitter Rose, before the blood hunt).
+- Counters owned by a Methuselah: `add_counters(m, 1, kind: "corruption", owner: you)`, `m.counters_of("corruption", owner:
+  you)`, `remove_counters(..., owner: you)` (The Platinum Protocol's counters are each Methuselah's own).
+- Effects: `bleed_fails()` (the bleed burns no pool and is unsuccessful, the action still successful), `lock_failed_blockers()`
+  (Faceless Night [OBF]), `gain_discard_phase_action(you, 1)`, `diablerize(v)` (Amaranth: instead of torpor in combat),
+  `hand_strike(aggravated: true)`.
+- Modifiers: `opposing_discipline_cost(bearer, 1, [dom], or_discipline: [pre])` (Libertas), `retarget_cost(1)` (Narrow
+  Minds), `plain_equipment_cost(you, -1)` (The British Museum), `blocks_as_vampire(self, 9, 2)` (Unleash Hell's Fury: a
+  card in play that attempts to block as a 9-capacity vampire with +2 intercept, locked or not), `cannot_strike(m)`,
+  `cannot_play_strike_cards(m)`, `damage_at_strike_resolution(m, 1)` (Thoughts Betrayed).
+- Properties: `m.infernal` (tag `infernal`: does not unlock as normal, 1 pool to unlock, Rulebook p. 41),
+  `v.can_diablerise`, `m.has_retainer`, `you.controls_tagged(#location)` (Neserian), `m.ousted`,
+  `action.requires_sect(Anarch)` (a baron's counts, LSJ 20080603), `action.disciplines_used_by(this)` (Dabbler, cancelled
+  cards included), `combat.round`.
+- Tags: `not_equipment_in_play` (Living Manse: equipment in hand, a location in play, so not burned by Donnybrook),
+  `archetype` (Dabbler's holding limit), `electronic`, `inconnu`.
+
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
 it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:

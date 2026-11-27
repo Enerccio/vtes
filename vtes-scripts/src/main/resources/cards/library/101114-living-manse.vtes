@@ -1,0 +1,18 @@
+card 101114 "Living Manse" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 1
+    clan: Tzimisce
+    text: """Location. While in play, this card does not count as equipment.
+This vampire gets +1 bleed. They can burn this card before range is determined to end combat. A vampire can have only one Living Manse."""
+  }
+  // "Location. While in play, this card does not count as equipment"
+  tags location, not_equipment_in_play
+  holding_limit 1
+  static { bleed(bearer, +1) }
+  ability "end combat" {
+    when before_range if combat.involves(bearer)
+    cost { burn(self) }
+    effect { end_combat() }
+  }
+}

@@ -1,0 +1,31 @@
+card 101857 "Spying Mission" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf]
+    text: """[obf] +1 stealth.
+[OBF] Only usable if a bleed would be successful. Instead, the bleed burns no pool, is unsuccessful, and this card is put on this vampire. The next time this vampire is about to successfully bleed the same Methuselah, burn this card and this vampire gets +2 bleed."""
+  }
+  mode [obf] {
+    effect { stealth(+1) }
+  }
+  mode [OBF] {
+    // "Only usable if a bleed would be successful": once modifiers are played and the others have declined to block and to
+    // play reactions (FAQ p. 50); nothing else is played until the action resolves (LSJ 19980105)
+    when bleed_would_succeed if action.acting == this
+    ruling "LSJ 19980105": "nothing else can be played after it until the action resolves"
+    ruling "ANK 20200609": "several Spying Missions against the same Methuselah all burn at once, +2 bleed each"
+    effect {
+      together {
+        bleed_fails()
+        put_on(self, this)
+        link(self, action.target)
+      }
+    }
+    on bleed_about_to_succeed if action.acting == bearer and action.target == self.linked {
+      together {
+        burn(self)
+        bleed(bearer, +2)
+      }
+    }
+  }
+}

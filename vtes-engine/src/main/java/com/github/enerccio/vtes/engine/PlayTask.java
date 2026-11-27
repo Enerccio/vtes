@@ -72,6 +72,7 @@ final class PlayTask extends Task {
                 Abilities.recordUse(g, p.limits(), env, -program.id(), play.mode(), seat);
                 if (play.minion() >= 0 && g.action != null) {
                     g.action.played.add(play.minion() + ":" + program.id());
+                    g.action.useDisciplines(play.minion(), program, play.mode());
                 }
                 if (g.action != null) {
                     g.action.play(new ActionState.Played(play.card(), seat, play.minion(), CardRegistry.is(program, CardType.REACTION)

@@ -1,0 +1,11 @@
+# The plan for Unnamed with snakes (docs/design.md, Bots → Deck plans).
+deck: Unnamed with snakes
+notes: >
+  The unnamed and Ministry Anarchs bleeding with The Platinum Protocol, its corruption counters spent by Revelation of the
+  Serpent and Enchanting Gaze. Without a plan 15.9% of 1000 games were won by the deck's seat (5 seats, 12 rounds, equal
+  18.5%, 2026-11-27). The rule bot spends an infernal vampire's action putting Unleash Hell's Fury in play, for one block
+  it then loses; never playing it: 22.0% (1000 games). Alone, maxMinions 2 (16.6%), 4 and 5 (15.8%) changed nothing (500
+  games each), and The Platinum Protocol at 90 on top of the Fury rule was the same (22.2%).
+
+cards:
+  "Unleash Hell's Fury": -1

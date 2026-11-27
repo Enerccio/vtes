@@ -34,8 +34,9 @@ final class EquipTask extends Task {
     @Override
     protected Step step(Game g) {
         var program = g.program(equipment);
-        int blood = CardPlays.bloodCost(program);
-        int pool = CardPlays.poolCost(program);
+        int[] cost = CardPlays.equipCost(g, program, minion);
+        int blood = cost[0];
+        int pool = cost[1];
         if (half) {
             blood /= 2;
             pool /= 2;

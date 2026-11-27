@@ -1,0 +1,13 @@
+card 201678 "Neserian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ANI] [cel] [DOM] [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch: While you control no locations, Neserian gets -1 bleed. While you control 1 or more locations, Neserian gets +1 vote."""
+  }
+  static if you.controls_tagged(#location) == 0 { bleed(self, -1) }
+  static if you.controls_tagged(#location) >= 1 { standing_votes(self, 1) }
+}

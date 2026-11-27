@@ -1,0 +1,9 @@
+card 100043 "Amaranth" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable by a vampire who can commit diablerie. Only usable when the opposing vampire should go to torpor. Diablerize the opposing vampire instead. Not usable by a vampire being burned or going to torpor."""
+  }
+  requires this.is_vampire and this.can_diablerise and not this.going_to_torpor and not this.being_burned
+  when torpor_replacement if vampire == opponent
+  effect { diablerize(opponent) }
+}

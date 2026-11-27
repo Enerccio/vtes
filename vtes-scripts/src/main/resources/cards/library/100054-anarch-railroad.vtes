@@ -1,0 +1,15 @@
+card 100054 "Anarch Railroad" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+You can lock this card to give an Anarch +1 stealth."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "stealth" {
+    when during_action if action.acting.sect == Anarch
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

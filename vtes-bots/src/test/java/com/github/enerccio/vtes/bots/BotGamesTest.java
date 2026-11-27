@@ -125,10 +125,10 @@ class BotGamesTest {
         List<String> files = List.of("Agaitas Takes a Learjet to the Slaughterhouse.txt", "Only Barons.txt",
                 "Nephando events V5.txt", "Arika Turbo.txt", "25th Anniversary (Stanislava).txt",
                 "Gangrel Anarch Toolbox.txt", "Magebabes.txt", "Polish Caine Murderhobos.txt", "Clown Car.txt",
-                "v5-toreador.txt", "v5-tremere.txt");
+                "Unnamed with snakes.txt", "Taste of the bitter rose.txt", "v5-toreador.txt", "v5-tremere.txt");
         StringBuilder report = new StringBuilder();
         for (long seed = 1; seed <= 20; seed++) {
-            String a = files.get((int) (seed % 9));
+            String a = files.get((int) (seed % files.size()));
             String b = files.get((int) ((seed + 1) % files.size()));
             List<Deck> decks = new ArrayList<>();
             for (String f : List.of(a, b)) {

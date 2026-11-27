@@ -62,6 +62,8 @@ public final class CombatState {
     List<Integer> burned = new ArrayList<>();
     /** The vampire about to go to torpor while the torpor_replacement window is open (Decapitate [POT]); -1 if none. */
     int torporCandidate = -1;
+    /** The vampire that diablerizes the torpor candidate instead (Amaranth), set in the torpor_replacement window; -1. */
+    int diablerist = -1;
     /** The range was set for this round: the determine range step is skipped (Immortal Grapple [POT]'s next round). */
     boolean rangeSet;
     /** The round that is at close range with no determine range step (Immortal Grapple [POT]); -1 if none. */
@@ -102,6 +104,7 @@ public final class CombatState {
         c.toTorpor = new ArrayList<>(toTorpor);
         c.burned = new ArrayList<>(burned);
         c.torporCandidate = torporCandidate;
+        c.diablerist = diablerist;
         c.rangeSet = rangeSet;
         c.closeNextRound = closeNextRound;
         return c;

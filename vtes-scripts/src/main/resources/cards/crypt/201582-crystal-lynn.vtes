@@ -1,0 +1,11 @@
+card 201582 "Crystal Lynn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 6
+    disciplines: [OBF] [PRE] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

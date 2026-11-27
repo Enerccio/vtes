@@ -1,0 +1,23 @@
+card 102231 "Party Out Of Bounds" {
+  traits {
+    type: [REACTION]
+    disciplines: [obf], [pre], [pro]
+    text: """Requires an Anarch.
+[obf] Reduce a bleed against you by 2.
+[pre] Only usable during the polling step of a political action. This vampire gets +2 votes.
+[pro] +1 intercept."""
+  }
+  requires this.sect == Anarch
+  mode [obf] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(action.acting, -2) }
+  }
+  mode [pre] {
+    // not in a referendum that passes automatically (G00022)
+    when polling if referendum.political
+    effect { votes(this, 2) }
+  }
+  mode [pro] {
+    effect { intercept(+1) }
+  }
+}

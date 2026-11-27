@@ -1,0 +1,33 @@
+card 101435 "Powerbase: Los Angeles" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+During your discard phase, you can lock this location to get +1 discard phase action. If you use that discard phase action to discard a card requiring an Anarch or making a vampire Anarch, you can unlock a ready Anarch. Anarchs controlled by other Methuselahs can steal this location as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "discard" {
+    when discard_phase(you)
+    cost { lock(self) }
+    effect {
+      // "+1 discard phase action"; used to discard a card requiring an Anarch (a baron's too: LSJ 20050128), a ready
+      // Anarch may be unlocked
+      either {
+        choose c: card in hand(you) {
+          discard(c)
+          if c.requires_sect(Anarch) {
+            may { choose a: vampire where a.controller == you and a.ready and a.sect == Anarch { unlock(a) } }
+          }
+        }
+      } or {
+        gain_discard_phase_action(you, 1)
+      }
+    }
+  }
+  ability "steal" {
+    act other directed
+    requires this.sect == Anarch and this.controller != self.controller
+    effect { take_control(self, this.controller) }
+  }
+  ruling "LSJ 20050128": "a card requiring a baron is a card requiring an Anarch"
+}

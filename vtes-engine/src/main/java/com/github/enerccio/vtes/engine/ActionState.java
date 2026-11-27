@@ -14,6 +14,8 @@ public final class ActionState {
     int target;
     /** The vampire in torpor a rescue or diablerise action is aimed at (Rulebook p. 23); -1 for none. */
     int victim = -1;
+    /** The action card, or the card in play giving the action; -1 for a basic action. */
+    int card = -1;
     int blocker = -1;
     boolean blocked;
     /** After its combat, the blocked action continues as if unblocked (Form of Mist [PRO]). */
@@ -49,6 +51,18 @@ public final class ActionState {
     /** "minion:cardId" of every action modifier and reaction played: each minion plays a card once per action (p. 25). */
     Set<String> played = new HashSet<>();
 
+    /**
+     * "minion:DISCIPLINE" for every Discipline a minion used to play a card in this action, cancelled cards included
+     * (Dabbler: "used three or more different Disciplines", ANK 20220411).
+     */
+    Set<String> disciplines = new HashSet<>();
+    /** The bleed burns no pool and is unsuccessful, though the action succeeds (bleed_fails: Spying Mission [OBF]). */
+    boolean bleedFailed;
+    /** Minions whose block attempt failed are locked as the action resolves (lock_failed_blockers: Faceless Night [OBF]). */
+    boolean lockFailedBlockers;
+    /** The minions whose block attempt failed this action. */
+    Set<Integer> failedBlockers = new HashSet<>();
+
     /** The cards played in this action, in order (the table shows them next to the acting minion). */
     java.util.List<Played> stack = java.util.List.of();
     /** What the action is aimed at, as chosen: Methuselahs and cards (the table draws an arrow to each). */
@@ -73,6 +87,7 @@ public final class ActionState {
     ActionState copy() {
         ActionState a = new ActionState(id, acting, actingSeat, kind, target);
         a.victim = victim;
+        a.card = card;
         a.blocker = blocker;
         a.blocked = blocked;
         a.continueUnblocked = continueUnblocked;
@@ -89,6 +104,10 @@ public final class ActionState {
         a.blockDeclared = blockDeclared;
         a.blockFailed = blockFailed;
         a.played = new HashSet<>(played);
+        a.disciplines = new HashSet<>(disciplines);
+        a.bleedFailed = bleedFailed;
+        a.lockFailedBlockers = lockFailedBlockers;
+        a.failedBlockers = new HashSet<>(failedBlockers);
         a.stack = stack;
         a.aims = aims;
         return a;
@@ -131,6 +150,31 @@ public final class ActionState {
         java.util.List<Played> l = new java.util.ArrayList<>(stack);
         l.add(p);
         stack = java.util.List.copyOf(l);
+    }
+
+    /** The Disciplines the card's mode requires, used by the minion playing it (a master card: none). */
+    void useDisciplines(int minion, com.github.enerccio.vtes.dsl.ir.Ir.CardProgram program, int mode) {
+        if (minion < 0 || program.modes().isEmpty()) {
+            return;
+        }
+        var sel = program.modes().get(Math.min(mode, program.modes().size() - 1)).selector().disciplines();
+        if (sel.isEmpty() && program.traits().disciplines().size() == 1) {
+            sel = program.traits().disciplines().getFirst();
+        }
+        for (var d : sel) {
+            disciplines.add(minion + ":" + d.discipline().name());
+        }
+    }
+
+    /** How many different Disciplines the minion used this action. */
+    int disciplinesUsedBy(int minion) {
+        int n = 0;
+        for (String d : disciplines) {
+            if (d.startsWith(minion + ":")) {
+                n++;
+            }
+        }
+        return n;
     }
 
     void aim(Aim a) {

@@ -1,0 +1,30 @@
+card 102255 "Obedient Flesh" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [dom] [pro]
+    text: """[dom][pro] [ACTION MODIFIER] +1 stealth. Allies get -1 intercept.
+[DOM][PRO] [COMBAT] Only usable before range is determined. This round, this vampire gets +1 strength and 1 optional maneuver, and can prevent 1 damage. A vampire can play only one Obedient Flesh each round."""
+  }
+  mode [dom][pro] [ACTION MODIFIER] {
+    effect {
+      stealth(+1)
+      for each a: minion where a.is_ally { intercept(a, -1) }
+    }
+  }
+  mode [DOM][PRO] [COMBAT] {
+    limit 1 per round per minion
+    when before_range
+    effect {
+      lasting round {
+        strength(this, +1)
+        grant "prevent" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+      grant_optional_maneuver(this, 1)
+    }
+  }
+}

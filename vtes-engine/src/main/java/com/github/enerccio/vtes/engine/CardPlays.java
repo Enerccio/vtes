@@ -40,7 +40,13 @@ final class CardPlays {
         /** A Methuselah would be ousted ({@link Game#beingOusted}): only out-of-turn master cards for that moment (Life Boon). */
         OUSTING,
         /** A block attempt, for the side it already favours: only cards usable as a minion attempts to block. */
-        ATTEMPT }
+        ATTEMPT,
+        /** A passed blood hunt would burn the controller's vampire: cards played instead (Lay Low), whatever their type. */
+        BLOOD_HUNT_BURNS,
+        /** After a diablerie, before its blood hunt: the diablerist's cards (Ritual of the Bitter Rose). */
+        AFTER_DIABLERIE,
+        /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
+        BLEED_WOULD_SUCCEED }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion, int x) {
@@ -117,7 +123,8 @@ final class CardPlays {
                 type = CardType.ACTION_MODIFIER;
             }
             case INTERCEPT -> {
-                if (a == null || a.blocker < 0 || g.controller(a.blocker) != seat) {
+                // a card blocking as a vampire (Unleash Hell's Fury) plays no cards
+                if (a == null || a.blocker < 0 || g.controller(a.blocker) != seat || !g.isMinion(a.blocker)) {
                     return out;
                 }
                 minions.add(a.blocker);
@@ -128,6 +135,9 @@ final class CardPlays {
                     return out;
                 }
                 boolean acting = a.actingSeat == seat;
+                if (!acting && !g.isMinion(a.blocker)) {
+                    return out;
+                }
                 minions.add(acting ? a.acting : a.blocker);
                 type = acting ? CardType.ACTION_MODIFIER : CardType.REACTION;
             }
@@ -157,6 +167,29 @@ final class CardPlays {
                 type = CardType.MASTER;
             }
             case OUSTING -> type = CardType.MASTER; // out-of-turn master cards only, below
+            case BLOOD_HUNT_BURNS -> {
+                // a card usable "when a blood hunt referendum passes and would burn this anarch" (Lay Low), an action
+                // modifier though there is no action: played by the vampire itself
+                if (g.bloodHuntBurning < 0 || g.controller(g.bloodHuntBurning) != seat) {
+                    return out;
+                }
+                minions.add(g.bloodHuntBurning);
+                type = CardType.ACTION_MODIFIER;
+            }
+            case AFTER_DIABLERIE -> {
+                if (g.diablerieDone == null || g.controller(g.diablerieDone[0]) != seat) {
+                    return out;
+                }
+                minions.add(g.diablerieDone[0]);
+                type = g.combat != null ? CardType.COMBAT : CardType.ACTION_MODIFIER;
+            }
+            case BLEED_WOULD_SUCCEED -> {
+                if (a == null || a.actingSeat != seat) {
+                    return out;
+                }
+                minions.add(a.acting);
+                type = CardType.ACTION_MODIFIER;
+            }
             case AS_PLAYED -> {
                 // combat cards with the Methuselah's combatant; out-of-turn master cards below
                 CombatState c = g.combat;
@@ -292,12 +325,15 @@ final class CardPlays {
             case MINION_PHASE -> Set.of("minion_phase");
             case AS_PLAYED -> Set.of("as_played");
             case OUSTING -> Set.of("being_ousted");
+            case BLOOD_HUNT_BURNS -> Set.of("blood_hunt_burns");
+            case AFTER_DIABLERIE -> Set.of("after_diablerie");
+            case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             case ATTEMPT -> Set.of("block_attempted");
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : List.of(Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : List.of(Window.BLOOD_HUNT_BURNS, Window.AFTER_DIABLERIE, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -331,7 +367,8 @@ final class CardPlays {
                 && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0 && m.applies(g))) {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
         }
-        if (w == Window.AS_PLAYED) {
+        if (w == Window.AS_PLAYED || w == Window.BLOOD_HUNT_BURNS || w == Window.AFTER_DIABLERIE
+                || w == Window.BLEED_WOULD_SUCCEED) {
             return true;
         }
         if (play.when() != null && play.when().timing().name().equals("block_attempted")) {
@@ -491,8 +528,8 @@ final class CardPlays {
 
     private static ActionPlay equip(Game g, int seat, Ir.CardProgram program, int c, int m) {
         Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
-        if (mode != null && !meetsRequirements(g, seat, program, mode, m)
-                || !g.canPay(seat, c, m, bloodCost(program), poolCost(program))) {
+        int[] cost = equipCost(g, program, m);
+        if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])) {
             return null;
         }
         if (program.tags().contains("unique") && g.controlsCopy(seat, c)) {
@@ -733,6 +770,21 @@ final class CardPlays {
             sel = program.traits().disciplines().getFirst();
         }
         List<DisciplineLevel> required = sel;
+        // "cards requiring Dominate or Presence cost other minions +1 blood while this Anarch is acting, attempting to
+        // block or in combat" (Libertas); not once its block attempt has failed (LSJ 20080818)
+        for (Statics.Effect e : Statics.of(g, "opposing_discipline_cost")) {
+            if (e.minion() != minion && opposing(g, e.minion()) && e.value() instanceof List<?> ds
+                    && required.stream().anyMatch(d -> ds.stream().anyMatch(o -> ((DisciplineLevel) o).discipline() == d.discipline()))) {
+                cost += e.amount();
+            }
+        }
+        // "minion cards that change the target of a bleed action cost +1 blood or life" (Narrow Minds)
+        if (g.action != null && g.action.kind.equals("bleed")
+                && program.modes().stream().anyMatch(m -> m.play() != null && Prims.contains(m.play().effect(), "change_target"))) {
+            for (Statics.Effect e : Statics.of(g, "retarget_cost")) {
+                cost += e.amount();
+            }
+        }
         // "combat cards requiring Fortitude cost Una 1 fewer blood": of the type, requiring the Discipline at any level
         for (Statics.Effect e : Statics.of(g, "blood_cost_change")) {
             if (e.minion() == minion && cost > 0
@@ -751,6 +803,31 @@ final class CardPlays {
             }
         }
         return cost;
+    }
+
+    /** The minion is acting, attempting to block (not after the attempt failed) or in combat (Libertas). */
+    private static boolean opposing(Game g, int minion) {
+        ActionState a = g.action;
+        return a != null && (a.acting == minion || a.blocker == minion && !a.blockFailed)
+                || g.combat != null && g.combat.side(minion) >= 0;
+    }
+
+    /**
+     * Equipment's cost for the minion: blood and pool, less "non-electronic, non-vehicle, non-weapon equipment cards cost
+     * minions you control -1 blood or pool" (The British Museum, London: off each cost, never below 0, as ENGINE-CONV-027).
+     */
+    static int[] equipCost(Game g, Ir.CardProgram program, int minion) {
+        int blood = bloodCost(program);
+        int pool = poolCost(program);
+        if (!program.tags().contains("electronic") && !program.tags().contains("vehicle") && !program.tags().contains("weapon")) {
+            for (Statics.Effect e : Statics.of(g, "plain_equipment_cost")) {
+                if (e.player() == g.controller(minion)) {
+                    blood = Math.max(0, blood + e.amount());
+                    pool = Math.max(0, pool + e.amount());
+                }
+            }
+        }
+        return new int[]{blood, pool};
     }
 
     /** The card's pool cost, changed by cost changes for these targets (Statics.costChange). */
@@ -823,6 +900,14 @@ final class CardPlays {
         }
         if (g.combat != null && p.minion >= 0 && g.combat.side(p.minion) >= 0) {
             env.put("opponent", new Eval.CardRef(g.combat.opponent(p.minion)));
+        }
+        if (g.bloodHuntBurning >= 0) {
+            env.put("vampire", new Eval.CardRef(g.bloodHuntBurning)); // blood_hunt_burns
+        }
+        if (g.diablerieDone != null) {
+            env.put("diablerist", new Eval.CardRef(g.diablerieDone[0])); // after_diablerie
+            env.put("victim", new Eval.CardRef(g.diablerieDone[1]));
+            env.put("victim_blood", g.diablerieDone[2]);
         }
         if (!g.asPlayed.isEmpty()) {
             env.put("played", new Eval.CardRef(g.asPlayed.getLast().card()));

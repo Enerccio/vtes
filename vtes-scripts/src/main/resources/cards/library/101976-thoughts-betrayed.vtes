@@ -1,0 +1,23 @@
+card 101976 "Thoughts Betrayed" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [dom]
+    text: """Only usable before range is determined on the first round.
+[dom] Opposing minion takes 1 additional damage in the first round of combat during normal strike resolution.
+[DOM] Opposing minion cannot play any strike cards for the duration of this combat."""
+  }
+  when before_range if combat.round == 1
+  mode [dom] {
+    // environmental, inflicted even against a dodge, not if combat ends before strike resolution or a first strike sends
+    // a combatant to torpor (RTR 19970630, RTR 19941109)
+    ruling "RTR 19970630": "the damage is environmental"
+    ruling "RTR 19941109": "inflicted even against a dodge"
+    effect { lasting first_round { damage_at_strike_resolution(opponent, 1) } }
+  }
+  mode [DOM] {
+    // cards that only give a strike (a weapon) still can; strike cards played for their maneuver can't (ANK 20210928-2)
+    ruling "ANK 20210928-2": "cards that merely give the ability to strike are allowed"
+    effect { lasting combat { cannot_play_strike_cards(opponent) } }
+  }
+}
