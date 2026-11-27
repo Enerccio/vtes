@@ -1,0 +1,63 @@
+# The plan for Arika Turbo (docs/design.md, Bots → Deck plans). Read by RuleBot and SearchBot; every name is
+# checked against the deck list, Arika Turbo.txt.
+deck: Arika Turbo
+notes: >
+  One combo, repeated each turn. Soul Gem of Etrius on Arika (Freak Drive unlocks her after the equip), Praxis
+  Seizure with Awe burning her blood down to 2 (the votes are a side effect), so she is a Ventrue prince at
+  capacity 12; then Force of Will as a locked vampire with Daring the Dawn (vampires can't block) and
+  Conditioning: a bleed of 8. Its damage burns her, and the Gem brings the next Arika (11 < 12) in ready, who
+  may go again that turn. Distraction digs for the pieces when the hand is stuck.
+
+groups:
+  Praxis Seizure: ["Praxis Seizure: Berlin", "Praxis Seizure: Cairo", "Praxis Seizure: Geneva"]
+
+vampires:
+  Arika: [acts]           # not combo: a piece that never blocks scored worse (15.7% against 17.6%)
+
+priorities:
+  influence:
+    maxMinions: 1        # one Arika at a time: the next comes through the Gem, the rest wait in the crypt
+  minion:
+    huntLow: 3
+
+reserve:                 # held for the loop: not played otherwise while the hand has no more, never discarded
+  Praxis Seizure: 1
+  Awe: 1
+  Force of Will: 1
+
+cards:
+  Daring the Dawn: -1    # only in the loop: its damage burns her blood for nothing otherwise
+  Distraction: 20        # otherwise only when nothing better
+
+combos:
+  - name: the Arika loop
+    by: Arika
+    steps:
+      - card: Soul Gem of Etrius
+        when: [not has Soul Gem of Etrius]
+      - card: Freak Drive          # unlocks her after the equip, for the Praxis
+        when: [has Soul Gem of Etrius, not has Praxis Seizure, hand Praxis Seizure]
+      - card: Praxis Seizure
+        when: [has Soul Gem of Etrius, not has Praxis Seizure, hand Awe, hand Force of Will, blood >= 4]
+      - card: Awe                  # in the Praxis polling: burn her down to the 2 blood Force of Will and Conditioning cost
+        when: [acting, not has Praxis Seizure, has Soul Gem of Etrius]
+        x: blood-2
+      - card: Force of Will
+        when: [locked, has Praxis Seizure]
+      - card: Daring the Dawn
+        when: [has Praxis Seizure]
+      - card: Conditioning
+        when: [has Praxis Seizure]
+      # digging: Distraction [cel] draws 5 and discards down, for the piece the loop is missing
+      - card: Distraction
+        mode: inferior
+        when: [not has Soul Gem of Etrius, not hand Soul Gem of Etrius]
+      - card: Distraction
+        mode: inferior
+        when: [has Soul Gem of Etrius, not has Praxis Seizure, not hand Praxis Seizure]
+      - card: Distraction
+        mode: inferior
+        when: [has Soul Gem of Etrius, not has Praxis Seizure, not hand Awe]
+      - card: Distraction
+        mode: inferior
+        when: [has Soul Gem of Etrius, not has Praxis Seizure, not hand Force of Will]

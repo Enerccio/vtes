@@ -74,9 +74,42 @@ public final class RuleBot implements Agent {
          * tournament round, 18.9% against 16.0%.
          */
         public static final Params DEFAULT = new Params(8, 3, 2, 70, 74, 29, 37, 68, 15, 87, 40, -1, 43, 23, 9);
+
+        /** These numbers with one changed, by its component name (an int one truncated). */
+        public static Params with(Params p, String name, double value) {
+            var comps = Params.class.getRecordComponents();
+            Object[] args = new Object[comps.length];
+            Class<?>[] types = new Class<?>[comps.length];
+            boolean found = false;
+            try {
+                for (int i = 0; i < comps.length; i++) {
+                    types[i] = comps[i].getType();
+                    args[i] = comps[i].getAccessor().invoke(p);
+                    if (comps[i].getName().equals(name)) {
+                        args[i] = types[i] == int.class ? (Object) (int) value : (Object) value;
+                        found = true;
+                    }
+                }
+                if (!found) {
+                    throw new IllegalArgumentException("no parameter " + name);
+                }
+                return Params.class.getDeclaredConstructor(types).newInstance(args);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
     }
 
-    private final Params params;
+    /** A step of the plan's combos played now: above every other option. */
+    static final double STEP = 200;
+
+    /** The bot's own numbers; once its deck is known, with its plan's applied ({@link #params}). */
+    private final Params base;
+    private Params params;
+    private final DeckPlan.Library plans;
+    /** The plan for the deck it plays, once the first question has told it which (null: none). */
+    private DeckPlan plan;
+    private boolean bound;
     private final Random random;
     /** Abilities used this turn, so a repeatable one can't loop: option id → count. */
     private final Map<String, Integer> uses = new HashMap<>();
@@ -93,8 +126,20 @@ public final class RuleBot implements Agent {
     }
 
     public RuleBot(long seed, Params params) {
+        this(seed, params, DeckPlan.Library.NONE);
+    }
+
+    /** A rule bot that plays its deck to its plan, if {@code plans} has one for it (docs/design.md, Deck plans). */
+    public RuleBot(long seed, Params params, DeckPlan.Library plans) {
         this.random = new Random(seed);
+        this.base = params;
         this.params = params;
+        this.plans = plans;
+    }
+
+    /** The plan it plays to, or null; known once it has been asked a question. */
+    public DeckPlan plan() {
+        return plan;
     }
 
     @Override
@@ -115,6 +160,11 @@ public final class RuleBot implements Agent {
 
     /** Starts a new turn's memory when the turn changes. */
     void observe(PlayerView v) {
+        if (!bound) { // a Methuselah is named after their deck
+            bound = true;
+            plan = plans.forDeck(v.name(v.seat()));
+            params = plan == null ? base : plan.params(base);
+        }
         if (v.turnNumber() != usesTurn) {
             uses.clear();
             attempts.clear();
@@ -142,6 +192,11 @@ public final class RuleBot implements Agent {
     }
 
     private double score(PlayerView v, Question q, Question.Option o) {
+        double s = rules(v, q, o);
+        return plan == null ? s : planned(v, q, o, s);
+    }
+
+    private double rules(PlayerView v, Question q, Question.Option o) {
         return switch (q.kind()) {
             case "minion.action" -> minionAction(v, o);
             case "master" -> master(v, o);
@@ -174,9 +229,84 @@ public final class RuleBot implements Agent {
         };
     }
 
+    // ---- the plan ---------------------------------------------------------------------------------------------------
+
+    private static final java.util.regex.Pattern SUPERIOR = java.util.regex.Pattern.compile("\\[[A-Z]{3}]");
+    private static final java.util.regex.Pattern INFERIOR = java.util.regex.Pattern.compile("\\[[a-z]{3}]");
+
+    /**
+     * The plan's say on an option the rules scored {@code s}: a card play ({@code play:card:mode:minion[:X]},
+     * {@code act:card:mode:minion}) that is a step of a combo whose conditions hold for that minion scores above
+     * everything else (an earlier step, then the superior mode unless the step names one, first; with X, the X the
+     * step asks for); a card the
+     * plan reserves is not played otherwise while the hand holds no more than the reserve; a card with a score of its
+     * own in the plan gets it, unless the rules turn it down.
+     */
+    private double planned(PlayerView v, Question q, Question.Option o, double s) {
+        String[] p = o.id().split(":");
+        if (!(p[0].equals("play") || p[0].equals("act")) || p.length < 4 || !visible(v, num(p[1]))) {
+            return s;
+        }
+        int cardId = v.card(num(p[1])).cardId();
+        int minion = num(p[3]);
+        int x = p[0].equals("play") && p.length > 4 ? num(p[4]) : -1;
+        if (minion >= 0 && visible(v, minion)) {
+            int actor = v.card(minion).cardId();
+            double best = Double.NEGATIVE_INFINITY;
+            for (DeckPlan.Combo c : plan.combos()) {
+                if (!plan.by(c, actor) || !DeckPlan.all(c.when(), v, minion)) {
+                    continue;
+                }
+                for (int i = 0; i < c.steps().size(); i++) {
+                    DeckPlan.Step step = c.steps().get(i);
+                    if (!step.cards().contains(cardId) || !DeckPlan.all(step.when(), v, minion)) {
+                        continue;
+                    }
+                    boolean superior = SUPERIOR.matcher(o.label()).find();
+                    boolean inferior = !superior && INFERIOR.matcher(o.label()).find();
+                    if (step.mode() == DeckPlan.Mode.SUPERIOR && inferior || step.mode() == DeckPlan.Mode.INFERIOR && superior) {
+                        continue;
+                    }
+                    double score = STEP - i + (superior ? 0.5 : 0);
+                    if (step.x() != null && x >= 0) {
+                        score -= 5 * Math.abs(x - step.x().of(v.card(minion).counters()));
+                    }
+                    best = Math.max(best, score);
+                }
+            }
+            if (best > Double.NEGATIVE_INFINITY) {
+                return best;
+            }
+        }
+        Map.Entry<Set<Integer>, Integer> r = plan.reserveOf(cardId);
+        if (r != null && DeckPlan.inHand(v, r.getKey()) <= r.getValue()) {
+            return -1;
+        }
+        Double own = plan.cards().get(cardId);
+        return own == null || s < 0 ? s : own;
+    }
+
     // ---- the turn's own phases ------------------------------------------------------------------------------------
 
     private double minionAction(PlayerView v, Question.Option o) {
+        double s = minionAction0(v, o);
+        String[] p = o.id().split(":");
+        if (plan == null || s < 0 || p.length < 2 || p[0].equals("pass")) {
+            return s;
+        }
+        // the minion is the second part (hunt:m, bleed:m) or, for a card, the fourth (act:card:mode:m)
+        int m = num(p[0].equals("act") && p.length > 3 ? p[3] : p[1]);
+        if (!visible(v, m) || p[0].equals("hunt") || p[0].equals("leave_torpor")) {
+            return s;
+        }
+        Set<DeckPlan.Role> roles = plan.rolesOf(v.card(m).cardId());
+        if (roles.contains(DeckPlan.Role.SUPPORT)) {
+            return -1;
+        }
+        return s + (roles.contains(DeckPlan.Role.ACTS) ? 10 : 0) - (roles.contains(DeckPlan.Role.BLOCKER) ? 40 : 0);
+    }
+
+    private double minionAction0(PlayerView v, Question.Option o) {
         String[] p = o.id().split(":");
         switch (p[0]) {
             case "pass" -> {
@@ -240,7 +370,15 @@ public final class RuleBot implements Agent {
                 }
                 int m = num(p[1]);
                 int capacity = Math.max(1, capacity(v, m));
-                return 40 + 10.0 * v.card(m).counters() / capacity;
+                double first = 0;
+                if (plan != null) {
+                    // the plan's combo pieces, then those who act, get their transfers first; but a copy of a vampire
+                    // already in play can't come in (no self-contest), so it gets them last, as a spare
+                    Set<DeckPlan.Role> roles = plan.rolesOf(v.card(m).cardId());
+                    first = ownsNamed(v, v.cardName(m)) ? -15
+                            : roles.contains(DeckPlan.Role.COMBO) ? 20 : roles.contains(DeckPlan.Role.ACTS) ? 10 : 0;
+                }
+                return 40 + first + 10.0 * v.card(m).counters() / capacity;
             }
             case "crypt" -> {
                 return v.uncontrolled().isEmpty() && pool > params.reserve() + params.cryptMargin() ? 30 : -1;
@@ -274,6 +412,12 @@ public final class RuleBot implements Agent {
      */
     private double keep(PlayerView v, int card) {
         Ir.CardProgram c = v.program(card);
+        if (plan != null) {
+            Map.Entry<Set<Integer>, Integer> r = plan.reserveOf(v.card(card).cardId());
+            if (r != null && DeckPlan.inHand(v, r.getKey()) <= r.getValue()) {
+                return 5; // held for a combo
+            }
+        }
         if (!playable(v, c)) {
             return 0;
         }
@@ -328,6 +472,15 @@ public final class RuleBot implements Agent {
         if (blood == 0) {
             return -1;
         }
+        if (plan != null) {
+            Set<DeckPlan.Role> roles = plan.rolesOf(v.card(blocker).cardId());
+            if (roles.contains(DeckPlan.Role.COMBO) || roles.contains(DeckPlan.Role.SUPPORT)) {
+                return -1; // kept out of combat
+            }
+            if (roles.contains(DeckPlan.Role.BLOCKER)) {
+                blood += 20;
+            }
+        }
         return switch (a.kind()) {
             case "bleed" -> a.target() == v.seat() ? params.blockBleed() + blood : -1;
             case "political" -> params.blockPolitical() + blood;
@@ -381,7 +534,15 @@ public final class RuleBot implements Agent {
         switch (p[0]) {
             case "methuselah" -> {
                 int seat = num(p[1]);
-                return seat == v.seat() ? -1 : (seat == v.prey(v.seat()) ? 30 : 20) + v.pool(seat) / 100.0;
+                if (seat == v.seat()) {
+                    return -1;
+                }
+                DeckPlan.Targeting t = plan == null ? DeckPlan.Targeting.PREY : plan.targeting();
+                return switch (t) {
+                    case PREY -> (seat == v.prey(v.seat()) ? 30 : 20) + v.pool(seat) / 100.0;
+                    case WEAKEST -> 30 - v.pool(seat) / 10.0;
+                    case STRONGEST -> 20 + v.pool(seat) / 10.0;
+                };
             }
             case "card" -> {
                 int c = num(p[1]);

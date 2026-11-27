@@ -34,6 +34,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * user's table), scored as a tournament round ({@link Tournament.Scoring#TOURNAMENT}: 1/2 victory point for each
  * Methuselah still in at the limit, a win only with 2 or more victory points); {@code tournament.rounds=0} plays to
  * 30 rounds ({@code tournament.turns}) scored by the rulebook.
+ * <p>
+ * Deck plans (docs/design.md, Bots → Deck plans): a bot name ending in {@code /plan} ({@code rules/plan},
+ * {@code look4/plan}) plays its deck to its plan in {@code data/decks/plans}; {@code tournament.deck=Arika Turbo.txt}
+ * seats the candidate with that deck in every game (the others' decks still rotate), so
+ * {@code -Dtournament=rules/plan:rules} against {@code -Dtournament=rules:rules} on the same seeds measures the plan.
  */
 class TournamentTest {
 
@@ -114,22 +119,36 @@ class TournamentTest {
                 c.withPrey(prey).with(e));
     }
 
+    /** The deck plans of data/decks/plans, for every deck of data/decks that has one. */
+    static DeckPlan.Library plans() {
+        try {
+            Path dir = Path.of(System.getProperty("vtes.root", "..")).resolve("data/decks");
+            List<String> all = java.nio.file.Files.readAllLines(dir.resolve("index.txt")).stream()
+                    .map(String::strip).filter(l -> !l.isEmpty()).toList();
+            return DeckPlan.Library.load(dir.resolve("plans"), BotGamesTest.REGISTRY, decks(all));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     static Tournament.Entry bot(String name) {
+        if (name.endsWith("/plan")) { // the same bot, playing its deck to its plan
+            String inner = name.substring(0, name.length() - "/plan".length());
+            DeckPlan.Library plans = plans();
+            if (isSearch(inner)) {
+                Search s = search(inner);
+                SearchBot.Config c = s.config().with(plans);
+                return new Tournament.Entry(s.label() + "/plan", seed -> new SearchBot(seed, c));
+            }
+            RuleBot.Params params = params(inner);
+            return new Tournament.Entry("RuleBot" + params + "/plan", s -> new RuleBot(s, params, plans));
+        }
         if (isSearch(name)) {
             Search s = search(name);
             return new Tournament.Entry(s.label(), seed -> new SearchBot(seed, s.config()));
         }
         if (name.startsWith("rules@") || name.startsWith("rules.v1") || name.startsWith("rules.hand")) {
-            String[] parts = name.split("@");
-            RuleBot.Params p = switch (parts[0]) {
-                case "rules.v1" -> RuleBot.Params.V1;
-                case "rules.hand" -> RuleBot.Params.HAND;
-                default -> RuleBot.Params.DEFAULT;
-            };
-            for (int i = 1; i < parts.length; i++) {
-                p = with(p, parts[i].split("=")[0], Double.parseDouble(parts[i].split("=")[1]));
-            }
-            RuleBot.Params params = p;
+            RuleBot.Params params = params(name);
             return new Tournament.Entry("RuleBot" + params, s -> new RuleBot(s, params));
         }
         if (name.startsWith("search") && name.length() > "search".length()) {
@@ -143,28 +162,24 @@ class TournamentTest {
         return e;
     }
 
+    /** A rule bot's numbers: {@code rules}, {@code rules.v1} or {@code rules.hand}, then {@code @name=value} changes. */
+    static RuleBot.Params params(String name) {
+        String[] parts = name.split("@");
+        RuleBot.Params p = switch (parts[0]) {
+            case "rules.v1" -> RuleBot.Params.V1;
+            case "rules.hand" -> RuleBot.Params.HAND;
+            case "rules" -> RuleBot.Params.DEFAULT;
+            default -> throw new IllegalArgumentException("no rule bot " + parts[0]);
+        };
+        for (int i = 1; i < parts.length; i++) {
+            p = with(p, parts[i].split("=")[0], Double.parseDouble(parts[i].split("=")[1]));
+        }
+        return p;
+    }
+
     /** The params with one number changed, by its component name. */
     static RuleBot.Params with(RuleBot.Params p, String name, double value) {
-        var comps = RuleBot.Params.class.getRecordComponents();
-        Object[] args = new Object[comps.length];
-        Class<?>[] types = new Class<?>[comps.length];
-        boolean found = false;
-        try {
-            for (int i = 0; i < comps.length; i++) {
-                types[i] = comps[i].getType();
-                args[i] = comps[i].getAccessor().invoke(p);
-                if (comps[i].getName().equals(name)) {
-                    args[i] = types[i] == int.class ? (Object) (int) value : (Object) value;
-                    found = true;
-                }
-            }
-            if (!found) {
-                throw new IllegalArgumentException("no parameter " + name);
-            }
-            return RuleBot.Params.class.getDeclaredConstructor(types).newInstance(args);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
+        return RuleBot.Params.with(p, name, value);
     }
 
     /** A measurement run by hand (see the class comment). */
@@ -179,8 +194,10 @@ class TournamentTest {
         long seed = Long.getLong("tournament.seed", 1);
         String files = System.getProperty("tournament.decks");
         List<Deck> decks = decks(files == null ? DECKS : List.of(files.split(",")));
+        String fixed = System.getProperty("tournament.deck");
         Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks, bot(who[0]), bot(who[1]), players, games,
-                seed, turns, rounds > 0 ? Tournament.Scoring.TOURNAMENT : Tournament.Scoring.RULEBOOK);
+                seed, turns, rounds > 0 ? Tournament.Scoring.TOURNAMENT : Tournament.Scoring.RULEBOOK,
+                fixed == null ? null : decks(List.of(fixed)).getFirst());
         System.out.println(r);
         assertTrue(r.errors().isEmpty(), "games failed in the engine:\n" + r);
     }

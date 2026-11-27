@@ -605,9 +605,8 @@ Plan (layers, mixed per decision through the agent interface):
    This bot handles the bulk simulation and tactics, and is needed early to test the engine.
 2. **LLM as strategist/diplomat** at rare decisions with high stakes: overall plan, who to target or help, votes,
    deals. Roughly 10–30 calls per game. LLM-only bots are just a mode for the full experience.
-   **Deck strategy notes** (planned): a deck can carry a plain-text note on how it is meant to play (its combo, what to
-   hold, when to bleed or vote, which events go first); the LLM reads it for the grand strategy, so a rule or search
-   bot playing an unfamiliar deck still follows its plan.
+   The deck's own strategy (its combo, what to hold, when to bleed or vote) is not an LLM call during a game: it is a
+   **deck plan** written once (below, "Built: deck plans"), which replaced the planned plain-text deck strategy notes.
 3. **Later, a learned value network** replacing the hand-written evaluation function, trained on the logs of games played by layers 1 and 2.
 
 **Training data comes from game logs only.** The engine is deterministic, so seed + answers replays every state.
@@ -765,6 +764,51 @@ It is cheap: 1000 two-seat games take about 10 s. Measured against the rule bot 
 - **The lookahead is the bot to use at 5 seats**: 23.1% against the rule bot (1000 games, 12 rounds, equal 17.4%; 53 s).
   Adding the turn search of master cards and blocks to it gave 22.9% at three times the cost, and with 2 samples
   21.6%. The app's "Lookahead bot" is it.
+
+**Built: deck plans** (`DeckPlan`, `data/decks/plans/<deck>.yaml`). How a deck is meant to be played, written once by a
+person or an LLM from the deck list (`data/decks/plans/PROMPT.md` is the prompt template; no LLM is called during a
+game), read by `RuleBot` and, through it, by `SearchBot` (its own rule bot, and its own seat in its rollouts). A
+Methuselah is named after their deck, so a bot finds its plan by the name of its seat (`DeckPlan.Library.forDeck`).
+- **The format** (YAML; every part but `deck` optional):
+  - `groups`: names for sets of cards (`Praxis Seizure: [Berlin, Cairo, Geneva]`), usable wherever a card is named.
+  - `vampires`: roles. `combo` never blocks and gets transfers first; `acts` gets +10 on its actions and transfers
+    after the combo's; `blocker` gets −40 on its actions and +20 on its blocks; `support` takes no action but hunting
+    and leaving torpor, and never blocks. A copy of a vampire already in play gets transfers last (it can't come in).
+  - `priorities`: the rule bot's numbers (`RuleBot.Params`) by phase: influence (`reserve`, `maxMinions`,
+    `cryptMargin`), minion (`huntLow`, `bleed`, `actionCard`, `equip`, `political`, `diablerise`), master, discard,
+    responses (the block thresholds, `modifier`).
+  - `cards`: the score for playing a card outside a combo step (a bleed scores about 70; −1 never), unless the rules
+    turn the play down anyway.
+  - `reserve`: copies held for a combo. While the hand has no more than that many, the card is played only as a step
+    and never discarded.
+  - `targeting`: `methuselah: prey | weakest | strongest`, for cards that choose a Methuselah.
+  - `combos`: each played `by` a vampire or a role, with `when` conditions and ordered `steps`. A step is a card (or
+    group) played when its conditions hold for the minion playing it; it scores above every other option (an earlier
+    step first, then the superior mode unless the step's `mode` names one). `x: blood-2` chooses a cost of X (Awe at
+    the X that leaves 2 blood). Conditions: `has C` (on the vampire), `hand C`, `locked`, `unlocked`, `acting`,
+    `blood`, `capacity`, `pool`, `prey_pool` with a comparison, each with an optional `not`. The order is in the
+    conditions: each step says what must already be true, so a bot can't skip ahead or replay one.
+- **Validation**: the loader checks the plan against its deck and the registry and reports every mistake at once.
+  Only the deck's own cards and vampires may be named (a step only its library cards), the numbers must belong to their
+  phase, and unknown parts, roles, conditions and modes are errors (`DeckPlanTest`).
+- **Measured** with the tournament harness, the candidate always seated with the deck (`-Dtournament.deck=`), against
+  the same bot without its plan on the same seeds (`rules/plan:rules` against `rules:rules`; 5 seats, 12 rounds scored
+  as a tournament round, 1000 games each, 2026-11-27):
+  - **Arika Turbo: 2.5% → 17.6%.** Without a plan the rule bot plays Awe at a random X, Daring the Dawn on any bleed
+    (whose damage sends Arika to torpor) and Force of Will early, and influences several Arikas into a contest. With
+    the plan it runs the loop: the Gem, Freak Drive to unlock, Praxis Seizure with Awe down to 2 blood, then Force of
+    Will, Daring the Dawn and Conditioning. Distraction [cel] digs for a missing piece. Parts measured alone: only
+    `maxMinions: 1`, 3.8%; the plan without its Force of Will reserve, 10.5%. Arika is `acts`, not `combo` too: as a piece that never blocks she scored 15.7%.
+  - **Agaitas Takes a Learjet to the Slaughterhouse: 14.3% → 19.3%.** Its parts, each alone: Erlik and Erebus as `acts`
+    21.5%, the Learjet reserve 15.6%, The Slaughterhouse at 60 15.2%, Egothha as `blocker` 14.7%, the Learjet step
+    13.1%, Agaitas as `combo` 7.8%: a vampire that never blocks lets bleeds through, so Agaitas has no role.
+  - The `combo` role lost in both decks: a minion that never blocks lets too much through. It stays in the format
+    for a fragile piece, but neither plan uses it. A plan, and each part of it, is kept only when the harness says it helps. The first draft of the Agaitas plan, with every part
+    that sounded right, scored 6.5%.
+- Equal for these two decks is 18.3% and 16.3% (the share of games anyone won, over the seats). With its plan, Arika Turbo
+  plays about evenly with the others at the table, and the Agaitas deck above them.
+- Not yet: plans for the other decks; plans for the search bot measured (its rollouts read them); conditions on
+  other Methuselahs' minions or on the current action's card; master-phase steps (a combo step needs a minion).
 
 Engine requirements from day one, whatever the bot: legal move generation for every question; fast copies
 of the state; per-player views; feature extraction from a view into a fixed format; deterministic replay.
@@ -1673,7 +1717,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   card 1; the deck's notes say 22, counting her as a prince already, but she becomes one only once it passes), Force of
   Will bleeds for 8, she burns, and the next Arika comes in with 11 blood and the Gem and may go again that turn; plus the
   contested Praxis (the Gem fails) and Wormwood (it fails too). RuleBots play the deck (`BotGamesTest.theNewDecksPlay`)
-  but rarely line up the whole combo: it needs a plan over several cards, the job of the deck strategy notes (Bots).
+  but rarely line up the whole combo: it needs a plan over several cards, the job of a deck plan (Bots → Built: deck
+  plans), with which the rule bot runs the loop.
   Its 23 rulings are annotated in `rulings-coverage.yaml` with Milestone 1's (`RulingCoverageTest`: 96 rulings, 65
   tested, 31 not testable with the cards scripted). The gaps found while running it are closed: contested titles, the
   order of after-resolution effects, the order of unlock-phase triggers, fizzled actions (Engine kernel).

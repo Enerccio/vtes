@@ -20,6 +20,11 @@
       <groupId>io.github.enerccio</groupId>
       <artifactId>vtes-engine</artifactId>
     </dependency>
+    <!-- deck plans are YAML (DeckPlan) -->
+    <dependency>
+      <groupId>org.yaml</groupId>
+      <artifactId>snakeyaml</artifactId>
+    </dependency>
     <!-- CMA-ES, for the evaluation tuner (a test run by hand) -->
     <dependency>
       <groupId>org.apache.commons</groupId>

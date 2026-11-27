@@ -1,0 +1,25 @@
+# The plan for Agaitas Takes a Learjet to the Slaughterhouse (docs/design.md, Bots → Deck plans). Every name is
+# checked against the deck list.
+deck: Agaitas Takes a Learjet to the Slaughterhouse
+notes: >
+  A Harbinger mill. Learjet goes on Agaitas first: each card he plays is replaced from the prey's library and
+  Learjet's extra draw comes from ours, so discarding the prey's card mills one more card each action. The
+  Slaughterhouse burns two more each master phase. Erlik and Erebus are the bleeders; Agaitas keeps blocking
+  (as a combo piece that never blocks, the deck scored half as well).
+
+vampires:
+  Erlik: [acts]
+  Erebus: [acts]
+
+reserve:
+  Learjet: 1             # the first Learjet waits for Agaitas
+
+cards:
+  "Slaughterhouse, The": 60   # the mill's master card, over the others
+
+combos:
+  - name: Agaitas takes a Learjet
+    by: "Agaitas, The Scholar of Antiquities"
+    steps:
+      - card: Learjet
+        when: [not has Learjet]

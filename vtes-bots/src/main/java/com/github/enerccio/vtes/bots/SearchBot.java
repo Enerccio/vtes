@@ -40,11 +40,17 @@ public final class SearchBot implements Agent {
      *                   uses the turn horizon
      * @param prey       the prey's weight in the score ({@link Evaluation#of(Game, int, double)}), 0 for the mean
      * @param evaluation how positions are scored
+     * @param plans      deck plans: its own rule bot, and its own seat's in the rollouts, play to its deck's plan
      */
-    public record Config(int samples, Set<String> turn, Set<String> action, double prey, Evaluation evaluation) {
+    public record Config(int samples, Set<String> turn, Set<String> action, double prey, Evaluation evaluation,
+                         DeckPlan.Library plans) {
 
         public Config(int samples, Set<String> turn, Set<String> action, double prey) {
             this(samples, turn, action, prey, Evaluation.DEFAULT);
+        }
+
+        public Config(int samples, Set<String> turn, Set<String> action, double prey, Evaluation evaluation) {
+            this(samples, turn, action, prey, evaluation, DeckPlan.Library.NONE);
         }
 
         /** The first search: turn decisions only. */
@@ -58,11 +64,15 @@ public final class SearchBot implements Agent {
         }
 
         public Config withPrey(double weight) {
-            return new Config(samples, turn, action, weight, evaluation);
+            return new Config(samples, turn, action, weight, evaluation, plans);
         }
 
         public Config with(Evaluation e) {
-            return new Config(samples, turn, action, prey, e);
+            return new Config(samples, turn, action, prey, e, plans);
+        }
+
+        public Config with(DeckPlan.Library p) {
+            return new Config(samples, turn, action, prey, evaluation, p);
         }
     }
 
@@ -82,7 +92,7 @@ public final class SearchBot implements Agent {
     public SearchBot(long seed, Config config) {
         this.seed = seed;
         this.config = config;
-        this.rules = new RuleBot(seed);
+        this.rules = new RuleBot(seed, RuleBot.Params.DEFAULT, config.plans());
     }
 
     @Override
@@ -129,7 +139,7 @@ public final class SearchBot implements Agent {
         int limit = g.turnLimit();
         boolean timeUp = limit > 0 && limit <= lastTurn;
         g.turnLimit(timeUp ? limit : lastTurn);
-        Agent[] bots = bots(g, s);
+        Agent[] bots = bots(g, s, seat);
         g.play(x -> bots[x], 20_000);
         return config.evaluation().of(g, seat, config.prey(), timeUp && !g.over());
     }
@@ -139,7 +149,7 @@ public final class SearchBot implements Agent {
      * turn), and scores it for {@code seat}.
      */
     private double actionRollout(Game g, long s, int actionId, int turn, int seat) {
-        Agent[] bots = bots(g, s);
+        Agent[] bots = bots(g, s, seat);
         for (int i = 0; i < ACTION_ROLLOUT; i++) {
             Question q = g.next();
             ActionState a = g.action();
@@ -151,11 +161,12 @@ public final class SearchBot implements Agent {
         return config.evaluation().of(g, seat, config.prey());
     }
 
-    private static Agent[] bots(Game g, long s) {
+    /** Rule bots for every seat of a rollout, the searching seat's playing to its plan. */
+    private Agent[] bots(Game g, long s, int seat) {
         int n = g.players().size();
         Agent[] bots = new Agent[n];
         for (int i = 0; i < n; i++) {
-            bots[i] = new RuleBot(s * 31 + i);
+            bots[i] = new RuleBot(s * 31 + i, RuleBot.Params.DEFAULT, i == seat ? config.plans() : DeckPlan.Library.NONE);
         }
         return bots;
     }

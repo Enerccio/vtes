@@ -118,9 +118,19 @@ public final class Tournament {
     /** As {@link #run(CardRegistry, List, Entry, Entry, int, int, long, int)}, scored by {@code scoring}. */
     public static Result run(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
                              int games, long seed, int turnLimit, Scoring scoring) {
+        return run(registry, decks, candidate, baseline, players, games, seed, turnLimit, scoring, null);
+    }
+
+    /**
+     * As above, the candidate always playing {@code candidateDeck} (null: the decks rotate for it too), the other seats'
+     * decks rotating as before: how a bot plays one deck (a deck plan, docs/design.md) against the same tables.
+     */
+    public static Result run(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
+                             int games, long seed, int turnLimit, Scoring scoring, Deck candidateDeck) {
         long start = System.nanoTime();
         List<Game1> all = IntStream.range(0, games).parallel()
-                .mapToObj(i -> one(registry, decks, candidate, baseline, players, i, seed, turnLimit, scoring))
+                .mapToObj(i -> one(registry, decks, candidate, baseline, players, i, seed, turnLimit, scoring,
+                        candidateDeck))
                 .toList();
         // a game the engine failed in is reported, not scored
         List<String> errors = all.stream().filter(r -> r.error != null).map(Game1::error).toList();
@@ -170,7 +180,7 @@ public final class Tournament {
     }
 
     private static Game1 one(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
-                             int i, long seed, int turnLimit, Scoring scoring) {
+                             int i, long seed, int turnLimit, Scoring scoring, Deck candidateDeck) {
         int seat = i % players;
         int rotation = i / players;
         List<Deck> table = new ArrayList<>();
@@ -180,6 +190,9 @@ public final class Tournament {
         int step = n < 2 ? 0 : 1 + (rotation / n) % (n - 1);
         for (int s = 0; s < players; s++) {
             table.add(decks.get((rotation + s * step) % n));
+        }
+        if (candidateDeck != null) {
+            table.set(seat, candidateDeck);
         }
         long gameSeed = seed * 1_000_003L + i;
         Game g = Game.start(registry, table, gameSeed);

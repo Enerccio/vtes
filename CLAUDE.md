@@ -70,7 +70,10 @@ mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays fu
                                               # -Dtournament=rules:rules.hand -Dtournament.games=1000; 5 seats and a time limit of
                                               # 12 rounds scored as a tournament round by default, -Dtournament.rounds=0 untimed);
                                               # EvaluationFitTest fits the evaluation (-Dfit=N), TuneTest tunes by CMA-ES
-                                              # (-Dtest=TuneTest -Dtune=rules|look|turn, -Dtune.players, -Dtune.rounds)
+                                              # (-Dtest=TuneTest -Dtune=rules|look|turn, -Dtune.players, -Dtune.rounds);
+                                              # deck plans (data/decks/plans/<deck>.yaml, DeckPlanTest checks them):
+                                              # -Dtournament=rules/plan:rules "-Dtournament.deck=Arika Turbo.txt"
+                                              # against rules:rules on the same deck measures a plan
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080 (after mvn install); data in ~/.vtes,
                                               # -Dmarginalia.data=target/dev-data for a throwaway one; the decks and
