@@ -419,7 +419,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     not as the card is chosen; Wash's own action is not a trifle bonus (ANK 20170124).
   - **The paying_cost window knows who plays the card** (`Game.payingMinion`, `played_by`): Ravnos Carnival's counters pay
     an action card's blood cost for a Ravnos (LSJ 20050408), and legality (`canPay`) counts them, so Sasha Miklos with 1 blood is
-    offered the Embrace. Its counters are chosen as the action is announced (tag `announced_cost`, `Game.announcedReduction`), even when the Ravnos could pay alone (RTR 20111202); a reduction like The Shard's is still used at payment unless the cost is otherwise unaffordable.
+    offered the Embrace. Its counters are chosen as the action is announced (tag `announced_cost`, `Game.announcedReduction`), even when the Ravnos could pay alone (RTR 20111202), and are lost if the action is blocked (ENGINE-CONV-029); a reduction like The Shard's is still used at payment unless the cost is otherwise unaffordable.
   - **An optional "instead" leaves the normal draw open** (`ReplaceTask`): a replacement trigger that is a `may` (Shilmulo
     Tarot: "you can draw one of these cards instead") is offered beside the draw from the library; a mandatory one
     (Visit from the Capuchin) is still the only option. Choosing it runs what is inside the `may`.
@@ -670,6 +670,13 @@ A contested card is out of play (Rulebook p. 17), and the rulebook doesn't say w
 Secure Haven) goes when it wins its contest. The engine puts it back on that minion if it is still in play and still
 controlled by the card's controller, in torpor too (a Secure Haven is not burned when its vampire goes to torpor while
 contested, RTR 19960124); otherwise it is burned, as a card whose bearer leaves play is. No ruling covers the second case.
+
+### ENGINE-CONV-029: Ravnos Carnival's counters announced with a blocked action (Convention)
+"How many counters are used from the Carnival must be announced as part of the terms of the action" (RTR 20111202), and an
+action card's cost is paid only if the action succeeds (Rulebook p. 25). No ruling says what happens to the counters when
+the action is blocked. The engine burns them as they are announced (they are the cost of the Carnival's ability, paid as it
+is used, like The Shard's lock), so a blocked action loses them though its blood cost is not paid. An action cancelled as
+it is played announces none: the announcement comes after the "as played" window.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -2127,6 +2134,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-026: the "being ousted" window (Life Boon) opens at the next step boundary, from the turn player; the ousts are then checked all at once.
 - ENGINE-CONV-028: a contested card that wins its contest goes back on the minion it was on, or is burned if that minion is gone.
 - ENGINE-CONV-027: "X fewer blood or pool" (Erebus, Kuyén) reduces the blood cost and the pool cost alike, never below 0; "fewer pool" (Grimgroth) only the pool.
+- ENGINE-CONV-029: Ravnos Carnival's counters are burned as they are announced, so a blocked action loses them.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.

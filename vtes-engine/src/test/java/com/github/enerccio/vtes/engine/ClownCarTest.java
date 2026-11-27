@@ -153,20 +153,25 @@ class ClownCarTest {
 
     /**
      * The counters of the Carnival used are chosen as the action is announced, with its terms, even when the Ravnos could
-     * pay alone (RTR 20111202): the blood is spared before the action is blocked or resolved.
+     * pay alone (RTR 20111202): before any block is attempted. A counter announced is gone even if the action is then
+     * blocked (ENGINE-CONV-029).
      */
     @Test
     void ravnosCarnivalIsAnnouncedWithTheAction() {
         Scenario s = Scenario.table("Anna", "Bob");
-        int sasha = s.ready("Anna", "Sasha Miklos", 3);
-        s.ready("Anna", "Zip", 3);
+        s.ready("Anna", "Sasha Miklos", 2);
+        s.ready("Anna", "Zip", 2);
+        s.ready("Bob", "Andrei Puxon", 3);
         int carnival = s.card("Anna", "Ravnos Carnival", Zone.HAND);
         s.hand("Anna", "Embrace, The");
         s.library("Anna", "Wash", "Wash", "Wash");
         s.turn("Anna", Phase.MASTER).run("Anna: play Ravnos Carnival");
-        s.turn("Anna", Phase.MINION).run("Anna: Sasha Miklos plays Embrace, The", "Anna: use Ravnos Carnival \"pay\"");
-        assertEquals(1, s.c(carnival).counters, "one counter used: " + log(s));
-        assertEquals(2, s.c(sasha).counters, "paid 1 blood of the 2: " + log(s));
+        s.turn("Anna", Phase.MINION).run("Anna: Sasha Miklos plays Embrace, The", "Anna: use Ravnos Carnival \"pay\"",
+                "Anna: pay", "Bob: Andrei Puxon blocks");
+        String l = log(s);
+        int used = l.indexOf("costs 1 less blood");
+        assertTrue(used >= 0 && used < l.indexOf("Andrei Puxon attempts to block"), "used as announced, before blocks: " + l);
+        assertEquals(1, s.c(carnival).counters, l);
     }
 
     // ---- Bleeding the Vine, Wash, Emergency Preparations ----------------------------------------------------------

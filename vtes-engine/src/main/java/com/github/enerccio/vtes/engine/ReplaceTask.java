@@ -106,12 +106,19 @@ final class ReplaceTask extends Task {
         drawn = true;
     }
 
-    /** The trigger is one optional effect ({@code may}): its player may draw as normal instead. */
+    /**
+     * The trigger is one optional effect of the drawing player ({@code may} with no {@code by}): they may draw as normal
+     * instead, and choosing it is the "may". Another Methuselah's {@code may} is theirs to decide, so it isn't.
+     */
     private static boolean optional(Ir.Effect body) {
+        return unwrap(body) instanceof Ir.May m && m.by() == null;
+    }
+
+    private static Ir.Effect unwrap(Ir.Effect body) {
         while (body instanceof Ir.Seq seq && seq.steps().size() == 1) {
             body = seq.steps().getFirst();
         }
-        return body instanceof Ir.May;
+        return body;
     }
 
     private void choose(Game g, String id) {
@@ -119,12 +126,9 @@ final class ReplaceTask extends Task {
         if (id.startsWith("instead:")) {
             Game.Firing f = insteads.get(Integer.parseInt(id.substring("instead:".length())));
             state = State.END;
-            // the choice of this question was the "may": run what is inside it
+            // an optional one: choosing it was the "may", so what is inside it runs
             Ir.Effect body = f.body();
-            while (body instanceof Ir.Seq seq && seq.steps().size() == 1) {
-                body = seq.steps().getFirst();
-            }
-            g.push(new EffectTask(body instanceof Ir.May m ? m.body() : body, f.env(), f.seat(), f.card()));
+            g.push(new EffectTask(optional(body) ? ((Ir.May) unwrap(body)).body() : body, f.env(), f.seat(), f.card()));
             return;
         }
         if (id.startsWith("from:")) {
