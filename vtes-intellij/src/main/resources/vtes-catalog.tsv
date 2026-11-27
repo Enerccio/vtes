@@ -112,7 +112,7 @@ PRIM	must_hunt	MODIFIER	void	false	minion:minion:r	The vampire must hunt if it c
 PRIM	sterile	MODIFIER	void	false	minion:minion:r	The vampire is sterile: it cannot take actions to put vampires into play (LSJ 20060815).
 PRIM	untargetable	MODIFIER	void	false	minion:minion:r	The minion cannot be the target of other Methuselahs' actions (Secure Haven).
 PRIM	targeting_cost	MODIFIER	void	false	minion:minion:r,card_type:card_type:r,pool:int:r	Cards of the type that target the minion cost more pool (Secure Haven: master cards, +1; the bleeding vampire counts, LSJ 20010817).
-PRIM	kind_cost	MODIFIER	void	false	minion:minion:r,kind:string:r,amount:int:r	Allies and retainers of the kind ("wraith", "mage") cost the minion more or less blood or pool (Erebus: -1).
+PRIM	kind_cost	MODIFIER	void	false	minion:minion:r,kind:string:r,amount:int:r,of:string:o	Allies and retainers of the kind ("wraith", "mage") cost the minion more or less blood or pool (Erebus: -1, "blood or pool": off each of the two costs the card has, ENGINE-CONV-027); of: "pool" or "blood" when the card names one (Grimgroth: "2 fewer pool", so a blood cost stays).
 PRIM	discipline_card_cost	MODIFIER	void	false	minion:minion:r,blood:int:r,superior_only:bool:o	Cards requiring a Discipline that the minion plays cost more blood; superior_only: only cards requiring a Discipline at the superior level (The Slow Withering).
 PRIM	action_cost	MODIFIER	void	false	minion:minion:r,blood:int:r	The minion's actions cost more blood (Torpid Blood: vampires in torpor).
 PRIM	rescue_cost	MODIFIER	void	false	blood:int:r,older_only:bool:o	Rescuing a vampire from torpor costs more blood; older_only: only rescuing a vampire older than the rescuer (Torpid Blood).

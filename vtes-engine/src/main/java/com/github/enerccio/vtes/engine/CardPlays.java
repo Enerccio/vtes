@@ -430,7 +430,8 @@ final class CardPlays {
 
     /**
      * An ally's or retainer's cost for the minion: blood and pool, less what cards for its kind take off ("Wraiths cost
-     * Erebus 1 fewer blood or pool": the pool first, then the blood).
+     * Erebus 1 fewer blood or pool": off the blood cost and the pool cost alike, ENGINE-CONV-027; only the one named when
+     * {@code of} says so: Grimgroth's "2 fewer pool").
      */
     static int[] allyCost(Game g, Ir.CardProgram program, int minion) {
         int blood = bloodCost(program);
@@ -441,10 +442,15 @@ final class CardPlays {
         for (Statics.Effect e : Statics.of(g, "kind_cost")) {
             if (e.minion() == minion && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))) {
                 int change = e.amount();
-                if (change < 0) {
-                    int off = Math.min(pool, -change);
-                    pool -= off;
-                    blood = Math.max(0, blood - (-change - off));
+                Object of = e.value();
+                if ("blood".equals(of)) {
+                    blood = Math.max(0, blood + change);
+                } else if ("pool".equals(of)) {
+                    pool = Math.max(0, pool + change);
+                } else if (change < 0) {
+                    // "1 fewer blood or pool": off each cost the card has (ENGINE-CONV-027)
+                    pool = Math.max(0, pool + change);
+                    blood = Math.max(0, blood + change);
                 } else {
                     pool += change;
                 }

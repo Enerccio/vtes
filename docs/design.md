@@ -532,6 +532,13 @@ first after any card. Then every Methuselah still at 0 pool or less is ousted at
 pools emptied together or not while the window waited. With nobody holding such a card, ousts are immediate as before.
 No ruling covers the order.
 
+### ENGINE-CONV-027: "X fewer blood or pool" comes off both costs (Convention)
+Erebus ("Wraiths (allies and retainers) cost Erebus 1 fewer blood or pool") and Kuyén ("-1 blood or pool") have no ruling on a
+card that costs both blood and pool. The engine reads "blood or pool" as whichever costs the card has, so the reduction
+comes off each: a wraith costing 3 pool and 1 blood costs Erebus 2 pool and no blood. A cost never goes below 0. A card
+that names one (Grimgroth: "2 fewer pool", `kind_cost(..., of: "pool")`) reduces only that one, so a mage's blood cost
+stays. No ruling found.
+
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
 what happens to it. The engine returns it to the central area, uncontrolled, as when it is burned for a vote (p. 28).
@@ -1120,6 +1127,9 @@ change. Needs a source; no rulings exist for Reversal of Fortunes.
 control Anarch and either gain 1 pool or draw 1 card from your crypt." Rulings:
 - The "as enters play" ability **can be used before he enters a contest** with another copy in play, and that is not self-contesting
   (LSJ 20080526, RTR 2018, ANK 2021). About 6 other vampires have the same ruling (also "before, not after").
+  **Erlik** (200434) is one: his "as he enters play" distribution of up to 5 blood can be used before he enters a contest with another Erlik
+  in play, not after (LSJ 20080526, LSJ 20100902, ANK 20180626-1). So the contest doesn't stop an "as enters play" ability: it runs first, and
+  the copy then goes face down with whatever blood it kept. When contests are built, his scenario checks that order.
 - Can convert a vampire that is already Anarch, if it's untitled (PIB 2012).
 - Hackerspace adds its counter when he enters play, *before* his ability is used, and a second counter if he makes a vampire Anarch (ANK 20210410).
 
@@ -1943,6 +1953,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-023: the other Methuselahs' phase abilities are asked once the turn player is done with the phase.
 - ENGINE-CONV-025: a fizzled action pays its cost in full, except when the cost is what can't be paid; then nothing.
 - ENGINE-CONV-026: the "being ousted" window (Life Boon) opens at the next step boundary, from the turn player; the ousts are then checked all at once.
+- ENGINE-CONV-027: "X fewer blood or pool" (Erebus, Kuyén) reduces the blood cost and the pool cost alike, never below 0; "fewer pool" (Grimgroth) only the pool.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.

@@ -334,7 +334,9 @@ public final class Catalog {
                 + "+1; the bleeding vampire counts, LSJ 20010817).", req("minion", MINION), req("card_type", CARD_TYPE),
                 req("pool", INT));
         modifier("kind_cost", "Allies and retainers of the kind (\"wraith\", \"mage\") cost the minion more or less blood "
-                + "or pool (Erebus: -1).", req("minion", MINION), req("kind", STRING), req("amount", INT));
+                + "or pool (Erebus: -1, \"blood or pool\": off each of the two costs the card has, ENGINE-CONV-027); of: \"pool\" or \"blood\" when the "
+                + "card names one (Grimgroth: \"2 fewer pool\", so a blood cost stays).", req("minion", MINION),
+                req("kind", STRING), req("amount", INT), opt("of", STRING));
         modifier("discipline_card_cost", "Cards requiring a Discipline that the minion plays cost more blood; superior_only: "
                         + "only cards requiring a Discipline at the superior level (The Slow Withering).",
                 req("minion", MINION), req("blood", INT), opt("superior_only", BOOL));

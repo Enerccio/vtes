@@ -270,7 +270,8 @@ final class Statics {
                     case "no_blood_hunt" -> out.add(new Effect("no_blood_hunt", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
                             null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "younger_victim_only" : null));
                     case "kind_cost" -> out.add(new Effect("kind_cost", Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(2), env),
-                            (String) Eval.expr(g, a.get(1), env), -1, -1));
+                            (String) Eval.expr(g, a.get(1), env), -1, -1, null, null, -1,
+                            a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
                     case "targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",

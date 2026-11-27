@@ -9,7 +9,7 @@ card 201522 "Grimgroth" {
     text: """Camarilla: While Grimgroth is ready, mage allies cost Tremere you control 2 fewer pool to recruit. +2 bleed."""
   }
   static if self.ready {
-    for each v: vampire where v.controller == you and v.clan == Tremere { kind_cost(v, "mage", -2) }
+    for each v: vampire where v.controller == you and v.clan == Tremere { kind_cost(v, "mage", -2, of: "pool") }
   }
   static { bleed(self, +2) }
 }

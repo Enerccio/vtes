@@ -73,6 +73,19 @@ final class Scenario {
             + "  }\n"
             + "  static { bleed(self, +3) }\n"
             + "}\n",
+            "library/999006-test-blood-mage.vtes",
+            "card 999006 \"Test Blood Mage\" {\n"
+            + "  traits {\n"
+            + "    type: [ALLY]\n"
+            + "    pool_cost: 3\n"
+            + "    blood_cost: 1\n"
+            + "    life: 2\n"
+            + "    strength: 0\n"
+            + "    bleed: 1\n"
+            + "    text: \"\"\"Mage wraith.\"\"\"\n"
+            + "  }\n"
+            + "  static { bleed(self, +0) }\n" // the kind is in the text, and text needs a rule
+            + "}\n",
             "library/999002-test-ally.vtes",
             "card 999002 \"Test Ally\" {\n"
             + "  traits {\n"

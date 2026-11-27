@@ -187,6 +187,24 @@ class GangrelDecksTest {
         assertEquals(29, s.pool("Bob"), log(s));
     }
 
+    /**
+     * Army of Rats burned by its own controller's minion: "(D)" is aimed at the card's controller, and an action not aimed
+     * at another Methuselah or their cards is undirected, blocked by the prey and then the predator (Rulebook p. 25).
+     */
+    @Test
+    void armyOfRatsBurnedByItsController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Indira", 3);
+        s.ready("Bob", "Mark Decker", 3);
+        s.ready("Carl", "Kamile Paukstys", 3);
+        int rats = s.card("Anna", "Army of Rats", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Indira burns Army of Rats", "Bob: no block", "Carl: no block");
+        assertEquals(Zone.ASH_HEAP, s.c(rats).zone(), log(s));
+        assertEquals(1, s.asked("Bob", "action.block").size(), "the prey may block: " + log(s));
+        assertEquals(1, s.asked("Carl", "action.block").size(), "so may the predator");
+        assertTrue(s.asked("Anna", "action.block").isEmpty(), "not directed at Anna");
+    }
+
     /** Legendary Vampire: on a vampire that entered the ready region in your last influence phase, +2 bleed, +2 votes. */
     @Test
     void legendaryVampire() {
@@ -747,5 +765,32 @@ class GangrelDecksTest {
         s.run();
         assertEquals(Zone.ASH_HEAP, s.c(kamile).zone(), log(s));
         assertTrue(s.g.log().stream().anyMatch(l -> l.contains("no longer provides it")), log(s));
+    }
+
+    /**
+     * Grimgroth: "mage allies cost Tremere you control 2 fewer pool", pool only. A mage costing 3 pool and 1 blood costs
+     * 1 pool and still 1 blood; Erebus's "blood or pool" takes it off both (ENGINE-CONV-027).
+     */
+    @Test
+    void grimgrothTakesOnlyPoolOffAMage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int grimgroth = s.ready("Anna", "Grimgroth", 4);
+        int mage = s.card("Anna", "Test Blood Mage", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Grimgroth recruits Test Blood Mage");
+        assertEquals(Zone.READY, s.c(mage).zone(), log(s));
+        assertEquals(29, s.pool("Anna"), "3 pool less 2");
+        assertEquals(3, s.c(grimgroth).counters(), "the blood cost stays: 1 blood paid");
+    }
+
+    /** Erebus: "1 fewer blood or pool" comes off a blood cost and a pool cost alike (ENGINE-CONV-027). */
+    @Test
+    void erebusTakesOffBloodAndPool() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int erebus = s.ready("Anna", "Erebus", 3);
+        int wraith = s.card("Anna", "Test Blood Mage", Zone.HAND); // a test card that is a mage and a wraith
+        s.turn("Anna", Phase.MINION).run("Anna: Erebus recruits Test Blood Mage");
+        assertEquals(Zone.READY, s.c(wraith).zone(), log(s));
+        assertEquals(28, s.pool("Anna"), "3 pool less 1");
+        assertEquals(3, s.c(erebus).counters(), "1 blood less 1: none paid");
     }
 }
