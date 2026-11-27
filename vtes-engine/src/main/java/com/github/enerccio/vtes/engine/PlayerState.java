@@ -31,6 +31,8 @@ public final class PlayerState {
     int lastTurn = -1;
     /** The turn number of this Methuselah's turn before {@link #lastTurn}, -1 if none. */
     int previousTurn = -1;
+    /** The turn whose unlock phase this Methuselah used a burn option in (one each unlock phase, p. 17), -1 if none. */
+    int burnOptionTurn = -1;
     final EnumMap<Zone, ArrayList<Integer>> zones = new EnumMap<>(Zone.class);
 
     PlayerState(int seat, String name) {
@@ -56,6 +58,7 @@ public final class PlayerState {
         p.masterDebt = masterDebt;
         p.lastTurn = lastTurn;
         p.previousTurn = previousTurn;
+        p.burnOptionTurn = burnOptionTurn;
         for (Map.Entry<Zone, ArrayList<Integer>> e : zones.entrySet()) {
             p.zones.put(e.getKey(), new ArrayList<>(e.getValue()));
         }

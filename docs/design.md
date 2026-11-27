@@ -460,7 +460,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Museum's type is read there, ANK 20220824), not equipment in play (Donnybrook can't burn it, `equipped` doesn't see it).
   - **The blood hunt's burn and the diablerie's end are windows** (`SoloWindow`): `blood_hunt_burns` before a passed blood
     hunt burns the vampire (Lay Low moves it to the uncontrolled region instead, with its blood: it comes back by the
-    influence rule, TOM 19951209), and `after_diablerie` before the blood hunt (Ritual of the Bitter Rose, ANK 20201228;
+    influence rule, TOM 19951209; the same move as Banishment's, to the last permanent controller's region, breaking
+    temporary control, RTR 20000501), and `diablerie_begins` before the diablerist takes the victim's blood (Ritual of the Bitter Rose,
     ENGINE-CONV-031). **Diablerie in combat** (`diablerize`, Amaranth): the vampire that would go to torpor is
     diablerised by its opponent instead, with the blood hunt after it.
   - **Combat restrictions**: `cannot_strike` (no strike, no maneuver or press that comes with one, G00093; One With the
@@ -469,8 +470,16 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     against a dodge).
   - Smaller fixes: a per-minion limit on a location's ability counts the acting minion (The British Museum); a candidate
     whose `where` names something that doesn't exist is no match, not an error (Donnybrook's equipment on a location).
-  - Not yet: Ritual of the Bitter Rose's "while in combat with this vampire" half; burn options (Unleash Hell's Fury's);
-    Lay Low under temporary control; a card changing the controller of a card on a minion (Living Manse's RTR 19960112).
+  - **Burn options** (`BurnOption`, Rulebook p. 17): a Methuselah who controls no ready minion meeting a burn-option card's
+    requirements (its Disciplines, clan, path and `requires`) may discard it and replace it in any Methuselah's unlock
+    phase, one each unlock phase, offered with the phase's effects (the turn player's, then the others' in
+    `OthersInPhase`). A vampire in torpor doesn't count (LSJ 20091203: all your infernal vampires in torpor), a copy in play
+    doesn't matter (LSJ 20100203-2). The rule's "or who is a legal target for it" is not read: only requirements.
+  - A vampire coming back from the uncontrolled region (Lay Low, Banishment) is the same vampire: it keeps a yielded
+    printed title lost (RTR 20000501), where one from the crypt or the ash heap is new.
+  - Not yet: Ritual of the Bitter Rose's "while in combat with this vampire" half (a vampire burned by damage has no
+    blood left, p. 32, so it would give nothing but for an effect that burns a vampire with blood in combat); a card
+    changing the controller of a card on a minion (Living Manse's RTR 19960112: no scripted card does).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -749,12 +758,13 @@ the action is blocked. The engine burns them as they are announced (they are the
 is used, like The Shard's lock), so a blocked action loses them though its blood cost is not paid. An action cancelled as
 it is played announces none: the announcement comes after the "as played" window.
 
-### ENGINE-CONV-031: Ritual of the Bitter Rose reads the victim's blood before the diablerie (Convention)
+### ENGINE-CONV-031: Ritual of the Bitter Rose comes before the diablerie takes the blood (Convention)
 "Only usable when a vampire is being burned either by diablerie or while in combat with this vampire. Each ready vampire you
-control gains blood equal to the amount of blood on the burning vampire" (Ritual of the Bitter Rose). It "can be played after a
-diablerie, before the blood hunt" (ANK 20201228), but by then the diablerist has taken the victim's blood (Rulebook p. 34),
-so "the blood on the burning vampire" would always be 0. The engine reads it as the blood the victim had as the diablerie
-began (`victim_blood`), so every ready vampire of the diablerist's Methuselah gains that much. No ruling says which.
+control gains blood equal to the amount of blood on the burning vampire" (Ritual of the Bitter Rose). The ruling says it "can
+be played after a diablerie, before the blood hunt" (ANK 20201228), but by then the diablerist has taken the victim's blood
+(Rulebook p. 34), so "the blood on the burning vampire" would always be 0. The engine follows the user's reading: the card is
+played **as the diablerie begins, before the diablerist takes the blood** (`diablerie_begins`, a window of the diablerist's
+controller), so every ready vampire of that Methuselah gains the victim's blood, and then the diablerist takes it as usual.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -2009,8 +2019,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   run by the kernel (`RunnableCardsTest`), with the pieces under Engine kernel ("For the Milestone 8 decks"). Adds infernal
   minions, counters owned by a Methuselah, the "would be successful" window of a bleed (Spying Mission), a card that blocks
   as a vampire (Unleash Hell's Fury), Lay Low and diablerie in combat. Their rulings are annotated (`RulingCoverageTest`:
-  425 rulings, 281 tested, 122 not testable with the cards scripted, 22 to do: burn options, Lay Low under temporary
-  control and a few scenarios not written). Rule bots play both decks to an oust (`BotGamesTest.theNewDecksPlay`).
+  425 rulings, 290 tested, 1 by convention, 125 not testable with the cards scripted, 9 to do: the earlier ones no
+  scripted card can bring about, and taking control during an action). Rule bots play both decks to an oust (`BotGamesTest.theNewDecksPlay`).
 - **Still uncovered after these:** combat abort (Rötschreck), temporary control during an action or combat, the master cancel chain (Sudden Reversal / Wash), Madness Network.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -2221,7 +2231,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-028: a contested card that wins its contest goes back on the minion it was on, or is burned if that minion is gone.
 - ENGINE-CONV-027: "X fewer blood or pool" (Erebus, Kuyén) reduces the blood cost and the pool cost alike, never below 0; "fewer pool" (Grimgroth) only the pool.
 - ENGINE-CONV-030: Emergency Preparations played in your own minion phase uses a master phase action of your next master phase and is your one out-of-turn master until then.
-- ENGINE-CONV-031: Ritual of the Bitter Rose gives the victim's blood as it was before the diablerie took it.
+- ENGINE-CONV-031: Ritual of the Bitter Rose is played as the diablerie begins, before the diablerist takes the victim's blood (the user's reading; ANK 20201228 says after).
 - ENGINE-CONV-029: Ravnos Carnival's counters are burned as they are announced, so a blocked action loses them.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.

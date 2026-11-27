@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * A window of one Methuselah's cards, with no sequencing among others: the controller of the vampire a passed blood hunt
- * would burn (Lay Low), the diablerist's controller after a diablerie (Ritual of the Bitter Rose). They may play cards
+ * would burn (Lay Low), the diablerist's controller as a diablerie begins (Ritual of the Bitter Rose). They may play cards
  * one after another until they pass; the state it is about is in {@link Game} ({@code bloodHuntBurning},
  * {@code diablerieDone}) while it is open.
  */

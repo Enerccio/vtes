@@ -819,9 +819,9 @@ public final class Catalog {
                 + "triggers here may still change its amount (Spying Mission's +2).", act);
         timing("blood_hunt_burns", Timing.Kind.WINDOW, "A blood hunt referendum has passed and would burn the vampire (Lay "
                 + "Low): played instead of the burn, by the vampire's controller.", Map.of("vampire", VAMPIRE));
-        timing("after_diablerie", Timing.Kind.WINDOW, "After a diablerie, before its blood hunt (Ritual of the Bitter Rose, "
-                + "ANK 20201228); victim_blood is the victim's blood before the diablerie (ENGINE-CONV-031).",
-                ordered("diablerist", VAMPIRE, "victim", VAMPIRE, "victim_blood", INT));
+        timing("diablerie_begins", Timing.Kind.WINDOW, "As a vampire is diablerised, before the diablerist takes its blood, "
+                + "for the diablerist's controller (Ritual of the Bitter Rose: the victim's blood is still on it, ENGINE-CONV-031).",
+                ordered("diablerist", VAMPIRE, "victim", VAMPIRE));
     }
 
     private static Map<String, Type> ordered(String k1, Type v1, String k2, Type v2, String k3, Type v3) {

@@ -363,7 +363,7 @@ TIM	successful_bleed	EVENT		action:action
 TIM	bleed_would_succeed	WINDOW		action:action	A bleed would be successful (for 1 or more): after action modifiers, once the other Methuselahs have declined to block and to play reactions, for the acting Methuselah (Spying Mission [OBF], FAQ p. 50); nothing else is played until the action resolves (LSJ 19980105).
 TIM	bleed_about_to_succeed	EVENT		action:action	The bleed is about to be successful, just before it resolves: triggers here may still change its amount (Spying Mission's +2).
 TIM	blood_hunt_burns	WINDOW		vampire:vampire	A blood hunt referendum has passed and would burn the vampire (Lay Low): played instead of the burn, by the vampire's controller.
-TIM	after_diablerie	WINDOW		diablerist:vampire,victim:vampire,victim_blood:int	After a diablerie, before its blood hunt (Ritual of the Bitter Rose, ANK 20201228); victim_blood is the victim's blood before the diablerie (ENGINE-CONV-031).
+TIM	diablerie_begins	WINDOW		diablerist:vampire,victim:vampire	As a vampire is diablerised, before the diablerist takes its blood, for the diablerist's controller (Ritual of the Bitter Rose: the victim's blood is still on it, ENGINE-CONV-031).
 CONST	Abomination	clan
 CONST	Action	card_type
 CONST	Action_Modifier	card_type

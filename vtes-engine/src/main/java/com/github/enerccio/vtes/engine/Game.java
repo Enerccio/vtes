@@ -1635,8 +1635,12 @@ public final class Game {
     void enterReady(int iid, int seat) {
         CardInstance c = card(iid);
         c.lastCapacity = -1;
-        c.printedTitleLost = false;
-        c.titleWaits = null;
+        if (c.zone != Zone.UNCONTROLLED) {
+            // from the crypt or the ash heap, a new vampire; one coming back from the uncontrolled region (Lay Low,
+            // Banishment) remembers what was done to it, its lost or gained titles too (RTR 20000501; ENGINE-CONV-007)
+            c.printedTitleLost = false;
+            c.titleWaits = null;
+        }
         move(iid, Zone.READY, seat);
         c.locked = false;
         c.bledTurn = -1;

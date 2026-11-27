@@ -44,7 +44,7 @@ final class CardPlays {
         /** A passed blood hunt would burn the controller's vampire: cards played instead (Lay Low), whatever their type. */
         BLOOD_HUNT_BURNS,
         /** After a diablerie, before its blood hunt: the diablerist's cards (Ritual of the Bitter Rose). */
-        AFTER_DIABLERIE,
+        DIABLERIE_BEGINS,
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
         BLEED_WOULD_SUCCEED }
 
@@ -176,7 +176,7 @@ final class CardPlays {
                 minions.add(g.bloodHuntBurning);
                 type = CardType.ACTION_MODIFIER;
             }
-            case AFTER_DIABLERIE -> {
+            case DIABLERIE_BEGINS -> {
                 if (g.diablerieDone == null || g.controller(g.diablerieDone[0]) != seat) {
                     return out;
                 }
@@ -326,14 +326,14 @@ final class CardPlays {
             case AS_PLAYED -> Set.of("as_played");
             case OUSTING -> Set.of("being_ousted");
             case BLOOD_HUNT_BURNS -> Set.of("blood_hunt_burns");
-            case AFTER_DIABLERIE -> Set.of("after_diablerie");
+            case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             case ATTEMPT -> Set.of("block_attempted");
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : List.of(Window.BLOOD_HUNT_BURNS, Window.AFTER_DIABLERIE, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : List.of(Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -367,7 +367,7 @@ final class CardPlays {
                 && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0 && m.applies(g))) {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
         }
-        if (w == Window.AS_PLAYED || w == Window.BLOOD_HUNT_BURNS || w == Window.AFTER_DIABLERIE
+        if (w == Window.AS_PLAYED || w == Window.BLOOD_HUNT_BURNS || w == Window.DIABLERIE_BEGINS
                 || w == Window.BLEED_WOULD_SUCCEED) {
             return true;
         }
@@ -905,9 +905,8 @@ final class CardPlays {
             env.put("vampire", new Eval.CardRef(g.bloodHuntBurning)); // blood_hunt_burns
         }
         if (g.diablerieDone != null) {
-            env.put("diablerist", new Eval.CardRef(g.diablerieDone[0])); // after_diablerie
+            env.put("diablerist", new Eval.CardRef(g.diablerieDone[0])); // diablerie_begins
             env.put("victim", new Eval.CardRef(g.diablerieDone[1]));
-            env.put("victim_blood", g.diablerieDone[2]);
         }
         if (!g.asPlayed.isEmpty()) {
             env.put("played", new Eval.CardRef(g.asPlayed.getLast().card()));

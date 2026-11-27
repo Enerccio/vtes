@@ -89,6 +89,7 @@ final class UnlockPhase extends Task {
             }
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
+        options.addAll(BurnOption.options(g, seat));
         if (options.isEmpty()) {
             if (!triggers.isEmpty()) {
                 fire(g, triggers); // nothing to order them against: in the order raised
@@ -208,6 +209,8 @@ final class UnlockPhase extends Task {
             int m = Integer.parseInt(chosen.id().substring("infernal:".length()));
             g.burnPool(q.seat(), 1, "unlocking " + g.name(m));
             g.unlock(m);
+        } else if (chosen.id().startsWith(BurnOption.PREFIX)) {
+            BurnOption.answer(g, q.seat(), chosen.id());
         } else if (chosen.id().equals("edge")) {
             edgeDone = true;
             g.gainPool(q.seat(), 1, "the Edge");

@@ -616,7 +616,7 @@ final class ActionTask extends Task {
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
             case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, AFTER_COMBAT, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, AFTER_DIABLERIE, BLEED_WOULD_SUCCEED -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, BLEED_WOULD_SUCCEED -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));

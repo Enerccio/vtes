@@ -659,7 +659,10 @@ final class Prims {
                 // card to its owner's; its cards and counters stay, out of play, their effects paused (PIB 20140122)
                 int v = cardArg(g, a.get(0), env);
                 CardInstance c = g.card(v);
-                int to = c.zone == Zone.ASH_HEAP ? c.owner : g.controller(v);
+                // "breaking any temporary control effects" (Lay Low, RTR 20000501): under temporary control, the seat
+                // it would go back to
+                int to = c.zone == Zone.ASH_HEAP ? c.owner : c.controlReturnsTo >= 0 ? c.controlReturnsTo : g.controller(v);
+                c.controlReturnsTo = -1;
                 g.move(v, Zone.UNCONTROLLED, to);
                 g.log(g.name(v) + " goes to " + g.seatName(to) + "'s uncontrolled region");
             }

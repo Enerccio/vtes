@@ -398,7 +398,10 @@ class SnakesRoseTest {
         assertEquals(Zone.ASH_HEAP, s.c(layLow).zone(), log(s));
     }
 
-    /** Ritual of the Bitter Rose: after a diablerie, each ready vampire you control gains the victim's blood. */
+    /**
+     * Ritual of the Bitter Rose: as the diablerie begins, before the diablerist takes the victim's blood, each ready vampire
+     * you control gains that much (ENGINE-CONV-031).
+     */
     @Test
     void ritualOfTheBitterRoseFeedsEveryone() {
         Scenario s = Scenario.table("Anna", "Bob");
@@ -409,8 +412,15 @@ class SnakesRoseTest {
         s.library("Anna", "Lost in Crowds");
         s.turn("Anna", Phase.MINION).run("Anna: Adrino Manauara diablerises Crystal Lynn",
                 "Anna: play Ritual of the Bitter Rose");
-        assertEquals(7, s.c(adrino).counters, "3 + 2 from the diablerie, + 2: " + log(s));
+        assertEquals(7, s.c(adrino).counters, "3, + 2 from the Ritual, + 2 from the diablerie: " + log(s));
         assertEquals(3, s.c(whisper).counters, log(s));
+        java.util.List<String> lines = s.g.log();
+        int ritual = -1, takes = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).contains("Ritual of the Bitter Rose") && ritual < 0) ritual = i;
+            if (lines.get(i).contains("diablerises Crystal Lynn and takes")) takes = i;
+        }
+        assertTrue(ritual >= 0 && ritual < takes, "the Ritual first: " + log(s));
     }
 
     /** Amaranth: when the opposing vampire should go to torpor, diablerize it instead. */
@@ -695,5 +705,178 @@ class SnakesRoseTest {
                 "Anna: gain");
         assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Revelation of the Serpent") && l.contains("cancel")), log(s));
         assertEquals(5, s.c(crystal).counters, log(s));
+    }
+    /**
+     * Lay Low breaks temporary control: the anarch goes to its last permanent controller's uncontrolled region
+     * (RTR 20000501), as Banishment's vampire does (the same move_to_uncontrolled).
+     */
+    @Test
+    void layLowBreaksTemporaryControl() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int adrino = s.ready("Anna", "Adrino Manauara", 3);
+        s.c(adrino).controlReturnsTo = s.seat("Bob"); // Anna holds Bob's Adrino until the end of the turn
+        s.torpor("Bob", "Crystal Lynn", 2);
+        s.hand("Anna", "Lay Low");
+        s.library("Anna", "Lost in Crowds");
+        s.edge("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Adrino Manauara diablerises Crystal Lynn",
+                "Bob: burn the Edge: 1 vote for", "Anna: play Lay Low");
+        assertEquals(Zone.UNCONTROLLED, s.c(adrino).zone(), log(s));
+        assertEquals(s.seat("Bob"), s.g.controller(adrino), log(s));
+        assertEquals(-1, s.c(adrino).controlReturnsTo, log(s));
+    }
+
+    // ---- burn options (Rulebook p. 17) ---------------------------------------------------------------------------------
+
+    /**
+     * The burn option: with no ready minion meeting the card's requirements, a Methuselah may discard it and replace it in
+     * any Methuselah's unlock phase, once each unlock phase. Unleash Hell's Fury can be burned when all your infernal
+     * vampires are in torpor (LSJ 20091203).
+     */
+    @Test
+    void burnOptionWhenTheInfernalIsInTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.torpor("Anna", "unnamed, The", 4);
+        s.ready("Anna", "Crystal Lynn", 4);
+        int fury = s.card("Anna", "Unleash Hell's Fury", Zone.HAND);
+        s.hand("Anna", "Unleash Hell's Fury");
+        int drawn = s.card("Anna", "Lost in Crowds", Zone.LIBRARY);
+        s.turn("Bob", Phase.UNLOCK).run("Anna: burn option: discard Unleash Hell's Fury and replace it");
+        assertEquals(Zone.ASH_HEAP, s.c(fury).zone(), log(s));
+        assertEquals(Zone.HAND, s.c(drawn).zone(), "replaced: " + log(s));
+        assertEquals(1, s.asked.stream().filter(q -> q.options().stream()
+                .anyMatch(o -> o.label().startsWith("burn option"))).count(), "one each unlock phase:\n" + asked(s));
+    }
+
+    /**
+     * No burn option while a ready minion meets the requirements, even with a copy of the unique card already in play
+     * (G00092, LSJ 20100203-2).
+     */
+    @Test
+    void noBurnOptionWhenTheRequirementIsMet() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "unnamed, The", 4);
+        s.card("Anna", "Unleash Hell's Fury", Zone.IN_PLAY);
+        s.hand("Anna", "Unleash Hell's Fury");
+        s.library("Anna", "Lost in Crowds");
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertFalse(offered(s, "Anna", "burn option: discard Unleash Hell's Fury and replace it"), asked(s));
+    }
+
+    // ---- the last Milestone 8 rulings ----------------------------------------------------------------------------------
+
+    /** The Signet of King Saul: Unleash Hell's Fury, a 9-capacity vampire as it blocks, cannot block the bearer (ANK 20190501). */
+    @Test
+    void signetStopsUnleashHellsFury() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int crystal = s.ready("Anna", "Crystal Lynn", 4);
+        s.on("Anna", "Signet of King Saul, The", crystal);
+        s.card("Bob", "Unleash Hell's Fury", Zone.IN_PLAY);
+        s.pool("Bob", 20);
+        s.turn("Anna", Phase.MINION).run("Anna: Crystal Lynn bleeds Bob");
+        assertFalse(offered(s, "Bob", "Unleash Hell's Fury blocks"), asked(s));
+        assertEquals(19, s.pool("Bob"), log(s));
+    }
+
+    /**
+     * Mirror Walk [THA] ends the action after Unleash Hell's Fury blocked: the damage is inflicted and the card burned all
+     * the same, as the block succeeds (LSJ 20100301).
+     */
+    @Test
+    void unleashHellsFuryAgainstMirrorWalk() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 4);
+        int fury = s.card("Bob", "Unleash Hell's Fury", Zone.IN_PLAY);
+        s.hand("Anna", "Mirror Walk");
+        s.library("Anna", "Lost in Crowds");
+        s.pool("Bob", 20);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Unleash Hell's Fury blocks",
+                "Anna: play Mirror Walk [THA]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Mirror Walk")), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(fury).zone(), log(s));
+        assertEquals(Zone.TORPOR, s.c(ayelech).zone(), "1 unpreventable aggravated: " + log(s));
+    }
+
+    /** Unleash Hell's Fury burning is not a minion burning: Tension in the Ranks costs its controller nothing (ANK 20230317). */
+    @Test
+    void unleashHellsFuryIsNotAMinionBurned() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Tension in the Ranks", Zone.IN_PLAY);
+        s.ready("Anna", "Crystal Lynn", 6);
+        int fury = s.card("Bob", "Unleash Hell's Fury", Zone.IN_PLAY);
+        s.pool("Bob", 20);
+        s.turn("Anna", Phase.MINION).run("Anna: Crystal Lynn bleeds Bob", "Bob: Unleash Hell's Fury blocks");
+        assertEquals(Zone.ASH_HEAP, s.c(fury).zone(), log(s));
+        assertEquals(20, s.pool("Bob"), log(s));
+    }
+
+    /** Club Illusion's +1 bleed does not make the bleed an action requiring an Anarch: no CrimethInc. after it (ANK 20220317). */
+    @Test
+    void clubIllusionDoesNotRequireAnAnarch() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int indira = s.ready("Anna", "Indira", 3);
+        s.card("Anna", "Club Illusion", Zone.IN_PLAY);
+        s.hand("Anna", "CrimethInc.");
+        s.library("Anna", "Lost in Crowds");
+        s.pool("Bob", 20);
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Anna: use Club Illusion");
+        assertEquals(18, s.pool("Bob"), "1 + 1 from Club Illusion: " + log(s));
+        assertEquals(2, s.c(indira).counters, log(s));
+        assertFalse(offered(s, "Anna", "play CrimethInc. [pro]"), asked(s));
+    }
+
+    /** Marialena's passive ability applies in torpor too (G00107, LSJ 20011022): blocked leaving torpor, she burns 1 blood. */
+    @Test
+    void marialenaBlockedLeavingTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int m = s.torpor("Anna", "Marialena", 4);
+        s.ready("Bob", "Branimira", 5);
+        s.pool("Bob", 9); // Branimira: +1 intercept against leave torpor's +1 stealth
+        s.turn("Anna", Phase.MINION).run("Anna: Marialena leaves torpor", "Bob: Branimira blocks");
+        assertTrue(s.g.log().contains("Marialena is blocked by Branimira"), log(s));
+        assertEquals(Zone.TORPOR, s.c(m).zone(), log(s));
+        assertEquals(3, s.c(m).counters, log(s));
+    }
+
+    /**
+     * A vampire that laid low remembers what was done to it, a lost title included (RTR 20000501): Adrino, who yielded
+     * his printed title, comes back by influence still without it.
+     */
+    @Test
+    void layLowRemembersALostTitle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int adrino = s.ready("Anna", "Adrino Manauara", 3);
+        s.g.yieldTitle(adrino);
+        assertEquals(null, s.g.title(adrino));
+        s.torpor("Bob", "Crystal Lynn", 2);
+        s.hand("Anna", "Lay Low");
+        s.library("Anna", "Lost in Crowds");
+        s.edge("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Adrino Manauara diablerises Crystal Lynn",
+                "Bob: burn the Edge: 1 vote for", "Anna: play Lay Low");
+        assertEquals(Zone.UNCONTROLLED, s.c(adrino).zone(), log(s));
+        s.c(adrino).counters = 8;
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Adrino Manauara to the ready region");
+        assertEquals(Zone.READY, s.c(adrino).zone(), log(s) + "\n" + asked(s));
+        assertEquals(null, s.g.title(adrino), log(s));
+    }
+
+    /**
+     * A minion that cannot strike cannot use a strike's maneuver (G00093, LSJ 20001126): in the first round after One With
+     * the Land [PRO]'s block, Crystal Lynn's .44 Magnum offers no maneuver.
+     */
+    @Test
+    void noMagnumManeuverWithoutAStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int m = s.ready("Anna", "Marialena", 4);
+        s.c(m).locked = true;
+        int c = s.ready("Bob", "Crystal Lynn", 5);
+        s.on("Bob", ".44 Magnum", c);
+        s.hand("Anna", "One With the Land");
+        s.library("Anna", "Lost in Crowds");
+        s.pool("Anna", 20);
+        s.turn("Bob", Phase.MINION).run("Bob: Crystal Lynn bleeds Anna", "Anna: play One With the Land [PRO]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("blocked by Marialena")), log(s));
+        assertFalse(offered(s, "Bob", "use .44 Magnum"), asked(s));
     }
 }

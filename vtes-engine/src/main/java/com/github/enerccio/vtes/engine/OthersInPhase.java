@@ -21,6 +21,7 @@ final class OthersInPhase extends Task {
             int seat = (g.turnPlayer + index) % n;
             if (!g.player(seat).ousted) {
                 List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
+                options.addAll(BurnOption.options(g, seat)); // in ANY Methuselah's unlock phase (p. 17)
                 if (!options.isEmpty()) {
                     options.add(Question.Option.pass("done"));
                     return ask(new Question(seat, "phase.others", g.phase.name().toLowerCase(java.util.Locale.ROOT)
@@ -36,6 +37,8 @@ final class OthersInPhase extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         if (chosen.pass()) {
             index++;
+        } else if (chosen.id().startsWith(BurnOption.PREFIX)) {
+            BurnOption.answer(g, q.seat(), chosen.id());
         } else {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
         }

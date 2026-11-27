@@ -171,8 +171,8 @@ Added for the Milestone 8 decks ("Unnamed with snakes", "Taste of the bitter ros
 - Windows: `bleed_would_succeed` (the acting Methuselah alone, once the others have declined to block and to play
   reactions: Spying Mission; nothing else is played after it until the action resolves, LSJ 19980105) and the event
   `bleed_about_to_succeed` just before the bleed resolves (Spying Missions already on the vampire, +2 each);
-  `blood_hunt_burns` (binds `vampire`: Lay Low, played in place of the burn) and `after_diablerie` (binds `diablerist`,
-  `victim`, `victim_blood`, the victim's blood before the diablerie: Ritual of the Bitter Rose, before the blood hunt).
+  `blood_hunt_burns` (binds `vampire`: Lay Low, played in place of the burn) and `diablerie_begins` (binds `diablerist`,
+  `victim`: as the diablerie begins, before the diablerist takes the blood, Ritual of the Bitter Rose, ENGINE-CONV-031).
 - Counters owned by a Methuselah: `add_counters(m, 1, kind: "corruption", owner: you)`, `m.counters_of("corruption", owner:
   you)`, `remove_counters(..., owner: you)` (The Platinum Protocol's counters are each Methuselah's own).
 - Effects: `bleed_fails()` (the bleed burns no pool and is unsuccessful, the action still successful), `lock_failed_blockers()`
