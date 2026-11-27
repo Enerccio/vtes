@@ -391,10 +391,14 @@ class VtesTable extends HTMLElement {
 
   // a window the game does not wait for: passes for the player when the time is up (not while a menu is open or a card dragged)
   startTimer() {
+    // one countdown at a time: a prompt sent again (a changed setting) or a retry must not leave the old one running,
+    // which would pass the next windows at once
+    this.clearTimer();
     const p = this._prompt;
     if (!p || p.mode !== 'window' || !(p.graceMs > 0) || !p.passId) return;
     this.deadline = performance.now() + p.graceMs;
     this.timerId = setInterval(() => {
+      if (this._prompt !== p) { this.clearTimer(); return; } // that question is gone: never pass another one
       if (this.menuOpen || this.ghost) { this.deadline += 100; return; }
       const left = this.deadline - performance.now();
       if (this.timerEl) this.timerEl.style.width = Math.max(0, 100 * left / p.graceMs) + '%';
@@ -790,7 +794,8 @@ class VtesTable extends HTMLElement {
       let to = null;
       if (a.kind === 'seat') to = this.centre(this.plates[a.seat]);
       else if (a.kind === 'card') to = this.centre(hitOf(a.iid));
-      else to = this.centre(this.regions[a.seat + ':' + a.region]);
+      // a hidden card: its region (hand, uncontrolled), else the Methuselah's name line (library, crypt, stored)
+      else to = this.centre(this.regions[a.seat + ':' + a.region] || this.plates[a.seat]);
       if (to) this.arrow(g, origin, to, st.directed && a.kind !== 'region' ? 'D' : null);
     }
   }

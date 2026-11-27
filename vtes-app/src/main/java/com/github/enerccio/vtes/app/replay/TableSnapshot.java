@@ -95,8 +95,13 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
                 }
                 Zone z = g.card(x.card()).zone();
                 int owner = g.controller(x.card());
-                boolean hidden = (z == Zone.UNCONTROLLED || z == Zone.HAND) && viewer >= 0 && viewer != owner;
-                aims.add(hidden ? new Aim("region", owner, -1, z == Zone.HAND ? "hand" : "uncontrolled")
+                // face down to the others (a hand, an uncontrolled region, a library or crypt, a stored or contested
+                // card): only the region it is in, never its id
+                boolean faceDown = z == Zone.UNCONTROLLED || z == Zone.HAND || z == Zone.LIBRARY || z == Zone.CRYPT
+                        || z == Zone.STORED || z == Zone.CONTESTED;
+                boolean hidden = faceDown && viewer >= 0 && viewer != owner;
+                aims.add(hidden ? new Aim("region", owner, -1, z == Zone.HAND ? "hand" : z == Zone.UNCONTROLLED
+                        ? "uncontrolled" : z.name().toLowerCase())
                         : new Aim("card", owner, x.card(), null));
             }
         }

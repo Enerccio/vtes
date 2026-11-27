@@ -174,6 +174,26 @@ class ClownCarTest {
         assertEquals(1, s.c(carnival).counters, l);
     }
 
+    /**
+     * The hand rule doesn't draw for a card whose replacement is still to come: a master card waiting in its "as played"
+     * window for another Methuselah's cancel is replaced once, after it.
+     */
+    @Test
+    void handRuleWaitsForAPlayedCardsReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 3);
+        s.hand("Anna", "Ravnos Carnival", "Wash", "Wash", "Wash", "Wash", "Wash", "Wash");
+        s.library("Anna", "Thirst", "Thirst", "Thirst");
+        s.hand("Bob", "Wash", "Thirst", "Thirst", "Thirst", "Thirst", "Thirst", "Thirst");
+        s.library("Bob", "Thirst", "Thirst");
+        s.g.handRule = true;
+        s.turn("Anna", Phase.MASTER).run("Anna: play Ravnos Carnival", "Bob: pass");
+        assertEquals(7, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), log(s));
+        // one card drawn: not an extra draw by the hand rule and a discard back down
+        assertEquals(2, s.g.player(s.seat("Anna")).zone(Zone.LIBRARY).size(), log(s));
+        assertEquals(0, s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).size(), log(s));
+    }
+
     // ---- Bleeding the Vine, Wash, Emergency Preparations ----------------------------------------------------------
 
     /**

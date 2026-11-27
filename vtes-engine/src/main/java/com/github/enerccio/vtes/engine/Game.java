@@ -606,9 +606,7 @@ public final class Game {
             }
             return true;
         }
-        // not while a played action card waits for its replacement (drawn after its "as played" window, G00058): the
-        // hand rule would draw for it too, and the hand would end a card over
-        if (handRule && handsDirty && !(top instanceof HandTask) && !(top instanceof ActionTask at && at.replacementPending())) {
+        if (handRule && handsDirty && !(top instanceof HandTask)) {
             handsDirty = false;
             for (PlayerState p : players) {
                 if (!p.ousted && p.zone(Zone.HAND).size() != handWanted(p.seat)) {
@@ -935,7 +933,10 @@ public final class Game {
             }
         }
         for (Task t : stack) {
-            if (t instanceof ReplaceTask r && r.owes(seat)) {
+            // a replacement to draw, or a card played from hand that is replaced once its "as played" window (and, for
+            // a card that isn't an action card, its cost) is over (G00058): the hand rule must not draw for it too
+            if (t instanceof ReplaceTask r && r.owes(seat) || t instanceof ActionTask a && a.replacementOwed(seat)
+                    || t instanceof PlayTask p && p.replacementOwed(seat)) {
                 n++;
             }
         }

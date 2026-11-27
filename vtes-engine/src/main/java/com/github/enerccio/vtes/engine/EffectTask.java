@@ -59,6 +59,8 @@ final class EffectTask extends Task {
     private Pick picking;
     private Select selecting;
     private int nextTemp;
+    /** An accepted {@code may} has done nothing yet: a {@code choose} in it may still be declined ("never mind"). */
+    private boolean mayUntouched;
 
     /** @param env binds you, self, this and the play's targets */
     EffectTask(Ir.Effect effect, Map<String, Object> env, int seat, int source) {
@@ -176,6 +178,7 @@ final class EffectTask extends Task {
             case Ir.Lasting l when l.scope().equals("referendum") ->
                     prepend(List.of(new Run(l.body()))); // "in this referendum": applied now, ends with it
             case Ir.Lasting l -> {
+                mayUntouched = false;
                 // the action is remembered as it is now, not read again later (cannot_repeat_action)
                 Map<String, Object> frozen = new HashMap<>(env);
                 if (g.action != null) {
@@ -227,7 +230,7 @@ final class EffectTask extends Task {
                 for (Object o : found) {
                     options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
                 }
-                if (!cost && work.stream().anyMatch(x -> x instanceof MayEnd)) {
+                if (!cost && mayUntouched && work.stream().anyMatch(x -> x instanceof MayEnd)) {
                     options.add(Question.Option.pass("never mind")); // inside an optional effect already accepted: back out
                 }
                 asking = e;
@@ -257,7 +260,10 @@ final class EffectTask extends Task {
             // action", Seduction) lasts the current action: a lasting action block (catalog: effect)
             case Ir.Invoke inv when Prims.impliedLasting(inv) && g.action != null ->
                     run(g, new Ir.Lasting("action", inv));
-            case Ir.Invoke inv -> Prims.exec(g, inv, env, source);
+            case Ir.Invoke inv -> {
+                mayUntouched = false; // something happened: backing out of the optional effect could no longer undo it
+                Prims.exec(g, inv, env, source);
+            }
             default -> throw new Unsupported(e.getClass().getSimpleName());
         }
         return null;
@@ -376,13 +382,19 @@ final class EffectTask extends Task {
         switch (e) {
             case Ir.Choose c -> {
                 if (chosen.pass()) {
+                    // back out of the optional effect: drop its work, closing any batch it had opened ("and" groups)
                     int end = 0;
                     while (!(work.get(end) instanceof MayEnd)) {
+                        if (work.get(end) instanceof EndBatch) {
+                            g.endBatch();
+                        }
                         end++;
                     }
                     work = work.subList(end + 1, work.size());
+                    mayUntouched = false;
                     return;
                 }
+                mayUntouched = false;
                 bind(c.name(), Choices.parse(chosen.id()));
                 if (c.body() != null) {
                     prepend(List.of(new Run(c.body())));
@@ -390,6 +402,7 @@ final class EffectTask extends Task {
             }
             case Ir.May m -> {
                 if (!chosen.pass()) {
+                    mayUntouched = true;
                     prepend(List.of(new Run(m.body()), new MayEnd()));
                 }
             }

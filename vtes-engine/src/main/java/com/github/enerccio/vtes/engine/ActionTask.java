@@ -120,8 +120,11 @@ final class ActionTask extends Task {
     }
 
     /** The action card's replacement is still to be drawn (after its "as played" window): the hand rule waits for it. */
-    boolean replacementPending() {
-        return state == State.AS_PLAYED;
+    /** Who played the action card now in its "as played" window. */
+    private int owedSeat = -1;
+
+    boolean replacementOwed(int s) {
+        return state == State.AS_PLAYED && s == owedSeat;
     }
 
     /** What the table shows of the action: the card it is played with and its targets (a Methuselah, a minion, a card). */
@@ -287,6 +290,7 @@ final class ActionTask extends Task {
                     g.log(g.name(acting) + " takes an action with " + g.name(card) + modeNote(g) + (at >= 0 ? " at " + g.seatName(at) : ""));
                     g.card(card).mode = mode;
                     g.move(card, Zone.SET_ASIDE, seat);
+                    owedSeat = seat;
                     state = State.AS_PLAYED;
                     g.push(new AsPlayedTask(card, acting, seat));
                 } else {

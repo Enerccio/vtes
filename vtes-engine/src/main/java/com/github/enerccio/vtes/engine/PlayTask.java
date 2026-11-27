@@ -24,6 +24,11 @@ final class PlayTask extends Task {
     private enum State { TARGETS, PLAYED, WINDOW, COST, EFFECT, END }
 
     private final int seat;
+
+    /** The card left the hand and is replaced only after its "as played" window and its cost (the hand rule waits). */
+    boolean replacementOwed(int s) {
+        return s == seat && (state == State.WINDOW || state == State.COST) && !cancelled;
+    }
     private final CardPlays.Play play;
     private State state = State.TARGETS;
     private boolean cancelled;
