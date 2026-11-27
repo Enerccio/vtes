@@ -1,0 +1,22 @@
+card 101019 "Jake Washington" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play; it becomes a unique mortal ally with 1 life, 0 strength and 0 bleed. During your unlock phase, you can burn Jake to add up to 4 blood to a ready vampire with no blood."""
+  }
+  tags unique
+  ruling "LSJ 20030520-2": "his starting life is 1"
+  effect {
+    put_in_play(self)
+    become_ally(self, 1, 0, 0, unique: true)
+  }
+  ability "burn" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready and v.blood == 0
+    effect {
+      burn(self)
+      choose n: int where n >= 1 and n <= 4 { add_blood(v, n) }
+    }
+  }
+}

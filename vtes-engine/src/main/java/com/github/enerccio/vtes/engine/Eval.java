@@ -110,6 +110,14 @@ final class Eval {
                     yield n;
                 }
                 case "gehenna_events" -> g.gehennaEvents();
+                case "events" -> {
+                    List<Integer> ev = new java.util.ArrayList<>(g.events());
+                    if (!q.args().isEmpty() && q.args().getFirst() != null) {
+                        ev.remove(Integer.valueOf(((CardRef) expr(g, q.args().getFirst(), env)).iid()));
+                    }
+                    yield new Cards(ev);
+                }
+                case "stored" -> new Cards(List.copyOf(g.card(((CardRef) expr(g, q.args().getFirst(), env)).iid()).stored));
                 case "methuselah_count" -> g.alive().size();
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
                         && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
@@ -333,6 +341,7 @@ final class Eval {
             case "titled" -> g.title(iid) != null;
             case "title" -> Objects.requireNonNullElse(g.title(iid), "");
             case "counters" -> c.counters;
+            case "counters_of" -> c.kinds.getOrDefault(String.valueOf(expr(g, args.getFirst(), env)), 0);
             case "in_play" -> g.inPlayNow(iid);
             case "in_ash_heap" -> c.zone == Zone.ASH_HEAP;
             case "unique" -> g.unique(iid);

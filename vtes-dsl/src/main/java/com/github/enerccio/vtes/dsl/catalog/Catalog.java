@@ -192,8 +192,16 @@ public final class Catalog {
         effect("reveal", "Show the card to all players (it goes into every player's known facts).", req("card", CARD));
 
         // counters, control, cards in play
-        cost("add_counters", "Put counters on a card (not blood: a card's own counters).", req("card", CARD), req("amount", INT));
-        cost("remove_counters", "Burn counters from a card.", req("card", CARD), req("amount", INT));
+        cost("add_counters", "Put counters on a card (not blood: a card's own counters). kind: counters of a kind of their "
+                + "own, read by counters_of, on a minion too (Week of Nightmares' nightmare counters).", req("card", CARD),
+                req("amount", INT), opt("kind", STRING));
+        cost("remove_counters", "Burn counters from a card (of the kind, if given).", req("card", CARD), req("amount", INT),
+                opt("kind", STRING));
+        effect("store", "Move the card face down and out of play onto the holder (group G00028: Shilmulo Tarot); its "
+                + "controller can look at it. Burned with the holder.", req("card", CARD), req("holder", CARD));
+        effect("become_ally", "The card becomes a mortal ally (Jake Washington) with that life, strength and bleed, in the "
+                + "ready region; unique if unique is true. Not an ally outside play (LSJ 20071014).", req("card", CARD),
+                req("life", INT), req("strength", INT), req("bleed", INT), opt("unique", BOOL));
         effect("move_blood", "Move blood from a minion to another minion (as much as it has, up to the amount); excess "
                 + "over capacity drains.", req("from", MINION), req("to", MINION), req("amount", INT));
         effect("distribute_blood", "Move up to max blood from the minion, point by point, onto vampires in the zone (of the "
@@ -208,13 +216,15 @@ public final class Catalog {
                 + "Scourge of the Enochians). until_end_of_turn: temporary control (G00001), back to the previous "
                 + "controller at the end of the turn (Puppet Master).", req("card", CARD), req("player", METHUSELAH),
                 opt("until_end_of_turn", BOOL));
+        cost("spend_discard_phase_action", "Use the discard phase action of this discard phase (The Uncoiling: \"other "
+                + "Methuselahs can use a discard phase action ... to burn this card\").", req("player", METHUSELAH));
         cost("spend_master_phase_action", "Use a master phase action (Tension in the Ranks: \"use a master phase action ... "
                 + "to burn this card\").", req("player", METHUSELAH));
         effect("put_ally_in_play", "Put an ally (or retainer) card into play with life equal to its starting life, under "
                         + "the controller of the effect; its cost is paid as normal unless pay_cost is false.",
                 req("card", CARD), opt("pay_cost", BOOL));
         effect("set_sect", "The vampire's sect becomes the sect (a set-layer effect, docs/design.md, Events and global rule "
-                + "changes): permanent, unless in a lasting block.", req("vampire", VAMPIRE), req("sect", SECT));
+                + "changes): permanent, unless in a lasting block.", req("vampire", MINION), req("sect", SECT));
         effect("become_vampire", "The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its "
                         + "type layer becomes vampire, with the capacity and sect given and the clan of clan_of, read once as "
                         + "the effect resolves (ENGINE-CONV-013). Non-unique unless unique is true. Use minion(card) to name it "
@@ -497,6 +507,9 @@ public final class Catalog {
                 + "(Gerald Windham: \"each ready titled vampire controlled by other Methuselahs\").",
                 opt("other_than", METHUSELAH), opt("ready", BOOL), opt("titled", BOOL));
         query("gehenna_events", INT, "How many Gehenna events are in play.");
+        query("events", ZONE, "The events in play, every Methuselah's (other_than: leaving that one out).",
+                opt("other_than", CARD));
+        query("stored", ZONE, "The cards stored on a card (store).", req("holder", CARD));
         query("methuselah_count", INT, "How many Methuselahs are left in the game.");
         query("minion", MINION, "The card as a minion: a card that has become one (become_vampire), or a crypt card out of play (the top card of a crypt: Soul Gem of Etrius).", req("card", CARD));
         query("in_phase", BOOL, "It is that phase (unlock, master, minion, influence, discard) of the Methuselah's turn.",
@@ -559,6 +572,7 @@ public final class Catalog {
         prop(MINION, "capacity", INT, "Zone-dependent (docs/design.md, Capacity outside play).");
         pred(MINION, "has", BOOL, "Has the discipline at least at that level ([aus]: any level, [AUS]: superior).",
                 req("discipline", DISCIPLINE));
+        pred(CARD, "counters_of", INT, "The card's counters of a kind (add_counters with kind).", req("kind", STRING));
         pred(MINION, "younger_than", BOOL, "A vampire younger than the other; false for allies.", req("other", MINION));
         prop(MINION, "sterile", BOOL, "The vampire is sterile.");
         prop(MINION, "mortal", BOOL, "A mortal ally or retainer.");

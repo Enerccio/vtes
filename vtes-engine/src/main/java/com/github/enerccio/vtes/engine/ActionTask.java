@@ -358,6 +358,8 @@ final class ActionTask extends Task {
                 Map<String, Object> b = Map.of("blocker", new Eval.CardRef(a.blocker), "action", new Eval.ActionRef());
                 g.fire("blocked_before_resolution", b);
                 g.fire("blocked", b);
+                // and the cards in play that hear a block (Spleen: "if blocked by an older vampire ... before block resolution")
+                g.raise("blocked", -1, a.acting, b);
                 return AGAIN;
             }
             case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW, AFTER_COMBAT_WINDOW -> {
@@ -760,6 +762,12 @@ final class ActionTask extends Task {
                 if (card >= 0) {
                     g.putOn(card, acting);
                     g.log(g.name(acting) + " equips with " + g.name(card));
+                    // its own effect as it is equipped (Shilmulo Tarot's cards, the Helicopter locked)
+                    var em = g.program(card).modes().isEmpty() ? null : g.program(card).modes().getFirst();
+                    if (em != null && em.play() != null && !CardPlays.empty(em.play().effect())) {
+                        g.push(new EffectTask(em.play().effect(), CardPlays.env(g, seat, new CardPlays.Play(card, 0, acting)),
+                                seat, card));
+                    }
                 } else if (g.card(victim).zone == Zone.ON_CARD && g.card(victim).host != acting
                         && g.isMinion(g.card(victim).host) && g.controller(g.card(victim).host) == g.controller(acting)) {
                     // from another minion: still where it was, on a minion the acting Methuselah controls

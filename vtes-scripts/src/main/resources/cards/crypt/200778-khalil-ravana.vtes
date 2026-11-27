@@ -1,0 +1,12 @@
+card 200778 "Khalil Ravana" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [CHI] [for] [pre]
+    sect: Independent
+    group: 2
+    text: """Independent: Khalil gets +1 stealth during diablerie actions."""
+  }
+  static during during_action if action.diablerie and action.acting == self { stealth(self, +1) }
+}

@@ -1,0 +1,18 @@
+card 100633 "Embrace, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    requirement: "non-sterile"
+    text: """+1 stealth action. Requires a non-sterile vampire.
+Put this card in play. It becomes a 1-capacity non-unique vampire of the same clan and sect as the acting vampire, and must hunt this turn."""
+  }
+  requires this.is_vampire and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 1, this.sect, clan_of: this)
+      lasting turn { must_hunt(minion(self)) }
+    }
+  }
+}

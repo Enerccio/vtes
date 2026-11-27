@@ -1,0 +1,20 @@
+card 200819 "Lázár Dobrescu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [for]
+    sect: Independent
+    group: 2
+    text: """Independent: Lázár can move 1 blood from a crypt card in your prey's uncontrolled region to a vampire in your uncontrolled region as a (D) action."""
+  }
+  ruling "LSJ 19990215": "not usable with no vampire in your uncontrolled region"
+  ability "move blood" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self and count(uncontrolled(you)) >= 1
+    target y: vampire in uncontrolled(m) where y.blood >= 1
+    effect {
+      choose v: vampire in uncontrolled(you) { move_blood(y, v, 1) }
+    }
+  }
+}

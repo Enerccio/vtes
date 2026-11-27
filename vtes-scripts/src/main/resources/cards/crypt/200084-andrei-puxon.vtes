@@ -1,0 +1,11 @@
+card 200084 "Andrei Puxon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [cel] [chi] [for]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

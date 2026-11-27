@@ -1,0 +1,13 @@
+card 100636 "Emergency Preparations" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Burn 1 pool to cancel a Gehenna card as it is played. Alternatively, if there are at least two Gehenna cards in play, you may play this card during your minion phase to unlock a vampire with a capacity above 7."""
+  }
+  tags out_of_turn, cancel_as_played
+  // only the cancel is scripted: the alternative use (unlock a vampire with capacity above 7 in your minion phase, with
+  // two Gehenna cards in play) is a second way to play the card from hand that the language can't write yet
+  when as_played if played.has_tag(#gehenna)
+  cost { burn_pool(you, 1) }
+  effect { cancel(played) }
+}

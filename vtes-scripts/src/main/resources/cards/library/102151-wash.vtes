@@ -1,0 +1,17 @@
+card 102151 "Wash" {
+  traits {
+    type: [MASTER]
+    text: """Out-of-turn. Trifle. Do not replace until your unlock phase.
+Cancel a master card played by your predator or prey as it is played, and its cost is not paid. That Methuselah gets +1 master phase action immediately, or at the start of their next master phase if the canceled card is an out-of-turn master."""
+  }
+  tags out_of_turn, trifle, cancel_as_played
+  replace until unlock_phase(you)
+  when as_played if played.card_type == Master and (played.controller == you.prey or played.controller == you.predator)
+  // the master phase action now, or in their next master phase for an out-of-turn one (gain_master_phase_action)
+  effect {
+    together {
+      cancel(played, cost_paid: false)
+      gain_master_phase_action(played.controller, 1)
+    }
+  }
+}

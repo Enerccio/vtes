@@ -1,0 +1,26 @@
+card 101767 "Shilmulo Tarot" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Ravnos
+    text: """Unique.
+Move the top 2 cards of your library to this equipment, face down and out of play (you can look at the cards at any time). While this Ravnos is ready, if you would draw a card from your library, you can draw one of these cards instead. During your unlock phase, you can move the top card of your library to this equipment."""
+  }
+  tags unique
+  ruling "LSJ 20090506": "only when equipped, not merely put in play: no cards then"
+  ruling "PIB 20110712-2": "no limit to the cards it holds"
+  effect {
+    store(top(library(you)), self)
+    store(top(library(you)), self)
+  }
+  on replacing(you) if bearer.ready and count(stored(self)) >= 1 {
+    may {
+      instead()
+      choose c: card in stored(self) { move_to_hand(c) }
+    }
+  }
+  ability "store" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { store(top(library(you)), self) }
+  }
+}

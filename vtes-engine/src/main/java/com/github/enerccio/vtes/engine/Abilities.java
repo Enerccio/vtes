@@ -21,7 +21,9 @@ final class Abilities {
     enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, AFTER, PREVENT,
         ENTERS, PAYING,
         /** A step of combat (before range, maneuvers, before strikes, the end of the round): an ability timed for it. */
-        COMBAT }
+        COMBAT,
+        /** Another card's "as played" window: cancels only (Bleeding the Vine). */
+        AS_PLAYED }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -83,6 +85,8 @@ final class Abilities {
 
     /** The action, referendum and damage in progress. */
     private static void current(Game g, Map<String, Object> env) {
+        // whose turn it is: "during each Methuselah's unlock phase, that Methuselah can ..." (Week of Nightmares)
+        env.putIfAbsent("turn_player", new Eval.Meth(g.turnPlayer));
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
         }
@@ -97,6 +101,8 @@ final class Abilities {
         }
         if (g.paying >= 0) {
             env.put("played", new Eval.CardRef(g.paying));
+        } else if (!g.asPlayed.isEmpty()) {
+            env.put("played", new Eval.CardRef(g.asPlayed.getLast().card()));
         }
     }
 
@@ -213,7 +219,7 @@ final class Abilities {
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
         if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT, Window.ENTERS, Window.PAYING,
-                Window.COMBAT).contains(w) && !actionMinionOk(g, seat, w, minion)) {
+                Window.COMBAT, Window.AS_PLAYED).contains(w) && !actionMinionOk(g, seat, w, minion)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -228,7 +234,7 @@ final class Abilities {
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS, PAYING, COMBAT -> true;
+            case PHASE, ANNOUNCED, POLLING, AFTER, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.anyTime();
@@ -276,6 +282,7 @@ final class Abilities {
             case PAYING -> t.equals("paying_cost") && g.paying >= 0;
             // "you can lock this location before range is determined to end a combat" (Garibaldi-Meucci Museum)
             case COMBAT -> g.combat != null && t.equals(g.combat.step);
+            case AS_PLAYED -> t.equals("as_played") && !g.asPlayed.isEmpty() && !g.asPlayed.getLast().cancelled();
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             default -> t.equals("during_action");
         };
@@ -399,6 +406,19 @@ final class Abilities {
                 r[0] += Eval.integer(g, inv.args().get(1), env);
             }
         });
+        if (r[0] > 0 && a.play().limits().isEmpty()) {
+            // paid with a counter each use and with no limit (Ravnos Carnival): usable once per counter
+            int[] each = {0};
+            find(a.play().cost(), inv -> {
+                if (inv.primitive().name().equals("remove_counters") && inv.args().size() > 1
+                        && (inv.args().size() < 3 || inv.args().get(2) == null)) {
+                    each[0] += Eval.integer(g, inv.args().get(1), env);
+                }
+            });
+            if (each[0] > 0) {
+                r[0] *= g.card(u.card()).counters / each[0];
+            }
+        }
         return r[0];
     }
 
@@ -443,6 +463,15 @@ final class Abilities {
                     // a master phase action of the Methuselah's own master phase
                     case "spend_master_phase_action" -> g.phase == Phase.MASTER && g.turnPlayer == Prims.seatArg(g, a.get(0), env)
                             && g.masterActionsLeft > 0;
+                    // the discard phase action of the Methuselah's own discard phase, not used yet (The Uncoiling)
+                    case "spend_discard_phase_action" -> g.phase == Phase.DISCARD
+                            && g.turnPlayer == Prims.seatArg(g, a.get(0), env) && !g.discardActionUsed;
+                    case "remove_counters" -> {
+                        CardInstance c = g.card(Prims.cardArg(g, a.get(0), env));
+                        int n = Prims.intArg(g, a.get(1), env);
+                        yield a.size() > 2 && a.get(2) != null ? c.kinds.getOrDefault(String.valueOf(Eval.expr(g, a.get(2), env)), 0) >= n
+                                : c.counters >= n;
+                    }
                     default -> true;
                 };
             }

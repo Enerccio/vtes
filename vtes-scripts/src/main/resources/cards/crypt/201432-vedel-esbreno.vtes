@@ -1,0 +1,11 @@
+card 201432 "Vedel Esbreno" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [chi] [for]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

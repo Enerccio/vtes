@@ -1,0 +1,21 @@
+card 101248 "Mozambique Allure" {
+  traits {
+    type: [ACTION]
+    requirement: "laibon,non-titled"
+    text: """+1 stealth action. Requires a Laibon or non-titled vampire.
+If this vampire is Laibon, draw 1 card from your crypt. Otherwise, this vampire becomes Laibon, and they unlock if they are Akunanse, Guruhi, Ishtarri, Osebo, Assamite, Follower of Set, Ravnos, Lasombra, Tzimisce, Harbinger of Skulls, or Salubri antitribu."""
+  }
+  ruling "LSJ 20070411-2": "not playable by a Laibon with an empty crypt"
+  requires this.is_vampire and (this.sect == Laibon or not this.titled) and (this.sect != Laibon or count(crypt(you)) >= 1)
+  act other undirected { stealth(+1) }
+  effect {
+    if this.sect == Laibon {
+      draw_crypt(you, 1)
+    } else {
+      set_sect(this, Laibon)
+      if this.clan in {Akunanse, Guruhi, Ishtarri, Osebo, Assamite, Banu_Haqim, Ministry, Ravnos, Lasombra, Tzimisce, Harbinger_of_Skulls, Salubri_antitribu} {
+        unlock(this)
+      }
+    }
+  }
+}

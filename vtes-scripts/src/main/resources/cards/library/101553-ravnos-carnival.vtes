@@ -1,0 +1,25 @@
+card 101553 "Ravnos Carnival" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ravnos
+    text: """Unique location.
+This location comes into play with 1 counter for each Ravnos you control. Ravnos you control can use those counters to pay some or all of the blood cost of action cards they play. If this location has no counters, burn it."""
+  }
+  tags unique, location
+  ruling "LSJ 20050408": "a Ravnos may attempt an action he can pay for only with the Carnival"
+  ruling "ANK 20180109": "only action cards played, not cardless actions or actions of cards in play"
+  effect { put_in_play(self) }
+  on enters_play {
+    for each v: vampire where v.controller == you and v.clan == Ravnos { add_counters(self, 1) }
+    if self.counters == 0 { burn(self) }
+  }
+  ability "pay" {
+    when paying_cost if played.card_type == Action and played.played_by.clan == Ravnos and played.played_by.controller == you
+    cost { remove_counters(self, 1) }
+    effect {
+      reduce_cost(played, 1)
+      if self.counters == 0 { burn(self) }
+    }
+  }
+}

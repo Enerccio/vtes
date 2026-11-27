@@ -28,6 +28,12 @@ public final class CardInstance {
     List<String> actedKeys = List.of();
     int actedTurn = -1;
     ArrayList<Integer> attached = new ArrayList<>();
+    /** Cards stored face down and out of play on this card ({@code store}: Shilmulo Tarot, group G00028). */
+    ArrayList<Integer> stored = new ArrayList<>();
+    /** Counters of a kind of their own ({@code add_counters(..., kind:)}: Week of Nightmares' nightmare counters). */
+    java.util.TreeMap<String, Integer> kinds = new java.util.TreeMap<>();
+    /** A card that became a mortal ally ({@code become_ally}: Jake Washington), while in play. */
+    MintedAlly mintedAlly;
     /** The mode it was played in, and its play's bindings (targets): its statics read them (Toreador Grand Ball). */
     int mode;
     java.util.Map<String, Object> bindings = java.util.Map.of();
@@ -87,6 +93,9 @@ public final class CardInstance {
     record Minted(int capacity, String clan, boolean unique) {
     }
 
+    record MintedAlly(int strength, int bleed, boolean unique) {
+    }
+
     CardInstance(int iid, int cardId, int owner, Zone zone, int zoneSeat) {
         this.iid = iid;
         this.cardId = cardId;
@@ -105,6 +114,9 @@ public final class CardInstance {
         c.actedKeys = actedKeys;
         c.actedTurn = actedTurn;
         c.attached = new ArrayList<>(attached);
+        c.stored = new ArrayList<>(stored);
+        c.kinds = new java.util.TreeMap<>(kinds);
+        c.mintedAlly = mintedAlly;
         c.mode = mode;
         c.bindings = bindings;
         c.faceUp = faceUp;

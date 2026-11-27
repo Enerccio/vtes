@@ -1,0 +1,11 @@
+card 201224 "Salbatore Bokkengro" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [CHI] [for] [pro]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

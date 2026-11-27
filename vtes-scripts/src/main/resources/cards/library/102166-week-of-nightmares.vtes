@@ -1,0 +1,42 @@
+card 102166 "Week of Nightmares" {
+  traits {
+    type: [MASTER]
+    clan: Ravnos
+    text: """Only one Week of Nightmares can be played in a game.
+Put this card in play with 10 nightmare counters. Ravnos get +1 bleed and +1 strength and do not hunt as normal. Any Ravnos can steal 1 blood from another Ravnos as a +1 stealth hunt action. During each Methuselah's unlock phase, that Methuselah can move 1 nightmare counter from this card to a Ravnos. If this card has no counters, each Ravnos burns 1 blood for each nightmare counter on them or is burned, then burn this card and the nightmare counters."""
+  }
+  limit 1 per game per name
+  effect { put_in_play(self) }
+  on enters_play { add_counters(self, 10) }
+  static {
+    for each v: vampire where v.clan == Ravnos {
+      bleed(v, +1)
+      strength(v, +1)
+      cannot_hunt(v)
+    }
+  }
+  ability "steal" {
+    act hunt directed { stealth(+1) }
+    requires this.is_vampire and this.clan == Ravnos
+    limit 1 per turn per minion
+    target y: vampire where y.clan == Ravnos and y != this
+    effect { steal_blood(y, this, 1) }
+  }
+  ability "nightmare" {
+    when unlock_phase(any: true)
+    by turn_player
+    limit 1 per turn
+    target v: vampire where v.clan == Ravnos
+    effect {
+      remove_counters(self, 1)
+      add_counters(v, 1, kind: "nightmare")
+      if self.counters == 0 {
+        for each w: vampire where w.counters_of("nightmare") >= 1 {
+          if w.blood >= w.counters_of("nightmare") { burn_blood(w, w.counters_of("nightmare")) } else { burn(w) }
+        }
+        for each w: vampire where w.counters_of("nightmare") >= 1 { remove_counters(w, w.counters_of("nightmare"), kind: "nightmare") }
+        burn(self)
+      }
+    }
+  }
+}

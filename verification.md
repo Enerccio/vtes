@@ -86,3 +86,4 @@ wrote it. The rows before `4608828` were converted from the old one-commit-behin
 | `79d52cf` |  | `claude-sonnet-5-5` | no |
 | `92a2baf` |  | `claude-sonnet-5-5` | no |
 | `b183df1` |  | `claude-opus-5-5` | yes (auto) |
+| `270ccf7` |  | `claude-opus-5-5` | yes (auto) |

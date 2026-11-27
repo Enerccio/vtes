@@ -1,0 +1,21 @@
+card 100178 "Bleeding the Vine" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique master.
+Put this card into play. During your unlock phase, lock this card or burn 1 pool. You may lock this card to cancel a non-out-of-turn master card played by another Methuselah as that card is played. That card has no effect (no cost is paid), and that Methuselah gains another master phase action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on unlock_phase(you) { either { lock(self) } or { burn_pool(you, 1) } }
+  ability "cancel" {
+    when as_played if played.card_type == Master and not played.has_tag(#out_of_turn) and played.controller != you
+    cost { lock(self) }
+    effect {
+      together {
+        cancel(played, cost_paid: false)
+        gain_master_phase_action(played.controller, 1)
+      }
+    }
+  }
+}

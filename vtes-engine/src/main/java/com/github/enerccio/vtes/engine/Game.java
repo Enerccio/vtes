@@ -80,6 +80,8 @@ public final class Game {
     boolean insteadDone;
     /** Master phase actions gained during the current master phase (The Parthenon). */
     int extraMasterActions;
+    /** The turn player's discard phase action is used (DiscardPhase, and The Uncoiling's cost). */
+    boolean discardActionUsed;
     /** The turn player's master phase actions left, during their master phase (Tension in the Ranks spends one). */
     int masterActionsLeft;
     /** The card whose cost is being paid (the "paying_cost" window: The Shard), else -1; and the reduction gained. */
@@ -441,6 +443,7 @@ public final class Game {
         g.actionsThisPhase = actionsThisPhase;
         g.insteadDone = insteadDone;
         g.extraMasterActions = extraMasterActions;
+        g.discardActionUsed = discardActionUsed;
         g.masterActionsLeft = masterActionsLeft;
         g.paying = paying;
         g.costReduction = costReduction;
@@ -728,7 +731,7 @@ public final class Game {
 
     /** Whose area the card is in (for a card on a minion, its host's). */
     int areaSeat(CardInstance c) {
-        return c.zone == Zone.ON_CARD ? areaSeat(card(c.host)) : c.zoneSeat;
+        return c.zone == Zone.ON_CARD || c.zone == Zone.STORED ? areaSeat(card(c.host)) : c.zoneSeat;
     }
 
     /**
@@ -805,7 +808,7 @@ public final class Game {
     }
 
     boolean isAlly(int iid) {
-        return CardRegistry.is(program(iid), CardType.ALLY);
+        return card(iid).mintedAlly != null || CardRegistry.is(program(iid), CardType.ALLY);
     }
 
     boolean isMinion(int iid) {
@@ -891,6 +894,9 @@ public final class Game {
         Ir.CardProgram p = program(iid);
         if (card(iid).minted != null) {
             return card(iid).minted.unique();
+        }
+        if (card(iid).mintedAlly != null) {
+            return card(iid).mintedAlly.unique();
         }
         if (p.traits().crypt()) {
             return !p.traits().text().contains("Non-unique");
@@ -992,7 +998,8 @@ public final class Game {
 
     /** Strength: 1 for a vampire; an ally's from its traits (Rulebook glossary p. 44: the damage of a hand strike). */
     int strength(int iid) {
-        Integer s = program(iid).traits().strength();
+        CardInstance.MintedAlly ally = card(iid).mintedAlly;
+        Integer s = ally != null ? Integer.valueOf(ally.strength()) : program(iid).traits().strength();
         return (s == null ? 1 : s) + Statics.minionTotal(this, "strength", iid);
     }
 
@@ -1213,7 +1220,8 @@ public final class Game {
 
     /** By default all minions bleed for 1 (Rulebook p. 20). */
     int bleedAmount(int minion) {
-        Integer b = program(minion).traits().bleed();
+        CardInstance.MintedAlly ally = card(minion).mintedAlly;
+        Integer b = ally != null ? Integer.valueOf(ally.bleed()) : program(minion).traits().bleed();
         return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion) + Statics.sum(this, Modifier.Stat.BLEED, minion);
     }
 
@@ -1238,6 +1246,10 @@ public final class Game {
         detach(c);
         if (c.minted != null && to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.IN_PLAY) {
             c.minted = null; // a card that became a vampire is not one outside play (G00054, LSJ 20020115)
+        }
+        if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED) {
+            c.mintedAlly = null; // not an ally outside play (LSJ 20071014)
+            c.kinds.clear(); // counters stay with a card only in play
         }
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.CONTESTED) {
             c.path = null; // a path taken is the vampire's while it is in play or waits out of it (ENGINE-CONV-007)
@@ -1266,6 +1278,10 @@ public final class Game {
         if (now && !wasInPlay) {
             raise("enters_play", -1, iid, Map.of());
         } else if (!now && wasInPlay) {
+            // the cards stored on it are burned (G00028, LSJ 20021128)
+            for (int s : List.copyOf(c.stored)) {
+                burn(s);
+            }
             raise("leaves_play", -1, iid, Map.of());
         }
         if (c.zone == Zone.TORPOR && from != Zone.TORPOR && isVampire(iid)) {
@@ -1320,9 +1336,37 @@ public final class Game {
         }
     }
 
+    /** Stores the card face down and out of play on the holder (Shilmulo Tarot). */
+    void store(int iid, int holder) {
+        CardInstance c = card(iid);
+        detach(c);
+        c.zone = Zone.STORED;
+        c.host = holder;
+        c.locked = false;
+        c.faceUp = false;
+        card(holder).stored.add(iid);
+        handsDirty = true;
+    }
+
+    /** The events in play, every Methuselah's. */
+    List<Integer> events() {
+        List<Integer> out = new ArrayList<>();
+        for (PlayerState p : players) {
+            for (int iid : p.zone(Zone.IN_PLAY)) {
+                if (program(iid).traits().types().contains(CardType.EVENT)) {
+                    out.add(iid);
+                }
+            }
+        }
+        return out;
+    }
+
     private void detach(CardInstance c) {
         if (c.zone == Zone.ON_CARD) {
             card(c.host).attached.remove(Integer.valueOf(c.iid));
+            c.host = -1;
+        } else if (c.zone == Zone.STORED) {
+            card(c.host).stored.remove(Integer.valueOf(c.iid));
             c.host = -1;
         } else {
             players.get(c.zoneSeat).zone(c.zone).remove(Integer.valueOf(c.iid));

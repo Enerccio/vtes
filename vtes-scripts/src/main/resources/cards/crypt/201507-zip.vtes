@@ -1,0 +1,11 @@
+card 201507 "Zip" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 2
+    disciplines: [ani]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

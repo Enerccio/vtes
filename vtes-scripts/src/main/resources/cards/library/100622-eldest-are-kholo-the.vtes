@@ -1,0 +1,24 @@
+card 100622 "Eldest Are Kholo, The" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Ravnos
+    text: """Only usable during the polling step of a political action.
+[ACTION MODIFIER] Each Laibon Ravnos gets +2 votes.
+[REACTION] Each Ravnos gets +1 vote."""
+  }
+  when polling if referendum.political
+  mode [ACTION MODIFIER] {
+    effect {
+      lasting referendum {
+        for each v: vampire where v.ready and v.clan == Ravnos and v.sect == Laibon { votes(v, +2) }
+      }
+    }
+  }
+  mode [REACTION] {
+    effect {
+      lasting referendum {
+        for each v: vampire where v.ready and v.clan == Ravnos { votes(v, +1) }
+      }
+    }
+  }
+}

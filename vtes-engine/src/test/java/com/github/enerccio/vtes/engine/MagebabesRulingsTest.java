@@ -127,7 +127,7 @@ class MagebabesRulingsTest {
     void conclaveNegativeVotesDontSubtract() {
         Scenario s = Scenario.table("Anna", "Bob", "Carol");
         s.ready("Anna", "Mistress Fanchon", 6);
-        s.card("Anna", "Camarilla Conclave", Zone.IN_PLAY);
+        s.c(s.card("Anna", "Camarilla Conclave", Zone.IN_PLAY)).counters = 4;
         s.hand("Anna", "Camarilla's Iron Fist");
         s.ready("Bob", "Beast, The Leatherface of Detroit", 4); // no votes: -1
         s.ready("Bob", "Calebos", 4); // a bishop: 1 vote

@@ -15,7 +15,9 @@ public enum Zone {
      * counters on them, until the contest ends.
      */
     CONTESTED,
-    ON_CARD;
+    ON_CARD,
+    /** Stored face down and out of play on another card (Shilmulo Tarot), in its holder's {@code stored} list. */
+    STORED;
 
     /** The controlled region: minions here are controlled (Rulebook p. 14). */
     public boolean controlled() {

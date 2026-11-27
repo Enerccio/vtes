@@ -1,0 +1,11 @@
+card 201246 "Sasha Miklos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 2
+    disciplines: [chi]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

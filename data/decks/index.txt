@@ -8,3 +8,4 @@ Only Barons.txt
 Polish Caine Murderhobos.txt
 v5-toreador.txt
 v5-tremere.txt
+Clown Car.txt

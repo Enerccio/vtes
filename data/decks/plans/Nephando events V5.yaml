@@ -8,7 +8,15 @@ notes: >
   bleeding with their optional press, an event every discard phase. The rule bot had scored Antonio's ability like
   passing; scored above the transfers (RuleBot, `put_ally_in_play`) the plan went from 36.8% to 39.0%, and 37.9% to
   39.7% on other seeds (1000 games each).
+  Wormwood as the second Gehenna event (the user's idea: every later event lowers the capacity cap until Thirst burns
+  the blood of vampires that don't hunt): at 90 it comes second in 199 of 300 games instead of 141, but the score is
+  even, 37.3% against 37.5% (1000 games). The cap X is 10 less the events played after it, and Thirst hits capacity
+  below the events in play, so with Wormwood second the cap reaches Thirst only from the 7th Gehenna event; the deck
+  plays 4 or 5 in a game (7 or more in 24 of 300), and Thirst (one copy) in a third of them. Kept as the deck's intent.
 
 priorities:
   influence:
     maxMinions: 2
+
+cards:
+  Wormwood: 90   # the second Gehenna event: each later one lowers the capacity cap toward Thirst's

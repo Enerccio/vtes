@@ -76,8 +76,9 @@ public final class PlayerView {
     /** A card the player may see: in a public zone, or in their own hand or uncontrolled region. */
     public CardInstance card(int iid) {
         CardInstance c = game.card(iid);
-        boolean own = game.areaSeat(c) == seat && (c.zone == Zone.HAND || c.zone == Zone.UNCONTROLLED);
-        boolean hidden = c.zone == Zone.HAND || c.zone == Zone.LIBRARY || c.zone == Zone.CRYPT || c.zone == Zone.UNCONTROLLED;
+        boolean own = game.areaSeat(c) == seat && (c.zone == Zone.HAND || c.zone == Zone.UNCONTROLLED || c.zone == Zone.STORED);
+        boolean hidden = c.zone == Zone.HAND || c.zone == Zone.LIBRARY || c.zone == Zone.CRYPT || c.zone == Zone.UNCONTROLLED
+                || c.zone == Zone.STORED;
         if (hidden && !own) {
             throw new IllegalArgumentException("card " + iid + " is hidden from seat " + seat);
         }

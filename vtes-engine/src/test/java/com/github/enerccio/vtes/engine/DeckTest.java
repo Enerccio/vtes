@@ -20,6 +20,7 @@ class DeckTest {
     static final String GANGREL = "Gangrel Anarch Toolbox.txt";
     static final String MAGEBABES = "Magebabes.txt";
     static final String CAINE = "Polish Caine Murderhobos.txt";
+    static final String CLOWN = "Clown Car.txt";
 
     static Deck.Read read(String file) throws IOException {
         return Deck.read(Path.of(System.getProperty("vtes.root", "..")).resolve("data/decks").resolve(file), Scenario.REGISTRY);
@@ -27,7 +28,7 @@ class DeckTest {
 
     @Test
     void vdbListsReadAgainstTheScripts() throws IOException {
-        for (String file : List.of(AGAITAS, BARONS, NEPHANDO, ARIKA, STANISLAVA, GANGREL, MAGEBABES, CAINE)) {
+        for (String file : List.of(AGAITAS, BARONS, NEPHANDO, ARIKA, STANISLAVA, GANGREL, MAGEBABES, CAINE, CLOWN)) {
             Deck.Read r = read(file);
             assertTrue(r.complete(), file + ": " + r.unknown());
             // the counts the list's own section headers give ("Library (66 cards)")

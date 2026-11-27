@@ -1,0 +1,13 @@
+card 201311 "Spleen, Georgio Gutterpunk" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 2
+    disciplines: [ani] [chi]
+    sect: Independent
+    group: 2
+    text: """Independent: If Spleen is blocked by an older vampire, he burns 1 blood before block resolution."""
+  }
+  // "older": a greater capacity (Rulebook p. 4)
+  on blocked if action.acting == self and blocker.is_vampire and self.younger_than(blocker) { burn_blood(self, 1) }
+}

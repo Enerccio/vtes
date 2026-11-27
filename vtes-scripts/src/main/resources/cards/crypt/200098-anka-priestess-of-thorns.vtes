@@ -1,0 +1,17 @@
+card 200098 "Anka, Priestess of Thorns" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [ani] [chi] [pro]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Anka can enter combat with a Lasombra as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.clan == Lasombra
+    effect { enter_combat(self, t) }
+  }
+}

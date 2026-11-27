@@ -1,0 +1,19 @@
+card 102057 "Uncoiling, The" {
+  traits {
+    type: [EVENT]
+    text: """Do not replace as long as this card is in play.
+During your discard phase, burn another event at random. Other Methuselahs can use a discard phase action and burn X pool to burn this card, where X is the number of other events in play."""
+  }
+  replace until leaves_play
+  on discard_phase(you) { burn_random(events(other_than: self), 1) }
+  ability "burn" {
+    when discard_phase(any: true) if turn_player != you
+    by turn_player
+    limit 1 per turn
+    cost {
+      spend_discard_phase_action(turn_player)
+      burn_pool(turn_player, count(events(other_than: self)))
+    }
+    effect { burn(self) }
+  }
+}

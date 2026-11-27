@@ -1,0 +1,11 @@
+card 200513 "Ghivran Dalaal, The Dead God" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [aus] [chi] [FOR]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

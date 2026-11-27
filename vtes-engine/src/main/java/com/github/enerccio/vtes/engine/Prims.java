@@ -18,7 +18,8 @@ final class Prims {
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "damage", "steal_blood", "end_combat", "dodge", "hand_strike",
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
-            "close_range_next_round", "weapon_strike", "spend_master_phase_action",
+            "close_range_next_round", "weapon_strike", "spend_master_phase_action", "spend_discard_phase_action", "store",
+            "become_ally",
             "wake", "attempt_block",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
@@ -46,7 +47,7 @@ final class Prims {
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
             "hand", "ash_heap", "top", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "in_phase", "minion",
-            "pick_methuselahs", "in_action");
+            "pick_methuselahs", "in_action", "events", "stored");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
             "pool", "prey", "predator", "vampire_count", "torpor_vampires",
@@ -56,7 +57,7 @@ final class Prims {
             "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "hunt_successful", "directed_at",
             "amount", "from_strike", "weapon_has", "of",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "exempt_from",
-            "counters", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
+            "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "first_in_phase", "called_by_card", "card",
             "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by",
@@ -774,13 +775,51 @@ final class Prims {
             }
             case "reveal" -> g.log(g.seatName(you) + " reveals " + g.name(cardArg(g, a.get(0), env)));
             case "add_counters" -> {
-                g.card(cardArg(g, a.get(0), env)).counters += intArg(g, a.get(1), env);
+                CardInstance c = g.card(cardArg(g, a.get(0), env));
+                int n = intArg(g, a.get(1), env);
+                if (a.size() > 2 && a.get(2) != null) {
+                    String kind = String.valueOf(Eval.expr(g, a.get(2), env));
+                    c.kinds.merge(kind, n, Integer::sum);
+                    g.log(g.name(c.iid) + " gets " + n + " " + kind + " counter" + (n == 1 ? "" : "s"));
+                } else {
+                    c.counters += n;
+                }
                 g.handsDirty = true;
             }
             case "remove_counters" -> {
                 CardInstance c = g.card(cardArg(g, a.get(0), env));
-                c.counters -= Math.min(c.counters, intArg(g, a.get(1), env));
+                int n = intArg(g, a.get(1), env);
+                if (a.size() > 2 && a.get(2) != null) {
+                    String kind = String.valueOf(Eval.expr(g, a.get(2), env));
+                    int left = c.kinds.getOrDefault(kind, 0) - n;
+                    if (left > 0) {
+                        c.kinds.put(kind, left);
+                    } else {
+                        c.kinds.remove(kind);
+                    }
+                } else {
+                    c.counters -= Math.min(c.counters, n);
+                }
                 g.handsDirty = true;
+            }
+            case "store" -> {
+                int c = cardArg(g, a.get(0), env);
+                int holder = cardArg(g, a.get(1), env);
+                g.store(c, holder);
+                g.log(g.seatName(g.areaSeat(g.card(holder))) + " stores a card face down on " + g.name(holder));
+            }
+            case "spend_discard_phase_action" -> g.discardActionUsed = true;
+            case "become_ally" -> {
+                // a master card that becomes a mortal ally in the ready region (Jake Washington), its life as counters
+                int c = cardArg(g, a.get(0), env);
+                CardInstance ci = g.card(c);
+                boolean unique = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
+                ci.mintedAlly = new CardInstance.MintedAlly(intArg(g, a.get(2), env), intArg(g, a.get(3), env), unique);
+                ci.counters = intArg(g, a.get(1), env);
+                if (ci.zone != Zone.READY) {
+                    g.enterReady(c, g.controller(c));
+                }
+                g.log(g.name(c) + " becomes a mortal ally with " + ci.counters + " life");
             }
             case "move_blood" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
@@ -849,7 +888,16 @@ final class Prims {
                 }
             }
             case "choose_circle" -> g.log(g.name(cardArg(g, a.get(0), env)) + " chooses a circle"); // no circles read yet
-            case "gain_master_phase_action" -> g.extraMasterActions += intArg(g, a.get(1), env);
+            case "gain_master_phase_action" -> {
+                int seat = seatArg(g, a.get(0), env);
+                int n = intArg(g, a.get(1), env);
+                if (g.phase == Phase.MASTER && g.turnPlayer == seat) {
+                    g.extraMasterActions += n;
+                } else {
+                    // not in their master phase (Wash on an out-of-turn master card): at their next one (Rulebook p. 9)
+                    g.player(seat).masterDebt -= n;
+                }
+            }
             case "put_ally_in_play" -> {
                 // in the effect's controller's ready region with its life; its cost paid unless pay_cost is false; put
                 // into play other than by recruiting, so it can act this turn (Rulebook p. 22)

@@ -126,7 +126,7 @@ class RunnableCardsTest {
     @Test
     void report() throws IOException {
         for (String f : List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA,
-                DeckTest.STANISLAVA, DeckTest.GANGREL, DeckTest.MAGEBABES, DeckTest.CAINE)) {
+                DeckTest.STANISLAVA, DeckTest.GANGREL, DeckTest.MAGEBABES, DeckTest.CAINE, DeckTest.CLOWN)) {
             int runs = 0;
             List<String> lines = new ArrayList<>();
             Set<Integer> ids = ids(DeckTest.read(f).deck());

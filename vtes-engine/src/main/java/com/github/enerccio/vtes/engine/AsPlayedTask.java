@@ -50,6 +50,8 @@ final class AsPlayedTask extends Task {
         while (!frame(g).cancelled() && passes < order.size()) {
             int s = order.get(impulse % order.size());
             List<Question.Option> options = new ArrayList<>(CardPlays.options(g, CardPlays.legal(g, s, CardPlays.Window.AS_PLAYED)));
+            // abilities of cards in play that cancel as the card is played (Bleeding the Vine)
+            options.addAll(Abilities.options(g, Abilities.legal(g, s, Abilities.Window.AS_PLAYED)));
             if (!options.isEmpty()) {
                 options.add(Question.Option.pass("pass"));
                 return ask(new Question(s, "card.as_played", g.name(card) + " is played", options, false));
@@ -71,7 +73,11 @@ final class AsPlayedTask extends Task {
         } else {
             impulse = 0; // the impulse goes back to the first (p. 8)
             passes = 0;
-            g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
+            if (chosen.id().startsWith("use:")) {
+                g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+            } else {
+                g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
+            }
         }
     }
 }

@@ -10,18 +10,22 @@ import java.util.List;
  */
 final class DiscardPhase extends Task {
 
-    private boolean done;
+    private boolean started;
     private boolean finished;
 
     @Override
     protected Step step(Game g) {
         int seat = g.turnPlayer;
+        if (!started) {
+            started = true;
+            g.discardActionUsed = false; // the phase's one discard phase action (p. 37), also spent by The Uncoiling
+        }
         if (finished) {
             return end(g);
         }
         List<Integer> hand = g.player(seat).zone(Zone.HAND);
         List<Question.Option> options = new ArrayList<>();
-        if (!done) {
+        if (!g.discardActionUsed) {
             for (int c : hand) {
                 options.add(Question.Option.of("discard:" + c, "discard " + g.name(c)));
             }
@@ -45,7 +49,7 @@ final class DiscardPhase extends Task {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
             return;
         }
-        done = true;
+        g.discardActionUsed = true;
         if (chosen.id().startsWith("play:")) {
             g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
             return;
