@@ -5,9 +5,15 @@ card 100636 "Emergency Preparations" {
 Burn 1 pool to cancel a Gehenna card as it is played. Alternatively, if there are at least two Gehenna cards in play, you may play this card during your minion phase to unlock a vampire with a capacity above 7."""
   }
   tags out_of_turn, cancel_as_played
-  // only the cancel is scripted: the alternative use (unlock a vampire with capacity above 7 in your minion phase, with
-  // two Gehenna cards in play) is a second way to play the card from hand that the language can't write yet
-  when as_played if played.has_tag(#gehenna)
-  cost { burn_pool(you, 1) }
-  effect { cancel(played) }
+  mode "cancel" {
+    when as_played if played.has_tag(#gehenna)
+    cost { burn_pool(you, 1) }
+    effect { cancel(played) }
+  }
+  // "Alternatively ... during your minion phase": played on its own turn, still an out-of-turn master card (ENGINE-CONV-030)
+  mode "unlock" {
+    when minion_phase(you) if gehenna_events() >= 2
+    target v: vampire where v.locked and v.capacity > 7
+    effect { unlock(v) }
+  }
 }

@@ -133,6 +133,8 @@ final class MinionPhase extends Task {
             List<Question.Option> options = new ArrayList<>(c.options());
             if (!c.mandatory()) {
                 options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
+                // out-of-turn master cards whose text lets them be played in your minion phase (Emergency Preparations)
+                options.addAll(CardPlays.options(g, CardPlays.legal(g, seat, CardPlays.Window.MINION_PHASE)));
             }
             if (!options.isEmpty()) {
                 if (!c.mandatory()) {
@@ -176,6 +178,10 @@ final class MinionPhase extends Task {
         }
         if (chosen.id().startsWith("use:")) {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+            return;
+        }
+        if (chosen.id().startsWith("play:")) {
+            g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
             return;
         }
         start(g, q.seat(), chosen.id());

@@ -425,7 +425,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     (Visit from the Capuchin) is still the only option. Choosing it runs what is inside the `may`.
   - A card trigger on a block (`on blocked`, Spleen) is raised with the blocker and action bound; the equip action runs
     the equipment's own effect (Shilmulo Tarot's two cards, not for a card put on: LSJ 20090506); the Tarot, played from hand,
-    is replaced first, so its cards are the two after the replacement. Not scripted: Emergency Preparations' second use (unlock).
+    is replaced first, so its cards are the two after the replacement.
+  - **A master card played in your own minion phase** (`CardPlays.Window.MINION_PHASE`): Emergency Preparations'
+    "Alternatively ... you may play this card during your minion phase to unlock a vampire with a capacity above 7" is a
+    second mode (`mode "unlock"`, `when minion_phase(you)`), offered to the turn player between actions with the
+    actions and phase abilities. It is still an out-of-turn master card (ENGINE-CONV-030).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -670,6 +674,14 @@ A contested card is out of play (Rulebook p. 17), and the rulebook doesn't say w
 Secure Haven) goes when it wins its contest. The engine puts it back on that minion if it is still in play and still
 controlled by the card's controller, in torpor too (a Secure Haven is not burned when its vampire goes to torpor while
 contested, RTR 19960124); otherwise it is burned, as a card whose bearer leaves play is. No ruling covers the second case.
+
+### ENGINE-CONV-030: an out-of-turn master card played on your own turn (Convention)
+"You cannot play an out-of-turn master card on your own turn", and playing one uses "a master phase action from your
+next master phase"; "you cannot play a second out-of-turn master card before your next master phase" (Rulebook p. 9).
+Emergency Preparations lifts the first rule only ("you may play this card during your minion phase"), and no ruling says
+what it costs then. The engine keeps the other two: played in your minion phase it uses a master phase action of your next
+master phase, and it is your one out-of-turn master card until then (so not offered if you played one since your last
+turn, and none can follow it). No ruling found.
 
 ### ENGINE-CONV-029: Ravnos Carnival's counters announced with a blocked action (Convention)
 "How many counters are used from the Carnival must be announced as part of the terms of the action" (RTR 20111202), and an
@@ -2134,6 +2146,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-026: the "being ousted" window (Life Boon) opens at the next step boundary, from the turn player; the ousts are then checked all at once.
 - ENGINE-CONV-028: a contested card that wins its contest goes back on the minion it was on, or is burned if that minion is gone.
 - ENGINE-CONV-027: "X fewer blood or pool" (Erebus, Kuyén) reduces the blood cost and the pool cost alike, never below 0; "fewer pool" (Grimgroth) only the pool.
+- ENGINE-CONV-030: Emergency Preparations played in your own minion phase uses a master phase action of your next master phase and is your one out-of-turn master until then.
 - ENGINE-CONV-029: Ravnos Carnival's counters are burned as they are announced, so a blocked action loses them.
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.

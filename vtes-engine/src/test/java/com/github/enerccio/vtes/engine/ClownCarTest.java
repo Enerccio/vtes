@@ -251,6 +251,48 @@ class ClownCarTest {
         assertEquals(1, offers, "Bob is offered an out-of-turn master only once: " + asked(s));
     }
 
+    /**
+     * Emergency Preparations' alternative: with two Gehenna cards in play, played in your own minion phase to unlock a
+     * vampire with capacity above 7. Still an out-of-turn master card: it uses a master phase action of your next master
+     * phase (ENGINE-CONV-030).
+     */
+    @Test
+    void emergencyPreparationsUnlocksInYourMinionPhase() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 3);
+        int arika = s.ready("Bob", "Arika", 5);
+        s.g.card(arika).locked = true;
+        s.card("Bob", "Thirst", Zone.IN_PLAY);
+        s.card("Bob", "Unmasking, The", Zone.IN_PLAY);
+        s.hand("Anna", "Emergency Preparations");
+        s.library("Anna", "Wash", "Wash");
+        s.turn("Anna", Phase.MINION).run("Anna: play Emergency Preparations", "Anna: Arika");
+        assertFalse(s.c(arika).locked, log(s));
+        assertEquals(1, s.g.player(0).masterDebt, "a master phase action of the next master phase: " + log(s));
+    }
+
+    /** With fewer than two Gehenna cards in play, or no locked vampire above capacity 7, it can't be played so. */
+    @Test
+    void emergencyPreparationsNeedsTwoGehennaCards() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 3);
+        int arika = s.ready("Bob", "Arika", 5);
+        s.g.card(arika).locked = true;
+        s.card("Bob", "Thirst", Zone.IN_PLAY);
+        s.hand("Anna", "Emergency Preparations");
+        s.turn("Anna", Phase.MINION).run();
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Emergency Preparations")), s.labels().toString());
+        Scenario t = Scenario.table("Anna", "Bob");
+        int andrei = t.ready("Anna", "Andrei Puxon", 3);
+        t.g.card(andrei).locked = true;
+        t.ready("Anna", "Zip", 2);
+        t.card("Bob", "Thirst", Zone.IN_PLAY);
+        t.card("Bob", "Unmasking, The", Zone.IN_PLAY);
+        t.hand("Anna", "Emergency Preparations");
+        t.turn("Anna", Phase.MINION).run();
+        assertFalse(t.labels().stream().anyMatch(l -> l.contains("Emergency Preparations")), "capacity 5: " + t.labels());
+    }
+
     /** Emergency Preparations burns 1 pool to cancel a Gehenna card as it is played. */
     @Test
     void emergencyPreparationsCancelsAGehennaEvent() {

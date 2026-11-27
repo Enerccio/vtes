@@ -32,6 +32,11 @@ final class CardPlays {
         /** After the combat resulting from a block, during the action (Cats' Guidance, Shadow Boxing). */
         AFTER_COMBAT,
         BLOCKED, BLOCKED_REACT, MASTER, DISCARD, AS_PLAYED,
+        /**
+         * The turn player's minion phase, between actions: an out-of-turn master card whose text lets it be played then
+         * (Emergency Preparations: "you may play this card during your minion phase"; ENGINE-CONV-030).
+         */
+        MINION_PHASE,
         /** A Methuselah would be ousted ({@link Game#beingOusted}): only out-of-turn master cards for that moment (Life Boon). */
         OUSTING,
         /** A block attempt, for the side it already favours: only cards usable as a minion attempts to block. */
@@ -142,6 +147,14 @@ final class CardPlays {
             case DISCARD -> {
                 minions.add(-1);
                 type = CardType.EVENT;
+            }
+            case MINION_PHASE -> {
+                // still an out-of-turn master card: the one allowed before your next master phase (Rulebook p. 9)
+                if (seat != g.turnPlayer || g.action != null || g.player(seat).outOfTurnPlayed) {
+                    return out;
+                }
+                minions.add(-1);
+                type = CardType.MASTER;
             }
             case OUSTING -> type = CardType.MASTER; // out-of-turn master cards only, below
             case AS_PLAYED -> {
@@ -276,6 +289,7 @@ final class CardPlays {
             case BLOCKS_DECLINED, REACT_DECLINED -> Set.of("during_action", "blocks_declined");
             case MASTER -> Set.of("master_phase");
             case DISCARD -> Set.of("discard_phase");
+            case MINION_PHASE -> Set.of("minion_phase");
             case AS_PLAYED -> Set.of("as_played");
             case OUSTING -> Set.of("being_ousted");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");

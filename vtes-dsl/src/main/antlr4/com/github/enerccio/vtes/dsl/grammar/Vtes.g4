@@ -19,7 +19,7 @@ cardDecl
 member
     : 'traits' '{' trait* '}'                                                     # traitsMember
     | 'tags' ident (',' ident)*                                                   # tagsMember
-    | 'mode' BRACKET+ label=STRING? '{' member* '}'                               # modeMember
+    | 'mode' (BRACKET+ label=STRING? | label=STRING) '{' member* '}'              # modeMember
     | 'requires' expr                                                             # requiresMember
     | 'when' timing ('if' expr)?                                                  # whenMember
     | 'target' name=ident ':' type=ident ('in' zone=expr)? ('where' cond=expr)? SECRET?               # targetMember

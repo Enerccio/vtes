@@ -11,7 +11,7 @@ final class VtesDocs {
             Map.entry("card", "<code>card &lt;id&gt; \"Name\" { members }</code> — one card; the id and name are the VEKN ones, one card per file."),
             Map.entry("traits", "The card's data: type, clan, capacity, disciplines, text… The script is the card; the CSVs are only an import source. Required, once, at card level."),
             Map.entry("tags", "Keyword tags (<code>unique</code>, <code>location</code>, <code>trifle</code>, <code>gun</code>, <code>wake</code>, <code>frenzy</code>…). Keywords printed on the card's first line are required."),
-            Map.entry("mode", "<code>mode [pre] \"label\" { … }</code> — a mode, selected by discipline levels, a card type ([COMBAT], [REACTION]) or both. Modes must match the card text's line markers one to one."),
+            Map.entry("mode", "<code>mode [pre] \"label\" { … }</code> — a mode, selected by discipline levels, a card type ([COMBAT], [REACTION]) or both. Modes must match the card text's line markers one to one; <code>mode \"label\" { … }</code> with no selector is an \"Alternatively\" use with no marker."),
             Map.entry("requires", "Extra requirement to play or use the card (a boolean expression)."),
             Map.entry("when", "<code>when &lt;timing&gt; [if &lt;bool&gt;]</code> — the window the card is used in. Without it the card type's default window applies."),
             Map.entry("target", "<code>target name: type [in zone] [where bool] [hidden]</code> — chosen as the card is played. <code>hidden</code>: not revealed (Govern the Unaligned)."),

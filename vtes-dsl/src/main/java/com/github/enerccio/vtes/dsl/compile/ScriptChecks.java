@@ -164,7 +164,10 @@ public final class ScriptChecks {
         }
     }
 
-    /** The modes must match the text's line markers one to one ({@code [cel][pre]}, {@code [REACTION]}, ...). */
+    /**
+     * The modes must match the text's line markers one to one ({@code [cel][pre]}, {@code [REACTION]}, ...); a mode with a
+     * label and no marker is an "Alternatively" use and is left out.
+     */
     private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out) {
         Map<String, Integer> expected = new TreeMap<>();
         for (String line : text.lines().toList()) {
@@ -189,6 +192,14 @@ public final class ScriptChecks {
         }
         Map<String, Integer> actual = new TreeMap<>();
         for (Ast.Mode mode : modes) {
+            if (mode.selectors().isEmpty()) {
+                // a mode with a label only: a way to play the card that the text gives with "Alternatively"
+                // (Emergency Preparations), not a line marker
+                if (!text.contains("Alternatively")) {
+                    out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
+                }
+                continue;
+            }
             actual.merge(String.join("", mode.selectors().stream().map(p -> "[" + p + "]").toList()), 1, Integer::sum);
         }
         if (!expected.equals(actual)) {
