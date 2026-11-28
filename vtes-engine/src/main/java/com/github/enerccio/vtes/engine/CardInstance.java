@@ -75,6 +75,19 @@ public final class CardInstance {
      * ends; -1 if none.
      */
     int controlReturnsTo = -1;
+    /** When temporary control ends: END_OF_TURN, the taker's NEXT_UNLOCK (Malkavian Dementia), or the END_OF_NEXT_ACTION
+     *  (Spirit Marionette [OBE]). */
+    int controlUntil;
+    static final int END_OF_TURN = 0, NEXT_UNLOCK = 1, END_OF_NEXT_ACTION = 2;
+    /** For END_OF_NEXT_ACTION: the id the next action will have at least (ActionState.id). */
+    int controlActionFrom;
+    /** "That minion must bleed your prey unless they must hunt" (Spirit Marionette [OBE]): while under that control. */
+    boolean mustBleedPrey;
+    /** The minion the card refers to (The Rack's chosen vampire), -1 if none. */
+    int marked = -1;
+    /** The clan and sect imprinted on the card as it was played (Derange, LSJ 20070707); null if none. */
+    String imprintClan;
+    String imprintSect;
     /**
      * The vampire has lost its printed title: it gained a title from a card, or yielded the printed one (Rulebook
      * pp. 18, 39). Cleared once the card is a new minion again.
@@ -132,6 +145,12 @@ public final class CardInstance {
         c.minted = minted;
         c.lastCapacity = lastCapacity;
         c.controlReturnsTo = controlReturnsTo;
+        c.controlUntil = controlUntil;
+        c.controlActionFrom = controlActionFrom;
+        c.mustBleedPrey = mustBleedPrey;
+        c.marked = marked;
+        c.imprintClan = imprintClan;
+        c.imprintSect = imprintSect;
         c.printedTitleLost = printedTitleLost;
         c.titleWaits = titleWaits;
         c.contestFrom = contestFrom;

@@ -447,12 +447,17 @@ final class ActionTask extends Task {
                 return AGAIN;
             }
             case A_BLOCKERS -> {
-                for (int m : eligible(g, a)) {
+                List<Integer> normal = eligible(g, a);
+                for (int m : blockerSeats(g, a)) {
                     if (a.passed.contains(m)) {
                         continue;
                     }
                     List<Question.Option> options = new ArrayList<>();
                     for (int b : g.mayReact(m)) {
+                        // beside the normal blockers, only the minions a card lets block (Madness Network's Malkavians)
+                        if (!normal.contains(m) && !extraBlocker(g, a, b)) {
+                            continue;
+                        }
                         if (!Statics.cannotBlock(g, b) && !Statics.cannotBeBlocked(g, acting, kind, b)) {
                             options.add(Question.Option.of("block:" + b, g.name(b) + " blocks"));
                         }
@@ -616,7 +621,7 @@ final class ActionTask extends Task {
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
             case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, AFTER_COMBAT, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, BLEED_WOULD_SUCCEED -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, BLEED_WOULD_SUCCEED, STRIKE_DECLARED -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -677,6 +682,7 @@ final class ActionTask extends Task {
                 } else {
                     a.blocker = Integer.parseInt(chosen.id().split(":")[1]);
                     g.log(g.name(a.blocker) + " attempts to block");
+                    payBlockCost(g, a);
                     state = State.B;
                     attemptPassed = false;
                 }
@@ -717,6 +723,33 @@ final class ActionTask extends Task {
             impulse = 0;
             state = State.A_IMPULSE;
         }
+    }
+
+    /**
+     * The Methuselahs asked to block: the eligible ones, then any other with a minion that "can attempt to block" an
+     * action aimed at a card ("any unlocked Malkavian (in addition to the normally eligible blockers)": Madness Network).
+     */
+    static List<Integer> blockerSeats(Game g, ActionState a) {
+        List<Integer> out = new ArrayList<>(eligible(g, a));
+        for (int s : order(g, a)) {
+            if (s != a.actingSeat && !out.contains(s) && g.mayReact(s).stream().anyMatch(b -> extraBlocker(g, a, b))) {
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
+    /** A minion a card lets attempt to block this action beside the normal blockers (may_block_actions_on). */
+    static boolean extraBlocker(Game g, ActionState a, int b) {
+        if (a.card < 0) {
+            return false;
+        }
+        for (Statics.Effect e : Statics.of(g, "may_block_actions_on")) {
+            if (e.minion() == a.card && g.isVampire(b) && g.clans(b).contains(e.cardName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The Methuselahs who may block, in order (p. 25). */
@@ -1044,5 +1077,14 @@ final class ActionTask extends Task {
         List<Integer> out = new ArrayList<>(list);
         out.add(x);
         return List.copyOf(out);
+    }
+
+    /** "Vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]), paid as the attempt is declared. */
+    static void payBlockCost(Game g, ActionState a) {
+        int cost = Statics.blockCost(g, a.acting);
+        if (cost > 0 && g.isVampire(a.blocker)) {
+            g.card(a.blocker).counters -= Math.min(cost, g.card(a.blocker).counters);
+            g.log(g.name(a.blocker) + " burns " + cost + " blood to attempt to block");
+        }
     }
 }

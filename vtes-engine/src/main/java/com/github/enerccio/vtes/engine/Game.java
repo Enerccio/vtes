@@ -802,7 +802,23 @@ public final class Game {
         if (m != null) {
             return m.clan() == null ? List.of() : List.of(m.clan());
         }
+        // "considered the same clan and sect as this acting vampire" (Derange), set as it was played (LSJ 20070707)
+        CardInstance from = imprintOn(iid);
+        if (from != null && from.imprintClan != null) {
+            return List.of(from.imprintClan);
+        }
         return program(iid).traits().clans();
+    }
+
+    /** A card on the vampire whose imprint gives it a clan and sect (Derange's clan_and_sect_from), or null. */
+    private CardInstance imprintOn(int iid) {
+        for (int on : card(iid).attached) {
+            CardInstance c = card(on);
+            if (c.imprintClan != null || c.imprintSect != null) {
+                return c;
+            }
+        }
+        return null;
     }
 
     /** Master: Discipline cards on a vampire: each "+1 level of X and +1 capacity". */
@@ -876,6 +892,10 @@ public final class Game {
     String sect(int iid) {
         CardInstance c = card(iid);
         String s = c.sect != null ? c.sect : java.util.Objects.requireNonNullElse(program(iid).traits().sect(), "");
+        CardInstance from = imprintOn(iid);
+        if (from != null && from.imprintSect != null) {
+            s = from.imprintSect;
+        }
         for (Statics.Effect e : Statics.all(this)) {
             if (e.primitive().equals("sect_rewrite") && e.cardName().equals(s)) {
                 s = e.except();
@@ -1271,14 +1291,38 @@ public final class Game {
             default -> 0;
         };
         // votes a card in play gives it in every referendum (Legendary Vampire), counted like a title's
-        return base + sum(Modifier.Stat.VOTES, minion) + Statics.minionTotal(this, "standing_votes", minion);
+        // "primogen get +1 vote" in a referendum (Maldavis)
+        int extra = 0;
+        if (t != null) {
+            for (Statics.Effect e : Statics.of(this, "title_votes")) {
+                if (e.cardName().equals(t)) {
+                    extra += e.amount();
+                }
+            }
+        }
+        return base + extra + sum(Modifier.Stat.VOTES, minion) + Statics.minionTotal(this, "standing_votes", minion);
     }
 
     /** By default all minions bleed for 1 (Rulebook p. 20). */
     int bleedAmount(int minion) {
         CardInstance.MintedAlly ally = card(minion).mintedAlly;
         Integer b = ally != null ? Integer.valueOf(ally.bleed()) : program(minion).traits().bleed();
-        return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion) + Statics.sum(this, Modifier.Stat.BLEED, minion);
+        return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion) + Statics.sum(this, Modifier.Stat.BLEED, minion)
+                + bleedAgainst(minion);
+    }
+
+    /** "Vampires with capacity 4 or less get -1 bleed against you" (Aranthebes): read against the bleed's target, live. */
+    private int bleedAgainst(int minion) {
+        if (action == null || action.acting != minion || !isVampire(minion) || action.target < 0) {
+            return 0;
+        }
+        int total = 0;
+        for (Statics.Effect e : Statics.of(this, "bleed_against")) {
+            if (e.player() == action.target && capacity(minion) <= e.target()) {
+                total += e.amount();
+            }
+        }
+        return total;
     }
 
     // ---- changing -----------------------------------------------------------------------------------------------
@@ -1567,6 +1611,14 @@ public final class Game {
 
     /** The successful bleed's controller gets the Edge, taking it from whoever has it (Rulebook p. 20). */
     void giveEdge(int seat) {
+        // "you cannot gain the Edge this action. If you would get the Edge, it is burned instead" (Leverage)
+        if (Statics.all(this).stream().anyMatch(e -> e.primitive().equals("cannot_gain_edge") && e.player() == seat)) {
+            if (edge != -1) {
+                edge = -1;
+            }
+            log("the Edge is burned instead (" + seatName(seat) + " cannot gain it)");
+            return;
+        }
         if (edge != seat) {
             edge = seat;
             raise("edge_gained", -1, -1, Map.of("gainer", new Eval.Meth(seat))); // "gets the Edge anew"
@@ -1740,12 +1792,30 @@ public final class Game {
      * ousted (ANK 20181110). A card that left play meanwhile is no longer under it.
      */
     void endTemporaryControl() {
+        endTemporaryControl(CardInstance.END_OF_TURN, -1);
+    }
+
+    /**
+     * Ends the temporary control of that kind: END_OF_TURN as a turn ends; NEXT_UNLOCK at the start of the taker's
+     * unlock phase, before the unlocking (Malkavian Dementia, ANK 20200629-2: not one of the phase's ordered effects);
+     * END_OF_NEXT_ACTION as an action ends that began after the control was taken (Spirit Marionette; after the action's
+     * "after resolution" effects, LSJ 20030219). seat: the taker for NEXT_UNLOCK, the ended action's id otherwise.
+     */
+    void endTemporaryControl(int kind, int arg) {
         for (CardInstance c : cards) {
-            if (c.controlReturnsTo < 0) {
+            if (c.controlReturnsTo < 0 || c.controlUntil != kind && kind != CardInstance.END_OF_TURN) {
                 continue;
+            }
+            if (kind == CardInstance.NEXT_UNLOCK && c.zoneSeat != arg
+                    || kind == CardInstance.END_OF_NEXT_ACTION && arg < c.controlActionFrom) {
+                continue;
+            }
+            if (kind == CardInstance.END_OF_TURN && c.controlUntil == CardInstance.NEXT_UNLOCK) {
+                continue; // lasts past the turn, to the taker's next unlock phase
             }
             int back = c.controlReturnsTo;
             c.controlReturnsTo = -1;
+            c.mustBleedPrey = false;
             if (c.zone != Zone.READY && c.zone != Zone.TORPOR) {
                 continue;
             }
@@ -1819,5 +1889,6 @@ public final class Game {
         action = null;
         referendum = null;
         lasting.removeIf(l -> !l.alive(this));
+        endTemporaryControl(CardInstance.END_OF_NEXT_ACTION, id); // "until the end of the next action" (Spirit Marionette)
     }
 }

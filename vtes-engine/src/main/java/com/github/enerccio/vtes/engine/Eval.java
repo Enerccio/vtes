@@ -35,6 +35,10 @@ final class Eval {
 
     /** The referendum in progress. */
     /** The combat in progress. */
+    /** A side's declared strike this round ({@code combat.strike_of(m)}). */
+    record StrikeRef(int side) {
+    }
+
     record CombatRef() {
     }
 
@@ -201,6 +205,7 @@ final class Eval {
                 }
                 case "torpor_vampires" -> (int) g.player(m.seat()).zone(Zone.TORPOR).stream().filter(g::isVampire).count();
                 case "has_edge" -> g.edge == m.seat();
+                case "victory_points" -> g.player(m.seat()).vp.whole();
                 case "hand_size" -> g.handSize(m.seat());
                 case "ready_vampires" -> {
                     Object clan = args.size() > 0 && args.get(0) != null ? expr(g, args.get(0), env) : null;
@@ -286,9 +291,27 @@ final class Eval {
                     case "acting" -> new CardRef(c.minions[0]);
                     case "range" -> c.longRange ? "long" : "close";
                     case "round" -> c.round;
+                    case "strike_of" -> {
+                        int side = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        if (side < 0 || c.declared[side] == null) {
+                            throw new Unbound("no declared strike");
+                        }
+                        yield new StrikeRef(side);
+                    }
                     case "damage_inflicted_by" -> c.inflicted[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     case "blood_lost_to_damage" -> c.bloodLost[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     default -> throw new Unsupported("combat." + name);
+                };
+            }
+            case StrikeRef s -> {
+                CombatState c = g.combat;
+                if (c == null) {
+                    throw new Unbound("no combat");
+                }
+                yield switch (name) {
+                    case "declared_aggravated" -> CombatTask.declaredAggravated(g, c, s.side());
+                    case "effective_at_range" -> CombatTask.rangeOk(g, c, c.declared[s.side()]);
+                    default -> throw new Unsupported("strike." + name);
                 };
             }
             case DamageRef d -> {
@@ -317,7 +340,8 @@ final class Eval {
             case "blood" -> c.counters;
             case "ready" -> c.zone == Zone.READY;
             case "in_torpor" -> c.zone == Zone.TORPOR;
-            case "in_combat" -> g.combat != null && g.combat.side(iid) >= 0;
+            // a combat that has ended (Rötschreck's "Combat ends.") holds no one, though its task is still winding up
+            case "in_combat" -> g.combat != null && !g.combat.ended && g.combat.side(iid) >= 0;
             case "equipped" -> g.card(iid).attached.stream()
                     .anyMatch(e -> CardRegistry.is(g.program(e), com.github.enerccio.vtes.cards.CardType.EQUIPMENT)
                             && !g.program(e).tags().contains("not_equipment_in_play"));
@@ -405,6 +429,17 @@ final class Eval {
                 throw new Unbound("no minion is playing " + g.name(iid));
             }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
+            case "marked" -> {
+                if (c.marked < 0) {
+                    throw new Unbound(g.name(iid) + " marks no minion");
+                }
+                yield new CardRef(c.marked);
+            }
+            case "copies_on" -> {
+                int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                String copy = g.name(other);
+                yield (int) c.attached.stream().filter(a -> g.name(a).equals(copy)).count();
+            }
             case "linked" -> {
                 if (c.linked < 0) {
                     throw new Unbound(g.name(iid) + " is linked to no Methuselah");

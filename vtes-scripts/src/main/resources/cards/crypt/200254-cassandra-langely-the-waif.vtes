@@ -1,0 +1,11 @@
+card 200254 "Cassandra Langely, The Waif" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 2
+    disciplines: [dem]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

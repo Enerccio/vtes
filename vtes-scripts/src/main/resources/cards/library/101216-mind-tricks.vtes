@@ -1,0 +1,16 @@
+card 101216 "Mind Tricks" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [dem]
+    text: """[dem] +1 stealth.
+[DEM] As above, with 1 optional maneuver or press during the resulting combat if this vampire is blocked."""
+  }
+  mode [dem] { effect { stealth(+1) } }
+  mode [DEM] {
+    effect {
+      stealth(+1)
+      on blocked if action.acting == this { grant_optional_maneuver(this, 1); grant_optional_press(this, 1) }
+    }
+  }
+}

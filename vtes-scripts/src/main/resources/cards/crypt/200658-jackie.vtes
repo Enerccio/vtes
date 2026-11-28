@@ -1,0 +1,11 @@
+card 200658 "Jackie" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 3
+    disciplines: [DEM]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

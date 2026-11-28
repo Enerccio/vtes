@@ -1,0 +1,14 @@
+card 201410 "Unmada" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 10
+    disciplines: [AUS] [cel] [DEM] [for] [OBF] [VIC]
+    sect: Camarilla
+    title: justicar
+    group: 5
+    text: """Camarilla Malkavian Justicar: While Unmada is ready, you get +1 discard phase action at the start of your discard phase, and +1 hand size."""
+  }
+  static if self.ready { hand_size(you, +1) }
+  on discard_phase(you) if self.ready { gain_discard_phase_action(you, 1) }
+}

@@ -1,0 +1,15 @@
+card 200904 "Maldavis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 4
+    disciplines: [AUS] [for] [pre]
+    sect: Anarch
+    group: 3
+    advanced: true
+    text: """Anarch: Primogen get +1 vote in referendums called by Maldavis.
+[MERGED] Baron of Chicago."""
+  }
+  // "Primogen get +1 vote in referendums called by Maldavis"; the [MERGED] Baron of Chicago is not built (merging)
+  static during polling if referendum.caller == self { title_votes(primogen, +1) }
+}

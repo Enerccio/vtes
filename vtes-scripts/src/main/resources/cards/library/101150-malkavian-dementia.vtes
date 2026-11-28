@@ -1,0 +1,11 @@
+card 101150 "Malkavian Dementia" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Take control of a ready Malkavian that another Methuselah controls until your next unlock phase."""
+  }
+  target v: vampire where v.ready and v.clan == Malkavian and v.controller != you
+  effect { take_control(v, you, until_next_unlock: true) }
+  ruling "ANK 20200629-2": "control ends at the start of the next unlock phase, before unlocking or contests"
+  ruling "ANK 20221208-2": "it makes no difference if the target changes clan afterwards"
+}

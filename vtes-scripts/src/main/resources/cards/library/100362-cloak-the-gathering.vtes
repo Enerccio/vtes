@@ -1,0 +1,15 @@
+card 100362 "Cloak the Gathering" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf]
+    text: """[obf] +1 stealth.
+[OBF] Only usable by a ready vampire other than the acting minion. The acting minion gets +1 stealth."""
+  }
+  mode [obf] { effect { stealth(+1) } }
+  mode [OBF] {
+    // "only usable by a ready vampire other than the acting minion": the acting minion's controller's (LSJ 19990425), a
+    // locked one too (RTR 19941109), several copies by different vampires (ANK 20200515)
+    requires this != action.acting and this.controller == action.acting.controller
+    effect { stealth(action.acting, +1) }
+  }
+}

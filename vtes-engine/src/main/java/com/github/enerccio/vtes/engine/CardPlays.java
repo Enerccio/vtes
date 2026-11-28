@@ -46,7 +46,9 @@ final class CardPlays {
         /** After a diablerie, before its blood hunt: the diablerist's cards (Ritual of the Bitter Rose). */
         DIABLERIE_BEGINS,
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
-        BLEED_WOULD_SUCCEED }
+        BLEED_WOULD_SUCCEED,
+        /** A combat's strikes are declared, before they resolve: out-of-turn master cards (Rötschreck, LSJ 19990217). */
+        STRIKE_DECLARED }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion, int x) {
@@ -120,6 +122,13 @@ final class CardPlays {
                     return out;
                 }
                 minions.add(a.acting);
+                // "only usable by a ready vampire other than the acting minion" (Cloak the Gathering [OBF]): the acting
+                // Methuselah's other ready vampires, locked ones too (LSJ 19990425, RTR 19941109); only such modes
+                for (int m : g.readyMinions(seat)) {
+                    if (m != a.acting) {
+                        minions.add(m);
+                    }
+                }
                 type = CardType.ACTION_MODIFIER;
             }
             case INTERCEPT -> {
@@ -166,7 +175,7 @@ final class CardPlays {
                 minions.add(-1);
                 type = CardType.MASTER;
             }
-            case OUSTING -> type = CardType.MASTER; // out-of-turn master cards only, below
+            case OUSTING, STRIKE_DECLARED -> type = CardType.MASTER; // out-of-turn master cards only, below
             case BLOOD_HUNT_BURNS -> {
                 // a card usable "when a blood hunt referendum passes and would burn this anarch" (Lay Low), an action
                 // modifier though there is no action: played by the vampire itself
@@ -199,8 +208,16 @@ final class CardPlays {
                             minions.add(m);
                         }
                     }
+                    type = CardType.COMBAT;
+                } else if (a != null) {
+                    // during an action: cancels "as it is played" by a ready minion, an action modifier for the acting
+                    // Methuselah's (Touch of Clarity by a vampire other than the acting minion, LSJ 20090425), a reaction
+                    // for the others'
+                    minions.addAll(g.readyMinions(seat));
+                    type = a.actingSeat == seat ? CardType.ACTION_MODIFIER : CardType.REACTION;
+                } else {
+                    type = CardType.COMBAT;
                 }
-                type = CardType.COMBAT;
             }
             default -> throw new IllegalStateException(w.toString());
         }
@@ -212,6 +229,10 @@ final class CardPlays {
             }
             for (int i = 0; i < program.modes().size(); i++) {
                 for (int m : minions) {
+                    if (a != null && m >= 0 && m != a.acting && type == CardType.ACTION_MODIFIER && w != Window.AS_PLAYED
+                            && (program.modes().get(i).play() == null || !otherMinion(program.modes().get(i).play().requires()))) {
+                        continue; // the acting minion's card, unless the mode is for another minion
+                    }
                     // copies of a card in hand are the same play: offer one
                     if (!seen.add(program.id() + ":" + i + ":" + m)) {
                         continue;
@@ -306,7 +327,7 @@ final class CardPlays {
                 && !(program.tags().contains("usable_locked") && g.readyMinions(seat).contains(p.minion))) {
             return false;
         }
-        if (Prims.contains(play.effect(), "attempt_block") && !mayDeclareBlock(g, seat, w)) {
+        if (Prims.contains(play.effect(), "attempt_block") && !mayDeclareBlock(g, seat, w, anySeat(play.effect()))) {
             return false;
         }
         if (!play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env(g, seat, p), -program.id(), p.mode, seat)) {
@@ -325,6 +346,7 @@ final class CardPlays {
             case MINION_PHASE -> Set.of("minion_phase");
             case AS_PLAYED -> Set.of("as_played");
             case OUSTING -> Set.of("being_ousted");
+            case STRIKE_DECLARED -> Set.of("strike_declared");
             case BLOOD_HUNT_BURNS -> Set.of("blood_hunt_burns");
             case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
@@ -333,7 +355,7 @@ final class CardPlays {
             default -> Set.of("during_action");
         };
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : List.of(Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -383,6 +405,25 @@ final class CardPlays {
         };
     }
 
+    /** A requirement "this != action.acting": the card is played by a minion other than the acting one (Cloak the Gathering). */
+    static boolean otherMinion(Ir.Expr e) {
+        return switch (e) {
+            case Ir.Binary b when b.op().equals("and") -> otherMinion(b.left()) || otherMinion(b.right());
+            case Ir.Binary b when b.op().equals("!=") -> isThis(b.left()) && isActing(b.right())
+                    || isThis(b.right()) && isActing(b.left());
+            case null, default -> false;
+        };
+    }
+
+    private static boolean isThis(Ir.Expr e) {
+        return e instanceof Ir.Var v && v.name().equals("this");
+    }
+
+    private static boolean isActing(Ir.Expr e) {
+        return e instanceof Ir.Prop pr && pr.property().name().equals("acting") && pr.target() instanceof Ir.Var v
+                && v.name().equals("action");
+    }
+
     /** A card "only usable by a locked minion": its requirements include {@code this.locked}. */
     static boolean lockedOnly(Ir.Expr e) {
         return switch (e) {
@@ -393,13 +434,21 @@ final class CardPlays {
     }
 
     /**
-     * A card that declares a block attempt (Second Tradition's "attempt to block") is a block declaration: only in state
-     * A (p. 26), by a Methuselah who may block this action and hasn't declined to.
+     * Whether the seat may declare a block now: a card that declares a block attempt (Second Tradition's "attempt to
+     * block") is a block declaration, only in state A (p. 26), by a Methuselah who may block this action and hasn't
+     * declined to. "Ignoring the normal prey, predator or target restrictions" (Eagle's
+     * Sight [AUS], {@code any_seat}) lifts only the seating: an earlier decision not to block still holds (RTR 19950413).
      */
-    private static boolean mayDeclareBlock(Game g, int seat, Window w) {
+    private static boolean mayDeclareBlock(Game g, int seat, Window w, boolean anySeat) {
         ActionState a = g.action;
         return a != null && w == Window.REACT && a.blocker < 0 && !a.blocked && !a.passed.contains(seat)
-                && ActionTask.eligible(g, a).contains(seat);
+                && (anySeat ? seat != a.actingSeat : ActionTask.eligible(g, a).contains(seat));
+    }
+
+    /** An {@code attempt_block(..., any_seat: true)} in the effect. */
+    private static boolean anySeat(Ir.Effect e) {
+        return Prims.invokes(e, "attempt_block").stream().anyMatch(inv -> inv.args().size() > 1 && inv.args().get(1) != null
+                && inv.args().get(1) instanceof Ir.Const l && Boolean.TRUE.equals(l.value()));
     }
 
     /** An action card or equipment the minion could use for an action now (Rulebook pp. 19-21). */

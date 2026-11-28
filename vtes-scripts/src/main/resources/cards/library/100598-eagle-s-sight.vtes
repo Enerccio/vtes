@@ -1,0 +1,18 @@
+card 100598 "Eagle's Sight" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] This vampire attempts to block the current action, ignoring the normal prey, predator or target restrictions for blocking actions."""
+  }
+  mode [aus] {
+    when during_action
+    effect { intercept(+1) }
+  }
+  mode [AUS] {
+    when during_action
+    ruling "RTR 19950413": "only the seating restriction is lifted: Blood Bond, Seduction, an earlier decision not to block still apply"
+    ruling "LSJ 20030227": "one block attempt only; another if the action continues as if unblocked"
+    effect { attempt_block(this, any_seat: true) }
+  }
+}

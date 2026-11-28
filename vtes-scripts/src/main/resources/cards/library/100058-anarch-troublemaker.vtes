@@ -1,0 +1,24 @@
+card 100058 "Anarch Troublemaker" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play. During your unlock phase, you can give your prey control of the Anarch Troublemaker and either lock up to two vampires they control or burn an equipment on one of their minions."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ruling "PIB 20121031": "can lock a vampire that is already locked"
+  ability "give" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect {
+      let p = you.prey
+      take_control(self, p)
+      either {
+        choose v: vampire where v.controller == p and v.ready { lock(v) }
+        may { choose w: vampire where w.controller == p and w.ready { lock(w) } }
+      } or {
+        choose e: card where e.card_type == Equipment and e.bearer.controller == p { burn(e) }
+      }
+    }
+  }
+}

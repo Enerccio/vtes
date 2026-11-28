@@ -1,0 +1,14 @@
+card 100524 "Deny" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [dem]
+    text: """[dem] [COMBAT] Press.
+[DEM] [ACTION MODIFIER] +1 stealth."""
+  }
+  mode [dem] [COMBAT] {
+    effect { press() }
+  }
+  mode [DEM] [ACTION MODIFIER] {
+    effect { stealth(+1) }
+  }
+}

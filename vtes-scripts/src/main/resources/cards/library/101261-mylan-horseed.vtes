@@ -1,0 +1,28 @@
+card 101261 "Mylan Horseed" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    text: """Unique changeling with 1 life. 0 strength, 1 bleed.
+Once each combat, Mylan can strike: dodge. He can unlock a ready non-Camarilla vampire with capacity 8 or more as a +1 stealth action. Mylan cannot block vampires."""
+  }
+  tags unique
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+  static { cannot_block_vampires(self) }
+  // "undirected if the target is a vampire controlled by its controller, directed otherwise" (PIB 20121028)
+  ability "unlock" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready and v.controller == you and not v.sect == Camarilla and v.capacity >= 8
+    effect { unlock(v) }
+  }
+  ability "unlock another's" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready and v.controller == m and not v.sect == Camarilla and v.capacity >= 8
+    effect { unlock(v) }
+  }
+  ruling "PIB 20121028": "undirected on its controller's vampire, directed otherwise"
+}

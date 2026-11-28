@@ -1,0 +1,14 @@
+card 101098 "Leverage" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Only usable during a bleed action.
+Burn the Edge to get +1 bleed {that does not count against the limit}. You cannot gain the Edge this action. If you would get the Edge, it is burned instead."""
+  }
+  when during_action if action.kind == bleed
+  cost { burn_edge(you) }
+  effect {
+    bleed(+1)
+    lasting action { cannot_gain_edge(you) }
+  }
+  ruling "LSJ 20100218": "a limited bleed modifier can be played before or after: its +1 does not count against the limit"
+}

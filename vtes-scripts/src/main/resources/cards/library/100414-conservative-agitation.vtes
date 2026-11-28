@@ -1,0 +1,11 @@
+card 100414 "Conservative Agitation" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Allocate X points among two or more Methuselahs, where X is the number of Methuselahs in the game. Successful referendum means each Methuselah burns 1 pool for each point allocated."""
+  }
+  terms { let points = allocate(methuselah_count(), min_recipients: 2) }
+  ruling "LSJ 20000622": "not all X points to a single Methuselah; you may allocate points to yourself"
+  passes {
+    for each m: methuselah { burn_pool(m, points.of(m)) }
+  }
+}

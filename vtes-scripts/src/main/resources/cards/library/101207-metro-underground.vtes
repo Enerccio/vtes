@@ -1,0 +1,18 @@
+card 101207 "Metro Underground" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location.
+During your discard phase, you may lock this card and burn 1 pool to unlock a vampire you control."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability {
+    when discard_phase(you)
+    cost {
+      lock(self)
+      burn_pool(you, 1)
+    }
+    target v: vampire where v.controller == you and v.ready
+    effect { unlock(v) }
+  }
+}

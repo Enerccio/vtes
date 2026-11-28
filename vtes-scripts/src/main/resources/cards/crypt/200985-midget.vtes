@@ -1,0 +1,14 @@
+card 200985 "Midget" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 3
+    disciplines: [DEM] [obf] [pre]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: While Midget is acting or is in combat, animal retainers lose their abilities. Infernal."""
+  }
+  tags infernal
+  // "while Midget is acting or is in combat, animal retainers lose their abilities"
+  static during combat if combat.involves(self) { retainers_lose_abilities(combat.opponent_of(self)) }
+}

@@ -1,0 +1,13 @@
+card 200400 "Eddie Gaines" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [dem] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: If Eddie successfully hunts, he does not unlock as normal during his next unlock phase."""
+  }
+  // "if Eddie successfully hunts, he does not unlock as normal during his next unlock phase"
+  on successful_hunt if action.acting == self { lasting next_unlock { does_not_unlock(self) } }
+}

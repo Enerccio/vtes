@@ -480,6 +480,39 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - Not yet: Ritual of the Bitter Rose's "while in combat with this vampire" half (a vampire burned by damage has no
     blood left, p. 32, so it would give nothing but for an effect that burns a vampire with blood in combat); a card
     changing the controller of a card on a minion (Living Manse's RTR 19960112: no scripted card does).
+- **For the Milestone 9 decks** (`MalkaviansSaulotTest`, `RotschreckTest`; `NastyInteractionsTest`'s Sudden Reversal
+  chain, Rötschreck through Majesty and Leverage are enabled):
+  - **Rötschreck** (`CombatTask` state `STRIKE_DECLARED`): after the first strike is declared, and again once both are,
+    the Methuselahs other than the turn player may play an out-of-turn master card there, clockwise, the round going on
+    after all pass (LSJ 19990217). `combat.strike_of(m).declared_aggravated` reads the declared strike, not what it does,
+    so it works against Majesty and a dodge (LSJ 20011005). `end_combat(abort: true)` drops the strikes, and `in_combat` is
+    false once combat has ended, so the lock and the torpor follow outside combat.
+  - **Madness Network** (`MinionPhase.offTurn`): when another Methuselah has the impulse in the turn player's minion phase
+    (ENGINE-CONV-005), the actions of their unlocked Malkavians, ready or in torpor (RTR 19950509), with no blood only hunts
+    (LSJ 20060508). The action to burn it may be blocked by any unlocked Malkavian beside the normal blockers
+    (`ActionTask.blockerSeats`), a woken one too (LSJ 20041022-2). A Malkavian antitribu is not a Malkavian.
+  - **Temporary control with other ends** (`CardInstance.controlUntil`): until the next unlock phase of the taker, ended
+    before unlocking (Malkavian Dementia, ANK 20200629-2), or until the end of the next action, the minion offered only
+    bleeds of its new controller's prey until then (Spirit Marionette [OBE], LSJ 20011216-2).
+  - **Cancels during an action**: a card `when as_played` is offered to every ready minion, an action modifier for the
+    acting Methuselah's, a reaction for the others' (Touch of Clarity, LSJ 20090425). Cards with no timing are not.
+  - **Action modifiers by another minion** ("only usable by a ready vampire other than the acting minion", Cloak the
+    Gathering [OBF]): a mode requiring `this != action.acting` is offered to the acting Methuselah's other ready vampires,
+    locked ones too (RTR 19941109), one copy each (ANK 20200515).
+  - **Blocks**: Eagle's Sight [AUS] lifts only the seating restriction (`any_seat`, RTR 19950413); Neutral Guard's block
+    cost (blood burned as the attempt is declared, so a vampire with too little can't block), its long range each round
+    (before Immortal Grapple's next round, PIB 20120214), "younger vampires cannot block"; Mylan Horseed cannot block
+    vampires.
+  - **Other pieces**: Leverage's "you cannot gain the Edge" (`Game.giveEdge`: burned instead); a lowered stealth or
+    intercept adds none, so it is usable at any time before resolution (Aranthebes, LSJ 20020612; Perfect Paragon, Call of
+    the Hungry Dead [nec], which this had kept from being offered at all); `bleed_against` read live against the bleed's
+    target (Aranthebes, only while it is unlocked); damage from a clan reduced to 0 (Saulot against Baali); votes for a
+    title in a referendum (Maldavis); a clan and sect copied onto a card as it is played and given to its bearer (Derange,
+    LSJ 20070707; back to its own once the card goes, RTR 20201130); scarce (Rulebook glossary: 3 pool for each vampire of
+    its clan already controlled, read with the clans they have now, LSJ 20011015); card triggers on `diablerie` and
+    `successful_hunt`.
+  - Not yet: title benefits checked against the clan or sect (Derange on a titled vampire, RTR 20201130), wakes in the
+    as-played window (Touch of Clarity against an "unlock and attempt to block", LSJ 20021011).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -2021,7 +2054,13 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   as a vampire (Unleash Hell's Fury), Lay Low and diablerie in combat. Their rulings are annotated (`RulingCoverageTest`:
   425 rulings, 290 tested, 1 by convention, 125 not testable with the cards scripted, 9 to do: the earlier ones no
   scripted card can bring about, and taking control during an action). Rule bots play both decks to an oust (`BotGamesTest.theNewDecksPlay`).
-- **Still uncovered after these:** combat abort (Rötschreck), temporary control during an action or combat, the master cancel chain (Sudden Reversal / Wash), Madness Network.
+- **Milestone 9: "Bedlam Asylum", "Deranged & Unchained" and "Saulot for EC", and Rötschreck in "Unnamed with snakes"**
+  (2026-11-28): 46 new cards, scripted and all run by the kernel (`RunnableCardsTest`), with the pieces under Engine kernel
+  ("For the Milestone 9 decks"). Adds Rötschreck's combat abort, Madness Network's off-turn actions, the Sudden Reversal
+  chain, Leverage's Edge, temporary control until the next unlock phase or the end of the next action, Derange's clan and
+  sect, scarce. Their rulings are annotated (`RulingCoverageTest`: 487 rulings, 330 tested, 1 by convention, 143 not
+  testable with the cards scripted, 13 to do). Rule bots play the three decks to an oust (`BotGamesTest.theNewDecksPlay`).
+- **Still uncovered after these:** temporary control during an action or combat, Undead Persistence and the stages of the end of combat.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
@@ -2240,5 +2279,5 @@ Rules items waiting for a source or decision:
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
-- Still uncovered by any deck: Rötschreck, boons in play, temporary control, the Sudden Reversal/Wash chain, Madness Network. The user may add more VDB decks.
+- Still uncovered by any deck: temporary control during an action or combat, Undead Persistence, the stages of the end of combat. The user may add more VDB decks.
 - Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), Soul Gem of Etrius chains and Possession (crypt turbo), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).

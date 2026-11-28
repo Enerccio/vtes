@@ -27,6 +27,8 @@ public final class CombatState {
     int[] optionalManeuvers = new int[2];
     /** The strike a side committed to by using a maneuver that comes with it (pp. 29-30), null if none. */
     String[] committed = new String[2];
+    /** The round's strikes as chosen ("declared", for Rötschreck), by side: a strike descriptor, "hand", or null for none. */
+    String[] declared = new String[2];
     /** Damage waiting for damage resolution, by side. */
     int[] normal = new int[2];
     int[] aggravated = new int[2];
@@ -86,6 +88,7 @@ public final class CombatState {
         c.forcedPress = forcedPress.clone();
         c.optionalManeuvers = optionalManeuvers.clone();
         c.committed = committed.clone();
+        c.declared = declared.clone();
         c.normal = normal.clone();
         c.aggravated = aggravated.clone();
         c.fromStrike = fromStrike.clone();
@@ -128,6 +131,7 @@ public final class CombatState {
         pressContinue = false;
         lastPress = -1;
         committed = new String[2];
+        declared = new String[2];
         optionalPresses = new int[2]; // an optional press is usable only during the current round (G00096)
         additional = new int[2];
         limitedAdditional = new boolean[2];

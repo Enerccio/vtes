@@ -1,0 +1,11 @@
+card 100644 "Enhanced Senses" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] +2 intercept."""
+  }
+  when during_action
+  mode [aus] { effect { intercept(+1) } }
+  mode [AUS] { effect { intercept(+2) } }
+}

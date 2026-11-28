@@ -1,0 +1,18 @@
+card 200305 "Cybele" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 10
+    disciplines: [ANI] [DAI] [OBF] [PRE] [SER] [THA]
+    sect: Independent
+    group: 4
+    text: """Independent: If Cybele is unlocked at the start of your master phase, you get +1 master phase action. She can bleed with +2 bleed as a (D) action that costs 1 blood. Infernal."""
+  }
+  tags infernal
+  on master_phase(you) if self.ready and not self.locked { gain_master_phase_action(you, 1) }
+  ability "bleed" {
+    act bleed directed { bleed(+2) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+  }
+}

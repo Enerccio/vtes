@@ -1,0 +1,11 @@
+card 201126 "Piotr Andreikov" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 2
+    disciplines: [aus]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Black Hand."""
+  }
+}

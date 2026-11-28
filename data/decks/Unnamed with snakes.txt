@@ -16,7 +16,7 @@ Crypt (12 cards, min=8 max=40 avg=5.83)
 
 Library (90 cards)
 ==================
-Master (18; 8 trifle)
+Master (19; 8 trifle)
 ----------------------
 1x Anarch Railroad
 2x Archon Investigation
@@ -26,15 +26,16 @@ Master (18; 8 trifle)
 2x Dreams of the Sphinx
 1x Libertas
 1x Powerbase: Los Angeles
+1x Rötschreck
 1x Secure Haven
 2x Vessel
 3x Villein
 1x Wider View
 
-Action (17)
+Action (16)
 ------------
 14x Platinum Protocol, The
-3x Unleash Hell's Fury
+2x Unleash Hell's Fury
 
 Retainer (2)
 -------------

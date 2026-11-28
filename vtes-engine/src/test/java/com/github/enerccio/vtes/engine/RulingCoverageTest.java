@@ -40,7 +40,7 @@ class RulingCoverageTest {
     /** Decks of later milestones whose rulings are annotated too (VDB lists, read against the scripts). */
     static final List<String> VDB_DECKS = List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA,
             DeckTest.STANISLAVA, DeckTest.GANGREL, DeckTest.MAGEBABES, DeckTest.CAINE, DeckTest.CLOWN,
-            DeckTest.SNAKES, DeckTest.ROSE);
+            DeckTest.SNAKES, DeckTest.ROSE, DeckTest.BEDLAM, DeckTest.DERANGED, DeckTest.SAULOT);
     static final Set<String> STATUSES = Set.of("tested", "convention", "not-testable", "todo");
     static final Pattern SCRIPT_ID = Pattern.compile("(?:library|crypt)/(\\d+)-");
 

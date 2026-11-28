@@ -56,6 +56,10 @@ public final class ScriptChecks {
      */
     public static boolean vanilla(Ir.Traits traits) {
         String text = traits.text().trim();
+        // "Sabbat: Black Hand." (Piotr Andreikov): a sect keyword after the colon, nothing to run (G00012)
+        if (traits.crypt() && text.matches("[A-Za-z ]+: Black Hand\\.")) {
+            return true;
+        }
         return traits.crypt() && !text.contains(":") && text.split("\\.\\s").length == 1;
     }
 

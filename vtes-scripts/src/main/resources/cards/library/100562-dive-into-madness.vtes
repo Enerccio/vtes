@@ -1,0 +1,28 @@
+card 100562 "Dive into Madness" {
+  traits {
+    type: [ACTION]
+    disciplines: [dem]
+    text: """+1 stealth action.
+[dem] This vampire gets superior Dementation [DEM] until the end of the turn and unlocks.
+[DEM] Put this card on this vampire. This vampire gets +1 bleed. Older vampires can burn this card as a (D) action. A vampire can have no more than two Dive into Madness."""
+  }
+  act other undirected { stealth(+1) }
+  mode [dem] {
+    ruling "PIB 20130311": "can be played by a vampire with superior Dementation"
+    effect {
+      lasting turn { discipline(this, [DEM]) }
+      unlock(this)
+    }
+  }
+  mode [DEM] {
+    // "a vampire can have no more than two Dive into Madness"
+    requires this.copies_on(self) < 2
+    effect { put_on(self, this) }
+    static { bleed(bearer, +1) }
+    ability "burn" {
+      act other directed at m: methuselah where m == self.controller
+      requires bearer.younger_than(this)
+      effect { burn(self) }
+    }
+  }
+}

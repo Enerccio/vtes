@@ -27,12 +27,13 @@ final class Prims {
             "put_ally_in_play", "cancel_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails",
-            "lock_failed_blockers", "diablerize");
+            "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
-            "damage_at_strike_resolution", "cannot_play_strike_cards");
+            "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "cannot_gain_edge", "block_cost",
+            "long_range_each_round", "cannot_be_blocked_by_younger");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -67,7 +68,8 @@ final class Prims {
             "minion_count", "vampires_with", "cast_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
-            "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round");
+            "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
+            "strike_of", "declared_aggravated", "effective_at_range", "marked", "copies_on", "victory_points");
 
     private Prims() {
     }
@@ -230,6 +232,12 @@ final class Prims {
                     int amount = Eval.integer(g, inv.args().get(1), env);
                     boolean always = inv.args().size() > 2 && inv.args().get(2) != null && Eval.bool(g, inv.args().get(2), env);
                     boolean s = inv.primitive().name().equals("stealth");
+                    if (amount < 0) {
+                        // lowering the other side's stealth or intercept adds none: usable at any time before
+                        // resolution (Perfect Paragon, LSJ 20020612; Aranthebes, G00104), and when the other side needs
+                        // it, as the matching gain would be
+                        yield new Shape(s ? 0 : -amount, s ? -amount : 0, false, true, true);
+                    }
                     yield new Shape(s ? amount : 0, s ? 0 : amount, false, false, always);
                 }
                 case "bleed" -> new Shape(0, 0, true, false, false);
@@ -386,6 +394,12 @@ final class Prims {
         for (Statics.Effect e : Statics.of(g, "damage_reduction")) {
             if (e.minion() == c.minions[side]) {
                 r += e.amount();
+            }
+        }
+        // "damage Baali inflict on Saulot is reduced to 0"
+        for (Statics.Effect e : Statics.of(g, "damage_reduction_from_clan")) {
+            if (e.minion() == c.minions[side] && g.isVampire(by.iid()) && g.clans(by.iid()).contains(e.cardName())) {
+                r += 1000;
             }
         }
         return r;
@@ -629,6 +643,7 @@ final class Prims {
                 if (action != null && action.blocker < 0 && !action.ended && g.card(blocker).zone == Zone.READY) {
                     action.blocker = blocker;
                     action.blockDeclared = true;
+                    ActionTask.payBlockCost(g, action);
                 }
             }
             case "end_action" -> {
@@ -675,6 +690,17 @@ final class Prims {
                 }
             }
             case "link" -> g.card(cardArg(g, a.get(0), env)).linked = seatArg(g, a.get(1), env);
+            case "mark" -> g.card(cardArg(g, a.get(0), env)).marked = cardArg(g, a.get(1), env);
+            case "imprint" -> {
+                // the clan and sect as they are now, copied once (LSJ 20070707; ENGINE-CONV-013)
+                int card = cardArg(g, a.get(0), env);
+                int m = cardArg(g, a.get(1), env);
+                List<String> clans = g.clans(m);
+                g.card(card).imprintClan = clans.isEmpty() ? null : clans.getFirst();
+                g.card(card).imprintSect = g.sect(m);
+            }
+            case "look_at_hand" -> g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at " + g.seatName(seatArg(g, a.get(1), env))
+                    + "'s hand"); // information only: the bots read no hidden hands
             case "raise_inferior_discipline" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env)));
             case "rearrange" -> g.push(new Rearrange(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env)));
             case "grant_optional_press" -> {
@@ -915,8 +941,19 @@ final class Prims {
                     g.player(ci.zoneSeat).zone(ci.zone).remove(Integer.valueOf(c));
                     g.player(p).zone(ci.zone).add(c);
                 }
-                if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) && ci.controlReturnsTo < 0) {
-                    ci.controlReturnsTo = ci.zoneSeat; // temporary: back to the previous controller (G00001)
+                // temporary control (G00001): back to the previous controller as the turn ends (Puppet Master), at the
+                // taker's next unlock phase (Malkavian Dementia), or at the end of the next action (Spirit Marionette)
+                int until = -1;
+                for (int k = 2; k <= 4; k++) {
+                    if (a.size() > k && a.get(k) != null && Eval.bool(g, a.get(k), env)) {
+                        until = k - 2;
+                    }
+                }
+                if (until >= 0 && ci.controlReturnsTo < 0) {
+                    ci.controlReturnsTo = ci.zoneSeat;
+                    ci.controlUntil = until;
+                    ci.controlActionFrom = g.nextActionId;
+                    ci.mustBleedPrey = a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env);
                 }
                 ci.zoneSeat = p;
                 g.log(g.seatName(p) + " takes control of " + g.name(c));

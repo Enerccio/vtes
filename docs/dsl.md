@@ -189,6 +189,33 @@ Added for the Milestone 8 decks ("Unnamed with snakes", "Taste of the bitter ros
 - Tags: `not_equipment_in_play` (Living Manse: equipment in hand, a location in play, so not burned by Donnybrook),
   `archetype` (Dabbler's holding limit), `electronic`, `inconnu`.
 
+Added for the Milestone 9 decks ("Bedlam Asylum", "Deranged & Unchained", "Saulot for EC") and Rötschreck:
+- Windows: `strike_declared` (out-of-turn master cards after a strike is declared, before strikes resolve: Rötschreck;
+  `combat.strike_of(m)` is the declared strike, with `declared_aggravated` and `effective_at_range`). `static during
+  polling` holds while a referendum is polled, with `referendum` bound (Maldavis). `diablerie` and `successful_hunt` are
+  triggers of cards in play too (Marta, Eddie Gaines).
+- Control: `take_control(v, you, until_next_unlock: true)` (Malkavian Dementia: ends as the next unlock phase starts,
+  before unlocking), `take_control(v, you, until_end_of_next_action: true, must_bleed_prey: true)` (Spirit Marionette
+  [OBE]: the minion is offered only bleeds of its new controller's prey, then goes back after that action).
+- Effects: `attempt_block(this, any_seat: true)` (Eagle's Sight [AUS]: only the seating restriction is lifted),
+  `mark(self, v)` and `self.marked` (The Rack's chosen vampire, followed out of play and back), `imprint(self, this)`
+  (Derange: the acting vampire's clan and sect, copied once as it is played), `look_at_hand(you, m)` (information only).
+- Modifiers: `cannot_block_vampires(self)` (Mylan Horseed), `cannot_be_blocked_by_younger(this)` and `block_cost(this, 1)`
+  (Neutral Guard: blood burned as a vampire declares the attempt; one who can't pay can't block), `long_range_each_round(this)`
+  (Neutral Guard [obe]: set before Immortal Grapple's next round, PIB 20120214), `cannot_gain_edge(you)` (Leverage: an Edge it
+  would gain is burned instead), `damage_reduction_from_clan(self, Baali)` (Saulot), `bleed_against(you, 4, -1)` (Aranthebes:
+  read against the bleed's target), `title_votes(primogen, +1)`, `clan_and_sect_from(bearer, self)` (Derange's imprint),
+  `off_turn_actions(Malkavian)` and `may_block_actions_on(self, Malkavian)` (Madness Network). `discipline` may be `lasting`
+  (Dive into Madness [dem]).
+- Properties: `m.victory_points` (whole points), `v.copies_on(self)` (copies of the card on the vampire: Dive into
+  Madness's "no more than two"), `card.marked`.
+- Tags: `scarce` (Rulebook glossary: influencing it out costs 3 pool for each vampire of its clan already controlled, by
+  the clans they have now), `black_hand`.
+- A requirement `this != action.acting` on an action modifier (Cloak the Gathering [OBF]) lets the acting Methuselah's other
+  ready vampires play it, locked ones too. A cancel `when as_played` during an action is offered to every ready minion, an
+  action modifier for the acting Methuselah's (Touch of Clarity), a reaction for the others'. A stealth or intercept
+  below 0 adds none, so it is usable at any time before resolution (Aranthebes, Perfect Paragon, LSJ 20020612).
+
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
 it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:

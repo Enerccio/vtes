@@ -1,0 +1,18 @@
+card 201063 "Nkechi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 4
+    disciplines: [aus] [for] [val]
+    sect: Laibon
+    group: 4
+    text: """Laibon: When Nkechi is in combat, she may burn a blood before range is determined on the first round to allow you to look at the opposing minion's controller's hand."""
+  }
+  // "look at the opposing minion's controller's hand": information only
+  ability {
+    when before_range if combat.involves(self) and combat.round == 1
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { look_at_hand(you, combat.opponent_of(self).controller) }
+  }
+}

@@ -11,3 +11,6 @@ v5-tremere.txt
 Clown Car.txt
 Unnamed with snakes.txt
 Taste of the bitter rose.txt
+Bedlam Asylum.txt
+Deranged & Unchained.txt
+Saulot for EC.txt

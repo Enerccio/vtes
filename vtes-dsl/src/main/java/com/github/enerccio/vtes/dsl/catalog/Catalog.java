@@ -51,7 +51,7 @@ public final class Catalog {
     public static final Set<String> TAGS = Set.of("unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
-            "still_controlled", "infernal", "archetype", "not_equipment_in_play", "inconnu", "electronic");
+            "still_controlled", "infernal", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand");
 
     public record Const(String name, Type type, Object value) {
     }
@@ -216,7 +216,8 @@ public final class Catalog {
         effect("take_control", "The Methuselah takes control of the card (a location stolen as an action, an event passed on: "
                 + "Scourge of the Enochians). until_end_of_turn: temporary control (G00001), back to the previous "
                 + "controller at the end of the turn (Puppet Master).", req("card", CARD), req("player", METHUSELAH),
-                opt("until_end_of_turn", BOOL));
+                opt("until_end_of_turn", BOOL), opt("until_next_unlock", BOOL), opt("until_end_of_next_action", BOOL),
+                opt("must_bleed_prey", BOOL));
         cost("spend_discard_phase_action", "Use the discard phase action of this discard phase (The Uncoiling: \"other "
                 + "Methuselahs can use a discard phase action ... to burn this card\").", req("player", METHUSELAH));
         cost("spend_master_phase_action", "Use a master phase action (Tension in the Ranks: \"use a master phase action ... "
@@ -255,7 +256,9 @@ public final class Catalog {
         effect("end_action", "The current action ends; unsuccessful unless stated.", opt("successful", BOOL));
         effect("change_target", "Change the target Methuselah of the current directed action (back to state A, docs/design.md).",
                 req("action", ACTION), req("player", METHUSELAH));
-        effect("attempt_block", "The minion attempts to block the current action.", req("minion", MINION));
+        effect("attempt_block", "The minion attempts to block the current action. any_seat: ignoring the prey, predator and "
+                + "target restrictions on who may block, and only those (Eagle's Sight [AUS], RTR 19950413).", req("minion", MINION),
+                opt("any_seat", BOOL));
         effect("block_fails", "The current block attempt fails (or is cancelled): the action goes on as if this minion had "
                 + "not attempted to block.");
         effect("abstain", "The vampire abstains: its cast votes and ballots are cancelled.", req("minion", MINION));
@@ -301,6 +304,27 @@ public final class Catalog {
                 opt("even_if_not_needed", BOOL), opt("against", MINION_KIND));
         modifier("votes", "The vampire gets votes in the current referendum.", opt("minion", MINION), req("amount", INT));
         modifier("cannot_block", "The minion cannot block.", req("minion", MINION));
+        modifier("cannot_block_vampires", "The minion cannot block a vampire's action (Mylan Horseed).", req("minion", MINION));
+        modifier("cannot_be_blocked_by_younger", "Vampires younger than the minion cannot block its action (Neutral Guard [OBE]).",
+                req("minion", MINION));
+        modifier("block_cost", "Vampires must burn that much blood to attempt to block the minion's action (Neutral Guard [for]).",
+                req("minion", MINION), req("blood", INT));
+        modifier("long_range_each_round", "While the minion is in combat, each round is at long range: the determine range step "
+                + "is skipped (Neutral Guard [obe], G00127).", req("minion", MINION));
+        modifier("cannot_gain_edge", "The Methuselah cannot gain the Edge: if they would, it is burned instead (Leverage).",
+                req("player", METHUSELAH));
+        modifier("damage_reduction_from_clan", "Damage minions of the clan inflict on the minion is reduced to 0 (Saulot: Baali).",
+                req("minion", MINION), req("clan", CLAN));
+        modifier("bleed_against", "Vampires with capacity at most capacity_at_most get amount bleed against the Methuselah "
+                + "(Aranthebes).", req("player", METHUSELAH), req("capacity_at_most", INT), req("amount", INT));
+        modifier("title_votes", "Vampires with the title get amount votes in the current referendum (Maldavis: primogen).",
+                req("title", TITLE), req("amount", INT));
+        modifier("off_turn_actions", "Unlocked minions of the clan may take actions in any Methuselah's minion phase, ready or "
+                + "not (Madness Network, RTR 19950509; docs/design.md, Madness Network).", req("clan", CLAN));
+        modifier("may_block_actions_on", "Unlocked minions of the clan may attempt to block an action aimed at the card, beside "
+                + "the normal blockers (Madness Network's burn action).", req("card", CARD), req("clan", CLAN));
+        modifier("clan_and_sect_from", "The minion has the clan and sect imprinted on the card (Derange; ENGINE-CONV-013).",
+                req("minion", MINION), req("card", CARD));
         modifier("cannot_be_blocked", "The minion's actions cannot be blocked (except: actions of that kind can; "
                         + "by: only minions of that kind cannot block, others still can).",
                 req("minion", MINION), opt("except", ACTION_KIND), opt("by", MINION_KIND));
@@ -474,6 +498,12 @@ public final class Catalog {
                 req("minion", MINION), req("stealth", INT));
         effect("rearrange", "Move blood, equipment and retainers between two minions, the controller choosing each; a card "
                 + "only where it may be held, excess blood to the bank (Heidelberg Castle).", req("a", MINION), req("b", MINION));
+        effect("mark", "The card refers to the minion from now on (The Rack's chosen vampire); read as card.marked.",
+                req("card", CARD), req("minion", MINION));
+        effect("imprint", "Copies the minion's clan and sect onto the card, once (Derange: set as it is played, LSJ 20070707).",
+                req("card", CARD), req("minion", MINION));
+        effect("look_at_hand", "The first Methuselah looks at the second's hand (Nkechi): the cards go into their known facts.",
+                req("viewer", METHUSELAH), req("player", METHUSELAH));
         effect("link", "The card refers to the Methuselah from now on (a boon's other party); read as card.linked.",
                 req("card", CARD), req("player", METHUSELAH));
         effect("forced_press", "The minion gets 1 press that it must use, only to continue combat, in the first round "
@@ -721,6 +751,9 @@ public final class Catalog {
         pred(ACTION, "disciplines_used_by", INT, "How many Disciplines the minion used to play cards during this action, the "
                 + "cancelled ones included (Dabbler, ANK 20220411).", req("minion", MINION));
         prop(CARD, "linked", METHUSELAH, "The Methuselah the card refers to (link).");
+        prop(CARD, "marked", MINION, "The minion the card refers to (mark).");
+        prop(METHUSELAH, "victory_points", INT, "The Methuselah's whole victory points.");
+        pred(MINION, "copies_on", INT, "Copies of the card (by name) on the minion.", req("card", CARD));
         prop(CARD, "first_copy", BOOL, "The earliest of the copies of this card its controller has in play: \"you can burn "
                 + "only 1 pool each turn with Army of Rats cards\" is the first copy's trigger alone.");
         pred(ALLOCATION, "of", INT, "Points allocated to the Methuselah.", req("player", METHUSELAH));

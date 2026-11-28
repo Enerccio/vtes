@@ -1,0 +1,9 @@
+card 100163 "Bitter and Sweet Story, The" {
+  traits {
+    type: [EVENT]
+    text: """Event.
+Each Methuselah gets +2 hand size for each victory point he or she has."""
+  }
+  static { for each m: methuselah { hand_size(m, 2 * m.victory_points) } }
+  ruling "ANK 20230527-2": "when its controller is ousted, their predator does not draw cards (an ousted Methuselah's cards leave play)"
+}

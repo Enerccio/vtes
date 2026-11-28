@@ -1,0 +1,16 @@
+card 101292 "No Trace" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """[obf] Only usable at long range. Strike: combat ends.
+[OBF] Strike: combat ends."""
+  }
+  mode [obf] {
+    requires combat.range == long_range
+    strike { effect { end_combat() } }
+  }
+  mode [OBF] {
+    strike { effect { end_combat() } }
+  }
+}

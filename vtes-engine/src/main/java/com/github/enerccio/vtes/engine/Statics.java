@@ -52,9 +52,11 @@ final class Statics {
             "cannot_play_action_cards", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution",
-            "cannot_play_strike_cards", "cannot_strike");
+            "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
+            "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
+            "clan_and_sect_from", "off_turn_actions", "may_block_actions_on");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
-    static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action");
+    static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
     private Statics() {
     }
@@ -200,6 +202,13 @@ final class Statics {
                             }
                             e.put("action", new Eval.ActionRef());
                         }
+                        case "polling" -> {
+                            // while a referendum is polled (Maldavis: "in referendums called by Maldavis")
+                            if (g.referendum == null || g.referendum.resolved) {
+                                continue;
+                            }
+                            e.put("referendum", new Eval.ReferendumRef());
+                        }
                         default -> {
                             continue;
                         }
@@ -313,6 +322,28 @@ final class Statics {
                     case "cannot_play_strike_cards", "cannot_strike" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "only_hand_strikes" -> out.add(new Effect("only_hand_strikes", -1, 0, null, -1, -1));
+                    case "cannot_block_vampires", "cannot_be_blocked_by_younger", "long_range_each_round" -> out.add(new Effect(
+                            inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "block_cost" -> out.add(new Effect("block_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "cannot_gain_edge" -> out.add(new Effect("cannot_gain_edge", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    // the clan rides in cardName
+                    case "damage_reduction_from_clan" -> out.add(new Effect("damage_reduction_from_clan", Prims.cardArg(g, a.get(0), env),
+                            0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    // the capacity rides in target
+                    case "bleed_against" -> out.add(new Effect("bleed_against", -1, Prims.intArg(g, a.get(2), env), null,
+                            Prims.seatArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env)));
+                    // the title rides in cardName
+                    case "title_votes" -> out.add(new Effect("title_votes", -1, Prims.intArg(g, a.get(1), env),
+                            String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
+                    // the clan rides in cardName
+                    case "off_turn_actions" -> out.add(new Effect("off_turn_actions", -1, 0,
+                            String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
+                    case "may_block_actions_on" -> out.add(new Effect("may_block_actions_on", Prims.cardArg(g, a.get(0), env), 0,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    // the card rides in target
+                    case "clan_and_sect_from" -> out.add(new Effect("clan_and_sect_from", Prims.cardArg(g, a.get(0), env), 0, null,
+                            -1, Prims.cardArg(g, a.get(1), env)));
                     // at_long_range rides in "by"
                     case "strike_damage" -> out.add(new Effect("strike_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
@@ -416,7 +447,26 @@ final class Statics {
                 : !vampire))
                 // "vampires with capacity 8 or more cannot attempt to block the bearer" (The Signet of King Saul)
                 || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && vampire
-                && capacity >= e.amount());
+                && capacity >= e.amount()
+                // "younger vampires cannot block this action" (Neutral Guard [OBE])
+                || e.primitive().equals("cannot_be_blocked_by_younger") && e.minion() == minion && vampire
+                && g.isVampire(minion) && capacity < g.capacity(minion)
+                // "Mylan cannot block vampires"
+                || e.primitive().equals("cannot_block_vampires") && e.minion() == blocker && g.isVampire(minion)
+                // "vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]): one who can't pay can't
+                || e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
+                && g.card(blocker).counters < blockCost(g, minion));
+    }
+
+    /** The blood a vampire burns to attempt to block the minion's action (Neutral Guard [for]). */
+    static int blockCost(Game g, int minion) {
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals("block_cost") && e.minion() == minion) {
+                total += e.amount();
+            }
+        }
+        return total;
     }
 
     /** The total of a static that applies to a minion (strength, standing votes). */

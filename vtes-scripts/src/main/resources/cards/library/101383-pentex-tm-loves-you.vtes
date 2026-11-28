@@ -1,0 +1,23 @@
+card 101383 "Pentex(TM) Loves You!" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master: unique location.
+You may lock this card and choose a Sabbat vampire. Once during the current action, the chosen vampire may burn 1 blood to get +1 bleed."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  // "lock this card and choose a Sabbat vampire. Once during the current action, the chosen vampire may burn 1 blood to get
+  // +1 bleed": only during a bleed action, before resolution (G00117); the chosen vampire is the one bleeding, the
+  // only one whose +1 bleed does anything, and its blood is burned as the bleed is raised
+  ability {
+    when during_action if action.kind == bleed and action.acting.sect == Sabbat and action.acting.controller == you
+    limit 1 per action
+    cost {
+      lock(self)
+      burn_blood(action.acting, 1)
+    }
+    effect { bleed(action.acting, +1) }
+  }
+  ruling "ANK 20231124": "only during a bleed action, before action resolution"
+}

@@ -22,6 +22,11 @@ public record Vp(long num, long den) implements Comparable<Vp> {
         return new Vp(whole, 1);
     }
 
+    /** The whole points (rounded down). */
+    public int whole() {
+        return (int) Math.floorDiv(num, den);
+    }
+
     public Vp plus(Vp o) {
         return new Vp(num * o.den + o.num * den, den * o.den);
     }

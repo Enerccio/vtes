@@ -1,0 +1,26 @@
+card 100079 "Aranthebes, The Immortal" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    text: """+1 stealth action. Unique.
+Put this card in play. You can lock Aranthebes to give a minion controlled by your predator -1 stealth. While Aranthebes is unlocked, vampires with capacity 4 or less get -1 bleed against you. Vampires with capacity 5 or more can shuffle Aranthebes into your library as a (D) action."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  ability "-1 stealth" {
+    when during_action if action.acting.controller == you.predator
+    cost { lock(self) }
+    effect { stealth(action.acting, -1) }
+  }
+  static if not self.locked { bleed_against(you, 4, -1) }
+  ability "shuffle" {
+    act other directed
+    requires this.capacity >= 5 and this.controller != self.controller
+    effect {
+      let o = self.owner
+      move_to_library(self)
+      shuffle(library(o))
+    }
+  }
+}

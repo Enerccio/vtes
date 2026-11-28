@@ -1,0 +1,17 @@
+card 200890 "Lutz von Hohenzollern" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 11
+    disciplines: [AUS] [DEM] [OBF] [pot] [PRE]
+    sect: Camarilla
+    title: inner_circle
+    group: 4
+    text: """Camarilla Malkavian Inner Circle: If Lutz is ready, your prey burns 1 pool after the referendum of a political action passes. +2 bleed."""
+  }
+  static { bleed(self, +2) }
+  // "your prey burns 1 pool after the referendum of a political action passes": after its effects, an oust included
+  // (ANK 20220808); not if Lutz's controller was ousted by them (his card is gone with them)
+  on referendum_resolved if self.ready and referendum.political and referendum.passed { burn_pool(you.prey, 1) }
+  ruling "ANK 20220808": "after the referendum's effects, an oust included; not if his controller is ousted by them"
+}

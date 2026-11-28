@@ -1895,9 +1895,8 @@
 - ruling_of: G00127  # Immortal Grapple: If another effect was already setting that round's range (e.g. {101276|Neutral Guard}), that effect has priority. [PIB 20120214]
   ref: "PIB 20120214"
   hash: "171b16dc"
-  status: not-testable
-  why: "no scripted card sets the range of each round"
-  needs: [101276]
+  status: tested
+  scenarios: [MalkaviansSaulotTest.neutralGuardEachRoundLong]
 - ruling_of: 101945  # Taste of Vitae: Cannot be played against an ally. [PIB 20121028]
   ref: "PIB 20121028"
   hash: "7ae80aed"
@@ -2255,3 +2254,317 @@
   status: not-testable
   why: "needs a strike card played for its maneuver"
   needs: [100029]
+- ruling_of: 101654  # Rötschreck: Is played on the vampire that would receive the aggravated damage. [RTR 19980623]
+  ref: "RTR 19980623"
+  hash: "e688b182"
+  status: tested
+  scenarios: [RotschreckTest.beforeTheOpponentStrikes]
+- ruling_of: 101654  # Rötschreck: Can only be played after declaration of a strike, before resolution. It can be played before or after the opponent's strike is announced. [LSJ 19990217] [RTR 20041202] [LSJ 20100119]
+  ref: "LSJ 19990217"
+  hash: "d2e03a43"
+  status: tested
+  scenarios: [RotschreckTest.beforeTheOpponentStrikes, NastyInteractionsTest.rotschreckThroughMajesty]
+- ruling_of: 101654  # Rötschreck: Cannot be played if a non-strike effect would inflict aggravated damage (eg. {101338|Outside the Hourglass} with {100571|Domain of Evernight}). REVERSAL of a 2011 ruling. [ANK 20220114]
+  ref: "ANK 20220114"
+  hash: "5f6de1fe"
+  status: not-testable
+  why: "no card of these decks inflicts aggravated damage in combat by a non-strike effect"
+- ruling_of: 101654  # Rötschreck: Cannot be played if the damage is not effective at the current range [RTR 19980928] [ANK 20211102]
+  ref: "RTR 19980928"
+  hash: "4b858fe2"
+  status: not-testable
+  why: "the only aggravated strikes of these decks (Flamethrower, the unnamed's) are ranged, so effective at any range"
+- ruling_of: 101654  # Rötschreck: Can be played and is effective even if the opponent has announced a Strike: Dodge or Strike: Combat Ends. [LSJ 20011005] [ANK 20211102]
+  ref: "LSJ 20011005"
+  hash: "83a4be14"
+  status: tested
+  scenarios: [NastyInteractionsTest.rotschreckThroughMajesty]
+- ruling_of: 101654  # Rötschreck: Can be played and is effective even if the opponent treats aggravated damage as normal. [ANK 20200130-1]
+  ref: "ANK 20200130-1"
+  hash: "435f6300"
+  status: not-testable
+  why: "no card of these decks treats aggravated damage as normal for a vampire"
+- ruling_of: 101654  # Rötschreck: Combat ends immediately, strikes are not resolved (including strike: combat ends), damage prevention cannot be played, and a second Rötschreck cannot be played. [LSJ 19990217] [LSJ 20020715] [LSJ 20060803]
+  ref: "LSJ 19990217"
+  hash: "bef72538"
+  status: tested
+  scenarios: [RotschreckTest.beforeTheOpponentStrikes]
+- ruling_of: 101654  # Rötschreck: Ends combat with both minions still ready, so cards and effects usable "when the opposing vampire is going to torpor / should go into torpor / is not ready" cannot be used. [LSJ 20070907] [LSJ 20020402]
+  ref: "LSJ 20070907"
+  hash: "ea89ce79"
+  status: not-testable
+  why: "no card of these decks is usable when the opposing vampire goes to torpor or is not ready"
+- ruling_of: 101654  # Rötschreck: If the combat continues or a new combat begins, the card is put on the vampire, he is not locked and does not go to torpor. He still does not unlock as normal. [RTR 20020501] [LSJ 20071009]
+  ref: "RTR 20020501"
+  hash: "852199fe"
+  status: not-testable
+  why: "no card of these decks continues a combat or starts a new one after Rötschreck ends it"
+- ruling_of: 101654  # Rötschreck: The "does not unlock as normal" effect stops if Rötschreck is burned or removed. [ANK 20191025]
+  ref: "ANK 20191025"
+  hash: "23f4bb01"
+  status: tested
+  scenarios: [RotschreckTest.doesNotUnlockThenBurns]
+- ruling_of: 100058  # Anarch Troublemaker: Can lock a vampire that is already locked. [PIB 20121031]
+  ref: "PIB 20121031"
+  hash: "319a7747"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.anarchTroublemakerLocksALockedVampire]
+- ruling_of: G00117  # Pentex(TM) Loves You!: The ability to increase bleed can only be used during a bleed action before Action Resolution. [ANK 20231124] [LSJ 19970718]
+  ref: "ANK 20231124"
+  hash: "e45c17f8"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.pentexLovesYouInABleedOnly]
+- ruling_of: 101896  # Sudden Reversal: Can only cancel master cards that are played from the hand in the normal fashion. [RTR 20001020]
+  ref: "RTR 20001020"
+  hash: "e8e30d67"
+  status: not-testable
+  why: "no scripted card plays a master card other than from the hand"
+- ruling_of: 101896  # Sudden Reversal: If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [LSJ 20090626] [RBK trifle]
+  ref: "LSJ 20090626"
+  hash: "d612999c"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.suddenReversalOnATrifle]
+- ruling_of: 100562  # Dive into Madness: [dem] can be played by a vampire with superior Dementation [DEM]. [PIB 20130311]
+  ref: "PIB 20130311"
+  hash: "4416341b"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.diveIntoMadnessBySuperior]
+- ruling_of: 100405  # Confusion: [DEM] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]
+  ref: "ANK 20171023"
+  hash: "2e7cf198"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.confusionOnlyInABleed]
+- ruling_of: 101098  # Leverage: A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
+  ref: "LSJ 20100218"
+  hash: "e2a81747"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.leverageThenALimitedBleed]
+- ruling_of: 101998  # Touch of Clarity: Can be used as an action modifier by a non-acting ready unlocked minion controlled by the controller of the acting minion. [LSJ 20090425] [LSJ 19990425]
+  ref: "LSJ 20090425"
+  hash: "29451b1c"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.touchOfClarityByAnotherOfYourVampires]
+- ruling_of: G00062  # Touch of Clarity: Cancelation must be immediate: a wake can be used in the "as played" window, but a reaction to "unlock and attempt to block" cannot. [LSJ 20021011]
+  ref: "LSJ 20021011"
+  hash: "224816ac"
+  status: todo
+  why: "wakes in the as-played window are not built"
+- ruling_of: 100163  # Bitter and Sweet Story, The: When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]
+  ref: "ANK 20230527-2"
+  hash: "29459df4"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.bitterAndSweetStoryOusted]
+- ruling_of: 200890  # Lutz von Hohenzollern: His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [ANK 20220808]
+  ref: "ANK 20220808"
+  hash: "0875b9c6"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.lutzAfterAPassedReferendum]
+- ruling_of: 200890  # Lutz von Hohenzollern: His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK 20220808]
+  ref: "ANK 20220808"
+  hash: "37aae9f4"
+  status: not-testable
+  why: "no political action of these decks can oust Lutz's own controller"
+- ruling_of: 101139  # Madness Network: Malkavians do not have to be ready to take an action via the Network. (i.e. a Malkavian in torpor could attempt to Leave Torpor) [RTR 19950509]
+  ref: "RTR 19950509"
+  hash: "07e5eb9a"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.networkLeaveTorpor]
+- ruling_of: 101139  # Madness Network: A non-Malkavian cannot use {101179|Mask of a Thousand Faces} to assume the action of a Malkavian on someone else's turn. [LSJ 19981007]
+  ref: "LSJ 19981007"
+  hash: "166f990c"
+  status: not-testable
+  why: "needs Mask of a Thousand Faces"
+  needs: [101179]
+- ruling_of: 101139  # Madness Network: If a Malkavian has no blood, he may declare an action during another Methuselah's turn but, if he does, that action must be a hunt action. [LSJ 20060508]
+  ref: "LSJ 20060508"
+  hash: "7b5eaa51"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.networkWithNoBloodHunts]
+- ruling_of: 101139  # Madness Network: Any locked Malkavian on the table can use a wake effect to attempt to block the action to burn the Madness Network. [LSJ 20041022-2].
+  ref: "LSJ 20041022-2"
+  hash: "aa6d31fe"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.networkBurnBlockedByAWokenMalkavian]
+- ruling_of: 101150  # Malkavian Dementia: The effect ends at the start of the next unlock phase, before unlocking or deciding on contests. This cannot be ordered among other unlock effects, the Malkavian is not unlocked. [ANK 20200629-2] [LSJ 20091208] [RTR 19951017]
+  ref: "ANK 20200629-2"
+  hash: "13977345"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.malkavianDementiaEndsBeforeUnlocking]
+- ruling_of: 101150  # Malkavian Dementia: It makes no difference if the target changes clan afterwards. [ANK 20221208-2]
+  ref: "ANK 20221208-2"
+  hash: "2a80b978"
+  status: not-testable
+  why: "no card of these decks changes a Malkavian's clan (Derange cannot go on a Malkavian)"
+- ruling_of: 100527  # Derange: The clan and sect assigned to Derange is set when the card is played and does not change when it is moved. [LSJ 20070707]
+  ref: "LSJ 20070707"
+  hash: "14fe262b"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.derangeSetsClanAndSect]
+- ruling_of: 100527  # Derange: If the target changes clan or sect to a clan or sect inappropriate for their title, they lose its benefit until their clan or sect is appropriate. They immediately yield the title if it is contested or they receives a new one. [RTR 20201130] [LSJ 20060904]
+  ref: "RTR 20201130"
+  hash: "7e627b40"
+  status: todo
+  why: "title benefits are not checked against the clan or sect yet"
+- ruling_of: 100527  # Derange: When removed, the vampire goes back to its underlying clan and sect. [RTR 20201130] [ANK 20200415]
+  ref: "RTR 20201130"
+  hash: "b3c98953"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.derangeSetsClanAndSect]
+- ruling_of: 100527  # Derange: Only requires one clan or the other (Malkavian or Malkavian antitribu) to be played. [ANK 20190203]
+  ref: "ANK 20190203"
+  hash: "3fcd44af"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.derangeSetsClanAndSect]
+- ruling_of: 100527  # Derange: If another effect also changes the clan or sect (eg. {100353|Clan Impersonation}, {101000|Into the Fire}), the most recent one takes precedence. [LSJ 20021209]
+  ref: "LSJ 20021209"
+  hash: "9fa0b5e6"
+  status: not-testable
+  why: "needs another clan or sect change"
+  needs: [100353, 101000]
+- ruling_of: 100527  # Derange: Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if another effect changes the underlying sect, like using the default action to become Anarch. [LSJ 20100811] [ANK 20190619]
+  ref: "LSJ 20100811"
+  hash: "ff2c5eba"
+  status: not-testable
+  why: "no card of these decks changes the underlying sect of a Deranged vampire"
+- ruling_of: 100414  # Conservative Agitation: Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]
+  ref: "LSJ 20000622"
+  hash: "f25a8328"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.conservativeAgitationTwoRecipients]
+- ruling_of: 100362  # Cloak the Gathering: [OBF] Can only be played by the controller of the acting minion. [LSJ 19990425]
+  ref: "LSJ 19990425"
+  hash: "5454450a"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.cloakTheGatheringByOtherVampires]
+- ruling_of: 100362  # Cloak the Gathering: [OBF] Can be played by a locked vampire. [RTR 19941109] [LSJ 19980210]
+  ref: "RTR 19941109"
+  hash: "96504b91"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.cloakTheGatheringByOtherVampires]
+- ruling_of: 100362  # Cloak the Gathering: [OBF] Multiple copies can be played by different minions on the same action. [ANK 20200515]
+  ref: "ANK 20200515"
+  hash: "b605e3a5"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.cloakTheGatheringByOtherVampires]
+- ruling_of: G00043  # Saulot, The Wanderer: The scarce penalty considers the apparent clan while controlled (in case of {100353|Clan Impersonation} and {100131|Banishment}). [LSJ 20011015]
+  ref: "LSJ 20011015"
+  hash: "0247ed52"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.scarceCostsPool]
+- ruling_of: 101536  # Rack, The: May not select a new target just for falling out of contention. [RTR 19960112]
+  ref: "RTR 19960112"
+  hash: "ed4408e1"
+  status: not-testable
+  why: "a contest of The Rack needs another Methuselah's copy; the deck has one"
+- ruling_of: 101536  # Rack, The: Will not target a new copy of the same vampire if the original is burned or yielded. [TOM 19960122]
+  ref: "TOM 19960122"
+  hash: "e4799328"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.rackDoesNotFollowANewCopy]
+- ruling_of: 101536  # Rack, The: Can provide blood if the target is in torpor, not if it is not controlled (eg. after a {100131|Banishment}). [PIB 20150522] [LSJ 20010623]
+  ref: "PIB 20150522"
+  hash: "5b3e0423"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.rackFeedsTheChosenVampire, MalkaviansSaulotTest.rackTracksAVampireBack]
+- ruling_of: 101536  # Rack, The: Tracks the target if it leaves the game by contesting or {100131|Banishment}: if the target gets back into play, The Rack gives it blood again. [LSJ 20010809-2] [LSJ 20010809-3]
+  ref: "LSJ 20010809-2"
+  hash: "c7e868e6"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.rackTracksAVampireBack]
+- ruling_of: 101536  # Rack, The: If the target is stolen, the new controller chooses if the vampires gains blood during The Rack controllers unlock phase. [ANK 20200130-2]
+  ref: "ANK 20200130-2"
+  hash: "d3259375"
+  status: not-testable
+  why: "only its steal action changes The Rack's controller, and the stealer chooses anew; no card steals the chosen vampire"
+- ruling_of: G00104  # Aranthebes, The Immortal: Can be played/used any time during the action before resolution; a block attempt is not required. [LSJ 20020612]
+  ref: "LSJ 20020612"
+  hash: "46ff355c"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.aranthebes]
+- ruling_of: 101848  # Spirit Marionette: [OBE] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: "TOM 19960226-1"
+  hash: "319a88aa"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.spiritMarionetteForcedBleed]
+- ruling_of: 101848  # Spirit Marionette: [OBE] The mandatory bleed action must be performed before any non-mandatory actions. [LSJ 20011216-2]
+  ref: "LSJ 20011216-2"
+  hash: "a1ab642d"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.spiritMarionetteForcedBleed]
+- ruling_of: 101848  # Spirit Marionette: [OBE] The mandatory bleed can be performed by playing a card (eg. {100390|Computer Hacking}). [LSJ 20021121-2]
+  ref: "LSJ 20021121-2"
+  hash: "62f4c486"
+  status: not-testable
+  why: "needs a bleed action card the taken minion can play"
+  needs: [100390]
+- ruling_of: 101848  # Spirit Marionette: [OBE] If the bleed is canceled, the vampire still returns to its original controller. [RTR 20020501]
+  ref: "RTR 20020501"
+  hash: "44b730a3"
+  status: todo
+  why: "a cancelled forced bleed: control ends with the next action, which a cancel as played undoes; not checked"
+- ruling_of: 101848  # Spirit Marionette: [OBE] "After resolution" effects are applied before the target vampire is returned to his or her previous controller. [LSJ 20030219]
+  ref: "LSJ 20030219"
+  hash: "78ee4fc0"
+  status: todo
+  why: "the order of after-resolution effects and the end of temporary control is not checked"
+- ruling_of: G00081  # Spirit Marionette: If the action is unblocked when it resolves and the target is locked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20210124] [LSJ 20070411] [LSJ 20090514]
+  ref: "ANK 20210124"
+  hash: "b0397e61"
+  status: not-testable
+  why: "nothing in the Saulot deck locks the target before the action resolves"
+- ruling_of: 101261  # Mylan Horseed: His action to unlock is undirected if the target is a vampire controlled by it's controller, directed otherwise. [PIB 20121028]
+  ref: "PIB 20121028"
+  hash: "cfab508b"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.mylanUnlockDirectedOrNot]
+- ruling_of: 101276  # Neutral Guard: No other effect can be used to reset the range, but other pre-range effects can be played. [RTR 19970630] [ANK 20180720]
+  ref: "RTR 19970630"
+  hash: "06966c4c"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.neutralGuardEachRoundLong]
+- ruling_of: 101276  # Neutral Guard: If another effect also sets the range, the first to resolve has priority (eg. {101858|Squirrel Balance} and {100103|Asanbonsam Ghoul} resolve before). [PIB 20120214]
+  ref: "PIB 20120214"
+  hash: "970ddf75"
+  status: not-testable
+  why: "needs a range setter played before combat"
+  needs: [101858, 100103]
+- ruling_of: 101606  # Repulsion: [OBE] Can be used even if the stealth is not currently needed. [LSJ 20011214-2]
+  ref: "LSJ 20011214-2"
+  hash: "3d41d1f1"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.repulsionWithoutNeed]
+- ruling_of: 101606  # Repulsion: [pre] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: "ANK 20190425"
+  hash: "22292740"
+  status: not-testable
+  why: "the as-announced window comes before the other modifiers by construction; no card of these decks tells them apart"
+- ruling_of: 101606  # Repulsion: [pre] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: "ANK 20181208"
+  hash: "69595a1e"
+  status: not-testable
+  why: "no card of these decks depends on the replacement drawn before Repulsion is played"
+- ruling_of: 100598  # Eagle's Sight: [AUS] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements to block. In particular, {100194|Blood Bond}, {100502|Day Operation}, {101712|Seduction} and prior decision not to block are not circumvented. [RTR 19950413] [RTR 20020501]
+  ref: "RTR 19950413"
+  hash: "cc52e7b9"
+  status: tested
+  scenarios: [MalkaviansSaulotTest.eaglesSightIgnoresSeating]
+- ruling_of: 100598  # Eagle's Sight: [AUS] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another one is needed. [LSJ 20030227]
+  ref: "LSJ 20030227"
+  hash: "879c84ef"
+  status: not-testable
+  why: "no deck plays Eagle's Sight with a card that continues the action as if unblocked"
+- ruling_of: 100066  # Anesthetic Touch: Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]
+  ref: "LSJ 20011210-1"
+  hash: "129c2a6b"
+  status: tested
+  scenarios: [CombatTest.anestheticTouchHandStrikeThenCombatEnds]
+- ruling_of: 100066  # Anesthetic Touch: A dodge won't prevent combat from ending after strike resolution. [LSJ 20011210-2]
+  ref: "LSJ 20011210-2"
+  hash: "e50a02a7"
+  status: tested
+  scenarios: [CombatTest.anestheticTouchDodgedStillEndsCombat]
+- ruling_of: 100066  # Anesthetic Touch: Does not end combat until after strike resolution, so the damage can be prevented or healed as normal. [LSJ 20011210-3]
+  ref: "LSJ 20011210-3"
+  hash: "f3d87b02"
+  status: tested
+  scenarios: [CombatTest.anestheticTouchHandStrikeThenCombatEnds]

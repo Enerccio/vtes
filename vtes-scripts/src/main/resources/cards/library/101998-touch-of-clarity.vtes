@@ -1,0 +1,25 @@
+card 101998 "Touch of Clarity" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    blood_cost: 1
+    disciplines: [dem]
+    text: """Usable by a ready unlocked vampire other than the acting minion.
+[dem] Cancel a non-combat card requiring Dementation [dem], Dominate [dom] or Presence [pre] as it is played, and its cost is not paid. Lock this vampire.
+[DEM] As above, but do not lock this vampire."""
+  }
+  tags cancel_as_played
+  // "usable by a ready unlocked vampire other than the acting minion": as an action modifier by the acting Methuselah's
+  // other vampires too (LSJ 20090425)
+  when as_played if not played.card_type == Combat and played.played_by != this
+    and (played.requires_discipline([dem]) or played.requires_discipline([dom]) or played.requires_discipline([pre]))
+  requires this.ready and not this.locked
+  mode [dem] {
+    effect {
+      cancel(played, cost_paid: false)
+      lock(this)
+    }
+  }
+  mode [DEM] {
+    effect { cancel(played, cost_paid: false) }
+  }
+}

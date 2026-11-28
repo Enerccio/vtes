@@ -1,0 +1,25 @@
+card 101139 "Madness Network" {
+  traits {
+    type: [MASTER]
+    clan: Malkavian
+    text: """Unique master.
+Put this card in play. Unlocked Malkavians can take actions in any Methuselah's minion phase (follow normal sequencing rules). Any minion can burn this card as an action that any unlocked Malkavian (in addition to the normally eligible blockers) can attempt to block."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  // "Unlocked Malkavians can take actions in any Methuselah's minion phase (follow normal sequencing rules)"
+  static {
+    off_turn_actions(Malkavian)
+    may_block_actions_on(self, Malkavian)
+  }
+  ruling "RTR 19950509": "the Malkavian need not be ready: one in torpor may attempt to leave torpor"
+  ruling "LSJ 20060508": "with no blood, the action must be a hunt"
+  // "Any minion can burn this card as an action that any unlocked Malkavian (in addition to the normally eligible
+  // blockers) can attempt to block"
+  ability "burn" {
+    act other directed
+    requires this.controller != self.controller
+    effect { burn(self) }
+  }
+  ruling "LSJ 20041022-2": "a locked Malkavian may wake to attempt to block the burn action"
+}

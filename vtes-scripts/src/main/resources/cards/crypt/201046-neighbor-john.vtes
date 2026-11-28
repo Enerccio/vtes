@@ -1,0 +1,12 @@
+card 201046 "Neighbor John" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 5
+    disciplines: [AUS] [dom] [for]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

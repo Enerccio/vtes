@@ -134,10 +134,20 @@ class RunnableCardsTest {
     }
 
     @Test
+    void milestoneNineDecksRunCompletely() throws IOException {
+        for (String f : List.of(DeckTest.BEDLAM, DeckTest.DERANGED, DeckTest.SAULOT)) {
+            for (int id : ids(DeckTest.read(f).deck())) {
+                Ir.CardProgram p = Scenario.REGISTRY.get(id);
+                assertEquals(List.of(), missing(p), p.name());
+            }
+        }
+    }
+
+    @Test
     void report() throws IOException {
         for (String f : List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA,
                 DeckTest.STANISLAVA, DeckTest.GANGREL, DeckTest.MAGEBABES, DeckTest.CAINE, DeckTest.CLOWN,
-                DeckTest.SNAKES, DeckTest.ROSE)) {
+                DeckTest.SNAKES, DeckTest.ROSE, DeckTest.BEDLAM, DeckTest.DERANGED, DeckTest.SAULOT)) {
             int runs = 0;
             List<String> lines = new ArrayList<>();
             Set<Integer> ids = ids(DeckTest.read(f).deck());

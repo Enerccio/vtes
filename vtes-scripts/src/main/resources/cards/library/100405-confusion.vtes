@@ -1,0 +1,14 @@
+card 100405 "Confusion" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dem]
+    text: """Only usable during a bleed action.
+[dem] +1 bleed (limited).
+[DEM] +1 stealth and +1 bleed (limited)."""
+  }
+  tags limited
+  when during_action if action.kind == bleed
+  ruling "ANK 20171023": "[DEM] too only during a bleed action"
+  mode [dem] { effect { bleed(+1) } }
+  mode [DEM] { effect { together { stealth(+1); bleed(+1) } } }
+}

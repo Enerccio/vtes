@@ -1,0 +1,27 @@
+card 101606 "Repulsion" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obe], [pre]
+    text: """[pre] Only usable as the action is announced. If this action is blocked, this vampire gets 1 optional maneuver, only usable to get to long range, during the resulting combat.
+[obe] +1 stealth.
+[OBE] Put this card on this vampire. This vampire gets +1 stealth. Burn this card if this vampire is in torpor. This vampire cannot have or play another Repulsion."""
+  }
+  mode [pre] {
+    when action_announced if action.acting == this
+    ruling "ANK 20190425": "as the action is announced: before regular action modifiers and reactions"
+    effect { on blocked if action.acting == this { grant_optional_maneuver(this, 1) } }
+  }
+  mode [obe] {
+    effect { stealth(+1) }
+  }
+  mode [OBE] {
+    requires this.copies_on(self) == 0
+    ruling "LSJ 20011214-2": "usable even if the stealth is not yet needed"
+    effect {
+      put_on(self, this)
+      stealth(+1, even_if_not_needed: true)
+    }
+    static { stealth(bearer, +1) }
+    on goes_to_torpor if vampire == bearer { burn(self) }
+  }
+}

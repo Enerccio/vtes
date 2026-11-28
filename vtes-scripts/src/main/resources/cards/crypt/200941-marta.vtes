@@ -1,0 +1,12 @@
+card 200941 "Marta" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 3
+    disciplines: [aus] [dem]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: After Marta diablerizes an older vampire, she can gain 1 blood."""
+  }
+  on diablerie if diablerist == self and self.younger_than(victim) { may { gain_blood(self, 1) } }
+}

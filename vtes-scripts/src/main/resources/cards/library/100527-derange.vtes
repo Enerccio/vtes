@@ -1,0 +1,34 @@
+card 100527 "Derange" {
+  traits {
+    type: [ACTION]
+    clan: Malkavian, Malkavian_antitribu
+    text: """+1 stealth action.
+(D) Put this card on a younger vampire. The attached vampire is considered the same clan and sect as this acting vampire. The attached vampire does not unlock as normal. During their unlock phase, they can burn 1 blood to unlock. The attached vampire can move this card to another vampire as a (D) action. Cannot be put on a Malkavian or Malkavian antitribu."""
+  }
+  // "+1 stealth action. (D) Put this card on a younger vampire"; not on a Malkavian or Malkavian antitribu
+  act other directed at m: methuselah { stealth(+1) }
+  target v: vampire where v.controller == m and v.younger_than(this) and not v.clan == Malkavian and not v.clan == Malkavian_antitribu
+  ruling "ANK 20190203": "requires only one of the clans, Malkavian or Malkavian antitribu"
+  effect {
+    imprint(self, this)
+    put_on(self, v)
+  }
+  ruling "LSJ 20070707": "the clan and sect are set as it is played and don't change when it is moved"
+  static {
+    clan_and_sect_from(bearer, self)
+    does_not_unlock(bearer)
+  }
+  ability "unlock" {
+    when unlock_phase(you)
+    limit 1 per turn
+    requires bearer.locked and bearer.ready
+    cost { burn_blood(bearer, 1) }
+    effect { unlock(bearer) }
+  }
+  ability "move" {
+    act other directed at m: methuselah
+    requires this == bearer
+    target w: vampire where w.controller == m and w != this and not w.clan == Malkavian and not w.clan == Malkavian_antitribu
+    effect { put_on(self, w) }
+  }
+}

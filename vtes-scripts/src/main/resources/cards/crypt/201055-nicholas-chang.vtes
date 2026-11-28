@@ -1,0 +1,11 @@
+card 201055 "Nicholas Chang" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 2
+    disciplines: [aus]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

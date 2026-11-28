@@ -44,7 +44,6 @@ class NastyInteractionsTest {
      * damage, then the vampire is locked and goes to torpor.
      */
     @Test
-    @Disabled("kernel: strike_declared window, out-of-turn masters, end_combat(abort), cards that stay on a minion")
     void rotschreckThroughMajesty() {
         Scenario s = Scenario.table("Anna", "Bob", "Carl");
         int tamoszius = s.ready("Anna", "Tamoszius", 4);
@@ -53,9 +52,9 @@ class NastyInteractionsTest {
         s.hand("Anna", "Majesty");
         s.hand("Carl", "Rötschreck");
         s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Trevon Parker blocks",
-                "Anna: strike with Majesty [pre]", "Bob: strike with Flamethrower", "Carl: play Rötschreck");
-        assertEquals(Zone.TORPOR, s.c(tamoszius).zone());
-        assertEquals(4, s.c(trevon).counters());
+                "Anna: strike with Majesty [pre]", "Bob: Flamethrower: 2R aggravated damage", "Carl: play Rötschreck", "Carl: Tamoszius");
+        assertEquals(Zone.TORPOR, s.c(tamoszius).zone(), DeckRulingsTest.log(s) + "\n" + DeckRulingsTest.asked(s));
+        assertEquals(4, s.c(trevon).counters(), DeckRulingsTest.log(s));
     }
 
     /** Rötschreck's "Combat ends." replaced by Telepathic Tracking: combat continues, so no lock and no torpor. */
@@ -79,17 +78,18 @@ class NastyInteractionsTest {
      */
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 3, 4})
-    @Disabled("kernel: master cards, as-played windows, cancels, master phase action counters; script: Sudden Reversal")
     void suddenReversalChain(int length) {
         String[] names = {"Anna", "Bob", "Carl", "Dana", "Eve"};
         Scenario s = Scenario.table(names);
         int villein = s.card("Anna", "Villein", Zone.HAND);
         s.ready("Anna", "Ayelech", 4);
-        String[] steps = new String[length + 1];
+        String[] steps = new String[length + 3];
         steps[0] = "Anna: play Villein";
+        steps[1] = "Anna: Ayelech";
+        steps[2] = "Anna: 2";
         for (int i = 1; i <= length; i++) {
             s.hand(names[i], "Sudden Reversal");
-            steps[i] = names[i] + ": play Sudden Reversal";
+            steps[i + 2] = names[i] + ": play Sudden Reversal";
         }
         s.turn("Anna", Phase.MASTER).run(steps);
         // an odd chain cancels Villein (to the ash heap), an even one lets it resolve (on Ayelech)
@@ -159,7 +159,6 @@ class NastyInteractionsTest {
 
     /** Leverage: burn the Edge as a cost, and an Edge gained during the action is burned instead. */
     @Test
-    @Disabled("kernel: the Edge as a cost, gain-the-Edge as a replaceable event; script: Leverage")
     void leverageBurnsTheEdgeInstead() {
         Scenario s = Scenario.table("Anna", "Bob").edge("Anna");
         s.ready("Anna", "Ayelech", 4);

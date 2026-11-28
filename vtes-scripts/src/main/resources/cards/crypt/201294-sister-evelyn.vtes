@@ -1,0 +1,11 @@
+card 201294 "Sister Evelyn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 3
+    disciplines: [aus] [dom]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

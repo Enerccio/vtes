@@ -42,7 +42,7 @@ import java.util.Set;
  */
 final class CombatTask extends Task {
 
-    private enum State { BEFORE_RANGE, RANGE, BEFORE_STRIKES, CHOOSE, AFTER_STRIKES, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN,
+    private enum State { BEFORE_RANGE, RANGE, BEFORE_STRIKES, CHOOSE, AFTER_STRIKES, STRIKE_DECLARED, COMBAT_ENDS, CHECK_COMBAT_ENDS, GROUP, STOLEN,
         PREVENT, MEND, TORPOR, ADDITIONAL, ROUND_ENDS, PRESS, END, AFTER_END }
 
     /** This round's strikes have been resolved, so its end comes even if a minion left (Taste of Vitae after a torpor). */
@@ -67,6 +67,13 @@ final class CombatTask extends Task {
     private boolean additionalPair;
     /** A strike card chosen and in its "as played" window, waiting to be used or cancelled; null if none. */
     private String pendingStrike;
+    /** How many Methuselahs have been asked in the strike-declared window since the last card played there. */
+    private int outOfTurn;
+    /** The strike-declared window after the first strike only has been run this round (Rötschreck "before or after the
+     *  opponent's strike is announced", LSJ 19990217). */
+    private boolean firstDeclared;
+    /** Where the strike-declared window goes on to. */
+    private State afterDeclared = State.COMBAT_ENDS;
 
     CombatTask(int first, int second) {
         this.first = first;
@@ -116,7 +123,16 @@ final class CombatTask extends Task {
         }
         switch (state) {
             case BEFORE_RANGE -> {
-                if (c.closeNextRound == c.round) {
+                // "each round is at long range (skip the determine range step for each round)" (Neutral Guard [obe]),
+                // after the range fixed before combat, the first setter winning: it has priority over Immortal Grapple's
+                // next round at close range (PIB 20120214, G00127)
+                if (!c.rangeSet && (Statics.has(g, "long_range_each_round", first)
+                        || Statics.has(g, "long_range_each_round", second))) {
+                    c.longRange = true;
+                    c.rangeSet = true;
+                    g.log("the round is at long range");
+                }
+                if (c.closeNextRound == c.round && !c.rangeSet) {
                     // "if another round of combat occurs, that round is at close range" (Immortal Grapple [POT])
                     c.longRange = false;
                     c.rangeSet = true;
@@ -152,6 +168,7 @@ final class CombatTask extends Task {
                 turn = 0;
                 strike0 = null;
                 strike1 = null;
+                firstDeclared = false;
                 c.step = "strike";
                 return AGAIN;
             }
@@ -161,6 +178,15 @@ final class CombatTask extends Task {
                     return AGAIN; // its replacement first
                 }
                 while (turn < 2) {
+                    if (turn == 1 && strike0 != null && !firstDeclared) {
+                        // the first strike is declared: out-of-turn cards may come before the second (LSJ 19990217)
+                        firstDeclared = true;
+                        c.declared = new String[]{strike0, null};
+                        afterDeclared = State.CHOOSE;
+                        state = State.STRIKE_DECLARED;
+                        outOfTurn = 0;
+                        return AGAIN;
+                    }
                     if (additionalPair && c.additional[turn] <= 0) {
                         turn++; // no additional strike for this minion
                         continue;
@@ -189,7 +215,31 @@ final class CombatTask extends Task {
                     return s;
                 }
                 c.step = "strike";
-                state = State.COMBAT_ENDS;
+                c.declared = new String[]{strike0, strike1};
+                afterDeclared = State.COMBAT_ENDS;
+                state = State.STRIKE_DECLARED;
+                outOfTurn = 0;
+                return AGAIN;
+            }
+            case STRIKE_DECLARED -> {
+                // "after declaration of a strike, before resolution" (Rötschreck, LSJ 19990217): out-of-turn master cards,
+                // any Methuselah but the turn player, clockwise from the turn player; a card played gives the impulse
+                // back to the start (p. 8)
+                int n = g.players.size();
+                while (outOfTurn < n) {
+                    int seat = (g.turnPlayer + 1 + outOfTurn) % n;
+                    outOfTurn++;
+                    if (g.player(seat).ousted || seat == g.turnPlayer) {
+                        continue;
+                    }
+                    List<Question.Option> options = new ArrayList<>(CardPlays.options(g,
+                            CardPlays.legal(g, seat, CardPlays.Window.STRIKE_DECLARED)));
+                    if (!options.isEmpty()) {
+                        options.add(Question.Option.pass("pass"));
+                        return ask(new Question(seat, "combat.strike_declared", "strikes declared", options, false));
+                    }
+                }
+                state = afterDeclared;
                 return AGAIN;
             }
             case COMBAT_ENDS -> {
@@ -727,7 +777,7 @@ final class CombatTask extends Task {
      * Ranged strikes, dodges and combat-ends strikes work at any range; the rest only at close range (p. 30). A strike
      * that says it is only usable at close range ({@code range close}) is close range only, a dodge too.
      */
-    private static boolean rangeOk(Game g, CombatState c, String desc) {
+    static boolean rangeOk(Game g, CombatState c, String desc) {
         if (!c.longRange) {
             return true;
         }
@@ -739,6 +789,25 @@ final class CombatTask extends Task {
             return s.range().equals("ranged");
         }
         return combatEnds(s.play().effect()) || Prims.contains(s.play().effect(), "dodge");
+    }
+
+    /**
+     * The side's declared strike inflicts aggravated damage as declared (Rötschreck reads it before anything changes it:
+     * a dodge, a combat-ends strike, aggravated damage treated as normal; LSJ 20011005, ANK 20200130-1).
+     */
+    static boolean declaredAggravated(Game g, CombatState c, int side) {
+        String d = c.declared[side];
+        int m = c.minions[side];
+        if (d == null) {
+            return false;
+        }
+        if (d.equals("hand")) {
+            return Statics.has(g, "aggravated_hand_strikes", m);
+        }
+        Ir.Effect e = strikeOf(g, d).play().effect();
+        return Prims.invokes(e, "damage").stream().anyMatch(inv -> inv.args().size() > 2
+                && inv.args().get(2) instanceof Ir.Const k && Boolean.TRUE.equals(k.value()))
+                || !Prims.invokes(e, "hand_strike").isEmpty() && Statics.has(g, "aggravated_hand_strikes", m);
     }
 
     private static String label(Game g, String desc) {
@@ -991,6 +1060,12 @@ final class CombatTask extends Task {
         CombatState c = g.combat;
         String id = chosen.id();
         switch (state) {
+            case STRIKE_DECLARED -> {
+                if (!chosen.pass()) {
+                    outOfTurn = 0; // the impulse goes back round (p. 8)
+                    g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
+                }
+            }
             case BEFORE_RANGE, RANGE, BEFORE_STRIKES, AFTER_STRIKES, TORPOR, PRESS, ROUND_ENDS, ADDITIONAL -> {
                 if (chosen.pass()) {
                     passes++;

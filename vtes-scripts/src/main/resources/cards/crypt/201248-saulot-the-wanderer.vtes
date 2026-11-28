@@ -1,0 +1,29 @@
+card 201248 "Saulot, The Wanderer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 11
+    disciplines: [AUS] [dai] [FOR] [OBE] [THA] [VAL]
+    sect: Independent
+    group: 4
+    text: """Independent: Damage Baali inflict on Saulot is reduced to 0. During your unlock phase, you can move 2 blood from him to a vampire in play or in your uncontrolled region. Scarce. +1 bleed. +1 strength."""
+  }
+  tags scarce
+  static {
+    bleed(self, +1)
+    strength(self, +1)
+    damage_reduction_from_clan(self, Baali)
+  }
+  ability {
+    when unlock_phase(you)
+    limit 1 per turn
+    requires self.blood >= 2
+    effect {
+      either {
+        choose v: vampire where v != self { move_blood(self, v, 2) }
+      } or {
+        choose u: vampire in uncontrolled(you) { move_blood(self, u, 2) }
+      }
+    }
+  }
+}

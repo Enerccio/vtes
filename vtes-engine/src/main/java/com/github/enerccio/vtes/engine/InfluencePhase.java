@@ -107,6 +107,22 @@ final class InfluencePhase extends Task {
             }
             case "ready" -> {
                 int v = Integer.parseInt(parts[1]);
+                // "Scarce: ... they must burn 3 pool for each vampire of the same clan they already control" (Rulebook,
+                // glossary), counted before it comes in, by the clans the controlled vampires have now (LSJ 20011015)
+                if (g.program(v).tags().contains("scarce")) {
+                    List<String> clans = g.clans(v);
+                    int same = 0;
+                    for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                        for (int o : p.zone(z)) {
+                            if (g.isVampire(o) && g.clans(o).stream().anyMatch(clans::contains)) {
+                                same++;
+                            }
+                        }
+                    }
+                    if (same > 0) {
+                        g.burnPool(q.seat(), 3 * same, g.name(v) + " is scarce");
+                    }
+                }
                 g.enterReady(v, q.seat());
                 g.card(v).influencedTurn = g.turnNumber;
                 g.gainBlood(v, 0);

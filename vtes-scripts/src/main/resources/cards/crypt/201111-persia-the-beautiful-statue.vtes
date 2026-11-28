@@ -1,0 +1,17 @@
+card 201111 "Persia, The Beautiful Statue" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 5
+    disciplines: [aus] [DEM] [obf]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Once each action, Persia can burn 1 blood to get +1 intercept."""
+  }
+  ability "intercept" {
+    when during_action
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { intercept(self, +1) }
+  }
+}

@@ -27,6 +27,8 @@ final class UnlockPhase extends Task {
         int seat = g.turnPlayer;
         if (!unlocked) {
             unlocked = true;
+            // "until your next unlock phase" ends before unlocking or contests (Malkavian Dementia, ANK 20200629-2)
+            g.endTemporaryControl(CardInstance.NEXT_UNLOCK, seat);
             PlayerState p = g.player(seat);
             List<Integer> all = new ArrayList<>();
             for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {

@@ -1,0 +1,23 @@
+card 101848 "Spirit Marionette" {
+  traits {
+    type: [ACTION]
+    disciplines: [obe], [dom]
+    text: """[dom] (D) Bleed with +1 bleed.
+[obe] (D) Bleed with +1 bleed and lock a ready minion controlled by your prey (even if the target of the bleed is changed).
+[OBE] +1 stealth action. (D) Take control of a ready unlocked minion until the end of the next action. That minion must bleed your prey unless they must hunt."""
+  }
+  mode [dom] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [obe] {
+    act bleed directed { bleed(+1) }
+    effect { choose v: minion where v.controller == you.prey and v.ready { lock(v) } }
+  }
+  mode [OBE] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target v: minion where v.controller == m and v.ready and not v.locked
+    effect { take_control(v, you, until_end_of_next_action: true, must_bleed_prey: true) }
+    ruling "TOM 19960226-1": "requirements do not apply when taking control of a card already in play"
+    ruling "RTR 20020501": "if the bleed is cancelled, the vampire still returns to its controller"
+  }
+}

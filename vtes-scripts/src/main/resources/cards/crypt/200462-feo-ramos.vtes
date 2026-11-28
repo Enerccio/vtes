@@ -1,0 +1,29 @@
+card 200462 "Feo Ramos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [aus]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: During your unlock phase, older Sabbat vampires controlled by other Methuselahs can burn 1 blood to lock Feo."""
+  }
+  // "older Sabbat vampires controlled by other Methuselahs can burn 1 blood to lock Feo": offered to Feo's prey and
+  // predator (an ability's by names one Methuselah); the Methuselahs across a five-seat table are not offered it yet
+  ability "lock (prey)" {
+    by you.prey
+    when unlock_phase(you)
+    limit 1 per turn
+    requires this.sect == Sabbat and self.younger_than(this) and this.ready
+    cost { burn_blood(this, 1) }
+    effect { lock(self) }
+  }
+  ability "lock (predator)" {
+    by you.predator
+    when unlock_phase(you)
+    limit 1 per turn
+    requires this.sect == Sabbat and self.younger_than(this) and this.ready
+    cost { burn_blood(this, 1) }
+    effect { lock(self) }
+  }
+}

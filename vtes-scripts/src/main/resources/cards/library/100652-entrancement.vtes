@@ -1,0 +1,16 @@
+card 100652 "Entrancement" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """[pre] (D) Bleed with +1 bleed.
+[PRE] +1 stealth action. (D) Steal an ally controlled by another Methuselah."""
+  }
+  mode [pre] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [PRE] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target a: minion where a.is_ally and a.controller == m
+    effect { take_control(a, you) }
+  }
+}

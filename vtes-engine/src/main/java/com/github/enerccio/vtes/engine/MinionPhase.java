@@ -86,6 +86,24 @@ final class MinionPhase extends Task {
             return new Offer(options, true);
         }
         int prey = g.prey(seat);
+        // "that minion must bleed your prey unless they must hunt" (Spirit Marionette [OBE]), before any action that is
+        // not mandatory (LSJ 20011216-2), with a card too (LSJ 20021121-2)
+        List<Integer> bleeders = free.stream().filter(m -> g.card(m).mustBleedPrey && g.card(m).bledTurn != g.turnNumber).toList();
+        for (int m : bleeders) {
+            if (prey >= 0 && g.mayTake(m, "basic:bleed:" + prey)) {
+                options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
+            }
+        }
+        if (!bleeders.isEmpty()) {
+            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, bleeders)) {
+                if (a.kind().equals("bleed")) {
+                    options.add(Question.Option.of(a.id(), a.label()));
+                }
+            }
+        }
+        if (!options.isEmpty()) {
+            return new Offer(options, true);
+        }
         for (int m : free) {
             // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
             if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && g.mayTake(m, "basic:bleed:" + prey)) {
@@ -150,6 +168,7 @@ final class MinionPhase extends Task {
             int s = (seat + other) % n;
             if (!g.player(s).ousted) {
                 List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, s, Abilities.Window.PHASE)));
+                options.addAll(offTurn(g, s));
                 if (!options.isEmpty()) {
                     options.add(Question.Option.pass("done"));
                     return ask(new Question(s, "minion.others", "minion phase of " + g.seatName(seat), options, false));
@@ -167,7 +186,11 @@ final class MinionPhase extends Task {
                 other++;
             } else {
                 passed = false; // anything used gives the impulse back to the turn player (p. 8)
-                g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+                if (chosen.id().startsWith("use:")) {
+                    g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+                } else {
+                    start(g, q.seat(), chosen.id()); // an off-turn action: its controller is the acting Methuselah
+                }
             }
             return;
         }
@@ -185,6 +208,28 @@ final class MinionPhase extends Task {
             return;
         }
         start(g, q.seat(), chosen.id());
+    }
+
+    /**
+     * "Unlocked Malkavians can take actions in any Methuselah's minion phase (follow normal sequencing rules)" (Madness
+     * Network): the actions of the seat's unlocked minions of that clan, ready or in torpor (RTR 19950509), offered when
+     * the seat has the impulse in another Methuselah's minion phase. Its controller is the acting Methuselah, the turn
+     * player stays (ENGINE-CONV-005); a must-hunt still applies to the minion, but nothing is forced off turn.
+     */
+    static List<Question.Option> offTurn(Game g, int seat) {
+        List<String> clans = Statics.of(g, "off_turn_actions").stream().map(Statics.Effect::cardName).toList();
+        if (clans.isEmpty() || seat == g.turnPlayer) {
+            return List.of();
+        }
+        List<Integer> minions = new ArrayList<>();
+        for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+            for (int m : g.player(seat).zone(z)) {
+                if (g.isVampire(m) && !g.card(m).locked && g.clans(m).stream().anyMatch(clans::contains)) {
+                    minions.add(m);
+                }
+            }
+        }
+        return minions.isEmpty() ? List.of() : actions(g, seat, minions).options();
     }
 
     /** Starts the action an option of {@link #actions} stands for. */

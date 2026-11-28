@@ -1,0 +1,29 @@
+card 101536 "Rack, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+As this location is played or its controller changes, its controller chooses a ready vampire they control. During this location's controller's unlock phase, the chosen vampire can gain 2 blood. Vampires controlled by another Methuselah can steal this location as a (D) action."""
+  }
+  tags unique, location
+  effect {
+    put_in_play(self)
+    choose v: vampire where v.controller == you and v.ready { mark(self, v) }
+  }
+  ruling "RTR 19960112": "no new choice just for falling out of contention"
+  ability {
+    when unlock_phase(you)
+    limit 1 per turn
+    // in torpor too, not in the uncontrolled region (PIB 20150522); the new controller of a stolen one decides
+    // (ANK 20200130-2)
+    requires self.marked.in_play
+    effect { gain_blood(self.marked, 2) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.controller != self.controller
+    effect {
+      take_control(self, this.controller)
+      choose v: vampire where v.controller == this.controller and v.ready { mark(self, v) }
+    }
+  }
+}

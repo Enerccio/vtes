@@ -1,0 +1,27 @@
+card 101276 "Neutral Guard" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obe], [for]
+    text: """Only usable as the action is announced.
+[for] Vampires must burn 1 blood to attempt to block this action.
+[obe] This action, while this vampire is in combat, each round is at long range (skip the determine range step for each round).
+[OBE] As [obe] above, and allies and younger vampires cannot block this action."""
+  }
+  when action_announced if action.acting == this
+  mode [for] {
+    effect { block_cost(this, 1) }
+  }
+  mode [obe] {
+    effect { lasting action { long_range_each_round(this) } }
+  }
+  mode [OBE] {
+    effect {
+      lasting action { long_range_each_round(this) }
+      cannot_be_blocked(this, by: allies)
+      cannot_be_blocked_by_younger(this)
+    }
+  }
+  ruling "RTR 19970630": "no other effect can reset the range, but other pre-range effects can be played"
+  ruling "PIB 20120214": "if another effect also sets the range, the first to resolve has priority"
+}
