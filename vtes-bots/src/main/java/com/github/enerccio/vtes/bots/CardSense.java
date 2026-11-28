@@ -36,9 +36,9 @@ final class CardSense {
             for (Ir.ModeProgram m : p.modes()) {
                 play(m.play(), out);
                 m.statics().forEach(s -> effect(s.body(), out));
-                // a state check that burns the card itself ("burn this card if this vampire is not infernal":
-                // Maleficia) is the card's own upkeep, not aimed at a target
-                m.triggers().forEach(t -> effect(t.body(), out, t.on().timing().name().equals("state_check")));
+                // a trigger that burns the card itself ("burn this card if ...": Maleficia, Secure Haven, Repulsion,
+                // Rötschreck) is the card's own upkeep, not aimed at a target
+                m.triggers().forEach(t -> effect(t.body(), out, true));
                 for (Ir.Ability a : m.abilities()) {
                     play(a.play(), out);
                     a.statics().forEach(s -> effect(s.body(), out));

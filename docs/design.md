@@ -998,6 +998,10 @@ seats over 1000 games and 24% at 4 over 600, so differences of a few points need
   (`CardSense.abilityCalls`): storing blood on a card (`move_blood_to_card`) only with an uncontrolled vampire to take it,
   and blood for an uncontrolled vampire (`add_blood`, `move_counters` in the influence phase) first, but only while it
   still brings minions in. Neutral on strength: the Tremere precon wins 71.3% against 72.8% before (1000 games each).
+- **A card's trigger that burns the card itself** ("burn this card if ...": Maleficia, Secure Haven, Repulsion,
+  Rötschreck) is not counted as hurting its target (2026-11-28). Only Secure Haven's reading changed (it had counted as
+  hostile), and the scores of the two decks that hold it stayed the same, game for game (Nephando events V5 54.6%,
+  Unnamed with snakes 26.8%, 1000 games each): its target is a vampire choice, which the bot doesn't score that way.
 - **It found an engine bug**: an ability action (Restricted Vitae's special hunt) was offered when its only target was
   another Methuselah's vampire under Secure Haven, and then had no target to choose (Engine kernel, "Found by the
   Milestone 2 and 3 rulings").
