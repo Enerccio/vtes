@@ -1114,6 +1114,30 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
   52.5% to 59.8%, Saulot for EC 14.6% to 17.3%, Deranged & Unchained 2.9% to 4.1%; 1000 games each). It belongs in the
   rule bot itself, but every earlier baseline would move. The rule bot now also scores an action in another Methuselah's
   minion phase (Madness Network) as one in its own, where it had taken any one at random (a full vampire hunting).
+- **Bleeding with the table in mind** (`RuleBot.Tactic`, all on; 2026-11-28, from the user's play). Each is measured
+  against the bot without any of them (5 seats, 12 rounds, 1000 games, the same seeds):
+  - `HOLD`: a Methuselah can't play an out-of-turn master card on their own turn (Rulebook p. 9), so a bleed in the prey's
+    minion phase, once the prey has passed (Madness Network, Enkil Cog), is safe from Archon Investigation, and the prey's
+    minions have mostly acted. A minion that may act there holds its whole action in its own turn (unless it can unlock
+    itself to act twice, Homunculus, or its reachable bleed ousts the prey now), doesn't block the prey's actions before
+    that, bleeds in the prey's phase above all, and doesn't bleed in the others'. The Cog is never used on its own turn.
+    Unnamed with snakes 18.4% to 19.9% (17.2% to 17.7% on other seeds), Saulot 17.4% to 17.9%, Agaitas 17.8% to 18.2%,
+    Stanislava and Magebabes even, Deranged & Unchained 7.5% to 6.9% (10.1% to 10.6% on other seeds). Holding only the
+    bleed lost (Deranged 7.6% to 5.6%): the vampire then hunted or blocked and was locked by the prey's turn.
+  - `ARCHON`: a bleed modifier stops below 4 (Archon Investigation's threshold) against a Methuselah who may play it now,
+    the prey, or anyone when the bot leads the table, unless the bleed ousts the target; `GEM`: not for a minion whose
+    burning brings the next one (Soul Gem of Etrius), which an Archon only costs the bleed. The bot keeps Archon
+    Investigation in hand against a predator it has seen bleed it for 3 or more. With four Archons in every other deck
+    (`-Dtournament.add=100085x4`): Bedlam Asylum 52.0% to 57.6%, v5-tremere 18.0% to 20.3%, Arika Turbo 8.5% to 9.5%
+    (the Gem's exemption changed nothing: her Conditioning is a combo step anyway), Unnamed and Clown Car even. With the
+    decks as they are (four Archons in 16 decks): Bedlam 59.2% to 58.5%, v5-tremere 17.0% to 17.7%.
+  - `BOUNCE`: a bleed modifier stops below the pool of any third Methuselah while the target has a ready unlocked
+    Dominate or Auspex vampire (Deflection and the other redirects), since the bounce's player picks where it goes.
+    `WALLS`: a bleed that picks its target (Kindred Spirits) avoids Methuselahs with ready unlocked minions that have
+    intercept from a card. Neither changed a score measurably (Arika, v5-tremere, Unnamed, Bedlam, Clown Car): the cases
+    are rare with these decks. They stay on as the sensible play.
+  - `PlayerView.bleedAmount()` gives the bleed amount of the bleed in progress (public). `TournamentTest` turns tactics off
+    by name (`rules/plan~hold~archon`).
 - Not yet: plans for the search bot measured (its rollouts read them); conditions on
   other Methuselahs' minions or on the current action's card; master-phase steps (a combo step needs a minion).
 

@@ -132,6 +132,16 @@ class TournamentTest {
     }
 
     static Tournament.Entry bot(String name) {
+        if (name.contains("~")) { // a rule bot with tactics turned off: rules~hold, rules/plan~archon~bounce
+            String[] parts = name.split("~");
+            java.util.EnumSet<RuleBot.Tactic> on = java.util.EnumSet.allOf(RuleBot.Tactic.class);
+            for (int i = 1; i < parts.length; i++) {
+                on.remove(RuleBot.Tactic.valueOf(parts[i].toUpperCase(java.util.Locale.ROOT)));
+            }
+            Tournament.Entry inner = bot(parts[0]);
+            return new Tournament.Entry(inner.name() + "~" + String.join("~", java.util.Arrays.copyOfRange(parts, 1, parts.length)),
+                    seed -> inner.make().apply(seed) instanceof RuleBot r ? r.tactics(on) : inner.make().apply(seed));
+        }
         if (name.endsWith("/plan")) { // the same bot, playing its deck to its plan
             String inner = name.substring(0, name.length() - "/plan".length());
             DeckPlan.Library plans = plans();
@@ -194,6 +204,16 @@ class TournamentTest {
         long seed = Long.getLong("tournament.seed", 1);
         String files = System.getProperty("tournament.decks");
         List<Deck> decks = decks(files == null ? DECKS : List.of(files.split(",")));
+        String add = System.getProperty("tournament.add"); // card id x copies, added to every rotating deck: 100085x4
+        if (add != null) {
+            int id = Integer.parseInt(add.split("x")[0]);
+            int copies = Integer.parseInt(add.split("x")[1]);
+            decks = decks.stream().map(d -> {
+                List<Integer> library = new ArrayList<>(d.library());
+                library.addAll(java.util.Collections.nCopies(copies, id));
+                return new Deck(d.name(), d.crypt(), library);
+            }).toList();
+        }
         String fixed = System.getProperty("tournament.deck");
         Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks, bot(who[0]), bot(who[1]), players, games,
                 seed, turns, rounds > 0 ? Tournament.Scoring.TOURNAMENT : Tournament.Scoring.RULEBOOK,

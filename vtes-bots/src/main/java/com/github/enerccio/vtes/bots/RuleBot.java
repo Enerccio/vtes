@@ -9,6 +9,7 @@ import com.github.enerccio.vtes.engine.PlayerView;
 import com.github.enerccio.vtes.engine.Question;
 import com.github.enerccio.vtes.engine.Zone;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -181,8 +182,15 @@ public final class RuleBot implements Agent {
                 && attempts.contains(v.action().acting() + ":" + o.id());
     }
 
+    /** The biggest bleed against the bot it has seen from its predator's minions. */
+    private int predatorBleed;
+
     /** Remembers the choice, whoever made it (the search bot records its own choices here too). */
     void record(PlayerView v, Question q, Question.Option chosen) {
+        PlayerView.ActionInfo a = v.action();
+        if (a != null && "bleed".equals(a.kind()) && a.target() == v.seat() && a.actingSeat() == v.predator(v.seat())) {
+            predatorBleed = Math.max(predatorBleed, v.bleedAmount());
+        }
         if (chosen.id().startsWith("use:")) {
             uses.merge(chosen.id(), 1, Integer::sum);
         }
@@ -208,7 +216,8 @@ public final class RuleBot implements Agent {
             case "discard" -> discard(v, o);
             case "action.block" -> block(v, o);
             case "action.after" -> o.pass() ? 0 : o.id().startsWith("after:") ? 5 : 20; // cards before the damage
-            case "action.announced", "action.modifiers", "action.reactions", "action.blocked",
+            case "action.modifiers" -> o.pass() ? 0 : modifier(v, o);
+            case "action.announced", "action.reactions", "action.blocked",
                  "block.stealth", "block.intercept", "combat.prevent" -> o.pass() ? 0 : params.modifier();
             case "referendum.polling" -> polling(v, q, o);
             case "effect.allocate" -> allocate(v, q, o);
@@ -218,12 +227,12 @@ public final class RuleBot implements Agent {
             case "combat.strike" -> strike(v, q, o);
             case "combat.maneuver", "combat.press" -> o.pass() ? 0 : -1;
             case "rescue.cost" -> rescueCost(v, q, o);
-            case "minion.take_action" -> o.pass() ? 0 : minionAction(v, o); // the Enkil Cog: take the action
+            case "minion.take_action" -> o.pass() ? 0 : offTurn(v, o); // the Enkil Cog: take the action
             // a cancel of another Methuselah's card as it is played (Bollix, Direct Intervention), a card as a block is
             // attempted, a cost reduction (The Shard), an "as enters play" ability, phase abilities of the others
             // an action in another Methuselah's minion phase (Madness Network) is scored as one in its own: a full
             // vampire doesn't hunt there, locking itself for nothing
-            case "minion.others" -> o.pass() ? 0 : o.id().startsWith("use:") ? 15 : minionAction(v, o);
+            case "minion.others" -> o.pass() ? 0 : o.id().startsWith("use:") ? offTurnUse(v, o) : offTurn(v, o);
             case "card.as_played", "block.attempt", "play.cost", "enters_play", "phase.others" ->
                     o.pass() ? 0 : 15;
             case "play.reduce" -> o.id().equals("pool") ? 1 : 0; // blood is a minion's life; pool is the bot's
@@ -293,8 +302,308 @@ public final class RuleBot implements Agent {
 
     // ---- the turn's own phases ------------------------------------------------------------------------------------
 
+    // ---- bleeding with the table in mind --------------------------------------------------------------------------
+    //
+    // A Methuselah cannot play an out-of-turn master card on their own turn (Rulebook p. 9), so a bleed against the prey
+    // in the prey's own minion phase, once the prey has passed and the impulse comes round (Madness Network, the Enkil
+    // Cog), cannot be answered with Archon Investigation ("bleed amount is 4 or more"), and the prey's minions have
+    // mostly acted by then. A bounce (Deflection) sends a big bleed to whoever its player likes, so the bleed is kept
+    // below the pool of any other Methuselah it would oust.
+
+    /** The bleeding tactics; all on by default, each can be turned off to measure it. */
+    public enum Tactic {
+        /** A minion that may act in the prey's minion phase holds its action for it (Madness Network, Enkil Cog). */
+        HOLD,
+        /** Bleed modifiers stop below 4 against a Methuselah who may answer with Archon Investigation. */
+        ARCHON,
+        /** Bleed modifiers stop below the pool of a Methuselah a bounce could oust. */
+        BOUNCE,
+        /** No Archon caution for a minion whose burning brings the next one (Soul Gem of Etrius): it only loses the bleed. */
+        GEM,
+        /** A bleed that may pick its target (Kindred Spirits) avoids Methuselahs with a ready unlocked intercept minion. */
+        WALLS
+    }
+
+    private java.util.EnumSet<Tactic> tactics = java.util.EnumSet.allOf(Tactic.class);
+
+    /** This bot with only these tactics. */
+    public RuleBot tactics(java.util.Collection<Tactic> on) {
+        tactics = on.isEmpty() ? java.util.EnumSet.noneOf(Tactic.class) : java.util.EnumSet.copyOf(on);
+        return this;
+    }
+
+    /** Whether a minion of the bot's may take an action in another Methuselah's minion phase. */
+    private static boolean actsOffTurn(PlayerView v, int m) {
+        if (!visible(v, m) || v.card(m).locked()) {
+            return false;
+        }
+        for (int a : v.card(m).attached()) {
+            if (visible(v, a) && !v.card(a).locked() && abilityCalls(v.program(a), "take_action")) {
+                return true; // an Enkil Cog: lock it to take an action
+            }
+        }
+        List<String> clans = v.program(m).traits().clans();
+        for (int s = 0; s < v.players(); s++) {
+            for (int c : v.publicZone(s, Zone.IN_PLAY)) {
+                for (Ir.ModeProgram mode : v.program(c).modes()) {
+                    for (Ir.StaticEffect st : mode.statics()) {
+                        for (Ir.Invoke inv : invokes(st.body())) {
+                            if (inv.primitive().name().equals("off_turn_actions") && inv.args().stream()
+                                    .anyMatch(x -> x instanceof Ir.Const k && clans.contains(String.valueOf(k.value())))) {
+                                return true; // Madness Network: unlocked Malkavians act in any minion phase
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether a minion can unlock itself in an unlock phase (Homunculus), so it may act now and again later. */
+    private static boolean unlocksItself(PlayerView v, int m) {
+        for (int a : v.card(m).attached()) {
+            if (visible(v, a) && abilityCalls(v.program(a), "unlock")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean abilityCalls(Ir.CardProgram p, String primitive) {
+        int n = p.modes().stream().mapToInt(x -> x.abilities().size()).max().orElse(0);
+        for (int i = 0; i < n; i++) {
+            if (CardSense.abilityCalls(p, i).contains(primitive)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Every call in an effect, whatever it is nested in. */
+    private static List<Ir.Invoke> invokes(Ir.Effect e) {
+        List<Ir.Invoke> out = new ArrayList<>();
+        invokes(e, out);
+        return out;
+    }
+
+    private static void invokes(Ir.Effect e, List<Ir.Invoke> out) {
+        switch (e) {
+            case null -> {
+            }
+            case Ir.Invoke inv -> out.add(inv);
+            case Ir.Seq s -> s.steps().forEach(x -> invokes(x, out));
+            case Ir.Together g -> g.parts().forEach(x -> invokes(x, out));
+            case Ir.If i -> {
+                invokes(i.then(), out);
+                invokes(i.otherwise(), out);
+            }
+            case Ir.Either x -> x.options().forEach(o -> invokes(o, out));
+            case Ir.May m -> invokes(m.body(), out);
+            case Ir.Choose c -> invokes(c.body(), out);
+            case Ir.ForEach f -> invokes(f.body(), out);
+            case Ir.Lasting l -> invokes(l.body(), out);
+            case Ir.On o -> invokes(o.body(), out);
+            default -> {
+            }
+        }
+    }
+
+    /** The bleed a card's mode adds ({@code bleed(this, +N)}), 0 if none. */
+    private static int bleedBonus(Ir.CardProgram p, int mode) {
+        if (mode < 0 || mode >= p.modes().size() || p.modes().get(mode).play() == null) {
+            return 0;
+        }
+        int total = 0;
+        for (Ir.Invoke inv : invokes(p.modes().get(mode).play().effect())) {
+            if (inv.primitive().name().equals("bleed")) {
+                for (Ir.Expr x : inv.args()) {
+                    if (x instanceof Ir.Const k && k.value() instanceof Number n && n.intValue() > 0) {
+                        total += n.intValue();
+                    }
+                }
+            }
+        }
+        return total;
+    }
+
+    /** The most bleed a minion of the bot's could reach: its own and the best bleed modifier in hand. */
+    private static int reachable(PlayerView v, int m) {
+        Integer b = v.program(m).traits().bleed();
+        int base = b == null ? 1 : b;
+        for (int a : v.card(m).attached()) {
+            if (visible(v, a) && v.program(a).modes().stream().flatMap(x -> x.statics().stream())
+                    .anyMatch(st -> invokes(st.body()).stream().anyMatch(i -> i.primitive().name().equals("bleed")))) {
+                base++; // the Enkil Cog's +1 bleed
+            }
+        }
+        int best = 0;
+        for (int h : v.hand()) {
+            Ir.CardProgram c = v.program(h);
+            if (c.traits().types().contains(CardType.ACTION_MODIFIER)) {
+                for (int i = 0; i < c.modes().size(); i++) {
+                    best = Math.max(best, bleedBonus(c, i));
+                }
+            }
+        }
+        return base + best;
+    }
+
+    /** The minion an action option is for, -1 if none ({@code bleed:m}, {@code act:card:mode:m}, ...). */
+    private static int actor(String[] p) {
+        if (p.length < 2 || p[0].equals("pass") || p[0].equals("use")) {
+            return -1;
+        }
+        return num((p[0].equals("act") || p[0].equals("useact")) && p.length > 3 ? p[3] : p[1]);
+    }
+
+    /** Whether an action option is a bleed: the basic one, or an action card's bleed. */
+    private static boolean bleeds(PlayerView v, String[] p) {
+        if (p[0].equals("bleed")) {
+            return true;
+        }
+        if (!p[0].equals("act") || p.length < 4) {
+            return false;
+        }
+        List<Ir.ModeProgram> modes = v.program(num(p[1])).modes();
+        int mode = num(p[2]);
+        Ir.Play play = mode < modes.size() ? modes.get(mode).play() : null;
+        return play != null && play.act() != null && "bleed".equals(play.act().kind());
+    }
+
+    /**
+     * In its own minion phase, whether a minion holds its action for the prey's: it may act there, can't unlock itself
+     * to act twice (Homunculus), and can't reach the prey's pool now.
+     */
+    private boolean holds(PlayerView v, String[] p) {
+        int m = actor(p);
+        if (!tactics.contains(Tactic.HOLD) || v.turnPlayer() != v.seat() || m < 0 || !visible(v, m)
+                || p[0].equals("leave_torpor") || p[0].equals("rescue") || !actsOffTurn(v, m) || unlocksItself(v, m)) {
+            return false;
+        }
+        int prey = v.prey(v.seat());
+        return prey == v.seat() || reachable(v, m) < v.pool(prey);
+    }
+
+    /** A minion's action in another Methuselah's minion phase: its bleeds there in the prey's above all. */
+    private double offTurn(PlayerView v, Question.Option o) {
+        double s = minionAction(v, o);
+        String[] p = o.id().split(":");
+        if (s < 0 || !tactics.contains(Tactic.HOLD) || !bleeds(v, p)) {
+            return s;
+        }
+        return v.turnPlayer() == v.prey(v.seat()) ? s + 20 : -1;
+    }
+
+    /** A phase ability in another Methuselah's minion phase; the Enkil Cog's action only in the prey's. */
+    private double offTurnUse(PlayerView v, Question.Option o) {
+        String[] p = o.id().split(":");
+        if (tactics.contains(Tactic.HOLD) && p.length > 2 && visible(v, num(p[1]))
+                && CardSense.abilityCalls(v.program(num(p[1])), num(p[2])).contains("take_action")) {
+            return v.turnPlayer() == v.prey(v.seat()) ? 15 : -1;
+        }
+        return 15;
+    }
+
+    /**
+     * An action modifier of the bot's own bleed: one that adds bleed stops below 4 against a Methuselah who may play
+     * Archon Investigation now (not on their own turn; across the table only against a leading bot), and below the pool
+     * of anyone else a bounce could oust, unless the bleed ousts its target and no bounce is in sight.
+     */
+    private double modifier(PlayerView v, Question.Option o) {
+        double s = params.modifier();
+        PlayerView.ActionInfo a = v.action();
+        String[] p = o.id().split(":");
+        if (a == null || !"bleed".equals(a.kind()) || a.actingSeat() != v.seat() || a.target() < 0
+                || !p[0].equals("play") || p.length < 3 || !visible(v, num(p[1]))) {
+            return s;
+        }
+        int bonus = bleedBonus(v.program(num(p[1])), num(p[2]));
+        if (bonus <= 0) {
+            return s;
+        }
+        int t = a.target();
+        int after = v.bleedAmount() + bonus;
+        if (tactics.contains(Tactic.BOUNCE) && bounces(v, t)) {
+            for (int x = 0; x < v.players(); x++) {
+                if (x != v.seat() && x != t && !v.ousted(x) && v.pool(x) <= after) {
+                    return -1; // bounced there, it ousts someone and the point goes to someone else
+                }
+            }
+        }
+        if (after >= v.pool(t)) {
+            return s; // it ousts the target: worth an Archon Investigation
+        }
+        if (tactics.contains(Tactic.ARCHON) && after >= 4 && v.turnPlayer() != t
+                && (t == v.prey(v.seat()) || leading(v)) && !(tactics.contains(Tactic.GEM) && burnsFree(v, a.acting()))) {
+            return -1;
+        }
+        return s;
+    }
+
+    /** Whether a minion carries a card that acts when it is burned (Soul Gem of Etrius: the next vampire comes in). */
+    private static boolean burnsFree(PlayerView v, int m) {
+        return visible(v, m) && v.card(m).attached().stream().anyMatch(c -> visible(v, c) && v.program(c).modes().stream()
+                .flatMap(x -> x.triggers().stream()).anyMatch(tr -> tr.on() != null
+                        && tr.on().timing().name().equals("bearer_burned")));
+    }
+
+    /** A Methuselah's ready unlocked minions with intercept from their own card or a card on them. */
+    private static int walls(PlayerView v, int seat) {
+        int n = 0;
+        for (int m : v.publicZone(seat, Zone.READY)) {
+            if (!visible(v, m) || v.card(m).locked()) {
+                continue;
+            }
+            List<Integer> cards = new ArrayList<>(v.card(m).attached());
+            cards.add(m);
+            if (cards.stream().anyMatch(c -> visible(v, c) && v.program(c).modes().stream()
+                    .flatMap(x -> x.statics().stream())
+                    .anyMatch(st -> invokes(st.body()).stream().anyMatch(i -> i.primitive().name().equals("intercept"))))) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Whether a Methuselah has a ready unlocked vampire with a Discipline a bounce needs (Dominate, Auspex). */
+    private static boolean bounces(PlayerView v, int seat) {
+        for (int m : v.publicZone(seat, Zone.READY)) {
+            if (!visible(v, m) || v.card(m).locked() || !v.program(m).traits().crypt()
+                    || v.program(m).traits().disciplines().isEmpty()) {
+                continue;
+            }
+            for (DisciplineLevel d : v.program(m).traits().disciplines().getFirst()) {
+                String code = d.toString().toLowerCase(java.util.Locale.ROOT);
+                if (code.contains("dom") || code.contains("aus")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether the bot leads the table: the most victory points, and at least as much pool as anyone. */
+    private static boolean leading(PlayerView v) {
+        for (int x = 0; x < v.players(); x++) {
+            if (x != v.seat() && !v.ousted(x)
+                    && (v.vp(x).compareTo(v.vp(v.seat())) > 0 || v.pool(x) > v.pool(v.seat()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private double minionAction(PlayerView v, Question.Option o) {
         double s = minionAction0(v, o);
+        String[] q = o.id().split(":");
+        if (tactics.contains(Tactic.HOLD) && q[0].equals("use") && q.length > 2 && visible(v, num(q[1]))
+                && CardSense.abilityCalls(v.program(num(q[1])), num(q[2])).contains("take_action")) {
+            return v.turnPlayer() == v.seat() ? -1 : s; // the Enkil Cog on its own turn: the vampire acts anyway
+        }
+        if (s > 0 && holds(v, q)) {
+            return -1; // held for the prey's minion phase
+        }
         String[] p = o.id().split(":");
         if (plan == null || s < 0 || p.length < 2 || p[0].equals("pass")) {
             return s;
@@ -464,9 +773,26 @@ public final class RuleBot implements Agent {
             return 0;
         }
         List<CardType> types = c.traits().types();
+        if (answersBleeds(c) && predatorBleed >= 3) {
+            return 3; // Archon Investigation against a predator that bleeds hard
+        }
         return 1 + (types.contains(CardType.REACTION) || types.contains(CardType.COMBAT) ? 0.3 : 0)
                 + (types.contains(CardType.MASTER) && v.pool(v.seat()) <= params.reserve() ? -0.5 : 0)
                 + 0.01 * random.nextDouble();
+    }
+
+    /** An out-of-turn card that answers a bleed against its player (Archon Investigation). */
+    private static boolean answersBleeds(Ir.CardProgram c) {
+        if (!c.tags().contains("out_of_turn")) {
+            return false;
+        }
+        for (Ir.ModeProgram m : c.modes()) {
+            Ir.Play p = m.play();
+            if (p != null && p.when() != null && p.when().timing().name().equals("blocks_declined")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether some vampire of the bot's could meet the card's Discipline and clan requirements. */
@@ -513,6 +839,10 @@ public final class RuleBot implements Agent {
         int blood = v.card(blocker).counters();
         if (blood == 0) {
             return -1;
+        }
+        if (tactics.contains(Tactic.HOLD) && v.turnPlayer() == v.prey(v.seat()) && !"diablerise".equals(a.kind())
+                && actsOffTurn(v, blocker)) {
+            return -1; // held for its own action once the prey passes: a block would lock it first
         }
         if (plan != null) {
             Set<DeckPlan.Role> roles = plan.rolesOf(v.card(blocker).cardId());
@@ -583,11 +913,16 @@ public final class RuleBot implements Agent {
                     return -1;
                 }
                 DeckPlan.Targeting t = plan == null ? DeckPlan.Targeting.PREY : plan.targeting();
-                return switch (t) {
+                double score = switch (t) {
                     case PREY -> (seat == v.prey(v.seat()) ? 30 : 20) + v.pool(seat) / 100.0;
                     case WEAKEST -> 30 - v.pool(seat) / 10.0;
                     case STRONGEST -> 20 + v.pool(seat) / 10.0;
                 };
+                if (tactics.contains(Tactic.WALLS) && source != null && source.modes().stream()
+                        .anyMatch(m -> m.play() != null && m.play().act() != null && "bleed".equals(m.play().act().kind()))) {
+                    score -= 15 * walls(v, seat); // a blocker with intercept of its own stops a stealth bleeder
+                }
+                return score;
             }
             case "card" -> {
                 int c = num(p[1]);

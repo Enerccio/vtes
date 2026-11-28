@@ -125,6 +125,12 @@ public final class PlayerView {
         return a == null ? null : new ActionInfo(a.acting, a.actingSeat, a.kind, a.target, a.victim, a.blocker, a.blocked);
     }
 
+    /** The bleed amount of the bleed in progress as it stands now (public: every modifier is played face up), or 0. */
+    public int bleedAmount() {
+        ActionState a = game.action;
+        return a == null || !"bleed".equals(a.kind) ? 0 : game.bleedAmount(a.acting);
+    }
+
     /** @param target the Methuselah a directed action is directed at, -1 if undirected */
     public record ActionInfo(int acting, int actingSeat, String kind, int target, int victim, int blocker, boolean blocked) {
     }

@@ -8,4 +8,5 @@ notes: >
   Cassandras, two Eddies), and that is the gain. The variants were measured on an engine build from before a fix to the "as played" window the same day; the kept plan and the baselines were measured again on the fixed one. Every other part lost or changed nothing (1000 games each,
   the same seeds, against 55.4% for the plan naming the deck): maxMinions 2 36.9%, 4 55.4%, 5 54.3%; Kindred Spirits at 90 54.9%; reserve 5 55.2%; never Deny 50.5%, never
   Leverage 50.5%; targeting weakest 23.4%, strongest 25.3% (Kindred Spirits on the prey is right); bleed at 90 18.6%
-  (bleeding before the modifiers are in hand).
+  (bleeding before the modifiers are in hand). Never blocking (the deck wins by speed, its only defence the
+  backoust): 58.9% against 58.6%, and 59.1% against 59.5% on other seeds, with the bleeding tactics on, so not kept.
