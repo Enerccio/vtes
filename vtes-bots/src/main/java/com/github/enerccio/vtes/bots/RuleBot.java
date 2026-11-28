@@ -205,6 +205,12 @@ public final class RuleBot implements Agent {
     }
 
     private double rules(PlayerView v, Question q, Question.Option o) {
+        if (bruise()) {
+            Double b = bruise(v, q, o);
+            if (b != null) {
+                return b;
+            }
+        }
         return switch (q.kind()) {
             case "minion.action" -> minionAction(v, o);
             case "master" -> master(v, o);
@@ -241,6 +247,73 @@ public final class RuleBot implements Agent {
             case "hand.discard" -> -keep(v, num(o.id().split(":")[1]));
             default -> o.pass() ? 1 : 0; // a question it doesn't know: decline, so it never loops on one
         };
+    }
+
+    // ---- the bruise style (DeckPlan.Style.BRUISE) ---------------------------------------------------------------------
+
+    private boolean bruise() {
+        return plan != null && plan.style() == DeckPlan.Style.BRUISE;
+    }
+
+    /** Methuselahs still in the game. */
+    private static int left(PlayerView v) {
+        int n = 0;
+        for (int s = 0; s < v.players(); s++) {
+            if (!v.ousted(s)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /**
+     * The bruise style's answer, or null to leave it to the rules: combat cards in every combat window, every block
+     * it may make, and presses to continue and rush actions (Abuse of Power) only once the table is down to three.
+     */
+    private Double bruise(PlayerView v, Question q, Question.Option o) {
+        switch (q.kind()) {
+            case "combat.before_strikes", "combat.round_ends", "action.after_combat", "combat.maneuver" -> {
+                return o.pass() ? 0.0 : params.modifier();
+            }
+            case "combat.press" -> {
+                if (o.pass()) {
+                    return 0.0;
+                }
+                return pressOn(v) ? params.modifier() : -1.0;
+            }
+            case "action.block" -> {
+                if (o.pass() || v.action() == null) {
+                    return null;
+                }
+                int blocker = num(o.id().split(":")[1]);
+                return v.card(blocker).counters() == 0 ? -1.0 : params.blockBleed() + v.card(blocker).counters();
+            }
+            case "minion.action" -> {
+                // no rush actions while four or more are left: a beaten neighbour stops playing for the table
+                return left(v) > 3 && rush(v, o) ? -1.0 : null;
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    /** A minion action that enters combat (Abuse of Power, Pillars Fall: "enter combat with a minion"). */
+    private static boolean rush(PlayerView v, Question.Option o) {
+        String[] p = o.id().split(":");
+        if (!p[0].equals("act") || p.length < 2 || !visible(v, num(p[1]))) {
+            return false;
+        }
+        return CardSense.calls(v.program(num(p[1]))).contains("enter_combat");
+    }
+
+    /**
+     * Whether to press on in this combat: only once three or fewer are left, both opponents then neighbours. Before that
+     * the combat is won, not pressed: a beaten neighbour stops playing for the table, and a cross-table minion (an ally
+     * of the moment that blocked) has no reason to be sent to torpor.
+     */
+    private static boolean pressOn(PlayerView v) {
+        return left(v) <= 3;
     }
 
     // ---- the plan ---------------------------------------------------------------------------------------------------

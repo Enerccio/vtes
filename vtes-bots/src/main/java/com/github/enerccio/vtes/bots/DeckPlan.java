@@ -34,7 +34,21 @@ import java.util.regex.Pattern;
  */
 public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> groups, Map<Integer, Set<Role>> roles,
                        Map<String, Double> priorities, Map<Integer, Double> cards, Map<Set<Integer>, Integer> reserve,
-                       Targeting targeting, List<Combo> combos) {
+                       Targeting targeting, List<Combo> combos, Style style) {
+
+    /** How the deck plays its combats. */
+    public enum Style {
+        /** The rule bot's own way. */
+        DEFAULT,
+        /**
+         * A bruise deck (the user's advice, 2026-11-28): keep the table until it is down to three, then beat predator and
+         * prey. It blocks every action it may, wins its combats with its combat cards (cycling them is fine) but doesn't
+         * press on, nor take rush actions (Abuse of Power), while four or more Methuselahs remain: a beaten prey turtles,
+         * transferring pool back, and a beaten predator gives up the game to its own predator. With three or fewer it
+         * presses on and rushes.
+         */
+        BRUISE
+    }
 
     /** What a vampire is for. */
     public enum Role {
@@ -132,7 +146,7 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
             "responses", List.of("blockBleed", "blockPolitical", "blockTorpor", "modifier"));
 
     private static final Set<String> KEYS = Set.of("deck", "notes", "groups", "vampires", "priorities", "cards",
-            "reserve", "targeting", "combos");
+            "reserve", "targeting", "combos", "style");
     private static final Pattern COMPARE = Pattern.compile("(blood|pool|prey_pool|capacity)\\s*(>=|<=|=|>|<)\\s*(\\d+)");
     private static final Pattern X_BLOOD = Pattern.compile("blood\\s*-\\s*(\\d+)");
 
@@ -286,6 +300,14 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
                     errors.add("targeting methuselah: '" + e.getValue() + "' is not prey, weakest or strongest");
                 }
             }
+            Style style = Style.DEFAULT;
+            if (top.get("style") != null) {
+                try {
+                    style = Style.valueOf(String.valueOf(top.get("style")).toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException x) {
+                    errors.add("style: '" + top.get("style") + "' is not default or bruise");
+                }
+            }
             List<Combo> combos = new ArrayList<>();
             int i = 0;
             for (Object c : list(top.get("combos"), "combos")) {
@@ -298,7 +320,7 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
                 throw new IllegalArgumentException(source + ":\n  " + String.join("\n  ", errors));
             }
             return new DeckPlan(name, notes, Map.copyOf(groups), Map.copyOf(roles), Map.copyOf(priorities),
-                    Map.copyOf(cards), reserve, targeting, List.copyOf(combos));
+                    Map.copyOf(cards), reserve, targeting, List.copyOf(combos), style);
         }
 
         Combo combo(Object o, int index) {

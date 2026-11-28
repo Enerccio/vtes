@@ -1,0 +1,15 @@
+# The plan for Polish Caine Murderhobos (docs/design.md, Bots → Deck plans).
+deck: Polish Caine Murderhobos
+notes: >
+  A Nosferatu antitribu wall and bruise deck on the Path of Caine: intercept reactions to block, Immortal Grapple,
+  Soulgrinder and Dance with the Devil in combat, Abuse of Power and Pillars Fall to rush. Without a plan 2.3% of 1000
+  games were won by the deck's seat (5 seats, 12 rounds, all 17 decks, equal 18.9%, 2026-11-28): the rule bot passed in
+  every combat window but the strike (Immortal Grapple offered 20 times in six games, played never), never pressed, and
+  blocked only bleeds at itself, political and torpor actions. The bruise style (the user's advice: keep the table until
+  it is down to three, then beat predator and prey) 5.0% (3.5% from seed 5001); with its rush actions held until three
+  are left, the kept plan, 6.1% (5.0%). Without its combat cards 2.7%; leaving blocks to the rule bot 5.6% (3.9%), with
+  the held rushes too 5.0% (3.5%); pressing from the start 5.6%, never 4.4%; rushes at a cross-table Methuselah instead
+  5.5%; 2, 4, 5 minions 3.4%, 4.9%, 4.9%; reserve 4 5.2%, 12 4.7%; never Fame 4.4%. The deck stays weak in the rule bot's
+  hands: it brings out only one or two of its 6- to 8-capacity vampires, which can't block a table of bleeders.
+
+style: bruise

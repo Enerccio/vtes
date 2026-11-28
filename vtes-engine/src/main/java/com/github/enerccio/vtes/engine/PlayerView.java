@@ -125,6 +125,19 @@ public final class PlayerView {
         return a == null ? null : new ActionInfo(a.acting, a.actingSeat, a.kind, a.target, a.victim, a.blocker, a.blocked);
     }
 
+    /** The combat in progress (its two minions and round: public), or null. */
+    public CombatInfo combat() {
+        CombatState c = game.combat;
+        return c == null ? null : new CombatInfo(c.acting(), c.opposing(), c.round());
+    }
+
+    public record CombatInfo(int acting, int opposing, int round) {
+        /** The other minion of the combat, or -1 if {@code m} isn't in it. */
+        public int opponentOf(int m) {
+            return m == acting ? opposing : m == opposing ? acting : -1;
+        }
+    }
+
     /** The bleed amount of the bleed in progress as it stands now (public: every modifier is played face up), or 0. */
     public int bleedAmount() {
         ActionState a = game.action;

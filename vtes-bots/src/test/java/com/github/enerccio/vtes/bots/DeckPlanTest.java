@@ -49,6 +49,9 @@ class DeckPlanTest {
         DeckPlan t = plans.forDeck("v5-toreador");
         assertNotNull(t);
         assertEquals(-1.0, t.cards().get(101989)); // Toreador Grand Ball: never
+        assertEquals(DeckPlan.Style.DEFAULT, t.style());
+        assertEquals(DeckPlan.Style.BRUISE, plans.forDeck("Polish Caine Murderhobos.txt").style());
+        assertTrue(error("deck: Arika Turbo\nstyle: brawl\n").contains("style: 'brawl' is not default or bruise"));
     }
 
     @Test

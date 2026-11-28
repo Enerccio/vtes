@@ -1092,6 +1092,11 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
   - `reserve`: copies held for a combo. While the hand has no more than that many, the card is played only as a step
     and never discarded.
   - `targeting`: `methuselah: prey | weakest | strongest`, for cards that choose a Methuselah.
+  - `style: bruise` (the user's advice for combat decks, 2026-11-28: keep the table until it is down to three, then beat
+    predator and prey; a prey beaten too early stops playing and transfers pool back, a predator beaten too early gives
+    the game to its own predator): combat cards in every combat window (the rule bot otherwise passes there), every
+    block it may make, and no press to continue and no rush action while four or more are left. A combat is won, not
+    pressed: a cross-table minion that blocked has no reason to go to torpor.
   - `combos`: each played `by` a vampire or a role, with `when` conditions and ordered `steps`. A step is a card (or
     group) played when its conditions hold for the minion playing it; it scores above every other option (an earlier
     step first, then the superior mode unless the step's `mode` names one). `x: blood-2` chooses a cost of X (Awe at
@@ -1136,6 +1141,7 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
 | Deranged & Unchained | 2.9% | 7.6% | two minions, Lutz and Unmada act (its Derange and Dementia combo is beyond the rule bot) |
 | Saulot for EC | 14.6% | 17.3% | nothing but the deck's name, as Bedlam's |
 | unnamed | 9.3% | 23.0% | two minions; never Unleash Hell's Fury (24.3% against 8.9% on other seeds) |
+| Polish Caine Murderhobos | 2.3% | 6.1% | the bruise style (5.0% against 3.5% on other seeds): the combat cards are the gain; the deck stays weak, with one or two vampires out |
 
   The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
   Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
