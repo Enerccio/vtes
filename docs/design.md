@@ -1142,6 +1142,7 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
 | Saulot for EC | 14.6% | 17.3% | nothing but the deck's name, as Bedlam's |
 | unnamed | 9.3% | 23.0% | two minions; never Unleash Hell's Fury (24.3% against 8.9% on other seeds) |
 | Polish Caine Murderhobos | 2.3% | 6.1% | the bruise style (5.0% against 3.5% on other seeds): the combat cards are the gain; the deck stays weak, with one or two vampires out |
+| Magebabes | 10.2% | 16.0% | two minions, Mistress Fanchon acts (16.5% against 7.8% on other seeds); more politics, Helicopter and Rutor's Hand scored high lost |
 
   The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
   Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
@@ -1180,6 +1181,29 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
     are rare with these decks. They stay on as the sensible play.
   - `PlayerView.bleedAmount()` gives the bleed amount of the bleed in progress (public). `TournamentTest` turns tactics off
     by name (`rules/plan~hold~archon`).
+- **Votes and terms** (`RuleBot.Tactic`, 2026-11-28, from the user's play). The rule bot had voted for its own
+  referendums and against everyone else's, so a referendum it called passed only on its own votes, and it seldom called
+  one. `PlayerView.referendum()` now shows the referendum as the table sees it: its card and caller, the allocation of its
+  terms (as it is chosen, point by point), the Methuselahs the terms chose, and the votes cast; `visibleVotes(seat)` counts
+  a Methuselah's ready vampires' votes and the Edge (political action cards in hand are hidden and not counted).
+  - `VOTES`: another Methuselah's referendum is voted on by its terms. Burn points on itself cost it (2 each), on its prey
+    help it (1), on its predator a little (1/2); pool moved to it helps, from it costs; the pool gain of Camarilla's Iron
+    Fist helps the one chosen. It votes for when the sum is positive, against otherwise.
+  - `DEAL`: the caller of a referendum that burns pool allocates to buy a vote lock (more votes than everyone else
+    together). With a lock, all but 1 point to its prey and 1 to its predator; without, the 1 goes to the prey of the
+    cross-table Methuselah whose votes would give it one (the fewest that do), so that Methuselah gains by voting for. With
+    two left, that point lands on itself. Camarilla's Iron Fist's pool gain goes to that ally, else to itself (it had gone to the prey).
+  - `POLITICS`: such a referendum is called above a bleed when the bot has, or can buy, a vote lock and neither its prey
+    nor its predator (both may block a political action, p. 24) has a ready unlocked minion with intercept from a card.
+  - Measured (5 seats, 12 rounds, 1000 games): v5-toreador (four Kine Resources Contested) 20.6% to 25.4% with all three
+    (20.4% to 25.9% from seed 5001); without the deal 24.0%; with a table that doesn't vote by terms 21.9%, since the ally
+    offered the point has to vote for. The 25th Anniversary (Stanislava), Magebabes, Deranged & Unchained and Only Barons
+    decks stayed within a point. The rest of the table, old bots against new on every other deck, moved within the noise
+    (Arika Turbo +2.1, five decks 1.5 to 2.4 points lower, none outside the 95% interval): a stronger Toreador seat
+    takes a little from the others.
+  - Not yet, from the user's advice: Parity Shift against the predator or cross-table when the pool matters more (it
+    takes from the prey); deals outside referendums ("don't bleed me next turn", "never use that ally to block me", bluffs
+    included), kept because the table plays together again; grudges, remembering who broke a deal or hurt whom.
 - Not yet: plans for the search bot measured (its rollouts read them); conditions on
   other Methuselahs' minions or on the current action's card; master-phase steps (a combo step needs a minion).
 

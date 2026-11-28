@@ -394,7 +394,19 @@ public final class RuleBot implements Agent {
         /** No Archon caution for a minion whose burning brings the next one (Soul Gem of Etrius): it only loses the bleed. */
         GEM,
         /** A bleed that may pick its target (Kindred Spirits) avoids Methuselahs with a ready unlocked intercept minion. */
-        WALLS
+        WALLS,
+        /** Votes on another Methuselah's referendum by its terms (Kine points on its prey, none on itself), not always against. */
+        VOTES,
+        /**
+         * Allocates a referendum's burn points to buy a vote lock: with one, all but 1 to the prey and 1 to the predator;
+         * without, 1 to the prey of the cross-table Methuselah whose votes give it one.
+         */
+        DEAL,
+        /**
+         * A referendum that burns pool (Kine Resources Contested) is called above a bleed when the bot has, or can buy, a
+         * vote lock and neither its prey nor its predator (both may block it) has a ready unlocked intercept minion.
+         */
+        POLITICS
     }
 
     private java.util.EnumSet<Tactic> tactics = java.util.EnumSet.allOf(Tactic.class);
@@ -721,7 +733,7 @@ public final class RuleBot implements Agent {
             case "act" -> {
                 Ir.CardProgram c = v.program(num(p[1]));
                 return c.traits().types().contains(CardType.EQUIPMENT) ? params.equip()
-                        : c.traits().types().contains(CardType.POLITICAL_ACTION) ? params.political() : params.actionCard();
+                        : c.traits().types().contains(CardType.POLITICAL_ACTION) ? political(v, c) : params.actionCard();
             }
             case "useact" -> {
                 return controller(v, num(p[1])) == v.seat() ? -1 : 45; // burn an opponent's card
@@ -733,6 +745,17 @@ public final class RuleBot implements Agent {
                 return 0;
             }
         }
+    }
+
+    /** A political action card's score; see {@link Tactic#POLITICS}. */
+    private double political(PlayerView v, Ir.CardProgram c) {
+        String text = c.traits().text().toLowerCase();
+        if (!tactics.contains(Tactic.POLITICS) || !text.contains("allocate") || !text.contains("burn")) {
+            return params.political();
+        }
+        int me = v.seat();
+        boolean walls = walls(v, v.prey(me)) + walls(v, v.predator(me)) > 0;
+        return canLock(v) && !walls ? params.bleed() + 10 : params.political();
     }
 
     private double master(PlayerView v, Question.Option o) {
@@ -946,8 +969,12 @@ public final class RuleBot implements Agent {
         boolean inFavour = o.id().endsWith(":for");
         String about = q.prompt().substring(q.prompt().indexOf(": ") + 2);
         boolean want;
+        PlayerView.ReferendumInfo r = v.referendum();
         if (about.startsWith("blood hunt on ")) {
             want = !ownsNamed(v, about.substring("blood hunt on ".length()));
+        } else if (tactics.contains(Tactic.VOTES) && r != null && r.callerSeat() != v.seat()
+                && (r.allocation() != null || !r.chosen().isEmpty()) && r.card() >= 0) {
+            want = termsValue(v, r) > 0;
         } else {
             want = v.action() != null && v.action().actingSeat() == v.seat();
         }
@@ -961,11 +988,119 @@ public final class RuleBot implements Agent {
         };
     }
 
+    /**
+     * What a referendum's terms are worth to this seat if it passes: burn points (Kine Resources Contested) on itself
+     * cost it, on its prey help it, on its predator a little; pool moved (Parity Shift) to it helps, from it costs.
+     */
+    private static double termsValue(PlayerView v, PlayerView.ReferendumInfo r) {
+        String text = v.program(r.card()).traits().text().toLowerCase();
+        int me = v.seat();
+        int prey = v.prey(me);
+        int pred = v.predator(me);
+        double value = 0;
+        if (text.contains("burn")) {
+            for (int s = 0; s < v.players(); s++) {
+                int n = r.points(s);
+                value += s == me ? -2.0 * n : s == prey ? n : s == pred && pred != prey ? 0.5 * n : 0;
+            }
+            for (int m : r.chosen()) {
+                value += m == me && text.contains("chosen methuselah gains") ? 1 : 0; // Camarilla's Iron Fist
+            }
+        } else {
+            value += r.points(me);
+            for (int m : r.chosen()) {
+                value += m == me ? -3 : m == prey ? 1 : 0;
+            }
+        }
+        return value;
+    }
+
+    /**
+     * The burn allocation that buys a vote lock (the user's table practice): with more visible votes than everyone else
+     * together, all but 1 point to the prey and 1 to the predator; without, the 1 goes to the prey of the cross-table
+     * Methuselah (not the prey) whose votes would give it one, so they vote for. Political action cards in hand are hidden
+     * and not counted.
+     */
+    private static int[] deal(PlayerView v, PlayerView.ReferendumInfo r, int total) {
+        int me = v.seat();
+        int prey = v.prey(me);
+        int pred = v.predator(me);
+        int ally = lockAlly(v, r);
+        int second = ally >= 0 ? v.prey(ally) : pred == prey ? me : pred;
+        int[] want = new int[v.players()];
+        want[prey] += total - 1;
+        want[second == prey ? me : second] += 1;
+        return want;
+    }
+
+    /** Whether its visible votes, with the calling card's and those of the ally {@link #lockAlly} finds, beat everyone else's. */
+    private static boolean canLock(PlayerView v) {
+        int me = v.seat();
+        int mine = v.visibleVotes(me) + 1;
+        int others = 0;
+        for (int s = 0; s < v.players(); s++) {
+            if (s != me && !v.ousted(s)) {
+                others += v.visibleVotes(s);
+            }
+        }
+        int ally = lockAlly(v, true);
+        int n = ally >= 0 ? v.visibleVotes(ally) : 0;
+        return mine + n > others - n;
+    }
+
+    /**
+     * The cross-table Methuselah (not its prey) whose votes, added to its own, beat everyone else's: the fewest such
+     * votes, else the most votes if none is enough; -1 when it has a vote lock already or nobody has votes.
+     */
+    private static int lockAlly(PlayerView v, PlayerView.ReferendumInfo r) {
+        return lockAlly(v, r.card() >= 0);
+    }
+
+    private static int lockAlly(PlayerView v, boolean byCard) {
+        int me = v.seat();
+        int prey = v.prey(me);
+        int mine = v.visibleVotes(me) + (byCard ? 1 : 0);
+        int others = 0;
+        for (int s = 0; s < v.players(); s++) {
+            if (s != me && !v.ousted(s)) {
+                others += v.visibleVotes(s);
+            }
+        }
+        if (mine > others) {
+            return -1;
+        }
+        int best = -1;
+        for (int a = 0; a < v.players(); a++) {
+            if (a == me || a == prey || v.ousted(a)) {
+                continue;
+            }
+            int n = v.visibleVotes(a);
+            if (n == 0) {
+                continue;
+            }
+            boolean locks = mine + n > others - n;
+            int bn = best < 0 ? 0 : v.visibleVotes(best);
+            boolean bestLocks = best >= 0 && mine + bn > others - bn;
+            if (best < 0 || (locks && (!bestLocks || n < bn)) || (!locks && !bestLocks && n > bn)) {
+                best = a;
+            }
+        }
+        return best;
+    }
+
     /** "1 point to X": to its prey on a card that burns pool (Kine Resources Contested), else to itself (Parity Shift). */
     private double allocate(PlayerView v, Question q, Question.Option o) {
         int seat = num(o.id().split(":")[1]);
         Ir.CardProgram source = source(v, q);
         boolean hurts = source != null && source.traits().text().toLowerCase().contains("burn");
+        PlayerView.ReferendumInfo r = v.referendum();
+        if (hurts && tactics.contains(Tactic.DEAL) && r != null && r.allocation() != null && r.callerSeat() == v.seat()) {
+            int given = r.allocation().stream().mapToInt(Integer::intValue).sum();
+            int left = num(q.prompt().replaceAll(".*allocate (\\d+) point.*", "$1"));
+            int[] want = deal(v, r, given + left);
+            int short_ = want[seat] - r.points(seat);
+            return short_ > 0 ? 30 + short_ : seat == v.seat() ? -1 : 0;
+        }
         if (hurts) {
             return seat == v.seat() ? -1 : seat == v.prey(v.seat()) ? 30 : 20;
         }
@@ -982,6 +1117,13 @@ public final class RuleBot implements Agent {
         switch (p[0]) {
             case "methuselah" -> {
                 int seat = num(p[1]);
+                PlayerView.ReferendumInfo r = v.referendum();
+                if (tactics.contains(Tactic.DEAL) && r != null && r.callerSeat() == v.seat() && r.allocation() == null
+                        && source != null && source.traits().text().toLowerCase().contains("chosen methuselah gains")) {
+                    // the pool gain of the terms (Camarilla's Iron Fist) goes to the ally whose votes it needs, else to itself
+                    int ally = lockAlly(v, r);
+                    return seat == (ally >= 0 ? ally : v.seat()) ? 40 : 0;
+                }
                 if (seat == v.seat()) {
                     return -1;
                 }

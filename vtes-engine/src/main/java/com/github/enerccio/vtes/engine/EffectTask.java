@@ -315,6 +315,9 @@ final class EffectTask extends Task {
             }
         }
         allocating = a;
+        if (g.referendum != null && !g.referendum.resolved) {
+            g.referendum.allocation = a.points(); // the terms as chosen so far: public as they are announced
+        }
         return ask(new Question(seat, "effect.allocate", about(g) + "allocate " + a.left() + " point(s)", options, false));
     }
 

@@ -29,6 +29,13 @@ public final class ReferendumState {
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
     /** Vampires that abstained (Scalpel Tongue): their votes are cancelled and they cast no more. */
     Set<Integer> abstained = new HashSet<>();
+    /**
+     * The points allocated in its terms (Kine Resources Contested, Parity Shift) by seat, so far while they are being
+     * chosen, null for terms without an allocation. Terms are public: they are announced (Rulebook p. 27).
+     */
+    java.util.List<Integer> allocation;
+    /** The Methuselahs its terms chose (Parity Shift's "a Methuselah who has more pool than you do"), by seat. */
+    java.util.List<Integer> chosen = java.util.List.of();
     boolean resolved;
     boolean passed;
     int votesFor;
@@ -46,6 +53,8 @@ public final class ReferendumState {
         r.cancelled = cancelled;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);
+        r.allocation = allocation;
+        r.chosen = chosen;
         r.resolved = resolved;
         r.passed = passed;
         r.votesFor = votesFor;

@@ -239,12 +239,13 @@ class TournamentTest {
 
     /**
      * The lookahead (the decisions inside an action searched to its end, the rest the rule bot's) beats the rule bot
-     * it is built on: about 56% over 1000 games with 2 samples, 59% over 600 with 4, at 2 seats. Seeded, so it either
-     * always passes or always fails.
+     * it is built on: about 56% over 1000 games with 2 samples, 59% over 600 with 4, at 2 seats (55.9% with the vote
+     * tactics, 2026-11-28). Seeded, so it either always passes or always fails; 1000 games, since 240 put a 56% edge
+     * at 52.9% once the rule bot voted by terms.
      */
     @Test
     void lookaheadBeatsRules() {
-        Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks(DECKS), bot("look4"), bot("rules"), 2, 240, 1,
+        Tournament.Result r = Tournament.run(BotGamesTest.REGISTRY, decks(DECKS), bot("look4"), bot("rules"), 2, 1000, 1,
                 BotGamesTest.TURNS);
         System.out.println(r);
         assertTrue(r.errors().isEmpty(), r.toString());

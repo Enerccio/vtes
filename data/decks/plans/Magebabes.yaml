@@ -1,0 +1,15 @@
+# The plan for Magebabes (docs/design.md, Bots → Deck plans).
+deck: Magebabes
+notes: >
+  Mages from Antonio d'Erlette and Mistress Fanchon, multi-acting with Helicopter, Alastor and Rutor's Hand. Without a
+  plan 10.2% of 1000 games were won by the deck's seat (5 seats, 12 rounds, all 17 decks, equal 19.3%, 2026-11-28).
+  Naming the deck alone 10.8%; two minions 14.5%; Mistress Fanchon acting 14.9%; both, the kept plan, 16.0%. Each
+  alone against the name only (on the kernel before the vote tactics): political actions at 60, 80, 95 10.9%, 9.1%,
+  8.9%; Zillah's Valley at 90 11.3%; four minions 10.0%; Alastor, Rutor's Hand and Helicopter scored high 10.4%.
+
+vampires:
+  Mistress Fanchon: acts
+
+priorities:
+  influence:
+    maxMinions: 2

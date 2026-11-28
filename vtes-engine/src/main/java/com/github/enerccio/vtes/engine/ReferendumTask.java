@@ -132,6 +132,15 @@ final class ReferendumTask extends Task {
                 Map<String, Object> e = new HashMap<>(env);
                 e.putAll(g.effectEnv);
                 env = Map.copyOf(e);
+                java.util.List<Integer> chosen = new ArrayList<>();
+                for (Object x : g.effectEnv.values()) {
+                    if (x instanceof Eval.Alloc al && g.referendum.allocation == null) {
+                        g.referendum.allocation = al.points();
+                    } else if (x instanceof Eval.Meth m) {
+                        chosen.add(m.seat());
+                    }
+                }
+                g.referendum.chosen = java.util.List.copyOf(chosen);
                 state = State.BEFORE_VOTES;
                 impulse = 0;
                 return AGAIN;

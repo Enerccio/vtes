@@ -144,6 +144,59 @@ public final class PlayerView {
         return a == null || !"bleed".equals(a.kind) ? 0 : game.bleedAmount(a.acting);
     }
 
+    /** The referendum in progress as the table sees it (its card, caller, terms and the votes cast), or null. */
+    public ReferendumInfo referendum() {
+        ReferendumState r = game.referendum;
+        if (r == null) {
+            return null;
+        }
+        int pro = 0;
+        int con = 0;
+        for (var c : r.cast.entrySet()) {
+            int n = c.getKey().startsWith("minion:") ? Math.max(0, game.votes(Integer.parseInt(c.getKey().substring(7)))) : 1;
+            if (c.getValue()) {
+                pro += n;
+            } else {
+                con += n;
+            }
+        }
+        int callerSeat = r.caller < 0 ? -1 : game.controller(r.caller);
+        return new ReferendumInfo(r.card, r.caller, callerSeat, r.political, r.allocation, r.chosen, pro, con,
+                java.util.Set.copyOf(r.cast.keySet()));
+    }
+
+    /**
+     * @param card       the political action card that called it, -1 for none (a blood hunt, an ability)
+     * @param caller     the vampire that called it, -1 for a blood hunt
+     * @param allocation points by seat in its terms (so far, while they are chosen), null if none
+     * @param chosen     the Methuselahs its terms chose, by seat
+     * @param cast       the vote sources already cast ("minion:iid", "caller", "edge:seat", "card:seat")
+     */
+    public record ReferendumInfo(int card, int caller, int callerSeat, boolean political, List<Integer> allocation,
+                                 List<Integer> chosen, int votesFor, int votesAgainst, java.util.Set<String> cast) {
+        public int points(int seat) {
+            return allocation == null || seat >= allocation.size() ? 0 : allocation.get(seat);
+        }
+    }
+
+    /** The votes a ready minion brings to a referendum (titles and cards in play: public), 0 if it isn't ready. */
+    public int votes(int minion) {
+        card(minion);
+        return Math.max(0, game.votes(minion));
+    }
+
+    /**
+     * The votes a Methuselah can be seen to have: their ready vampires' and the Edge's. Political action cards in hand
+     * (1 vote each Methuselah) are hidden.
+     */
+    public int visibleVotes(int seat) {
+        int n = 0;
+        for (int m : game.players.get(seat).zone(Zone.READY)) {
+            n += Math.max(0, game.votes(m));
+        }
+        return n + (game.edge == seat ? 1 : 0);
+    }
+
     /** @param target the Methuselah a directed action is directed at, -1 if undirected */
     public record ActionInfo(int acting, int actingSeat, String kind, int target, int victim, int blocker, boolean blocked) {
     }
