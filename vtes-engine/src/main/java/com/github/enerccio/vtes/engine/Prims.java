@@ -29,7 +29,7 @@ final class Prims {
             "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "does_not_unlock", "hand_size", "cannot_block",
+    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "cannot_gain_edge", "block_cost",
@@ -41,7 +41,7 @@ final class Prims {
                 && !ACTION_MODIFIERS.contains(inv.primitive().name()) && LASTING_MODIFIERS.contains(inv.primitive().name());
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
-    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "combat_ends",
+    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "state_check", "combat_ends",
             "successful_bleed");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round");

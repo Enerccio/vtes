@@ -209,7 +209,7 @@ final class Eval {
                 case "hand_size" -> g.handSize(m.seat());
                 case "infernal_vampires" -> (int) java.util.stream.Stream.of(Zone.READY, Zone.TORPOR)
                         .flatMap(z -> g.player(m.seat()).zone(z).stream())
-                        .filter(i -> g.isVampire(i) && g.program(i).tags().contains("infernal")).count();
+                        .filter(i -> g.isVampire(i) && g.infernal(i)).count();
                 case "ready_vampires" -> {
                     Object clan = args.size() > 0 && args.get(0) != null ? expr(g, args.get(0), env) : null;
                     Object sect = args.size() > 1 && args.get(1) != null ? expr(g, args.get(1), env) : null;
@@ -399,7 +399,7 @@ final class Eval {
             }
             // a vampire that may commit diablerie (Amaranth): not under "cannot commit diablerie", not an ally (G00011)
             case "can_diablerise" -> g.isVampire(iid) && !Statics.has(g, "cannot_diablerise", iid);
-            case "infernal" -> g.isMinion(iid) && g.program(iid).tags().contains("infernal");
+            case "infernal" -> g.infernal(iid);
             case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
             case "in_ash_heap" -> c.zone == Zone.ASH_HEAP;

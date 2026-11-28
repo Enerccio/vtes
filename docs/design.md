@@ -520,8 +520,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     as any others. Only `Discipline.Kind.DISCIPLINE` counts where a text or the kernel says Discipline: "a card requiring
     a Discipline" (`Game.requiresDiscipline`: Blood Weakens doesn't hold back a [mal] card's replacement), the
     Disciplines used in an action (`ActionState.useDisciplines`: Dabbler), and an ally card's own traits (Infernal
-    Servitor's [dai] marks its modes, not a Discipline it has). "Burn this card if this vampire is not infernal" is not
-    scripted: no card of the decks takes away infernal.
+    Servitor's [dai] marks its modes, not a Discipline it has). "Burn this card if this vampire is not infernal" is a
+    **state check** (`on state_check`: checked at the next step boundary after any event or lasting effect, firing while
+    its condition holds). Infernal is read through `Game.infernal`, which a `not_infernal` modifier turns off (the vampire
+    then unlocks as normal, p. 41). No printed card does that yet, so the test uses a card made for it (Test Absolution,
+    in `Scenario.TEST_CARDS` only).
   - **A successful block that fails before its resolution** (Psychomachia [dai]: "the block fails, and the action
     continues"): `block_fails` in the window before block resolution undoes the block (no lock: LSJ 20030902-1, no
     combat), the action card comes back from the ash heap to be set aside as for Form of Mist, and the action goes back
@@ -2135,8 +2138,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
 
 ### Maleficia [mal] and Striga [str]: "not a Discipline"
-**Built for Maleficia** (Milestone 10, see Engine kernel); Striga, Call the Great Beast and the "burn if not infernal" check
-are not.
+**Built for Maleficia** (Milestone 10, see Engine kernel), its "burn if not infernal" too (a state check, tested with a
+card made for the test); Striga and Call the Great Beast are not.
 **Maleficia** (101149) and **Striga** (101884) are master trifles: "Put this card on an infernal vampire. This vampire may play cards that require
 Maleficia [mal] (not a Discipline). With two of these cards, he or she may play cards that require superior Maleficia [MAL]. Burn this card if this vampire
 is not infernal." There are 5 cards for each; some are two-symbol cards: Fractura [str]/[cel], Greater Curse [mal]/[dai].

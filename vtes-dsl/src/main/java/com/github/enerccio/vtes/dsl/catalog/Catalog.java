@@ -465,6 +465,9 @@ public final class Catalog {
         modifier("cannot_play_reactions", "The minion cannot play reaction cards, nor use the reaction abilities of cards in "
                 + "play (Psalm of the Damned [mal]: \"cannot play reaction cards (including [REACTION] abilities of power "
                 + "cards) this action\").", req("minion", MINION));
+        modifier("not_infernal", "The minion is not infernal (Rulebook p. 41: it unlocks as normal, and cards that need an "
+                + "infernal vampire don't see it). No printed card does this yet; Maleficia's \"burn this card if this vampire "
+                + "is not infernal\" is tested with a card made for the test.", req("minion", MINION));
         modifier("cannot_employ", "The minion cannot employ retainers (Depravity; Beast: \"cannot have ... retainers\").",
                 req("minion", MINION));
         modifier("cannot_act", "The minion cannot take actions (Ponticulus).", req("minion", MINION));
@@ -796,6 +799,10 @@ public final class Catalog {
                 ordered("action", ACTION, "blocker", MINION));
         timing("action_resolved", Timing.Kind.EVENT, "The action has resolved (\"after action resolution, if the action was "
                 + "successful\").", act);
+        timing("state_check", Timing.Kind.EVENT, "A check of the table's state, made at the next step boundary after "
+                + "anything happened (an event raised, a lasting effect made): for \"burn this card if ...\" "
+                + "(Maleficia: `on state_check if not bearer.infernal { burn(self) }`). It fires again while its condition "
+                + "holds, so its body must end the condition.", Map.of());
         timing("successful_hunt", Timing.Kind.EVENT, "A vampire has successfully hunted.", act);
         timing("diablerie", Timing.Kind.EVENT, "A vampire has committed diablerie.", ordered("diablerist", VAMPIRE, "victim", VAMPIRE));
         timing("leaves_torpor", Timing.Kind.EVENT, "A vampire moves from torpor to the ready region (any way).",

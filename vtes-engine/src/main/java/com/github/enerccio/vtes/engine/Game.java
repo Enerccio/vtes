@@ -78,6 +78,8 @@ public final class Game {
     int actionsThisPhase;
     /** Set by {@code instead()} in a "would" trigger: the event it caught does not happen (Visit from the Capuchin). */
     boolean insteadDone;
+    /** Something happened since the last state check ({@code on state_check}: Maleficia's "burn this card if ..."). */
+    boolean stateDirty;
     /** Master phase actions gained during the current master phase (The Parthenon). */
     int extraMasterActions;
     /** The turn player's discard phase action is used (DiscardPhase, and The Uncoiling's cost). */
@@ -161,6 +163,7 @@ public final class Game {
     ArrayList<Integer> entered = new ArrayList<>();
 
     void raise(String timing, int whose, int subject, Map<String, Object> bound) {
+        stateDirty = true;
         if (timing.equals("enters_play") && subject >= 0 && (hasEntersAbility(subject) || contestable(subject))) {
             entered.add(subject);
         }
@@ -450,6 +453,7 @@ public final class Game {
         g.eventsPlayed = eventsPlayed;
         g.actionsThisPhase = actionsThisPhase;
         g.insteadDone = insteadDone;
+        g.stateDirty = stateDirty;
         g.extraMasterActions = extraMasterActions;
         g.discardActionUsed = discardActionUsed;
         g.extraDiscardActions = extraDiscardActions;
@@ -588,6 +592,11 @@ public final class Game {
         if (delayed.stream().anyMatch(d -> d.timing().equals("end_of_action"))
                 && players.stream().anyMatch(p -> !p.ousted && p.zone(Zone.HAND).isEmpty())) {
             release("end_of_action", -1);
+        }
+        if (stateDirty) {
+            // "burn this card if ..." (Maleficia): checked once anything has happened, at a step boundary
+            stateDirty = false;
+            queued.addAll(Triggers.matching(this, "state_check", -1, -1, Map.of()));
         }
         if (!queued.isEmpty() || !released.isEmpty()) {
             List<Firing> due = List.copyOf(queued);
@@ -917,6 +926,13 @@ public final class Game {
             }
         }
         return false;
+    }
+
+    /**
+     * An infernal minion (Rulebook p. 41): its card's tag, unless an effect says it is not ({@code not_infernal}).
+     */
+    boolean infernal(int iid) {
+        return isMinion(iid) && program(iid).tags().contains("infernal") && !Statics.has(this, "not_infernal", iid);
     }
 
     /** Unique: crypt cards (unless "Non-unique"), library cards tagged unique (Rulebook p. 17). */

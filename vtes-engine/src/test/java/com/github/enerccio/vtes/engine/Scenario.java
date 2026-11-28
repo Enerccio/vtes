@@ -43,7 +43,17 @@ final class Scenario {
      * Haven: no scripted action targets another Methuselah's minion), and a grapple strike card (Bollix [pre]). A vampire with superior Obtenebration (Entombment: no scripted vampire
      * has it), and a Fortitude combat card costing 3 blood (Una's reduction with The Ankara Citadel's halving).
      */
-    static final Map<String, String> TEST_CARDS = Map.of("library/999004-test-hex.vtes",
+    static final Map<String, String> TEST_CARDS = Map.of("library/999010-test-absolution.vtes",
+            "card 999010 \"Test Absolution\" {\n"
+            + "  traits {\n"
+            + "    type: [MASTER]\n"
+            + "    text: \"\"\"Put this card on a vampire. This vampire is not infernal.\"\"\"\n"
+            + "  }\n"
+            + "  target v: vampire\n"
+            + "  effect { put_on(self, v) }\n"
+            + "  static { not_infernal(bearer) }\n"
+            + "}\n",
+            "library/999004-test-hex.vtes",
             "card 999004 \"Test Hex\" {\n"
             + "  traits {\n"
             + "    type: [ACTION]\n"

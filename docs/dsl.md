@@ -221,6 +221,9 @@ Added for the Milestone 10 deck ("unnamed", Baali with Maleficia):
   in a static gives the level (Maleficia: one trifle basic, `static if bearer.copies_on(self) >= 2` superior), cards
   requiring it are played as usual, but only `Kind.DISCIPLINE` counts where a text or the kernel says Discipline:
   "a card requiring a Discipline" (Blood Weakens), the Disciplines used in an action (Dabbler), an ally card's traits.
+- `on state_check if not bearer.infernal { burn(self) }` (Maleficia's "Burn this card if this vampire is not infernal"): a
+  state check, made at the next step boundary after any event or lasting effect; it fires again while its condition holds,
+  so its body must end the condition. `not_infernal(m)` makes a minion not infernal (no printed card yet; a test card).
 - A card trigger `on action_resolved` (Infernal Servitor: "after it performs a successful action"), raised as each action
   is resolved; `on minion_burned if you.infernal_vampires == 0` (removed when you control no infernal vampire).
 - Modifiers: `cannot_play_reactions(t)` (Psalm of the Damned [mal]: neither reaction cards nor reaction abilities, for the

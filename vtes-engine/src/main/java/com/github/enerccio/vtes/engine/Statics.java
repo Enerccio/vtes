@@ -49,7 +49,7 @@ final class Statics {
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
-            "cannot_play_action_cards", "cannot_play_reactions", "play_as_vampire", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
+            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution",
             "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
@@ -355,7 +355,7 @@ final class Statics {
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
-                         "cannot_play_action_cards", "cannot_play_reactions", "cannot_recruit", "cannot_employ",
+                         "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act",
                          "cannot_vote",
                          "cannot_use_equipment" -> out.add(new Effect(inv.primitive().name(),

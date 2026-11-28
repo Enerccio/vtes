@@ -223,7 +223,7 @@ final class UnlockPhase extends Task {
 
     /** An infernal minion (Rulebook p. 41): the tag on its card. */
     static boolean infernal(Game g, int iid) {
-        return g.isMinion(iid) && g.program(iid).tags().contains("infernal");
+        return g.infernal(iid);
     }
 
     private boolean others;

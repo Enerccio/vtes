@@ -159,6 +159,7 @@ PRIM	cannot_have_equipment	MODIFIER	void	false	minion:minion:r	The minion cannot
 PRIM	cannot_play_action_cards	MODIFIER	void	false	minion:minion:r	The minion cannot play action cards (Beast, The Leatherface of Detroit); basic actions and actions from cards in play stay open.
 PRIM	cannot_recruit	MODIFIER	void	false	minion:minion:r	The minion cannot recruit allies (Depravity).
 PRIM	cannot_play_reactions	MODIFIER	void	false	minion:minion:r	The minion cannot play reaction cards, nor use the reaction abilities of cards in play (Psalm of the Damned [mal]: "cannot play reaction cards (including [REACTION] abilities of power cards) this action").
+PRIM	not_infernal	MODIFIER	void	false	minion:minion:r	The minion is not infernal (Rulebook p. 41: it unlocks as normal, and cards that need an infernal vampire don't see it). No printed card does this yet; Maleficia's "burn this card if this vampire is not infernal" is tested with a card made for the test.
 PRIM	cannot_employ	MODIFIER	void	false	minion:minion:r	The minion cannot employ retainers (Depravity; Beast: "cannot have ... retainers").
 PRIM	cannot_act	MODIFIER	void	false	minion:minion:r	The minion cannot take actions (Ponticulus).
 PRIM	cannot_diablerise	MODIFIER	void	false	minion:minion:r	The vampire cannot commit diablerie: no diablerise action, no diablerie as the blocker of a leave torpor action (Alastor).
@@ -344,6 +345,7 @@ TIM	enters_play	WINDOW_AND_EVENT	card:card:o		As the card enters play (default: 
 TIM	leaves_play	EVENT	card:card:o		The card (default: this card) leaves play: burned, removed, contested or its controller ousted.
 TIM	block_attempted	WINDOW		action:action,blocker:minion	A minion has declared a block attempt (state B, Rulebook p. 26).
 TIM	action_resolved	EVENT		action:action	The action has resolved ("after action resolution, if the action was successful").
+TIM	state_check	EVENT			A check of the table's state, made at the next step boundary after anything happened (an event raised, a lasting effect made): for "burn this card if ..." (Maleficia: `on state_check if not bearer.infernal { burn(self) }`). It fires again while its condition holds, so its body must end the condition.
 TIM	successful_hunt	EVENT		action:action	A vampire has successfully hunted.
 TIM	diablerie	EVENT		diablerist:vampire,victim:vampire	A vampire has committed diablerie.
 TIM	leaves_torpor	EVENT		vampire:vampire	A vampire moves from torpor to the ready region (any way).

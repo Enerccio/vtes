@@ -83,6 +83,27 @@ class MaleficiaTest {
         assertTrue(s.g.requiresDiscipline(psalm));
     }
 
+    /**
+     * "Burn this card if this vampire is not infernal": no printed card takes infernal away yet, so a card made for the
+     * test does (Test Absolution: "this vampire is not infernal"). The vampire then unlocks as normal (Rulebook p. 41).
+     */
+    @Test
+    void maleficiaBurnsWhenNotInfernal() {
+        Scenario s = baali();
+        int m = s.on("Anna", "Maleficia", unnamed);
+        s.hand("Anna", "Test Absolution");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Test Absolution", "Anna: unnamed, The");
+        assertEquals(Zone.ASH_HEAP, s.c(m).zone(), log(s));
+        assertFalse(s.g.has(unnamed, new com.github.enerccio.vtes.cards.DisciplineLevel(com.github.enerccio.vtes.cards.Discipline.MALEFICIA, false)), "no [mal] left: " + log(s));
+
+        s = baali();
+        s.on("Anna", "Test Absolution", unnamed);
+        s.c(unnamed).locked = true;
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertFalse(s.c(unnamed).locked(), "not infernal: unlocks as normal, no pool: " + log(s));
+        assertEquals(30, s.pool("Anna"), log(s));
+    }
+
     // ---- The Horde -------------------------------------------------------------------------------------------------
 
     /** "During a bleed action, The Horde can lock to give another acting infernal minion +1 bleed", from torpor too. */

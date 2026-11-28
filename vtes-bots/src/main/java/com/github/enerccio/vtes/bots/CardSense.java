@@ -36,7 +36,9 @@ final class CardSense {
             for (Ir.ModeProgram m : p.modes()) {
                 play(m.play(), out);
                 m.statics().forEach(s -> effect(s.body(), out));
-                m.triggers().forEach(t -> effect(t.body(), out));
+                // a state check that burns the card itself ("burn this card if this vampire is not infernal":
+                // Maleficia) is the card's own upkeep, not aimed at a target
+                m.triggers().forEach(t -> effect(t.body(), out, t.on().timing().name().equals("state_check")));
                 for (Ir.Ability a : m.abilities()) {
                     play(a.play(), out);
                     a.statics().forEach(s -> effect(s.body(), out));
@@ -80,22 +82,31 @@ final class CardSense {
     }
 
     private static void effect(Ir.Effect e, Set<String> out) {
+        effect(e, out, false);
+    }
+
+    private static void effect(Ir.Effect e, Set<String> out, boolean skipSelf) {
         switch (e) {
             case null -> {
             }
-            case Ir.Seq s -> s.steps().forEach(x -> effect(x, out));
-            case Ir.Together t -> t.parts().forEach(x -> effect(x, out));
+            case Ir.Seq s -> s.steps().forEach(x -> effect(x, out, skipSelf));
+            case Ir.Together t -> t.parts().forEach(x -> effect(x, out, skipSelf));
             case Ir.If i -> {
-                effect(i.then(), out);
-                effect(i.otherwise(), out);
+                effect(i.then(), out, skipSelf);
+                effect(i.otherwise(), out, skipSelf);
             }
-            case Ir.Either x -> x.options().forEach(o -> effect(o, out));
-            case Ir.May m -> effect(m.body(), out);
-            case Ir.Choose c -> effect(c.body(), out);
-            case Ir.ForEach f -> effect(f.body(), out);
-            case Ir.Lasting l -> effect(l.body(), out);
-            case Ir.On o -> effect(o.body(), out);
-            case Ir.Invoke inv -> out.add(inv.primitive().name());
+            case Ir.Either x -> x.options().forEach(o -> effect(o, out, skipSelf));
+            case Ir.May m -> effect(m.body(), out, skipSelf);
+            case Ir.Choose c -> effect(c.body(), out, skipSelf);
+            case Ir.ForEach f -> effect(f.body(), out, skipSelf);
+            case Ir.Lasting l -> effect(l.body(), out, skipSelf);
+            case Ir.On o -> effect(o.body(), out, skipSelf);
+            case Ir.Invoke inv -> {
+                boolean self = !inv.args().isEmpty() && inv.args().getFirst() instanceof Ir.Var v && v.name().equals("self");
+                if (!(skipSelf && self && inv.primitive().name().equals("burn"))) {
+                    out.add(inv.primitive().name());
+                }
+            }
             default -> {
             }
         }

@@ -10,6 +10,7 @@ Put this card on an infernal vampire. This vampire may play cards that require M
   // "[mal] (not a Discipline)": a level for cards requiring Maleficia, never counted as a Discipline (Discipline.Kind)
   static { discipline(bearer, [mal]) }
   static if bearer.copies_on(self) >= 2 { discipline(bearer, [MAL]) }
-  // "Burn this card if this vampire is not infernal": not scripted, since no scripted card makes a vampire stop being
-  // infernal (a vampire is infernal by its own card, tag infernal)
+  // "Burn this card if this vampire is not infernal": no printed card takes infernal away yet (not_infernal); tested
+  // with a card made for the test (MaleficiaTest)
+  on state_check if not bearer.infernal { burn(self) }
 }
