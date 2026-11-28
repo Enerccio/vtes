@@ -1097,6 +1097,9 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
 | Clown Car | 26.9% | 37.3% | six minions: the swarm is the deck (2 minions 16.6%) |
 | Unnamed with snakes | 15.9% | 22.0% | never Unleash Hell's Fury (an infernal vampire's action for one block) |
 | Taste of the bitter rose | 15.8% | 19.9% | Govern the Unaligned at 90, above a bleed |
+| Bedlam Asylum | 52.5% | 59.8% | nothing but the deck's name: copies of a vampire in play get transfers last |
+| Deranged & Unchained | 2.9% | 7.6% | two minions, Lutz and Unmada act (its Derange and Dementia combo is beyond the rule bot) |
+| Saulot for EC | 14.6% | 17.3% | nothing but the deck's name, as Bedlam's |
 
   The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
   Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
@@ -1106,6 +1109,11 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
   four minions helped only before the Grand Ball fix). The baselines are on the kernel of this date: the contests and
   the other fixes of "Found by the Milestone 5 rulings" moved them (Stanislava 15% to 24%), so earlier figures don't
   compare.
+- **A plan that only names its deck already plays better** (2026-11-28): with a plan, a copy of a vampire already in
+  play gets its transfers last (`RuleBot`, "transfer"), and decks with duplicates gain from that alone (Bedlam Asylum
+  52.5% to 59.8%, Saulot for EC 14.6% to 17.3%, Deranged & Unchained 2.9% to 4.1%; 1000 games each). It belongs in the
+  rule bot itself, but every earlier baseline would move. The rule bot now also scores an action in another Methuselah's
+  minion phase (Madness Network) as one in its own, where it had taken any one at random (a full vampire hunting).
 - Not yet: plans for the search bot measured (its rollouts read them); conditions on
   other Methuselahs' minions or on the current action's card; master-phase steps (a combo step needs a minion).
 

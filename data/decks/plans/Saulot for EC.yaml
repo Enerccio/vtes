@@ -1,0 +1,11 @@
+# The plan for Saulot for EC (docs/design.md, Bots → Deck plans).
+deck: Saulot for EC
+notes: >
+  Saulot, The Wanderer (five copies) with small Auspex vampires: intercept, Eyes of Argus and Eagle's Sight to block, Spirit
+  Marionette to bleed with a rival's minion, Heidelberg Castle to move Saulot's blood. Without a plan 14.6% of 1000 games
+  were won by the deck's seat (5 seats, 12 rounds, all 16 decks, equal 19.7%, 2026-11-28); with a plan that only names the
+  deck, 17.3%: the copies of Saulot get their transfers last (a second one in play would contest), which is the gain. The variants were measured on an engine build from before a fix to the "as played" window the same day; the kept plan and the baselines were measured again on the fixed one. Every other part
+  lost or changed nothing (1000 games each, against 15.3%): maxMinions 2 9.2%, 4 17.3%, 5 17.5%, but on other seeds 16.3%
+  and 16.5% against 16.2%, and on the fixed engine 17.1% against 17.3% (and 17.2% against 15.3% from seed 5001: not
+  clearly a gain); Saulot acting 15.5%; Spirit Marionette at 90 15.5%, never 12.9%; reserve 5 14.2%; the
+  small Sabbat vampires as blockers 13.3%; never Freak Drive 15.5%, never Repulsion 15.1%.

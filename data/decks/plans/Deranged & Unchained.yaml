@@ -1,0 +1,23 @@
+# The plan for Deranged & Unchained (docs/design.md, Bots → Deck plans).
+deck: Deranged & Unchained
+notes: >
+  Lutz von Hohenzollern and Unmada (capacity 11 and 10), with Cybele, Derange, Malkavian Dementia and Heidelberg Castle,
+  votes from an Inner Circle and a justicar, Madness Network for actions on others' turns. The deck's combo (Derange a
+  rival's vampire, then take it with Malkavian Dementia and move its blood with Heidelberg) is beyond the rule bot, and
+  the deck spends some 21 pool bringing out two big vampires, so it plays far below the others. Without a plan 2.9% of 1000
+  games were won by the deck's seat (5 seats, 12 rounds, all 16 decks, equal 19.0%, 2026-11-28), 4.1% with a plan that
+  only names the deck (copies get their transfers last), 7.6% with this one. The variants were measured on an engine build from before a fix to the "as played" window the same day; the kept plan and the baselines were measured again on the fixed one. There, two minions with Lutz
+  and Unmada acting gave 3.9% -> 7.3% (seeds from 1) and 4.5% -> 7.5% (seeds from 5001), 1000 games each.
+  Alone, two minions 5.0-5.2%, Lutz and Unmada acting 5.6-6.9%. Nothing else helped (1000 games each): maxMinions 1
+  3.1%, reserve 4 1.7%, political actions at 80 2.9%, Derange at 90 4.3%, never Derange 3.8%, never Malkavian Dementia
+  3.7%, at 90 4.2%, never Golconda 4.0%, never Zillah's Valley 3.8%, never Metro Underground 3.7%, Villein at 90 4.2%,
+  Entrancement at 90 3.9%; on top of the kept parts: Cybele as a blocker 7.2%, political actions at 50 7.2% and at 90
+  6.0%, huntLow 3 7.2%, reserve 12 7.0%, bleed at 90 6.8%, Derange at 30 7.3%, one Villein held 6.5%.
+
+vampires:
+  Lutz von Hohenzollern: [acts]
+  Unmada: [acts]
+
+priorities:
+  influence:
+    maxMinions: 2

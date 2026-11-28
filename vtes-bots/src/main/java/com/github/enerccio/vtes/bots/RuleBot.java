@@ -221,7 +221,10 @@ public final class RuleBot implements Agent {
             case "minion.take_action" -> o.pass() ? 0 : minionAction(v, o); // the Enkil Cog: take the action
             // a cancel of another Methuselah's card as it is played (Bollix, Direct Intervention), a card as a block is
             // attempted, a cost reduction (The Shard), an "as enters play" ability, phase abilities of the others
-            case "card.as_played", "block.attempt", "play.cost", "enters_play", "minion.others", "phase.others" ->
+            // an action in another Methuselah's minion phase (Madness Network) is scored as one in its own: a full
+            // vampire doesn't hunt there, locking itself for nothing
+            case "minion.others" -> o.pass() ? 0 : o.id().startsWith("use:") ? 15 : minionAction(v, o);
+            case "card.as_played", "block.attempt", "play.cost", "enters_play", "phase.others" ->
                     o.pass() ? 0 : 15;
             case "play.reduce" -> o.id().equals("pool") ? 1 : 0; // blood is a minion's life; pool is the bot's
             case "replace.extra" -> o.pass() ? 0 : 10; // Learjet: more cards to choose from
