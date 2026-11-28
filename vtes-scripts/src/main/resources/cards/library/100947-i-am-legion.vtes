@@ -1,0 +1,32 @@
+card 100947 "I am Legion" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [dai] [obf]
+    text: """[dai] +1 stealth.
+[dai][obf] Cancel a reaction card requiring Auspex [aus] as it is played (cost must be paid).
+[DAI][OBF] As [dai][obf] above, and/or gain 1 pool after action resolution if this action is successful."""
+  }
+  mode [dai] {
+    effect { stealth(+1) }
+  }
+  mode [dai][obf] {
+    tags cancel_as_played
+    when as_played if played.card_type == Reaction and played.requires_discipline([aus])
+    effect { cancel(played, cost_paid: true) }
+  }
+  // "As [dai][obf] above, and/or gain 1 pool after action resolution if this action is successful": with or without the
+  // cancel (LSJ 20100902-2)
+  mode [DAI][OBF] "cancel" {
+    tags cancel_as_played
+    when as_played if played.card_type == Reaction and played.requires_discipline([aus])
+    effect {
+      cancel(played, cost_paid: true)
+      on action_resolved if action.successful { gain_pool(you, 1) }
+    }
+  }
+  mode [DAI][OBF] "pool" {
+    ruling "LSJ 20100902-2": "can be played to gain the pool without cancelling an [aus] card"
+    effect { on action_resolved if action.successful { gain_pool(you, 1) } }
+  }
+}

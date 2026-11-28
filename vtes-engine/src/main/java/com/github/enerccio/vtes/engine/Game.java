@@ -997,7 +997,9 @@ public final class Game {
         }
         // printed levels (none for a card that became a vampire), then +1 level for each Master: Discipline card on it
         int levels = 0;
-        List<List<DisciplineLevel>> groups = card(iid).minted != null ? List.of() : program(iid).traits().disciplines();
+        // an ally's card lists what recruiting it requires, not Disciplines of its own (Infernal Servitor's [dai])
+        List<List<DisciplineLevel>> groups = card(iid).minted != null || !program(iid).traits().crypt() ? List.of()
+                : program(iid).traits().disciplines();
         if (!groups.isEmpty()) {
             for (DisciplineLevel d : groups.getFirst()) {
                 if (d.discipline() == level.discipline()) {
@@ -1043,7 +1045,8 @@ public final class Game {
     List<Integer> mayReact(int seat) {
         List<Integer> out = new ArrayList<>();
         for (int iid : players.get(seat).zone(Zone.READY)) {
-            if (isMinion(iid) && (!card(iid).locked || action != null && action.woken.contains(iid))) {
+            if (isMinion(iid) && (!card(iid).locked || action != null && action.woken.contains(iid))
+                    && !Statics.has(this, "cannot_play_reactions", iid)) {
                 out.add(iid);
             }
         }
@@ -1509,13 +1512,20 @@ public final class Game {
         replace(seat, card, actingIf(minion), until, env);
     }
 
-    /** The card, in the mode it is played, requires a Discipline. */
+    /**
+     * The card, in the mode it is played, requires a Discipline: a real one, so not Maleficia or Striga ("[mal] is not a
+     * Discipline", Discipline.Kind), nor a virtue.
+     */
     boolean requiresDiscipline(int card) {
         Ir.CardProgram p = program(card);
-        if (!p.modes().isEmpty() && !p.modes().get(Math.min(card(card).mode, p.modes().size() - 1)).selector().disciplines().isEmpty()) {
-            return true;
+        if (!p.modes().isEmpty()) {
+            var sel = p.modes().get(Math.min(card(card).mode, p.modes().size() - 1)).selector().disciplines();
+            if (!sel.isEmpty()) {
+                return sel.stream().anyMatch(d -> d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE);
+            }
         }
-        return !p.traits().disciplines().isEmpty();
+        return p.traits().disciplines().stream().flatMap(List::stream)
+                .anyMatch(d -> d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE);
     }
 
     /** The acting minion, if it is the one playing: Learjet counts the cards a minion plays as an acting minion. */

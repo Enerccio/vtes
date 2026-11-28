@@ -1,0 +1,22 @@
+card 200605 "Horde, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 3
+    disciplines: [dai] [obf] [pre]
+    sect: Independent
+    group: 6
+    text: """Independent: During a bleed action, The Horde can lock to give another acting infernal minion +1 bleed. Infernal. Non-unique."""
+  }
+  tags infernal
+  // "During a bleed action, The Horde can lock to give another acting infernal minion +1 bleed": the acting Methuselah's
+  // other minion, before resolution (G00117), from torpor too (G00027)
+  ability {
+    when during_action if action.kind == bleed and action.acting.infernal and action.acting.controller == you
+    requires self != action.acting
+    ruling "LSJ 20011022": "the ability can be used when in torpor"
+    ruling "ANK 20231124": "only during a bleed action before action resolution"
+    cost { lock(self) }
+    effect { bleed(action.acting, +1) }
+  }
+}

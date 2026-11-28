@@ -513,6 +513,34 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     `successful_hunt`.
   - Not yet: title benefits checked against the clan or sect (Derange on a titled vampire, RTR 20201130), wakes in the
     as-played window (Touch of Clarity against an "unlock and attempt to block", LSJ 20021011).
+- **For the Milestone 10 deck** ("unnamed": The unnamed and The Horde with Maleficia; `MaleficiaTest`, 
+  `RunnableCardsTest.milestoneTenDeckRunsCompletely`):
+  - **Maleficia [mal] is not a Discipline** (its text; Later: Maleficia and Striga). Its level is the number of Maleficia
+    trifles on the vampire (one basic, two superior), given by the trifle's statics, and cards requiring it are played
+    as any others. Only `Discipline.Kind.DISCIPLINE` counts where a text or the kernel says Discipline: "a card requiring
+    a Discipline" (`Game.requiresDiscipline`: Blood Weakens doesn't hold back a [mal] card's replacement), the
+    Disciplines used in an action (`ActionState.useDisciplines`: Dabbler), and an ally card's own traits (Infernal
+    Servitor's [dai] marks its modes, not a Discipline it has). "Burn this card if this vampire is not infernal" is not
+    scripted: no card of the decks takes away infernal.
+  - **A successful block that fails before its resolution** (Psychomachia [dai]: "the block fails, and the action
+    continues"): `block_fails` in the window before block resolution undoes the block (no lock: LSJ 20030902-1, no
+    combat), the action card comes back from the ash heap to be set aside as for Form of Mist, and the action goes back
+    to state A with that blocker unable to block it again. [pre] unlocks the vampire and ends the action, which reached
+    resolution, so it is the same action if tried again (RTR 20020501).
+  - **Abilities of another minion during an action** (The Horde: "can lock to give another acting infernal minion +1
+    bleed", from torpor too, G00027): an ability whose `requires` has `self != action.acting` is offered to the acting
+    Methuselah's other minion in the acting windows, as Cloak the Gathering's other vampire.
+  - **Allies playing cards as a vampire** (Infernal Servitor [DAI], G00011): `play_as_vampire` meets a basic Discipline
+    requirement (`CardPlays.meetsDisciplines`); an ally tagged `acts_when_recruited` may act the turn it is recruited,
+    not in another Methuselah's turn (ANK 20200930). It is removed from the game after its successful action
+    (`action_resolved`, now raised for cards in play) or when its controller has no infernal vampire left.
+  - **Other pieces**: `cannot_play_reactions` (Psalm of the Damned: no reaction cards and no reaction abilities for the
+    chosen minion this action), `untargetable` with a capacity (Veneficti: no directed action by an ally or a vampire
+    of capacity 6 or less), `action.reactions_played` (a reaction cancelled as it was played counts: Perfectionist,
+    LSJ 20070330), a strike from a card on the vampire with its own counters (Contagion [DAI]: the corruption counter
+    and the steal are the strike's resolution, so a dodge stops them, ANK 20200909), a two-type card's role by who plays
+    it (Sense the Sin: action modifier for the acting Methuselah, reaction for the others), Evil Eye [mal]'s cancelled
+    strike card leaving the opposing minion with no strike for the round.
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -1100,6 +1128,7 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
 | Bedlam Asylum | 52.5% | 59.8% | nothing but the deck's name: copies of a vampire in play get transfers last |
 | Deranged & Unchained | 2.9% | 7.6% | two minions, Lutz and Unmada act (its Derange and Dementia combo is beyond the rule bot) |
 | Saulot for EC | 14.6% | 17.3% | nothing but the deck's name, as Bedlam's |
+| unnamed | 9.3% | 23.0% | two minions; never Unleash Hell's Fury (24.3% against 8.9% on other seeds) |
 
   The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
   Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
@@ -2092,12 +2121,22 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   chain, Leverage's Edge, temporary control until the next unlock phase or the end of the next action, Derange's clan and
   sect, scarce. Their rulings are annotated (`RulingCoverageTest`: 487 rulings, 330 tested, 1 by convention, 143 not
   testable with the cards scripted, 13 to do). Rule bots play the three decks to an oust (`BotGamesTest.theNewDecksPlay`).
+- **Milestone 10: "unnamed"** (2026-11-28, brought as the example of "not a Discipline"): 14 new cards, scripted and all
+  run by the kernel (`RunnableCardsTest`), with the pieces under Engine kernel ("For the Milestone 10 deck"). Maleficia as
+  a level that is not a Discipline, a block made to fail after it succeeded, abilities of another minion during the action
+  (The Horde), allies playing as a vampire. Its rulings are annotated (`RulingCoverageTest`: 510 rulings, 340 tested, 1 by
+  convention, 155 not testable with the cards scripted, 14 to do). Rule bots play the deck to an oust
+  (`BotGamesTest.theNewDecksPlay`). It shares The unnamed (unique) with "Unnamed with snakes", so the tournament harness
+  never seats the two together (`Tournament.apart`: a seat whose deck shares a unique vampire with one already seated gets
+  the next deck that shares none), as the two would contest it all game.
 - **Still uncovered after these:** temporary control during an action or combat, Undead Persistence and the stages of the end of combat.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
 
 ### Maleficia [mal] and Striga [str]: "not a Discipline"
+**Built for Maleficia** (Milestone 10, see Engine kernel); Striga, Call the Great Beast and the "burn if not infernal" check
+are not.
 **Maleficia** (101149) and **Striga** (101884) are master trifles: "Put this card on an infernal vampire. This vampire may play cards that require
 Maleficia [mal] (not a Discipline). With two of these cards, he or she may play cards that require superior Maleficia [MAL]. Burn this card if this vampire
 is not infernal." There are 5 cards for each; some are two-symbol cards: Fractura [str]/[cel], Greater Curse [mal]/[dai].

@@ -1,0 +1,21 @@
+card 101388 "Perfectionist" {
+  traits {
+    type: [MASTER]
+    text: """Archetype.
+Put this card on a vampire you control. Once each turn, this vampire can gain 1 blood after performing a successful action during which no reaction cards were played. A vampire can have only one archetype."""
+  }
+  tags archetype
+  holding_limit 1 tag archetype
+  target v: vampire where v.controller == you
+  effect { put_on(self, v) }
+  // "Once each turn": each Methuselah's turn (G00014); a reaction cancelled as it is played was still played
+  ability "after action" {
+    when after_resolution if action.acting == bearer and action.successful and not action.reactions_played
+    by bearer.controller
+    limit 1 per turn
+    ruling "LSJ 20070330": "no blood if a reaction card was played, even one cancelled as it was played"
+    ruling "ANK 20190113": "after resolution cards can be played after the blood is gained"
+    ruling "LSJ 20070411": "the blood is gained when the action is unblocked even if it had no effect"
+    effect { gain_blood(bearer, 1) }
+  }
+}

@@ -179,6 +179,58 @@ public final class Tournament {
                 errors, scoring, decided);
     }
 
+    /**
+     * Two decks with the same unique vampire (The unnamed in "unnamed" and "Unnamed with snakes") would contest it
+     * whenever both drew it (Rulebook p. 17), a game neither deck is built for: a seat whose deck shares a unique crypt
+     * card with a deck seated before it (the candidate's fixed deck first) gets the next deck in the list that shares
+     * none and isn't seated already, if there is one.
+     */
+    static void apart(CardRegistry registry, List<Deck> table, List<Deck> decks, int fixedSeat, boolean fixed) {
+        List<Integer> order = new ArrayList<>();
+        if (fixed) {
+            order.add(fixedSeat);
+        }
+        for (int s = 0; s < table.size(); s++) {
+            if (!fixed || s != fixedSeat) {
+                order.add(s);
+            }
+        }
+        List<Deck> seated = new ArrayList<>();
+        for (int s : order) {
+            Deck d = table.get(s);
+            Deck first = d;
+            if (seated.stream().anyMatch(o -> shareUnique(registry, o, first))) {
+                int at = decks.indexOf(first);
+                for (int k = 1; k < decks.size(); k++) {
+                    Deck other = decks.get((at + k) % decks.size());
+                    if (seated.stream().noneMatch(o -> o == other || shareUnique(registry, o, other))) {
+                        d = other;
+                        table.set(s, d);
+                        break;
+                    }
+                }
+            }
+            seated.add(d);
+        }
+    }
+
+    /** Whether the two decks' crypts have a unique vampire in common (by name: a card's other printings contest it). */
+    static boolean shareUnique(CardRegistry registry, Deck a, Deck b) {
+        if (a == b) {
+            return false; // the same deck at two seats: a table of copies, as the precons are played
+        }
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (int id : a.crypt()) {
+            registry.find(id).filter(p -> !p.traits().text().contains("Non-unique")).ifPresent(p -> names.add(p.name()));
+        }
+        for (int id : b.crypt()) {
+            if (registry.find(id).filter(p -> !p.traits().text().contains("Non-unique") && names.contains(p.name())).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static Game1 one(CardRegistry registry, List<Deck> decks, Entry candidate, Entry baseline, int players,
                              int i, long seed, int turnLimit, Scoring scoring, Deck candidateDeck) {
         int seat = i % players;
@@ -194,6 +246,7 @@ public final class Tournament {
         if (candidateDeck != null) {
             table.set(seat, candidateDeck);
         }
+        apart(registry, table, decks, seat, candidateDeck != null);
         long gameSeed = seed * 1_000_003L + i;
         Game g = Game.start(registry, table, gameSeed);
         g.turnLimit(turnLimit);

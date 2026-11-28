@@ -174,6 +174,7 @@ public final class ScriptChecks {
      */
     private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out) {
         Map<String, Integer> expected = new TreeMap<>();
+        Set<String> eitherOrBoth = new java.util.HashSet<>();
         for (String line : text.lines().toList()) {
             Matcher alt = ALTERNATIVES.matcher(line.trim());
             if (alt.find()) {
@@ -191,7 +192,11 @@ public final class ScriptChecks {
                 while (one.find()) {
                     parts.add(one.group(1).trim());
                 }
-                expected.merge(String.join("", parts.stream().map(p -> "[" + p + "]").toList()), 1, Integer::sum);
+                String key = String.join("", parts.stream().map(p -> "[" + p + "]").toList());
+                expected.merge(key, 1, Integer::sum);
+                if (line.contains("and/or")) {
+                    eitherOrBoth.add(key); // "X and/or Y": two plays of the line, Y alone or with X (I am Legion)
+                }
             }
         }
         Map<String, Integer> actual = new TreeMap<>();
@@ -205,6 +210,11 @@ public final class ScriptChecks {
                 continue;
             }
             actual.merge(String.join("", mode.selectors().stream().map(p -> "[" + p + "]").toList()), 1, Integer::sum);
+        }
+        for (String key : eitherOrBoth) {
+            if (actual.getOrDefault(key, 0) == 2 && expected.get(key) == 1) {
+                actual.put(key, 1);
+            }
         }
         if (!expected.equals(actual)) {
             out.add(Diagnostic.error(decl.pos(), "modes " + actual.keySet() + " do not match the card text's markers "

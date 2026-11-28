@@ -1,0 +1,27 @@
+card 101505 "Psalm of the Damned" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [mal], [pre]
+    text: """[pre] {Only usable during a bleed action. Burn 1 pool to get +1 bleed (limited).}
+[mal] Choose a minion. The chosen minion cannot play reaction cards (including [REACTION] abilities of power cards) this action. [mal] is not a Discipline.
+[MAL] As [mal] above, and the chosen minion cannot block this action."""
+  }
+  tags limited
+  mode [pre] {
+    when during_action if action.kind == bleed
+    cost { burn_pool(you, 1) }
+    effect { bleed(+1) }
+  }
+  mode [mal] {
+    target t: minion
+    ruling "ANK 20231028": "an opponent can play a reaction to wake as the card is played, before its effects apply"
+    effect { cannot_play_reactions(t) }
+  }
+  mode [MAL] {
+    target t: minion
+    effect {
+      cannot_play_reactions(t)
+      cannot_block(t)
+    }
+  }
+}

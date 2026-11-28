@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -269,5 +270,18 @@ class TournamentTest {
         System.out.println(r);
         assertEquals(0, r.stuck(), r.toString());
         assertTrue(r.errors().isEmpty(), r.toString());
+    }
+
+    /** The two decks with The unnamed (unique) are never seated together, the candidate's fixed deck first. */
+    @Test
+    void uniqueVampiresApart() {
+        List<Deck> decks = decks(List.of("unnamed.txt", "Unnamed with snakes.txt", "v5-toreador.txt", "v5-tremere.txt"));
+        assertTrue(Tournament.shareUnique(BotGamesTest.REGISTRY, decks.get(0), decks.get(1)));
+        assertFalse(Tournament.shareUnique(BotGamesTest.REGISTRY, decks.get(0), decks.get(2)));
+        List<Deck> table = new ArrayList<>(List.of(decks.get(2), decks.get(0), decks.get(1)));
+        Tournament.apart(BotGamesTest.REGISTRY, table, decks, 2, true);
+        assertEquals(decks.get(1), table.get(2), "the fixed deck stays");
+        assertEquals(decks.get(3), table.get(1), "the clashing deck gets the next one that shares nothing");
+        assertEquals(decks.get(2), table.get(0));
     }
 }

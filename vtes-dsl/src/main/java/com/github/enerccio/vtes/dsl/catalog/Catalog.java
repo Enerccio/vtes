@@ -51,7 +51,7 @@ public final class Catalog {
     public static final Set<String> TAGS = Set.of("unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
-            "still_controlled", "infernal", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand");
+            "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand");
 
     public record Const(String name, Type type, Object value) {
     }
@@ -378,8 +378,9 @@ public final class Catalog {
                 req("minion", MINION));
         modifier("sterile", "The vampire is sterile: it cannot take actions to put vampires into play (LSJ 20060815).",
                 req("minion", MINION));
-        modifier("untargetable", "The minion cannot be the target of other Methuselahs' actions (Secure Haven).",
-                req("minion", MINION));
+        modifier("untargetable", "The minion cannot be the target of other Methuselahs' actions (Secure Haven). capacity: only "
+                + "of actions by allies and by vampires with that capacity or less (Veneficti: \"a directed action performed by an "
+                + "ally or a vampire with capacity 6 or less\").", req("minion", MINION), opt("capacity", INT));
         modifier("targeting_cost", "Cards of the type that target the minion cost more pool (Secure Haven: master cards, "
                 + "+1; the bleeding vampire counts, LSJ 20010817).", req("minion", MINION), req("card_type", CARD_TYPE),
                 req("pool", INT));
@@ -461,6 +462,9 @@ public final class Catalog {
         modifier("cannot_play_action_cards", "The minion cannot play action cards (Beast, The Leatherface of Detroit); basic "
                 + "actions and actions from cards in play stay open.", req("minion", MINION));
         modifier("cannot_recruit", "The minion cannot recruit allies (Depravity).", req("minion", MINION));
+        modifier("cannot_play_reactions", "The minion cannot play reaction cards, nor use the reaction abilities of cards in "
+                + "play (Psalm of the Damned [mal]: \"cannot play reaction cards (including [REACTION] abilities of power "
+                + "cards) this action\").", req("minion", MINION));
         modifier("cannot_employ", "The minion cannot employ retainers (Depravity; Beast: \"cannot have ... retainers\").",
                 req("minion", MINION));
         modifier("cannot_act", "The minion cannot take actions (Ponticulus).", req("minion", MINION));
@@ -596,6 +600,8 @@ public final class Catalog {
         prop(CARD, "locked", BOOL, "");
         prop(CARD, "card_type", CARD_TYPE, "");
         pred(CARD, "has_tag", BOOL, "", req("tag", TAG));
+        prop(CARD, "strike_card", BOOL, "The card, in the mode played, is a strike card: it has a strike (Evil Eye: \"a "
+                + "strike card played by the opposing minion\").");
         pred(CARD, "requires_discipline", BOOL, "The card requires the Discipline, at any level (Dr. John Dee: \"a card "
                 + "requiring Thaumaturgy\").", req("discipline", DISCIPLINE));
         prop(CARD, "counters", INT, "The card's own counters (not blood on a minion).");
@@ -654,6 +660,8 @@ public final class Catalog {
         prop(METHUSELAH, "predator", METHUSELAH, "");
         prop(METHUSELAH, "torpor_vampires", INT, "Vampires in torpor the Methuselah controls (Dragonbound, Augury of Doom).");
         pred(METHUSELAH, "vampire_count", INT, "Vampires the Methuselah controls (of the clan, if given).", opt("clan", CLAN));
+        prop(METHUSELAH, "infernal_vampires", INT, "Infernal vampires the Methuselah controls, ready or in torpor (Infernal "
+                + "Servitor: \"if you control no infernal vampires\").");
         pred(METHUSELAH, "ready_vampires", INT, "Ready vampires the Methuselah controls, of the clan, sect and title if given, "
                 + "unique ones only if unique is true (\"Requires a ready Anarch\").", opt("clan", CLAN), opt("sect", SECT),
                 opt("title", TITLE), opt("unique", BOOL));
@@ -684,6 +692,8 @@ public final class Catalog {
         prop(ACTION, "requires_discipline", BOOL, "The action's card requires a Discipline: a real one (Discipline.Kind), "
                 + "not Maleficia or Striga, which say \"(not a Discipline)\", nor a virtue or Flight.");
         prop(ACTION, "successful", BOOL, "The action succeeded (read after resolution), a fizzled one included.");
+        prop(ACTION, "reactions_played", BOOL, "A reaction card was played in the action, a cancelled one too (Perfectionist: "
+                + "\"a successful action during which no reaction cards were played\", LSJ 20070330).");
         prop(ACTION, "fizzled", BOOL, "The action resolved unblocked but had no effect: a requirement or a target no longer "
                 + "met, or its cost not payable in full (G00077, G00078, G00139; ENGINE-CONV-025). It still counts as "
                 + "successful.");

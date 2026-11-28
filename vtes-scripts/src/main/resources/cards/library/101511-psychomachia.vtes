@@ -1,0 +1,40 @@
+card 101511 "Psychomachia" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [dai], [pre]
+    text: """Only usable if an ally or younger vampire blocks, before block resolution.
+[pre] Unlock this vampire, and the action ends (unsuccessfully).
+[dai] The block fails, and the action continues. The blocking minion cannot attempt to block this action again.
+[DAI] As [dai] above, and the blocking minion takes 1 unpreventable environmental damage."""
+  }
+  when blocked_before_resolution if action.acting == this and (blocker.is_ally or blocker.younger_than(this))
+  ruling "LSJ 20030902-1": "the blocker is not locked"
+  mode [pre] {
+    // "the action ends (unsuccessfully)": it reached resolution, so it can't be repeated (RTR 20020501, LSJ 20070709)
+    ruling "RTR 20020501": "the action reached resolution: the same action can't be taken again"
+    effect {
+      together {
+        unlock(this)
+        end_action()
+      }
+    }
+  }
+  mode [dai] {
+    effect {
+      together {
+        block_fails()
+        cannot_block(blocker)
+      }
+    }
+  }
+  mode [DAI] {
+    effect {
+      together {
+        block_fails()
+        cannot_block(blocker)
+      }
+      damage(blocker, 1, unpreventable: true, environmental: true)
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 101149 "Maleficia" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+Put this card on an infernal vampire. This vampire may play cards that require Maleficia [mal] (not a Discipline). With two of these cards, he or she may play cards that require superior Maleficia [MAL]. Burn this card if this vampire is not infernal."""
+  }
+  tags trifle
+  target v: vampire where v.infernal
+  effect { put_on(self, v) }
+  // "[mal] (not a Discipline)": a level for cards requiring Maleficia, never counted as a Discipline (Discipline.Kind)
+  static { discipline(bearer, [mal]) }
+  static if bearer.copies_on(self) >= 2 { discipline(bearer, [MAL]) }
+  // "Burn this card if this vampire is not infernal": not scripted, since no scripted card makes a vampire stop being
+  // infernal (a vampire is infernal by its own card, tag infernal)
+}

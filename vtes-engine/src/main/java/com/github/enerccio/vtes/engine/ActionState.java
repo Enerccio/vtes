@@ -162,7 +162,9 @@ public final class ActionState {
             sel = program.traits().disciplines().getFirst();
         }
         for (var d : sel) {
-            disciplines.add(minion + ":" + d.discipline().name());
+            if (d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE) { // not [mal]
+                disciplines.add(minion + ":" + d.discipline().name());
+            }
         }
     }
 

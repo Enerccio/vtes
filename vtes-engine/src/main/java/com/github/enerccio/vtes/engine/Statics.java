@@ -49,7 +49,7 @@ final class Statics {
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
-            "cannot_play_action_cards", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
+            "cannot_play_action_cards", "cannot_play_reactions", "play_as_vampire", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution",
             "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
@@ -273,6 +273,8 @@ final class Statics {
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     case "discipline" -> out.add(new Effect("discipline", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(1), env)));
+                    case "play_as_vampire" -> out.add(new Effect("play_as_vampire", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                            .with(Eval.expr(g, a.get(1), env)));
                     case "redirect_victory_points" -> out.add(new Effect("redirect_victory_points", -1, Prims.intArg(g, a.get(2), env),
                             null, Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
                     // limited rides in "by"
@@ -290,7 +292,8 @@ final class Statics {
                             Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
                     case "extra_replacement_draw", "sterile", "must_hunt", "cannot_hunt", "untargetable", "damage_reduction",
                          "delayed_discipline_replacement" -> out.add(new Effect(inv.primitive().name(),
-                            Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null && inv.primitive().name().equals("damage_reduction")
+                            Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null
+                            && List.of("damage_reduction", "untargetable").contains(inv.primitive().name())
                             ? Prims.intArg(g, a.get(1), env) : 0, null, -1, -1));
                     case "discipline_card_cost" -> out.add(new Effect("discipline_card_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
@@ -352,7 +355,8 @@ final class Statics {
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
-                         "cannot_play_action_cards", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act",
+                         "cannot_play_action_cards", "cannot_play_reactions", "cannot_recruit", "cannot_employ",
+                         "cannot_have_equipment", "cannot_act",
                          "cannot_vote",
                          "cannot_use_equipment" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
@@ -496,7 +500,26 @@ final class Statics {
      * Methuselahs' actions"; choosing is targeting, LSJ 20031010).
      */
     static boolean untargetable(Game g, int minion, int seat) {
-        return g.controller(minion) != seat && has(g, "untargetable", minion);
+        return untargetable(g, minion, seat, -1);
+    }
+
+    /**
+     * The same for an action by {@code actor}: "cannot be the target of a directed action performed by an ally or a vampire
+     * with capacity 6 or less" (Veneficti: {@code untargetable(self, 6)}) holds only against such an actor.
+     */
+    static boolean untargetable(Game g, int minion, int seat, int actor) {
+        if (g.controller(minion) == seat) {
+            return false;
+        }
+        for (Effect e : of(g, "untargetable")) {
+            if (e.minion() != minion) {
+                continue;
+            }
+            if (e.amount() <= 0 || actor >= 0 && (!g.isVampire(actor) || g.capacity(actor) <= e.amount())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -47,8 +47,9 @@ final class MinionPhase extends Task {
                 torpor.add(m);
                 continue;
             }
-            if (c.zone != Zone.READY || !g.isMinion(m) || c.recruitedTurn == g.turnNumber) {
-                continue; // an ally cannot act the turn it is recruited (p. 22)
+            if (c.zone != Zone.READY || !g.isMinion(m)
+                    || c.recruitedTurn == g.turnNumber && !g.program(m).tags().contains("acts_when_recruited")) {
+                continue; // an ally cannot act the turn it is recruited (p. 22), unless it says so (Infernal Servitor)
             }
             if (c.locked) {
                 locked.add(m); // only for action cards "only usable by a locked vampire" (Force of Will)

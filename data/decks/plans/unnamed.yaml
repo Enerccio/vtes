@@ -1,0 +1,17 @@
+# The plan for unnamed (docs/design.md, Bots → Deck plans).
+deck: unnamed
+notes: >
+  The unnamed (six copies) and The Horde with Maleficia, bleeding with Flurry of Action and Sense the Sin, Psalm of the
+  Damned and Evil Eye against blocks. Without a plan 9.3% of 1000 games were won by the deck's seat (5 seats, 12 rounds,
+  all 17 decks, equal 19.4%, 2026-11-28; 8.9% from seed 5001). Naming the deck alone (copies of The unnamed get their
+  transfers last) 11.5%; never Unleash Hell's Fury (as in Unnamed with snakes) 13.6%; with two minions as well 23.0%
+  (24.3% from seed 5001), the kept plan. Two minions without the Fury rule 20.1%. On top of the Fury rule, each alone:
+  one minion 15.0%, four 12.0%, never Golconda: Inner Peace 12.7%, Flurry of Action at 90 12.7%, The unnamed acting and
+  The Horde blocking 11.8%.
+
+priorities:
+  influence:
+    maxMinions: 2
+
+cards:
+  "Unleash Hell's Fury": -1

@@ -216,6 +216,25 @@ Added for the Milestone 9 decks ("Bedlam Asylum", "Deranged & Unchained", "Saulo
   action modifier for the acting Methuselah's (Touch of Clarity), a reaction for the others'. A stealth or intercept
   below 0 adds none, so it is usable at any time before resolution (Aranthebes, Perfect Paragon, LSJ 20020612).
 
+Added for the Milestone 10 deck ("unnamed", Baali with Maleficia):
+- Maleficia [mal] and Striga [str] are "not a Discipline" (`Discipline.Kind.NOT_A_DISCIPLINE`): `discipline(bearer, [mal])`
+  in a static gives the level (Maleficia: one trifle basic, `static if bearer.copies_on(self) >= 2` superior), cards
+  requiring it are played as usual, but only `Kind.DISCIPLINE` counts where a text or the kernel says Discipline:
+  "a card requiring a Discipline" (Blood Weakens), the Disciplines used in an action (Dabbler), an ally card's traits.
+- A card trigger `on action_resolved` (Infernal Servitor: "after it performs a successful action"), raised as each action
+  is resolved; `on minion_burned if you.infernal_vampires == 0` (removed when you control no infernal vampire).
+- Modifiers: `cannot_play_reactions(t)` (Psalm of the Damned [mal]: neither reaction cards nor reaction abilities, for the
+  action), `untargetable(self, 6)` (Veneficti: not the target of a directed action by an ally or a vampire with capacity 6
+  or less), `play_as_vampire(self, [dai])` now meets requirements (Infernal Servitor [DAI]: basic level only).
+- Effects: `block_fails()` also undoes a successful block before its resolution (Psychomachia [dai]): no lock, no combat,
+  the burned action card set aside again, the action back to state A.
+- Properties: `played.strike_card` (the card played has a strike: Evil Eye [mal]), `action.reactions_played` (a reaction
+  card was played in the action, cancelled ones too: Perfectionist, LSJ 20070330), `you.infernal_vampires`;
+  `m.counters_of("corruption")` with no owner counts every Methuselah's.
+- Tags: `demon`, `mage`, `ghoul`, `acts_when_recruited` (an ally that may act the turn it is recruited).
+- A mode marker with "and/or" ("[DAI][OBF] As above, and/or gain 1 pool": I am Legion) may be scripted as two modes of the
+  same marker, each named.
+
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
 it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:

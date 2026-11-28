@@ -2568,3 +2568,118 @@
   hash: "f3d87b02"
   status: tested
   scenarios: [CombatTest.anestheticTouchHandStrikeThenCombatEnds]
+- ruling_of: 101388  # Perfectionist: No blood can be gained if a reaction card is played and canceled as it is played: it has still been played. [LSJ 20070330]
+  ref: LSJ 20070330
+  hash: "71bbb663"
+  status: tested
+  scenarios: [MaleficiaTest.perfectionistNotAfterACancelledReaction]
+- ruling_of: 101388  # Perfectionist: Cards and effects that can be played "after resolution" can be played after the gain blood effect. [ANK 20190113]
+  ref: ANK 20190113
+  hash: "4ecf0e45"
+  status: tested
+  scenarios: [MaleficiaTest.perfectionistThenFreakDrive]
+- ruling_of: 101388  # Perfectionist: The blood can be gained if the action is unblocked even if it has no effect (due to lack of a suitable target, for example). [LSJ 20070411]
+  ref: LSJ 20070411
+  hash: "530fe532"
+  status: not-testable
+  why: "Perfectionist reads only that the action was successful, so an unblocked action with no effect counts; no scripted card of the decks with Perfectionist makes an action resolve with nothing to do"
+- ruling_of: 101956  # Tend the Flock: The blood comes from the blood bank. [ANK 20190311]
+  ref: ANK 20190311
+  hash: "be49239d"
+  status: tested
+  scenarios: [MaleficiaTest.tendTheFlock]
+- ruling_of: 100418  # Contagion: [DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can be dodged. [ANK 20200909] [LSJ 20040130]
+  ref: ANK 20200909
+  hash: "89eb5398"
+  status: tested
+  scenarios: [MaleficiaTest.contagionIsDodged, MaleficiaTest.contagionStealsTheMinion]
+- ruling_of: G00011  # Infernal Servitor: If they use their last life to play an action modifier, the action fails. If they use their last life to play a strike, combat ends before strike resolution. [ANK 20180928-1]
+  ref: ANK 20180928-1
+  hash: "3f18ba76"
+  status: not-testable
+  why: "the Infernal Servitor plays as a vampire only cards requiring basic Daimoinon or Obfuscate; none of the scripted ones costs blood with the Servitor at 1 life in a way the decks bring about"
+- ruling_of: G00011  # Infernal Servitor: If they takes aggravated damage from a card they plays as a vampire (eg. {100273|Burst of Sunlight}), they lose one life but do not go to torpor. [LSJ 20060409]
+  ref: LSJ 20060409
+  hash: "d58d437a"
+  status: not-testable
+  why: "none of the [dai] or [obf] cards the Infernal Servitor can play deals it damage or sends it to torpor"
+- ruling_of: G00011  # Infernal Servitor: If they use their last life to pay for an action, the action still resolves fully. If that leads to an oust, the oust is resolved before resolving effects triggered by the fact that they burn. [LSJ 20080512]
+  ref: LSJ 20080512
+  hash: "485da3e9"
+  status: not-testable
+  why: "none of the scripted [dai] or [obf] action cards has a blood cost the Infernal Servitor would pay with its last life"
+- ruling_of: G00011  # Infernal Servitor: If a card they play as a vampire sends them to torpor (eg. {101581|Reform Body}), they burn. REVERSAL of previous rulings. [LSJ 20060409]
+  ref: LSJ 20060409
+  hash: "6a005ae4"
+  status: not-testable
+  why: "none of the [dai] or [obf] cards the Infernal Servitor can play deals it damage or sends it to torpor"
+- ruling_of: G00011  # Infernal Servitor: They cannot use a card to commit diablerie (eg. {100043|Amaranth}) [RTR 19970630] [LSJ 20080717]
+  ref: RTR 19970630
+  hash: "312bc060"
+  status: not-testable
+  why: "the Infernal Servitor plays only Daimoinon and Obfuscate cards as a vampire; no scripted one commits diablerie"
+- ruling_of: G00083  # Infernal Servitor: Does not stack with similar effects (or another copy of itself) to provide superior version of the discipline(s) (e.g. {101083|Leech} and {101526|Putrescent Servitude} together does not provide superior [POT]) [ANK 20180111]
+  ref: ANK 20180111
+  hash: "250d75a7"
+  status: not-testable
+  why: "no other effect in the scripted decks lets the Infernal Servitor play Daimoinon or Obfuscate cards"
+- ruling_of: G00085  # Infernal Servitor: While a minion has an effect that allows them to play cards that require Discipline(s), they do not actually have those Discipline(s). [LSJ 19980303]
+  ref: LSJ 19980303
+  hash: "e8334aa1"
+  status: tested
+  scenarios: [MaleficiaTest.infernalServitorPlaysAsAVampire]
+- ruling_of: G00085  # Infernal Servitor: Multiple similar effects (e.g. two {100978|Infernal Familiar}, or {200616|Ian Forestal} with an {100978|Infernal Familiar}) cannot be used to meet the requirements of a multi-Discipline card that the minion is missing one or more Disciplines to play. [LSJ 20020218]
+  ref: LSJ 20020218
+  hash: "94e00f99"
+  status: not-testable
+  why: "no other effect in the scripted decks gives the Infernal Servitor a Discipline"
+- ruling_of: G00085  # Infernal Servitor: While using their ability to meet a discipline requirement, they also meet that requirement for any other cards associated with the original effect (e.g. meeting the [ani] requirement for {101342|Pack Alpha} or {101255|Muricia's Call} also meets the [ani] requirement for the {101550|Raven Spy} employed by that effect). [LSJ 20080205-2] [LSJ 20060417]
+  ref: LSJ 20080205-2
+  hash: "f6aeb807"
+  status: not-testable
+  why: "no scripted [dai] or [obf] card brings in another card that needs the Discipline"
+- ruling_of: G00111  # Infernal Servitor: The ally counts as "independent" when playing cards as a vampire [LSJ 20020503] [LSJ 20060126]
+  ref: LSJ 20020503
+  hash: "fba79aec"
+  status: not-testable
+  why: "no scripted [dai] or [obf] card reads the sect of the minion playing it"
+- ruling_of: G00118  # Infernal Servitor: The "can act the turn it is recruited" text does not let him act during an opponent's turn if it was recruited then (eg. using {100645|Enkil Cog}). [ANK 20200930] [ANK 20200813-3]
+  ref: ANK 20200930
+  hash: "b6f461ac"
+  status: not-testable
+  why: "nothing scripted gives an ally an action in another Methuselah's minion phase (the Enkil Cog's action is its bearer's); acting the turn it is recruited is tested by MaleficiaTest.infernalServitorActsAndGoes"
+- ruling_of: 102103  # Veneficti: The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]
+  ref: LSJ 20091203
+  hash: "a62a70a7"
+  status: tested
+  scenarios: [MaleficiaTest.veneficitiBurnOption]
+- ruling_of: G00044  # D'habi Revenant: Ghouls are monsters, not mortal. [ANK 20200203-2] [LSJ 20060515]
+  ref: ANK 20200203-2
+  hash: "bfbb98d6"
+  status: not-testable
+  why: "no scripted card tells mortals from monsters"
+- ruling_of: 100947  # I am Legion: [DAI][OBF] Can be used to gain a pool after a successful action, without cancelling an [aus] card. [LSJ 20100902-2]
+  ref: LSJ 20100902-2
+  hash: "66785d39"
+  status: tested
+  scenarios: [MaleficiaTest.iAmLegionForThePool]
+- ruling_of: 101505  # Psalm of the Damned: [mal], [MAL] An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]
+  ref: ANK 20231028
+  hash: "e178c19c"
+  status: todo
+  why: "wakes in the as-played window are not built (Touch of Clarity, LSJ 20021011)"
+- ruling_of: 101511  # Psychomachia: The blocker is not locked. [LSJ 20030902-1]
+  ref: LSJ 20030902-1
+  hash: "caa06314"
+  status: tested
+  scenarios: [MaleficiaTest.psychomachiaBlockFails]
+- ruling_of: 101511  # Psychomachia: [pre]: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20020501] [LSJ 20070709]
+  ref: RTR 20020501
+  hash: "4a6da26d"
+  status: tested
+  scenarios: [MaleficiaTest.psychomachiaEndsTheAction]
+- ruling_of: 100668  # Evil Eye: The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]
+  ref: LSJ 20091203
+  hash: "f5fd44c0"
+  status: tested
+  scenarios: [MaleficiaTest.evilEyeBurnOption]

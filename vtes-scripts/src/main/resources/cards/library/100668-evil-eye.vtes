@@ -1,0 +1,30 @@
+card 100668 "Evil Eye" {
+  traits {
+    type: [COMBAT] [REACTION]
+    blood_cost: 1
+    burn_option: true
+    disciplines: [mal]
+    text: """Do not replace until your unlock phase.
+[mal] [COMBAT] Cancel a strike card played by the opposing minion as it is played (no cost is paid). The opposing minion cannot choose another strike and gets no strike instead. [mal] is not a Discipline.
+[MAL] [REACTION] Cancel an action card as it is played and lock the acting minion."""
+  }
+  replace until unlock_phase(you)
+  ruling "LSJ 20091203": "the burn option can be used if all your vampires with [mal] are in torpor"
+  mode [mal] [COMBAT] {
+    tags cancel_as_played
+    when as_played if played.played_by == opponent and played.card_type == Combat and played.strike_card
+    // "The opposing minion cannot choose another strike and gets no strike instead"
+    effect {
+      cancel(played, cost_paid: false)
+      lasting round { cannot_strike(opponent) }
+    }
+  }
+  mode [MAL] [REACTION] {
+    tags cancel_as_played
+    when as_played if played.card_type == Action
+    effect {
+      cancel(played)
+      lock(played.played_by)
+    }
+  }
+}

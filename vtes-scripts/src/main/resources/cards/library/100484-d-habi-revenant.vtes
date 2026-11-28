@@ -1,0 +1,12 @@
+card 100484 "D'habi Revenant" {
+  traits {
+    type: [RETAINER]
+    burn_option: true
+    clan: Baali
+    life: 2
+    text: """Ghoul with 2 life.
+This Baali gets +1 bleed."""
+  }
+  tags ghoul
+  static { bleed(bearer, +1) }
+}

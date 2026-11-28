@@ -207,6 +207,9 @@ final class Eval {
                 case "has_edge" -> g.edge == m.seat();
                 case "victory_points" -> g.player(m.seat()).vp.whole();
                 case "hand_size" -> g.handSize(m.seat());
+                case "infernal_vampires" -> (int) java.util.stream.Stream.of(Zone.READY, Zone.TORPOR)
+                        .flatMap(z -> g.player(m.seat()).zone(z).stream())
+                        .filter(i -> g.isVampire(i) && g.program(i).tags().contains("infernal")).count();
                 case "ready_vampires" -> {
                     Object clan = args.size() > 0 && args.get(0) != null ? expr(g, args.get(0), env) : null;
                     Object sect = args.size() > 1 && args.get(1) != null ? expr(g, args.get(1), env) : null;
@@ -385,8 +388,15 @@ final class Eval {
             case "title" -> Objects.requireNonNullElse(g.title(iid), "");
             case "counters" -> c.counters;
             // "your corruption counters": the kind and its owner (The Platinum Protocol)
-            case "counters_of" -> c.kinds.getOrDefault(String.valueOf(expr(g, args.getFirst(), env))
-                    + (args.size() > 1 && args.get(1) != null ? "@" + ((Meth) expr(g, args.get(1), env)).seat() : ""), 0);
+            case "counters_of" -> {
+                String kind = String.valueOf(expr(g, args.getFirst(), env));
+                if (args.size() > 1 && args.get(1) != null) {
+                    yield c.kinds.getOrDefault(kind + "@" + ((Meth) expr(g, args.get(1), env)).seat(), 0);
+                }
+                // no owner named: every Methuselah's (Sense the Sin: "any corruption counters")
+                yield c.kinds.entrySet().stream().filter(e -> e.getKey().equals(kind) || e.getKey().startsWith(kind + "@"))
+                        .mapToInt(Map.Entry::getValue).sum();
+            }
             // a vampire that may commit diablerie (Amaranth): not under "cannot commit diablerie", not an ally (G00011)
             case "can_diablerise" -> g.isVampire(iid) && !Statics.has(g, "cannot_diablerise", iid);
             case "infernal" -> g.isMinion(iid) && g.program(iid).tags().contains("infernal");
@@ -473,6 +483,10 @@ final class Eval {
             case "sterile" -> Statics.has(g, "sterile", iid);
             case "strike_damage" -> strikeDamage(g, iid, false);
             case "strike_aggravated" -> strikeDamage(g, iid, true) > 0;
+            case "strike_card" -> {
+                List<Ir.ModeProgram> modes = g.program(iid).modes();
+                yield !modes.isEmpty() && !modes.get(Math.min(c.mode, modes.size() - 1)).strikes().isEmpty();
+            }
             case "meets_requirements" -> {
                 // this minion could play the card: its disciplines and clan (Antonio d'Erlette's mages)
                 int card = ((CardRef) expr(g, args.getFirst(), env)).iid();
@@ -562,6 +576,7 @@ final class Eval {
             case "successful" -> a.resolved && !a.blocked && !a.ended;
             case "ended" -> a.ended;
             case "fizzled" -> a.fizzled;
+            case "reactions_played" -> a.stack().stream().anyMatch(x -> x.role().equals("reaction"));
             case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
             case "first_in_phase" -> g.actionsThisPhase <= 1;
             case "pool_lost" -> a.poolLost;

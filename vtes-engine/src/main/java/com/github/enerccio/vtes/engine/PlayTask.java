@@ -75,8 +75,11 @@ final class PlayTask extends Task {
                     g.action.useDisciplines(play.minion(), program, play.mode());
                 }
                 if (g.action != null) {
-                    g.action.play(new ActionState.Played(play.card(), seat, play.minion(), CardRegistry.is(program, CardType.REACTION)
-                            ? "reaction" : CardRegistry.is(program, CardType.ACTION_MODIFIER) ? "modifier"
+                    // a card of both kinds (Sense the Sin) is a reaction when the acting Methuselah's opponents play it
+                    boolean modifier = CardRegistry.is(program, CardType.ACTION_MODIFIER);
+                    boolean reaction = CardRegistry.is(program, CardType.REACTION) && (!modifier || seat != g.action.actingSeat);
+                    g.action.play(new ActionState.Played(play.card(), seat, play.minion(), reaction
+                            ? "reaction" : modifier ? "modifier"
                             : CardRegistry.is(program, CardType.COMBAT) ? "combat" : "card"));
                 }
                 if (CardRegistry.is(program, CardType.EVENT)) {

@@ -29,7 +29,7 @@ final class Prims {
             "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "does_not_unlock", "hand_size", "cannot_block",
+    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "cannot_gain_edge", "block_cost",
@@ -64,7 +64,7 @@ final class Prims {
             "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "first_in_phase", "called_by_card", "card",
-            "sterile", "meets_requirements", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by",
+            "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by",
             "minion_count", "vampires_with", "cast_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
@@ -969,7 +969,8 @@ final class Prims {
             case "block_fails" -> {
                 // the current block attempt fails: the action goes on as if it had not been attempted (back to state A)
                 ActionState action = g.action;
-                if (action != null && action.blocker >= 0 && !action.blocked) {
+                // or, before block resolution, the successful block itself (Psychomachia [dai]): the action continues
+                if (action != null && action.blocker >= 0 && !action.resolved) {
                     action.blockFailed = true;
                 }
             }

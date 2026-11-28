@@ -136,7 +136,8 @@ final class Choices {
     static List<Object> targetCandidates(Game g, Ir.Target t, Map<String, Object> env, int seat) {
         List<Object> out = new ArrayList<>(candidates(g, t.name(), t.type(), t.zone(), t.where(), env));
         if (seat >= 0) {
-            out.removeIf(o -> o instanceof Eval.CardRef c && g.isMinion(c.iid()) && Statics.untargetable(g, c.iid(), seat));
+            int actor = env.get("this") instanceof Eval.CardRef a ? a.iid() : -1;
+            out.removeIf(o -> o instanceof Eval.CardRef c && g.isMinion(c.iid()) && Statics.untargetable(g, c.iid(), seat, actor));
         }
         return out;
     }

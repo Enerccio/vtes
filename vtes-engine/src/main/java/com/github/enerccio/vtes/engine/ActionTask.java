@@ -196,7 +196,20 @@ final class ActionTask extends Task {
         }
         if (a != null && a.blockFailed) {
             a.blockFailed = false;
-            if (!a.ended) {
+            if (!a.ended && a.blocked) {
+                // a successful block made to fail before its resolution (Psychomachia [dai]): no lock, no combat; the
+                // burned action card comes back to be set aside again, as for Form of Mist
+                if (cardBack(g)) {
+                    g.log(g.name(a.blocker) + "'s block fails");
+                    a.blocked = false;
+                    a.failedBlockers.add(a.blocker);
+                    a.blocker = -1;
+                    impulse = 0;
+                    state = State.A_IMPULSE;
+                } else {
+                    g.log(g.name(acting) + "'s action card is no longer in the ash heap: the block stands");
+                }
+            } else if (!a.ended) {
                 g.log(g.name(a.blocker) + "'s block attempt fails");
                 a.failedBlockers.add(a.blocker);
                 a.blocker = -1;
@@ -543,6 +556,8 @@ final class ActionTask extends Task {
                 state = State.AFTER;
                 impulse = 0;
                 afterEffects = List.copyOf(g.due("action_resolved"));
+                // cards in play that answer it (Infernal Servitor: "after it performs a successful action")
+                g.raise("action_resolved", -1, a.acting, Map.of("action", new Eval.ActionRef()));
                 return AGAIN;
             }
             case BLOCKED -> {
@@ -595,6 +610,7 @@ final class ActionTask extends Task {
                     // reached resolution, so its "after resolution" damage comes (Force of Will, ANK 20220331)
                     a.resolved = true;
                     g.fire("action_resolved", Map.of("action", new Eval.ActionRef()));
+                    g.raise("action_resolved", -1, a.acting, Map.of("action", new Eval.ActionRef()));
                     return AGAIN;
                 }
                 if (card >= 0 && !ability && g.card(card).zone == Zone.SET_ASIDE) {

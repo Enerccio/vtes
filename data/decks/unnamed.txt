@@ -1,0 +1,58 @@
+Deck Name: unnamed
+Author: darkelf
+Description: [2026-09-19] 
+
+
+Crypt (12 cards, min=12 max=40 avg=6.5)
+=======================================
+6x unnamed, The   10 CEL DAI OBF PRE PRO      Baali:6
+6x Horde, The      3 dai obf pre              Baali:6
+
+Library (90 cards)
+==================
+Master (20; 10 trifle)
+-----------------------
+1x Direct Intervention
+2x Golconda: Inner Peace
+9x Maleficia
+2x Perfectionist
+5x Tend the Flock
+1x Wash
+
+Action (14)
+------------
+2x Contagion
+9x Flurry of Action
+3x Unleash Hell's Fury
+
+Ally (5)
+---------
+4x Infernal Servitor
+1x Veneficti
+
+Retainer (4)
+-------------
+2x D'habi Revenant
+2x Homunculus
+
+Action Modifier (28)
+---------------------
+2x Enkil Cog
+5x I am Legion
+8x Instantaneous Transformation
+3x Into Thin Air
+6x Psalm of the Damned
+4x Psychomachia
+
+Action Modifier/Reaction (8)
+-----------------------------
+8x Sense the Sin
+
+Combat (5)
+-----------
+4x Form of Mist
+1x Majesty
+
+Combat/Reaction (6)
+--------------------
+6x Evil Eye

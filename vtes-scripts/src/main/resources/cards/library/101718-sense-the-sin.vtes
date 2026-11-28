@@ -1,0 +1,27 @@
+card 101718 "Sense the Sin" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [dai], [aus]
+    text: """[aus] [REACTION] Only usable if a younger vampire is acting. +1 intercept.
+[dai] [REACTION] +1 intercept, with an additional +1 intercept if the acting minion has any corruption counters.
+[DAI] [ACTION MODIFIER] Only usable during a bleed action. +2 bleed (limited). Minions with any corruption counters get -1 intercept."""
+  }
+  tags limited
+  mode [aus] [REACTION] {
+    when during_action if action.acting.younger_than(this)
+    effect { intercept(+1) }
+  }
+  mode [dai] [REACTION] {
+    effect {
+      intercept(+1)
+      if action.acting.counters_of("corruption") > 0 { intercept(+1) }
+    }
+  }
+  mode [DAI] [ACTION MODIFIER] {
+    when during_action if action.kind == bleed
+    effect {
+      bleed(+2)
+      for each m: minion where m.counters_of("corruption") > 0 { intercept(m, -1) }
+    }
+  }
+}

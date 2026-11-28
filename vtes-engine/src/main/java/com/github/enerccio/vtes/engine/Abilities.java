@@ -222,7 +222,7 @@ final class Abilities {
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
         if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.AFTER, Window.PREVENT, Window.ENTERS, Window.PAYING,
-                Window.COMBAT, Window.AS_PLAYED).contains(w) && !actionMinionOk(g, seat, w, minion)) {
+                Window.COMBAT, Window.AS_PLAYED).contains(w) && !actionMinionOk(g, seat, w, minion, play)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -248,10 +248,18 @@ final class Abilities {
     }
 
     /** An ability of a card on a minion, used during an action, is that minion's: acting, blocking, or reacting. */
-    private static boolean actionMinionOk(Game g, int seat, Window w, int minion) {
+    private static boolean actionMinionOk(Game g, int seat, Window w, int minion, Ir.Play play) {
         ActionState act = g.action;
         if (act == null) {
             return false;
+        }
+        if (minion >= 0 && CardPlays.otherMinion(play.requires())) {
+            // "give another acting minion +1 bleed" (The Horde): the acting Methuselah's other minion, ready or in torpor
+            // (G00027)
+            return switch (w) {
+                case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat && minion != act.acting;
+                default -> false;
+            };
         }
         if (minion < 0) {
             // a card on no minion (a location: Anarch Railroad; a granted ability: Enchanting Gaze): its user's side of

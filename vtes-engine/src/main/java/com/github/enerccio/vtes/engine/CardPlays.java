@@ -416,7 +416,7 @@ final class CardPlays {
     }
 
     private static boolean isThis(Ir.Expr e) {
-        return e instanceof Ir.Var v && v.name().equals("this");
+        return e instanceof Ir.Var v && (v.name().equals("this") || v.name().equals("self"));
     }
 
     private static boolean isActing(Ir.Expr e) {
@@ -767,10 +767,26 @@ final class CardPlays {
     private static boolean meetsDisciplines(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         List<DisciplineLevel> sel = mode.selector().disciplines();
         if (!sel.isEmpty()) {
-            return sel.stream().allMatch(d -> g.has(minion, d));
+            return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d));
         }
         List<List<DisciplineLevel>> groups = program.traits().disciplines();
-        return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d)));
+        return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)));
+    }
+
+    /**
+     * An ally that "can play cards requiring basic X ... as a vampire" (Rulebook p. 11, G00011: Infernal Servitor [DAI]):
+     * the basic level of X, for the requirements of the cards it plays. Each grant combines with the others ("and/or").
+     */
+    static boolean asVampire(Game g, int minion, DisciplineLevel d) {
+        if (d.superior() || g.isVampire(minion)) {
+            return false;
+        }
+        for (Statics.Effect e : Statics.of(g, "play_as_vampire")) {
+            if (e.minion() == minion && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean meetsClan(Game g, Ir.CardProgram program, int minion) {

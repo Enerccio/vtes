@@ -1,0 +1,21 @@
+card 100752 "Flurry of Action" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel]
+    text: """[cel] (D) Bleed. If the bleed is successful, draw two cards (discard afterward).
+[CEL] (D) Bleed. If the bleed is successful, this vampire unlocks."""
+  }
+  mode [cel] {
+    act bleed directed
+    effect {
+      if action.bleed_successful {
+        draw(you, 2)
+        discard_down(you)
+      }
+    }
+  }
+  mode [CEL] {
+    act bleed directed
+    effect { if action.bleed_successful { unlock(this) } }
+  }
+}

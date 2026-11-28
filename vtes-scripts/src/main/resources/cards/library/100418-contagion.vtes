@@ -1,0 +1,41 @@
+card 100418 "Contagion" {
+  traits {
+    type: [ACTION]
+    disciplines: [dai]
+    requirement: "infernal"
+    text: """+1 stealth action. Requires an infernal vampire. Unique.
+[dai] Put this card on this vampire. During each other Methuselah's unlock phase, they burn 1 pool if this vampire is ready.
+[DAI] As [dai] above, and once each combat, this vampire can strike: put 1 corruption counter on the opposing minion; if the number of your corruption counters on the minion equals or exceeds their capacity or cost, you can burn those counters to steal the opposing minion after the resolution of this strike (ending combat)."""
+  }
+  tags unique
+  requires this.infernal
+  mode [dai] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  mode [DAI] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+    // "once each combat, this vampire can strike: put 1 corruption counter on the opposing minion; ... steal the
+    // opposing minion after the resolution of this strike (ending combat)": part of the strike's resolution, so not if
+    // the strike is dodged or not chosen (ANK 20200909, LSJ 20040130)
+    strike "corruption" {
+      limit 1 per combat
+      ruling "ANK 20200909": "the steal is part of the strike's resolution: not if the strike is dodged"
+      effect {
+        add_counters(opponent, 1, kind: "corruption", owner: you)
+        if opponent.counters_of("corruption", owner: you) >= opponent.capacity_or_cost {
+          may {
+            together {
+              remove_counters(opponent, opponent.counters_of("corruption", owner: you), kind: "corruption", owner: you)
+              take_control(opponent, you)
+              end_combat(after_resolution: true)
+            }
+          }
+        }
+      }
+    }
+  }
+  // "During each other Methuselah's unlock phase, they burn 1 pool if this vampire is ready"
+  on unlock_phase(any: true) if turn_player != you and bearer.ready { burn_pool(turn_player, 1) }
+}

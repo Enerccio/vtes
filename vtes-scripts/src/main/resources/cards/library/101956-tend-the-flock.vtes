@@ -1,0 +1,11 @@
+card 101956 "Tend the Flock" {
+  traits {
+    type: [MASTER]
+    clan: Baali
+    text: """Choose a ready unlocked infernal Baali you control. Add 3 blood to a younger infernal vampire in your uncontrolled region."""
+  }
+  target b: vampire where b.controller == you and b.ready and not b.locked and b.infernal and b.clan == Baali
+  target u: vampire in uncontrolled(you) where u.infernal and u.younger_than(b)
+  ruling "ANK 20190311": "the blood comes from the blood bank"
+  effect { add_blood(u, 3) }
+}

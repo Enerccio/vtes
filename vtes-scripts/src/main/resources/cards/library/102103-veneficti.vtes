@@ -1,0 +1,34 @@
+card 102103 "Veneficti" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    burn_option: true
+    clan: Baali
+    requirement: "infernal"
+    life: 2
+    strength: 1
+    bleed: 2
+    text: """Unique mage with 2 life. 1 strength, 2 bleed. Requires an infernal vampire.
+Veneficti has +1 stealth. He can steal a demon ally or burn a demon retainer as a (D) action. He cannot be the target of a directed action performed by an ally or a vampire with capacity 6 or less."""
+  }
+  tags unique, mage
+  requires this.infernal
+  static {
+    stealth(self, +1)
+    // "cannot be the target of a directed action performed by an ally or a vampire with capacity 6 or less"
+    untargetable(self, 6)
+  }
+  ruling "LSJ 20091203": "the burn option can be used if all your infernal vampires are in torpor"
+  ability "steal a demon ally" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target x: minion where x.is_ally and x.controller == m and x.has_tag(#demon)
+    effect { take_control(x, you) }
+  }
+  ability "burn a demon retainer" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target x: card where x.controller == m and x.card_type == Retainer and x.has_tag(#demon)
+    effect { burn(x) }
+  }
+}

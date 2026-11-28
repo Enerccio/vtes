@@ -1,0 +1,29 @@
+card 100981 "Infernal Servitor" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    disciplines: [dai]
+    requirement: "infernal"
+    life: 2
+    strength: 1
+    bleed: 3
+    text: """Unique demon with 2 life. 1 strength, 3 bleed. Requires an infernal vampire.
+[dai] Infernal Servitor can perform actions the turn it is recruited. Remove it from the game if you control no infernal vampires, or after it performs a successful action.
+[DAI] As above, and Infernal Servitor can play cards requiring basic Daimoinon [dai] and/or basic Obfuscate [obf] as a vampire."""
+  }
+  tags unique, demon, acts_when_recruited
+  requires this.infernal
+  ruling "ANK 20200930": "acting the turn it is recruited is not acting in an opponent's turn (Enkil Cog)"
+  // "Remove it from the game ... after it performs a successful action"
+  on action_resolved if action.acting == self and action.successful { remove_from_game(self) }
+  // "if you control no infernal vampires": checked as a minion of yours leaves play
+  on minion_burned if you.infernal_vampires == 0 { remove_from_game(self) }
+  mode [dai] {
+  }
+  mode [DAI] {
+    static {
+      play_as_vampire(self, [dai])
+      play_as_vampire(self, [obf])
+    }
+  }
+}
