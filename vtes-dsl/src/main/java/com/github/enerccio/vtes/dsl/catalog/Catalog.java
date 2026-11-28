@@ -51,7 +51,8 @@ public final class Catalog {
     public static final Set<String> TAGS = Set.of("unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
-            "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand");
+            "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
+            "play_stored", "discard_two_combat_to_cancel");
 
     public record Const(String name, Type type, Object value) {
     }
@@ -394,7 +395,8 @@ public final class Catalog {
         modifier("action_cost", "The minion's actions cost more blood (Torpid Blood: vampires in torpor).",
                 req("minion", MINION), req("blood", INT));
         modifier("rescue_cost", "Rescuing a vampire from torpor costs more blood; older_only: only rescuing a vampire older "
-                + "than the rescuer (Torpid Blood).", req("blood", INT), opt("older_only", BOOL));
+                + "than the rescuer (Torpid Blood); rescuer: only for that rescuer (Frondator: 1 fewer, group G00075).",
+                req("blood", INT), opt("older_only", BOOL), opt("rescuer", MINION));
         modifier("delayed_discipline_replacement", "Cards requiring a Discipline that the minion plays during an action are "
                 + "not replaced until the end of that action or until a Methuselah's hand is empty, whichever comes first "
                 + "(Blood Weakens).", req("minion", MINION));
@@ -549,6 +551,23 @@ public final class Catalog {
                 + "never below 0 (The British Museum, London).", req("player", METHUSELAH), req("amount", INT));
         modifier("cannot_strike", "The minion cannot strike: no strike, not the maneuver or press that comes with one (G00093), "
                 + "though it may still gain additional strikes (One With the Land [PRO]).", req("minion", MINION));
+        effect("fail_referendum", "The current referendum fails, whatever the votes (Fakir al Sidi: \"to have the referendum "
+                + "fail\"): polling stops and it is resolved as failed.");
+        effect("persist_until_combat_ends", "Undead Persistence [for]: the vampire, about to go to torpor, doesn't until "
+                + "combat ends; it stays wounded (aggravated damage can burn it, Rulebook p. 32); combat ends after three "
+                + "rounds in a row with no card played; it goes to torpor once combat is over, if still ready.",
+                req("vampire", MINION));
+        effect("new_round", "Instead of ending, combat goes on with a new round (Telepathic Tracking [AUS]; only in "
+                + "combat_would_end).");
+        effect("aim", "Aim (Target Vitals): if any damage of the minion's strike this round is inflicted on the opposing "
+                + "minion, it takes amount more damage of the same type (RTR 19970630), and it cannot press this round.",
+                req("minion", MINION), req("amount", INT));
+        effect("set_counters", "The card has exactly that many of its own counters (Conquer the Beast: \"reset the number "
+                + "of counters on this card to 3\").", req("card", CARD), req("count", INT));
+        effect("mandatory_press", "The minion gets 1 press it must use to continue combat this round, if combat would not "
+                + "go on otherwise (Conquer the Beast [ani]).", req("minion", MINION));
+        modifier("open_hand", "The Methuselah plays with an open hand: every Methuselah sees the cards in their hand (Owl "
+                + "Companion).", req("player", METHUSELAH));
         effect("diablerize", "The vampire playing the card commits diablerie on the vampire (Rulebook p. 34), with the blood "
                 + "hunt after it, instead of the victim going to torpor (Amaranth).", req("victim", MINION));
 
@@ -603,6 +622,8 @@ public final class Catalog {
         prop(CARD, "locked", BOOL, "");
         prop(CARD, "card_type", CARD_TYPE, "");
         pred(CARD, "has_tag", BOOL, "", req("tag", TAG));
+        pred(CARD, "targets", BOOL, "The card, as it is played, has the minion or card among its targets (\"a frenzy card "
+                + "played on this vampire\": Devil-Channel: Hands, Invoking the Beast).", req("card", CARD));
         prop(CARD, "strike_card", BOOL, "The card, in the mode played, is a strike card: it has a strike (Evil Eye: \"a "
                 + "strike card played by the opposing minion\").");
         pred(CARD, "requires_discipline", BOOL, "The card requires the Discipline, at any level (Dr. John Dee: \"a card "
@@ -869,6 +890,15 @@ public final class Catalog {
                 + "triggers here may still change its amount (Spying Mission's +2).", act);
         timing("blood_hunt_burns", Timing.Kind.WINDOW, "A blood hunt referendum has passed and would burn the vampire (Lay "
                 + "Low): played instead of the burn, by the vampire's controller.", Map.of("vampire", VAMPIRE));
+        timing("combat_would_end", Timing.Kind.WINDOW, "Combat would end at the end of a round with both combatants "
+                + "still ready (no press to continue): cards that start a new round instead (Telepathic Tracking [AUS], group "
+                + "G00142), alternating from the acting minion.", Map.of("combat", COMBAT));
+        timing("strike_chosen", Timing.Kind.WINDOW, "A minion has chosen its strike for the round: aims are played by it "
+                + "(Target Vitals: \"only usable as this minion chooses a strike\"; LSJ 20080409).", Map.of("combat", COMBAT));
+        timing("press_step", Timing.Kind.EVENT, "The press step of a round of combat begins (Conquer the Beast).",
+                Map.of("combat", COMBAT));
+        timing("card_being_played", Timing.Kind.EVENT, "A card is being played: its as-played window opens, and triggers "
+                + "here resolve before anyone may cancel it (Andrew Stuart, LSJ 20100728).", Map.of("played", CARD));
         timing("diablerie_begins", Timing.Kind.WINDOW, "As a vampire is diablerised, before the diablerist takes its blood, "
                 + "for the diablerist's controller (Ritual of the Bitter Rose: the victim's blood is still on it, ENGINE-CONV-031).",
                 ordered("diablerist", VAMPIRE, "victim", VAMPIRE));

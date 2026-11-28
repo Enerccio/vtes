@@ -29,15 +29,21 @@ final class Torpor {
         return out;
     }
 
-    /** 2 blood (p. 23), more under Torpid Blood ("+1 to rescue a vampire older than the rescuer": older_only). */
+    /**
+     * 2 blood (p. 23), more under Torpid Blood ("+1 to rescue a vampire older than the rescuer": older_only), less for
+     * one rescuer (Frondator: "costs Frondator 1 fewer blood"), never below 0.
+     */
     static int rescueCost(Game g, int acting, int rescued) {
         int cost = 2;
         for (Statics.Effect e : Statics.of(g, "rescue_cost")) {
+            if (e.minion() >= 0 && e.minion() != acting) {
+                continue;
+            }
             if (e.by() == null || g.capacity(rescued) > g.capacity(acting)) {
                 cost += e.amount();
             }
         }
-        return cost;
+        return Math.max(0, cost);
     }
 
     /** Extra blood the minion's actions cost (Torpid Blood: +1 for a vampire in torpor). */

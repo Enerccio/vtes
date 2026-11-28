@@ -1,0 +1,24 @@
+card 101578 "Redirection" {
+  traits {
+    type: [REACTION]
+    disciplines: [dom]
+    text: """[dom] Only usable if a younger vampire is bleeding you, after blocks are declined. Lock this reacting vampire. Change the target of the bleed to another Methuselah other than the acting vampire's controller (that Methuselah can attempt to block).
+[DOM] As above, but the acting vampire can be the same age or older."""
+  }
+  when blocks_declined if action.kind == bleed and action.target == you and action.acting.is_vampire
+  target m: methuselah where m != you and m != action.acting.controller
+  // the new target can attempt to block: a target change returns the action to state A (Rulebook p. 26)
+  mode [dom] {
+    requires action.acting.younger_than(this)
+    effect {
+      lock(this)
+      change_target(action, m)
+    }
+  }
+  mode [DOM] {
+    effect {
+      lock(this)
+      change_target(action, m)
+    }
+  }
+}

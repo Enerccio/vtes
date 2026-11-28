@@ -1,0 +1,19 @@
+card 101950 "Telepathic Tracking" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """[aus] Press, only usable to continue combat. If another round of combat occurs, this vampire gets 1 optional maneuver that round.
+[AUS] Only usable if both combatants are still ready and combat would end. Instead, start a new round."""
+  }
+  mode [aus] {
+    effect {
+      press(continue_only: true)
+      grant_optional_maneuver(this, 1)
+    }
+  }
+  mode [AUS] {
+    when combat_would_end
+    effect { new_round() }
+  }
+}

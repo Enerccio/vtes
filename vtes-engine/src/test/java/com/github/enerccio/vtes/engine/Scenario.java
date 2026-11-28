@@ -257,7 +257,13 @@ final class Scenario {
             Question q = g.next();
             if (q == null) {
                 if (!queue.isEmpty()) {
-                    fail("the game stopped with steps left: " + queue + "\nlog:\n" + String.join("\n", g.log));
+                    StringBuilder qs = new StringBuilder();
+                    for (Question a : asked.subList(Math.max(0, asked.size() - 12), asked.size())) {
+                        qs.append(g.seatName(a.seat())).append(' ').append(a.kind()).append(": ")
+                                .append(a.options().stream().map(Question.Option::label).toList()).append('\n');
+                    }
+                    fail("the game stopped with steps left: " + queue + "\nlog:\n" + String.join("\n", g.log)
+                            + "\nlast questions:\n" + qs);
                 }
                 return this;
             }

@@ -222,7 +222,7 @@ final class CardPlays {
             default -> throw new IllegalStateException(w.toString());
         }
         Set<String> seen = new HashSet<>();
-        for (int c : g.player(seat).zone(Zone.HAND)) {
+        for (int c : g.playable(seat)) {
             Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
             if (program == null || !program.traits().types().contains(type)) {
                 continue;
@@ -256,7 +256,7 @@ final class CardPlays {
         // out-of-turn master cards, in another Methuselah's turn: one between your turns, using a master phase action
         // of your next master phase (Rulebook p. 9)
         if (w != Window.MASTER && w != Window.DISCARD && seat != g.turnPlayer && !g.player(seat).outOfTurnPlayed) {
-            for (int c : g.player(seat).zone(Zone.HAND)) {
+            for (int c : g.playable(seat)) {
                 Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
                 if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")) {
                     continue;
@@ -461,7 +461,7 @@ final class CardPlays {
     static List<ActionPlay> actions(Game g, int seat, List<Integer> minions) {
         List<ActionPlay> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (int c : g.player(seat).zone(Zone.HAND)) {
+        for (int c : g.playable(seat)) {
             Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
             if (program == null) {
                 continue;
@@ -962,6 +962,9 @@ final class CardPlays {
         }
         if (g.combat != null && g.combat.torporCandidate >= 0) {
             env.put("vampire", new Eval.CardRef(g.combat.torporCandidate)); // torpor_replacement
+        }
+        if (g.combat != null && g.combat.preventing >= 0) {
+            env.put("damage", new Eval.DamageRef(g.combat.preventing)); // damage_prevention (Hidden Strength)
         }
         if (g.combat != null && p.minion >= 0 && g.combat.side(p.minion) >= 0) {
             env.put("opponent", new Eval.CardRef(g.combat.opponent(p.minion)));

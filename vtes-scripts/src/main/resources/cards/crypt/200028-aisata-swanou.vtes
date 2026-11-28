@@ -1,0 +1,22 @@
+card 200028 "Aisata Swanou" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 7
+    disciplines: [abo] [ANI] [FOR] [VIC]
+    sect: Laibon
+    group: 5
+    text: """Laibon: During your master phase, you may draw a card and move a card from your hand to either your ash heap or the top of your library."""
+  }
+  // "During your master phase, you may": once each master phase (Rulebook p. 16, "During X, do Y")
+  ability "draw and set" {
+    when master_phase(you)
+    limit 1 per turn
+    effect {
+      draw(you, 1)
+      choose c: card in hand(you) {
+        either { move_to_ash_heap(c) } or { move_to_library(c) }
+      }
+    }
+  }
+}

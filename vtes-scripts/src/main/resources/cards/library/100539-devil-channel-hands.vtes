@@ -1,0 +1,28 @@
+card 100539 "Devil-Channel: Hands" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Frenzy. Play before range is determined. For the remainder of the combat, this vampire's hand damage is aggravated.
+[ABO] As above, with an optional press this round."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    tags frenzy
+    when before_range
+    effect { lasting combat { aggravated_hand_strikes(this) } }
+  }
+  mode [ABO] {
+    tags frenzy
+    when before_range
+    effect {
+      lasting combat { aggravated_hand_strikes(this) }
+      grant_optional_press(this, 1)
+    }
+  }
+}

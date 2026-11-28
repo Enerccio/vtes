@@ -131,7 +131,7 @@ PRIM	targeting_cost	MODIFIER	void	false	minion:minion:r,card_type:card_type:r,po
 PRIM	kind_cost	MODIFIER	void	false	minion:minion:r,kind:string:r,amount:int:r,of:string:o	Allies and retainers of the kind ("wraith", "mage") cost the minion more or less blood or pool (Erebus: -1, "blood or pool": off each of the two costs the card has, ENGINE-CONV-027); of: "pool" or "blood" when the card names one (Grimgroth: "2 fewer pool", so a blood cost stays).
 PRIM	discipline_card_cost	MODIFIER	void	false	minion:minion:r,blood:int:r,superior_only:bool:o	Cards requiring a Discipline that the minion plays cost more blood; superior_only: only cards requiring a Discipline at the superior level (The Slow Withering).
 PRIM	action_cost	MODIFIER	void	false	minion:minion:r,blood:int:r	The minion's actions cost more blood (Torpid Blood: vampires in torpor).
-PRIM	rescue_cost	MODIFIER	void	false	blood:int:r,older_only:bool:o	Rescuing a vampire from torpor costs more blood; older_only: only rescuing a vampire older than the rescuer (Torpid Blood).
+PRIM	rescue_cost	MODIFIER	void	false	blood:int:r,older_only:bool:o,rescuer:minion:o	Rescuing a vampire from torpor costs more blood; older_only: only rescuing a vampire older than the rescuer (Torpid Blood); rescuer: only for that rescuer (Frondator: 1 fewer, group G00075).
 PRIM	delayed_discipline_replacement	MODIFIER	void	false	minion:minion:r	Cards requiring a Discipline that the minion plays during an action are not replaced until the end of that action or until a Methuselah's hand is empty, whichever comes first (Blood Weakens).
 PRIM	no_blood_hunt	MODIFIER	void	false	minion:minion:r,younger_victim_only:bool:o	No blood hunt is called when the vampire commits diablerie; younger_victim_only: only when its victim is younger (Fueled by Heart's Blood).
 PRIM	no_more	MODIFIER	void	false	tag:tag:r	No more cards with the tag can be put in play (Blood Trade: boons).
@@ -193,6 +193,13 @@ PRIM	cannot_play_strike_cards	MODIFIER	void	false	minion:minion:r	The minion can
 PRIM	blocks_as_vampire	MODIFIER	void	false	card:card:r,capacity:int:r,intercept:int:r	The card in play can attempt to block an action directed at its controller (or a card they control), locked or not, as a vampire of that capacity with that intercept and 0 blood during the attempt; it does not lock, and a successful block has no combat (Unleash Hell's Fury, LSJ 20100210).
 PRIM	plain_equipment_cost	MODIFIER	void	false	player:methuselah:r,amount:int:r	Non-electronic, non-vehicle, non-weapon equipment cards (by their type in hand, a location too: ANK 20220824) cost the Methuselah's minions that much more or less blood or pool to equip, never below 0 (The British Museum, London).
 PRIM	cannot_strike	MODIFIER	void	false	minion:minion:r	The minion cannot strike: no strike, not the maneuver or press that comes with one (G00093), though it may still gain additional strikes (One With the Land [PRO]).
+PRIM	fail_referendum	EFFECT	void	false		The current referendum fails, whatever the votes (Fakir al Sidi: "to have the referendum fail"): polling stops and it is resolved as failed.
+PRIM	persist_until_combat_ends	EFFECT	void	false	vampire:minion:r	Undead Persistence [for]: the vampire, about to go to torpor, doesn't until combat ends; it stays wounded (aggravated damage can burn it, Rulebook p. 32); combat ends after three rounds in a row with no card played; it goes to torpor once combat is over, if still ready.
+PRIM	new_round	EFFECT	void	false		Instead of ending, combat goes on with a new round (Telepathic Tracking [AUS]; only in combat_would_end).
+PRIM	aim	EFFECT	void	false	minion:minion:r,amount:int:r	Aim (Target Vitals): if any damage of the minion's strike this round is inflicted on the opposing minion, it takes amount more damage of the same type (RTR 19970630), and it cannot press this round.
+PRIM	set_counters	EFFECT	void	false	card:card:r,count:int:r	The card has exactly that many of its own counters (Conquer the Beast: "reset the number of counters on this card to 3").
+PRIM	mandatory_press	EFFECT	void	false	minion:minion:r	The minion gets 1 press it must use to continue combat this round, if combat would not go on otherwise (Conquer the Beast [ani]).
+PRIM	open_hand	MODIFIER	void	false	player:methuselah:r	The Methuselah plays with an open hand: every Methuselah sees the cards in their hand (Owl Companion).
 PRIM	diablerize	EFFECT	void	false	victim:minion:r	The vampire playing the card commits diablerie on the vampire (Rulebook p. 34), with the blood hunt after it, instead of the victim going to torpor (Amaranth).
 PRIM	allocate	QUERY	allocation	false	points:int:r,min_recipients:int:o,exclude:methuselah:o	The player allocates points among Methuselahs (exclude: not to that one).
 PRIM	limit_allocation	QUERY	allocation	false	allocation:allocation:r,max:int:r	The allocation, if it totals at most max points; otherwise the player keeps max of its points, choosing them one at a time, each Methuselah getting no more than allocated ("within the bounds of the terms": Parity Shift against a target with less pool, LSJ 20010606). A max of 0 or less keeps none.
@@ -219,6 +226,7 @@ PROP	card	owner	methuselah	-	Fixed at deck load.
 PROP	card	locked	bool	-	
 PROP	card	card_type	card_type	-	
 PROP	card	has_tag	bool	tag:tag:r	
+PROP	card	targets	bool	card:card:r	The card, as it is played, has the minion or card among its targets ("a frenzy card played on this vampire": Devil-Channel: Hands, Invoking the Beast).
 PROP	card	strike_card	bool	-	The card, in the mode played, is a strike card: it has a strike (Evil Eye: "a strike card played by the opposing minion").
 PROP	card	requires_discipline	bool	discipline:discipline:r	The card requires the Discipline, at any level (Dr. John Dee: "a card requiring Thaumaturgy").
 PROP	card	counters	int	-	The card's own counters (not blood on a minion).
@@ -386,6 +394,10 @@ TIM	successful_bleed	EVENT		action:action
 TIM	bleed_would_succeed	WINDOW		action:action	A bleed would be successful (for 1 or more): after action modifiers, once the other Methuselahs have declined to block and to play reactions, for the acting Methuselah (Spying Mission [OBF], FAQ p. 50); nothing else is played until the action resolves (LSJ 19980105).
 TIM	bleed_about_to_succeed	EVENT		action:action	The bleed is about to be successful, just before it resolves: triggers here may still change its amount (Spying Mission's +2).
 TIM	blood_hunt_burns	WINDOW		vampire:vampire	A blood hunt referendum has passed and would burn the vampire (Lay Low): played instead of the burn, by the vampire's controller.
+TIM	combat_would_end	WINDOW		combat:combat	Combat would end at the end of a round with both combatants still ready (no press to continue): cards that start a new round instead (Telepathic Tracking [AUS], group G00142), alternating from the acting minion.
+TIM	strike_chosen	WINDOW		combat:combat	A minion has chosen its strike for the round: aims are played by it (Target Vitals: "only usable as this minion chooses a strike"; LSJ 20080409).
+TIM	press_step	EVENT		combat:combat	The press step of a round of combat begins (Conquer the Beast).
+TIM	card_being_played	EVENT		played:card	A card is being played: its as-played window opens, and triggers here resolve before anyone may cancel it (Andrew Stuart, LSJ 20100728).
 TIM	diablerie_begins	WINDOW		diablerist:vampire,victim:vampire	As a vampire is diablerised, before the diablerist takes its blood, for the diablerist's controller (Ritual of the Bitter Rose: the victim's blood is still on it, ENGINE-CONV-031).
 CONST	Abomination	clan
 CONST	Action	card_type
@@ -487,4 +499,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,vampires
-WORDS	tags	acts_when_recruited,aim,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,demon,electronic,first_strike,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,not_equipment_in_play,out_of_turn,scarce,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon
+WORDS	tags	acts_when_recruited,aim,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,demon,discard_two_combat_to_cancel,electronic,first_strike,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,not_equipment_in_play,out_of_turn,play_stored,scarce,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon

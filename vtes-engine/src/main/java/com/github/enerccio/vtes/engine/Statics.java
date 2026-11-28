@@ -54,7 +54,7 @@ final class Statics {
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution",
             "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
-            "clan_and_sect_from", "off_turn_actions", "may_block_actions_on");
+            "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -300,7 +300,9 @@ final class Statics {
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "superior_only" : null));
                     case "action_cost" -> out.add(new Effect("action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
-                    case "rescue_cost" -> out.add(new Effect("rescue_cost", -1, Prims.intArg(g, a.get(0), env), null, -1, -1,
+                    case "rescue_cost" -> out.add(new Effect("rescue_cost",
+                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1,
+                            Prims.intArg(g, a.get(0), env), null, -1, -1,
                             null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "older_only" : null));
                     case "no_more" -> out.add(new Effect("no_more", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
                     case "no_blood_hunt" -> out.add(new Effect("no_blood_hunt", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
@@ -329,6 +331,7 @@ final class Statics {
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "block_cost" -> out.add(new Effect("block_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "open_hand" -> out.add(new Effect("open_hand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "cannot_gain_edge" -> out.add(new Effect("cannot_gain_edge", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     // the clan rides in cardName
                     case "damage_reduction_from_clan" -> out.add(new Effect("damage_reduction_from_clan", Prims.cardArg(g, a.get(0), env),

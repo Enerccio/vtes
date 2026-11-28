@@ -1,0 +1,20 @@
+card 100973 "Indomitability" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] Prevent 1 damage.
+[FOR] Press, or prevent 1 damage with 1 optional press."""
+  }
+  mode [for] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+  mode [FOR] {
+    when damage_prevention if damage.target == this
+    effect {
+      prevent(damage, 1)
+      grant_optional_press(this, 1)
+    }
+  }
+  // Not yet: "Press" alone, the other half of [FOR] (a mode has one timing, and the press step binds no damage)
+}

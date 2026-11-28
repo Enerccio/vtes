@@ -1,0 +1,9 @@
+# The plan for Carna with Guns (docs/design.md, Bots → Deck plans).
+deck: Carna with Guns
+notes: >
+  Tremere intercept and bounce (Eyes of Argus, Eagle's Sight, On the Qui Vive, Telepathic Misdirection, Deflection),
+  Govern the Unaligned and Conditioning to bleed, Carna's retainers and guns (Ivory Bow, Sniper Rifle, .44 Magnum).
+  Without a plan 19.7% of 1000 games were won by the deck's seat (5 seats, 12 rounds, all 19 decks, equal 19.2%,
+  2026-11-28; 18.8% from seed 5001); with a plan that only names the deck 21.8% (22.1%): its four Carnas get their
+  transfers last once one is in play. Every other part lost or changed nothing (1000 games each, from seed 1):
+  maxMinions 2 20.0%, 4 21.1%; Govern the Unaligned at 90 21.8%.

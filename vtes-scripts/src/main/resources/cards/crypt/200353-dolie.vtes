@@ -1,0 +1,11 @@
+card 200353 "Dolie" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 3
+    disciplines: [abo] [ani]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

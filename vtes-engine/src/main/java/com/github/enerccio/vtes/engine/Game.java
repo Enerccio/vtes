@@ -117,7 +117,8 @@ public final class Game {
     CombatState lastCombat;
 
     /** A card in its "as played" window: who plays it (with which minion, -1 for none), and whether it was cancelled. */
-    record AsPlayed(int card, int minion, int seat, boolean cancelled, boolean costPaid) {
+    /** @param targets the cards and minions the card is played on, as it is played ("a frenzy card played on this vampire") */
+    record AsPlayed(int card, int minion, int seat, boolean cancelled, boolean costPaid, List<Integer> targets) {
     }
 
     /**
@@ -1368,6 +1369,16 @@ public final class Game {
         }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
+        if (from == Zone.STORED && to == Zone.SET_ASIDE && program(c.host).tags().contains("play_stored")) {
+            c.fromStore = true; // played from The Erciyes Fragments "as if playing it from your hand"
+        }
+        if (c.fromStore && to == Zone.ASH_HEAP) {
+            to = Zone.REMOVED; // "when that card is burned, remove it from the game instead"
+            log(name(iid) + " is removed from the game");
+        }
+        if (to == Zone.REMOVED || to == Zone.LIBRARY || to == Zone.HAND || to == Zone.CRYPT) {
+            c.fromStore = false;
+        }
         detach(c);
         if (c.minted != null && to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.IN_PLAY) {
             c.minted = null; // a card that became a vampire is not one outside play (G00054, LSJ 20020115)
@@ -1461,6 +1472,25 @@ public final class Game {
         }
     }
 
+    /**
+     * The cards the Methuselah may play as from their hand: the hand, and the cards stored on a card they control that
+     * lets them be played (The Erciyes Fragments: "as if playing it from your hand").
+     */
+    List<Integer> playable(int seat) {
+        List<Integer> hand = players.get(seat).zone(Zone.HAND);
+        List<Integer> out = null;
+        for (int h : players.get(seat).zone(Zone.IN_PLAY)) {
+            CardInstance hc = card(h);
+            if (!hc.stored.isEmpty() && program(h).tags().contains("play_stored")) {
+                if (out == null) {
+                    out = new ArrayList<>(hand);
+                }
+                out.addAll(hc.stored);
+            }
+        }
+        return out == null ? hand : out;
+    }
+
     /** Stores the card face down and out of play on the holder (Shilmulo Tarot). */
     void store(int iid, int holder) {
         CardInstance c = card(iid);
@@ -1503,6 +1533,9 @@ public final class Game {
      * ({@code until}, read with the card's bindings). {@code minion}: the acting minion that played it, else -1.
      */
     void replace(int seat, int card, int minion, Ir.TimingUse until, Map<String, Object> env) {
+        if (card >= 0 && card(card).fromStore) {
+            return; // it didn't leave the hand: nothing to replace
+        }
         if (until == null) {
             push(new ReplaceTask(seat, card, minion, true));
             return;

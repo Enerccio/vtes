@@ -24,10 +24,11 @@ final class Prims {
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action",
-            "put_ally_in_play", "cancel_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
+            "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails",
-            "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand");
+            "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand", "aim", "new_round",
+            "persist_until_combat_ends", "set_counters", "mandatory_press");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
@@ -56,7 +57,7 @@ final class Prims {
     static final Set<String> PROPERTIES = Set.of(
             "pool", "prey", "predator", "vampire_count", "torpor_vampires",
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
-            "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "titled", "title",
+            "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
             "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "hunt_successful", "directed_at",
             "amount", "from_strike", "weapon_has", "of",
@@ -365,9 +366,22 @@ final class Prims {
         g.log(g.name(c.minions[side]) + " maneuvers to " + (c.longRange ? "long" : "close") + " range");
     }
 
+    /** Cancels a card in its "as played" window (Rulebook p. 16): it still counts as played. */
+    static void cancelPlayed(Game g, int card, boolean costPaid) {
+        for (int i = g.asPlayed.size() - 1; i >= 0; i--) {
+            Game.AsPlayed f = g.asPlayed.get(i);
+            if (f.card() == card && !f.cancelled()) {
+                g.asPlayed.set(i, new Game.AsPlayed(f.card(), f.minion(), f.seat(), true, costPaid, f.targets()));
+                g.log(g.name(card) + " is cancelled" + (costPaid ? "" : ", its cost not paid"));
+                break;
+            }
+        }
+    }
+
     static boolean pressUsable(Game g, int side, boolean continueOnly) {
         CombatState c = g.combat;
-        return c != null && side >= 0 && c.step.equals("press") && c.lastPress != side && (!continueOnly || !c.pressContinue);
+        return c != null && side >= 0 && c.step.equals("press") && c.lastPress != side && (!continueOnly || !c.pressContinue)
+                && !c.noPress[side]; // "they cannot press this round" (Target Vitals)
     }
 
     /** A press: to continue combat, or, against a pending press to continue, to cancel it and end combat (p. 32). */
@@ -653,6 +667,43 @@ final class Prims {
                 }
             }
             case "press" -> press(g, g.combat.side(thisMinion(env)));
+            case "aim" -> {
+                // the aim of the minion's strike this round (Target Vitals): its bonus comes if the strike deals damage
+                CombatState c = g.combat;
+                int m = cardArg(g, a.get(0), env);
+                if (c != null && c.side(m) >= 0) {
+                    c.aim[c.side(m)] += intArg(g, a.get(1), env);
+                }
+            }
+            case "new_round" -> {
+                // "combat would end. Instead, start a new round" (Telepathic Tracking [AUS])
+                if (g.combat != null && !g.combat.aborted) {
+                    g.combat.newRound = true;
+                }
+            }
+            case "persist_until_combat_ends" -> {
+                // "will not go to torpor until combat ends but is still considered wounded" (Undead Persistence [for])
+                CombatState c = g.combat;
+                int v = cardArg(g, a.get(0), env);
+                if (c != null && c.side(v) >= 0 && !c.persisting.contains(v)) {
+                    c.persisting.add(v);
+                    c.quietRounds = 0;
+                    g.log(g.name(v) + " will not go to torpor until combat ends");
+                }
+            }
+            case "set_counters" -> {
+                int card = cardArg(g, a.get(0), env);
+                g.card(card).counters = Math.max(0, intArg(g, a.get(1), env));
+            }
+            case "mandatory_press" -> {
+                // "1 mandatory press to continue combat": used now, unless combat goes on anyway (Conquer the Beast [ani])
+                CombatState c = g.combat;
+                int m = cardArg(g, a.get(0), env);
+                int side = c == null ? -1 : c.side(m);
+                if (side >= 0 && !c.pressContinue && !c.noPress[side] && g.card(m).zone == Zone.READY) {
+                    press(g, side);
+                }
+            }
             case "forced_press" -> {
                 CombatState c = g.combat;
                 int m = cardArg(g, a.get(0), env);
@@ -959,6 +1010,13 @@ final class Prims {
                 g.log(g.seatName(p) + " takes control of " + g.name(c));
             }
             case "instead" -> g.insteadDone = true;
+            case "fail_referendum" -> {
+                // "to have the referendum fail" (Fakir al Sidi): polling stops, and it is resolved as failed
+                if (g.referendum != null && !g.referendum.resolved) {
+                    g.referendum.failed = true;
+                    g.log("the referendum will fail");
+                }
+            }
             case "cancel_referendum" -> {
                 // no votes are counted: it neither passes nor fails
                 if (g.referendum != null && !g.referendum.resolved) {
@@ -1007,18 +1065,8 @@ final class Prims {
                     g.costReduction += intArg(g, a.get(1), env);
                 }
             }
-            case "cancel" -> {
-                int card = cardArg(g, a.get(0), env);
-                boolean costPaid = a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env);
-                for (int i = g.asPlayed.size() - 1; i >= 0; i--) {
-                    Game.AsPlayed f = g.asPlayed.get(i);
-                    if (f.card() == card && !f.cancelled()) {
-                        g.asPlayed.set(i, new Game.AsPlayed(f.card(), f.minion(), f.seat(), true, costPaid));
-                        g.log(g.name(card) + " is cancelled" + (costPaid ? "" : ", its cost not paid"));
-                        break;
-                    }
-                }
-            }
+            case "cancel" -> cancelPlayed(g, cardArg(g, a.get(0), env),
+                    a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env));
             case "additional_strike" -> {
                 CombatState c = g.combat;
                 int m = cardArg(g, a.get(0), env);

@@ -17,14 +17,20 @@ final class AsPlayedTask extends Task {
     private final int card;
     private final int minion;
     private final int seat;
+    private final List<Integer> targets;
     private boolean started;
     private int impulse;
     private int passes;
 
     AsPlayedTask(int card, int minion, int seat) {
+        this(card, minion, seat, List.of());
+    }
+
+    AsPlayedTask(int card, int minion, int seat, List<Integer> targets) {
         this.card = card;
         this.minion = minion;
         this.seat = seat;
+        this.targets = List.copyOf(targets);
     }
 
     private static List<Integer> order(Game g) {
@@ -44,7 +50,19 @@ final class AsPlayedTask extends Task {
     protected Step step(Game g) {
         if (!started) {
             started = true;
-            g.asPlayed.add(new Game.AsPlayed(card, minion, seat, false, true));
+            g.asPlayed.add(new Game.AsPlayed(card, minion, seat, false, true, targets));
+            if (g.combat != null) {
+                g.combat.cardsPlayed++; // "if three rounds of combat pass with no cards played" (Undead Persistence)
+            }
+            // "as Andrew plays a card ... (before replacing the card)": its triggers resolve now, before anyone may
+            // cancel it (a raise would wait until the play is over)
+            List<Game.Firing> due = Triggers.matching(g, "card_being_played", -1, card,
+                    java.util.Map.of("played", new Eval.CardRef(card)));
+            for (int i = due.size() - 1; i >= 0; i--) {
+                Game.Firing f = due.get(i);
+                g.push(new EffectTask(f.body(), f.env(), f.seat(), f.card()));
+            }
+            return AGAIN;
         }
         List<Integer> order = order(g);
         while (!frame(g).cancelled() && passes < order.size()) {
@@ -52,6 +70,7 @@ final class AsPlayedTask extends Task {
             List<Question.Option> options = new ArrayList<>(CardPlays.options(g, CardPlays.legal(g, s, CardPlays.Window.AS_PLAYED)));
             // abilities of cards in play that cancel as the card is played (Bleeding the Vine)
             options.addAll(Abilities.options(g, Abilities.legal(g, s, Abilities.Window.AS_PLAYED)));
+            options.addAll(discardTwo(g, s));
             if (!options.isEmpty()) {
                 options.add(Question.Option.pass("pass"));
                 return ask(new Question(s, "card.as_played", g.name(card) + " is played", options, false));
@@ -65,8 +84,52 @@ final class AsPlayedTask extends Task {
         return DONE;
     }
 
+    /**
+     * "They can discard two combat cards to cancel this card as it is played" (Target Vitals): the opposing minion's
+     * controller, one option for each pair of combat cards in hand (one copy of a name).
+     */
+    private List<Question.Option> discardTwo(Game g, int s) {
+        List<Question.Option> out = new ArrayList<>();
+        CombatState c = g.combat;
+        if (c == null || minion < 0 || c.side(minion) < 0 || g.controller(c.opponent(minion)) != s
+                || !g.program(card).tags().contains("discard_two_combat_to_cancel")) {
+            return out;
+        }
+        List<Integer> combat = new ArrayList<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (int h : g.player(s).zone(Zone.HAND)) {
+            if (CardRegistry.is(g.program(h), com.github.enerccio.vtes.cards.CardType.COMBAT)) {
+                combat.add(h);
+            }
+        }
+        for (int i = 0; i < combat.size(); i++) {
+            for (int j = i + 1; j < combat.size(); j++) {
+                int x = combat.get(i);
+                int y = combat.get(j);
+                String a = g.name(x);
+                String b = g.name(y);
+                if (names.add(a.compareTo(b) <= 0 ? a + "|" + b : b + "|" + a)) {
+                    out.add(Question.Option.of("discard2:" + x + ":" + y,
+                            "discard " + a + " and " + b + " to cancel " + g.name(card)));
+                }
+            }
+        }
+        return out;
+    }
+
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
+        if (!chosen.pass() && chosen.id().startsWith("discard2:")) {
+            String[] p = chosen.id().split(":");
+            for (int k = 1; k <= 2; k++) {
+                int d = Integer.parseInt(p[k]);
+                g.log(g.seatName(q.seat()) + " discards " + g.name(d));
+                g.move(d, Zone.ASH_HEAP, g.card(d).owner);
+                g.replace(q.seat(), d, -1, null, java.util.Map.of());
+            }
+            Prims.cancelPlayed(g, card, true);
+            return;
+        }
         if (chosen.pass()) {
             passes++;
             impulse++;

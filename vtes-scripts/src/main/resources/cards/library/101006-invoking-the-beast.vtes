@@ -1,0 +1,27 @@
+card 101006 "Invoking the Beast" {
+  traits {
+    type: [COMBAT]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Only usable before range is determined. This vampire has +1 strength for the remainder of combat. A vampire can play only one Invoking the Beast each combat.
+[ABO] As above, with an optional press this round."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    limit 1 per combat per name
+    when before_range
+    effect { lasting combat { strength(this, +1) } }
+  }
+  mode [ABO] {
+    limit 1 per combat per name
+    when before_range
+    effect {
+      lasting combat { strength(this, +1) }
+      grant_optional_press(this, 1)
+    }
+  }
+}

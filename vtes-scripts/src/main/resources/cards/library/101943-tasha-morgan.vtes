@@ -1,0 +1,9 @@
+card 101943 "Tasha Morgan" {
+  traits {
+    type: [RETAINER]
+    text: """Unique mortal with 1 life.
+The employer gets +1 bleed."""
+  }
+  tags unique
+  static { bleed(bearer, +1) }
+}

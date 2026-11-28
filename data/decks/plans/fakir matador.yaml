@@ -1,0 +1,9 @@
+# The plan for fakir matador (docs/design.md, Bots → Deck plans).
+deck: fakir matador
+notes: >
+  Akunanse and Fakir al Sidi in combat: Deep Song to enter combat, Carrion Crows, Target Vitals, Invoking the Beast and
+  Taste of Vitae, Fortitude prevention (Hidden Strength, Undead Persistence, Unflinching Persistence), Ashur Tablets to
+  recycle. Without a plan 14.7% of 1000 games were won by the deck's seat (5 seats, 12 rounds, all 19 decks, equal 19.1%,
+  2026-11-28; 14.8% from seed 5001); with a plan that only names the deck 19.0% (17.2%): its two Fakirs and three
+  Amavis get their transfers last once one is in play. Every other part lost (1000 games each, from seed 1): the
+  bruise style 18.5%, maxMinions 2 15.5%, 4 16.5%; Deep Song at 90 18.7%.

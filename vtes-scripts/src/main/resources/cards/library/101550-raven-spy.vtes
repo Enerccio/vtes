@@ -1,0 +1,19 @@
+card 101550 "Raven Spy" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Animal with 1 life.
+[ani] The employer gets +1 intercept.
+[ANI] As above, but Raven Spy has 2 life."""
+  }
+  mode [ani] {
+    static { intercept(bearer, +1) }
+  }
+  mode [ANI] {
+    static {
+      starting_life(self, 2)
+      intercept(bearer, +1)
+    }
+  }
+}

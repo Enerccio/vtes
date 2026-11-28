@@ -1,0 +1,23 @@
+card 100656 "Erciyes Fragments, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. Lock this card to move a library card from your prey's ash heap to this card, face down. You may look at that card at any time. You may play the card from the Fragments as if playing it from your hand (requirements and cost, if any, apply as normal). When that card is burned, remove it from the game instead. Only 1 card can be on this card at a time. Any vampire with a capacity above 4 can steal the Fragments (and any card on it) for his or her controller as a (D) action."""
+  }
+  tags unique, play_stored
+  effect { put_in_play(self) }
+  // "Only 1 card can be on this card at a time"
+  ability "take" {
+    when any_time if count(stored(self)) == 0
+    cost { lock(self) }
+    effect {
+      choose c: card in ash_heap(you.prey) where c.library_card { store(c, self) }
+    }
+  }
+  // the card stolen with it goes along (the new controller may play it)
+  ability "steal" {
+    act other directed at m: methuselah where m == self.controller and m != you
+    requires this.capacity > 4
+    effect { take_control(self, you) }
+  }
+}

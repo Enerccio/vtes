@@ -1,0 +1,18 @@
+card 100301 "Carrion Crows" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani]
+    text: """Only usable before range is determined. A vampire can play only one Carrion Crows each combat.
+[ani] This combat, the opposing minion takes 1R environmental damage each round during normal strike resolution.
+[ANI] As above, but for 2R environmental damage."""
+  }
+  // "A vampire can play only one Carrion Crows each combat"
+  limit 1 per combat per name
+  when before_range
+  mode [ani] {
+    effect { lasting combat { damage_at_strike_resolution(opponent, 1) } }
+  }
+  mode [ANI] {
+    effect { lasting combat { damage_at_strike_resolution(opponent, 2) } }
+  }
+}

@@ -1,0 +1,11 @@
+card 201050 "Nestor Kaba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 4
+    disciplines: [abo] [ani] [for]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

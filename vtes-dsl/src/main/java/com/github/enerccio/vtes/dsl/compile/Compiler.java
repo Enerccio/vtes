@@ -136,10 +136,19 @@ public final class Compiler {
     private Ir.Selector selector(Ast.Mode mode) {
         List<DisciplineLevel> disciplines = new ArrayList<>();
         CardType type = null;
+        String label = mode.label();
         for (String s : mode.selectors()) {
             var level = DisciplineLevel.parse(s);
             if (level.isPresent()) {
                 disciplines.add(level.get());
+                continue;
+            }
+            if (s.equals("REFLEX")) {
+                // the reflex keyword (Devil-Channel: Hands, Invoking the Beast): a combat card's cancel, scripted as
+                // an as_played mode; it marks the mode (its label, so the two [abo] modes read apart), not a card type
+                if (label == null) {
+                    label = "reflex";
+                }
                 continue;
             }
             var t = CardType.find(s);
@@ -154,7 +163,7 @@ public final class Compiler {
                 type = t.get();
             }
         }
-        return new Ir.Selector(List.copyOf(disciplines), type, mode.label());
+        return new Ir.Selector(List.copyOf(disciplines), type, label);
     }
 
     private Ir.ModeProgram mode(Ir.Selector selector, Ast.Pos pos, List<Ast.Member> common, List<Ast.Member> own, Set<String> tags) {

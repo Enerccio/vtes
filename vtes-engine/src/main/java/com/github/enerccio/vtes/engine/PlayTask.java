@@ -95,7 +95,13 @@ final class PlayTask extends Task {
                 g.card(play.card()).mode = play.mode();
                 g.move(play.card(), Zone.SET_ASIDE, seat);
                 state = State.WINDOW;
-                g.push(new AsPlayedTask(play.card(), play.minion(), seat));
+                List<Integer> targets = new ArrayList<>();
+                for (Object o : env.values()) {
+                    if (o instanceof Eval.CardRef r && r.iid() != play.card() && r.iid() != play.minion()) {
+                        targets.add(r.iid());
+                    }
+                }
+                g.push(new AsPlayedTask(play.card(), play.minion(), seat, targets));
                 return AGAIN;
             }
             case WINDOW -> {

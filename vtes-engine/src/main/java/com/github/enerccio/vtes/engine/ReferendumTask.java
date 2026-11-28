@@ -101,6 +101,9 @@ final class ReferendumTask extends Task {
     @Override
     protected Step step(Game g) {
         ActionState a = g.action;
+        if (g.referendum != null && g.referendum.failed && (state == State.BEFORE_VOTES || state == State.POLLING)) {
+            state = State.RESOLVE; // no more votes: it fails as it is resolved
+        }
         if (g.referendum != null && g.referendum.cancelled && state != State.END) {
             g.referendum.resolved = true; // neither passed nor failed: nothing more is counted
             state = State.END;
@@ -153,6 +156,8 @@ final class ReferendumTask extends Task {
                     int seat = order.get(impulse);
                     List<Question.Option> options = new ArrayList<>(
                             CardPlays.options(g, CardPlays.legal(g, seat, CardPlays.Window.BEFORE_VOTES)));
+                    // abilities "during the polling step ... before votes and ballots are cast" (Fakir al Sidi)
+                    options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.BEFORE_VOTES)));
                     if (!options.isEmpty()) {
                         options.add(Question.Option.pass("pass"));
                         return ask(new Question(seat, "referendum.before_votes", "Before votes are cast: " + title(g),
@@ -191,7 +196,7 @@ final class ReferendumTask extends Task {
                     }
                 }
                 r.resolved = true;
-                r.passed = r.votesFor > r.votesAgainst; // ties fail (p. 28)
+                r.passed = !r.failed && r.votesFor > r.votesAgainst; // ties fail (p. 28)
                 g.log("the referendum " + (r.passed ? "passes" : "fails") + ", " + r.votesFor + " to " + r.votesAgainst);
                 if (bloodHunt()) {
                     if (r.passed && g.card(diablerist).zone.controlled()) {

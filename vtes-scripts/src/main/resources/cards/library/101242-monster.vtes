@@ -1,0 +1,19 @@
+card 101242 "Monster" {
+  traits {
+    type: [MASTER]
+    text: """Archetype.
+Put this card on a ready vampire you control. Once each turn after a combat involving this vampire ends, this vampire can burn 1 blood to unlock if the opposing minion is not ready. A vampire can have only one archetype."""
+  }
+  tags archetype
+  holding_limit 1 tag archetype
+  target v: vampire where v.ready and v.controller == you
+  effect { put_on(self, v) }
+  ability "unlock" {
+    when after_combat if bearer.locked and bearer.ready and bearer.blood > 0
+      and ((action.acting == bearer and not action.blocker.ready) or (action.blocker == bearer and not action.acting.ready))
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    effect { unlock(bearer) }
+  }
+}

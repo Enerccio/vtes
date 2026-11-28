@@ -1,0 +1,19 @@
+card 102060 "Undead Persistence" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] Only usable when this vampire should go into torpor. {Instead,} this vampire gets an optional press{, } will not go to torpor until combat ends {but} is still considered wounded and can be burned as normal{}. If three rounds of combat pass with no cards played, combat ends. This vampire is sent into torpor after combat.
+[FOR] Prevent 2 damage."""
+  }
+  mode [for] {
+    when torpor_replacement if vampire == this
+    effect {
+      grant_optional_press(this, 1)
+      persist_until_combat_ends(this)
+    }
+  }
+  mode [FOR] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 2) }
+  }
+}

@@ -39,6 +39,8 @@ public final class CardInstance {
     java.util.Map<String, Object> bindings = java.util.Map.of();
     /** In a hand, face up for everyone (a card drawn from the prey's library through Agaitas). */
     boolean faceUp;
+    /** Played from a card's store (The Erciyes Fragments): not replaced, and removed from the game when burned. */
+    boolean fromStore;
     /** The turn an ally was recruited: it cannot act that turn (Rulebook p. 22). */
     int recruitedTurn = -1;
     /** A sect set by an effect (Anarch Convert), null for the printed one. */
@@ -133,6 +135,7 @@ public final class CardInstance {
         c.mode = mode;
         c.bindings = bindings;
         c.faceUp = faceUp;
+        c.fromStore = fromStore;
         c.recruitedTurn = recruitedTurn;
         c.sect = sect;
         c.path = path;

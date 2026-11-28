@@ -22,7 +22,7 @@ final class Triggers {
     static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "minion_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
             "replacing", "combat_begins", "burned_in_combat", "bearer_burned", "unlock_phase_ends", "referendum_resolved",
-            "successful_bleed", "edge_gained", "minion_burned", "blocked", "bleed_about_to_succeed", "diablerie", "successful_hunt", "action_resolved", "state_check");
+            "successful_bleed", "edge_gained", "card_being_played", "combat_ends", "press_step", "minion_burned", "blocked", "bleed_about_to_succeed", "diablerie", "successful_hunt", "action_resolved", "state_check");
 
     /** The card has a trigger on that timing (in its current mode). */
     static boolean has(Game g, int card, String timing) {

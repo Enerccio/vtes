@@ -1,0 +1,22 @@
+card 200086 "Andrew Stuart" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [AUS] [DOM] [THA]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: As Andrew plays a card requiring Thaumaturgy [tha] (before replacing the card), reveal the top card of your library. If it also requires Thaumaturgy, the card played is canceled and Andrew burns 1 blood."""
+  }
+  // before the card is replaced, and before anyone may cancel it as it is played (LSJ 20100728)
+  on card_being_played if played.played_by == self and played.requires_discipline([tha]) {
+    let t = top(library(you))
+    reveal(t)
+    if t.requires_discipline([tha]) {
+      together {
+        cancel(played)
+        burn_blood(self, 1)
+      }
+    }
+  }
+}

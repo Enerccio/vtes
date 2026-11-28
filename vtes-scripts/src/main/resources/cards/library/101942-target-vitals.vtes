@@ -1,0 +1,13 @@
+card 101942 "Target Vitals" {
+  traits {
+    type: [COMBAT]
+    text: """Aim. Only usable as this minion chooses a strike. A minion can play only one aim each strike.
+If any damage from this strike is successfully inflicted on the opposing minion, they take +2 damage from this strike, and they cannot press this round. They can discard two combat cards to cancel this card as it is played."""
+  }
+  tags aim
+  limit 1 per round per name
+  when strike_chosen
+  effect { aim(this, 2) }
+  // "They can discard two combat cards to cancel this card as it is played"
+  tags discard_two_combat_to_cancel
+}

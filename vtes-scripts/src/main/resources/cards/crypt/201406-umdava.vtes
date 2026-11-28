@@ -1,0 +1,29 @@
+card 201406 "Umdava" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 9
+    disciplines: [ABO] [ANI] [FOR] [PRE] [vic]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji: You may use a master phase action to search your library or ash heap for an Aye or Orun to place on a ready Laibon."""
+  }
+  // "You may use a master phase action": as often as master phase actions last
+  ability "Aye or Orun" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect {
+      either {
+        choose c: card in library(you) where c.name == "Aye" or c.name == "Orun" {
+          choose v: vampire where v.ready and v.controller == you and v.sect == Laibon { put_on(c, v) }
+        }
+        shuffle(library(you))
+      } or {
+        choose c: card in ash_heap(you) where c.name == "Aye" or c.name == "Orun" {
+          choose v: vampire where v.ready and v.controller == you and v.sect == Laibon { put_on(c, v) }
+        }
+      }
+    }
+  }
+}

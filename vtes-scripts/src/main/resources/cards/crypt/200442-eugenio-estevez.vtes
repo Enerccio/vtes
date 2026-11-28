@@ -1,0 +1,11 @@
+card 200442 "Eugenio Estevez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [AUS] [dom] [for] [THA]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

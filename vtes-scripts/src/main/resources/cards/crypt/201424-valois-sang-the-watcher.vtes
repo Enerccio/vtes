@@ -1,0 +1,11 @@
+card 201424 "Valois Sang, The Watcher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [AUS] [DOM] [nec] [tha]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

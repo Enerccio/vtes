@@ -1,0 +1,19 @@
+card 100918 "Hidden Strength" {
+  traits {
+    type: [COMBAT]
+    blood_cost: X
+    disciplines: [for]
+    text: """[for] Prevent X+1 damage.
+[FOR] As above, with 1 optional press."""
+  }
+  when damage_prevention if damage.target == this
+  mode [for] {
+    effect { prevent(damage, X + 1) }
+  }
+  mode [FOR] {
+    effect {
+      prevent(damage, X + 1)
+      grant_optional_press(this, 1)
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 200943 "Martin Franckel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [AUS] [tha]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Martin gets -1 bleed when bleeding a Methuselah who controls neither a ready Tremere nor a ready Tremere antitribu."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+    and action.target.ready_vampires(clan: Tremere) == 0 and action.target.ready_vampires(clan: Tremere_antitribu) == 0 {
+    bleed(self, -1)
+  }
+}

@@ -61,6 +61,16 @@ public final class PlayerView {
         return game.players.get(seat).cards(Zone.UNCONTROLLED);
     }
 
+    /** Whether the Methuselah plays with an open hand (Owl Companion): every Methuselah sees the cards in it. */
+    public boolean openHand(int seat) {
+        return seat == this.seat || Statics.of(game, "open_hand").stream().anyMatch(e -> e.player() == seat);
+    }
+
+    /** The cards in another Methuselah's hand, if it is open to this one ({@link #openHand}), else null. */
+    public List<Integer> handOf(int seat) {
+        return openHand(seat) ? game.players.get(seat).cards(Zone.HAND) : null;
+    }
+
     public int count(int seat, Zone zone) {
         return game.players.get(seat).zone(zone).size();
     }
@@ -77,9 +87,10 @@ public final class PlayerView {
     public CardInstance card(int iid) {
         CardInstance c = game.card(iid);
         boolean own = game.areaSeat(c) == seat && (c.zone == Zone.HAND || c.zone == Zone.UNCONTROLLED || c.zone == Zone.STORED);
+        // a card stored on The Erciyes Fragments is seen by all (ANK 20200523), the Shilmulo Tarot's are face down
         boolean hidden = c.zone == Zone.HAND || c.zone == Zone.LIBRARY || c.zone == Zone.CRYPT || c.zone == Zone.UNCONTROLLED
-                || c.zone == Zone.STORED;
-        if (hidden && !own) {
+                || c.zone == Zone.STORED && !(c.host >= 0 && game.program(c.host).tags().contains("play_stored"));
+        if (hidden && !own && !(c.zone == Zone.HAND && openHand(game.areaSeat(c)))) {
             throw new IllegalArgumentException("card " + iid + " is hidden from seat " + seat);
         }
         return c.copy();

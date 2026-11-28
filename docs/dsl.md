@@ -238,6 +238,25 @@ Added for the Milestone 10 deck ("unnamed", Baali with Maleficia):
 - A mode marker with "and/or" ("[DAI][OBF] As above, and/or gain 1 pool": I am Legion) may be scripted as two modes of the
   same marker, each named.
 
+Added for the Milestone 11 decks ("Carna with Guns" and "fakir matador"):
+- Timings: `before_votes_cast` and `after_combat` for abilities too (Fakir al Sidi, Monster); `strike_chosen` (an aim, played
+  once the strike is chosen: Target Vitals), `combat_would_end` (combat would end with both minions still ready, after the
+  presses or as a round ended early, not after an abort: Telepathic Tracking [AUS]), `press_step` (raised as the press step
+  begins: Conquer the Beast's counters), `card_being_played` (raised as a card is played, before its "as played" window,
+  binding `played`: Andrew Stuart, Devil-Channel: Hands [abo]).
+- Effects: `fail_referendum()` (the referendum fails whatever the votes; no polling), `aim(m, n)` (+n damage of the strike's
+  own type if the strike inflicts any, and the opponent cannot press this round), `new_round()` (instead of the end of
+  combat; the effects waiting for that end are lost, unlocks excepted, RTR 20020501), `persist_until_combat_ends(v)` (the
+  vampire that should go to torpor goes only once combat ends, wounded as one in torpor meanwhile; three rounds with no card
+  end the combat: Undead Persistence [for]), `set_counters(card, n)`, `mandatory_press(m)`.
+- Modifiers: `open_hand(player)` (Owl Companion: that Methuselah plays with the hand face up), `rescue_cost(..., rescuer:)`
+  (Frondator's rescue costs 1 blood).
+- Properties: `played.targets(card)` (a card being played that targets the card: frenzy cards against Devil-Channel).
+- Tags: `play_stored` (the cards stored on it are played as from the hand, seen by all, never replaced, removed from the game
+  when they would be burned: The Erciyes Fragments), `discard_two_combat_to_cancel` (Target Vitals: the opposing Methuselah
+  may discard two combat cards to cancel it as it is played).
+- A `[REFLEX]` marker in a mode selector is no Discipline: the mode is labelled `reflex` (Devil-Channel: Hands [abo]).
+
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
 it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:

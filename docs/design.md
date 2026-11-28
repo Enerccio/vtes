@@ -544,6 +544,42 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     and the steal are the strike's resolution, so a dodge stops them, ANK 20200909), a two-type card's role by who plays
     it (Sense the Sin: action modifier for the acting Methuselah, reaction for the others), Evil Eye [mal]'s cancelled
     strike card leaving the opposing minion with no strike for the round.
+- **For the Milestone 11 decks** ("Carna with Guns" and "fakir matador"; `CarnaFakirTest`):
+  - **A referendum that fails** (Fakir al Sidi: burn 3 blood before votes are cast, usable locked or in torpor, once each
+    referendum, ANK 20220705): `fail_referendum` skips the polling and resolves it as failed, 0 to 0. Abilities are offered
+    in the "before votes" sub-step.
+  - **Aims** (Target Vitals): played as the strike is chosen (`combat.strike_chosen`), +2 damage of the strike's own type if
+    the strike inflicts any (RTR 19970630; a dodge or a combat ends gets nothing, RTR 19960221), added before prevention,
+    and the opponent cannot press this round. The opposing Methuselah may discard two combat cards (replaced) to cancel it as
+    it is played.
+  - **The combat would end** (Telepathic Tracking [AUS], `CombatTask` state `WOULD_END`): after the round's end, while both
+    minions are ready, a window alternating from the acting minion, also when the round ended early (a strike or card ended
+    combat, RTR 20030519), never after an abort (Rötschreck). `new_round` starts the next round instead, and the effects
+    waiting for the end of combat are lost, unlocks excepted (RTR 20020501): Form of Mist [PRO]'s continuation goes, Earth
+    Meld [PRO]'s unlock (made as the strike resolves) stays. Not yet: Disarm and Taste of Vitae after Telepathic Tracking
+    (the round's end comes first), "at the end of combat" effects, Psyche!.
+  - **Undead Persistence [for]**: the vampire that should go to torpor stays ready, wounded (damage treated as in torpor),
+    gets an optional press, and goes to torpor when combat ends; three rounds with no card played end the combat. Once it is
+    played the vampire is no longer going to torpor, so the torpor window closes: no Decapitate [POT] (RTR 20010711), no
+    second Undead Persistence (LSJ 20030214).
+  - **A card being played** (`card_being_played`, raised before its "as played" window, run at once): Andrew Stuart reveals
+    his top card for each Thaumaturgy card he plays and cancels it if that card needs Thaumaturgy too, before anyone may
+    cancel it (LSJ 20100728); Devil-Channel: Hands [abo] cancels a frenzy card that targets its vampire (`played.targets`,
+    LSJ 20051113: Rötschreck).
+  - **Cards played from a card in play** (The Erciyes Fragments, tag `play_stored`): the card stored there is offered with
+    the hand (`Game.playable`), is seen by everyone (ANK 20200523), is never replaced (LSJ 20081126), can be cancelled as it
+    is played (LSJ 20060106), and is removed from the game when it would go to the ash heap; a card returned to hand goes to
+    its owner's (Delaying Tactics, LSJ 20050322). It is not in the hand: no vote for it (LSJ 20050118), and Concealed Weapon
+    can't pick it (LSJ 20050913). The take ability is never offered in an "as played" window (RTR 20040501).
+  - **Environmental damage is inflicted by no minion**: Carrion Crows' damage, at strike resolution even against a dodge,
+    doesn't count for Disarm's "inflicted more damage" (LSJ 20010812) and isn't reduced by Nephandus (PIB 20111017).
+  - **Smaller pieces**: an open hand (Owl Companion: the opposing Methuselah's hand, `PlayerView.handOf`), a rescue cost by
+    rescuer (Frondator: 1 blood, whoever of the two pays it, PIB 20110918), a bleed modifier by the target's vampires
+    (Martin Franckel), X blood costs for combat cards (Hidden Strength: X+1, X may be more than needed, RTR 20041202),
+    `damage` bound for a card played in prevention (Rego Motum), abilities in the after-combat window (Monster), mandatory
+    presses (Conquer the Beast), the `[REFLEX]` marker (Devil-Channel).
+  - Not yet: Indomitability's "press" mode alone, a referendum's ordering against other "after combat" cards (Provision of
+    the Silsila).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -1150,6 +1186,8 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
 | unnamed | 9.3% | 23.0% | two minions; never Unleash Hell's Fury (24.3% against 8.9% on other seeds) |
 | Polish Caine Murderhobos | 2.3% | 6.1% | the bruise style (5.0% against 3.5% on other seeds): the combat cards are the gain; the deck stays weak, with one or two vampires out |
 | Magebabes | 10.2% | 16.0% | two minions, Mistress Fanchon acts (16.5% against 7.8% on other seeds); more politics, Helicopter and Rutor's Hand scored high lost |
+| Carna with Guns | 19.7% / 18.8% | 21.8% / 22.1% | nothing but the deck's name (four Carnas) |
+| fakir matador | 14.7% / 14.8% | 19.0% / 17.2% | nothing but the deck's name (two Fakirs, three Amavis); the bruise style 18.5% |
 
   The Nephando deck's ally engine came from a person's game (won on turn 41): Antonio d'Erlette's ability puts a
   Nephandus from the library into play for 4 transfers, and the rule bot had scored it like passing. Scored above the
@@ -2033,7 +2071,7 @@ What `CombatTask` does, and the traps it has to keep, built or not:
 - **Torpor is decided once.** Wounded and "goes to torpor" are settled at the mend step, after all that damage, and the
   vampire moves then (p. 31); it is an event at that moment, not a state re-checked later. A "should go into torpor" card
   (Undead Persistence [for]) is usable only at that moment, as a replacement of the move.
-- **Undead Persistence** (102060, not scripted) needs its own handling: instead of going to torpor the vampire gets an
+- **Undead Persistence** (102060, built for Milestone 11; the new combat case is not) needs its own handling: instead of going to torpor the vampire gets an
   optional press and goes to torpor only after combat, still wounded (so aggravated damage can burn it as normal, p. 32);
   "if three rounds of combat pass with no cards played, combat ends" (a counter of rounds without cards); it can't be used
   twice in one combat, since the vampire is no longer going to torpor (LSJ 20030214); if a new combat starts at the end of
@@ -2198,7 +2236,17 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (`BotGamesTest.theNewDecksPlay`). It shares The unnamed (unique) with "Unnamed with snakes", so the tournament harness
   never seats the two together (`Tournament.apart`: a seat whose deck shares a unique vampire with one already seated gets
   the next deck that shares none), as the two would contest it all game.
-- **Still uncovered after these:** temporary control during an action or combat, Undead Persistence and the stages of the end of combat.
+- **Milestone 11: "Carna with Guns" and "fakir matador"** (2026-11-28): 32 new cards (12 crypt, 4 of them vanilla; 20
+  library), scripted and all run by the kernel (`RunnableCardsTest.milestoneElevenDecksRunCompletely`), with the pieces
+  under Engine kernel ("For the Milestone 11 decks"). A Tremere intercept and bounce deck with Carna's retainers and guns,
+  and an Akunanse combat deck (Deep Song, Carrion Crows, Target Vitals, Undead Persistence) around Fakir al Sidi. Adds
+  aims, a referendum made to fail, the combat-would-end window (Telepathic Tracking), Undead Persistence, cards played
+  from The Erciyes Fragments, triggers as a card is played. Their rulings are annotated, with 8 earlier ones that waited for
+  these cards (`RulingCoverageTest`: 542 rulings, 366 tested, 2 by convention, 158 not testable with the cards scripted, 16
+  to do). Rule bots play both decks to an oust (`BotGamesTest.theNewDecksPlay`). Their plans only name the deck, which
+  gives copies of a vampire in play their transfers last: Carna 19.7% to 21.8%, fakir 14.7% to 19.0% (1000 games each).
+- **Still uncovered after these:** temporary control during an action or combat, the stages of the end of combat (Psyche!,
+  "at the end of combat").
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
@@ -2419,5 +2467,5 @@ Rules items waiting for a source or decision:
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
-- Still uncovered by any deck: temporary control during an action or combat, Undead Persistence, the stages of the end of combat. The user may add more VDB decks.
+- Still uncovered by any deck: temporary control during an action or combat, the stages of the end of combat (Psyche!, "at the end of combat"). The user may add more VDB decks.
 - Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), Soul Gem of Etrius chains and Possession (crypt turbo), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).

@@ -1,0 +1,12 @@
+card 200066 "Amavi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 8
+    disciplines: [ABO] [ANI] [FOR] [pre] [pro]
+    sect: Laibon
+    group: 4
+    text: """Laibon: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

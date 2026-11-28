@@ -1,0 +1,13 @@
+card 200485 "Frondator" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 5
+    disciplines: [AUS] [dom] [tha]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: Rescuing a vampire from torpor costs Frondator 1 fewer blood."""
+  }
+  static { rescue_cost(-1, rescuer: self) }
+}

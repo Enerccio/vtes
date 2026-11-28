@@ -27,6 +27,8 @@ class DeckTest {
     static final String DERANGED = "Deranged & Unchained.txt";
     static final String SAULOT = "Saulot for EC.txt";
     static final String UNNAMED = "unnamed.txt";
+    static final String CARNA = "Carna with Guns.txt";
+    static final String FAKIR = "fakir matador.txt";
 
     static Deck.Read read(String file) throws IOException {
         return Deck.read(Path.of(System.getProperty("vtes.root", "..")).resolve("data/decks").resolve(file), Scenario.REGISTRY);

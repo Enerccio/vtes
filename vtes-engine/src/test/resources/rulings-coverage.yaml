@@ -873,9 +873,8 @@
 - ruling_of: "G00128"  # Concealed Weapon: Cannot select cards that are "playable as if in hand" (e.g. from {100656|The Erciy
   ref: "LSJ 20050913"
   hash: "4640fc28"
-  status: not-testable
-  why: "needs The Erciyes Fragments"
-  needs: [100656]
+  status: tested
+  scenarios: [CarnaFakirTest.concealedWeaponNotFromErciyes]
 - ruling_of: "G00131"  # Concealed Weapon: Requirements apply but do not count as requirements for the action (eg. you cannot
   ref: "LSJ 20100725"
   hash: "cea6b961"
@@ -1097,9 +1096,8 @@
 - ruling_of: 101272  # Nephandus: Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PI
   ref: "PIB 20111017"
   hash: "0f83930c"
-  status: not-testable
-  why: "needs Carrion Crows"
-  needs: [100301]
+  status: tested
+  scenarios: [CarnaFakirTest.nephandusAgainstCarrionCrows]
 - ruling_of: 101272  # Nephandus: Damage reduction applies to unpreventable damage. [LSJ 20100519]
   ref: "LSJ 20100519"
   hash: "22ee2437"
@@ -1140,9 +1138,8 @@
 - ruling_of: 100519  # Delaying Tactics: It retrieves the political action card before it is burned (eg. if it was played f
   ref: "LSJ 20050324"
   hash: "5bdd0c70"
-  status: not-testable
-  why: "needs The Erciyes Fragments"
-  needs: [100656]
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesPoliticalActionBackToItsOwner]
 - ruling_of: 100519  # Delaying Tactics: The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have 
   ref: "LSJ 20010209"
   hash: "f5909632"
@@ -1495,9 +1492,8 @@
 - ruling_of: 100601  # Earth Meld: [PRO] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]
   ref: RTR 20020501
   hash: "e5d88700"
-  status: not-testable
-  why: "needs Telepathic Tracking"
-  needs: [101950]
+  status: tested
+  scenarios: [CarnaFakirTest.earthMeldUnlocksThoughCombatGoesOn]
 - ruling_of: 100651  # Entombment: Only effective at close range. [RBK resolve-strike] [LSJ 20000110]
   ref: RBK resolve-strike
   hash: "9dfe0c57"
@@ -1850,9 +1846,8 @@
 - ruling_of: G00149  # Decapitate: Sequencing rules apply, and if played first, effects that stop a vampire from going to torpor would prevent the use of effects that are only usable on a vampire going to torpor. [RTR 20010711]
   ref: "RTR 20010711"
   hash: "54f4b8e8"
-  status: not-testable
-  why: "no scripted card stops a vampire from going to torpor"
-  needs: [102060]
+  status: tested
+  scenarios: [CarnaFakirTest.undeadPersistenceStopsDecapitate]
 - ruling_of: 100549  # Disarm: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
   ref: "RTR 20030519"
   hash: "56ac6365"
@@ -1861,15 +1856,13 @@
 - ruling_of: 100549  # Disarm: Environmental damages (eg. {100301|Carrion Crows}) do not count. [LSJ 20010812]
   ref: "LSJ 20010812"
   hash: "3e6da7f3"
-  status: not-testable
-  why: "no scripted environmental damage in combat"
-  needs: [100301]
+  status: tested
+  scenarios: [CarnaFakirTest.disarmIgnoresCarrionCrows]
 - ruling_of: 100549  # Disarm: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played before or after [CEL] {101507|Psyche!}. [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: "LSJ 20021113"
   hash: "6abfe330"
-  status: not-testable
-  why: "no scripted card that acts as the round or the combat would end"
-  needs: [101950]
+  status: todo
+  why: "the round end window comes before the combat-would-end window, so Disarm can be played before Telepathic Tracking [AUS] but not after it"
 - ruling_of: G00129  # Disarm: If the round ends before range is determined (e.g. {100040|Alpha Glint}) Range is assumed to be at default (usually close, unless e.g. [dai]{100711|Fear of the Void Below} was played), unless range was set by another effect (e.g. {101816|Sniper Rifle}, [obe]{101276|Neutral Guard}) [LSJ 20100709]
   ref: "LSJ 20100709"
   hash: "9faad887"
@@ -1910,9 +1903,8 @@
 - ruling_of: 101945  # Taste of Vitae: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played after [CEL] {101507|Psyche!} [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: "LSJ 20021113"
   hash: "a1045112"
-  status: not-testable
-  why: "no scripted card that acts as the round or the combat would end"
-  needs: [101950]
+  status: todo
+  why: "the round end window comes before the combat-would-end window, so Taste of Vitae can be played before Telepathic Tracking [AUS] but not after it"
 - ruling_of: 101945  # Taste of Vitae: Can be played if the opponent was burned. [LSJ 20031201-2]
   ref: "LSJ 20031201-2"
   hash: "4c241df0"
@@ -2683,3 +2675,173 @@
   hash: "f5fd44c0"
   status: tested
   scenarios: [MaleficiaTest.evilEyeBurnOption]
+- ruling_of: "200086"  # Andrew Stuart: His ability needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct Intervention}). [LSJ 20100728] [LSJ 20090213]
+  ref: "LSJ 20100728"
+  hash: "3422e5ff"
+  status: tested
+  scenarios: [CarnaFakirTest.andrewStuartRevealsTheTopCard]
+- ruling_of: "G00075"  # Frondator: The discount applies to the action, regardless of who pays. [PIB 20110918] [LSJ 20020304-2]
+  ref: "PIB 20110918"
+  hash: "8354b496"
+  status: tested
+  scenarios: [CarnaFakirTest.frondatorsDiscountWhoeverPays]
+- ruling_of: "100656"  # Erciyes Fragments, The: Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]
+  ref: "RTR 20040501"
+  hash: "230a8e33"
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesNotAsACardIsPlayed]
+- ruling_of: "100656"  # Erciyes Fragments, The: If used to play a political action and {100519|Delaying Tactics} is played, the political action card goes to its owner's hand. [LSJ 20050322]
+  ref: "LSJ 20050322"
+  hash: "e2d3fe19"
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesPoliticalActionBackToItsOwner]
+- ruling_of: "100656"  # Erciyes Fragments, The: All other players can see which card is selected from the ash heap. [ANK 20200523]
+  ref: "ANK 20200523"
+  hash: "c800fe3c"
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesPoliticalActionBackToItsOwner]
+- ruling_of: "G00095"  # Erciyes Fragments, The: Ignores all "do not replace" clauses and special replacement effects on cards played from it. [LSJ 20081126]
+  ref: "LSJ 20081126"
+  hash: "42451508"
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesFragments]
+- ruling_of: "G00095"  # Erciyes Fragments, The: The card on it cannot be discarded or burned to satisfy another effect (eg. {101958|Tension in the Ranks} or using political action cards for votes). [LSJ 20050118]
+  ref: "LSJ 20050118"
+  hash: "598fdd34"
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesCardIsNotInHand]
+- ruling_of: "G00095"  # Erciyes Fragments, The: A card played "as if from hand" can be canceled "as played" [LSJ 20060106]
+  ref: "LSJ 20060106"
+  hash: "dfd284b1"
+  status: tested
+  scenarios: [CarnaFakirTest.erciyesCardIsNotInHand]
+- ruling_of: "101816"  # Sniper Rifle: The bearer is not commited to use it if he or she uses another effect to set the range. [RTR 20020501]
+  ref: "RTR 20020501"
+  hash: "c0fb5a3b"
+  status: not-testable
+  why: "no other scripted effect the bearer can use to set the range (Squirrel Balance)"
+  needs: [101858]
+- ruling_of: "101816"  # Sniper Rifle: If a new combat occurs due to an effect like {101507|Psyche!}, the Rifle cannot be used to set the range. [LSJ 20010814]
+  ref: "LSJ 20010814"
+  hash: "7b60e097"
+  status: not-testable
+  why: "needs Psyche!"
+  needs: [101507]
+- ruling_of: "101816"  # Sniper Rifle: If a Slave locks to enter combat instead of a blocked minion, the opponent cannot use the Rifle to set the range [ANK 20200115]
+  ref: "ANK 20200115"
+  hash: "12215c4f"
+  status: not-testable
+  why: "needs a Slave (Fidus)"
+  needs: [200467]
+- ruling_of: "101816"  # Sniper Rifle: The ability to set the range can only be used if the weapon was equipped when blocking (eg. not when using {100555|Disguised Weapon} after the block). [LSJ 20021028]
+  ref: "LSJ 20021028"
+  hash: "3eb2b256"
+  status: not-testable
+  why: "needs Disguised Weapon"
+  needs: [100555]
+- ruling_of: "101816"  # Sniper Rifle: When used to set range, you may choose not to strike if another card gives the option not to strike (e.g. {200871|Lucian, the Perfect}, {100489|Dam the Heart's River}) was played after Sniper Rifle was used to set range [LSJ 20071017]
+  ref: "LSJ 20071017"
+  hash: "67d1d0ca"
+  status: convention
+  convention: ENGINE-CONV-012
+- ruling_of: "G00154"  # Rego Motum: Cannot be used if there is no damage to prevent. [LSJ 20001114]
+  ref: "LSJ 20001114"
+  hash: "78e00692"
+  status: tested
+  scenarios: [CarnaFakirTest.noPreventionWithoutDamage]
+- ruling_of: "G00142"  # Telepathic Tracking: Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
+  ref: "LSJ 20021113"
+  hash: "7aec5e9a"
+  status: not-testable
+  why: "no scripted card acts at the end of combat (Illusions of the Kindred)"
+  needs: [100954]
+- ruling_of: "G00145"  # Telepathic Tracking: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [RTR 20020501] [LSJ 19980109]
+  ref: "RTR 20020501"
+  hash: "6b9b6cb7"
+  status: tested
+  scenarios: [CarnaFakirTest.telepathicTrackingLosesFormOfMist, CarnaFakirTest.earthMeldUnlocksThoughCombatGoesOn]
+- ruling_of: "G00145"  # Telepathic Tracking: Cannot be played after [CEL] {101507|Psyche!}. When played before, combat continues and Psyche! can only be played at the end of it. [ANK 20191219]
+  ref: "ANK 20191219"
+  hash: "89d75f24"
+  status: not-testable
+  why: "needs Psyche!"
+  needs: [101507]
+- ruling_of: "G00145"  # Telepathic Tracking: Must be played after presses, can be played if the round ends prematurely. [RTR 20030519]
+  ref: "RTR 20030519"
+  hash: "150629e5"
+  status: tested
+  scenarios: [CarnaFakirTest.telepathicTrackingStartsANewRound, CarnaFakirTest.telepathicTrackingAfterMajesty]
+- ruling_of: "G00039"  # Fakir al Sidi: The ability can be used while locked or in torpor, only once per referendum. [ANK 20220705] [LSJ 20100705] [LSJ 20011022] [LSJ 20100902-2] [ANK 20180307-2] [RBK wording-templates]
+  ref: "ANK 20220705"
+  hash: "da218f17"
+  status: tested
+  scenarios: [CarnaFakirTest.fakirFromTorpor]
+- ruling_of: "101242"  # Monster: Is used after combat effectively ends and can be order against other cards and effects played after combat (eg. {101503|Provision of the Silsila}). [ANK 20230314]
+  ref: "ANK 20230314"
+  hash: "3270a9f1"
+  status: not-testable
+  why: "no other scripted card played after combat to order it against (Provision of the Silsila)"
+  needs: [101503]
+- ruling_of: "G00019"  # Owl Companion: Is neither a mortal nor a monster. [ANK 20200203-2] [LSJ 20060515]
+  ref: "ANK 20200203-2"
+  hash: "cc870440"
+  status: not-testable
+  why: "no scripted card asks whether a retainer is a mortal or a monster (Nightmares upon Nightmares counts mortal allies)"
+- ruling_of: "G00017"  # Carrion Crows: Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combattant going to torpor during first strike. [RTR 19941109] [TOM 19951216] [PIB 20140324] [ANK 20200422]
+  ref: "RTR 19941109"
+  hash: "eefbce18"
+  status: tested
+  scenarios: [CarnaFakirTest.carrionCrows]
+- ruling_of: "G00060"  # Devil-Channel: Hands: [abo] [REFLEX] Any frenzy card that targets/selects/chooses/affects the minion when played, is considered being played on the minion. [LSJ 20051113]
+  ref: "LSJ 20051113"
+  hash: "b0cbc308"
+  status: tested
+  scenarios: [CarnaFakirTest.devilChannelCancelsRotschreck]
+- ruling_of: "100918"  # Hidden Strength: The 'X' in card text refers to the cost of the card. [LSJ 19970224]
+  ref: "LSJ 19970224"
+  hash: "3e443b33"
+  status: tested
+  scenarios: [CarnaFakirTest.hiddenStrength]
+- ruling_of: "100918"  # Hidden Strength: Prevents up to X+1 damage, it can prevent less (X can be higher than strictly needed). [RTR 20041202] [PIB 20121202]
+  ref: "RTR 20041202"
+  hash: "50552dc5"
+  status: tested
+  scenarios: [CarnaFakirTest.hiddenStrengthMayPayMore]
+- ruling_of: "100918"  # Hidden Strength: Cannot be used if there is no damage to prevent (X cannot be negative). [LSJ 20001114] [LSJ 20030121]
+  ref: "LSJ 20001114"
+  hash: "c8d8277f"
+  status: tested
+  scenarios: [CarnaFakirTest.noPreventionWithoutDamage]
+- ruling_of: "101942"  # Target Vitals: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
+  ref: "LSJ 20080409"
+  hash: "c7805d4e"
+  status: not-testable
+  why: "no scripted strike that commits in the determine range step (Thrown Gate)"
+  needs: [101982]
+- ruling_of: "101942"  # Target Vitals: The additional damage is the same type as the strike's damage. [RTR 19970630]
+  ref: "RTR 19970630"
+  hash: "d54f6ceb"
+  status: tested
+  scenarios: [CarnaFakirTest.targetVitalsDamageIsTheStrikes]
+- ruling_of: "101942"  # Target Vitals: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
+  ref: "PIB 20121031"
+  hash: "c29fbe31"
+  status: not-testable
+  why: "needs a card that makes a strike card cost blood (Terror Frenzy)"
+  needs: [101960]
+- ruling_of: "101942"  # Target Vitals: Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221] [PIB 20130319]
+  ref: "RTR 19960221"
+  hash: "81806ca4"
+  status: tested
+  scenarios: [CarnaFakirTest.targetVitalsOnMajesty]
+- ruling_of: "102060"  # Undead Persistence: [for] Cannot be used twice by the same vampire during the same combat: because of the first, the vampire is not going into torpor and does not meet the requirement to play it anymore. [LSJ 20030214]
+  ref: "LSJ 20030214"
+  hash: "0124e5dd"
+  status: tested
+  scenarios: [CarnaFakirTest.undeadPersistenceOnce]
+- ruling_of: "102060"  # Undead Persistence: [for] If an effect causes a new combat to occur at the end of combat, then the "go to torpor" effect will be delayed until after that new combat. However, the vampire will no longer benefit from Undead Persistence in the new combat, so it will end immediately with the vampire not ready unless he plays a new Undead Persistence in the new combat. [LSJ 20030214] [ANK 20190624]
+  ref: "LSJ 20030214"
+  hash: "6a170992"
+  status: not-testable
+  why: "needs a card that starts a new combat at the end of combat (Psyche!)"
+  needs: [101507]

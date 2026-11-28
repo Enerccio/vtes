@@ -126,9 +126,10 @@ class BotGamesTest {
                 "Nephando events V5.txt", "Arika Turbo.txt", "25th Anniversary (Stanislava).txt",
                 "Gangrel Anarch Toolbox.txt", "Magebabes.txt", "Polish Caine Murderhobos.txt", "Clown Car.txt",
                 "Unnamed with snakes.txt", "Taste of the bitter rose.txt", "Bedlam Asylum.txt", "Deranged & Unchained.txt",
-                "Saulot for EC.txt", "v5-toreador.txt", "v5-tremere.txt", "unnamed.txt");
+                "Saulot for EC.txt", "v5-toreador.txt", "v5-tremere.txt", "unnamed.txt", "Carna with Guns.txt",
+                "fakir matador.txt");
         StringBuilder report = new StringBuilder();
-        for (long seed = 1; seed <= 32; seed++) {
+        for (long seed = 1; seed <= 38; seed++) {
             String a = files.get((int) (seed % files.size()));
             String b = files.get((int) ((seed + 1) % files.size()));
             List<Deck> decks = new ArrayList<>();

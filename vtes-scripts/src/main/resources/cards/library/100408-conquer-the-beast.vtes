@@ -1,0 +1,34 @@
+card 100408 "Conquer the Beast" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani]
+    text: """Only usable before range is determined during the first round.
+[ani] Put this card in play with 3 counters. This vampire cannot use equipment this combat. Each time a card is played this combat, reset the number of counters on this card to 3. During the press step of each round this combat, this card automatically burns 1 of those counters to give this vampire 1 mandatory press to continue combat. Burn this card at the end of combat.
+[ANI] As above, but the presses are optional."""
+  }
+  when before_range if combat.round == 1
+  mode [ani] {
+    effect {
+      put_in_play(self)
+      add_counters(self, 3)
+      mark(self, this)
+      lasting combat { cannot_use_equipment(this) }
+    }
+  }
+  mode [ANI] {
+    effect {
+      put_in_play(self)
+      add_counters(self, 3)
+      add_counters(self, 1, kind: "optional")
+      mark(self, this)
+      lasting combat { cannot_use_equipment(this) }
+    }
+  }
+  // every card played this combat, a cancelled one too
+  on card_being_played if self.in_play and played != self and self.marked.in_combat { set_counters(self, 3) }
+  on press_step if self.in_play and self.counters > 0 and combat.involves(self.marked) {
+    remove_counters(self, 1)
+    if self.counters_of("optional") > 0 { grant_optional_press(self.marked, 1) } else { mandatory_press(self.marked) }
+  }
+  on combat_ends if self.in_play { burn(self) }
+}

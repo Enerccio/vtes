@@ -1,0 +1,24 @@
+card 102071 "Unflinching Persistence" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] Prevent 1 damage.
+[FOR] Maneuver, and this vampire can prevent 1 damage later this round."""
+  }
+  mode [for] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+  mode [FOR] {
+    effect {
+      maneuver()
+      lasting round {
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+}

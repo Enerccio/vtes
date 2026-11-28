@@ -25,6 +25,8 @@ public final class ReferendumState {
     int caller = -1;
     /** Cancelled (Delaying Tactics): polling stops, no votes are counted, it neither passes nor fails. */
     boolean cancelled;
+    /** An effect made it fail, whatever the votes (Fakir al Sidi). */
+    boolean failed;
     /** Source → true for, false against, in casting order. */
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
     /** Vampires that abstained (Scalpel Tongue): their votes are cancelled and they cast no more. */
@@ -51,6 +53,7 @@ public final class ReferendumState {
         r.card = card;
         r.caller = caller;
         r.cancelled = cancelled;
+        r.failed = failed;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);
         r.allocation = allocation;

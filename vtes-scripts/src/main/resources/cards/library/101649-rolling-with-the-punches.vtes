@@ -1,0 +1,25 @@
+card 101649 "Rolling with the Punches" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] Prevent 1 damage.
+[FOR] Burn 1 blood to prevent all damage from the opposing minion's strikes this round."""
+  }
+  mode [for] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+  mode [FOR] {
+    when damage_prevention if damage.target == this and damage.from_strike
+    cost { burn_blood(this, 1) }
+    effect {
+      prevent(damage, damage.amount)
+      lasting round {
+        grant "prevent all" {
+          when damage_prevention if damage.target == this and damage.from_strike
+          effect { prevent(damage, damage.amount) }
+        }
+      }
+    }
+  }
+}

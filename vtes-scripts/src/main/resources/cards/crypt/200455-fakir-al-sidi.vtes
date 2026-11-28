@@ -1,0 +1,23 @@
+card 200455 "Fakir al Sidi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 11
+    disciplines: [abo] [ANI] [FOR] [PRE] [PRO] [THA]
+    sect: Independent
+    group: 4
+    text: """Independent: Fakir can burn 3 blood during the polling step of a political action before votes and ballots are cast to have the referendum fail. He gets 1 optional press each combat. +1 bleed. +1 strength."""
+  }
+  ability "referendum fails" {
+    // usable while locked or in torpor, once each referendum (ANK 20220705)
+    when before_votes_cast if referendum.political
+    limit 1 per action
+    cost { burn_blood(self, 3) }
+    effect { fail_referendum() }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  static {
+    bleed(self, +1)
+    strength(self, +1)
+  }
+}

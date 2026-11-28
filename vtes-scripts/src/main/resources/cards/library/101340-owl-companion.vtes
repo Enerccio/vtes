@@ -1,0 +1,16 @@
+card 101340 "Owl Companion" {
+  traits {
+    type: [RETAINER]
+    disciplines: [ani]
+    text: """Animal with 1 life.
+[ani] While the employer is in combat, the opposing minion's controller plays with an open hand.
+[ANI] As above, but Owl Companion has 2 life."""
+  }
+  mode [ani] {
+    static during combat if combat.involves(bearer) { open_hand(combat.opponent_of(bearer).controller) }
+  }
+  mode [ANI] {
+    static { starting_life(self, 2) }
+    static during combat if combat.involves(bearer) { open_hand(combat.opponent_of(bearer).controller) }
+  }
+}

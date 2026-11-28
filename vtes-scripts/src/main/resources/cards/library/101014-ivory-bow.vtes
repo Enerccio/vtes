@@ -1,0 +1,13 @@
+card 101014 "Ivory Bow" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique weapon.
+Strike: 1R aggravated damage."""
+  }
+  tags weapon, unique
+  strike "1R aggravated damage" {
+    range ranged
+    effect { damage(opponent, 1, aggravated: true) }
+  }
+}

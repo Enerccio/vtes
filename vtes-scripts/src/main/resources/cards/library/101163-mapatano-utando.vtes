@@ -1,0 +1,30 @@
+card 101163 "Mapatano Utando" {
+  traits {
+    type: [MASTER]
+    clan: Akunanse
+    text: """Unique master.
+Put this card in play. You may lock this card to reduce a bleed against you by 1. During your influence phase, you may lock this card and burn the Edge to gain 4 transfers. Any vampire may burn this card as a (D) action that costs 1 blood."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "reduce bleed" {
+    when blocks_declined if action.kind == bleed and action.target == you
+    limit 1 per action
+    cost { lock(self) }
+    effect { bleed(action.acting, -1) }
+  }
+  ability "transfers" {
+    when influence_phase(you) if you.has_edge
+    limit 1 per turn
+    cost {
+      lock(self)
+      burn_edge(you)
+    }
+    effect { transfers(you, 4) }
+  }
+  ability "burn" {
+    act burn directed
+    cost { burn_blood(this, 1) }
+    effect { burn(self) }
+  }
+}

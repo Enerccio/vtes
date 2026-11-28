@@ -373,6 +373,15 @@ final class Eval {
                 yield types.getFirst();
             }
             case "has_tag" -> g.program(iid).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
+            case "targets" -> {
+                // the card as it is played, played on that card or minion
+                int t = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                boolean on = false;
+                for (Game.AsPlayed f : g.asPlayed) {
+                    on |= f.card() == iid && f.targets().contains(t);
+                }
+                yield on;
+            }
             case "requires_discipline" -> {
                 Object d = expr(g, args.getFirst(), env);
                 String want = d instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name() : String.valueOf(d);

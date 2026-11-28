@@ -70,6 +70,19 @@ public final class CombatState {
     boolean rangeSet;
     /** The round that is at close range with no determine range step (Immortal Grapple [POT]); -1 if none. */
     int closeNextRound = -1;
+    /** The aim on each side's strike this round (Target Vitals: +2 damage), 0 if none. */
+    int[] aim = new int[2];
+    /** The environmental damage each side takes at this strike resolution (Carrion Crows), not inflicted by a minion. */
+    int[] environmental = new int[2];
+    /** The minion cannot press this round (Target Vitals: "they cannot press this round"). */
+    boolean[] noPress = new boolean[2];
+    /** An effect in the combat_would_end window starts a new round instead (Telepathic Tracking [AUS]). */
+    boolean newRound;
+    /** Vampires that will not go to torpor until combat ends, still wounded (Undead Persistence [for]). */
+    List<Integer> persisting = new ArrayList<>();
+    /** Cards played in this round of combat, and the rounds in a row with none since a vampire persists. */
+    int cardsPlayed;
+    int quietRounds;
 
     CombatState(int id, int acting, int opposing) {
         this.id = id;
@@ -110,6 +123,13 @@ public final class CombatState {
         c.diablerist = diablerist;
         c.rangeSet = rangeSet;
         c.closeNextRound = closeNextRound;
+        c.aim = aim.clone();
+        c.environmental = environmental.clone();
+        c.noPress = noPress.clone();
+        c.newRound = newRound;
+        c.persisting = new ArrayList<>(persisting);
+        c.cardsPlayed = cardsPlayed;
+        c.quietRounds = quietRounds;
         return c;
     }
 
@@ -141,6 +161,9 @@ public final class CombatState {
         toTorpor = new ArrayList<>();
         burned = new ArrayList<>();
         rangeSet = false;
+        aim = new int[2];
+        noPress = new boolean[2];
+        cardsPlayed = 0;
     }
 
     public boolean longRange() {

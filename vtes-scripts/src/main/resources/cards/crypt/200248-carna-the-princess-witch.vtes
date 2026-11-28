@@ -1,0 +1,19 @@
+card 200248 "Carna, The Princess Witch" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [AUS] [DOM] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: During your unlock phase, Carna can burn one of her retainers to gain 2 blood. +1 intercept."""
+  }
+  ability "burn a retainer" {
+    when unlock_phase(you) if self.ready and self.has_retainer
+    limit 1 per turn
+    cost { choose r: card where r.bearer == self and r.card_type == Retainer { burn(r) } }
+    effect { gain_blood(self, 2) }
+  }
+  static { intercept(self, +1) }
+}
