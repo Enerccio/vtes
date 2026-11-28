@@ -134,10 +134,10 @@ class LiveGameTest {
     @Test
     void aGameOfBotsOrAFinishedOneIsNotCarriedOn() {
         SavedGame bots = new SavedGame("x", "t", java.time.Instant.now(), "v", 1, -1, List.of(deck("v5-toreador"),
-                deck("v5-tremere")), List.of(Bot.RULES, Bot.RULES), List.of(), null);
+                deck("v5-tremere")), List.of(Bot.RULES, Bot.RULES), List.of(), null, false);
         assertFalse(bots.resumable());
         SavedGame over = new SavedGame("y", "t", java.time.Instant.now(), "v", 1, 0, List.of(deck("v5-toreador"),
-                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9");
+                deck("v5-tremere")), List.of(), List.of(), "Bob wins on turn 9", false);
         assertFalse(over.resumable());
         assertEquals(Bot.RULES, over.bot(1), "an old save names no bots: the rule bot");
     }

@@ -32,6 +32,7 @@ public final class ReplayService {
     public Replay play(List<Deck> decks, List<Bot> bots, long seed) {
         Game g = Game.start(library.registry(), decks, seed);
         g.turnLimit(TURN_LIMIT);
+        g.bargains(true); // the bots strike bargains, shown in the log
         Agent[] agents = new Agent[decks.size()];
         for (int i = 0; i < agents.length; i++) {
             agents[i] = bots.get(i).create(seed * 31 + i * 7 + 1);
@@ -45,6 +46,7 @@ public final class ReplayService {
      */
     public Replay replay(SavedGame save) {
         Game g = Game.start(library.registry(), save.decks(), save.seed());
+        g.bargains(save.bargains());
         java.util.Iterator<String> answers = save.answers().iterator();
         String note = library.registry().version().equals(save.version()) ? null
                 : "the card scripts changed since this game was played";

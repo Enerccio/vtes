@@ -1097,6 +1097,13 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
     the game to its own predator): combat cards in every combat window (the rule bot otherwise passes there), every
     block it may make, and no press to continue and no rush action while four or more are left. A combat is won, not
     pressed: a cross-table minion that blocked has no reason to go to torpor.
+  - `search`: library cards (or groups) a tutor fetches, first first (Mistress Fanchon's search); one already in hand,
+    in play or in the ash heap comes after the rest. Without it the rule bot fetches what the hand lacks (a reaction,
+    an action modifier), equipment, or a referendum that burns pool when it can buy a vote lock. It takes such a search
+    only when nothing better is offered (a score of 40, below a bleed): above a bleed whenever the hand lacked a piece,
+    Magebabes lost (16.0% to 11.1-15.0%; Helicopter alone 14.5%), since Fanchon's search costs her +3 bleed. The bot had
+    never taken it (an ability action on its own card scored -1); now 16.3% and 16.6% from seed 5001 (16.0%, 16.5%
+    before), the 25th Anniversary deck's Sargon Fragment unchanged.
   - `combos`: each played `by` a vampire or a role, with `when` conditions and ordered `steps`. A step is a card (or
     group) played when its conditions hold for the minion playing it; it scores above every other option (an earlier
     step first, then the superior mode unless the step's `mode` names one). `x: blood-2` chooses a cost of X (Awe at
@@ -1202,8 +1209,33 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
     (Arika Turbo +2.1, five decks 1.5 to 2.4 points lower, none outside the 95% interval): a stronger Toreador seat
     takes a little from the others.
   - Not yet, from the user's advice: Parity Shift against the predator or cross-table when the pool matters more (it
-    takes from the prey); deals outside referendums ("don't bleed me next turn", "never use that ally to block me", bluffs
-    included), kept because the table plays together again; grudges, remembering who broke a deal or hurt whom.
+    takes from the prey). Deals outside referendums are under Bargains, below.
+- **Bargains** (`Bargains`, 2026-11-28, from the user's advice: "you can offer or ask for 'don't bleed me next turn' and it
+  is respected; the rules don't enforce it, but you play with the same people"). The engine asks the questions, keeps
+  the promises on public record (`Game.promises`, `PlayerView.promises()`) and logs a promise as broken the moment an
+  action goes against it, but never stops one: keeping a word is the agent's part, like declining to block again. A
+  game option, off by default (`Game.bargains(true)`; a saved game records it), so games saved before replay as they
+  were; the app's new games and its bot replays have it on, and the tournament with `-Dtournament.bargains=true`.
+  - **The truce**, the one bargain so far: at the start of the turn player's minion phase the turn player may offer
+    their prey "I don't bleed you this turn, you don't block my actions this turn", and if they don't, the prey may
+    offer it; the other side accepts or declines, once a turn. A bleed of the prey or a block attempt by the prey
+    against the turn player's action breaks it (`Bargains.breach`).
+  - **The rule bot** (`Tactic.BARGAIN`, `TRUCE_AS_PREY`, `THREAT`) wants the truce as the turn player when it holds
+    undirected plays (political actions, equipment, allies, retainers, undirected action cards), the prey has an
+    unlocked minion to block them and its bleed couldn't oust the prey; as the prey, when the turn player's unlocked
+    minions bleed for 2 or more. Never with someone who broke a promise to it (a grudge), nor with the table's threat
+    (the most victory points, then the most ready minions: the user's "a deck like Clown Car has to be killed early at
+    any cost"). It keeps every promise: an option that breaks one is its last resort.
+  - Measured (5 seats, 12 rounds, 1000 games, a table that bargains; the seat with all three against the seat without
+    bargaining): v5-toreador 25.1% to 27.9% (26.0% to 28.0% on a second run), Nephando events V5 57.3% to 60.0% (56.7%
+    to 59.4%), Clown Car 42.3% to 46.1% then 42.9% to 42.4%, Magebabes 13.6% to 14.6%, v5-tremere 20.6% to 18.3% then
+    20.8% to 20.9%, Gangrel Anarch Toolbox 45.7% to 44.3% (47.5% to 46.0%), Only Barons and Arika Turbo even. Without the
+    prey side: Toreador 26.7%, Nephando 57.9%, Gangrel 47.0%. With the other seats not refusing the threat a truce, Clown
+    Car's seat scores 44.9% instead of 42.4%, Nephando's 60.7% instead of 59.4%.
+  - Not yet: other bargains ("never block me with that ally", offered before a block, bluffs included; votes for a
+    referendum; Parity Shift against a cross-table Methuselah), bargains asked of a person by name in the app (they get
+    the truce as any question: an answer waits for them, an offer passes on the window's timer), and a bot that breaks
+    its word when it pays and risks the grudge.
 - Not yet: plans for the search bot measured (its rollouts read them); conditions on
   other Methuselahs' minions or on the current action's card; master-phase steps (a combo step needs a minion).
 

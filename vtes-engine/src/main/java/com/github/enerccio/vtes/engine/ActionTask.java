@@ -698,6 +698,7 @@ final class ActionTask extends Task {
                 } else {
                     a.blocker = Integer.parseInt(chosen.id().split(":")[1]);
                     g.log(g.name(a.blocker) + " attempts to block");
+                    Bargains.breach(g, q.seat(), Bargains.NO_BLOCK, a.actingSeat);
                     payBlockCost(g, a);
                     state = State.B;
                     attemptPassed = false;

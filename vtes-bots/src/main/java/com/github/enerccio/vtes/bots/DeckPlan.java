@@ -29,12 +29,13 @@ import java.util.regex.Pattern;
  * The parts: {@code groups} (names for sets of cards: the three Praxis Seizures), {@code vampires} (roles),
  * {@code priorities} (the rule bot's numbers by phase, {@link RuleBot.Params}), {@code cards} (the score for playing a
  * card), {@code reserve} (copies held in hand for a combo: not played outside one of its steps, never discarded),
- * {@code targeting}, and {@code combos}: ordered steps, each a card played by the combo's vampire when its conditions
- * hold.
+ * {@code targeting}, {@code combos}: ordered steps, each a card played by the combo's vampire when its conditions
+ * hold, and {@code search}: the library cards (or groups) a tutor fetches (Mistress Fanchon), first first, skipping one
+ * already in hand.
  */
 public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> groups, Map<Integer, Set<Role>> roles,
                        Map<String, Double> priorities, Map<Integer, Double> cards, Map<Set<Integer>, Integer> reserve,
-                       Targeting targeting, List<Combo> combos, Style style) {
+                       Targeting targeting, List<Combo> combos, Style style, List<Set<Integer>> search) {
 
     /** How the deck plays its combats. */
     public enum Style {
@@ -146,7 +147,7 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
             "responses", List.of("blockBleed", "blockPolitical", "blockTorpor", "modifier"));
 
     private static final Set<String> KEYS = Set.of("deck", "notes", "groups", "vampires", "priorities", "cards",
-            "reserve", "targeting", "combos", "style");
+            "reserve", "targeting", "combos", "style", "search");
     private static final Pattern COMPARE = Pattern.compile("(blood|pool|prey_pool|capacity)\\s*(>=|<=|=|>|<)\\s*(\\d+)");
     private static final Pattern X_BLOOD = Pattern.compile("blood\\s*-\\s*(\\d+)");
 
@@ -308,6 +309,13 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
                     errors.add("style: '" + top.get("style") + "' is not default or bruise");
                 }
             }
+            List<Set<Integer>> search = new ArrayList<>();
+            for (Object c : list(top.get("search"), "search")) {
+                Set<Integer> ids = card(String.valueOf(c), "search", true);
+                if (!ids.isEmpty()) {
+                    search.add(ids);
+                }
+            }
             List<Combo> combos = new ArrayList<>();
             int i = 0;
             for (Object c : list(top.get("combos"), "combos")) {
@@ -320,7 +328,7 @@ public record DeckPlan(String deck, String notes, Map<String, Set<Integer>> grou
                 throw new IllegalArgumentException(source + ":\n  " + String.join("\n  ", errors));
             }
             return new DeckPlan(name, notes, Map.copyOf(groups), Map.copyOf(roles), Map.copyOf(priorities),
-                    Map.copyOf(cards), reserve, targeting, List.copyOf(combos), style);
+                    Map.copyOf(cards), reserve, targeting, List.copyOf(combos), style, List.copyOf(search));
         }
 
         Combo combo(Object o, int index) {

@@ -30,6 +30,9 @@ final class TurnTask extends Task {
                 next = Phase.INFLUENCE;
                 g.actionsThisPhase = 0;
                 g.push(new MinionPhase());
+                if (g.bargains) {
+                    g.push(new Bargains.TruceTask()); // before the first action: a truce for the turn
+                }
             }
             case INFLUENCE -> {
                 next = Phase.DISCARD;

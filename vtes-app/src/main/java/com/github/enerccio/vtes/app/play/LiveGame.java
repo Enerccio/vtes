@@ -42,7 +42,8 @@ public final class LiveGame {
     private static final Set<String> TURN_KINDS = Set.of("unlock", "master", "minion.action", "influence", "discard");
 
     /** Questions with a decline the game waits for: nothing is decided if the person doesn't answer. */
-    private static final Set<String> DECISIONS = Set.of("action.block", "referendum.polling", "combat.strike", "torpor.diablerie");
+    private static final Set<String> DECISIONS = Set.of("action.block", "referendum.polling", "combat.strike", "torpor.diablerie",
+            "bargain.answer");
 
     static final int MAX_QUESTIONS = 1_000_000;
 
@@ -57,6 +58,7 @@ public final class LiveGame {
     private final List<Bot> bots;
     private final long seed;
     private int graceMs = 5000;
+    private boolean bargains;
 
     private Question question;
     private Prompt prompt;
@@ -78,13 +80,15 @@ public final class LiveGame {
      * @param human the person's seat
      */
     public static LiveGame start(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
-        LiveGame live = create(library, decks, bots, human, seed);
+        LiveGame live = create(library, decks, bots, human, seed, true); // new games strike bargains
         live.advance();
         return live;
     }
 
-    private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed) {
+    private static LiveGame create(CardLibrary library, List<Deck> decks, List<Bot> bots, int human, long seed,
+                                   boolean bargains) {
         Game g = Game.start(library.registry(), decks, seed);
+        g.bargains(bargains);
         Agent[] agents = new Agent[decks.size()];
         List<Bot> seats = new ArrayList<>();
         for (int i = 0; i < agents.length; i++) {
@@ -92,7 +96,9 @@ public final class LiveGame {
             seats.add(b);
             agents[i] = b == null ? null : b.create(seed * 31 + i * 7 + 1);
         }
-        return new LiveGame(g, human, agents, decks, seats, seed);
+        LiveGame live = new LiveGame(g, human, agents, decks, seats, seed);
+        live.bargains = bargains;
+        return live;
     }
 
     /**
@@ -110,7 +116,7 @@ public final class LiveGame {
         for (int i = 0; i < save.decks().size(); i++) {
             bots.add(i == save.human() ? null : save.bot(i));
         }
-        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed());
+        LiveGame live = create(library, save.decks(), bots, save.human(), save.seed(), save.bargains());
         Game g = live.g;
         int n = 0;
         for (String id : save.answers()) {
@@ -138,7 +144,8 @@ public final class LiveGame {
      * question the person is looking at is not answered yet, so a replay stops there.
      */
     public SavedGame toSave(String id, String title, String scripts) {
-        return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, g.answers(), result());
+        return new SavedGame(id, title, java.time.Instant.now(), scripts, seed, human, decks, bots, g.answers(), result(),
+                bargains);
     }
 
     public int human() {

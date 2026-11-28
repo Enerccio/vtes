@@ -15,9 +15,10 @@ import java.util.List;
  * @param bots   the bot of each seat, null for the person's; empty when the save doesn't say (saved before bots were
  *               written down)
  * @param result how it ended, null when it was saved in the middle
+ * @param bargains the table could strike bargains (docs/design.md, Bots → Bargains); off for games saved before them
  */
 public record SavedGame(String id, String title, Instant saved, String version, long seed, int human, List<Deck> decks,
-                        List<Bot> bots, List<String> answers, String result) {
+                        List<Bot> bots, List<String> answers, String result, boolean bargains) {
 
     public SavedGame {
         decks = List.copyOf(decks);

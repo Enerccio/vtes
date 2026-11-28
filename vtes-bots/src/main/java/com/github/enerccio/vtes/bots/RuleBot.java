@@ -4,6 +4,7 @@ import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 import com.github.enerccio.vtes.engine.Agent;
+import com.github.enerccio.vtes.engine.Bargains;
 import com.github.enerccio.vtes.engine.CardInstance;
 import com.github.enerccio.vtes.engine.PlayerView;
 import com.github.enerccio.vtes.engine.Question;
@@ -200,6 +201,9 @@ public final class RuleBot implements Agent {
     }
 
     private double score(PlayerView v, Question q, Question.Option o) {
+        if (tactics.contains(Tactic.BARGAIN) && breaks(v, q, o)) {
+            return -1000; // its word is kept: the option the promise rules out is the last resort
+        }
         double s = rules(v, q, o);
         return plan == null ? s : planned(v, q, o, s);
     }
@@ -233,6 +237,7 @@ public final class RuleBot implements Agent {
             case "combat.strike" -> strike(v, q, o);
             case "combat.maneuver", "combat.press" -> o.pass() ? 0 : -1;
             case "rescue.cost" -> rescueCost(v, q, o);
+            case "bargain.offer", "bargain.answer" -> o.pass() ? 0 : truce(v) ? 10 : -1;
             case "minion.take_action" -> o.pass() ? 0 : offTurn(v, o); // the Enkil Cog: take the action
             // a cancel of another Methuselah's card as it is played (Bollix, Direct Intervention), a card as a block is
             // attempted, a cost reduction (The Shard), an "as enters play" ability, phase abilities of the others
@@ -406,7 +411,19 @@ public final class RuleBot implements Agent {
          * A referendum that burns pool (Kine Resources Contested) is called above a bleed when the bot has, or can buy, a
          * vote lock and neither its prey nor its predator (both may block it) has a ready unlocked intercept minion.
          */
-        POLITICS
+        POLITICS,
+        /**
+         * Strikes a truce for the turn with its prey or its predator (no bleed against no block) when it suits it, keeps
+         * every promise it made, and deals with nobody who broke one to it (docs/design.md, Bots → Bargains).
+         */
+        BARGAIN,
+        /** As the prey, offers and accepts the truce too (giving up blocks of the turn player's actions for a turn). */
+        TRUCE_AS_PREY,
+        /**
+         * No truce with the table's threat: the Methuselah with the most ready minions, or the most victory points (the
+         * user's advice: a swarm like Clown Car has to be killed early at any cost).
+         */
+        THREAT
     }
 
     private java.util.EnumSet<Tactic> tactics = java.util.EnumSet.allOf(Tactic.class);
@@ -736,7 +753,12 @@ public final class RuleBot implements Agent {
                         : c.traits().types().contains(CardType.POLITICAL_ACTION) ? political(v, c) : params.actionCard();
             }
             case "useact" -> {
-                return controller(v, num(p[1])) == v.seat() ? -1 : 45; // burn an opponent's card
+                int card = num(p[1]);
+                if (controller(v, card) == v.seat()) {
+                    // a tutor of its own (Mistress Fanchon's search): below a bleed, above a hunt that isn't needed
+                    return CardSense.abilityCalls(v.program(card), num(p[2])).contains("move_to_hand") ? TUTOR : -1;
+                }
+                return 45; // burn an opponent's card
             }
             case "equipfrom" -> {
                 return -1; // moving equipment between its own minions: no rule of thumb says when it helps
@@ -745,6 +767,205 @@ public final class RuleBot implements Agent {
                 return 0;
             }
         }
+    }
+
+    /**
+     * The score of an ability action of its own that brings a library card to hand (Mistress Fanchon's search): taken
+     * when nothing better is on offer. Measured above a bleed when the hand lacks what the deck needs, it lost (Magebabes
+     * 16.0% to 11.1-15.0%, 1000 games each): the search costs her +3 bleed.
+     */
+    static final double TUTOR = 40;
+
+    /** Its own cards in hand, in play (on its minions too) or used (ash heap), by card id. */
+    private static java.util.Set<Integer> found(PlayerView v) {
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        for (int h : v.hand()) {
+            out.add(v.program(h).id());
+        }
+        for (Zone z : List.of(Zone.READY, Zone.IN_PLAY, Zone.ASH_HEAP)) {
+            for (int m : v.publicZone(v.seat(), z)) {
+                if (visible(v, m)) {
+                    out.add(v.program(m).id());
+                    for (int x : v.card(m).attached()) {
+                        if (visible(v, x)) {
+                            out.add(v.program(x).id());
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean hiddenFrom(PlayerView v, int c) {
+        try {
+            v.card(c);
+            return false;
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
+    }
+
+    /**
+     * How much it wants a card searched out of its library: the plan's {@code search} list first; otherwise what the
+     * hand lacks (a reaction, an action modifier), equipment, or a referendum that burns pool when it can buy a vote lock;
+     * less for a card it already holds.
+     */
+    private double wanted(PlayerView v, String name) {
+        Ir.CardProgram c;
+        try {
+            c = v.registry().byName(name);
+        } catch (IllegalArgumentException e) {
+            return 20;
+        }
+        java.util.Set<String> held = new java.util.HashSet<>();
+        java.util.Set<CardType> types = java.util.EnumSet.noneOf(CardType.class);
+        for (int h : v.hand()) {
+            Ir.CardProgram hp = v.program(h);
+            held.add(hp.name());
+            types.addAll(hp.traits().types());
+        }
+        if (plan != null && !plan.search().isEmpty()) {
+            List<java.util.Set<Integer>> search = plan.search();
+            java.util.Set<Integer> found = found(v);
+            for (int i = 0; i < search.size(); i++) {
+                if (search.get(i).contains(c.id())) {
+                    return found.contains(c.id()) ? 30 - i : 100 - i; // one in hand, in play or used: later
+                }
+            }
+            return 20;
+        }
+        double score = held.contains(name) ? 15 : 20;
+        List<CardType> t = c.traits().types();
+        if (t.contains(CardType.REACTION) && !types.contains(CardType.REACTION)) {
+            score += 15;
+        }
+        if (t.contains(CardType.ACTION_MODIFIER) && !types.contains(CardType.ACTION_MODIFIER)) {
+            score += 10;
+        }
+        if (t.contains(CardType.EQUIPMENT)) {
+            score += 8;
+        }
+        String text = c.traits().text().toLowerCase();
+        if (t.contains(CardType.POLITICAL_ACTION) && text.contains("allocate") && text.contains("burn") && canLock(v)) {
+            score += 12;
+        }
+        return score;
+    }
+
+    /** Whether an option goes against a promise it made: a bleed of a Methuselah, or a block of one's actions. */
+    private static boolean breaks(PlayerView v, Question q, Question.Option o) {
+        if (o.pass() || v.promises().isEmpty()) {
+            return false;
+        }
+        int me = v.seat();
+        if (q.kind().equals("action.block") && v.action() != null) {
+            return v.promised(me, Bargains.NO_BLOCK, v.action().actingSeat());
+        }
+        if (q.kind().equals("minion.action") || q.kind().equals("minion.take_action")) {
+            int prey = v.prey(me);
+            if (!v.promised(me, Bargains.NO_BLEED, prey)) {
+                return false;
+            }
+            String[] p = o.id().split(":");
+            if (p[0].equals("bleed")) {
+                return true;
+            }
+            if (p[0].equals("act") && p.length > 2) {
+                Ir.ModeProgram m = v.program(num(p[1])).modes().get(num(p[2]));
+                return m.play() != null && m.play().act() != null && "bleed".equals(m.play().act().kind());
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a truce for this turn (the turn player doesn't bleed its prey, the prey doesn't block the turn player's
+     * actions) suits it. As the turn player: it holds undirected plays (political actions, equipment, allies, retainers,
+     * undirected action cards), its prey has a minion to block them, and its bleed couldn't oust the prey anyway. As
+     * the prey: the turn player's ready unlocked minions bleed for 2 or more. Never with someone who broke a promise to it.
+     */
+    private boolean truce(PlayerView v) {
+        if (!tactics.contains(Tactic.BARGAIN)) {
+            return false;
+        }
+        int me = v.seat();
+        int t = v.turnPlayer();
+        int other = me == t ? v.prey(t) : t;
+        for (Bargains.Promise p : v.promises()) {
+            if (p.broken() && p.by() == other && p.other() == me) {
+                return false; // a grudge
+            }
+        }
+        if (me != t && !tactics.contains(Tactic.TRUCE_AS_PREY)) {
+            return false;
+        }
+        if (tactics.contains(Tactic.THREAT) && threat(v) == other) {
+            return false; // the table's threat (a swarm like Clown Car) is fought, not given a quiet turn
+        }
+        if (me == t) {
+            int undirected = 0;
+            for (int h : v.hand()) {
+                Ir.CardProgram c = v.program(h);
+                List<CardType> types = c.traits().types();
+                if (types.contains(CardType.POLITICAL_ACTION) || types.contains(CardType.EQUIPMENT)
+                        || types.contains(CardType.ALLY) || types.contains(CardType.RETAINER)) {
+                    undirected++;
+                } else if (types.contains(CardType.ACTION) && c.modes().stream().anyMatch(m -> m.play() != null
+                        && m.play().act() != null && !"bleed".equals(m.play().act().kind()) && !m.play().act().directed())) {
+                    undirected++;
+                }
+            }
+            int bleed = 0;
+            for (int m : v.publicZone(me, Zone.READY)) {
+                if (visible(v, m) && !v.card(m).locked()) {
+                    bleed += reachable(v, m);
+                }
+            }
+            return undirected > 0 && unlockedMinions(v, other) > 0 && bleed < v.pool(other);
+        }
+        int threat = 0;
+        for (int m : v.publicZone(t, Zone.READY)) {
+            if (visible(v, m) && !v.card(m).locked()) {
+                Integer b = v.program(m).traits().bleed();
+                threat += b == null ? 1 : b;
+            }
+        }
+        return threat >= 2;
+    }
+
+    /** The Methuselah other than itself with the most victory points, then the most ready minions; -1 if none stands out. */
+    private static int threat(PlayerView v) {
+        int best = -1;
+        double bestVp = -1;
+        int bestMinions = -1;
+        boolean tie = false;
+        for (int s = 0; s < v.players(); s++) {
+            if (s == v.seat() || v.ousted(s)) {
+                continue;
+            }
+            double vp = (double) v.vp(s).num() / v.vp(s).den();
+            int minions = v.publicZone(s, Zone.READY).size();
+            if (vp > bestVp || vp == bestVp && minions > bestMinions) {
+                best = s;
+                bestVp = vp;
+                bestMinions = minions;
+                tie = false;
+            } else if (vp == bestVp && minions == bestMinions) {
+                tie = true;
+            }
+        }
+        return tie ? -1 : best;
+    }
+
+    private static int unlockedMinions(PlayerView v, int seat) {
+        int n = 0;
+        for (int m : v.publicZone(seat, Zone.READY)) {
+            if (visible(v, m) && !v.card(m).locked()) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /** A political action card's score; see {@link Tactic#POLITICS}. */
@@ -1141,6 +1362,9 @@ public final class RuleBot implements Agent {
             }
             case "card" -> {
                 int c = num(p[1]);
+                if (q.kind().equals("effect.choose") && hiddenFrom(v, c)) {
+                    return wanted(v, o.label()); // a card searched out of its library (Mistress Fanchon)
+                }
                 int owner = controller(v, c);
                 boolean mine = owner < 0 || owner == v.seat();
                 boolean hostile = source != null && CardSense.hostile(source);

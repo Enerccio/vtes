@@ -32,6 +32,8 @@ import java.util.stream.IntStream;
  */
 public final class Tournament {
 
+    static final boolean BARGAINS = Boolean.getBoolean("tournament.bargains");
+
     /** A bot and how to make one for a game from a seed. */
     public record Entry(String name, LongFunction<Agent> make) {
     }
@@ -250,6 +252,7 @@ public final class Tournament {
         long gameSeed = seed * 1_000_003L + i;
         Game g = Game.start(registry, table, gameSeed);
         g.turnLimit(turnLimit);
+        g.bargains(BARGAINS); // -Dtournament.bargains=true: the table may strike bargains (docs/design.md, Bots → Bargains)
         Agent[] bots = new Agent[players];
         Map<String, Integer> kinds = new TreeMap<>();
         for (int s = 0; s < players; s++) {

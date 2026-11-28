@@ -57,6 +57,10 @@ public final class Game {
     ArrayList<String> uses = new ArrayList<>();
     /** The referendum of the political action in progress, null if none. */
     ReferendumState referendum;
+    /** Bargains are asked for (a game option, off by default: older saved games replay as they were). */
+    boolean bargains;
+    /** The promises made at the table, kept and broken alike (public: they are made aloud). Records, so a copy is shallow. */
+    List<Bargains.Promise> promises = List.of();
     /** The combat in progress, null if none. */
     CombatState combat;
     int nextCombatId;
@@ -439,6 +443,8 @@ public final class Game {
         g.batch = batch;
         g.uses = new ArrayList<>(uses);
         g.referendum = referendum == null ? null : referendum.copy();
+        g.bargains = bargains;
+        g.promises = promises;
         g.effectEnv = effectEnv;
         g.combat = combat == null ? null : combat.copy();
         g.nextCombatId = nextCombatId;
@@ -1899,8 +1905,17 @@ public final class Game {
         }
     }
 
+    /** Turns bargains between Methuselahs on (off by default; docs/design.md, Bots → Bargains). */
+    public Game bargains(boolean on) {
+        bargains = on;
+        return this;
+    }
+
     ActionState startAction(int acting, String kind, int target) {
         action = new ActionState(nextActionId++, acting, controller(acting), kind, target);
+        if (kind.equals("bleed") && target >= 0) {
+            Bargains.breach(this, action.actingSeat, Bargains.NO_BLEED, target);
+        }
         return action;
     }
 

@@ -144,6 +144,20 @@ public final class PlayerView {
         return a == null || !"bleed".equals(a.kind) ? 0 : game.bleedAmount(a.acting);
     }
 
+    /** Every promise made at the table, kept and broken alike (public: bargains are struck aloud). */
+    public List<Bargains.Promise> promises() {
+        return game.promises;
+    }
+
+    /** Whether {@code by} has an active promise not to do {@code kind} ({@link Bargains#NO_BLEED}, ...) to {@code other}. */
+    public boolean promised(int by, String kind, int other) {
+        return Bargains.active(game, by, kind, other);
+    }
+
+    public boolean bargains() {
+        return game.bargains;
+    }
+
     /** The referendum in progress as the table sees it (its card, caller, terms and the votes cast), or null. */
     public ReferendumInfo referendum() {
         ReferendumState r = game.referendum;

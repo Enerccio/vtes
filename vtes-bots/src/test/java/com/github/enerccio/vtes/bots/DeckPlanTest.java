@@ -52,6 +52,7 @@ class DeckPlanTest {
         assertEquals(DeckPlan.Style.DEFAULT, t.style());
         assertEquals(DeckPlan.Style.BRUISE, plans.forDeck("Polish Caine Murderhobos.txt").style());
         assertTrue(error("deck: Arika Turbo\nstyle: brawl\n").contains("style: 'brawl' is not default or bruise"));
+        assertTrue(error("deck: Arika Turbo\nsearch: [Helicopter]\n").contains("search: 'Helicopter' is not a library card"));
     }
 
     @Test
