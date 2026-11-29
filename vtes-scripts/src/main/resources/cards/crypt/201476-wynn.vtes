@@ -1,0 +1,18 @@
+card 201476 "Wynn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [FOR] [obf] [pot] [PRO]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Wynn may enter combat with a vampire controlled by your predator or prey as a +1 stealth (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m in {you.prey, you.predator} { stealth(+1) }
+    requires this == self
+    target t: vampire where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

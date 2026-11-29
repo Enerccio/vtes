@@ -1,0 +1,11 @@
+card 200088 "Angel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 2
+    disciplines: [cel]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

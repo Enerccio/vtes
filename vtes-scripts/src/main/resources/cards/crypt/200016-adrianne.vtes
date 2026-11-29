@@ -1,0 +1,12 @@
+card 200016 "Adrianne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [aus] [cel] [pot] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

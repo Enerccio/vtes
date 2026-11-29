@@ -1,0 +1,11 @@
+card 201450 "Violette Prentiss" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 4
+    disciplines: [dom] [PRE]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

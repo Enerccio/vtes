@@ -1,0 +1,13 @@
+card 201329 "Sylvester Simms" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [ani] [AUS] [dom] [OBF] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: If Sylvester goes into torpor, each Methuselah burns 1 pool."""
+  }
+  on goes_to_torpor if vampire == self { for each m: methuselah { burn_pool(m, 1) } }
+}

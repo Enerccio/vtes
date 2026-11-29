@@ -580,6 +580,28 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     presses (Conquer the Beast), the `[REFLEX]` marker (Devil-Channel).
   - Not yet: Indomitability's "press" mode alone, a referendum's ordering against other "after combat" cards (Provision of
     the Silsila).
+- **For the Jyhad crypt** (`JyhadCryptTest`: every Jyhad vampire runs, and a scenario for each piece):
+  - **Sequencing in combat reaches the other Methuselahs** (Rulebook p. 8: in combat the defending Methuselah first, then
+    every other one clockwise): once both combatants pass an alternating step, the Methuselahs outside the combat are asked,
+    for abilities only (a combat card needs a minion in the combat), the impulse going back to the acting minion after any
+    use. Mariel, Lady Thunder ends a combat she is not in that way, before range, her 1 unpreventable damage to each
+    combatant after it ends (RTR 19970630). Not yet: the retainers' damage.
+  - **Master phase actions gained as the phase begins are kept** (Anson, and Cybele, whose extra action had been reset by
+    the phase's start and never given).
+  - **The unlock phase**: the Edge's pool may go to a vampire as 1 blood (Heather Florent); a card contest costs more with
+    Democritus ready on the other side (a title contest, paid in blood, does not: RTR 19950509); the turn player's minions
+    unlocked as the turn began are recorded before anything unlocks (Dr. Jest's random discard, replaced at once).
+  - **Votes cast with another vampire** (Astrid Thomas): at the tally, every Tremere that cast votes casts them her way, if
+    she cast hers (RTR 20001020); one that cast nothing stays out (RTR 19941006).
+  - **Smaller pieces**: blocking any seat's action (Anneke: only the seating lifted, so Seduction still stops her,
+    RTR 20020501), no lock for a successful block (Justine, against capacity below 4), seeing the top card of a library or
+    crypt (`PlayerView.seenTop`: Tusk, Grendel, Tiberius; the bots don't read it yet), taking the Edge from the central area
+    (Jazz Wentworth), an equipment discount for one vampire (Black Cat), aggravated damage treated as normal (Merrill
+    Molitor: Target Vitals' +2 stay aggravated, LSJ 20100527), the basic hunt's stealth taken away (Igo the Hungry, only
+    the rulebook's hunt: PIB 20150820-2), stealing equipment as a strike (Lucian, only what he may hold), a press bought in
+    the press step (Marty Lechtansi, PIB 20150121), a vampire defecting to the prey with more pool (Uriah Winter, from
+    torpor too: RTR 19941109), the Edge burned for a vote as an event (Melissa Barton).
+  - Not yet: Lucian's stolen equipment unusable until the next round (LSJ 19980206).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -1282,6 +1304,18 @@ Methuselah is named after their deck, so a bot finds its plan by the name of its
     referendum; Parity Shift against a cross-table Methuselah), bargains asked of a person by name in the app (they get
     the truce as any question: an answer waits for them, an offer passes on the window's timer), and a bot that breaks
     its word when it pays and risks the grudge.
+**Built: random decks** (`DeckGenerator` in `vtes-engine`, `RandomDecksTest` in `vtes-bots`). A deck from a pool of
+cards, the scripted cards of a set (`DeckGenerator.pool(db, "Jyhad")`: the CSV's Set column, now on `Card.sets()`),
+weighted by rarity (common 4, uncommon 2, rare and vampire 1, times the number after the letter: "U2" twice "U"). Legal by
+the deck construction rules (Rulebook p. 3): 12 crypt cards from one group or two consecutive ones, 60 to 90 library cards.
+Two modes: **random**, like the randomized Jyhad starters (no Jyhad decks exist to port), cards drawn by rarity alone, a
+fuzzer where anything may meet anything; **coherent**, one or two clans in the crypt (by how many vampires each has),
+no more than 4 copies of a vampire, a fifth of the library master cards, the rest cards the crypt can play (its clans and
+sects, the Disciplines of some mode). The same pool, mode and seed give the same deck. `RandomDecksTest.fuzz` plays them
+with rule bots at four seats (odd seeds coherent, even random) and reports any engine failure by seed and mode, which
+replay it (`-Dfuzz.games`, `-Dfuzz.seats`, `-Dfuzz.set`). With the Jyhad crypt (111 vampires) and the 87 Jyhad library
+cards scripted so far: 24 four-seat games and 300 five-seat games, every one to an oust, none failed (2026-11-29).
+
 - Not yet: plans for the search bot measured (its rollouts read them); conditions on
   other Methuselahs' minions or on the current action's card; master-phase steps (a combo step needs a minion).
 
@@ -2253,6 +2287,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   these cards (`RulingCoverageTest`: 542 rulings, 366 tested, 2 by convention, 158 not testable with the cards scripted, 16
   to do). Rule bots play both decks to an oust (`BotGamesTest.theNewDecksPlay`). Their plans only name the deck, which
   gives copies of a vampire in play their transfers last: Carna 19.7% to 21.8%, fakir 14.7% to 19.0% (1000 games each).
+- **Porting by set: the Jyhad crypt** (2026-11-29). Jyhad's starters were random, so there are no Jyhad decks to port; a set
+  is ported card by card instead, and played through random decks (Bots, "Built: random decks"). First its crypt: all 111
+  vampires (57 with rules, 54 vanilla), scripted and run by the kernel (`JyhadCryptTest.everyJyhadVampireRuns`), with the
+  pieces under Engine kernel ("For the Jyhad crypt"). Their rulings are annotated (`RulingCoverageTest` now covers the Jyhad
+  crypt beside the decks: 560 rulings, 376 tested, 2 by convention, 165 not testable with the cards scripted, 17 to do).
+  Left: 239 of the 326 Jyhad library cards.
 - **Still uncovered after these:** temporary control during an action or combat, the stages of the end of combat (Psyche!,
   "at the end of combat").
 

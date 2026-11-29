@@ -1,0 +1,17 @@
+card 200548 "Gunther, Beast Lord" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [aus] [for] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: During your discard phase, Gunther may burn 1 blood to unlock."""
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.locked
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

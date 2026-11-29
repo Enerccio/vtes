@@ -1,0 +1,11 @@
+card 201065 "Normal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 2
+    disciplines: [obf]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

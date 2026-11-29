@@ -27,7 +27,7 @@ final class Prims {
             "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails",
-            "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand", "aim", "new_round",
+            "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round",
             "persist_until_combat_ends", "set_counters", "mandatory_press");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
@@ -52,7 +52,7 @@ final class Prims {
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
             "hand", "ash_heap", "top", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "in_phase", "minion",
-            "pick_methuselahs", "in_action", "events", "stored");
+            "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
             "pool", "prey", "predator", "vampire_count", "torpor_vampires",
@@ -60,7 +60,7 @@ final class Prims {
             "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
             "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "hunt_successful", "directed_at",
-            "amount", "from_strike", "weapon_has", "of",
+            "amount", "from_strike", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "exempt_from",
             "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
@@ -750,6 +750,7 @@ final class Prims {
                 g.card(card).imprintClan = clans.isEmpty() ? null : clans.getFirst();
                 g.card(card).imprintSect = g.sect(m);
             }
+            case "gain_edge" -> g.giveEdge(seatArg(g, a.get(0), env));
             case "look_at_hand" -> g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at " + g.seatName(seatArg(g, a.get(1), env))
                     + "'s hand"); // information only: the bots read no hidden hands
             case "raise_inferior_discipline" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env)));
@@ -836,6 +837,26 @@ final class Prims {
                 } else if (replace) {
                     g.replace(holder, c, -1, null, env);
                 }
+            }
+            case "discard_random" -> {
+                // "discard one card at random from his or her hand (and draw back up to his or her hand size afterward)"
+                List<Integer> cards = new java.util.ArrayList<>(Choices.zoneCards(g, Eval.expr(g, a.get(0), env)));
+                for (int i = intArg(g, a.get(1), env); i > 0 && !cards.isEmpty(); i--) {
+                    int c = cards.remove(g.rng.nextInt(cards.size()));
+                    int holder = g.areaSeat(g.card(c));
+                    g.log(g.seatName(holder) + " discards " + g.name(c) + " at random");
+                    g.move(c, Zone.ASH_HEAP, g.card(c).owner);
+                    g.replace(holder, c, -1, null, env);
+                }
+            }
+            case "treat_as_normal" -> {
+                // "treat 1 aggravated damage inflicted on him as normal damage" (Merrill Molitor)
+                CombatState c = g.combat;
+                int side = ((Eval.DamageRef) Eval.expr(g, a.get(0), env)).side();
+                int n = Math.min(c.aggravated[side], intArg(g, a.get(1), env));
+                c.aggravated[side] -= n;
+                c.normal[side] += n;
+                g.log(g.name(c.minions[side]) + " treats " + n + " aggravated damage as normal");
             }
             case "burn_random" -> {
                 List<Integer> cards = new java.util.ArrayList<>(Choices.zoneCards(g, Eval.expr(g, a.get(0), env)));

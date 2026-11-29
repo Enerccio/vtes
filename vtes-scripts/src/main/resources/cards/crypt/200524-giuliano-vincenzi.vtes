@@ -1,0 +1,11 @@
+card 200524 "Giuliano Vincenzi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 2
+    disciplines: [for]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

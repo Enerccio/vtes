@@ -1,0 +1,11 @@
+card 201201 "Roman Alexander" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [ani] [for] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

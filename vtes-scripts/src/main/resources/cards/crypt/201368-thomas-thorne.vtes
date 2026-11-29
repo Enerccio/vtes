@@ -1,0 +1,11 @@
+card 201368 "Thomas Thorne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [ani] [aus] [cel] [DOM] [tha]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

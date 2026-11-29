@@ -1,0 +1,13 @@
+card 200517 "Gilbert Duane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DOM] [OBF]
+    sect: Camarilla
+    title: prince
+    city: "Miami"
+    group: 1
+    text: """Camarilla Prince of Miami."""
+  }
+}

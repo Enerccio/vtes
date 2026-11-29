@@ -1,0 +1,12 @@
+card 201281 "Sheldon, Lord of the Clog" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 9
+    disciplines: [ANI] [AUS] [for] [OBF] [POT]
+    sect: Camarilla
+    title: justicar
+    group: 1
+    text: """Camarilla Nosferatu Justicar."""
+  }
+}

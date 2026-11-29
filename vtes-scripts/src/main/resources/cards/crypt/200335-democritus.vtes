@@ -1,0 +1,14 @@
+card 200335 "Democritus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 10
+    disciplines: [aus] [cel] [DOM] [for] [PRE]
+    sect: Camarilla
+    title: justicar
+    group: 1
+    text: """Camarilla Ventrue Justicar: If Democritus is ready, any Methuselah contesting a card with you burns 1 extra pool to avoid yielding that card. +1 bleed."""
+  }
+  static if self.ready { contest_cost(you, +1) }
+  static { bleed(self, +1) }
+}

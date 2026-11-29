@@ -1,0 +1,11 @@
+card 201200 "Roland Loussarian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 3
+    disciplines: [for] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

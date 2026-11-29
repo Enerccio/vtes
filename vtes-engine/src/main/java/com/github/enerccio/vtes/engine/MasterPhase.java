@@ -28,7 +28,8 @@ final class MasterPhase extends Task {
             PlayerState p = g.player(seat);
             actions = Math.max(0, 1 - p.masterDebt);
             p.masterDebt = 0;
-            g.extraMasterActions = 0;
+            // kept: the phase's own triggers may have given actions already, as it began (Anson, Cybele); every step
+            // reads and clears the count, so nothing is left from another phase
         }
         if (trifle >= 0) {
             // the first trifle played successfully gives its action; a cancelled one gives none (LSJ 20090626)

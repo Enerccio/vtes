@@ -892,6 +892,17 @@ final class CardPlays {
                 }
             }
         }
+        // "Equipment costs Black Cat 1 less pool (but never less than 0 pool)": kind "equipment"
+        for (Statics.Effect e : Statics.of(g, "kind_cost")) {
+            if (e.minion() == minion && "equipment".equalsIgnoreCase(e.cardName())) {
+                if (!"blood".equals(e.value())) {
+                    pool = Math.max(0, pool + e.amount());
+                }
+                if (!"pool".equals(e.value())) {
+                    blood = Math.max(0, blood + e.amount());
+                }
+            }
+        }
         return new int[]{blood, pool};
     }
 

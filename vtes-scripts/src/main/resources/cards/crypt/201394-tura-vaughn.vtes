@@ -1,0 +1,13 @@
+card 201394 "Tura Vaughn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [dom] [POT] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Tura gets +1 intercept when attempting to block other Brujah."""
+  }
+  static during during_action if action.acting != self and action.acting.clan == Brujah { intercept(self, +1) }
+}

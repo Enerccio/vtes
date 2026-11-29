@@ -1,0 +1,11 @@
+card 201230 "Sammy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [ani] [obf] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

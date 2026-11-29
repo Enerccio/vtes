@@ -1,0 +1,13 @@
+card 200419 "Emerson Bridges" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [DOM] [FOR] [pot] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Washington, DC"
+    group: 1
+    text: """Camarilla Prince of Washington, DC."""
+  }
+}

@@ -1,0 +1,15 @@
+card 200107 "Anson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [aus] [CEL] [dom] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Seattle"
+    group: 1
+    text: """Camarilla Prince of Seattle: If Anson is ready during your master phase, you get two master phase actions (instead of one)."""
+  }
+  // "two master phase actions (instead of one)": one more while she is ready as the phase begins
+  on master_phase(you) if self.ready { gain_master_phase_action(you, 1) }
+}

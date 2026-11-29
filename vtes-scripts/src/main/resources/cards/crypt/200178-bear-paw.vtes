@@ -1,0 +1,11 @@
+card 200178 "Bear Paw" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ANI] [for] [pre] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

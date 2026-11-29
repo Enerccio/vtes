@@ -1,0 +1,11 @@
+card 200368 "Dorian Strack" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [AUS] [cel]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

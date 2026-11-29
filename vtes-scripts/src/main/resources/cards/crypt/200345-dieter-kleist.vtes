@@ -1,0 +1,11 @@
+card 200345 "Dieter Kleist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 2
+    disciplines: [aus]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

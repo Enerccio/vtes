@@ -1,0 +1,11 @@
+card 201188 "Ricki Van Demsi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [for] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

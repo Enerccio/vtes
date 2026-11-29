@@ -1,0 +1,18 @@
+card 200950 "Masika" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: During any Methuselah's discard phase, Masika may unlock. +1 bleed."""
+  }
+  ability "unlock" {
+    when discard_phase(any: true) if self.locked
+    limit 1 per turn
+    effect { unlock(self) }
+  }
+  static { bleed(self, +1) }
+}

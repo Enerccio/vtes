@@ -1,0 +1,18 @@
+card 200362 "Don Cruez, The Idealist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [ani] [CEL] [dom] [POT] [PRE] [pro]
+    sect: Camarilla
+    title: justicar
+    group: 1
+    text: """Camarilla Brujah Justicar: Once each combat, Don Cruez may burn 1 blood to get one maneuver."""
+  }
+  ability "maneuver" {
+    when maneuver
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { maneuver() }
+  }
+}

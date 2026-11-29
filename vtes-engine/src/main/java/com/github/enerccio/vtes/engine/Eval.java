@@ -80,6 +80,7 @@ final class Eval {
                 case "torpor" -> new Choices.ZoneRef(-1, Zone.TORPOR);
                 // until the action is over: its after-resolution effects and its blood hunt are part of it (ANK 20171124)
                 case "in_action" -> g.action != null;
+                case "edge_uncontrolled" -> g.edge == -1;
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
                 case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);
                 case "top" -> {
@@ -322,6 +323,7 @@ final class Eval {
                 yield switch (name) {
                     case "target" -> new CardRef(c.minions[d.side()]);
                     case "amount" -> c.normal[d.side()] + c.aggravated[d.side()];
+                    case "aggravated" -> c.aggravated[d.side()];
                     case "from_strike" -> c.fromStrike[d.side()];
                     case "weapon_has" -> c.weapon[d.side()] >= 0
                             && g.program(c.weapon[d.side()]).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
@@ -342,6 +344,7 @@ final class Eval {
             case "locked" -> c.locked;
             case "blood" -> c.counters;
             case "ready" -> c.zone == Zone.READY;
+            case "unlocked_at_turn_start" -> g.unlockedAtTurnStart.contains(iid);
             case "in_torpor" -> c.zone == Zone.TORPOR;
             // a combat that has ended (Rötschreck's "Combat ends.") holds no one, though its task is still winding up
             case "in_combat" -> g.combat != null && !g.combat.ended && g.combat.side(iid) >= 0;
@@ -361,6 +364,7 @@ final class Eval {
             }
             case "sect" -> g.sect(iid);
             case "has" -> g.has(iid, (DisciplineLevel) expr(g, args.getFirst(), env));
+            case "may_hold" -> Rearrange.mayHold(g, ((CardRef) expr(g, args.getFirst(), env)).iid(), iid);
             case "younger_than" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield g.isVampire(iid) && g.isVampire(other) && g.capacity(iid) < g.capacity(other);
@@ -588,6 +592,7 @@ final class Eval {
             case "reactions_played" -> a.stack().stream().anyMatch(x -> x.role().equals("reaction"));
             case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
             case "first_in_phase" -> g.actionsThisPhase <= 1;
+            case "basic" -> a.card < 0; // the rulebook's action: no action card, no card in play giving it
             case "pool_lost" -> a.poolLost;
             case "disciplines_used_by" -> a.disciplinesUsedBy(((CardRef) expr(g, args.getFirst(), env)).iid());
             // the action card requires the sect (CrimethInc.: "an action requiring an Anarch"), or the card in play that

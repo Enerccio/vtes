@@ -1,0 +1,12 @@
+card 200313 "Dancin' Dana" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [AUS] [cel] [obf]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

@@ -1,0 +1,11 @@
+card 201202 "Roreca Quaid" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 2
+    disciplines: [tha]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

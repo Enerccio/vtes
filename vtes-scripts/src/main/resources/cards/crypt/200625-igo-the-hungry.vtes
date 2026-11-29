@@ -1,0 +1,14 @@
+card 200625 "Igo the Hungry" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [pre] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Igo does not get the usual +1 stealth when hunting."""
+  }
+  // the hunt's usual +1 stealth (Rulebook p. 20) taken back; only the basic hunt's, not a card's (PIB 20150820-2)
+  ruling "PIB 20150820-2": "only the default rulebook hunt action"
+  static during during_action if action.kind == hunt and action.basic and action.acting == self { stealth(self, -1) }
+}

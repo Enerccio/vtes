@@ -1,0 +1,11 @@
+card 200343 "Didi Meyers" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 5
+    disciplines: [aus] [cel] [DOM] [obf]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

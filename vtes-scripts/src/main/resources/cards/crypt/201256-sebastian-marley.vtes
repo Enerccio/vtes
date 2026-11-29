@@ -1,0 +1,12 @@
+card 201256 "Sebastian Marley" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [aus] [obf] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

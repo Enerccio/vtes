@@ -1,0 +1,11 @@
+card 200581 "Hector Sosa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 4
+    disciplines: [POT] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,14 @@
+card 201038 "Natasha Volfchek" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 9
+    disciplines: [cel] [dom] [FOR] [pot] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Natasha gets +1 stealth on political actions. +1 bleed."""
+  }
+  static during during_action if action.kind == political and action.acting == self { stealth(self, +1) }
+  static { bleed(self, +1) }
+}

@@ -1,0 +1,12 @@
+card 200523 "Gitane St. Claire" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [FOR] [PRO]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen."""
+  }
+}

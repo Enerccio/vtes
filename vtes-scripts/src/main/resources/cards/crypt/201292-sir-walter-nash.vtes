@@ -1,0 +1,13 @@
+card 201292 "Sir Walter Nash" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [DOM] [FOR] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Chicago"
+    group: 1
+    text: """Camarilla Prince of Chicago."""
+  }
+}

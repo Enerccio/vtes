@@ -1,0 +1,11 @@
+card 200045 "Aleph" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [AUS] [dom]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200392 "Duck" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 3
+    disciplines: [obf] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

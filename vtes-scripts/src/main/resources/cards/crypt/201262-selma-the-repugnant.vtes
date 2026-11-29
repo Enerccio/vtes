@@ -1,0 +1,14 @@
+card 201262 "Selma the Repugnant" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ani] [for] [OBF] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Cleveland"
+    group: 1
+    text: """Camarilla Prince of Cleveland: Selma gets +1 intercept when attempting to block a Nosferatu vampire."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.clan == Nosferatu { intercept(self, +1) }
+}

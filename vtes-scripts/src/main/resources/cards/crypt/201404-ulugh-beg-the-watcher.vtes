@@ -1,0 +1,13 @@
+card 201404 "Ulugh Beg, The Watcher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [AUS] [cel] [DOM] [for] [pot] [THA]
+    sect: Camarilla
+    title: justicar
+    group: 1
+    text: """Camarilla Tremere Justicar: If Ulugh is ready during your discard phase, you get an additional discard phase action."""
+  }
+  on discard_phase(you) if self.ready { gain_discard_phase_action(you, 1) }
+}

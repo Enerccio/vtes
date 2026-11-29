@@ -1,0 +1,19 @@
+card 200945 "Marty Lechtansi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 9
+    disciplines: [ani] [DOM] [for] [OBF] [POT]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Once each combat, Marty may burn 1 blood to get one press."""
+  }
+  ruling "PIB 20150121": "the press can only be used during the press step"
+  ability "press" {
+    when press if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { press() }
+  }
+}

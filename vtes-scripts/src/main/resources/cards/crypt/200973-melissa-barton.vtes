@@ -1,0 +1,12 @@
+card 200973 "Melissa Barton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [cel] [dom] [for] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: If any Methuselah burns the Edge for a vote, Melissa gains 1 blood."""
+  }
+  on edge_burned_for_vote { gain_blood(self, 1) }
+}

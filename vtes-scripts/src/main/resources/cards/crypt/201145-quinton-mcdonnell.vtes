@@ -1,0 +1,13 @@
+card 201145 "Quinton McDonnell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ani] [cel] [FOR] [pro]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

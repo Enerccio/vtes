@@ -257,6 +257,21 @@ Added for the Milestone 11 decks ("Carna with Guns" and "fakir matador"):
   may discard two combat cards to cancel it as it is played).
 - A `[REFLEX]` marker in a mode selector is no Discipline: the mode is labelled `reflex` (Devil-Channel: Hands [abo]).
 
+Added for the Jyhad crypt (the first set ported whole, `JyhadCryptTest`):
+- Timings: `press` (the press step, for abilities: Marty Lechtansi's press "can only be used during the press step",
+  PIB 20150121), `edge_burned_for_vote` (binds `player`: Melissa Barton).
+- Effects: `gain_edge(player)` (Jazz Wentworth takes the Edge from the central area), `discard_random(zone, n)` (each
+  discard replaced: Dr. Jest), `treat_as_normal(damage, n)` (Merrill Molitor).
+- Modifiers: `block_any_seat(m)` (Anneke: only the seating restriction is lifted, as Eagle's Sight's), `sees_top(viewer,
+  owner, "library" | "crypt")` (Tusk, Grendel, Tiberius: information only, `PlayerView.seenTop`), `votes_with(m, clan)`
+  (Astrid Thomas: the clan's vampires that cast votes cast them her way at the tally), `contest_cost(player, n)` (Democritus:
+  a Methuselah contesting a card with the player pays n more pool; titles, paid in blood, are untouched), `no_block_lock(m)`
+  (Justine), `edge_pool_to(m)` (Heather Florent: the Edge's pool as 1 blood on her), and `kind_cost(m, "equipment", -1, of:
+  "pool")` (Black Cat).
+- Properties and queries: `damage.aggravated`, `m.unlocked_at_turn_start` (Dr. Jest: ready and unlocked as the turn began,
+  before anything unlocked), `action.basic` (the rulebook's own action, no card giving it: Igo the Hungry),
+  `m.may_hold(card)` (no second unique copy, no more than a holding limit: Lucian's steal), `edge_uncontrolled()`.
+
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
 it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:

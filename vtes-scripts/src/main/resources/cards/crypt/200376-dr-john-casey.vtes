@@ -1,0 +1,11 @@
+card 200376 "Dr. John Casey" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [aus] [tha]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

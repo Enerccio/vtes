@@ -1,0 +1,12 @@
+card 200271 "Chester DuBois" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [for] [obf] [POT]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen."""
+  }
+}

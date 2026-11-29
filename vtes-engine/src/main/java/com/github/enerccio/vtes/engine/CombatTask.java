@@ -585,7 +585,17 @@ final class CombatTask extends Task {
         state = next;
         turn = 0;
         passes = 0;
+        others = 0;
     }
+
+    /**
+     * The next Methuselah outside the combat to ask in an alternating step, once both combatants have passed: in combat
+     * the impulse goes to the defending Methuselah and then to every other Methuselah clockwise (Rulebook p. 8). Only
+     * abilities are offered there (Mariel, Lady Thunder: "before range is chosen in a combat that does not involve
+     * Mariel"); the combat cards of others need a minion in the combat anyway.
+     */
+    private int others;
+    private boolean askingOther;
 
     private static boolean ready(Game g, int minion) {
         return g.card(minion).zone == Zone.READY;
@@ -603,6 +613,19 @@ final class CombatTask extends Task {
             }
             passes++;
             turn = 1 - turn;
+        }
+        int a = g.controller(minion(0));
+        int b = g.controller(minion(1));
+        List<Integer> rest = ActionTask.order(g, a, b).stream().filter(x -> x != a && x != b && !g.player(x).ousted).toList();
+        while (others < rest.size()) {
+            int seat = rest.get(others);
+            List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.COMBAT)));
+            if (!options.isEmpty()) {
+                options.add(Question.Option.pass("pass"));
+                askingOther = true;
+                return ask(new Question(seat, kind, g.seatName(seat) + ": " + c.step, options, false));
+            }
+            others++;
         }
         return null;
     }
@@ -1170,10 +1193,24 @@ final class CombatTask extends Task {
                 }
             }
             case BEFORE_RANGE, RANGE, BEFORE_STRIKES, AFTER_STRIKES, TORPOR, PRESS, ROUND_ENDS, WOULD_END, ADDITIONAL -> {
+                if (askingOther) {
+                    askingOther = false;
+                    if (chosen.pass()) {
+                        others++;
+                    } else {
+                        // anything used gives the impulse back to the acting minion's Methuselah (p. 8)
+                        passes = 0;
+                        others = 0;
+                        turn = 0;
+                        g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(id)));
+                    }
+                    return;
+                }
                 if (chosen.pass()) {
                     passes++;
                 } else {
                     passes = 0;
+                    others = 0;
                     if (id.startsWith("play:")) {
                         g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
                     } else if (id.startsWith("use:")) {

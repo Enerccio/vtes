@@ -1,0 +1,14 @@
+card 201347 "Tatiana Romanov" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [AUS] [cel] [pre]
+    sect: Camarilla
+    title: prince
+    city: "Houston"
+    group: 1
+    text: """Camarilla Prince of Houston: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

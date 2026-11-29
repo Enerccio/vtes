@@ -1,0 +1,11 @@
+card 201238 "Sarah Cobbler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [dom] [THA]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

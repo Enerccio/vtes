@@ -71,6 +71,21 @@ public final class PlayerView {
         return openHand(seat) ? game.players.get(seat).cards(Zone.HAND) : null;
     }
 
+    /**
+     * The top card of a Methuselah's library or crypt, if a card lets this one look at it ("While Tusk is ready, you may
+     * look at the top card in your library"; Tiberius: the prey's, in your unlock phase), else -1.
+     */
+    public int seenTop(int owner, Zone zone) {
+        List<Integer> cards = game.players.get(owner).cards(zone);
+        return !cards.isEmpty() && seesTop(owner, zone) ? cards.getFirst() : -1;
+    }
+
+    private boolean seesTop(int owner, Zone zone) {
+        String kind = zone == Zone.CRYPT ? "crypt" : zone == Zone.LIBRARY ? "library" : null;
+        return kind != null && Statics.of(game, "sees_top").stream()
+                .anyMatch(e -> e.player() == seat && e.target() == owner && kind.equals(e.cardName()));
+    }
+
     public int count(int seat, Zone zone) {
         return game.players.get(seat).zone(zone).size();
     }
@@ -90,7 +105,8 @@ public final class PlayerView {
         // a card stored on The Erciyes Fragments is seen by all (ANK 20200523), the Shilmulo Tarot's are face down
         boolean hidden = c.zone == Zone.HAND || c.zone == Zone.LIBRARY || c.zone == Zone.CRYPT || c.zone == Zone.UNCONTROLLED
                 || c.zone == Zone.STORED && !(c.host >= 0 && game.program(c.host).tags().contains("play_stored"));
-        if (hidden && !own && !(c.zone == Zone.HAND && openHand(game.areaSeat(c)))) {
+        boolean top = (c.zone == Zone.LIBRARY || c.zone == Zone.CRYPT) && seenTop(game.areaSeat(c), c.zone) == iid;
+        if (hidden && !own && !top && !(c.zone == Zone.HAND && openHand(game.areaSeat(c)))) {
             throw new IllegalArgumentException("card " + iid + " is hidden from seat " + seat);
         }
         return c.copy();

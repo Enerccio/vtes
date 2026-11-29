@@ -1,0 +1,12 @@
+card 201059 "Nik" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [cel]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Brujah get +1 intercept when attempting to block Nik."""
+  }
+  static during during_action if action.acting == self and action.blocker.clan == Brujah { intercept(action.blocker, +1) }
+}

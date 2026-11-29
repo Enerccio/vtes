@@ -1,0 +1,11 @@
+card 200746 "Kallista, Master Sculptor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [AUS] [CEL] [pre] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

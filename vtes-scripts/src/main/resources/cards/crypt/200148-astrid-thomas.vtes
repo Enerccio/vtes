@@ -1,0 +1,13 @@
+card 200148 "Astrid Thomas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [aus] [DOM] [pot] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: When results are tallied during a referendum, any Tremere who are not abstaining cast votes and ballots with Astrid (unless Astrid abstains)."""
+  }
+  static { votes_with(self, Tremere) }
+}

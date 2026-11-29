@@ -1,0 +1,13 @@
+card 200095 "Angus the Unruled" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [cel] [for] [pot] [PRO]
+    sect: Camarilla
+    title: justicar
+    group: 1
+    text: """Camarilla Gangrel Justicar: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

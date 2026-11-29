@@ -1,0 +1,11 @@
+card 200022 "Agrippina" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [OBF] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

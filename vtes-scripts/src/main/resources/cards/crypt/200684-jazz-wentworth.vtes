@@ -1,0 +1,16 @@
+card 200684 "Jazz Wentworth" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [dom] [for] [PRE]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: If the Edge is not controlled, Jazz may give you control of it as a +1 stealth action."""
+  }
+  ability "take the Edge" {
+    act other undirected { stealth(+1) }
+    requires this == self and edge_uncontrolled()
+    effect { gain_edge(you) }
+  }
+}

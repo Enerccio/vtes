@@ -1,0 +1,18 @@
+card 200304 "Crusher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 9
+    disciplines: [CEL] [for] [POT] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Once each combat, Crusher may dodge as a strike that costs 1 blood. +1 strength."""
+  }
+  strike "dodge" {
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { dodge() }
+  }
+  static { strength(self, +1) }
+}

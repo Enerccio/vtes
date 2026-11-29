@@ -1,0 +1,13 @@
+card 200243 "Cardano" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [ani] [aus] [cel] [DOM] [FOR] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Boston"
+    group: 1
+    text: """Camarilla Prince of Boston."""
+  }
+}

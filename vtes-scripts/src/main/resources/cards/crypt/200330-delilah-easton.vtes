@@ -1,0 +1,11 @@
+card 200330 "Delilah Easton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 2
+    disciplines: [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

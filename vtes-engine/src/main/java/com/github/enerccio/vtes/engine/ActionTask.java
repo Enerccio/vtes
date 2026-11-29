@@ -569,7 +569,10 @@ final class ActionTask extends Task {
                     g.log(g.name(acting) + "'s action is blocked, with no combat");
                     return AGAIN;
                 }
-                g.lock(a.blocker);
+                // "does not lock when she successfully blocks a vampire with a capacity below 4" (Justine)
+                if (!Statics.has(g, "no_block_lock", a.blocker)) {
+                    g.lock(a.blocker);
+                }
                 if (kind.equals("leave_torpor")) {
                     // no combat with a vampire in torpor; a blocking vampire may diablerise it instead, else the
                     // action fails and no cost is paid (p. 23). The lock stays (ENGINE-CONV-021).
@@ -759,6 +762,13 @@ final class ActionTask extends Task {
 
     /** A minion a card lets attempt to block this action beside the normal blockers (may_block_actions_on). */
     static boolean extraBlocker(Game g, ActionState a, int b) {
+        // "may attempt to block a vampire controlled by another Methuselah, ignoring the normal prey, predator or target
+        // restrictions" (Anneke): only the seating is lifted, as by Eagle's Sight [AUS] (RTR 19950413)
+        for (Statics.Effect e : Statics.of(g, "block_any_seat")) {
+            if (e.minion() == b && g.controller(b) != a.actingSeat && g.isVampire(a.acting)) {
+                return true;
+            }
+        }
         if (a.card < 0) {
             return false;
         }

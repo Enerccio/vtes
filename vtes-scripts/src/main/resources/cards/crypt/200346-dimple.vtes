@@ -1,0 +1,11 @@
+card 200346 "Dimple" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 2
+    disciplines: [obf]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

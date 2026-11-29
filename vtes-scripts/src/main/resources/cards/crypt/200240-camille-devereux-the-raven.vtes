@@ -1,0 +1,11 @@
+card 200240 "Camille Devereux, The Raven" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ani] [FOR] [PRO]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

@@ -43,7 +43,7 @@ final class Rearrange extends Task {
     }
 
     /** The minion may hold the card: not a second copy of a unique card, and no more than the card's holding limit. */
-    private static boolean mayHold(Game g, int card, int minion) {
+    static boolean mayHold(Game g, int card, int minion) {
         var program = g.program(card);
         long copies = g.card(minion).attached.stream().filter(x -> g.name(x).equals(g.name(card))).count();
         if (program.tags().contains("unique") && copies > 0) {

@@ -1,0 +1,17 @@
+card 201217 "Sabine Lafitte" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [aus] [dom] [pot] [tha]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: During your unlock phase, you may move 1 blood from Sabine to any controlled Tremere."""
+  }
+  ability "move blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target t: vampire where t.controller == you and t.clan == Tremere and t != self
+    effect { move_blood(self, t, 1) }
+  }
+}

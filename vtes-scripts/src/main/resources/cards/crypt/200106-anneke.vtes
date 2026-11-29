@@ -1,0 +1,15 @@
+card 200106 "Anneke" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [dom] [PRE]
+    sect: Camarilla
+    title: justicar
+    group: 1
+    text: """Camarilla Toreador Justicar: Anneke may attempt to block a vampire controlled by another Methuselah, ignoring the normal prey, predator or target restrictions for blocking actions. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  // "ignoring the normal prey, predator or target restrictions" (as Eagle's Sight [AUS]); only those (RTR 19950413)
+  static { block_any_seat(self) }
+}

@@ -1,0 +1,11 @@
+card 200298 "Courtland Leighton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 4
+    disciplines: [dom] [for] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

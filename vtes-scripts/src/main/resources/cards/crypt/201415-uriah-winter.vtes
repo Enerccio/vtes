@@ -1,0 +1,13 @@
+card 201415 "Uriah Winter" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [for] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: If your prey has more pool than you do at the beginning of your unlock phase, he or she takes control of Uriah during your unlock phase."""
+  }
+  // the pools compared as the unlock phase begins; the prey takes control then, for good
+  on unlock_phase(you) if you.prey.pool > you.pool { take_control(self, you.prey) }
+}

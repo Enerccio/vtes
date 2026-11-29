@@ -517,6 +517,7 @@ public final class Catalog {
                 req("card", CARD), req("player", METHUSELAH));
         effect("forced_press", "The minion gets 1 press that it must use, only to continue combat, in the first round "
                 + "(Talbot's Chainsaw).", req("minion", MINION));
+        query("edge_uncontrolled", BOOL, "The Edge is in the central area, controlled by no Methuselah.");
         query("in_action", BOOL, "An action is under way (until it is over: its after-resolution damage and blood hunt "
                 + "included, ANK 20171124, LSJ 20090722-2).");
         query("pick_methuselahs", ALLOCATION, "The player chooses one or more Methuselahs (at least min); of(m) is 1 for a "
@@ -566,6 +567,26 @@ public final class Catalog {
                 + "of counters on this card to 3\").", req("card", CARD), req("count", INT));
         effect("mandatory_press", "The minion gets 1 press it must use to continue combat this round, if combat would not "
                 + "go on otherwise (Conquer the Beast [ani]).", req("minion", MINION));
+        modifier("votes_with", "When the results are tallied, every ready vampire of the clan that cast votes casts them "
+                + "the way the minion did, if it cast its own (Astrid Thomas: \"any Tremere who are not abstaining cast votes and "
+                + "ballots with Astrid (unless Astrid abstains)\").", req("minion", MINION), req("clan", CLAN));
+        modifier("contest_cost", "A Methuselah contesting a card with the player pays that much more pool each unlock phase "
+                + "to go on contesting it (Democritus: 1 extra).", req("player", METHUSELAH), req("amount", INT));
+        modifier("no_block_lock", "The minion does not lock when its block succeeds (Justine, against a vampire with "
+                + "capacity below 4); combat begins as usual.", req("minion", MINION));
+        modifier("edge_pool_to", "The minion's controller, gaining pool from the Edge, may move it to the minion as 1 blood "
+                + "instead (Heather Florent).", req("minion", MINION));
+        effect("discard_random", "Discard cards at random from a zone (a hand), each replaced as a discard is (Dr. Jest: "
+                + "\"and draw back up to his or her hand size afterward\").", req("zone", ZONE), req("amount", INT));
+        effect("treat_as_normal", "Up to the amount of the damage's aggravated damage is treated as normal (Merrill "
+                + "Molitor).", req("damage", DAMAGE), req("amount", INT));
+        modifier("block_any_seat", "The minion may attempt to block a vampire controlled by another Methuselah, ignoring the "
+                + "normal prey, predator or target restrictions (Anneke); every other restriction holds (as Eagle's Sight: RTR 19950413).",
+                req("minion", MINION));
+        modifier("sees_top", "The viewer may look at the top card of the owner's \"library\" or \"crypt\" (Tusk, Grendel; "
+                + "Tiberius: the prey's library in your unlock phase). Information only.", req("viewer", METHUSELAH),
+                req("owner", METHUSELAH), req("zone", STRING));
+        effect("gain_edge", "The Methuselah takes the Edge (Jazz Wentworth: from the central area).", req("player", METHUSELAH));
         modifier("open_hand", "The Methuselah plays with an open hand: every Methuselah sees the cards in their hand (Owl "
                 + "Companion).", req("player", METHUSELAH));
         effect("diablerize", "The vampire playing the card commits diablerie on the vampire (Rulebook p. 34), with the blood "
@@ -620,6 +641,8 @@ public final class Catalog {
         prop(CARD, "controller", METHUSELAH, "Derived on read (docs/design.md, Ownership vs control).");
         prop(CARD, "owner", METHUSELAH, "Fixed at deck load.");
         prop(CARD, "locked", BOOL, "");
+        prop(CARD, "unlocked_at_turn_start", BOOL, "The minion was ready and unlocked as its controller's turn began, "
+                + "before the unlock phase unlocked anything (Dr. Jest). Read in that turn.");
         prop(CARD, "card_type", CARD_TYPE, "");
         pred(CARD, "has_tag", BOOL, "", req("tag", TAG));
         pred(CARD, "targets", BOOL, "The card, as it is played, has the minion or card among its targets (\"a frenzy card "
@@ -667,6 +690,8 @@ public final class Catalog {
                 req("discipline", DISCIPLINE));
         pred(CARD, "counters_of", INT, "The card's counters of a kind (add_counters with kind), only the owner's if given.",
                 req("kind", STRING), opt("owner", METHUSELAH));
+        pred(MINION, "may_hold", BOOL, "The minion may have the card on it: not a second copy of a unique card, nor more than "
+                + "its holding limit (Lucian's steal: LSJ 19980206).", req("card", CARD));
         pred(MINION, "younger_than", BOOL, "A vampire younger than the other; false for allies.", req("other", MINION));
         prop(MINION, "sterile", BOOL, "The vampire is sterile.");
         prop(MINION, "mortal", BOOL, "A mortal ally or retainer.");
@@ -723,6 +748,8 @@ public final class Catalog {
                 + "successful.");
         prop(ACTION, "ended", BOOL, "An effect ended the action before resolution (Change of Target, Kiss of Ra).");
         prop(ACTION, "bleed_amount", INT, "The bleed amount as it stands now, with every modifier.");
+        prop(ACTION, "basic", BOOL, "The rulebook's own action (Rulebook pp. 20-23), not one an action card or a card in play "
+                + "gives (Igo the Hungry: \"the default rulebook hunt action\", PIB 20150820-2).");
         prop(ACTION, "first_in_phase", BOOL, "The first action of the current minion phase (Channel 10).");
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));
 
@@ -758,6 +785,7 @@ public final class Catalog {
         prop(DAMAGE, "target", MINION, "");
         prop(DAMAGE, "amount", INT, "");
         prop(DAMAGE, "from_strike", BOOL, "Provenance: inflicted as a strike.");
+        prop(DAMAGE, "aggravated", INT, "How much of the damage is aggravated.");
         pred(DAMAGE, "weapon_has", BOOL, "The strike was made with a weapon carrying the tag.", req("tag", TAG));
 
         prop(ACTION, "pool_lost", INT, "The pool the bleed's target lost (Alamut).");
@@ -848,6 +876,8 @@ public final class Catalog {
         timing("before_range", Timing.Kind.WINDOW, "Before range is determined (Rulebook p. 29, step 1): sequencing as in "
                 + "combat, the acting minion first. It opens after the range-setting effects that hold for the round already "
                 + "applied (docs/design.md, Setting the range).", Map.of("combat", COMBAT));
+        timing("press", Timing.Kind.WINDOW, "The press step of a round (Rulebook p. 32), for abilities: Marty Lechtansi's "
+                + "press \"can only be used during the press step\" (PIB 20150121).", Map.of("combat", COMBAT));
         timing("maneuver", Timing.Kind.WINDOW, "When maneuvers can be played (the range step).", Map.of("combat", COMBAT));
         timing("damage_prevention", Timing.Kind.WINDOW, "Damage resolution, prevent step (Rulebook p. 31).",
                 ordered("damage", DAMAGE, "combat", COMBAT));
@@ -863,6 +893,8 @@ public final class Catalog {
         timing("unlock_phase_ends", Timing.Kind.EVENT, "A Methuselah's unlock phase has ended (default: yours; any: every "
                 + "Methuselah's): \"by the end of the unlock phase\" (Anarch Revolt, LSJ 20080106). Binds turn_player.",
                 Map.of("turn_player", METHUSELAH), opt("player", METHUSELAH), opt("any", BOOL));
+        timing("edge_burned_for_vote", Timing.Kind.EVENT, "A Methuselah burns the Edge for a vote in a referendum (Melissa "
+                + "Barton).", Map.of("player", METHUSELAH));
         timing("edge_gained", Timing.Kind.EVENT, "A Methuselah gains the Edge anew (from another or the central area).",
                 Map.of("gainer", METHUSELAH));
         timing("being_ousted", Timing.Kind.WINDOW, "A Methuselah is about to be ousted (docs/design.md, Boons and ousting): "

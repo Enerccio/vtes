@@ -1,0 +1,18 @@
+card 201207 "Roxanne, Rectrix of the 13th Floor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 9
+    disciplines: [AUS] [DOM] [FOR] [OBF] [pot]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Roxanne may enter combat with a vampire of capacity below 4 controlled by your predator or prey as a +1 stealth (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m in {you.prey, you.predator} { stealth(+1) }
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.capacity < 4
+    effect { enter_combat(self, t) }
+  }
+}

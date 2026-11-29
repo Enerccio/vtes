@@ -1,0 +1,13 @@
+card 200739 "Justine, Elder of Dallas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 8
+    disciplines: [AUS] [DOM] [obf] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Justine does not lock when she successfully blocks a vampire with a capacity below 4."""
+  }
+  static during during_action if action.blocker == self and action.acting.is_vampire and action.acting.capacity < 4 { no_block_lock(self) }
+}

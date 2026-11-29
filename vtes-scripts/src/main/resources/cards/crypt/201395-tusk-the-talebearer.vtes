@@ -1,0 +1,12 @@
+card 201395 "Tusk, The Talebearer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ani] [OBF] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: While Tusk is ready, you may look at the top card in your library."""
+  }
+  static if self.ready { sees_top(you, you, "library") }
+}

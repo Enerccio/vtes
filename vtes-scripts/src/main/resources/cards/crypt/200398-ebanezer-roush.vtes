@@ -1,0 +1,17 @@
+card 200398 "Ebanezer Roush" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [OBF] [POT] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Ebanezer may enter combat with a vampire of capacity below 4 controlled by your predator or prey as a +2 stealth (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m in {you.prey, you.predator} { stealth(+2) }
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.capacity < 4
+    effect { enter_combat(self, t) }
+  }
+}

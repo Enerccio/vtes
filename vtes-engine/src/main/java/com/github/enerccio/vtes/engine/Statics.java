@@ -41,7 +41,7 @@ final class Statics {
     }
 
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
-    static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block",
+    static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "replacement_source", "extra_replacement_draw", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost",
@@ -54,7 +54,8 @@ final class Statics {
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution",
             "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
-            "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand");
+            "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
+            "votes_with", "contest_cost", "no_block_lock", "edge_pool_to");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -332,6 +333,14 @@ final class Statics {
                     case "block_cost" -> out.add(new Effect("block_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "open_hand" -> out.add(new Effect("open_hand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "votes_with" -> out.add(new Effect("votes_with", Prims.cardArg(g, a.get(0), env), 0,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    case "contest_cost" -> out.add(new Effect("contest_cost", -1, Prims.intArg(g, a.get(1), env), null,
+                            Prims.seatArg(g, a.get(0), env), -1));
+                    case "block_any_seat" -> out.add(new Effect("block_any_seat", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    // the viewer, whose zone, and which ("library" or "crypt")
+                    case "sees_top" -> out.add(new Effect("sees_top", -1, 0, (String) Eval.expr(g, a.get(2), env),
+                            Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
                     case "cannot_gain_edge" -> out.add(new Effect("cannot_gain_edge", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     // the clan rides in cardName
                     case "damage_reduction_from_clan" -> out.add(new Effect("damage_reduction_from_clan", Prims.cardArg(g, a.get(0), env),
@@ -360,7 +369,7 @@ final class Statics {
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act",
-                         "cannot_vote",
+                         "cannot_vote", "no_block_lock", "edge_pool_to",
                          "cannot_use_equipment" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     // the city rides in "by" (Game.held)

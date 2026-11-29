@@ -1,0 +1,11 @@
+card 201457 "Vliam Andor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 2
+    disciplines: [ani]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

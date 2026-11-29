@@ -1,0 +1,12 @@
+card 200196 "Bianca" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [pot] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

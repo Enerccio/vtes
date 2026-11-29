@@ -1,0 +1,11 @@
+card 200887 "Lupo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 2
+    disciplines: [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

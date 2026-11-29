@@ -1,0 +1,13 @@
+card 200411 "Eliott Sinclair, Virtuoso Thespian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [aus] [cel] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

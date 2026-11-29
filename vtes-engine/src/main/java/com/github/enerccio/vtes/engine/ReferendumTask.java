@@ -186,7 +186,24 @@ final class ReferendumTask extends Task {
             case RESOLVE -> {
                 state = State.END;
                 ReferendumState r = g.referendum;
-                for (Map.Entry<String, Boolean> c : r.cast.entrySet()) {
+                // "any Tremere who are not abstaining cast votes and ballots with Astrid (unless Astrid abstains)"
+                Map<String, Boolean> cast = new java.util.LinkedHashMap<>(r.cast);
+                for (Statics.Effect e : Statics.of(g, "votes_with")) {
+                    Boolean way = cast.get("minion:" + e.minion());
+                    if (way == null || g.card(e.minion()).zone != Zone.READY) {
+                        continue;
+                    }
+                    for (Map.Entry<String, Boolean> c : cast.entrySet()) {
+                        if (c.getKey().startsWith("minion:")) {
+                            int v = Integer.parseInt(c.getKey().substring(7));
+                            if (v != e.minion() && g.clans(v).contains(e.cardName()) && c.getValue() != way) {
+                                c.setValue(way);
+                                g.log(g.name(v) + " casts its votes with " + g.name(e.minion()));
+                            }
+                        }
+                    }
+                }
+                for (Map.Entry<String, Boolean> c : cast.entrySet()) {
                     // net negative votes don't subtract from the total (G00146: Camarilla Conclave)
                     int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7)))) : 1;
                     if (c.getValue()) {
@@ -311,6 +328,7 @@ final class ReferendumTask extends Task {
             source = "card:" + p[1];
         } else if (source.startsWith("edge:")) {
             g.edge = -1; // burned: back to the central area, uncontrolled (p. 28)
+            g.raise("edge_burned_for_vote", q.seat(), -1, Map.of("player", new Eval.Meth(q.seat())));
         }
         r.cast.put(source, inFavour);
         g.log(g.seatName(q.seat()) + " casts " + chosen.label());

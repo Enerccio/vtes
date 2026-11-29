@@ -1,0 +1,13 @@
+card 201372 "Timothy Crowley" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [ani] [dom] [FOR] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Dallas"
+    group: 1
+    text: """Camarilla Prince of Dallas."""
+  }
+}

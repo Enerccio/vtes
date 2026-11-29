@@ -1,0 +1,21 @@
+card 200929 "Mariel, Lady Thunder" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [aus] [DOM] [OBF] [tha]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Before range is chosen in a combat that does not involve Mariel, she may lock to end that combat and inflict 1 unpreventable damage on each combatant and any retainers they have after combat ends."""
+  }
+  // "after combat ends": the damage waits for the end of the combat she ends. Not yet: the retainers' damage (retainers
+  // take no damage outside combat in the kernel)
+  ability "end combat" {
+    when before_range if not combat.involves(self) and self.ready
+    cost { lock(self) }
+    effect {
+      on combat_ends { for each m: minion where combat.involves(m) { damage(m, 1, unpreventable: true) } }
+      end_combat()
+    }
+  }
+}

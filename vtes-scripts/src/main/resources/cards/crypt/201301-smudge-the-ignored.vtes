@@ -1,0 +1,13 @@
+card 201301 "Smudge the Ignored" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: none
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: After Smudge diablerizes an older vampire for the first time, he gets +1 strength."""
+  }
+  on diablerie if diablerist == self and self.younger_than(victim) { mark(self, self) }
+  static if self.marked == self { strength(self, +1) }
+}

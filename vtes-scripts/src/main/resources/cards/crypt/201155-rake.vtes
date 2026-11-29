@@ -1,0 +1,14 @@
+card 201155 "Rake" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [aus] [cel] [pot] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Atlanta"
+    group: 1
+    text: """Camarilla Prince of Atlanta: Rake gets +1 strength in combat with Ventrue."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Ventrue { strength(self, +1) }
+}

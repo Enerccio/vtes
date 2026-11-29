@@ -1,0 +1,16 @@
+card 200820 "Lazarus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [AUS] [cel] [DOM] [pot] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Lazarus may inflict 1R damage as a strike."""
+  }
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+}

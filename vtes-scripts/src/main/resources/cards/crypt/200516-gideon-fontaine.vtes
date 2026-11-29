@@ -1,0 +1,11 @@
+card 200516 "Gideon Fontaine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 3
+    disciplines: [PRE]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200286 "Colin Flynn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 3
+    disciplines: [aus] [cel]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

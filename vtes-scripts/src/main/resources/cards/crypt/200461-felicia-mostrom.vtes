@@ -1,0 +1,11 @@
+card 200461 "Felicia Mostrom" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [AUS] [CEL] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

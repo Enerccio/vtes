@@ -1,0 +1,11 @@
+card 200077 "Anastasia Grey" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [ani] [pro]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

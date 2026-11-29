@@ -1,0 +1,12 @@
+card 201371 "Tiberius, The Scandalmonger" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [cel] [obf] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: If Tiberius is ready during your unlock phase, you may look at the top card in your prey's library."""
+  }
+  static if self.ready and in_phase("unlock", you) { sees_top(you, you.prey, "library") }
+}

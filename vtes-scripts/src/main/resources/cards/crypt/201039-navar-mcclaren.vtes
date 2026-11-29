@@ -1,0 +1,12 @@
+card 201039 "Navar McClaren" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [ani]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Navar cannot block older vampires."""
+  }
+  static during during_action if action.acting.is_vampire and self.younger_than(action.acting) { cannot_block(self) }
+}

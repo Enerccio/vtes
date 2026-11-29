@@ -1,0 +1,11 @@
+card 201405 "Uma Hatch" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [cel] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

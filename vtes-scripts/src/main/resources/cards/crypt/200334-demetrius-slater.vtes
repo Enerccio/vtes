@@ -1,0 +1,11 @@
+card 200334 "Demetrius Slater" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [aus] [cel] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

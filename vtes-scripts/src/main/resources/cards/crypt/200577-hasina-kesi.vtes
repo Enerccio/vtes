@@ -1,0 +1,12 @@
+card 200577 "Hasina Kesi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Burn 1 pool each time Hasina goes into torpor."""
+  }
+  on goes_to_torpor if vampire == self { burn_pool(you, 1) }
+}

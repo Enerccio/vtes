@@ -1,0 +1,13 @@
+card 200993 "Miranda Sanova" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [aus] [CEL] [obf] [pot] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Other Brujah get -1 intercept when attempting to block Miranda."""
+  }
+  static during during_action if action.acting == self and action.blocker.clan == Brujah { intercept(action.blocker, -1) }
+}

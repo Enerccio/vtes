@@ -1,0 +1,11 @@
+card 201199 "Roland Bishop" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [aus] [dom] [obf]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200387 "Dre, Leader of the Cold Dawn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [cel] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

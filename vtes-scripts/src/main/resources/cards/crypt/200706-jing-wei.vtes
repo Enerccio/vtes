@@ -1,0 +1,11 @@
+card 200706 "Jing Wei" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [dom] [tha]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

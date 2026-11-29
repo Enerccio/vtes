@@ -1,0 +1,12 @@
+card 200579 "Heather Florent, The Opportunist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [dom] [FOR] [PRE]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: If you gain pool from the Edge, you may move it to Heather (instead of putting it in your pool)."""
+  }
+  static { edge_pool_to(self) }
+}

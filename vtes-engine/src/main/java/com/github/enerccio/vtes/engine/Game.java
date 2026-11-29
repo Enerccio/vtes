@@ -61,6 +61,8 @@ public final class Game {
     boolean bargains;
     /** The promises made at the table, kept and broken alike (public: they are made aloud). Records, so a copy is shallow. */
     List<Bargains.Promise> promises = List.of();
+    /** The turn player's ready minions that were unlocked as their turn began (Dr. Jest), read in the unlock phase. */
+    java.util.Set<Integer> unlockedAtTurnStart = new java.util.HashSet<>();
     /** The combat in progress, null if none. */
     CombatState combat;
     int nextCombatId;
@@ -446,6 +448,7 @@ public final class Game {
         g.referendum = referendum == null ? null : referendum.copy();
         g.bargains = bargains;
         g.promises = promises;
+        g.unlockedAtTurnStart = new java.util.HashSet<>(unlockedAtTurnStart);
         g.effectEnv = effectEnv;
         g.combat = combat == null ? null : combat.copy();
         g.nextCombatId = nextCombatId;

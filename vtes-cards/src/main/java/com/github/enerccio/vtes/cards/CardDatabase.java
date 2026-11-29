@@ -45,14 +45,14 @@ public final class CardDatabase {
             cards.put(id, new Card.Library(id, r.get("Name"), types(r.get("Type")), r.get("Clan"),
                     libraryDisciplines(r.get("Discipline")), r.get("Pool Cost"), r.get("Blood Cost"), r.get("Conviction Cost"),
                     r.get("Burn Option").startsWith("Y"), r.get("Card Text"),
-                    requirements.getOrDefault(r.get("Id"), ""), r.get("Path")));
+                    requirements.getOrDefault(r.get("Id"), ""), r.get("Path"), sets(r.get("Set"))));
         }
         for (CSVRecord r : read(root.resolve("vtescrypt.csv"))) {
             int id = Integer.parseInt(r.get("Id"));
             CardType type = CardType.find(r.get("Type")).orElseThrow(() -> new IllegalStateException("crypt type " + r.get("Type")));
             cards.put(id, new Card.Crypt(id, r.get("Name"), type, r.get("Clan"), parseInt(r.get("Capacity")), r.get("Group"),
                     cryptDisciplines(r.get("Disciplines")), r.get("Title"), !r.get("Adv").isBlank(), r.get("Card Text"),
-                    r.get("Path")));
+                    r.get("Path"), sets(r.get("Set"))));
         }
         return new CardDatabase(cards);
     }
@@ -63,6 +63,10 @@ public final class CardDatabase {
         } catch (IOException e) {
             throw new UncheckedIOException("reading " + file, e);
         }
+    }
+
+    private static List<String> sets(String column) {
+        return java.util.Arrays.stream(column.split(",")).map(String::trim).filter(p -> !p.isEmpty()).toList();
     }
 
     private static int parseInt(String s) {

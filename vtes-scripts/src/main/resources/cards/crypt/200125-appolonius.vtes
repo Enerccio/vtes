@@ -1,0 +1,14 @@
+card 200125 "Appolonius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [CEL] [for] [pot] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Appolonius gets one optional press each combat. +1 bleed."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  static { bleed(self, +1) }
+}

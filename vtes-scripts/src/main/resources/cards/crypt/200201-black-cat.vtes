@@ -1,0 +1,12 @@
+card 200201 "Black Cat" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [CEL] [pot] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Equipment costs Black Cat 1 less pool (but never less than 0 pool)."""
+  }
+  static { kind_cost(self, "equipment", -1, of: "pool") }
+}

@@ -1,0 +1,13 @@
+card 200174 "Basilia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [FOR] [obf] [pot] [PRO]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Damage from Basilia's hand strikes is aggravated."""
+  }
+  static { aggravated_hand_strikes(self) }
+}

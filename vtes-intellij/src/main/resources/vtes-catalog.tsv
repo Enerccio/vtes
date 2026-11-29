@@ -181,6 +181,7 @@ PRIM	imprint	EFFECT	void	false	card:card:r,minion:minion:r	Copies the minion's c
 PRIM	look_at_hand	EFFECT	void	false	viewer:methuselah:r,player:methuselah:r	The first Methuselah looks at the second's hand (Nkechi): the cards go into their known facts.
 PRIM	link	EFFECT	void	false	card:card:r,player:methuselah:r	The card refers to the Methuselah from now on (a boon's other party); read as card.linked.
 PRIM	forced_press	EFFECT	void	false	minion:minion:r	The minion gets 1 press that it must use, only to continue combat, in the first round (Talbot's Chainsaw).
+PRIM	edge_uncontrolled	QUERY	bool	false		The Edge is in the central area, controlled by no Methuselah.
 PRIM	in_action	QUERY	bool	false		An action is under way (until it is over: its after-resolution damage and blood hunt included, ANK 20171124, LSJ 20090722-2).
 PRIM	pick_methuselahs	QUERY	allocation	false	min:int:r	The player chooses one or more Methuselahs (at least min); of(m) is 1 for a chosen one, else 0 (Neonate Breach).
 PRIM	opposing_discipline_cost	MODIFIER	void	false	minion:minion:r,blood:int:r,discipline:discipline:r,or_discipline:discipline:o	Cards requiring the discipline (or or_discipline) cost other minions more blood (life, for an ally) while the minion is acting, attempting to block or in combat (Libertas); not once its block attempt has failed (LSJ 20080818).
@@ -199,6 +200,15 @@ PRIM	new_round	EFFECT	void	false		Instead of ending, combat goes on with a new r
 PRIM	aim	EFFECT	void	false	minion:minion:r,amount:int:r	Aim (Target Vitals): if any damage of the minion's strike this round is inflicted on the opposing minion, it takes amount more damage of the same type (RTR 19970630), and it cannot press this round.
 PRIM	set_counters	EFFECT	void	false	card:card:r,count:int:r	The card has exactly that many of its own counters (Conquer the Beast: "reset the number of counters on this card to 3").
 PRIM	mandatory_press	EFFECT	void	false	minion:minion:r	The minion gets 1 press it must use to continue combat this round, if combat would not go on otherwise (Conquer the Beast [ani]).
+PRIM	votes_with	MODIFIER	void	false	minion:minion:r,clan:clan:r	When the results are tallied, every ready vampire of the clan that cast votes casts them the way the minion did, if it cast its own (Astrid Thomas: "any Tremere who are not abstaining cast votes and ballots with Astrid (unless Astrid abstains)").
+PRIM	contest_cost	MODIFIER	void	false	player:methuselah:r,amount:int:r	A Methuselah contesting a card with the player pays that much more pool each unlock phase to go on contesting it (Democritus: 1 extra).
+PRIM	no_block_lock	MODIFIER	void	false	minion:minion:r	The minion does not lock when its block succeeds (Justine, against a vampire with capacity below 4); combat begins as usual.
+PRIM	edge_pool_to	MODIFIER	void	false	minion:minion:r	The minion's controller, gaining pool from the Edge, may move it to the minion as 1 blood instead (Heather Florent).
+PRIM	discard_random	EFFECT	void	false	zone:zone:r,amount:int:r	Discard cards at random from a zone (a hand), each replaced as a discard is (Dr. Jest: "and draw back up to his or her hand size afterward").
+PRIM	treat_as_normal	EFFECT	void	false	damage:damage:r,amount:int:r	Up to the amount of the damage's aggravated damage is treated as normal (Merrill Molitor).
+PRIM	block_any_seat	MODIFIER	void	false	minion:minion:r	The minion may attempt to block a vampire controlled by another Methuselah, ignoring the normal prey, predator or target restrictions (Anneke); every other restriction holds (as Eagle's Sight: RTR 19950413).
+PRIM	sees_top	MODIFIER	void	false	viewer:methuselah:r,owner:methuselah:r,zone:string:r	The viewer may look at the top card of the owner's "library" or "crypt" (Tusk, Grendel; Tiberius: the prey's library in your unlock phase). Information only.
+PRIM	gain_edge	EFFECT	void	false	player:methuselah:r	The Methuselah takes the Edge (Jazz Wentworth: from the central area).
 PRIM	open_hand	MODIFIER	void	false	player:methuselah:r	The Methuselah plays with an open hand: every Methuselah sees the cards in their hand (Owl Companion).
 PRIM	diablerize	EFFECT	void	false	victim:minion:r	The vampire playing the card commits diablerie on the vampire (Rulebook p. 34), with the blood hunt after it, instead of the victim going to torpor (Amaranth).
 PRIM	allocate	QUERY	allocation	false	points:int:r,min_recipients:int:o,exclude:methuselah:o	The player allocates points among Methuselahs (exclude: not to that one).
@@ -224,6 +234,7 @@ PROP	card	name	string	-	The card's name.
 PROP	card	controller	methuselah	-	Derived on read (docs/design.md, Ownership vs control).
 PROP	card	owner	methuselah	-	Fixed at deck load.
 PROP	card	locked	bool	-	
+PROP	card	unlocked_at_turn_start	bool	-	The minion was ready and unlocked as its controller's turn began, before the unlock phase unlocked anything (Dr. Jest). Read in that turn.
 PROP	card	card_type	card_type	-	
 PROP	card	has_tag	bool	tag:tag:r	
 PROP	card	targets	bool	card:card:r	The card, as it is played, has the minion or card among its targets ("a frenzy card played on this vampire": Devil-Channel: Hands, Invoking the Beast).
@@ -262,6 +273,7 @@ PROP	minion	clan	clan	-	Layered attribute.
 PROP	minion	sect	sect	-	Layered attribute (Fall of the Camarilla rewrites it).
 PROP	minion	capacity	int	-	Zone-dependent (docs/design.md, Capacity outside play).
 PROP	minion	has	bool	discipline:discipline:r	Has the discipline at least at that level ([aus]: any level, [AUS]: superior).
+PROP	minion	may_hold	bool	card:card:r	The minion may have the card on it: not a second copy of a unique card, nor more than its holding limit (Lucian's steal: LSJ 19980206).
 PROP	minion	younger_than	bool	other:minion:r	A vampire younger than the other; false for allies.
 PROP	minion	sterile	bool	-	The vampire is sterile.
 PROP	minion	mortal	bool	-	A mortal ally or retainer.
@@ -312,6 +324,7 @@ PROP	action	reactions_played	bool	-	A reaction card was played in the action, a 
 PROP	action	fizzled	bool	-	The action resolved unblocked but had no effect: a requirement or a target no longer met, or its cost not payable in full (G00077, G00078, G00139; ENGINE-CONV-025). It still counts as successful.
 PROP	action	ended	bool	-	An effect ended the action before resolution (Change of Target, Kiss of Ra).
 PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every modifier.
+PROP	action	basic	bool	-	The rulebook's own action (Rulebook pp. 20-23), not one an action card or a card in play gives (Igo the Hungry: "the default rulebook hunt action", PIB 20150820-2).
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
 PROP	action	pool_lost	int	-	The pool the bleed's target lost (Alamut).
@@ -341,6 +354,7 @@ PROP	strike	effective_at_range	bool	-	The strike's damage is effective at the cu
 PROP	damage	target	minion	-	
 PROP	damage	amount	int	-	
 PROP	damage	from_strike	bool	-	Provenance: inflicted as a strike.
+PROP	damage	aggravated	int	-	How much of the damage is aggravated.
 PROP	damage	weapon_has	bool	tag:tag:r	The strike was made with a weapon carrying the tag.
 PROP	allocation	of	int	player:methuselah:r	Points allocated to the Methuselah.
 TIM	any_time	WINDOW			No timing given: whenever the controller has the impulse, in any phase, action or combat, but never in an "as played" window (docs/design.md, Effects with no timing).
@@ -370,6 +384,7 @@ TIM	after_resolution	WINDOW		action:action,referendum:referendum	After resolutio
 TIM	combat	WINDOW		combat:combat,opponent:minion	During combat.
 TIM	strike_declared	WINDOW		combat:combat	After a strike is declared, before strike resolution.
 TIM	before_range	WINDOW		combat:combat	Before range is determined (Rulebook p. 29, step 1): sequencing as in combat, the acting minion first. It opens after the range-setting effects that hold for the round already applied (docs/design.md, Setting the range).
+TIM	press	WINDOW		combat:combat	The press step of a round (Rulebook p. 32), for abilities: Marty Lechtansi's press "can only be used during the press step" (PIB 20150121).
 TIM	maneuver	WINDOW		combat:combat	When maneuvers can be played (the range step).
 TIM	damage_prevention	WINDOW		damage:damage,combat:combat	Damage resolution, prevent step (Rulebook p. 31).
 TIM	unlock_phase	WINDOW_AND_EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's phase (default: yours; any: every Methuselah's, "during each Methuselah's unlock phase"); as an event, its start. Binds turn_player, whose phase it is.
@@ -380,6 +395,7 @@ TIM	discard_phase	WINDOW_AND_EVENT	player:methuselah:o,any:bool:o	turn_player:me
 TIM	minion_phase_ends	EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's minion phase has ended (default: yours; any: every Methuselah's). Binds turn_player.
 TIM	referendum_resolved	EVENT		action:action,referendum:referendum	The referendum's results are tallied ("once results are tallied": Hartmut Stover).
 TIM	unlock_phase_ends	EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's unlock phase has ended (default: yours; any: every Methuselah's): "by the end of the unlock phase" (Anarch Revolt, LSJ 20080106). Binds turn_player.
+TIM	edge_burned_for_vote	EVENT		player:methuselah	A Methuselah burns the Edge for a vote in a referendum (Melissa Barton).
 TIM	edge_gained	EVENT		gainer:methuselah	A Methuselah gains the Edge anew (from another or the central area).
 TIM	being_ousted	WINDOW		ousted:methuselah	A Methuselah is about to be ousted (docs/design.md, Boons and ousting): out-of-turn cards that keep them in the game (Life Boon).
 TIM	blocked	EVENT		action:action,blocker:minion	A block attempt succeeded.

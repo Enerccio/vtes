@@ -2845,3 +2845,100 @@
   status: not-testable
   why: "needs a card that starts a new combat at the end of combat (Psyche!)"
   needs: [101507]
+# ---- the Jyhad crypt ----
+- ruling_of: 200106  # Anneke: Her ability only affects the rule restricting who gets to block an action.
+  ref: "RTR 20020501"
+  hash: "0b1072e1"
+  status: tested
+  scenarios: [JyhadCryptTest.annekeKeepsTheOtherRestrictions, JyhadCryptTest.annekeBlocksAnySeat]
+  note: "Seduction keeps her from blocking; Blood Bond and Day Operation are not scripted"
+- ruling_of: 200148  # Astrid Thomas: Her ability triggers when votes are tallied.
+  ref: "RTR 20001020"
+  hash: "ba52ce69"
+  status: tested
+  scenarios: [JyhadCryptTest.astridsTremereVoteWithHer]
+- ruling_of: 200148  # Astrid Thomas: Tremere who have not yet voted can choose to abstain.
+  ref: "RTR 19941006"
+  hash: "d2db0d93"
+  status: tested
+  scenarios: [JyhadCryptTest.astridLeavesAbstainersOut]
+- ruling_of: 200148  # Astrid Thomas: If her votes are canceled, the other Tremere votes are unaffected by her ability.
+  ref: "RTR 19960530"
+  hash: "5f7a272e"
+  status: not-testable
+  why: "no scripted card cancels a vampire's votes once cast; the tally follows her only while her own cast stands"
+- ruling_of: 200201  # Black Cat: The reduction applies for other effects that check the "cost" of equipment on her.
+  ref: "RTR 19941109"
+  hash: "a654922f"
+  status: not-testable
+  why: "no scripted card reads the cost of equipment in play"
+- ruling_of: 200201  # Black Cat: If she is equipped with something and that equipment is transferred to another minion, it regains it
+  ref: "RTR 19941109"
+  hash: "039fc736"
+  status: not-testable
+  why: "no scripted card reads the cost of equipment in play; the reduction is applied only as it is equipped"
+- ruling_of: 200335  # Democritus: Does not affect the cost to contest titles, since it is paid in vampire blood, not pool.
+  ref: "RTR 19950509"
+  hash: "7ae70fd7"
+  status: tested
+  scenarios: [JyhadCryptTest.democritusLeavesTitleContestsAlone, JyhadCryptTest.democritusRaisesTheContestCost]
+- ruling_of: 200625  # Igo the Hungry: His ability only applies to the default rulebook hunt action.
+  ref: "PIB 20150820-2"
+  hash: "d5e1c0a0"
+  status: not-testable
+  why: "only the basic hunt loses the stealth (action.basic); the card hunts that would keep theirs (Loki's Gift) are not scripted"
+  needs: [101119]
+- ruling_of: 200870  # Lucian: Cannot attempt to steal a piece of equipment that he is prohibited from having.
+  ref: "LSJ 19980206"
+  hash: "986d3274"
+  status: not-testable
+  why: "the steal offers only what he may hold (may_hold); no scripted equipment has a holding limit"
+  needs: [101081]
+- ruling_of: 200870  # Lucian: The stolen equipment cannot be used until the next round.
+  ref: "LSJ 19980206"
+  hash: "40b2a167"
+  status: todo
+  why: "a card moved in combat is usable at once: no per-card restriction until the next round yet"
+- ruling_of: 200929  # Mariel, Lady Thunder: If she locks to end combat, the damage is applied just after the combat ends.
+  ref: "RTR 19970630"
+  hash: "f35ce26b"
+  status: tested
+  scenarios: [JyhadCryptTest.marielEndsACombat]
+- ruling_of: G00090  # Mariel, Lady Thunder: Any blood loss occurs after combat.
+  ref: "LSJ 20031123"
+  hash: "e4515400"
+  status: not-testable
+  why: "Anathema is not scripted; Taste of Vitae needs damage inflicted in a round, and Mariel ends the combat before range"
+  needs: [100060]
+- ruling_of: G00091  # Mariel, Lady Thunder: Damage is applied after combat, so cannot be prevented by combat cards.
+  ref: "LSJ 20100204-2"
+  hash: "430eb1c4"
+  status: tested
+  scenarios: [JyhadCryptTest.marielEndsACombat]
+  note: "the damage comes from a combat_ends trigger, outside any combat window"
+- ruling_of: G00091  # Mariel, Lady Thunder: Is a damage dealing effect and can be modified by other effects like Dam the Heart's River.
+  ref: "ANK 20170111"
+  hash: "2ba8fc23"
+  status: not-testable
+  why: "Dam the Heart's River is not scripted"
+  needs: [100489]
+- ruling_of: 200945  # Marty Lechtansi: His ability to get a press can only be used during the press step.
+  ref: "PIB 20150121"
+  hash: "dc399c2c"
+  status: tested
+  scenarios: [JyhadCryptTest.martyPressesForABlood]
+- ruling_of: 200979  # Merrill Molitor: The damage he treats as normal is handled before any aggravated damage.
+  ref: "LSJ 20030213"
+  hash: "962d62c6"
+  status: tested
+  scenarios: [JyhadCryptTest.merrillTreatsAggravatedAsNormal]
+- ruling_of: 200979  # Merrill Molitor: If an aggravated damage is inflicted with Target Vitals, the additional damages are still aggravated
+  ref: "LSJ 20100527"
+  hash: "bcd4ffd4"
+  status: tested
+  scenarios: [JyhadCryptTest.merrillAgainstTargetVitals]
+- ruling_of: 201415  # Uriah Winter: Can still defect if in torpor, and will remain in torpor if he does so.
+  ref: "RTR 19941109"
+  hash: "18aeb3e7"
+  status: tested
+  scenarios: [JyhadCryptTest.uriahDefectsFromTorpor]

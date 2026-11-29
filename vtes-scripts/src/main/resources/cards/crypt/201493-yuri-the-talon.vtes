@@ -1,0 +1,11 @@
+card 201493 "Yuri, The Talon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 4
+    disciplines: [cel] [pot] [pre]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

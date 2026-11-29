@@ -1,0 +1,17 @@
+card 200375 "Dr. Jest" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [aus] [dom] [for] [OBF] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: If Dr. Jest is unlocked at the start of your turn, then during your unlock phase, you may make your prey discard one card at random from his or her hand (and draw back up to his or her hand size afterward)."""
+  }
+  ability "random discard" {
+    when unlock_phase(you) if self.unlocked_at_turn_start
+    limit 1 per turn
+    effect { discard_random(hand(you.prey), 1) }
+  }
+}

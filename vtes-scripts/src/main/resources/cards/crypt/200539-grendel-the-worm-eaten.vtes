@@ -1,0 +1,12 @@
+card 200539 "Grendel the Worm-Eaten" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [OBF] [pot]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: While Grendel is ready, you may look at the top card of your crypt."""
+  }
+  static if self.ready { sees_top(you, you, "crypt") }
+}

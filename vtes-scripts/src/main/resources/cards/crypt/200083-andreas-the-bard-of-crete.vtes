@@ -1,0 +1,19 @@
+card 200083 "Andreas, The Bard of Crete" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [AUS] [CEL] [dom] [PRE] [pro]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: Once each turn, Andreas may burn 1 blood to get +1 intercept for the current action."""
+  }
+  // "for the current action": an intercept bonus lasts the action it is used in
+  ability "intercept" {
+    when during_action
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { intercept(self, +1) }
+  }
+}

@@ -1,0 +1,12 @@
+card 201089 "Ozmo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [AUS] [dom] [obf]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

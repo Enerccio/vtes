@@ -1,0 +1,14 @@
+card 200253 "Cassandra, Magus Prime" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [AUS] [cel] [DOM] [pre] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: If Cassandra is ready, your hand size is increased by one. +1 strength."""
+  }
+  static if self.ready { hand_size(you, +1) }
+  static { strength(self, +1) }
+}

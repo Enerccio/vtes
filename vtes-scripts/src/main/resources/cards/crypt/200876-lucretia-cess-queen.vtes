@@ -1,0 +1,13 @@
+card 200876 "Lucretia, Cess Queen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 10
+    disciplines: [ANI] [aus] [cel] [for] [OBF] [pot]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen: +1 stealth."""
+  }
+  static { stealth(self, +1) }
+}

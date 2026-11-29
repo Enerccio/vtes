@@ -1,0 +1,11 @@
+card 200623 "Ignatius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [aus] [dom] [tha]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,12 @@
+card 200120 "Anvil" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [dom] [POT] [pre] [tha]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    text: """Camarilla primogen."""
+  }
+}

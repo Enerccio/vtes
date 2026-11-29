@@ -30,6 +30,13 @@ final class UnlockPhase extends Task {
             // "until your next unlock phase" ends before unlocking or contests (Malkavian Dementia, ANK 20200629-2)
             g.endTemporaryControl(CardInstance.NEXT_UNLOCK, seat);
             PlayerState p = g.player(seat);
+            // "if Dr. Jest is unlocked at the start of your turn": read before anything unlocks
+            g.unlockedAtTurnStart.clear();
+            for (int iid : p.zone(Zone.READY)) {
+                if (!g.card(iid).locked) {
+                    g.unlockedAtTurnStart.add(iid);
+                }
+            }
             List<Integer> all = new ArrayList<>();
             for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
                 for (int iid : p.zone(z)) {
@@ -81,6 +88,13 @@ final class UnlockPhase extends Task {
         List<Question.Option> options = new ArrayList<>();
         if (!edgeDone && g.edge == seat) {
             options.add(Question.Option.of("edge", "gain 1 pool from the Edge"));
+            // "if you gain pool from the Edge, you may move it to Heather (instead of putting it in your pool)"
+            for (Statics.Effect e : Statics.of(g, "edge_pool_to")) {
+                if (g.controller(e.minion()) == seat && g.inPlayNow(e.minion())) {
+                    options.add(Question.Option.of("edge:to:" + e.minion(), "gain 1 pool from the Edge, moved to "
+                            + g.name(e.minion()) + " as 1 blood"));
+                }
+            }
         }
         // "during its controller's unlock phase, they may burn 1 pool to unlock that infernal minion" (Rulebook p. 41)
         if (g.player(seat).pool() >= 1) {
@@ -164,13 +178,32 @@ final class UnlockPhase extends Task {
                 continue;
             }
             List<Question.Option> options = new ArrayList<>();
-            if (g.player(seat).pool() >= 1) {
-                options.add(Question.Option.of("contestcard:pay:" + card, "pay 1 pool to go on contesting " + g.name(card)));
+            int cost = contestCost(g, card);
+            if (g.player(seat).pool() >= cost) {
+                options.add(Question.Option.of("contestcard:pay:" + card, "pay " + cost + " pool to go on contesting " + g.name(card)));
             }
             options.add(Question.Option.of("contestcard:yield:" + card, "yield " + g.name(card) + " (burn it)"));
             return new Question(seat, "unlock.contest_card", g.name(card) + " is contested", options, false);
         }
         return null;
+    }
+
+    /**
+     * 1 pool, and 1 more for each card of a rival's controller that says so ("any Methuselah contesting a card with you
+     * burns 1 extra pool to avoid yielding that card": Democritus, while ready).
+     */
+    static int contestCost(Game g, int card) {
+        java.util.Set<Integer> rivals = new java.util.HashSet<>();
+        for (int r : g.contestRivals(card)) {
+            rivals.add(g.controller(r));
+        }
+        int cost = 1;
+        for (Statics.Effect e : Statics.of(g, "contest_cost")) {
+            if (rivals.contains(e.player()) && e.player() != g.controller(card)) {
+                cost += e.amount();
+            }
+        }
+        return cost;
     }
 
     private static List<Integer> append(List<Integer> l, int v) {
@@ -185,7 +218,7 @@ final class UnlockPhase extends Task {
             String[] parts = chosen.id().split(":");
             int card = Integer.parseInt(parts[2]);
             if (parts[1].equals("pay")) {
-                g.payPool(q.seat(), 1, "the contest of " + g.name(card));
+                g.payPool(q.seat(), contestCost(g, card), "the contest of " + g.name(card));
             } else {
                 g.log(g.seatName(q.seat()) + " yields " + g.name(card));
                 g.burn(card);
@@ -216,6 +249,11 @@ final class UnlockPhase extends Task {
         } else if (chosen.id().equals("edge")) {
             edgeDone = true;
             g.gainPool(q.seat(), 1, "the Edge");
+        } else if (chosen.id().startsWith("edge:to:")) {
+            edgeDone = true;
+            int m = Integer.parseInt(chosen.id().substring("edge:to:".length()));
+            g.log("the pool from the Edge goes to " + g.name(m));
+            g.gainBlood(m, 1);
         } else {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
         }

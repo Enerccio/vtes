@@ -1,0 +1,17 @@
+card 200870 "Lucian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 10
+    disciplines: [AUS] [cel] [DOM] [OBF] [tha]
+    sect: Camarilla
+    title: justicar
+    group: 1
+    text: """Camarilla Malkavian Justicar: Lucian may steal equipment as a strike."""
+  }
+  // the strike's resolution: a dodge stops it, as any strike's effect
+  strike "steal equipment" {
+    ruling "LSJ 19980206": "not a piece of equipment he is prohibited from having (a second Leather Jacket)"
+    effect { choose e: card where e.bearer == opponent and e.card_type == Equipment and self.may_hold(e) { put_on(e, self) } }
+  }
+}
