@@ -1,6 +1,6 @@
 package com.github.enerccio.vtes.app.replay;
 
-import com.github.enerccio.marginalia.Configuration;
+import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.vtes.engine.Deck;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

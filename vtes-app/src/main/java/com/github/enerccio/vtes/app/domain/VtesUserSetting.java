@@ -1,6 +1,6 @@
 package com.github.enerccio.vtes.app.domain;
 
-import com.github.enerccio.marginalia.domain.model.impl.settings.BaseUserSetting;
+import com.github.enerccio.llm.commons.domain.model.impl.settings.BaseUserSetting;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 

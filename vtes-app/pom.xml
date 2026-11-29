@@ -10,7 +10,7 @@
     <version>0.1.0-SNAPSHOT</version>
   </parent>
 
-  <!-- The web app: Vaadin + Spring XML + Hibernate/SQLite on marginalia-platform (users and login, settings, the UI
+  <!-- The web app: Vaadin + Spring XML + Hibernate/SQLite on llm-vaadin-commons (users and login, settings, the UI
        shell), a WAR on Jetty. Run it from this folder with `mvn jetty:run` (http://localhost:8080). The only module that
        may depend on the platform (docs/design.md, Technology and modules). -->
   <artifactId>vtes-app</artifactId>
@@ -18,7 +18,7 @@
   <name>vtes-app</name>
 
   <properties>
-    <marginalia.version>1.9.1</marginalia.version>
+    <llm-vaadin-commons.version>1.0.0</llm-vaadin-commons.version>
     <vaadin.version>25.2.3</vaadin.version>
     <spring.version>7.0.8</spring.version>
     <aspectj.version>1.9.27</aspectj.version>
@@ -44,8 +44,8 @@
     <!-- brings Vaadin, Spring, Hibernate, SQLite and Flyway as its own dependencies -->
     <dependency>
       <groupId>io.github.enerccio</groupId>
-      <artifactId>marginalia-platform</artifactId>
-      <version>${marginalia.version}</version>
+      <artifactId>llm-vaadin-commons</artifactId>
+      <version>${llm-vaadin-commons.version}</version>
     </dependency>
     <dependency>
       <groupId>io.github.enerccio</groupId>
@@ -76,6 +76,17 @@
     <resources>
       <resource>
         <directory>src/main/resources</directory>
+        <excludes>
+          <exclude>META-INF/build-info/**</exclude>
+        </excludes>
+      </resource>
+      <!-- the app's name, id and version for the platform (BuildInfo): filtered, so jetty:run shows the version too -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+        <includes>
+          <include>META-INF/build-info/**</include>
+        </includes>
       </resource>
       <!-- the deck lists of data/decks with their list data/decks/index.txt, bundled as classpath decks/ (CardLibrary) -->
       <resource>

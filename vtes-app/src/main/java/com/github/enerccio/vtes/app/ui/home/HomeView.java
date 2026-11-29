@@ -1,6 +1,6 @@
 package com.github.enerccio.vtes.app.ui.home;
 
-import com.github.enerccio.marginalia.domain.security.AdminGuard;
+import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.vtes.app.replay.CardLibrary.DeckOption;
 import com.github.enerccio.vtes.app.replay.ReplayService;
 import com.github.enerccio.vtes.app.ui.main.PlayPage;

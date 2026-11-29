@@ -1,8 +1,9 @@
 package com.github.enerccio.vtes.app.ui.main;
 
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.ui.main.LoginCheckRoute;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.button.Button;
@@ -43,6 +44,11 @@ public abstract class VtesPage extends LoginCheckRoute {
     @Override
     protected String getAppDescription() {
         return "Vampire: The Eternal Struggle simulator";
+    }
+
+    @Override
+    protected String getAppAdditionalInformation() {
+        return BuildInfo.current().getNamedShortText();
     }
 
     @Override

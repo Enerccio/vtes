@@ -1,6 +1,6 @@
 package com.github.enerccio.vtes.app.images;
 
-import com.github.enerccio.marginalia.Configuration;
+import com.github.enerccio.llm.commons.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -1,6 +1,6 @@
 package com.github.enerccio.vtes.app.ui.main;
 
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.vtes.app.images.CardImages;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;

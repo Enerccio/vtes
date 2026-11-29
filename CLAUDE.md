@@ -4,8 +4,8 @@ A deck simulator and play-against-bots engine for **Vampire: The Eternal Struggl
 Status: the card model (`vtes-cards`) and the card scripting language (`vtes-dsl`, scripts in `vtes-scripts`: every card of the two precons and of
 Milestones 2 to 11; the engine runs all of them) are built; the
 engine kernel (`vtes-engine`) runs the base turn, actions and blocks with sequencing, reactions and target changes, action,
-equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, retainers, temporary control, Sabbat Paths, and ousting with the "being ousted" window (Life Boon), with scenario tests; scripted bots (`vtes-bots`: `RuleBot` by rules of thumb, `SearchBot` by shallow search over sampled copies, a turn ahead or to the end of the current action) play full precon games, measured against each other by a tournament harness; the app (`vtes-app`, on marginalia-platform) has a home page with an administration (downloading the scripted cards' images), `/replay`, which replays a bot game (or a saved one) step by step on a canvas table with the card images, and `/play`, a game against bots with one seat played by the person at that table (options written on the cards, only mandatory decisions stop the game, games saved to be replayed or carried on). Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
-built on `marginalia-platform` from ../marginalia) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
+equipment and master cards from scripts, abilities of cards in play, political actions and referendums, combat with range, strikes, prevention and presses, delayed triggers and lasting effects around a block, wakes and locked reactions, the torpor actions with diablerie and the blood hunt, retainers, temporary control, Sabbat Paths, and ousting with the "being ousted" window (Life Boon), with scenario tests; scripted bots (`vtes-bots`: `RuleBot` by rules of thumb, `SearchBot` by shallow search over sampled copies, a turn ahead or to the end of the current action) play full precon games, measured against each other by a tournament harness; the app (`vtes-app`, on llm-vaadin-commons) has a home page with an administration (downloading the scripted cards' images), `/replay`, which replays a bot game (or a saved one) step by step on a canvas table with the card images, and `/play`, a game against bots with one seat played by the person at that table (options written on the cards, only mandatory decisions stop the game, games saved to be replayed or carried on). Planned as a Java 25 web app (Vaadin + Spring XML + Hibernate/SQLite,
+built on `llm-vaadin-commons` from ../llm-vaadin-commons) with a plain-Java engine, an ANTLR card DSL, and layered bots; see the design notes.
 The language is documented in `docs/dsl.md`.
 
 Design notes: @docs/design.md
@@ -76,10 +76,10 @@ mvn test -pl vtes-bots -am                     # the bots: BotGamesTest plays fu
                                               # against rules:rules on the same deck measures a plan
 mvn test -pl vtes-dsl -am -Dtest=CompilerErrorsTest -Dsurefire.failIfNoSpecifiedTests=false
 cd vtes-app && mvn jetty:run                  # the app on http://localhost:8080 (after mvn install); data in ~/.vtes,
-                                              # -Dmarginalia.data=target/dev-data for a throwaway one; the decks and
+                                              # -Dvtes.data=target/dev-data for a throwaway one; the decks and
                                               # images of data/ (-Ddecks.dir=..., -Dimages.dir=... for others)
 ```
-The app needs `marginalia-platform` (1.9.1) in the local Maven repository (`mvn install` in `../marginalia`). The WAR runs in
+The app needs `llm-vaadin-commons` (1.0.0) in the local Maven repository (`mvn install -DskipTests` in `../llm-vaadin-commons`). The WAR runs in
 any servlet container (Tomcat too): the deck lists of `data/decks` are bundled in it, named in `data/decks/index.txt` (add a line there for a new deck), and
 `-Dvtes.decks=<folder>` reads a folder instead (`jetty:run` sets it to `data/decks`). Resources are read by index files
 (`cards/index.txt`, written by the vtes-scripts build; `data/decks/index.txt`, committed), never by scanning a folder or the classpath. Vaadin's

@@ -586,7 +586,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   are still asked once after the turn player, ENGINE-CONV-023).
 
 ## Technology and modules (Design)
-Java web app, following marginalia's stack: Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
+Java web app, following marginalia's stack (now the library llm-vaadin-commons): Java 25, Vaadin Flow, Spring XML (no Boot), Hibernate +
 SQLite + Flyway, WAR on Jetty, Maven multi-module.
 
 **The engine is not entity/repo/service shaped.** Bots need to simulate thousands of games per decision, so the
@@ -634,12 +634,20 @@ vtes/
   1.9.1 at the time of the decision; module `../marginalia/marginalia/platform`). It provides users/login, settings, AI model config,
   OpenAI-compatible inference, the Vaadin UI shell (workspace, dialogs, jobs, notifications), and `MockLLMServer`/`PlatformTestBase` for tests,
   so VTES doesn't build auth or LLM plumbing. Accepted cost: VTES follows marginalia's release cycle (pin the version, bump deliberately).
+  **Moved (2026-11-29) to `llm-vaadin-commons`** (`io.github.enerccio:llm-vaadin-commons` 1.0.0, `../llm-vaadin-commons`): the
+  same platform split out of Marginalia as a library of its own, packages `com.github.enerccio.llm.commons.*`, naming no
+  application. VTES names itself in `META-INF/build-info/build-info.properties` (`application-name=VTES`,
+  `application-id=vtes`): the id prefixes the platform's settings (`vtes.data`, `VTES_DATA`, `vtes.session-cookie`), the
+  data folder (`~/.vtes`, as before), cookies, browser storage and backups (`vtes-*.sqlite`). The login line under the form
+  is the app's (`VtesPage.getAppAdditionalInformation`: name and version). The library's `Resource` gained two columns,
+  copied as the app's `V2__resource_extended.sql`. Existing logins are asked again (the cookie names changed); the stored
+  data holds no platform class names, so nothing else moves. VTES now follows the library's release cycle instead.
   **Only `vtes-app` (and the LLM agents in `vtes-bots`, behind an interface) may depend on it.** `vtes-cards`, `vtes-dsl` and `vtes-engine` stay
   platform-free, so the engine remains plain, fast Java for bulk simulation.
 - **Built: `vtes-app`, a first view** (a WAR, `mvn jetty:run` in `vtes-app/`). Its Spring XML, persistence unit and
   migrations are its own, modeled on the platform's `test-application-config.xml` (the platform ships none): the platform's
   services and entities, the platform's two test migrations folded into the app's first one (`vtes-migration/V1__platform.sql`), and
-  `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `marginalia.data` names another folder.
+  `VtesUserSetting` as the user settings. Data lives in `~/.vtes` unless `vtes.data` names another folder.
   Packages: `ui.main` (the bootstrap: initializer, servlets, app shell, and the pages, each a `VtesPage` behind the
   platform's login with the header: `/`, `/play` and `/replay`), `ui.play` (the play view), `ui.home` (the home page and the administration), `ui.replay` (the
   replay view and the canvas element), `replay` (plain Java around the engine: deck lists, bot games, snapshots),
