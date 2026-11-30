@@ -1,0 +1,17 @@
+card 101873 "Stone Dog" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 3
+    clan: Gargoyle
+    text: """Gargoyle creature with 4 life.
+The Gargoyle with this retainer can enter combat with a ready minion controlled by another Methuselah as a (D) action. When the Gargoyle with this retainer is in combat, the opposing minion takes 1 damage during the initial strike resolution phase of each round when the range is close."""
+  }
+  requires this.clan == Gargoyle
+  static during combat if combat.involves(bearer) { damage_at_strike_resolution(combat.opponent_of(bearer), 1, close_only: true) }
+  ability "enter combat" {
+    act other directed
+    requires this == bearer
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(this, t) }
+  }
+}

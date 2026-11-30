@@ -1,0 +1,12 @@
+card 101916 "Swiftness of the Stag" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [spi], [cel]
+    text: """[cel] [COMBAT] Press.
+[spi] [COMBAT] Maneuver or press.
+[SPI] [ACTION MODIFIER] +1 stealth."""
+  }
+  mode [cel] [COMBAT] { effect { press() } }
+  mode [spi] [COMBAT] { effect { either { maneuver() } or { press() } } }
+  mode [SPI] [ACTION MODIFIER] { effect { stealth(+1) } }
+}

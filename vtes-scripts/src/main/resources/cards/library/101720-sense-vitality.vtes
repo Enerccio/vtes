@@ -1,0 +1,23 @@
+card 101720 "Sense Vitality" {
+  traits {
+    type: [ACTION]
+    disciplines: [val], [for]
+    text: """+1 stealth action.
+[for] This vampire gains 2 blood.
+[val] Rescue a vampire from torpor.
+[VAL] As [val] above, and the rescued vampire gains 1 blood."""
+  }
+  act other undirected { stealth(+1) }
+  mode [for] { effect { gain_blood(this, 2) } }
+  mode [val] {
+    target v: vampire where v.in_torpor
+    effect { move_to_ready(v) }
+  }
+  mode [VAL] {
+    target v: vampire where v.in_torpor
+    effect {
+      move_to_ready(v)
+      gain_blood(v, 1)
+    }
+  }
+}

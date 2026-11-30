@@ -1,0 +1,22 @@
+card 100625 "Elemental Stoicism" {
+  traits {
+    type: [ACTION] [COMBAT]
+    disciplines: [for] [obf]
+    text: """[for] Prevent 1 non-aggravated damage.
+[for][obf] This vampire treats all aggravated damage as normal damage for the remainder of combat.
+[FOR][obf] +1 stealth action. Put this card on this acting vampire. The vampire with this card treats aggravated damage done in combat as normal damage. Burn this card if the vampire goes to torpor."""
+  }
+  mode [for] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+  mode [for][obf] {
+    effect { lasting combat { aggravated_as_normal(this) } }
+  }
+  mode [FOR][obf] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  static during combat if self.bearer.ready { aggravated_as_normal(bearer) }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

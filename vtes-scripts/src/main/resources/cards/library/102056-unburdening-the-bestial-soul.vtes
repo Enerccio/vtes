@@ -1,0 +1,41 @@
+card 102056 "Unburdening the Bestial Soul" {
+  traits {
+    type: [ACTION]
+    disciplines: [obe], [ani]
+    text: """[ani] +1 stealth action. Move 1 or more blood from this vampire to another vampire.
+[obe] As [ani] above, and unlock this acting vampire.
+[OBE] (D) Put this card on an ally or younger vampire. The attached minion cannot perform actions, block or play reaction cards. During the attached minion's unlock phase, burn this card unless this acting vampire burns 2 blood."""
+  }
+  mode [ani] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v != this and v.ready
+    effect { choose n: int where n >= 1 and n <= this.blood { move_blood(this, v, n) } }
+  }
+  mode [obe] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v != this and v.ready
+    effect {
+      choose n: int where n >= 1 and n <= this.blood { move_blood(this, v, n) }
+      unlock(this)
+    }
+  }
+  mode [OBE] {
+    act other directed
+    target m: minion where m.ready and (m.is_ally or m.is_vampire and m.younger_than(this))
+    effect {
+      put_on(self, m)
+      mark(self, this)
+    }
+  }
+  static {
+    cannot_act(bearer)
+    cannot_block(bearer)
+    cannot_play_reactions(bearer)
+  }
+  on unlock_phase(bearer.controller) {
+    // "burn this card unless this acting vampire burns 2 blood": burned with less than 2, else its controller chooses
+    let w = self.marked
+    if w.blood < 2 { burn(self) }
+    else { either by self.controller { burn_blood(w, 2) } or { burn(self) } }
+  }
+}

@@ -1,0 +1,22 @@
+card 102040 "True Faith" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique.
+Put this card on a non-infernal mortal ally you control, or burn 2 pool to put this card on a non-infernal minion you control. This minion cannot be the target of directed actions requiring Dominate [dom] or Presence [pre]. In combat, damage this minion inflicts on infernal minions is aggravated. Infernal minions cannot block or strike against this minion. Burn this card if this minion becomes infernal."""
+  }
+  tags unique
+  // "a non-infernal mortal ally you control" for free, or "burn 2 pool" for any other non-infernal minion
+  target m: minion where m.controller == you and not m.infernal
+  effect {
+    if not (m.is_ally and m.mortal) { burn_pool(you, 2) }
+    put_on(self, m)
+  }
+  // "cannot be the target of directed actions requiring Dominate or Presence": not built
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).infernal {
+    aggravated_hand_strikes(bearer)
+    cannot_strike(combat.opponent_of(bearer))
+  }
+  // "Infernal minions cannot block ... this minion": not built
+  on state_check if bearer.infernal { burn(self) }
+}

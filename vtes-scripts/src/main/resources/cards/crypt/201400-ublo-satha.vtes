@@ -1,0 +1,34 @@
+card 201400 "Ublo-Satha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 7
+    disciplines: [cel] [FOR] [POT] [VIS]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla Tremere Slave: Ublo-Satha may prevent 1 damage each combat. Brujah get +1 bleed when bleeding Ublo-Satha's controller. Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+  // slave to the Tremere (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere) == 0 { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+  static during during_action if action.kind == bleed and action.target == you and action.acting.clan == Brujah {
+    bleed(action.acting, +1)
+  }
+}

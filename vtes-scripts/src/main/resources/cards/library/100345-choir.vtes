@@ -1,0 +1,22 @@
+card 100345 "Choir" {
+  traits {
+    type: [ACTION]
+    disciplines: [mel]
+    text: """+1 stealth action.
+[mel] Put this card in play. Burn this card during your influence phase.
+[MEL] (D) Your prey burns 2 pool for each copy of this card you control (not counting this one). Burn all those copies."""
+  }
+  mode [mel] {
+    act other undirected { stealth(+1) }
+    effect { put_in_play(self) }
+  }
+  mode [MEL] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    effect {
+      let n = you.copies_controlled(self)
+      burn_pool(m, 2 * n)
+      for each c: card where c.name == "Choir" and c.controller == you and c.in_play { burn(c) }
+    }
+  }
+  on influence_phase(you) if self.in_play { burn(self) }
+}

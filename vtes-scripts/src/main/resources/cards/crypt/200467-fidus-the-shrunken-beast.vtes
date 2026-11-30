@@ -1,0 +1,30 @@
+card 200467 "Fidus, The Shrunken Beast" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 4
+    disciplines: [for] [tha] [vis]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla Tremere Slave: Fidus gets +1 stealth on undirected actions. -1 strength. Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+  // slave to the Tremere (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere) == 0 { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+  static {
+    strength(self, -1)
+  }
+  static during during_action if action.acting == self and action.undirected { stealth(self, +1) }
+}

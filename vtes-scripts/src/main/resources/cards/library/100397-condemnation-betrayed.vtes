@@ -1,0 +1,38 @@
+card 100397 "Condemnation: Betrayed" {
+  traits {
+    type: [ACTION]
+    disciplines: [dai], [ser]
+    text: """+1 stealth action. Condemnation.
+[ser] (D) Lock a younger vampire.
+[dai] Requires an infernal vampire. (D) Put this card on a ready minion. Bleed actions cost the attached minion +1 blood (allies cannot pay blood costs). Burn all other condemnation cards on this minion.
+[DAI] As [dai] above, and the attached minion's controller burns the top card of their library during their unlock phase."""
+  }
+  tags condemnation
+  act other directed { stealth(+1) }
+  mode [ser] {
+    target v: vampire where v.ready and v.younger_than(this)
+    effect { lock(v) }
+  }
+  mode [dai] {
+    requires this.infernal
+    target m: minion where m.ready
+    effect {
+      for each c: card where c.bearer == m and c.has_tag(#condemnation) { burn(c) }
+      put_on(self, m)
+    }
+  }
+  mode [DAI] {
+    requires this.infernal
+    target m: minion where m.ready
+    effect {
+      for each c: card where c.bearer == m and c.has_tag(#condemnation) { burn(c) }
+      put_on(self, m)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  // "bleed actions cost the attached minion +1 blood (allies cannot pay blood costs)": an ally cannot bleed
+  static { action_cost(bearer, 1, kind: bleed) }
+  on unlock_phase(bearer.controller) if self.counters_of("superior") >= 1 {
+    burn_random(top_cards(library(bearer.controller), 1), 1)
+  }
+}

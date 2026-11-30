@@ -1,0 +1,21 @@
+card 200734 "Julia Prima" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 7
+    disciplines: [aus] [DOM] [myt] [OBT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Julia can bleed any Methuselah as a (D) action. Once each action, Julia can burn 1 blood to get +1 bleed.{}"""
+  }
+  ability "bleed any Methuselah" {
+    act bleed directed at m: methuselah where m != you
+    requires this == self
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

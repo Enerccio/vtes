@@ -20,6 +20,8 @@ final class Abilities {
     /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
     enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT,
         ENTERS, PAYING,
+        /** The window before a successful block resolves (a slave taking its master's combat, Rulebook p. 41). */
+        BLOCKED,
         /** A step of combat (before range, maneuvers, before strikes, the end of the round): an ability timed for it. */
         COMBAT,
         /** Another card's "as played" window: cancels only (Bleeding the Vine). */
@@ -230,7 +232,7 @@ final class Abilities {
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
         if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT, Window.PREVENT, Window.ENTERS, Window.PAYING,
-                Window.COMBAT, Window.AS_PLAYED).contains(w) && !actionMinionOk(g, seat, w, minion, play)) {
+                Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED).contains(w) && !actionMinionOk(g, seat, w, minion, play)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -248,7 +250,7 @@ final class Abilities {
             return true; // "as a minion attempts to block": during the attempt, whoever it helps (as cards)
         }
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED -> true;
+            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED -> true;
             case STEALTH -> shape.stealth() > 0;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.anyTime();
@@ -310,6 +312,7 @@ final class Abilities {
             case AFTER -> t.equals("after_resolution");
             // "after a combat involving this vampire ends" (Monster): the after-combat window of a blocked action
             case AFTER_COMBAT -> t.equals("after_combat");
+            case BLOCKED -> t.equals("blocked_before_resolution") && g.action != null && g.action.blocker >= 0;
             case ENTERS -> t.equals("enters_play") && env.get("self") instanceof Eval.CardRef c && c.iid() == g.entering;
             // damage resolution is a stage where its Methuselah has the impulse, so an ability with no timing is usable
             // there too, before the damage is mended (The Coven, PIB 20121031)

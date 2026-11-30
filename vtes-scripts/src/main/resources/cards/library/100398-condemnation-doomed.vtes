@@ -1,0 +1,35 @@
+card 100398 "Condemnation: Doomed" {
+  traits {
+    type: [ACTION]
+    disciplines: [dai], [obf]
+    text: """+1 stealth action. Condemnation.
+[obf] (D) Lock a younger vampire.
+[dai] Requires an infernal vampire. (D) Put this card on a ready minion. The attached minion gets -1 stealth. Burn all other condemnation cards on this minion.
+[DAI] As [dai] above, and if the attached minion is blocked, their controller burns 1 pool before block resolution."""
+  }
+  tags condemnation
+  act other directed { stealth(+1) }
+  mode [obf] {
+    target v: vampire where v.ready and v.younger_than(this)
+    effect { lock(v) }
+  }
+  mode [dai] {
+    requires this.infernal
+    target m: minion where m.ready
+    effect {
+      for each c: card where c.bearer == m and c.has_tag(#condemnation) { burn(c) }
+      put_on(self, m)
+    }
+  }
+  mode [DAI] {
+    requires this.infernal
+    target m: minion where m.ready
+    effect {
+      for each c: card where c.bearer == m and c.has_tag(#condemnation) { burn(c) }
+      put_on(self, m)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { stealth(bearer, -1) }
+  on blocked if action.acting == bearer and self.counters_of("superior") >= 1 { burn_pool(bearer.controller, 1) }
+}

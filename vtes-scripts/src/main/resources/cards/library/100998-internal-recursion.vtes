@@ -1,0 +1,32 @@
+card 100998 "Internal Recursion" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [tem], [pre]
+    text: """Only usable if this vampire blocks, before block resolution.
+[pre] During the resulting combat, this vampire can strike: combat ends. If they do so and the acting minion is an ally or younger vampire, unlock this blocking vampire before combat ends.
+[tem] This blocking vampire sets the range for the first round of the resulting combat.
+[TEM] The acting minion does not unlock during their next unlock phase."""
+  }
+  when blocked_before_resolution if action.blocker == this
+  mode [pre] {
+    effect { lasting combat { strikes_from(this, self) } }
+    strike "combat ends" {
+      effect {
+        let o = opponent
+        if o.is_ally or o.is_vampire and o.younger_than(this) { unlock(this) }
+        end_combat()
+      }
+    }
+  }
+  mode [tem] {
+    // "this blocking vampire sets the range for the first round": approximated as long range in the first round
+    effect { lasting first_round { long_range_each_round(this) } }
+  }
+  mode [TEM] {
+    effect {
+      let a = action.acting
+      lasting next_unlock { does_not_unlock(a) }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 101168 "Mark V" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon, gun.
+Strike: 4R damage, only usable once each round and only at long range."""
+  }
+  tags weapon, gun
+  strike "4R damage" {
+    limit 1 per round
+    range ranged
+    requires combat.range == long_range
+    effect { damage(opponent, 4) }
+  }
+}

@@ -44,7 +44,7 @@ final class Statics {
     static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "replacement_source", "extra_replacement_draw", "kind_cost", "no_more", "no_blood_hunt",
-            "cannot_hunt", "sterile", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost",
+            "cannot_hunt", "sterile", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
@@ -52,7 +52,7 @@ final class Statics {
             "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
-            "cannot_play_strike_cards", "cannot_strike", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
+            "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
@@ -333,6 +333,8 @@ final class Statics {
                     case "starting_life", "retainers_lose_abilities" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
                             null, -1, -1));
+                    case "circle" -> out.add(new Effect("circle", Prims.cardArg(g, a.get(0), env), 0,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "capacity_cap" -> out.add(new Effect("capacity_cap", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
                     case "sect_rewrite" -> out.add(new Effect("sect_rewrite", -1, 0, (String) Eval.expr(g, a.get(0), env),
                             -1, -1, (String) Eval.expr(g, a.get(1), env), null));
@@ -375,14 +377,17 @@ final class Statics {
                     case "blocks_as_vampire" -> out.add(new Effect("blocks_as_vampire", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
                     case "damage_at_strike_resolution" -> out.add(new Effect("damage_at_strike_resolution",
-                            Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
-                    case "cannot_play_strike_cards", "cannot_strike" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "close" : null, null));
+                    case "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "only_hand_strikes" -> out.add(new Effect("only_hand_strikes", -1, 0, null, -1, -1));
                     case "cannot_block_vampires", "cannot_be_blocked_by_younger", "long_range_each_round" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    // the age restriction rides in except
                     case "block_cost", "blocker_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                            Prims.intArg(g, a.get(1), env), null, -1, -1,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age" : null, null));
                     case "open_hand" -> out.add(new Effect("open_hand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "votes_with" -> out.add(new Effect("votes_with", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
@@ -552,6 +557,20 @@ final class Statics {
         return all(g).stream().anyMatch(e -> e.primitive().equals(primitive) && e.minion() == minion);
     }
 
+    /** The Blood Brother circle of a minion, chosen (New Blood) or printed; null when it has none (its own circle, p. 41). */
+    static String circle(Game g, int minion) {
+        CardInstance c = g.card(minion);
+        if (c.circle != null) {
+            return c.circle;
+        }
+        for (Effect e : of(g, "circle")) {
+            if (e.minion() == minion) {
+                return e.cardName();
+            }
+        }
+        return null;
+    }
+
     /** The statics of that primitive. */
     static List<Effect> of(Game g, String primitive) {
         return all(g).stream().filter(e -> e.primitive().equals(primitive)).toList();
@@ -619,10 +638,10 @@ final class Statics {
                 || e.primitive().equals("cannot_block_vampires") && e.minion() == blocker && g.isVampire(minion)
                 // "vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]): one who can't pay can't
                 || e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
-                && g.card(blocker).counters < blockCost(g, minion, blocker)
+                && blockCost(g, minion, blocker) > 0 && g.card(blocker).counters < blockCost(g, minion, blocker)
                 // "any Giovanni burns 1 additional blood when attempting to block" (Giovanni Discrimination)
                 || e.primitive().equals("blocker_cost") && e.minion() == blocker
-                && g.card(blocker).counters < blockCost(g, minion, blocker));
+                && blockCost(g, minion, blocker) > 0 && g.card(blocker).counters < blockCost(g, minion, blocker));
     }
 
     /**
@@ -632,8 +651,12 @@ final class Statics {
     static int blockCost(Game g, int minion, int blocker) {
         int total = 0;
         for (Effect e : all(g)) {
+            // younger_only (Ferox): only a blocker younger than the minion; older_only (Angela Preston): only against an
+            // acting vampire older than the blocker
             if (e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
-                    || e.primitive().equals("blocker_cost") && e.minion() == blocker) {
+                    && (e.except() == null || g.isVampire(minion) && g.capacity(blocker) < g.capacity(minion))
+                    || e.primitive().equals("blocker_cost") && e.minion() == blocker
+                    && (e.except() == null || g.isVampire(minion) && g.capacity(minion) > g.capacity(blocker))) {
                 total += e.amount();
             }
         }

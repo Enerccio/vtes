@@ -1,0 +1,12 @@
+card 201071 "Obsidian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 5
+    disciplines: [for] [pot] [VIS]
+    sect: Independent
+    group: 2
+    text: """Independent: Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+}

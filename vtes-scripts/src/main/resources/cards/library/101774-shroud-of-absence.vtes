@@ -1,0 +1,16 @@
+card 101774 "Shroud of Absence" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom] [obt]
+    text: """[dom][obt] +1 stealth.
+[DOM][OBT] As above, and this vampire can strike: combat ends during the first round of the resulting combat if they are blocked."""
+  }
+  mode [dom][obt] { effect { stealth(+1) } }
+  mode [DOM][OBT] {
+    effect {
+      stealth(+1)
+      on blocked { lasting first_round { strikes_from(this, self) } }
+    }
+    strike "combat ends" { effect { end_combat() } }
+  }
+}

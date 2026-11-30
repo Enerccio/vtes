@@ -1,0 +1,13 @@
+card 201285 "Siamese, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 7
+    disciplines: [ani] [PRE] [pro] [SPI]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: +1 bleed. Sterile."""
+  }
+  static { sterile(self) }
+  static { bleed(self, +1) }
+}

@@ -1,0 +1,21 @@
+card 101840 "Speak with Spirits" {
+  traits {
+    type: [REACTION]
+    disciplines: [spi], [ani]
+    text: """[ani] +1 intercept. Only usable during a bleed action.
+[spi] +1 intercept.
+[SPI] Only usable by a locked vampire. This vampire unlocks and attempts to block. Once this action, this vampire can burn 1 blood to get +1 intercept."""
+  }
+  mode [ani] {
+    when during_action if action.kind == bleed
+    effect { intercept(+1) }
+  }
+  mode [spi] { effect { intercept(+1) } }
+  mode [SPI] {
+    requires this.locked
+    effect {
+      unlock(this)
+      attempt_block(this)
+    }
+  }
+}

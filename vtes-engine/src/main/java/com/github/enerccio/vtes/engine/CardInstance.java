@@ -111,6 +111,8 @@ public final class CardInstance {
     String imprintClan;
     /** The Discipline chosen for the card (Infernal Pact), an enum name. */
     String chosenDiscipline;
+    /** A Blood Brother circle chosen by an effect (New Blood), over the printed one. */
+    String circle;
     String imprintSect;
     /**
      * The vampire has lost its printed title: it gained a title from a card, or yielded the printed one (Rulebook
@@ -193,6 +195,7 @@ public final class CardInstance {
         c.markedSeat = markedSeat;
         c.imprintClan = imprintClan;
         c.chosenDiscipline = chosenDiscipline;
+        c.circle = circle;
         c.imprintSect = imprintSect;
         c.printedTitleLost = printedTitleLost;
         c.titleWaits = titleWaits;

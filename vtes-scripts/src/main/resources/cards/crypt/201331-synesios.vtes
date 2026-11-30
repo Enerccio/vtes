@@ -1,0 +1,24 @@
+card 201331 "Synesios" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 8
+    disciplines: [obf] [POT] [PRE] [ser] [TEM]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): You can burn 1 pool as you play an out-of-turn master card to get +1 master phase action at the start of your next master phase. Synesios cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  on card_played if played.card_type == Master and played.has_tag(#out_of_turn) and played.controller == you {
+    may {
+      burn_pool(you, 1)
+      add_counters(self, 1, kind: "synesios")
+    }
+  }
+  on master_phase(you) if self.counters_of("synesios") >= 1 {
+    gain_master_phase_action(you, self.counters_of("synesios"))
+    remove_counters(self, self.counters_of("synesios"), kind: "synesios")
+  }
+}

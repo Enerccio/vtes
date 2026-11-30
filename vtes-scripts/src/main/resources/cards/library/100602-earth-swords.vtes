@@ -1,0 +1,12 @@
+card 100602 "Earth Swords" {
+  traits {
+    type: [COMBAT]
+    disciplines: [myt], [pot]
+    text: """[pot] Strike: 1R damage.
+[myt] Strike: 2R damage.
+[MYT] Strike: 3R damage."""
+  }
+  mode [pot] { strike { range ranged effect { damage(opponent, 1) } } }
+  mode [myt] { strike { range ranged effect { damage(opponent, 2) } } }
+  mode [MYT] { strike { range ranged effect { damage(opponent, 3) } } }
+}

@@ -1,0 +1,20 @@
+card 101738 "Shadow Feint" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [cel] [obf]
+    text: """Only usable before range is determined.
+[cel][obf] This vampire gets first strike this round.
+[CEL][OBF] As above, and this vampire's strikes cannot be dodged this round."""
+  }
+  when before_range
+  mode [cel][obf] { effect { lasting round { first_strike(this) } } }
+  mode [CEL][OBF] {
+    effect {
+      lasting round {
+        first_strike(this)
+        undodgeable_strikes(this)
+      }
+    }
+  }
+}

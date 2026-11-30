@@ -1,0 +1,19 @@
+card 100721 "Feral Spirit" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Gangrel or Gangrel antitribu you control. This vampire is now Ahrimane {}and Sabbat{}. This vampire gains one level of Spiritus [spi]. This vampire is now sterile."""
+  }
+  target v: vampire where v.controller == you and (v.clan == Gangrel or v.clan == Gangrel_antitribu)
+  effect {
+    put_on(self, v)
+    set_sect(v, Sabbat)
+    raise_inferior_discipline(v)
+  }
+  // "This vampire is now Ahrimane and Sabbat ... gains one level of Spiritus ... is now sterile"
+  static {
+    clan_and_sect_from(bearer, self)
+    discipline(bearer, [spi])
+    sterile(bearer)
+  }
+}

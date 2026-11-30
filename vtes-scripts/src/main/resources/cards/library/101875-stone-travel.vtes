@@ -1,0 +1,21 @@
+card 101875 "Stone Travel" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [myt], [obt]
+    text: """[obt] Burn 1 blood to get +1 stealth.
+[myt] +1 stealth.
+[MYT] As [myt] above, and this vampire can choose to cancel the resulting combat if this action is blocked."""
+  }
+  mode [obt] {
+    cost { burn_blood(this, 1) }
+    effect { stealth(+1) }
+  }
+  mode [myt] { effect { stealth(+1) } }
+  mode [MYT] {
+    effect {
+      stealth(+1)
+      let v = this
+      on blocked { may { block_without_combat() } }
+    }
+  }
+}

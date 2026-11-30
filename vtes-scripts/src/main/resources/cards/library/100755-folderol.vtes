@@ -1,0 +1,22 @@
+card 100755 "Folderol" {
+  traits {
+    type: [REACTION]
+    disciplines: [myt], [aus]
+    text: """[aus] This vampire burns 1 blood to reduce a bleed against you by 1.
+[myt] Reduce a bleed against you by 1.
+[MYT] Reduce a bleed against any Methuselah by 1."""
+  }
+  mode [aus] {
+    when during_action if action.kind == bleed and action.target == you
+    cost { burn_blood(this, 1) }
+    effect { bleed(-1) }
+  }
+  mode [myt] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [MYT] {
+    when during_action if action.kind == bleed
+    effect { bleed(-1) }
+  }
+}

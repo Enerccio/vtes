@@ -1,0 +1,27 @@
+card 101314 "Octopod" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [san]
+    requirement: "same circle"
+    text: """Requires a ready Blood Brother of the same circle as another one in combat. Usable by a vampire not involved in the combat.
+[san] Only usable before range is chosen. The other Blood Brother gets an additional strike {(limited)} each round{}.
+[SAN] As [san] above, but with two additional strikes {(limited)} each round."""
+  }
+  tags bystander, limited
+  requires this.clan == Blood_Brother and in_combat() and not combat.involves(this)
+    and (combat.acting.same_circle(this) or combat.opponent_of(combat.acting).same_circle(this))
+  when before_range
+  mode [san] {
+    effect {
+      if combat.acting.same_circle(this) { let b = combat.acting  lasting combat { optional_additional_strike(b, 1, limited: true) } }
+      else { let b = combat.opponent_of(combat.acting)  lasting combat { optional_additional_strike(b, 1, limited: true) } }
+    }
+  }
+  mode [SAN] {
+    effect {
+      if combat.acting.same_circle(this) { let b = combat.acting  lasting combat { optional_additional_strike(b, 2, limited: true) } }
+      else { let b = combat.opponent_of(combat.acting)  lasting combat { optional_additional_strike(b, 2, limited: true) } }
+    }
+  }
+}

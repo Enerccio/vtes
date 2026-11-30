@@ -1,0 +1,22 @@
+card 102181 "Wildebeest, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Ahrimane
+    text: """+1 stealth action.
+Put this card on the acting Ahrimane. This Ahrimane gets +1 strength and -1 stealth and gets an optional maneuver each combat. He or she cannot use equipment and cannot have retainers (any retainers on this vampire are burned). A vampire can have only one The Wildebeest."""
+  }
+  requires this.clan == Ahrimane and this.copies_on(self) == 0
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    for each r: card where r.bearer == this and r.card_type == Retainer { burn(r) }
+  }
+  static {
+    strength(bearer, +1)
+    stealth(bearer, -1)
+    cannot_use_equipment(bearer)
+    cannot_employ(bearer)
+  }
+  on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
+}

@@ -1,0 +1,30 @@
+card 100377 "Collapse the Arches" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vis], [tha]
+    text: """Requires a ready vampire who has blocked a {directed} action. Only usable in the resulting combat. Only usable at long range.
+[tha] Strike: 2R damage, with an optional press.
+[vis] Strike: 4R damage. This strike cannot be dodged.
+[VIS] As [vis] above, with first strike."""
+  }
+  // "has blocked a directed action": a bleed or another directed action (the undirected kinds are hunts, political
+  // actions, equipping, recruiting and employing)
+  requires combat.range == long_range and combat.from_block_by(this) and (combat.from_action(bleed) or combat.from_action(other))
+  mode [tha] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 2)
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+  mode [vis] {
+    tags undodgeable
+    strike { range ranged effect { damage(opponent, 4) } }
+  }
+  mode [VIS] {
+    tags undodgeable, first_strike
+    strike { range ranged effect { damage(opponent, 4) } }
+  }
+}

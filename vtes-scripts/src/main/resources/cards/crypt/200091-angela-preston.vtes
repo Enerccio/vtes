@@ -1,0 +1,19 @@
+card 200091 "Angela Preston" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 5
+    disciplines: [for] [MEL] [PRE]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: During your influence phase, Angela can lock to unlock another vampire. She must burn 1 blood to attempt to block an older vampire."""
+  }
+  ability "unlock" {
+    when influence_phase(you) if self.ready and not self.locked
+    limit 1 per turn
+    cost { lock(self) }
+    target v: vampire where v != self and v.controller == you and v.ready and v.locked
+    effect { unlock(v) }
+  }
+  static { blocker_cost(self, 1, older_only: true) }
+}

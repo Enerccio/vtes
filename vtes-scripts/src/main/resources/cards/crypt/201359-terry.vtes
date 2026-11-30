@@ -1,0 +1,19 @@
+card 201359 "Terry" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 5
+    disciplines: [aus] [dom] [POT] [san]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat. Chicago Circle: Once each combat, Terry can burn 1 blood to get a press. Sterile."""
+  }
+  static { circle(self, "Chicago") }
+  static { sterile(self) }
+  ability "press" {
+    when press if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { press() }
+  }
+}

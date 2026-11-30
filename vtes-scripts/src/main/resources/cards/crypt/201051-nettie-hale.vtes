@@ -1,0 +1,13 @@
+card 201051 "Nettie Hale" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 5
+    disciplines: [ani] [cel] [pre] [pro] [spi]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Nettie gets +1 stealth when employing retainers and recruiting allies. Sterile."""
+  }
+  static { sterile(self) }
+  static during during_action if action.acting == self and (action.kind == recruit or action.kind == employ) { stealth(self, +1) }
+}

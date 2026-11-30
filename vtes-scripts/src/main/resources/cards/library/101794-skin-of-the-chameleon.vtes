@@ -1,0 +1,26 @@
+card 101794 "Skin of the Chameleon" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [vis], [tha]
+    text: """[tha] Only usable as an action is announced. If this action is blocked, this vampire gets an optional maneuver or press in the resulting combat.
+[vis] +1 stealth. If this action is blocked, this acting vampire gets an optional maneuver or press in the resulting combat.
+[VIS] As [vis] above, but with +2 stealth."""
+  }
+  mode [tha] {
+    when action_announced if action.acting == this
+    effect { on blocked { grant_optional_maneuver(this, 1) } }
+  }
+  mode [vis] {
+    effect {
+      stealth(+1)
+      on blocked { grant_optional_maneuver(this, 1) }
+    }
+  }
+  mode [VIS] {
+    effect {
+      stealth(+2)
+      on blocked { grant_optional_maneuver(this, 1) }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+card 100140 "Bastille Opera House" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+You can lock this card during the polling step of a political action to get +1 vote for each ready Daughter of Cacophony you control. If you control no ready Daughters of Cacophony, you can lock and burn this location during the polling step of a political action to get +1 vote."""
+  }
+  tags unique, location
+  ability "votes" {
+    when polling if referendum.political and you.ready_vampires(clan: Daughter_of_Cacophony) >= 1
+    cost { lock(self) }
+    effect { gain_votes(you, you.ready_vampires(clan: Daughter_of_Cacophony)) }
+  }
+  ability "vote" {
+    when polling if referendum.political and you.ready_vampires(clan: Daughter_of_Cacophony) == 0
+    cost {
+      lock(self)
+      burn(self)
+    }
+    effect { gain_votes(you, 1) }
+  }
+}

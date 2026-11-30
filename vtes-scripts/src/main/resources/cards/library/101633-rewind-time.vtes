@@ -1,0 +1,30 @@
+card 101633 "Rewind Time" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    disciplines: [tem], [pre]
+    text: """[pre] Reduce a bleed against you by 1.
+[tem] Cancel an action card as it is played (the acting minion does not lock).
+[TEM] Usable even though there is no action. Cancel a non-out-of-turn master card as it is played by another Methuselah, and its cost is not paid. That Methuselah gets +1 master phase action."""
+  }
+  mode [pre] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [tem] {
+    tags cancel_as_played
+    when as_played if played.card_type == Action
+    effect { cancel(played) }
+  }
+  // [TEM] "Usable even though there is no action" (docs/design.md, Cancel effects): reactions are offered in the as-played
+  // window during an action only, so this mode waits for that window outside actions
+  mode [TEM] {
+    tags cancel_as_played
+    when as_played if played.card_type == Master and not played.has_tag(#out_of_turn) and played.controller != you
+    effect {
+      let p = played.controller
+      cancel(played, cost_paid: false)
+      gain_master_phase_action(p, 1)
+    }
+  }
+}

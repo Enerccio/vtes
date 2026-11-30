@@ -1,0 +1,22 @@
+card 101555 "Rayzeel's Song" {
+  traits {
+    type: [ACTION]
+    disciplines: [val], [ani]
+    text: """[ani] This vampire burns 1 blood to unlock an ally.
+[val] (D) Bleed with +1 bleed.
+[VAL] +1 stealth action. Add 1 life from the blood bank to an ally that has fewer life than his or her starting amount."""
+  }
+  mode [ani] {
+    target a: minion where a.is_ally and a.locked and a.controller == you
+    cost { burn_blood(this, 1) }
+    effect { unlock(a) }
+  }
+  mode [val] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [VAL] {
+    act other undirected { stealth(+1) }
+    target a: minion where a.is_ally and a.blood < a.starting_life
+    effect { gain_blood(a, 1) }
+  }
+}

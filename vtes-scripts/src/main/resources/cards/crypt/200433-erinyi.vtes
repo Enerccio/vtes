@@ -1,0 +1,13 @@
+card 200433 "Erinyi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 3
+    disciplines: [pot] [vis]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Erinyi gets -1 strength in combat with a Gangrel antitribu. Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Gangrel_antitribu { strength(self, -1) }
+}

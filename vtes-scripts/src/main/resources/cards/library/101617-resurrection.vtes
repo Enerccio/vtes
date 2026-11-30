@@ -1,0 +1,39 @@
+card 101617 "Resurrection" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obe], [val]
+    text: """+1 stealth action. Only usable if an ally or retainer has been burned from play since your last turn.
+[val] Move the ally or retainer card from your ash heap to your hand.
+[obe] Move the retainer card from an ash heap to this vampire, with life equal to its starting life. If it requires a Discipline, use the basic level.
+[OBE] As [obe] above, but move the ally card instead and put it in your ready region, unlocked."""
+  }
+  act other undirected { stealth(+1) }
+  // "Only usable if an ally or retainer has been burned from play since your last turn": each mode picks such a card,
+  // and does nothing without one
+  mode [val] {
+    effect {
+      choose c: card in ash_heap(you) where (c.card_type == Ally or c.card_type == Retainer) and c.burned_since_turn_of(you) {
+        move_to_hand(c)
+      }
+    }
+  }
+  mode [obe] {
+    effect {
+      choose m: methuselah {
+        choose c: card in ash_heap(m) where c.card_type == Retainer and c.burned_since_turn_of(you) {
+          put_ally_in_play(c, minion: this, pay_cost: false)
+        }
+      }
+    }
+  }
+  mode [OBE] {
+    effect {
+      choose m: methuselah {
+        choose c: card in ash_heap(m) where c.card_type == Ally and c.burned_since_turn_of(you) {
+          put_ally_in_play(c, pay_cost: false)
+        }
+      }
+    }
+  }
+}

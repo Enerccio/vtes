@@ -318,4 +318,42 @@ final class Rearrange extends Task {
             done = true;
         }
     }
+
+    /** New Blood's circle: one of the Blood Brother circles in play, or a new one (its own name). */
+    static final class ChooseCircle extends Task {
+        private final int vampire;
+        private boolean done;
+
+        ChooseCircle(int vampire) {
+            this.vampire = vampire;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (done || !Game.inPlay(g.card(vampire).zone)) {
+                return DONE;
+            }
+            java.util.TreeSet<String> circles = new java.util.TreeSet<>();
+            for (int i = 0; i < g.cards.size(); i++) {
+                String c = i == vampire ? null : Statics.circle(g, i);
+                if (c != null && Game.inPlay(g.card(i).zone)) {
+                    circles.add(c);
+                }
+            }
+            List<Question.Option> options = new ArrayList<>();
+            for (String c : circles) {
+                options.add(Question.Option.of("circle:" + c, c + " Circle"));
+            }
+            options.add(Question.Option.of("circle:" + g.name(vampire), "a circle of " + g.name(vampire) + "'s own"));
+            return ask(new Question(g.controller(vampire), "effect.circle", g.name(vampire) + ": choose a circle", options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            String circle = chosen.id().substring("circle:".length());
+            g.card(vampire).circle = circle;
+            g.log(g.name(vampire) + " joins the " + circle + " Circle");
+            done = true;
+        }
+    }
 }

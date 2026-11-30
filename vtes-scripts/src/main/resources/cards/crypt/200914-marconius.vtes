@@ -1,0 +1,17 @@
+card 200914 "Marconius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 9
+    disciplines: [DOM] [MYT] [OBT] [pot]
+    sect: Sabbat
+    title: archbishop
+    city: "Strasbourg"
+    group: 2
+    text: """Sabbat Archbishop of Strasbourg: Cards requiring Mytherceria [myt] cost Marconius 1 less blood. +1 strength.{}"""
+  }
+  static {
+    strength(self, +1)
+    blood_cost_change(self, -1, discipline: [myt])
+  }
+}

@@ -1,0 +1,20 @@
+card 200843 "Lithrac" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 5
+    disciplines: [for] [OBF] [thn]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: You get 2 additional votes in referendums to call blood hunts against Lithrac. Lithrac gets +1 stealth when taking an action to enter combat with another minion."""
+  }
+  // "2 additional votes in referendums to call blood hunts against Lithrac"
+  ability "votes" {
+    when polling if referendum.blood_hunt_on == self
+    limit 1 per turn
+    effect { gain_votes(you, 2) }
+  }
+  // "an action to enter combat with another minion": approximated as his directed actions other than bleeds and
+  // political actions (the actions that enter combat are directed card or ability actions)
+  static during during_action if action.acting == self and action.directed and action.kind == other { stealth(self, +1) }
+}

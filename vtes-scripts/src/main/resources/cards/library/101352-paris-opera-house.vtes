@@ -1,0 +1,26 @@
+card 101352 "Paris Opera House" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    burn_option: true
+    clan: Daughter_of_Cacophony
+    text: """Unique location.
+You can lock this card to give a Daughter of Cacophony you control +1 stealth. You can lock this card and a Daughter of Cacophony you control to give a minion +1 stealth."""
+  }
+  tags unique, location
+  ability "stealth" {
+    when during_action if action.acting.controller == you and action.acting.clan == Daughter_of_Cacophony
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+  ability "lend" {
+    when during_action if action.acting.controller == you
+    target d: vampire where d.controller == you and d.ready and not d.locked and d.clan == Daughter_of_Cacophony
+      and d != action.acting
+    cost {
+      lock(self)
+      lock(d)
+    }
+    effect { stealth(action.acting, +1) }
+  }
+}

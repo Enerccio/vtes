@@ -1,0 +1,23 @@
+card 100929 "High Top" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Ahrimane
+    text: """Unique werewolf with 3 life. 1 strength, 0 bleed.
+High Top gets +1 intercept. High Top may enter combat with any minion controlled by another Methuselah as a (D) action. High Top gets an additional strike {(limited)} each round and an optional maneuver once each combat. He may play cards requiring basic Celerity [cel] as a vampire with a capacity of 4. If High Top has less than 3 life during your unlock phase, he gains 1 life."""
+  }
+  tags unique, limited
+  static {
+    intercept(self, +1)
+    play_as_vampire(self, [cel], capacity: 4)
+    optional_additional_strike(self, 1, limited: true)
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(self, t) }
+  }
+  on unlock_phase(you) if self.blood < 3 { gain_blood(self, 1) }
+}

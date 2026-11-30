@@ -1,0 +1,13 @@
+card 201389 "Truman" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 6
+    disciplines: [dom] [FOR] [pot] [SAN]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat. Torrance Circle: Sterile."""
+  }
+  static { circle(self, "Torrance") }
+  static { sterile(self) }
+}

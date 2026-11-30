@@ -1,0 +1,30 @@
+card 102188 "Withering" {
+  traits {
+    type: [COMBAT]
+    disciplines: [thn], [ani]
+    text: """[ani] Strike: 1R damage.
+[thn] Strike: hand strike. Place this card on the opposing minion. The minion with this card has -1 strength. Burn this card during his or her controller's next discard phase.
+[THN] As [thn] above, and the minion with this card cannot play cards that require any Disciplines."""
+  }
+  mode [ani] { strike { range ranged effect { damage(opponent, 1) } } }
+  mode [thn] {
+    strike {
+      effect {
+        hand_strike()
+        put_on(self, opponent)
+      }
+    }
+  }
+  mode [THN] {
+    strike {
+      effect {
+        hand_strike()
+        put_on(self, opponent)
+        add_counters(self, 1, kind: "superior")
+      }
+    }
+  }
+  static { strength(bearer, -1) }
+  static if self.counters_of("superior") >= 1 { cannot_play_discipline_cards(bearer) }
+  on discard_phase(bearer.controller) { burn(self) }
+}

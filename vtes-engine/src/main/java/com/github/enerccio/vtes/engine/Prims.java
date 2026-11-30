@@ -34,7 +34,7 @@ final class Prims {
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
-            "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
+            "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
@@ -49,7 +49,7 @@ final class Prims {
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolving", "action_resolved", "state_check", "combat_ends",
-            "successful_bleed", "referendum_resolved");
+            "successful_bleed", "referendum_resolved", "discard_phase", "turn_ends");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round", "game", "torpor");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
@@ -72,8 +72,8 @@ final class Prims {
             "counters", "counters_of", "mummy", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_clan", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "bled_since_turn_of", "burned_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
-            "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "inflicting", "melee", "blocker_had", "played_by",
-            "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
+            "sterile", "same_circle", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "inflicting", "melee", "blocker_had", "played_by",
+            "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "cast_for", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "damage_last_round", "damage_this_round", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
@@ -1122,7 +1122,9 @@ final class Prims {
                     throw new IllegalStateException("conditional_bleed outside an action");
                 }
                 Ir.Expr who = a.size() > 2 ? a.get(2) : null;
-                int minion = who == null ? ((Eval.CardRef) env.get("this")).iid() : cardArg(g, who, env);
+                // with no minion named: the one that plays it, else (a location's ability) the acting minion
+                int minion = who != null ? cardArg(g, who, env)
+                        : env.get("this") instanceof Eval.CardRef t ? t.iid() : g.action.acting;
                 boolean limited = Boolean.TRUE.equals(env.get("$limited"));
                 g.modifiers.add(new Modifier(Modifier.Stat.BLEED, minion, intArg(g, a.get(0), env), g.action.id, source,
                         limited, intArg(g, a.get(1), env)));
@@ -1138,7 +1140,9 @@ final class Prims {
                 }
                 Modifier.Stat stat = Modifier.Stat.valueOf(inv.primitive().name().toUpperCase(java.util.Locale.ROOT));
                 Ir.Expr who = a.get(0);
-                int minion = who == null ? ((Eval.CardRef) env.get("this")).iid() : cardArg(g, who, env);
+                // with no minion named: the one that plays it, else (a location's ability) the acting minion
+                int minion = who != null ? cardArg(g, who, env)
+                        : env.get("this") instanceof Eval.CardRef t ? t.iid() : g.action.acting;
                 boolean limited = stat == Modifier.Stat.BLEED && Boolean.TRUE.equals(env.get("$limited"));
                 g.modifiers.add(new Modifier(stat, minion, intArg(g, a.get(1), env), g.action.id, source, limited));
             }
@@ -1526,7 +1530,7 @@ final class Prims {
                     action.blockFailed = true;
                 }
             }
-            case "choose_circle" -> g.log(g.name(cardArg(g, a.get(0), env)) + " chooses a circle"); // no circles read yet
+            case "choose_circle" -> g.push(new Rearrange.ChooseCircle(cardArg(g, a.get(0), env)));
             case "reverse_turn_order" -> {
                 g.reversed = !g.reversed;
                 g.log("the direction of play is reversed");
@@ -1599,6 +1603,10 @@ final class Prims {
                 if (a.size() > 3 && a.get(3) != null) {
                     List<String> clans = g.clans(cardArg(g, a.get(3), env));
                     clan = clans.isEmpty() ? null : clans.getFirst();
+                }
+                // a clan named outright (Create Gargoyle: "a slave Gargoyle")
+                if (a.size() > 6 && a.get(6) != null) {
+                    clan = String.valueOf(Eval.expr(g, a.get(6), env));
                 }
                 boolean unique = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
                 CardInstance ci = g.card(c);

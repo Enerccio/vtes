@@ -1,0 +1,15 @@
+card 200963 "Matthias" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 7
+    disciplines: [AUS] [FOR] [nec] [OBE]
+    sect: Independent
+    group: 2
+    text: """Independent: While Matthias is ready, Baali and Followers of Set get -1 bleed against you. Scarce. +1 intercept."""
+  }
+  tags scarce
+  static { intercept(self, +1) }
+  static during during_action if self.ready and action.kind == bleed and action.target == you
+    and (action.acting.clan == Baali or action.acting.clan == Ministry) { bleed(action.acting, -1) }
+}

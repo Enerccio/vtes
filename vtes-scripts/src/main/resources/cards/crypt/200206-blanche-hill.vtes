@@ -1,0 +1,15 @@
+card 200206 "Blanche Hill" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 6
+    disciplines: [aus] [FOR] [OBE]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each turn, Blanche can unlock after successfully hunting. Scarce."""
+  }
+  tags scarce
+  on successful_hunt if action.acting == self and self.locked {
+    may { unlock(self) }
+  }
+}

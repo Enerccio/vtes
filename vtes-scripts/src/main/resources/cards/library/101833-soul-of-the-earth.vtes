@@ -1,0 +1,20 @@
+card 101833 "Soul of the Earth" {
+  traits {
+    type: [ACTION]
+    clan: Tremere, Tremere_antitribu
+    text: """+1 stealth action.
+Put this card on a slave Gargoyle. The Gargoyle with this card can burn it to reduce the cost of recruiting or employing an ally or retainer that requires a Gargoyle by up to 3 blood or pool."""
+  }
+  requires this.clan == Tremere or this.clan == Tremere_antitribu
+  act other undirected { stealth(+1) }
+  target g: vampire where g.clan == Gargoyle
+  effect { put_on(self, g) }
+  // "reduce the cost of recruiting or employing an ally or retainer that requires a Gargoyle by up to 3"
+  ability "reduce" {
+    when paying_cost if (played.card_type == Ally or played.card_type == Retainer) and played.requires_clan(Gargoyle)
+      and played.played_by == bearer
+    by bearer.controller
+    cost { burn(self) }
+    effect { reduce_cost(played, 3) }
+  }
+}

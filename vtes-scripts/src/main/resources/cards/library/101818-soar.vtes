@@ -1,0 +1,11 @@
+card 101818 "Soar" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [fli]
+    text: """Only usable on an undirected action.
++1 stealth."""
+  }
+  requires this.has([fli])
+  when during_action if action.undirected
+  effect { stealth(+1) }
+}

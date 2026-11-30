@@ -1,0 +1,17 @@
+card 200607 "Howler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 8
+    disciplines: [ANI] [obf] [PRE] [SPI]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Howler gets 1 optional maneuver each combat. She cannot use weapons. +1 strength. Sterile."""
+  }
+  static { sterile(self) }
+  static {
+    strength(self, +1)
+    cannot_use_equipment(self)
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+}

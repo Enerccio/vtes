@@ -1,0 +1,19 @@
+card 200751 "Kanimana Belghazi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 7
+    disciplines: [AUS] [DOM] [NEC] [pro]
+    sect: Independent
+    group: 2
+    text: """Independent: Kanimana may put a research counter on herself as a +1 stealth action that costs 1 blood. While she is ready, your hand size is +X, where X is the number of research counters on her. Scarce."""
+  }
+  tags scarce
+  ability "research" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    effect { add_counters(self, 1, kind: "research") }
+  }
+  static if self.ready { hand_size(you, self.counters_of("research")) }
+}

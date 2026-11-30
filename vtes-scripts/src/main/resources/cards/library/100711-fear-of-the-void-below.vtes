@@ -1,0 +1,31 @@
+card 100711 "Fear of the Void Below" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [dai], [obf]
+    text: """A vampire can play only one Fear of the Void Below each combat.
+[obf] Maneuver.
+[dai] Only usable before range is determined. This combat, each round defaults to long range, and this vampire gets 1 optional press each round, only usable to end combat.
+[DAI] As [dai] above, and the opposing minion's controller discards 1 card at random each round during normal strike resolution."""
+  }
+  limit 1 per combat per name
+  mode [obf] { effect { maneuver() } }
+  mode [dai] {
+    when before_range
+    effect {
+      // "this vampire gets 1 optional press each round": approximated as one for the combat
+      lasting combat { long_range_each_round(this) }
+      grant_optional_press(this, 1, end_only: true)
+    }
+  }
+  mode [DAI] {
+    when before_range
+    effect {
+      let o = opponent
+      // "1 optional press each round" and "discards 1 card at random each round": approximated as once for the combat
+      lasting combat { long_range_each_round(this) }
+      grant_optional_press(this, 1, end_only: true)
+      discard_random(hand(o.controller), 1)
+    }
+  }
+}

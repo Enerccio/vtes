@@ -1,0 +1,15 @@
+card 200936 "Mark" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 6
+    disciplines: [for] [obf] [pot] [SAN]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop. Torrance Circle: Mark gets +1 intercept when attempting to block a bleed action. Sterile."""
+  }
+  static { circle(self, "Torrance") }
+  static { sterile(self) }
+  static during during_action if action.kind == bleed and action.acting.controller != you { intercept(self, +1) }
+}

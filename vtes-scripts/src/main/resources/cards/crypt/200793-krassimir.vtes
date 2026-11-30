@@ -1,0 +1,21 @@
+card 200793 "Krassimir" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 7
+    disciplines: [dom] [nec] [POT] [pre] [TEM]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each turn, if Krassimir is blocked, he can unlock and end the action before block resolution. He cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  ability "escape" {
+    when blocked_before_resolution if action.acting == self
+    limit 1 per turn
+    effect {
+      unlock(self)
+      end_action()
+    }
+  }
+}

@@ -1,0 +1,30 @@
+card 100584 "Draught of the Soul" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [aus] [qui]
+    text: """Only usable after this acting vampire burns another vampire.
+[qui] This vampire gains 1 blood.
+[aus][qui] As [qui] above, and put this card on this vampire. This vampire gets +1 intercept.
+[AUS][QUI] As [aus][qui] above, and this vampire gets +1 bleed against the burned vampire's controller."""
+  }
+  // "after this acting vampire burns another vampire": after the diablerie (the vampire_burned window)
+  when vampire_burned if burner == this
+  mode [qui] { effect { gain_blood(this, 1) } }
+  mode [aus][qui] {
+    effect {
+      gain_blood(this, 1)
+      put_on(self, this)
+    }
+  }
+  mode [AUS][QUI] {
+    effect {
+      gain_blood(this, 1)
+      put_on(self, this)
+      mark_player(self, burned.controller)
+    }
+  }
+  static { intercept(bearer, +1) }
+  static during during_action if action.acting == bearer and action.kind == bleed and action.target == self.marked_player {
+    bleed(bearer, +1)
+  }
+}

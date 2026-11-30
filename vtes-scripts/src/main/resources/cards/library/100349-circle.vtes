@@ -1,0 +1,14 @@
+card 100349 "Circle" {
+  traits {
+    type: [COMBAT]
+    disciplines: [fli]
+    text: """Requires a ready minion with flight.
+Press. If another round of combat occurs, this minion gets an optional maneuver during that round."""
+  }
+  requires this.has([fli])
+  effect {
+    press()
+    // "If another round of combat occurs, this minion gets an optional maneuver during that round"
+    grant_optional_maneuver(this, 1)
+  }
+}

@@ -218,6 +218,15 @@ final class CardPlays {
                 if (c != null && g.controller(c.minions[0]) != seat && g.controller(c.minions[1]) != seat) {
                     minions.add(-1);
                 }
+                // combat cards "usable by a vampire not involved in the combat" (tag bystander: Octopod, Martyr's
+                // Resilience, Coordinate Attacks): the Methuselah's ready minions outside the combat, combatant or not
+                if (c != null) {
+                    for (int m : g.readyMinions(seat)) {
+                        if (c.side(m) < 0) {
+                            minions.add(m);
+                        }
+                    }
+                }
             }
             case BLOOD_HUNT_BURNS -> {
                 // a card usable "when a blood hunt referendum passes and would burn this anarch" (Lay Low), an action
@@ -294,11 +303,14 @@ final class CardPlays {
             if (program == null || !program.traits().types().contains(type)) {
                 continue;
             }
-            if (w == Window.COMBAT_STEP && !program.tags().contains("outsider")) {
+            if (w == Window.COMBAT_STEP && !program.tags().contains("outsider") && !program.tags().contains("bystander")) {
                 continue;
             }
             for (int i = 0; i < program.modes().size(); i++) {
                 for (int m : minions) {
+                    if (w == Window.COMBAT_STEP && (m < 0 ? !program.tags().contains("outsider") : !program.tags().contains("bystander"))) {
+                        continue;
+                    }
                     if (a != null && m >= 0 && m != a.acting && type == CardType.ACTION_MODIFIER && w != Window.AS_PLAYED
                             && (program.modes().get(i).play() == null || !otherMinion(program.modes().get(i).play().requires()))) {
                         continue; // the acting minion's card, unless the mode is for another minion

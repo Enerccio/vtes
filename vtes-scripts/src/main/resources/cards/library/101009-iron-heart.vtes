@@ -1,0 +1,18 @@
+card 101009 "Iron Heart" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [pot] [pre]
+    text: """[pot][pre] Cancel an action modifier that requires Presence [pre] as it is played. That card has no effect. No cost is paid.
+[POT][PRE] As [pot][pre] above, but cancel an action modifier that requires Dominate [dom]."""
+  }
+  tags cancel_as_played
+  mode [pot][pre] {
+    when as_played if played.card_type == Action_Modifier and played.requires_discipline([pre])
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [POT][PRE] {
+    when as_played if played.card_type == Action_Modifier and played.requires_discipline([dom])
+    effect { cancel(played, cost_paid: false) }
+  }
+}

@@ -183,6 +183,8 @@ public final class ScriptChecks {
      * The modes must match the text's line markers one to one ({@code [cel][pre]}, {@code [REACTION]}, ...); a mode with a
      * label and no marker is an "Alternatively" use and is left out.
      */
+    private static final Set<String> TWO_TYPE_MARKERS = Set.of("ACTION", "ACTION MODIFIER", "REACTION", "COMBAT");
+
     private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out) {
         Map<String, Integer> expected = new TreeMap<>();
         Set<String> eitherOrBoth = new java.util.HashSet<>();
@@ -202,6 +204,10 @@ public final class ScriptChecks {
                 Matcher one = ONE_MARKER.matcher(m.group(1));
                 while (one.find()) {
                     parts.add(one.group(1).trim());
+                }
+                // "[mel] [ACTION MODIFIER][REACTION]": either type, by who plays it (Madrigal), so the mode names none
+                if (parts.stream().filter(TWO_TYPE_MARKERS::contains).count() > 1) {
+                    parts.removeIf(TWO_TYPE_MARKERS::contains);
                 }
                 String key = String.join("", parts.stream().map(p -> "[" + p + "]").toList());
                 expected.merge(key, 1, Integer::sum);

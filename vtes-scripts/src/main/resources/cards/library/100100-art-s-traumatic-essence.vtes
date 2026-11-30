@@ -1,0 +1,42 @@
+card 100100 "Art's Traumatic Essence" {
+  traits {
+    type: [ACTION]
+    disciplines: [mel], [aus]
+    text: """+1 stealth action.
+[aus] (D) Lock an unlocked minion.
+[mel] (D) As [aus] above, and the target minion burns 1 blood or life.
+[MEL] (D) Put this card on a ready unlocked minion and lock them. The attached minion burns 1 blood or life each time they announce an action or attempt to block. During their master phase, they can lock and burn 1 pool to burn this card. A minion can have only one Art's Traumatic Essence."""
+  }
+  act other directed { stealth(+1) }
+  mode [aus] {
+    target m: minion where m.ready and not m.locked
+    effect { lock(m) }
+  }
+  mode [mel] {
+    target m: minion where m.ready and not m.locked
+    effect {
+      lock(m)
+      burn_blood(m, 1)
+    }
+  }
+  mode [MEL] {
+    target m: minion where m.ready and not m.locked and m.copies_on(self) == 0
+    effect {
+      put_on(self, m)
+      lock(m)
+    }
+  }
+  on action_taken if action.acting == bearer { burn_blood(bearer, 1) }
+  // "each time they attempt to block": paid as the attempt is declared, so one that can't pay can't attempt
+  static { blocker_cost(bearer, 1) }
+  ability "burn" {
+    when master_phase(bearer.controller) if bearer.ready and not bearer.locked
+    by bearer.controller
+    limit 1 per turn
+    cost {
+      lock(bearer)
+      burn_pool(bearer.controller, 1)
+    }
+    effect { burn(self) }
+  }
+}

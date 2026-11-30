@@ -1,0 +1,28 @@
+card 100412 "Conscripted Statue" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [vis]
+    text: """Only usable when an action is blocked.
+[vis] The opposing minion takes 1 damage during strike resolution each round of the resulting combat when the range is close.
+[VIS] Cancel the resulting combat and put this card into play. This card represents an ally with 2 life and 2 strength. This ally enters combat with the blocking minion. This ally gets an optional press during the combat. Burn this card after combat or if the combat is canceled."""
+  }
+  when blocked_before_resolution if action.acting == this
+  mode [vis] {
+    effect {
+      let b = action.blocker
+      lasting combat { damage_at_strike_resolution(b, 1, close_only: true) }
+    }
+  }
+  // [VIS]: an ally with 2 life and 2 strength enters combat with the blocker in the acting vampire's place
+  mode [VIS] {
+    effect {
+      let b = action.blocker
+      block_without_combat()
+      put_in_play(self)
+      become_ally(self, 2, 2, 0)
+      grant_optional_press(minion(self), 1)
+      enter_combat(minion(self), b)
+      on combat_ends { burn(self) }
+    }
+  }
+}

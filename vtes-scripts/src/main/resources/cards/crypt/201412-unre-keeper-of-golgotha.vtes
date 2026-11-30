@@ -1,0 +1,15 @@
+card 201412 "Unre, Keeper of Golgotha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 9
+    disciplines: [AUS] [dom] [FOR] [NEC] [ser] [thn]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: If a minion opposing Unre in combat is burned, put a trap counter on her. Unre gets +1 intercept for each trap counter she has. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on burned_in_combat if combat.involves(self) and minion != self { add_counters(self, 1, kind: "trap") }
+  static { intercept(self, self.counters_of("trap")) }
+}

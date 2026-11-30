@@ -1,0 +1,37 @@
+card 101865 "Steal the Mind" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [myt], [dom]
+    text: """[dom] (D) Lock a minion.
+[myt] (D) Put this card on a ready minion. The acting vampire gets +2 intercept when attempting to block that minion. Any minion can burn this card as an action.
+[MYT] As [myt] above, and the minion with this card gets -1 bleed when bleeding this acting vampire's controller."""
+  }
+  act other directed
+  mode [dom] {
+    target m: minion where m.ready
+    effect { lock(m) }
+  }
+  mode [myt] {
+    target m: minion where m.ready
+    effect {
+      put_on(self, m)
+      mark(self, this)
+    }
+  }
+  mode [MYT] {
+    target m: minion where m.ready
+    effect {
+      put_on(self, m)
+      mark(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during during_action if action.acting == bearer { intercept(self.marked, +2) }
+  static during during_action if self.counters_of("superior") >= 1 and action.acting == bearer and action.kind == bleed
+    and action.target == self.marked.controller { bleed(bearer, -1) }
+  ability "burn" {
+    act burn undirected
+    effect { burn(self) }
+  }
+}

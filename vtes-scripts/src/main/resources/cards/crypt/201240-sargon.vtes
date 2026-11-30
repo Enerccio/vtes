@@ -1,0 +1,13 @@
+card 201240 "Sargon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 5
+    disciplines: [cel] [dai] [obf] [pre]
+    sect: Independent
+    group: 2
+    text: """Independent: After Sargon performs a successful action, you gain the Edge. Infernal. +1 strength."""
+  }
+  static { strength(self, +1) }
+  on action_resolved if action.acting == self and action.successful { gain_edge(you) }
+}

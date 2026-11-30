@@ -1,0 +1,18 @@
+card 201153 "Raful al-Zarqa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 6
+    disciplines: [AUS] [dom] [nec] [obf]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each action, Raful can burn a blood to get +1 stealth. Scarce."""
+  }
+  tags scarce
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+}

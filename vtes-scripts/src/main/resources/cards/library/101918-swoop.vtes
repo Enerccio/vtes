@@ -1,0 +1,13 @@
+card 101918 "Swoop" {
+  traits {
+    type: [COMBAT]
+    disciplines: [fli]
+    text: """Maneuver, only usable to go to close range, and this minion gets +1 strength on his or her initial strike this round. A minion may play only one Swoop each round."""
+  }
+  requires this.has([fli])
+  limit 1 per round per name
+  effect {
+    maneuver(close_only: true)
+    lasting round { strike_damage(this, +1) }
+  }
+}

@@ -1,0 +1,13 @@
+card 100389 "Compress" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [thn], [pot]
+    text: """[pot] Strike: hand strike at +2 damage.
+[thn] Strike: 2 aggravated damage.
+[THN] Strike: 3 aggravated damage."""
+  }
+  mode [pot] { strike { effect { hand_strike(bonus: 2) } } }
+  mode [thn] { strike { effect { damage(opponent, 2, aggravated: true) } } }
+  mode [THN] { strike { effect { damage(opponent, 3, aggravated: true) } } }
+}

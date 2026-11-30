@@ -1,0 +1,28 @@
+card 101834 "Soul Painting" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [aus] [pre]
+    text: """+1 stealth action.
+[aus][pre] (D) Put this card on a ready vampire. Vampires with Auspex [aus] get +1 intercept when attempting to block the vampire with this card. This vampire can burn this card as an action that costs 1 blood. A vampire can have only one Soul Painting.
+[AUS][PRE] As [aus][pre] above, but all vampires get +1 intercept when attempting to block this vampire."""
+  }
+  act other directed { stealth(+1) }
+  target v: vampire where v.ready and v.copies_on(self) == 0
+  mode [aus][pre] { effect { put_on(self, v) } }
+  mode [AUS][PRE] {
+    effect {
+      put_on(self, v)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during during_action if action.acting == bearer {
+    for each b: vampire where b.has([aus]) or self.counters_of("superior") >= 1 { intercept(b, +1) }
+  }
+  ability "burn" {
+    act burn undirected
+    requires this == bearer
+    cost { burn_blood(this, 1) }
+    effect { burn(self) }
+  }
+}

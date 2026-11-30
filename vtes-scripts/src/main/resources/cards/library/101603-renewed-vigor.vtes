@@ -1,0 +1,36 @@
+card 101603 "Renewed Vigor" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obe], [for]
+    text: """+1 stealth action.
+[for] Put this card on this vampire. During your unlock phase, this vampire can burn this card to move from torpor to the ready region. A vampire can have only one Renewed Vigor.
+[obe] Move a vampire from torpor to their controller's ready region.
+[obe] Add enough life to an ally or retainer to reach their starting life.
+[OBE] Add enough blood to another vampire to reach full capacity."""
+  }
+  act other undirected { stealth(+1) }
+  mode [for] {
+    requires this.copies_on(self) == 0
+    effect { put_on(self, this) }
+  }
+  mode [obe] "torpor" {
+    target v: vampire where v.in_torpor
+    effect { move_to_ready(v) }
+  }
+  mode [obe] "life" {
+    target a: minion where (a.is_ally or a.of_kind("retainer")) and a.blood < a.starting_life
+    effect { gain_blood(a, a.starting_life - a.blood) }
+  }
+  mode [OBE] {
+    target v: vampire where v != this and v.ready
+    effect { gain_blood(v, v.capacity - v.blood) }
+  }
+  ability "rise" {
+    when unlock_phase(bearer.controller) if bearer.in_torpor
+    by bearer.controller
+    limit 1 per turn
+    cost { burn(self) }
+    effect { move_to_ready(bearer) }
+  }
+}

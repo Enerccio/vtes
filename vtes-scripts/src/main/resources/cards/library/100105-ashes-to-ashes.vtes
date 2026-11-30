@@ -1,0 +1,32 @@
+card 100105 "Ashes to Ashes" {
+  traits {
+    type: [COMBAT]
+    disciplines: [thn], [for]
+    text: """[for] Only usable by a vampire being burned; he or she is sent into torpor instead.
+[thn] Prevent all damage. This vampire unlocks and goes to torpor (ending combat).
+[THN] As [thn] above, and this vampire gains 2 blood from the blood bank."""
+  }
+  mode [for] {
+    when would_burn if vampire == this
+    effect { torpor_instead_of_burn() }
+  }
+  mode [thn] {
+    when damage_prevention if damage.target == this
+    effect {
+      prevent(damage, damage.amount)
+      unlock(this)
+      end_combat()
+      send_to_torpor(vampire(this))
+    }
+  }
+  mode [THN] {
+    when damage_prevention if damage.target == this
+    effect {
+      prevent(damage, damage.amount)
+      unlock(this)
+      end_combat()
+      send_to_torpor(vampire(this))
+      add_blood(vampire(this), 2)
+    }
+  }
+}

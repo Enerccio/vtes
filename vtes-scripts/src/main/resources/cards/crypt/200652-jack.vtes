@@ -1,0 +1,21 @@
+card 200652 "Jack" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 6
+    disciplines: [cel] [for] [pot] [san]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat. Torrance Circle: You may lock Jack when you play a Master: location (unique or not) to reduce the cost of that location by 1 pool. +1 strength. Sterile."""
+  }
+  static { circle(self, "Torrance") }
+  static { sterile(self) }
+  static { strength(self, +1) }
+  ability "location" {
+    when paying_cost if played.card_type == Master and played.has_tag(#location) and played.controller == you
+      and self.ready and not self.locked
+    limit 1 per action
+    cost { lock(self) }
+    effect { reduce_cost(played, 1) }
+  }
+}

@@ -1,0 +1,32 @@
+card 100977 "Infection" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [thn], [for]
+    text: """[for] Prevent all damage from the opponent's strikes this round.
+[thn] Prevent all damage to a ghoul (ally or retainer) in combat. Usable by a vampire not involved in the combat.
+[THN] Only usable at the end of a round in which this vampire successfully inflicted damage on the opposing vampire. Put this card on the opposing vampire. The vampire with this card cannot block the vampire playing this card."""
+  }
+  tags bystander
+  mode [for] {
+    requires combat.involves(this)
+    effect { lasting round { damage_reduction(this, 99) } }
+  }
+  mode [thn] {
+    requires not combat.involves(this)
+    effect {
+      choose m: minion where combat.involves(m) and m.is_ally and m.of_kind("ghoul") {
+        lasting round { damage_reduction(m, 99) }
+      }
+    }
+  }
+  mode [THN] {
+    requires combat.involves(this)
+    when round_ends if combat.damage_inflicted_by(this) >= 1 and combat.opponent_of(this).is_vampire
+    effect {
+      put_on(self, combat.opponent_of(this))
+      mark(self, this)
+    }
+  }
+  static { cannot_block_minion(bearer, self.marked) }
+}

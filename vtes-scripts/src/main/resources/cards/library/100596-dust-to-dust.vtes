@@ -1,0 +1,27 @@
+card 100596 "Dust to Dust" {
+  traits {
+    type: [COMBAT]
+    disciplines: [thn], [obf]
+    text: """[obf] Press, only usable to end combat.
+[thn] Strike: dodge, with an optional press.
+[THN] As [thn] above, with an optional maneuver."""
+  }
+  mode [obf] { effect { press(end_only: true) } }
+  mode [thn] {
+    strike {
+      effect {
+        dodge()
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+  mode [THN] {
+    strike {
+      effect {
+        dodge()
+        grant_optional_press(this, 1)
+        grant_optional_maneuver(this, 1)
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+card 100440 "Create Gargoyle" {
+  traits {
+    type: [ACTION]
+    pool_cost: 2
+    clan: Tremere, Tremere_antitribu
+    requirement: "non-sterile"
+    text: """+1 stealth action. Requires a non-sterile vampire.
+Put this card into play; it represents a 2-capacity slave Gargoyle of the same sect enslaved to the acting vampire's clan with basic Visceratika [vis] and flight [FLIGHT]. You may search your hand, library and/or ash heap for a master: Discipline to place on this Gargoyle. Move up to 3 blood from the acting vampire to this Gargoyle. This Gargoyle cannot act this turn."""
+  }
+  requires (this.clan == Tremere or this.clan == Tremere_antitribu) and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    become_vampire(self, 2, this.sect, clan: Gargoyle)
+    let g = minion(self)
+    mark(self, this)
+    may {
+      choose c: card in hand(you) where c.master_discipline and g.may_hold(c) { put_on(c, g) }
+    }
+    choose n: int where n >= 0 and n <= 3 and n <= this.blood { move_blood(this, g, n) }
+    lasting turn { cannot_act(g) }
+  }
+  static if self.in_play { discipline(minion(self), [vis]) discipline(minion(self), [fli]) }
+}

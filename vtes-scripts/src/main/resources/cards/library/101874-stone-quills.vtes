@@ -1,0 +1,29 @@
+card 101874 "Stone Quills" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vis], [tha]
+    text: """[tha] Strike: 2R damage.
+[vis] Strike: 2R damage, with an optional maneuver.
+[VIS] Strike: 3R damage, with an optional maneuver."""
+  }
+  mode [tha] { strike { range ranged effect { damage(opponent, 2) } } }
+  mode [vis] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 2)
+        grant_optional_maneuver(this, 1)
+      }
+    }
+  }
+  mode [VIS] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 3)
+        grant_optional_maneuver(this, 1)
+      }
+    }
+  }
+}

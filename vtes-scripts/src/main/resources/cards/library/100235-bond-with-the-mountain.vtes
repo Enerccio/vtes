@@ -1,0 +1,36 @@
+card 100235 "Bond with the Mountain" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vis], [tha]
+    text: """[tha] Strike: dodge, with an optional press.
+[vis] Strike: combat ends. Unlock both combatants.
+[VIS] Strike: combat ends. Unlock this vampire."""
+  }
+  mode [tha] {
+    strike {
+      effect {
+        dodge()
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+  mode [vis] {
+    strike {
+      effect {
+        let o = opponent
+        end_combat()
+        unlock(this)
+        unlock(o)
+      }
+    }
+  }
+  mode [VIS] {
+    strike {
+      effect {
+        end_combat()
+        unlock(this)
+      }
+    }
+  }
+}

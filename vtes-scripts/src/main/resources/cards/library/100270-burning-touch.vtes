@@ -1,0 +1,29 @@
+card 100270 "Burning Touch" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [val], [tha]
+    text: """[tha] [COMBAT] Strike: 1 damage. This damage cannot be prevented by cards that require Fortitude [for].
+[val] [ACTION MODIFIER] If this action is blocked, the blocking minion burns one blood or life before combat begins. Any minion currently attempting to block may now choose not to block.
+[VAL] [ACTION MODIFIER] {Only usable during a bleed action. +1 bleed (limited).}"""
+  }
+  tags limited
+  mode [tha] [COMBAT] {
+    strike {
+      effect {
+        no_fortitude_prevention(opponent)
+        damage(opponent, 1)
+      }
+    }
+  }
+  mode [val] [ACTION MODIFIER] {
+    effect {
+      on blocked {
+        burn_blood(blocker, 1)
+      }
+    }
+  }
+  mode [VAL] [ACTION MODIFIER] {
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+}

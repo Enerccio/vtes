@@ -1,0 +1,19 @@
+card 200014 "Adonai" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 7
+    disciplines: [AUS] [for] [VAL]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Adonai can enter combat with any ready Camarilla vampire controlled by another Methuselah as a (D) action. He gets +1 strength when in combat with a Tremere. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Tremere { strength(self, +1) }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.controller != you and t.sect == Camarilla
+    effect { enter_combat(self, t) }
+  }
+}

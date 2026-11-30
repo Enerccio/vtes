@@ -1,0 +1,33 @@
+card 100359 "Clio's Kiss" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [tem], [dom]
+    text: """+1 stealth action.
+[dom] (D) Burn 1 pool from a Methuselah who is contesting a card with you.
+[tem] Exchange a card from your hand for a non-unique non-master library card in your ash heap.
+[TEM] (D) Choose a Methuselah who is contesting a vampire with you. That Methuselah yields their copy. If no other Methuselah is contesting the vampire, turn the vampire face up (unlocked)."""
+  }
+  // "a Methuselah who is contesting a card with you": any other Methuselah while a card is contested
+  mode [dom] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires count(contested()) >= 1
+    effect { burn_pool(m, 1) }
+  }
+  mode [tem] {
+    act other undirected { stealth(+1) }
+    effect {
+      choose c: card in hand(you) {
+        choose a: card in ash_heap(you) where a.library_card and not a.unique and a.card_type != Master {
+          move_to_hand(a)
+          discard(c)
+        }
+      }
+    }
+  }
+  mode [TEM] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires count(contested()) >= 1
+    effect { choose c: card in contested() where c.controller == m and c.minion_card { burn(c) } }
+  }
+}

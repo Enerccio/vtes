@@ -1,0 +1,13 @@
+card 200306 "Cynthia Ingold" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 6
+    disciplines: [ani] [for] [pre] [SPI]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Cynthia gets +1 strength in combat with a Camarilla vampire. Sterile."""
+  }
+  static { sterile(self) }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire and combat.opponent_of(self).sect == Camarilla { strength(self, +1) }
+}

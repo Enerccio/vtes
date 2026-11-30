@@ -1,0 +1,17 @@
+card 200948 "Mary the Black" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 7
+    disciplines: [cel] [DAI] [obf] [pot] [PRE]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each round, Mary can burn 1 blood to make the damage from her hand strikes aggravated that round. Infernal."""
+  }
+  ability "aggravated" {
+    when combat if combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

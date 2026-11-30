@@ -1,0 +1,23 @@
+card 100523 "Denial of Aphrodite's Favor" {
+  traits {
+    type: [COMBAT] [REACTION]
+    disciplines: [dom] [for]
+    text: """[dom][for] Cancel an action card a younger vampire plays that requires Presence [pre] as it is played. No cost is paid. Do not lock the acting vampire; that vampire cannot attempt the same action again this turn.
+[DOM][FOR] Cancel an action modifier or combat card a younger vampire plays that requires Presence [pre] as it is played. No cost is paid."""
+  }
+  tags cancel_as_played
+  mode [dom][for] {
+    when as_played if played.card_type == Action and played.requires_discipline([pre]) and played.played_by.is_vampire
+      and played.played_by.younger_than(this)
+    effect {
+      let a = played.played_by
+      cancel(played, cost_paid: false)
+      lasting turn { cannot_repeat_action(a, action) }
+    }
+  }
+  mode [DOM][FOR] {
+    when as_played if (played.card_type == Action_Modifier or played.card_type == Combat)
+      and played.requires_discipline([pre]) and played.played_by.is_vampire and played.played_by.younger_than(this)
+    effect { cancel(played, cost_paid: false) }
+  }
+}

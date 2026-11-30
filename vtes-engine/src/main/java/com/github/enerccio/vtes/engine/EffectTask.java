@@ -252,6 +252,10 @@ final class EffectTask extends Task {
                 g.lasting.add(new Game.LastingEffect(g.nextLastingId++, l.scope(), key, g.action == null ? -1 : g.action.id,
                         l.body(), Map.copyOf(frozen), seat, source));
             }
+            // "unlock this vampire during the next discard phase", "at the end of the turn" (Engling Fury, Muricia's Call):
+            // a trigger of the turn, not of the action (Game.TURN_TRIGGERS)
+            case Ir.On o when Game.TURN_TRIGGERS.contains(o.timing().timing().name()) -> g.triggers.add(new Game.Trigger(
+                    o.timing().timing().name(), o.condition(), o.body(), env, seat, source, -1 - g.turnNumber));
             case Ir.On o -> g.triggers.add(new Game.Trigger(o.timing().timing().name(), o.condition(), o.body(), env, seat,
                     source, g.action.id));
             case Ir.ForEach f when f.zone() instanceof Ir.Query q && q.primitive().name().equals("select") -> {

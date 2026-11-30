@@ -1,0 +1,23 @@
+card 101076 "Lazarene Inquisitor" {
+  traits {
+    type: [MASTER]
+    burn_option: true
+    clan: Harbinger_of_Skulls
+    text: """Unique master.
+Put this card on a ready Harbinger of Skulls you control. The Harbinger of Skulls with this card can burn up to 2 blood from a ready vampire as a +1 stealth (D) action. Any Sabbat vampire can burn this card as a (D) action."""
+  }
+  tags unique
+  target h: vampire where h.ready and h.controller == you and h.clan == Harbinger_of_Skulls
+  effect { put_on(self, h) }
+  ability "burn blood" {
+    act other directed { stealth(+1) }
+    requires this == bearer
+    target v: vampire where v.ready
+    effect { burn_blood(v, 2) }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire and this.sect == Sabbat
+    effect { burn(self) }
+  }
+}

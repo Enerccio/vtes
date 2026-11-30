@@ -1,0 +1,25 @@
+card 100643 "Engling Fury" {
+  traits {
+    type: [ACTION]
+    disciplines: [spi], [for]
+    text: """+1 stealth action.
+[for] This vampire gains 2 blood.
+[spi] As [for] above, and unlock this vampire during the next discard phase.
+[SPI] This vampire gains 2 blood and unlocks."""
+  }
+  act other undirected { stealth(+1) }
+  mode [for] { effect { gain_blood(this, 2) } }
+  mode [spi] {
+    effect {
+      gain_blood(this, 2)
+      let v = this
+      on discard_phase(you) { unlock(v) }
+    }
+  }
+  mode [SPI] {
+    effect {
+      gain_blood(this, 2)
+      unlock(this)
+    }
+  }
+}

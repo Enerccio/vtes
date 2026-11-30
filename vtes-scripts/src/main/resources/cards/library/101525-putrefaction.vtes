@@ -1,0 +1,44 @@
+card 101525 "Putrefaction" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [thn], [pre]
+    text: """[pre] Strike: combat ends.
+[thn] Strike: 1 damage. Put this card on the opposing minion. The minion with this card has -1 stealth. He or she may choose not to unlock as normal and burn this card during his or her unlock phase. A minion may have only one Putrefaction.
+[THN] As [thn] above, and this minion takes 1 unpreventable damage when he or she strikes in combat or takes an action. The minion with this card may choose not to strike during the Choose Strike step of combat."""
+  }
+  mode [pre] { strike { effect { end_combat() } } }
+  mode [thn] {
+    strike {
+      effect {
+        damage(opponent, 1)
+        if opponent.copies_on(self) == 0 { put_on(self, opponent) }
+      }
+    }
+  }
+  mode [THN] {
+    strike {
+      effect {
+        damage(opponent, 1)
+        if opponent.copies_on(self) == 0 {
+          put_on(self, opponent)
+          add_counters(self, 1, kind: "superior")
+        }
+      }
+    }
+  }
+  static { stealth(bearer, -1) }
+  ability "burn" {
+    when unlock_phase(bearer.controller) if bearer.locked
+    by bearer.controller
+    limit 1 per turn
+    effect {
+      lasting next_unlock { does_not_unlock(bearer) }
+      burn(self)
+    }
+  }
+  on action_taken if action.acting == bearer and self.counters_of("superior") >= 1 {
+    damage(bearer, 1, unpreventable: true, environmental: true)
+  }
+  // [THN] "may choose not to strike during the Choose Strike step": not built
+}

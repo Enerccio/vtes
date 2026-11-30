@@ -214,7 +214,28 @@ public final class Game {
             }
         }
         queued.addAll(Triggers.matching(this, timing, whose, subject, bound));
+        if (TURN_TRIGGERS.contains(timing)) {
+            // the turn's delayed triggers, once each; those of an earlier turn are gone
+            for (Trigger t : List.copyOf(triggers)) {
+                if (t.action() >= 0) {
+                    continue;
+                }
+                if (-1 - t.action() != turnNumber) {
+                    triggers.remove(t);
+                } else if (t.timing().equals(timing)) {
+                    triggers.remove(t);
+                    Map<String, Object> env = new HashMap<>(t.env());
+                    env.putAll(bound);
+                    if (t.condition() == null || Eval.bool(this, t.condition(), env)) {
+                        queued.add(new Firing(t.source(), t.body(), env, t.seat()));
+                    }
+                }
+            }
+        }
     }
+
+    /** Delayed triggers that belong to the turn they were made in, not to an action. */
+    static final java.util.Set<String> TURN_TRIGGERS = java.util.Set.of("discard_phase", "turn_ends");
 
     /**
      * A unique card that contests by its name as it enters play (Rulebook p. 17). A title card is not: its title is

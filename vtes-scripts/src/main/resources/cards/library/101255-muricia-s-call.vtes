@@ -1,0 +1,39 @@
+card 101255 "Muricia's Call" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani] [spi]
+    text: """+1 stealth employ retainer action.
+[ani] Search your library for a retainer that requires Animalism. This vampire employs that retainer (pay cost as normal). Shuffle your library afterward.
+[ani][spi] As [ani] above, and the retainer has an additional life.
+[ANI][SPI] As [ani][spi] above, and unlock this acting vampire at the end of the turn."""
+  }
+  act employ undirected { stealth(+1) }
+  mode [ani] {
+    effect {
+      choose r: card in library(you) where r.card_type == Retainer and r.requires_discipline([ani]) {
+        put_ally_in_play(r, minion: this)
+      }
+      shuffle(library(you))
+    }
+  }
+  mode [ani][spi] {
+    effect {
+      choose r: card in library(you) where r.card_type == Retainer and r.requires_discipline([ani]) {
+        put_ally_in_play(r, minion: this)
+        gain_blood(minion(r), 1)
+      }
+      shuffle(library(you))
+    }
+  }
+  mode [ANI][SPI] {
+    effect {
+      choose r: card in library(you) where r.card_type == Retainer and r.requires_discipline([ani]) {
+        put_ally_in_play(r, minion: this)
+        gain_blood(minion(r), 1)
+      }
+      shuffle(library(you))
+      let v = this
+      on turn_ends { unlock(v) }
+    }
+  }
+}

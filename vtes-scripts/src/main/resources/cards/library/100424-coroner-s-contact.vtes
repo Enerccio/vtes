@@ -1,0 +1,16 @@
+card 100424 "Coroner's Contact" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Search your crypt to find a Samedi. Show it to all players and place it in your uncontrolled region with 1 blood from the bank."""
+  }
+  effect {
+    choose c: card in crypt(you) where minion(c).clan == Samedi {
+      reveal(c)
+      move_to_uncontrolled(c)
+      add_blood(vampire(c), 1)
+    }
+    shuffle(crypt(you))
+  }
+}

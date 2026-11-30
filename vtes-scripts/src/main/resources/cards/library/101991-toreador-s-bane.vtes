@@ -1,0 +1,30 @@
+card 101991 "Toreador's Bane" {
+  traits {
+    type: [COMBAT]
+    disciplines: [mel], [pre]
+    text: """Only usable in combat with a Toreador, Toreador antitribu, ally or younger vampire.
+[pre] Strike: combat ends.
+[mel] Strike: combat ends. After combat ends, if this vampire was blocked while performing a non-bleed non-political action, the action continues as if unblocked.
+[MEL] As [mel] above, but usable to continue a bleed or political action."""
+  }
+  requires combat.opponent_of(this).clan == Toreador or combat.opponent_of(this).clan == Toreador_antitribu
+    or combat.opponent_of(this).is_ally or combat.opponent_of(this).is_vampire and combat.opponent_of(this).younger_than(this)
+  mode [pre] { strike { effect { end_combat() } } }
+  mode [mel] {
+    strike {
+      effect {
+        end_combat()
+        if combat.acting == this and combat.from_block_by(combat.opponent_of(this)) and not combat.from_action(bleed)
+          and not combat.from_action(political) { continue_as_unblocked(this, 0) }
+      }
+    }
+  }
+  mode [MEL] {
+    strike {
+      effect {
+        end_combat()
+        if combat.acting == this and combat.from_block_by(combat.opponent_of(this)) { continue_as_unblocked(this, 0) }
+      }
+    }
+  }
+}

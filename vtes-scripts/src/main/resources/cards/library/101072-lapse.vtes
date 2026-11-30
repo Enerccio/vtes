@@ -1,0 +1,25 @@
+card 101072 "Lapse" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [tem], [pot]
+    text: """Only usable before range is determined.
+[pot] This round, this vampire gets +2 strength.
+[tem] This round, the opposing minion cannot maneuver.
+[TEM] This round, the opposing minion cannot strike during the initial strike step (other strike resolution effects are not affected)."""
+  }
+  when before_range
+  mode [pot] { effect { lasting round { strength(this, +2) } } }
+  mode [tem] {
+    effect {
+      let o = opponent
+      lasting round { cannot_maneuver_to_close(o) cannot_maneuver_to_long(o) }
+    }
+  }
+  mode [TEM] {
+    effect {
+      let o = opponent
+      lasting round { cannot_strike(o) }
+    }
+  }
+}

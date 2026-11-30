@@ -1,0 +1,40 @@
+card 100395 "Concordance" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [dai], [ser]
+    text: """+1 stealth action.
+[ser] (D) Bleed. If more than 1 pool is bled with this action, ignore the excess.
+[dai] Requires an infernal vampire. Put this card on this vampire. This vampire treats aggravated damage as normal damage and gets +1 strength and -1 stealth.
+[DAI] As [dai] above, and this vampire gets flight [FLIGHT]. During your influence phase, this vampire can burn 1 blood to unlock."""
+  }
+  mode [ser] {
+    act bleed directed { stealth(+1) bleed_cap(1) }
+  }
+  mode [dai] {
+    requires this.infernal
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  mode [DAI] {
+    requires this.infernal
+    act other undirected { stealth(+1) }
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static {
+    aggravated_as_normal(bearer)
+    strength(bearer, +1)
+    stealth(bearer, -1)
+  }
+  static if self.counters_of("superior") >= 1 { discipline(bearer, [fli]) }
+  ability "unlock" {
+    when influence_phase(bearer.controller) if self.counters_of("superior") >= 1 and bearer.locked
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    effect { unlock(bearer) }
+  }
+}

@@ -1,0 +1,28 @@
+card 102138 "Walk of Caine" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [san]
+    text: """[san] {Only usable as a bleed action is announced. Choose X ready Blood Brothers you control with 1 or more blood of the same circle as this Blood Brother, including this Blood Brother. Each chosen Blood Brother burns 1 blood. +X bleed (limited).}
+[SAN] {As above,} but usable any time before the action is resolved."""
+  }
+  tags limited
+  requires this.clan == Blood_Brother
+  mode [san] {
+    when action_announced if action.acting == this and action.kind == bleed
+    effect {
+      for each b: vampire where b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+        burn_blood(b, 1)
+        bleed(+1)
+      }
+    }
+  }
+  mode [SAN] {
+    when during_action if action.acting == this and action.kind == bleed
+    effect {
+      for each b: vampire where b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+        burn_blood(b, 1)
+        bleed(+1)
+      }
+    }
+  }
+}

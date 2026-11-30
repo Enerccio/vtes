@@ -1,0 +1,19 @@
+card 101586 "Regenerative Blood" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    burn_option: true
+    clan: Samedi
+    text: """Unique master.
+Put this card on a Samedi you control. The Samedi with this card can heal 2 non-aggravated damage for each blood counter he or she burns."""
+  }
+  tags unique
+  target s: vampire where s.controller == you and s.clan == Samedi
+  effect { put_on(self, s) }
+  ability "heal" {
+    when damage_prevention if damage.target == bearer and damage.aggravated == 0 and bearer.blood >= 1
+    by bearer.controller
+    cost { burn_blood(bearer, 1) }
+    effect { prevent(damage, 2) }
+  }
+}

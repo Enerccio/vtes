@@ -1,0 +1,20 @@
+card 101680 "Sanguine Instruction" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready vampire.
+Choose a Discipline this vampire has at superior. Put this card on a ready vampire of the same clan as this acting vampire. The vampire with this card gains one level of the chosen Discipline. The vampire's capacity increases by 1: the vampire is one generation older. Cannot be placed on a vampire with the superior version of the Discipline."""
+  }
+  requires this.is_vampire
+  act other undirected { stealth(+1) }
+  target v: vampire where v != this and v.ready and v.clan == this.clan
+  effect {
+    put_on(self, v)
+    // "Choose a Discipline this vampire has at superior ... Cannot be placed on a vampire with the superior version":
+    // chosen by the card's controller among all Disciplines (the choice is not limited yet)
+    choose_discipline(self)
+  }
+  static {
+    discipline(bearer, self.chosen_discipline)
+    capacity(bearer, +1)
+  }
+}

@@ -1,0 +1,20 @@
+card 101883 "Strength of the Bear" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [spi], [ani]
+    text: """Only usable before range is determined.
+[ani] This vampire gets +1 strength this round.
+[spi] As [ani] above, but for the remainder of combat.
+[SPI] As [spi] above, with an optional press this round."""
+  }
+  when before_range
+  mode [ani] { effect { lasting round { strength(this, +1) } } }
+  mode [spi] { effect { lasting combat { strength(this, +1) } } }
+  mode [SPI] {
+    effect {
+      lasting combat { strength(this, +1) }
+      grant_optional_press(this, 1)
+    }
+  }
+}

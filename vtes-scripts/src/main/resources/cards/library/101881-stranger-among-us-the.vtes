@@ -1,0 +1,15 @@
+card 101881 "Stranger Among Us, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Search your crypt for a scarce vampire. Show the card to all players and place it face-down in your uncontrolled region."""
+  }
+  effect {
+    choose c: card in crypt(you) where c.has_tag(#scarce) {
+      reveal(c)
+      move_to_uncontrolled(c)
+    }
+    shuffle(crypt(you))
+  }
+}

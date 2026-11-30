@@ -1,0 +1,9 @@
+card 101374 "Patrol" {
+  traits {
+    type: [REACTION]
+    disciplines: [fli]
+    text: """+1 intercept."""
+  }
+  requires this.has([fli])
+  effect { intercept(+1) }
+}

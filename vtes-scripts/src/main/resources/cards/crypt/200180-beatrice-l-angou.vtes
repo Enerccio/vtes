@@ -1,0 +1,12 @@
+card 200180 "Béatrice L'Angou" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 5
+    disciplines: [aus] [dom] [MYT] [nec]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat.{}"""
+  }
+
+}

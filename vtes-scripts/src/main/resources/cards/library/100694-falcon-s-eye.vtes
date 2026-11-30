@@ -1,0 +1,17 @@
+card 100694 "Falcon's Eye" {
+  traits {
+    type: [REACTION]
+    disciplines: [spi], [ani]
+    text: """[ani] This vampire burns 1 blood to get +1 intercept.
+[spi] +1 intercept.
+[SPI] This reacting vampire attempts to block the current action, ignoring the normal prey, predator or target restrictions for blocking actions."""
+  }
+  mode [ani] {
+    cost { burn_blood(this, 1) }
+    effect { intercept(+1) }
+  }
+  mode [spi] { effect { intercept(+1) } }
+  mode [SPI] {
+    effect { attempt_block(this, any_seat: true) }
+  }
+}

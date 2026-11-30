@@ -399,7 +399,7 @@ final class CombatTask extends Task {
                     // against a dodge (Thoughts Betrayed [dom], RTR 19970630)
                     for (Statics.Effect e : Statics.of(g, "damage_at_strike_resolution")) {
                         int side = c.side(e.minion());
-                        if (side >= 0 && ready(g, e.minion())) {
+                        if (side >= 0 && ready(g, e.minion()) && (e.except() == null || !c.longRange)) {
                             c.normal[side] += e.amount();
                             c.environmental[side] += e.amount();
                             g.log(g.name(e.minion()) + " takes " + e.amount() + " damage at strike resolution");
@@ -713,6 +713,12 @@ final class CombatTask extends Task {
                 Step s = alternate(g, c, "combat.additional");
                 if (s != null) {
                     return s;
+                }
+                // "the opposing minion cannot use any additional strikes this round" (Rigor Mortis)
+                for (int sd = 0; sd < 2; sd++) {
+                    if (Statics.has(g, "no_additional_strikes", minion(sd))) {
+                        c.additional[sd] = 0;
+                    }
                 }
                 if (c.additional[0] > 0 || c.additional[1] > 0) {
                     additionalPair = true;
@@ -1494,7 +1500,8 @@ final class CombatTask extends Task {
         int m = minion(side);
         // a dodge protects from the effects of the opposing strike, but combat still ends after its resolution (LSJ 20011210-2)
         // "this strike cannot be dodged" (Scorpion Sting [ANI])
-        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable")) {
+        // "this vampire's strikes cannot be dodged this round" (Shadow Feint [CEL][OBF])
+        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable") && !Statics.has(g, "undodgeable_strikes", m)) {
             if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream().anyMatch(CombatTask::afterResolution)) {
                 c.endAfterResolution = true;
             }

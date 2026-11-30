@@ -1,0 +1,22 @@
+card 100496 "Darkling Trickery" {
+  traits {
+    type: [COMBAT]
+    disciplines: [myt], [obt]
+    text: """[obt] Press, only usable to end combat.
+[myt] Maneuver or press.
+[MYT] Only usable if the opposing minion strikes with a weapon that inflicts ranged damage. That weapon inflicts no damage. The opposing minion takes 1R environmental damage during normal strike resolution."""
+  }
+  mode [obt] { effect { press(end_only: true) } }
+  mode [myt] { effect { either { maneuver() } or { press() } } }
+  mode [MYT] {
+    // "a weapon that inflicts ranged damage": a strike with a weapon that is not a melee weapon
+    when after_strikes if not combat.strike_of(opponent).melee and combat.strike_of(opponent).weapon.in_play
+    effect {
+      let o = opponent
+      lasting round {
+        weapon_strikes_no_damage(o)
+        damage_at_strike_resolution(o, 1)
+      }
+    }
+  }
+}

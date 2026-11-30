@@ -1,0 +1,24 @@
+card 101175 "Martyr's Resilience" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus] [for]
+    text: """Only usable by an unlocked vampire not involved in the combat.
+[aus][for] Prevent 1 damage to a minion or retainer in combat.
+[AUS][FOR] Burn X blood to prevent X+1 damage to a minion or retainer in combat."""
+  }
+  tags bystander
+  requires this.is_vampire and not this.locked and not combat.involves(this)
+  mode [aus][for] {
+    effect { choose m: minion where combat.involves(m) { lasting round { damage_reduction(m, 1) } } }
+  }
+  mode [AUS][FOR] {
+    effect {
+      choose m: minion where combat.involves(m) {
+        choose x: int where x >= 0 and x <= this.blood {
+          burn_blood(this, x)
+          lasting round { damage_reduction(m, x + 1) }
+        }
+      }
+    }
+  }
+}

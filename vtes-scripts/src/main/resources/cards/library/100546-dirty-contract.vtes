@@ -1,0 +1,20 @@
+card 100546 "Dirty Contract" {
+  traits {
+    type: [MASTER]
+    burn_option: true
+    clan: Samedi
+    text: """Contract.
+Choose any Samedi and put this card on any minion. The chosen Samedi can enter combat with this minion as a +1 stealth (D) action. This card cannot be put on a Nosferatu or a Giovanni."""
+  }
+  tags contract
+  target m: minion where m.ready and m.clan != Nosferatu and m.clan != Giovanni
+  effect {
+    choose s: vampire where s.clan == Samedi and s.ready { mark(self, s) }
+    put_on(self, m)
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == self.marked and bearer.ready
+    effect { enter_combat(this, bearer) }
+  }
+}

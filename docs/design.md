@@ -1050,6 +1050,35 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     compares the counters with a vampire's capacity only (not an ally's cost); Garrote reads its torpor as the combat
     ends; Mirror Image [CHI] reads "a non-bleed action" as one not bleeding the blocker's controller; Set's Call puts the
     retainer or ally in play for the blocker with no cost paid by the acting Methuselah.
+- **For Bloodlines** (`BloodlinesTest`: every Bloodlines card and promo runs but Call the Great Beast and The Grandest
+  Trick, a reprint whose action properties are not built; a scenario for each piece; 194 cards):
+  - **Circles** (Rulebook p. 41: each Blood Brother has a circle, one without a designation is its own circle of one):
+    `circle(self, "Chicago")` as a static, `CardInstance.circle` set by `choose_circle` (New Blood picks a circle in play or
+    its own), read by `Statics.circle` and `m.same_circle(other)` (Jerry moves blood only within his circle). Cards played
+    by a Blood Brother outside the combat (tag `bystander`, Octopod) are offered with the combat cards to its Methuselah's
+    ready minions outside the combat (`CardPlays.Window.COMBAT_STEP`).
+  - **Slaves** (Rulebook p. 41): no directed action unless its controller controls a ready vampire of the master clan (a
+    static over `you.ready_vampires(clan:)`), and when such a vampire of the same Methuselah is blocked, the slave may lock
+    to cancel the combat, unlock the acting vampire and enter combat with the blocker (`block_without_combat`, `unlock`,
+    `enter_combat`): an ability in the window before block resolution, a new ability window (`Abilities.Window.BLOCKED`).
+    Gargoyles have Flight from their statics.
+  - **Block costs by age** (`block_cost(..., younger_only: true)`: Ferox, younger vampires burn 1 blood to attempt to block
+    him; `blocker_cost(..., older_only: true)` for the other way round). A vampire that can't pay can't attempt.
+  - **Turn-scoped delayed triggers**: `on discard_phase(you)` and `on turn_ends` inside an effect live until that point of
+    the current turn and fire once (Engling Fury [spi]'s unlock, Panacea, Muricia's Call); those of an earlier turn are
+    dropped (`Game.TURN_TRIGGERS`).
+  - **Combat**: `no_additional_strikes` (Rigor Mortis), `undodgeable_strikes` (Shadow Feint [CEL][OBF]: the vampire's
+    strikes this round can't be dodged), `damage_at_strike_resolution(..., close_only: true)`, `become_vampire(..., clan:)`,
+    `referendum.cast_for(m)`, `no_block_lock` in a `lasting` block (Read the Winds).
+  - Not yet, approximated: Basilisk's Touch reads any damage the vampire inflicted in the combat, as the combat ends, not
+    only its hand strikes' this round; Fear of the Void Below's optional press and random discard come once for the combat,
+    not each round; Internal Recursion [tem] gives long range in the first round rather than letting the blocker set it;
+    Circle's optional maneuver comes at once, not only in another round; Armor of Terra accepts any Gargoyle; Brother's
+    Blood prevents damage to the other Blood Brother in combat, 1 for each blood burned; Lithrac's "action to enter combat"
+    is any directed action but a bleed; Improvised Flamethrower reads any damage at long range; Gift of Bellona [VAL]'s
+    weapon is not equipped; Kiss of Lachesis [TEM] costs nothing; Toy Chest Test reads a vampire put into play this turn.
+    Not built: Putrefaction [THN]'s choice not to strike, Rigor Mortis [THN]'s cancelled maneuver, Poker's burn when its
+    bearer lacks Fortitude, True Faith's immunities.
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -2815,6 +2844,14 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Vanilla vampires** (2026-11-30): every vampire of any set whose text is only its sect and title ("Camarilla.",
   "Sabbat bishop.", "Laibon magaji."), 289 of them, imported as scripts with only their traits, ahead of their sets: they
   need nothing of the kernel, and their sets' ports then start with them done.
+- **Bloodlines** (2001, 2026-12-01): the crypt (58 vampires: the Gargoyles and their slaves, the Blood Brothers and their
+  circles, the Kiasyd, the Salubri, the Harbingers of Skulls, the Daughters of Cacophony, the True Brujah, the Samedi) and
+  the library (121 cards), with the December 2001 promos, scripted and run (`BloodlinesTest`, Engine kernel "For
+  Bloodlines"), so 194 of its cards run; Call the Great Beast (see Later) and The Grandest Trick wait. Their 117 rulings
+  are annotated, as to do, with four earlier annotations whose cards are now scripted (Poker, Unwholesome Bond, the slaves,
+  the circles). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BL`) run without a failure, 295 to an oust, once
+  what they found was fixed: a combat count read for a minion not in the combat (now 0), and a location's stealth ability
+  (Paris Opera House) with no minion named (a stealth, bleed or intercept with none now goes to the acting minion).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

@@ -1,0 +1,20 @@
+card 100751 "Flow Within the Mountain" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vis], [tha]
+    text: """[tha] Press.
+[vis] Strike: combat ends.
+[VIS] Strike: combat ends. If this vampire was blocked while performing an action, the action continues as if unblocked."""
+  }
+  mode [tha] { effect { press() } }
+  mode [vis] { strike { effect { end_combat() } } }
+  mode [VIS] {
+    strike {
+      effect {
+        end_combat()
+        if combat.acting == this and combat.from_block_by(combat.opponent_of(this)) { continue_as_unblocked(this, 0) }
+      }
+    }
+  }
+}

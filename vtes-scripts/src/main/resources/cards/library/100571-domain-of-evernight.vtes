@@ -1,0 +1,18 @@
+card 100571 "Domain of Evernight" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [tem], [obf]
+    text: """[obf] +1 stealth.
+[tem] If this action is blocked, all damage inflicted on vampires during the resulting combat is aggravated.
+[TEM] Only usable after resolution of a successful action. Unlock this vampire. A vampire can play only one Domain of Evernight at superior each turn."""
+  }
+  mode [obf] { effect { stealth(+1) } }
+  mode [tem] {
+    effect { on blocked { lasting combat { aggravated_combat_damage() } } }
+  }
+  mode [TEM] {
+    when after_resolution if action.acting == this and action.successful
+    limit 1 per turn per name
+    effect { unlock(this) }
+  }
+}

@@ -1,0 +1,23 @@
+card 101924 "Tabriz Assembly" {
+  traits {
+    type: [MASTER]
+    burn_option: true
+    clan: True_Brujah
+    text: """Unique.
+Put this card in play. You get +1 hand size. During your unlock phase, a True Brujah you control can gain 1 blood. Vampires can call a referendum to burn this card as a +1 stealth political action; during that referendum, you get +1 vote."""
+  }
+  tags unique
+  static { hand_size(you, 1) }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready and v.controller == you and v.clan == True_Brujah
+    effect { gain_blood(v, 1) }
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    terms { }
+    passes { burn(self) }
+  }
+}

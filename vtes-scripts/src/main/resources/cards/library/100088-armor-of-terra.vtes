@@ -1,0 +1,37 @@
+card 100088 "Armor of Terra" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [vis], [tha]
+    text: """+1 stealth action.
+[tha] Put this card on a slave Gargoyle you control. The Gargoyle with this card treats aggravated damage as normal damage. Burn this card if this Gargoyle goes to torpor. A Gargoyle can have only one Armor of Terra.
+[vis] As [tha] above, but put this card on this acting Gargoyle.
+[VIS] As [vis] above, and the Gargoyle with this card may prevent 1 damage each combat."""
+  }
+  // "a slave Gargoyle": every Gargoyle the engine runs from these sets is a slave but Obsidian, Erinyi, Ferox and the
+  // Rock Lord's kin; approximated as any Gargoyle
+  act other undirected { stealth(+1) }
+  mode [tha] {
+    target g: vampire where g.controller == you and g.clan == Gargoyle and g.copies_on(self) == 0
+    effect { put_on(self, g) }
+  }
+  mode [vis] {
+    requires this.clan == Gargoyle and this.copies_on(self) == 0
+    effect { put_on(self, this) }
+  }
+  mode [VIS] {
+    requires this.clan == Gargoyle and this.copies_on(self) == 0
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { aggravated_as_normal(bearer) }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer and self.counters_of("superior") >= 1
+    by bearer.controller
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

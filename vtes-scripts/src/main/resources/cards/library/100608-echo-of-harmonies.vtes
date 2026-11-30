@@ -1,0 +1,27 @@
+card 100608 "Echo of Harmonies" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [mel], [pre]
+    text: """[pre] Only usable during the polling step of a political action. This vampire gets +2 votes.
+[mel] As [pre] above, and usable by a ready vampire other than the acting minion.
+[MEL] Only usable after resolution of a political action. Usable by a ready vampire other than the acting minion. Move the political action card [POLITICAL ACTION] used to call the referendum from your ash heap to this vampire, face down and out of play; this vampire can play it as if from your hand (requirements and cost apply as normal)."""
+  }
+  mode [pre] {
+    when polling if referendum.political and action.acting == this
+    effect { votes(+2) }
+  }
+  mode [mel] {
+    when polling if referendum.political
+    effect { votes(+2) }
+  }
+  // [MEL]: the political action card stored on this vampire, played from there as if from hand
+  mode [MEL] {
+    tags play_stored
+    when after_resolution if action.kind == political and action.acting.controller == you
+    requires this != action.acting
+    effect {
+      choose c: card in ash_heap(you) where c.card_type == Political_Action { store(c, this) }
+    }
+  }
+}

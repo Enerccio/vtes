@@ -1,0 +1,19 @@
+card 201067 "Nu, The Pillar" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 9
+    disciplines: [ani] [aus] [POT] [PRE] [pro] [TEM]
+    sect: Independent
+    group: 2
+    text: """Independent: During your minion phase, Nu can burn 1 blood to unlock. Nu cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  ability "unlock" {
+    when minion_phase(you) if self.ready and self.locked
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

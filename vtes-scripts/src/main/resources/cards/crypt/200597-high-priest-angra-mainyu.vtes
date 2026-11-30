@@ -1,0 +1,18 @@
+card 200597 "High Priest Angra Mainyu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 8
+    disciplines: [DAI] [dem] [OBF] [PRE] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent: While Angra is ready, your prey gets -1 hand size. During a non-bleed action, he can burn the Edge to get +1 stealth. Infernal."""
+  }
+  static if self.ready { hand_size(you.prey, -1) }
+  ability "stealth" {
+    when during_action if action.acting == self and action.kind != bleed
+    limit 1 per action
+    cost { burn_edge(you) }
+    effect { stealth(+1) }
+  }
+}

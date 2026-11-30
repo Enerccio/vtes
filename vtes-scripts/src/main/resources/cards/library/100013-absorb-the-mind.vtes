@@ -1,0 +1,20 @@
+card 100013 "Absorb the Mind" {
+  traits {
+    type: [COMBAT]
+    disciplines: [myt], [dom]
+    text: """[dom] Strike: dodge.
+[myt] Strike: ranged. Steal 1 blood.
+[MYT] Strike: ranged. Steal 1 blood and steal 1 master: Discipline card from the opposing vampire (put it on this striking vampire)."""
+  }
+  mode [dom] { strike { effect { dodge() } } }
+  mode [myt] { strike { range ranged effect { steal_blood(opponent, this, 1) } } }
+  mode [MYT] {
+    strike {
+      range ranged
+      effect {
+        steal_blood(opponent, this, 1)
+        choose c: card where c.master_discipline and c.bearer == opponent and this.may_hold(c) { put_on(c, this) }
+      }
+    }
+  }
+}

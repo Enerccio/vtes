@@ -1,0 +1,12 @@
+card 200730 "Juanita Santiago" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 4
+    disciplines: [ani] [pre] [spi]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Sterile."""
+  }
+  static { sterile(self) }
+}

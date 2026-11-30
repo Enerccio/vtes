@@ -1,0 +1,15 @@
+card 201173 "Reg Driscoll" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 8
+    disciplines: [aus] [for] [OBF] [pre] [THN]
+    sect: Independent
+    group: 2
+    text: """Independent: If Reg performs a successful equip action, you may move the equipment to any ready minion you control. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on action_resolved if action.acting == self and action.kind == equip and action.successful and action.card.in_play {
+    may { choose m: minion where m.ready and m.controller == you and m != self { put_on(action.card, m) } }
+  }
+}

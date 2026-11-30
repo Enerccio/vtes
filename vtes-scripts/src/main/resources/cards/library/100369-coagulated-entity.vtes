@@ -1,0 +1,39 @@
+card 100369 "Coagulated Entity" {
+  traits {
+    type: [ACTION]
+    disciplines: [san]
+    text: """Choose X other ready Blood Brothers you control who belong to the same circle as this acting vampire.
+[san] (D) Enter combat with a ready minion controlled by another Methuselah. This acting vampire has +X strength and +X capacity {during this action (if this action if successful)}. Before the combat begins, each chosen vampire must move 1 blood to the acting vampire or this action is canceled.
+[SAN] As [san] above, and this vampire may prevent up to X damage {during that} combat."""
+  }
+  // "Choose X other ready Blood Brothers ... each must move 1 blood to the acting vampire": every ready Blood Brother
+  // of the circle with blood moves 1, and X is how many did
+  requires this.clan == Blood_Brother
+  act other directed
+  target t: minion where t.ready and t.controller != you
+  mode [san] {
+    effect {
+      for each b: vampire where b != this and b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+        move_blood(b, this, 1)
+        add_counters(this, 1, kind: "coagulated")
+      }
+      let x = this.counters_of("coagulated")
+      remove_counters(this, x, kind: "coagulated")
+      lasting action { strength(this, x) capacity(this, x) }
+      enter_combat(this, t)
+    }
+  }
+  mode [SAN] {
+    effect {
+      for each b: vampire where b != this and b.ready and b.controller == you and b.same_circle(this) and b.blood >= 1 {
+        move_blood(b, this, 1)
+        add_counters(this, 1, kind: "coagulated")
+      }
+      let x = this.counters_of("coagulated")
+      remove_counters(this, x, kind: "coagulated")
+      lasting action { strength(this, x) capacity(this, x) }
+      lasting combat { damage_reduction(this, x) }
+      enter_combat(this, t)
+    }
+  }
+}

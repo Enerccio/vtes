@@ -1,0 +1,16 @@
+card 100718 "Feline Saboteur" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani] [obf]
+    text: """[ani][obf] (D) Choose any Methuselah. The chosen Methuselah discards 1 card at random from his or her hand.
+[ANI][OBF] As [ani][obf] above, and the chosen Methuselah burns the top 4 cards of his or her library as well."""
+  }
+  act other directed at m: methuselah where m != you
+  mode [ani][obf] { effect { discard_random(hand(m), 1) } }
+  mode [ANI][OBF] {
+    effect {
+      discard_random(hand(m), 1)
+      for each c: card in top_cards(library(m), 4) { burn(c) }
+    }
+  }
+}

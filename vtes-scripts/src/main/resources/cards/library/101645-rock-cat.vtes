@@ -1,0 +1,23 @@
+card 101645 "Rock Cat" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Gargoyle
+    text: """Gargoyle creature with 4 life. 3 strength, 0 bleed.
+Rock Cat may enter combat with a ready minion as a (D) action. Opposing vampires with capacity 3 or less cannot strike in the first round. Rock Cat gets an optional press each combat. Rock Cat may play cards requiring basic Potence [pot] as a 3-capacity vampire."""
+  }
+  static {
+    play_as_vampire(self, [pot], capacity: 3)
+  }
+  on combat_begins if combat.involves(self) {
+    grant_optional_press(self, 1)
+    let o = combat.opponent_of(self)
+    if o.is_vampire and o.capacity <= 3 { lasting first_round { cannot_strike(o) } }
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready
+    effect { enter_combat(self, t) }
+  }
+}

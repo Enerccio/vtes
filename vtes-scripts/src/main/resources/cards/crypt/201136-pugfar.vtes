@@ -1,0 +1,33 @@
+card 201136 "Pugfar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 5
+    disciplines: [aus] [for] [POT] [vis]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat Tremere antitribu Slave: Pugfar can burn one blood to give a Tremere antitribu you control a press. Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+  // slave to the Tremere antitribu (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere_antitribu) == 0 { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere_antitribu and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+  ability "press" {
+    when press if self.ready
+    limit 1 per round
+    target t: vampire where t.controller == you and t.clan == Tremere_antitribu and combat.involves(t)
+    cost { burn_blood(self, 1) }
+    effect { press(minion: t) }
+  }
+}

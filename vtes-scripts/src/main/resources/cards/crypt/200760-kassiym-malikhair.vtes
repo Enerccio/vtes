@@ -1,0 +1,17 @@
+card 200760 "Kassiym Malikhair" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 6
+    disciplines: [dom] [for] [MYT] [OBT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: During your unlock phase, you can move 1 blood from Kassiym to any ready Pander.{}"""
+  }
+  ability "move blood" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    target p: vampire where p.ready and p.clan == Pander
+    effect { move_blood(self, p, 1) }
+  }
+}

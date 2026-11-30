@@ -1,0 +1,15 @@
+card 100111 "Aura Absorption" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [myt], [aus]
+    text: """[aus] [REACTION] This vampire burns 1 blood to get +1 intercept.
+[myt] [REACTION] +1 intercept.
+[MYT] [ACTION MODIFIER] +1 stealth."""
+  }
+  mode [aus] [REACTION] {
+    cost { burn_blood(this, 1) }
+    effect { intercept(+1) }
+  }
+  mode [myt] [REACTION] { effect { intercept(+1) } }
+  mode [MYT] [ACTION MODIFIER] { effect { stealth(+1) } }
+}

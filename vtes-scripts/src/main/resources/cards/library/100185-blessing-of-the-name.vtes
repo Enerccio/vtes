@@ -1,0 +1,38 @@
+card 100185 "Blessing of the Name" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Salubri_antitribu
+    text: """+1 stealth action.
+Usable by a locked Salubri antitribu. You may not play this card if you have a Blessing of the Name in play. Put this card in play and choose this acting vampire and up to two other minions you control. The chosen minions unlock, and they have +1 intercept and inflict +1 damage with melee weapons while this card is in play. During your unlock phase, burn this card and lock the chosen minions."""
+  }
+  requires this.clan == Salubri_antitribu and this.locked and you.copies_controlled(self) == 0
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    mark(self, this)
+    unlock(this)
+    choose m: minion where m != this and m.controller == you and m.ready {
+      add_counters(m, 1, kind: "blessed")
+      unlock(m)
+    }
+    choose m: minion where m != this and m.controller == you and m.ready and m.counters_of("blessed") == 0 {
+      add_counters(m, 1, kind: "blessed")
+      unlock(m)
+    }
+    add_counters(this, 1, kind: "blessed")
+  }
+  static if self.in_play {
+    for each m: minion where m.counters_of("blessed") >= 1 and m.controller == you { intercept(m, +1) }
+  }
+  static during combat if self.in_play {
+    for each m: minion where m.counters_of("blessed") >= 1 and combat.involves(m) { strike_damage(m, +1, melee_only: true) }
+  }
+  on unlock_phase(you) if self.in_play {
+    for each m: minion where m.counters_of("blessed") >= 1 and m.controller == you {
+      remove_counters(m, 1, kind: "blessed")
+      lock(m)
+    }
+    burn(self)
+  }
+}

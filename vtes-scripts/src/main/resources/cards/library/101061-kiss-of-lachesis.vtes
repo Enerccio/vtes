@@ -1,0 +1,32 @@
+card 101061 "Kiss of Lachesis" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [tem], [ser]
+    text: """+1 stealth action.
+[ser] (D) Burn a retainer or non-unique equipment.
+[tem] (D) Burn an ally, retainer or non-unique equipment.
+[TEM] Move a non-unique equipment card from an ash heap to this vampire. If the equipment card is moved from your ash heap, pay half the cost rounded down; otherwise, pay no cost."""
+  }
+  mode [ser] {
+    act other directed { stealth(+1) }
+    target c: card where c.in_play and (c.of_kind("retainer") or c.card_type == Equipment and not c.unique)
+    effect { burn(c) }
+  }
+  mode [tem] {
+    act other directed { stealth(+1) }
+    target c: card where c.in_play and (c.card_type == Ally or c.card_type == Retainer or c.card_type == Equipment and not c.unique)
+    effect { burn(c) }
+  }
+  // [TEM]: the cost paid is not built (half from your own ash heap, nothing from another's); approximated as free
+  mode [TEM] {
+    act other undirected { stealth(+1) }
+    effect {
+      choose m: methuselah {
+        choose c: card in ash_heap(m) where c.card_type == Equipment and not c.unique and this.may_hold(c) {
+          equip(this, c, free: true)
+        }
+      }
+    }
+  }
+}

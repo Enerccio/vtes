@@ -1,0 +1,16 @@
+card 102000 "Tourette's Voice" {
+  traits {
+    type: [REACTION]
+    disciplines: [mel], [aus]
+    text: """[aus] +1 intercept.
+[mel] Give a minion you control (even this one) +1 intercept.
+[MEL] Give a minion +1 intercept."""
+  }
+  mode [aus] { effect { intercept(+1) } }
+  mode [mel] {
+    effect { choose m: minion where m.controller == you and m.ready { intercept(m, +1) } }
+  }
+  mode [MEL] {
+    effect { choose m: minion where m.ready { intercept(m, +1) } }
+  }
+}

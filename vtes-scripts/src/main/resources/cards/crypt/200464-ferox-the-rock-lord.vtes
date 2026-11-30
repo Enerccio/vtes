@@ -1,0 +1,22 @@
+card 200464 "Ferox, The Rock Lord" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 7
+    disciplines: [ani] [FOR] [POT] [VIS]
+    sect: Independent
+    group: 2
+    text: """Independent: Ferox can enter combat with a Nosferatu controlled by another Methuselah as a (D) action. Younger vampires must burn 1 blood to attempt to block Ferox. Ferox cannot commit diablerie. Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+  static {
+    block_cost(self, 1, younger_only: true)
+    cannot_diablerise(self)
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.controller != you and t.clan == Nosferatu
+    effect { enter_combat(self, t) }
+  }
+}

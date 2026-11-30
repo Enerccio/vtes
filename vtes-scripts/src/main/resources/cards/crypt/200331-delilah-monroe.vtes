@@ -1,0 +1,12 @@
+card 200331 "Delilah Monroe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 4
+    disciplines: [for] [MEL] [pre]
+    sect: Independent
+    group: 2
+    text: """Independent: Delilah gets -1 intercept against older vampires."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.capacity > self.capacity { intercept(self, -1) }
+}

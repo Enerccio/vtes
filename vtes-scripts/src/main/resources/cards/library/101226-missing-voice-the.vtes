@@ -1,0 +1,17 @@
+card 101226 "Missing Voice, The" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [mel], [cel]
+    text: """[cel] Requires a vampire with capacity 5 or more. Vampires with capacity 4 or less get -1 intercept.
+[mel] Allies and younger vampires get -1 intercept.
+[MEL] +1 stealth."""
+  }
+  mode [cel] {
+    requires this.capacity >= 5
+    effect { for each m: vampire where m.capacity <= 4 { intercept(m, -1) } }
+  }
+  mode [mel] {
+    effect { for each m: minion where m.is_ally or m.is_vampire and m.younger_than(this) { intercept(m, -1) } }
+  }
+  mode [MEL] { effect { stealth(+1) } }
+}

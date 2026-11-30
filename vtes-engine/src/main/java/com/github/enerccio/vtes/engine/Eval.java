@@ -440,8 +440,15 @@ final class Eval {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.roundTaken[sd];
                     }
-                    case "damage_inflicted_by" -> c.inflicted[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
-                    case "blood_lost_to_damage" -> c.bloodLost[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
+                    // a minion not in this combat has inflicted and lost nothing in it
+                    case "damage_inflicted_by" -> {
+                        int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield sd < 0 ? 0 : c.inflicted[sd];
+                    }
+                    case "blood_lost_to_damage" -> {
+                        int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield sd < 0 ? 0 : c.bloodLost[sd];
+                    }
                     case "burned" -> c.burned.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                     default -> throw new Unsupported("combat." + name);
                 };
@@ -654,6 +661,11 @@ final class Eval {
                 }
                 yield new CardRef(c.marked);
             }
+            case "same_circle" -> {
+                int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                String mine = Statics.circle(g, iid);
+                yield other == iid || (mine != null && mine.equals(Statics.circle(g, other)));
+            }
             case "copies_on" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 String copy = g.name(other);
@@ -782,6 +794,7 @@ final class Eval {
             case "voted_for" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), true);
             case "voted_against" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), false);
             case "cast_against" -> Boolean.FALSE.equals(r.cast.get("minion:" + ((CardRef) expr(g, args.getFirst(), env)).iid()));
+            case "cast_for" -> Boolean.TRUE.equals(r.cast.get("minion:" + ((CardRef) expr(g, args.getFirst(), env)).iid()));
             case "caller" -> {
                 if (r.caller < 0) {
                     throw new Unbound("no vampire called the referendum");

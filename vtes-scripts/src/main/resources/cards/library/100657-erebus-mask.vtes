@@ -1,0 +1,13 @@
+card 100657 "Erebus Mask" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    burn_option: true
+    clan: Harbinger_of_Skulls
+    text: """Unique equipment.
+The Harbinger of Skulls with this equipment gets +1 stealth."""
+  }
+  tags unique
+  requires this.clan == Harbinger_of_Skulls
+  static during during_action if action.acting == bearer { stealth(bearer, +1) }
+}

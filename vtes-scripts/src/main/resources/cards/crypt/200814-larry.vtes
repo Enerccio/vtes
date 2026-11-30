@@ -1,0 +1,19 @@
+card 200814 "Larry" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 5
+    disciplines: [dem] [for] [pot] [SAN]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat. Chicago Circle: Once each action, Larry can burn 1 blood to get +1 intercept. Sterile."""
+  }
+  static { circle(self, "Chicago") }
+  static { sterile(self) }
+  ability "intercept" {
+    when during_action if self.ready and action.acting != self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { intercept(+1) }
+  }
+}

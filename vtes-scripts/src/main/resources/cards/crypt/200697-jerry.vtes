@@ -1,0 +1,20 @@
+card 200697 "Jerry" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 5
+    disciplines: [cel] [for] [pot] [SAN]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat. Chicago Circle: During your master phase, you may move any amount of blood from the Blood Brothers in the Chicago Circle to any other Blood Brothers in this circle. Sterile."""
+  }
+  static { circle(self, "Chicago") }
+  static { sterile(self) }
+  ability "move blood" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    target f: vampire where f.ready and f.controller == you and f.clan == Blood_Brother and f.same_circle(self)
+    target t: vampire where t != f and t.ready and t.controller == you and t.clan == Blood_Brother and t.same_circle(self)
+    effect { choose n: int where n >= 1 and n <= f.blood { move_blood(f, t, n) } }
+  }
+}

@@ -1,0 +1,18 @@
+card 200611 "Huitzilopochtli" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 10
+    disciplines: [AUS] [DAI] [DOM] [OBF] [POT] [PRE]
+    sect: Independent
+    group: 2
+    text: """Independent: If Huitzilopochtli is ready during your master phase, you can burn 1 pool to get +1 master phase action. Infernal. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "master phase action" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    cost { burn_pool(you, 1) }
+    effect { gain_master_phase_action(you, 1) }
+  }
+}

@@ -1,0 +1,38 @@
+card 101786 "Siren's Lure" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [mel], [cel]
+    text: """[cel] Burn 2 blood to get +1 stealth.
+[mel] Only usable by a ready unlocked vampire other than the acting minion if a minion attempts to block. That attempt fails and the blocking minion cannot attempt to block this action again. Lock this vampire and the blocking minion. After the action resolution, this vampire and the blocking minion enter combat.
+[MEL] As [mel] above, but do not lock this modifying vampire."""
+  }
+  mode [cel] {
+    cost { burn_blood(this, 2) }
+    effect { stealth(+1) }
+  }
+  // [mel]: the attempt is made to fail once it would succeed (block_fails, as Psychomachia), the blocker unable to
+  // block this action again; the two enter combat after the action's resolution
+  mode [mel] {
+    requires this != action.acting and this.ready and not this.locked
+    when blocked_before_resolution
+    effect {
+      let b = action.blocker
+      block_fails()
+      lock(this)
+      lock(b)
+      let v = this
+      on action_resolved { enter_combat(v, b) }
+    }
+  }
+  mode [MEL] {
+    requires this != action.acting and this.ready and not this.locked
+    when blocked_before_resolution
+    effect {
+      let b = action.blocker
+      block_fails()
+      lock(b)
+      let v = this
+      on action_resolved { enter_combat(v, b) }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+card 100403 "Conflagration" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [dai], [pot]
+    text: """[pot] Strike: 2R damage.
+[dai] Strike: 1R aggravated damage.
+[DAI] Strike: 2R aggravated damage."""
+  }
+  mode [pot] { strike { range ranged effect { damage(opponent, 2) } } }
+  mode [dai] { strike { range ranged effect { damage(opponent, 1, aggravated: true) } } }
+  mode [DAI] { strike { range ranged effect { damage(opponent, 2, aggravated: true) } } }
+}

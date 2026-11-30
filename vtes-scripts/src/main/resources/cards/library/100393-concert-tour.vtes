@@ -1,0 +1,20 @@
+card 100393 "Concert Tour" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    burn_option: true
+    clan: Daughter_of_Cacophony
+    text: """+1 stealth action.
+Put this card on this Daughter of Cacophony. During your unlock phase, burn this card to have this vampire gain enough blood to reach full capacity."""
+  }
+  requires this.clan == Daughter_of_Cacophony
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  ability "fill" {
+    when unlock_phase(bearer.controller)
+    by bearer.controller
+    limit 1 per turn
+    cost { burn(self) }
+    effect { add_blood(vampire(bearer), bearer.capacity - bearer.blood) }
+  }
+}

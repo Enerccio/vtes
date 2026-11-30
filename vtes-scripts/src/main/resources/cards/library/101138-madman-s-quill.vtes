@@ -1,0 +1,27 @@
+card 101138 "Madman's Quill" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [aus] [dem]
+    text: """[aus][dem] (D) Bleed with +2 bleed.
+[AUS][DEM] (D) Put this card on a ready minion controlled by your prey. Not usable if a Madman's Quill is already on any minion controlled by your prey. Vampires with Dementation [dem] get +1 bleed against the attached minion's controller. Vampires can burn this card as an action that costs 2 blood."""
+  }
+  mode [aus][dem] {
+    act bleed directed { bleed(+2) }
+  }
+  mode [AUS][DEM] {
+    act other directed
+    target m: minion where m.ready and m.controller == you.prey
+    requires you.prey.copies_controlled(self) == 0 and you.copies_controlled(self) == 0
+    effect { put_on(self, m) }
+  }
+  static during during_action if action.kind == bleed and action.acting.has([dem]) and action.target == bearer.controller {
+    bleed(action.acting, +1)
+  }
+  ability "burn" {
+    act burn undirected
+    requires this.is_vampire
+    cost { burn_blood(this, 2) }
+    effect { burn(self) }
+  }
+}

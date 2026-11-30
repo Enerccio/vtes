@@ -48,7 +48,7 @@ public final class Catalog {
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("contract", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "no_ammo", "represents_equipment", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("contract", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "condemnation", "no_ammo", "represents_equipment", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
             "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
@@ -249,9 +249,10 @@ public final class Catalog {
                         + "afterwards. placeholder: a Master: Discipline card standing for a vampire (Shock Troops, G00113), with the "
                         + "basic level of the card's Discipline and none of its own text.",
                 req("card", CARD), req("capacity", INT), req("sect", SECT), opt("clan_of", MINION), opt("unique", BOOL),
-                opt("placeholder", BOOL));
+                opt("placeholder", BOOL), opt("clan", CLAN));
         effect("choose_circle", "The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); "
-                + "the vampire belongs to it.", req("vampire", VAMPIRE));
+                + "the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own.",
+                req("vampire", VAMPIRE));
         effect("exempt", "The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).",
                 req("player", METHUSELAH), req("card", CARD));
         effect("reverse_turn_order", "The direction of play is reversed: the next turn is the predator's; prey and predator, "
@@ -361,9 +362,11 @@ public final class Catalog {
         modifier("cannot_be_blocked_by_younger", "Vampires younger than the minion cannot block its action (Neutral Guard [OBE]).",
                 req("minion", MINION));
         modifier("blocker_cost", "The minion burns that much more blood to attempt to block any action (Giovanni "
-                + "Discrimination); one that can't pay can't attempt.", req("minion", MINION), req("blood", INT));
-        modifier("block_cost", "Vampires must burn that much blood to attempt to block the minion's action (Neutral Guard [for]).",
-                req("minion", MINION), req("blood", INT));
+                + "Discrimination); one that can't pay can't attempt. older_only: only against an acting vampire older than the "
+                + "minion (Angela Preston).", req("minion", MINION), req("blood", INT), opt("older_only", BOOL));
+        modifier("block_cost", "Vampires must burn that much blood to attempt to block the minion's action (Neutral Guard [for]); "
+                + "younger_only: only vampires younger than the minion (Ferox).", req("minion", MINION), req("blood", INT),
+                opt("younger_only", BOOL));
         modifier("long_range_each_round", "While the minion is in combat, each round is at long range: the determine range step "
                 + "is skipped (Neutral Guard [obe], G00127).", req("minion", MINION));
         modifier("cannot_gain_edge", "The Methuselah cannot gain the Edge: if they would, it is burned instead (Leverage).",
@@ -474,6 +477,9 @@ public final class Catalog {
         modifier("must_take_card_action", "In its controller's minion phase the minion must take the action of the ability named \"forced\" "
                 + "of a card tagged forced_action on it, unless it must hunt (Lunatic Eruption); once it has taken one this turn, or "
                 + "with none it can take, it is free (LSJ 20090226).", req("minion", MINION));
+        modifier("no_additional_strikes", "The minion cannot use any additional strikes (Rigor Mortis); the ones it gained are "
+                + "lost.", req("minion", MINION));
+        modifier("undodgeable_strikes", "The minion's strikes cannot be dodged (Shadow Feint [CEL][OBF]).", req("minion", MINION));
         modifier("cannot_dodge", "The minion cannot use a dodge (Skin Trap).", req("minion", MINION));
         modifier("cannot_gain_blood", "The minion cannot gain blood or life: what it would gain goes to the blood bank (Blood "
                 + "Clots, Ex Nihilo).", req("minion", MINION));
@@ -503,6 +509,8 @@ public final class Catalog {
                 req("minion", MINION));
         modifier("sterile", "The vampire is sterile: it cannot take actions to put vampires into play (LSJ 20060815).",
                 req("minion", MINION));
+        modifier("circle", "The minion belongs to that Blood Brother circle (Rulebook p. 41: \"Chicago Circle:\" on the card).",
+                req("minion", MINION), req("name", STRING));
         modifier("untargetable", "The minion cannot be the target of other Methuselahs' actions (Secure Haven). capacity: only "
                 + "of actions by allies and by vampires with that capacity or less (Veneficti: \"a directed action performed by an "
                 + "ally or a vampire with capacity 6 or less\").", req("minion", MINION), opt("capacity", INT));
@@ -792,8 +800,9 @@ public final class Catalog {
                 req("amount", INT));
         modifier("damage_at_strike_resolution", "The minion takes that much more damage, environmental, at the normal (not "
                         + "first strike) strike resolution of the round, even against a dodge; none if combat ends first or a "
-                        + "combatant went to torpor from a first strike (Thoughts Betrayed [dom], RTR 19970630, RTR 19941109).",
-                req("minion", MINION), req("amount", INT));
+                        + "combatant went to torpor from a first strike (Thoughts Betrayed [dom], RTR 19970630, RTR 19941109). "
+                        + "close_only: only in a round at close range (Blissful Agony [val], Stone Dog).",
+                req("minion", MINION), req("amount", INT), opt("close_only", BOOL));
         modifier("cannot_play_strike_cards", "The minion cannot play strike cards (a card whose effect is a strike, its "
                 + "maneuver included); a weapon's strike is still usable (Thoughts Betrayed [DOM], ANK 20210928-2).",
                 req("minion", MINION));
@@ -1078,6 +1087,8 @@ public final class Catalog {
                 + "clan, if given); 0 with none (Brujah Debate: \"one of the oldest Brujah they control\").", opt("clan", CLAN));
         pred(METHUSELAH, "controls_prince_of", BOOL, "The Methuselah controls the prince of the city, a ready vampire holding "
                 + "that title uncontested (The Louvre, Paris: \"if you control the Prince of Paris\").", req("city", STRING));
+        pred(MINION, "same_circle", BOOL, "Both minions belong to the same Blood Brother circle (Rulebook p. 41: a vampire "
+                + "with no circle is its own circle, so it shares one with nobody but itself).", req("other", MINION));
         pred(METHUSELAH, "controls_named", BOOL, "The Methuselah controls a vampire of that name, ready or in torpor (Betrayer).",
                 req("name", STRING));
         pred(METHUSELAH, "vampire_count", INT, "Vampires the Methuselah controls, ready or in torpor (of the clan, if given; not "
@@ -1207,6 +1218,7 @@ public final class Catalog {
         pred(REFERENDUM, "voted_against", BOOL, "The Methuselah cast votes or ballots against it, through any source.",
                 req("methuselah", METHUSELAH));
         pred(REFERENDUM, "cast_against", BOOL, "The vampire cast votes or ballots against it.", req("minion", MINION));
+        pred(REFERENDUM, "cast_for", BOOL, "The vampire cast votes or ballots for it (Madrigal [MEL]).", req("minion", MINION));
         prop(METHUSELAH, "minion_count", INT, "Minions the Methuselah controls.");
         prop(METHUSELAH, "allies_and_retainers", INT, "Allies and retainers the Methuselah controls (War Ghoul).");
         pred(METHUSELAH, "vampires_with", INT, "Vampires the Methuselah controls with capacity at least min_capacity and at "

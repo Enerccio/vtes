@@ -1,0 +1,13 @@
+card 200172 "Bartholomew" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 8
+    disciplines: [AUS] [dom] [MYT] [NEC] [obt]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: If Bartholomew is unlocked at the beginning of your turn, you gain 1 pool from the blood bank.{}"""
+  }
+  // "if Bartholomew is unlocked at the beginning of your turn": recorded before the unlock phase unlocks anything
+  on unlock_phase(you) if self.ready and self.unlocked_at_turn_start { gain_pool(you, 1) }
+}

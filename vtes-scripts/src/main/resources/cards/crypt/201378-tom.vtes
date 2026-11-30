@@ -1,0 +1,14 @@
+card 201378 "Tom" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 3
+    disciplines: [for] [pot] [san]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat. Chicago Circle: Cards that require Sanguinus [san] cost Tom an additional blood. Sterile."""
+  }
+  static { circle(self, "Chicago") }
+  static { sterile(self) }
+  static { blood_cost_change(self, +1, discipline: [san]) }
+}

@@ -1,0 +1,39 @@
+card 100795 "Frozen Object" {
+  traits {
+    type: [ACTION]
+    disciplines: [tem], [ser]
+    text: """+1 stealth action. A Methuselah can have only one Frozen Object.
+[ser] (D) Look at a Methuselah's hand and discard all equipment cards from it.
+[tem] Put this card on this vampire. If this vampire blocks a directed action, you can burn this card to inflict 2 unpreventable environmental damage on the acting minion before block resolution.
+[TEM] Put this card in play. You can burn this card after a minion successfully bleeds you to inflict 2 unpreventable environmental damage on them."""
+  }
+  requires you.copies_controlled(self) == 0
+  mode [ser] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    effect {
+      look_at_hand(you, m)
+      for each e: card in hand(m) where e.card_type == Equipment { discard(e) }
+    }
+  }
+  mode [tem] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  mode [TEM] {
+    act other undirected { stealth(+1) }
+    effect { put_in_play(self) }
+  }
+  ability "damage" {
+    when blocked_before_resolution if action.directed and action.blocker == bearer
+    by bearer.controller
+    cost { burn(self) }
+    effect { damage(action.acting, 2, unpreventable: true, environmental: true) }
+  }
+  on action_resolved if self.in_play and action.kind == bleed and action.target == you and action.bleed_successful {
+    may {
+      let a = action.acting
+      burn(self)
+      damage(a, 2, unpreventable: true, environmental: true)
+    }
+  }
+}

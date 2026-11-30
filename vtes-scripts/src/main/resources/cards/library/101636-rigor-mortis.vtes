@@ -1,0 +1,34 @@
+card 101636 "Rigor Mortis" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [thn], [pre]
+    text: """Only usable before range is determined. A minion can play only one Rigor Mortis each round.
+[pre] The opposing minion cannot use any additional strikes this round.
+[thn] As [pre] above, with an optional press.
+[THN] As [thn] above, and once each round this combat, you may cancel a maneuver used by the opposing minion."""
+  }
+  when before_range
+  limit 1 per round per name
+  mode [pre] {
+    effect {
+      let o = opponent
+      lasting round { no_additional_strikes(o) }
+    }
+  }
+  mode [thn] {
+    effect {
+      let o = opponent
+      lasting round { no_additional_strikes(o) }
+      grant_optional_press(this, 1)
+    }
+  }
+  // [THN] "cancel a maneuver used by the opposing minion": not built
+  mode [THN] {
+    effect {
+      let o = opponent
+      lasting round { no_additional_strikes(o) }
+      grant_optional_press(this, 1)
+    }
+  }
+}

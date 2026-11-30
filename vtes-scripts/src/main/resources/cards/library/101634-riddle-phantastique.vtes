@@ -1,0 +1,21 @@
+card 101634 "Riddle Phantastique" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    burn_option: true
+    clan: Kiasyd
+    text: """(D) Put this card on an ally or younger vampire who is not Malkavian or Malkavian antitribu. Put X riddle counters on this card, where X is half the capacity of the acting vampire (round down). The minion with this card burns 1 riddle counter instead of unlocking during his or her unlock phase. Burn this card when it has no counters. You may not play this card if another Riddle Phantastique is in play."""
+  }
+  requires this.clan == Kiasyd and you.copies_controlled(self) == 0
+  act other directed
+  target m: minion where m.is_ally or m.is_vampire and m.younger_than(this) and m.clan != Malkavian and m.clan != Malkavian_antitribu
+  effect {
+    put_on(self, m)
+    add_counters(self, this.capacity / 2, kind: "riddle")
+  }
+  static { does_not_unlock(bearer) }
+  on unlock_phase(bearer.controller) {
+    remove_counters(self, 1, kind: "riddle")
+    if self.counters_of("riddle") == 0 { burn(self) }
+  }
+}

@@ -1,0 +1,30 @@
+card 100321 "Chameleon's Colors" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [spi], [ani]
+    text: """[ani] Maneuver.
+[spi] Press, or maneuver with an optional press.
+[SPI] Only usable at long range. Strike: combat ends. If this vampire was blocked while performing an action other than bleeding, the action continues as if unblocked."""
+  }
+  mode [ani] { effect { maneuver() } }
+  mode [spi] {
+    effect {
+      either { press() } or {
+        maneuver()
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+  mode [SPI] {
+    requires combat.range == long_range
+    strike {
+      effect {
+        end_combat()
+        if combat.from_block_by(combat.opponent_of(this)) and combat.acting == this and not combat.from_action(bleed) {
+          continue_as_unblocked(this, 0)
+        }
+      }
+    }
+  }
+}

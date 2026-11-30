@@ -1,0 +1,21 @@
+card 100877 "Hag's Wrinkles" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [thn], [obf]
+    text: """Only usable during an equip action.
+[obf] +2 stealth.
+[thn] Unlock this vampire after action resolution if this action is successful.
+[THN] As [thn] above, but with +1 stealth."""
+  }
+  when during_action if action.acting == this and action.kind == equip
+  mode [obf] { effect { stealth(+2) } }
+  mode [thn] {
+    effect { on action_resolved if action.successful { unlock(this) } }
+  }
+  mode [THN] {
+    effect {
+      stealth(+1)
+      on action_resolved if action.successful { unlock(this) }
+    }
+  }
+}

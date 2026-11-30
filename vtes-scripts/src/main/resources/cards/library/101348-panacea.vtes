@@ -1,0 +1,27 @@
+card 101348 "Panacea" {
+  traits {
+    type: [ACTION]
+    disciplines: [obe], [aus]
+    text: """+1 stealth action.
+[aus] Burn 1 blood to unlock a younger vampire.
+[obe] Add 1 life to an ally who has fewer life than their starting life.
+[OBE] As [obe] above, and unlock that ally during the next discard phase."""
+  }
+  act other undirected { stealth(+1) }
+  mode [aus] {
+    target v: vampire where v.ready and v.younger_than(this)
+    cost { burn_blood(this, 1) }
+    effect { unlock(v) }
+  }
+  mode [obe] {
+    target a: minion where a.is_ally and a.blood < a.starting_life
+    effect { gain_blood(a, 1) }
+  }
+  mode [OBE] {
+    target a: minion where a.is_ally and a.blood < a.starting_life
+    effect {
+      gain_blood(a, 1)
+      on discard_phase(you) { unlock(a) }
+    }
+  }
+}

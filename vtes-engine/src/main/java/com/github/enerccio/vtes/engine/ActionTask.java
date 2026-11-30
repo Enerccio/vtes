@@ -692,7 +692,8 @@ final class ActionTask extends Task {
             case POLLING -> Abilities.Window.POLLING;
             case AFTER -> Abilities.Window.AFTER;
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
-            case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
+            case BLOCKED, BLOCKED_REACT -> Abilities.Window.BLOCKED;
+            case MASTER, DISCARD, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
                  BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, VAMPIRE_BURNED, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
         };
         if (aw != null) {

@@ -1,0 +1,14 @@
+card 200718 "Jorge De La Muerte, The Agent" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 7
+    disciplines: [cel] [for] [nec] [OBF] [THN]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Jorge gets +1 bleed when bleeding a Methuselah who controls a ready Sabbat vampire."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(sect: Sabbat) >= 1 {
+    bleed(self, +1)
+  }
+}

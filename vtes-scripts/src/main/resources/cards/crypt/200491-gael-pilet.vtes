@@ -1,0 +1,13 @@
+card 200491 "Gaël Pilet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 6
+    disciplines: [chi] [FOR] [MEL] [pre]
+    sect: Independent
+    group: 2
+    text: """Independent: Gaël can never have more than 1 intercept; any additional intercept she gains is lost."""
+  }
+  // "can never have more than 1 intercept": her intercept is capped as an action is attempted
+  static during during_action if action.intercept > 1 and action.blocker == self { intercept(self, 1 - action.intercept) }
+}

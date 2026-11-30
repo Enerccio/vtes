@@ -421,6 +421,14 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   Paths), `only_card_actions(m, card)` (Reality), `lift_blood_curse()` (Tajdid), `swap_blocker(m)` (Shilmulo Deception),
   `return_action_card()` (Red Herring), `blood_cost_change(m, +1, maneuver_press: true)` (Wave of Lethargy),
   `strike_damage(m, n, hand_only: true)` and `melee_only: true` (Skin of the Adder, Wendell Delburton).
+- Bloodlines: `circle(self, "Chicago")` (a Blood Brother's circle, a static), `choose_circle(self)` (New Blood),
+  `m.same_circle(other)` (true for the minion itself and for one of the same circle), the tag `bystander` (a combat card
+  played by a minion outside the combat: Octopod), `block_cost(m, n, younger_only: true)` (Ferox),
+  `blocker_cost(m, n, older_only: true)`, `no_additional_strikes(m)` (Rigor Mortis) and `undodgeable_strikes(m)` (Shadow
+  Feint), in a `lasting` block, `damage_at_strike_resolution(..., close_only: true)`, `become_vampire(..., clan: c)`,
+  `referendum.cast_for(m)`, `no_block_lock` in a `lasting` block (Read the Winds), and `on discard_phase(you)` / `on
+  turn_ends` inside an effect: a trigger for the rest of this turn, fired once (Engling Fury). A slave's ability is
+  `when blocked_before_resolution` with a lock cost (offered to its controller as the block is about to resolve).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

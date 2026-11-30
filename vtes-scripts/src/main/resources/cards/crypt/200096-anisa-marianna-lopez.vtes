@@ -1,0 +1,18 @@
+card 200096 "Anisa Marianna Lopez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 8
+    disciplines: [aus] [FOR] [NEC] [QUI]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Anisa can burn a vampire with a capacity less than 4 controlled by your predator or prey as a (D) action that costs 1 pool."""
+  }
+  ability "burn" {
+    act other directed at m: methuselah where m in {you.prey, you.predator}
+    requires this == self
+    cost { burn_pool(you, 1) }
+    target v: vampire where v.controller == m and v.capacity < 4
+    effect { burn(v) }
+  }
+}

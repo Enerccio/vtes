@@ -1,0 +1,32 @@
+card 101296 "Nose of the Hound" {
+  traits {
+    type: [ACTION]
+    disciplines: [spi], [aus]
+    text: """+1 stealth action.
+[aus] (D) Enter combat with a ready locked minion controlled by another Methuselah. This acting minion gets an optional maneuver in that combat.
+[spi] As [aus] above, with an additional optional maneuver during that combat.
+[SPI] As [spi] above, but enter combat with any ready minion controlled by another Methuselah."""
+  }
+  act other directed { stealth(+1) }
+  mode [aus] {
+    target m: minion where m.ready and m.locked and m.controller != you
+    effect {
+      grant_optional_maneuver(this, 1)
+      enter_combat(this, m)
+    }
+  }
+  mode [spi] {
+    target m: minion where m.ready and m.locked and m.controller != you
+    effect {
+      grant_optional_maneuver(this, 2)
+      enter_combat(this, m)
+    }
+  }
+  mode [SPI] {
+    target m: minion where m.ready and m.controller != you
+    effect {
+      grant_optional_maneuver(this, 2)
+      enter_combat(this, m)
+    }
+  }
+}

@@ -1,0 +1,34 @@
+card 100257 "Brother's Blood" {
+  traits {
+    type: [COMBAT]
+    disciplines: [san]
+    requirement: "same circle"
+    text: """Requires a ready Blood Brother of the same circle as another one in combat.
+[san] This vampire can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat.
+[SAN] Put this card on this vampire. The vampire with this card can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat. A vampire may have only one Brother's Blood."""
+  }
+  // "burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle":
+  // approximated as preventing damage to the other Blood Brother in combat, 1 for each blood burned
+  requires this.clan == Blood_Brother and in_combat()
+    and (combat.acting != this and combat.acting.same_circle(this)
+      or combat.opponent_of(combat.acting) != this and combat.opponent_of(combat.acting).same_circle(this))
+  mode [san] {
+    when damage_prevention if damage.target != this and damage.target.same_circle(this)
+    effect { choose n: int where n >= 1 and n <= this.blood and n <= damage.amount {
+      burn_blood(this, n)
+      prevent(damage, n)
+    } }
+  }
+  mode [SAN] {
+    requires this.copies_on(self) == 0
+    effect { put_on(self, this) }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target != bearer and damage.target.same_circle(bearer) and bearer.blood >= 1
+    by bearer.controller
+    effect { choose n: int where n >= 1 and n <= bearer.blood and n <= damage.amount {
+      burn_blood(bearer, n)
+      prevent(damage, n)
+    } }
+  }
+}

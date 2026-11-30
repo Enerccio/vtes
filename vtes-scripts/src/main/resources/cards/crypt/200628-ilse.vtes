@@ -1,0 +1,13 @@
+card 200628 "Ilse" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 6
+    disciplines: [for] [POT] [pro] [SAN]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat. Torrance Circle: Sterile."""
+  }
+  static { circle(self, "Torrance") }
+  static { sterile(self) }
+}

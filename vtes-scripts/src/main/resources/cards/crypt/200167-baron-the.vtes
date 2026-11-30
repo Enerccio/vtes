@@ -1,0 +1,20 @@
+card 200167 "Baron, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 9
+    disciplines: [dom] [FOR] [NEC] [OBF] [THN]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent: The Baron has 2 votes (titled). During your unlock phase, if The Baron is ready, you may look at the hand of each Methuselah who controls a ready Giovanni. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "look" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    effect {
+      for each m: methuselah where m != you and m.ready_vampires(clan: Giovanni) >= 1 { look_at_hand(you, m) }
+    }
+  }
+}

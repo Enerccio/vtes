@@ -1,0 +1,31 @@
+card 100365 "Clotho's Gift" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [tem], [obf]
+    text: """+1 stealth action.
+[obf] Draw 1 card from your crypt.
+[tem] Add 2 blood to a younger vampire in your uncontrolled region.
+[TEM] Put this card on this vampire, locked. During your minion phase, this vampire can lock this card and burn 1 blood to unlock."""
+  }
+  act other undirected { stealth(+1) }
+  mode [obf] { effect { draw_crypt(you, 1) } }
+  mode [tem] {
+    effect { choose u: vampire in uncontrolled(you) where u.younger_than(this) { add_blood(u, 2) } }
+  }
+  mode [TEM] {
+    effect {
+      put_on(self, this)
+      lock(self)
+    }
+  }
+  ability "unlock" {
+    when minion_phase(bearer.controller) if bearer.ready and bearer.locked
+    by bearer.controller
+    cost {
+      lock(self)
+      burn_blood(bearer, 1)
+    }
+    effect { unlock(bearer) }
+  }
+}

@@ -1,0 +1,25 @@
+card 101921 "Sword of the Righteous" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [val], [ani]
+    text: """Only usable before range is determined.
+[ani] Choose one of this vampire's melee weapons. For the remainder of combat, this vampire inflicts +1 damage each strike with that weapon. A vampire can play only one Sword of the Righteous each combat.
+[val] As [ani] above, and the damage this vampire inflicts with the weapon is aggravated.
+[VAL] As [val] above, and this vampire may prevent 1 damage this round."""
+  }
+  when before_range
+  limit 1 per combat per name
+  mode [ani] {
+    effect { choose w: card where w.bearer == this and w.has_tag(#melee) { lasting combat { weapon_damage(w, 1) } } }
+  }
+  mode [val] {
+    effect { choose w: card where w.bearer == this and w.has_tag(#melee) { lasting combat { weapon_damage(w, 1, aggravated: true) } } }
+  }
+  mode [VAL] {
+    effect {
+      choose w: card where w.bearer == this and w.has_tag(#melee) { lasting combat { weapon_damage(w, 1, aggravated: true) } }
+      lasting round { damage_reduction(this, 1) }
+    }
+  }
+}

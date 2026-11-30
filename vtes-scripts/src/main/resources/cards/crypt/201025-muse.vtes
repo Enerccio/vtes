@@ -1,0 +1,12 @@
+card 201025 "Muse" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 3
+    disciplines: [ani] [for] [mel]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: -1 intercept."""
+  }
+  static { intercept(self, -1) }
+}

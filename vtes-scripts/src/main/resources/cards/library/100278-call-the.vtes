@@ -1,0 +1,16 @@
+card 100278 "Call, The" {
+  traits {
+    type: [ACTION]
+    disciplines: [aus] [dem]
+    text: """+1 stealth action.
+[aus][dem] Add 2 blood to a younger vampire with Dementation [dem] in your uncontrolled region.
+[AUS][DEM] As above, but add 3 blood."""
+  }
+  act other undirected { stealth(+1) }
+  mode [aus][dem] {
+    effect { choose u: vampire in uncontrolled(you) where u.younger_than(this) and u.has([dem]) { add_blood(u, 2) } }
+  }
+  mode [AUS][DEM] {
+    effect { choose u: vampire in uncontrolled(you) where u.younger_than(this) and u.has([dem]) { add_blood(u, 3) } }
+  }
+}

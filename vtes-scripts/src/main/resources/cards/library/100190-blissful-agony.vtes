@@ -1,0 +1,28 @@
+card 100190 "Blissful Agony" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [val], [ani]
+    text: """[ani] Strike: hand strike at +1 damage.
+[val] Only usable at close range before strikes are chosen. Opposing minion takes 1 unpreventable damage during strike resolution each round this combat when the range is close. A vampire may play only one Blissful Agony at [val] each combat.
+[VAL] Strike: combat ends. Choose a minion controlled by a Methuselah other than the opposing vampire's controller. The opposing vampire enters combat with that minion."""
+  }
+  mode [ani] { strike { effect { hand_strike(bonus: 1) } } }
+  mode [val] {
+    when before_strikes if combat.range == close_range
+    limit 1 per combat per name
+    effect {
+      let o = opponent
+      lasting combat { damage_at_strike_resolution(o, 1, close_only: true) }
+    }
+  }
+  mode [VAL] {
+    strike {
+      effect {
+        let o = opponent
+        end_combat()
+        choose m: minion where m.ready and m.controller != o.controller and m != this and m != o { enter_combat(o, m) }
+      }
+    }
+  }
+}

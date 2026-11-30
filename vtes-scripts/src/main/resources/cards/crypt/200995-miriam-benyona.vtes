@@ -1,0 +1,19 @@
+card 200995 "Miriam Benyona" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 5
+    disciplines: [AUS] [for] [obe]
+    sect: Independent
+    group: 2
+    text: """Independent: Rescuing a vampire from torpor costs Miriam {-1} blood. During your unlock phase, you can move 1 blood from her to a ready vampire. Scarce."""
+  }
+  tags scarce
+  static { rescue_cost(-1, rescuer: self) }
+  ability "move blood" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    target v: vampire where v != self and v.ready
+    effect { move_blood(self, v, 1) }
+  }
+}

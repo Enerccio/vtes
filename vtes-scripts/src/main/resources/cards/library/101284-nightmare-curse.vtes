@@ -1,0 +1,44 @@
+card 101284 "Nightmare Curse" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [aus] [chi]
+    text: """[chi] (D) Unlock this vampire and lock a ready minion.
+[aus][chi] (D) Put this card on a ready minion and lock them. The attached minion does not unlock as normal. During their unlock phase, they can burn 1 pool to unlock. Burn this card after this acting vampire leaves the ready region
+[AUS][CHI] As [aus][chi] above, but without the option to burn pool to unlock."""
+  }
+  act other directed
+  mode [chi] {
+    target m: minion where m.ready
+    effect {
+      unlock(this)
+      lock(m)
+    }
+  }
+  mode [aus][chi] {
+    target m: minion where m.ready
+    effect {
+      put_on(self, m)
+      mark(self, this)
+      lock(m)
+    }
+  }
+  mode [AUS][CHI] {
+    target m: minion where m.ready
+    effect {
+      put_on(self, m)
+      mark(self, this)
+      add_counters(self, 1, kind: "superior")
+      lock(m)
+    }
+  }
+  static { does_not_unlock(bearer) }
+  ability "unlock" {
+    when unlock_phase(bearer.controller) if self.counters_of("superior") == 0
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_pool(bearer.controller, 1) }
+    effect { unlock(bearer) }
+  }
+  on state_check if not self.marked.ready { burn(self) }
+}

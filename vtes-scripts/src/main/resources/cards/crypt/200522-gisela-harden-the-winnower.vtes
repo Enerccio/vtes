@@ -1,0 +1,26 @@
+card 200522 "Gisela Harden, The Winnower" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 7
+    disciplines: [aus] [dem] [FOR] [NEC]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Gisela can burn an uncontrolled minion in your prey's uncontrolled region as a (D) action that costs X blood, where X is the amount of blood on that card, any blood on that card is returned to your prey's pool."""
+  }
+  ability "burn" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self
+    // "an uncontrolled minion in your prey's uncontrolled region": chosen as the action resolves, among those whose
+    // blood she can pay
+    effect {
+      choose u: vampire in uncontrolled(m) where u.blood <= self.blood {
+        let x = u.blood
+        burn_blood(self, x)
+        blood_to_pool(u, x)
+        burn(u)
+      }
+    }
+  }
+}

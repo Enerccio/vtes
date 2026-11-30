@@ -1,0 +1,20 @@
+card 200520 "Giotto Verducci" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 7
+    disciplines: [DAI] [for] [OBF] [pot] [pre]
+    sect: Independent
+    group: 2
+    text: """Independent: During another Methuselah's discard phase, you can discard one card (draw up afterward). Vampires must burn 1 blood to attempt to block Giotto. Infernal."""
+  }
+  static { block_cost(self, 1) }
+  ability "discard" {
+    when discard_phase(any: true) if turn_player != you
+    limit 1 per turn
+    effect {
+      choose c: card in hand(you) { discard(c) }
+      draw_up(you)
+    }
+  }
+}

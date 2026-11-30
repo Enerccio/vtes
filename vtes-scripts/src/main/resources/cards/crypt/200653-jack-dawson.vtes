@@ -1,0 +1,15 @@
+card 200653 "Jack Dawson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 8
+    disciplines: [cel] [FOR] [nec] [OBF] [qui] [thn]
+    sect: Independent
+    group: 2
+    text: """Independent: When you move Jack from your uncontrolled region to your ready region, you may equip him with a weapon card from your hand (pay the cost to equip as normal)."""
+  }
+  // "you may equip him with a weapon card from your hand (pay the cost to equip as normal)"
+  on enters_play if entering == self {
+    may { choose w: card in hand(you) where w.card_type == Equipment and w.has_tag(#weapon) { equip(self, w) } }
+  }
+}

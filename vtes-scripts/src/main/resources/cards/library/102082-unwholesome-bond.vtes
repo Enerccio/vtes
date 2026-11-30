@@ -1,0 +1,22 @@
+card 102082 "Unwholesome Bond" {
+  traits {
+    type: [ACTION]
+    disciplines: [san]
+    text: """+1 stealth action.
+[san] This vampire gains X+1 blood, where X is the number of ready, unlocked Blood Brothers of the same circle as the acting vampire.
+[SAN] Add 1 blood from the blood bank to each Blood Brother in your uncontrolled region of the same circle as the acting vampire."""
+  }
+  act other undirected { stealth(+1) }
+  requires this.clan == Blood_Brother
+  mode [san] {
+    effect {
+      for each b: vampire where b.ready and not b.locked and b.controller == you and b.same_circle(this) { gain_blood(this, 1) }
+      gain_blood(this, 1)
+    }
+  }
+  mode [SAN] {
+    effect {
+      for each u: vampire in uncontrolled(you) where u.clan == Blood_Brother and u.same_circle(this) { add_blood(u, 1) }
+    }
+  }
+}

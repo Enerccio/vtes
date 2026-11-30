@@ -1,0 +1,31 @@
+card 102127 "Vitae Block" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obe], [ani]
+    text: """Only usable before range is determined in combat with a vampire. A vampire can play only one Vitae Block each combat.
+[ani] This vampire gets 1 optional press this round.
+[obe] Put this card in play and move up to 2 blood from the opposing vampire to this card. During your unlock phase, move all the blood from this card to the opposing vampire and burn this card.
+[OBE] As [obe] above, but move up to 3 blood to this card."""
+  }
+  when before_range if combat.opponent_of(this).is_vampire
+  limit 1 per combat per name
+  mode [ani] { effect { grant_optional_press(this, 1) } }
+  mode [obe] {
+    effect {
+      put_in_play(self)
+      mark(self, opponent)
+      choose n: int where n >= 0 and n <= 2 and n <= opponent.blood { move_blood_to_card(opponent, self, n) }
+    }
+  }
+  mode [OBE] {
+    effect {
+      put_in_play(self)
+      mark(self, opponent)
+      choose n: int where n >= 0 and n <= 3 and n <= opponent.blood { move_blood_to_card(opponent, self, n) }
+    }
+  }
+  on unlock_phase(you) if self.in_play {
+    move_blood_from_card(self, self.marked, self.counters)
+    burn(self)
+  }
+}

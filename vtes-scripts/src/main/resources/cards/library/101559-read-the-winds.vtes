@@ -1,0 +1,26 @@
+card 101559 "Read the Winds" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [ani] [aus]
+    text: """Do not replace until after this action.
+[ani][aus] +1 intercept. This vampire does not lock for the block.
+[ANI][AUS] Only usable by a locked vampire. This vampire unlocks and attempts to block with +1 intercept, even if intercept is not yet needed."""
+  }
+  replace until action_resolved
+  mode [ani][aus] {
+    effect {
+      intercept(+1)
+      let v = this
+      on blocked if blocker == v { lasting action { no_block_lock(v) } }
+    }
+  }
+  mode [ANI][AUS] {
+    requires this.locked
+    effect {
+      unlock(this)
+      intercept(+1)
+      attempt_block(this)
+    }
+  }
+}

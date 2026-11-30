@@ -1,0 +1,27 @@
+card 102106 "Vengeance of Samiel" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [val], [pot]
+    text: """[pot] Strike: hand strike or use a melee weapon strike. This strike is at +1 damage.
+[val] As [pot] above, and this strike cannot be dodged.
+[VAL] As [val] above, but this strike is at +2 damage."""
+  }
+  mode [pot] {
+    strike {
+      effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } }
+    }
+  }
+  mode [val] {
+    tags undodgeable
+    strike {
+      effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } }
+    }
+  }
+  mode [VAL] {
+    tags undodgeable
+    strike {
+      effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } }
+    }
+  }
+}

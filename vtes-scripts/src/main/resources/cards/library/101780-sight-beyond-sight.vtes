@@ -1,0 +1,13 @@
+card 101780 "Sight Beyond Sight" {
+  traits {
+    type: [MASTER]
+    burn_option: true
+    clan: Salubri
+    text: """Unique.
+Put this card on a Salubri you control. This Salubri gets +1 intercept."""
+  }
+  tags unique
+  target s: vampire where s.controller == you and s.clan == Salubri
+  effect { put_on(self, s) }
+  static { intercept(bearer, +1) }
+}

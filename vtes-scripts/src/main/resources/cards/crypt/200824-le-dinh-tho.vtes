@@ -1,0 +1,22 @@
+card 200824 "Le Dinh Tho" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 5
+    disciplines: [aus] [dom] [NEC]
+    sect: Independent
+    group: 2
+    text: """Independent: Tho may look at another Methuselah's hand and discard one card from it as a +1 stealth (D) action (that Methuselah draws back up to his or her hand size). Tho gets -1 stealth when hunting. Scarce."""
+  }
+  tags scarce
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, -1) }
+  ability "discard" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    effect {
+      look_at_hand(you, m)
+      choose c: card in hand(m) { discard(c) }
+      draw_up(m)
+    }
+  }
+}

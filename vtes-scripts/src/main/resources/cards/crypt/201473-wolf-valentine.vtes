@@ -1,0 +1,14 @@
+card 201473 "Wolf Valentine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 4
+    disciplines: [for] [VAL]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Wolf gets 1 optional press per combat, only usable to continue combat, when in combat with a Tremere."""
+  }
+  on combat_begins if combat.involves(self) and combat.opponent_of(self).clan == Tremere {
+    grant_optional_press(self, 1, continue_only: true)
+  }
+}

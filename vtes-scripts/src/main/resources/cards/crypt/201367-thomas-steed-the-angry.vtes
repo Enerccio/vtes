@@ -1,0 +1,20 @@
+card 201367 "Thomas Steed, The Angry" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 4
+    disciplines: [ani] [aus] [val]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Thomas may search your library for a melee weapon and move it to your hand as a +1 stealth action. Discard down to your hand size and shuffle your library afterward."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose w: card in library(you) where w.card_type == Equipment and w.has_tag(#melee) { move_to_hand(w) }
+      shuffle(library(you))
+      discard_down(you)
+    }
+  }
+}
