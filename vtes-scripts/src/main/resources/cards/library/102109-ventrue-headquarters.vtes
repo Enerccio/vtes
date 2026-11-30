@@ -1,0 +1,16 @@
+card 102109 "Ventrue Headquarters" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ventrue
+    text: """Unique location.
+You can lock this card during the polling step of any referendum to get +3 votes."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "votes" {
+    when polling
+    cost { lock(self) }
+    effect { gain_votes(you, 3) }
+  }
+}

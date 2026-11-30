@@ -1,0 +1,13 @@
+card 101955 "Temptation of Greater Power" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    requirement: "justicar"
+    text: """Master. Requires a ready justicar.
+Choose a vampire. Methuselahs may bid pool for control of that vampire. The winner pays the bid to the blood bank and takes control. Methuselahs may be credited up to 5 pool on the bid: winner pays 1 pool toward his or her debt during his or her discard phase until the debt is repaid. Only 1 Temptation of Greater Power can be played in a game."""
+  }
+  limit 1 per game per name
+  requires you.ready_vampires(title: justicar) >= 1
+  target v: vampire
+  effect { auction(v, you, credit: 5) }
+}

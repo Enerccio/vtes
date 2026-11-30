@@ -1,0 +1,12 @@
+card 101302 "Nosferatu Putrescence" {
+  traits {
+    type: [COMBAT]
+    text: """Put this card on a Nosferatu in combat. The Nosferatu with this card has -1 strength each combat. You may play this card even if you are not involved in the current combat."""
+  }
+  // "you may play this card even if you are not involved in the current combat" (ANK 20181101; a vampire in torpor
+  // too, LSJ 20020416): played with the cards that have no timing in combat, after strikes are chosen
+  tags outsider
+  target v: vampire where combat.involves(v) and v.clan == Nosferatu
+  effect { put_on(self, v) }
+  static { strength(bearer, -1) }
+}

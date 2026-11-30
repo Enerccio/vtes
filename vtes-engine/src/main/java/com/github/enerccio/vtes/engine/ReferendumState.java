@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.engine;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -29,6 +30,11 @@ public final class ReferendumState {
     boolean failed;
     /** It passes automatically (Cryptic Rider): no polling, nothing played during it (LSJ 19980107). */
     boolean autoPass;
+    /** Vampires are locked as they cast their votes (Disarming Presence), but not lockExcept's (-1: none spared). */
+    boolean lockVoters;
+    /** Vote sources of a Methuselah's from a card ("extra:seat:card" to votes: Ventrue Headquarters). */
+    Map<String, Integer> extra = new LinkedHashMap<>();
+    int lockExcept = -1;
     /** Source → true for, false against, in casting order. */
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
     /** Vampires that abstained (Scalpel Tongue): their votes are cancelled and they cast no more. */
@@ -57,6 +63,9 @@ public final class ReferendumState {
         r.cancelled = cancelled;
         r.failed = failed;
         r.autoPass = autoPass;
+        r.lockVoters = lockVoters;
+        r.extra = new LinkedHashMap<>(extra);
+        r.lockExcept = lockExcept;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);
         r.allocation = allocation;

@@ -1,0 +1,28 @@
+card 100705 "Fast Reaction" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """Only usable after a combat between a blocking minion you control other than this vampire and the acting minion.
+[aus] Lock this vampire. This vampire enters combat with the acting minion. The first round of this new combat, the acting minion cannot strike.
+[AUS] As above, with an optional press."""
+  }
+  // after the combat of this action's block, the blocker yours and not this vampire; a new combat, so whatever was to
+  // follow the first one (continuing as if unblocked) is lost (LSJ 19980109)
+  when after_combat if action.blocker.controller == you and action.blocker != this
+  ruling "LSJ 19980109": "effects that end combat and then do something after it are lost, unlock effects aside"
+  mode [aus] {
+    effect {
+      lock(this)
+      lasting first_round { cannot_strike(action.acting) }
+      enter_combat(this, action.acting)
+    }
+  }
+  mode [AUS] {
+    effect {
+      lock(this)
+      lasting first_round { cannot_strike(action.acting) }
+      grant_optional_press(this, 1)
+      enter_combat(this, action.acting)
+    }
+  }
+}

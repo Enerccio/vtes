@@ -1,0 +1,15 @@
+card 100194 "Blood Bond" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    text: """+1 stealth action.
+(D) Put this card on any vampire. The vampire with this card cannot block this acting vampire."""
+  }
+  act other directed at m: methuselah { stealth(+1) }
+  target v: vampire where v.controller == m
+  effect {
+    put_on(self, v)
+    mark(self, this)
+  }
+  static { cannot_block_minion(bearer, self.marked) }
+}

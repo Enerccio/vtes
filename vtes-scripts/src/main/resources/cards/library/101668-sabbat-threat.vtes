@@ -1,0 +1,27 @@
+card 101668 "Sabbat Threat" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince or justicar.
+Choose one or more Methuselahs. Successful referendum means each chosen Methuselah gets a threat counter. Each Methuselah burns 1 pool for each threat counter he or she has during his or her unlock phase. A Methuselah may never have more than two threat counters, and he or she may burn the Edge to burn all the threat counters he or she has."""
+  }
+  requires this.title in {prince, justicar}
+  terms { let chosen = pick_methuselahs(1) }
+  passes {
+    put_in_play(self)
+    // "a Methuselah may never have more than two threat counters"
+    for each m: methuselah where chosen.of(m) >= 1 and self.counters_of("threat", owner: m) < 2 {
+      add_counters(self, 1, kind: "threat", owner: m)
+    }
+  }
+  // in their unlock phase, ordered with the Edge's pool: the pool may be gained first (TOM 19951214-1)
+  on unlock_phase(any: true) if self.counters_of("threat", owner: turn_player) >= 1 {
+    if turn_player.has_edge {
+      either by turn_player {
+        burn_edge(turn_player)
+        remove_counters(self, self.counters_of("threat", owner: turn_player), kind: "threat", owner: turn_player)
+      } or { burn_pool(turn_player, self.counters_of("threat", owner: turn_player)) }
+    } else {
+      burn_pool(turn_player, self.counters_of("threat", owner: turn_player))
+    }
+  }
+}

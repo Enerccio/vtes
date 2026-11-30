@@ -1,0 +1,49 @@
+card 100231 "Body of Sun" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 4
+    disciplines: [pro]
+    text: """[pro] Strike: 3 aggravated damage if at close range or 1R aggravated damage if at long range. The same amount of aggravated damage is inflicted on this striking minion and on all retainers employed by either combatant.
+[PRO] As above, but this striking minion takes no damage from this card, although his or her retainers still do."""
+  }
+  mode [pro] {
+    strike "3 aggravated damage at close range, 1R aggravated at long range" {
+      range ranged
+      effect {
+        // the damage on this striking minion is environmental (LSJ 19970801)
+        if combat.range == close_range {
+          damage(opponent, 3, aggravated: true)
+          damage(this, 3, aggravated: true, environmental: true)
+          for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
+            damage_retainer(r, 3)
+          }
+        } else {
+          damage(opponent, 1, aggravated: true)
+          damage(this, 1, aggravated: true, environmental: true)
+          for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
+            damage_retainer(r, 1)
+          }
+        }
+      }
+    }
+  }
+  mode [PRO] {
+    strike "3 aggravated damage at close range, 1R aggravated at long range" {
+      range ranged
+      effect {
+        // this striking minion takes none; the retainers still do
+        if combat.range == close_range {
+          damage(opponent, 3, aggravated: true)
+          for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
+            damage_retainer(r, 3)
+          }
+        } else {
+          damage(opponent, 1, aggravated: true)
+          for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
+            damage_retainer(r, 1)
+          }
+        }
+      }
+    }
+  }
+}

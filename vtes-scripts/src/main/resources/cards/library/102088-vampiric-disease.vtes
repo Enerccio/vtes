@@ -1,0 +1,29 @@
+card 102088 "Vampiric Disease" {
+  traits {
+    type: [MASTER]
+    text: """Put 1 disease counter on a vampire. If a vampire with a disease counter is in combat at close range with another vampire, the second vampire gets a disease counter before strikes are chosen. A vampire with a disease counter cannot gain blood by hunting. Each time a vampire with a disease counter unlocks, they burn 1 blood or, if unable, burn the disease counter. A vampire can have only one disease counter."""
+  }
+  target v: vampire where v.counters_of("disease") == 0
+  effect {
+    add_counters(v, 1, kind: "disease")
+    put_in_play(self)
+  }
+  // one copy in play carries the rules of every disease counter (ENGINE-CONV-033)
+  on enters_play if self.copies_in_play > 1 { burn(self) }
+  static {
+    for each w: vampire where w.counters_of("disease") >= 1 { no_hunt_blood(w) }
+  }
+  // any unlock, Freak Drive's too (ANK 20221210-2); not an unlocked vampire unlocking (ANK 20170227)
+  on card_unlocks if unlocked.counters_of("disease") >= 1 {
+    for each u: vampire where u == unlocked {
+      if u.blood >= 1 { burn_blood(u, 1) } else { remove_counters(u, 1, kind: "disease") }
+    }
+  }
+  // after range is determined, before strikes are chosen, whatever the strikes (ANK 20210422, LSJ 20040830)
+  on range_determined if combat.range == close_range {
+    for each w: vampire where combat.involves(w) and w.counters_of("disease") >= 1
+        and combat.opponent_of(w).is_vampire and combat.opponent_of(w).counters_of("disease") == 0 {
+      add_counters(combat.opponent_of(w), 1, kind: "disease")
+    }
+  }
+}

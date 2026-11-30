@@ -1,0 +1,17 @@
+card 101183 "Masquerade Endangered" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Put this card on a vampire who successfully hunts. This vampire does not gain any blood from the hunt. This vampire doesn't unlock as normal during his or her unlock phase. During this vampire's next unlock phase, burn this card."""
+  }
+  tags out_of_turn
+  when after_resolution if action.kind == hunt and action.hunt_successful
+  target v: vampire where v == action.acting
+  effect {
+    put_on(self, v)
+    // "does not gain any blood from the hunt": what it gained is burned again (ENGINE-CONV-034)
+    burn_blood(v, action.hunt_gain)
+  }
+  static { does_not_unlock(bearer) }
+  on unlock_phase(any: true) if turn_player == bearer.controller { burn(self) }
+}

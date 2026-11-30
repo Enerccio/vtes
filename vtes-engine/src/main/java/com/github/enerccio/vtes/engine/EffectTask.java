@@ -15,11 +15,19 @@ import java.util.Map;
  */
 final class EffectTask extends Task {
 
-    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, MayEnd, Allocate, Select, Pick {
+    private sealed interface Work permits Run, Bind, BeginBatch, EndBatch, MayEnd, Allocate, Select, Pick, Seating {
     }
 
     /** Choosing cards one at a time ({@code select}): the cards left to choose from, those chosen, how many more. */
-    private record Select(String name, List<Integer> pool, List<Integer> chosen, int left, boolean exact, int by) implements Work {
+    private record Select(String name, List<Integer> pool, List<Integer> chosen, int left, boolean exact, int by,
+                          boolean onePerName) implements Work {
+        Select(String name, List<Integer> pool, List<Integer> chosen, int left, boolean exact, int by) {
+            this(name, pool, chosen, left, exact, by, false);
+        }
+    }
+
+    /** Choosing a seating order one seat at a time ({@code pick_seating}): the seats so far, clockwise from the chooser. */
+    private record Seating(String name, List<Integer> order) implements Work {
     }
 
     /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
@@ -57,6 +65,7 @@ final class EffectTask extends Task {
     private Ir.Effect asking;
     private Allocate allocating;
     private Pick picking;
+    private Seating seating;
     private Select selecting;
     private int nextTemp;
     /** An accepted {@code may} has done nothing yet: a {@code choose} in it may still be declined ("never mind"). */
@@ -92,6 +101,32 @@ final class EffectTask extends Task {
                 case Pick p -> {
                     return pick(g, p);
                 }
+                case Seating st -> {
+                    List<Integer> left = new ArrayList<>();
+                    for (int s : g.alive()) {
+                        if (!st.order().contains(s)) {
+                            left.add(s);
+                        }
+                    }
+                    if (left.size() <= 1) {
+                        List<Integer> order = new ArrayList<>(st.order());
+                        order.addAll(left);
+                        List<Integer> points = new ArrayList<>();
+                        g.players.forEach(pl -> points.add(g.players.size())); // the ousted go last: no one sits by them
+                        for (int i = 0; i < order.size(); i++) {
+                            points.set(order.get(i), i);
+                        }
+                        bind(st.name(), new Eval.Alloc(List.copyOf(points)));
+                        continue;
+                    }
+                    seating = st;
+                    List<Question.Option> options = new ArrayList<>();
+                    for (int s : left) {
+                        options.add(Question.Option.of("seat:" + s, g.seatName(s)));
+                    }
+                    return ask(new Question(seat, "effect.seating", about(g) + "who sits to the left of "
+                            + g.seatName(st.order().getLast()) + "?", options, false));
+                }
                 case Select x -> {
                     if (x.left() <= 0 || x.pool().isEmpty()) {
                         bind(x.name(), new Eval.Cards(x.chosen()));
@@ -99,7 +134,8 @@ final class EffectTask extends Task {
                     }
                     List<Question.Option> options = new ArrayList<>();
                     for (int c : x.pool()) {
-                        options.add(Question.Option.of("card:" + c, g.name(c)));
+                        options.add(Question.Option.of("card:" + c, x.onePerName()
+                                ? g.seatName(g.controller(c)) + "'s " + g.name(c) : g.name(c)));
                     }
                     if (!x.exact()) {
                         options.add(Question.Option.pass("done"));
@@ -172,6 +208,23 @@ final class EffectTask extends Task {
                     prepend(List.of(new Allocate(l.name(), List.copyOf(zero), max, 0, -1, alloc.points())));
                 }
             }
+            case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("pick_seating") ->
+                    prepend(List.of(new Seating(l.name(), List.of(seat))));
+            case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("pick_yields") -> {
+                // "for each contested card, choose which Methuselah should yield" (Praxis Solomon): one copy of each name
+                // contested by two or more
+                List<Integer> pool = new ArrayList<>();
+                java.util.Set<String> names = new java.util.HashSet<>();
+                for (int c : Choices.zoneCards(g, new Choices.ZoneRef(-1, Zone.CONTESTED))) {
+                    long copies = Choices.zoneCards(g, new Choices.ZoneRef(-1, Zone.CONTESTED)).stream()
+                            .filter(o -> g.name(o).equals(g.name(c))).count();
+                    if (copies >= 2) {
+                        pool.add(c);
+                        names.add(g.name(c));
+                    }
+                }
+                prepend(List.of(new Select(l.name(), List.copyOf(pool), List.of(), names.size(), true, seat, true)));
+            }
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("select") ->
                     prepend(List.of(select(g, l.name(), q, null, null)));
             case Ir.Let l -> bind(l.name(), Eval.expr(g, l.value(), env));
@@ -190,6 +243,9 @@ final class EffectTask extends Task {
                     case "next_unlock" -> g.player(seat).unlocks + 1; // through their next unlock phase
                     case "round" -> g.combat.id * Game.LastingEffect.ROUNDS + g.combat.round;
                     case "game" -> 0; // "for the remainder of the game" (Camarilla Exemplary)
+                    // "as long as he or she remains in torpor" (Wooden Stake): the minion of its first modifier, the
+                    // effect dropped as that minion leaves torpor
+                    case "torpor" -> Prims.cardArg(g, firstInvoke(l.body()).args().getFirst(), env);
                     default -> g.combat != null ? g.combat.id : g.nextCombatId; // combat, first_round: the resulting one
                 };
                 g.stateDirty = true; // a lasting effect may change what a state check reads
@@ -356,6 +412,14 @@ final class EffectTask extends Task {
             prepend(List.of(new Pick(p.name(), List.copyOf(c), p.min())));
             return;
         }
+        if (seating != null) {
+            Seating st = seating;
+            seating = null;
+            List<Integer> order = new ArrayList<>(st.order());
+            order.add(Integer.parseInt(chosen.id().substring("seat:".length())));
+            prepend(List.of(new Seating(st.name(), List.copyOf(order))));
+            return;
+        }
         if (selecting != null) {
             Select x = selecting;
             selecting = null;
@@ -366,9 +430,13 @@ final class EffectTask extends Task {
             int c = Integer.parseInt(chosen.id().substring("card:".length()));
             List<Integer> pool = new ArrayList<>(x.pool());
             pool.remove(Integer.valueOf(c));
+            if (x.onePerName()) {
+                pool.removeIf(o -> g.name(o).equals(g.name(c)));
+            }
             List<Integer> picked = new ArrayList<>(x.chosen());
             picked.add(c);
-            prepend(List.of(new Select(x.name(), List.copyOf(pool), List.copyOf(picked), x.left() - 1, x.exact(), x.by())));
+            prepend(List.of(new Select(x.name(), List.copyOf(pool), List.copyOf(picked), x.left() - 1, x.exact(), x.by(),
+                    x.onePerName())));
             return;
         }
         if (allocating != null) {
@@ -439,5 +507,21 @@ final class EffectTask extends Task {
                     : describe(c.body());
             default -> e.getClass().getSimpleName().toLowerCase();
         };
+    }
+
+    /** The first primitive a lasting block calls (the subject of a "torpor" scope). */
+    static Ir.Invoke firstInvoke(Ir.Effect e) {
+        if (e instanceof Ir.Invoke i) {
+            return i;
+        }
+        if (e instanceof Ir.Seq s) {
+            for (Ir.Effect step : s.steps()) {
+                Ir.Invoke i = firstInvoke(step);
+                if (i != null) {
+                    return i;
+                }
+            }
+        }
+        return null;
     }
 }

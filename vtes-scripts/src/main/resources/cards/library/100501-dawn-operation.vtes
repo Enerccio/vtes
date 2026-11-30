@@ -1,0 +1,22 @@
+card 100501 "Dawn Operation" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [for]
+    text: """[for] If this action is blocked, all damage inflicted on vampires during the resulting combat is aggravated. If a vampire is currently attempting to block, they can cancel their block attempt.
+[FOR] As above, but without the option to cancel their block attempt."""
+  }
+  // "the resulting combat": a combat-scoped lasting effect made before the combat is the action's resulting one
+  ruling "LSJ 20020314": "only damage done in combat, not after it"
+  ruling "PIB 20150603-1": "environmental and retainer damage too"
+  mode [for] {
+    effect {
+      lasting combat { aggravated_combat_damage() }
+      if action.attempting {
+        may by action.blocker.controller { block_fails() }
+      }
+    }
+  }
+  mode [FOR] {
+    effect { lasting combat { aggravated_combat_damage() } }
+  }
+}

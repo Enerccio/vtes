@@ -1,0 +1,17 @@
+card 101510 "Psychic Veil" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """[obf] All of your vampires' actions are at +1 stealth this turn.
+[OBF] All of your minions' actions are at +1 stealth this turn."""
+  }
+  mode [obf] {
+    act other undirected { }
+    effect { lasting turn { actions_stealth(you, 1, vampires_only: true) } }
+  }
+  mode [OBF] {
+    act other undirected { }
+    effect { lasting turn { actions_stealth(you, 1) } }
+  }
+}

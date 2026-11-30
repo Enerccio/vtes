@@ -1,0 +1,19 @@
+card 100580 "Dragon's Breath Rounds" {
+  traits {
+    type: [COMBAT]
+    text: """Ammo.
+Only usable before resolution of a gun's strike. This gun inflicts +2 aggravated damage each strike for the remainder of this combat. Burn the gun after strike resolution. No more than one ammo card can be used on a gun each combat."""
+  }
+  tags ammo
+  limit 1 per combat per minion shared ammo
+  requires combat.strike_of(this).weapon.has_tag(#gun) and not combat.strike_of(this).weapon.has_tag(#no_ammo)
+  ruling "LSJ 20030419-2": "the +2 is aggravated; the gun's base damage stays as it is"
+  ruling "LSJ 19981006": "the gun is not burned if combat ends before the strike resolves"
+  effect {
+    let w = combat.strike_of(this).weapon
+    lasting combat {
+      weapon_damage(w, 2, aggravated: true)
+      burn_after_strike(w)
+    }
+  }
+}

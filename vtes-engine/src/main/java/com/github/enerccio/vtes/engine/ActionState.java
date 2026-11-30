@@ -7,7 +7,8 @@ import java.util.Set;
 public final class ActionState {
 
     final int id;
-    final int acting;
+    /** Not final: Mask of a Thousand Faces gives the action to another vampire. */
+    int acting;
     final int actingSeat;
     final String kind;
     /** The Methuselah a directed action is directed at; -1 for an undirected action. */
@@ -16,6 +17,9 @@ public final class ActionState {
     int victim = -1;
     /** The action card, or the card in play giving the action; -1 for a basic action. */
     int card = -1;
+    /** The action card's mode; whether a card in play gives the action (an ability), not an action card. */
+    int cardMode;
+    boolean fromAbility;
     int blocker = -1;
     boolean blocked;
     /** After its combat, the blocked action continues as if unblocked (Form of Mist [PRO]). */
@@ -26,6 +30,8 @@ public final class ActionState {
     int poolLost;
     /** A hunt that gained the hunter blood (LSJ 20050720-2). */
     boolean huntSuccessful;
+    /** The blood the hunt gained (Masquerade Endangered burns it again). */
+    int huntGain;
     /** Set by a target change; the action goes back to state A with the block passes cleared (Rulebook p. 26). */
     boolean retargeted;
     /** An effect ended the action (Change of Target, Mirror Walk): no resolution, no block consequences (p. 26). */
@@ -60,6 +66,13 @@ public final class ActionState {
     boolean bleedFailed;
     /** The most pool the bleed burns, the excess ignored (bleed_cap: Cat Burglary, Night Moves). */
     int bleedCap = Integer.MAX_VALUE;
+    /** Who burns pool for this bleed instead of its target (Major Boon), -1 for the target; the card that did it. */
+    int bleedPayer = -1;
+    int bleedPayerCard = -1;
+    /** Blocked, no combat: a blocking vampire may diablerise the acting one (torpor_block: Rapid Healing). */
+    boolean torporBlock;
+    /** Blocked with no combat, the blocker still locked (block_without_combat: Ghoul Escort). */
+    boolean noCombat;
     /** Minions whose block attempt failed are locked as the action resolves (lock_failed_blockers: Faceless Night [OBF]). */
     boolean lockFailedBlockers;
     /** The minions whose block attempt failed this action. */
@@ -97,6 +110,7 @@ public final class ActionState {
         a.bleedSuccessful = bleedSuccessful;
         a.poolLost = poolLost;
         a.huntSuccessful = huntSuccessful;
+        a.huntGain = huntGain;
         a.retargeted = retargeted;
         a.ended = ended;
         a.fizzled = fizzled;
@@ -109,6 +123,12 @@ public final class ActionState {
         a.disciplines = new HashSet<>(disciplines);
         a.bleedFailed = bleedFailed;
         a.bleedCap = bleedCap;
+        a.bleedPayer = bleedPayer;
+        a.cardMode = cardMode;
+        a.fromAbility = fromAbility;
+        a.bleedPayerCard = bleedPayerCard;
+        a.torporBlock = torporBlock;
+        a.noCombat = noCombat;
         a.lockFailedBlockers = lockFailedBlockers;
         a.failedBlockers = new HashSet<>(failedBlockers);
         a.stack = stack;

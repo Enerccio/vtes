@@ -1,0 +1,21 @@
+card 102012 "Trap" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable before range is determined during the first round of combat.
+Put this card in play with 3 counters. Each time a card is played this combat, reset the number of counters on this card to 3. During the press step of each round this combat, this Trap automatically burns 1 counter from itself to provide 1 press to continue combat (either combatant can press to end combat). Burn this card at the end of combat."""
+  }
+  when before_range if combat.round == 1
+  ruling "LSJ 20040521": "the presses are the Trap's, not a minion's: a minion that cannot press still plays it"
+  effect {
+    put_in_play(self)
+    add_counters(self, 3)
+  }
+  // "each time a card is played this combat", a cancelled one too
+  on card_being_played if self.in_play and played != self { set_counters(self, 3) }
+  // "either combatant can press to end combat": a press to continue made by no minion
+  on press_step if self.in_play and self.counters > 0 {
+    remove_counters(self, 1)
+    round_press()
+  }
+  on combat_ends if self.in_play { burn(self) }
+}

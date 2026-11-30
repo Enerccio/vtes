@@ -21,6 +21,8 @@ public final class CombatState {
     boolean pressContinue;
     int lastPress = -1;
     int[] optionalPresses = new int[2];
+    /** How many of those are only usable to continue combat (Mighty Grapple [POT]). */
+    int[] optionalContinueOnly = new int[2];
     /** A press the side must use to continue combat in the first round (Talbot's Chainsaw), by side. */
     boolean[] forcedPress = new boolean[2];
     /** Optional maneuvers for the whole combat (Spirit's Touch: "during the resulting combat"), by side. */
@@ -82,6 +84,26 @@ public final class CombatState {
     boolean newRound;
     /** Vampires that will not go to torpor until combat ends, still wounded (Undead Persistence [for]). */
     List<Integer> persisting = new ArrayList<>();
+    /** Vampires kept from going to torpor at this mend step, staying ready (Minor Boon); combat ends. */
+    List<Integer> spared = new ArrayList<>();
+    /** The round has a press to continue made by no minion (Frenzy), applied as its press step begins. */
+    boolean autoPress;
+    /** A combat with the opposing minion is queued, to begin after this one ends (Psyche! [CEL]); only one (RTR 20020501). */
+    boolean queued;
+    /** The minion whose block began this combat, -1 for any other combat (a queued one, Deep Song's); and the cards on it
+     *  as it began (Sniper Rifle: "the resulting combat" of the bearer's block, LSJ 20010814, LSJ 20021028). */
+    int blockedBy = -1;
+    List<Integer> blockerCards = List.of();
+    /** The sources whose "each round" damage has been dealt this round (Weather Control). */
+    List<Integer> roundDamageDone = new ArrayList<>();
+    /** One entry for each strike declared with a weapon in this combat (Glaser Rounds). */
+    List<Integer> weaponUses = new ArrayList<>();
+    /** The damage each weapon has inflicted in this combat, after prevention (Wooden Stake). */
+    java.util.Map<Integer, Integer> weaponDamage = new java.util.HashMap<>();
+    /** The weapons the strikes of this resolution were made with (Dragon's Breath Rounds burns its gun after it). */
+    List<Integer> struckWith = new ArrayList<>();
+    /** Damage inflicted on each side this round so far, after prevention (Flesh of Marble). */
+    int[] roundTaken = new int[2];
     /** Cards played in this round of combat, and the rounds in a row with none since a vampire persists. */
     int cardsPlayed;
     int quietRounds;
@@ -101,6 +123,7 @@ public final class CombatState {
         c.pressContinue = pressContinue;
         c.lastPress = lastPress;
         c.optionalPresses = optionalPresses.clone();
+        c.optionalContinueOnly = optionalContinueOnly.clone();
         c.forcedPress = forcedPress.clone();
         c.optionalManeuvers = optionalManeuvers.clone();
         c.committed = committed.clone();
@@ -131,6 +154,16 @@ public final class CombatState {
         c.noPress = noPress.clone();
         c.newRound = newRound;
         c.persisting = new ArrayList<>(persisting);
+        c.spared = new ArrayList<>(spared);
+        c.autoPress = autoPress;
+        c.queued = queued;
+        c.blockedBy = blockedBy;
+        c.blockerCards = blockerCards;
+        c.roundDamageDone = new ArrayList<>(roundDamageDone);
+        c.weaponUses = new ArrayList<>(weaponUses);
+        c.weaponDamage = new java.util.HashMap<>(weaponDamage);
+        c.struckWith = new ArrayList<>(struckWith);
+        c.roundTaken = roundTaken.clone();
         c.cardsPlayed = cardsPlayed;
         c.quietRounds = quietRounds;
         return c;
@@ -153,13 +186,17 @@ public final class CombatState {
         lastManeuver = -1;
         pressContinue = false;
         lastPress = -1;
+        autoPress = false;
+        roundDamageDone = new ArrayList<>();
         committed = new String[2];
         declared = new String[2];
         optionalPresses = new int[2]; // an optional press is usable only during the current round (G00096)
+        optionalContinueOnly = new int[2];
         additional = new int[2];
         limitedAdditional = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
         inflicted = new int[2];
+        roundTaken = new int[2];
         bloodLost = new int[2];
         toTorpor = new ArrayList<>();
         burned = new ArrayList<>();

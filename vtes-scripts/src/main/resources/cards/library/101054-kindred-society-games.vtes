@@ -1,0 +1,33 @@
+card 101054 "Kindred Society Games" {
+  traits {
+    type: [MASTER]
+    clan: Toreador
+    text: """Master.
+Put this card on a ready vampire. This vampire doesn't unlock as normal. During his or her controller's unlock phase, that vampire either puts Society Games on a younger locked vampire or burns 1 blood to unlock. If the vampire choses to move Society Games but there is no locked younger vampire, Society Games is burned."""
+  }
+  target v: vampire where v.ready
+  effect { put_on(self, v) }
+  static { does_not_unlock(bearer) }
+  on unlock_phase(any: true) if turn_player == bearer.controller {
+    if bearer.blood >= 1 {
+      either by turn_player {
+        burn_blood(bearer, 1)
+        unlock(bearer)
+      } or {
+        add_counters(self, 1, kind: "moving")
+        choose w: vampire where w.locked and w.younger_than(bearer) {
+          remove_counters(self, 1, kind: "moving")
+          put_on(self, w)
+        }
+      }
+    } else {
+      add_counters(self, 1, kind: "moving")
+      choose w: vampire where w.locked and w.younger_than(bearer) {
+        remove_counters(self, 1, kind: "moving")
+        put_on(self, w)
+      }
+    }
+  }
+  // "if the vampire chooses to move Society Games but there is no locked younger vampire, Society Games is burned"
+  on unlock_phase_ends(any: true) if self.counters_of("moving") >= 1 { burn(self) }
+}

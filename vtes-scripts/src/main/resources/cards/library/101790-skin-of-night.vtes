@@ -1,0 +1,19 @@
+card 101790 "Skin of Night" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] This vampire treats aggravated damage as normal damage for the remainder of this round.
+[FOR] As above, and prevent 1 damage."""
+  }
+  // played as damage is prevented, it covers the whole round's damage resolution
+  when damage_prevention if damage.target == this
+  mode [for] {
+    effect { lasting round { aggravated_as_normal(this) } }
+  }
+  mode [FOR] {
+    effect {
+      lasting round { aggravated_as_normal(this) }
+      prevent(damage, 1)
+    }
+  }
+}

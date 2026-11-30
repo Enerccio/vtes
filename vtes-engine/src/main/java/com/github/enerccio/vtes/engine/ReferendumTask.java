@@ -37,6 +37,8 @@ final class ReferendumTask extends Task {
      * action card for a vote, as any Methuselah (p. 28).
      */
     private final Ir.Play own;
+    /** Terms of the action card that called this political action card's referendum (Charming Lobby [PRE]); null if none. */
+    private Ir.Effect lobbyTerms;
     private State state = State.TERMS;
     private Map<String, Object> env;
     private int impulse;
@@ -55,6 +57,16 @@ final class ReferendumTask extends Task {
         this.env = Map.copyOf(env);
         this.diablerist = diablerist;
         this.own = own;
+    }
+
+    /**
+     * The referendum on a political action card in hand called by an action card (Charming Lobby): the card is the
+     * calling card, with its inherent vote (ANK 20220704); the action card's own terms come with its terms.
+     */
+    static ReferendumTask lobby(int card, Map<String, Object> env, Ir.Effect lobbyTerms) {
+        ReferendumTask t = new ReferendumTask(card, 0, env);
+        t.lobbyTerms = lobbyTerms;
+        return t;
     }
 
     /** The referendum of an ability of the card in play that is a political action. */
@@ -122,6 +134,11 @@ final class ReferendumTask extends Task {
                     if (caller.autoPassTurn == g.turnNumber) {
                         caller.autoPassTurn = -1;
                         g.referendum.autoPass = true;
+                    } else if (g.autoPassNext) {
+                        // "the next referendum called by any vampire thereafter passes automatically" (Charming
+                        // Lobby; a blood hunt is not called by a vampire, TOM 19950921)
+                        g.autoPassNext = false;
+                        g.referendum.autoPass = true;
                     }
                 }
                 Map<String, Object> e = new HashMap<>(env);
@@ -135,6 +152,9 @@ final class ReferendumTask extends Task {
                     state = State.TERMS_READ;
                     g.effectEnv = Map.of();
                     g.push(new EffectTask(terms, env, a.actingSeat, card));
+                }
+                if (!CardPlays.empty(lobbyTerms)) {
+                    g.push(new EffectTask(lobbyTerms, env, a.actingSeat, card));
                 }
                 return AGAIN;
             }
@@ -212,7 +232,8 @@ final class ReferendumTask extends Task {
                 }
                 for (Map.Entry<String, Boolean> c : cast.entrySet()) {
                     // net negative votes don't subtract from the total (G00146: Camarilla Conclave)
-                    int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7)))) : 1;
+                    int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7))))
+                            : r.extra.getOrDefault(c.getKey(), 1);
                     if (c.getValue()) {
                         r.votesFor += n;
                     } else {
@@ -287,6 +308,12 @@ final class ReferendumTask extends Task {
         if (seat == caller && byCard() && !r.cast.containsKey("caller")) {
             votes(out, "caller", g.name(card) + ": 1 vote");
         }
+        for (Map.Entry<String, Integer> x : r.extra.entrySet()) {
+            String[] f = x.getKey().split(":");
+            if (Integer.parseInt(f[1]) == seat && !r.cast.containsKey(x.getKey())) {
+                votes(out, x.getKey(), g.name(Integer.parseInt(f[2])) + ": " + x.getValue() + (x.getValue() == 1 ? " vote" : " votes"));
+            }
+        }
         if (g.edge == seat && !r.cast.containsKey("edge:" + seat)) {
             votes(out, "edge:" + seat, "burn the Edge: 1 vote");
         }
@@ -343,5 +370,12 @@ final class ReferendumTask extends Task {
         }
         r.cast.put(source, inFavour);
         g.log(g.seatName(q.seat()) + " casts " + chosen.label());
+        if (r.lockVoters && source.startsWith("minion:")) {
+            // "when a vampire votes in this referendum, lock him or her" (Disarming Presence; RTR 19970425)
+            int v = Integer.parseInt(source.substring("minion:".length()));
+            if (g.controller(v) != r.lockExcept && !g.card(v).locked) {
+                g.lock(v);
+            }
+        }
     }
 }

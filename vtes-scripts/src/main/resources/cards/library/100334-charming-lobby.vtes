@@ -1,0 +1,24 @@
+card 100334 "Charming Lobby" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """+1 stealth political action.
+[pre] This vampire calls a referendum listed on a political action card in your hand (play that card) or allowed by an effect in play. If the referendum passes, then the next referendum called by any vampire thereafter passes automatically.
+[PRE] As above, and this vampire gains 2 votes in that first referendum."""
+  }
+  mode [pre] {
+    act political undirected { stealth(+1) }
+    // the political action card is announced with the action and stays in hand until it succeeds (ANK 20220704); its
+    // requirements apply (LSJ 20100819). Not yet: its cost, and "allowed by an effect in play"
+    target pa: card in hand(you) where pa.card_type == Political_Action and this.meets_requirements(pa)
+    effect { on referendum_resolved if referendum.passed { pass_next_referendum_any() } }
+  }
+  mode [PRE] {
+    act political undirected { stealth(+1) }
+    // the political action card is announced with the action and stays in hand until it succeeds (ANK 20220704); its
+    // requirements apply (LSJ 20100819). Not yet: its cost, and "allowed by an effect in play"
+    target pa: card in hand(you) where pa.card_type == Political_Action and this.meets_requirements(pa)
+    effect { on referendum_resolved if referendum.passed { pass_next_referendum_any() } }
+    terms { lasting referendum { votes(this, +2) } }
+  }
+}

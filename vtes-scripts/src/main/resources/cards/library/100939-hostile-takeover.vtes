@@ -1,0 +1,13 @@
+card 100939 "Hostile Takeover" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ventrue
+    text: """Master.
+Choose a vampire with capacity of 6 or less. Each Methuselah bids pool for control of that vampire. The highest bid goes to the vampire's controller; that bidder then takes control of the vampire. If the controller wins, half the winning bid (rounded up) goes to the blood bank."""
+  }
+  // "an open format, similar to a referendum. The player who played the card conducts the auction" (LSJ 19990104):
+  // from the player, clockwise; the controller may bid up to twice their pool, paying half (LSJ 19990825)
+  target v: vampire where v.capacity <= 6
+  effect { auction(v, you, pays_to: v.controller, half_to_bank: true) }
+}

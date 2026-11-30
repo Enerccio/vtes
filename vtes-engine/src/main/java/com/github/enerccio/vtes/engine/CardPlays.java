@@ -48,7 +48,12 @@ final class CardPlays {
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
         BLEED_WOULD_SUCCEED,
         /** A combat's strikes are declared, before they resolve: out-of-turn master cards (Rötschreck, LSJ 19990217). */
-        STRIKE_DECLARED }
+        STRIKE_DECLARED,
+        /**
+         * A step of combat that alternates (before range, the torpor window...): out-of-turn master cards timed for that
+         * step (Frenzy before range, Minor Boon as a vampire goes to torpor), by any Methuselah but the turn player.
+         */
+        COMBAT_STEP }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion, int x) {
@@ -111,6 +116,14 @@ final class CardPlays {
                 }
                 if (a.actingSeat == seat) {
                     minions.add(a.acting);
+                    if (w == Window.AFTER_COMBAT) {
+                        // "only usable by a ready unlocked vampire other than the acting minion" (Hidden Lurker)
+                        for (int m : g.readyMinions(seat)) {
+                            if (m != a.acting) {
+                                minions.add(m);
+                            }
+                        }
+                    }
                     type = CardType.ACTION_MODIFIER;
                 } else {
                     minions.addAll(g.readyMinions(seat)); // the locked ones only for wakes and locked-only cards
@@ -176,6 +189,15 @@ final class CardPlays {
                 type = CardType.MASTER;
             }
             case OUSTING, STRIKE_DECLARED -> type = CardType.MASTER; // out-of-turn master cards only, below
+            case COMBAT_STEP -> {
+                // out-of-turn master cards (below), and combat cards that "may be played even if you are not involved
+                // in the current combat" (Nosferatu Putrescence, tag outsider) by a Methuselah with no minion in it
+                type = CardType.COMBAT;
+                CombatState c = g.combat;
+                if (c != null && g.controller(c.minions[0]) != seat && g.controller(c.minions[1]) != seat) {
+                    minions.add(-1);
+                }
+            }
             case BLOOD_HUNT_BURNS -> {
                 // a card usable "when a blood hunt referendum passes and would burn this anarch" (Lay Low), an action
                 // modifier though there is no action: played by the vampire itself
@@ -225,6 +247,9 @@ final class CardPlays {
         for (int c : g.playable(seat)) {
             Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
             if (program == null || !program.traits().types().contains(type)) {
+                continue;
+            }
+            if (w == Window.COMBAT_STEP && !program.tags().contains("outsider")) {
                 continue;
             }
             for (int i = 0; i < program.modes().size(); i++) {
@@ -347,6 +372,7 @@ final class CardPlays {
             case AS_PLAYED -> Set.of("as_played");
             case OUSTING -> Set.of("being_ousted");
             case STRIKE_DECLARED -> Set.of("strike_declared");
+            case COMBAT_STEP -> g.combat == null ? Set.of() : Set.of(g.combat.step);
             case BLOOD_HUNT_BURNS -> Set.of("blood_hunt_burns");
             case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
@@ -354,8 +380,15 @@ final class CardPlays {
             case ATTEMPT -> Set.of("block_attempted");
             default -> Set.of("during_action");
         };
+        // a wake with no timing may be played after the action's resolution too, to play a reaction then (Eyes of Argus
+        // for Fast Reaction, LSJ 20091123)
+        if (w == Window.COMBAT_STEP && play.when() == null && (g.combat == null || !g.combat.step.equals("after_strikes"))) {
+            return false; // a combat card with no timing: after strikes are chosen (Claws of the Dead), outsiders' too
+        }
+        boolean lateWake = play.when() == null && (w == Window.AFTER || w == Window.AFTER_COMBAT)
+                && (mode.tags().contains("wake") || program.tags().contains("wake"));
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -425,6 +458,15 @@ final class CardPlays {
     }
 
     /** A card "only usable by a locked minion": its requirements include {@code this.locked}. */
+    /** Whether the requirement says "only usable by a vampire in torpor" ({@code this.in_torpor}). */
+    static boolean torporOnly(Ir.Expr e) {
+        return switch (e) {
+            case Ir.Binary b when b.op().equals("and") -> torporOnly(b.left()) || torporOnly(b.right());
+            case Ir.Prop pr -> pr.property().name().equals("in_torpor") && pr.target() instanceof Ir.Var v && v.name().equals("this");
+            case null, default -> false;
+        };
+    }
+
     static boolean lockedOnly(Ir.Expr e) {
         return switch (e) {
             case Ir.Binary b when b.op().equals("and") -> lockedOnly(b.left()) || lockedOnly(b.right());
@@ -452,9 +494,13 @@ final class CardPlays {
     }
 
     /** An action card or equipment the minion could use for an action now (Rulebook pp. 19-21). */
-    record ActionPlay(int card, int mode, int minion, String kind, int target, String label) {
+    record ActionPlay(int card, int mode, int minion, String kind, int target, String label, String suffix) {
+        ActionPlay(int card, int mode, int minion, String kind, int target, String label) {
+            this(card, mode, minion, kind, target, label, "");
+        }
+
         String id() {
-            return "act:" + card + ":" + mode + ":" + minion;
+            return "act:" + card + ":" + mode + ":" + minion + suffix;
         }
     }
 
@@ -492,8 +538,19 @@ final class CardPlays {
                         ActionPlay a = ally ? recruit(g, seat, program, c, m) : retainer ? employ(g, seat, program, c, i, m)
                                 : equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
-                        if (a != null && g.mayTake(m, "card:" + program.id())) {
+                        if (a != null && g.mayTake(m, "card:" + program.id())
+                                && !(a.kind().equals("bleed") && a.target() >= 0 && Statics.cannotBleed(g, m, a.target()))) {
                             out.add(a);
+                        }
+                        // a retainer with an action of its own (Charnas the Imp: "a +1 stealth (D) action if the target
+                        // minion is controlled by another Methuselah") is offered as that action too
+                        if (retainer && !program.modes().isEmpty() && program.modes().get(i).play() != null
+                                && program.modes().get(i).play().act() != null) {
+                            ActionPlay b = action(g, seat, program, c, i, m);
+                            if (b != null && g.mayTake(m, "card:" + program.id())) {
+                                // an id of its own beside the employ's
+                                out.add(new ActionPlay(b.card(), b.mode(), b.minion(), b.kind(), b.target(), b.label(), ":own"));
+                            }
                         }
                     } catch (Unsupported e) {
                         // not offered
@@ -688,7 +745,9 @@ final class CardPlays {
 
     /** Throws {@link Unsupported} unless the kernel can run every part of the play. */
     static void checkRunnable(Ir.CardProgram program, Ir.Play play) {
-        if (play == null || !empty(play.terms()) || !empty(play.passes())
+        // an action card's terms are run with the referendum it calls (Charming Lobby [PRE]); other terms are not
+        boolean lobby = play != null && play.act() != null && "political".equals(play.act().kind()) && empty(play.passes());
+        if (play == null || !empty(play.terms()) && !lobby || !empty(play.passes())
                 || play.limits().stream().anyMatch(l -> !SCOPES.contains(l.scope()))
                 || program.traits().requirement() != null && play.requires() == null) {
             throw new Unsupported("not runnable yet");
@@ -697,6 +756,9 @@ final class CardPlays {
             throw new Unsupported("replace until " + play.replaceUntil().timing().name());
         }
         checkMembers(program);
+        if (lobby) {
+            Prims.check(play.terms());
+        }
         Prims.checkTargets(play.targets());
         if (play.condition() != null) {
             Prims.checkExpr(play.condition());

@@ -20,6 +20,12 @@ final class DiscardPhase extends Task {
             started = true;
             g.discardActionUsed = false; // the phase's one discard phase action (p. 37), also spent by The Uncoiling
             g.extraDiscardActions = 0;
+            // "winner pays 1 pool toward his or her debt during his or her discard phase until the debt is repaid"
+            // (Temptation of Greater Power)
+            if (g.player(seat).debt > 0) {
+                g.player(seat).debt--;
+                g.burnPool(seat, 1, "debt, " + g.player(seat).debt + " left to repay");
+            }
         }
         if (finished) {
             return end(g);

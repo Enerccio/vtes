@@ -294,6 +294,45 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   moving a vampire from the uncontrolled region costs n more pool (Masquerade Enforcement).
 - `reverse_turn_order()` (Reversal of Fortunes), `set_oust_reward(n)` (Political Flux), `pass_next_referendum(you)`
   (Cryptic Rider), `set_strength(m, n)` in a `lasting combat` (Torn Signpost: the base strength, +X added to it).
+- Out-of-turn master cards in combat: `when before_range` (Frenzy) or `when torpor_replacement` (Minor Boon, binding
+  `vampire`); `round_press()`, `prevent_torpor(v)`, `cannot_bleed(m, player)`, `cannot_end_by_press(m)`,
+  `cannot_maneuver_to_long(m)`. Damage each round in a `lasting combat`: `damage_before_range(n[, increasing: true])`,
+  `press_step_damage(m, n)`; `aggravated_combat_damage()` (Dawn Operation). `action.attempting` (a block attempt under
+  way), and the torpor actions as kinds: `action.kind == rescue` (also `leave_torpor`, `diablerise`).
+  `lock_voters([except: you])` (Disarming Presence).
+- `actions_stealth(you, 1[, vampires_only: true])` in a `lasting turn` (Psychic Veil), `close_range_each_round(m)` (Storm
+  Sewers), `aggravated_as_normal(m)` (Skin of Night), `weapon.combat_uses` (Glaser Rounds), `gain_votes(you, n)` (Ventrue
+  Headquarters).
+- `requires this.in_torpor` offers an action card to a vampire in torpor; `torpor_block()` in its act block: blocked, no
+  combat, a blocking vampire may diablerise (Rapid Healing). `cannot_block_minion(m, acting)` (Blood Bond, with `mark`).
+  `grant_optional_press` outside combat goes to the action's next combat (Fast Reaction [AUS]).
+- `auction(card, first[, seller:, pays_to:, top_two_pay:, credit:, half_to_bank:])`: bids for control of the card
+  (ENGINE-CONV-003; Malkavian Time Auction, Hostile Takeover, Temptation of Greater Power). `numbers_game(you_max,
+  others_max)` (Game of Malkav) and `guess_numbers(max)` (Malkavian Prank): numbers chosen in secret, revealed at once.
+- The table: `swap_seats(a, b)` (Dramatic Upheaval), `let order = pick_seating()` in the terms and `set_seating(order)`
+  (Kindred Restructure); `on turn_begins(any: true)` with `skip_turn()` (First Tradition). `on card_unlocks` (binds
+  `unlocked`), `on range_determined` (binds `combat`), `no_hunt_blood(m)`, `action.hunt_gain`, `card.copies_in_play`.
+  `contested()`, `let y = pick_yields()` and `yield_contests(y)` (Praxis Solomon). Tags: `stays_in_play` and
+  `no_transfers` (Brainwash), `outsider` (a combat card any Methuselah may play: Nosferatu Putrescence).
+- Combat: `queue_combat()` in `when combat_would_end` and `combat.queued` (Psyche!); `on weapon_inflicted` (binds
+  `weapon`, `victim`, `combat`) and `weapon.combat_damage` (Wooden Stake), with `lasting torpor { does_not_unlock(v) }`
+  (the minion of its first modifier, while it stays in torpor); `damage_once_each_round(m[, aggravated: true])` (Flesh of
+  Marble); `burn_after_strike(gun)` (Dragon's Breath Rounds); `damage(m, n, environmental: true)` in combat;
+  `grant_optional_press(m, 1, continue_only: true)` (Mighty Grapple); `draw_extra_on_replace(you)` (Infernal Pursuit).
+  Tags: `represents_equipment` (a combat card put on the minion that strikes from play: Zip Gun), `no_ammo`.
+  `set_range(long_range)` in a strike's `ability { when before_range ... }` (Sniper Rifle, with `combat.from_block_by(m)`
+  and `combat.blocker_had(card)`).
+- Retainers: `damage_retainer(r, n)` (a retainer loses that much life, aggravated counting as normal, and is burned at 0:
+  Body of Sun), `immune_to_damage_from(retainer, minion)` (Charnas the Imp); a retainer script with an `act` is offered as
+  that action beside the plain employ (Charnas on another Methuselah's minion as a +1 stealth (D) action).
+  `block_without_combat()` (the block resolves, the blocker locks, no combat: Ghoul Escort's `on blocked` trigger), and
+  `combat.from_bleed_against(p)` (The Spawning Pool). `damage(m, n, unpreventable: true)` from an effect in combat is
+  resolved at once, mend and torpor; outside combat any damage is resolved at once with no prevention (ENGINE-CONV-035).
+- `first_of_type(zone, Equipment)` (Vast Wealth); `pool_for_votes(per, you_per)` (Business Pressure); `bleed_payer(p[, card])`,
+  `action.bleed_payer`, `mark_player(card, p)` and `card.marked_player` (Major Boon); `take_over_action(m)` and
+  `action.can_take(m)` (Mask of a Thousand Faces); `pass_next_referendum_any()` and `terms` on an action card whose `act`
+  is political, naming a political action card in hand as a target (Charming Lobby); `p.controls_named(name)` (Betrayer);
+  `trade()` (Succubus Club).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

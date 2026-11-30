@@ -14,6 +14,8 @@ card 101950 "Telepathic Tracking" {
   }
   mode [AUS] {
     when combat_would_end
+    // not after a Psyche! has queued a combat (ANK 20191219)
+    requires not combat.queued
     effect { new_round() }
   }
 }

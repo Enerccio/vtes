@@ -1,0 +1,22 @@
+card 100156 "Betrayer" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card in play and name a Methuselah who controls a vampire who is also in your uncontrolled region. The vampire's controller burns 1 pool during his or her unlock phase. He or she can burn an additional pool to attempt to guess the name of the vampire. If the guess is correct, this card is burned."""
+  }
+  // the Methuselah is named as it is played (RTR 19980928), and one uncontrolled vampire chosen (LSJ 19990419)
+  target p: methuselah where p != you
+  target v: vampire in uncontrolled(you) where p.controls_named(v.name)
+  effect { put_in_play(self); mark_player(self, p); mark(self, v) }
+  // each Betrayer costs its pool (RTR 19941109); a correct guess burns it. Not yet: the betrayer kept hidden from the
+  // table's views, its contest and its burn with the vampire, and the pool loss following a change of control.
+  on unlock_phase(self.marked_player) {
+    burn_pool(self.marked_player, 1)
+    may by self.marked_player {
+      burn_pool(self.marked_player, 1)
+      choose w: vampire where w.controller == self.marked_player by self.marked_player {
+        if w.name == self.marked.name { burn(self) }
+      }
+    }
+  }
+}

@@ -142,6 +142,13 @@ final class ReplaceTask extends Task {
         } else {
             g.draw(seat);
         }
+        // "each time you replace a card, draw an additional card and discard down to your hand size" (Infernal Pursuit
+        // [CEL]): one card for each copy in effect, all at once (TOM 19950921-2); the discard is the hand rule's
+        int extra = (int) Statics.of(g, "draw_extra_on_replace").stream().filter(e -> e.player() == seat).count();
+        for (int i = 0; i < extra && !g.player(seat).zone(Zone.LIBRARY).isEmpty(); i++) {
+            g.draw(seat);
+            g.log(g.seatName(seat) + " draws an additional card");
+        }
         state = State.EXTRA;
     }
 }

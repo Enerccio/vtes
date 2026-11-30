@@ -1,0 +1,13 @@
+card 100836 "Glaser Rounds" {
+  traits {
+    type: [COMBAT]
+    text: """Ammo.
+Only usable before resolution of a gun's strike. This gun inflicts +2 damage each strike for the remainder of this combat. Not usable the first time the gun is used in a given combat. No more than 1 ammo card can be used on a gun card each combat."""
+  }
+  tags ammo
+  limit 1 per combat per minion shared ammo
+  requires combat.strike_of(this).weapon.has_tag(#gun) and not combat.strike_of(this).weapon.has_tag(#no_ammo) and combat.strike_of(this).weapon.combat_uses >= 2
+  ruling "RTR 19941109": "only from the second time the gun is used in the combat"
+  ruling "TOM 19960225": "the additional damage has the base damage's properties"
+  effect { lasting combat { weapon_damage(combat.strike_of(this).weapon, 2) } }
+}

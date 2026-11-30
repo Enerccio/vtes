@@ -127,6 +127,14 @@ final class Abilities {
                     }
                 }
             }
+            // a master card that "remains in play" on a card in an uncontrolled region (Brainwash, tag stays_in_play)
+            for (int iid : p.zone(Zone.UNCONTROLLED)) {
+                for (int on : g.card(iid).attached) {
+                    if (g.registry.find(g.card(on).cardId).map(x -> x.tags().contains("stays_in_play")).orElse(false)) {
+                        out.add(on);
+                    }
+                }
+            }
         }
         return out;
     }

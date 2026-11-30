@@ -1,0 +1,21 @@
+card 100980 "Infernal Pursuit" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Press.
+[CEL] For the remainder of the combat, each time you replace a card (including when you draw to replace this card), draw an additional card and discard down to your hand size."""
+  }
+  mode [cel] {
+    effect { press() }
+  }
+  mode [CEL] {
+    ruling "TOM 19950921-2": "copies add up: all the additional cards at once, then discard down"
+    ruling "LSJ 20021022": "cancelled as it is played: no effect, only one replacement"
+    // the card is replaced before its effect: "including when you draw to replace this card" is the draw here, and
+    // the discard down is the hand rule's
+    effect {
+      lasting combat { draw_extra_on_replace(you) }
+      draw(you, 1)
+    }
+  }
+}

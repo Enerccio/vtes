@@ -1,0 +1,19 @@
+card 102192 "Wooden Stake" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Melee weapon.
+Strike: strength damage. If more than 1 damage is inflicted on an opposing vampire by this weapon in a given combat, that vampire is sent to torpor. In that case, this card is transferred to that vampire, and he or she doesn't unlock as normal during the unlock phase as long as he or she remains in torpor."""
+  }
+  tags weapon, melee
+  strike "strength damage" {
+    effect { damage(opponent, bearer.strength) }
+  }
+  ruling "LSJ 19980831": "on a vampire that cannot have equipment the Stake is burned, and the vampire still does not unlock"
+  on weapon_inflicted if weapon == self and self.combat_damage > 1 {
+    for each v: vampire where v == victim and v.ready {
+      send_to_torpor(v)
+      lasting torpor { does_not_unlock(v) }
+      put_on(self, v)
+    }
+  }
+}

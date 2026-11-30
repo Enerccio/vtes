@@ -139,7 +139,17 @@ final class Choices {
             int actor = env.get("this") instanceof Eval.CardRef a ? a.iid() : -1;
             out.removeIf(o -> o instanceof Eval.CardRef c && g.isMinion(c.iid()) && Statics.untargetable(g, c.iid(), seat, actor));
         }
+        // a bleed redirected by a card: not to a Methuselah the acting minion cannot bleed (Minor Boon, PIB 20130711)
+        if (g.action != null && g.action.kind.equals("bleed") && env.get("self") instanceof Eval.CardRef self
+                && g.registry.find(g.card(self.iid()).cardId).map(Choices::retargets).orElse(false)) {
+            int acting = g.action.acting;
+            out.removeIf(o -> o instanceof Eval.Meth m && Statics.cannotBleed(g, acting, m.seat()));
+        }
         return out;
+    }
+
+    private static boolean retargets(Ir.CardProgram program) {
+        return program.modes().stream().anyMatch(m -> m.play() != null && Prims.contains(m.play().effect(), "change_target"));
     }
 
     static boolean targetsExist(Game g, List<Ir.Target> targets, int index, Map<String, Object> env, int seat) {

@@ -317,7 +317,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     the modifiers and reactions played stay in effect (RTR 19941109), and a card's "on blocked" trigger fires again on a
     second block, so Spirit's Touch's maneuver and Precognition's prevention come again (LSJ 20010814-2). The burned action
     card comes back from the ash heap to be set aside again, and if it is no longer there the action can't continue
-    (LSJ 20070808-1). Not yet: a combat that continues or is queued (Psyche!).
+    (LSJ 20070808-1). A combat queued after the block's (Psyche!) drops the continuation (LSJ 19980109).
   - **Political abilities of cards in play** ("vampires can call a referendum to burn this card": Anarch Revolt, Fee
     Stake: Perth): a political action of the vampire, the referendum called by no card (`ReferendumTask.ofAbility`), so
     its caller may discard a political action card for a vote. After the tally, `referendum_resolved` (Hartmut Stover).
@@ -557,7 +557,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     combat, RTR 20030519), never after an abort (Rötschreck). `new_round` starts the next round instead, and the effects
     waiting for the end of combat are lost, unlocks excepted (RTR 20020501): Form of Mist [PRO]'s continuation goes, Earth
     Meld [PRO]'s unlock (made as the strike resolves) stays. Not yet: Disarm and Taste of Vitae after Telepathic Tracking
-    (the round's end comes first), "at the end of combat" effects, Psyche!.
+    (the round's end comes first), "at the end of combat" effects.
   - **Undead Persistence [for]**: the vampire that should go to torpor stays ready, wounded (damage treated as in torpor),
     gets an optional press, and goes to torpor when combat ends; three rounds with no card played end the combat. Once it is
     played the vampire is no longer going to torpor, so the torpor window closes: no Decapitate [POT] (RTR 20010711), no
@@ -665,17 +665,149 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     action as their master phase begins. **A set strength** (`set_strength`, Torn Signpost: the base, lower too, with
     +X strength added to it, PIB 20130303, LSJ 20100813). Wolf Companion's bite is environmental damage at strike
     resolution, at close range only.
+  - **Out-of-turn master cards in the steps of a combat** (`CardPlays.Window.COMBAT_STEP`): a master card timed for a
+    step that alternates (`when before_range`, `when torpor_replacement`) is offered there to every Methuselah but the turn
+    player, the combatants' with their combat cards and the others with their abilities (Jyhad crypt, above). Frenzy before
+    range: `round_press()` gives the round a press to continue made by no minion, applied as the press step begins, before
+    any other (G00101), and `cannot_end_by_press` keeps the frenzied vampire from pressing against it. Minor Boon as a
+    vampire would go to torpor at the mend step: `prevent_torpor` keeps it ready and ends the combat (RTR 19950509-2), and
+    `cannot_bleed(bearer, you)` stops its bleeds of you, a redirected one too (Choices leaves you out of a redirecting card's
+    targets, PIB 20130711); it burns after its vampire's successful rescue of yours (`action.kind == rescue`: the torpor
+    actions are now action kinds for conditions). Not yet: a vampire going to torpor outside combat.
+  - **Damage each round from a lasting effect** (`damage_before_range`, `press_step_damage`): Weather Control's before
+    range ([THA]: 1 more each round after the first), Drawing Out the Beast [ANI]'s in the press step, unpreventable and
+    environmental, resolved at once (mend and torpor; RTR 19970630). Weather Control's damage to the combatants' retainers
+    waits for retainers to take damage. `cannot_maneuver_to_long` (no maneuver at close range: Drawing Out the Beast).
+  - **Dawn Operation**: `aggravated_combat_damage` turns all damage on vampires in the resulting combat aggravated,
+    environmental too, read at the mend (`CombatTask.wounds`), never after combat (LSJ 20020314); [for]'s "they can cancel
+    their block attempt" is `may by action.blocker.controller { block_fails() }` when `action.attempting`.
+    **Disarming Presence**: `lock_voters([except: you])` locks each vampire as it casts its votes in the referendum; the
+    votes still count (RTR 19941109, RTR 19970425).
+  - **Batch 11**: Psychic Veil (`actions_stealth` in a `lasting turn`, read by `Game.stealth` for the acting minion's
+    actions after it, vampires only at [obf]); Storm Sewers (`close_range_each_round`, Neutral Guard's long range
+    mirrored: the first to set the range wins, PIB 20120214); Skin of Night (`aggravated_as_normal` in a `lasting round`,
+    read at the mend after Dawn Operation's aggravation); Glaser Rounds (`weapon.combat_uses`: the strikes declared with
+    the weapon in this combat, counted as both strikes are chosen, so the ammo is offered from the second, RTR 19941109);
+    Ventrue Headquarters (`gain_votes(you, 3)`: a vote source of the Methuselah's named after the card, offered and cast
+    like the Edge's, in any referendum).
+  - **Batch 12**: **actions from torpor** (Rapid Healing, Movement of the Slow Body): an action card whose requirements
+    say `this.in_torpor` is offered to a vampire in torpor (`CardPlays.torporOnly`, as Force of Will's `this.locked`);
+    `torpor_block()` in its act block makes a block end with no combat and a chance of diablerie for a blocking vampire,
+    as the basic leave torpor (p. 23); no blood is paid (ANK 20181017). Not yet: Rapid Healing counting as a "leave
+    torpor action" for other cards (LSJ 19980126). **A new combat after the block's** (Fast Reaction, Hidden Lurker): in
+    the after-combat window, `enter_combat` starts it, a `lasting first_round` made before it reaching it, and an optional
+    press granted outside combat waits for the action's next combat (`Game.pendingManeuvers`, a press entry); the
+    acting Methuselah's other ready vampires are offered after-combat modes "other than the acting minion". A lasting
+    effect remembers the action, not its blocker, so a script binds `let b = action.blocker` first. Not yet: the queued
+    combat limit (RTR 20020501). **Blood Bond**: `mark(self, this)` and `cannot_block_minion(bearer, self.marked)`.
+  - **Batch 13: auctions and secret numbers.** `auction(card, first, ...)` (`AuctionTask`) runs ENGINE-CONV-003, now
+    built: open ascending bids in seating order from `first`, clockwise, the high bidder skipped, closed when every
+    other bidder has passed in a row since the last bid; a pass is not final. A bid must be payable (LSJ 19990825): the
+    pool, plus a `credit` (Temptation of Greater Power: up to 5 owed, `PlayerState.debt`, 1 pool paid in each discard
+    phase), or twice the pool for a controller who pays only half (Hostile Takeover, `half_to_bank`). The winner takes
+    control, permanently. Malkavian Time Auction: its player doesn't bid (`seller`, LSJ 20030604), the bids are paid
+    to them, and the second highest bidder pays too (`top_two_pay`); a card won that was on another Methuselah's minion
+    goes on a minion of the winner's choosing (LSJ 20030606), or is burned if they have none (ENGINE-CONV-032).
+    **Numbers chosen in secret** (`NumbersTask`): Game of Malkav (`numbers_game(6, 5)`) and Malkavian Prank
+    (`guess_numbers(4)`). The engine asks one Methuselah at a time, and each choice stays in the task, out of every
+    `PlayerView`, until all are revealed together. Not yet: a sampled copy of the game for the search bot carries the
+    choices made so far (the hand of counters is not dealt again). The rule bot bids the lowest bid up to 3 pool while
+    its pool stays above its reserve, and picks its secret numbers at random. **Not ported:** Cunctator Motion and High
+    Stakes ("only usable if playing for ante", banned since 1995; a virtual table has no ante), and Monocle of Clarity
+    (a free question between players, answered truthfully: see its section).
+  - **Batch 14: the table and the counters.** **A seating order** (`Game.seating`, `Game.around`): prey, predator, the
+    next turn and every "clockwise" in the kernel read it, so Dramatic Upheaval (`swap_seats`) and Kindred Restructure
+    (`pick_seating` in the terms, one seat to the left at a time, then `set_seating`) change the table. Not yet: the
+    app's table still draws the seats in their first order. **Skipping a turn** (First Tradition: The Masquerade):
+    `turn_begins` is raised before the unlock phase, and `skip_turn()` there ends the turn at once (ANK 20210110); the
+    2 pool is paid in the unlock phase, ordered with its other effects. **`card_unlocks`**, raised only when a locked
+    card unlocks, by any effect (Vampiric Disease, ANK 20170227, ANK 20221210-2), and **`range_determined`**, before
+    strikes are chosen (ANK 20210422). `no_hunt_blood` (a hunt gains no blood, so it is not a successful hunt), and
+    `action.hunt_gain` (Masquerade Endangered burns what the hunt gained: ENGINE-CONV-034). **Rules carried by counters**
+    (Vampiric Disease): the card stays in play to hold them, one copy for all (ENGINE-CONV-033). **Contests ended by a
+    referendum** (Praxis Solomon): `contested()`, and `pick_yields()` in the terms, one copy of each contested name.
+    **Brainwash**: a master card on a card in an uncontrolled region that "remains in play" (tag `stays_in_play`), and no
+    transfers to or from that card (tag `no_transfers`, LSJ 20010211). Not yet: the target is chosen by name, where at a
+    table it is chosen by position in a hidden region (LSJ 20040728). **Combat cards played from outside the combat**
+    (Nosferatu Putrescence, tag `outsider`): offered to Methuselahs with no minion in the combat, after strikes are chosen,
+    a vampire in torpor's Methuselah too (LSJ 20020416, ANK 20181101). Kindred Society Games: a `choose` with no
+    candidate skips the rest of its block, so "burned if there is no younger locked vampire" is checked as the unlock phase
+    ends. Sabbat Threat's counters belong to their Methuselah on the card in play; two copies in play are not capped
+    together at two.
+  - **Batch 15: combat.** **A queued combat** (Psyche! [CEL], `queue_combat()` in the "combat would end" window,
+    `combat.queued`): once the combat has ended (the round's strike cards gone, "after combat ends" triggers and the "do
+    not replace until after combat" replacements released, LSJ 20001122), a new combat begins between the same minions if
+    both are still ready, still part of the action (LSJ 20021213); only one is queued (RTR 20020501), and Telepathic
+    Tracking can't follow it (ANK 20191219). The effects that end combat and then do something after it are lost, unlocks
+    excepted, as for Telepathic Tracking's new round (LSJ 19980109). **Weapon damage per combat** (`weapon.combat_damage`,
+    `on weapon_inflicted`, after prevention, environmental damage aside): Wooden Stake sends a vampire that took more than
+    1 from it to torpor, moves itself on, and `lasting torpor { does_not_unlock(v) }` holds while the vampire stays in torpor
+    (a new scope, dropped as it leaves; it outlasts the Stake, LSJ 19980831). **Damage once each round**
+    (`damage_once_each_round`, Flesh of Marble: the first point of a round gets through, the rest prevented; [pro] never
+    aggravated damage, LSJ 20040812-2; with [PRO] the vampire keeps a normal point rather than an aggravated one,
+    LSJ 20021001). **A card that represents equipment** (tag `represents_equipment`, Zip Gun): played before range as a
+    card, put on the minion, its strike offered only from play, equipment for Form of the Bat and `equipped`; `no_ammo`
+    keeps the ammo off it; its kick on the bearer is environmental damage (`damage(..., environmental: true)`, now run in
+    combat: no bonus, reduction or provenance), once each combat. `burn_after_strike(gun)` (Dragon's Breath Rounds: after
+    the strike's damage resolution, only if the gun struck in it). `round_press()` made during the press step gives the
+    press at once (Trap's counter, burned as the step begins; Trap is Conquer the Beast's press made by no minion, so
+    either combatant may press against it, LSJ 20040521). `grant_optional_press(m, 1, continue_only: true)` (Mighty
+    Grapple [POT]). `draw_extra_on_replace(you)` (Infernal Pursuit [CEL], for the rest of the combat; the card is replaced
+    before its effect, so its own additional card is drawn by the effect). Patagia: an optional maneuver each combat and,
+    once each combat, 1 blood for the flight trait for the round (Rulebook glossary: flight only lets a minion use cards
+    requiring it). **Sniper Rifle runs now**: `set_range(long_range)` (the first effect to set the range wins, G00127),
+    a strike's ability `when before_range` offered like a strike's maneuver and committing the bearer to that strike,
+    and `combat.from_block_by(m)` / `combat.blocker_had(card)` (the combat a block began, and the cards on the blocker
+    as it began; a queued combat is neither). Eight rulings that waited for a follow-up combat are scenarios now (a
+    block's lasting effects, Form of Mist's continuation, the rifle). With Undead Persistence the vampire goes to torpor
+    as the first combat ends, so the queued combat doesn't begin, where LSJ 20030214 has it begin and end at once with
+    the vampire not ready: the same outcome, unless a second Undead Persistence is played in it (not offered).
   - Not yet: Disguised Weapon [OBF]'s "usable when choosing a strike" (played before range, as [obf]).
-  - Held back, each waiting for a piece: Body of Sun (damage
-    to the retainers too), Mighty Grapple (grapple), Skin of Night (aggravated as normal for the round), Ventrue Headquarters
-    (votes for a Methuselah), Glaser Rounds (not the gun's first use in a combat), Dragon's Breath Rounds (the gun burned
-    after the strike), Blood Bond ("cannot block this acting vampire"), Masquerade Endangered (played as a hunt succeeds, before the
-    blood), Patagia (flight), Rapid Healing and Movement of the Slow Body (a leave torpor action from a card), Storm Sewers
-    (close range each round), Flesh of Marble (prevention
-    after the first damage of a round), Vast Wealth (equipping from the library's first equipment), Wooden Stake (torpor from
-    a weapon's damage, then no unlock), Ghoul Escort (a retainer's ability before block resolution), Psychic Veil (stealth for
-    every action of the turn), The Spawning Pool (the action and its
-    blocker read in combat by a location's ability), Kindred Society Games (burned when no younger locked vampire can take it).
+  - **Batch 16: retainers.** **Damage to retainers** (`damage_retainer`: Body of Sun's same damage on every retainer of
+    both combatants, [pro]'s on the striker environmental, LSJ 19970801): life lost at once, aggravated as normal, burned at
+    0; nothing prevents it yet. Ghoul Retainer's 1 damage at the initial strike resolution, close range only
+    (ANK 20210929), environmental as a retainer's (glossary); not yet its use of a weapon instead (a strike source made by
+    no minion). **Ghoul Escort**: as its vampire is blocked, `on blocked` may burn it, unlock the vampire and
+    `block_without_combat()` (the blocker still locks, no combat); not when the vampire leaves torpor (ANK 20181122-1).
+    **Charnas the Imp**: a retainer with an `act` of its own is offered as that action too (a +1 stealth (D) action putting
+    it on another Methuselah's minion; its option id ends in `:own`, and the minion phase now matches the action by its
+    whole id), 1 damage to its employer in their unlock phase (ENGINE-CONV-035), immune to the employer's damage
+    (`immune_to_damage_from`, RTR 19941109), moved to another minion as the employer burns (`on bearer_burned`). Not yet:
+    Charnas put on another minion of your own. **The Spawning Pool**: blood stored from a ready Nosferatu in your unlock
+    phase; locked before range in round 2 of the combat of your minion's block of a bleed against you
+    (`combat.from_bleed_against(you)`, `combat.from_block_by`) for unpreventable damage equal to its blood, resolved at
+    once as Weather Control's.
+  - **Batch 17: the last eight.** **Vast Wealth**: an equip action given by the card (`ability { act equip ... }`), the
+    library's first equipment (`first_of_type(library(you), Equipment)`) equipped with its cost (RTR 19941109) as the
+    action succeeds (TOM 19951107), then a shuffle; an equip action from a card in play no longer equips the card itself.
+    **Brujah Frenzy**: an out-of-turn master after blocks are declined, ending the action unsuccessful, then the Brujah
+    and a ready unlocked minion of another Methuselah enter combat, that minion locked, not blocking (RTR 19950906).
+    **Business Pressure** (`pool_for_votes`, `PoolForVotesTask`): each Methuselah, from its player clockwise, says how much
+    pool it burns for votes, a vote source of its own cast like the Edge's; asked once each (RTR 19960530 allows a
+    give and take, one pool at a time). **Major Boon** (`bleed_payer`, `action.bleed_payer`, `mark_player`,
+    `card.marked_player`): you burn the pool for another's bleed, which is still successful, and the card stays; bled
+    yourself, you burn it to have that Methuselah pay; a second Boon can't Boon the first (RTR 19970630), and only one
+    may be burned on a bleed (LSJ 19990218). Not yet: only "would be successful" cards after it (LSJ 20090205). **Mask of
+    a Thousand Faces** (`take_over_action`, `action.can_take(m)`): another ready unlocked vampire of the acting Methuselah
+    that could take the action (a vampire for vampires' actions, the action card's requirements, never an action from a
+    card in play: LSJ 20020926) takes it over, the first unlocked; the acting minion of a running action may now change
+    (`ActionState.acting`, read back by `ActionTask`). Not yet: refusing it after an effect the masker couldn't have used
+    (RTR 20030519). **Charming Lobby**: an action card that is a political action names a political action card in hand as
+    it is announced (`target pa: card in hand(you)`), and as it succeeds that card is played, its referendum called with
+    its inherent vote (ANK 20220704) and replaced; [PRE]'s +2 votes are terms of the action card, run with the
+    referendum's (`ReferendumTask.lobby`; the compiler now allows terms on an action whose `act` is political). If it
+    passes, the next referendum called by any vampire passes automatically (`pass_next_referendum_any`, `Game.autoPassNext`;
+    not a blood hunt, TOM 19950921). Not yet: the political action card's cost, a referendum "allowed by an effect in
+    play". **Betrayer** (`controls_named`): the named Methuselah burns 1 pool in each of their unlock phases and may burn
+    1 more to name one of their vampires; the right name burns it. Not yet: the chosen vampire kept out of the table's
+    views, its contest and burn, a change of control moving the loss. **Succubus Club** (`trade`, `TradeTask`): its player
+    names a partner and builds an offer item by item (pool, cards from hand, cards in play they control; pool, cards from
+    the partner's hand by number, cards in play the partner controls), hand cards one for one so that no hand ends below
+    its size; the partner accepts or declines it whole and picks the hand cards asked. Cards in play change controller
+    for good, a card on a minion placed on one of the new controller's (as an auction's). The rule bot never trades (it
+    declines both questions).
+  - **The Jyhad library is ported**: 323 of its 326 cards, all but Cunctator Motion and High Stakes (ante) and Monocle of
+    Clarity (batch 13).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -969,6 +1101,29 @@ be played after a diablerie, before the blood hunt" (ANK 20201228), but by then 
 (Rulebook p. 34), so "the blood on the burning vampire" would always be 0. The engine follows the user's reading: the card is
 played **as the diablerie begins, before the diablerist takes the blood** (`diablerie_begins`, a window of the diablerist's
 controller), so every ready vampire of that Methuselah gains the victim's blood, and then the diablerist takes it as usual.
+
+### ENGINE-CONV-032: a card won at an auction with nowhere to go (Convention)
+"If an equipment, retainer or location on a minion changes controller, the new controller chooses a new target they control
+for them" (Malkavian Time Auction, LSJ 20030606). No ruling covers a new controller with no ready minion that may hold the
+card. The engine burns it, as a card on a minion is burned when its bearer leaves play. No ruling found.
+
+### ENGINE-CONV-033: rules carried by counters (Convention)
+Vampiric Disease puts a disease counter on a vampire, and the counter carries the rules ("a vampire with a disease counter
+cannot gain blood by hunting", the spread in combat, the blood at each unlock), while the master card itself would go to the
+ash heap. The engine keeps the card in play as the holder of those rules: one copy for every disease counter, a second copy
+played going to the ash heap once its counter is placed. A rule then depends on that card staying in play (its controller
+ousted removes it). No ruling covers it.
+
+### ENGINE-CONV-035: damage outside combat has no prevention step (Convention)
+Damage dealt outside combat (Charnas the Imp's 1 damage to its employer in their unlock phase) is resolved at once: the
+mend step, then torpor or burning (Rulebook pp. 31-32). The rulebook describes prevention only in combat's damage
+resolution, and no card the engine runs prevents damage outside combat, so there is no window for it. A card that does
+(an ability "prevent 1 damage" with no combat timing) will need that window. No ruling found.
+
+### ENGINE-CONV-034: "does not gain any blood from the hunt" after the hunt (Convention)
+Masquerade Endangered is put "on a vampire who successfully hunts", so it is played once the hunt has succeeded, and "this
+vampire does not gain any blood from the hunt": the engine burns the blood the hunt gained (`action.hunt_gain`) as the
+card is played. The hunt stays a successful one for what has already read it. No ruling covers the order.
 
 ### ENGINE-CONV-019: the Edge of an ousted Methuselah (Convention)
 The rulebook says the cards an ousted Methuselah controls are removed (p. 37), but the Edge is not a card and nothing says
@@ -1741,6 +1896,8 @@ uniqueness/contest check (skipped if the card has left) → in play. A contested
 is a separate state ("contested, face down, out of play"): it is not in play for effects, but it keeps its cards and counters for when the contest is resolved.
 
 ### Monocle of Clarity (101240): open-ended natural-language questions
+**Not ported (decided 2026-11-30):** with the Jyhad library, the user chose to leave it out; the rest of this section is
+the design it would need, kept for later.
 "During your unlock phase, if bearer is ready, you can ask any Methuselah a yes-or-no question pertaining to the game. He or she must answer
 truthfully. If the question pertains to the future, the answer is not binding." Rulings: the answer is to the best of the player's knowledge; **the players must agree on the
 meaning of the question's terms** (LSJ 20030908); answers about unverifiable things (deck contents) may be inexact and no judge check is allowed; the use must be
@@ -1911,8 +2068,8 @@ Methuselahs** (a card in play, controlled by the booner, that references the oth
 - **Extremis Boon** (100676): played by the *player being ousted*, out-of-turn. **An auction**: other Methuselahs bid pool. The opening bid must
   keep the target in the game (ANK 20190827). The high bidder's pool goes to the target, losing bidders pay nothing (LSJ 20031121). Then the
   high bidder may steal up to 2 pool as a master phase action, and the target can buy the card off for 6 pool.
-  The rules don't define a bidding procedure → **ENGINE-CONV-003** (proposed: open ascending bids in impulse order,
-  closes when everyone passes in a row, ties go to the earlier bidder). Same driver as polling. Supported by
+  The rules don't define a bidding procedure → **ENGINE-CONV-003** (built for the Jyhad auctions, `AuctionTask`: open
+  ascending bids in seating order, closed when everyone but the high bidder passes in a row; a bid must be higher, so no ties). Same driver as polling. Supported by
   Malkavian Time Auction: "Bidding continues until noone wants to bid. You do not participate in the bid." (LSJ 20030604).
 - **Major Boon** (101145): replaces who burns pool for a successful bleed. Can't be chained: the loss comes from a card effect, not a bleed (RTR
   19970630). Several in play can't all be burned on one bleed (LSJ 19990218). After it, only "when the bleed would be successful"
@@ -2194,7 +2351,8 @@ What `CombatTask` does, and the traps it has to keep, built or not:
   twice in one combat, since the vampire is no longer going to torpor (LSJ 20030214); if a new combat starts at the end of
   combat, the torpor waits until after it, but the new combat ends at once with the vampire not ready unless another
   Undead Persistence is played (LSJ 20030214, ANK 20190624).
-- **The end of combat has stages** (not built; the order is from the rulings): "combat would end" replacements
+- **The end of combat has stages** (built in part: Telepathic Tracking's new round and Psyche!'s queued combat; not "at
+  the end of combat" effects; the order is from the rulings): "combat would end" replacements
   (Telepathic Tracking [AUS]: start a new round instead) → "about to end" (Psyche! [CEL]: queue a combat with the opposing
   minion; can interrupt an effect that ends combat) → combat ends → "at the end of combat" effects (Psyche! may go before
   or after them, LSJ 20021113, ANK 20191219) → after combat. **Psyche! loses "end combat and then do something after"
@@ -2369,10 +2527,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   crypt beside the decks: 560 rulings, 376 tested, 2 by convention, 165 not testable with the cards scripted, 17 to do).
   Then its library (`JyhadLibraryTest`), card by card, the cards like ones already scripted first (hunting grounds, Praxis
   Seizures, justicars, Discipline cards, guns, strikes, dodges, maneuvers and presses, bleeds, allies and retainers, then locations, investments, Powerbases and the other masters, then referendums and masters that steal, burn or bind):
-  270 of the 326 are scripted and run, and 300 five-seat fuzzer games with them run without a failure, 299 to an oust
-  (2026-11-30). Left: 56.
-- **Still uncovered after these:** temporary control during an action or combat, the stages of the end of combat (Psyche!,
-  "at the end of combat").
+  323 of the 326 are scripted and run, and 300 five-seat fuzzer games with them run without a failure, all 300 to an oust
+  (2026-11-30). Left: only the 3 that won't be (the two ante cards and Monocle of Clarity, batch 13 above).
+- **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
@@ -2558,7 +2715,11 @@ Project:
 
 Rules items waiting for a source or decision:
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).
-- ENGINE-CONV-003: the auction procedure (proposed), supported only indirectly by the Malkavian Time Auction ruling.
+- ENGINE-CONV-003: the auction procedure (built: `AuctionTask`), supported only indirectly by the Malkavian Time Auction and Hostile Takeover rulings.
+- ENGINE-CONV-033: the rules of Vampiric Disease's counters are held by one copy of the card kept in play.
+- ENGINE-CONV-034: Masquerade Endangered burns the blood the hunt gained, as it is played after the hunt.
+- ENGINE-CONV-035: damage outside combat is resolved at once, with no prevention step.
+- ENGINE-CONV-032: a card won at an auction that was on another's minion and that the winner has no minion to hold is burned.
 - ENGINE-CONV-004: linked-attribute dependency order (Treaty of Laibach), our choice.
 - ENGINE-CONV-005: turn player ≠ acting Methuselah during off-turn actions (Madness Network, Enkil Cog, Ankou).
 - ENGINE-CONV-006: what Reversal of Fortunes flips (only `nextTurn`; "clockwise" stays physical). No rulings exist.
@@ -2593,5 +2754,5 @@ Rules items waiting for a source or decision:
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
-- Still uncovered by any deck: temporary control during an action or combat, the stages of the end of combat (Psyche!, "at the end of combat"). The user may add more VDB decks.
+- Still uncovered by any deck: temporary control during an action or combat, "at the end of combat" effects. The user may add more VDB decks.
 - Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), Soul Gem of Etrius chains and Possession (crypt turbo), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).

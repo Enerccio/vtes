@@ -49,6 +49,13 @@ public final class Game {
     ArrayDeque<Task> stack = new ArrayDeque<>();
     /** The direction of play is reversed (Reversal of Fortunes): the next turn is the predator's. Prey and predator stay. */
     boolean reversed;
+    /** The next referendum called by any vampire passes automatically (Charming Lobby). */
+    boolean autoPassNext;
+    /**
+     * The seating order around the table, clockwise (to the left); null while it is the seats' own order. Dramatic
+     * Upheaval and Kindred Restructure change it, so prey, predator and "clockwise" are read through it ({@link #around}).
+     */
+    List<Integer> seating;
     /** The pool the next predator earns for ousting their prey instead of 6 (Political Flux), -1 for the usual. */
     int oustReward = -1;
     Question pending;
@@ -96,6 +103,8 @@ public final class Game {
     boolean discardActionUsed;
     /** The vampire a passed blood hunt would burn, while its Lay Low window is open (SoloWindow); else -1. */
     int bloodHuntBurning = -1;
+    /** The turn player skips this turn (First Tradition: The Masquerade), decided as the turn begins. */
+    boolean skipTurn;
     /** The diablerie just committed, while its window before the blood hunt is open: diablerist, victim, victim's blood. */
     int[] diablerieDone;
     /** Discard phase actions gained this discard phase, beyond the one (Powerbase: Los Angeles). */
@@ -325,6 +334,8 @@ public final class Game {
                         : g.nextCombatId == key && g.action != null && g.action.id == action;
                 case "next_unlock" -> g.player(seat).unlocks < key;
                 case "game" -> true;
+                // "as long as he or she remains in torpor" (Wooden Stake): dropped as the minion leaves torpor
+                case "torpor" -> g.card(key).zone == Zone.TORPOR;
                 // "this round": the combat and round it was made in
                 case "round" -> g.combat != null && g.combat.id * ROUNDS + g.combat.round == key;
                 default -> false;
@@ -432,6 +443,8 @@ public final class Game {
         g.phase = phase;
         g.edge = edge;
         g.reversed = reversed;
+        g.autoPassNext = autoPassNext;
+        g.seating = seating;
         g.oustReward = oustReward;
         g.oustPending = new ArrayList<>(oustPending);
         g.beingOusted = beingOusted;
@@ -475,6 +488,7 @@ public final class Game {
         g.discardActionUsed = discardActionUsed;
         g.extraDiscardActions = extraDiscardActions;
         g.bloodHuntBurning = bloodHuntBurning;
+        g.skipTurn = skipTurn;
         g.diablerieDone = diablerieDone;
         g.masterActionsLeft = masterActionsLeft;
         g.paying = paying;
@@ -803,11 +817,32 @@ public final class Game {
         return out;
     }
 
+    /** The seat i places clockwise of the seat (negative: counter-clockwise), by the seating order, ousted ones included. */
+    public int around(int seat, int i) {
+        int n = players.size();
+        if (seating == null) {
+            return Math.floorMod(seat + i, n);
+        }
+        return seating.get(Math.floorMod(seating.indexOf(seat) + i, n));
+    }
+
+    /** The seats in seating order, clockwise. */
+    public List<Integer> seating() {
+        if (seating != null) {
+            return seating;
+        }
+        List<Integer> out = new ArrayList<>();
+        for (int s = 0; s < players.size(); s++) {
+            out.add(s);
+        }
+        return out;
+    }
+
     /** The next Methuselah still in the game to the left; -1 if none. */
     public int prey(int seat) {
         int n = players.size();
         for (int i = 1; i < n; i++) {
-            int s = (seat + i) % n;
+            int s = around(seat, i);
             if (!players.get(s).ousted) {
                 return s;
             }
@@ -818,7 +853,7 @@ public final class Game {
     public int predator(int seat) {
         int n = players.size();
         for (int i = 1; i < n; i++) {
-            int s = Math.floorMod(seat - i, n);
+            int s = around(seat, -i);
             if (!players.get(s).ousted) {
                 return s;
             }
@@ -1179,6 +1214,14 @@ public final class Game {
         int base = action != null && action.acting == minion
                 && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ").contains(action.kind)
                 || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
+        // "all of your vampires' actions are at +1 stealth this turn" (Psychic Veil)
+        if (action != null && action.acting == minion) {
+            for (Statics.Effect e : Statics.of(this, "actions_stealth")) {
+                if (e.player() == controller(minion) && (e.by() == null || isVampire(minion))) {
+                    base += e.amount();
+                }
+            }
+        }
         return base + sum(Modifier.Stat.STEALTH, minion) + Statics.sum(this, Modifier.Stat.STEALTH, minion);
     }
 
@@ -1489,7 +1532,10 @@ public final class Game {
         }
         if (c.zone == Zone.TORPOR && from != Zone.TORPOR && isVampire(iid)) {
             raise("goes_to_torpor", -1, iid, Map.of("vampire", new Eval.CardRef(iid)));
-        } else if (from == Zone.TORPOR && c.zone == Zone.READY) {
+        } else if (from == Zone.TORPOR && c.zone != Zone.TORPOR) {
+            lasting.removeIf(l -> l.scope().equals("torpor") && l.key() == iid);
+        }
+        if (from == Zone.TORPOR && c.zone == Zone.READY) {
             raise("leaves_torpor", -1, iid, Map.of("vampire", new Eval.CardRef(iid)));
         }
     }
@@ -1770,7 +1816,12 @@ public final class Game {
     }
 
     void unlock(int iid) {
-        card(iid).locked = false;
+        if (card(iid).locked) {
+            card(iid).locked = false;
+            // "each time a vampire with a disease counter unlocks" (Vampiric Disease): only a locked one unlocks
+            // (ANK 20170227)
+            raise("card_unlocks", -1, iid, Map.of("unlocked", new Eval.CardRef(iid)));
+        }
     }
 
     /**

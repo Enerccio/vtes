@@ -1,0 +1,10 @@
+card 101052 "Kindred Restructure" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince or justicar.
+Choose a new seating order. Successful referendum means each Methuselah takes his or her new seat."""
+  }
+  requires this.title in {prince, justicar}
+  terms { let order = pick_seating() }
+  passes { set_seating(order) }
+}

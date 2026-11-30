@@ -27,6 +27,8 @@ public final class PlayerState {
     boolean outOfTurnPlayed;
     /** Master phase actions this Methuselah loses in their next master phase (out-of-turn masters, p. 9). */
     int masterDebt;
+    /** Pool owed on credit (Temptation of Greater Power), 1 paid in each of this Methuselah's discard phases. */
+    int debt;
     /** The turn number of this Methuselah's last turn, -1 before their first. */
     int lastTurn = -1;
     /** The turn number of this Methuselah's turn before {@link #lastTurn}, -1 if none. */
@@ -60,6 +62,7 @@ public final class PlayerState {
         p.exempt = exempt;
         p.outOfTurnPlayed = outOfTurnPlayed;
         p.masterDebt = masterDebt;
+        p.debt = debt;
         p.lastTurn = lastTurn;
         p.previousTurn = previousTurn;
         p.vpTurn = vpTurn;

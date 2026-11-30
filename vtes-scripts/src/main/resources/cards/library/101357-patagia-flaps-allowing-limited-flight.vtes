@@ -1,0 +1,22 @@
+card 101357 "Patagia: Flaps Allowing Limited Flight" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Nosferatu
+    text: """+1 stealth action.
+Put this card on the acting Nosferatu. This vampire gets an optional maneuver each combat. Once each combat, this vampire may burn 1 blood to gain flight [FLIGHT] for the remainder of the round. A vampire may have only 1 Patagia card."""
+  }
+  holding_limit 1
+  requires this.copies_on(self) == 0
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
+  ability "flight" {
+    when combat
+    requires combat.involves(bearer)
+    ruling "ANK 20221021": "only when the vampire it is on is in combat"
+    limit 1 per combat
+    cost { burn_blood(bearer, 1) }
+    effect { lasting round { discipline(bearer, [fli]) } }
+  }
+}

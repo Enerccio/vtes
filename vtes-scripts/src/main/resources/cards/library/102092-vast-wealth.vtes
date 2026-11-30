@@ -1,0 +1,19 @@
+card 102092 "Vast Wealth" {
+  traits {
+    type: [MASTER]
+    text: """Put this card on a ready minion you control. If you control this minion, they can equip with the first equipment you find in your library as a +1 stealth equip action (working down from the top; requirements and cost apply as normal; shuffle afterward)."""
+  }
+  target m: minion where m.controller == you and m.ready
+  effect { put_on(self, m) }
+  // an equip action (TOM 19960130), usable only while the minion's controller controls the card (RTR 19951017); the
+  // library is searched only if it succeeds (TOM 19951107), the cards not shown (PIB 20121028)
+  ability "equip" {
+    act equip undirected { stealth(+1) }
+    requires this == bearer and bearer.controller == you
+    effect {
+      let e = first_of_type(library(you), Equipment)
+      equip(this, e)
+      shuffle(library(you))
+    }
+  }
+}

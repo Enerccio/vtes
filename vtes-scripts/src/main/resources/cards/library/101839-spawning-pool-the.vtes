@@ -1,0 +1,23 @@
+card 101839 "Spawning Pool, The" {
+  traits {
+    type: [MASTER]
+    clan: Nosferatu
+    text: """Master: unique location.
+During your unlock phase, you may move 1 blood from a ready Nosferatu you control to this card. If a minion you control blocks a bleed against you, you may lock this card during the second round of the resulting combat to inflict 1 damage to the acting minion for each blood on the Spawning Pool. This damage cannot be prevented."""
+  }
+  tags unique, location
+  ability "store blood" {
+    when unlock_phase(you)
+    target t: vampire where t.controller == you and t.clan == Nosferatu and t.ready and t.blood > 0
+    limit 1 per turn
+    effect { move_blood_to_card(t, self, 1) }
+  }
+  // "during the second round of the resulting combat" of a block of a bleed against you, by your minion: offered before
+  // range in that round
+  ability "lock" {
+    when before_range if combat.round == 2 and combat.from_bleed_against(you)
+      and combat.opponent_of(combat.acting).controller == you and combat.from_block_by(combat.opponent_of(combat.acting))
+    cost { lock(self) }
+    effect { damage(combat.acting, self.counters, unpreventable: true) }
+  }
+}

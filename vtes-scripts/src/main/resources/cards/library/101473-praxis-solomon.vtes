@@ -1,0 +1,9 @@
+card 101473 "Praxis Solomon" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Only usable if at least one card is contested. For each contested card, choose which Methuselah should yield. Successful referendum means that the chosen Methuselahs yield as you selected."""
+  }
+  requires count(contested()) >= 1
+  terms { let yields = pick_yields() }
+  passes { yield_contests(yields) }
+}

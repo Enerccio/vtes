@@ -1,0 +1,14 @@
+card 101893 "Succubus Club" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location.
+During your unlock phase, you may lock this card to trade with a Methuselah who agrees to trade. You may trade pool and cards from your hand and cards you control. The trade cannot result in either Methuselah have fewer cards in hand than his or her hand size. Any additional terms can be established, but none are enforced by the rules."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "trade" {
+    when unlock_phase(you)
+    cost { lock(self) }
+    effect { trade() }
+  }
+}

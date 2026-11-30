@@ -1,0 +1,11 @@
+card 101158 "Malkavian Time Auction" {
+  traits {
+    type: [MASTER]
+    clan: Malkavian
+    text: """Master.
+Choose a card you control. Starting to your left and proceeding clockwise, other Methuselahs may bid pool for control of that card. Highest bidder takes control of the card. You collect pool from the two highest bidders."""
+  }
+  // "you do not participate in the bid" (LSJ 20030604); requirements don't apply to taking control (TOM 19960226-1)
+  target c: card where c.controller == you
+  effect { auction(c, you.prey, seller: you, pays_to: you, top_two_pay: true) }
+}

@@ -1,0 +1,15 @@
+card 100245 "Brainwash" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on an uncontrolled minion in your prey's uncontrolled region. This card remains in play. No transfers can be used to move blood to or from that card. Any minion may burn this card as a +1 stealth (D) action."""
+  }
+  // "remains in play" on the uncontrolled card; only transfers are forbidden (LSJ 20010211)
+  tags stays_in_play, no_transfers
+  target v: vampire in uncontrolled(you.prey)
+  effect { put_on(self, v) }
+  ability "burn" {
+    act burn directed { stealth(+1) }
+    effect { burn(self) }
+  }
+}

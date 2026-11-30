@@ -51,11 +51,14 @@ final class Statics {
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
             "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
-            "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution",
+            "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
-            "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength");
+            "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
+            "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
+            "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
+            "cannot_block_minion");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -374,12 +377,35 @@ final class Statics {
                     case "weapon_damage" -> out.add(new Effect("weapon_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "aggravated" : null));
+                    case "draw_extra_on_replace" -> out.add(new Effect("draw_extra_on_replace", -1, 1, null,
+                            Prims.seatArg(g, a.get(0), env), -1));
+                    case "burn_after_strike" -> out.add(new Effect("burn_after_strike", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    // aggravated rides in "by"
+                    case "damage_once_each_round" -> out.add(new Effect("damage_once_each_round", Prims.cardArg(g, a.get(0), env),
+                            0, null, -1, -1, null,
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "aggravated" : null));
+                    // increasing rides in "by"
+                    case "damage_before_range" -> out.add(new Effect("damage_before_range", -1, Prims.intArg(g, a.get(0), env), null,
+                            -1, -1, null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "increasing" : null));
+                    case "press_step_damage" -> out.add(new Effect("press_step_damage", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "aggravated_combat_damage" -> out.add(new Effect("aggravated_combat_damage", -1, 0, null, -1, -1));
+                    // vampires_only rides in "by"
+                    case "actions_stealth" -> out.add(new Effect("actions_stealth", -1, Prims.intArg(g, a.get(1), env), null,
+                            Prims.seatArg(g, a.get(0), env), -1, null,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "vampires" : null));
+                    case "immune_to_damage_from" -> out.add(new Effect("immune_to_damage_from", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, Prims.cardArg(g, a.get(1), env)));
+                    case "cannot_block_minion" -> out.add(new Effect("cannot_block_minion", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, Prims.cardArg(g, a.get(1), env)));
+                    case "cannot_bleed" -> out.add(new Effect("cannot_bleed", Prims.cardArg(g, a.get(0), env), 0, null,
+                            Prims.seatArg(g, a.get(1), env), -1));
                     case "strike_cost" -> out.add(new Effect("strike_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "cannot_recruit", "cannot_employ",
-                         "cannot_have_equipment", "cannot_act",
+                         "cannot_have_equipment", "cannot_act", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to",
                          "cannot_use_equipment" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
@@ -446,6 +472,11 @@ final class Statics {
         return all(g).stream().filter(e -> e.primitive().equals(primitive)).toList();
     }
 
+    /** "This vampire cannot bleed you" (Minor Boon): no bleed of that Methuselah, nor one redirected to them (PIB 20130711). */
+    static boolean cannotBleed(Game g, int minion, int seat) {
+        return of(g, "cannot_bleed").stream().anyMatch(e -> e.minion() == minion && e.player() == seat);
+    }
+
     static boolean cannotBlock(Game g, int minion) {
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_block") && e.minion() == minion);
     }
@@ -464,6 +495,10 @@ final class Statics {
 
     /** Whether {@code blocker} cannot block {@code minion}'s action of this kind (except: that kind can; by: only those). */
     static boolean cannotBeBlocked(Game g, int minion, String kind, int blocker) {
+        // "the vampire with this card cannot block this acting vampire" (Blood Bond)
+        if (of(g, "cannot_block_minion").stream().anyMatch(e -> e.minion() == blocker && e.target() == minion)) {
+            return true;
+        }
         // a card blocking as a vampire counts as one, of its capacity (Unleash Hell's Fury)
         int asVampire = g.isMinion(blocker) ? -1 : g.blocksAsVampire(blocker);
         boolean vampire = g.isVampire(blocker) || asVampire >= 0;

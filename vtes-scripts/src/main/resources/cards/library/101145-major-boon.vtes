@@ -1,0 +1,22 @@
+card 101145 "Major Boon" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Boon. {Only usable if another Methuselah is being bled by a minion you do not control and the bleed amount is 1 or more, after blocks are declined.}
+Put this card in play{}. You burn pool for {this} bleed instead of the target Methuselah {(and the bleed is still successful), or this card if you don't burn at least 1 pool.}. {If you are about to} be successfully bled, you {can} burn this card to have that Methuselah burn pool instead of you {(and the bleed is still successful)}."""
+  }
+  tags out_of_turn, boon
+  // "the loss is due to a card effect, not a bleed": a second can't Boon the first (RTR 19970630)
+  when blocks_declined if action.kind == bleed and action.target != you and action.acting.controller != you
+    and action.bleed_amount >= 1 and action.bleed_payer == action.target
+  effect {
+    put_in_play(self)
+    mark_player(self, action.target)
+    bleed_payer(you, self)
+  }
+  // "after the first is burned, you are no longer the Methuselah burning pool" (LSJ 19990218)
+  ability "boon" {
+    when blocks_declined if action.kind == bleed and action.target == you and action.bleed_payer == you and action.bleed_amount >= 1
+    cost { burn(self) }
+    effect { bleed_payer(self.marked_player) }
+  }
+}

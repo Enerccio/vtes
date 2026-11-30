@@ -1,0 +1,8 @@
+card 100800 "Game of Malkav" {
+  traits {
+    type: [MASTER]
+    clan: Malkavian
+    text: """Each other Methuselah secretly chooses a number between 1 and 5 inclusive; you choose a number between 1 and 6 inclusive. Each Methuselah holds a hand out with the chosen number of counters in it. Reveal the choices simultaneously. Each Methuselah gains the amount of pool they chose unless another Methuselah chose exactly 1 less than they did, in which case, they burn that amount of pool instead."""
+  }
+  effect { numbers_game(6, 5) }
+}

@@ -36,9 +36,9 @@ import java.util.Set;
  * with its "as played" window: a cancelled one is not used, and the minion chooses another strike (p. 16).
  * <p>
  * Ending: the combat ends (combat-ends strike, no press to continue, a combatant gone), its strike cards go to the
- * ash heap, then "after the combat ends" delayed triggers run (FBI Special Affairs Division). Not yet: the "would end"
- * replacement (Telepathic Tracking), the "about to end" window and the action's one queued combat (Psyche!), retainers,
- * end-of-round cards, the paying_cost window for strike cards (docs/design.md, Combat).
+ * ash heap, then "after the combat ends" delayed triggers run (FBI Special Affairs Division). The "would end" window
+ * (Telepathic Tracking's new round, Psyche!'s queued combat, which begins after this one ends). Not yet: retainers, the
+ * paying_cost window for strike cards (docs/design.md, Combat).
  */
 final class CombatTask extends Task {
 
@@ -83,11 +83,21 @@ final class CombatTask extends Task {
     private State afterDeclared = State.COMBAT_ENDS;
     /** The side whose strike was just chosen, offered aims "as this minion chooses a strike" (Target Vitals); -1. */
     private int aiming = -1;
+    /** A combat was queued (Psyche!): it begins once this one has ended. */
+    private boolean queuedNext;
 
     CombatTask(int first, int second) {
+        this(first, second, false);
+    }
+
+    /** fromBlock: the combat resulting from the second minion's block (Sniper Rifle's "resulting combat"). */
+    CombatTask(int first, int second, boolean fromBlock) {
         this.first = first;
         this.second = second;
+        this.fromBlock = fromBlock;
     }
+
+    private final boolean fromBlock;
 
     private int minion(int side) {
         return side == 0 ? first : second;
@@ -102,6 +112,10 @@ final class CombatTask extends Task {
         if (!started) {
             started = true;
             g.combat = new CombatState(g.nextCombatId++, first, second);
+            if (fromBlock) {
+                g.combat.blockedBy = second;
+                g.combat.blockerCards = List.copyOf(g.card(second).attached);
+            }
             g.log("combat: " + g.name(first) + " and " + g.name(second));
             g.raise("combat_begins", -1, -1, java.util.Map.of("combat", new Eval.CombatRef()));
             // optional maneuvers granted for the action's resulting combat; not carried to a later combat (LSJ 20010819-2)
@@ -110,13 +124,27 @@ final class CombatTask extends Task {
                 for (int[] pm : g.pendingManeuvers) {
                     int side = g.combat.side(pm[0]);
                     if (pm[2] == id && side >= 0) {
-                        g.combat.optionalManeuvers[side] += pm[1];
+                        if (pm.length > 3) {
+                            g.combat.optionalPresses[side] += pm[1]; // an optional press (Fast Reaction [AUS])
+                        } else {
+                            g.combat.optionalManeuvers[side] += pm[1];
+                        }
                     }
                 }
                 g.pendingManeuvers.removeIf(pm -> pm[2] == id);
             }
         }
         if (state == State.AFTER_END) {
+            // the queued combat (Psyche! [CEL]), with the same minions, if both are still ready; still part of the action
+            // (LSJ 20021213)
+            if (queuedNext) {
+                queuedNext = false;
+                if (ready(g, first) && ready(g, second)) {
+                    g.log("the queued combat begins");
+                    g.push(new CombatTask(first, second));
+                    return AGAIN;
+                }
+            }
             return DONE;
         }
         CombatState c = g.combat;
@@ -136,6 +164,13 @@ final class CombatTask extends Task {
                 // "each round is at long range (skip the determine range step for each round)" (Neutral Guard [obe]),
                 // after the range fixed before combat, the first setter winning: it has priority over Immortal Grapple's
                 // next round at close range (PIB 20120214, G00127)
+                if (!c.rangeSet && (Statics.has(g, "close_range_each_round", first)
+                        || Statics.has(g, "close_range_each_round", second))) {
+                    // "the range of each round of the resulting combat is automatically close" (Storm Sewers)
+                    c.longRange = false;
+                    c.rangeSet = true;
+                    g.log("the round is at close range");
+                }
                 if (!c.rangeSet && (Statics.has(g, "long_range_each_round", first)
                         || Statics.has(g, "long_range_each_round", second))) {
                     c.longRange = true;
@@ -149,9 +184,27 @@ final class CombatTask extends Task {
                     c.closeNextRound = -1;
                 }
                 c.step = "before_range";
+                // "both combatants take 1 unpreventable environmental damage before range is determined each round"
+                // (Weather Control), resolved at once (RTR 19970630)
+                for (Statics.Effect e : Statics.of(g, "damage_before_range")) {
+                    if (!c.roundDamageDone.contains(e.source()) && ready(g, first) && ready(g, second)) {
+                        c.roundDamageDone.add(e.source());
+                        int amount = e.amount() + ("increasing".equals(e.by()) ? c.round - 1 : 0);
+                        for (int m : List.of(first, second)) {
+                            g.log(g.name(m) + " takes " + amount + " unpreventable environmental damage (" + g.name(e.source()) + ")");
+                            g.damage(m, amount, 0);
+                        }
+                    }
+                }
+                if (!ready(g, first) || !ready(g, second)) {
+                    return AGAIN; // the damage ended the combat
+                }
                 Step s = alternate(g, c, "combat.before_range");
                 if (s != null) {
                     return s;
+                }
+                if (!ready(g, first) || !ready(g, second)) {
+                    return AGAIN; // an ability's damage ended the combat (The Spawning Pool)
                 }
                 beginAlternating(State.RANGE);
                 c.step = "maneuver";
@@ -168,6 +221,8 @@ final class CombatTask extends Task {
                     return s;
                 }
                 g.log("range: " + (c.longRange ? "long" : "close"));
+                // the step after range is determined, before strikes are chosen (Vampiric Disease, ANK 20210422)
+                g.raise("range_determined", -1, -1, java.util.Map.of("combat", new Eval.CombatRef()));
                 beginAlternating(State.BEFORE_STRIKES);
                 return AGAIN;
             }
@@ -230,6 +285,13 @@ final class CombatTask extends Task {
                     g.log(g.name(minion(turn)) + " has no strike");
                     turn++;
                 }
+                c.declared = new String[]{strike0, strike1};
+                for (int side = 0; side < 2; side++) {
+                    int w = strikeWeapon(g, c, side);
+                    if (w >= 0) {
+                        c.weaponUses.add(w); // a use of the gun in this combat (Glaser Rounds)
+                    }
+                }
                 beginAlternating(State.AFTER_STRIKES);
                 return AGAIN;
             }
@@ -256,7 +318,7 @@ final class CombatTask extends Task {
                 // back to the start (p. 8)
                 int n = g.players.size();
                 while (outOfTurn < n) {
-                    int seat = (g.turnPlayer + 1 + outOfTurn) % n;
+                    int seat = g.around(g.turnPlayer, 1 + outOfTurn);
                     outOfTurn++;
                     if (g.player(seat).ousted || seat == g.turnPlayer) {
                         continue;
@@ -295,6 +357,7 @@ final class CombatTask extends Task {
                 c.fromStrike = new boolean[2];
                 c.weapon = new int[]{-1, -1};
                 c.stolen = new int[2];
+                c.struckWith = new ArrayList<>();
                 state = State.STOLEN;
                 preventSide = 0;
                 for (int side = 1; side >= 0; side--) {
@@ -382,10 +445,22 @@ final class CombatTask extends Task {
                     int m = minion(side);
                     int before = g.card(m).counters;
                     boolean wasReady = ready(g, m);
+                    capRound(g, c, side, m);
                     // environmental damage is inflicted by no minion (Disarm doesn't count it, LSJ 20010812)
                     c.inflicted[1 - side] += Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
+                    int dealt = c.normal[side] + c.aggravated[side];
+                    c.roundTaken[side] += dealt;
+                    int byWeapon = Math.max(0, dealt - c.environmental[side]);
                     if (wounds(g, m, c.normal[side], c.aggravated[side])) {
                         w.add(m);
+                    }
+                    // "if more than 1 damage is inflicted on an opposing vampire by this weapon in a given combat"
+                    // (Wooden Stake): counted after prevention, per weapon and combat
+                    if (c.weapon[side] >= 0 && byWeapon > 0) {
+                        int weapon = c.weapon[side];
+                        c.weaponDamage.merge(weapon, byWeapon, Integer::sum);
+                        g.raise("weapon_inflicted", -1, weapon, Map.of("weapon", new Eval.CardRef(weapon),
+                                "victim", new Eval.CardRef(m), "combat", new Eval.CombatRef()));
                     }
                     if (wasReady && g.card(m).zone == Zone.READY || g.card(m).zone == Zone.ASH_HEAP) {
                         c.bloodLost[side] += Math.max(0, before - Math.max(0, g.card(m).counters));
@@ -412,7 +487,7 @@ final class CombatTask extends Task {
                     c.step = "torpor_replacement";
                     // once Undead Persistence has stopped it, the vampire no longer goes to torpor, so nothing that
                     // needs that can follow (Decapitate [POT], RTR 20010711; a second Undead Persistence, LSJ 20030214)
-                    Step s = c.persisting.contains(v) ? null : alternate(g, c, "combat.torpor_replacement");
+                    Step s = c.persisting.contains(v) || c.spared.contains(v) ? null : alternate(g, c, "combat.torpor_replacement");
                     if (s != null) {
                         return s;
                     }
@@ -428,7 +503,9 @@ final class CombatTask extends Task {
                             return AGAIN;
                         }
                     }
-                    if (g.card(v).zone == Zone.READY && c.persisting.contains(v)) {
+                    if (g.card(v).zone == Zone.READY && c.spared.remove((Integer) v)) {
+                        g.log(g.name(v) + " is wounded, but doesn't go to torpor; combat ends");
+                    } else if (g.card(v).zone == Zone.READY && c.persisting.contains(v)) {
                         g.log(g.name(v) + " is wounded, but doesn't go to torpor until combat ends");
                     } else if (g.card(v).zone == Zone.READY) {
                         g.log(g.name(v) + " is wounded and goes to torpor");
@@ -438,6 +515,16 @@ final class CombatTask extends Task {
                 }
                 wounded = List.of();
                 c.torporCandidate = -1;
+                // "burn the gun after strike resolution" (Dragon's Breath Rounds), not if combat ended before the
+                // strike resolved (LSJ 19981006): only a weapon that struck in this resolution
+                for (int weapon : c.struckWith) {
+                    boolean burns = Statics.of(g, "burn_after_strike").stream().anyMatch(e -> e.minion() == weapon);
+                    if (burns && Game.inPlay(g.card(weapon).zone)) {
+                        g.log(g.name(weapon) + " is burned after its strike");
+                        g.burn(weapon);
+                    }
+                }
+                c.struckWith = new ArrayList<>();
                 if (lateDamage) {
                     lateDamage = false;
                     beginAlternating(State.ROUND_ENDS);
@@ -475,6 +562,20 @@ final class CombatTask extends Task {
                 additionalPair = false;
                 beginAlternating(State.PRESS);
                 c.step = "press";
+                if (c.autoPress) {
+                    // "this round has a press, only usable to continue combat" (Frenzy), before any other press (G00101)
+                    c.pressContinue = true;
+                    c.lastPress = -1;
+                    g.log("the round has a press to continue combat");
+                }
+                // "the opposing vampire takes 1 unpreventable damage during the press step each round" (Drawing Out the
+                // Beast [ANI]: environmental, RTR 19970630)
+                for (Statics.Effect e : Statics.of(g, "press_step_damage")) {
+                    if (c.side(e.minion()) >= 0 && ready(g, e.minion())) {
+                        g.log(g.name(e.minion()) + " takes " + e.amount() + " unpreventable environmental damage (" + g.name(e.source()) + ")");
+                        g.damage(e.minion(), e.amount(), 0);
+                    }
+                }
                 // "during the press step of each round" (Conquer the Beast)
                 g.raise("press_step", -1, -1, Map.of("combat", new Eval.CombatRef()));
                 // "1 press (mandatory), only usable to continue combat during the first round" (Talbot's Chainsaw)
@@ -555,18 +656,7 @@ final class CombatTask extends Task {
                     c.newRound = false;
                     c.ended = false;
                     c.endAfterResolution = false;
-                    // "effects that end combat and then do something else after combat (include continuing the
-                    // action as if unblocked) will be lost, except for unlock effects" (RTR 20020501, LSJ 19980109)
-                    if (g.action != null && g.action.continueUnblocked) {
-                        g.action.continueUnblocked = false;
-                        g.log("the action will no longer continue as if unblocked");
-                    }
-                    // the "after combat ends" effects of this action (Form of Mist [PRO]'s continuation) go too
-                    int action = g.action == null ? -1 : g.action.id;
-                    if (g.triggers.removeIf(t -> t.timing().equals("combat_ends") && t.action() == action
-                            && !Prims.contains(t.body(), "unlock"))) {
-                        g.log("the effects waiting for the end of combat are lost");
-                    }
+                    dropAfterCombat(g);
                     additionalPair = false;
                     roundEnded = false;
                     c.nextRound();
@@ -583,6 +673,10 @@ final class CombatTask extends Task {
                     if (g.card(card).zone == Zone.SET_ASIDE) {
                         g.move(card, Zone.ASH_HEAP, g.card(card).owner);
                     }
+                }
+                if (c.queued && ready(g, first) && ready(g, second)) {
+                    dropAfterCombat(g);
+                    queuedNext = true;
                 }
                 g.lastCombat = c;
                 g.combat = null;
@@ -607,6 +701,24 @@ final class CombatTask extends Task {
             }
         }
         throw new IllegalStateException(state.toString());
+    }
+
+    /**
+     * "Effects that end combat and then do something else after combat (include continuing the action as if unblocked)
+     * will be lost, except for unlock effects" (RTR 20020501, LSJ 19980109): a new round instead of the end (Telepathic
+     * Tracking), or a queued combat after it (Psyche!).
+     */
+    private static void dropAfterCombat(Game g) {
+        if (g.action != null && g.action.continueUnblocked) {
+            g.action.continueUnblocked = false;
+            g.log("the action will no longer continue as if unblocked");
+        }
+        // the "after combat ends" effects of this action (Form of Mist [PRO]'s continuation) go too
+        int action = g.action == null ? -1 : g.action.id;
+        if (g.triggers.removeIf(t -> t.timing().equals("combat_ends") && t.action() == action
+                && !Prims.contains(t.body(), "unlock"))) {
+            g.log("the effects waiting for the end of combat are lost");
+        }
     }
 
     private void beginAlternating(State next) {
@@ -648,6 +760,7 @@ final class CombatTask extends Task {
         while (others < rest.size()) {
             int seat = rest.get(others);
             List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.COMBAT)));
+            options.addAll(CardPlays.options(g, CardPlays.legal(g, seat, CardPlays.Window.COMBAT_STEP)));
             if (!options.isEmpty()) {
                 options.add(Question.Option.pass("pass"));
                 askingOther = true;
@@ -665,8 +778,13 @@ final class CombatTask extends Task {
         List<Question.Option> out = new ArrayList<>(CardPlays.options(g, plays(g, side, c.step)));
         int m = minion(side);
         out.addAll(Abilities.options(g, Abilities.legal(g, g.controller(m), Abilities.Window.COMBAT)));
-        if (c.step.equals("maneuver") && c.lastManeuver != side) {
-            // maneuvers that come with a strike: weapons (.44 Magnum), committing the minion to that strike
+        if (side == 0 || g.controller(m) != g.controller(minion(0))) {
+            out.addAll(CardPlays.options(g, CardPlays.legal(g, g.controller(m), CardPlays.Window.COMBAT_STEP)));
+        }
+        if (c.step.equals("maneuver") && c.lastManeuver != side || c.step.equals("before_range") && !c.rangeSet) {
+            // maneuvers that come with a strike: weapons (.44 Magnum), committing the minion to that strike; before
+            // range, a weapon that sets the range (Sniper Rifle: "their initial strike that round must be with this
+            // weapon", RTR 20020501)
             for (int src : strikeSources(g, m)) {
                 List<Ir.Strike> strikes = strikes(g, src);
                 for (int j = 0; j < strikes.size(); j++) {
@@ -692,7 +810,9 @@ final class CombatTask extends Task {
             Set<String> seen = new HashSet<>();
             for (int card : g.playable(g.controller(m))) {
                 Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
-                if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
+                // a card that represents equipment once in play (Zip Gun) strikes only from there, never from hand
+                if (program == null || !CardRegistry.is(program, CardType.COMBAT)
+                        || program.tags().contains("represents_equipment")) {
                     continue;
                 }
                 for (int i = 0; i < program.modes().size(); i++) {
@@ -715,7 +835,7 @@ final class CombatTask extends Task {
                 }
             }
         }
-        if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] > 0) {
+        if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] > 0 && Prims.maneuverAllowed(g, side)) {
             out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
         }
         if (c.step.equals("additional")) {
@@ -731,7 +851,8 @@ final class CombatTask extends Task {
             }
             return add;
         }
-        if (c.step.equals("press") && c.optionalPresses[side] > 0 && Prims.pressUsable(g, side, false)) {
+        if (c.step.equals("press") && c.optionalPresses[side] > 0
+                && Prims.pressUsable(g, side, c.optionalPresses[side] <= c.optionalContinueOnly[side])) {
             out.add(Question.Option.of("optional_press", "use an optional press"));
         }
         return out;
@@ -739,7 +860,7 @@ final class CombatTask extends Task {
 
     private boolean strikeAbilityUsable(Game g, CombatState c, int m, int src, int j, int k, Ir.Strike s, Ir.Ability a) {
         Ir.Play play = a.play();
-        if (play.when() == null || !play.when().timing().name().equals("maneuver") || c.committed[c.side(m)] != null
+        if (play.when() == null || !play.when().timing().name().equals(c.step) || c.committed[c.side(m)] != null
                 || Statics.has(g, "cannot_strike", m)) {
             return false; // a minion that cannot strike cannot use the maneuver that comes with one (G00093)
         }
@@ -748,7 +869,7 @@ final class CombatTask extends Task {
         // unusable when the strike could not be used this round, the range aside (G00024)
         return (play.condition() == null || Eval.bool(g, play.condition(), env))
                 && Abilities.limitsOk(g, play.limits(), env, src, 2000 + j * 10 + k, g.controller(m))
-                && Prims.can(g, play.effect(), "maneuver", env);
+                && (!c.step.equals("maneuver") || Prims.can(g, play.effect(), "maneuver", env));
     }
 
     /** A strike card's maneuver, played from the hand: the strike usable this round, the range aside (G00024). */
@@ -819,7 +940,10 @@ final class CombatTask extends Task {
             }
             for (int i = 0; i < program.modes().size(); i++) {
                 Ir.ModeProgram mode = program.modes().get(i);
-                if (!mode.strikes().isEmpty() || !seen.add(program.id() + ":" + i)) {
+                // a strike card is played as the strike is chosen; one that represents equipment once in play (Zip Gun)
+                // is played as a card, and strikes from play
+                if (!mode.strikes().isEmpty() && !program.tags().contains("represents_equipment")
+                        || !seen.add(program.id() + ":" + i)) {
                     continue;
                 }
                 // a cost of X (Hidden Strength): each X the minion can pay is a play of its own
@@ -882,12 +1006,47 @@ final class CombatTask extends Task {
     // ---- strikes ----------------------------------------------------------------------------------------------------
 
     /** The minion and the cards on it, which may provide strikes (Flávio's dodge, a weapon). */
+    /**
+     * "If a damage is successfully inflicted on this vampire in a given round, any additional damage inflicted on this
+     * vampire in the same round is automatically prevented" (Flesh of Marble): the first point of the round gets
+     * through, the rest is prevented; [pro] cannot prevent aggravated damage (LSJ 20040812-2), [PRO] can, and the
+     * vampire keeps a normal point rather than an aggravated one (its choice, LSJ 20021001).
+     */
+    private static void capRound(Game g, CombatState c, int side, int m) {
+        Statics.Effect cap = null;
+        for (Statics.Effect e : Statics.of(g, "damage_once_each_round")) {
+            if (e.minion() == m && (cap == null || e.by() != null)) {
+                cap = e;
+            }
+        }
+        if (cap == null || c.normal[side] + c.aggravated[side] == 0) {
+            return;
+        }
+        boolean aggravatedToo = cap.by() != null;
+        int n = c.normal[side];
+        int a = c.aggravated[side];
+        int env = c.environmental[side];
+        if (aggravatedToo) {
+            boolean first = c.roundTaken[side] == 0;
+            c.normal[side] = first ? Math.min(n, 1) : 0;
+            c.aggravated[side] = first && n == 0 ? Math.min(a, 1) : 0;
+        } else {
+            c.normal[side] = c.roundTaken[side] == 0 && a == 0 ? Math.min(n, 1) : 0;
+        }
+        int prevented = n + a - c.normal[side] - c.aggravated[side];
+        if (prevented > 0) {
+            c.environmental[side] = Math.min(env, c.normal[side] + c.aggravated[side]);
+            g.log(g.name(m) + ": " + prevented + " damage prevented (" + g.name(cap.source()) + ")");
+        }
+    }
+
     private static List<Integer> strikeSources(Game g, int m) {
         List<Integer> out = new ArrayList<>();
         out.add(m);
         boolean noEquipment = Statics.has(g, "cannot_use_equipment", m); // Form of the Bat
         for (int on : g.card(m).attached) {
-            if (!noEquipment || !CardRegistry.is(g.program(on), CardType.EQUIPMENT)) {
+            if (!noEquipment || !CardRegistry.is(g.program(on), CardType.EQUIPMENT)
+                    && !g.program(on).tags().contains("represents_equipment")) {
                 out.add(on);
             }
         }
@@ -932,7 +1091,8 @@ final class CombatTask extends Task {
         Set<String> seen = new HashSet<>();
         for (int card : g.playable(seat)) {
             Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
-            if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
+            if (program == null || !CardRegistry.is(program, CardType.COMBAT)
+                    || program.tags().contains("represents_equipment")) {
                 continue;
             }
             for (int i = 0; i < program.modes().size(); i++) {
@@ -1207,6 +1367,16 @@ final class CombatTask extends Task {
         if (Statics.has(g, "immune_to_normal_damage", m)) {
             normal = 0; // Ponticulus: "immune to non-aggravated damage"
         }
+        if (g.combat != null && normal > 0 && g.isVampire(m) && Statics.has(g, "aggravated_combat_damage", -1)) {
+            // "all damage inflicted on vampires during the resulting combat is aggravated" (Dawn Operation)
+            aggravated += normal;
+            normal = 0;
+        }
+        if (aggravated > 0 && Statics.has(g, "aggravated_as_normal", m)) {
+            // "treats aggravated damage as normal damage for the remainder of this round" (Skin of Night)
+            normal += aggravated;
+            aggravated = 0;
+        }
         CardInstance c = g.card(m);
         boolean persisting = g.combat != null && g.combat.persisting.contains(m) && c.zone == Zone.READY;
         if ((c.zone == Zone.TORPOR || persisting) && g.isVampire(m)) {
@@ -1337,7 +1507,11 @@ final class CombatTask extends Task {
                         passes = 0;
                         others = 0;
                         turn = 0;
-                        g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(id)));
+                        if (id.startsWith("play:")) {
+                            g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
+                        } else {
+                            g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(id)));
+                        }
                     }
                     return;
                 }
@@ -1360,7 +1534,7 @@ final class CombatTask extends Task {
                         Map<String, Object> env = strikeEnv(g, m, src);
                         Abilities.recordUse(g, a.play().limits(), env, src, 2000 + j * 10 + k, q.seat());
                         c.committed[turn] = "on:" + src + ":" + j;
-                        g.log(g.name(m) + " uses " + g.name(src) + "'s maneuver");
+                        g.log(g.name(m) + " uses " + g.name(src) + "'s " + (a.label() == null ? "maneuver" : a.label()));
                         g.push(new EffectTask(a.play().effect(), env, q.seat(), src));
                     } else if (id.startsWith("hmaneuver:")) {
                         String[] f = id.split(":");
@@ -1376,6 +1550,9 @@ final class CombatTask extends Task {
                         Prims.maneuver(g, turn);
                     } else if (id.equals("optional_press")) {
                         c.optionalPresses[turn]--;
+                        if (!c.pressContinue && c.optionalContinueOnly[turn] > 0) {
+                            c.optionalContinueOnly[turn]--; // a press to continue uses a continue-only one first
+                        }
                         Prims.press(g, turn);
                     } else if (id.equals("optional_additional")) {
                         int m = minion(turn);

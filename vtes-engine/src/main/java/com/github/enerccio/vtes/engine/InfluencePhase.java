@@ -30,6 +30,10 @@ final class InfluencePhase extends Task {
         for (int v : p.zone(Zone.UNCONTROLLED)) {
             String n = g.name(v);
             CardInstance c = g.card(v);
+            // "no transfers can be used to move blood to or from that card" (Brainwash); other moves still can (LSJ 20010211)
+            if (c.attached.stream().anyMatch(x -> g.program(x).tags().contains("no_transfers"))) {
+                continue;
+            }
             if (p.transfers >= 1 && p.pool >= 1) {
                 options.add(Question.Option.of("transfer:" + v, "move 1 pool to " + n));
             }

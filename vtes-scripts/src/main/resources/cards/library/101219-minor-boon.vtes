@@ -1,0 +1,22 @@
+card 101219 "Minor Boon" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Boon.
+Only usable when a vampire controlled by another Methuselah is going into torpor. Put this card on that vampire to prevent that vampire from going to torpor (combat still ends, if any). This vampire cannot bleed you. Burn this card if this vampire rescues a vampire you control from torpor."""
+  }
+  tags out_of_turn, boon
+  // played as the vampire would go to torpor at the mend step of a combat, which ends then (RTR 19950509-2: "played
+  // after the combat ends, keeping the vampire out of torpor"); not yet outside combat
+  when torpor_replacement if vampire.controller != you
+  ruling "RTR 19950509-2": "played as the combat ends, keeping the vampire out of torpor"
+  effect {
+    put_on(self, vampire)
+    prevent_torpor(vampire)
+  }
+  ruling "PIB 20130711": "a bleed from this vampire cannot be redirected to you either (cannot_bleed)"
+  static { cannot_bleed(bearer, you) }
+  // a rescue of your vampire by another Methuselah's vampire is directed at you (Rulebook p. 23)
+  on action_resolved if action.kind == rescue and action.acting == bearer and action.successful and action.target == you {
+    burn(self)
+  }
+}

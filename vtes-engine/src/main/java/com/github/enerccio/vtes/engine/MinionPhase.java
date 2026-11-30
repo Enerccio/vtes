@@ -95,7 +95,7 @@ final class MinionPhase extends Task {
         // not mandatory (LSJ 20011216-2), with a card too (LSJ 20021121-2)
         List<Integer> bleeders = free.stream().filter(m -> g.card(m).mustBleedPrey && g.card(m).bledTurn != g.turnNumber).toList();
         for (int m : bleeders) {
-            if (prey >= 0 && g.mayTake(m, "basic:bleed:" + prey)) {
+            if (prey >= 0 && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)) {
                 options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
             }
         }
@@ -111,7 +111,7 @@ final class MinionPhase extends Task {
         }
         for (int m : free) {
             // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
-            if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && g.mayTake(m, "basic:bleed:" + prey)) {
+            if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)) {
                 options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
             }
             if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
@@ -137,6 +137,15 @@ final class MinionPhase extends Task {
             Ir.CardProgram program = g.program(a.card());
             Ir.Play play = program.modes().isEmpty() ? null : program.modes().get(a.mode()).play();
             if (play != null && CardPlays.lockedOnly(play.requires())) {
+                options.add(Question.Option.of(a.id(), a.label()));
+            }
+        }
+        // a vampire in torpor takes no action but leave torpor (p. 34), or one a card says it may (Rapid Healing: "only
+        // usable by a vampire in torpor")
+        for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, torpor)) {
+            Ir.CardProgram program = g.program(a.card());
+            Ir.Play play = program.modes().isEmpty() ? null : program.modes().get(a.mode()).play();
+            if (play != null && CardPlays.torporOnly(play.requires())) {
                 options.add(Question.Option.of(a.id(), a.label()));
             }
         }
@@ -170,7 +179,7 @@ final class MinionPhase extends Task {
         }
         int n = g.players.size();
         while (other < n) {
-            int s = (seat + other) % n;
+            int s = g.around(seat, other);
             if (!g.player(s).ousted) {
                 List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, s, Abilities.Window.PHASE)));
                 options.addAll(offTurn(g, s));
@@ -245,7 +254,7 @@ final class MinionPhase extends Task {
             int mode = Integer.parseInt(parts[2]);
             int minion = Integer.parseInt(parts[3]);
             CardPlays.ActionPlay a = CardPlays.actions(g, seat, List.of(minion)).stream()
-                    .filter(x -> x.card() == card && x.mode() == mode).findFirst().orElseThrow();
+                    .filter(x -> x.id().equals(id)).findFirst().orElseThrow();
             g.push(new ActionTask(minion, a.kind(), a.target(), card, mode));
             return;
         }

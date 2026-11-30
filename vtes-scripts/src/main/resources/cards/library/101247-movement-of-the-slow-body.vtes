@@ -1,0 +1,21 @@
+card 101247 "Movement of the Slow Body" {
+  traits {
+    type: [ACTION]
+    disciplines: [pro]
+    text: """+2 stealth action. Only usable by a locked vampire in torpor.
+[pro] The acting vampire unlocks. If this action is blocked, there is no combat. If the blocking minion is a vampire, he or she gets the opportunity to diablerize this acting vampire.
+[PRO] As above, and this vampire also gains 1 blood from the blood bank."""
+  }
+  requires this.in_torpor and this.locked
+  mode [pro] {
+    act other undirected { stealth(+2); torpor_block() }
+    effect { unlock(this) }
+  }
+  mode [PRO] {
+    act other undirected { stealth(+2); torpor_block() }
+    effect {
+      unlock(this)
+      gain_blood(this, 1)
+    }
+  }
+}

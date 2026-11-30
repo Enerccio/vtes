@@ -1,0 +1,27 @@
+card 102208 "Zip Gun" {
+  traits {
+    type: [COMBAT]
+    text: """Before range is determined, put this card on this minion. This card represents an equipment card and doesn't count as a combat card while in play. This equipment is a weapon, gun. Ammo cards cannot be used with this gun. It does 1R damage each strike, with an optional maneuver each combat. Bearer takes 1 damage during strike resolution when striking with this gun, but only once each combat. This card is kept as normal equipment and is not discarded after combat."""
+  }
+  tags weapon, gun, no_ammo, represents_equipment
+  when before_range
+  effect { put_on(self, this) }
+  strike "1R damage" {
+    range ranged
+    ruling "LSJ 19970801": "the damage to the bearer is environmental"
+    ruling "LSJ 20100310": "no damage to the bearer if he does not strike with the gun"
+    effect {
+      damage(opponent, 1)
+      if self.counters_of("kick") == 0 {
+        add_counters(self, 1, kind: "kick")
+        damage(this, 1, environmental: true)
+      }
+    }
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver() }
+    }
+  }
+  on combat_ends if self.counters_of("kick") > 0 { remove_counters(self, 1, kind: "kick") }
+}

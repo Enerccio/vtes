@@ -87,6 +87,8 @@ public final class CardInstance {
     boolean mustBleedPrey;
     /** The minion the card refers to (The Rack's chosen vampire), -1 if none. */
     int marked = -1;
+    /** The Methuselah the card refers to (Major Boon's "that Methuselah"), -1 if none. */
+    int markedSeat = -1;
     /** The clan and sect imprinted on the card as it was played (Derange, LSJ 20070707); null if none. */
     String imprintClan;
     String imprintSect;
@@ -152,6 +154,7 @@ public final class CardInstance {
         c.controlActionFrom = controlActionFrom;
         c.mustBleedPrey = mustBleedPrey;
         c.marked = marked;
+        c.markedSeat = markedSeat;
         c.imprintClan = imprintClan;
         c.imprintSect = imprintSect;
         c.printedTitleLost = printedTitleLost;

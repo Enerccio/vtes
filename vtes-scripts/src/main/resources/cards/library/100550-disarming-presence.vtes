@@ -1,0 +1,18 @@
+card 100550 "Disarming Presence" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pre]
+    text: """Only usable during a referendum before any votes or ballots are cast.
+[pre] When a vampire votes in this referendum, lock him or her.
+[PRE] As above, but do not lock your vampires when they cast their votes."""
+  }
+  when before_votes_cast
+  ruling "RTR 19941109": "locking is a side effect, not a cost: locked vampires can still vote"
+  ruling "RTR 19970425": "vampires are locked when they cast their votes"
+  mode [pre] {
+    effect { lock_voters() }
+  }
+  mode [PRE] {
+    effect { lock_voters(except: you) }
+  }
+}

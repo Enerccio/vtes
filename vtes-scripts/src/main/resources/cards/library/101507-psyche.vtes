@@ -1,0 +1,17 @@
+card 101507 "Psyche!" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Press.
+[CEL] Only usable if both combatants are still ready and combat is about to end. Queue a combat with the opposing minion. (Not usable if there is already a combat queued. This can interrupt the resolution of an effect that ends a combat.)"""
+  }
+  mode [cel] { effect { press() } }
+  mode [CEL] {
+    when combat_would_end
+    requires not combat.queued
+    ruling "RTR 20020501": "not playable if a combat is already queued"
+    ruling "LSJ 19980109": "effects that end combat and then do something after it are lost, unlocks excepted"
+    ruling "LSJ 20021213": "the new combat is still part of the action"
+    effect { queue_combat() }
+  }
+}

@@ -18,7 +18,7 @@ final class OthersInPhase extends Task {
     protected Step step(Game g) {
         int n = g.players.size();
         while (index < n) {
-            int seat = (g.turnPlayer + index) % n;
+            int seat = g.around(g.turnPlayer, index);
             if (!g.player(seat).ousted) {
                 List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
                 options.addAll(BurnOption.options(g, seat)); // in ANY Methuselah's unlock phase (p. 17)

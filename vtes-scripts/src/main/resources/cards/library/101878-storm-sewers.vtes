@@ -1,0 +1,16 @@
+card 101878 "Storm Sewers" {
+  traits {
+    type: [MASTER]
+    clan: Nosferatu
+    text: """Master: unique location.
+You may lock this card as a minion you control announces an action. If the action is blocked, the range of each round of the resulting combat is automatically close. Skip the determine range step each round."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability {
+    when action_announced if action.acting.controller == you
+    cost { lock(self) }
+    ruling "PIB 20120214": "if another effect also sets the range, the first to resolve has priority"
+    effect { lasting action { close_range_each_round(action.acting) } }
+  }
+}

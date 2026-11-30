@@ -1,0 +1,21 @@
+card 101209 "Mighty Grapple" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Grapple.
+[pot] Press, only usable to continue combat.
+[POT] Strike: hand strike or use a melee weapon strike. This strike is at +1 damage, with an optional press only usable to continue combat."""
+  }
+  tags grapple
+  mode [pot] {
+    effect { press(continue_only: true) }
+  }
+  mode [POT] {
+    strike {
+      effect {
+        either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) }
+        grant_optional_press(this, 1, continue_only: true)
+      }
+    }
+  }
+}

@@ -250,6 +250,15 @@ public final class RuleBot implements Agent {
             case "replace.extra" -> o.pass() ? 0 : 10; // Learjet: more cards to choose from
             case "replace" -> o.id().startsWith("from:") ? 10 : o.id().equals("own") ? 5 : 1; // Agaitas: the prey's
             case "hand.discard" -> -keep(v, num(o.id().split(":")[1]));
+            // an auction (Malkavian Time Auction, Hostile Takeover): the lowest bid, up to 3 pool, while the pool stays
+            // above the reserve; the secret numbers (Game of Malkav) are its random tie-break
+            case "auction.bid" -> {
+                if (o.pass()) {
+                    yield 0;
+                }
+                int bid = num(o.id().split(":")[1]);
+                yield bid <= 3 && v.pool(v.seat()) - bid >= params.reserve() ? 5 - bid : -1;
+            }
             default -> o.pass() ? 1 : 0; // a question it doesn't know: decline, so it never loops on one
         };
     }
@@ -1441,6 +1450,9 @@ public final class RuleBot implements Agent {
         }
         CardInstance c = v.card(iid);
         while (c.zone() == Zone.ON_CARD) {
+            if (!visible(v, c.host())) {
+                return -1; // on a card in a hidden region (Brainwash on an uncontrolled vampire)
+            }
             c = v.card(c.host());
         }
         for (int s = 0; s < v.players(); s++) {

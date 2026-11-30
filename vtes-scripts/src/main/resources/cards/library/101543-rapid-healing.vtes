@@ -1,0 +1,24 @@
+card 101543 "Rapid Healing" {
+  traits {
+    type: [ACTION]
+    disciplines: [for]
+    text: """+1 stealth action. Only usable by a vampire in torpor.
+[for] The acting vampire leaves torpor. If the vampire is blocked, there is no combat. If the blocking minion is a vampire who can commit diablerie, that vampire may diablerize the acting vampire.
+[FOR] As above, and the acting vampire gains 1 blood from the blood bank."""
+  }
+  // a leave torpor action of its own: no blood paid (ANK 20181017); blocked, no combat, and a blocking vampire may
+  // diablerise (torpor_block)
+  requires this.in_torpor
+  ruling "ANK 20181017": "not the basic action: no blood is paid to leave torpor"
+  mode [for] {
+    act other undirected { stealth(+1); torpor_block() }
+    effect { move_to_ready(this) }
+  }
+  mode [FOR] {
+    act other undirected { stealth(+1); torpor_block() }
+    effect {
+      move_to_ready(this)
+      gain_blood(this, 1)
+    }
+  }
+}

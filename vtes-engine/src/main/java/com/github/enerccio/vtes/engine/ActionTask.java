@@ -30,7 +30,8 @@ final class ActionTask extends Task {
         BLOCKED_WINDOW, BLOCKED, AFTER_COMBAT_WINDOW, AFTER_COMBAT, END
     }
 
-    private final int acting;
+    /** Not final: the acting minion may change (Mask of a Thousand Faces, take_over_action); read from the state. */
+    private int acting;
     private final String kind;
     private final int target;
     /** The action card, -1 for a basic action; for an ability that is an action, the card in play that has it. */
@@ -184,6 +185,9 @@ final class ActionTask extends Task {
             g.reducedPool = 0;
         }
         ActionState a = g.action;
+        if (a != null && a.acting != acting && a.acting >= 0) {
+            acting = a.acting; // taken over (Mask of a Thousand Faces)
+        }
         if (a != null && a.retargeted) {
             a.retargeted = false;
             a.aims = a.aims.stream().filter(x -> !x.kind().equals("seat")).toList(); // a target change: aimed elsewhere now
@@ -271,6 +275,8 @@ final class ActionTask extends Task {
                 }
                 a = g.startAction(acting, kind, at);
                 a.card = card;
+                a.cardMode = mode;
+                a.fromAbility = ability;
                 g.actionsThisPhase++;
                 a.victim = victim;
                 a.key = ability ? "ability:" + card + ":" + mode : card >= 0 ? "card:" + g.card(card).cardId : basicKey(kind, at, victim);
@@ -573,7 +579,7 @@ final class ActionTask extends Task {
                 if (!Statics.has(g, "no_block_lock", a.blocker)) {
                     g.lock(a.blocker);
                 }
-                if (kind.equals("leave_torpor")) {
+                if (kind.equals("leave_torpor") || a.torporBlock) {
                     // no combat with a vampire in torpor; a blocking vampire may diablerise it instead, else the
                     // action fails and no cost is paid (p. 23). The lock stays (ENGINE-CONV-021).
                     if (g.isVampire(a.blocker) && !Statics.has(g, "cannot_diablerise", a.blocker)) {
@@ -581,10 +587,12 @@ final class ActionTask extends Task {
                     } else {
                         g.log(g.name(acting) + " stays in torpor");
                     }
+                } else if (a.noCombat) {
+                    g.log(g.name(acting) + "'s action is blocked, with no combat");
                 } else {
                     state = State.AFTER_COMBAT_WINDOW;
                     impulse = 0;
-                    g.push(new CombatTask(acting, a.blocker));
+                    g.push(new CombatTask(acting, a.blocker, true));
                 }
                 return AGAIN;
             }
@@ -641,7 +649,7 @@ final class ActionTask extends Task {
             case AFTER -> Abilities.Window.AFTER;
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, BLEED_WOULD_SUCCEED, STRIKE_DECLARED -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -814,7 +822,7 @@ final class ActionTask extends Task {
         }
         int n = g.players.size();
         for (int i = 1; i < n; i++) {
-            int s = (seat + i) % n;
+            int s = g.around(seat, i);
             if (!g.players.get(s).ousted && !out.contains(s)) {
                 out.add(s);
             }
@@ -861,12 +869,21 @@ final class ActionTask extends Task {
                     break;
                 }
                 g.log(g.name(acting) + " bleeds " + g.seatName(a.target) + " for " + amount);
-                a.poolLost = Math.min(amount, Math.max(0, g.player(a.target).pool));
+                // "you burn pool for this bleed instead of the target Methuselah (and the bleed is still successful)"
+                // (Major Boon)
+                int payer = a.bleedPayer >= 0 ? a.bleedPayer : a.target;
+                a.poolLost = Math.min(amount, Math.max(0, g.player(payer).pool));
                 if (amount >= 1) {
                     a.bleedSuccessful = true;
                     g.giveEdge(seat);
                 }
-                g.burnPool(a.target, amount, "bled by " + g.name(acting));
+                if (payer != a.target) {
+                    g.log(g.seatName(payer) + " burns the pool instead");
+                    if (amount < 1 && a.bleedPayerCard >= 0 && Game.inPlay(g.card(a.bleedPayerCard).zone)) {
+                        g.burn(a.bleedPayerCard); // "or this card if you don't burn at least 1 pool"
+                    }
+                }
+                g.burnPool(payer, amount, "bled by " + g.name(acting));
                 if (a.bleedSuccessful) {
                     g.raise("successful_bleed", -1, acting, Map.of("action", new Eval.ActionRef()));
                     g.fire("successful_bleed", Map.of("action", new Eval.ActionRef())); // the action's own (Revelation)
@@ -874,9 +891,14 @@ final class ActionTask extends Task {
             }
             case "hunt" -> {
                 g.card(acting).huntedTurn = g.turnNumber;
-                if (card < 0) {
+                if (card < 0 && Statics.has(g, "no_hunt_blood", acting)) {
+                    // "cannot gain blood by hunting" (Vampiric Disease): the action succeeds, the hunt doesn't
+                    g.log(g.name(acting) + " hunts, but gains no blood: not a successful hunt");
+                } else if (card < 0) {
                     // "+1 hunt" (Aaron's Feeding Razor): the basic hunt gains more
+                    int before = g.card(acting).counters;
                     g.gainBlood(acting, 1 + Statics.minionTotal(g, "hunt_bonus", acting));
+                    a.huntGain = Math.max(0, g.card(acting).counters - before);
                     g.log(g.name(acting) + " hunts");
                     a.huntSuccessful = true;
                     g.raise("successful_hunt", -1, acting, Map.of("action", new Eval.ActionRef()));
@@ -887,9 +909,23 @@ final class ActionTask extends Task {
                     g.push(new HuntResult(acting, g.card(acting).counters));
                 }
             }
-            case "political" -> g.push(ability ? ReferendumTask.ofAbility(card, play(g), env) : new ReferendumTask(card, mode, env));
+            case "political" -> {
+                int lobbied = lobbied(g);
+                if (lobbied >= 0) {
+                    // an action card calling the referendum of a political action card in hand (Charming Lobby): that
+                    // card is played now, as the action succeeds (ANK 20220704), and replaced
+                    g.move(lobbied, Zone.ASH_HEAP, g.card(lobbied).owner);
+                    g.log(g.name(acting) + " calls the referendum of " + g.name(lobbied));
+                    g.replace(seat, lobbied, acting, null, env);
+                    g.push(ReferendumTask.lobby(lobbied, env, play(g).terms()));
+                } else {
+                    g.push(ability ? ReferendumTask.ofAbility(card, play(g), env) : new ReferendumTask(card, mode, env));
+                }
+            }
             case "equip" -> {
-                if (card >= 0) {
+                if (card >= 0 && ability) {
+                    // an equip action given by a card in play (Vast Wealth): its own effect does the equipping
+                } else if (card >= 0) {
                     g.putOn(card, acting);
                     g.log(g.name(acting) + " equips with " + g.name(card));
                     // its own effect as it is equipped (Shilmulo Tarot's cards, the Helicopter locked)
@@ -958,6 +994,20 @@ final class ActionTask extends Task {
         }
     }
 
+    /** The political action card in hand an action card names as its referendum (Charming Lobby), -1 if none. */
+    private int lobbied(Game g) {
+        if (ability || card < 0 || CardRegistry.is(g.program(card), CardType.POLITICAL_ACTION) || play(g) == null) {
+            return -1;
+        }
+        for (Ir.Target t : play(g).targets()) {
+            if (env.get(t.name()) instanceof Eval.CardRef r && g.card(r.iid()).zone == Zone.HAND
+                    && CardRegistry.is(g.program(r.iid()), CardType.POLITICAL_ACTION)) {
+                return r.iid();
+            }
+        }
+        return -1;
+    }
+
     private static final String UNPAYABLE = "its cost can't be paid in full";
 
     /** After a card's hunt action resolved: a successful hunt if it gained the hunter blood. */
@@ -973,7 +1023,11 @@ final class ActionTask extends Task {
         @Override
         protected Step step(Game g) {
             ActionState a = g.action;
-            if (g.card(hunter).counters > before && a != null) {
+            if (g.card(hunter).counters > before && a != null && Statics.has(g, "no_hunt_blood", hunter)) {
+                g.card(hunter).counters = before;
+                g.log(g.name(hunter) + " cannot gain blood by hunting: not a successful hunt");
+            } else if (g.card(hunter).counters > before && a != null) {
+                a.huntGain = g.card(hunter).counters - before;
                 a.huntSuccessful = true;
                 g.raise("successful_hunt", -1, hunter, Map.of("action", new Eval.ActionRef()));
             } else {

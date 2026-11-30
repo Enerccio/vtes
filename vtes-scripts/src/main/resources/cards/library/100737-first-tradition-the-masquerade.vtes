@@ -1,0 +1,23 @@
+card 100737 "First Tradition: The Masquerade" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince or justicar.
+If this referendum is successful, put this card in play. Each Methuselah must burn 2 pool during his or her unlock phase. A Methuselah can choose to skip his or her entire turn. Burn this card when the controller has either skipped 3 turns or burned a total of 6 pool by this effect."""
+  }
+  requires this.title in {prince, justicar}
+  passes { put_in_play(self) }
+  // the choice to skip comes before the unlock phase (ANK 20210110); the controller's skips and payments count
+  on turn_begins(any: true) {
+    either by turn_player { burn_pool(turn_player, 0) } or {
+      skip_turn()
+      if turn_player == you { add_counters(self, 1, kind: "skipped") }
+    }
+    if self.counters_of("skipped") >= 3 { burn(self) }
+  }
+  // ordered with the other unlock-phase effects (ANK 20210110); copies add up (RTR 19941222)
+  on unlock_phase(any: true) {
+    burn_pool(turn_player, 2)
+    if turn_player == you { add_counters(self, 2, kind: "paid") }
+    if self.counters_of("paid") >= 6 { burn(self) }
+  }
+}

@@ -85,9 +85,8 @@
 - ruling_of: 101144  # Majesty: [PRE] The vampire still unlocks if an effect continues the combat or begins a new combat. 
   ref: "RTR 20020501"
   hash: "3df035f2"
-  status: not-testable
-  why: "needs an effect that continues combat or begins a new one (Psyche!)"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.majestyUnlocksBeforeAQueuedCombat]
 - ruling_of: 101989  # Toreador Grand Ball: The same vampire can serve as the "second Toreador" for multiple Toreador Grand Balls. [TO
   ref: "TOM 19960528"
   hash: "2c620157"
@@ -277,9 +276,8 @@
 - ruling_of: "G00024"  # .44 Magnum: The optional maneuver cannot be used if the strike cannot be used (eg. {100916|Hidden Lurk
   ref: "LSJ 20021028"
   hash: "7ce8372f"
-  status: not-testable
-  why: "needs an effect that stops a strike from being used (Hidden Lurker)"
-  needs: [100916]
+  status: tested
+  scenarios: [JyhadLibraryTest.hiddenLurkerStopsTheMagnumsManeuver]
 - ruling_of: 101040  # Kevlar Vest: Can be used to prevent the damage from two separated gun strikes doing one damage each. [L
   ref: "LSJ 20081210"
   hash: "66786127"
@@ -348,9 +346,8 @@
 - ruling_of: "G00115"  # Eyes of Argus: Can be played or used after action resolution (e.g. to use a reaction card like {100705|Fa
   ref: "LSJ 20091123"
   hash: "5786260d"
-  status: not-testable
-  why: "needs a reaction usable after resolution (Fast Reaction)"
-  needs: [100705]
+  status: tested
+  scenarios: [JyhadLibraryTest.eyesOfArgusWakesForFastReaction]
 - ruling_of: "G00115"  # Eyes of Argus: Can be played or used during the “as a card is played” window, except in combat, or when t
   ref: "ANK 20210817"
   hash: "a163bdce"
@@ -364,9 +361,8 @@
 - ruling_of: 101475  # Precognition: [AUS] The prevention does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}
   ref: "LSJ 20010819-2"
   hash: "191e26f5"
-  status: not-testable
-  why: "needs a follow-up combat (Psyche!)"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.precognitionNotInAQueuedCombat]
 - ruling_of: 101475  # Precognition: [AUS] The prevention is provided again if a second block happens on the same action (eg. a
   ref: "LSJ 20010814-2"
   hash: "d0f3324f"
@@ -415,9 +411,8 @@
 - ruling_of: 100759  # Force of Will: {101179|Mask of a Thousand Faces} cannot be used to take over, since it requires an u
   ref: "LSJ 20020927"
   hash: "802b83cc"
-  status: not-testable
-  why: "Mask of a Thousand Faces is not scripted"
-  needs: [101179]
+  status: tested
+  scenarios: [JyhadLibraryTest.maskNotOnForceOfWill]
 - ruling_of: 100759  # Force of Will: Cards usable after action resolution (eg. {100788|Freak Drive}) can be played before 
   ref: "LSJ 20010715"
   hash: "99360a5f"
@@ -441,9 +436,8 @@
 - ruling_of: 101832  # Soul Gem of Etrius: Functions even if the bearer (now burned) was prohibited from using equipments (
   ref: "LSJ 20010729"
   hash: "d04ec07a"
-  status: not-testable
-  why: "no scripted card prohibits equipment"
-  needs: [100585]
+  status: tested
+  scenarios: [JyhadLibraryTest.soulGemAfterDrawingOutTheBeast]
 - ruling_of: 101832  # Soul Gem of Etrius: If the drawn vampire (B) is younger and would be put into play with Gem but is b
   ref: "RTR 20010711"
   hash: "5ea8f49c"
@@ -1124,9 +1118,8 @@
 - ruling_of: 100519  # Delaying Tactics: If played on a referendum called by a {100334|Charming Lobby}, the political actio
   ref: "ANK 20201029-2"
   hash: "620f165f"
-  status: not-testable
-  why: "needs Charming Lobby"
-  needs: [100334]
+  status: tested
+  scenarios: [JyhadLibraryTest.delayingTacticsOnCharmingLobby]
 - ruling_of: 100519  # Delaying Tactics: Will only retrieve a political action card played from the hand (eg. it does not r
   ref: "LSJ 20041130"
   hash: "f2d34b78"
@@ -1451,9 +1444,8 @@
 - ruling_of: 100146  # Beast Meld: [ani][pro] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "57e0fde9"
-  status: not-testable
-  why: "needs a follow-up combat (Psyche!)"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.beastMeldNotInAQueuedCombat]
 - ruling_of: 100146  # Beast Meld: [ani][pro] The damage prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "436b5fa4"
@@ -1506,9 +1498,8 @@
 - ruling_of: G00071  # Form of Mist: If the combat continues or another combat is queued, the after combat effect does not happen/is not usable (e.g. {101507|Psyche!}, {101950|Telepathic Tracking}, {102328|Hedonism}). (Partial reversal of RTR 20010711). [RTR 20020501] [LSJ 19980109] [ANK 20250613]
   ref: RTR 20020501
   hash: "2febb9c4"
-  status: not-testable
-  why: "needs a follow-up combat (Psyche!)"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.formOfMistLostToAQueuedCombat]
 - ruling_of: G00098  # Form of Mist: An action cannot continue "as if unblocked" after a combat resulting from a successful action (e.g. {100266|Bum's Rush}). [RTR 19970630]
   ref: RTR 19970630
   hash: "66796849"
@@ -1587,9 +1578,8 @@
 - ruling_of: 102223  # Form of the Bat: The maneuver, and equipment restriction, apply only in the combat resulting from a successful block. They do not carry over to follow-up combats (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "40fa4721"
-  status: not-testable
-  why: "needs a follow-up combat (Psyche!)"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.formOfTheBatNotInAQueuedCombat]
 - ruling_of: 102223  # Form of the Bat: The maneuver, and equipment restriction, apply again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "d8d4ab60"
@@ -2202,9 +2192,8 @@
 - ruling_of: 102256  # One With the Land: [PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to follow-up combats (e.g. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "8ec70787"
-  status: not-testable
-  why: "needs a combat queued after the block's"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.oneWithTheLandNotInAQueuedCombat]
 - ruling_of: 102256  # One With the Land: [PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "edf59b19"
@@ -2358,9 +2347,8 @@
 - ruling_of: 101139  # Madness Network: A non-Malkavian cannot use {101179|Mask of a Thousand Faces} to assume the action of a Malkavian on someone else's turn. [LSJ 19981007]
   ref: "LSJ 19981007"
   hash: "166f990c"
-  status: not-testable
-  why: "needs Mask of a Thousand Faces"
-  needs: [101179]
+  status: tested
+  scenarios: [JyhadLibraryTest.maskNotOnANetworkAction]
 - ruling_of: 101139  # Madness Network: If a Malkavian has no blood, he may declare an action during another Methuselah's turn but, if he does, that action must be a hunt action. [LSJ 20060508]
   ref: "LSJ 20060508"
   hash: "7b5eaa51"
@@ -2717,9 +2705,8 @@
 - ruling_of: "101816"  # Sniper Rifle: If a new combat occurs due to an effect like {101507|Psyche!}, the Rifle cannot be used to set the range. [LSJ 20010814]
   ref: "LSJ 20010814"
   hash: "7b60e097"
-  status: not-testable
-  why: "needs Psyche!"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.sniperRifleNotInAQueuedCombat]
 - ruling_of: "101816"  # Sniper Rifle: If a Slave locks to enter combat instead of a blocked minion, the opponent cannot use the Rifle to set the range [ANK 20200115]
   ref: "ANK 20200115"
   hash: "12215c4f"
@@ -2755,9 +2742,8 @@
 - ruling_of: "G00145"  # Telepathic Tracking: Cannot be played after [CEL] {101507|Psyche!}. When played before, combat continues and Psyche! can only be played at the end of it. [ANK 20191219]
   ref: "ANK 20191219"
   hash: "89d75f24"
-  status: not-testable
-  why: "needs Psyche!"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.telepathicTrackingNotAfterPsyche]
 - ruling_of: "G00145"  # Telepathic Tracking: Must be played after presses, can be played if the round ends prematurely. [RTR 20030519]
   ref: "RTR 20030519"
   hash: "150629e5"
@@ -2833,9 +2819,8 @@
 - ruling_of: "102060"  # Undead Persistence: [for] If an effect causes a new combat to occur at the end of combat, then the "go to torpor" effect will be delayed until after that new combat. However, the vampire will no longer benefit from Undead Persistence in the new combat, so it will end immediately with the vampire not ready unless he plays a new Undead Persistence in the new combat. [LSJ 20030214] [ANK 20190624]
   ref: "LSJ 20030214"
   hash: "6a170992"
-  status: not-testable
-  why: "needs a card that starts a new combat at the end of combat (Psyche!)"
-  needs: [101507]
+  status: tested
+  scenarios: [JyhadLibraryTest.undeadPersistenceAndAQueuedCombat]
 # ---- the Jyhad crypt ----
 - ruling_of: 200106  # Anneke: Her ability only affects the rule restricting who gets to block an action.
   ref: "RTR 20020501"

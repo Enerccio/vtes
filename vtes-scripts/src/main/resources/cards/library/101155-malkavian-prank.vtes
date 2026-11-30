@@ -1,0 +1,9 @@
+card 101155 "Malkavian Prank" {
+  traits {
+    type: [MASTER]
+    clan: Malkavian
+    text: """Master.
+Each other Methuselah holds 1 to 4 counters in his or her hand. Guess the number of counters in each Methuselah's hand. If you guess correctly, you gain that much pool from his or her pool. If you guess incorrectly, that Methuselah gains that much pool from the blood bank."""
+  }
+  effect { guess_numbers(4) }
+}

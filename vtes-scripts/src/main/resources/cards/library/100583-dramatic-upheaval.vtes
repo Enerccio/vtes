@@ -1,0 +1,8 @@
+card 100583 "Dramatic Upheaval" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose another Methuselah. Successful referendum means you switch places with that Methuselah."""
+  }
+  terms { choose m: methuselah where m != you }
+  passes { swap_seats(you, m) }
+}

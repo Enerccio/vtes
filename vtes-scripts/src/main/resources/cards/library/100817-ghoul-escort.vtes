@@ -1,0 +1,13 @@
+card 100817 "Ghoul Escort" {
+  traits {
+    type: [RETAINER]
+    text: """Ghoul with 4 life. Requires a ready vampire.
+When this vampire is blocked, he or she may burn this retainer and unlock instead of entering combat. (This does not unlock the blocker.)"""
+  }
+  requires this.is_vampire
+  // "when this vampire is blocked": as the block succeeds, before it resolves; not when it leaves torpor, which has no
+  // combat to replace (ANK 20181122-1)
+  on blocked if action.acting == bearer and bearer.ready {
+    may { burn(self); unlock(bearer); block_without_combat() }
+  }
+}

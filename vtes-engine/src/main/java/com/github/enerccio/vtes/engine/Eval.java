@@ -81,6 +81,7 @@ final class Eval {
                 // until the action is over: its after-resolution effects and its blood hunt are part of it (ANK 20171124)
                 case "in_action" -> g.action != null;
                 case "edge_uncontrolled" -> g.edge == -1;
+                case "contested" -> new Choices.ZoneRef(-1, Zone.CONTESTED);
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
                 case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);
                 case "top" -> {
@@ -89,6 +90,15 @@ final class Eval {
                         throw new Unbound("the top card of an empty zone"); // nothing there: the statement does nothing
                     }
                     yield new CardRef(z.getFirst());
+                }
+                case "first_of_type" -> {
+                    Object type = expr(g, q.args().get(1), env);
+                    for (int c : Choices.zoneCards(g, expr(g, q.args().getFirst(), env))) {
+                        if (g.program(c).traits().types().contains(type) || String.valueOf(g.program(c).traits().types().getFirst()).equals(String.valueOf(type))) {
+                            yield new CardRef(c);
+                        }
+                    }
+                    throw new Unbound("no card of that type in the zone");
                 }
                 case "top_cards" -> {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
@@ -192,6 +202,17 @@ final class Eval {
                 case "pool" -> g.player(m.seat()).pool;
                 case "prey" -> new Meth(g.prey(m.seat()));
                 case "predator" -> new Meth(g.predator(m.seat()));
+                case "controls_named" -> {
+                    // a vampire of that name the Methuselah controls, ready or in torpor (Betrayer)
+                    String wanted = String.valueOf(expr(g, args.getFirst(), env));
+                    boolean found = false;
+                    for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                        for (int iid : g.player(m.seat()).zone(z)) {
+                            found |= g.isVampire(iid) && g.name(iid).equals(wanted);
+                        }
+                    }
+                    yield found;
+                }
                 case "vampire_count" -> {
                     Ir.Expr clan = args.isEmpty() ? null : args.getFirst();
                     Object c = clan == null ? null : expr(g, clan, env);
@@ -301,6 +322,11 @@ final class Eval {
                     case "acting" -> new CardRef(c.minions[0]);
                     case "range" -> c.longRange ? "long" : "close";
                     case "round" -> c.round;
+                    case "queued" -> c.queued;
+                    case "from_block_by" -> c.blockedBy >= 0 && c.blockedBy == ((CardRef) expr(g, args.getFirst(), env)).iid();
+                    case "from_bleed_against" -> g.action != null && g.action.kind().equals("bleed")
+                            && g.action.target() == ((Meth) expr(g, args.getFirst(), env)).seat();
+                    case "blocker_had" -> c.blockerCards.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                     case "strike_of" -> {
                         int side = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         if (side < 0 || c.declared[side] == null) {
@@ -362,7 +388,8 @@ final class Eval {
             // a combat that has ended (Rötschreck's "Combat ends.") holds no one, though its task is still winding up
             case "in_combat" -> g.combat != null && !g.combat.ended && g.combat.side(iid) >= 0;
             case "equipped" -> g.card(iid).attached.stream()
-                    .anyMatch(e -> CardRegistry.is(g.program(e), com.github.enerccio.vtes.cards.CardType.EQUIPMENT)
+                    .anyMatch(e -> (CardRegistry.is(g.program(e), com.github.enerccio.vtes.cards.CardType.EQUIPMENT)
+                            || g.program(e).tags().contains("represents_equipment"))
                             && !g.program(e).tags().contains("not_equipment_in_play"));
             case "going_to_torpor" -> g.combat != null && (g.combat.toTorpor.contains(iid) || g.combat.torporCandidate == iid);
             case "being_burned" -> g.combat != null && g.combat.burned.contains(iid);
@@ -428,6 +455,16 @@ final class Eval {
             case "infernal" -> g.infernal(iid);
             case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
+            case "copies_in_play" -> {
+                // every copy by name in play, whoever controls it, this one included
+                int count = 0;
+                for (int other : Abilities.inPlay(g)) {
+                    if (g.name(other).equals(g.name(iid))) {
+                        count++;
+                    }
+                }
+                yield count;
+            }
             case "in_ash_heap" -> c.zone == Zone.ASH_HEAP;
             case "unique" -> g.unique(iid);
             case "library_card" -> !g.program(iid).traits().crypt();
@@ -464,6 +501,12 @@ final class Eval {
                 throw new Unbound("no minion is playing " + g.name(iid));
             }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
+            case "marked_player" -> {
+                if (c.markedSeat < 0) {
+                    throw new Unbound(g.name(iid) + " marks no Methuselah");
+                }
+                yield new Meth(c.markedSeat);
+            }
             case "marked" -> {
                 if (c.marked < 0) {
                     throw new Unbound(g.name(iid) + " marks no minion");
@@ -508,6 +551,8 @@ final class Eval {
             case "sterile" -> Statics.has(g, "sterile", iid);
             case "strike_damage" -> strikeDamage(g, iid, false);
             case "strike_aggravated" -> strikeDamage(g, iid, true) > 0;
+            case "combat_damage" -> g.combat == null ? 0 : g.combat.weaponDamage.getOrDefault(iid, 0);
+            case "combat_uses" -> g.combat == null ? 0 : (int) g.combat.weaponUses.stream().filter(w -> w == iid).count();
             case "strike_card" -> {
                 List<Ir.ModeProgram> modes = g.program(iid).modes();
                 yield !modes.isEmpty() && !modes.get(Math.min(c.mode, modes.size() - 1)).strikes().isEmpty();
@@ -597,15 +642,39 @@ final class Eval {
                 }
                 yield new CardRef(a.blocker);
             }
+            case "attempting" -> a.blocker >= 0 && !a.blocked && !a.resolved;
             case "diablerie" -> "diablerise".equals(a.kind);
             case "bleed_successful" -> a.bleedSuccessful;
             case "hunt_successful" -> a.huntSuccessful;
+            case "hunt_gain" -> a.huntGain;
             case "successful" -> a.resolved && !a.blocked && !a.ended;
             case "ended" -> a.ended;
             case "fizzled" -> a.fizzled;
             case "reactions_played" -> a.stack().stream().anyMatch(x -> x.role().equals("reaction"));
             case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
+            case "bleed_payer" -> new Meth(a.bleedPayer >= 0 ? a.bleedPayer : a.target);
             case "first_in_phase" -> g.actionsThisPhase <= 1;
+            case "can_take" -> {
+                // the minion could take this action itself (Mask of a Thousand Faces): a vampire for an action only
+                // vampires take, the action card's requirements for its mode; never an action a card in play gives
+                // (LSJ 20020926)
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                if (a.fromAbility) {
+                    yield false;
+                }
+                if (a.actingSeat != g.turnPlayer && Statics.of(g, "off_turn_actions").stream()
+                        .noneMatch(e -> g.clans(m).contains(e.cardName()))) {
+                    yield false; // an action on another Methuselah's turn only a Malkavian may take (Madness Network, LSJ 19981007)
+                }
+                if (a.card >= 0 && g.program(a.card).modes().isEmpty()) {
+                    yield true;
+                }
+                if (a.card < 0) {
+                    yield g.isVampire(m) || !List.of("political", "rescue", "diablerise", "hunt", "leave_torpor").contains(a.kind);
+                }
+                Ir.CardProgram p = g.program(a.card);
+                yield CardPlays.meetsRequirements(g, g.controller(m), p, p.modes().get(Math.min(a.cardMode, p.modes().size() - 1)), m);
+            }
             case "basic" -> a.card < 0; // the rulebook's action: no action card, no card in play giving it
             case "pool_lost" -> a.poolLost;
             case "disciplines_used_by" -> a.disciplinesUsedBy(((CardRef) expr(g, args.getFirst(), env)).iid());

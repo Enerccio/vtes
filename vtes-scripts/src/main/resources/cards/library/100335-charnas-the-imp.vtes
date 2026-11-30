@@ -1,0 +1,24 @@
+card 100335 "Charnas the Imp" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    clan: Tremere
+    text: """Unique demon with 1 life.
+Put Charnas on a minion (this is a +1 stealth (D) action if the target minion is controlled by another Methuselah). Charnas inflicts 1 damage on the employer during their unlock phase. Charnas is immune to damage from the employer. If the employer is about to be burned, their controller can put Charnas on another minion."""
+  }
+  tags unique
+  // "Put Charnas on a minion": employed by the acting minion as any retainer, or on another Methuselah's minion as a
+  // +1 stealth (D) action. Not yet: on another minion of your own.
+  act other directed at p: methuselah where p != you { stealth(+1) }
+  target t: minion where t.ready and t.controller == p
+  effect { put_on(self, t); set_counters(self, 1) }
+  static { immune_to_damage_from(self, bearer) }
+  on unlock_phase(bearer.controller) { damage(bearer, 1) }
+  on bearer_burned {
+    either {
+      choose m: minion where m.ready { put_on(self, m) }
+    } or {
+      burn(self)
+    }
+  }
+}

@@ -1,0 +1,18 @@
+card 100261 "Brujah Frenzy" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Frenzy.
+Only usable when a ready Brujah controlled by another Methuselah takes an action that remains unblocked. The Brujah's action is unsuccessful. Choose a ready unlocked minion in play; the minion and the Brujah cannot have the same controller. The Brujah enters combat with that minion, locking him or her."""
+  }
+  tags out_of_turn, frenzy
+  // "takes an action that remains unblocked": after blocks are declined, on a ready acting Brujah (RTR 19980623)
+  when blocks_declined if action.acting.clan == Brujah and action.acting.ready and action.acting.controller != you
+  ruling "RTR 19951110": "only with a ready unlocked minion to enter combat with"
+  target m: minion where m.ready and not m.locked and m.controller != action.acting.controller
+  effect {
+    let b = action.acting
+    end_action(successful: false)
+    // the minion is not blocking (RTR 19950906); no modifiers or reactions before the combat (TOM 19950829)
+    together { lock(m); enter_combat(b, m) }
+  }
+}

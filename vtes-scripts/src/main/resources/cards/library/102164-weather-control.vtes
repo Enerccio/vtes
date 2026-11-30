@@ -1,0 +1,19 @@
+card 102164 "Weather Control" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tha]
+    text: """Only usable before range is determined during the first round. A vampire can play only one Weather Control each combat.
+[tha] Both combatants and each retainer on them take 1 unpreventable environmental damage before range is determined each round this combat.
+[THA] As above, but the amount of damage inflicted is increased by 1 in each subsequent round."""
+  }
+  when before_range if combat.round == 1
+  limit 1 per combat per minion
+  ruling "RTR 19970630": "the damage is environmental"
+  // the combatants' retainers are not damaged yet: the kernel doesn't strike retainers
+  mode [tha] {
+    effect { lasting combat { damage_before_range(1) } }
+  }
+  mode [THA] {
+    effect { lasting combat { damage_before_range(1, increasing: true) } }
+  }
+}

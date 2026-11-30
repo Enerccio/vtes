@@ -1,0 +1,18 @@
+card 100749 "Flesh of Marble" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pro]
+    text: """Only usable before range is determined.
+[pro] This combat, if a damage is successfully inflicted on this vampire in a given round, any additional damage inflicted on this vampire in the same round is automatically prevented. Aggravated damage cannot be prevented this way.
+[PRO] As above, but aggravated damage is prevented this way as well."""
+  }
+  when before_range
+  mode [pro] {
+    ruling "LSJ 20040812-2": "[pro] never prevents aggravated damage, even treated as normal"
+    effect { lasting combat { damage_once_each_round(this) } }
+  }
+  mode [PRO] {
+    ruling "LSJ 20021001": "the vampire chooses which damage is not prevented"
+    effect { lasting combat { damage_once_each_round(this, aggravated: true) } }
+  }
+}

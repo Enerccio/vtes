@@ -5,6 +5,8 @@ final class TurnTask extends Task {
 
     private Phase next;
     private boolean ended;
+    /** The turn's beginning has been raised (before the unlock phase: First Tradition's choice to skip, ANK 20210110). */
+    private boolean begun;
 
     TurnTask(Phase start) {
         this.next = start;
@@ -13,6 +15,16 @@ final class TurnTask extends Task {
     @Override
     protected Step step(Game g) {
         if (g.player(g.turnPlayer).ousted || ended) {
+            return endTurn(g);
+        }
+        if (next == Phase.UNLOCK && !begun) {
+            begun = true;
+            g.raise("turn_begins", g.turnPlayer, -1, java.util.Map.of());
+            return AGAIN;
+        }
+        if (g.skipTurn) {
+            g.skipTurn = false;
+            g.log(g.seatName(g.turnPlayer) + " skips the turn");
             return endTurn(g);
         }
         g.phase = next;
@@ -74,6 +86,7 @@ final class TurnTask extends Task {
         g.log("turn " + g.turnNumber + ": " + g.seatName(nextSeat));
         next = Phase.UNLOCK;
         ended = false;
+        begun = false;
         return AGAIN;
     }
 }

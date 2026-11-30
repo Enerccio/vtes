@@ -310,8 +310,9 @@ public final class Compiler {
         Scope termsScope = play.child();
         Ir.Effect irTerms = terms == null ? Ir.Seq.EMPTY : stmts(terms.block().statements(), termsScope, Ctx.EFFECT);
         Ir.Effect irPasses = passes == null ? Ir.Seq.EMPTY : block(passes.block(), termsScope, Ctx.EFFECT);
-        boolean political = where == Where.ABILITY ? irAct != null && "political".equals(irAct.kind())
-                : traits.types().contains(CardType.POLITICAL_ACTION);
+        // an action card that is a political action (Charming Lobby: "+1 stealth political action") may add terms
+        boolean political = where == Where.ABILITY || !traits.types().contains(CardType.POLITICAL_ACTION)
+                ? irAct != null && "political".equals(irAct.kind()) : true;
         if ((terms != null || passes != null) && !political) {
             error(terms != null ? terms.pos() : passes.pos(), "terms/passes are for political actions");
         }

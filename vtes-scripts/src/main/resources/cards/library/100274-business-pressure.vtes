@@ -1,0 +1,13 @@
+card 100274 "Business Pressure" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pre]
+    text: """Only usable during the polling step of a political action.
+[pre] Methuselahs can burn pool to get votes during the resolution of this card (resolve this card before moving on). A Methuselah gets +2 votes for each pool they burn.
+[PRE] As above, but you get +3 votes for each pool you burn."""
+  }
+  when polling if referendum.political
+  ruling "RTR 20040501": "not before the terms are set: only in polling"
+  mode [pre] { effect { pool_for_votes(2, 2) } }
+  mode [PRE] { effect { pool_for_votes(2, 3) } }
+}
