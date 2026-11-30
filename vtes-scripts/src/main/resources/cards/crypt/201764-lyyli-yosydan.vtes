@@ -1,0 +1,12 @@
+card 201764 "Lyyli Yösydän" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [dom] [for] [obl] [POT]
+    sect: Sabbat
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat."""
+  }
+}

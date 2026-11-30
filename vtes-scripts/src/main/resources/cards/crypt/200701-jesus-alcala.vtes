@@ -1,0 +1,11 @@
+card 200701 "Jesús Alcalá" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 2
+    disciplines: [cel]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200369 "Doris McMillon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 2
+    disciplines: [val]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

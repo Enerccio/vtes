@@ -1,0 +1,11 @@
+card 201307 "Sophia Watson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ANI] [FOR] [obf] [pro]
+    sect: Independent
+    group: 3
+    text: """Independent."""
+  }
+}

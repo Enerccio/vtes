@@ -1,0 +1,11 @@
+card 201655 "Arjun Shah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [obf] [THA]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200437 "Esoara" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 5
+    disciplines: [aus] [DOM] [for] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

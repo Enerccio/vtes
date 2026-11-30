@@ -1,0 +1,11 @@
+card 201669 "Clara Hjortshøj" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [ani] [aus] [dom] [PRO]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

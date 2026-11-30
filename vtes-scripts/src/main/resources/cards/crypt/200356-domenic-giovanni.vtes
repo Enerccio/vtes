@@ -1,0 +1,11 @@
+card 200356 "Domenic Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 4
+    disciplines: [nec] [POT]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

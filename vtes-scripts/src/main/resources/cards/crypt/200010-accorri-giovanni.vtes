@@ -1,0 +1,11 @@
+card 200010 "Accorri Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [ani] [DOM] [nec] [POT]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

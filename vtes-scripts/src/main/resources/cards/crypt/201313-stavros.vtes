@@ -1,0 +1,12 @@
+card 201313 "Stavros" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 7
+    disciplines: [AUS] [dem] [OBF] [PRE]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus."""
+  }
+}

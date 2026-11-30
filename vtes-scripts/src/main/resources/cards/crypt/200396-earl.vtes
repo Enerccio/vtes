@@ -1,0 +1,11 @@
+card 200396 "Earl" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 4
+    disciplines: [dom] [for] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

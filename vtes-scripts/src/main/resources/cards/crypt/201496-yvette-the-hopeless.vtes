@@ -1,0 +1,11 @@
+card 201496 "Yvette, The Hopeless" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 3
+    disciplines: [aus] [cel]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

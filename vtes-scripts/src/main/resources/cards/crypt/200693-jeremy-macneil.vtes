@@ -1,0 +1,11 @@
+card 200693 "Jeremy MacNeil" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [AUS] [cel] [chi] [POT] [PRE]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

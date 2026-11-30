@@ -1,0 +1,11 @@
+card 201161 "Randel, The Coward" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 4
+    disciplines: [dom] [for] [obt]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

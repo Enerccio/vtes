@@ -1,0 +1,11 @@
+card 200276 "Clarissa Steinburgen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 3
+    disciplines: [ani] [obf]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

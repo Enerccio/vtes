@@ -1,0 +1,11 @@
+card 201041 "Neel Ramanathan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [ani] [for]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

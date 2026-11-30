@@ -1,0 +1,11 @@
+card 200324 "Darva Felispa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 3
+    disciplines: [ani] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

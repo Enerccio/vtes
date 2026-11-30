@@ -1,0 +1,12 @@
+card 201399 "Ubende" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 7
+    disciplines: [CEL] [for] [obf] [PRE] [qui]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji."""
+  }
+}

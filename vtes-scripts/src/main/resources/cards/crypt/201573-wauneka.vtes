@@ -1,0 +1,11 @@
+card 201573 "Wauneka" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [aus] [obf] [POT]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

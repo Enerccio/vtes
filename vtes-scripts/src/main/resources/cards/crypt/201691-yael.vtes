@@ -1,0 +1,11 @@
+card 201691 "Yael" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 4
+    disciplines: [aus] [dom] [for]
+    sect: Independent
+    group: 7
+    text: """Independent."""
+  }
+}

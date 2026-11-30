@@ -1,0 +1,11 @@
+card 200006 "Abebe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 4
+    disciplines: [nec] [obf] [thn]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

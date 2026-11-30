@@ -1,0 +1,11 @@
+card 200089 "Angel Chavarria" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 3
+    disciplines: [THN]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

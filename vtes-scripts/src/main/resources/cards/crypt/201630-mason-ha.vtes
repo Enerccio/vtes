@@ -1,0 +1,11 @@
+card 201630 "Mason Ha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [aus] [cel] [dom] [THA]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

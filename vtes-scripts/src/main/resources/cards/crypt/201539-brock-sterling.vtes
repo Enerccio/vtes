@@ -1,0 +1,11 @@
+card 201539 "Brock Sterling" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 3
+    disciplines: [FOR]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200723 "Joseph Fischer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 3
+    disciplines: [PRO]
+    sect: Anarch
+    group: 5
+    text: """Anarch."""
+  }
+}

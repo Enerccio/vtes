@@ -1,0 +1,11 @@
+card 200834 "Lia Milliner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 3
+    disciplines: [dom] [nec]
+    sect: Independent
+    group: 3
+    text: """Independent."""
+  }
+}

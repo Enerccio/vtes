@@ -1,0 +1,11 @@
+card 201419 "Uzoma" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 5
+    disciplines: [aus] [cel] [POT] [vic]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

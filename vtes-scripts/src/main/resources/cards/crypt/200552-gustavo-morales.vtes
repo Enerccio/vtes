@@ -1,0 +1,11 @@
+card 200552 "Gustavo Morales" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [ani] [cel] [for]
+    sect: Independent
+    group: 3
+    text: """Independent."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200827 "Lectora" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 3
+    disciplines: [aus] [tha]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

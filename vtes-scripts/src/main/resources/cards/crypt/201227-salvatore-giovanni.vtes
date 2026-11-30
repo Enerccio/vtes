@@ -1,0 +1,11 @@
+card 201227 "Salvatore Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 5
+    disciplines: [dom] [NEC] [POT]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200413 "Elizabeth Conde" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 5
+    disciplines: [CEL] [FOR] [pre]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

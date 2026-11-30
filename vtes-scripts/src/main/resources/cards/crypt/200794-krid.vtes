@@ -1,0 +1,11 @@
+card 200794 "Krid" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 2
+    disciplines: [obf]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

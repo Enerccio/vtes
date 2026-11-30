@@ -1,0 +1,11 @@
+card 200600 "Homa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 6
+    disciplines: [AUS] [CEL] [POT]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

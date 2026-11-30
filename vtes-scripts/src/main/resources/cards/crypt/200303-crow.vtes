@@ -1,0 +1,11 @@
+card 200303 "Crow" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ANI] [for] [pro] [tha]
+    sect: Anarch
+    group: 5
+    text: """Anarch."""
+  }
+}

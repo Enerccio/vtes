@@ -1,0 +1,11 @@
+card 201068 "Nunzio Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 3
+    disciplines: [nec] [pot]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

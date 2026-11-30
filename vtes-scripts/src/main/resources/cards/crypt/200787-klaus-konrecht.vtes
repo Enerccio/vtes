@@ -1,0 +1,12 @@
+card 200787 "Klaus Konrecht" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 8
+    disciplines: [AUS] [CEL] [for] [pot] [PRE]
+    sect: Sabbat
+    title: cardinal
+    group: 4
+    text: """Sabbat cardinal."""
+  }
+}

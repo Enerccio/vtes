@@ -1,0 +1,11 @@
+card 200230 "C.J." {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [FOR] [pro]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

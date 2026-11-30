@@ -1,0 +1,12 @@
+card 201302 "Sobayifa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 8
+    disciplines: [ANI] [aus] [pot] [PRE] [pro] [spi]
+    sect: Laibon
+    title: magaji
+    group: 3
+    text: """Laibon magaji."""
+  }
+}

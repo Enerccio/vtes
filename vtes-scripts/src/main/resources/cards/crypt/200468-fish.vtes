@@ -1,0 +1,11 @@
+card 200468 "Fish" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 5
+    disciplines: [ANI] [POT] [pre]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

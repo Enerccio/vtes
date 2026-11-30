@@ -1,0 +1,11 @@
+card 200267 "Charlie Tyne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 4
+    disciplines: [obf] [pro] [ser]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

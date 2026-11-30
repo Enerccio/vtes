@@ -1,0 +1,11 @@
+card 201548 "Gelasia Fotiou" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [AUS] [DOM] [obf] [pre]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

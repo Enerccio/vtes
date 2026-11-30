@@ -1,0 +1,11 @@
+card 200481 "Frank Weisshadel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [dom] [pot] [tha]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

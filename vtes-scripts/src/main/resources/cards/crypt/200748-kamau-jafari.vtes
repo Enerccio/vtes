@@ -1,0 +1,11 @@
+card 200748 "Kamau Jafari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [obf] [QUI]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

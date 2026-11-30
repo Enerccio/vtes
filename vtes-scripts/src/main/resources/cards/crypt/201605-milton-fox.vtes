@@ -1,0 +1,11 @@
+card 201605 "Milton Fox" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [pre] [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

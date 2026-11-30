@@ -1,0 +1,12 @@
+card 201749 "El Monseñor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 4
+    disciplines: [dom] [OBL]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200816 "Laura Goldman" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [cel] [pre]
+    sect: Anarch
+    group: 5
+    text: """Anarch."""
+  }
+}

@@ -1,0 +1,12 @@
+card 201763 "Loyiso, The Ruthless" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [ani] [POT]
+    sect: Sabbat
+    path: "Caine"
+    group: 6
+    text: """Sabbat."""
+  }
+}

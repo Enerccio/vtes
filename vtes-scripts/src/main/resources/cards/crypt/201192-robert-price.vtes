@@ -1,0 +1,11 @@
+card 201192 "Robert Price" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 2
+    disciplines: [pro]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

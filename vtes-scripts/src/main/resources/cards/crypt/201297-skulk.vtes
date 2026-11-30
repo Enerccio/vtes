@@ -1,0 +1,11 @@
+card 201297 "Skulk" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 4
+    disciplines: [ani] [OBF]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat."""
+  }
+}

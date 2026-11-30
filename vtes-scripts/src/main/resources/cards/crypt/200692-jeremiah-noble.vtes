@@ -1,0 +1,11 @@
+card 200692 "Jeremiah Noble" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 6
+    disciplines: [CEL] [obt] [POT] [pre]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

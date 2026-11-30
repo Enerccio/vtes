@@ -1,0 +1,11 @@
+card 200388 "Droescher One-Eye" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 3
+    disciplines: [ani] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200218 "Brian Thompson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [ani] [chi] [for]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

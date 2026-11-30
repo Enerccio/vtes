@@ -1,0 +1,11 @@
+card 201723 "Monica Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 6
+    disciplines: [AUS] [FOR] [OBL]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

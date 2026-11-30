@@ -1,0 +1,11 @@
+card 201631 "Mateo García" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 2
+    disciplines: [pre]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

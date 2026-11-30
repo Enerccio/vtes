@@ -1,0 +1,11 @@
+card 200862 "Louis Fortier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [aus] [dom] [for] [obf] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

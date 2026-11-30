@@ -1,0 +1,11 @@
+card 201718 "Gebeyehu Abdu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 5
+    disciplines: [AUS] [for] [OBL]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

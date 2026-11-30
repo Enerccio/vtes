@@ -1,0 +1,11 @@
+card 201546 "Dr. Stephen Norton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [aus] [OBF]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

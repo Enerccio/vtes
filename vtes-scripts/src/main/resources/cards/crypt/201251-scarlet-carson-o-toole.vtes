@@ -1,0 +1,11 @@
+card 201251 "Scarlet Carson O'Toole" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 4
+    disciplines: [CEL] [pro]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

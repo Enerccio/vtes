@@ -1,0 +1,11 @@
+card 201318 "Stick" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 3
+    disciplines: [ANI]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,12 @@
+card 201278 "Shawnda Dorrit" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 6
+    disciplines: [CEL] [obt] [pot] [pre]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus."""
+  }
+}

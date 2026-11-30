@@ -1,0 +1,11 @@
+card 200266 "Charice Fontaigne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 6
+    disciplines: [AUS] [DOM] [for] [pot]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 201624 "Amelia Locke" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [cel] [dom] [FOR] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

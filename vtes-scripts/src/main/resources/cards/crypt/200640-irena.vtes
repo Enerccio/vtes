@@ -1,0 +1,11 @@
+card 200640 "Irena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [CHI] [for] [pre]
+    sect: Anarch
+    group: 5
+    text: """Anarch."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200219 "Brigitte Mandisa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 5
+    disciplines: [for] [NEC] [obf] [thn]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

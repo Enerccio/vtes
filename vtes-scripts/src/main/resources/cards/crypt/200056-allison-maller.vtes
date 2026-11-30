@@ -1,0 +1,11 @@
+card 200056 "Allison Maller" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 4
+    disciplines: [cel] [pot] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

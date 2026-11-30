@@ -1,0 +1,11 @@
+card 200838 "Lindsay Yates" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [aus] [CEL] [for] [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

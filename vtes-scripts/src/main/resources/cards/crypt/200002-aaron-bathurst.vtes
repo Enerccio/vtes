@@ -1,0 +1,11 @@
+card 200002 "Aaron Bathurst" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 4
+    disciplines: [for] [obf] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

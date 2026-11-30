@@ -1,0 +1,11 @@
+card 201689 "Trung Chau Pham" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [ANI]
+    sect: Anarch
+    group: 7
+    text: """Anarch."""
+  }
+}

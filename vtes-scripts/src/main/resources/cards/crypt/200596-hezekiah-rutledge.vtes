@@ -1,0 +1,11 @@
+card 200596 "Hezekiah Rutledge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [ani] [cel] [pot] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

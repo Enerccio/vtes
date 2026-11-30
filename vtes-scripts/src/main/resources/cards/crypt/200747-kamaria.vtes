@@ -1,0 +1,11 @@
+card 200747 "Kamaria" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 3
+    disciplines: [aus] [pot]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

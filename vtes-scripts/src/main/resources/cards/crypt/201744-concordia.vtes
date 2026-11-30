@@ -1,0 +1,13 @@
+card 201744 "Concordia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [DOM] [for] [pot] [PRE]
+    sect: Sabbat
+    title: bishop
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat bishop."""
+  }
+}

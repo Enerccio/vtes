@@ -1,0 +1,11 @@
+card 201165 "Raphaela Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [DOM] [NEC] [pot] [pre]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

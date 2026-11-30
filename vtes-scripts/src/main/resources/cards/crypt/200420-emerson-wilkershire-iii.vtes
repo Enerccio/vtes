@@ -1,0 +1,11 @@
+card 200420 "Emerson Wilkershire III" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 2
+    disciplines: [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

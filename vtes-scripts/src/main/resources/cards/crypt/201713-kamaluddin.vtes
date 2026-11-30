@@ -1,0 +1,12 @@
+card 201713 "Kamaluddin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [DOM] [for] [OBL] [pot]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen."""
+  }
+}

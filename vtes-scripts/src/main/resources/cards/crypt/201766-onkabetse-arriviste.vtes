@@ -1,0 +1,12 @@
+card 201766 "Onkabetse, Arriviste" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 4
+    disciplines: [for] [pot] [pre]
+    sect: Sabbat
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat."""
+  }
+}

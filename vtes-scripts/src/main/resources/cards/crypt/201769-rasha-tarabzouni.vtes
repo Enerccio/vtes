@@ -1,0 +1,13 @@
+card 201769 "Rasha Tarabzouni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [DOM] [obl] [POT] [pre]
+    sect: Sabbat
+    title: bishop
+    path: "Power and the Inner Voice"
+    group: 6
+    text: """Sabbat bishop."""
+  }
+}

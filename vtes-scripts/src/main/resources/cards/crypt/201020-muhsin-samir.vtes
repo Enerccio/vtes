@@ -1,0 +1,11 @@
+card 201020 "Muhsin Samir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [aus] [DOM] [pot] [THA]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

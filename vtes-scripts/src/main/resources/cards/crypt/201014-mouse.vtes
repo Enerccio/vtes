@@ -1,0 +1,11 @@
+card 201014 "Mouse" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 2
+    disciplines: [ani]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

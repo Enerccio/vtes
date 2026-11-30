@@ -1,0 +1,11 @@
+card 200996 "Misrak" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 2
+    disciplines: [pot]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

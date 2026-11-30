@@ -1,0 +1,11 @@
+card 201003 "Monica Chang" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [dom] [tha]
+    sect: Anarch
+    group: 5
+    text: """Anarch."""
+  }
+}

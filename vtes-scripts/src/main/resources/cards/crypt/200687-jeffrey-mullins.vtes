@@ -1,0 +1,11 @@
+card 200687 "Jeffrey Mullins" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 4
+    disciplines: [cel] [OBF]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

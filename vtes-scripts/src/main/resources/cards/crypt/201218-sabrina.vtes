@@ -1,0 +1,11 @@
+card 201218 "Sabrina" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 4
+    disciplines: [aus] [cel] [pre]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

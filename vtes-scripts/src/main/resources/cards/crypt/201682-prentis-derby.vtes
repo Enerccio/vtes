@@ -1,0 +1,11 @@
+card 201682 "Prentis Derby" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 4
+    disciplines: [ani] [dom] [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

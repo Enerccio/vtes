@@ -1,0 +1,11 @@
+card 200144 "Arthur Denholm" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 5
+    disciplines: [AUS] [DEM] [obf]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

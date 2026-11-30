@@ -1,0 +1,11 @@
+card 201578 "Asmin Kobane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 5
+    disciplines: [CEL] [dom] [obf] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

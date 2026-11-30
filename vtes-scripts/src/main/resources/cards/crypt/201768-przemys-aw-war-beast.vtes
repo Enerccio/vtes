@@ -1,0 +1,13 @@
+card 201768 "Przemysław, War Beast" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ANI] [cel] [PRO] [tha]
+    sect: Sabbat
+    title: bishop
+    path: "Caine"
+    group: 6
+    text: """Sabbat bishop."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200338 "Desiree Narayan, Anarch Historian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ani] [cel] [CHI] [for] [nec]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

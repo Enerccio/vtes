@@ -1,0 +1,11 @@
+card 200576 "Hasani" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 4
+    disciplines: [ABO] [for]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

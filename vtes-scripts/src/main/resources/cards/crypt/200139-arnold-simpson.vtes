@@ -1,0 +1,11 @@
+card 200139 "Arnold Simpson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 2
+    disciplines: [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

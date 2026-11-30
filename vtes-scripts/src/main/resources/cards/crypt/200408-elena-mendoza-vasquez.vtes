@@ -1,0 +1,11 @@
+card 200408 "Elena Mendoza Vasquez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 6
+    disciplines: [AUS] [dom] [obt] [THA]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

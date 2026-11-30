@@ -2812,6 +2812,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   failure, 298 to an oust, once a loop they found was fixed: Canopic Jar and Baleful Doll equipped themselves again in their
   own equip effect. The engine now also fails a game whose task stack passes 10,000 tasks (`Game.next`), which such a loop
   had grown for half an hour under the step limit, and `-Dfuzz.verbose=true` prints each seed as it runs.
+- **Vanilla vampires** (2026-11-30): every vampire of any set whose text is only its sect and title ("Camarilla.",
+  "Sabbat bishop.", "Laibon magaji."), 289 of them, imported as scripts with only their traits, ahead of their sets: they
+  need nothing of the kernel, and their sets' ports then start with them done.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

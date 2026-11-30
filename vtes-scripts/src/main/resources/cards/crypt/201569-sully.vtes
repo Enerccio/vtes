@@ -1,0 +1,11 @@
+card 201569 "Sully" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [aus] [dom] [obf]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

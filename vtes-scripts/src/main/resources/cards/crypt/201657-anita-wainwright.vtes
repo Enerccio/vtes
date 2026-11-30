@@ -1,0 +1,11 @@
+card 201657 "Anita Wainwright" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [cel] [pre]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

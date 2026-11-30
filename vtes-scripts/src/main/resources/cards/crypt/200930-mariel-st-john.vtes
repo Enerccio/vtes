@@ -1,0 +1,11 @@
+card 200930 "Mariel St. John" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 6
+    disciplines: [AUS] [dom] [FOR] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

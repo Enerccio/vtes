@@ -1,0 +1,12 @@
+card 201743 "Coco Thorn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [dom] [for] [obf]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat."""
+  }
+}

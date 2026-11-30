@@ -1,0 +1,11 @@
+card 200415 "Elizabeth Westcott" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [ani] [AUS] [cel] [vic]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

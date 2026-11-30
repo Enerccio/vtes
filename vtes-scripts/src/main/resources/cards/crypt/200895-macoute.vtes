@@ -1,0 +1,11 @@
+card 200895 "Macoute" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 6
+    disciplines: [FOR] [NEC] [obf] [thn]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

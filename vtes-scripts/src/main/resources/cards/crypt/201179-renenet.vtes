@@ -1,0 +1,11 @@
+card 201179 "Renenet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [OBF] [PRE] [ser]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

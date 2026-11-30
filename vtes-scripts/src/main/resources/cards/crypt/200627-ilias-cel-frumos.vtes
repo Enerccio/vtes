@@ -1,0 +1,11 @@
+card 200627 "Ilias cel Frumos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 3
+    disciplines: [aus] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

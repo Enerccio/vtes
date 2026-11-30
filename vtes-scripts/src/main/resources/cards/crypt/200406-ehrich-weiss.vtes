@@ -1,0 +1,11 @@
+card 200406 "Ehrich Weiss" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [dom] [tha]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

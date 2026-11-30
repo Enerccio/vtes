@@ -1,0 +1,11 @@
+card 200451 "Ezra Hawthorne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 2
+    disciplines: [tha]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

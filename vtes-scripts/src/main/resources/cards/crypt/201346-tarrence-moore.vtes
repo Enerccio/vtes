@@ -1,0 +1,11 @@
+card 201346 "Tarrence Moore" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [aus] [dom] [tha]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200211 "Bobby Lemon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [ANI] [pro]
+    sect: Independent
+    group: 3
+    text: """Independent."""
+  }
+}

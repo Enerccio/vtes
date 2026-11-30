@@ -1,0 +1,11 @@
+card 200151 "Axel Von Anders" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 5
+    disciplines: [cel] [obf] [pot] [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200207 "Blister" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 3
+    disciplines: [obf] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200740 "Justine Chen, Innocent" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 2
+    disciplines: [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

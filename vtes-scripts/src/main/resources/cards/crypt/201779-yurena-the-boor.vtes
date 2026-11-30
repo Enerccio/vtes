@@ -1,0 +1,12 @@
+card 201779 "Yurena, The Boor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 2
+    disciplines: [tha]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat."""
+  }
+}

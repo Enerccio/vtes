@@ -1,0 +1,11 @@
+card 201414 "Urenna Bunu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 4
+    disciplines: [ani] [pot] [pre]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

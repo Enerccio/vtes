@@ -1,0 +1,11 @@
+card 201403 "Ulrike Rothbart" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 3
+    disciplines: [dom] [for]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

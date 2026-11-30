@@ -1,0 +1,12 @@
+card 201479 "Xendil Charmer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [CEL] [obf] [PRO] [SER]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus."""
+  }
+}

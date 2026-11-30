@@ -1,0 +1,12 @@
+card 201780 "Zbigniew, Hunter of Mekhet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [aus] [dom] [OBL] [tha]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat."""
+  }
+}

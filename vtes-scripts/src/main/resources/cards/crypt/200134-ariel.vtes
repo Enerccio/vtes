@@ -1,0 +1,11 @@
+card 200134 "Ariel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 6
+    disciplines: [AUS] [FOR] [VAL]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat."""
+  }
+}

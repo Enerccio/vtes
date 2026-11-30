@@ -1,0 +1,11 @@
+card 201054 "Nichodemus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 2
+    disciplines: [pot]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200657 "Jack Tredegar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 2
+    disciplines: [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

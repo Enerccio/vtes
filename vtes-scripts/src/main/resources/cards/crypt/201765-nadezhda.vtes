@@ -1,0 +1,12 @@
+card 201765 "Nadezhda" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 3
+    disciplines: [aus] [obl]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 201707 "Valentina Osako" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 3
+    disciplines: [PRE]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla."""
+  }
+}

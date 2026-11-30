@@ -1,0 +1,11 @@
+card 200998 "Mister Schwartz" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 6
+    disciplines: [for] [NEC] [obf] [THN]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

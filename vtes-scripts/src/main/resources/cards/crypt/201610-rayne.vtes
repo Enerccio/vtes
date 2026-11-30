@@ -1,0 +1,11 @@
+card 201610 "Rayne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 2
+    disciplines: [pot]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

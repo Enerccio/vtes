@@ -1,0 +1,11 @@
+card 200772 "Kenyatta" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 4
+    disciplines: [cel] [for] [pre]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

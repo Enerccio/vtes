@@ -1,0 +1,11 @@
+card 201676 "Malachi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 6
+    disciplines: [AUS] [DOM] [FOR]
+    sect: Independent
+    group: 7
+    text: """Independent."""
+  }
+}

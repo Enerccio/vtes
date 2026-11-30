@@ -1,0 +1,11 @@
+card 201580 "Bijou" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 3
+    disciplines: [cel] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

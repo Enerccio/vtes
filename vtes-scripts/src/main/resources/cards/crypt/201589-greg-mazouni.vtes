@@ -1,0 +1,11 @@
+card 201589 "Greg Mazouni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [cel] [obf] [tha]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

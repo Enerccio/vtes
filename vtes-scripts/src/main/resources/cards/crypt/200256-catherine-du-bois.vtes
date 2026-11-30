@@ -1,0 +1,11 @@
+card 200256 "Catherine du Bois" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [DOM] [for] [obf] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

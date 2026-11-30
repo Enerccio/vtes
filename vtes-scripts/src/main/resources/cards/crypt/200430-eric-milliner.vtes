@@ -1,0 +1,11 @@
+card 200430 "Eric Milliner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 2
+    disciplines: [pot]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

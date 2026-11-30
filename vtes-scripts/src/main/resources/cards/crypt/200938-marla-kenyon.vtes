@@ -1,0 +1,11 @@
+card 200938 "Marla Kenyon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 4
+    disciplines: [PRE] [ser]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

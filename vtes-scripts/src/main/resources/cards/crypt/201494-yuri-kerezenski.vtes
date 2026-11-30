@@ -1,0 +1,12 @@
+card 201494 "Yuri Kerezenski" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [ANI] [aus] [for] [vic]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop."""
+  }
+}

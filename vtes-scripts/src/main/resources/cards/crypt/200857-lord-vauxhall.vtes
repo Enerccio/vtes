@@ -1,0 +1,11 @@
+card 200857 "Lord Vauxhall" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 7
+    disciplines: [DOM] [OBT] [POT] [THA]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

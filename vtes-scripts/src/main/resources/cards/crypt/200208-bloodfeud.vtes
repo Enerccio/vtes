@@ -1,0 +1,11 @@
+card 200208 "Bloodfeud" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 2
+    disciplines: [obf]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

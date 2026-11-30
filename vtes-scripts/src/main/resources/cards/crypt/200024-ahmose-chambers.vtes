@@ -1,0 +1,11 @@
+card 200024 "Ahmose Chambers" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [obf] [ser]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

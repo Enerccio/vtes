@@ -1,0 +1,11 @@
+card 200595 "Hester Reed" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 3
+    disciplines: [obt] [pot]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

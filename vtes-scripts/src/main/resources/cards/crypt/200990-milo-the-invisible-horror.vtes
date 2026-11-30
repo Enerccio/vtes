@@ -1,0 +1,11 @@
+card 200990 "Milo, The Invisible Horror" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 3
+    disciplines: [aus] [obf]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

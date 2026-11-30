@@ -1,0 +1,11 @@
+card 201612 "Siarhei Levchenko" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [CEL] [pot] [PRE]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

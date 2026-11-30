@@ -1,0 +1,11 @@
+card 200214 "Bothwell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [ani] [for]
+    sect: Independent
+    group: 3
+    text: """Independent."""
+  }
+}

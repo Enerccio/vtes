@@ -1,0 +1,11 @@
+card 201515 "Guggenheim" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 6
+    disciplines: [AUS] [CEL] [PRE]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 201679 "Oleg Kaprizov" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [obf] [pre]
+    sect: Anarch
+    group: 7
+    text: """Anarch."""
+  }
+}

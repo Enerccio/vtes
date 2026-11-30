@@ -1,0 +1,11 @@
+card 200059 "Almodo Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 3
+    disciplines: [dom] [pot]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

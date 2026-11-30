@@ -1,0 +1,11 @@
+card 201720 "Holliday \"Burgundy\" Hall" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 5
+    disciplines: [aus] [FOR] [OBL]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

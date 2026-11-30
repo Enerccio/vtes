@@ -1,0 +1,11 @@
+card 200922 "Maria Stone" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 5
+    disciplines: [cel] [FOR] [obf] [pro]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 201167 "Rashiel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 3
+    disciplines: [for] [val]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

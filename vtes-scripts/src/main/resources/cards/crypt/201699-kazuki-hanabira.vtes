@@ -1,0 +1,11 @@
+card 201699 "Kazuki Hanabira" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 2
+    disciplines: [aus]
+    sect: Camarilla
+    group: 7
+    text: """Camarilla."""
+  }
+}

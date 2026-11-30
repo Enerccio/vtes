@@ -1,0 +1,11 @@
+card 200691 "Jephta Hester" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 5
+    disciplines: [aus] [DOM] [FOR]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

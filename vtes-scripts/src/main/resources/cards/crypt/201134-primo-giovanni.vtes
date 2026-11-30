@@ -1,0 +1,11 @@
+card 201134 "Primo Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 4
+    disciplines: [dom] [nec] [pot]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

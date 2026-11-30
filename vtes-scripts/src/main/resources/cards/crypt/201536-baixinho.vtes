@@ -1,0 +1,11 @@
+card 201536 "Baixinho" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 3
+    disciplines: [ani] [obf]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

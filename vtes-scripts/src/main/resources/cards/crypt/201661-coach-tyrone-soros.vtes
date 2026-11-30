@@ -1,0 +1,11 @@
+card 201661 "\"Coach\" Tyrone Soros" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [obf] [pre]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

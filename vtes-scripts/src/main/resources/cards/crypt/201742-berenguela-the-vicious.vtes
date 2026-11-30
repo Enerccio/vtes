@@ -1,0 +1,12 @@
+card 201742 "Berenguela, The Vicious" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ANI] [OBF] [POT]
+    sect: Sabbat
+    path: "Caine"
+    group: 6
+    text: """Sabbat."""
+  }
+}

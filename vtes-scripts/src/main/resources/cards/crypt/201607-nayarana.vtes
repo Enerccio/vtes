@@ -1,0 +1,11 @@
+card 201607 "Nayarana" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [cel] [THA]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

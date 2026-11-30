@@ -1,0 +1,11 @@
+card 200977 "Meno Ngari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 2
+    disciplines: [abo]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

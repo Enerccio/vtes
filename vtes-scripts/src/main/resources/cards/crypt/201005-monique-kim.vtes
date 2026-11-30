@@ -1,0 +1,11 @@
+card 201005 "Monique Kim" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 3
+    disciplines: [aus] [cel]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

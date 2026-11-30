@@ -1,0 +1,11 @@
+card 201727 "Peter St. John" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 2
+    disciplines: [obl]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200952 "Masika St. John" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [THA]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

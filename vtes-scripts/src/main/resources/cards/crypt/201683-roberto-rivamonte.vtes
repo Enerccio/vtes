@@ -1,0 +1,11 @@
+card 201683 "Roberto Rivamonte" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ANI] [OBF] [PRE]
+    sect: Anarch
+    group: 7
+    text: """Anarch."""
+  }
+}

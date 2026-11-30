@@ -1,0 +1,11 @@
+card 201233 "Sanjay Chakrabarti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [ani] [CHI]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

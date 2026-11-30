@@ -1,0 +1,11 @@
+card 200841 "Lisé" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ANI] [FOR] [pot] [pro]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

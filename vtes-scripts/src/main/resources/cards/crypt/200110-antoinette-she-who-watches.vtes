@@ -1,0 +1,12 @@
+card 200110 "Antoinette, She Who Watches" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [AUS] [cel] [obf] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen."""
+  }
+}

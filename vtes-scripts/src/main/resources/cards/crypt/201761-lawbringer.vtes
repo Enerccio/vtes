@@ -1,0 +1,12 @@
+card 201761 "Lawbringer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 3
+    disciplines: [ani] [pro]
+    sect: Sabbat
+    path: "Caine"
+    group: 6
+    text: """Sabbat."""
+  }
+}

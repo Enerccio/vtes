@@ -1,0 +1,11 @@
+card 200717 "Jonathan Gursel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 3
+    disciplines: [aus] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200361 "Don Cerro" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [aus] [CEL] [dom] [for] [POT] [pre] [pro]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

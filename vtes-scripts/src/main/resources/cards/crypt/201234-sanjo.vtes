@@ -1,0 +1,11 @@
+card 201234 "Sanjo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 6
+    disciplines: [abo] [ANI] [chi] [FOR]
+    sect: Laibon
+    group: 3
+    text: """Laibon."""
+  }
+}

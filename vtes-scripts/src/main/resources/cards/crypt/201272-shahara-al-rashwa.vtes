@@ -1,0 +1,11 @@
+card 201272 "Shahara al-Rashwa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [OBF] [pre] [SER]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

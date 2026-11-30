@@ -1,0 +1,11 @@
+card 200453 "Fahd al-Zawba'a" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [cel] [for] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

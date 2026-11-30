@@ -1,0 +1,11 @@
+card 201377 "Tock" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 4
+    disciplines: [obf] [pot] [pre]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

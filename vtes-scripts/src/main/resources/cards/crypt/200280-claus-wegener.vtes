@@ -1,0 +1,11 @@
+card 200280 "Claus Wegener" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [aus] [DOM] [for] [tha]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

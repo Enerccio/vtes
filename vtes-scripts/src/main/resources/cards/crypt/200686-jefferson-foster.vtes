@@ -1,0 +1,12 @@
+card 200686 "Jefferson Foster" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 6
+    disciplines: [AUS] [DOM] [for] [tha]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop."""
+  }
+}

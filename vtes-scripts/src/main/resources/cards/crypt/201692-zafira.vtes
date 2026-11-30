@@ -1,0 +1,11 @@
+card 201692 "Zafira" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [obf] [PRE]
+    sect: Anarch
+    group: 7
+    text: """Anarch."""
+  }
+}

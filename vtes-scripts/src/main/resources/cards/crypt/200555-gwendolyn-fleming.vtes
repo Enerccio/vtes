@@ -1,0 +1,11 @@
+card 200555 "Gwendolyn Fleming" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [AUS] [cel] [PRE] [pro]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

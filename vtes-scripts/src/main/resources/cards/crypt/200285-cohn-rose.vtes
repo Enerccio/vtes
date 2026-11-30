@@ -1,0 +1,11 @@
+card 200285 "Cohn Rose" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [aus] [dom] [pre] [THA]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

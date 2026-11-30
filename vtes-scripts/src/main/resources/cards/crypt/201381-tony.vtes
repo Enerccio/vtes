@@ -1,0 +1,11 @@
+card 201381 "Tony" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [AUS] [DEM] [dom] [obf]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

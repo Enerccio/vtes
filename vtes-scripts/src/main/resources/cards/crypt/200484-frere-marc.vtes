@@ -1,0 +1,11 @@
+card 200484 "Frère Marc" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [aus] [for] [PRO] [THA]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200774 "Kervos, The Lieutenant" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 3
+    disciplines: [aus] [val]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

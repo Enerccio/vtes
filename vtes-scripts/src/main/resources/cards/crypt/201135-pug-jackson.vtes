@@ -1,0 +1,12 @@
+card 201135 "Pug Jackson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [for] [POT] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen."""
+  }
+}

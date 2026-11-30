@@ -1,0 +1,11 @@
+card 201350 "Tayshawn Kearns" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 4
+    disciplines: [cel] [obf] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

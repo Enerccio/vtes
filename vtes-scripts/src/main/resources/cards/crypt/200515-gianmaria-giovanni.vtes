@@ -1,0 +1,11 @@
+card 200515 "Gianmaria Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 5
+    disciplines: [dom] [nec] [obt] [POT]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

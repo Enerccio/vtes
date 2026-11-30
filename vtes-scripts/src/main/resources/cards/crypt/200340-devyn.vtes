@@ -1,0 +1,11 @@
+card 200340 "Devyn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [ani] [chi] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

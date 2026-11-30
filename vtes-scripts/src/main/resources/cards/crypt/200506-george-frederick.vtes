@@ -1,0 +1,11 @@
+card 200506 "George Frederick" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 6
+    disciplines: [FOR] [nec] [obf] [THN]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

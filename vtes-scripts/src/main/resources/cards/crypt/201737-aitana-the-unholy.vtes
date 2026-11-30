@@ -1,0 +1,12 @@
+card 201737 "Aitana, The Unholy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 6
+    disciplines: [AUS] [for] [OBL] [tha]
+    sect: Sabbat
+    path: "Death and the Soul"
+    group: 6
+    text: """Sabbat."""
+  }
+}

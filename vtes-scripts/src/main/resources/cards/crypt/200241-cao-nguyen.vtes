@@ -1,0 +1,11 @@
+card 200241 "Cao Nguyen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [SER]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat."""
+  }
+}

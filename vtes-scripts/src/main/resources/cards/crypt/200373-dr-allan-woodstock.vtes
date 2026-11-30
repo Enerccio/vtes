@@ -1,0 +1,11 @@
+card 200373 "Dr. Allan Woodstock" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ani] [aus] [for] [PRO]
+    sect: Independent
+    group: 3
+    text: """Independent."""
+  }
+}

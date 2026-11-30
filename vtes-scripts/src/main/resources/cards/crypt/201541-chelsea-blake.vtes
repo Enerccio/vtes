@@ -1,0 +1,11 @@
+card 201541 "Chelsea Blake" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [cel] [DOM] [for] [pre]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

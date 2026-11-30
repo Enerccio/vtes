@@ -1,0 +1,11 @@
+card 201316 "Stephen Milliner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 3
+    disciplines: [nec] [pre]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

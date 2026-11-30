@@ -1,0 +1,11 @@
+card 201688 "Susie Kano" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 3
+    disciplines: [ani] [dom]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

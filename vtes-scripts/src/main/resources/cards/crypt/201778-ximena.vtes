@@ -1,0 +1,12 @@
+card 201778 "Ximena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [obf] [pre]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat."""
+  }
+}

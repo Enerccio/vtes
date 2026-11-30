@@ -1,0 +1,11 @@
+card 201193 "Robin Withers" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 4
+    disciplines: [dom] [obf] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

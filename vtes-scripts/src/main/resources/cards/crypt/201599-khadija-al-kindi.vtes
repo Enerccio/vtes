@@ -1,0 +1,12 @@
+card 201599 "Khadija Al-Kindi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 6
+    disciplines: [CEL] [OBF] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 6
+    text: """Camarilla primogen."""
+  }
+}

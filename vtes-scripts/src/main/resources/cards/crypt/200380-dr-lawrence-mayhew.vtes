@@ -1,0 +1,11 @@
+card 200380 "Dr. Lawrence Mayhew" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ani] [AUS] [CHI] [for]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200660 "Jackson Asher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 2
+    disciplines: [dom]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

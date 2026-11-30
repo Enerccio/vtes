@@ -1,0 +1,11 @@
+card 200197 "Bill Butler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 3
+    disciplines: [pot] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

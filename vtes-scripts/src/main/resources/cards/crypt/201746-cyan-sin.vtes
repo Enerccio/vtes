@@ -1,0 +1,12 @@
+card 201746 "Cyan Sin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 2
+    disciplines: [cel]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat."""
+  }
+}

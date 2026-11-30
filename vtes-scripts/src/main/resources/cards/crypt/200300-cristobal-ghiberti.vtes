@@ -1,0 +1,11 @@
+card 200300 "Cristobal Ghiberti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 2
+    disciplines: [nec]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

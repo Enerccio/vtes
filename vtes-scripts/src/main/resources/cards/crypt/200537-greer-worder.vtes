@@ -1,0 +1,11 @@
+card 200537 "Greer Worder" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 4
+    disciplines: [MYT] [obt]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat."""
+  }
+}

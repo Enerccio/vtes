@@ -1,0 +1,11 @@
+card 201183 "Reverend Djoser Jones" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [pre] [ser]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

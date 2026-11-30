@@ -1,0 +1,11 @@
+card 200812 "Lana Butcher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 3
+    disciplines: [dom] [for]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

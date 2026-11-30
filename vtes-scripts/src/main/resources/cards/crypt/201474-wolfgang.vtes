@@ -1,0 +1,11 @@
+card 201474 "Wolfgang" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [for] [obf] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

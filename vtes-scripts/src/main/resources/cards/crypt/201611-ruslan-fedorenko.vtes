@@ -1,0 +1,11 @@
+card 201611 "Ruslan Fedorenko" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 2
+    disciplines: [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

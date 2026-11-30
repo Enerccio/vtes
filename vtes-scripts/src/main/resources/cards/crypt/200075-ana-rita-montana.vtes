@@ -1,0 +1,11 @@
+card 200075 "Ana Rita Montaña" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [aus] [dom] [obf] [VIC]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

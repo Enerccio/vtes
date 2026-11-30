@@ -1,0 +1,11 @@
+card 201091 "Panya, The Wicked" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 3
+    disciplines: [cel] [pre]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

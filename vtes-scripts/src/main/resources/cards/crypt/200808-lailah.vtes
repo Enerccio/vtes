@@ -1,0 +1,11 @@
+card 200808 "Lailah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 4
+    disciplines: [aus] [VAL]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat."""
+  }
+}

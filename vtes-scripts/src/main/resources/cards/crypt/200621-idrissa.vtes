@@ -1,0 +1,11 @@
+card 200621 "Idrissa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 4
+    disciplines: [aus] [CEL]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

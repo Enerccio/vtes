@@ -1,0 +1,11 @@
+card 200494 "Garret" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [pot] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

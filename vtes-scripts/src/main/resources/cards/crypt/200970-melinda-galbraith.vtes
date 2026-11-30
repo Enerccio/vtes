@@ -1,0 +1,12 @@
+card 200970 "Melinda Galbraith" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 10
+    disciplines: [AUS] [CEL] [DOM] [obt] [POT] [PRE]
+    sect: Sabbat
+    title: cardinal
+    group: 4
+    text: """Sabbat cardinal."""
+  }
+}

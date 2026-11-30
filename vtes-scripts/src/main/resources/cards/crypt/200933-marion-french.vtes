@@ -1,0 +1,11 @@
+card 200933 "Marion French" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [ani] [chi]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

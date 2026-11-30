@@ -1,0 +1,12 @@
+card 201756 "Hekla \"Bonecrusher\" Jónasdóttir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Banu_Haqim
+    capacity: 5
+    disciplines: [cel] [POT] [THA]
+    sect: Sabbat
+    path: "Caine"
+    group: 6
+    text: """Sabbat."""
+  }
+}

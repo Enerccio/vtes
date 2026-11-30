@@ -1,0 +1,11 @@
+card 201603 "Melech" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 4
+    disciplines: [OBF] [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

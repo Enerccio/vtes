@@ -1,0 +1,11 @@
+card 201609 "Octane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [POT] [PRE]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

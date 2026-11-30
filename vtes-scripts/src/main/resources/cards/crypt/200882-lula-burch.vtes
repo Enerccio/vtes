@@ -1,0 +1,11 @@
+card 200882 "Lula Burch" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 3
+    disciplines: [for] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200765 "Kay Polerno" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 4
+    disciplines: [dom] [nec] [pro]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

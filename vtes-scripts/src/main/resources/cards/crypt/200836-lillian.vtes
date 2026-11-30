@@ -1,0 +1,11 @@
+card 200836 "Lillian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [ani] [pro]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

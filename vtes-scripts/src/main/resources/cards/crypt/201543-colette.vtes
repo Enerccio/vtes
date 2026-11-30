@@ -1,0 +1,11 @@
+card 201543 "Colette" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 5
+    disciplines: [AUS] [dom] [OBF]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,11 @@
+card 201373 "Titi Camara" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 5
+    disciplines: [AUS] [CEL] [pot]
+    sect: Laibon
+    group: 5
+    text: """Laibon."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200282 "Clea Auguste d'Holford" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 6
+    disciplines: [OBF] [POT] [pre] [ser]
+    sect: Independent
+    group: 5
+    text: """Independent."""
+  }
+}

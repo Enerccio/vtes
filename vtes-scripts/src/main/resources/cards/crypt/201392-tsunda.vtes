@@ -1,0 +1,12 @@
+card 201392 "Tsunda" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [abo] [ani] [CHI] [dem]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji."""
+  }
+}

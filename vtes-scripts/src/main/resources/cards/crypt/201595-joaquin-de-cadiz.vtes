@@ -1,0 +1,11 @@
+card 201595 "Joaquín de Cádiz" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [for] [pro]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

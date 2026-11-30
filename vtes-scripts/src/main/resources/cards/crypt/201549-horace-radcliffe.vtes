@@ -1,0 +1,11 @@
+card 201549 "Horace Radcliffe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ANI] [obf] [POT]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

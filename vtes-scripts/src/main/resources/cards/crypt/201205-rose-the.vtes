@@ -1,0 +1,11 @@
+card 201205 "Rose, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [aus] [PRE] [VIC]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat."""
+  }
+}

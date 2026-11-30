@@ -1,0 +1,11 @@
+card 201221 "Sahira Siraj" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 4
+    disciplines: [obf] [ser] [tha]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

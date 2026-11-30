@@ -1,0 +1,12 @@
+card 201773 "Surapong" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 2
+    disciplines: [ani]
+    sect: Sabbat
+    path: "Caine"
+    group: 6
+    text: """Sabbat."""
+  }
+}

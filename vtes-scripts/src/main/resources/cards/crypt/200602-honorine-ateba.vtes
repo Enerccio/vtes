@@ -1,0 +1,11 @@
+card 200602 "Honorine Ateba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 6
+    disciplines: [cel] [FOR] [nec] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

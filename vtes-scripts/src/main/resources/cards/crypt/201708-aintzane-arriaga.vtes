@@ -1,0 +1,11 @@
+card 201708 "Aintzane Arriaga" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [DOM] [OBL] [POT]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

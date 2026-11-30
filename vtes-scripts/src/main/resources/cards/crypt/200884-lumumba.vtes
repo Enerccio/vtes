@@ -1,0 +1,11 @@
+card 200884 "Lumumba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 4
+    disciplines: [ani] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200645 "Ismitta" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 4
+    disciplines: [aus] [cel] [pot]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

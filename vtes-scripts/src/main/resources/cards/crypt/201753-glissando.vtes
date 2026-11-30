@@ -1,0 +1,12 @@
+card 201753 "Glissando" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [AUS] [CEL] [obf] [pre]
+    sect: Sabbat
+    path: "Cathari"
+    group: 6
+    text: """Sabbat."""
+  }
+}

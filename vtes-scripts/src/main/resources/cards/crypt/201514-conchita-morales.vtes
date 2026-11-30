@@ -1,0 +1,11 @@
+card 201514 "Conchita Morales" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 5
+    disciplines: [aus] [CEL] [PRE]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat."""
+  }
+}

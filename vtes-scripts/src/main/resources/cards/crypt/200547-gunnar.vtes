@@ -1,0 +1,11 @@
+card 200547 "Gunnar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [for] [PRO]
+    sect: Independent
+    group: 4
+    text: """Independent."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200851 "Loonar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 4
+    disciplines: [cel] [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

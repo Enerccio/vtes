@@ -1,0 +1,11 @@
+card 201106 "Pearl" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 4
+    disciplines: [AUS] [obf]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat."""
+  }
+}

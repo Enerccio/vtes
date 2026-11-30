@@ -1,0 +1,11 @@
+card 200471 "Florentina Lengauer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [aus] [OBF]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

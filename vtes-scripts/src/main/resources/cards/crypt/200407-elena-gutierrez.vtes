@@ -1,0 +1,11 @@
+card 200407 "Elena Gutierrez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 4
+    disciplines: [aus] [dom] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

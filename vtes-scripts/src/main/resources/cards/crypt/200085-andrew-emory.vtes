@@ -1,0 +1,12 @@
+card 200085 "Andrew Emory" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [aus] [dom] [OBT] [pot]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop."""
+  }
+}

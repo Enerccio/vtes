@@ -1,0 +1,11 @@
+card 201717 "Alek König" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 3
+    disciplines: [OBL]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

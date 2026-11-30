@@ -1,0 +1,11 @@
+card 201562 "Naomi Stewart" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [dom] [FOR] [PRE]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

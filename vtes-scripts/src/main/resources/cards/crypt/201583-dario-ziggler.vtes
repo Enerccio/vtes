@@ -1,0 +1,11 @@
+card 201583 "Dario Ziggler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ani] [FOR] [pro] [tha]
+    sect: Anarch
+    group: 6
+    text: """Anarch."""
+  }
+}

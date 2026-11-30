@@ -1,0 +1,11 @@
+card 200473 "Foureyes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 3
+    disciplines: [obf] [pot]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

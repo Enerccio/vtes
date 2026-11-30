@@ -1,0 +1,11 @@
+card 201303 "Socrate Cidibe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 5
+    disciplines: [ABO] [ani] [FOR]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

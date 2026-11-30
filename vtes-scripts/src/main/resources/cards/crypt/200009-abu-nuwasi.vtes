@@ -1,0 +1,11 @@
+card 200009 "Abu Nuwasi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 3
+    disciplines: [cel] [for]
+    sect: Laibon
+    group: 4
+    text: """Laibon."""
+  }
+}

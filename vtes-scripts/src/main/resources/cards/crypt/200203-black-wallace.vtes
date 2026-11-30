@@ -1,0 +1,11 @@
+card 200203 "Black Wallace" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [DOM] [obt] [POT] [tha]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 200283 "Clifton Derrik" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 2
+    disciplines: [cel]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

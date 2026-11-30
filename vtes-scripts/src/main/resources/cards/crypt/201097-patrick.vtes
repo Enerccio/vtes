@@ -1,0 +1,11 @@
+card 201097 "Patrick" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 4
+    disciplines: [POT] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

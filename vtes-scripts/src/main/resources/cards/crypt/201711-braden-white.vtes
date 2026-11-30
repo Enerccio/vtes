@@ -1,0 +1,11 @@
+card 201711 "Braden White" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 4
+    disciplines: [dom] [obl] [pot]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

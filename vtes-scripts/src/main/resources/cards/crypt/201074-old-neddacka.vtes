@@ -1,0 +1,11 @@
+card 201074 "Old Neddacka" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 2
+    disciplines: [obf]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

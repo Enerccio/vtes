@@ -1,0 +1,11 @@
+card 201317 "Steve Booth" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [CEL] [pot] [pre] [pro]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

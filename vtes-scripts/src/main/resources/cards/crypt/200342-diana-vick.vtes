@@ -1,0 +1,11 @@
+card 200342 "Diana Vick" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 3
+    disciplines: [dom] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

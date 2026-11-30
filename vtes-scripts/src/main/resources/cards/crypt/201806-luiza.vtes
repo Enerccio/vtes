@@ -1,0 +1,11 @@
+card 201806 "Luíza" {
+  traits {
+    type: [VAMPIRE]
+    clan: Hecata
+    capacity: 4
+    disciplines: [AUS] [obl]
+    sect: Independent
+    group: 6
+    text: """Independent."""
+  }
+}

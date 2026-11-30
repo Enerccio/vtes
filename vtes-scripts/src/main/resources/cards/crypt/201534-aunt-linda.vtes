@@ -1,0 +1,11 @@
+card 201534 "Aunt Linda" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [obf] [POT]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla."""
+  }
+}

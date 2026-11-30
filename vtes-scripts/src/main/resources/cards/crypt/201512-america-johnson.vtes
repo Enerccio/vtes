@@ -1,0 +1,11 @@
+card 201512 "America Johnson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 4
+    disciplines: [AUS] [vic]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat."""
+  }
+}

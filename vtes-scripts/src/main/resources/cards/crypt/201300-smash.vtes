@@ -1,0 +1,11 @@
+card 201300 "Smash" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 3
+    disciplines: [pot] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

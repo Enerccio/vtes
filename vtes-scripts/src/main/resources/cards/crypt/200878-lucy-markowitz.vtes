@@ -1,0 +1,11 @@
+card 200878 "Lucy Markowitz" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 3
+    disciplines: [dom] [obt]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

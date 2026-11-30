@@ -1,0 +1,11 @@
+card 200967 "Mazz" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [cel] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla."""
+  }
+}

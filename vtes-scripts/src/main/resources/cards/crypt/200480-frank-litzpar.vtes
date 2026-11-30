@@ -1,0 +1,11 @@
+card 200480 "Frank Litzpar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 5
+    disciplines: [ani] [for] [OBF] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

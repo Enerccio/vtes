@@ -1,0 +1,11 @@
+card 200202 "Black Lotus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [aus] [DOM] [obf] [ser]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,11 @@
+card 201254 "Sean Andrews" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 2
+    disciplines: [cel]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla."""
+  }
+}

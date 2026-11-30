@@ -1,0 +1,11 @@
+card 200601 "Honest Abe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 2
+    disciplines: [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla."""
+  }
+}

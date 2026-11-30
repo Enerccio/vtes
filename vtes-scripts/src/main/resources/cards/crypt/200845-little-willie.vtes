@@ -1,0 +1,11 @@
+card 200845 "Little Willie" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 4
+    disciplines: [for] [obf] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat."""
+  }
+}
