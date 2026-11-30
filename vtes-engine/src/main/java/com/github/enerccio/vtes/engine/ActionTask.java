@@ -651,7 +651,7 @@ final class ActionTask extends Task {
             case AFTER -> Abilities.Window.AFTER;
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, VAMPIRE_BURNED, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -886,6 +886,9 @@ final class ActionTask extends Task {
                 a.poolLost = Math.min(burned, Math.max(0, g.player(payer).pool));
                 if (amount >= 1) {
                     a.bleedSuccessful = true;
+                    java.util.Map<Integer, Integer> bled = new java.util.HashMap<>(g.card(acting).bledTurns);
+                    bled.put(a.target, g.turnNumber);
+                    g.card(acting).bledTurns = java.util.Map.copyOf(bled);
                     g.giveEdge(seat);
                 }
                 if (payer != a.target) {

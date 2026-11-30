@@ -54,12 +54,21 @@ public final class CardInstance {
     /** A Methuselah this card in play is linked to (Life Boon's "that Methuselah"), -1 for none. */
     int linked = -1;
     /** +1 level of a Discipline until its controller's master phase count reaches {@code until} (Camarilla Vitae Slave). */
-    record Raised(com.github.enerccio.vtes.cards.Discipline discipline, int until) {
+    record Raised(com.github.enerccio.vtes.cards.Discipline discipline, int until, boolean byUnlocks) {
+        Raised(com.github.enerccio.vtes.cards.Discipline discipline, int until) {
+            this(discipline, until, false);
+        }
     }
 
     java.util.List<Raised> raised = java.util.List.of();
     /** The turn number this vampire last committed diablerie; and whether it did since the last Gehenna event. */
     int diablerieTurn = -1;
+    /** The turn this minion last bled each Methuselah successfully, by seat (The Treatment). */
+    java.util.Map<Integer, Integer> bledTurns = java.util.Map.of();
+    /** The turn this card was last burned from play, -1 if never (Compel the Spirit). */
+    int burnedTurn = -1;
+    /** It does not contest any card in play while it stays in play (Horrid Reality's weapon). */
+    boolean noContest;
     boolean diablerieSinceGehenna;
     /**
      * A library card that became a vampire (Childe of the Revolution, group G00054): its base traits, set once by the
@@ -146,6 +155,9 @@ public final class CardInstance {
         c.linked = linked;
         c.raised = raised;
         c.diablerieTurn = diablerieTurn;
+        c.bledTurns = bledTurns;
+        c.burnedTurn = burnedTurn;
+        c.noContest = noContest;
         c.diablerieSinceGehenna = diablerieSinceGehenna;
         c.minted = minted;
         c.lastCapacity = lastCapacity;

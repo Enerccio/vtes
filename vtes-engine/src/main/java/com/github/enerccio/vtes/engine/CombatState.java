@@ -109,6 +109,8 @@ public final class CombatState {
     /** Cards played in this round of combat, and the rounds in a row with none since a vampire persists. */
     int cardsPlayed;
     int quietRounds;
+    /** Each side's blood at the last check, for "blood is reduced to 0 in combat" (Anathema). */
+    int[] lastBlood = {-1, -1};
 
     CombatState(int id, int acting, int opposing) {
         this.id = id;
@@ -158,6 +160,7 @@ public final class CombatState {
         c.persisting = new ArrayList<>(persisting);
         c.spared = new ArrayList<>(spared);
         c.autoPress = autoPress;
+        c.lastBlood = lastBlood.clone();
         c.queued = queued;
         c.blockedBy = blockedBy;
         c.blockerCards = blockerCards;

@@ -301,7 +301,11 @@ final class ReferendumTask extends Task {
             // "cannot cast votes or ballots during this referendum" (Closed Session)
             if (n > 0 && !r.cast.containsKey("minion:" + v) && !r.abstained.contains(v) && !Statics.has(g, "cannot_vote", v)) {
                 String label = g.name(v) + ": " + n + (n == 1 ? " vote" : " votes");
-                if (bloodHunt() && Statics.has(g, "no_votes_against_blood_hunt", v)) {
+                Boolean way = r.forced.get(v);
+                if (way != null) {
+                    // "you may change the votes ... to votes of your choice": that way, or none (Kindred Coercion [DOM])
+                    out.add(Question.Option.of("vote:minion:" + v + ":" + (way ? "for" : "against"), label + (way ? " for" : " against")));
+                } else if (bloodHunt() && Statics.has(g, "no_votes_against_blood_hunt", v)) {
                     out.add(Question.Option.of("vote:minion:" + v + ":for", label + " for")); // Troius
                 } else {
                     votes(out, "minion:" + v, label);

@@ -117,6 +117,7 @@ final class CombatTask extends Task {
                 g.combat.blockerCards = List.copyOf(g.card(second).attached);
             }
             g.log("combat: " + g.name(first) + " and " + g.name(second));
+            g.combat.lastBlood = new int[]{g.card(first).counters, g.card(second).counters};
             g.raise("combat_begins", -1, -1, java.util.Map.of("combat", new Eval.CombatRef()));
             // optional maneuvers granted for the action's resulting combat; not carried to a later combat (LSJ 20010819-2)
             if (g.action != null) {
@@ -684,6 +685,7 @@ final class CombatTask extends Task {
                     dropAfterCombat(g);
                     queuedNext = true;
                 }
+                g.checkBloodZero(); // a loss in the combat's last step still counts (Anathema)
                 g.lastCombat = c;
                 g.combat = null;
                 g.log("combat ends");
@@ -786,6 +788,7 @@ final class CombatTask extends Task {
         out.addAll(Abilities.options(g, Abilities.legal(g, g.controller(m), Abilities.Window.COMBAT)));
         if (side == 0 || g.controller(m) != g.controller(minion(0))) {
             out.addAll(CardPlays.options(g, CardPlays.legal(g, g.controller(m), CardPlays.Window.COMBAT_STEP)));
+            out.addAll(CardPlays.options(g, CardPlays.legal(g, g.controller(m), CardPlays.Window.COMBAT_REACT)));
         }
         if (c.step.equals("maneuver") && c.lastManeuver != side || c.step.equals("before_range") && !c.rangeSet) {
             // maneuvers that come with a strike: weapons (.44 Magnum), committing the minion to that strike; before
@@ -1054,6 +1057,12 @@ final class CombatTask extends Task {
             if (!noEquipment || !CardRegistry.is(g.program(on), CardType.EQUIPMENT)
                     && !g.program(on).tags().contains("represents_equipment")) {
                 out.add(on);
+            }
+        }
+        // "this blocking vampire can strike: ..." for the combat (Veiled Sight [CHI]): the card's own strike
+        for (Statics.Effect e : Statics.of(g, "strikes_from")) {
+            if (e.minion() == m && e.value() instanceof Integer card && !out.contains(card)) {
+                out.add(card);
             }
         }
         return out;

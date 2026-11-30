@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.dsl.catalog.Type;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
@@ -16,7 +17,7 @@ final class Prims {
     static final Set<String> EFFECTS = Set.of("lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "equip", "change_target", "move_blood_to_card",
-            "move_counters", "spend_transfers", "abstain", "damage", "damage_retainer", "steal_blood", "end_combat", "dodge", "hand_strike",
+            "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "steal_blood", "end_combat", "dodge", "hand_strike",
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
             "close_range_next_round", "weapon_strike", "spend_master_phase_action", "spend_discard_phase_action", "store",
             "become_ally",
@@ -26,7 +27,7 @@ final class Prims {
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action", "reverse_turn_order", "set_oust_reward", "pass_next_referendum",
             "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
-            "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
+            "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers",
             "skip_turn", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title");
@@ -38,7 +39,7 @@ final class Prims {
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
-            "cannot_be_blocked_by_clan", "optional_additional_strike");
+            "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -69,11 +70,11 @@ final class Prims {
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_clan", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
-            "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
+            "diablerized_since_turn_of", "bled_since_turn_of", "burned_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
             "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "blocker_had", "played_by",
             "minion_count", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
-            "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
+            "damage_inflicted_by", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points");
 
@@ -557,9 +558,16 @@ final class Prims {
             // the equipment's own cost applies as normal (catalog: equip), with its paying_cost window: cost reductions
             // that don't refer to an action apply (The Shard on Concealed Weapon's weapon: G00130, G00131, ANK 20230824)
             // ignore_requirements: the requirements of equipment put on by an effect aren't checked anyway (G00131)
-            case "equip" -> g.push(new EquipTask(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env),
-                    a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env),
-                    a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)));
+            case "equip" -> {
+                int eq = cardArg(g, a.get(1), env);
+                if (a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env)) {
+                    g.card(eq).noContest = true; // "this weapon does not contest any card in play" (Horrid Reality)
+                }
+                g.push(new EquipTask(cardArg(g, a.get(0), env), eq,
+                        a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env),
+                        a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env),
+                        a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env)));
+            }
             case "close_range_next_round" -> g.combat.closeNextRound = g.combat.round + 1;
             case "set_range" -> {
                 // the first effect to set the range wins, and the determine range step is skipped (G00127, PIB 20120214)
@@ -959,6 +967,7 @@ final class Prims {
             case "look_at_hand" -> g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at " + g.seatName(seatArg(g, a.get(1), env))
                     + "'s hand"); // information only: the bots read no hidden hands
             case "raise_inferior_discipline" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env)));
+            case "gain_discipline_level" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env), true));
             case "rearrange" -> g.push(new Rearrange(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env)));
             case "grant_optional_press" -> {
                 CombatState c = g.combat;
@@ -987,6 +996,8 @@ final class Prims {
                 c.normal[side] -= Math.min(c.normal[side], amount - agg);
                 g.log(g.name(c.minions[side]) + " prevents " + amount + " damage");
             }
+            case "coerce_votes" -> g.push(new Rearrange.Coerce(cardArg(g, a.get(0), env), intArg(g, a.get(1), env),
+                    a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)));
             case "abstain" -> {
                 ReferendumState r = g.referendum;
                 int v = cardArg(g, a.get(0), env);
@@ -1373,6 +1384,13 @@ final class Prims {
                     if (pool > 0) {
                         g.payPool(you, pool, g.name(c));
                     }
+                }
+                if (a.size() >= 3 && a.get(2) != null && program.traits().types().contains(CardType.RETAINER)) {
+                    int m = cardArg(g, a.get(2), env);
+                    g.putOn(c, m);
+                    g.card(c).counters = Rearrange.startingLife(g, c);
+                    g.log(g.name(c) + " is put on " + g.name(m));
+                    return;
                 }
                 g.enterReady(c, you);
                 Integer life = program.traits().life();

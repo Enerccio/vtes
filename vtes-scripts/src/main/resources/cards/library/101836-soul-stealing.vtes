@@ -1,0 +1,24 @@
+card 101836 "Soul Stealing" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [nec]
+    text: """Only usable if this vampire burns a vampire controlled by your prey.
+[nec] [ACTION MODIFIER] This vampire gains blood equal to half the burned vampire's capacity rounded down.
+[NEC] [COMBAT] As above, but usable in combat."""
+  }
+  ruling "LSJ 20090922": "a minion burned in combat was burned by its opponent; not a side effect of an action"
+  ruling "RTR 19960124": "not a minion burned by a referendum or a side effect of the action"
+  ruling "ANK 20181022": "not a minion burned by a referendum or a side effect of the action"
+  ruling "RTR 19991206": "on a diablerie, before the blood hunt"
+  // an action's burn: the diablerie, before its blood hunt
+  mode [nec] [ACTION MODIFIER] {
+    when vampire_burned if burner == this and burned.controller == you.prey
+    effect { gain_blood(this, burned.capacity / 2) }
+  }
+  // a minion burned in combat was burned by its opponent: at the end of that round
+  mode [NEC] [COMBAT] {
+    when round_ends if combat.burned(combat.opponent_of(this)) and combat.opponent_of(this).is_vampire
+      and combat.opponent_of(this).controller == you.prey
+    effect { gain_blood(this, combat.opponent_of(this).capacity / 2) }
+  }
+}

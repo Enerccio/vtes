@@ -1,0 +1,17 @@
+card 102114 "Vial of Elder Vitae" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Equipment.
+The vampire with this equipment may burn this card to gain 1 level of any one Discipline until your next unlock phase. The vampire cannot choose a Discipline he or she already has at the superior level."""
+  }
+  // no timing of its own: whenever its controller has the impulse
+  ability "burn" {
+    when any_time
+    effect {
+      let v = bearer
+      burn(self)
+      gain_discipline_level(v)
+    }
+  }
+}

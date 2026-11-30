@@ -1114,5 +1114,352 @@ class DarkSovereignsTest {
         s.turn("Bob", Phase.MASTER).run("Bob: yes");
         assertEquals("Camarilla", s.g.sect(francesca), log(s));
     }
-}
 
+    /** Vial of Elder Vitae: burned for +1 level of any Discipline until its controller's next unlock phase. */
+    @Test
+    void vialOfElderVitae() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int walter = s.ready("Anna", "Sir Walter Nash", 3);
+        int vial = s.on("Anna", "Vial of Elder Vitae", walter);
+        com.github.enerccio.vtes.cards.DisciplineLevel aus = new com.github.enerccio.vtes.cards.DisciplineLevel(
+                com.github.enerccio.vtes.cards.Discipline.AUSPEX, false);
+        s.turn("Anna", Phase.MINION).run("Anna: use Vial of Elder Vitae", "Anna: AUS");
+        assertEquals(Zone.ASH_HEAP, s.c(vial).zone, log(s));
+        assertTrue(s.g.has(walter, aus), log(s));
+        assertFalse(offered(s, "Anna", "DOM"), "not one he has at superior: " + asked(s));
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertFalse(s.g.has(walter, aus), log(s));
+    }
+
+    /** The Treatment: only on a prince who bled you since your last turn; 1 damage each time he unlocks. */
+    @Test
+    void theTreatment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int walter = s.ready("Bob", "Sir Walter Nash", 3);
+        int timothy = s.ready("Bob", "Timothy Crowley", 3);
+        s.ready("Anna", "Andrei Puxon", 1);
+        s.hand("Anna", "Treatment, The");
+        s.turn("Bob", Phase.MINION).run("Bob: Sir Walter Nash bleeds Anna");
+        assertEquals(29, s.pool("Anna"), log(s));
+        s.turn("Anna", Phase.MASTER).run("Anna: play Treatment, The", "Anna: Sir Walter Nash");
+        assertFalse(offered(s, "Anna", "Timothy Crowley"), "only a prince who bled Anna: " + asked(s));
+        int card = ArikaTurboTest.find(s, "Treatment, The");
+        assertEquals(walter, s.c(card).host(), log(s));
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertFalse(s.c(walter).locked, log(s));
+        assertEquals(2, s.c(walter).counters, log(s));
+        assertEquals(3, s.c(timothy).counters, log(s));
+        s.turn("Bob", Phase.MINION).run("Bob: Sir Walter Nash burns Treatment, The");
+        assertEquals(Zone.ASH_HEAP, s.c(card).zone, log(s));
+    }
+
+    /** Tremere Convocation: basic Thaumaturgy plays a Thaumaturgy combat card at superior; a Malkavian burns it at -1 stealth. */
+    @Test
+    void tremereConvocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Sir Walter Nash", 3);
+        s.ready("Bob", "Roreca Quaid", 2);
+        s.hand("Bob", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Sir Walter Nash bleeds Bob", "Bob: Roreca Quaid blocks");
+        assertFalse(offered(s, "Bob", "strike with Theft of Vitae [THA]"), asked(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Sir Walter Nash", 3);
+        int roreca = t.ready("Bob", "Roreca Quaid", 2);
+        t.card("Bob", "Tremere Convocation", Zone.IN_PLAY);
+        t.hand("Bob", "Theft of Vitae");
+        t.turn("Anna", Phase.MINION).run("Anna: Sir Walter Nash bleeds Bob", "Bob: Roreca Quaid blocks",
+                "Bob: strike with Theft of Vitae [THA]");
+        assertTrue(t.g.log().contains("Roreca Quaid steals 2 from Sir Walter Nash"), log(t));
+        assertEquals(Zone.READY, t.c(roreca).zone, log(t));
+        Scenario u = Scenario.table("Anna", "Bob");
+        u.ready("Anna", "Gilbert Duane", 3);
+        int card = u.card("Bob", "Tremere Convocation", Zone.IN_PLAY);
+        u.turn("Anna", Phase.MINION).run("Anna: Gilbert Duane burns Tremere Convocation");
+        assertEquals(Zone.ASH_HEAP, u.c(card).zone, log(u));
+    }
+
+    /** Compel the Spirit: an ally or retainer burned from play since your last turn, back to hand or into play (G00010). */
+    @Test
+    void compelTheSpirit() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cristofero = s.ready("Anna", "Cristofero Giovanni", 3);
+        int garou = s.ready("Anna", "Renegade Garou", 3);
+        s.card("Anna", "Ghoul Retainer", Zone.ASH_HEAP);
+        s.g.burn(garou);
+        s.hand("Anna", "Compel the Spirit");
+        s.turn("Anna", Phase.MINION).run("Anna: Cristofero Giovanni plays Compel the Spirit [nec]", "Anna: Renegade Garou");
+        assertFalse(offered(s, "Anna", "Ghoul Retainer"), "not burned from play since Anna's last turn: " + asked(s));
+        assertEquals(Zone.HAND, s.c(garou).zone, log(s));
+        assertEquals(2, s.c(cristofero).counters, log(s));
+    }
+
+    /** Compel the Spirit [NEC]: a retainer back on the acting minion with its starting life, no cost paid. */
+    @Test
+    void compelTheSpiritRetainer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 3);
+        int wolf = s.on("Anna", "Wolf Companion", rudolfo);
+        s.g.burn(wolf);
+        s.hand("Anna", "Compel the Spirit");
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni plays Compel the Spirit [NEC]", "Anna: Wolf Companion");
+        assertEquals(rudolfo, s.c(wolf).host(), log(s));
+        assertEquals(30, s.pool("Anna"), log(s));
+    }
+
+    /** Veiled Sight [CHI]: the hunt's +1 stealth goes to 0, the block succeeds, and the blocker steals 1 blood as its strike. */
+    @Test
+    void veiledSight() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int walter = s.ready("Anna", "Sir Walter Nash", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 3);
+        s.hand("Bob", "Veiled Sight");
+        s.turn("Anna", Phase.MINION).run("Anna: Sir Walter Nash hunts", "Bob: Salbatore Bokkengro blocks",
+                "Bob: play Veiled Sight [CHI] with Salbatore Bokkengro", "Bob: Veiled Sight: steal");
+        assertTrue(s.g.log().contains("Sir Walter Nash is blocked by Salbatore Bokkengro"), log(s));
+        assertTrue(s.g.log().contains("Salbatore Bokkengro steals 1 from Sir Walter Nash"), log(s));
+        assertEquals(1, s.c(salbatore).counters, "3 - 2 for the card + 1 stolen - 1 to mend the hand strike: " + log(s));
+        assertEquals(2, s.c(walter).counters, log(s));
+    }
+
+    /** Legacy of Power: a prince outside the combat locks, the combat ends, and both vampires go to torpor. */
+    @Test
+    void legacyOfPower() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int walter = s.ready("Anna", "Sir Walter Nash", 4);
+        int timothy = s.ready("Anna", "Timothy Crowley", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 3);
+        s.hand("Anna", "Legacy of Power");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Anna: play Legacy of Power with Sir Walter Nash");
+        assertTrue(s.c(walter).locked, log(s));
+        assertEquals(1, s.c(walter).counters, log(s));
+        assertEquals(Zone.TORPOR, s.c(timothy).zone, log(s));
+        assertEquals(Zone.TORPOR, s.c(salbatore).zone, log(s));
+    }
+
+    /** Legacy of Power against an ally: only your vampire goes to torpor (RTR 19960112). */
+    @Test
+    void legacyOfPowerAgainstAnAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Sir Walter Nash", 4);
+        int timothy = s.ready("Anna", "Timothy Crowley", 3);
+        int garou = s.ready("Bob", "Renegade Garou", 3);
+        s.hand("Anna", "Legacy of Power");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Renegade Garou blocks",
+                "Anna: play Legacy of Power with Sir Walter Nash");
+        assertEquals(Zone.TORPOR, s.c(timothy).zone, log(s));
+        assertEquals(Zone.READY, s.c(garou).zone, log(s));
+    }
+
+    /** Kindred Coercion [DOM]: X = 1, the caller's prince's votes go against; it fails. */
+    @Test
+    void kindredCoercion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        int walter = s.ready("Bob", "Sir Walter Nash", 4);
+        s.hand("Anna", "Giovanni Acceptance");
+        s.hand("Bob", "Kindred Coercion");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley plays Giovanni Acceptance",
+                "Anna: Timothy Crowley: 2 votes for", "Anna: Giovanni Acceptance: 1 vote for",
+                "Bob: play Kindred Coercion [DOM] with Sir Walter Nash (X = 1)", "Bob: Timothy Crowley", "Bob: votes against",
+                "Bob: Sir Walter Nash: 2 votes against");
+        assertTrue(s.g.log().contains("Timothy Crowley's votes now go against"), log(s));
+        assertEquals(3, s.c(walter).counters, log(s));
+        assertTrue(s.g.log().contains("the referendum fails, 1 to 4"), log(s));
+    }
+
+    /** Kindred Coercion [dom]: a vampire that hasn't voted is kept from voting (RTR 19991001). */
+    @Test
+    void kindredCoercionBeforeVoting() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        s.ready("Bob", "Sir Walter Nash", 4);
+        s.hand("Anna", "Giovanni Acceptance");
+        s.hand("Bob", "Kindred Coercion");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley plays Giovanni Acceptance",
+                "Anna: Giovanni Acceptance: 1 vote for",
+                "Bob: play Kindred Coercion [dom] with Sir Walter Nash (X = 1)", "Bob: Timothy Crowley");
+        assertTrue(s.g.log().contains("Timothy Crowley abstains"), log(s));
+        assertTrue(s.g.log().contains("the referendum passes, 1 to 0"), "his 2 votes never cast: " + log(s));
+    }
+
+    /** Horrid Reality [chi]: the first weapon of the library, past other equipment, equipped free and burned after combat. */
+    @Test
+    void horridReality() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 4);
+        s.library("Bob", "Kevlar Vest", ".44 Magnum", "Kevlar Vest");
+        s.hand("Bob", "Horrid Reality");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Bob: play Horrid Reality [chi] with Salbatore Bokkengro");
+        int magnum = ArikaTurboTest.find(s, ".44 Magnum");
+        assertEquals(Zone.ASH_HEAP, s.c(magnum).zone, "burned at the end of combat: " + log(s));
+        assertEquals(30, s.pool("Bob"), "its 2 pool not paid: " + log(s));
+        assertEquals(1, s.c(salbatore).counters, "4 - 2 for the card - 1 to mend the hand strike: " + log(s));
+    }
+
+    /** Anathema: the vampire's last blood lost in combat burns it, the opposing minion's Methuselah gaining its capacity. */
+    @Test
+    void anathema() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int timothy = s.ready("Anna", "Timothy Crowley", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 1);
+        s.hand("Anna", "Anathema");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley plays Anathema", "Anna: Salbatore Bokkengro",
+                "Anna: Timothy Crowley: 2 votes for");
+        int card = ArikaTurboTest.find(s, "Anathema");
+        assertEquals(salbatore, s.c(card).host(), log(s));
+        s.c(timothy).locked = false;
+        s.turn("Bob", Phase.MINION).run("Bob: Salbatore Bokkengro bleeds Anna", "Anna: Timothy Crowley blocks");
+        assertEquals(Zone.ASH_HEAP, s.c(salbatore).zone, log(s));
+        assertEquals(30 + 4, s.pool("Anna"), "the 1 pool bled back and Salbatore's capacity 4: " + log(s));
+    }
+
+    /** Anathema: a vampire that enters combat with no blood has lost none (RTR 19980623). */
+    @Test
+    void anathemaNeedsALoss() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 0);
+        s.on("Anna", "Anathema", salbatore);
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Salbatore Bokkengro blocks");
+        assertEquals(Zone.TORPOR, s.c(salbatore).zone, "wounded by the hand strike, not burned: " + log(s));
+    }
+
+    /** Soul Stealing [nec]: after diablerising the prey's vampire, before the blood hunt, half its capacity in blood. */
+    @Test
+    void soulStealingAfterDiablerie() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cristofero = s.ready("Anna", "Cristofero Giovanni", 1);
+        int salbatore = s.torpor("Bob", "Salbatore Bokkengro", 0);
+        s.hand("Anna", "Soul Stealing");
+        s.turn("Anna", Phase.MINION).run("Anna: Cristofero Giovanni diablerises Salbatore Bokkengro",
+                "Anna: play Soul Stealing [nec] with Cristofero Giovanni");
+        assertEquals(Zone.ASH_HEAP, s.c(salbatore).zone, log(s));
+        assertEquals(3, s.c(cristofero).counters, "1 + 4 / 2: " + log(s));
+        int line = s.g.log().indexOf("Anna: play Soul Stealing [nec] with Cristofero Giovanni");
+        assertTrue(line >= 0 && line < s.g.log().indexOf("referendum: blood hunt on Cristofero Giovanni"), "before the blood hunt: " + log(s));
+    }
+
+    /** Soul Stealing [NEC]: a vampire burned in combat was burned by its opponent (LSJ 20090922). */
+    @Test
+    void soulStealingInCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 1);
+        s.on("Anna", "Flamethrower", rudolfo);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 0);
+        s.hand("Anna", "Soul Stealing");
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Anna: Flamethrower: 2R aggravated damage", "Anna: play Soul Stealing [NEC] with Rudolfo Giovanni");
+        assertEquals(Zone.ASH_HEAP, s.c(salbatore).zone, log(s));
+        assertEquals(2, s.c(rudolfo).counters, "1 - 1 to mend the hand strike + 4 / 2: " + log(s));
+    }
+
+    /** Pere Lachaise: any vampire of your ash heap goes on it face down and out of play (LSJ 20040812). */
+    @Test
+    void pereLachaise() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Sir Walter Nash", 3);
+        int salbatore = s.card("Anna", "Salbatore Bokkengro", Zone.ASH_HEAP);
+        s.hand("Anna", "Père Lachaise, France");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Père Lachaise, France", "Anna: yes", "Anna: Salbatore Bokkengro");
+        assertEquals(Zone.STORED, s.c(salbatore).zone, log(s));
+    }
+
+    /** Pere Lachaise: a master phase action adds 1 blood; at capacity the vampire comes in as the master phase ends. */
+    @Test
+    void pereLachaiseBringsTheVampireIn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Sir Walter Nash", 3);
+        int lachaise = s.card("Anna", "Père Lachaise, France", Zone.IN_PLAY);
+        int salbatore = s.card("Anna", "Salbatore Bokkengro", Zone.ASH_HEAP);
+        s.g.store(salbatore, lachaise);
+        s.c(salbatore).counters = 3;
+        s.turn("Anna", Phase.MASTER).run("Anna: use Père Lachaise, France \"blood\"");
+        assertEquals(Zone.READY, s.c(salbatore).zone, log(s));
+        assertEquals(4, s.c(salbatore).counters, log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(lachaise).zone, log(s));
+    }
+
+    /** Pere Lachaise: any minion burns it as a (D) action, the vampire on it to the ash heap. */
+    @Test
+    void pereLachaiseBurned() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lachaise = s.card("Anna", "Père Lachaise, France", Zone.IN_PLAY);
+        int salbatore = s.card("Anna", "Salbatore Bokkengro", Zone.ASH_HEAP);
+        s.g.store(salbatore, lachaise);
+        s.c(salbatore).counters = 2;
+        s.ready("Bob", "Timothy Crowley", 3);
+        s.turn("Bob", Phase.MINION).run("Bob: Timothy Crowley burns Père Lachaise, France");
+        assertEquals(Zone.ASH_HEAP, s.c(salbatore).zone, log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(lachaise).zone, log(s));
+    }
+
+    /** Anathema: a diablerie is not a loss of blood in combat (LSJ 20021122-2). */
+    @Test
+    void anathemaNotOnDiablerie() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Cristofero Giovanni", 1);
+        int salbatore = s.torpor("Bob", "Salbatore Bokkengro", 2);
+        s.on("Anna", "Anathema", salbatore);
+        s.turn("Anna", Phase.MINION).run("Anna: Cristofero Giovanni diablerises Salbatore Bokkengro");
+        assertEquals(Zone.ASH_HEAP, s.c(salbatore).zone, log(s));
+        assertEquals(30, s.pool("Anna"), "no pool from Anathema: " + log(s));
+    }
+
+    /** Anathema: a vampire burned by aggravated damage at damage resolution is not burned by it (LSJ 20021120). */
+    @Test
+    void anathemaNotOnAggravatedBurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 3);
+        s.on("Anna", "Flamethrower", rudolfo);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 1);
+        s.on("Anna", "Anathema", salbatore);
+        s.hand("Anna", "Target Vitals");
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Anna: Flamethrower: 2R aggravated damage", "Anna: play Target Vitals with Rudolfo Giovanni");
+        assertTrue(s.g.log().contains("Salbatore Bokkengro is burned by aggravated damage"), "4 aggravated on 1 blood: " + log(s));
+        assertEquals(30, s.pool("Anna"), "no pool from Anathema: " + log(s));
+    }
+
+    /** Two Anathemas: the first burns the vampire, the second goes with it (LSJ 20021117). */
+    @Test
+    void anathemaTwice() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 1);
+        int first = s.on("Anna", "Anathema", salbatore);
+        int second = s.on("Anna", "Anathema", salbatore);
+        assertEquals(s.g.controller(salbatore), s.g.controller(first), "controlled by the bearer's controller (PIB 20121028)");
+        s.turn("Bob", Phase.MINION).run("Bob: Salbatore Bokkengro bleeds Anna", "Anna: Timothy Crowley blocks");
+        assertEquals(Zone.ASH_HEAP, s.c(salbatore).zone, log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(second).zone, log(s));
+        assertEquals(30 + 4, s.pool("Anna"), "one capacity, not two: " + log(s));
+    }
+
+    /** Horrid Reality with no weapon in the library: the cost is paid (TOM 19951212-1). */
+    @Test
+    void horridRealityNoWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 4);
+        s.library("Bob", "Kevlar Vest", "Kevlar Vest");
+        s.hand("Bob", "Horrid Reality");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Bob: play Horrid Reality [chi] with Salbatore Bokkengro");
+        assertEquals(1, s.c(salbatore).counters, "4 - 2 for the card - 1 to mend the hand strike: " + log(s));
+    }
+
+    /** The Treatment on a prince in torpor with no blood does nothing (TOM 19960423). */
+    @Test
+    void theTreatmentInTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int walter = s.torpor("Bob", "Sir Walter Nash", 0);
+        s.c(walter).locked = true;
+        s.on("Anna", "Treatment, The", walter);
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertEquals(Zone.TORPOR, s.c(walter).zone, log(s));
+        assertEquals(0, s.c(walter).counters, log(s));
+    }
+}

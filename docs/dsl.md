@@ -353,6 +353,13 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `action.can_take(m)` (Mask of a Thousand Faces); `pass_next_referendum_any()` and `terms` on an action card whose `act`
   is political, naming a political action card in hand as a target (Charming Lobby); `p.controls_named(name)` (Betrayer);
   `trade()` (Succubus Club).
+- Dark Sovereigns' last cards: `m.bled_since_turn_of(p)`, `card.burned_since_turn_of(p)` (The Treatment, Compel the Spirit);
+  `put_ally_in_play(c, minion: m)` (a retainer back on a minion); `gain_discipline_level(v)` (Vial of Elder Vitae);
+  `combat_cards_as_superior(d)` (Tremere Convocation); `coerce_votes(this, X[, change: true])` (Kindred Coercion);
+  `strikes_from(m, card)` in a `lasting combat` (Veiled Sight [CHI]); `first_of_type(zone, type, tag: #weapon)` and
+  `equip(m, c, free: true, no_contest: true)` (Horrid Reality); the timings `blood_reduced_to_zero` (Anathema),
+  `vampire_burned` (binds `burner`, `burned`: Soul Stealing [nec]) and `master_phase_ends` (Père Lachaise), and
+  `combat.burned(m)` (Soul Stealing [NEC]).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

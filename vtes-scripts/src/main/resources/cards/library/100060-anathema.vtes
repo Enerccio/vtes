@@ -1,0 +1,26 @@
+card 100060 "Anathema" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince or justicar.
+Choose a ready vampire. Successful referendum means this card is put on the chosen vampire. If the attached vampire's blood is reduced to 0 in combat, the attached vampire is burned and the Methuselah controlling the opposing minion gains pool equal to the attached vampire's capacity."""
+  }
+  requires this.title in {prince, justicar}
+  ruling "RTR 19980623": "any loss of blood in combat, not entering combat with none"
+  ruling "LSJ 20021122-2": "diablerie does not set it off"
+  ruling "ANK 20211112": "diablerie does not set it off"
+  ruling "LSJ 20021120": "not a vampire burned by aggravated damage at damage resolution"
+  ruling "LSJ 19980225": "not damage after combat ends"
+  ruling "LSJ 20021117": "several don't add up: the first burns the vampire, and the others with it"
+  ruling "PIB 20121028": "controlled by the controller of the vampire it is on"
+  terms { choose v: vampire where v.ready }
+  passes { put_on(self, v) }
+  // a second Anathema went to the ash heap with the vampire the first one burned (LSJ 20021117)
+  on blood_reduced_to_zero if minion == bearer {
+    if self.in_play {
+      let cap = bearer.capacity
+      let who = opponent.controller
+      burn(bearer)
+      gain_pool(who, cap)
+    }
+  }
+}

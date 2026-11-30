@@ -1,0 +1,31 @@
+card 101088 "Legacy of Power" {
+  traits {
+    type: [REACTION]
+    blood_cost: 3
+    text: """Requires a ready prince, justicar or Inner Circle member.
+Only usable when another vampire you control enters combat. Lock this reacting vampire and end combat. Each of the vampires involved in that combat goes to torpor."""
+  }
+  // played during combat (ANK 20200109): as the combat begins, before range, by a vampire outside it
+  ruling "ANK 20200109": "played during combat"
+  ruling "RTR 19960112": "against an ally, only your vampire goes to torpor"
+  ruling "RTR 20020501": "if the combat continues or a new one begins, no torpor"
+  ruling "LSJ 20021126": "if the combat continues or a new one begins, no torpor"
+  when before_range if combat.round == 1
+  requires this.title in {prince, justicar, inner_circle} and not combat.involves(this)
+    and (combat.acting.controller == you and combat.acting.is_vampire
+      or combat.opponent_of(combat.acting).controller == you and combat.opponent_of(combat.acting).is_vampire)
+  effect {
+    let x = combat.acting
+    let y = combat.opponent_of(combat.acting)
+    together {
+      lock(this)
+      end_combat()
+    }
+    if not x.in_combat and not y.in_combat {
+      together {
+        if x.is_vampire { send_to_torpor(vampire(x)) }
+        if y.is_vampire { send_to_torpor(vampire(y)) }
+      }
+    }
+  }
+}

@@ -17,6 +17,8 @@ final class EquipTask extends Task {
      * apply it (Magic of the Smith: LSJ 20100119).
      */
     private final boolean put;
+    /** "Do not pay the cost for this weapon" (Horrid Reality). */
+    private final boolean free;
     private boolean windowed;
     private boolean equipped;
 
@@ -25,10 +27,15 @@ final class EquipTask extends Task {
     }
 
     EquipTask(int minion, int equipment, boolean half, boolean put) {
+        this(minion, equipment, half, put, false);
+    }
+
+    EquipTask(int minion, int equipment, boolean half, boolean put, boolean free) {
         this.minion = minion;
         this.equipment = equipment;
         this.half = half;
         this.put = put;
+        this.free = free;
     }
 
     @Override
@@ -40,6 +47,10 @@ final class EquipTask extends Task {
         if (half) {
             blood /= 2;
             pool /= 2;
+        }
+        if (free) {
+            blood = 0;
+            pool = 0;
         }
         if (equipped) {
             return DONE; // its effect has run
@@ -58,6 +69,7 @@ final class EquipTask extends Task {
         g.reducedPool = 0;
         g.reducedBlood = 0;
         g.putOn(equipment, minion);
+        g.log(g.name(minion) + (put ? " gets " : " is equipped with ") + g.name(equipment));
         int seat = g.controller(minion);
         if (paid > 0) {
             g.payPool(seat, paid, g.name(equipment));

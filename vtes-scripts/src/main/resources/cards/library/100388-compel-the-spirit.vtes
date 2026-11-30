@@ -1,0 +1,22 @@
+card 100388 "Compel the Spirit" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] Move an ally or retainer that has been burned from play since your last turn from your ash heap to your hand.
+[NEC] As above, but move it to your ready region (ignore requirements and cost) with life equal to its starting life. If it is a retainer, move it to the acting minion."""
+  }
+  ruling "RTR 19980928": "only an ally or retainer still in the ash heap"
+  ruling "LSJ 20010627": "the ally retrieved is a new ally: it may take an action its previous incarnation took this turn"
+  mode [nec] {
+    act other undirected { stealth(+1) }
+    target c: card in ash_heap(you) where (c.card_type == Ally or c.card_type == Retainer) and c.burned_since_turn_of(you)
+    effect { move_to_hand(c) }
+  }
+  mode [NEC] {
+    act other undirected { stealth(+1) }
+    target c: card in ash_heap(you) where (c.card_type == Ally or c.card_type == Retainer) and c.burned_since_turn_of(you)
+    effect { put_ally_in_play(c, pay_cost: false, minion: this) }
+  }
+}

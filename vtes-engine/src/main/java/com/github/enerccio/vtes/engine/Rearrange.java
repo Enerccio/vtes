@@ -110,6 +110,90 @@ final class Rearrange extends Task {
     }
 
     /**
+     * "Force X vampires to abstain ... The affected vampires cannot be older than this reacting vampire" (Kindred
+     * Coercion): the reacting minion's controller picks them one at a time; with [DOM], each one's votes may go a way of
+     * their choice instead (RTR 19991001: one that hasn't cast is not forced to vote, but may only vote that way).
+     */
+    static final class Coerce extends Task {
+        private final int minion;
+        private final int count;
+        private final boolean change;
+        private List<Integer> picked = List.of();
+        private int pending = -1;
+
+        Coerce(int minion, int count, boolean change) {
+            this.minion = minion;
+            this.count = count;
+            this.change = change;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            ReferendumState r = g.referendum;
+            int seat = g.controller(minion);
+            if (r != null && pending >= 0) {
+                List<Question.Option> ways = List.of(Question.Option.of("way:abstain", "abstain"),
+                        Question.Option.of("way:for", "votes for"), Question.Option.of("way:against", "votes against"));
+                return ask(new Question(seat, "effect.coerce", g.name(pending) + ": its votes", ways, false));
+            }
+            if (r == null || picked.size() >= count) {
+                return DONE;
+            }
+            List<Question.Option> options = new ArrayList<>();
+            for (PlayerState p : g.players) {
+                for (int v : p.zone(Zone.READY)) {
+                    if (g.isVampire(v) && !picked.contains(v) && g.votes(v) > 0 && g.capacity(v) <= g.capacity(minion)) {
+                        options.add(Question.Option.of("coerce:" + v, g.name(v)));
+                    }
+                }
+            }
+            if (options.isEmpty()) {
+                return DONE;
+            }
+            return ask(new Question(seat, "effect.coerce", "a vampire to coerce", options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            ReferendumState r = g.referendum;
+            String id = chosen.id();
+            if (id.startsWith("coerce:")) {
+                int v = Integer.parseInt(id.substring("coerce:".length()));
+                List<Integer> p = new ArrayList<>(picked);
+                p.add(v);
+                picked = List.copyOf(p);
+                if (change) {
+                    pending = v;
+                } else {
+                    abstain(g, r, v);
+                }
+                return;
+            }
+            int v = pending;
+            pending = -1;
+            if (id.equals("way:abstain")) {
+                abstain(g, r, v);
+                return;
+            }
+            boolean way = id.equals("way:for");
+            String source = "minion:" + v;
+            if (r.cast.containsKey(source)) {
+                r.cast.put(source, way);
+                g.log(g.name(v) + "'s votes now go " + (way ? "for" : "against"));
+            } else {
+                r.forced.put(v, way);
+                g.log(g.name(v) + " may only vote " + (way ? "for" : "against"));
+            }
+        }
+
+        private static void abstain(Game g, ReferendumState r, int v) {
+            r.cast.remove("minion:" + v);
+            r.abstained.add(v);
+            g.log(g.name(v) + " abstains");
+        }
+    }
+
+    /**
      * "Choose a Discipline they have at inferior and get +1 level of the chosen Discipline until their next master
      * phase" (Camarilla Vitae Slave): the minion's controller chooses; the level is the vampire's, so it stays if the
      * retainer is burned or stolen (LSJ 19970224).
@@ -118,15 +202,23 @@ final class Rearrange extends Task {
         private final int minion;
         private boolean done;
 
+        /** Any Discipline not at superior, until the next unlock phase (Vial of Elder Vitae). */
+        private final boolean any;
+
         Raise(int minion) {
+            this(minion, false);
+        }
+
+        Raise(int minion, boolean any) {
             this.minion = minion;
+            this.any = any;
         }
 
         @Override
         protected Step step(Game g) {
             List<Question.Option> options = new ArrayList<>();
             for (Discipline d : Discipline.values()) {
-                if (d.kind() == Discipline.Kind.DISCIPLINE && g.has(minion, new DisciplineLevel(d, false))
+                if (d.kind() == Discipline.Kind.DISCIPLINE && (any || g.has(minion, new DisciplineLevel(d, false)))
                         && !g.has(minion, new DisciplineLevel(d, true))) {
                     options.add(Question.Option.of("discipline:" + d.name(), d.abbreviation().toUpperCase()));
                 }
@@ -143,9 +235,11 @@ final class Rearrange extends Task {
             Discipline d = Discipline.valueOf(chosen.id().substring("discipline:".length()));
             CardInstance c = g.card(minion);
             List<CardInstance.Raised> r = new ArrayList<>(c.raised);
-            r.add(new CardInstance.Raised(d, g.player(g.controller(minion)).masters + 1));
+            PlayerState p = g.player(g.controller(minion));
+            r.add(any ? new CardInstance.Raised(d, p.unlocks + 1, true) : new CardInstance.Raised(d, p.masters + 1));
             c.raised = List.copyOf(r);
-            g.log(g.name(minion) + " gets +1 level of " + d.abbreviation() + " until the next master phase");
+            g.log(g.name(minion) + " gets +1 level of " + d.abbreviation() + " until the next "
+                    + (any ? "unlock" : "master") + " phase");
             done = true;
         }
     }

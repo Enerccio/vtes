@@ -1,0 +1,27 @@
+card 102098 "Veiled Sight" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """Only usable by a blocking vampire.
+[chi] Reduce the acting minion's stealth to 0. (The minion can still increase their stealth.)
+[CHI] As above, and this blocking vampire can strike: steal 1 blood or life (becoming blood) during the resulting combat if they block."""
+  }
+  // "reduce the acting minion's stealth to 0": -X stealth for the X it had, nothing at 0 or below (G00162)
+  ruling "LSJ 20021211": "on a minion with 0 or less stealth it leaves the stealth unchanged"
+  ruling "RTR 20030519": "effectively -X stealth for the stealth reduced"
+  when during_action if action.attempting
+  requires this == action.blocker
+  mode [chi] {
+    effect { if action.stealth > 0 { stealth(action.acting, 0 - action.stealth) } }
+  }
+  mode [CHI] {
+    ruling "RTR 20010711": "the strike can be used on a minion with no blood"
+    ruling "TOM 19951215-2": "the strike is not ranged"
+    effect {
+      if action.stealth > 0 { stealth(action.acting, 0 - action.stealth) }
+      on blocked if blocker == this { lasting combat { strikes_from(this, self) } }
+    }
+    strike "steal" { effect { steal_blood(opponent, this, 1) } }
+  }
+}

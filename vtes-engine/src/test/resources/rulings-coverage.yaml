@@ -2883,9 +2883,8 @@
 - ruling_of: G00090  # Mariel, Lady Thunder: Any blood loss occurs after combat.
   ref: "LSJ 20031123"
   hash: "e4515400"
-  status: not-testable
-  why: "Anathema is not scripted; Taste of Vitae needs damage inflicted in a round, and Mariel ends the combat before range"
-  needs: [100060]
+  status: todo
+  why: "Taste of Vitae needs damage inflicted in a round, and Mariel ends the combat before range; no scenario with Anathema yet"
 - ruling_of: G00091  # Mariel, Lady Thunder: Damage is applied after combat, so cannot be prevented by combat cards.
   ref: "LSJ 20100204-2"
   hash: "430eb1c4"
@@ -3245,3 +3244,149 @@
   hash: "a9cf500b"
   status: tested
   scenarios: [DarkSovereignsTest.triolesRevenge, DarkSovereignsTest.triolesRevengeBlockedHunt]
+- ruling_of: 100060  # Anathema: Burns the target vampire when the target is reduced to zero blood in combat, regardless
+  ref: "RTR 19980623"
+  hash: "fa4ba9d5"
+  status: tested
+  scenarios: [DarkSovereignsTest.anathema]
+- ruling_of: 100060  # Anathema: Will not burn a vampire for entering a combat with zero blood: there must be an actual 
+  ref: "RTR 19980623"
+  hash: "6a946585"
+  status: tested
+  scenarios: [DarkSovereignsTest.anathemaNeedsALoss]
+- ruling_of: 100060  # Anathema: Diablerie does not trigger Anathema. [LSJ 20021122-2] [ANK 20211112]
+  ref: "LSJ 20021122-2"
+  hash: "ec10d972"
+  status: tested
+  scenarios: [DarkSovereignsTest.anathemaNotOnDiablerie]
+- ruling_of: 100060  # Anathema: Does not trigger if the vampire is burned by aggravated damage during damage resolution
+  ref: "LSJ 20021120"
+  hash: "1fad8ce8"
+  status: tested
+  scenarios: [DarkSovereignsTest.anathemaNotOnAggravatedBurn]
+- ruling_of: 100060  # Anathema: Damage done by combat effects after combat ends do not trigger Anathema. [LSJ 19980225]
+  ref: "LSJ 19980225"
+  hash: "886ef6e9"
+  status: todo
+  why: "only a loss in combat raises blood_reduced_to_zero, so damage after combat (Riposte) cannot set it off; no scenario yet"
+- ruling_of: 100060  # Anathema: Multiple Anathemas don't multiply the pool gain. Once one Anathema resolves it burns th
+  ref: "LSJ 20021117"
+  hash: "dac96322"
+  status: tested
+  scenarios: [DarkSovereignsTest.anathemaTwice]
+- ruling_of: 100060  # Anathema: It is controlled by the controller of the minion it's on - it is not removed when anoth
+  ref: "PIB 20121028"
+  hash: "ce3cfd5c"
+  status: tested
+  scenarios: [DarkSovereignsTest.anathemaTwice]
+- ruling_of: 100388  # Compel the Spirit: Can only be played if the ally or retainer is in the ash heap, not if he was m
+  ref: "RTR 19980928"
+  hash: "4bc941a6"
+  status: tested
+  scenarios: [DarkSovereignsTest.compelTheSpirit]
+- ruling_of: 100388  # Compel the Spirit: The ally or retainer retrieved is considered a new ally or retainer for all ga
+  ref: "LSJ 20010627"
+  hash: "20747fce"
+  status: todo
+  why: "put_ally_in_play brings a new minion, but no scenario acts with the ally before and after"
+- ruling_of: 100388  # Compel the Spirit: Cannot be used if the ally in the ash heap was representing something else whi
+  ref: "LSJ 20071014"
+  hash: "c2e8a268"
+  status: not-testable
+  why: "no scripted card puts an ally or retainer in play as a placeholder"
+  needs: [101046]
+- ruling_of: 100935  # Horrid Reality: If no weapon can be found, the cost is still paid. [TOM 19951212-1]
+  ref: "TOM 19951212-1"
+  hash: "c16c013f"
+  status: tested
+  scenarios: [DarkSovereignsTest.horridRealityNoWeapon]
+- ruling_of: 100935  # Horrid Reality: If the weapon retrieved has requirements that the vampire does not meet, then it 
+  ref: "RTR 20010711"
+  hash: "135acc6a"
+  status: todo
+  why: "the script burns a weapon whose requirements the vampire does not meet; no scenario with such a weapon yet"
+- ruling_of: 100935  # Horrid Reality: The weapon is burned or returned to the library if it is still in play, even if i
+  ref: "LSJ 20001019"
+  hash: "cd4dd673"
+  status: todo
+  why: "the end-of-combat trigger reads the weapon wherever it is in play; no scenario moves it first (Wooden Stake)"
+- ruling_of: 101049  # Kindred Coercion: [dom] Can force a vampire who has not voted yet to keep abstaining. [RTR 199910
+  ref: "RTR 19991001"
+  hash: "0fd55749"
+  status: tested
+  scenarios: [DarkSovereignsTest.kindredCoercionBeforeVoting]
+- ruling_of: 101049  # Kindred Coercion: [DOM] Playable on an abstaining vampire: it does not force them to vote, but re
+  ref: "RTR 19991001"
+  hash: "8967bc71"
+  status: tested
+  scenarios: [DarkSovereignsTest.kindredCoercion]
+- ruling_of: 101088  # Legacy of Power: May be used if one of your vampires is in combat with an ally. In this case, you
+  ref: "RTR 19960112"
+  hash: "c2d21639"
+  status: tested
+  scenarios: [DarkSovereignsTest.legacyOfPowerAgainstAnAlly]
+- ruling_of: 101088  # Legacy of Power: Is played during combat. [ANK 20200109]
+  ref: "ANK 20200109"
+  hash: "0033d2a9"
+  status: tested
+  scenarios: [DarkSovereignsTest.legacyOfPower]
+- ruling_of: 101088  # Legacy of Power: If the combat continues or a new combat begins (eg. {101507|Psyche!}), the vampi
+  ref: "RTR 20020501"
+  hash: "48293013"
+  status: todo
+  why: "the script sends to torpor only if neither vampire is in combat any more; no scenario with Psyche! or Telepathic Tracking yet"
+- ruling_of: 101385  # Père Lachaise, France: The vampire retrieved need only be in your ash heap. It does not have to b
+  ref: "LSJ 20040812"
+  hash: "ac337b2b"
+  status: tested
+  scenarios: [DarkSovereignsTest.pereLachaise]
+- ruling_of: 101385  # Père Lachaise, France: The crypt card on it is out of play and should be face down. [LSJ 20040812
+  ref: "LSJ 20040812"
+  hash: "4b215686"
+  status: tested
+  scenarios: [DarkSovereignsTest.pereLachaise]
+- ruling_of: 101836  # Soul Stealing: [COMBAT] If a minion is burned in combat, his opponent his always considered to ha
+  ref: "LSJ 20090922"
+  hash: "2bc88121"
+  status: tested
+  scenarios: [DarkSovereignsTest.soulStealingInCombat]
+- ruling_of: 101836  # Soul Stealing: [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-eff
+  ref: "RTR 19960124"
+  hash: "1375815b"
+  status: todo
+  why: "the [nec] window opens only after a diablerie by the acting vampire, so other burns never offer it; no scenario"
+- ruling_of: 101836  # Soul Stealing: [ACTION MODIFIER] If played on a diablerie, can be played before or after getting 
+  ref: "RTR 19991206"
+  hash: "1e8e4763"
+  status: tested
+  scenarios: [DarkSovereignsTest.soulStealingAfterDiablerie]
+- ruling_of: 102017  # Treatment, The: Does nothing to the target Prince if the Prince is in Torpor with zero blood. [TO
+  ref: "TOM 19960423"
+  hash: "77103e56"
+  status: tested
+  scenarios: [DarkSovereignsTest.theTreatmentInTorpor]
+- ruling_of: 102017  # Treatment, The: Will cease functioning if the vampire it is on loses his Prince title. It will re
+  ref: "LSJ 19980209"
+  hash: "eb199ab1"
+  status: todo
+  why: "the trigger reads the title as the vampire unlocks; no scenario with a title lost and regained"
+- ruling_of: 102098  # Veiled Sight: [CHI] The strike can be used on a minion with no blood. [RTR 20010711]
+  ref: "RTR 20010711"
+  hash: "69976f99"
+  status: todo
+  why: "steal_blood from a minion with none steals nothing; no scenario"
+- ruling_of: 102098  # Veiled Sight: [CHI] The strike is not ranged. [TOM 19951215-2]
+  ref: "TOM 19951215-2"
+  hash: "23e4d4c0"
+  status: tested
+  scenarios: [DarkSovereignsTest.veiledSight]
+- ruling_of: G00162  # Veiled Sight: Can be played on a minion with zero or negative stealth, leaving the stealth unchan
+  ref: "LSJ 20021211"
+  hash: "1cb270df"
+  status: todo
+  why: "the stealth taken is 0 then; no scenario on an action with no stealth"
+- ruling_of: G00162  # Veiled Sight: Effectively gives a -X stealth modifier to the action, where X is the amount of ste
+  ref: "RTR 20030519"
+  hash: "15629502"
+  status: tested
+  scenarios: [DarkSovereignsTest.veiledSight]

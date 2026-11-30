@@ -1,0 +1,20 @@
+card 102017 "Treatment, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ravnos
+    text: """Put this card on a prince who has successfully bled you since your last turn. Each time this prince unlocks, they take 1 unpreventable environmental damage. This prince can burn this card as a (D) action."""
+  }
+  ruling "TOM 19960423": "a prince in torpor with no blood takes the damage and nothing happens"
+  ruling "LSJ 19980209": "it works only while the vampire is a prince"
+  target v: vampire where v.ready and v.title == prince and v.bled_since_turn_of(you)
+  effect { put_on(self, v) }
+  on card_unlocks if unlocked == bearer and bearer.title == prince {
+    damage(bearer, 1, unpreventable: true, environmental: true)
+  }
+  ability "burn" {
+    act burn directed
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

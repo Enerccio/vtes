@@ -45,6 +45,8 @@ final class CardPlays {
         BLOOD_HUNT_BURNS,
         /** After a diablerie, before its blood hunt: the diablerist's cards (Ritual of the Bitter Rose). */
         DIABLERIE_BEGINS,
+        /** A vampire has burned another by diablerie, before the blood hunt: the burner's cards (Soul Stealing). */
+        VAMPIRE_BURNED,
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
         BLEED_WOULD_SUCCEED,
         /** A combat's strikes are declared, before they resolve: out-of-turn master cards (Rötschreck, LSJ 19990217). */
@@ -53,7 +55,12 @@ final class CardPlays {
          * A step of combat that alternates (before range, the torpor window...): out-of-turn master cards timed for that
          * step (Frenzy before range, Minor Boon as a vampire goes to torpor), by any Methuselah but the turn player.
          */
-        COMBAT_STEP }
+        COMBAT_STEP,
+        /**
+         * A step of combat: reactions by a Methuselah's ready minions outside the combat, timed for that step (Legacy of
+         * Power: "only usable when another vampire you control enters combat", played during combat, ANK 20200109).
+         */
+        COMBAT_REACT }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion, int x) {
@@ -189,6 +196,18 @@ final class CardPlays {
                 type = CardType.MASTER;
             }
             case OUSTING, STRIKE_DECLARED -> type = CardType.MASTER; // out-of-turn master cards only, below
+            case COMBAT_REACT -> {
+                CombatState c = g.combat;
+                if (c == null) {
+                    return out;
+                }
+                for (int m : g.readyMinions(seat)) {
+                    if (c.side(m) < 0) {
+                        minions.add(m);
+                    }
+                }
+                type = CardType.REACTION;
+            }
             case COMBAT_STEP -> {
                 // out-of-turn master cards (below), and combat cards that "may be played even if you are not involved
                 // in the current combat" (Nosferatu Putrescence, tag outsider) by a Methuselah with no minion in it
@@ -212,6 +231,13 @@ final class CardPlays {
                     return out;
                 }
                 minions.add(g.diablerieDone[0]);
+                type = g.combat != null ? CardType.COMBAT : CardType.ACTION_MODIFIER;
+            }
+            case VAMPIRE_BURNED -> {
+                if (g.burnedBy == null || g.controller(g.burnedBy[0]) != seat) {
+                    return out;
+                }
+                minions.add(g.burnedBy[0]);
                 type = g.combat != null ? CardType.COMBAT : CardType.ACTION_MODIFIER;
             }
             case BLEED_WOULD_SUCCEED -> {
@@ -372,9 +398,10 @@ final class CardPlays {
             case AS_PLAYED -> Set.of("as_played");
             case OUSTING -> Set.of("being_ousted");
             case STRIKE_DECLARED -> Set.of("strike_declared");
-            case COMBAT_STEP -> g.combat == null ? Set.of() : Set.of(g.combat.step);
+            case COMBAT_STEP, COMBAT_REACT -> g.combat == null ? Set.of() : Set.of(g.combat.step);
             case BLOOD_HUNT_BURNS -> Set.of("blood_hunt_burns");
             case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
+            case VAMPIRE_BURNED -> Set.of("vampire_burned");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             case ATTEMPT -> Set.of("block_attempted");
@@ -388,9 +415,9 @@ final class CardPlays {
         boolean lateWake = play.when() == null && (w == Window.AFTER || w == Window.AFTER_COMBAT)
                 && (mode.tags().contains("wake") || program.tags().contains("wake"));
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.VAMPIRE_BURNED, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
-                Window.BLOCKED_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
+                Window.BLOCKED_REACT, Window.COMBAT_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
         }
         Map<String, Object> env = env(g, seat, p);
@@ -833,10 +860,28 @@ final class CardPlays {
     private static boolean meetsDisciplines(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         List<DisciplineLevel> sel = mode.selector().disciplines();
         if (!sel.isEmpty()) {
-            return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d));
+            return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d));
         }
         List<List<DisciplineLevel>> groups = program.traits().disciplines();
-        return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)));
+        return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)
+                || asSuperior(g, program, minion, d)));
+    }
+
+    /**
+     * "Vampires with basic Thaumaturgy can play combat cards requiring Thaumaturgy as if they had superior Thaumaturgy"
+     * (Tremere Convocation): a superior requirement of a combat card met with the basic level.
+     */
+    static boolean asSuperior(Game g, Ir.CardProgram program, int minion, DisciplineLevel d) {
+        if (!d.superior() || !g.isVampire(minion) || !program.traits().types().contains(CardType.COMBAT)
+                || !g.has(minion, new DisciplineLevel(d.discipline(), false))) {
+            return false;
+        }
+        for (Statics.Effect e : Statics.of(g, "combat_cards_as_superior")) {
+            if (e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1049,6 +1094,10 @@ final class CardPlays {
         }
         if (g.bloodHuntBurning >= 0) {
             env.put("vampire", new Eval.CardRef(g.bloodHuntBurning)); // blood_hunt_burns
+        }
+        if (g.burnedBy != null) {
+            env.put("burner", new Eval.CardRef(g.burnedBy[0])); // vampire_burned
+            env.put("burned", new Eval.CardRef(g.burnedBy[1]));
         }
         if (g.diablerieDone != null) {
             env.put("diablerist", new Eval.CardRef(g.diablerieDone[0])); // diablerie_begins

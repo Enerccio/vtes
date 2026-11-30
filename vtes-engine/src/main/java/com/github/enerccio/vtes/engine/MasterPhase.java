@@ -87,6 +87,8 @@ final class MasterPhase extends Task {
             g.push(new OthersInPhase());
             return AGAIN;
         }
+        // "at the end of the master phase" (Pere Lachaise): once every Methuselah is done with it
+        g.raise("master_phase_ends", g.turnPlayer, -1, java.util.Map.of());
         return DONE;
     }
 }

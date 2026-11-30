@@ -154,6 +154,8 @@ final class Torpor {
         /** Equipment already asked about. */
         private List<Integer> asked = List.of();
         private boolean done;
+        /** The window after the burn, before the blood hunt (Soul Stealing), has been opened. */
+        private boolean burnedOpened;
 
         Diablerie(int diablerist, int victim) {
             this.diablerist = diablerist;
@@ -163,6 +165,7 @@ final class Torpor {
         @Override
         protected Step step(Game g) {
             if (done) {
+                g.burnedBy = null;
                 return DONE;
             }
             if (!opened) {
@@ -205,6 +208,11 @@ final class Torpor {
                 g.log("no blood hunt is called");
             } else {
                 g.push(ReferendumTask.bloodHunt(diablerist));
+            }
+            // before it, the diablerist's cards for having burned the victim (Soul Stealing [nec], RTR 19991206)
+            if (g.card(diablerist).zone == Zone.READY) {
+                g.burnedBy = new int[]{diablerist, victim};
+                g.push(new SoloWindow(g.controller(diablerist), CardPlays.Window.VAMPIRE_BURNED));
             }
             return AGAIN;
         }

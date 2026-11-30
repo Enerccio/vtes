@@ -874,12 +874,28 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     action directed only for another Methuselah's target (Of Noble Blood, ANK 20190606), an action directed at a set of
     Methuselahs (Shepherd's Innocence [ANI]), the after-resolution window of a failed action (G00157); Shackles of Enkidu put on a
     minion that may not have equipment (LSJ 19980831) or following a change of control of its user (RTR 19960708).
-  - **Not scripted yet** (11 cards, each waiting for a kernel piece): Anathema, Compel the Spirit (a vampire burned since
-    your last turn), Horrid Reality (the library's first weapon), Kindred Coercion (X votes abstaining, [DOM] changing a
-    vote), Legacy of Power (a reaction as combat begins), Père Lachaise, Soul Stealing (after burning the prey's
-    vampire), The Treatment (bled you since your last turn), Tremere Convocation (combat cards played as superior),
-    Veiled Sight ([CHI]'s strike for the combat), Vial of Elder Vitae (a chosen Discipline +1). Not ported: Madness of the
-    Bard (a rhyme the table enforces) and Playing for Keeps (ante).
+  - **The last eleven** (`DarkSovereignsTest`, from `vialOfElderVitae` on): **"since your last turn"** for bleeds and burns
+    (`m.bled_since_turn_of(you)`, `card.burned_since_turn_of(you)`: The Treatment's prince who bled you, Compel the Spirit's
+    ally or retainer burned and still in the ash heap; [NEC] puts a retainer back on the acting minion, `put_ally_in_play(...,
+    minion:)`, its starting life, no cost). **A chosen Discipline +1** (`gain_discipline_level(v)`, Vial of Elder Vitae: any
+    Discipline not at superior, until the next unlock phase). **Combat cards as superior** (`combat_cards_as_superior([tha])`,
+    Tremere Convocation: a basic level meets a superior requirement on combat cards only), with +1 stealth on actions whose
+    card requires Thaumaturgy and a burn action a Malkavian takes at -1 stealth. **Votes coerced** (`coerce_votes(this, X[,
+    change: true])`, Kindred Coercion: X vampires with capacity no higher than the reacting vampire's must abstain, or with
+    [DOM] vote the way chosen; a cast vote is changed, RTR 19991001). **Reactions in another's combat** (`CardPlays.Window
+    .COMBAT_REACT`: Legacy of Power, by a ready vampire of a combatant's Methuselah outside the combat, before range in round 1;
+    both vampires to torpor only if the combat ended, so an ally is unaffected, RTR 19960112). **A strike given by a card for
+    the combat** (`strikes_from(m, card)`: Veiled Sight [CHI]'s steal, the blocker's; [chi] takes the action's stealth to 0,
+    so a block can succeed, and leaves 0 or less as it is, LSJ 20021211). **The library's first weapon** (`first_of_type(zone,
+    Equipment, tag: #weapon)`, Horrid Reality: equipped with no cost and no contest, `equip(..., free: true, no_contest:
+    true)`, burned when it doesn't meet the weapon's requirements, after combat burned or shuffled back). **Blood reduced to
+    zero in combat** (`blood_reduced_to_zero`, checked at each step boundary in combat: Anathema, a loss from any source,
+    RTR 19980623; not a vampire that entered with none, nor one burned by aggravated damage or a diablerie, LSJ 20021120,
+    LSJ 20021122-2). **A vampire burned by the acting vampire** (the `vampire_burned` window after a diablerie, before the
+    blood hunt, RTR 19991206: Soul Stealing [nec]; [NEC] at the end of a round in which the opponent was burned,
+    `combat.burned(m)`, LSJ 20090922). **The end of the master phase** (`master_phase_ends`, raised once every Methuselah is
+    done with it: Père Lachaise, France, its stored vampire's blood added with master phase actions, coming in at capacity).
+  - Not ported: Madness of the Bard (a rhyme the table enforces) and Playing for Keeps (ante).
 - **For the VTES set** (`VtesSetTest`): its four cards of its own. Protected Resources caps the pool a Methuselah burns to
   a bleed (`bleed_burn_cap`, read as the bleed resolves, after every modifier, TOM 19960413), the bleed amount staying
   what it is, so it is still a successful bleed and gives the Edge (LSJ 20030211); the card burns after its controller's
@@ -2617,7 +2633,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   run without a failure, all to an oust.
 - **Dark Sovereigns** (1995, 2026-11-30): the crypt first, all 51 vampires (45 new: the Giovanni, the Ravnos, the Camarilla
   princes and Inner Circle) scripted and run (`DarkSovereignsTest`, Engine kernel "For the Dark Sovereigns crypt"), their
-  rulings annotated (`RulingCoverageTest` reads the DS crypt). Then its library, in batches: 109 of its 122 cards run
+  rulings annotated (`RulingCoverageTest` reads the DS crypt). Then its library, in batches: 120 of its 122 cards run
   (with the 20 Jyhad reprints), Madness of the Bard (a rhyme the table enforces) and Playing for Keeps (ante) not ported.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 

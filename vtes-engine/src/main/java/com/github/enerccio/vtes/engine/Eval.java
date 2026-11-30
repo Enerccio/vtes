@@ -100,7 +100,11 @@ final class Eval {
                 }
                 case "first_of_type" -> {
                     Object type = expr(g, q.args().get(1), env);
+                    String tag = q.args().size() > 2 && q.args().get(2) != null ? String.valueOf(expr(g, q.args().get(2), env)) : null;
                     for (int c : Choices.zoneCards(g, expr(g, q.args().getFirst(), env))) {
+                        if (tag != null && !g.program(c).tags().contains(tag)) {
+                            continue;
+                        }
                         if (g.program(c).traits().types().contains(type) || String.valueOf(g.program(c).traits().types().getFirst()).equals(String.valueOf(type))) {
                             yield new CardRef(c);
                         }
@@ -378,6 +382,7 @@ final class Eval {
                     }
                     case "damage_inflicted_by" -> c.inflicted[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     case "blood_lost_to_damage" -> c.bloodLost[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
+                    case "burned" -> c.burned.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                     default -> throw new Unsupported("combat." + name);
                 };
             }
@@ -620,6 +625,17 @@ final class Eval {
                 // (LSJ 20020429)
                 int previous = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
                 yield c.diablerieTurn >= 0 && c.diablerieTurn > previous;
+            }
+            case "bled_since_turn_of" -> {
+                // "who has successfully bled you since your last turn" (The Treatment; G00010, LSJ 20020429)
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                Integer t = c.bledTurns.get(seat);
+                yield t != null && t > g.player(seat).previousTurn;
+            }
+            case "burned_since_turn_of" -> {
+                // "burned from play since your last turn" (Compel the Spirit), and still in the ash heap (RTR 19980928)
+                int previous = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
+                yield c.burnedTurn >= 0 && c.burnedTurn > previous && c.zone == Zone.ASH_HEAP;
             }
             default -> throw new Unsupported("card." + name);
         };

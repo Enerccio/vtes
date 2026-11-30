@@ -1,0 +1,15 @@
+card 101049 "Kindred Coercion" {
+  traits {
+    type: [REACTION]
+    blood_cost: X
+    disciplines: [dom]
+    text: """Only usable during a referendum.
+[dom] Force X vampires to abstain. This can cancel those vampires' votes and ballots. The affected vampires cannot be older than this reacting vampire.
+[DOM] As above, but you may change the votes and ballots that the affected vampires cast to votes and ballots of your choice instead. (The affected vampires may choose to abstain if they have not already cast their votes and ballots.)"""
+  }
+  ruling "RTR 19991001": "a vampire that has not voted yet can be kept from voting; with [DOM] it is not forced to vote, but may vote only your way"
+  ruling "LSJ 20030828": "[DOM] restricts an abstaining vampire's choice, without forcing it to vote"
+  when polling
+  mode [dom] { effect { coerce_votes(this, X) } }
+  mode [DOM] { effect { coerce_votes(this, X, change: true) } }
+}

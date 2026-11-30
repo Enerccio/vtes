@@ -1,0 +1,25 @@
+card 102020 "Tremere Convocation" {
+  traits {
+    type: [MASTER]
+    clan: Tremere
+    text: """Unique.
+Put this card in play. Tremere get +1 stealth during actions requiring Thaumaturgy [tha]. Vampires with basic Thaumaturgy can play combat cards requiring Thaumaturgy as if they had superior Thaumaturgy [THA]. Any minion can burn this card as a (D) action; Malkavians get -1 stealth during that action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static during during_action if action.card_requires([tha]) and action.acting.clan == Tremere {
+    stealth(action.acting, +1)
+  }
+  static { combat_cards_as_superior([tha]) }
+  ability "burn" {
+    act burn directed
+    requires this.clan != Malkavian
+    effect { burn(self) }
+  }
+  // "Malkavians get -1 stealth during that action"
+  ability "burn by a Malkavian" {
+    act burn directed { stealth(-1) }
+    requires this.clan == Malkavian
+    effect { burn(self) }
+  }
+}

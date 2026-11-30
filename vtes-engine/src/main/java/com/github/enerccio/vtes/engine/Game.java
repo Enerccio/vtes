@@ -107,6 +107,8 @@ public final class Game {
     boolean skipTurn;
     /** The diablerie just committed, while its window before the blood hunt is open: diablerist, victim, victim's blood. */
     int[] diablerieDone;
+    /** A vampire that has just burned another by diablerie, and the burned one, while that window is open (Soul Stealing). */
+    int[] burnedBy;
     /** Discard phase actions gained this discard phase, beyond the one (Powerbase: Los Angeles). */
     int extraDiscardActions;
     /** The turn player's master phase actions left, during their master phase (Tension in the Ranks spends one). */
@@ -201,7 +203,8 @@ public final class Game {
      * contested instead, with blood (p. 18; the glossary, "Title").
      */
     boolean contestable(int iid) {
-        return registry.find(card(iid).cardId).isPresent() && unique(iid) && !program(iid).tags().contains("title");
+        return registry.find(card(iid).cardId).isPresent() && unique(iid) && !program(iid).tags().contains("title")
+                && !card(iid).noContest;
     }
 
     /** In play: in a controlled region or among the master cards in play, or on such a card (not on a contested one). */
@@ -228,6 +231,26 @@ public final class Game {
      * face down and out of play (Rulebook p. 17). A copy its controller already has is burned instead: you cannot
      * contest your own card (p. 17). Nobody gets the impulse in between (RBK 2-card-types: Dreams of the Sphinx).
      */
+    /**
+     * "If the attached vampire's blood is reduced to 0 in combat" (Anathema): a combatant vampire with blood at the last
+     * check and none now, whatever took it (RTR 19980623); one that entered combat with none has lost nothing.
+     */
+    void checkBloodZero() {
+        CombatState c = combat;
+        if (c == null) {
+            return;
+        }
+        for (int side = 0; side < 2; side++) {
+            int m = c.minions[side];
+            int blood = card(m).counters;
+            if (c.lastBlood[side] > 0 && blood == 0 && isVampire(m) && inPlay(card(m).zone)) {
+                raise("blood_reduced_to_zero", -1, m, Map.of("minion", new Eval.CardRef(m),
+                        "opponent", new Eval.CardRef(c.minions[1 - side])));
+            }
+            c.lastBlood[side] = blood;
+        }
+    }
+
     void checkContest(int iid) {
         if (!inPlayNow(iid) || !contestable(iid)) {
             return;
@@ -490,6 +513,7 @@ public final class Game {
         g.bloodHuntBurning = bloodHuntBurning;
         g.skipTurn = skipTurn;
         g.diablerieDone = diablerieDone;
+        g.burnedBy = burnedBy;
         g.masterActionsLeft = masterActionsLeft;
         g.paying = paying;
         g.payingMinion = payingMinion;
@@ -632,6 +656,7 @@ public final class Game {
                 && players.stream().anyMatch(p -> !p.ousted && p.zone(Zone.HAND).isEmpty())) {
             release("end_of_action", -1);
         }
+        checkBloodZero();
         if (stateDirty) {
             // "burn this card if ..." (Maleficia): checked once anything has happened, at a step boundary
             stateDirty = false;
@@ -1110,7 +1135,8 @@ public final class Game {
         // +1 level until the controller's next master phase (Camarilla Vitae Slave), which stays if the retainer goes
         // (LSJ 19970224)
         for (CardInstance.Raised r : card(iid).raised) {
-            if (r.discipline() == level.discipline() && player(controller(iid)).masters < r.until()) {
+            if (r.discipline() == level.discipline()
+                    && (r.byUnlocks() ? player(controller(iid)).unlocks : player(controller(iid)).masters) < r.until()) {
                 levels++;
             }
         }
@@ -1479,6 +1505,9 @@ public final class Game {
         }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
+        if (!inPlay(to)) {
+            c.noContest = false; // out of play, it is a card like any other again
+        }
         if (from == Zone.STORED && to == Zone.SET_ASIDE && program(c.host).tags().contains("play_stored")) {
             c.fromStore = true; // played from The Erciyes Fragments "as if playing it from your hand"
         }
@@ -1856,6 +1885,9 @@ public final class Game {
             burn(on);
         }
         c.counters = 0;
+        if (inPlay(c.zone)) {
+            c.burnedTurn = turnNumber; // "burned from play since your last turn" (Compel the Spirit)
+        }
         move(iid, Zone.ASH_HEAP, c.owner);
         if (combatant) {
             raise("burned_in_combat", -1, iid, Map.of("minion", new Eval.CardRef(iid), "combat", new Eval.CombatRef()));

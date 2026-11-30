@@ -41,6 +41,8 @@ public final class ReferendumState {
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
     /** Vampires that abstained (Scalpel Tongue): their votes are cancelled and they cast no more. */
     Set<Integer> abstained = new HashSet<>();
+    /** Vampires whose votes may only go one way, true for (Kindred Coercion [DOM]): they may still abstain. */
+    Map<Integer, Boolean> forced = new LinkedHashMap<>();
     /**
      * The points allocated in its terms (Kine Resources Contested, Parity Shift) by seat, so far while they are being
      * chosen, null for terms without an allocation. Terms are public: they are announced (Rulebook p. 27).
@@ -71,6 +73,7 @@ public final class ReferendumState {
         r.lockExcept = lockExcept;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);
+        r.forced = new LinkedHashMap<>(forced);
         r.allocation = allocation;
         r.chosen = chosen;
         r.resolved = resolved;

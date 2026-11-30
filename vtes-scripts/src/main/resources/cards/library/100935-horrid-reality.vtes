@@ -1,0 +1,35 @@
+card 100935 "Horrid Reality" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """Only usable before range is determined.
+[chi] Equip this vampire with the first weapon you find in your library (working down from the top; shuffle afterward; if the requirements are not met, it is burned). This weapon does not contest any card in play. Do not pay the cost for this weapon. At the end of this combat, burn the weapon if it is still in play.
+[CHI] As above, but shuffle the equipment into your library at the end of combat if it is still in play."""
+  }
+  ruling "TOM 19951212-1": "if no weapon is found, the cost is still paid"
+  ruling "RTR 20010711": "a weapon whose requirements the vampire does not meet is burned"
+  ruling "LSJ 20001019": "burned or returned at the end of combat even if no longer on the minion"
+  when before_range
+  mode [chi] {
+    effect {
+      let w = first_of_type(library(you), Equipment, tag: #weapon)
+      if this.meets_requirements(w) { equip(this, w, free: true, no_contest: true) } else { burn(w) }
+      shuffle(library(you))
+      on combat_ends { if w.in_play { burn(w) } }
+    }
+  }
+  mode [CHI] {
+    effect {
+      let w = first_of_type(library(you), Equipment, tag: #weapon)
+      if this.meets_requirements(w) { equip(this, w, free: true, no_contest: true) } else { burn(w) }
+      shuffle(library(you))
+      on combat_ends {
+        if w.in_play {
+          move_to_library(w)
+          shuffle(library(you))
+        }
+      }
+    }
+  }
+}

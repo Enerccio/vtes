@@ -1,0 +1,32 @@
+card 101385 "Père Lachaise, France" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """{}{U}nique location.
+{When this card is played, y}ou {can} move a vampire from your ash heap to this card, face down. You {can} use a master phase action to {add} 1 blood{} to this vampire. If the blood on the vampire equals the vampire's capacity, {put} the vampire in the ready region at the end of the master phase and burn this card. Any minion can burn this card {and move the vampire on it to the ash heap} as a (D) action{}."""
+  }
+  tags unique
+  ruling "LSJ 20040812": "any vampire of your ash heap, face down and out of play"
+  effect {
+    put_in_play(self)
+    may { choose v: card in ash_heap(you) where not v.library_card { store(v, self) } }
+  }
+  ability "blood" {
+    when master_phase(you) if count(stored(self)) >= 1
+    cost { spend_master_phase_action(you) }
+    effect { for each v: card in stored(self) { add_blood(vampire(v), 1) } }
+  }
+  on master_phase_ends(you) {
+    for each v: card in stored(self) where vampire(v).blood >= vampire(v).capacity {
+      move_to_ready(vampire(v))
+      burn(self)
+    }
+  }
+  ability "burn" {
+    act burn directed
+    effect {
+      for each v: card in stored(self) { burn(v) }
+      burn(self)
+    }
+  }
+}
