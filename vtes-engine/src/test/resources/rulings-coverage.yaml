@@ -2918,3 +2918,28 @@
   hash: "18aeb3e7"
   status: tested
   scenarios: [JyhadCryptTest.uriahDefectsFromTorpor]
+- ruling_of: 100618  # Elder Intervention: Can be used during any bleed attempt made against you, not just ones declared ag
+  ref: "RTR 19960530"
+  hash: "daecef7c"
+  status: tested
+  scenarios: [VtesSetTest.elderInterventionOnARedirectedBleed]
+- ruling_of: 101031  # Justicar Retribution: Counts the bleed amount that each vampire would have when attempting to bleed 
+  ref: "RTR 19980623"
+  hash: "2724add3"
+  status: tested
+  scenarios: [VtesSetTest.justicarRetributionBurnsTheBleeders]
+- ruling_of: 101500  # Protected Resources: All cards which modify the bleed amount are applied before Protected Resources'
+  ref: "TOM 19960413"
+  hash: "60f9609b"
+  status: tested
+  scenarios: [VtesSetTest.protectedResourcesCapsTheBleed]
+- ruling_of: 101500  # Protected Resources: Does not alter the bleed amount: it merely limits the maximum amount of pool th
+  ref: "LSJ 20030211"
+  hash: "3c481619"
+  status: tested
+  scenarios: [VtesSetTest.protectedResourcesCapsTheBleed]
+- ruling_of: 101500  # Protected Resources: If you perform a bleed action that resolves as a bleed for 0, you don't burn yo
+  ref: "LSJ 20030701-1"
+  hash: "1479cc87"
+  status: tested
+  scenarios: [VtesSetTest.protectedResourcesStaysAfterABleedForZero]

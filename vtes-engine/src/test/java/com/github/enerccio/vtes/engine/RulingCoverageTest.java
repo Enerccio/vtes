@@ -79,9 +79,12 @@ class RulingCoverageTest {
                 ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
             }
         }
-        // the sets ported whole so far: the Jyhad crypt
+        // the sets ported whole so far: the Jyhad crypt, and the cards the VTES set added to Jyhad's
         for (com.github.enerccio.vtes.cards.Card c : JyhadCryptTest.jyhad(true)) {
             ids.putIfAbsent(c.id(), c.name());
+        }
+        for (int id : new int[]{100618, 101031, 101500, 101740}) {
+            ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }
         return ids;
     }

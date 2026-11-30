@@ -282,6 +282,9 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   action ends, however it ends).
 - `bleed_cap(1)` in an act block: "If more than 1 pool is bled with this action, ignore the excess" (Cat Burglary, Night
   Moves); the pool burned by the bleed is at most that, whatever the bleed amount.
+- `static { bleed_burn_cap(you, 2) }`: "If you would burn more than 2 pool to a bleed, you burn 2 pool instead" (Protected
+  Resources), for the Methuselah who burns the pool, after every bleed modifier; the bleed amount is unchanged, so the
+  bleed is still successful. `v.bleed`: a minion's current bleed amount (Justicar Retribution's "current bleed of 3 or more").
 - `press(minion: m)`: a press for a combatant named by a card not on it (Police Department, Mob Connections); `edge_holder()`:
   the Methuselah with the Edge, for "a Methuselah can burn the Edge to ..." (`by edge_holder()`); ammo:
   `combat.strike_of(this).weapon` and `weapon_damage(weapon, +1[, aggravated: true])` in a `lasting combat`.

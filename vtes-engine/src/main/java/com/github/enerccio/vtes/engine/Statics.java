@@ -58,7 +58,7 @@ final class Statics {
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
-            "cannot_block_minion");
+            "cannot_block_minion", "bleed_burn_cap");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -264,7 +264,7 @@ final class Statics {
                     case "intercept" -> out.add(new Effect("intercept", a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
-                    case "hand_size", "transfers" -> out.add(new Effect(inv.primitive().name(), -1, Prims.intArg(g, a.get(1), env),
+                    case "hand_size", "transfers", "bleed_burn_cap" -> out.add(new Effect(inv.primitive().name(), -1, Prims.intArg(g, a.get(1), env),
                             null, Prims.seatArg(g, a.get(0), env), -1));
                     case "set_strength" -> out.add(new Effect("set_strength", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));

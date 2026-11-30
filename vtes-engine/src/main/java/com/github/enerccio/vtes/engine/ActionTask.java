@@ -872,7 +872,16 @@ final class ActionTask extends Task {
                 // "you burn pool for this bleed instead of the target Methuselah (and the bleed is still successful)"
                 // (Major Boon)
                 int payer = a.bleedPayer >= 0 ? a.bleedPayer : a.target;
-                a.poolLost = Math.min(amount, Math.max(0, g.player(payer).pool));
+                // "if you would burn more than 2 pool to a bleed, you burn 2 pool instead" (Protected Resources): the
+                // bleed amount stays, so it is still successful (LSJ 20030211)
+                int burned = amount;
+                for (Statics.Effect e : Statics.of(g, "bleed_burn_cap")) {
+                    if (e.player() == payer && burned > e.amount()) {
+                        burned = e.amount();
+                        g.log(g.seatName(payer) + " burns only " + burned + " (" + (e.source() >= 0 ? g.name(e.source()) : "a card") + ")");
+                    }
+                }
+                a.poolLost = Math.min(burned, Math.max(0, g.player(payer).pool));
                 if (amount >= 1) {
                     a.bleedSuccessful = true;
                     g.giveEdge(seat);
@@ -883,7 +892,7 @@ final class ActionTask extends Task {
                         g.burn(a.bleedPayerCard); // "or this card if you don't burn at least 1 pool"
                     }
                 }
-                g.burnPool(payer, amount, "bled by " + g.name(acting));
+                g.burnPool(payer, burned, "bled by " + g.name(acting));
                 if (a.bleedSuccessful) {
                     g.raise("successful_bleed", -1, acting, Map.of("action", new Eval.ActionRef()));
                     g.fire("successful_bleed", Map.of("action", new Eval.ActionRef())); // the action's own (Revelation)

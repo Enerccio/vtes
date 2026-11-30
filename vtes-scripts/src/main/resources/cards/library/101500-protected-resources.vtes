@@ -1,0 +1,12 @@
+card 101500 "Protected Resources" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Put this card in play. If you would burn more than 2 pool to a bleed, you burn 2 pool instead. After a minion you control successfully bleeds, burn this card."""
+  }
+  static { bleed_burn_cap(you, 2) }
+  ruling "TOM 19960413": "every card that modifies the bleed amount applies before it"
+  ruling "LSJ 20030211": "it doesn't change the bleed amount, only the pool the target burns"
+  // a bleed for 0 is not a successful bleed, so it doesn't burn the card (LSJ 20030701-1)
+  on successful_bleed if action.acting.controller == you { burn(self) }
+}

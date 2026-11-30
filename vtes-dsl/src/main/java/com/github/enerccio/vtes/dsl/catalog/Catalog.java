@@ -394,6 +394,10 @@ public final class Catalog {
 
         modifier("hand_size", "The Methuselah's hand size changes (Rulebook p. 16: unreplaced cards count against it).",
                 req("player", METHUSELAH), req("amount", INT));
+        modifier("bleed_burn_cap", "\"If you would burn more than 2 pool to a bleed, you burn 2 pool instead\" (Protected Resources): "
+                + "the Methuselah burns at most that much for a bleed; the bleed amount is unchanged (LSJ 20030211), so the "
+                + "bleed is still successful and gives the Edge, and the cap applies after every bleed modifier (TOM 19960413).",
+                req("player", METHUSELAH), req("amount", INT));
         modifier("cannot_hunt", "The vampire cannot take the hunt action (Restricted Vitae: unless it must hunt).",
                 req("minion", MINION));
         modifier("must_hunt", "The vampire must hunt if it can: it takes no other action until it has (Rulebook p. 20).",
@@ -958,6 +962,8 @@ public final class Catalog {
                 + "most max_capacity, ready ones only if ready_only.", opt("min_capacity", INT), opt("max_capacity", INT),
                 opt("ready_only", BOOL));
         prop(MINION, "strength", INT, "The minion's strength, with every modifier.");
+        prop(MINION, "bleed", INT, "The minion's current bleed amount, with the modifiers in effect now: its bleed as it would "
+                + "attempt to bleed its prey (Justicar Retribution, RTR 19980623).");
         prop(MINION, "capacity_or_cost", INT, "A vampire's capacity, else the card's cost as paid (an ally's X as recruited, "
                 + "ANK 20170716).");
         prop(MINION, "entered_ready_last_influence", BOOL, "The vampire entered its controller's ready region during their "

@@ -1,0 +1,12 @@
+card 101031 "Justicar Retribution" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire.
+Successful referendum burns all vampires with a current bleed of 3 or more."""
+  }
+  requires this.sect == Camarilla
+  passes {
+    for each v: vampire where v.ready and v.bleed >= 3 { burn(v) }
+  }
+  ruling "RTR 19980623": "counts the bleed amount each vampire would have when attempting to bleed its prey"
+}

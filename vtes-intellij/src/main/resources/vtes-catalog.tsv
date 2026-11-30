@@ -130,6 +130,7 @@ PRIM	capacity	MODIFIER	void	false	minion:minion:r,amount:int:r	The vampire's cap
 PRIM	diablerist_cannot_take	MODIFIER	void	false	card:card:r	A vampire diablerizing the bearer cannot take this card (Soul Gem of Etrius).
 PRIM	cost_change	MODIFIER	void	false	card_name:string:r,pool:int:r,player:methuselah:o,target:minion:o	Cards named card_name cost more or less pool to play (for player, or on target).
 PRIM	hand_size	MODIFIER	void	false	player:methuselah:r,amount:int:r	The Methuselah's hand size changes (Rulebook p. 16: unreplaced cards count against it).
+PRIM	bleed_burn_cap	MODIFIER	void	false	player:methuselah:r,amount:int:r	"If you would burn more than 2 pool to a bleed, you burn 2 pool instead" (Protected Resources): the Methuselah burns at most that much for a bleed; the bleed amount is unchanged (LSJ 20030211), so the bleed is still successful and gives the Edge, and the cap applies after every bleed modifier (TOM 19960413).
 PRIM	cannot_hunt	MODIFIER	void	false	minion:minion:r	The vampire cannot take the hunt action (Restricted Vitae: unless it must hunt).
 PRIM	must_hunt	MODIFIER	void	false	minion:minion:r	The vampire must hunt if it can: it takes no other action until it has (Rulebook p. 20).
 PRIM	sterile	MODIFIER	void	false	minion:minion:r	The vampire is sterile: it cannot take actions to put vampires into play (LSJ 20060815).
@@ -339,6 +340,7 @@ PROP	minion	diablerist_since_gehenna	bool	-	The vampire committed diablerie sinc
 PROP	minion	diablerized_since_turn_of	bool	player:methuselah:r	The vampire committed diablerie since the Methuselah's last turn.
 PROP	minion	meets_requirements	bool	card:card:r	The minion could play the card (its requirements and costs).
 PROP	minion	strength	int	-	The minion's strength, with every modifier.
+PROP	minion	bleed	int	-	The minion's current bleed amount, with the modifiers in effect now: its bleed as it would attempt to bleed its prey (Justicar Retribution, RTR 19980623).
 PROP	minion	capacity_or_cost	int	-	A vampire's capacity, else the card's cost as paid (an ally's X as recruited, ANK 20170716).
 PROP	minion	entered_ready_last_influence	bool	-	The vampire entered its controller's ready region during their last influence phase (not by merging, LSJ 20030519-2).
 PROP	minion	can_diablerise	bool	-	The vampire can commit diablerie: a vampire not under cannot_diablerise, not an ally playing as a vampire (G00011): Amaranth.

@@ -808,6 +808,14 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     declines both questions).
   - **The Jyhad library is ported**: 323 of its 326 cards, all but Cunctator Motion and High Stakes (ante) and Monocle of
     Clarity (batch 13).
+- **For the VTES set** (`VtesSetTest`): its four cards of its own. Protected Resources caps the pool a Methuselah burns to
+  a bleed (`bleed_burn_cap`, read as the bleed resolves, after every modifier, TOM 19960413), the bleed amount staying
+  what it is, so it is still a successful bleed and gives the Edge (LSJ 20030211); the card burns after its controller's
+  minion bleeds successfully, not after a bleed for 0 (LSJ 20030701-1). Justicar Retribution reads each vampire's current
+  bleed (`v.bleed`, its statics and lasting modifiers, RTR 19980623). Elder Intervention: +2 intercept during any bleed
+  against you, a redirected one too (RTR 19960530), replaced after the action. Shadow of the Beast: an optional maneuver
+  each combat, and with [PRO] an optional press. Not yet: Elder Intervention's "not both with Pack Tactics" (Pack Tactics
+  is not scripted).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -2529,6 +2537,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Seizures, justicars, Discipline cards, guns, strikes, dodges, maneuvers and presses, bleeds, allies and retainers, then locations, investments, Powerbases and the other masters, then referendums and masters that steal, burn or bind):
   323 of the 326 are scripted and run, and 300 five-seat fuzzer games with them run without a failure, all 300 to an oust
   (2026-11-30). Left: only the 3 that won't be (the two ante cards and Monocle of Clarity, batch 13 above).
+- **The VTES set** (1995, 2026-11-30): Jyhad reprinted under the new name (its 111 vampires and 320 of its library cards),
+  with 5 cards of its own: Elder Intervention, Justicar Retribution, Protected Resources and Shadow of the Beast are
+  scripted and run (`VtesSetTest`, Engine kernel "For the VTES set"), and Cunctator Motion is an ante card, not ported.
+  So every VTES card runs but the ante cards and Monocle of Clarity; their 5 rulings are annotated (`RulingCoverageTest`
+  reads the four cards beside the Jyhad crypt). 300 five-seat fuzzer games from the VTES set's cards (`-Dfuzz.set=VTES`)
+  run without a failure, all to an oust.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

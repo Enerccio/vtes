@@ -70,7 +70,7 @@ final class Prims {
             "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "bleed_payer", "can_take", "controls_named", "first_in_phase", "called_by_card", "card",
             "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "blocker_had", "played_by",
-            "minion_count", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
+            "minion_count", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bleed", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",

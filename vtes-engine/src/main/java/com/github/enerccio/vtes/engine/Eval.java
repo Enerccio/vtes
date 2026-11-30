@@ -525,6 +525,7 @@ final class Eval {
                 yield new Meth(c.linked);
             }
             case "strength" -> g.strength(iid);
+            case "bleed" -> g.bleedAmount(iid);
             // the earliest copy of the card its controller has in play ("only 1 pool each turn with Army of Rats cards")
             case "first_copy" -> {
                 for (int other : Abilities.inPlay(g)) {

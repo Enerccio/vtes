@@ -1,0 +1,23 @@
+card 101740 "Shadow of the Beast" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] Put this card on the acting vampire. The vampire with this card gets an optional maneuver each combat. A vampire may have only one Shadow of the Beast.
+[PRO] As above, and this vampire gets an optional press each combat."""
+  }
+  holding_limit 1
+  requires this.copies_on(self) == 0
+  act other undirected
+  mode [pro] {
+    effect { put_on(self, this) }
+    on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
+  }
+  mode [PRO] {
+    effect { put_on(self, this) }
+    on combat_begins if combat.involves(bearer) {
+      grant_optional_maneuver(bearer, 1)
+      grant_optional_press(bearer, 1)
+    }
+  }
+}
