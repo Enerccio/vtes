@@ -1,0 +1,32 @@
+card 100750 "Fleshcraft" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vic]
+    text: """[vic] Strike: 1 damage and put this card on the opposing minion. The attached minion gets -1 stealth. The attached minion can burn this card as a +1 stealth action.
+[VIC] As above, but the attached minion minion gets -2 stealth."""
+  }
+  mode [vic] {
+    strike {
+      effect {
+        damage(opponent, 1)
+        put_on(self, opponent)
+      }
+    }
+    static { stealth(bearer, -1) }
+  }
+  mode [VIC] {
+    strike {
+      effect {
+        damage(opponent, 1)
+        put_on(self, opponent)
+      }
+    }
+    static { stealth(bearer, -2) }
+  }
+  // "the attached minion can burn this card as a +1 stealth action""
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

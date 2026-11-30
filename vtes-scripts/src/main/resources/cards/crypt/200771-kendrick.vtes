@@ -1,0 +1,21 @@
+card 200771 "Kendrick" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 7
+    disciplines: [ANI] [aus] [obf] [POT]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: If Kendrick is ready during your master phase, you may look at a card at random from your prey's hand. If it is a political action card, your prey discards it."""
+  }
+  ability "look" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    effect {
+      let c = random_card(hand(you.prey))
+      look_at(you, c)
+      if c.card_type == Political_Action { discard(c) }
+    }
+  }
+}

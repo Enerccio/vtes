@@ -1,0 +1,19 @@
+card 201449 "Violet Tremain" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [dom] [pre] [tha] [vic]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: If Violet successfully inflicts 2 or more damage with a hand strike to an opposing vampire in combat, that vampire gets -1 capacity at the end of combat."""
+  }
+  // "if Violet successfully inflicts 2 or more damage with a hand strike to an opposing vampire in combat, that
+  // vampire gets -1 capacity at the end of combat": after prevention, read at the end of each round
+  on round_ends if combat.involves(self) and combat.strike_of(self).hand and combat.damage_inflicted_by(self) >= 2
+      and combat.opponent_of(self).is_vampire {
+    let v = combat.opponent_of(self)
+    on combat_ends { lasting game { capacity(v, -1) } }
+  }
+}

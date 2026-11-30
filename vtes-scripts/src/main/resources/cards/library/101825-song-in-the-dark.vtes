@@ -1,0 +1,11 @@
+card 101825 "Song in the Dark" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [ani]
+    text: """[ani] Strike: 2 damage.
+[ANI] Strike: 2 aggravated damage."""
+  }
+  mode [ani] { strike { effect { damage(opponent, 2) } } }
+  mode [ANI] { strike { effect { damage(opponent, 2, aggravated: true) } } }
+}

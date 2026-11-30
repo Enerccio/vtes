@@ -1,0 +1,18 @@
+card 101003 "Investiture" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a cardinal or regent. Title.
+In this referendum, each ready cardinal gets one additional vote. Choose a Sabbat vampire. If this referendum is successful, put this card on the chosen vampire to represent the Sabbat title of priscus. Camarilla vampires cannot cast votes or ballots during this referendum."""
+  }
+  tags title
+  requires this.title in {cardinal, regent}
+  terms {
+    choose t: vampire where t.sect == Sabbat
+    lasting referendum {
+      for each v: vampire where v.ready and v.title == cardinal { votes(v, +1) }
+      for each v: vampire where v.sect == Camarilla { cannot_vote(v) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, priscus) }
+}

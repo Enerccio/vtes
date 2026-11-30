@@ -1,0 +1,12 @@
+card 200090 "Angela Decker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: After Angela is burned in combat, burn 2 pool."""
+  }
+  on burned_in_combat if minion == self { burn_pool(you, 2) }
+}

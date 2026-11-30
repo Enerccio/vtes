@@ -1,0 +1,22 @@
+card 101892 "Succubus" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Tremere_antitribu
+    text: """Demon with 3 life. 1 strength, 0 bleed.
+Damage from Succubus's hand strikes is aggravated. Succubus may steal 1 blood or life (gaining a life) from a minion as a +1 stealth (D) action. Once each turn, she may burn 1 life to get +1 bleed for the current action."""
+  }
+  static { aggravated_hand_strikes(self) }
+  ability "steal" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target m: minion where m != self
+    effect { steal_blood(m, self, 1) }
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

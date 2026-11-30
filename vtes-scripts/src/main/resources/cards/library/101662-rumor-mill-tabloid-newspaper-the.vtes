@@ -1,0 +1,21 @@
+card 101662 "Rumor Mill, Tabloid Newspaper, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
+You can lock this card during an action to choose a vampire; the chosen vampire can burn 1 blood to get +1 intercept during that action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action
+    cost { lock(self) }
+    target v: vampire where v.ready
+    effect {
+      may by v.controller {
+        burn_blood(v, 1)
+        lasting action { intercept(v, +1) }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 101585 "Regeneration" {
+  traits {
+    type: [ACTION]
+    disciplines: [for]
+    text: """+1 stealth action. Only usable by a vampire in torpor.
+[for] The acting vampire gains 4 blood from the blood bank. (Remove excess blood.) If this action is blocked, there is no combat; if the blocking minion is a vampire who can commit diablerie, that vampire may diablerize the acting vampire.
+[FOR] As above, but the acting vampire gains 5 blood from the blood bank."""
+  }
+  // a leave torpor action of its own, as Rapid Healing (ANK 20181017): blocked, no combat, and a blocking vampire may
+  // diablerise
+  requires this.in_torpor
+  mode [for] {
+    act other undirected { stealth(+1); torpor_block() }
+    effect { gain_blood(this, 4) }
+  }
+  mode [FOR] {
+    act other undirected { stealth(+1); torpor_block() }
+    effect { gain_blood(this, 5) }
+  }
+}

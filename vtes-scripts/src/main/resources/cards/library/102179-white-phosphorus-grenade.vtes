@@ -1,0 +1,17 @@
+card 102179 "White Phosphorus Grenade" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Weapon.
+2R aggravated damage each strike. If White Phosphorus Grenade is used at close range, the minion with this equipment takes 1 aggravated damage. Burn after use."""
+  }
+  tags weapon
+  strike "2R aggravated damage" {
+    range ranged
+    effect {
+      damage(opponent, 2, aggravated: true)
+      if combat.range == close_range { damage(this, 1, aggravated: true) }
+      burn(self)
+    }
+  }
+}

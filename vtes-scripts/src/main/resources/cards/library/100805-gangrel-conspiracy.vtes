@@ -1,0 +1,12 @@
+card 100805 "Gangrel Conspiracy" {
+  traits {
+    type: [MASTER]
+    clan: Gangrel_antitribu
+    text: """Master: out-of-turn.
+Cancel a blood hunt called on a Gangrel antitribu. You may play this card during your turn."""
+  }
+  tags out_of_turn, own_minion_phase
+  // "You may play this card during your turn": a blood hunt in your turn comes in your minion phase (ENGINE-CONV-030)
+  when blood_hunt_burns if vampire.clan == Gangrel_antitribu
+  effect { cancel_blood_hunt() }
+}

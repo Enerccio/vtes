@@ -1,0 +1,17 @@
+card 100344 "Chiropteran Marauder" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vic]
+    text: """[vic] Maneuver.
+[VIC] Burn 1 blood to make the damage from this vampire's hand strikes aggravated this round."""
+  }
+  mode [vic] { effect { maneuver() } }
+  mode [VIC] {
+    // the blood is the effect's cost, not the card's (LSJ 20090107: Dragos)
+    requires this.blood >= 1
+    effect {
+      burn_blood(this, 1)
+      lasting round { aggravated_hand_strikes(this) }
+    }
+  }
+}

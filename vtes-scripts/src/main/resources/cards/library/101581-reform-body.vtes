@@ -1,0 +1,18 @@
+card 101581 "Reform Body" {
+  traits {
+    type: [COMBAT] [REACTION]
+    disciplines: [vic]
+    text: """Only usable if this vampire would be burned. Usable by a vampire in torpor. Usable by a locked vampire.
+[vic] Instead, this vampire goes to torpor.
+[VIC] As above, and this vampire gains 2 blood."""
+  }
+  when would_burn if vampire == this
+  ruling "LSJ 19970224": "if the vampire saves himself from diablerie, the diablerie is unsuccessful: the diablerist gets nothing and no blood hunt is called"
+  mode [vic] { effect { torpor_instead_of_burn() } }
+  mode [VIC] {
+    effect {
+      torpor_instead_of_burn()
+      gain_blood(this, 2)
+    }
+  }
+}

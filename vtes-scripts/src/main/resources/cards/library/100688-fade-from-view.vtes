@@ -1,0 +1,11 @@
+card 100688 "Fade from View" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """[obf] Press.
+[OBF] Strike: dodge."""
+  }
+  mode [obf] { effect { press() } }
+  mode [OBF] { strike { effect { dodge() } } }
+}

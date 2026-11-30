@@ -1,0 +1,11 @@
+card 101524 "Pushing the Limit" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """[pot] Strike: hand strike or use a melee weapon strike. This strike is at +2 damage.
+[POT] Strike: hand strike or use a melee weapon strike. This strike is at +3 damage."""
+  }
+  mode [pot] { strike { effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } } } }
+  mode [POT] { strike { effect { either { hand_strike(bonus: 3) } or { weapon_strike(bonus: 3, melee: true) } } } }
+}

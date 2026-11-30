@@ -1,0 +1,12 @@
+card 200113 "Anton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ANI] [AUS] [cel] [obf] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

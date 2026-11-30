@@ -1,0 +1,14 @@
+card 200534 "Gratiano" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [DOM] [obf] [OBT] [pot]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Gratiano gets +1 ballot. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static { ballots(self, +1) }
+}

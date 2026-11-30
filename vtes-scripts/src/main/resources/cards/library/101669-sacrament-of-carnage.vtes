@@ -1,0 +1,11 @@
+card 101669 "Sacrament of Carnage" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """[pot] Strike: 2R damage.
+[POT] Strike: 3R damage."""
+  }
+  mode [pot] { strike { range ranged effect { damage(opponent, 2) } } }
+  mode [POT] { strike { range ranged effect { damage(opponent, 3) } } }
+}

@@ -1,0 +1,11 @@
+card 201178 "Remilliard, Devout Crusader" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 4
+    disciplines: [AUS] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

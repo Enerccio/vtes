@@ -1,0 +1,13 @@
+card 100641 "Enchanted Marionette" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 3
+    clan: Malkavian_antitribu
+    text: """Unique.
+This Malkavian antitribu gets +1 bleed and +1 stealth during bleed actions."""
+  }
+  tags unique
+  requires this.clan == Malkavian_antitribu
+  static { bleed(bearer, +1) }
+  static during during_action if action.acting == bearer and action.kind == bleed { stealth(bearer, +1) }
+}

@@ -1,0 +1,25 @@
+card 101877 "Storage Annex" {
+  traits {
+    type: [MASTER]
+    text: """Master: location.
+Put a card from your hand face down (out of play) on this card when you play it. You may look at the card at any time. During your master phase, you may exchange a card in your hand for the card on this Storage Annex."""
+  }
+  tags location
+  effect {
+    put_in_play(self)
+    choose c: card in hand(you) { store(c, self) }
+  }
+  ability "exchange" {
+    when master_phase(you)
+    limit 1 per turn
+    target h: card in hand(you)
+    effect {
+      choose s: card in stored(self) {
+        together {
+          move_to_hand(s)
+          store(h, self)
+        }
+      }
+    }
+  }
+}

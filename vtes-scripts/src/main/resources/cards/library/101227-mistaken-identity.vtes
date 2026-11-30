@@ -1,0 +1,14 @@
+card 101227 "Mistaken Identity" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """{Only usable if a Ventrue antitribu is hunting.}
+{The} action {fails} and the acting vampire goes {to} torpor."""
+  }
+  when during_action if action.kind == hunt and action.acting.clan == Ventrue_antitribu
+  effect {
+    let v = action.acting
+    end_action(fails: true)
+    send_to_torpor(vampire(v))
+  }
+}

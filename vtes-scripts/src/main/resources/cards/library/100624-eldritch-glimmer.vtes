@@ -1,0 +1,35 @@
+card 100624 "Eldritch Glimmer" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """[tha] Strike: 2R damage, and this vampire can burn X blood to get +X (ranged) damage. Not usable on the first round of combat.
+[THA] As above, but for 4R + X ranged damage."""
+  }
+  mode [tha] {
+    requires combat.round >= 2 or this.first_round_strikes
+    strike {
+      range ranged
+      // "can burn X blood to get +X (ranged) damage"
+      effect {
+        either { damage(opponent, 2) }
+        or { burn_blood(this, 1); damage(opponent, 3) }
+        or { burn_blood(this, 2); damage(opponent, 4) }
+        or { burn_blood(this, 3); damage(opponent, 5) }
+      }
+    }
+  }
+  mode [THA] {
+    requires combat.round >= 2 or this.first_round_strikes
+    strike {
+      range ranged
+      // "can burn X blood to get +X (ranged) damage"
+      effect {
+        either { damage(opponent, 4) }
+        or { burn_blood(this, 1); damage(opponent, 5) }
+        or { burn_blood(this, 2); damage(opponent, 6) }
+        or { burn_blood(this, 3); damage(opponent, 7) }
+      }
+    }
+  }
+}

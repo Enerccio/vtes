@@ -1,0 +1,14 @@
+card 200501 "Genevieve" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 10
+    disciplines: [ANI] [aus] [dom] [FOR] [PRO]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Genevieve gets one additional vote during each political action."""
+  }
+  // "one additional vote during each political action": in the referendum a political action calls
+  static during during_action if action.kind == political { standing_votes(self, 1) }
+}

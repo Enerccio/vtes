@@ -1,0 +1,18 @@
+card 101482 "Preternatural Evasion" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Strike: dodge.
+[CEL] Strike: this vampire burns 1 blood to end combat."""
+  }
+  mode [cel] { strike { effect { dodge() } } }
+  mode [CEL] {
+    requires this.blood >= 1
+    strike {
+      effect {
+        burn_blood(this, 1)
+        end_combat()
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+card 200092 "Angelica, The Canonicus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 10
+    disciplines: [cel] [DOM] [obf] [OBT] [POT]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    text: """Sabbat cardinal: During an action, Angelica can discard X master cards to get +X intercept."""
+  }
+  // "discard X master cards to get +X intercept": once each action (Rulebook p. 16), X from 1 to 3
+  ability "intercept" {
+    when during_action
+    limit 1 per action
+    effect {
+      either {
+        choose a: card in hand(you) where a.card_type == Master { discard(a); intercept(self, +1) }
+      } or {
+        choose a: card in hand(you) where a.card_type == Master {
+          choose b: card in hand(you) where b.card_type == Master and b != a { discard(a); discard(b); intercept(self, +2) }
+        }
+      } or {
+        choose a: card in hand(you) where a.card_type == Master {
+          choose b: card in hand(you) where b.card_type == Master and b != a {
+            choose c: card in hand(you) where c.card_type == Master and c != a and c != b {
+              discard(a); discard(b); discard(c); intercept(self, +3)
+            }
+          }
+        }
+      }
+    }
+  }
+}

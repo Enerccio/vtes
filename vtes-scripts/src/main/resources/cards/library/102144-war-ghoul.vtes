@@ -1,0 +1,38 @@
+card 102144 "War Ghoul" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Tzimisce
+    text: """Ghoul with 5 life. 4 strength, 0 bleed.
+After this ally enters play, burn an ally or retainer you control. It can prevent 1 damage each round of combat. It can enter combat with a vampire as a (D) action. It can lock and burn itself to burn a location, except during combat."""
+  }
+  // "after this ally enters play", however it does (G00151, ANK 20170309-2); with no other ally or retainer, it burns
+  // itself (RTR 19961113)
+  on enters_play {
+    if you.allies_and_retainers <= 1 { burn(self) } else {
+      choose a: card where a.in_play and a != self and a.controller == you and (a.card_type == Ally or a.card_type == Retainer) {
+        burn(a)
+      }
+    }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per round
+    effect { prevent(damage, 1) }
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target v: vampire where v.ready
+    effect { enter_combat(self, v) }
+  }
+  ability "burn location" {
+    when any_time if not in_combat()
+    cost {
+      lock(self)
+      burn(self)
+    }
+    target l: card where l.in_play and l.has_tag(#location)
+    effect { burn(l) }
+  }
+}

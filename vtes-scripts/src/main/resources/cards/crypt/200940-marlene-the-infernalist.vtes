@@ -1,0 +1,11 @@
+card 200940 "Marlene, The Infernalist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 6
+    disciplines: [AUS] [dem] [DOM] [for] [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

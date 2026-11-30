@@ -1,0 +1,20 @@
+card 101735 "Shadow Body" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """[obt] Strike: combat ends.
+[OBT] As above, and if this vampire was blocked while performing a non-bleed non-political action, the action continues as if unblocked."""
+  }
+  mode [obt] { strike "combat ends" { effect { end_combat() } } }
+  mode [OBT] {
+    strike "combat ends" {
+      effect {
+        end_combat()
+        if in_action() and combat.acting == this and not combat.from_action(bleed) and not combat.from_action(political) {
+          continue_as_unblocked(this, 0)
+        }
+      }
+    }
+  }
+}

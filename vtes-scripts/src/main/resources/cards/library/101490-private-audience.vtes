@@ -1,0 +1,10 @@
+card 101490 "Private Audience" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Requires an archbishop, priscus, cardinal or regent. Only usable during the polling step of a political action before votes and ballots are cast.
+Non-Sabbat vampires cannot cast votes or ballots during this referendum."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+  when before_votes_cast if referendum.political
+  effect { lasting referendum { for each v: vampire where v.sect != Sabbat { cannot_vote(v) } } }
+}

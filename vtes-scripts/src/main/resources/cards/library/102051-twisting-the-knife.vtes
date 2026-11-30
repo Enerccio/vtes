@@ -1,0 +1,18 @@
+card 102051 "Twisting the Knife" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """[pot] Only usable as damage from a hand or melee weapon strike is resolved; only usable if this vampire inflicts 3 or more damage. He or she inflicts an additional point of damage. Only one Twisting the Knife may be played by a vampire during a strike phase.
+[POT] As above, with an optional press."""
+  }
+  when strike_damage if combat.inflicting(this) >= 3 and (combat.strike_of(this).hand or combat.strike_of(this).melee)
+  limit 1 per round
+  mode [pot] { effect { damage(opponent, 1) } }
+  mode [POT] {
+    effect {
+      damage(opponent, 1)
+      grant_optional_press(this, 1)
+    }
+  }
+}

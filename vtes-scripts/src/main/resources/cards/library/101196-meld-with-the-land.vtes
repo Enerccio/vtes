@@ -1,0 +1,17 @@
+card 101196 "Meld with the Land" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vic]
+    text: """[vic] Strike: combat ends, and unlock the opposing minion (at any range) before combat ends.
+[VIC] Strike: combat ends."""
+  }
+  mode [vic] {
+    strike {
+      effect {
+        unlock(opponent)
+        end_combat()
+      }
+    }
+  }
+  mode [VIC] { strike { effect { end_combat() } } }
+}

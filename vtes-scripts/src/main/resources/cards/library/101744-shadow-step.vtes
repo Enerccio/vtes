@@ -1,0 +1,15 @@
+card 101744 "Shadow Step" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obt]
+    text: """[obt] Maneuver.
+[OBT] Only usable before range is determined. Burn 2 blood to set the range for this round."""
+  }
+  mode [obt] { effect { maneuver() } }
+  mode [OBT] {
+    when before_range
+    requires not combat.range_set
+    cost { burn_blood(this, 2) }
+    effect { either { set_range(close_range) } or { set_range(long_range) } }
+  }
+}

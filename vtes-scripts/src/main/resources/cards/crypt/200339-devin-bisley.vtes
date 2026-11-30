@@ -1,0 +1,11 @@
+card 200339 "Devin Bisley" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [ANI] [AUS] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

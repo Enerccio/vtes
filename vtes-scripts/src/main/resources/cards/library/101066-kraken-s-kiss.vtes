@@ -1,0 +1,29 @@
+card 101066 "Kraken's Kiss" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """[vic] Strike: strength+1 ranged damage. If this striking minion takes 4 or more damage this combat, they go to torpor.
+[VIC] As above, with 1 optional press, only usable to continue combat, and once each round this combat, this vampire can strike, ranged: steal 2 blood or life (becoming blood)."""
+  }
+  mode [vic] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, this.strength + 1)
+        lasting combat { torpor_over_combat_damage(this, 3) }
+      }
+    }
+  }
+  // [VIC]'s steal strike each round is not built yet
+  mode [VIC] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, this.strength + 1)
+        lasting combat { torpor_over_combat_damage(this, 3) }
+        grant_optional_press(this, 1, continue_only: true)
+      }
+    }
+  }
+}

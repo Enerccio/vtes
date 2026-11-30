@@ -1,0 +1,13 @@
+card 102117 "Vicissitude Poisoning" {
+  traits {
+    type: [MASTER]
+    text: """Put this card on a Tzimisce. Put 1 poison counter on this card each time this vampire plays a card requiring Vicissitude [vic]. If the number of poison counters on this card is greater than this vampire's capacity, burn this vampire at the end of the current action or combat."""
+  }
+  target v: vampire where v.clan == Tzimisce
+  effect { put_on(self, v) }
+  on card_played if played.played_by == bearer and played.requires_discipline([vic]) { add_counters(self, 1) }
+  // "burn this vampire at the end of the current action or combat"
+  on action_resolved if self.counters > bearer.capacity { burn(bearer) }
+  on combat_ends if self.counters > bearer.capacity { burn(bearer) }
+  on state_check if self.counters > bearer.capacity and not in_action() and not in_combat() { burn(bearer) }
+}

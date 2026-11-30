@@ -1,0 +1,15 @@
+card 201427 "Vasantasena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 9
+    disciplines: [AUS] [DEM] [dom] [OBF] [pot]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Vasantasena gets +1 stealth during bleed actions directed at a Methuselah controlling no ready titled vampire. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(titled: true) == 0 {
+    stealth(self, +1)
+  }
+}

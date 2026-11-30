@@ -1,0 +1,11 @@
+card 201466 "Wendy Wade" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 3
+    disciplines: [ani] [aus]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

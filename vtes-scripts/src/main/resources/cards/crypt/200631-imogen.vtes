@@ -1,0 +1,23 @@
+card 200631 "Imogen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 9
+    disciplines: [AUS] [DEM] [obf] [pro] [vic]
+    sect: Sabbat
+    title: archbishop
+    city: "Miami"
+    group: 2
+    text: """Sabbat Archbishop of Miami: Imogen can exchange one random card from the hand of your prey or predator for one library card from that Methuselah's ash heap as a +1 stealth (D) action."""
+  }
+  ability "exchange" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator { stealth(+1) }
+    requires this == self
+    effect {
+      let r = random_card(hand(m))
+      choose c: card in ash_heap(m) where c.library_card {
+        together { move_to_hand(c); move_to_ash_heap(r) }
+      }
+    }
+  }
+}

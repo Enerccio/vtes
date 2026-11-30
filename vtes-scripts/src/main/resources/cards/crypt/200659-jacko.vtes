@@ -1,0 +1,12 @@
+card 200659 "Jacko" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 8
+    disciplines: [CEL] [obt] [POT] [PRE]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: During the first round of each combat, Jacko gets 1 optional additional strike not counting against the limit."""
+  }
+  static during combat if combat.involves(self) and combat.round == 1 { optional_additional_strike(self, 1, limited: false) }
+}

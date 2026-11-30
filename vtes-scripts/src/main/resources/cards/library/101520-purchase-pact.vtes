@@ -1,0 +1,24 @@
+card 101520 "Purchase Pact" {
+  traits {
+    type: [MASTER]
+    requirement: "archbishop,priscus,cardinal,regent"
+    text: """Unique master. Requires a ready archbishop, priscus, cardinal or regent.
+Put this card into play. When a Sabbat vampire you control is in combat with another Sabbat vampire, you may lock this card before range is determined to end combat. Any titled Sabbat vampire may call a referendum to burn this card as a +1 stealth political action."""
+  }
+  tags unique
+  requires you.ready_vampires(title: archbishop) + you.ready_vampires(title: priscus)
+    + you.ready_vampires(title: cardinal) + you.ready_vampires(title: regent) >= 1
+  effect { put_in_play(self) }
+  ability "end combat" {
+    when before_range
+    target m: minion where combat.involves(m) and m.controller == you and m.sect == Sabbat
+      and combat.opponent_of(m).sect == Sabbat
+    cost { lock(self) }
+    effect { end_combat() }
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire and this.sect == Sabbat and this.titled
+    passes { burn(self) }
+  }
+}

@@ -1,0 +1,11 @@
+card 200215 "Boy Toy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 2
+    disciplines: [dem]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

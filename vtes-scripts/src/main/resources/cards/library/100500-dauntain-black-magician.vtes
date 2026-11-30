@@ -1,0 +1,26 @@
+card 100500 "Dauntain Black Magician" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Malkavian_antitribu
+    text: """Changeling with 4 life. 3 strength, 0 bleed.
+Dauntain Black Magician can {move} a master{} discipline card from a{ny} vampire {to} a vampire you control as a (D) action. The Black Magician {can} burn {himself and} a Tremere antitribu controlled by your predator as a (D) action{}."""
+  }
+  ability "move" {
+    act other directed at m: methuselah
+    requires this == self
+    target d: card where d.in_play and d.master_discipline and d.bearer.controller == m
+    effect { choose v: vampire where v.ready and v.controller == you and v.may_hold(d) { put_on(d, v) } }
+  }
+  ability "burn" {
+    act burn directed at m: methuselah where m == you.predator
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.clan == Tremere_antitribu
+    effect {
+      together {
+        burn(self)
+        burn(t)
+      }
+    }
+  }
+}

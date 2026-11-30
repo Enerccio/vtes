@@ -1,0 +1,11 @@
+card 200849 "Lolita" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 3
+    disciplines: [for] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

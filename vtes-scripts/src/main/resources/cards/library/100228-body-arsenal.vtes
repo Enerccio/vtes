@@ -1,0 +1,16 @@
+card 100228 "Body Arsenal" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [vic]
+    text: """[vic] Damage from this vampire's hand strikes is aggravated this round.
+[VIC] As above, and this vampire gets +1 strength this combat."""
+  }
+  mode [vic] { effect { lasting round { aggravated_hand_strikes(this) } } }
+  mode [VIC] {
+    effect {
+      lasting round { aggravated_hand_strikes(this) }
+      lasting combat { strength(this, +1) }
+    }
+  }
+}

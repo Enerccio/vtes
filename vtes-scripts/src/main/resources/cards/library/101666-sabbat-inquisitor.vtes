@@ -1,0 +1,8 @@
+card 101666 "Sabbat Inquisitor" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a ready archbishop, cardinal or regent.
+Choose a Sabbat vampire who is not an Inquisitor. If this referendum is successful, put this card on the chosen vampire. This vampire is an Inquisitor and gets +1 bleed. He or she may look at the top card of any Methuselah's crypt as a (D) action; if it is a vampire with Thaumaturgy [tha], burn that card. Any Sabbat vampire may call a referendum to burn this card as a +1 stealth political action."""
+  }
+  requires this.title in {archbishop, cardinal, regent}
+}

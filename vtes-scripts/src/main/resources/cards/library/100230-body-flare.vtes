@@ -1,0 +1,11 @@
+card 100230 "Body Flare" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [pro]
+    text: """[pro] Strike: 2 aggravated damage.
+[PRO] Strike: 2R aggravated damage."""
+  }
+  mode [pro] { strike { effect { damage(opponent, 2, aggravated: true) } } }
+  mode [PRO] { strike { range ranged effect { damage(opponent, 2, aggravated: true) } } }
+}

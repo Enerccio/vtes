@@ -1,0 +1,20 @@
+card 200438 "Ethan Locke" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 9
+    disciplines: [aus] [cel] [DOM] [pot] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Toronto"
+    group: 2
+    text: """Sabbat Archbishop of Toronto: As a (D) action, Ethan may steal a Discipline master card from another vampire (moving the card to himself) if he does not already possess the superior level of that Discipline."""
+  }
+  // "steal a Discipline master card from another vampire ... if he does not already possess the superior level"
+  ability "steal" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target c: card where c.master_discipline and c.bearer != self and c.controller == m and self.may_hold(c)
+    effect { put_on(c, self) }
+  }
+}

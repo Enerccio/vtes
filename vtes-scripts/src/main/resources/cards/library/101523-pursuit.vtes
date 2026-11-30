@@ -1,0 +1,11 @@
+card 101523 "Pursuit" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Maneuver.
+[CEL] Additional strike (limited)."""
+  }
+  tags limited
+  mode [cel] { effect { maneuver() } }
+  mode [CEL] { effect { additional_strike(this, 1, limited: true) } }
+}

@@ -1,0 +1,18 @@
+card 201319 "Stravinsky" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 9
+    disciplines: [ANI] [AUS] [pot] [VIC]
+    sect: Sabbat
+    title: archbishop
+    city: "Mexico City"
+    group: 2
+    text: """Sabbat Archbishop of Mexico City: Stravinsky gets an additional +1 bleed against a Methuselah who controls a younger ready Tzimisce. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Tzimisce, younger_than: self) >= 1 {
+    bleed(self, +1)
+  }
+}

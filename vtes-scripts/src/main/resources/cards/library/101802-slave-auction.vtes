@@ -1,0 +1,26 @@
+card 101802 "Slave Auction" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique master.
+Put this card in play with X blood where X is the number of Methuselahs in the game. You may use a master phase action to move 1 blood from this card to your pool. Burn this card if it has no counters."""
+  }
+  tags unique
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, methuselah_count())
+    }
+  }
+  ability "pool" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect {
+      together {
+        gain_pool(you, 1)
+        remove_counters(self, 1)
+      }
+      if self.counters == 0 { burn(self) }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+card 101608 "Resilience" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] Prevent 1 damage.
+[FOR] Prevent 3 non-aggravated damage."""
+  }
+  when damage_prevention if damage.target == this
+  mode [for] { effect { prevent(damage, 1) } }
+  mode [FOR] {
+    // "prevent 3 non-aggravated damage"
+    effect {
+      if damage.amount - damage.aggravated >= 3 { prevent(damage, 3) } else { prevent(damage, damage.amount - damage.aggravated) }
+    }
+  }
+}

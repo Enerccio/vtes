@@ -1,0 +1,29 @@
+card 101829 "Soul Burn" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """[tha] Strike: 1R damage. This damage cannot be prevented by cards requiring Fortitude [for]. The opposing vampire's strikes with weapons inflict no damage this round.
+[THA] As above, but for 2R damage."""
+  }
+  mode [tha] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 1)
+        no_fortitude_prevention(opponent)
+        lasting round { weapon_strikes_no_damage(opponent) }
+      }
+    }
+  }
+  mode [THA] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 2)
+        no_fortitude_prevention(opponent)
+        lasting round { weapon_strikes_no_damage(opponent) }
+      }
+    }
+  }
+}

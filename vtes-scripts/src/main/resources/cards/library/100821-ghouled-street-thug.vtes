@@ -1,0 +1,14 @@
+card 100821 "Ghouled Street Thug" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Pander
+    text: """Ghoul with 2 life. 1 strength, 0 bleed.
+This ally can strike: 1R damage. This ally can play cards requiring basic Potence [pot] as a 2-capacity vampire."""
+  }
+  static { play_as_vampire(self, [pot], capacity: 2) }
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+}

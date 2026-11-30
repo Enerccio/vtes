@@ -1,0 +1,23 @@
+card 100666 "Eternal Vigilance" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a ready archbishop, priscus, cardinal or regent.
+Put this card on the acting vampire. During an action, this Sabbat vampire can burn 1 blood to unlock and attempt to block. Burn this card if this vampire goes to torpor."""
+  }
+  act other undirected { stealth(+1) }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+  effect { put_on(self, this) }
+  ability "block" {
+    when during_action if bearer.locked and bearer.sect == Sabbat
+    limit 1 per action
+    cost { burn_blood(bearer, 1) }
+    effect {
+      together {
+        unlock(bearer)
+        attempt_block(bearer)
+      }
+    }
+  }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

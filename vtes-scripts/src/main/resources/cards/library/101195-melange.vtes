@@ -1,0 +1,26 @@
+card 101195 "Melange" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] As above, and if this vampire blocks, put this card on the acting minion; you still control this card. During a bleed action against the controller of the attached minion, this reacting vampire can burn this card to get +1 bleed."""
+  }
+  mode [aus] { effect { intercept(this, +1) } }
+  mode [AUS] {
+    effect {
+      intercept(this, +1)
+      let r = this
+      on blocked if action.blocker == r {
+        put_on(self, action.acting)
+        mark(self, r)
+      }
+    }
+  }
+  ability "bleed" {
+    by self.controller
+    when during_action if action.kind == bleed and action.acting == self.marked and action.target == bearer.controller
+    limit 1 per action
+    cost { burn(self) }
+    effect { bleed(+1) }
+  }
+}

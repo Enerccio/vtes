@@ -1,0 +1,71 @@
+# Sabbat War Lasombra precon (set SW:PL), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	200063	Alvaro, The Scion of Angelica
+1	200092	Angelica, The Canonicus
+1	200117	Antonio Delgado
+1	200150	Aurora Van Brande, Paladin
+1	200239	Cameron
+1	200476	Francisco Domingo de Polonia
+1	200534	Gratiano
+1	200622	Ignacio, The Black Priest
+1	200842	Lisette Vizquel
+1	200874	Lucita
+1	201000	Mitchell, The Headhunter
+1	201157	Ramiro
+
+[library] 77
+1	100046	Ambush
+3	100091	Arms of the Abyss
+1	100135	Barrens, The
+1	100199	Blood Doll
+2	100200	Blood Feast
+1	100236	Bonding
+1	100244	Boxed In
+1	100386	Communal Haven: Temple
+2	100401	Conditioning
+1	100410	Consanguineous Boon
+2	100498	Darksight
+1	100557	Disputed Territory
+1	100572	Dominate
+1	100616	Effective Management
+1	100629	Elysian Fields
+1	100651	Entombment
+2	100685	Eyes of the Night
+1	100723	Festivo dello Estinto
+1	100739	Flak Jacket
+1	100784	Fractured Armament
+2	100845	Govern the Unaligned
+1	101015	J. S. Simmons, Esq.
+2	101073	Laptop Computer
+1	101086	Legacy of Caine
+1	101190	Meat Cleaver
+1	101209	Mighty Grapple
+1	101225	Misdirection
+1	101312	Obtenebration
+1	101334	Oubliette
+1	101415	Political Hunting Ground
+1	101416	Political Seizure
+1	101417	Political Stranglehold
+1	101418	Political Struggle
+1	101424	Potence
+1	101524	Pushing the Limit
+1	101662	Rumor Mill, Tabloid Newspaper, The
+1	101669	Sacrament of Carnage
+2	101698	Scouting Mission
+1	101734	Shade
+2	101735	Shadow Body
+4	101743	Shadow Play
+2	101745	Shadow Strike
+1	101746	Shadow Twin
+1	101775	Shroud of Night
+1	101856	Sport Bike
+1	101909	Surprise Influence
+4	101978	Threats
+4	101982	Thrown Gate
+1	102023	Tribute to the Master
+2	102094	Vaulderie
+1	102117	Vicissitude Poisoning
+4	102137	Wake with Evening's Freshness
+1	102145	War Party

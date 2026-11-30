@@ -1,0 +1,17 @@
+card 100533 "Detection" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Lasombra. The vampire with this card does not unlock as normal. During his or her controller's unlock phase, this vampire may burn 1 blood to unlock. This vampire cannot cast votes or ballots. He or she may burn this card as a (D) action."""
+  }
+  target v: vampire where v.clan == Lasombra
+  effect { put_on(self, v) }
+  // "does not unlock as normal ... may burn 1 blood to unlock" (Whispers of the Nictuku's cost)
+  static { unlock_blood_cost(bearer, 1) }
+  static { cannot_vote(bearer) }
+  ability "burn" {
+    act burn directed
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

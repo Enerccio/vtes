@@ -1,0 +1,11 @@
+card 200583 "Heinrick Schlempt" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 2
+    disciplines: [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

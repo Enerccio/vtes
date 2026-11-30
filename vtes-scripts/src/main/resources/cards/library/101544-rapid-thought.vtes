@@ -1,0 +1,19 @@
+card 101544 "Rapid Thought" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Maneuver or press.
+[CEL] Only usable during the choose-strike step, and only if this vampire would choose his or her strike first. Instead, the opposing minion chooses his or her strike first."""
+  }
+  mode [cel] {
+    effect {
+      either { maneuver() }
+      or { press() }
+    }
+  }
+  mode [CEL] {
+    // "only if this vampire would choose his or her strike first": the acting minion
+    when before_strikes if combat.acting == this
+    effect { swap_strike_order() }
+  }
+}

@@ -1,0 +1,12 @@
+card 100465 "Crusade: Mexico City" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire. Title.
+If this referendum passes, put this card on the acting vampire to represent the unique Sabbat title of Archbishop of Mexico City. This could lead to a contested title."""
+  }
+  tags title
+  requires this.sect == Sabbat
+  passes { put_on(self, this) }
+  // "the unique Sabbat title of Archbishop of Mexico City": contested by any title to the same city (Rulebook p. 40)
+  static { title(bearer, archbishop, city: "Mexico City") }
+}

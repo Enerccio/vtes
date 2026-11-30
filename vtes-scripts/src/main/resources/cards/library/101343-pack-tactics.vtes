@@ -1,0 +1,11 @@
+card 101343 "Pack Tactics" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Do not replace until after this action.
+Only usable during a bleed against you. This reacting vampire gets +2 intercept. A vampire cannot play both Pack Tactics and Elder Intervention during the same action."""
+  }
+  replace until action_resolved
+  when during_action if action.kind == bleed and action.target == you
+  effect { intercept(+2) }
+}

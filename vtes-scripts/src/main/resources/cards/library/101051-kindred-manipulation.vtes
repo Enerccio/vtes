@@ -1,0 +1,12 @@
+card 101051 "Kindred Manipulation" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    clan: Ventrue_antitribu
+    text: """Only usable during a referendum.
+Change the votes and ballots of a younger vampire to votes and ballots of your choice."""
+  }
+  // "change the votes and ballots of a younger vampire": one vampire of this vampire's capacity or less, for now
+  when polling
+  effect { coerce_votes(this, 1, change: true) }
+}

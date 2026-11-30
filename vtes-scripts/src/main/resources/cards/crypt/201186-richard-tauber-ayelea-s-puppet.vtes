@@ -1,0 +1,12 @@
+card 201186 "Richard Tauber, Ayelea's Puppet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 4
+    disciplines: [AUS] [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Richard gets -1 intercept when attempting to block Lasombra and Tzimisce."""
+  }
+  static during during_action if action.acting.clan == Lasombra or action.acting.clan == Tzimisce { intercept(self, -1) }
+}

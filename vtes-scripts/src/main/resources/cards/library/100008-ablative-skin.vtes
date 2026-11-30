@@ -1,0 +1,43 @@
+card 100008 "Ablative Skin" {
+  traits {
+    type: [ACTION]
+    disciplines: [for]
+    text: """+1 stealth action.
+[for] Put this card on the acting vampire and put 3 ablative counters on this card. While in combat, this vampire may remove any number of ablative counters from this card to prevent that amount of non-aggravated damage. Burn this card when it has no more ablative counters.
+[FOR] As above, but this vampire may also prevent aggravated damage in combat in this way."""
+  }
+  mode [for] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_on(self, this)
+      add_counters(self, 3)
+    }
+    // "may remove any number of ablative counters ... to prevent that amount of non-aggravated damage", one at a time
+    ability "prevent" {
+      when damage_prevention if damage.target == bearer and damage.amount > damage.aggravated
+      requires self.counters >= 1
+      cost { remove_counters(self, 1) }
+      effect {
+        prevent(damage, 1)
+        if self.counters == 0 { burn(self) }
+      }
+    }
+  }
+  mode [FOR] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_on(self, this)
+      add_counters(self, 3)
+    }
+    // "may remove any number of ablative counters ... to prevent that amount of damage", one at a time
+    ability "prevent" {
+      when damage_prevention if damage.target == bearer
+      requires self.counters >= 1
+      cost { remove_counters(self, 1) }
+      effect {
+        prevent(damage, 1)
+        if self.counters == 0 { burn(self) }
+      }
+    }
+  }
+}

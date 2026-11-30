@@ -1,0 +1,12 @@
+card 100021 "Adaptability" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] {This vampire treats all aggravated damage from the opposing minion's strike as normal damage.}
+[PRO] Prevent all aggravated damage from the opposing minion's strike."""
+  }
+  when damage_prevention if damage.target == this and damage.from_strike and damage.aggravated >= 1
+  mode [pro] { effect { treat_as_normal(damage, damage.aggravated) } }
+  mode [PRO] { effect { prevent(damage, damage.aggravated) } }
+}

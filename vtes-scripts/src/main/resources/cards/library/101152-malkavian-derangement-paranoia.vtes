@@ -1,0 +1,14 @@
+card 101152 "Malkavian Derangement: Paranoia" {
+  traits {
+    type: [MASTER]
+    text: """Put this card on a Malkavian antitribu. This vampire cannot perform actions. Vampires can burn this card as a (D) action."""
+  }
+  target v: vampire where v.clan == Malkavian_antitribu
+  effect { put_on(self, v) }
+  static { cannot_act(bearer) }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

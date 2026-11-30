@@ -1,0 +1,11 @@
+card 201058 "Nigel the Shunned" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 5
+    disciplines: [ANI] [obf] [POT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

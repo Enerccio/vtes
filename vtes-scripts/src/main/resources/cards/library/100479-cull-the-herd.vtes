@@ -1,0 +1,16 @@
+card 100479 "Cull the Herd" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action.
+(D) Look at another Methuselah's hand. That Methuselah discards all ally or retainer cards in his or her hand. The acting vampire gains 1 blood from the blood bank for each card discarded in this way."""
+  }
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  effect {
+    look_at_hand(you, m)
+    for each c: card in hand(m) where c.card_type == Ally or c.card_type == Retainer {
+      discard(c)
+      gain_blood(this, 1)
+    }
+  }
+}

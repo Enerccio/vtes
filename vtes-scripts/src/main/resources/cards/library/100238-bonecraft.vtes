@@ -1,0 +1,35 @@
+card 100238 "Bonecraft" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """[vic] Strike: 1 damage and put this card on the opposing minion. The attached minion gets -1 strength (after the current strike resolution step). The attached minion can burn this card as a +1 stealth action that costs 2 blood (allies cannot pay blood costs).
+[VIC] As above, but the attached minion gets -2 strength."""
+  }
+  mode [vic] {
+    strike {
+      effect {
+        damage(opponent, 1)
+        put_on(self, opponent)
+      }
+    }
+    static { strength(bearer, -1) }
+  }
+  mode [VIC] {
+    strike {
+      effect {
+        damage(opponent, 1)
+        put_on(self, opponent)
+      }
+    }
+    static { strength(bearer, -2) }
+  }
+  // "the attached minion can burn this card as a +1 stealth action that costs 2 blood": allies cannot pay it"
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    requires this.is_vampire
+    cost { burn_blood(this, 2) }
+    effect { burn(self) }
+  }
+}

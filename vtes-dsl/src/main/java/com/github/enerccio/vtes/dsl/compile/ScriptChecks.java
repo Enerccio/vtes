@@ -74,8 +74,9 @@ public final class ScriptChecks {
     public static void check(Ast.CardDecl decl, Ir.CardProgram program, Rulings rulings, List<Diagnostic> out) {
         Ir.Traits traits = program.traits();
         String text = traits.text();
+        // an empty mode is no rule: a skeleton imported with "mode [vic] { }" for each Discipline is not scripted
         boolean rules = decl.members().stream().anyMatch(m -> !(m instanceof Ast.Traits || m instanceof Ast.Tags
-                || m instanceof Ast.Ruling));
+                || m instanceof Ast.Ruling || m instanceof Ast.Mode mode && mode.members().isEmpty()));
         if (!rules && !vanilla(traits) && !text.isBlank()) {
             out.add(Diagnostic.error(decl.pos(), "the script has no rules, but the card text has: \"" + firstLine(text) + "\""));
         }

@@ -1,0 +1,11 @@
+card 102140 "Walk through Arcadia" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    clan: Malkavian_antitribu
+    text: """Flip a coin. If it is heads, this action is unblockable. If it is tails, this vampire takes 1 unpreventable environmental damage."""
+  }
+  effect {
+    if coin_flip() { cannot_be_blocked(this) } else { damage(this, 1, unpreventable: true, environmental: true) }
+  }
+}

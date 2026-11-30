@@ -1,0 +1,7 @@
+card 102010 "Transfer of Power" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means you steal 1 pool from each Methuselah who has more pool than you do."""
+  }
+  passes { for each m: methuselah where m.pool > you.pool { move_pool(m, you, 1) } }
+}

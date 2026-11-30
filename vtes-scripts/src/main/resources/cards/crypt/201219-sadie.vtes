@@ -1,0 +1,11 @@
+card 201219 "Sadie" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 2
+    disciplines: [pro]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,19 @@
+card 200476 "Francisco Domingo de Polonia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 9
+    disciplines: [DOM] [OBT] [POT] [PRE] [pro]
+    sect: Sabbat
+    title: archbishop
+    city: "New York"
+    group: 2
+    text: """Sabbat Archbishop of New York: Once each turn, Francisco can burn 1 blood to get +1 bleed for the current action."""
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

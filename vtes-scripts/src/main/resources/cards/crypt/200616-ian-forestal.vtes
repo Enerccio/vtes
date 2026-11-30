@@ -1,0 +1,13 @@
+card 200616 "Ian Forestal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 8
+    disciplines: [AUS] [DOM] [THA]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Ian may play cards that require a Discipline as though he has the basic level of that Discipline. Each Master: Discipline card placed on him gives him the superior level of that Discipline."""
+  }
+  static { any_discipline_basic(self) }
+  static { master_discipline_superior(self) }
+}

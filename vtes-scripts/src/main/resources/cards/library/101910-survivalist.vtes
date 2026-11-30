@@ -1,0 +1,19 @@
+card 101910 "Survivalist" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Brujah_antitribu
+    text: """Mortal with 1 life. 0 strength, 0 bleed.
+This ally can strike: 2R damage. He can lock to give a Brujah antitribu you control 1 maneuver."""
+  }
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+  ability "maneuver" {
+    when maneuver
+    cost { lock(self) }
+    target v: vampire where v.controller == you and v.clan == Brujah_antitribu and combat.involves(v)
+    effect { grant_optional_maneuver(v, 1) }
+  }
+}

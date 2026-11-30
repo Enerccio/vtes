@@ -1,0 +1,77 @@
+# Sabbat War Tzimisce precon (set SW:PT), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	200113	Anton
+1	200290	Corine Marcón
+1	200339	Devin Bisley
+1	200386	Dragos
+1	200603	Horatio
+1	200810	Lambach
+1	200850	Lolita Houston
+1	200980	Meshenka
+1	201244	Sascha Vykos, The Angel of Caine
+1	201319	Stravinsky
+1	201357	Terrence
+1	201449	Violet Tremain
+
+[library] 77
+1	100064	Ancient Influence
+1	100070	Animalism
+1	100093	Army of Rats
+1	100094	Arson
+1	100114	Auspex
+1	100199	Blood Doll
+1	100200	Blood Feast
+1	100203	Blood of Acid
+2	100228	Body Arsenal
+1	100238	Bonecraft
+1	100246	Brass Knuckles
+1	100250	Breath of the Dragon
+1	100290	Canine Horde
+1	100295	Cardinal Sin: Failure of Mission
+2	100301	Carrion Crows
+3	100308	Cats' Guidance
+2	100324	Changeling
+3	100344	Chiropteran Marauder
+1	100390	Computer Hacking
+1	100470	Crusade: Pittsburgh
+1	100504	Dead-End Alley
+1	100533	Detection
+1	100585	Drawing Out the Beast
+1	100620	Elder Library
+2	100644	Enhanced Senses
+1	100693	Fake Out
+1	100720	Femur of Toomler
+1	100742	Flamethrower
+1	100750	Fleshcraft
+5	100760	Forced Awakening
+2	100863	Guard Dogs
+1	100934	Horrid Form
+1	100984	Information Highway
+1	100986	Inner Essence
+1	101066	Kraken's Kiss
+1	101073	Laptop Computer
+1	101081	Leather Jacket
+1	101102	Library Hunting Ground
+1	101131	Lucky Blow
+2	101196	Meld with the Land
+1	101217	Minion Tap
+1	101380	Peace Treaty
+1	101383	Pentex(TM) Loves You!
+2	101402	Plasmic Form
+1	101438	Powerbase: Mexico City
+2	101475	Precognition
+1	101485	Primal Instincts
+1	101517	Pulse of the Canaille
+1	101547	Rat's Warning
+1	101581	Reform Body
+1	101627	Revelations
+1	101628	Revenant
+1	101702	Scrying of Secrets
+2	101827	Song of Serenity
+2	101850	Spirit's Touch
+1	101909	Surprise Influence
+1	102080	Unnatural Disaster
+1	102116	Vicissitude
+1	102191	Wolf Companion

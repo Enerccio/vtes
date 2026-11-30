@@ -1,0 +1,18 @@
+card 200609 "Huang, Blood Cultist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [pro]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Any Gangrel antitribu can enter combat with Huang as a (D) action."""
+  }
+  // "any Gangrel antitribu can enter combat with Huang as a (D) action": an action of the other Methuselahs' Gangrel
+  // antitribu, directed at Huang's controller
+  ability "enter combat" {
+    act other directed at m: methuselah where m == self.controller and m != this.controller
+    requires this.clan == Gangrel_antitribu
+    effect { enter_combat(this, self) }
+  }
+}

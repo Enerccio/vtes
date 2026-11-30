@@ -1,0 +1,8 @@
+card 100296 "Cardinal Sin: Insubordination" {
+  traits {
+    type: [REACTION]
+    text: """Requires a ready archbishop, priscus, cardinal or regent.
+Only usable after a combat involving this vampire and a non-titled Sabbat vampire; only usable if the opposing vampire is ready. Usable by a locked vampire. The opposing vampire goes into torpor."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+}

@@ -1,0 +1,16 @@
+card 100733 "Fire Dance" {
+  traits {
+    type: [ACTION]
+    text: """Requires a ready archbishop, priscus, cardinal or regent. +1 stealth action.
+Put this card on a Sabbat vampire. Once each combat, the vampire with this card may treat 1 aggravated damage inflicted on him or her as normal damage. A vampire may have only one Fire Dance."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+  act other undirected { stealth(+1) }
+  target v: vampire where v.sect == Sabbat and v.copies_on(self) == 0
+  effect { put_on(self, v) }
+  ability "normal" {
+    when damage_prevention if damage.target == bearer and damage.aggravated >= 1
+    limit 1 per combat
+    effect { treat_as_normal(damage, 1) }
+  }
+}

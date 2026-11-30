@@ -1,0 +1,17 @@
+card 100170 "Black Spiral Buddy" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Gangrel_antitribu
+    text: """Werewolf with 3 life. 1 strength, 0 bleed.
+Damage from Black Spiral Buddy's hand strikes is aggravated. Once each combat, Black Spiral Buddy gets an additional strike {(limited)}. If Black Spiral Buddy has fewer than 3 life during your unlock phase, he gains 1 life."""
+  }
+  tags limited
+  static { aggravated_hand_strikes(self) }
+  ability "additional strike" {
+    when combat if combat.involves(self)
+    limit 1 per combat
+    effect { additional_strike(self, 1, limited: true) }
+  }
+  on unlock_phase(you) if self.blood < 3 { gain_blood(self, 1) }
+}

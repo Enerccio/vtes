@@ -1,0 +1,22 @@
+card 101137 "Machine Blitz" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tha]
+    text: """[tha] Choose a weapon possessed by the opposing minion. Strike: ranged; X damage, where X is the amount of damage the chosen weapon would inflict as a strike.
+[THA] As above, with +1R damage."""
+  }
+  mode [tha] {
+    strike {
+      range ranged
+      target w: card where w.bearer == opponent and w.has_tag(#weapon)
+      effect { damage(opponent, w.strike_damage) }
+    }
+  }
+  mode [THA] {
+    strike {
+      range ranged
+      target w: card where w.bearer == opponent and w.has_tag(#weapon)
+      effect { damage(opponent, w.strike_damage + 1) }
+    }
+  }
+}

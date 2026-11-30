@@ -1,0 +1,15 @@
+card 200150 "Aurora Van Brande, Paladin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [dom] [for] [OBT] [pot]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Aurora can strike: 1R damage."""
+  }
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+}

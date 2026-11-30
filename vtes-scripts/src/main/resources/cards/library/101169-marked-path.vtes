@@ -1,0 +1,29 @@
+card 101169 "Marked Path" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf]
+    text: """Only usable after a successful {directed} action.
+[obf] Put this card on the acting vampire. During {an action directed at} the same Methuselah (or same set of Methuselahs), this vampire may burn this card to get +1 stealth.
+[OBF] As above, but for +2 stealth."""
+  }
+  when after_resolution if action.acting == this and action.directed and action.successful
+  ability "stealth" {
+    when during_action if action.acting == bearer and action.directed_at(self.marked_player)
+    cost { burn(self) }
+    effect { stealth(bearer, self.counters_of("stealth")) }
+  }
+  mode [obf] {
+    effect {
+      put_on(self, this)
+      mark_player(self, action.target)
+      add_counters(self, 1, kind: "stealth")
+    }
+  }
+  mode [OBF] {
+    effect {
+      put_on(self, this)
+      mark_player(self, action.target)
+      add_counters(self, 2, kind: "stealth")
+    }
+  }
+}

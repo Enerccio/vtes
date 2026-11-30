@@ -1,0 +1,11 @@
+card 200603 "Horatio" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 2
+    disciplines: [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

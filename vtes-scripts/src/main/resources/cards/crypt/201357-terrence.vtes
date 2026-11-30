@@ -1,0 +1,11 @@
+card 201357 "Terrence" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 4
+    disciplines: [ani] [aus] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

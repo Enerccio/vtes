@@ -1,0 +1,10 @@
+card 100521 "Dementation" {
+  traits {
+    type: [MASTER]
+    text: """Discipline.
+Put this card on a vampire. This vampire gets +1 level of Dementation [dem] and +1 capacity. Cannot be put on a vampire with superior Dementation [DEM]."""
+  }
+  target v: vampire where not v.has([DEM])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [dem]) }
+}

@@ -1,0 +1,11 @@
+card 201360 "Thelonius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 4
+    disciplines: [aus] [dom] [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

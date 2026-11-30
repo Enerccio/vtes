@@ -1,0 +1,13 @@
+card 101775 "Shroud of Night" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obt]
+    text: """[obt] +1 stealth, not usable during a bleed action.
+[OBT] +1 stealth."""
+  }
+  mode [obt] {
+    when during_action if action.kind != bleed
+    effect { stealth(+1) }
+  }
+  mode [OBT] { effect { stealth(+1) } }
+}

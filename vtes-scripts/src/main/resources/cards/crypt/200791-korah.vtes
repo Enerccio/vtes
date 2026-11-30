@@ -1,0 +1,12 @@
+card 200791 "Korah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 7
+    disciplines: [ani] [AUS] [DEM] [OBF]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus."""
+  }
+}

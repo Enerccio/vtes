@@ -1,0 +1,12 @@
+card 200699 "Jessica" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 7
+    disciplines: [AUS] [CEL] [OBT] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop."""
+  }
+}

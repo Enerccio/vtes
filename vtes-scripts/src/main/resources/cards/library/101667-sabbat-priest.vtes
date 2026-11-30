@@ -1,0 +1,10 @@
+card 101667 "Sabbat Priest" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a ready Sabbat vampire.
+Choose a ready Sabbat vampire. Successful referendum means that for the remainder of the game, any vampire attempting to block the chosen vampire burns 1 blood."""
+  }
+  requires this.ready and this.sect == Sabbat
+  terms { choose t: vampire where t.ready and t.sect == Sabbat }
+  passes { lasting game { block_cost(t, 1) } }
+}

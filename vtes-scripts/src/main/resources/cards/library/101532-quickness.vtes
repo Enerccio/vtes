@@ -1,0 +1,13 @@
+card 101532 "Quickness" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """A vampire can play only one Quickness each round.
+[cel] Additional strike (limited).
+[CEL] Additional strike that does not count against the limit."""
+  }
+  tags limited
+  limit 1 per round per name
+  mode [cel] { effect { additional_strike(this, 1, limited: true) } }
+  mode [CEL] { effect { additional_strike(this, 1) } }
+}

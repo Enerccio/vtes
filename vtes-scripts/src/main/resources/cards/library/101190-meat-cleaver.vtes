@@ -1,0 +1,12 @@
+card 101190 "Meat Cleaver" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Melee weapon.
+Strength+1 damage each strike."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+}

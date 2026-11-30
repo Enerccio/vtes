@@ -1,0 +1,15 @@
+card 100203 "Blood of Acid" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [vic]
+    text: """Only usable at close range before strikes are chosen. A vampire can play only one Blood of Acid each round.
+[vic] During each strike resolution this round, the opposing minion takes environmental damage equal to the amount of damage they successfully inflict on this vampire.
+[VIC] As above, but the damage is aggravated."""
+  }
+  when before_strikes if combat.range == close_range
+  limit 1 per round
+  ruling "PIB 20150426": "the damage is applied even if the wielder goes to torpor as a result of the opponent's strike"
+  mode [vic] { effect { lasting round { reflect_damage(this) } } }
+  mode [VIC] { effect { lasting round { reflect_damage(this, aggravated: true) } } }
+}

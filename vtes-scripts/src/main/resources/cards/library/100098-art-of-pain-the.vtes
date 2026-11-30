@@ -1,0 +1,13 @@
+card 100098 "Art of Pain, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Toreador_antitribu
+    text: """Unique master.
+Put this card on a ready Toreador antitribu. This vampire gets +2 strength."""
+  }
+  tags unique
+  target v: vampire where v.ready and v.clan == Toreador_antitribu
+  effect { put_on(self, v) }
+  static { strength(bearer, +2) }
+}

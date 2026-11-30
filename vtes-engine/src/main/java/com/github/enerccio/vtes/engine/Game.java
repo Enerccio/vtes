@@ -103,6 +103,10 @@ public final class Game {
     boolean discardActionUsed;
     /** The vampire a passed blood hunt would burn, while its Lay Low window is open (SoloWindow); else -1. */
     int bloodHuntBurning = -1;
+    /** The vampire that would be burned, in the would_burn window (Reform Body), or -1. */
+    int wouldBurn = -1;
+    /** "Instead, this vampire goes to torpor" was played in the would_burn window. */
+    boolean burnAverted;
     /** The passed blood hunt was cancelled before its burn (Absolution of the Diabolist). */
     boolean bloodHuntCancelled;
     /** The turn player skips this turn (First Tradition: The Masquerade), decided as the turn begins. */
@@ -218,6 +222,23 @@ public final class Game {
     /** The other copies of a unique card, by name, in play or contested: what it contests as it enters play. */
     List<Integer> contestRivals(int iid) {
         List<Integer> out = new ArrayList<>();
+        // Political Seizure contests its location as if it were the same card
+        int seized = card(iid).seizes;
+        if (seized >= 0) {
+            CardInstance s = card(seized);
+            if (s.zone == Zone.CONTESTED || inPlayNow(seized)) {
+                out.add(seized);
+            }
+            return out;
+        }
+        for (CardInstance o : cards) {
+            if (o.seizes == iid && o.zone == Zone.CONTESTED) {
+                out.add(o.iid);
+            }
+        }
+        if (!contestable(iid)) {
+            return out;
+        }
         String n = name(iid);
         for (CardInstance o : cards) {
             if (o.iid != iid && (o.zone == Zone.CONTESTED || inPlayNow(o.iid)) && contestable(o.iid) && name(o.iid).equals(n)) {
@@ -245,7 +266,7 @@ public final class Game {
         for (int side = 0; side < 2; side++) {
             int m = c.minions[side];
             int blood = card(m).counters;
-            if (c.lastBlood[side] > 0 && blood == 0 && isVampire(m) && inPlay(card(m).zone)) {
+            if (c.lastBlood[side] > 0 && blood == 0 && isVampire(m) && inPlay(card(m).zone) && !c.burningNow.contains(m)) {
                 raise("blood_reduced_to_zero", -1, m, Map.of("minion", new Eval.CardRef(m),
                         "opponent", new Eval.CardRef(c.minions[1 - side])));
             }
@@ -259,6 +280,14 @@ public final class Game {
         }
         List<Integer> rivals = contestRivals(iid);
         if (rivals.isEmpty()) {
+            return;
+        }
+        if (Statics.has(this, "burned_instead_of_contest", iid)) {
+            // "Jimmy Dunn cannot be contested; if a second Jimmy would enter play, burn the first Jimmy in play instead"
+            for (int r : rivals) {
+                log(name(r) + " is burned instead of contesting the new copy");
+                burn(r);
+            }
             return;
         }
         int seat = controller(iid);
@@ -276,8 +305,23 @@ public final class Game {
         log(name(iid) + " is contested: every copy is turned face down, out of play");
     }
 
+    /** Political Seizure: the card contests the location as if it were the same card (both face down). */
+    void seize(int card, int location) {
+        if (!inPlayNow(location) && card(location).zone != Zone.CONTESTED) {
+            return;
+        }
+        card(card).seizes = location;
+        if (card(location).zone != Zone.CONTESTED) {
+            toContest(location);
+        }
+        if (card(card).zone != Zone.CONTESTED) {
+            toContest(card);
+        }
+        log(name(card) + " contests " + name(location) + ": both are turned face down, out of play");
+    }
+
     /** Turns a card face down, out of play, with what is on it (no leaving-play events: it waits, ENGINE-CONV-007). */
-    private void toContest(int iid) {
+    void toContest(int iid) {
         CardInstance c = card(iid);
         int seat = controller(iid);
         c.contestFrom = c.zone;
@@ -513,6 +557,8 @@ public final class Game {
         g.discardActionUsed = discardActionUsed;
         g.extraDiscardActions = extraDiscardActions;
         g.bloodHuntBurning = bloodHuntBurning;
+        g.wouldBurn = wouldBurn;
+        g.burnAverted = burnAverted;
         g.bloodHuntCancelled = bloodHuntCancelled;
         g.skipTurn = skipTurn;
         g.diablerieDone = diablerieDone;
@@ -1155,9 +1201,11 @@ public final class Game {
             }
         }
         if (isVampire(iid)) {
+            // "each Master: Discipline card placed on him gives him the superior level of that Discipline" (Ian Forestal)
+            boolean superior = Statics.has(this, "master_discipline_superior", iid);
             for (Statics.Effect e : masterDisciplines(iid)) {
                 if (e.value() instanceof DisciplineLevel d && d.discipline() == level.discipline()) {
-                    levels++;
+                    levels = superior ? Math.max(levels + 1, 2) : levels + 1;
                 }
             }
         }
@@ -1292,8 +1340,10 @@ public final class Game {
      */
     Held held(List<Statics.Effect> all, int minion) {
         Held h = null;
+        // "Lena cannot receive any title": a title card gives her nothing
+        boolean noTitle = all.stream().anyMatch(e -> e.primitive().equals("cannot_gain_title") && e.minion() == minion);
         for (Statics.Effect e : all) {
-            if (e.primitive().equals("title") && e.minion() == minion) {
+            if (!noTitle && e.primitive().equals("title") && e.minion() == minion) {
                 h = new Held(e.cardName(), e.by(), e.source());
             }
         }
@@ -1313,6 +1363,7 @@ public final class Game {
         }
         return switch (h.title()) {
             case "justicar", "inner_circle" -> h.title() + ":" + String.join("/", clans(minion));
+            case "regent" -> "regent"; // "the title of regent is unique" (p. 40)
             default -> null;
         };
     }
@@ -1443,7 +1494,7 @@ public final class Game {
 
     /**
      * Votes a ready vampire brings to a referendum: its title's (Rulebook pp. 28, 40) plus votes it gets from cards. A
-     * priscus gives a ballot in the prisci sub-referendum, not votes: not supported yet.
+     * priscus gives a ballot in the prisci sub-referendum instead ({@link #ballots}).
      */
     int votes(int minion) {
         if (card(minion).zone != Zone.READY) {
@@ -1468,6 +1519,17 @@ public final class Game {
             }
         }
         return base + extra + sum(Modifier.Stat.VOTES, minion) + Statics.minionTotal(this, "standing_votes", minion);
+    }
+
+    /**
+     * Ballots a ready vampire brings to the prisci sub-referendum (Rulebook p. 40): 1 for a priscus, plus ballots from
+     * cards (Gratiano: "+1 ballot").
+     */
+    int ballots(int minion) {
+        if (card(minion).zone != Zone.READY) {
+            return 0;
+        }
+        return ("priscus".equals(title(minion)) ? 1 : 0) + Statics.minionTotal(this, "ballots", minion);
     }
 
     /** By default all minions bleed for 1 (Rulebook p. 20). */
@@ -1518,6 +1580,22 @@ public final class Game {
         }
         if (from == Zone.STORED && to == Zone.SET_ASIDE && program(c.host).tags().contains("play_stored")) {
             c.fromStore = true; // played from The Erciyes Fragments "as if playing it from your hand"
+        }
+        if (from == Zone.STORED && to == Zone.SET_ASIDE && program(c.host).tags().contains("play_stored_combat")) {
+            // Shadow Court Satyr uses the ability of the card on him, once each combat; the card stays on him
+            c.fromStore = true;
+            c.keepOn = c.host;
+            card(c.host).storeUsedCombat = combat == null ? -1 : combat.id;
+        }
+        if (c.keepOn >= 0 && (to == Zone.ASH_HEAP || to == Zone.REMOVED)) {
+            int holder = c.keepOn;
+            c.keepOn = -1;
+            c.fromStore = false;
+            if (inPlay(card(holder).zone)) {
+                store(iid, holder);
+                return;
+            }
+            to = Zone.ASH_HEAP; // the Satyr is gone: the card goes to the ash heap
         }
         if (c.fromStore && to == Zone.ASH_HEAP) {
             to = Zone.REMOVED; // "when that card is burned, remove it from the game instead"
@@ -1644,6 +1722,19 @@ public final class Game {
                     out = new ArrayList<>(hand);
                 }
                 out.addAll(hc.stored);
+            }
+        }
+        // Shadow Court Satyr: "once each combat, the Satyr can use the ability of that card as if played from your hand"
+        if (combat != null) {
+            for (int h : players.get(seat).zone(Zone.READY)) {
+                CardInstance hc = card(h);
+                if (!hc.stored.isEmpty() && program(h).tags().contains("play_stored_combat") && combat.side(h) >= 0
+                        && hc.storeUsedCombat != combat.id) {
+                    if (out == null) {
+                        out = new ArrayList<>(hand);
+                    }
+                    out.addAll(hc.stored);
+                }
             }
         }
         return out == null ? hand : out;
@@ -1864,6 +1955,10 @@ public final class Game {
     }
 
     void unlock(int iid) {
+        if (card(iid).locked && Statics.has(this, "cannot_unlock", iid)) {
+            log(name(iid) + " cannot unlock");
+            return;
+        }
         if (card(iid).locked) {
             card(iid).locked = false;
             // "each time a vampire with a disease counter unlocks" (Vampiric Disease): only a locked one unlocks
@@ -2062,6 +2157,10 @@ public final class Game {
             }
             if (kind == CardInstance.END_OF_TURN && c.controlUntil == CardInstance.NEXT_UNLOCK) {
                 continue; // lasts past the turn, to the taker's next unlock phase
+            }
+            if (kind == CardInstance.END_OF_TURN && c.controlUntil == CardInstance.END_OF_NEXT_TURN
+                    && (turnNumber <= c.controlActionFrom || turnPlayer != c.zoneSeat)) {
+                continue; // "until the end of your next turn" (Ayelea): the end of a later turn of the taker
             }
             int back = c.controlReturnsTo;
             c.controlReturnsTo = -1;

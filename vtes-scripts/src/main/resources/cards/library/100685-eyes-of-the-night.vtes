@@ -1,0 +1,15 @@
+card 100685 "Eyes of the Night" {
+  traits {
+    type: [REACTION]
+    disciplines: [obt]
+    text: """[obt] +1 intercept.
+[OBT] As above, with 1 optional maneuver or press during the resulting combat if this vampire blocks."""
+  }
+  mode [obt] { effect { intercept(+1) } }
+  mode [OBT] {
+    effect {
+      intercept(+1)
+      on blocked if blocker == this { either { grant_optional_maneuver(this, 1) } or { grant_optional_press(this, 1) } }
+    }
+  }
+}

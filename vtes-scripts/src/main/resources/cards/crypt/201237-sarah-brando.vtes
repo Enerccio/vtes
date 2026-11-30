@@ -1,0 +1,15 @@
+card 201237 "Sarah Brando" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 3
+    disciplines: [CEL]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Sarah gets -1 stealth during actions directed at a Methuselah (or a card they control) controlling a ready bishop or archbishop."""
+  }
+  static during during_action if action.acting == self and action.directed
+      and (action.target.ready_vampires(title: bishop) + action.target.ready_vampires(title: archbishop)) >= 1 {
+    stealth(self, -1)
+  }
+}

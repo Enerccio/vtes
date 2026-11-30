@@ -1,0 +1,16 @@
+card 100979 "Infernal Pact" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Tremere_antitribu
+    text: """Unique master.
+Put this card on a Tremere antitribu you control and choose a Discipline. The vampire with this card can play cards that require that Discipline as though he or she has the superior version of that Discipline."""
+  }
+  tags unique
+  target v: vampire where v.controller == you and v.clan == Tremere_antitribu
+  effect {
+    put_on(self, v)
+    choose_discipline(self)
+  }
+  static { discipline_as_superior(bearer, self.chosen_discipline) }
+}

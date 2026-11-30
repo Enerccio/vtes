@@ -1,0 +1,10 @@
+card 100999 "Intimidation" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """[pre] (D) Bleed with +1 bleed.
+[PRE] (D) Bleed with +2 bleed."""
+  }
+  mode [pre] { act bleed directed { bleed(+1) } }
+  mode [PRE] { act bleed directed { bleed(+2) } }
+}

@@ -1,0 +1,12 @@
+card 200705 "Jimmy Dunn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 4
+    disciplines: [CEL] [for] [POT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Jimmy Dunn cannot be contested; if a second Jimmy would enter play, burn the first Jimmy in play instead of contesting him."""
+  }
+  static { burned_instead_of_contest(self) }
+}

@@ -1,0 +1,18 @@
+card 101827 "Song of Serenity" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani]
+    text: """Only usable before range is chosen.
+[ani] The opposing minion gets -1 strength this round. A vampire may play only one Song of Serenity each combat.
+[ANI] As above, but for the remainder of combat."""
+  }
+  when before_range
+  mode [ani] {
+    limit 1 per combat per name
+    effect { lasting round { strength(opponent, -1) } }
+  }
+  mode [ANI] {
+    limit 1 per combat per name
+    effect { lasting combat { strength(opponent, -1) } }
+  }
+}

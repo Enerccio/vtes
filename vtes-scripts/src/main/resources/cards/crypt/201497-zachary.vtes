@@ -1,0 +1,11 @@
+card 201497 "Zachary" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [CEL] [for] [OBF] [pre] [PRO]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

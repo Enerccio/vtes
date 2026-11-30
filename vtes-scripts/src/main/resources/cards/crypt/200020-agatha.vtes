@@ -1,0 +1,11 @@
+card 200020 "Agatha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 4
+    disciplines: [obf] [POT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

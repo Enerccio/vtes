@@ -1,0 +1,27 @@
+card 101984 "Tier of Souls" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani]
+    text: """[ani] (D) Steal 1 blood or life from a minion controlled by your prey.
+[ANI] As above, and put this card on this vampire. This vampire gets +1 bleed against your prey. Minions can burn this card as a (D) action. A vampire can have only one Tier of Souls."""
+  }
+  mode [ani] {
+    act other directed at m: methuselah where m == you.prey
+    target y: minion where y.controller == m
+    effect { steal_blood(y, this, 1) }
+  }
+  mode [ANI] {
+    act other directed at m: methuselah where m == you.prey
+    requires this.copies_on(self) == 0
+    target y: minion where y.controller == m
+    effect {
+      steal_blood(y, this, 1)
+      put_on(self, this)
+    }
+    static during during_action if action.acting == bearer and action.kind == bleed and action.target == you.prey { bleed(bearer, +1) }
+    ability "burn" {
+      act burn directed
+      effect { burn(self) }
+    }
+  }
+}

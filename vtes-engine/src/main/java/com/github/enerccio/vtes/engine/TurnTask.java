@@ -25,6 +25,7 @@ final class TurnTask extends Task {
         if (g.skipTurn) {
             g.skipTurn = false;
             g.log(g.seatName(g.turnPlayer) + " skips the turn");
+            ended = true; // the turn is over once "turn_ends" has run
             return endTurn(g);
         }
         g.phase = next;
@@ -69,7 +70,16 @@ final class TurnTask extends Task {
     }
 
     /** The next turn goes to the next Methuselah still in the game, to the left (ENGINE-CONV-006: by seating). */
+    private boolean endRaised;
+
     private Step endTurn(Game g) {
+        // "at the end of the turn" (Leather Jacket, Carrion Coffin): raised once, its triggers run before the turn passes
+        if (!endRaised && !g.player(g.turnPlayer).ousted) {
+            endRaised = true;
+            g.raise("turn_ends", g.turnPlayer, -1, java.util.Map.of());
+            return AGAIN;
+        }
+        endRaised = false;
         g.endTemporaryControl(); // "until the end of your turn" (Puppet Master)
         // the direction of play (Reversal of Fortunes, ENGINE-CONV-006): only the next turn follows it
         int nextSeat = g.reversed ? g.predator(g.turnPlayer) : g.prey(g.turnPlayer);

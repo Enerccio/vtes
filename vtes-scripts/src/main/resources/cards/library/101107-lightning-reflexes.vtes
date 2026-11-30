@@ -1,0 +1,19 @@
+card 101107 "Lightning Reflexes" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """[cel] Additional strike (limited).
+[CEL] Burn X blood to get X additional strikes (limited)."""
+  }
+  tags limited
+  mode [cel] { effect { additional_strike(this, 1, limited: true) } }
+  mode [CEL] {
+    // "burn X blood to get X additional strikes"
+    effect {
+      either { burn_blood(this, 1); additional_strike(this, 1, limited: true) }
+      or { burn_blood(this, 2); additional_strike(this, 2, limited: true) }
+      or { burn_blood(this, 3); additional_strike(this, 3, limited: true) }
+    }
+  }
+}

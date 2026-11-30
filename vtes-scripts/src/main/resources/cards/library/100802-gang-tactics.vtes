@@ -1,0 +1,10 @@
+card 100802 "Gang Tactics" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Nosferatu_antitribu
+    text: """Only usable when the action is announced.
+If the action is blocked, the resulting combat is at close range. Other effects cannot change this; skip the determine range step during that combat."""
+  }
+  when action_announced if action.acting == this
+  effect { lasting action { close_range_each_round(this) } }
+}

@@ -1,0 +1,24 @@
+card 101905 "Superior Mettle" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [for]
+    text: """[for] Prevent all damage from the opposing minion's strike.
+[FOR] As above, and each round of this combat, this vampire may burn 1 blood to prevent all damage from the opposing minion's initial strike for that round."""
+  }
+  when damage_prevention if damage.target == this and damage.from_strike
+  mode [for] { effect { prevent(damage, damage.amount) } }
+  mode [FOR] {
+    effect {
+      prevent(damage, damage.amount)
+      lasting combat {
+        grant "prevent" {
+          when damage_prevention if damage.target == this and damage.from_strike
+          limit 1 per round
+          cost { burn_blood(this, 1) }
+          effect { prevent(damage, damage.amount) }
+        }
+      }
+    }
+  }
+}

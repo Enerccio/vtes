@@ -1,0 +1,14 @@
+card 101193 "Media Influence" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """[pre] (D) Bleed with +2 bleed.
+[PRE] Each of your unlocked vampires gains 1 blood from the blood bank."""
+  }
+  mode [pre] { act bleed directed { bleed(+2) } }
+  mode [PRE] {
+    act other undirected
+    effect { for each v: vampire where v.ready and not v.locked and v.controller == you { gain_blood(v, 1) } }
+  }
+}

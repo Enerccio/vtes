@@ -1,0 +1,13 @@
+card 200802 "Lachlan, Noddist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 8
+    disciplines: [AUS] [CEL] [dom] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Chicago"
+    group: 2
+    text: """Sabbat Archbishop of Chicago."""
+  }
+}

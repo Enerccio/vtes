@@ -1,0 +1,11 @@
+card 200143 "Artemis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 6
+    disciplines: [aus] [cel] [DEM] [for] [OBF]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

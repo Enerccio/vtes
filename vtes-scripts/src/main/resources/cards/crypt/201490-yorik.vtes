@@ -1,0 +1,11 @@
+card 201490 "Yorik" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 3
+    disciplines: [dem] [obf]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

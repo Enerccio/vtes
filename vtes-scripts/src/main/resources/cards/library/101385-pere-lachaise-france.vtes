@@ -5,7 +5,7 @@ card 101385 "Père Lachaise, France" {
     text: """{}{U}nique location.
 {When this card is played, y}ou {can} move a vampire from your ash heap to this card, face down. You {can} use a master phase action to {add} 1 blood{} to this vampire. If the blood on the vampire equals the vampire's capacity, {put} the vampire in the ready region at the end of the master phase and burn this card. Any minion can burn this card {and move the vampire on it to the ash heap} as a (D) action{}."""
   }
-  tags unique
+  tags unique, location
   ruling "LSJ 20040812": "any vampire of your ash heap, face down and out of play"
   effect {
     put_in_play(self)

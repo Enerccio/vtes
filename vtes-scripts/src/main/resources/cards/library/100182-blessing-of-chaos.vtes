@@ -1,0 +1,31 @@
+card 100182 "Blessing of Chaos" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [dem]
+    text: """+1 stealth action.
+[dem] Put this card on this vampire. In combat, opposing vampires cannot play cards requiring Dementation [dem], Chimerstry [chi], Dominate [dom] or Presence [pre]. If this vampire attempts to block, the acting vampire cannot play action modifier cards requiring any of those Disciplines until the end of the action.
+[DEM] As above, and minions cannot perform actions requiring any of those Disciplines directed at this vampire."""
+  }
+  act other undirected { stealth(+1) }
+  mode [dem] { effect { put_on(self, this) } }
+  mode [DEM] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during combat if combat.involves(bearer) {
+    cannot_play_discipline_cards(combat.opponent_of(bearer), discipline: [dem])
+    cannot_play_discipline_cards(combat.opponent_of(bearer), discipline: [chi])
+    cannot_play_discipline_cards(combat.opponent_of(bearer), discipline: [dom])
+    cannot_play_discipline_cards(combat.opponent_of(bearer), discipline: [pre])
+  }
+  // "If this vampire attempts to block ... until the end of the action": while it is the blocker
+  static during during_action if action.blocker == bearer {
+    cannot_play_discipline_cards(action.acting, discipline: [dem], card_type: Action_Modifier)
+    cannot_play_discipline_cards(action.acting, discipline: [chi], card_type: Action_Modifier)
+    cannot_play_discipline_cards(action.acting, discipline: [dom], card_type: Action_Modifier)
+    cannot_play_discipline_cards(action.acting, discipline: [pre], card_type: Action_Modifier)
+  }
+}

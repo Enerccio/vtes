@@ -1,0 +1,12 @@
+card 200830 "Lena Rowe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 3
+    disciplines: [aus] [obf] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Lena cannot receive any title."""
+  }
+  static { cannot_gain_title(self) }
+}

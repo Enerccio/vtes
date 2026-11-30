@@ -1,0 +1,11 @@
+card 200251 "Carter" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 2
+    disciplines: [cel]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

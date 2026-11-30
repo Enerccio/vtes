@@ -1,0 +1,24 @@
+card 100498 "Darksight" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """[obt] +1 intercept.
+[OBT] As above, and if this vampire blocks, put this card on the acting minion. The attached minion gets -1 stealth when bleeding this reacting vampire's controller. Any minion can burn this card as a +1 stealth action."""
+  }
+  mode [obt] { effect { intercept(+1) } }
+  mode [OBT] {
+    effect {
+      intercept(+1)
+      let r = this
+      on blocked if blocker == r { put_on(self, action.acting) }
+    }
+  }
+  static during during_action if action.acting == bearer and action.kind == bleed and action.target == you {
+    stealth(bearer, -1)
+  }
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    effect { burn(self) }
+  }
+}

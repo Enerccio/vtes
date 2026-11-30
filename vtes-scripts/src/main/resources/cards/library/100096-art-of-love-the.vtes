@@ -1,0 +1,10 @@
+card 100096 "Art of Love, The" {
+  traits {
+    type: [MASTER]
+    clan: Toreador_antitribu
+    text: """Master.
+Take control of an ally controlled by another Methuselah until the end of your turn."""
+  }
+  target a: card where a.in_play and a.card_type == Ally and a.controller != you
+  effect { take_control(a, you, until_end_of_turn: true) }
+}

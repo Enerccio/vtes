@@ -1,0 +1,21 @@
+card 101135 "Lyndhurst Estate, New York" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 3
+    text: """This equipment card represents a location and does not count as equipment when in play. Unique.
+Once during each political action, the vampire with this location can burn X blood to gain X additional votes."""
+  }
+  tags unique, location, not_equipment_in_play
+  // "once during each political action ... burn X blood to gain X additional votes"
+  ability "votes" {
+    when polling if referendum.political
+    limit 1 per action
+    requires bearer.ready
+    effect {
+      either { burn_blood(bearer, 1); votes(bearer, +1) }
+      or { burn_blood(bearer, 2); votes(bearer, +2) }
+      or { burn_blood(bearer, 3); votes(bearer, +3) }
+      or { burn_blood(bearer, 4); votes(bearer, +4) }
+    }
+  }
+}

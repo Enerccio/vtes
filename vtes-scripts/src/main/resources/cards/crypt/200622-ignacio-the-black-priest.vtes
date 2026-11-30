@@ -1,0 +1,11 @@
+card 200622 "Ignacio, The Black Priest" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 4
+    disciplines: [dom] [obt] [pot]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

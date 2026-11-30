@@ -1,0 +1,11 @@
+card 100200 "Blood Feast" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a ready archbishop, priscus, cardinal or regent.
+Each ready Sabbat vampire you control gains 1 blood from the blood bank."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+  act other undirected { stealth(+1) }
+  effect { for each v: vampire where v.ready and v.sect == Sabbat and v.controller == you { gain_blood(v, 1) } }
+}

@@ -1,0 +1,17 @@
+card 100394 "Concoction of Vitality" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique equipment.
+When the vampire with this card announces an action, he or she may burn this card to prevent vampires from blocking that action. If he or she does so, this vampire cannot play cards requiring Disciplines until the action is complete."""
+  }
+  tags unique
+  ability "unblockable" {
+    when action_announced if action.acting == bearer
+    cost { burn(self) }
+    effect {
+      cannot_be_blocked(bearer, by: vampires)
+      lasting action { cannot_play_discipline_cards(bearer) }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+# Sabbat War Brujah antitribu precon (set SW:PB), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	200071	Amelia
+1	200220	Bronwen
+1	200352	Dodd
+1	200483	Frederick the Weak
+1	200610	Hugo
+1	200662	Jacob Bragg
+1	201187	Richter, The Templar of Du Mont
+1	201190	Rigby, Crusade Vanguard
+1	201225	Salinger
+1	201237	Sarah Brando
+1	201259	Sela
+1	201442	Victor Tolliver
+
+[library] 77
+1	100001	.44 Magnum
+1	100020	Acrobatics
+5	100046	Ambush
+1	100049	Amusement Park Hunting Ground
+1	100115	Autarkis Persecution
+1	100135	Barrens, The
+1	100195	Blood Brother Ambush
+1	100199	Blood Doll
+3	100227	Blur
+2	100266	Bum's Rush
+1	100271	Burning Wrath
+1	100312	Celerity
+1	100511	Decapitate
+1	100545	Direct Intervention
+1	100560	Distraction
+2	100586	Dread Gaze
+3	100640	Enchant Kindred
+1	100672	Excommunication
+1	100698	Fame
+1	100704	Fast Hands
+2	100744	Flash
+2	100760	Forced Awakening
+1	100811	Gas-Powered Chainsaw
+2	100897	Haven Uncovered
+1	100898	Hawg
+1	100959	Immortal Grapple
+1	101073	Laptop Computer
+1	101081	Leather Jacket
+2	101089	Legal Manipulations
+1	101107	Lightning Reflexes
+1	101160	Manstopper Rounds
+1	101190	Meat Cleaver
+1	101227	Mistaken Identity
+1	101229	Mob Connections
+1	101249	Mr. Winthrop
+1	101400	Pier 13, Port of Baltimore
+1	101424	Potence
+1	101515	Pulled Fangs
+2	101523	Pursuit
+2	101524	Pushing the Limit
+1	101549	Rave
+1	101685	Sawed-Off Shotgun
+1	101779	Sideslip
+1	101819	Social Charm
+1	101877	Storage Annex
+1	101910	Survivalist
+1	101919	Sword of Judgment
+1	101945	Taste of Vitae
+1	101952	Templar
+1	101983	Thrown Sewer Lid
+1	101993	Torn Signpost
+2	102012	Trap
+1	102023	Tribute to the Master
+4	102061	Undead Strength
+2	102137	Wake with Evening's Freshness
+1	102192	Wooden Stake

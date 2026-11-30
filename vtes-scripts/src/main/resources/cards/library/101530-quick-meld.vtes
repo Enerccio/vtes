@@ -1,0 +1,23 @@
+card 101530 "Quick Meld" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pro]
+    text: """[pro] Maneuver.
+[PRO] As above, and once this round, this vampire may burn 1 blood for an additional maneuver."""
+  }
+  when maneuver
+  mode [pro] { effect { maneuver() } }
+  mode [PRO] {
+    effect {
+      maneuver()
+      lasting round {
+        grant "maneuver" {
+          when maneuver
+          limit 1 per round
+          cost { burn_blood(this, 1) }
+          effect { maneuver() }
+        }
+      }
+    }
+  }
+}

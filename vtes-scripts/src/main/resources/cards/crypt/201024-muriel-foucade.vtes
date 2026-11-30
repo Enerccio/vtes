@@ -1,0 +1,12 @@
+card 201024 "Muriel Foucade" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 5
+    disciplines: [aus] [DEM]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

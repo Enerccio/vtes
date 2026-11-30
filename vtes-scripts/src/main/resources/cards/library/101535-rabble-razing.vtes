@@ -1,0 +1,7 @@
+card 101535 "Rabble Razing" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means all vampires with capacity below 4 burn 1 blood."""
+  }
+  passes { for each v: vampire where v.capacity < 4 { burn_blood(v, 1) } }
+}

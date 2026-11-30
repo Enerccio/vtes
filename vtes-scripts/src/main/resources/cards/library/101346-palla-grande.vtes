@@ -1,0 +1,20 @@
+card 101346 "Palla Grande" {
+  traits {
+    type: [MASTER]
+    clan: Toreador_antitribu
+    text: """Unique.
+Put this card in play with 3 counters. Toreador antitribu get +1 bleed. During your discard phase, burn 1 counter from this card. Burn this card if it has no counters."""
+  }
+  tags unique
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, 3)
+    }
+  }
+  static { for each v: vampire where v.clan == Toreador_antitribu { bleed(v, +1) } }
+  on discard_phase(you) {
+    remove_counters(self, 1)
+    if self.counters == 0 { burn(self) }
+  }
+}

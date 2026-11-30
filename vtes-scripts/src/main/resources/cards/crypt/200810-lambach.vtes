@@ -1,0 +1,19 @@
+card 200810 "Lambach" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 10
+    disciplines: [ANI] [AUS] [DOM] [pre] [VIC]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    text: """Sabbat cardinal: Once each combat, Lambach can burn 1 blood to make the damage from his hand strikes aggravated for the current round. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "aggravated" {
+    when combat if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

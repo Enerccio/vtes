@@ -80,6 +80,16 @@ public final class CombatState {
     int[] environmental = new int[2];
     /** The minion cannot press this round (Target Vitals: "they cannot press this round"). */
     boolean[] noPress = new boolean[2];
+    /** "This damage cannot be prevented by cards requiring Fortitude" (Soul Burn), this round. */
+    boolean[] noFortitude = new boolean[2];
+    /** This round's choose-strike step goes the other way (Rapid Thought [CEL]). */
+    boolean strikeOrderSwapped;
+    /** The side whose strike is cancelled, to choose a new one (Primal Instincts [AUS]); -1 for none. */
+    int rechoose = -1;
+    /** During the mend step: the vampires to burn after the would_burn window (Reform Body); null otherwise. */
+    List<Integer> deferBurns;
+    /** The vampires whose burn at the mend step waits for its would_burn window: not "reduced to zero" (Anathema). */
+    List<Integer> burningNow = List.of();
     /** An effect in the combat_would_end window starts a new round instead (Telepathic Tracking [AUS]). */
     boolean newRound;
     /** Vampires that will not go to torpor until combat ends, still wounded (Undead Persistence [for]). */
@@ -156,6 +166,11 @@ public final class CombatState {
         c.aim = aim.clone();
         c.environmental = environmental.clone();
         c.noPress = noPress.clone();
+        c.noFortitude = noFortitude.clone();
+        c.strikeOrderSwapped = strikeOrderSwapped;
+        c.rechoose = rechoose;
+        c.deferBurns = deferBurns == null ? null : new ArrayList<>(deferBurns);
+        c.burningNow = burningNow;
         c.newRound = newRound;
         c.persisting = new ArrayList<>(persisting);
         c.spared = new ArrayList<>(spared);
@@ -209,6 +224,9 @@ public final class CombatState {
         rangeSet = false;
         aim = new int[2];
         noPress = new boolean[2];
+        noFortitude = new boolean[2];
+        strikeOrderSwapped = false;
+        rechoose = -1;
         cardsPlayed = 0;
     }
 

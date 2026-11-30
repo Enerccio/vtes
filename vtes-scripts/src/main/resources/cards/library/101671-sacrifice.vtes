@@ -1,0 +1,11 @@
+card 101671 "Sacrifice" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "sabbat,capacity 8 or more"
+    text: """Requires a Sabbat vampire with capacity above 7.
+Choose a vampire with a capacity below 7 who belongs to the same clan as the acting vampire. Successful referendum means the chosen vampire is burned."""
+  }
+  requires this.sect == Sabbat and this.capacity > 7
+  terms { choose t: vampire where t.capacity < 7 and t.clan == this.clan }
+  passes { burn(t) }
+}

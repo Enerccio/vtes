@@ -1,0 +1,58 @@
+card 100142 "Bauble" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [vic]
+    text: """+1 stealth action.
+[vic] Put this card on this vampire, search your library for a non-unique non-location equipment card, and put it on another minion you control (ignore requirements and cost; shuffle afterward). This vampire cannot perform actions, block or cast votes or ballots. You can burn this card and the chosen equipment during your unlock phase or after the minion with the chosen equipment leaves the controlled region.
+[VIC] As above, but you can burn this card and the chosen equipment at any time."""
+  }
+  act other undirected { stealth(+1) }
+  mode [vic] {
+    effect {
+      put_on(self, this)
+      choose e: card in library(you) where e.card_type == Equipment and not e.unique and not e.has_tag(#location) {
+        choose m: minion where m.ready and m.controller == you and m != this {
+          equip(m, e, ignore_requirements: true, free: true)
+          mark(self, e)
+        }
+      }
+      shuffle(library(you))
+    }
+    ability "burn" {
+      when unlock_phase(you)
+      limit 1 per turn
+      effect {
+        burn(self.marked_card)
+        burn(self)
+      }
+    }
+  }
+  mode [VIC] {
+    effect {
+      put_on(self, this)
+      choose e: card in library(you) where e.card_type == Equipment and not e.unique and not e.has_tag(#location) {
+        choose m: minion where m.ready and m.controller == you and m != this {
+          equip(m, e, ignore_requirements: true, free: true)
+          mark(self, e)
+        }
+      }
+      shuffle(library(you))
+    }
+    ability "burn" {
+      when any_time
+      limit 1 per turn
+      effect {
+        burn(self.marked_card)
+        burn(self)
+      }
+    }
+  }
+  static {
+    cannot_act(bearer)
+    cannot_block(bearer)
+    cannot_vote(bearer)
+  }
+  // "or after the minion with the chosen equipment leaves the controlled region"
+  on leaves_play(card: self.marked_card.bearer) { burn(self) }
+}

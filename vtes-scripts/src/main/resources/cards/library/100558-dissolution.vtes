@@ -1,0 +1,16 @@
+card 100558 "Dissolution" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] Maneuver or press.
+[PRO] Maneuver, with an optional press."""
+  }
+  mode [pro] { effect { either { maneuver() } or { press() } } }
+  mode [PRO] {
+    effect {
+      maneuver()
+      grant_optional_press(this, 1)
+    }
+  }
+}

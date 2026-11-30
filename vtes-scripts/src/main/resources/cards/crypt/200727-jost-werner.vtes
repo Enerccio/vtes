@@ -1,0 +1,12 @@
+card 200727 "Jost Werner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 6
+    disciplines: [ani] [AUS] [PRE]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: +1 stealth."""
+  }
+  static { stealth(self, +1) }
+}

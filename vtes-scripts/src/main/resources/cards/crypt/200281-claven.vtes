@@ -1,0 +1,11 @@
+card 200281 "Claven" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 4
+    disciplines: [aus] [dem] [obf]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

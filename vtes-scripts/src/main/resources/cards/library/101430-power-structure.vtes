@@ -1,0 +1,15 @@
+card 101430 "Power Structure" {
+  traits {
+    type: [MASTER]
+    clan: Lasombra
+    text: """Unique.
+Put this card in play. During the polling step of a political action, you can lock this card to give each Lasombra you control +1 vote."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "votes" {
+    when polling if referendum.political
+    cost { lock(self) }
+    effect { for each v: vampire where v.ready and v.controller == you and v.clan == Lasombra { votes(v, +1) } }
+  }
+}

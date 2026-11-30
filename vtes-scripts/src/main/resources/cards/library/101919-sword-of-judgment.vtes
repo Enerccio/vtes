@@ -1,0 +1,16 @@
+card 101919 "Sword of Judgment" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    clan: Brujah_antitribu
+    text: """Unique melee weapon. Only usable by a Brujah antitribu.
+The bearer gets 1 optional additional strike (limited) each round.
+Strike: strength+1 damage."""
+  }
+  tags unique, weapon, melee, limited
+  requires this.clan == Brujah_antitribu
+  static during combat if combat.involves(bearer) { optional_additional_strike(bearer, 1, limited: true) }
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+}

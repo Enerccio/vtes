@@ -172,9 +172,8 @@
 - ruling_of: "G00123"  # Second Tradition: Domain: If the action lacks a suitable target because of the unlock (e.g. {100046|Ambush})
   ref: "LSJ 20090514"
   hash: "32231206"
-  status: not-testable
-  why: "needs an action whose target the unlock removes (Ambush)"
-  needs: [100046]
+  status: todo
+  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs an action whose target the unlock removes (Ambush)"
 - ruling_of: "G00124"  # Second Tradition: Domain: Can be used by a vampire who is already attempting to block. [ANK 20181122-2]
   ref: "ANK 20181122-2"
   hash: "11a9d8ce"
@@ -674,9 +673,8 @@
 - ruling_of: 100709  # FBI Special Affairs Division: Does trigger if the ally burns by himself at the end of combat (eg. {1
   ref: "LSJ 20100527"
   hash: "bd4dfd1e"
-  status: not-testable
-  why: "needs Escaped Mental Patient"
-  needs: [100661]
+  status: todo
+  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs Escaped Mental Patient"
 - ruling_of: 101285  # Nightmares upon Nightmares: You can handle the effect by locking an already locked minion, then use 
   ref: "ANK 20210322-2"
   hash: "dc8c8912"
@@ -898,9 +896,8 @@
 - ruling_of: 100910  # Hell-for-Leather: [cel] A limited additional strike can be played before or after. [LSJ 20001206] [A
   ref: "LSJ 20001206"
   hash: "92488512"
-  status: not-testable
-  why: "needs a limited additional strike from another card (Lightning Reflexes): Hell-for-Leather is one each combat"
-  needs: [101107]
+  status: todo
+  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs a limited additional strike from another card (Lightning Reflexes): Hell-for-Leather is one each combat"
 - ruling_of: 100215  # Blood Trade: Does not prevent {100410|Consanguineous Boon} to be played. [LSJ 20040531-2]
   ref: "LSJ 20040531-2"
   hash: "1b310949"
@@ -939,9 +936,8 @@
 - ruling_of: "G00121"  # Restricted Vitae: Is affected by Hunt value. All blood that is gained from the Hunt is taken from th
   ref: "RTR 20180511"
   hash: "0b3f66da"
-  status: not-testable
-  why: "needs a card changing the hunt value (Festivo dello Estinto)"
-  needs: [100723]
+  status: todo
+  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs a card changing the hunt value (Festivo dello Estinto)"
 - ruling_of: 101807  # Slow Withering, The: The additional cost is paid at the same time the normal cost is paid. [ANK 2019
   ref: "ANK 20190625"
   hash: "1914ff2e"
@@ -1082,9 +1078,8 @@
 - ruling_of: 101272  # Nephandus: Damage reduction applies to damage done outside of or after combat if it comes from a str
   ref: "LSJ 20080630"
   hash: "aa702a44"
-  status: not-testable
-  why: "needs Catatonic Fear"
-  needs: [100307]
+  status: todo
+  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs Catatonic Fear"
 - ruling_of: 101272  # Nephandus: Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PI
   ref: "PIB 20111017"
   hash: "0f83930c"
@@ -2803,9 +2798,8 @@
 - ruling_of: "101942"  # Target Vitals: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
   ref: "PIB 20121031"
   hash: "c29fbe31"
-  status: not-testable
-  why: "needs a card that makes a strike card cost blood (Terror Frenzy)"
-  needs: [101960]
+  status: todo
+  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs a card that makes a strike card cost blood (Terror Frenzy)"
 - ruling_of: "101942"  # Target Vitals: Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221] [PIB 20130319]
   ref: "RTR 19960221"
   hash: "81806ca4"
@@ -2867,9 +2861,8 @@
 - ruling_of: 200870  # Lucian: Cannot attempt to steal a piece of equipment that he is prohibited from having.
   ref: "LSJ 19980206"
   hash: "986d3274"
-  status: not-testable
-  why: "the steal offers only what he may hold (may_hold); no scripted equipment has a holding limit"
-  needs: [101081]
+  status: todo
+  why: "the card it waited for is scripted (Sabbat), no scenario yet: the steal offers only what he may hold (may_hold); no scripted equipment has a holding limit"
 - ruling_of: 200870  # Lucian: The stolen equipment cannot be used until the next round.
   ref: "LSJ 19980206"
   hash: "40b2a167"
@@ -3767,3 +3760,970 @@
   hash: "6a9b0b53"
   status: todo
   why: "no scenario of the Writ with another sect change or a title"
+# ---- Sabbat (1996) ----
+- ruling_of: 200063  # Alvaro, The Scion of Angelica: He gains blood if he casts no vote, even if he has lost his title or is in torpor. [LSJ 20010326]
+  ref: LSJ 20010326
+  hash: "9b0cabac"
+  status: todo
+  why: "no scenario of Alvaro, The Scion of Angelica for this yet"
+- ruling_of: 200092  # Angelica, The Canonicus: Can only use her ability once per action if she needs intercept, but she can get more than she needs. [RBK wording-templates] [RBK who-may-attempt-to-block] [LSJ 20010111]
+  ref: RBK wording-templates
+  hash: "0ac039bc"
+  status: todo
+  why: "no scenario of Angelica, The Canonicus for this yet"
+- ruling_of: 200092  # Angelica, The Canonicus: The cards must all be burned at once. No further burning can be done once they're replaced. [LSJ 19981005]
+  ref: LSJ 19981005
+  hash: "5455b327"
+  status: todo
+  why: "no scenario of Angelica, The Canonicus for this yet"
+- ruling_of: 200232  # Cailean: When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can be played afterwards. [RTR 19970630] [ANK 20180720]
+  ref: RTR 19970630
+  hash: "fbf5869a"
+  status: todo
+  why: "no scenario of Cailean for this yet"
+- ruling_of: 200357  # Dominique: If a location costs X blood, it would take X vandal counters to burn it. [LSJ 20001118]
+  ref: LSJ 20001118
+  hash: "ac55adac"
+  status: todo
+  why: "no scenario of Dominique for this yet"
+- ruling_of: 200386  # Dragos: A "burn blood" effect on a combat card (eg. {100344|Chiropteran Marauder}) is not a card cost, but an effect cost, and is thus unaffected by his ability. [LSJ 20090107] [LSJ 20070829-3]
+  ref: LSJ 20090107
+  hash: "5b6f71ce"
+  status: todo
+  why: "no scenario of Dragos for this yet"
+- ruling_of: 200438  # Ethan Locke: Ethan's action is directed at the controller of the skill card, not the controller of the vampire. [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "b8781f07"
+  status: todo
+  why: "no scenario of Ethan Locke for this yet"
+- ruling_of: 200438  # Ethan Locke: When he steals a master Discipline card, his controller becomes the controller of the Discipline card. [LSJ 19990709]
+  ref: LSJ 19990709
+  hash: "e2e9d137"
+  status: todo
+  why: "no scenario of Ethan Locke for this yet"
+- ruling_of: 200501  # Genevieve: Her votes and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]
+  ref: RBK gaining-votes
+  hash: "ee706bb1"
+  status: todo
+  why: "no scenario of Genevieve for this yet"
+- ruling_of: 200534  # Gratiano: If Gratino looses (eg. {100696|Fall of the Sabbat}) or changes his title, he still gets one ballot to cast in the Prisi Sub-Referendum. [LSJ 20040519]
+  ref: LSJ 20040519
+  hash: "8fc44175"
+  status: todo
+  why: "no scenario of Gratiano for this yet"
+- ruling_of: 200534  # Gratiano: The vampire's votes (if any) and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]
+  ref: RBK gaining-votes
+  hash: "5fc80848"
+  status: todo
+  why: "no scenario of Gratiano for this yet"
+- ruling_of: 200705  # Jimmy Dunn: Can be influenced out if you already control one. [RTR 20180303]
+  ref: RTR 20180303
+  hash: "04fc4504"
+  status: todo
+  why: "no scenario of Jimmy Dunn for this yet"
+- ruling_of: 200705  # Jimmy Dunn: If a second Jimmy Dunn is brought out during an action, and the first Jimmy (if he has Vicissitude) plays {101581|Reform Body}, the first Jimmy will go to torpor (from Reform Body), but will then be burned anyhow, since he cannot be contested. [LSJ 19990719] [RTR 19991001]
+  ref: LSJ 19990719
+  hash: "cedd51c7"
+  status: todo
+  why: "no scenario of Jimmy Dunn for this yet"
+- ruling_of: 200705  # Jimmy Dunn: If a second Jimmy Dunn is brought out during an action, the acting vampire is not considered to be "burning" the first Jimmy. [LSJ 19990719] [RTR 19991001]
+  ref: LSJ 19990719
+  hash: "ba46731b"
+  status: todo
+  why: "no scenario of Jimmy Dunn for this yet"
+- ruling_of: 200705  # Jimmy Dunn: If a non-contesting second copy of Jimmy enters play (via {100954|Illusions of the Kindred}, for example), the first Jimmy won't burn himself. [LSJ 19991110]
+  ref: LSJ 19991110
+  hash: "df23e713"
+  status: todo
+  why: "no scenario of Jimmy Dunn for this yet"
+- ruling_of: 200960  # Matteus, Flesh Sculptor: Can use his ability to get intercept multiple times during the same action. [ANK 20180307-2]
+  ref: ANK 20180307-2
+  hash: "96b72710"
+  status: todo
+  why: "no scenario of Matteus, Flesh Sculptor for this yet"
+- ruling_of: 201184  # Rex, The Necronomist: Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
+  ref: PIB 20150924-2
+  hash: "0d7974b0"
+  status: todo
+  why: "no scenario of Rex, The Necronomist for this yet"
+- ruling_of: 201449  # Violet Tremain: Capacity reduction happens at end of combat even if {101507|Psyche!} Is used [LSJ 20020915]
+  ref: LSJ 20020915
+  hash: "8b7f5194"
+  status: todo
+  why: "no scenario of Violet Tremain for this yet"
+- ruling_of: 201449  # Violet Tremain: Strikes for 2 or more made with a {100267|Bundi} are hand strikes and her capacity reduction special applies. [LSJ 20090902]
+  ref: LSJ 20090902
+  hash: "dca46c8d"
+  status: todo
+  why: "no scenario of Violet Tremain for this yet"
+- ruling_of: 100008  # Ablative Skin: Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]
+  ref: LSJ 19990216
+  hash: "f5d5551e"
+  status: todo
+  why: "no scenario of Ablative Skin for this yet"
+- ruling_of: "G00033"  # Ablative Skin: Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin of Night}). [LSJ 20040812-2] [PIB 20130327]
+  ref: LSJ 20040812-2
+  hash: "b6243586"
+  status: todo
+  why: "no scenario of Ablative Skin for this yet"
+- ruling_of: "G00078"  # Ambush: If the action is unblocked when it resolves and the target is unlocked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20210124] [LSJ 20070411] [LSJ 20090514]
+  ref: ANK 20210124
+  hash: "f49837e1"
+  status: todo
+  why: "no scenario of Ambush for this yet"
+- ruling_of: "G00020"  # Arson: Is not replaced if the action is blocked; it is replaced when the action ends, after all combats. [LSJ 20001120]
+  ref: LSJ 20001120
+  hash: "22c995f8"
+  status: todo
+  why: "no scenario of Arson for this yet"
+- ruling_of: "G00020"  # Arson: The card is replaced after all "after resolution" cards and effects (e.g. {100788|Freak Drive}). No more cards can be played on that action; the action has ended. [LSJ 20101021]
+  ref: LSJ 20101021
+  hash: "70434af4"
+  status: todo
+  why: "no scenario of Arson for this yet"
+- ruling_of: 100096  # Art of Love, The: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "no scenario of Art of Love, The for this yet"
+- ruling_of: 100096  # Art of Love, The: Effects applied during the discard phase are applied before you return the ally. If you lose control of the ally before that, you do not return it. [ANK 20210313]
+  ref: ANK 20210313
+  hash: "41c51920"
+  status: todo
+  why: "no scenario of Art of Love, The for this yet"
+- ruling_of: 100142  # Bauble: If it is burned by another mean than its effect, the weapon is not burned. [LSJ 20090113-1]
+  ref: LSJ 20090113-1
+  hash: "87841b6e"
+  status: todo
+  why: "no scenario of Bauble for this yet"
+- ruling_of: 100142  # Bauble: It cannot be burned if the target equipment is not in play. [RTR 20080808]
+  ref: RTR 20080808
+  hash: "fae58903"
+  status: todo
+  why: "no scenario of Bauble for this yet"
+- ruling_of: 100142  # Bauble: Still cannot be burned if the target equipment was burned and somehow returned to play. [LSJ 20040726] [ANK 20191031]
+  ref: LSJ 20040726
+  hash: "73a12ef8"
+  status: todo
+  why: "no scenario of Bauble for this yet"
+- ruling_of: "G00134"  # Black Spiral Buddy: The additional strike is mandatory. [PIB 20121028]
+  ref: PIB 20121028
+  hash: "0f492136"
+  status: todo
+  why: "no scenario of Black Spiral Buddy for this yet"
+- ruling_of: 100182  # Blessing of Chaos: The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action, even if he fails to block. [LSJ 20080818]
+  ref: LSJ 20080818
+  hash: "2bb9d500"
+  status: todo
+  why: "no scenario of Blessing of Chaos for this yet"
+- ruling_of: 100195  # Blood Brother Ambush: Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity to commit diablerie. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "4360e957"
+  status: todo
+  why: "no scenario of Blood Brother Ambush for this yet"
+- ruling_of: 100195  # Blood Brother Ambush: No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]
+  ref: LSJ 20010806-2
+  hash: "9dd9fef4"
+  status: todo
+  why: "no scenario of Blood Brother Ambush for this yet"
+- ruling_of: 100195  # Blood Brother Ambush: The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent is. [LSJ 20090922] [ANK 20220916]
+  ref: LSJ 20090922
+  hash: "57fd16e7"
+  status: todo
+  why: "no scenario of Blood Brother Ambush for this yet"
+- ruling_of: 100199  # Blood Doll: Can be used when the vampire is in torpor. [PIB 20150522]
+  ref: PIB 20150522
+  hash: "b8442f4c"
+  status: todo
+  why: "no scenario of Blood Doll for this yet"
+- ruling_of: 100203  # Blood of Acid: Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]
+  ref: RTR 19970630
+  hash: "e5a78d85"
+  status: todo
+  why: "no scenario of Blood of Acid for this yet"
+- ruling_of: 100203  # Blood of Acid: Environmental damage is not counted by Blood of Acid. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "e202f007"
+  status: todo
+  why: "no scenario of Blood of Acid for this yet"
+- ruling_of: 100203  # Blood of Acid: Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]
+  ref: PIB 20150426
+  hash: "337eac7e"
+  status: todo
+  why: "no scenario of Blood of Acid for this yet"
+- ruling_of: 100203  # Blood of Acid: Proceed with strikes damage prevention (acting player first), then the target can prevent Blood of Acid damage, if any. All the damage is applied (and the blood lost) at once, after all preventions.[ANK 20170427] [LSJ 20040805]
+  ref: ANK 20170427
+  hash: "a5bf5f5c"
+  status: todo
+  why: "no scenario of Blood of Acid for this yet"
+- ruling_of: 100203  # Blood of Acid: The damage is done after the strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) cannot prevent both, although lingering damage prevention (eg. {100076|Apparition}) could. [ANK 20200517-2]
+  ref: ANK 20200517-2
+  hash: "dc91dd56"
+  status: todo
+  why: "no scenario of Blood of Acid for this yet"
+- ruling_of: 100218  # Bloodbath: The target does not get an extra vote if it already has or subsequently gains a title. If the target loses his title, then he again gets his extra vote. [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "b394a8a1"
+  status: todo
+  why: "no scenario of Bloodbath for this yet"
+- ruling_of: 100237  # Bone Spur: Must be played before strike resolution and damage prevention in order to affect the current strike. (can be played after both strikes have been chosen) [RTR 19960112]
+  ref: RTR 19960112
+  hash: "80ffbb22"
+  status: todo
+  why: "no scenario of Bone Spur for this yet"
+- ruling_of: 100238  # Bonecraft: The rest of the effect applies if the damage is prevented, it does not if it is dodged. [LSJ 19990106-2]
+  ref: LSJ 19990106-2
+  hash: "11aa9aaa"
+  status: todo
+  why: "no scenario of Bonecraft for this yet"
+- ruling_of: "G00045"  # Brass Knuckles: A second copy allows a second use in the same combat. [ANK 20230316]
+  ref: ANK 20230316
+  hash: "c23f923a"
+  status: todo
+  why: "no scenario of Brass Knuckles for this yet"
+- ruling_of: 100250  # Breath of the Dragon: Damage done to the striking minion is environmental. [LSJ 19970801]
+  ref: LSJ 19970801
+  hash: "8c7f6ed7"
+  status: todo
+  why: "no scenario of Breath of the Dragon for this yet"
+- ruling_of: 100281  # Call the Lamprey: [OBT] Can be played against a vampire with no blood. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "dc857580"
+  status: todo
+  why: "no scenario of Call the Lamprey for this yet"
+- ruling_of: 100307  # Catatonic Fear: [PRE] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]
+  ref: RTR 19970630
+  hash: "a51a3d46"
+  status: todo
+  why: "no scenario of Catatonic Fear for this yet"
+- ruling_of: 100307  # Catatonic Fear: [PRE] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [LSJ 20070124]
+  ref: LSJ 19980526
+  hash: "51be1bf9"
+  status: todo
+  why: "no scenario of Catatonic Fear for this yet"
+- ruling_of: 100309  # Cauldron of Blood: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "no scenario of Cauldron of Blood for this yet"
+- ruling_of: 100325  # Changeling Skin Mask: The superior Obfuscate is not optional. [RTR 19980707] [LSJ 19980722]
+  ref: RTR 19980707
+  hash: "133d18e5"
+  status: todo
+  why: "no scenario of Changeling Skin Mask for this yet"
+- ruling_of: 100378  # Coma: Only effective at close range. [RBK resolve-strike] [LSJ 20000110]
+  ref: RBK resolve-strike
+  hash: "9dfe0c57"
+  status: todo
+  why: "no scenario of Coma for this yet"
+- ruling_of: 100378  # Coma: The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
+  ref: LSJ 20090622-2
+  hash: "977a9188"
+  status: todo
+  why: "no scenario of Coma for this yet"
+- ruling_of: "G00046"  # Combat Shotgun: A second copy allows a second use in the same round. [ANK 20230316]
+  ref: ANK 20230316
+  hash: "43278e9c"
+  status: todo
+  why: "no scenario of Combat Shotgun for this yet"
+- ruling_of: 100381  # Command of the Beast: [DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
+  ref: LSJ 20100218
+  hash: "cc2c57fa"
+  status: todo
+  why: "no scenario of Command of the Beast for this yet"
+- ruling_of: 100394  # Concoction of Vitality: Can be used after declaring an action using a discipline (eg. {100845|Govern the Unaligned}). [LSJ 20100402]
+  ref: LSJ 20100402
+  hash: "5a113e4d"
+  status: todo
+  why: "no scenario of Concoction of Vitality for this yet"
+- ruling_of: "G00156"  # Consecration Rites: Cannot be used while a block is being attempted, or has already been successful. [ANK 20260316] [LSJ 20041022]
+  ref: ANK 20260316
+  hash: "e9c35790"
+  status: todo
+  why: "no scenario of Consecration Rites for this yet"
+- ruling_of: 100441  # Creation Rites: The decision to move blood on the Creation Rites or not is taken upon resolution. [PIB 20150418]
+  ref: PIB 20150418
+  hash: "4688db58"
+  status: todo
+  why: "no scenario of Creation Rites for this yet"
+- ruling_of: 100477  # Cryptic Mission: If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
+  ref: ANK 20220507
+  hash: "492427ff"
+  status: todo
+  why: "no scenario of Cryptic Mission for this yet"
+- ruling_of: 100478  # Cryptic Rider: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
+  ref: LSJ 19980107
+  hash: "73aa9553"
+  status: todo
+  why: "no scenario of Cryptic Rider for this yet"
+- ruling_of: 100478  # Cryptic Rider: Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]
+  ref: PIB 20150105
+  hash: "0713e084"
+  status: todo
+  why: "no scenario of Cryptic Rider for this yet"
+- ruling_of: 100547  # Dirty Little Secrets: If the Methuselah you are bleeding does not burn any pool due to another effect, then she does not burn any cards from her library either. [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "7feaa015"
+  status: todo
+  why: "no scenario of Dirty Little Secrets for this yet"
+- ruling_of: 100555  # Disguised Weapon: If used to equip and contest a unique weapon already in play, neither weapon is available for use during the combat. If the opposing minion had already chosen that weapon as his strike, then the strike has no effect. [LSJ 19980319]
+  ref: LSJ 19980319
+  hash: "b0231508"
+  status: todo
+  why: "no scenario of Disguised Weapon for this yet"
+- ruling_of: 100557  # Disputed Territory: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "no scenario of Disputed Territory for this yet"
+- ruling_of: 100557  # Disputed Territory: If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller. [RTR 19960112]
+  ref: RTR 19960112
+  hash: "5d95c50d"
+  status: todo
+  why: "no scenario of Disputed Territory for this yet"
+- ruling_of: 100557  # Disputed Territory: If used to "change" the control of a location or equipment representing a location to the same Methuselah, the location cannot be moved to another minion controlled by the same Methuselah. [LSJ 19971002]
+  ref: LSJ 19971002
+  hash: "51cbab30"
+  status: todo
+  why: "no scenario of Disputed Territory for this yet"
+- ruling_of: "G00066"  # Disputed Territory: Changing the controller of a location has no other effect, unless specified by card text. Exception: A location "on" another controlled card is moved onto an appropriate card controlled by the new controller of the location. [RTR 19980623]
+  ref: RTR 19980623
+  hash: "3524d3d8"
+  status: todo
+  why: "no scenario of Disputed Territory for this yet"
+- ruling_of: 100641  # Enchanted Marionette: The effect is not optional. [RTR 19980707] [LSJ 19980722]
+  ref: RTR 19980707
+  hash: "85de1662"
+  status: todo
+  why: "no scenario of Enchanted Marionette for this yet"
+- ruling_of: 100661  # Escaped Mental Patient: Must choose when declaring strike between a normal hand strike or the aggravated hand strike his ability gives him. [ANK 20190717-2]
+  ref: ANK 20190717-2
+  hash: "d7ca138b"
+  status: todo
+  why: "no scenario of Escaped Mental Patient for this yet"
+- ruling_of: 100661  # Escaped Mental Patient: Does not burn at the end of combat if another effect let him make a hand strike at +1 damage. "If he does so" only applies if his own effect is used directly. [LSJ 20001127-2] [RTR 20020501]
+  ref: LSJ 20001127-2
+  hash: "6ee63f51"
+  status: todo
+  why: "no scenario of Escaped Mental Patient for this yet"
+- ruling_of: 100661  # Escaped Mental Patient: Does not burn at the end of combat if his strike does not resolve (eg. if his opponent uses a strike: combat ends or {101654|Rötschreck} is played). [LSJ 20001127-2] [LSJ 20010627] [LSJ 20070508]
+  ref: LSJ 20001127-2
+  hash: "5f2ba9ba"
+  status: todo
+  why: "no scenario of Escaped Mental Patient for this yet"
+- ruling_of: 100661  # Escaped Mental Patient: If his strike resolves, he cannot be saved from burning (with eg. {100907|Heaven's Gate} of {101084|Left for Dead}). [LSJ 20070507] [LSJ 20021205]
+  ref: LSJ 20070507
+  hash: "0337e5c1"
+  status: todo
+  why: "no scenario of Escaped Mental Patient for this yet"
+- ruling_of: 100704  # Fast Hands: Cannot be used if there is no weapon to steal. [RTR 19980928]
+  ref: RTR 19980928
+  hash: "e9b2912c"
+  status: todo
+  why: "no scenario of Fast Hands for this yet"
+- ruling_of: 100723  # Festivo dello Estinto: The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR 20030519]
+  ref: RTR 20030519
+  hash: "f3f42595"
+  status: todo
+  why: "no scenario of Festivo dello Estinto for this yet"
+- ruling_of: 100723  # Festivo dello Estinto: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
+  ref: LSJ 20050720-2
+  hash: "35d5b8b2"
+  status: todo
+  why: "no scenario of Festivo dello Estinto for this yet"
+- ruling_of: 100733  # Fire Dance: The target vampire is chosen when the action is announced. [RTR 19970425]
+  ref: RTR 19970425
+  hash: "0cf155ef"
+  status: todo
+  why: "no scenario of Fire Dance for this yet"
+- ruling_of: 100750  # Fleshcraft: The action to burn Fleshcraft suffers the -1 stealth penalty as well, so is usually at zero stealth to start (or -1 stealth if superior [VIC]). [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "461dbdb8"
+  status: todo
+  why: "no scenario of Fleshcraft for this yet"
+- ruling_of: 100750  # Fleshcraft: The rest of the effect applies if the damage is prevented, it does not if it is dodged. [LSJ 19990106-2]
+  ref: LSJ 19990106-2
+  hash: "11aa9aaa"
+  status: todo
+  why: "no scenario of Fleshcraft for this yet"
+- ruling_of: 100760  # Forced Awakening: If he fails to block, the vampire only burns a blood when the action begins to resolve (successfully or not). He can pay for reactions after declining to block, before burning a blood. [LSJ 19990421]
+  ref: LSJ 19990421
+  hash: "df1a46ac"
+  status: tested
+  scenarios: [SabbatTest.forcedAwakeningCostsABloodWithoutABlock]
+- ruling_of: 100760  # Forced Awakening: The vampire needs not pay a blood if he successfully blocks, even if the action continues as if unblocked after the block (eg. {100771|Form of Mist}). [LSJ 20070417]
+  ref: LSJ 20070417
+  hash: "c9b24232"
+  status: todo
+  why: "no scenario of Forced Awakening for this yet"
+- ruling_of: 100760  # Forced Awakening: Does not consider blocks made before the card was played (if the action has been continued with eg. {100771|Form of Mist}). [ANK 20230319]
+  ref: ANK 20230319
+  hash: "0ab4e0b6"
+  status: todo
+  why: "no scenario of Forced Awakening for this yet"
+- ruling_of: 100784  # Fractured Armament: Cannot be used if there is no equipment to destroy. [RTR 19980928]
+  ref: RTR 19980928
+  hash: "f032e5f6"
+  status: todo
+  why: "no scenario of Fractured Armament for this yet"
+- ruling_of: 100784  # Fractured Armament: [pot] Is not a damaging strike. [LSJ 19970225]
+  ref: LSJ 19970225
+  hash: "ca310cc4"
+  status: todo
+  why: "no scenario of Fractured Armament for this yet"
+- ruling_of: 100784  # Fractured Armament: [POT] Is a damaging strike. [LSJ 19970225]
+  ref: LSJ 19970225
+  hash: "162117bf"
+  status: todo
+  why: "no scenario of Fractured Armament for this yet"
+- ruling_of: 100802  # Gang Tactics: If blocked, no other effect can be used to reset the range, but other pre-range effects can be played. [RTR 19970630] [ANK 20180720]
+  ref: RTR 19970630
+  hash: "4d4c382a"
+  status: todo
+  why: "no scenario of Gang Tactics for this yet"
+- ruling_of: 100802  # Gang Tactics: If another effect also sets the range, the first to resolve has priority (eg. {100103|Asanbonsam Ghoul} and {101276|Neutral Guard} resolve after). [PIB 20120214]
+  ref: PIB 20120214
+  hash: "0a401201"
+  status: todo
+  why: "no scenario of Gang Tactics for this yet"
+- ruling_of: 100805  # Gangrel Conspiracy: Can only be played if a Blood Hunt referendum succeeds, after votes and ballots have been cast. [LSJ 20081203-2]
+  ref: LSJ 20081203-2
+  hash: "f39dfd89"
+  status: todo
+  why: "no scenario of Gangrel Conspiracy for this yet"
+- ruling_of: 100808  # Gargoyle Slave: Does not count as a "slave" nor as a "Gargoyle" for game purposes. He is just an ally. [LSJ 20011210-4]
+  ref: LSJ 20011210-4
+  hash: "a59fe226"
+  status: todo
+  why: "no scenario of Gargoyle Slave for this yet"
+- ruling_of: 100844  # Goth Band: The counter moved to your master card by Goth Band is transformed into the type of counter normally used by the target master card. [RTR 19970306]
+  ref: RTR 19970306
+  hash: "9934ec6c"
+  status: todo
+  why: "no scenario of Goth Band for this yet"
+- ruling_of: 100844  # Goth Band: Your Goth Band cannot move a counter from a card you control. [RTR 19980707]
+  ref: RTR 19980707
+  hash: "a1d26c08"
+  status: todo
+  why: "no scenario of Goth Band for this yet"
+- ruling_of: 100863  # Guard Dogs: [ANI] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
+  ref: LSJ 20010813
+  hash: "7ddbab63"
+  status: todo
+  why: "no scenario of Guard Dogs for this yet"
+- ruling_of: 100863  # Guard Dogs: [ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
+  ref: LSJ 20010814-2
+  hash: "d499f16c"
+  status: todo
+  why: "no scenario of Guard Dogs for this yet"
+- ruling_of: 100978  # Infernal Familiar: No counter is added if the vampire uses another game effect (eg. {200616|Ian Forestal}, another {100978|Infernal Familiar}) to play a card that requires a Discipline they do not have. [RTR 20020501] [LSJ 20100517]
+  ref: RTR 20020501
+  hash: "6775535f"
+  status: todo
+  why: "no scenario of Infernal Familiar for this yet"
+- ruling_of: 100978  # Infernal Familiar: A counter is added if the card is canceled as it is played (eg. {100545|Direct Intervention}). [LSJ 20000424]
+  ref: LSJ 20000424
+  hash: "272b3b4d"
+  status: todo
+  why: "no scenario of Infernal Familiar for this yet"
+- ruling_of: 101087  # Legacy of Pander: Multiple copies in play give only 1 vote in total to non-titled Panders. [LSJ 20010819] [PIB 20130723]
+  ref: LSJ 20010819
+  hash: "27e4aa36"
+  status: todo
+  why: "no scenario of Legacy of Pander for this yet"
+- ruling_of: 101137  # Machine Blitz: A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a generic opponent at the appropriate range. [RTR 19980623]
+  ref: RTR 19980623
+  hash: "fa212f1c"
+  status: todo
+  why: "no scenario of Machine Blitz for this yet"
+- ruling_of: 101137  # Machine Blitz: The "current damage" amount is set when Machine Blitz is announced. [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "b4bf9f2e"
+  status: todo
+  why: "no scenario of Machine Blitz for this yet"
+- ruling_of: 101137  # Machine Blitz: Does not count as using the weapon: no restriction nor side-effect apply (eg. {100233|Bomb} is not burned, {101685|Sawed-Off Shotgun} can be used multiple times). [LSJ 20010806-1]
+  ref: LSJ 20010806-1
+  hash: "5258469c"
+  status: todo
+  why: "no scenario of Machine Blitz for this yet"
+- ruling_of: 101137  # Machine Blitz: Does not inflict aggravated damage if the target weapon does. [LSJ 20010806-1]
+  ref: LSJ 20010806-1
+  hash: "890009eb"
+  status: todo
+  why: "no scenario of Machine Blitz for this yet"
+- ruling_of: 101160  # Manstopper Rounds: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "no scenario of Manstopper Rounds for this yet"
+- ruling_of: "G00050"  # Manstopper Rounds: "Before resolution" means after strikes have been declared but before they resolve. [RTR 19990105]
+  ref: RTR 19990105
+  hash: "bcc0e303"
+  status: todo
+  why: "no scenario of Manstopper Rounds for this yet"
+- ruling_of: "G00050"  # Manstopper Rounds: Cannot be played on an opponent's weapon. [LSJ 20020425]
+  ref: LSJ 20020425
+  hash: "bf3530bd"
+  status: todo
+  why: "no scenario of Manstopper Rounds for this yet"
+- ruling_of: 101169  # Marked Path: If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not considered as part of that set of Methuselahs. [LSJ 20100527]
+  ref: LSJ 20100527
+  hash: "91b92454"
+  status: todo
+  why: "no scenario of Marked Path for this yet"
+- ruling_of: 101180  # Masochism: [FOR] The additional counter is added after the presses are handled. It is added if the round ends prematurely and conditions are met. [RTR 20030519]
+  ref: RTR 20030519
+  hash: "53c3f4da"
+  status: todo
+  why: "no scenario of Masochism for this yet"
+- ruling_of: 101195  # Melange: Once in play, must be burned when attempting a bleed, before its resolution (eg. {100085|Archon Investigation} can be played afterwards). [ANK 20180531]
+  ref: ANK 20180531
+  hash: "84fe70fd"
+  status: todo
+  why: "no scenario of Melange for this yet"
+- ruling_of: 101195  # Melange: Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]
+  ref: ANK 20220805
+  hash: "08b0b734"
+  status: todo
+  why: "no scenario of Melange for this yet"
+- ruling_of: 101241  # Monomancy: The card is not put on the target vampire if he or she uses another effect than Monomancy to end combat. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "d8073bf8"
+  status: todo
+  why: "no scenario of Monomancy for this yet"
+- ruling_of: 101330  # Orgy of Blood: Can be used by a vampire going to torpor or about to be burned. [LSJ 20100721]
+  ref: LSJ 20100721
+  hash: "29b9b672"
+  status: todo
+  why: "no scenario of Orgy of Blood for this yet"
+- ruling_of: 101380  # Peace Treaty: Only requires that the pool cost be paid in order to keep the weapon. Blood costs, if any, need not be repaid to keep a weapon. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "11f8d7c4"
+  status: todo
+  why: "no scenario of Peace Treaty for this yet"
+- ruling_of: 101380  # Peace Treaty: Can be called even if there are no weapons in play. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "0972fb1a"
+  status: todo
+  why: "no scenario of Peace Treaty for this yet"
+- ruling_of: 101380  # Peace Treaty: One can decide to burn a weapon with no pool cost (not paying zero). [ANK 20190724]
+  ref: ANK 20190724
+  hash: "0a9ba1a3"
+  status: todo
+  why: "no scenario of Peace Treaty for this yet"
+- ruling_of: 101416  # Political Seizure: If you yield the Political Seizure, the location it was contesting does not come into play under your control. [LSJ 19980223]
+  ref: LSJ 19980223
+  hash: "3a02c833"
+  status: todo
+  why: "no scenario of Political Seizure for this yet"
+- ruling_of: 101418  # Political Struggle: The acting vampire gains X votes if the vampire with this card is burned, no matter how that vampire is burned. [LSJ 19990119]
+  ref: LSJ 19990119
+  hash: "e530249e"
+  status: todo
+  why: "no scenario of Political Struggle for this yet"
+- ruling_of: 101418  # Political Struggle: If the victim is burned by diablerie, the votes gained from Political Struggle are gained before the blood hunt referendum. [LSJ 20050707]
+  ref: LSJ 20050707
+  hash: "2f8b4fe6"
+  status: todo
+  why: "no scenario of Political Struggle for this yet"
+- ruling_of: 101418  # Political Struggle: The votes include bonus votes from cards or ability (eg. {200448|Eze, The Demon Prince}, {101091|Legendary Vampire}) but not conditional votes (eg. {201325|Sundown}, {100112|Aura of Invincibility}). [ANK 20211009] [LSJ 20040518-2]
+  ref: ANK 20211009
+  hash: "f3729766"
+  status: todo
+  why: "no scenario of Political Struggle for this yet"
+- ruling_of: 101418  # Political Struggle: Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]
+  ref: ANK 20211009
+  hash: "345004b1"
+  status: todo
+  why: "no scenario of Political Struggle for this yet"
+- ruling_of: 101430  # Power Structure: Cannot be used during a Blood Hunt referendum, since there is no political action. [ANK 20190606-2]
+  ref: ANK 20190606-2
+  hash: "7342a63b"
+  status: todo
+  why: "no scenario of Power Structure for this yet"
+- ruling_of: 101440  # Powerbase: New York: The action to steal the blood from your powerbase cannot be attempted by your own vampires. [RTR 19980928]
+  ref: RTR 19980928
+  hash: "8510937f"
+  status: todo
+  why: "no scenario of Powerbase for this yet"
+- ruling_of: 101482  # Preternatural Evasion: [CEL] The blood is burned when playing the card. [ANK 20200703-2]
+  ref: ANK 20200703-2
+  hash: "bf18bbe8"
+  status: todo
+  why: "no scenario of Preternatural Evasion for this yet"
+- ruling_of: 101485  # Primal Instincts: If the strike is canceled, the rest of the effect is also canceled. [RTR 20040501]
+  ref: RTR 20040501
+  hash: "0b168083"
+  status: todo
+  why: "no scenario of Primal Instincts for this yet"
+- ruling_of: 101532  # Quickness: [CEL] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]
+  ref: LSJ 20001206
+  hash: "60499781"
+  status: todo
+  why: "no scenario of Quickness for this yet"
+- ruling_of: 101545  # Raptor: If combat ends and a new combat start (eg. [CEL] {101507|Psyche!}), the opponent redraws and discard again. [LSJ 20030530]
+  ref: LSJ 20030530
+  hash: "2a5f2337"
+  status: todo
+  why: "no scenario of Raptor for this yet"
+- ruling_of: 101581  # Reform Body: If the vampire saves himself from diablerie, the diablerie is considered unsuccessful. The diablerist gets nothing from the victim, and no Blood Hunt is called. [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "ac1fa7aa"
+  status: tested
+  scenarios: [SabbatTest.reformBodySavesFromDiablerie]
+- ruling_of: 101581  # Reform Body: Cannot be played by vampires who aren't controlled. [LSJ 19970224]
+  ref: LSJ 19970224
+  hash: "a06c7e44"
+  status: todo
+  why: "no scenario of Reform Body for this yet"
+- ruling_of: 101581  # Reform Body: Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20010814-4] [LSJ 20070417]
+  ref: LSJ 20010814-4
+  hash: "9c360107"
+  status: todo
+  why: "no scenario of Reform Body for this yet"
+- ruling_of: "G00079"  # Regeneration: When the acting vampire leaves torpor before the action resolves (e.g. {102149|Warsaw Station}) the action immediately "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20220218]
+  ref: ANK 20220218
+  hash: "7b82fccc"
+  status: todo
+  why: "no scenario of Regeneration for this yet"
+- ruling_of: 101627  # Revelations: [aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]
+  ref: LSJ 20100119
+  hash: "c332a1b5"
+  status: todo
+  why: "no scenario of Revelations for this yet"
+- ruling_of: 101667  # Sabbat Priest: Burn blood effects are cumulative. [LSJ 19980225]
+  ref: LSJ 19980225
+  hash: "649225f3"
+  status: todo
+  why: "no scenario of Sabbat Priest for this yet"
+- ruling_of: 101667  # Sabbat Priest: A vampire with no blood can still block, he burns what he can. [LSJ 19970707]
+  ref: LSJ 19970707
+  hash: "2058c27b"
+  status: todo
+  why: "no scenario of Sabbat Priest for this yet"
+- ruling_of: 101667  # Sabbat Priest: The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]
+  ref: LSJ 19970707
+  hash: "8e541976"
+  status: todo
+  why: "no scenario of Sabbat Priest for this yet"
+- ruling_of: 101671  # Sacrifice: Does not require a specific clan: vampires that can play cards as if they were of a required clan (eg. {200955|Mata Hari}) cannot use their ability to match a target's clan. [LSJ 20100526]
+  ref: LSJ 20100526
+  hash: "5b5148bf"
+  status: todo
+  why: "no scenario of Sacrifice for this yet"
+- ruling_of: 101702  # Scrying of Secrets: Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425] [ANK 20190113]
+  ref: ANK 20190425
+  hash: "359ae4e4"
+  status: todo
+  why: "no scenario of Scrying of Secrets for this yet"
+- ruling_of: 101707  # Secret Horde: If put into play with no counters (X=0), it burns immediately. [LSJ 20070308]
+  ref: LSJ 20070308
+  hash: "d29229b1"
+  status: tested
+  scenarios: [SabbatTest.secretHordeForNothingBurns]
+- ruling_of: 101737  # Shadow Court Satyr: Can choose to use any single discipline effect of a split discipline card, each time he uses it. [LSJ 20021210-2]
+  ref: LSJ 20021210-2
+  hash: "a258aabc"
+  status: todo
+  why: "no scenario of Shadow Court Satyr for this yet"
+- ruling_of: 101737  # Shadow Court Satyr: Can only use the combat card when he is in combat. [LSJ 20060502]
+  ref: LSJ 20060502
+  hash: "5c4172ae"
+  status: todo
+  why: "no scenario of Shadow Court Satyr for this yet"
+- ruling_of: 101737  # Shadow Court Satyr: If the card combat card is moved, the Satyr cannot use it as if played from your hand anymore, even if it was moved on him (eg. {102169|Weighted Walking Stick}) [LSJ 20010716]
+  ref: LSJ 20010716
+  hash: "cc8836a0"
+  status: todo
+  why: "no scenario of Shadow Court Satyr for this yet"
+- ruling_of: 101737  # Shadow Court Satyr: The card on him cannot be canceled as it is played when he plays it as if from your hand (eg. {100545|Direct Intervention}), except if it is part of the card effect (eg. {101942|Target Vitals}). [LSJ 20010716] [ANK 20221011]
+  ref: LSJ 20010716
+  hash: "92c9dcae"
+  status: todo
+  why: "no scenario of Shadow Court Satyr for this yet"
+- ruling_of: 101737  # Shadow Court Satyr: The card put on him is not into play. [ANK 20190629]
+  ref: ANK 20190629
+  hash: "b92413df"
+  status: tested
+  scenarios: [SabbatTest.shadowCourtSatyrUsesItsCard]
+- ruling_of: 101737  # Shadow Court Satyr: He can play any card "as a vampire" even if it does not require a discipline (eg. {101945|Taste of Vitae}). REVERSAL of previous rulings. Note this is specific to the Satyr and his card text: this does not apply to other allies playing cards as a vampire. [LSJ 20080717]
+  ref: LSJ 20080717
+  hash: "a19efef4"
+  status: todo
+  why: "no scenario of Shadow Court Satyr for this yet"
+- ruling_of: "G00150"  # Shadow Court Satyr: The enter play effect happens regardless of how it comes into play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
+  ref: ANK 20170309-2
+  hash: "184b72ed"
+  status: todo
+  why: "no scenario of Shadow Court Satyr for this yet"
+- ruling_of: 101805  # Sleeping Mind, The: [DOM] Does not prevent wake effects to be played (eg. {102137|Wake with Evening's Freshness}), but does prevent unlock after action resolution (eg. {100788|Freak Drive} or [ani] {100308|Cats' Guidance}). [PIB 20150703]
+  ref: PIB 20150703
+  hash: "40f53fdc"
+  status: todo
+  why: "no scenario of Sleeping Mind, The for this yet"
+- ruling_of: 101829  # Soul Burn: If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]
+  ref: LSJ 20040928
+  hash: "16f37cb4"
+  status: todo
+  why: "no scenario of Soul Burn for this yet"
+- ruling_of: 101829  # Soul Burn: A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]
+  ref: LSJ 20040928
+  hash: "cfbfd266"
+  status: todo
+  why: "no scenario of Soul Burn for this yet"
+- ruling_of: 101829  # Soul Burn: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
+  ref: LSJ 19980216
+  hash: "fa8d2e30"
+  status: todo
+  why: "no scenario of Soul Burn for this yet"
+- ruling_of: 101829  # Soul Burn: Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring a strike with {101014|Ivory Bow}. [ANK 20170519]
+  ref: ANK 20170519
+  hash: "de041f3e"
+  status: todo
+  why: "no scenario of Soul Burn for this yet"
+- ruling_of: 101892  # Succubus: Can use her action on a vampire with no blood. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "2bf195a4"
+  status: todo
+  why: "no scenario of Succubus for this yet"
+- ruling_of: 101892  # Succubus: If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]
+  ref: ANK 20220507
+  hash: "a1724924"
+  status: todo
+  why: "no scenario of Succubus for this yet"
+- ruling_of: 101919  # Sword of Judgment: You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]
+  ref: LSJ 20030213-2
+  hash: "6acb1b34"
+  status: todo
+  why: "no scenario of Sword of Judgment for this yet"
+- ruling_of: 101948  # Telepathic Counter: Must be played before the bleed can be considered successful (eg. before [OBF] {101857|Spying Mission}), but can be played before or after block attempts. [TOM 19960303] [LSJ 20061212]
+  ref: TOM 19960303
+  hash: "8f28ab5e"
+  status: todo
+  why: "no scenario of Telepathic Counter for this yet"
+- ruling_of: 101960  # Terror Frenzy: [ANI] Also affects the cost of combat cards played at then of a round or combat (eg. {100549|Disarm}, {101950|Telepathic Tracking}, {101507|Psyche!}, {101945|Taste of Vitae}). [ANK 20180910-3]
+  ref: ANK 20180910-3
+  hash: "06c30f12"
+  status: todo
+  why: "no scenario of Terror Frenzy for this yet"
+- ruling_of: 101964  # Thanks for the Donation: If your prey cannot afford to contest, she pays what she has, she is ousted, and you still yield. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "d57d5608"
+  status: todo
+  why: "no scenario of Thanks for the Donation for this yet"
+- ruling_of: 102012  # Trap: A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion is not the one pressing. [LSJ 20040521]
+  ref: LSJ 20040521
+  hash: "c608186d"
+  status: todo
+  why: "no scenario of Trap for this yet"
+- ruling_of: "G00101"  # Trap: The provided press is applied before any other press. Another press cannot be used to continue (eg. {100244|Boxed In}, {101931|Talbot's Chainsaw}) if there's already a press to continue. [ANK 20200525-1]
+  ref: ANK 20200525-1
+  hash: "01a20089"
+  status: todo
+  why: "no scenario of Trap for this yet"
+- ruling_of: 102023  # Tribute to the Master: Can be played with no ready vampire. [ANK 20210717]
+  ref: ANK 20210717
+  hash: "3b43f9fb"
+  status: todo
+  why: "no scenario of Tribute to the Master for this yet"
+- ruling_of: 102055  # Unacceptable Appearance: The action to enter combat with this vampire is considered to be an action requiring Nosferatu antitribu. [LSJ 20080604]
+  ref: LSJ 20080604
+  hash: "77433539"
+  status: todo
+  why: "no scenario of Unacceptable Appearance for this yet"
+- ruling_of: 102144  # War Ghoul: Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement}). The action will have no effect but is still successful if unblocked and must then be paid. [PIB 20121031]
+  ref: PIB 20121031
+  hash: "fa625149"
+  status: todo
+  why: "no scenario of War Ghoul for this yet"
+- ruling_of: "G00151"  # War Ghoul: An ally or retainer must be burned when it comes into play, regardless of how it enters play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
+  ref: ANK 20170309-2
+  hash: "7fcf677c"
+  status: tested
+  scenarios: [SabbatTest.warGhoulBurnsItselfAlone]
+- ruling_of: "G00151"  # War Ghoul: If you have no other allies or retainers in play when it enters play, it must burn itself. [RTR 19961113]
+  ref: RTR 19961113
+  hash: "4840a46d"
+  status: tested
+  scenarios: [SabbatTest.warGhoulBurnsItselfAlone]
+- ruling_of: 102160  # Wave of Insanity: [DEM] Is directed at all Methuselah controlling an ally. [LSJ 20080809-1] [RTR 20081119]
+  ref: LSJ 20080809-1
+  hash: "6e6e5cc5"
+  status: todo
+  why: "no scenario of Wave of Insanity for this yet"
+- ruling_of: 102179  # White Phosphorus Grenade: Damage done to the bearer is environmental. [LSJ 19970801]
+  ref: LSJ 19970801
+  hash: "93894e07"
+  status: todo
+  why: "no scenario of White Phosphorus Grenade for this yet"
+- ruling_of: 102179  # White Phosphorus Grenade: Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
+  ref: LSJ 20001127-2
+  hash: "26791437"
+  status: todo
+  why: "no scenario of White Phosphorus Grenade for this yet"
+# ---- the Sabbat War precons (cards of other sets in them too) ----
+- ruling_of: 101515  # Pulled Fangs: Counts up damage successfully inflicted during the round by the minions, retainers and environmental damage do not count. [TOM 19950304] [LSJ 20010812]
+  ref: TOM 19950304
+  hash: "8257cbcc"
+  status: todo
+  why: "no scenario of Pulled Fangs for this yet"
+- ruling_of: 101515  # Pulled Fangs: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
+  ref: RTR 20030519
+  hash: "56ac6365"
+  status: todo
+  why: "no scenario of Pulled Fangs for this yet"
+- ruling_of: 101515  # Pulled Fangs: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played before or after [CEL] {101507|Psyche!} [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
+  ref: LSJ 20021113
+  hash: "53dded7e"
+  status: todo
+  why: "no scenario of Pulled Fangs for this yet"
+- ruling_of: 101515  # Pulled Fangs: A total of two actions must be performed (by whomever) to remove it. Vampires A and B can both take the action, then it is removed. [ANK 20170202-2] 
+  ref: ANK 20170202-2
+  hash: "01e072d4"
+  status: todo
+  why: "no scenario of Pulled Fangs for this yet"
+- ruling_of: 101877  # Storage Annex: If it is stolen, the card on it goes with it and the new controller will be able to take it in hand. The card is returned to the owner's ash heap or library if it would be moved to an ash heap or library. [LSJ 20001031] [PIB 20121220]
+  ref: LSJ 20001031
+  hash: "1c04105f"
+  status: todo
+  why: "no scenario of Storage Annex for this yet"
+- ruling_of: 101877  # Storage Annex: Cannot be played if it is the only card in your hand. [LSJ 20100527]
+  ref: LSJ 20100527
+  hash: "91585efd"
+  status: todo
+  why: "no scenario of Storage Annex for this yet"
+- ruling_of: 101877  # Storage Annex: The card on it goes to the controller's hand, regardless of where the new card comes from (eg. {200019|Agaitas, The Scholar of Antiquities} face-up cards). [PIB 20150224]
+  ref: PIB 20150224
+  hash: "c8f78803"
+  status: todo
+  why: "no scenario of Storage Annex for this yet"
+- ruling_of: 101952  # Templar: Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform the action more than once (once per copy). [RTR 20030519]
+  ref: RTR 20030519
+  hash: "bf281ed6"
+  status: todo
+  why: "no scenario of Templar for this yet"
+- ruling_of: 101993  # Torn Signpost: Sets base strength. It can reduce the base strength of a minion (eg. {101645|Rock Cat}). [PIB 20130303]
+  ref: PIB 20130303
+  hash: "c9c89fec"
+  status: todo
+  why: "no scenario of Torn Signpost for this yet"
+- ruling_of: 101993  # Torn Signpost: Any "+X strength" effect adds to it. [LSJ 20100813]
+  ref: LSJ 20100813
+  hash: "9a7d36e1"
+  status: todo
+  why: "no scenario of Torn Signpost for this yet"
+- ruling_of: 102192  # Wooden Stake: If placed on a minion that cannot have equipment, the Stake is burned. The "does not unlock as normal" effect still applies. [LSJ 19980831]
+  ref: LSJ 19980831
+  hash: "b6328dfb"
+  status: todo
+  why: "no scenario of Wooden Stake for this yet"
+- ruling_of: 102192  # Wooden Stake: The "does not unlock as normal" effect continues to apply if the Stake is burned or moved. [LSJ 19980831]
+  ref: LSJ 19980831
+  hash: "b85aabde"
+  status: todo
+  why: "no scenario of Wooden Stake for this yet"
+- ruling_of: 100498  # Darksight: Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]
+  ref: ANK 20220805
+  hash: "08b0b734"
+  status: todo
+  why: "no scenario of Darksight for this yet"
+- ruling_of: 101334  # Oubliette: [OBT] If the combat continues or a new combat begins, no blood is burned. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "af67f066"
+  status: todo
+  why: "no scenario of Oubliette for this yet"
+- ruling_of: 101334  # Oubliette: [OBT] If the strike is dodged, no blood is burned. [LSJ 19980526] [RTR 20041202]
+  ref: LSJ 19980526
+  hash: "cd4429c5"
+  status: todo
+  why: "no scenario of Oubliette for this yet"
+- ruling_of: 101334  # Oubliette: [OBT] Does not inflict damage (eg. does not benefit from {101942|Target Vitals}). [LSJ 20080226]
+  ref: LSJ 20080226
+  hash: "d497fba0"
+  status: todo
+  why: "no scenario of Oubliette for this yet"
+- ruling_of: 101746  # Shadow Twin: [OBT] has no additional effect on a retainer. [LSJ 20010503]
+  ref: LSJ 20010503
+  hash: "23682a1b"
+  status: todo
+  why: "no scenario of Shadow Twin for this yet"
+- ruling_of: 100585  # Drawing Out the Beast: [ANI] The additional damage done during the press step is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "c7d070fd"
+  status: todo
+  why: "no scenario of Drawing Out the Beast for this yet"
+- ruling_of: 100585  # Drawing Out the Beast: Cannot be played against an ally. [PIB 20121028]
+  ref: PIB 20121028
+  hash: "7ae80aed"
+  status: todo
+  why: "no scenario of Drawing Out the Beast for this yet"
+- ruling_of: "G00114"  # Drawing Out the Beast: The effect in the press step does not happen if the combat ends prematurely (e.g. from torpor or "strike: combat ends"). [LSJ 20010312] [LSJ 20001027]
+  ref: LSJ 20010312
+  hash: "da77c47c"
+  status: todo
+  why: "no scenario of Drawing Out the Beast for this yet"
+- ruling_of: 101066  # Kraken's Kiss: Does not count the damage inflicted before the card was played. [LSJ 20010610]
+  ref: LSJ 20010610
+  hash: "af3172b1"
+  status: todo
+  why: "no scenario of Kraken's Kiss for this yet"
+- ruling_of: 101066  # Kraken's Kiss: [VIC] The strike to steal 2 blood can be used on a minion with less than 2 blood or life. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "7cd562cc"
+  status: todo
+  why: "no scenario of Kraken's Kiss for this yet"
+- ruling_of: 101131  # Lucky Blow: You cannot use another strike card as the hand strike for Lucky Blow. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "f4144bf4"
+  status: todo
+  why: "no scenario of Lucky Blow for this yet"
+- ruling_of: 101196  # Meld with the Land: [vic] The unlock effect occurs when the strike resolves, before the combat ends. [RTR 19970630] [RTR 20020501]
+  ref: RTR 19970630
+  hash: "14d5c7fc"
+  status: todo
+  why: "no scenario of Meld with the Land for this yet"
+- ruling_of: 101196  # Meld with the Land: [vic] The opponent still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]
+  ref: RTR 20020501
+  hash: "12f82c64"
+  status: todo
+  why: "no scenario of Meld with the Land for this yet"
+- ruling_of: 101217  # Minion Tap: Pay the cost (if any, eg. {101711|Secure Haven} or {102121|Villein} on the target) at the same time you gain pool from it, you do not get ousted in between. [LSJ 20020620]
+  ref: LSJ 20020620
+  hash: "18293551"
+  status: todo
+  why: "no scenario of Minion Tap for this yet"
+- ruling_of: 101217  # Minion Tap: If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216]
+  ref: LSJ 20100216
+  hash: "82463a80"
+  status: todo
+  why: "no scenario of Minion Tap for this yet"
+- ruling_of: 100703  # Far Mastery: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "no scenario of Far Mastery for this yet"
+- ruling_of: 101051  # Kindred Manipulation: Playable on an abstaining vampire: it does not force them to vote, but restricts their choice if they do. [RTR 19991001] [LSJ 20030828]
+  ref: RTR 19991001
+  hash: "276f7010"
+  status: todo
+  why: "no scenario of Kindred Manipulation for this yet"
+- ruling_of: 101543  # Rapid Healing: Is not the default action, no blood is paid to leave torpor. [ANK 20181017]
+  ref: ANK 20181017
+  hash: "ded16ae0"
+  status: todo
+  why: "no scenario of Rapid Healing for this yet"
+- ruling_of: 101543  # Rapid Healing: Is a "leave torpor" action. [LSJ 19980126]
+  ref: LSJ 19980126
+  hash: "5f1823ab"
+  status: todo
+  why: "no scenario of Rapid Healing for this yet"
+- ruling_of: 102208  # Zip Gun: Damage done to the bearer is environmental. [LSJ 19970801]
+  ref: LSJ 19970801
+  hash: "93894e07"
+  status: todo
+  why: "no scenario of Zip Gun for this yet"
+- ruling_of: 102208  # Zip Gun: No damage is done to the bearer if he does not strike with the gun (eg. if it is destroyed with first strike). [LSJ 20100310]
+  ref: LSJ 20100310
+  hash: "aa3b383c"
+  status: todo
+  why: "no scenario of Zip Gun for this yet"

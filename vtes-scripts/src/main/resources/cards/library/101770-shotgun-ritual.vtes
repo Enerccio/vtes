@@ -1,0 +1,19 @@
+card 101770 "Shotgun Ritual" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [tha]
+    text: """Only usable before range is determined on the first round.
+[tha] Any strike requiring Thaumaturgy [tha] that is not usable during the first round of combat can be played by this vampire during the first round.
+[THA] As above, with an optional press to continue."""
+  }
+  when before_range
+  requires combat.round == 1
+  mode [tha] { effect { lasting first_round { first_round_strikes(this) } } }
+  mode [THA] {
+    effect {
+      lasting first_round { first_round_strikes(this) }
+      grant_optional_press(this, 1)
+    }
+  }
+}

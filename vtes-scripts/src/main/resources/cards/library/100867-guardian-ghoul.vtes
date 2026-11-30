@@ -1,0 +1,10 @@
+card 100867 "Guardian Ghoul" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    clan: Tzimisce
+    text: """Ghoul with 1 life. 1 strength, 0 bleed.
+If a card played or controlled by another Methuselah would burn a location you control, you can instead burn Guardian Ghoul."""
+  }
+  static { guards_locations(self) }
+}

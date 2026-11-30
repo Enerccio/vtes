@@ -382,7 +382,8 @@ final class Abilities {
                         env.put("you", new Eval.Meth(seat));
                         // a political action: a ready vampire, one each turn (Rulebook p. 22)
                         if (play.act().kind().equals("political")
-                                && (!g.isVampire(m) || g.card(m).politicalTurn == g.turnNumber)) {
+                                && (!g.isVampire(m) || g.card(m).politicalTurn == g.turnNumber
+                                || Statics.has(g, "cannot_take_political_actions", m))) {
                             continue;
                         }
                         // "any minion can ...": the ability belongs to whoever acts, unless it names who may use it

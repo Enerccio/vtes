@@ -1,0 +1,10 @@
+card 100154 "Bestial Visage" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Gangrel antitribu. The vampire with this card gets -1 stealth."""
+  }
+  target v: vampire where v.clan == Gangrel_antitribu
+  effect { put_on(self, v) }
+  static { stealth(bearer, -1) }
+}

@@ -1,0 +1,30 @@
+card 101960 "Terror Frenzy" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Frenzy. Only usable before range is determined.
+[ani] Only usable during the first round. This combat, the opposing minion cannot maneuver to close range, press to continue combat or use equipment.
+[ANI] This combat, combat cards cost the opposing vampire +1 blood. A vampire can play only one Terror Frenzy at superior each combat."""
+  }
+  tags frenzy
+  when before_range
+  mode [ani] {
+    requires combat.round == 1
+    effect {
+      let o = combat.opponent_of(this)
+      lasting combat {
+        cannot_maneuver_to_close(o)
+        cannot_press_to_continue(o)
+        cannot_use_equipment(o)
+      }
+    }
+  }
+  mode [ANI] {
+    limit 1 per combat per name
+    effect {
+      let o = combat.opponent_of(this)
+      lasting combat { blood_cost_change(o, +1, card_type: Combat) }
+    }
+  }
+}

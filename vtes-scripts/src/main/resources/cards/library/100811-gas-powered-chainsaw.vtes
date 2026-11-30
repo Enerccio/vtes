@@ -1,0 +1,13 @@
+card 100811 "Gas-Powered Chainsaw" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Melee weapon.
+3 damage each strike. This weapon is only usable once each combat."""
+  }
+  tags weapon, melee
+  strike "3 damage" {
+    limit 1 per combat
+    effect { damage(opponent, 3) }
+  }
+}

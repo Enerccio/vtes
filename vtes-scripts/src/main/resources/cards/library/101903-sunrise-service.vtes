@@ -1,0 +1,18 @@
+card 101903 "Sunrise Service" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready Sabbat vampire.
+Put this card on the acting vampire; he or she takes one point of aggravated damage (not preventable). You may burn this card when this vampire declares an action to make that action unblockable."""
+  }
+  requires this.ready and this.sect == Sabbat
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    damage(this, 1, aggravated: true, unpreventable: true)
+  }
+  ability "unblockable" {
+    when action_announced if action.acting == bearer
+    cost { burn(self) }
+    effect { cannot_be_blocked(bearer) }
+  }
+}

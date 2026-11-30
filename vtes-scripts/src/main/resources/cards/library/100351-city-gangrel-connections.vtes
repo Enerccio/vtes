@@ -1,0 +1,16 @@
+card 100351 "City Gangrel Connections" {
+  traits {
+    type: [MASTER]
+    clan: Gangrel_antitribu
+    text: """Master: unique location.
+You get 1 additional vote during each political action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  // "1 additional vote during each political action": a vote source of yours in each referendum a political action calls
+  ability "vote" {
+    when polling if referendum.political
+    limit 1 per action
+    effect { gain_votes(you, 1) }
+  }
+}

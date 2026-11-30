@@ -1,0 +1,14 @@
+card 101416 "Political Seizure" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Lasombra
+    text: """Choose a location controlled by another Methuselah. This card contests the chosen location as if it were the same card, even if the other location is not unique. If the last copy of that location would be yielded, instead burn this card and take control of the other card, face up."""
+  }
+  target l: card where l.in_play and l.has_tag(#location) and l.controller != you
+  ruling "LSJ 19980223": "if you yield the Political Seizure, the location it was contesting does not come into play under your control"
+  effect {
+    put_in_play(self)
+    seize(self, l)
+  }
+}

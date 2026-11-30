@@ -1,0 +1,12 @@
+card 200233 "Caitlin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [ANI] [aus] [dom] [PRO]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop."""
+  }
+}

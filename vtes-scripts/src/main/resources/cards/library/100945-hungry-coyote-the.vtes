@@ -1,0 +1,11 @@
+card 100945 "Hungry Coyote, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+Sabbat vampires you control get +1 hunt."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.controller == you and v.sect == Sabbat { hunt_bonus(v, 1) } }
+}

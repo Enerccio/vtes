@@ -1,0 +1,11 @@
+card 200483 "Frederick the Weak" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 2
+    disciplines: [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

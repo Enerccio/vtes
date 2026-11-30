@@ -1,0 +1,18 @@
+card 100091 "Arms of the Abyss" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obt]
+    text: """[obt] Strike: dodge.
+[OBT] As above, with 1 additional strike (limited)."""
+  }
+  tags limited
+  mode [obt] { strike { effect { dodge() } } }
+  mode [OBT] {
+    strike {
+      effect {
+        dodge()
+        additional_strike(this, 1, limited: true)
+      }
+    }
+  }
+}

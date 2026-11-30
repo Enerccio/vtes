@@ -1,0 +1,26 @@
+card 101745 "Shadow Strike" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """[obt] Strike: strength ranged damage, with 1 optional maneuver.
+[OBT] As above, with 1 optional press."""
+  }
+  mode [obt] {
+    strike {
+      range ranged
+      effect { damage(opponent, this.strength) }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
+    }
+  }
+  mode [OBT] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, this.strength)
+        grant_optional_press(this, 1)
+      }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
+    }
+  }
+}

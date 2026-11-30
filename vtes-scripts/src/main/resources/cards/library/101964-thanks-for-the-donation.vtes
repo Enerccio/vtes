@@ -1,0 +1,20 @@
+card 101964 "Thanks for the Donation" {
+  traits {
+    type: [ACTION]
+    disciplines: [dom]
+    text: """+1 stealth action.
+[dom] Put this card into play and choose a card you are contesting with another Methuselah. Your cost to avoid yielding the contested card is now paid by your prey. (You still decide whether you will yield.) Any minion may burn this card as a (D) action."""
+  }
+  act other undirected { stealth(+1) }
+  mode [dom] {
+    effect {
+      put_in_play(self)
+      choose c: card in contested() where c.controller == you { mark(self, c) }
+    }
+  }
+  static { contest_paid_by(self.marked_card, you.prey) }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

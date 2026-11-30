@@ -36,7 +36,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class RulingCoverageTest {
 
-    static final List<String> DECKS = List.of("v5-toreador.txt", "v5-tremere.txt");
+    static final List<String> DECKS = List.of("v5-toreador.txt", "v5-tremere.txt", "sw-brujah-antitribu.txt",
+            "sw-lasombra.txt", "sw-tzimisce.txt", "sw-ventrue-antitribu.txt");
     /** Decks of later milestones whose rulings are annotated too (VDB lists, read against the scripts). */
     static final List<String> VDB_DECKS = List.of(DeckTest.AGAITAS, DeckTest.BARONS, DeckTest.NEPHANDO, DeckTest.ARIKA,
             DeckTest.STANISLAVA, DeckTest.GANGREL, DeckTest.MAGEBABES, DeckTest.CAINE, DeckTest.CLOWN,
@@ -95,6 +96,12 @@ class RulingCoverageTest {
         // Ancient Hearts, crypt and library
         for (boolean crypt : new boolean[] {true, false}) {
             for (com.github.enerccio.vtes.cards.Card c : AncientHeartsTest.ah(crypt)) {
+                ids.putIfAbsent(c.id(), c.name());
+            }
+        }
+        // Sabbat, crypt and library
+        for (boolean crypt : new boolean[] {true, false}) {
+            for (com.github.enerccio.vtes.cards.Card c : SabbatTest.sabbat(crypt)) {
                 ids.putIfAbsent(c.id(), c.name());
             }
         }

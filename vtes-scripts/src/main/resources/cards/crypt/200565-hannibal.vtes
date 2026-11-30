@@ -1,0 +1,18 @@
+card 200565 "Hannibal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 10
+    disciplines: [AUS] [cel] [DEM] [dom] [OBF]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    text: """Sabbat cardinal: Hannibal can steal up to 2 blood from a Sabbat vampire as a (D) action."""
+  }
+  ability "steal blood" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.controller == m and t.sect == Sabbat
+    effect { either { steal_blood(t, self, 2) } or { steal_blood(t, self, 1) } }
+  }
+}

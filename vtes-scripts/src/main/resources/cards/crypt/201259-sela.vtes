@@ -1,0 +1,19 @@
+card 201259 "Sela" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 6
+    disciplines: [cel] [obt] [POT] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: After Sela becomes an archbishop, each ready bishop controlled by your prey burns 1 blood. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  // "after Sela becomes an archbishop": checked at each step boundary; a marker keeps it to once each time she becomes one
+  on state_check if self.ready and self.title == archbishop and self.counters_of("archbishop") == 0 {
+    add_counters(self, 1, kind: "archbishop")
+    for each b: vampire where b.ready and b.controller == you.prey and b.title == bishop { burn_blood(b, 1) }
+  }
+  on state_check if not (self.title == archbishop) and self.counters_of("archbishop") >= 1 { remove_counters(self, 1, kind: "archbishop") }
+}

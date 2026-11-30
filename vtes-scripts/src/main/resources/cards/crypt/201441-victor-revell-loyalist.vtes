@@ -1,0 +1,11 @@
+card 201441 "Victor Revell, Loyalist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 5
+    disciplines: [aus] [CEL] [dem] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

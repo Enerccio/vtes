@@ -1,0 +1,12 @@
+card 201000 "Mitchell, The Headhunter" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 2
+    disciplines: [obt] [pot]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Rescuing Mitchell from torpor costs {+1} blood."""
+  }
+  static { rescue_cost(+1, rescued: self) }
+}

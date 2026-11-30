@@ -1,0 +1,15 @@
+card 101545 "Raptor" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 2
+    disciplines: [ani]
+    text: """Animal with 1 life.
+[ani] The employer gets +1 intercept.
+[ANI] As above, and while the employer is in combat, the opposing minion's controller gets -1 hand size."""
+  }
+  mode [ani] { static { intercept(bearer, +1) } }
+  mode [ANI] {
+    static { intercept(bearer, +1) }
+    static during combat if combat.involves(bearer) { hand_size(combat.opponent_of(bearer).controller, -1) }
+  }
+}

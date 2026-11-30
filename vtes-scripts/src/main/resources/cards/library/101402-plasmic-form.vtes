@@ -1,0 +1,15 @@
+card 101402 "Plasmic Form" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """[vic] [ACTION MODIFIER] +1 stealth.
+[VIC] [COMBAT] Strike: dodge."""
+  }
+  mode [vic] [ACTION MODIFIER] {
+    effect { stealth(+1) }
+  }
+  mode [VIC] [COMBAT] {
+    strike { effect { dodge() } }
+  }
+}

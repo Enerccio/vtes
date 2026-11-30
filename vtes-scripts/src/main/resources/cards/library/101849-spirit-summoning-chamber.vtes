@@ -1,0 +1,25 @@
+card 101849 "Spirit Summoning Chamber" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Tremere_antitribu
+    text: """Master: unique location.
+Lock this card and burn 1 blood from a ready Tremere antitribu you control to search your library for a minion card that requires Thaumaturgy [tha]. Show that card to all players and put it in your hand. Discard down and shuffle afterward."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "search" {
+    when any_time
+    cost { lock(self) }
+    target v: vampire where v.ready and v.controller == you and v.clan == Tremere_antitribu and v.blood >= 1
+    effect {
+      burn_blood(v, 1)
+      choose c: card in library(you) where c.minion_card and c.requires_discipline([tha]) {
+        reveal(c)
+        move_to_hand(c)
+      }
+      discard_down(you)
+      shuffle(library(you))
+    }
+  }
+}

@@ -1,0 +1,18 @@
+card 100448 "Crimson Sentinel, The" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Unique melee weapon.
+Strength+1 damage as a strike. If this weapon successfully inflicts damage on an opponent in combat, add a soul counter to it at the end of that round. This weapon does one additional point of damage each strike for each soul counter on this card. Remove all soul counters from this card if another minion gains control of it."""
+  }
+  tags unique, weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1 + self.counters_of("soul")) }
+  }
+  // "add a soul counter to it at the end of that round": one for each round it inflicted damage
+  on weapon_inflicted if weapon == self and self.counters_of("inflicted") == 0 { add_counters(self, 1, kind: "inflicted") }
+  on round_ends if self.counters_of("inflicted") >= 1 {
+    remove_counters(self, 1, kind: "inflicted")
+    add_counters(self, 1, kind: "soul")
+  }
+}

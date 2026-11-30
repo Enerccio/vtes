@@ -1,0 +1,17 @@
+card 201488 "Yong-Sun, Harmonist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 10
+    disciplines: [ANI] [aus] [OBF] [POT] [THA]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    text: """Sabbat cardinal: Yong-Sun may burn the top card of your prey's crypt as a (D) action."""
+  }
+  ability "burn crypt" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self
+    effect { burn(top(crypt(m))) }
+  }
+}

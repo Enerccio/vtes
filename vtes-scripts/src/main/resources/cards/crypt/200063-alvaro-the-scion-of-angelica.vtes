@@ -1,0 +1,18 @@
+card 200063 "Alvaro, The Scion of Angelica" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 9
+    disciplines: [dom] [OBT] [POT] [pre]
+    sect: Sabbat
+    title: archbishop
+    city: "Pittsburgh"
+    group: 2
+    text: """Sabbat Archbishop of Pittsburgh: After resolution of any political action, if Alvaro abstained (even in torpor), he can gain 2 blood. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  // "after resolution of any political action, if Alvaro abstained (even in torpor)": he cast no votes or ballots in it
+  on referendum_resolved if referendum.political and not referendum.has_cast(self) and (self.ready or self.in_torpor) {
+    may { gain_blood(self, 2) }
+  }
+}

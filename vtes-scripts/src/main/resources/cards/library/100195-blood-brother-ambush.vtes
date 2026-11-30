@@ -1,0 +1,23 @@
+card 100195 "Blood Brother Ambush" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 2
+    clan: Brujah_antitribu
+    text: """Only usable if this vampire is blocked, before block resolution.
+Instead of resolving the block, put this card in play (the action is still blocked); it becomes an ally with 3 life and 2 strength who can strike: 2R damage; this ally and the blocking minion enter combat. This ally can play cards requiring basic Potence [pot] as a 3-capacity vampire. If this combat is canceled or at the end of this combat, burn this card."""
+  }
+  when blocked_before_resolution if action.acting == this
+  effect {
+    let b = action.blocker
+    block_without_combat()
+    put_in_play(self)
+    become_ally(self, 3, 2, 0)
+    enter_combat(minion(self), b)
+    on combat_ends { burn(self) }
+  }
+  static { play_as_vampire(minion(self), [pot], capacity: 3) }
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+}

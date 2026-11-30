@@ -1,0 +1,25 @@
+card 100300 "Carrion Coffin" {
+  traits {
+    type: [ACTION]
+    disciplines: [pro]
+    text: """[pro] Put this card on the acting vampire. The vampire with this card may burn 1 blood to unlock at the end of any Methuselah's turn. Any vampire can burn this card as a (D) action.
+[PRO] As above, but this action is at +1 stealth."""
+  }
+  act other undirected
+  mode [pro] { effect { put_on(self, this) } }
+  mode [PRO] {
+    effect { put_on(self, this) }
+  }
+  // "may burn 1 blood to unlock at the end of any Methuselah's turn"
+  on turn_ends(any: true) if bearer.locked and bearer.blood >= 1 {
+    may {
+      burn_blood(bearer, 1)
+      unlock(bearer)
+    }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

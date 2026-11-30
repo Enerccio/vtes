@@ -1,0 +1,23 @@
+card 100378 "Coma" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 3
+    disciplines: [dem]
+    text: """[dem] Strike: send the opposing vampire to torpor.
+[DEM] As above, and the opposing vampire does not unlock as normal during their next unlock phase."""
+  }
+  mode [dem] {
+    requires opponent.is_vampire
+    strike { effect { send_to_torpor(vampire(opponent)) } }
+  }
+  mode [DEM] {
+    requires opponent.is_vampire
+    strike {
+      effect {
+        let v = vampire(opponent)
+        send_to_torpor(v)
+        lasting next_unlock { does_not_unlock(v) }
+      }
+    }
+  }
+}

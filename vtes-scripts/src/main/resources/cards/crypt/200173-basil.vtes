@@ -1,0 +1,16 @@
+card 200173 "Basil" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [obf]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Older vampires get +1 strength in combat with Basil."""
+  }
+  // "older vampires get +1 strength in combat with Basil"
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire
+      and self.younger_than(combat.opponent_of(self)) {
+    strength(combat.opponent_of(self), +1)
+  }
+}

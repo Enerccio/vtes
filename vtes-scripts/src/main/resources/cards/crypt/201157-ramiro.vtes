@@ -1,0 +1,11 @@
+card 201157 "Ramiro" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 4
+    disciplines: [dom] [obt] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

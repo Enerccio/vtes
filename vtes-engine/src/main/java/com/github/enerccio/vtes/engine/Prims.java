@@ -29,17 +29,18 @@ final class Prims {
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
-            "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers",
+            "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
             "skip_turn", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
+    static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
-            "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
+            "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
-            "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage");
+            "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
+            "capacity", "standing_votes", "intercept", "blood_cost_change", "first_round_strikes", "reflect_damage");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -55,13 +56,13 @@ final class Prims {
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
-    static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
+    static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "ready_region", "in_combat", "allocate", "limit_allocation",
             "hand", "ash_heap", "top", "first_of_type", "random_card", "named_in_play", "vampire", "coin_flip", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
             "contested", "pick_seating", "pick_yields");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
-            "pool", "prey", "predator", "vampire_count", "torpor_vampires",
+            "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "first_round_strikes", "lacks_discipline_for",
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
@@ -71,12 +72,13 @@ final class Prims {
             "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_clan", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "bled_since_turn_of", "burned_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
-            "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "blocker_had", "played_by",
-            "minion_count", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
+            "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "inflicting", "melee", "blocker_had", "played_by",
+            "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
-            "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points");
+            "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
+            "range_set", "hand", "failed_bleed_since_turn_of");
 
     private Prims() {
     }
@@ -195,6 +197,12 @@ final class Prims {
             }
             case Ir.Seq s -> s.steps().forEach(Prims::checkLasting);
             case Ir.Together t -> t.parts().forEach(Prims::checkLasting);
+            // "for each titled vampire": the matches read live, as a static's (Propaganda, Speed of Thought)
+            case Ir.ForEach f -> {
+                checkExpr(f.zone());
+                checkExpr(f.where());
+                checkLasting(f.body());
+            }
             case Ir.Grant gr -> {
                 if (gr.ability().play().act() != null) {
                     throw new Unsupported("granted action");
@@ -450,13 +458,17 @@ final class Prims {
         return c != null && side >= 0 && c.step.equals("press") && c.lastPress != side && (!continueOnly || !c.pressContinue)
                 && !c.noPress[side] // "they cannot press this round" (Target Vitals)
                 // "cannot use presses to end combat" (Frenzy): no press against a pending press to continue
-                && !(c.pressContinue && Statics.has(g, "cannot_end_by_press", c.minions[side]));
+                && !(c.pressContinue && Statics.has(g, "cannot_end_by_press", c.minions[side]))
+                // "cannot press to continue combat" (Terror Frenzy [ani])
+                && !(!c.pressContinue && Statics.has(g, "cannot_press_to_continue", c.minions[side]));
     }
 
     /** "Cannot use maneuvers to maneuver to long range" (Drawing Out the Beast): no maneuver at close range. */
     static boolean maneuverAllowed(Game g, int side) {
         CombatState c = g.combat;
-        return side < 0 || c.longRange || !Statics.has(g, "cannot_maneuver_to_long", c.minions[side]);
+        // and "cannot maneuver to close range" (Terror Frenzy [ani]): no maneuver at long range
+        return side < 0 || (c.longRange ? !Statics.has(g, "cannot_maneuver_to_close", c.minions[side])
+                : !Statics.has(g, "cannot_maneuver_to_long", c.minions[side]));
     }
 
     /** A press: to continue combat, or, against a pending press to continue, to cancel it and end combat (p. 32). */
@@ -557,7 +569,14 @@ final class Prims {
                 g.gainBlood(m, amount);
                 g.burnPool(from, amount, cause(g, source));
             }
-            case "burn" -> g.burn(cardArg(g, a.get(0), env));
+            case "burn" -> {
+                int t = cardArg(g, a.get(0), env);
+                if (GuardTask.guarded(g, t, you)) {
+                    g.push(new GuardTask(t)); // Guardian Ghoul may be burned instead
+                } else {
+                    g.burn(t);
+                }
+            }
             case "put_on" -> g.putOn(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
             case "put_in_play" -> g.move(cardArg(g, a.get(0), env), Zone.IN_PLAY, you);
             case "remove_from_game" -> g.removeFromGame(cardArg(g, a.get(0), env));
@@ -1001,7 +1020,15 @@ final class Prims {
                 g.delayed.add(new Game.Delayed(g.card(c).owner, "combat_ends", g.card(c).owner, c, -1));
             }
             case "imprint_sect" -> g.card(cardArg(g, a.get(0), env)).imprintSect = String.valueOf(Eval.expr(g, a.get(1), env));
-            case "choose_clan" -> g.push(new Rearrange.ChooseClan(cardArg(g, a.get(0), env)));
+            case "choose_clan" -> {
+                if (a.size() > 1 && a.get(1) != null) {
+                    int card = cardArg(g, a.get(0), env);
+                    g.card(card).imprintClan = String.valueOf(Eval.expr(g, a.get(1), env));
+                    g.log(g.name(card) + ": " + g.card(card).imprintClan);
+                } else {
+                    g.push(new Rearrange.ChooseClan(cardArg(g, a.get(0), env)));
+                }
+            }
             case "cancel_blood_hunt" -> g.bloodHuntCancelled = true;
             case "gain_edge" -> g.giveEdge(seatArg(g, a.get(0), env));
             case "look_at_hand" -> g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at " + g.seatName(seatArg(g, a.get(1), env))
@@ -1318,10 +1345,15 @@ final class Prims {
                         until = k - 2;
                     }
                 }
+                // "until the end of your next turn" (Ayelea): the taker's next turn, not this one
+                boolean nextTurn = a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env);
+                if (nextTurn) {
+                    until = CardInstance.END_OF_NEXT_TURN;
+                }
                 if (until >= 0 && ci.controlReturnsTo < 0) {
                     ci.controlReturnsTo = ci.zoneSeat;
                     ci.controlUntil = until;
-                    ci.controlActionFrom = g.nextActionId;
+                    ci.controlActionFrom = nextTurn ? g.turnNumber : g.nextActionId;
                     ci.mustBleedPrey = a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env);
                 }
                 ci.zoneSeat = p;
@@ -1342,6 +1374,18 @@ final class Prims {
             case "pool_for_votes" -> g.push(new PoolForVotesTask(g, you, source, intArg(g, a.get(0), env), intArg(g, a.get(1), env)));
             case "numbers_game" -> g.push(new NumbersTask(g, NumbersTask.Kind.GAME, you, source, intArg(g, a.get(0), env),
                     intArg(g, a.get(1), env)));
+            case "rock_paper_scissors" -> g.push(new NumbersTask(g, you, source, seatArg(g, a.get(0), env), intArg(g, a.get(1), env)));
+            case "swap_strike_order" -> g.combat.strikeOrderSwapped = true;
+            case "rechoose_strike" -> g.combat.rechoose = g.combat.side(cardArg(g, a.get(0), env));
+            case "no_fortitude_prevention" -> {
+                int side = g.combat.side(cardArg(g, a.get(0), env));
+                if (side >= 0) {
+                    g.combat.noFortitude[side] = true;
+                }
+            }
+            case "torpor_instead_of_burn" -> g.burnAverted = true;
+            case "seize" -> g.seize(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
+            case "choose_discipline" -> g.push(new Rearrange.ChooseDiscipline(cardArg(g, a.get(0), env)));
             case "guess_numbers" -> g.push(new NumbersTask(g, NumbersTask.Kind.PRANK, you, source, 0, intArg(g, a.get(0), env)));
             case "skip_turn" -> g.skipTurn = true;
             case "swap_seats" -> {

@@ -1,0 +1,10 @@
+card 100672 "Excommunication" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire.
+Choose a ready archbishop. Successful referendum means the chosen archbishop loses his or her title."""
+  }
+  requires this.sect == Sabbat
+  terms { choose t: vampire where t.ready and t.title == archbishop }
+  passes { lose_title(t) }
+}

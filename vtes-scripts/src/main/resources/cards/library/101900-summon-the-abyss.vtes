@@ -1,0 +1,17 @@
+card 101900 "Summon the Abyss" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [obt]
+    text: """[obt] (D) Each ready vampire controlled by your prey burns 1 blood.
+[OBT] As above, and this is a +1 stealth action."""
+  }
+  mode [obt] {
+    act other directed at m: methuselah where m == you.prey
+    effect { for each v: vampire where v.ready and v.controller == m { burn_blood(v, 1) } }
+  }
+  mode [OBT] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    effect { for each v: vampire where v.ready and v.controller == m { burn_blood(v, 1) } }
+  }
+}

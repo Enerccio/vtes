@@ -1,0 +1,16 @@
+card 101087 "Legacy of Pander" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire.
+Successful referendum means this card is put in play. Each non-titled Pander gets 1 vote (this is not a title). Sabbat vampires can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  requires this.sect == Sabbat
+  passes { put_in_play(self) }
+  // "each non-titled Pander gets 1 vote (this is not a title)"
+  static { for each v: vampire where v.ready and v.clan == Pander and not v.titled { standing_votes(v, 1) } }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire and this.sect == Sabbat
+    passes { burn(self) }
+  }
+}

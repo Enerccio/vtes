@@ -1,0 +1,12 @@
+card 200205 "Blaise" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [ANI] [CEL] [obf] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

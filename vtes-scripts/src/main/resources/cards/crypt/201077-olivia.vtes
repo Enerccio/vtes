@@ -1,0 +1,12 @@
+card 201077 "Olivia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 5
+    disciplines: [OBF] [POT] [vic]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop."""
+  }
+}

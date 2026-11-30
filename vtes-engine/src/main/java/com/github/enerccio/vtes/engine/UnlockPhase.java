@@ -195,8 +195,10 @@ final class UnlockPhase extends Task {
             }
             List<Question.Option> options = new ArrayList<>();
             int cost = contestCost(g, card);
-            if (g.player(seat).pool() >= cost) {
-                options.add(Question.Option.of("contestcard:pay:" + card, "pay " + cost + " pool to go on contesting " + g.name(card)));
+            int payer = contestPayer(g, card);
+            if (g.player(payer).pool() >= cost) {
+                options.add(Question.Option.of("contestcard:pay:" + card, (payer == seat ? "pay " : g.seatName(payer) + " pays ")
+                        + cost + " pool to go on contesting " + g.name(card)));
             }
             options.add(Question.Option.of("contestcard:yield:" + card, "yield " + g.name(card) + " (burn it)"));
             return new Question(seat, "unlock.contest_card", g.name(card) + " is contested", options, false);
@@ -208,6 +210,25 @@ final class UnlockPhase extends Task {
      * 1 pool, and 1 more for each card of a rival's controller that says so ("any Methuselah contesting a card with you
      * burns 1 extra pool to avoid yielding that card": Democritus, while ready).
      */
+    /** The Political Seizure contesting the location, when it is the location's only rival, or -1. */
+    static int seizedBy(Game g, int card) {
+        List<Integer> rivals = g.contestRivals(card);
+        if (rivals.size() == 1 && g.card(rivals.getFirst()).seizes == card) {
+            return rivals.getFirst();
+        }
+        return -1;
+    }
+
+    /** Who pays to go on contesting the card: its controller, or another (Thanks for the Donation: your prey). */
+    static int contestPayer(Game g, int card) {
+        for (Statics.Effect e : Statics.of(g, "contest_paid_by")) {
+            if (e.target() == card && e.player() >= 0 && !g.player(e.player()).ousted) {
+                return e.player();
+            }
+        }
+        return g.controller(card);
+    }
+
     static int contestCost(Game g, int card) {
         java.util.Set<Integer> rivals = new java.util.HashSet<>();
         for (int r : g.contestRivals(card)) {
@@ -234,7 +255,21 @@ final class UnlockPhase extends Task {
             String[] parts = chosen.id().split(":");
             int card = Integer.parseInt(parts[2]);
             if (parts[1].equals("pay")) {
-                g.payPool(q.seat(), contestCost(g, card), "the contest of " + g.name(card));
+                g.payPool(contestPayer(g, card), contestCost(g, card), "the contest of " + g.name(card));
+            } else if (seizedBy(g, card) >= 0) {
+                // "If the last copy of that location would be yielded, instead burn this card and take control of the
+                // other card, face up" (Political Seizure)
+                int seizure = seizedBy(g, card);
+                int w = g.controller(seizure);
+                g.log(g.seatName(q.seat()) + " yields " + g.name(card) + ": " + g.name(seizure) + " is burned instead, and "
+                        + g.seatName(w) + " takes control of " + g.name(card));
+                g.burn(seizure);
+                CardInstance ci = g.card(card);
+                g.player(ci.zoneSeat).zone(Zone.CONTESTED).remove(Integer.valueOf(card));
+                g.player(w).zone(Zone.CONTESTED).add(card);
+                ci.zoneSeat = w;
+                ci.controlReturnsTo = -1;
+                g.endContest(card);
             } else {
                 g.log(g.seatName(q.seat()) + " yields " + g.name(card));
                 g.burn(card);

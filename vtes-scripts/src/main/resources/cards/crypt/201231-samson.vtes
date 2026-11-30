@@ -1,0 +1,11 @@
+card 201231 "Samson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 2
+    disciplines: [dom]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

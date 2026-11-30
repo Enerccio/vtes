@@ -1,0 +1,15 @@
+card 100325 "Changeling Skin Mask" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique equipment.
+The vampire with this equipment has superior Obfuscate [OBF]. The vampire with this equipment may burn it to get +2 intercept for the current action."""
+  }
+  tags unique
+  static { discipline(bearer, [OBF]) }
+  ability "intercept" {
+    when during_action
+    cost { burn(self) }
+    effect { intercept(bearer, +2) }
+  }
+}

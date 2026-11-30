@@ -32,7 +32,8 @@ final class DiscardPhase extends Task {
         }
         List<Integer> hand = g.player(seat).zone(Zone.HAND);
         List<Question.Option> options = new ArrayList<>();
-        if (!g.discardActionUsed) {
+        int surcharge = Statics.playerTotal(g, "discard_action_cost", seat); // Camarilla Threat
+        if (!g.discardActionUsed && g.player(seat).pool >= surcharge) {
             for (int c : hand) {
                 options.add(Question.Option.of("discard:" + c, "discard " + g.name(c)));
             }
@@ -62,6 +63,10 @@ final class DiscardPhase extends Task {
             return;
         }
         int c = Integer.parseInt(chosen.id().split(":")[1]);
+        int surcharge = Statics.playerTotal(g, "discard_action_cost", q.seat());
+        if (surcharge > 0) {
+            g.payPool(q.seat(), surcharge, "discarding a card");
+        }
         g.move(c, Zone.ASH_HEAP, g.card(c).owner);
         g.log(g.seatName(q.seat()) + " discards " + g.name(c));
         g.replace(q.seat(), c, -1, null, java.util.Map.of());

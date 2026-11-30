@@ -1,0 +1,11 @@
+card 200729 "Juan Cali" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 3
+    disciplines: [aus] [for]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

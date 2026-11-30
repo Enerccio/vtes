@@ -1,0 +1,26 @@
+card 101627 "Revelations" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] (D) Look at your prey's hand and discard one card of your choice from it.
+[AUS] Put this card in play. Your prey plays with an open hand. Any minion can burn this card as a (D) action."""
+  }
+  mode [aus] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    effect {
+      look_at_hand(you, m)
+      choose c: card in hand(m) { discard(c) }
+    }
+  }
+  mode [AUS] {
+    act other undirected { stealth(+1) }
+    effect { put_in_play(self) }
+    static { open_hand(you.prey) }
+    ability "burn" {
+      act burn directed
+      effect { burn(self) }
+    }
+  }
+}

@@ -367,7 +367,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     read from its controller); a zone target whose card left before resolution is the next one of that name (The
     Sargon Fragment, LSJ 20010627).
   - Left to do, each waiting for a card that can bring it about: merging advanced vampires (no deck holds both
-    versions), temporary control (no card steals a minion), the prisci sub-referendum (no priscus).
+    versions), temporary control (no card steals a minion).
 - **For the Milestone 6 decks** ("Magebabes" and "Polish Caine Murderhobos"; `MagebabesRulingsTest`,
   `CaineRulingsTest`, `RunnableCardsTest.milestoneSixDecksRunCompletely`):
   - **The end of a round comes after the presses** (`CombatTask`: additional strikes, presses, then `round_ends`):
@@ -933,8 +933,51 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     "cannot use melee weapons"; Blood Agony's melee weapon strikes; The Portrait's +1 stealth, +1 bleed bleed (the vampire
     is unlocked and takes an action); Seeds of Corruption's blood is paid as the action's cost, not as it is attempted;
     Tainted Vitae's extra blood is burned as the bleed is announced.
-- Not yet: the prisci sub-referendum (ballots),
-  diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
+- **For Sabbat** (`SabbatTest`: every Sabbat vampire and library card runs, a scenario for each piece):
+  - **The prisci block** (Rulebook p. 40): each ready priscus has 1 ballot (Gratiano +1, `ballots`), cast with its
+    vampire's votes, all one way (p. 40); the side with more ballots in the sub-referendum gains the block's 3 votes, a
+    tie abstaining. Ballots are counted as the vampire has them at the tally, as votes are.
+  - **The crypt's pieces**: Jimmy Dunn burned instead of contested by a second Jimmy (`burned_instead_of_contest`), Ian
+    Forestal's basic level of any Discipline, control until the end of the taker's next turn (Ayelea), "bled you
+    unsuccessfully since your last turn" (Donatien, `PlayerState.failedBleedTurn`), no political actions (Gillian
+    Krader), a rescue cost by the vampire rescued (Mitchell), no title gained, Master: Discipline cards at superior.
+  - **Combat**: Blood of Acid's reflected damage (`reflect_damage`: environmental, after the strike damage's prevention,
+    with a prevention pass of its own, ANK 20170427; aggravated with [VIC]), Soul Burn (the opposing weapon strikes do
+    nothing this round, the Soul Burn strike resolving first of the two simultaneous ones so it reaches the weapon strike;
+    no prevention from Fortitude cards), a **strike damage window** (`strike_damage`, alternating, after the strikes'
+    damage is set and before prevention: Twisting the Knife, Machine Blitz), the damage inflicted read after prevention
+    (`damage_inflicted`), the strike order swapped (Rapid Thought [CEL]), a strike chosen again (Primal Instincts [AUS]),
+    strikes in the first round only (Shotgun Ritual), no maneuver to close and no press to continue (Terror Frenzy).
+  - **A vampire that would be burned** (`would_burn`, a window of its controller: by diablerie, or burned in combat, those
+    burns now resolved after the mend): Reform Body sends it to torpor instead, and a diablerie it escapes is unsuccessful,
+    the diablerist taking nothing and no blood hunt called (LSJ 19970224). A reaction there is played by the vampire in
+    torpor or locked ("usable by a vampire in torpor").
+  - **Locations**: Political Seizure contests another Methuselah's location as its copy (`seize`), paying the contest in
+    its unlock phases as any copy; when the last copy of the location would be yielded, the Seizure burns and its
+    controller takes the location. Guardian Ghoul: a location of yours that another Methuselah's card would burn, you may
+    burn the ghoul instead (`GuardTask`, asked as the burn happens). Thanks for the Donation has your prey pay your contest
+    (`contest_paid_by`).
+  - **Other pieces**: Camarilla Threat's +1 pool for discarding as the discard phase action; Malkavian Game's
+    rock-paper-scissors (`NumbersTask`, chosen in secret, a tie played again for 1 more pool); the turn's end raised as an
+    event (`turn_ends`: Carrion Coffin, Leather Jacket); no unlock (The Sleeping Mind); no Discipline cards, or not those of
+    some Disciplines (Mind of a Child, Blessing of Chaos); a Discipline chosen and treated as superior (Infernal Pact); War
+    Ghoul burns another ally or retainer as it enters play however it does (G00151), itself if there is none (RTR
+    19961113); Shadow Court Satyr uses the combat card stored on him once each combat, as from hand and as a vampire with
+    the basic level of one of its Disciplines, the card going back onto him (tag `play_stored_combat`; its blood cost paid in
+    life; it is not in play, ANK 20190629).
+  - **The Sabbat War precons' cards** (25 more: `SabbatTest.everySabbatWarPreconCardRuns`): `torpor_over_combat_damage`
+    (Kraken's Kiss: to torpor once 4 or more damage is taken in the combat, counted after prevention from the card on).
+    Approximated: Kraken's Kiss [VIC]'s steal strike each round is not built; Inner Essence lowers every combat card of the
+    combat by 1 blood, not one; Kindred Manipulation changes the votes of one vampire of the acting vampire's capacity or
+    less (Kindred Coercion's rule), not strictly younger; Rave moves to one vampire; Shadow Twin damages minions, not
+    retainers; Sascha Vykos's +2 hand size is not limited to once each turn.
+  - Not yet, approximated: Forced Awakening's blood is burned as the action resolves (LSJ 19990421: as it begins to
+    resolve, after any reactions); Communal Haven: Temple counts directed actions at you other than bleeds and political
+    actions; Blessing of Chaos's ban holds while the vampire is the blocker, not from its block attempt (LSJ 20080818);
+    Orgy of Blood is played at the round's end; Twisting the Knife reads the damage before prevention; Superior Mettle
+    [FOR] doesn't check that the strike is the initial one; Crimson Sentinel keeps its counters through a change of control;
+    the Satyr's card can still be cancelled as it is played (LSJ 20010716), and a moved card is not followed.
+- Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
 
@@ -2675,6 +2718,13 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   reads the set). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=AH`) run without a failure, all to an oust, once
   two kernel bugs they found were fixed: a property read on the prey of the last Methuselah left, and an action ended as
   it resolved (its acting Methuselah ousted).
+- **Sabbat** (1996, 2026-11-30): the crypt, all 110 vampires (the Sabbat clans, the Panders, the prisci, bishops,
+  archbishops and cardinals), and the library, all 300 cards, scripted and run (`SabbatTest`, Engine kernel "For Sabbat").
+  Their rulings are annotated (`RulingCoverageTest` reads the set), most as to do: a scenario each is still owed.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=Sabbat`) run without a failure, 299 to an oust. **The Sabbat War
+  precons** (2000; there are no Sabbat precons) are deck files, `data/decks/sw-*.txt` (Brujah antitribu, Lasombra,
+  Tzimisce, Ventrue antitribu, from the CSV's `SW:P?` codes, 12 crypt and 77 library cards each); their 25 cards not yet
+  scripted are, and rule bots play the four decks (`BotGamesTest.theNewDecksPlay`).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

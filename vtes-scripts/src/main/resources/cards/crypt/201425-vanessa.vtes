@@ -1,0 +1,11 @@
+card 201425 "Vanessa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 6
+    disciplines: [aus] [DOM] [FOR] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

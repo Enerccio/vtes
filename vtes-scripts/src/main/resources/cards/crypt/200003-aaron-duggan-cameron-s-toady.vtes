@@ -1,0 +1,11 @@
+card 200003 "Aaron Duggan, Cameron's Toady" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 2
+    disciplines: [obt]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

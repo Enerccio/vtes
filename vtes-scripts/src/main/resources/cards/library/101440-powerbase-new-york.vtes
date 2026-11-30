@@ -1,0 +1,35 @@
+card 101440 "Powerbase: New York" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+As a master phase action, you may burn 1 pool to move 3 blood counters from the blood bank to this card or move 1 blood counter from this card to your pool. Any Sabbat vampire controlled by another Methuselah can take a (D) action to move all the blood on the 'base to his or her controller's blood pool. Burn this card when the last blood counter on it is removed."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "blood" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect {
+      either { burn_pool(you, 1); add_counters(self, 3) }
+      or {
+        if self.counters >= 1 {
+          together {
+            remove_counters(self, 1)
+            gain_pool(you, 1)
+          }
+          if self.counters == 0 { burn(self) }
+        }
+      }
+    }
+  }
+  ability "take" {
+    act other directed
+    requires this.is_vampire and this.sect == Sabbat
+    effect {
+      gain_pool(this.controller, self.counters)
+      remove_counters(self, self.counters)
+      burn(self)
+    }
+  }
+}

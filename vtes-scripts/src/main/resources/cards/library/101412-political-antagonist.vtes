@@ -1,0 +1,15 @@
+card 101412 "Political Antagonist" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Ventrue_antitribu
+    text: """Mortal with 1 life. 1 strength, 1 bleed.
+During a political action, the Antagonist may lock to give a Ventrue antitribu +1 intercept."""
+  }
+  ability "intercept" {
+    when during_action if action.kind == political
+    cost { lock(self) }
+    target v: vampire where v.ready and v.controller == you and v.clan == Ventrue_antitribu
+    effect { intercept(v, +1) }
+  }
+}

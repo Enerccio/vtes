@@ -1,0 +1,19 @@
+card 101081 "Leather Jacket" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Equipment.
+If the action to equip with the Leather Jacket is successful, unlock the acting minion at the end of the turn. Bearer may burn Leather Jacket to prevent all the damage from the opposing minion's strike. A minion may have only one Leather Jacket."""
+  }
+  requires this.copies_on(self) == 0
+  // "If the action to equip with the Leather Jacket is successful, unlock the acting minion at the end of the turn"
+  effect { add_counters(self, 1, kind: "unlock") }
+  on turn_ends if self.counters_of("unlock") >= 1 {
+    remove_counters(self, 1, kind: "unlock")
+    unlock(bearer)
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer and damage.from_strike
+    cost { burn(self) }
+    effect { prevent(damage, damage.amount) }
+  }
+}

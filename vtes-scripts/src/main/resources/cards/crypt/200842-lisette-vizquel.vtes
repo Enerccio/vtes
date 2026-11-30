@@ -1,0 +1,13 @@
+card 200842 "Lisette Vizquel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [DOM] [POT] [pro]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Lisette gets +1 intercept during diablerie actions."""
+  }
+  static during during_action if action.diablerie { intercept(self, +1) }
+}

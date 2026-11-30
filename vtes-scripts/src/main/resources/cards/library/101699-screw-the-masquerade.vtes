@@ -1,0 +1,13 @@
+card 101699 "Screw the Masquerade!" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a Methuselah. Successful referendum means each Methuselah burns 1 pool and the chosen Methuselah burns an additional pool."""
+  }
+  terms { choose m: methuselah }
+  passes {
+    together {
+      for each p: methuselah { burn_pool(p, 1) }
+      burn_pool(m, 1)
+    }
+  }
+}

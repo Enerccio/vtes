@@ -1,0 +1,18 @@
+card 201140 "Quentin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 9
+    disciplines: [AUS] [cel] [DOM] [FOR] [obt]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Once each political action, Quentin may burn 1 blood to force a vampire to abstain (this can cancel that vampire's votes and ballots)."""
+  }
+  ability "abstain" {
+    when polling if referendum.political
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { choose v: vampire where v.ready { abstain(v) } }
+  }
+}

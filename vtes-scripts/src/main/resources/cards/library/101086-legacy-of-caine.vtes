@@ -1,0 +1,16 @@
+card 101086 "Legacy of Caine" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a vampire with a capacity above 6 controlled by another Methuselah. This vampire cannot hunt as normal. He or she may hunt by stealing 1 blood from another vampire as a (D) action."""
+  }
+  target v: vampire where v.capacity > 6 and v.controller != you
+  effect { put_on(self, v) }
+  static { cannot_hunt(bearer) }
+  ability "steal" {
+    act hunt directed
+    requires this == bearer
+    target y: vampire where y != this
+    effect { steal_blood(y, this, 1) }
+  }
+}

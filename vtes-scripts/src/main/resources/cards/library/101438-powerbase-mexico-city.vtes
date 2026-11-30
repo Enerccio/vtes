@@ -1,0 +1,31 @@
+card 101438 "Powerbase: Mexico City" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master: unique location.
+Put 5 blood on this card when it is played. During each of your unlock phases, move 1 blood from this card to your pool. Any Sabbat vampire controlled by another Methuselah may move all the blood on the Powerbase to his or her controller's pool as a (D) action. Burn this card if it has no blood."""
+  }
+  tags unique, location
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, 5)
+    }
+  }
+  on unlock_phase(you) {
+    together {
+      remove_counters(self, 1)
+      gain_pool(you, 1)
+    }
+    if self.counters == 0 { burn(self) }
+  }
+  ability "take" {
+    act other directed
+    requires this.is_vampire and this.sect == Sabbat
+    effect {
+      gain_pool(this.controller, self.counters)
+      remove_counters(self, self.counters)
+      burn(self)
+    }
+  }
+}

@@ -1,0 +1,10 @@
+card 101628 "Revenant" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    clan: Tzimisce
+    text: """Ghoul with 2 life.
+The employer gets +1 intercept."""
+  }
+  static { intercept(bearer, +1) }
+}

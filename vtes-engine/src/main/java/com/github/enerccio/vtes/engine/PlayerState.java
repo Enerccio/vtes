@@ -35,6 +35,8 @@ public final class PlayerState {
     int previousTurn = -1;
     /** The turn number in which this Methuselah last gained a victory point (Lextalionis), -1 if never. */
     int vpTurn = -1;
+    /** The last turn a minion of the Methuselah's attempted a bleed that was not a successful bleed (Donatien). */
+    int failedBleedTurn = -1;
     /** The turn in which the next referendum a vampire of this Methuselah calls passes automatically (Cryptic Rider). */
     int autoPassTurn = -1;
     /** The turn whose unlock phase this Methuselah used a burn option in (one each unlock phase, p. 17), -1 if none. */
@@ -66,6 +68,7 @@ public final class PlayerState {
         p.lastTurn = lastTurn;
         p.previousTurn = previousTurn;
         p.vpTurn = vpTurn;
+        p.failedBleedTurn = failedBleedTurn;
         p.autoPassTurn = autoPassTurn;
         p.burnOptionTurn = burnOptionTurn;
         for (Map.Entry<Zone, ArrayList<Integer>> e : zones.entrySet()) {

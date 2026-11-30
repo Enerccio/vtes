@@ -1,0 +1,8 @@
+card 100328 "Channeling the Beast" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    text: """Strike: hand strike or use a melee weapon strike. This strike is at +1 damage."""
+  }
+  strike { effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } } }
+}

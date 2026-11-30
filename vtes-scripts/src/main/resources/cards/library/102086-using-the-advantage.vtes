@@ -1,0 +1,15 @@
+card 102086 "Using the Advantage" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Nosferatu_antitribu
+    text: """Master.
+Put this card into play. During your unlock phase, if you control the Edge, you may lock this card to gain 1 pool."""
+  }
+  effect { put_in_play(self) }
+  ability "pool" {
+    when unlock_phase(you) if you.has_edge
+    cost { lock(self) }
+    effect { gain_pool(you, 1) }
+  }
+}

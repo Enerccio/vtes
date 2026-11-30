@@ -1,0 +1,19 @@
+card 100784 "Fractured Armament" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """[pot] Strike: destroy equipment.
+[POT] As above, with 1 damage."""
+  }
+  mode [pot] {
+    strike { effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } } }
+  }
+  mode [POT] {
+    strike {
+      effect {
+        choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) }
+        damage(opponent, 1)
+      }
+    }
+  }
+}

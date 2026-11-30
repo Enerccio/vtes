@@ -1,0 +1,20 @@
+card 100808 "Gargoyle Slave" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Tremere_antitribu
+    text: """Ally with 3 life. 2 strength, 0 bleed.
+Gargoyle Slave cannot use ranged weapons. Gargoyle may prevent one damage each combat. If Gargoyle has less than 3 life, he or she can gain one life as a +1 stealth action."""
+  }
+  static { cannot_have_ranged_weapons(self) }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+  ability "gain life" {
+    act other undirected { stealth(+1) }
+    requires this == self and self.blood < 3
+    effect { gain_blood(self, 1) }
+  }
+}

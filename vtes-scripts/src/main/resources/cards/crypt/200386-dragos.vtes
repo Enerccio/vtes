@@ -1,0 +1,13 @@
+card 200386 "Dragos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ANI] [AUS] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Dragos does not burn blood to pay the cost of combat cards he plays."""
+  }
+  // "does not burn blood to pay the cost of combat cards he plays"
+  static { blood_cost_change(self, -99, card_type: Combat) }
+}

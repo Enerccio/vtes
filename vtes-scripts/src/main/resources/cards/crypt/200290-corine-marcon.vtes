@@ -1,0 +1,12 @@
+card 200290 "Corine Marcón" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ani] [AUS] [VIC]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

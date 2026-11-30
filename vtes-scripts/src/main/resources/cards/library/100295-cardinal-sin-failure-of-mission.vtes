@@ -1,0 +1,9 @@
+card 100295 "Cardinal Sin: Failure of Mission" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    text: """Requires a ready archbishop, cardinal or regent.
+Only usable when this vampire has blocked a Sabbat vampire without a title, before combat begins. Put this card on that vampire. You still control this card. Any Sabbat vampire controlled by another Methuselah may enter combat with the vampire with this card as a (D) action. Any Sabbat vampire can burn this card as a (D) action."""
+  }
+  requires this.title in {archbishop, cardinal, regent}
+}

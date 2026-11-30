@@ -1,0 +1,15 @@
+card 101400 "Pier 13, Port of Baltimore" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+During your influence phase, this minion may equip with a non-location, non-unique equipment card from your hand (requirements and cost apply as normal). This is not an action and cannot be blocked."""
+  }
+  tags unique, location, not_equipment_in_play
+  ability "equip" {
+    when influence_phase(you)
+    limit 1 per turn
+    target e: card in hand(you) where e.card_type == Equipment and not e.unique and not e.has_tag(#location)
+    effect { equip(bearer, e) }
+  }
+}

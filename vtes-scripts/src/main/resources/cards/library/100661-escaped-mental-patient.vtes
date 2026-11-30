@@ -1,0 +1,21 @@
+card 100661 "Escaped Mental Patient" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Malkavian_antitribu
+    text: """Mortal with 1 life. 1 strength, 0 bleed.
+This ally can strike: hand strike at +1 damage, aggravated; burn him at the end of combat if this strike has resolved. This ally can enter combat with a minion as a (D) action."""
+  }
+  strike "hand strike" {
+    effect {
+      hand_strike(bonus: 1, aggravated: true)
+      on combat_ends { burn(self) }
+    }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

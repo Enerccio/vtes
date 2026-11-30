@@ -1,0 +1,10 @@
+card 100987 "Innocent Bystander" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Ventrue_antitribu
+    text: """Only usable when this acting vampire successfully bleeds a Methuselah.
+Remove the top card of that Methuselah's crypt from the game."""
+  }
+  when after_resolution if action.acting == this and action.kind == bleed and action.bleed_successful
+  effect { for each c: card in top_cards(crypt(action.target), 1) { remove_from_game(c) } }
+}

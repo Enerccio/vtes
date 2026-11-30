@@ -1,0 +1,23 @@
+card 102055 "Unacceptable Appearance" {
+  traits {
+    type: [MASTER]
+    text: """Put this card on a Nosferatu antitribu. This vampire is considered a Pander, and any Nosferatu antitribu can enter combat with them as a (D) action. This vampire can burn this card as a (D) action that costs 2 blood."""
+  }
+  target v: vampire where v.clan == Nosferatu_antitribu
+  // "This vampire is considered a Pander"
+  effect {
+    put_on(self, v)
+    choose_clan(self, clan: Pander)
+  }
+  ability "enter combat" {
+    act other directed
+    requires this.is_vampire and this.clan == Nosferatu_antitribu and this != bearer
+    effect { enter_combat(this, bearer) }
+  }
+  ability "burn" {
+    act burn directed
+    requires this == bearer
+    cost { burn_blood(this, 2) }
+    effect { burn(self) }
+  }
+}

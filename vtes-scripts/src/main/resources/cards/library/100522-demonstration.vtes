@@ -1,0 +1,17 @@
+card 100522 "Demonstration" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ventrue_antitribu
+    text: """Unique master.
+Put this card in play. Lock to cancel the votes and ballots of any vampire during the referendum of a political action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "cancel votes" {
+    when polling if referendum.political
+    cost { lock(self) }
+    target v: vampire where v.ready
+    effect { abstain(v) }
+  }
+}

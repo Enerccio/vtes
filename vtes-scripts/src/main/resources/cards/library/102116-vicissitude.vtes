@@ -1,0 +1,10 @@
+card 102116 "Vicissitude" {
+  traits {
+    type: [MASTER]
+    text: """Discipline.
+Put this card on a vampire. This vampire gets +1 level of Vicissitude [vic] and +1 capacity. Cannot be put on a vampire with superior Vicissitude [VIC]."""
+  }
+  target v: vampire where not v.has([VIC])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [vic]) }
+}

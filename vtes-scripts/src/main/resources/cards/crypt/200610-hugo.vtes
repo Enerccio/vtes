@@ -1,0 +1,12 @@
+card 200610 "Hugo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 4
+    disciplines: [POT] [pre] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Hugo gets -1 intercept against Lasombra and Tzimisce."""
+  }
+  static during during_action if action.acting.clan == Lasombra or action.acting.clan == Tzimisce { intercept(self, -1) }
+}

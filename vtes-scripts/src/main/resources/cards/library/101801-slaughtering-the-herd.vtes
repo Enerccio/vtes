@@ -1,0 +1,30 @@
+card 101801 "Slaughtering the Herd" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [dom]
+    text: """[dom] (D) Bleed with +2 bleed. Allies cannot block this action.
+[DOM] (D) Put this card on a vampire controlled by your predator. Each time the attached vampire announces an action, they move 1 blood from themselves to this acting vampire. The attached vampire can burn 4 blood during their minion phase to burn this card. Burn this card after this acting vampire leaves the ready region."""
+  }
+  mode [dom] {
+    act bleed directed { bleed(+2) }
+    effect { cannot_be_blocked(this, by: allies) }
+  }
+  mode [DOM] {
+    act other directed at m: methuselah where m == you.predator
+    target v: vampire where v.controller == m
+    effect {
+      put_on(self, v)
+      mark(self, this)
+    }
+    on action_taken if action.acting == bearer { move_blood(bearer, self.marked, 1) }
+    ability "burn" {
+      when minion_phase(bearer.controller)
+      by bearer.controller
+      cost { burn_blood(bearer, 4) }
+      effect { burn(self) }
+    }
+    on leaves_play(card: self.marked) { burn(self) }
+    on goes_to_torpor if vampire == self.marked { burn(self) }
+  }
+}

@@ -1,0 +1,12 @@
+card 201187 "Richter, The Templar of Du Mont" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 7
+    disciplines: [CEL] [for] [POT] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

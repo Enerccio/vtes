@@ -1,0 +1,11 @@
+card 201380 "Tommy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 3
+    disciplines: [ani] [pot]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

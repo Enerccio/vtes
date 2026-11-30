@@ -1,0 +1,15 @@
+card 100381 "Command of the Beast" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom]
+    text: """{Only usable during a bleed action.}
+[dom] +1 bleed {(limited)}.
+[DOM] +1 bleed that does not count against the limit."""
+  }
+  when during_action if action.kind == bleed
+  mode [dom] {
+    tags limited
+    effect { bleed(+1) }
+  }
+  mode [DOM] { effect { bleed(+1) } }
+}

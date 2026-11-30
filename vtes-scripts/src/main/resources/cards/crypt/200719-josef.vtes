@@ -1,0 +1,11 @@
+card 200719 "Josef" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 4
+    disciplines: [ani] [obf] [obt]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

@@ -1,0 +1,34 @@
+card 101180 "Masochism" {
+  traits {
+    type: [ACTION]
+    disciplines: [for]
+    text: """+1 stealth action.
+[for] Put this card on the acting vampire. Whenever damage is successfully inflicted on this vampire, put 1 rush counter on this card for each point of damage. Remove rush counters in excess of the vampire's capacity. Whenever this vampire plays a card, you may remove X rush counters from this card to reduce that card's blood cost by X.
+[FOR] As above, but put an additional rush counter on this card at the end of any round of combat in which this vampire takes damage."""
+  }
+  act other undirected { stealth(+1) }
+  mode [for] { effect { put_on(self, this) } }
+  mode [FOR] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  on damage_inflicted if minion == bearer {
+    add_counters(self, amount, kind: "rush")
+    if self.counters_of("superior") >= 1 and self.counters_of("hurt") == 0 { add_counters(self, 1, kind: "hurt") }
+    if self.counters_of("rush") > bearer.capacity { remove_counters(self, self.counters_of("rush") - bearer.capacity, kind: "rush") }
+  }
+  // [FOR] "an additional rush counter at the end of any round of combat in which this vampire takes damage"
+  on round_ends if self.counters_of("hurt") >= 1 {
+    remove_counters(self, 1, kind: "hurt")
+    if self.counters_of("rush") < bearer.capacity { add_counters(self, 1, kind: "rush") }
+  }
+  // "remove X rush counters from this card to reduce that card's blood cost by X": one at a time
+  ability "rush" {
+    when paying_cost if played.played_by == bearer and played.blood_cost >= 1
+    requires self.counters_of("rush") >= 1
+    cost { remove_counters(self, 1, kind: "rush") }
+    effect { reduce_cost(played, 1) }
+  }
+}

@@ -1,0 +1,19 @@
+card 100734 "Fire in the Blood" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """Only usable before range is chosen.
+[pot] This vampire gets +1 strength for the remainder of combat.
+[POT] As above, but increase strength by 1 each round for the remainder of combat (e.g., this vampire will get +2 strength on the next round)."""
+  }
+  when before_range
+  mode [pot] { effect { lasting combat { strength(this, +1) } } }
+  mode [POT] {
+    // "increase strength by 1 each round for the remainder of combat": +1 this round, +2 the next, and so on
+    effect {
+      let r = combat.round
+      lasting combat { strength(this, combat.round - r + 1) }
+    }
+  }
+}

@@ -78,6 +78,8 @@ final class Eval {
                 case "library" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.LIBRARY);
                 case "crypt" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.CRYPT);
                 case "torpor" -> new Choices.ZoneRef(-1, Zone.TORPOR);
+                case "ready_region" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.READY);
+                case "in_combat" -> g.combat != null;
                 // until the action is over: its after-resolution effects and its blood hunt are part of it (ANK 20171124)
                 case "in_action" -> g.action != null;
                 case "edge_uncontrolled" -> g.edge == -1;
@@ -297,11 +299,15 @@ final class Eval {
                     Object sect = args.size() > 1 && args.get(1) != null ? expr(g, args.get(1), env) : null;
                     Object title = args.size() > 2 && args.get(2) != null ? expr(g, args.get(2), env) : null;
                     boolean unique = args.size() > 3 && args.get(3) != null && bool(g, args.get(3), env);
+                    boolean titled = args.size() > 4 && args.get(4) != null && bool(g, args.get(4), env);
+                    int older = args.size() > 5 && args.get(5) != null ? ((CardRef) expr(g, args.get(5), env)).iid() : -1;
                     int n = 0;
                     for (int iid : g.player(m.seat()).zone(Zone.READY)) {
                         if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan))
                                 && (sect == null || sect.equals(g.sect(iid)))
                                 && (title == null || title.equals(g.title(iid)))
+                                && (!titled || g.title(iid) != null)
+                                && (older < 0 || g.capacity(iid) < g.capacity(older))
                                 && (!unique || g.unique(iid))) {
                             n++;
                         }
@@ -310,6 +316,9 @@ final class Eval {
                 }
                 // "a Methuselah who has received a victory point since your last turn" (Lextalionis): from the end of
                 // that Methuselah's previous turn to now, as diablerized_since_turn_of
+                // "who has attempted an unsuccessful bleeding action since your last turn" (Donatien)
+                case "failed_bleed_since_turn_of" -> g.player(m.seat()).failedBleedTurn >= 0
+                        && g.player(m.seat()).failedBleedTurn > g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
                 case "vp_since_turn_of" -> g.player(m.seat()).vpTurn >= 0
                         && g.player(m.seat()).vpTurn > g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
                 case "copies_controlled" -> {
@@ -324,6 +333,16 @@ final class Eval {
                 }
                 case "exempt_from" -> g.player(m.seat()).exempt.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                 // minions: vampires and allies, ready or in torpor (retainers are not minions)
+                case "allies_and_retainers" -> {
+                    int n = 0;
+                    for (int iid : Abilities.inPlay(g)) {
+                        if (g.controller(iid) == m.seat() && (g.isAlly(iid)
+                                || CardRegistry.is(g.program(iid), CardType.RETAINER))) {
+                            n++;
+                        }
+                    }
+                    yield n;
+                }
                 case "minion_count" -> {
                     int n = 0;
                     for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
@@ -380,10 +399,17 @@ final class Eval {
                     case "acting" -> new CardRef(c.minions[0]);
                     case "range" -> c.longRange ? "long" : "close";
                     case "round" -> c.round;
+                    case "range_set" -> c.rangeSet;
                     case "queued" -> c.queued;
                     case "from_block_by" -> c.blockedBy >= 0 && c.blockedBy == ((CardRef) expr(g, args.getFirst(), env)).iid();
                     case "from_bleed_against" -> g.action != null && g.action.kind().equals("bleed")
                             && g.action.target() == ((Meth) expr(g, args.getFirst(), env)).seat();
+                    case "inflicting" -> {
+                        int side = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield side < 0 || !c.fromStrike[1 - side] ? 0 : Math.max(0, c.normal[1 - side] + c.aggravated[1 - side]
+                                - c.environmental[1 - side]);
+                    }
+                    case "from_action" -> g.action != null && g.action.kind().equals(String.valueOf(expr(g, args.getFirst(), env)));
                     case "blocker_had" -> c.blockerCards.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                     case "strike_of" -> {
                         int side = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
@@ -406,6 +432,11 @@ final class Eval {
                 yield switch (name) {
                     case "declared_aggravated" -> CombatTask.declaredAggravated(g, c, s.side());
                     case "effective_at_range" -> CombatTask.rangeOk(g, c, c.declared[s.side()]);
+                    case "hand" -> CombatTask.handStrike(g, c, s.side());
+                    case "melee" -> {
+                        int w = CombatTask.strikeWeapon(g, c, s.side());
+                        yield w >= 0 && g.program(w).tags().contains("melee");
+                    }
                     case "weapon" -> {
                         int w = CombatTask.strikeWeapon(g, c, s.side());
                         if (w < 0) {
@@ -539,6 +570,11 @@ final class Eval {
             case "library_card" -> !g.program(iid).traits().crypt();
             case "minion_card" -> g.program(iid).traits().types().stream().anyMatch(CardType::playedByMinion);
             case "master_discipline" -> Game.isMasterDiscipline(g.program(iid));
+            case "chosen_discipline" -> g.card(iid).chosenDiscipline == null ? null : new com.github.enerccio.vtes.cards.DisciplineLevel(
+                    com.github.enerccio.vtes.cards.Discipline.valueOf(g.card(iid).chosenDiscipline), true);
+            case "first_round_strikes" -> Statics.has(g, "first_round_strikes", iid);
+            case "bleeds" -> g.program(iid) != null && g.program(iid).modes().stream()
+                    .anyMatch(m -> m.play() != null && m.play().act() != null && "bleed".equals(m.play().act().kind()));
             case "pool_cost" -> CardPlays.poolCost(g.program(iid));
             case "blood_cost" -> CardPlays.bloodCost(g.program(iid));
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
@@ -637,6 +673,16 @@ final class Eval {
             case "strike_card" -> {
                 List<Ir.ModeProgram> modes = g.program(iid).modes();
                 yield !modes.isEmpty() && !modes.get(Math.min(c.mode, modes.size() - 1)).strikes().isEmpty();
+            }
+            case "lacks_discipline_for" -> {
+                // the card's requirement is not met by the minion's own Disciplines (Infernal Familiar)
+                int card = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                Ir.CardProgram p = g.program(card);
+                int mode = Math.max(0, Math.min(g.card(card).mode, p.modes().size() - 1));
+                List<DisciplineLevel> sel = p.modes().isEmpty() ? List.of() : p.modes().get(mode).selector().disciplines();
+                boolean own = sel.isEmpty() ? p.traits().disciplines().isEmpty() || p.traits().disciplines().stream()
+                        .anyMatch(gr -> gr.stream().allMatch(d -> g.has(iid, d))) : sel.stream().allMatch(d -> g.has(iid, d));
+                yield !own;
             }
             case "meets_requirements" -> {
                 // this minion could play the card: its disciplines and clan (Antonio d'Erlette's mages)

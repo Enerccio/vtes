@@ -1,0 +1,8 @@
+card 102145 "War Party" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires an archbishop, priscus, cardinal or regent.
+(D) Put this card on a vampire who is not an archbishop, priscus, cardinal or regent. Any vampire may enter combat with that vampire as a +1 stealth (D) action."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+}

@@ -1,0 +1,16 @@
+card 101805 "Sleeping Mind, The" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [dom]
+    text: """Only usable as the action is announced.
+[dom] Choose a locked vampire. The chosen vampire cannot block this action.
+[DOM] During this action, minions cannot unlock."""
+  }
+  when action_announced
+  mode [dom] {
+    target v: vampire where v.locked
+    effect { lasting action { cannot_block(v) } }
+  }
+  mode [DOM] { effect { lasting action { for each m: minion { cannot_unlock(m) } } } }
+}

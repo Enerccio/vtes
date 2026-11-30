@@ -1,0 +1,11 @@
+card 200221 "Brooke" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 3
+    disciplines: [dom] [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

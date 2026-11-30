@@ -1,0 +1,14 @@
+card 101485 "Primal Instincts" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """[aus] Strike: dodge.
+[AUS] Only usable by the acting vampire after the opposing minion has chosen his or her strike. Cancel this acting vampire's strike and choose a new one."""
+  }
+  mode [aus] { strike { effect { dodge() } } }
+  mode [AUS] {
+    when after_strikes if combat.acting == this
+    effect { rechoose_strike(this) }
+  }
+}

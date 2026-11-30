@@ -1,0 +1,18 @@
+card 200071 "Amelia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 7
+    disciplines: [CEL] [POT] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Amelia can enter combat with a vampire with capacity 3 or less as a +1 stealth (D) action."""
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready and v.capacity <= 3
+    effect { enter_combat(self, v) }
+  }
+}

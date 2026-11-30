@@ -1,0 +1,21 @@
+card 101746 "Shadow Twin" {
+  traits {
+    type: [ACTION]
+    disciplines: [obt]
+    text: """+1 stealth action.
+[obt] (D) Inflict 1 unpreventable damage on any minion or retainer.
+[OBT] As above, and put this card on the target minion; you still control this card. The attached minion gets -1 stealth. Burn this card during your unlock phase."""
+  }
+  tags still_controlled
+  act other directed { stealth(+1) }
+  target m: minion
+  mode [obt] { effect { damage(m, 1, unpreventable: true) } }
+  mode [OBT] {
+    effect {
+      damage(m, 1, unpreventable: true)
+      put_on(self, m)
+    }
+  }
+  static { stealth(bearer, -1) }
+  on unlock_phase(you) { burn(self) }
+}

@@ -1,0 +1,16 @@
+card 201190 "Rigby, Crusade Vanguard" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 5
+    disciplines: [aus] [CEL] [pot] [PRE]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: If Rigby attempts to block a Sabbat vampire and fails, move 1 blood from Rigby to one of your predator's bishops who is not at full capacity (if any)."""
+  }
+  on block_failed if blocker == self and action.acting.sect == Sabbat {
+    choose b: vampire where b.ready and b.controller == you.predator and b.title == bishop and b.blood < b.capacity {
+      move_blood(self, b, 1)
+    }
+  }
+}

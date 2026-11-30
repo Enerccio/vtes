@@ -1,0 +1,14 @@
+card 200823 "Lazverinus, Thrall of Lambach" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 10
+    disciplines: [AUS] [DOM] [FOR] [POT] [pro]
+    sect: Sabbat
+    title: archbishop
+    city: "Houston"
+    group: 2
+    text: """Sabbat Archbishop of Houston: +2 strength."""
+  }
+  static { strength(self, +2) }
+}

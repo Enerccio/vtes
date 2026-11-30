@@ -206,7 +206,7 @@ final class ActionTask extends Task {
                 if (cardBack(g)) {
                     g.log(g.name(a.blocker) + "'s block fails");
                     a.blocked = false;
-                    a.failedBlockers.add(a.blocker);
+                    blockFailed(g, a);
                     a.blocker = -1;
                     impulse = 0;
                     state = State.A_IMPULSE;
@@ -215,7 +215,7 @@ final class ActionTask extends Task {
                 }
             } else if (!a.ended) {
                 g.log(g.name(a.blocker) + "'s block attempt fails");
-                a.failedBlockers.add(a.blocker);
+                blockFailed(g, a);
                 a.blocker = -1;
                 impulse = 0;
                 state = State.A_IMPULSE;
@@ -629,6 +629,10 @@ final class ActionTask extends Task {
                     g.raise("action_resolved", -1, a.acting, Map.of("action", new Eval.ActionRef()));
                     return AGAIN;
                 }
+                if ("bleed".equals(a.kind) && !a.bleedSuccessful) {
+                    // "has attempted an unsuccessful bleeding action since your last turn" (Donatien)
+                    g.player(a.actingSeat).failedBleedTurn = g.turnNumber;
+                }
                 if (card >= 0 && !ability && g.card(card).zone == Zone.SET_ASIDE) {
                     g.move(card, Zone.ASH_HEAP, g.card(card).owner);
                 }
@@ -654,7 +658,7 @@ final class ActionTask extends Task {
             case AFTER -> Abilities.Window.AFTER;
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case MASTER, DISCARD, BLOCKED, BLOCKED_REACT, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, VAMPIRE_BURNED, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, VAMPIRE_BURNED, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -752,7 +756,7 @@ final class ActionTask extends Task {
             state = State.BLOCKED_TRIGGERS;
         } else {
             g.log(g.name(a.blocker) + " fails to block");
-            a.failedBlockers.add(a.blocker);
+            blockFailed(g, a);
             a.blocker = -1;
             impulse = 0;
             state = State.A_IMPULSE;
@@ -1186,5 +1190,11 @@ final class ActionTask extends Task {
             g.card(a.blocker).counters -= Math.min(cost, g.card(a.blocker).counters);
             g.log(g.name(a.blocker) + " burns " + cost + " blood to attempt to block");
         }
+    }
+
+    /** A block attempt failed: the blocker is recorded (Faceless Night) and the event raised (Rigby). */
+    private static void blockFailed(Game g, ActionState a) {
+        a.failedBlockers.add(a.blocker);
+        g.raise("block_failed", -1, a.blocker, Map.of("action", new Eval.ActionRef(), "blocker", new Eval.CardRef(a.blocker)));
     }
 }

@@ -1,0 +1,10 @@
+card 101859 "Staredown" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pre]
+    text: """[pre] Strike: dodge.
+[PRE] Strike: combat ends."""
+  }
+  mode [pre] { strike { effect { dodge() } } }
+  mode [PRE] { strike { effect { end_combat() } } }
+}

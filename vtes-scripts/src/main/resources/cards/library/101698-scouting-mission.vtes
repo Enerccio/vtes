@@ -1,0 +1,14 @@
+card 101698 "Scouting Mission" {
+  traits {
+    type: [ACTION]
+    disciplines: [dom]
+    text: """[dom] (D) Bleed with +1 bleed.
+[DOM] +1 stealth action. Add 2 blood to a younger vampire in your uncontrolled region."""
+  }
+  mode [dom] { act bleed directed { bleed(+1) } }
+  mode [DOM] {
+    act other undirected { stealth(+1) }
+    target v: vampire in uncontrolled(you) where v.younger_than(this) hidden
+    effect { add_blood(v, 2) }
+  }
+}

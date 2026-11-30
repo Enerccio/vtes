@@ -1,0 +1,18 @@
+card 200152 "Ayelea, The Manipulator" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 10
+    disciplines: [AUS] [DOM] [OBT] [pre] [THA]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    text: """Sabbat cardinal: Ayelea may give you control of a Tremere antitribu until the end of your next turn as a (D) action."""
+  }
+  ability "take control" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.controller == m and t.clan == Tremere_antitribu
+    effect { take_control(t, you, until_end_of_next_turn: true) }
+  }
+}

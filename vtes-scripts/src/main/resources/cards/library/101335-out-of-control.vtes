@@ -1,0 +1,11 @@
+card 101335 "Out of Control" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Only one Out of Control can be played in a game.
+Burn a Brujah antitribu with capacity 5 or less."""
+  }
+  limit 1 per game per name
+  target v: vampire where v.clan == Brujah_antitribu and v.capacity <= 5
+  effect { burn(v) }
+}

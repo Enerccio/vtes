@@ -1,0 +1,10 @@
+card 100976 "Infamous Warlock" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Tremere antitribu with a title. The vampire with this card cannot cast votes or ballots."""
+  }
+  target v: vampire where v.clan == Tremere_antitribu and v.titled
+  effect { put_on(self, v) }
+  static { cannot_vote(bearer) }
+}

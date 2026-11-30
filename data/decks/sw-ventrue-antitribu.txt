@@ -1,0 +1,79 @@
+# Sabbat War Ventrue antitribu precon (set SW:PV), derived from VEKN CSV set codes
+# format: count<TAB>card id<TAB>name
+
+[crypt] 12
+1	200357	Dominique
+1	200394	Dylan
+1	200509	Gerard
+1	200635	Ingrid Russo
+1	200729	Juan Cali
+1	200797	Kyle Strathcona, Cardinal of Canada
+1	200823	Lazverinus, Thrall of Lambach
+1	200911	March Halcyon
+1	200940	Marlene, The Infernalist
+1	201140	Quentin
+1	201425	Vanessa
+1	201448	Vincent Day, Paladin and Paragon
+
+[library] 77
+1	100059	Anarchist Uprising
+1	100064	Ancient Influence
+1	100073	Antediluvian Awakening
+1	100114	Auspex
+1	100199	Blood Doll
+3	100236	Bonding
+1	100244	Boxed In
+1	100246	Brass Knuckles
+2	100251	Bribes
+1	100394	Concoction of Vitality
+3	100410	Consanguineous Boon
+4	100414	Conservative Agitation
+1	100426	Corporate Hunting Ground
+1	100465	Crusade: Mexico City
+1	100492	Daring the Dawn
+2	100518	Deflection
+1	100522	Demonstration
+2	100557	Disputed Territory
+1	100567	Dodge
+1	100572	Dominate
+3	100644	Enhanced Senses
+1	100666	Eternal Vigilance
+1	100703	Far Mastery
+2	100760	Forced Awakening
+1	100774	Fortitude
+1	100845	Govern the Unaligned
+1	101051	Kindred Manipulation
+1	101081	Leather Jacket
+1	101103	Life Boon
+1	101217	Minion Tap
+1	101309	Obedience
+1	101323	Open Grate
+1	101335	Out of Control
+1	101380	Peace Treaty
+1	101490	Private Audience
+1	101517	Pulse of the Canaille
+1	101520	Purchase Pact
+1	101535	Rabble Razing
+1	101543	Rapid Healing
+1	101569	Recruitment
+1	101578	Redirection
+1	101608	Resilience
+2	101613	Restoration
+1	101649	Rolling with the Punches
+1	101667	Sabbat Priest
+1	101682	Saturday-Night Special
+1	101712	Seduction
+1	101769	Short-Term Investment
+1	101791	Skin of Rock
+1	101850	Spirit's Touch
+1	101856	Sport Bike
+1	101896	Sudden Reversal
+1	101905	Superior Mettle
+2	101948	Telepathic Counter
+1	101951	Telepathic Vote Counting
+1	101976	Thoughts Betrayed
+1	102060	Undead Persistence
+1	102071	Unflinching Persistence
+1	102110	Ventrue Investment
+2	102137	Wake with Evening's Freshness
+1	102208	Zip Gun

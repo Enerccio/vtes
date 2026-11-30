@@ -31,13 +31,17 @@ final class Torpor {
 
     /**
      * 2 blood (p. 23), more under Torpid Blood ("+1 to rescue a vampire older than the rescuer": older_only), less for
-     * one rescuer (Frondator: "costs Frondator 1 fewer blood"), never below 0.
+     * one rescuer (Frondator: "costs Frondator 1 fewer blood") or more for one rescued vampire (Mitchell, The Headhunter),
+     * never below 0.
      */
     static int rescueCost(Game g, int acting, int rescued) {
         int cost = 2;
         for (Statics.Effect e : Statics.of(g, "rescue_cost")) {
             if (e.minion() >= 0 && e.minion() != acting) {
                 continue;
+            }
+            if (e.target() >= 0 && e.target() != rescued) {
+                continue; // "rescuing Mitchell from torpor costs +1 blood"
             }
             if (e.by() == null || g.capacity(rescued) > g.capacity(acting)) {
                 cost += e.amount();
@@ -156,6 +160,8 @@ final class Torpor {
         private boolean done;
         /** The window after the burn, before the blood hunt (Soul Stealing), has been opened. */
         private boolean burnedOpened;
+        /** The would_burn window for the victim (Reform Body) has been opened. */
+        private boolean burnAsked;
 
         Diablerie(int diablerist, int victim) {
             this.diablerist = diablerist;
@@ -179,6 +185,26 @@ final class Torpor {
                 }
             }
             g.diablerieDone = null;
+            if (!burnAsked) {
+                // the victim would be burned: its controller may save it (Reform Body), and then the diablerie is
+                // unsuccessful, nothing is taken and no blood hunt is called (LSJ 19970224)
+                burnAsked = true;
+                g.wouldBurn = victim;
+                g.burnAverted = false;
+                if (g.card(victim).zone == Zone.TORPOR && SoloWindow.any(g, g.controller(victim), CardPlays.Window.WOULD_BURN)) {
+                    g.push(new SoloWindow(g.controller(victim), CardPlays.Window.WOULD_BURN));
+                    return AGAIN;
+                }
+            }
+            if (g.wouldBurn == victim) {
+                g.wouldBurn = -1;
+                if (g.burnAverted) {
+                    g.burnAverted = false;
+                    g.log(g.name(victim) + " is saved from the diablerie: it is unsuccessful");
+                    done = true;
+                    return AGAIN;
+                }
+            }
             if (!bloodMoved) {
                 bloodMoved = true;
                 CardInstance v = g.card(victim);

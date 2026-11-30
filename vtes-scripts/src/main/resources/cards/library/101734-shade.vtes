@@ -1,0 +1,23 @@
+card 101734 "Shade" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """Demon with 2 life.
+[obt] Shade inflicts 1 damage on the opposing minion each round of combat during normal strike resolution at close range.
+[OBT] As above, but Shade has 3 life."""
+  }
+  // "inflicts 1 damage on the opposing minion each round of combat during normal strike resolution at close range":
+  // damage from a retainer, environmental (Rulebook glossary), as Ghoul Retainer's
+  mode [obt] {
+    static during combat if combat.involves(bearer) and combat.range == close_range {
+      damage_at_strike_resolution(combat.opponent_of(bearer), 1)
+    }
+  }
+  mode [OBT] {
+    static { starting_life(self, 3) }
+    static during combat if combat.involves(bearer) and combat.range == close_range {
+      damage_at_strike_resolution(combat.opponent_of(bearer), 1)
+    }
+  }
+}

@@ -1,0 +1,16 @@
+card 100259 "Bruisers, The" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Brujah_antitribu
+    text: """Unique mortal with 2 life. 2 strength, 0 bleed.
+This ally can burn a location controlled by your prey as a (D) action."""
+  }
+  tags unique
+  ability "burn location" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self
+    target l: card where l.in_play and l.has_tag(#location) and l.controller == m
+    effect { burn(l) }
+  }
+}

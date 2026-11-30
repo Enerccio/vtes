@@ -1,0 +1,29 @@
+card 101212 "Mind of a Child" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [dem]
+    text: """[dem] (D) Put this card on a vampire. The attached vampire cannot play cards requiring Disciplines. Vampires can burn this card as a +1 stealth action.
+[DEM] As above, and the attached vampire gets -1 capacity (to a minimum of 1)."""
+  }
+  mode [dem] {
+    act other directed
+    target v: vampire
+    effect { put_on(self, v) }
+  }
+  mode [DEM] {
+    act other directed
+    target v: vampire
+    effect {
+      put_on(self, v)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { cannot_play_discipline_cards(bearer) }
+  static if self.counters_of("superior") >= 1 and bearer.capacity > 1 { capacity(bearer, -1) }
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

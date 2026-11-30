@@ -1,0 +1,14 @@
+card 200889 "Luther" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [ANI] [for] [obt] [pro]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Luther gets +1 bleed when bleeding a Methuselah who controls a ready Pander."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Pander) >= 1 {
+    bleed(self, +1)
+  }
+}

@@ -1,0 +1,16 @@
+card 201244 "Sascha Vykos, The Angel of Caine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ani] [AUS] [dom] [THA] [VIC]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Once each turn, after a vampire in combat with Sascha goes to torpor, you can get +2 hand size until the end of the turn."""
+  }
+  // "once each turn, after a vampire in combat with Sascha goes to torpor": the opponent of his combat
+  on goes_to_torpor if self.in_combat and vampire != self {
+    may { lasting turn { hand_size(you, +2) } }
+  }
+}

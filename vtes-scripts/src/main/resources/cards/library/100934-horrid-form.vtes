@@ -1,0 +1,24 @@
+card 100934 "Horrid Form" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """Only usable before range is determined.
+[vic] This vampire gets +1 strength this combat.
+[VIC] As above, and this vampire can prevent 1 damage each round."""
+  }
+  when before_range
+  mode [vic] { effect { lasting combat { strength(this, +1) } } }
+  mode [VIC] {
+    effect {
+      lasting combat {
+        strength(this, +1)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+}

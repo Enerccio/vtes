@@ -1,0 +1,15 @@
+card 100978 "Infernal Familiar" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 2
+    disciplines: [tha]
+    text: """Demon with 2 life.
+[tha] The vampire with this retainer can play a card that requires a Discipline he or she does not have as if he or she had the basic level of that Discipline; if he or she does so, place an investment counter on the Infernal Familiar. If the number of investment counters on the Familiar is greater than this vampire's capacity, burn this vampire."""
+  }
+  mode [tha] {
+    static { any_discipline_basic(bearer) }
+    // "if he or she does so, place an investment counter on the Infernal Familiar"
+    on card_played if played.played_by == bearer and bearer.lacks_discipline_for(played) { add_counters(self, 1, kind: "investment") }
+    on state_check if self.counters_of("investment") > bearer.capacity { burn(bearer) }
+  }
+}

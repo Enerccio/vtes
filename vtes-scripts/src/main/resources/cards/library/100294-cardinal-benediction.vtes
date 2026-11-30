@@ -1,0 +1,15 @@
+card 100294 "Cardinal Benediction" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title. Requires a Sabbat vampire.
+Choose a Sabbat vampire with capacity 7 or more. Successful referendum means this card is put on the chosen vampire to represent the Sabbat title of cardinal. During this referendum, non-Sabbat vampires cannot cast votes or ballots."""
+  }
+  tags title
+  requires this.sect == Sabbat
+  terms {
+    choose t: vampire where t.sect == Sabbat and t.capacity >= 7
+    lasting referendum { for each v: vampire where v.sect != Sabbat { cannot_vote(v) } }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, cardinal) }
+}

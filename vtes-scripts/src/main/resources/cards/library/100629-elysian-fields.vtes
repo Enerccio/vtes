@@ -1,0 +1,16 @@
+card 100629 "Elysian Fields" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Lasombra
+    text: """Unique location.
+You can lock this location to give a Lasombra you control +1 stealth."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "stealth" {
+    when during_action if action.acting.controller == you and action.acting.clan == Lasombra
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

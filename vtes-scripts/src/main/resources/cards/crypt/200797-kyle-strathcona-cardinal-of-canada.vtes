@@ -1,0 +1,18 @@
+card 200797 "Kyle Strathcona, Cardinal of Canada" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 9
+    disciplines: [AUS] [DOM] [for] [POT] [PRE]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    text: """Sabbat cardinal: During your unlock phase, you may move 1 blood from Kyle to any other controlled Sabbat vampire."""
+  }
+  ability "move blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready and v.controller == you and v.sect == Sabbat and v != self
+    effect { move_blood(self, v, 1) }
+  }
+}

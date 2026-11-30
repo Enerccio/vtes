@@ -1,0 +1,12 @@
+card 201208 "Royce" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [dom]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Royce gets -1 stealth when bleeding."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed { stealth(self, -1) }
+}

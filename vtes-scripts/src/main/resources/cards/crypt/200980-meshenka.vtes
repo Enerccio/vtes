@@ -1,0 +1,13 @@
+card 200980 "Meshenka" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ANI] [AUS] [VIC]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Cards requiring Vicissitude [vic] cost Meshenka {-1} blood."""
+  }
+  static { blood_cost_change(self, -1, discipline: [vic]) }
+}

@@ -1,0 +1,14 @@
+card 200832 "Leon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 3
+    disciplines: [ani] [for]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Gangrel antitribu get -1 intercept when attempting to block Leon."""
+  }
+  static during during_action if action.acting == self and action.attempting and action.blocker.clan == Gangrel_antitribu {
+    intercept(action.blocker, -1)
+  }
+}

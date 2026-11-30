@@ -1,0 +1,8 @@
+card 102094 "Vaulderie" {
+  traits {
+    type: [ACTION]
+    text: """Requires a ready archbishop, priscus, cardinal or regent. +1 stealth action.
+Put this card on the acting vampire. You may burn this card when a Sabbat vampire attempts to block the vampire with this card. That blocking attempt fails; that minion cannot attempt to block this action again. Continue with the action as normal."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+}

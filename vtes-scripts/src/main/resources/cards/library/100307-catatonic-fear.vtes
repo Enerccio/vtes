@@ -1,0 +1,22 @@
+card 100307 "Catatonic Fear" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """[pre] Strike: combat ends.
+[PRE] As above, and after combat ends, if the range is close, this vampire inflicts 1 unpreventable damage on the opposing minion."""
+  }
+  mode [pre] { strike { effect { end_combat() } } }
+  mode [PRE] {
+    strike {
+      effect {
+        // "after combat ends, if the range is close": the range of the round it ends in
+        if combat.range == close_range {
+          let o = opponent
+          on combat_ends { damage(o, 1, unpreventable: true) }
+        }
+        end_combat()
+      }
+    }
+  }
+}

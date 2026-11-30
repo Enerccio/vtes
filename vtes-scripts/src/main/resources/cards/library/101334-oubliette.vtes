@@ -1,0 +1,20 @@
+card 101334 "Oubliette" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """[obt] Strike: combat ends.
+[OBT] As above, and the opposing minion burns 1 blood or life after combat ends (even at long range)."""
+  }
+  mode [obt] { strike { effect { end_combat() } } }
+  mode [OBT] {
+    strike {
+      // the opposing minion burns 1 blood or life once combat has ended, at any range
+      effect {
+        let o = opponent
+        on combat_ends { burn_blood(o, 1) }
+        end_combat()
+      }
+    }
+  }
+}

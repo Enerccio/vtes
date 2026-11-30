@@ -1,0 +1,16 @@
+card 101311 "Obsession" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master.
+Put this card on a ready Toreador antitribu. The vampire with this card does not unlock as normal. During his or her controller's unlock phase, he or she burns 1 blood to unlock or is burned. If the vampire goes into torpor, this card is burned."""
+  }
+  target v: vampire where v.ready and v.clan == Toreador_antitribu
+  effect { put_on(self, v) }
+  static { does_not_unlock(bearer) }
+  // "burns 1 blood to unlock or is burned"
+  on unlock_phase(you) if bearer.ready and bearer.locked {
+    if bearer.blood >= 1 { burn_blood(bearer, 1); unlock(bearer) } else { burn(bearer) }
+  }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

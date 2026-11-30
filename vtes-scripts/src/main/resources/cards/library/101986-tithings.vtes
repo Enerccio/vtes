@@ -1,0 +1,10 @@
+card 101986 "Tithings" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "sabbat,capacity 7 or more"
+    text: """Requires a ready Sabbat vampire with a capacity above 6.
+Successful referendum means you steal 1 pool from each Methuselah who does not control a vampire with a capacity above 6."""
+  }
+  requires this.ready and this.sect == Sabbat and this.capacity > 6
+  passes { for each m: methuselah where m != you and m.vampires_with(min_capacity: 7) == 0 { move_pool(m, you, 1) } }
+}

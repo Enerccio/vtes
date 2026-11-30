@@ -1,0 +1,13 @@
+card 101330 "Orgy of Blood" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable if the opposing ally is being burned.
+Each vampire you control gains X blood, where X is the cost to recruit the ally."""
+  }
+  // "Only usable if the opposing ally is being burned": as the round ends with it burned in this combat
+  when round_ends if combat.burned(combat.opponent_of(this)) and combat.opponent_of(this).card_type == Ally
+  effect {
+    let x = combat.opponent_of(this).pool_cost
+    for each v: vampire where v.ready and v.controller == you { gain_blood(v, x) }
+  }
+}

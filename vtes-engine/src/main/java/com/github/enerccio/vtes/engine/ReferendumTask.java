@@ -243,6 +243,29 @@ final class ReferendumTask extends Task {
                         r.votesAgainst += n;
                     }
                 }
+                // the prisci block (p. 40): the side with more ballots in the sub-referendum gains its 3 votes; a tie
+                // abstains. Ballots are cast with the vampire's votes, and counted as it has them now, as votes are
+                int ballotsFor = 0;
+                int ballotsAgainst = 0;
+                for (Map.Entry<String, Boolean> c : cast.entrySet()) {
+                    if (c.getKey().startsWith("minion:")) {
+                        int b = g.ballots(Integer.parseInt(c.getKey().substring(7)));
+                        if (c.getValue()) {
+                            ballotsFor += b;
+                        } else {
+                            ballotsAgainst += b;
+                        }
+                    }
+                }
+                if (ballotsFor != ballotsAgainst) {
+                    g.log("the prisci block casts 3 votes " + (ballotsFor > ballotsAgainst ? "for" : "against") + ", "
+                            + Math.max(ballotsFor, ballotsAgainst) + " ballots to " + Math.min(ballotsFor, ballotsAgainst));
+                    if (ballotsFor > ballotsAgainst) {
+                        r.votesFor += 3;
+                    } else {
+                        r.votesAgainst += 3;
+                    }
+                }
                 r.resolved = true;
                 r.passed = r.autoPass || !r.failed && r.votesFor > r.votesAgainst; // ties fail (p. 28)
                 g.log(r.autoPass ? "the referendum passes automatically"
@@ -310,9 +333,12 @@ final class ReferendumTask extends Task {
         List<Question.Option> out = new ArrayList<>();
         for (int v : g.player(seat).zone(Zone.READY)) {
             int n = g.votes(v);
+            int b = g.ballots(v);
             // "cannot cast votes or ballots during this referendum" (Closed Session)
-            if (n > 0 && !r.cast.containsKey("minion:" + v) && !r.abstained.contains(v) && !Statics.has(g, "cannot_vote", v)) {
-                String label = g.name(v) + ": " + n + (n == 1 ? " vote" : " votes");
+            if ((n > 0 || b > 0) && !r.cast.containsKey("minion:" + v) && !r.abstained.contains(v) && !Statics.has(g, "cannot_vote", v)) {
+                // a vampire casts all of its votes and ballots in agreement (p. 40)
+                String label = g.name(v) + ": " + (n > 0 ? n + (n == 1 ? " vote" : " votes") : "")
+                        + (n > 0 && b > 0 ? " and " : "") + (b > 0 ? b + (b == 1 ? " ballot" : " ballots") : "");
                 Boolean way = r.forced.get(v);
                 if (way != null) {
                     // "you may change the votes ... to votes of your choice": that way, or none (Kindred Coercion [DOM])

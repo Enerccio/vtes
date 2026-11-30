@@ -1,0 +1,12 @@
+card 201448 "Vincent Day, Paladin and Paragon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 5
+    disciplines: [aus] [dom] [for] [pot] [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: When you burn the Edge for a vote, you gain an additional vote."""
+  }
+  on edge_burned_for_vote if player == you and self.ready { gain_votes(you, 1) }
+}

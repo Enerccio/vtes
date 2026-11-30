@@ -1,0 +1,10 @@
+card 100099 "Art Scam" {
+  traits {
+    type: [ACTION]
+    clan: Toreador_antitribu
+    text: """+1 stealth action.
+Gain 2 pool."""
+  }
+  act other undirected { stealth(+1) }
+  effect { gain_pool(you, 2) }
+}

@@ -1,0 +1,12 @@
+card 200911 "March Halcyon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [for]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: If March is diablerized, no blood hunt can be called."""
+  }
+  static { no_blood_hunt(self) }
+}

@@ -1,0 +1,11 @@
+card 200662 "Jacob Bragg" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 3
+    disciplines: [cel] [pot]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

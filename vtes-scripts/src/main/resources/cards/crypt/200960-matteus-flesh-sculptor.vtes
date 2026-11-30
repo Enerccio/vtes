@@ -1,0 +1,19 @@
+card 200960 "Matteus, Flesh Sculptor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 10
+    disciplines: [AUS] [CEL] [PRE] [VIC]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Matteus may burn 1 additional blood to play an action card that requires an archbishop or cardinal. He may burn 1 blood to get +1 intercept against an archbishop, cardinal or regent attempting a political action."""
+  }
+  // "+1 intercept against an archbishop, cardinal or regent attempting a political action", 1 blood each
+  ability "intercept" {
+    when during_action if action.kind == political
+        and (action.acting.title == archbishop or action.acting.title == cardinal or action.acting.title == regent)
+    cost { burn_blood(self, 1) }
+    effect { intercept(self, +1) }
+  }
+}

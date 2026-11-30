@@ -45,6 +45,8 @@ final class CardPlays {
         BLOOD_HUNT_BURNS,
         /** After a diablerie, before its blood hunt: the diablerist's cards (Ritual of the Bitter Rose). */
         DIABLERIE_BEGINS,
+        /** A vampire would be burned (Reform Body): its controller, with that vampire, in or out of combat. */
+        WOULD_BURN,
         /** A vampire has burned another by diablerie, before the blood hunt: the burner's cards (Soul Stealing). */
         VAMPIRE_BURNED,
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
@@ -230,6 +232,14 @@ final class CardPlays {
                     type = CardType.MASTER; // out-of-turn master cards only, below (Absolution of the Diabolist)
                 }
             }
+            case WOULD_BURN -> {
+                // "only usable if this vampire would be burned. Usable by a vampire in torpor. Usable by a locked vampire"
+                if (g.wouldBurn < 0 || g.controller(g.wouldBurn) != seat) {
+                    return out;
+                }
+                minions.add(g.wouldBurn);
+                type = g.combat != null ? CardType.COMBAT : CardType.REACTION;
+            }
             case DIABLERIE_BEGINS -> {
                 if (g.diablerieDone == null || g.controller(g.diablerieDone[0]) != seat) {
                     return out;
@@ -383,7 +393,8 @@ final class CardPlays {
         // a reaction is played by a ready unlocked minion (Rulebook p. 25), a woken one as though unlocked; a locked ready
         // one only plays cards "only usable by a locked minion" and those "usable by a locked" one too (Organized
         // Resistance, tag usable_locked: locked or not). Never one in torpor: the candidates are ready minions (p. 34).
-        if (type == CardType.REACTION && p.minion >= 0 && !g.mayReact(seat).contains(p.minion) && !lockedOnly(play.requires())
+        // The would_burn window offers the vampire itself, "usable by a vampire in torpor ... by a locked vampire" (Reform Body)
+        if (type == CardType.REACTION && w != Window.WOULD_BURN && p.minion >= 0 && !g.mayReact(seat).contains(p.minion) && !lockedOnly(play.requires())
                 && !(program.tags().contains("usable_locked") && g.readyMinions(seat).contains(p.minion))) {
             return false;
         }
@@ -410,6 +421,7 @@ final class CardPlays {
             case COMBAT_STEP, COMBAT_REACT -> g.combat == null ? Set.of() : Set.of(g.combat.step);
             case BLOOD_HUNT_BURNS -> Set.of("blood_hunt_burns");
             case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
+            case WOULD_BURN -> Set.of("would_burn");
             case VAMPIRE_BURNED -> Set.of("vampire_burned");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
@@ -424,7 +436,7 @@ final class CardPlays {
         boolean lateWake = play.when() == null && (w == Window.AFTER || w == Window.AFTER_COMBAT)
                 && (mode.tags().contains("wake") || program.tags().contains("wake"));
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.VAMPIRE_BURNED, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.WOULD_BURN, Window.VAMPIRE_BURNED, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT, Window.COMBAT_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -458,7 +470,7 @@ final class CardPlays {
                 && g.modifiers.stream().anyMatch(m -> m.action() == a.id && m.limited() && m.amount() > 0 && m.applies(g))) {
             return false; // Rulebook p. 20: the bleed is already increased by a card counting against the limit
         }
-        if (w == Window.AS_PLAYED || w == Window.BLOOD_HUNT_BURNS || w == Window.DIABLERIE_BEGINS
+        if (w == Window.AS_PLAYED || w == Window.BLOOD_HUNT_BURNS || w == Window.DIABLERIE_BEGINS || w == Window.WOULD_BURN
                 || w == Window.BLEED_WOULD_SUCCEED) {
             return true;
         }
@@ -692,7 +704,8 @@ final class CardPlays {
         Ir.ModeProgram mode = program.modes().get(i);
         Ir.Play play = mode.play();
         checkPolitical(program, play);
-        if (!g.isVampire(m) || g.card(m).politicalTurn == g.turnNumber || !meetsRequirements(g, seat, program, mode, m)) {
+        if (!g.isVampire(m) || g.card(m).politicalTurn == g.turnNumber || Statics.has(g, "cannot_take_political_actions", m)
+                || !meetsRequirements(g, seat, program, mode, m)) {
             return null;
         }
         Map<String, Object> env = env(g, seat, new Play(c, i, m));
@@ -849,7 +862,7 @@ final class CardPlays {
      */
     static boolean meetsRequirements(Game g, int seat, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         if (minion >= 0) {
-            return meetsDisciplines(g, program, mode, minion) && meetsClan(g, program, minion) && meetsPath(g, program, minion);
+            return meetsDisciplines(g, program, mode, minion) && !disciplineBanned(g, program, mode, minion) && meetsClan(g, program, minion) && meetsPath(g, program, minion);
         }
         if (mode.selector().disciplines().isEmpty() && program.traits().disciplines().isEmpty() && program.traits().clans().isEmpty()
                 && program.traits().path() == null) {
@@ -868,12 +881,76 @@ final class CardPlays {
 
     private static boolean meetsDisciplines(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         List<DisciplineLevel> sel = mode.selector().disciplines();
+        if (storedOn(g, program, minion)) {
+            // Shadow Court Satyr uses the card on him "as a vampire with the basic level of 1 of the Discipline(s)": any
+            // one basic Discipline effect of the card (a split card's too)
+            return sel.isEmpty() ? program.traits().disciplines().isEmpty()
+                    || program.traits().disciplines().stream().anyMatch(gr -> gr.size() == 1 && !gr.getFirst().superior())
+                    : sel.size() == 1 && !sel.getFirst().superior();
+        }
         if (!sel.isEmpty()) {
-            return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d));
+            return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d)
+                    || anyBasic(g, minion, d) || chosenSuperior(g, minion, d));
         }
         List<List<DisciplineLevel>> groups = program.traits().disciplines();
         return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)
-                || asSuperior(g, program, minion, d)));
+                || asSuperior(g, program, minion, d) || anyBasic(g, minion, d) || chosenSuperior(g, minion, d)));
+    }
+
+    /** The card is stored on the minion, which may use it as a vampire (Shadow Court Satyr, tag play_stored_combat). */
+    static boolean storedOn(Game g, Ir.CardProgram program, int minion) {
+        if (minion < 0 || !g.program(minion).tags().contains("play_stored_combat")) {
+            return false;
+        }
+        for (int c : g.card(minion).stored) {
+            if (g.card(c).cardId == program.id()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * "The attached vampire cannot play cards requiring Disciplines" (Mind of a Child), or a given one (Blessing of
+     * Chaos: Dementation, Chimerstry, Dominate or Presence), of a given card type if the ban says so.
+     */
+    static boolean disciplineBanned(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
+        List<DisciplineLevel> req = new java.util.ArrayList<>(mode.selector().disciplines());
+        program.traits().disciplines().forEach(req::addAll);
+        req.removeIf(d -> d.discipline().kind() != com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE);
+        if (req.isEmpty()) {
+            return false;
+        }
+        for (Statics.Effect e : Statics.of(g, "cannot_play_discipline_cards")) {
+            if (e.minion() != minion || e.except() != null && program.traits().types().stream()
+                    .noneMatch(t -> t.name().equalsIgnoreCase(e.except()) || t.toString().equalsIgnoreCase(e.except()))) {
+                continue;
+            }
+            if (e.value() == null || e.value() instanceof DisciplineLevel l
+                    && req.stream().anyMatch(d -> d.discipline() == l.discipline())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** "Can play cards that require that Discipline as though he or she has the superior version" (Infernal Pact). */
+    static boolean chosenSuperior(Game g, int minion, DisciplineLevel d) {
+        for (Statics.Effect e : Statics.of(g, "discipline_as_superior")) {
+            if (e.minion() == minion && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * "Ian may play cards that require a Discipline as though he has the basic level of that Discipline": a basic
+     * requirement of a real Discipline (not Maleficia or Striga, "not a Discipline") is met.
+     */
+    static boolean anyBasic(Game g, int minion, DisciplineLevel d) {
+        return !d.superior() && d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
+                && Statics.has(g, "any_discipline_basic", minion);
     }
 
     /**
@@ -1103,6 +1180,9 @@ final class CardPlays {
         }
         if (g.bloodHuntBurning >= 0) {
             env.put("vampire", new Eval.CardRef(g.bloodHuntBurning)); // blood_hunt_burns
+        }
+        if (g.wouldBurn >= 0) {
+            env.put("vampire", new Eval.CardRef(g.wouldBurn)); // would_burn
         }
         if (g.burnedBy != null) {
             env.put("burner", new Eval.CardRef(g.burnedBy[0])); // vampire_burned

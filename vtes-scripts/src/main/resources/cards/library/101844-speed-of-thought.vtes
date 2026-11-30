@@ -1,0 +1,17 @@
+card 101844 "Speed of Thought" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """[cel] (D) Bleed. If more than 1 pool is bled with this action, ignore the excess. Minions without Celerity [cel] cannot block this action.
+[CEL] As above, but minions without superior Celerity [CEL] cannot block this action."""
+  }
+  mode [cel] {
+    act bleed directed { bleed_cap(1) }
+    effect { lasting action { for each m: minion where not m.has([cel]) { cannot_block(m) } } }
+  }
+  mode [CEL] {
+    act bleed directed { bleed_cap(1) }
+    effect { lasting action { for each m: minion where not m.has([CEL]) { cannot_block(m) } } }
+  }
+}

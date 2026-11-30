@@ -1,0 +1,11 @@
+card 200315 "Dani" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 2
+    disciplines: [ani]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

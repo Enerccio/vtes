@@ -1,0 +1,24 @@
+card 201451 "Virgil" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 8
+    disciplines: [AUS] [cel] [DEM] [OBF]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Virgil can steal a retainer as a (D) action. He can steal all of the life from a retainer attached to him as a +1 stealth action."""
+  }
+  ability "steal retainer" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target r: card where r.card_type == Retainer and r.bearer != self and r.controller == m and self.may_hold(r)
+    effect { put_on(r, self) }
+  }
+  ability "steal life" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target r: card where r.card_type == Retainer and r.bearer == self
+    effect { let n = r.counters; gain_blood(self, n); burn(r) }
+  }
+}

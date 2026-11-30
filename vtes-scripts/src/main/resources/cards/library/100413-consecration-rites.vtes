@@ -1,0 +1,8 @@
+card 100413 "Consecration Rites" {
+  traits {
+    type: [ACTION]
+    text: """Requires a ready archbishop, priscus, cardinal or regent. +1 stealth action.
+Put this card on a location you control. You may burn this card to cause an action directed at the location to fail."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+}

@@ -1,0 +1,17 @@
+card 100803 "Gang Territory" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Brujah_antitribu
+    text: """Unique location.
+During your influence phase, you can lock this location to add 1 blood to a Brujah antitribu in your uncontrolled region."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "blood" {
+    when influence_phase(you)
+    cost { lock(self) }
+    target v: vampire in uncontrolled(you) where v.clan == Brujah_antitribu
+    effect { add_blood(v, 1) }
+  }
+}

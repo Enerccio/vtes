@@ -1,0 +1,10 @@
+card 101528 "Quick Exit" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obf]
+    text: """[obf] Press, only usable to end combat.
+[OBF] Strike: dodge."""
+  }
+  mode [obf] { effect { press(end_only: true) } }
+  mode [OBF] { strike { effect { dodge() } } }
+}

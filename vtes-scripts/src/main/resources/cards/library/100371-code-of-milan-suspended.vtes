@@ -1,0 +1,10 @@
+card 100371 "Code of Milan Suspended" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire.
+Select the Methuselah with the Edge. If this referendum is successful, that Methuselah burns 1 pool."""
+  }
+  requires this.sect == Sabbat
+  terms { choose m: methuselah where m.has_edge }
+  passes { burn_pool(m, 1) }
+}

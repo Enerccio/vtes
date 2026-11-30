@@ -1,0 +1,32 @@
+card 101418 "Political Struggle" {
+  traits {
+    type: [ACTION]
+    clan: Lasombra
+    text: """+1 stealth action.
+(D) Put this card on a ready vampire controlled by another Methuselah. The acting vampire can enter combat with the attached vampire as a +1 stealth (D) action. If the attached vampire is burned or sent to torpor, this card is burned and the acting vampire gets +X votes, where X is the number of non-contested votes this vampire has."""
+  }
+  act other directed { stealth(+1) }
+  target v: vampire where v.ready and v.controller != you
+  effect {
+    put_on(self, v)
+    mark(self, this)
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == self.marked
+    effect { enter_combat(this, bearer) }
+  }
+  // "If the attached vampire is burned or sent to torpor, this card is burned and the acting vampire gets +X votes"
+  on goes_to_torpor if vampire == bearer {
+    let a = self.marked
+    let x = bearer.votes
+    burn(self)
+    lasting game { standing_votes(a, x) }
+  }
+  on bearer_burned {
+    let a = self.marked
+    let x = bearer.votes
+    burn(self)
+    lasting game { standing_votes(a, x) }
+  }
+}

@@ -1,0 +1,14 @@
+card 100760 "Forced Awakening" {
+  traits {
+    type: [REACTION]
+    text: """Only usable by a locked vampire.
+This vampire wakes (they ignore the requirement to be unlocked for playing reaction cards and attempting to block until the end of the action). If they do not block this action, they burn 1 blood before action resolution."""
+  }
+  requires this.locked
+  effect {
+    wake(this)
+    // "If they do not block this action, they burn 1 blood before action resolution"
+    let w = this
+    on action_resolved if not action.blocked or action.blocker != w { burn_blood(w, 1) }
+  }
+}

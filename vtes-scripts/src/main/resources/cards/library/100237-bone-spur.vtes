@@ -1,0 +1,11 @@
+card 100237 "Bone Spur" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] For the remainder of this round, this vampire's hand damage is aggravated.
+[PRO] As above, but for the remainder of this combat."""
+  }
+  mode [pro] { effect { lasting round { aggravated_hand_strikes(this) } } }
+  mode [PRO] { effect { lasting combat { aggravated_hand_strikes(this) } } }
+}

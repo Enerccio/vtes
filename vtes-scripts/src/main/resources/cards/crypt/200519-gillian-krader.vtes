@@ -1,0 +1,12 @@
+card 200519 "Gillian Krader" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 2
+    disciplines: [ani] [dem]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Gillian cannot perform political actions."""
+  }
+  static { cannot_take_political_actions(self) }
+}

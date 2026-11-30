@@ -1,0 +1,21 @@
+card 200357 "Dominique" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 7
+    disciplines: [ani] [AUS] [dom] [FOR] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: As a (D) action, Dominique may put a vandal counter on a location. If a location has a number of vandal counters equal to its cost (or 1 vandal counter if it has no cost), burn it."""
+  }
+  // "put a vandal counter on a location": burned once it has as many as its cost (pool and blood), or 1 with no cost
+  ability "vandalize" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target l: card where l.in_play and l.has_tag(#location) and l.controller == m
+    effect {
+      add_counters(l, 1, kind: "vandal")
+      if l.counters_of("vandal") >= l.pool_cost + l.blood_cost and l.counters_of("vandal") >= 1 { burn(l) }
+    }
+  }
+}

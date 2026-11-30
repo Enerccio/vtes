@@ -1,0 +1,30 @@
+card 100441 "Creation Rites" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    requirement: "archbishop,priscus,cardinal,regent,non-sterile"
+    text: """+1 stealth action. Requires a ready non-sterile archbishop, priscus, cardinal or regent.
+{Put this card in play. It becomes a 1-capacity (non-unique) Sabbat vampire of the same clan as the acting vampire, and cannot perform actions this turn. You can search your library (shuffle afterward), hand, and/or ash heap for a master Discipline card and put it on this new vampire. Move up to 1 blood from the acting vampire to this new vampire.}"""
+  }
+  requires this.ready and this.title in {archbishop, priscus, cardinal, regent} and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 1, Sabbat, clan_of: this)
+      lasting turn { cannot_act(minion(self)) }
+    }
+    let v = minion(self)
+    may {
+      either {
+        choose d: card in library(you) where d.master_discipline { put_on(d, v) }
+        shuffle(library(you))
+      } or {
+        choose d: card in hand(you) where d.master_discipline { put_on(d, v) }
+      } or {
+        choose d: card in ash_heap(you) where d.master_discipline { put_on(d, v) }
+      }
+    }
+    choose n: int where n >= 0 and n <= 1 { move_blood(this, v, n) }
+  }
+}

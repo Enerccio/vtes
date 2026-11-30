@@ -1,0 +1,11 @@
+card 200850 "Lolita Houston" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 4
+    disciplines: [aus] [VIC]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

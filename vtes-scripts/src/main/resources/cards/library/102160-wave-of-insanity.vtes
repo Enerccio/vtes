@@ -1,0 +1,18 @@
+card 102160 "Wave of Insanity" {
+  traits {
+    type: [ACTION]
+    disciplines: [dem]
+    text: """This is a +1 stealth action.
+[dem] (D) Lock an ally.
+[DEM] Lock all allies."""
+  }
+  mode [dem] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target a: minion where a.is_ally and a.ready and a.controller == m
+    effect { lock(a) }
+  }
+  mode [DEM] {
+    act other undirected { stealth(+1) }
+    effect { for each a: minion where a.is_ally and a.ready { lock(a) } }
+  }
+}

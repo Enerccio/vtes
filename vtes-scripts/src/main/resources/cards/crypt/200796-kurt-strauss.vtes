@@ -1,0 +1,11 @@
+card 200796 "Kurt Strauss" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 5
+    disciplines: [aus] [DOM] [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

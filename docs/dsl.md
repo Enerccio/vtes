@@ -373,6 +373,29 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   (a card burned from hand, replaced only after combat: The Death of My Conscience); `strike_damage(m, n, discipline: d)`
   (only strikes from cards requiring it: Increased Strength); `move_to_crypt(c, bottom: true)` (Memory's Fading Glimpse).
   An ability whose cost is a transfer needs no limit under "During ..." (Tomb of Rameses III): the transfers are its limit.
+- Sabbat: the crypt's `ballots(m, n)` (the prisci, Gratiano's +1), `cannot_take_political_actions(m)` (Gillian Krader),
+  `burned_instead_of_contest(m)` (Jimmy Dunn), `cannot_gain_title(m)`, `any_discipline_basic(m)` (Ian Forestal),
+  `master_discipline_superior(m)`, `must_bleed_prey(m)`, `take_control(..., until_end_of_next_turn: true)` (Ayelea), the
+  rescue cost by rescued (`rescuer`, `rescued`: Mitchell), `m.failed_bleed_since_turn_of(p)` (Donatien). The library's
+  combat pieces: `cannot_maneuver_to_close(m)` and `cannot_press_to_continue(m)` (Terror Frenzy), `reflect_damage(m[,
+  aggravated: true])` in a `lasting round` (Blood of Acid: the striker takes the damage it inflicts, environmental, after
+  a second prevention pass), `no_fortitude_prevention(m)` (Soul Burn), `first_round_strikes(m)` and `m.first_round_strikes`
+  (Shotgun Ritual, Eldritch Glimmer), `swap_strike_order()` (Rapid Thought [CEL]), `rechoose_strike(m)` (Primal Instincts
+  [AUS]), `strike.melee`, `combat.inflicting(m)`, `combat.from_action(kind)`, and the timings `strike_damage` (a window
+  after the strikes' damage is set, before prevention: Twisting the Knife, Machine Blitz), `damage_inflicted` (binds
+  `minion`, `amount`: Disarm, Masochism, Pulled Fangs) and `would_burn` (binds `vampire`; a window of its controller as a
+  vampire would be burned by diablerie or in combat: Reform Body's `torpor_instead_of_burn()`). Elsewhere:
+  `cannot_unlock(m)` (The Sleeping Mind), `cannot_play_discipline_cards(m[, discipline][, card_type])` (Mind of a Child,
+  Blessing of Chaos), `discipline_as_superior(m, d)` with `choose_discipline(card)` and `card.chosen_discipline` (Infernal
+  Pact), `contest_paid_by(card, p)` (Thanks for the Donation), `seize(card, location)` (Political Seizure: the card
+  contests a location as its copy, and takes it when the last copy would yield), `guards_locations(m)` (Guardian Ghoul: a
+  location of yours another Methuselah's card would burn, you may burn the ghoul instead), `discard_action_cost(p, n)`
+  (Camarilla Threat), `rock_paper_scissors(p, stakes)` (Malkavian Game: chosen in secret, a tie played again for 1 more),
+  `ready_region(p)`, `in_combat()`, `card.bleeds`, `m.lacks_discipline_for(card)` (Infernal Familiar), `p.allies_and_retainers`
+  (War Ghoul) and the timing `turn_ends` (Carrion Coffin, Leather Jacket). The tag `play_stored_combat` (Shadow Court
+  Satyr): the combat card stored on the card is used once each combat by it, as from hand and as a vampire with the basic
+  level of one of its Disciplines, and goes back onto it after use.
+  For the Sabbat War precons: `torpor_over_combat_damage(m, n)` (Kraken's Kiss), in a `lasting combat`.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

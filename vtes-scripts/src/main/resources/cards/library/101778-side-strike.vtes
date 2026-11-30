@@ -1,0 +1,11 @@
+card 101778 "Side Strike" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Strike: dodge.
+[CEL] Additional strike (limited)."""
+  }
+  tags limited
+  mode [cel] { strike { effect { dodge() } } }
+  mode [CEL] { effect { additional_strike(this, 1, limited: true) } }
+}

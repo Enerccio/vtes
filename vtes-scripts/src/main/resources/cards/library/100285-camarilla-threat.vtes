@@ -1,0 +1,13 @@
+card 100285 "Camarilla Threat" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """If this referendum is successful, put this card in play. Each Methuselah must pay an additional pool to use a discard phase action to discard a card. Any vampire may call a referendum to burn this card as a +1 stealth political action."""
+  }
+  passes { put_in_play(self) }
+  static { for each m: methuselah { discard_action_cost(m, 1) } }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

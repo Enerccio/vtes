@@ -1,0 +1,13 @@
+card 100281 "Call the Lamprey" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obt]
+    text: """[obt] Strike: steal 1 blood from the opposing ally. Only usable during combat with an ally.
+[OBT] Strike: steal 1 blood from the opposing minion."""
+  }
+  mode [obt] {
+    requires opponent.is_ally
+    strike { effect { steal_blood(opponent, this, 1) } }
+  }
+  mode [OBT] { strike { effect { steal_blood(opponent, this, 1) } } }
+}

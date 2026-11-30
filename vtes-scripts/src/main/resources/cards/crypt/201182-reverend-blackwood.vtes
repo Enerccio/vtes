@@ -1,0 +1,13 @@
+card 201182 "Reverend Blackwood" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 6
+    disciplines: [DOM] [obf] [THA]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Damaging strikes made by Reverend Blackwood that require Thaumaturgy [tha] inflict +1 damage."""
+  }
+  static { strike_damage(self, +1, discipline: [tha]) }
+}

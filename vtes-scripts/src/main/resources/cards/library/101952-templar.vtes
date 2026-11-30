@@ -1,0 +1,22 @@
+card 101952 "Templar" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "sabbat,titled"
+    text: """Requires a ready titled Sabbat vampire.
+Choose a Sabbat vampire. If this referendum is successful, put this card on the chosen vampire. This vampire is a Templar. He or she may enter combat with a ready vampire controlled by another Methuselah as a +1 stealth (D) action. Any Sabbat vampire may call a referendum to burn this card as a +1 stealth political action."""
+  }
+  requires this.ready and this.sect == Sabbat and this.titled
+  terms { choose t: vampire where t.sect == Sabbat }
+  passes { put_on(self, t) }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == bearer
+    target v: vampire where v.ready and v.controller != you
+    effect { enter_combat(bearer, v) }
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire and this.sect == Sabbat
+    passes { burn(self) }
+  }
+}

@@ -1,0 +1,23 @@
+card 200117 "Antonio Delgado" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 9
+    disciplines: [DOM] [OBT] [POT] [tha]
+    sect: Sabbat
+    title: archbishop
+    city: "Atlanta"
+    group: 2
+    text: """Sabbat Archbishop of Atlanta: If Antonio performs a political action whose referendum passes, he can unlock during the discard phase."""
+  }
+  // "if Antonio performs a political action whose referendum passes, he can unlock during the discard phase"
+  on referendum_resolved if referendum.political and referendum.caller == self and referendum.passed {
+    add_counters(self, 1, kind: "delgado")
+  }
+  ability "unlock" {
+    when discard_phase(any: true) if self.counters_of("delgado") >= 1
+    limit 1 per turn
+    effect { remove_counters(self, 1, kind: "delgado"); unlock(self) }
+  }
+  on turn_begins(any: true) if self.counters_of("delgado") >= 1 { remove_counters(self, self.counters_of("delgado"), kind: "delgado") }
+}

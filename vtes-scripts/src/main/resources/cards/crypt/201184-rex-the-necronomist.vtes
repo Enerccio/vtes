@@ -1,0 +1,12 @@
+card 201184 "Rex, The Necronomist" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 3
+    disciplines: [pot] [pro] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Combat cards cost Rex {+1} blood."""
+  }
+  static { blood_cost_change(self, +1, card_type: Combat) }
+}

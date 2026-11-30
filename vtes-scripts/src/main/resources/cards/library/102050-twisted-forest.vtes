@@ -1,0 +1,16 @@
+card 102050 "Twisted Forest" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Gangrel_antitribu
+    text: """Master: unique location.
+Lock to give a Gangrel antitribu you control +1 stealth."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "stealth" {
+    when during_action if action.acting.controller == you and action.acting.clan == Gangrel_antitribu
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

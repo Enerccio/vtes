@@ -1,0 +1,12 @@
+card 101549 "Rave" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action.
+Move as much blood (or life) and/or equipment from the acting minion to any ready vampires you control."""
+  }
+  act other undirected { stealth(+1) }
+  // "to any ready vampires you control": one, the acting minion's blood and equipment moved as its controller chooses
+  effect {
+    choose b: vampire where b.ready and b.controller == you and b != this { rearrange(this, b) }
+  }
+}

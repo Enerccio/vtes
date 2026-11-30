@@ -17,3 +17,7 @@ Saulot for EC.txt
 unnamed.txt
 Carna with Guns.txt
 fakir matador.txt
+sw-brujah-antitribu.txt
+sw-lasombra.txt
+sw-tzimisce.txt
+sw-ventrue-antitribu.txt

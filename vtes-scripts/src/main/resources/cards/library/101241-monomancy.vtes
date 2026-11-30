@@ -1,0 +1,8 @@
+card 101241 "Monomancy" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready Sabbat vampire.
+(D) Enter combat with a ready Sabbat vampire controlled by another Methuselah. That vampire may end combat before range is chosen during the first round of combat. If he or she does so, put this card on him or her; that vampire gets -1 bleed."""
+  }
+  requires this.sect == Sabbat
+}

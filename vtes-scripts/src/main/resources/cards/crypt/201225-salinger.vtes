@@ -1,0 +1,20 @@
+card 201225 "Salinger" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 9
+    disciplines: [CEL] [POT] [PRE] [tha]
+    sect: Sabbat
+    title: archbishop
+    city: "Philadelphia"
+    group: 2
+    text: """Sabbat Archbishop of Philadelphia: Salinger can enter combat with a Lasombra or Tzimisce as a (D) action. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and (t.clan == Lasombra or t.clan == Tzimisce)
+    effect { enter_combat(self, t) }
+  }
+}

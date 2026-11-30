@@ -1,0 +1,19 @@
+card 100026 "Aggressive Tactics" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master.
+Put this card in play and choose a Methuselah. While this card is in play, the chosen Methuselah's hand size is reduced by one. Any vampire may burn this card as a (D) action."""
+  }
+  target m: methuselah
+  effect {
+    put_in_play(self)
+    mark_player(self, m)
+  }
+  static { hand_size(self.marked_player, -1) }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

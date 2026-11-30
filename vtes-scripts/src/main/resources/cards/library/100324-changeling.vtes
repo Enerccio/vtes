@@ -1,0 +1,14 @@
+card 100324 "Changeling" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [vic]
+    text: """[vic] Only usable during a bleed action. +1 bleed (limited).
+[VIC] +1 stealth."""
+  }
+  mode [vic] {
+    tags limited
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [VIC] { effect { stealth(+1) } }
+}

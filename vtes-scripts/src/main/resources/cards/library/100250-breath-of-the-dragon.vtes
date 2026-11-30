@@ -1,0 +1,27 @@
+card 100250 "Breath of the Dragon" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """[vic] Strike: 1R aggravated damage. If this strike is used at close range, this striking vampire also takes 1 environmental aggravated damage.
+[VIC] Strike: 2R aggravated damage. If this strike is used at close range, this striking vampire also takes 2 environmental aggravated damage."""
+  }
+  mode [vic] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 1, aggravated: true)
+        if combat.range == close_range { damage(this, 1, aggravated: true, environmental: true) }
+      }
+    }
+  }
+  mode [VIC] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 2, aggravated: true)
+        if combat.range == close_range { damage(this, 2, aggravated: true, environmental: true) }
+      }
+    }
+  }
+}

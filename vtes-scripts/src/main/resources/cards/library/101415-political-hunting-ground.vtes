@@ -1,0 +1,18 @@
+card 101415 "Political Hunting Ground" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Lasombra
+    text: """Unique location. Hunting ground.
+During your unlock phase, a ready vampire you control can gain 1 blood. A vampire can gain blood from only one hunting ground each turn."""
+  }
+  tags unique, location, hunting_ground
+  ability {
+    when unlock_phase(you)
+    target v: vampire where v.ready and v.controller == you
+    // "During X, do Y": one vampire each unlock phase with this card (Rulebook p. 16)
+    limit 1 per turn
+    limit 1 per turn per minion shared hunting_ground
+    effect { gain_blood(v, 1) }
+  }
+}

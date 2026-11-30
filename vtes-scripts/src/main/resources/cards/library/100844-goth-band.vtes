@@ -1,0 +1,23 @@
+card 100844 "Goth Band" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Toreador_antitribu
+    text: """Unique mortal with 2 life. 1 strength, 0 bleed.
+As a +1 stealth (D) action, the Goth Band may move one counter from any master card controlled by another Methuselah to a master card you control that uses counters. The counter is changed to a counter of the type appropriate to the new card."""
+  }
+  tags unique
+  ability "move counter" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target f: card where f.in_play and f.card_type == Master and f.controller == m and f.counters >= 1
+    effect {
+      choose t: card where t.in_play and t.card_type == Master and t.controller == you and t.counters >= 1 {
+        together {
+          remove_counters(f, 1)
+          add_counters(t, 1)
+        }
+      }
+    }
+  }
+}

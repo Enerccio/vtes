@@ -1,0 +1,7 @@
+card 102023 "Tribute to the Master" {
+  traits {
+    type: [MASTER]
+    text: """Move 1 blood from each ready vampire you control to your pool."""
+  }
+  effect { for each v: vampire where v.ready and v.controller == you { blood_to_pool(v, 1) } }
+}

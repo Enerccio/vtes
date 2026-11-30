@@ -1,0 +1,12 @@
+card 200617 "Ian Wallingford" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 6
+    disciplines: [aus] [CEL] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop."""
+  }
+}

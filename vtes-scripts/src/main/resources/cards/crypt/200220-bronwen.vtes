@@ -1,0 +1,16 @@
+card 200220 "Bronwen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 10
+    disciplines: [CEL] [dom] [obt] [POT] [PRE]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Once each combat, Bronwen can strike: dodge."""
+  }
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+}

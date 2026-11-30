@@ -1,0 +1,12 @@
+card 200273 "Christine Boscacci" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 2
+    disciplines: [dom] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Christine gets -1 intercept during bleed actions."""
+  }
+  static during during_action if action.kind == bleed { intercept(self, -1) }
+}

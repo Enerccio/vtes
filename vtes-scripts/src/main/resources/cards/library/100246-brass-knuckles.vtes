@@ -1,0 +1,12 @@
+card 100246 "Brass Knuckles" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Melee weapon.
+Strength+1 damage each strike, only usable once each combat."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    limit 1 per combat
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+}

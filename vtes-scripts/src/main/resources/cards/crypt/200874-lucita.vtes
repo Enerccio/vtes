@@ -1,0 +1,14 @@
+card 200874 "Lucita" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [cel] [DOM] [FOR] [OBT] [pot]
+    sect: Independent
+    group: 2
+    text: """Independent: Younger Sabbat vampires get -1 intercept against Lucita."""
+  }
+  static during during_action if action.acting == self {
+    for each v: vampire where v.sect == Sabbat and v.younger_than(self) { intercept(v, -1) }
+  }
+}

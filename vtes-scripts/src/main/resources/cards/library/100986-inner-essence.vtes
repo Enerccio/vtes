@@ -1,0 +1,19 @@
+card 100986 "Inner Essence" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vic]
+    text: """Only usable before range is determined. A vampire can play only one Inner Essence each combat.
+[vic] Once this combat, this vampire can reduce the cost of a combat card they play by 1 blood.
+[VIC] As above, and this vampire gains 1 blood."""
+  }
+  when before_range
+  limit 1 per combat
+  // "once this combat, reduce the cost of a combat card by 1 blood": every combat card of this combat, for now
+  mode [vic] { effect { lasting combat { blood_cost_change(this, -1, card_type: Combat) } } }
+  mode [VIC] {
+    effect {
+      lasting combat { blood_cost_change(this, -1, card_type: Combat) }
+      gain_blood(this, 1)
+    }
+  }
+}

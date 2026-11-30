@@ -1,0 +1,9 @@
+card 101153 "Malkavian Game" {
+  traits {
+    type: [MASTER]
+    clan: Malkavian_antitribu
+    text: """Play Rock-Paper-Scissors with another Methuselah. The winner steals 2 pool from the loser. Each time you tie, play again, but for 1 additional pool."""
+  }
+  target m: methuselah where m != you
+  effect { rock_paper_scissors(m, 2) }
+}

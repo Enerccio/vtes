@@ -1,0 +1,26 @@
+card 100917 "Hidden Pathways" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """[obf] Put this card in play. Your minions get +1 stealth on non-bleeding {actions directed at} your prey. Any minion may burn this card as a (D) action. A Methuselah may have only one Hidden Pathways in play.
+[OBF] As above, but playing this card is a +1 stealth action."""
+  }
+  mode [obf] {
+    act other undirected
+    requires you.copies_controlled(self) == 0
+    effect { put_in_play(self) }
+  }
+  mode [OBF] {
+    act other undirected { stealth(+1) }
+    requires you.copies_controlled(self) == 0
+    effect { put_in_play(self) }
+  }
+  static during during_action if action.acting.controller == you and action.kind != bleed and action.directed_at(you.prey) {
+    stealth(action.acting, +1)
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

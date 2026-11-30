@@ -1,0 +1,20 @@
+card 101495 "Propaganda" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [pre]
+    text: """[pre] (D) Bleed with +1 bleed. Titled vampires cannot block this action.
+[PRE] As above, and the target Methuselah locks a ready unlocked minion they control."""
+  }
+  mode [pre] {
+    act bleed directed { bleed(+1) }
+    effect { lasting action { for each v: vampire where v.titled { cannot_block(v) } } }
+  }
+  mode [PRE] {
+    act bleed directed { bleed(+1) }
+    effect {
+      lasting action { for each v: vampire where v.titled { cannot_block(v) } }
+      choose m: minion where m.ready and not m.locked and m.controller == action.target by action.target { lock(m) }
+    }
+  }
+}

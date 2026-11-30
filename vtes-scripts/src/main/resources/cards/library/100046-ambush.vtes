@@ -1,0 +1,12 @@
+card 100046 "Ambush" {
+  traits {
+    type: [ACTION]
+    text: """(D) Enter combat with a locked minion. This acting minion gets 1 optional maneuver during that combat."""
+  }
+  act other directed at m: methuselah where m != you
+  target t: minion where t.ready and t.locked and t.controller == m
+  effect {
+    grant_optional_maneuver(this, 1)
+    enter_combat(this, t)
+  }
+}

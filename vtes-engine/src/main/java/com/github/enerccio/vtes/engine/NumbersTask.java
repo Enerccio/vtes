@@ -19,7 +19,7 @@ import java.util.Map;
  */
 final class NumbersTask extends Task {
 
-    enum Kind { GAME, PRANK }
+    enum Kind { GAME, PRANK, RPS }
 
     private final Kind kind;
     private final int you;
@@ -32,6 +32,24 @@ final class NumbersTask extends Task {
     /** Prank: the guesses made so far. */
     private Map<Integer, Integer> guessed = Map.of();
     private boolean done;
+    /** Rock-Paper-Scissors: the pool at stake, 1 more after each tie. */
+    private int stakes;
+
+    /**
+     * Rock-Paper-Scissors (Malkavian Game): the player and one other Methuselah each choose in secret; the winner steals
+     * the stakes from the loser; a tie plays again for 1 more.
+     */
+    NumbersTask(Game g, int you, int source, int opponent, int stakes) {
+        this.kind = Kind.RPS;
+        this.you = you;
+        this.source = source;
+        this.youMax = 3;
+        this.othersMax = 3;
+        this.others = List.of(opponent);
+        this.stakes = stakes;
+    }
+
+    private static final String[] RPS = {"rock", "paper", "scissors"};
 
     NumbersTask(Game g, Kind kind, int you, int source, int youMax, int othersMax) {
         this.kind = kind;
@@ -52,7 +70,7 @@ final class NumbersTask extends Task {
                 return ask(choice(g, m, othersMax, "choose a number in secret"));
             }
         }
-        if (kind == Kind.GAME && !chosen.containsKey(you)) {
+        if ((kind == Kind.GAME || kind == Kind.RPS) && !chosen.containsKey(you)) {
             return ask(choice(g, you, youMax, "choose a number in secret"));
         }
         if (kind == Kind.PRANK) {
@@ -67,15 +85,15 @@ final class NumbersTask extends Task {
                 }
             }
         }
-        resolve(g);
         done = true;
-        return DONE;
+        resolve(g);
+        return done ? DONE : AGAIN;
     }
 
     private Question choice(Game g, int seat, int max, String what) {
         List<Question.Option> options = new ArrayList<>();
         for (int n = 1; n <= max; n++) {
-            options.add(Question.Option.of("number:" + n, String.valueOf(n)));
+            options.add(Question.Option.of("number:" + n, kind == Kind.RPS ? RPS[n - 1] : String.valueOf(n)));
         }
         return new Question(seat, "numbers.choose", g.name(source) + ": " + what, options, false);
     }
@@ -98,6 +116,29 @@ final class NumbersTask extends Task {
 
     private void resolve(Game g) {
         String what = g.name(source);
+        if (kind == Kind.RPS) {
+            int other = others.getFirst();
+            int a = chosen.get(you);
+            int b = chosen.get(other);
+            g.log("revealed: " + g.seatName(you) + " " + RPS[a - 1] + ", " + g.seatName(other) + " " + RPS[b - 1]);
+            if (a == b) {
+                stakes++;
+                chosen = Map.of();
+                done = false;
+                g.log("a tie: again, for " + stakes);
+                return;
+            }
+            // paper (2) beats rock (1), scissors (3) beat paper, rock beats scissors
+            boolean youWin = a == b % 3 + 1;
+            int winner = youWin ? you : other;
+            int loser = youWin ? other : you;
+            int n = Math.min(stakes, Math.max(0, g.player(loser).pool()));
+            g.batch++;
+            g.burnPool(loser, stakes, what);
+            g.gainPool(winner, n, what);
+            g.endBatch();
+            return;
+        }
         List<Integer> all = new ArrayList<>(others);
         if (kind == Kind.GAME) {
             all.add(you);

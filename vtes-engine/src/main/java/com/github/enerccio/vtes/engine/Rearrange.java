@@ -255,6 +255,37 @@ final class Rearrange extends Task {
     }
 
     /** "Choose a clan": the card's controller names one, imprinted on the card as its bearer's clan (Clan Impersonation). */
+    /** "Choose a Discipline" (Infernal Pact): any Discipline (not Maleficia or Striga, "not a Discipline"). */
+    static final class ChooseDiscipline extends Task {
+        private final int card;
+        private boolean done;
+
+        ChooseDiscipline(int card) {
+            this.card = card;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (done || !Game.inPlay(g.card(card).zone) && g.card(card).zone != Zone.ON_CARD) {
+                return DONE;
+            }
+            List<Question.Option> options = new ArrayList<>();
+            for (com.github.enerccio.vtes.cards.Discipline d : com.github.enerccio.vtes.cards.Discipline.values()) {
+                if (d.kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE) {
+                    options.add(Question.Option.of("discipline:" + d.name(), d.toString()));
+                }
+            }
+            return ask(new Question(g.controller(card), "effect.discipline", g.name(card) + ": choose a Discipline", options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            g.card(card).chosenDiscipline = chosen.id().substring("discipline:".length());
+            g.log(g.name(card) + ": " + chosen.label() + " is chosen");
+            done = true;
+        }
+    }
+
     static final class ChooseClan extends Task {
         private static final java.util.Set<String> NOT_CLANS = java.util.Set.of("Caitiff", "Avenger", "Defender", "Innocent",
                 "Judge", "Martyr", "Redeemer", "Visionary");

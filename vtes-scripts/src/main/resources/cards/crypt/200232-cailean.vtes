@@ -1,0 +1,19 @@
+card 200232 "Cailean" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 10
+    disciplines: [ANI] [dom] [OBF] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Detroit"
+    group: 2
+    text: """Sabbat Archbishop of Detroit: Each round of combat, before range is determined, Cailean can set the range for that round. If he does so, skip the Determine Range step for that round."""
+  }
+  // "can set the range for that round": the first effect to set it wins (G00127)
+  ability "set range" {
+    when before_range if combat.involves(self) and not combat.range_set
+    limit 1 per round
+    effect { either { set_range(close_range) } or { set_range(long_range) } }
+  }
+}

@@ -1,0 +1,12 @@
+card 200782 "Kij Dansky" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 8
+    disciplines: [AUS] [DOM] [obt] [THA]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus."""
+  }
+}

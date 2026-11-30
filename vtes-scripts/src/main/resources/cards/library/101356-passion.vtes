@@ -1,0 +1,18 @@
+card 101356 "Passion" {
+  traits {
+    type: [ACTION]
+    disciplines: [dem]
+    text: """[dem] (D) Lock a minion controlled by your prey.
+[DEM] As above, with +1 stealth."""
+  }
+  mode [dem] {
+    act other directed at m: methuselah where m == you.prey
+    target t: minion where t.ready and not t.locked and t.controller == m
+    effect { lock(t) }
+  }
+  mode [DEM] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    target t: minion where t.ready and not t.locked and t.controller == m
+    effect { lock(t) }
+  }
+}

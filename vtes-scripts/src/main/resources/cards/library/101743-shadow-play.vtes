@@ -1,0 +1,11 @@
+card 101743 "Shadow Play" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """[obt] +1 stealth.
+[OBT] +2 stealth."""
+  }
+  mode [obt] { effect { stealth(+1) } }
+  mode [OBT] { effect { stealth(+2) } }
+}

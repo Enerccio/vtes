@@ -1,0 +1,14 @@
+card 201228 "Samantha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 10
+    disciplines: [ani] [CEL] [OBF] [PRO] [tha]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Damage from Samantha's hand strikes is aggravated. She gets +1 intercept against Lasombra."""
+  }
+  static { aggravated_hand_strikes(self) }
+  static during during_action if action.acting.clan == Lasombra { intercept(self, +1) }
+}

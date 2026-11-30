@@ -1,0 +1,13 @@
+card 102083 "Up Yours!" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    text: """Only usable at close range.
+Choose a weapon possessed by the opposing minion. Strike: X damage, where X is the pool cost of the chosen weapon."""
+  }
+  strike "X damage" {
+    range close
+    target w: card where w.bearer == opponent and w.has_tag(#weapon)
+    effect { damage(opponent, w.pool_cost) }
+  }
+}

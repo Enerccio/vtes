@@ -41,6 +41,10 @@ public final class CardInstance {
     boolean faceUp;
     /** Played from a card's store (The Erciyes Fragments): not replaced, and removed from the game when burned. */
     boolean fromStore;
+    /** Played from Shadow Court Satyr's store: the card goes back onto him instead of the ash heap (-1: none). */
+    int keepOn = -1;
+    /** The last combat (its id) in which the stored card of this card was used (Shadow Court Satyr: once each combat). */
+    int storeUsedCombat = -1;
     /** The turn an ally was recruited: it cannot act that turn (Rulebook p. 22). */
     int recruitedTurn = -1;
     /** A sect set by an effect (Anarch Convert), null for the printed one. */
@@ -91,7 +95,7 @@ public final class CardInstance {
     /** When temporary control ends: END_OF_TURN, the taker's NEXT_UNLOCK (Malkavian Dementia), or the END_OF_NEXT_ACTION
      *  (Spirit Marionette [OBE]). */
     int controlUntil;
-    static final int END_OF_TURN = 0, NEXT_UNLOCK = 1, END_OF_NEXT_ACTION = 2;
+    static final int END_OF_TURN = 0, NEXT_UNLOCK = 1, END_OF_NEXT_ACTION = 2, END_OF_NEXT_TURN = 3;
     /** For END_OF_NEXT_ACTION: the id the next action will have at least (ActionState.id). */
     int controlActionFrom;
     /** "That minion must bleed your prey unless they must hunt" (Spirit Marionette [OBE]): while under that control. */
@@ -102,6 +106,8 @@ public final class CardInstance {
     int markedSeat = -1;
     /** The clan and sect imprinted on the card as it was played (Derange, LSJ 20070707); null if none. */
     String imprintClan;
+    /** The Discipline chosen for the card (Infernal Pact), an enum name. */
+    String chosenDiscipline;
     String imprintSect;
     /**
      * The vampire has lost its printed title: it gained a title from a card, or yielded the printed one (Rulebook
@@ -116,6 +122,8 @@ public final class CardInstance {
     /** A contested card: where it was in play (READY, TORPOR, IN_PLAY or ON_CARD), and its host for ON_CARD. */
     Zone contestFrom;
     int contestHost = -1;
+    /** The location this card contests as if it were the same card (Political Seizure), or -1. */
+    int seizes = -1;
 
     /** The traits a card that became a vampire has instead of its printed ones. */
     record Minted(int capacity, String clan, boolean unique) {
@@ -149,6 +157,8 @@ public final class CardInstance {
         c.bindings = bindings;
         c.faceUp = faceUp;
         c.fromStore = fromStore;
+        c.keepOn = keepOn;
+        c.storeUsedCombat = storeUsedCombat;
         c.recruitedTurn = recruitedTurn;
         c.sect = sect;
         c.path = path;
@@ -171,11 +181,13 @@ public final class CardInstance {
         c.marked = marked;
         c.markedSeat = markedSeat;
         c.imprintClan = imprintClan;
+        c.chosenDiscipline = chosenDiscipline;
         c.imprintSect = imprintSect;
         c.printedTitleLost = printedTitleLost;
         c.titleWaits = titleWaits;
         c.contestFrom = contestFrom;
         c.contestHost = contestHost;
+        c.seizes = seizes;
         return c;
     }
 

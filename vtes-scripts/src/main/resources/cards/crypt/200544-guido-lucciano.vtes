@@ -1,0 +1,11 @@
+card 200544 "Guido Lucciano" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [dom] [obf] [OBT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

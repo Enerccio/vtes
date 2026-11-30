@@ -1,0 +1,15 @@
+card 101868 "Steam Tunnels" {
+  traits {
+    type: [MASTER]
+    clan: Nosferatu_antitribu
+    text: """Master: unique location.
+Lock this card during your master phase to look at the top three cards in your prey's library."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "look" {
+    when master_phase(you)
+    cost { lock(self) }
+    effect { for each c: card in top_cards(library(you.prey), 3) { look_at(you, c) } }
+  }
+}

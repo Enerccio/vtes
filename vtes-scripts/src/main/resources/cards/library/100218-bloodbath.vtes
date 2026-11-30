@@ -1,0 +1,16 @@
+card 100218 "Bloodbath" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a ready archbishop, priscus, cardinal or regent.
+Move 2 blood from the blood bank to a ready Sabbat vampire with capacity above 4. Put this card on that vampire. The vampire with this card gains 1 additional vote unless he or she has a title. A vampire may have only one Bloodbath."""
+  }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+  act other undirected { stealth(+1) }
+  target v: vampire where v.ready and v.sect == Sabbat and v.capacity > 4 and v.copies_on(self) == 0
+  effect {
+    gain_blood(v, 2)
+    put_on(self, v)
+  }
+  static if not bearer.titled { standing_votes(bearer, 1) }
+}
