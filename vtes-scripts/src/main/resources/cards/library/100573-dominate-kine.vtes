@@ -1,0 +1,17 @@
+card 100573 "Dominate Kine" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [dom]
+    text: """[dom] +1 stealth action. (D) Bleed with +1 bleed.
+[DOM] (D) Steal a location."""
+  }
+  mode [dom] {
+    act bleed directed { stealth(+1); bleed(+1) }
+  }
+  mode [DOM] {
+    act other directed at m: methuselah where m != you
+    target l: card where l.has_tag(#location) and l.controller == m
+    effect { take_control(l, you) }
+  }
+}

@@ -1,0 +1,21 @@
+card 101963 "Thadius Zho" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Tremere
+    text: """Unique mage with 2 life. 0 strength, 2 bleed.
+Thadius Zho can strike: 2R damage. He gets 1 optional maneuver each combat. He can burn 1 blood from a vampire as a +1 stealth (D) action."""
+  }
+  tags unique
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "burn blood" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target v: vampire where v.controller == m
+    effect { burn_blood(v, 1) }
+  }
+}

@@ -1,0 +1,19 @@
+card 101822 "Society of Leopold" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card on a vampire. During his or her controller's unlock phase, the vampire with this card either burns 1 blood or is burned (the controller's choice). The vampire with this card can move it to any other vampire as a +1 stealth (D) action."""
+  }
+  tags unique
+  target v: vampire
+  effect { put_on(self, v) }
+  on unlock_phase(any: true) if turn_player == bearer.controller {
+    either by bearer.controller { burn_blood(bearer, 1) } or { burn(bearer) }
+  }
+  ability "move" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == bearer
+    target v: vampire where v.controller == m and v != bearer
+    effect { put_on(self, v) }
+  }
+}

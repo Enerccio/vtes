@@ -1,0 +1,10 @@
+card 100804 "Gangrel Atavism" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Gangrel. This vampire gets -1 bleed."""
+  }
+  target v: vampire where v.clan == Gangrel
+  effect { put_on(self, v) }
+  static { bleed(bearer, -1) }
+}

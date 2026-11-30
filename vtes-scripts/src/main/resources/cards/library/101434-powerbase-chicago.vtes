@@ -1,0 +1,33 @@
+card 101434 "Powerbase: Chicago" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+During your unlock phase, you may move 1 blood from the blood bank to this card or move all the blood on this card to your pool. A vampire controlled by another Methuselah can move all the blood on this card to his or her controller's pool as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "blood" {
+    when unlock_phase(you)
+    // "During X, do Y": once each unlock phase (Rulebook p. 16)
+    limit 1 per turn
+    effect {
+      either { add_counters(self, 1) } or {
+        together {
+          gain_pool(you, self.counters)
+          set_counters(self, 0)
+        }
+      }
+    }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.controller != you
+    effect {
+      together {
+        gain_pool(this.controller, self.counters)
+        set_counters(self, 0)
+      }
+    }
+  }
+}

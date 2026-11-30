@@ -617,12 +617,21 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - A press "only usable to end combat" (`press(end_only: true)`: Open Grate, Read Intentions [aus]) answers the opposing
     press to continue. An ally whose text is only its data ("Unique mortal with 2 life. 2 strength, 0 bleed.": The Knights)
     is vanilla.
+  - **A bleed with a cap** (`bleed_cap(1)` in the act block: Cat Burglary, Night Moves, "If more than 1 pool is bled with this
+    action, ignore the excess"): the bleed amount is what it is (bleed modifiers can still be played, Leverage included),
+    but the pool burned is at most the cap, read as the bleed resolves, so a bounce keeps it.
   - Held back, each waiting for a piece: Aaron's Feeding Razor (+1 hunt), Grenade (its bearer's own damage at close range,
     burned after use), Torn Signpost ("a strength of 2": a set value, not a bonus), Burst of Sunlight and Body of Sun (damage
     to the striker), Mighty Grapple (grapple), Skin of Night (aggravated as normal for the round), Sideslip [CEL] (one each
     round), Political Backlash (a reaction as a referendum fails), Ventrue Headquarters (votes for a Methuselah), Police
     Department (a press given by a location), Rampage (stealth when you control the location), Gird Minions (pool to several
-    vampires).
+    vampires), Blood Bond ("cannot block this acting vampire"), Masquerade Endangered (played as a hunt succeeds, before the
+    blood), Patagia (flight), Rapid Healing and Movement of the Slow Body (a leave torpor action from a card), Storm Sewers
+    (close range each round), Wolf Companion (damage at strike resolution only at close range), Flesh of Marble (prevention
+    after the first damage of a round), Vast Wealth (equipping from the library's first equipment), Wooden Stake (torpor from
+    a weapon's damage, then no unlock), Ghoul Escort (a retainer's ability before block resolution), Psychic Veil (stealth for
+    every action of the turn), Mob Connections (a location's press for a combatant), The Spawning Pool (the action and its
+    blocker read in combat by a location's ability).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -2314,8 +2323,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   pieces under Engine kernel ("For the Jyhad crypt"). Their rulings are annotated (`RulingCoverageTest` now covers the Jyhad
   crypt beside the decks: 560 rulings, 376 tested, 2 by convention, 165 not testable with the cards scripted, 17 to do).
   Then its library (`JyhadLibraryTest`), card by card, the cards like ones already scripted first (hunting grounds, Praxis
-  Seizures, justicars, Discipline cards, guns, strikes, dodges, maneuvers and presses, bleeds, allies and retainers): 190 of
-  the 326 are scripted and run, and 300 five-seat fuzzer games with them all end in an oust (2026-11-30). Left: 136.
+  Seizures, justicars, Discipline cards, guns, strikes, dodges, maneuvers and presses, bleeds, allies and retainers, then locations, investments, Powerbases and the other masters): 223 of
+  the 326 are scripted and run, and 300 five-seat fuzzer games with them run without a failure, 298 to an oust (2026-11-30). Left: 103.
 - **Still uncovered after these:** temporary control during an action or combat, the stages of the end of combat (Psyche!,
   "at the end of combat").
 

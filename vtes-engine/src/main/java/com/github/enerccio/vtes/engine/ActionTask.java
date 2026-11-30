@@ -854,7 +854,7 @@ final class ActionTask extends Task {
         }
         switch (kind) {
             case "bleed" -> {
-                int amount = Math.max(0, g.bleedAmount(acting));
+                int amount = Math.min(a.bleedCap, Math.max(0, g.bleedAmount(acting)));
                 if (a.bleedFailed) {
                     // the bleed burns no pool and is unsuccessful; the action succeeds (Spying Mission [OBF])
                     g.log(g.name(acting) + "'s bleed of " + g.seatName(a.target) + " burns no pool");

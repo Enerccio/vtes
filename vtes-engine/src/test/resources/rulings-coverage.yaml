@@ -39,9 +39,8 @@
 - ruling_of: 100323  # Change of Target: Effects triggered when the action is blocked are still applied (eg. {102076|Unleash Hell's
   ref: "RTR 19991206"
   hash: "fa5ec258"
-  status: not-testable
-  why: "the only Milestone 1 card with an \"if blocked\" effect visible outside combat is Mirror Walk [THA], which ends the action itself, so Change of Target cannot follow it"
-  needs: [100018]
+  status: tested
+  scenarios: [JyhadLibraryTest.achingBeautyAgainstChangeOfTarget]
 - ruling_of: 100323  # Change of Target: No other modifier or reaction can be played afterwards: the action has ended. [LSJ 2001080
   ref: "LSJ 20010803-1"
   hash: "6b419c52"
@@ -1032,9 +1031,8 @@
 - ruling_of: 101711  # Secure Haven: There is no additional cost for using the effects of cards already in play (eg. {10106
   ref: "ANK 20221120"
   hash: "2ce38b0f"
-  status: not-testable
-  why: "needs KRCG News Radio"
-  needs: [101067]
+  status: tested
+  scenarios: [JyhadLibraryTest.krcgNewsRadioOnASecureHaven]
 - ruling_of: 101711  # Secure Haven: Can be played on a vampire in torpor. [LSJ 20010610]
   ref: "LSJ 20010610"
   hash: "aef29fe3"
@@ -2063,9 +2061,8 @@
 - ruling_of: 102076  # Unleash Hell's Fury: Once it is attempting to block, its intercept can be affected by other cards normally (e.g. {101067|KRCG News Radio}). [ANK 20211112-2]
   ref: ANK 20211112-2
   hash: "5c33e2bf"
-  status: not-testable
-  why: "needs a card that changes a blocker's intercept during the attempt"
-  needs: [101067]
+  status: todo
+  why: "KRCG News Radio gives intercept to a minion you control, and Unleash Hell's Fury is no minion in the engine (a vampire only for its own attempt), so it is never a candidate"
 - ruling_of: 102076  # Unleash Hell's Fury: Is not a minion when it burns (e.g. does not trigger {101958|Tension in the Ranks}). [ANK 20230317]
   ref: ANK 20230317
   hash: "3201446f"

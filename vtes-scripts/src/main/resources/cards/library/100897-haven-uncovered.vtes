@@ -1,0 +1,18 @@
+card 100897 "Haven Uncovered" {
+  traits {
+    type: [MASTER]
+    text: """Put this card on a ready vampire. Minions can enter combat with this vampire as a +1 stealth (D) action. This vampire can burn this card as a +1 stealth (D) action."""
+  }
+  target v: vampire where v.ready
+  effect { put_on(self, v) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == bearer.controller { stealth(+1) }
+    requires this.controller != bearer.controller
+    effect { enter_combat(this, bearer) }
+  }
+  ability "burn" {
+    act burn directed { stealth(+1) }
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

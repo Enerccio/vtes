@@ -58,6 +58,8 @@ public final class ActionState {
     Set<String> disciplines = new HashSet<>();
     /** The bleed burns no pool and is unsuccessful, though the action succeeds (bleed_fails: Spying Mission [OBF]). */
     boolean bleedFailed;
+    /** The most pool the bleed burns, the excess ignored (bleed_cap: Cat Burglary, Night Moves). */
+    int bleedCap = Integer.MAX_VALUE;
     /** Minions whose block attempt failed are locked as the action resolves (lock_failed_blockers: Faceless Night [OBF]). */
     boolean lockFailedBlockers;
     /** The minions whose block attempt failed this action. */
@@ -106,6 +108,7 @@ public final class ActionState {
         a.played = new HashSet<>(played);
         a.disciplines = new HashSet<>(disciplines);
         a.bleedFailed = bleedFailed;
+        a.bleedCap = bleedCap;
         a.lockFailedBlockers = lockFailedBlockers;
         a.failedBlockers = new HashSet<>(failedBlockers);
         a.stack = stack;

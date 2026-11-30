@@ -1,0 +1,22 @@
+card 100785 "Fragment of the Book of Nod" {
+  traits {
+    type: [MASTER]
+    text: """Unique Nod fragment.
+Put this card in play. You can lock this card to draw 2 cards (discard down afterward). Vampires can steal this card as a (D) action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "draw" {
+    when any_time
+    cost { lock(self) }
+    effect {
+      draw(you, 2)
+      discard_down(you)
+    }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire
+    effect { take_control(self, this.controller) }
+  }
+}

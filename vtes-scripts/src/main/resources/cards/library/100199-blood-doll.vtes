@@ -1,0 +1,15 @@
+card 100199 "Blood Doll" {
+  traits {
+    type: [MASTER]
+    text: """Put this card on a vampire you control. During their master phase, this vampire's controller can move 1 blood from this vampire to their pool or from their pool to this vampire."""
+  }
+  target v: vampire where v.controller == you
+  effect { put_on(self, v) }
+  ability "move blood" {
+    when master_phase(bearer.controller)
+    by bearer.controller
+    // "During X, do Y": once each master phase (Rulebook p. 16)
+    limit 1 per turn
+    effect { either { blood_to_pool(bearer, 1) } or { pool_to_blood(bearer, 1) } }
+  }
+}

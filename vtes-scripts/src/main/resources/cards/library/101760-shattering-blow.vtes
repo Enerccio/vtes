@@ -1,0 +1,19 @@
+card 101760 "Shattering Blow" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """[pot] Strike: destroy equipment.
+[POT] Strike: destroy equipment with first strike."""
+  }
+  mode [pot] {
+    strike "destroy equipment" {
+      effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } }
+    }
+  }
+  mode [POT] {
+    tags first_strike
+    strike "destroy equipment" {
+      effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } }
+    }
+  }
+}

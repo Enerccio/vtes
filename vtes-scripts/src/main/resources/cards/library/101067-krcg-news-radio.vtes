@@ -1,0 +1,25 @@
+card 101067 "KRCG News Radio" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+You can lock this card to give a minion you control +1 intercept. You can lock this card and burn 1 pool to give a minion controlled by another Methuselah +1 intercept."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action
+    cost { lock(self) }
+    target m: minion where m.controller == you
+    effect { intercept(m, +1) }
+  }
+  ability "intercept for another" {
+    when during_action
+    cost {
+      lock(self)
+      burn_pool(you, 1)
+    }
+    target m: minion where m.controller != you
+    effect { intercept(m, +1) }
+  }
+}

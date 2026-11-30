@@ -1,0 +1,20 @@
+card 101509 "Psychic Projection" {
+  traits {
+    type: [ACTION]
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] Put this card on a minion you control. The minion with this card gets +2 intercept. Burn this card during your unlock phase.
+[AUS] Put this card into play. Each of your minions gets +1 intercept. Burn this card during your next unlock phase."""
+  }
+  act other undirected { stealth(+1) }
+  mode [aus] {
+    target m: minion where m.controller == you
+    effect { put_on(self, m) }
+    static { intercept(bearer, +2) }
+  }
+  mode [AUS] {
+    effect { put_in_play(self) }
+    static { for each m: minion where m.controller == you { intercept(m, +1) } }
+  }
+  on unlock_phase(you) { burn(self) }
+}

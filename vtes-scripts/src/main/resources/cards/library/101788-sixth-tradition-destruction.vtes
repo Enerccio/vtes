@@ -1,0 +1,11 @@
+card 101788 "Sixth Tradition: Destruction" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready prince or justicar.
+(D) Burn a vampire who has committed diablerie since your last turn."""
+  }
+  requires this.title in {prince, justicar}
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  target v: vampire where v.controller == m and v.diablerized_since_turn_of(you)
+  effect { burn(v) }
+}

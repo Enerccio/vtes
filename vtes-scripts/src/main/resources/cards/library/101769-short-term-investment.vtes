@@ -1,0 +1,25 @@
+card 101769 "Short-Term Investment" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master. Investment.
+Put this card in play and move 3 blood from the blood bank to this card. You may use a master phase action to move 1 blood from this card to your blood pool. Burn this card when the last blood counter on it is removed."""
+  }
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, 3)
+    }
+  }
+  ability "pool" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect {
+      together {
+        gain_pool(you, 1)
+        remove_counters(self, 1)
+      }
+      if self.counters == 0 { burn(self) }
+    }
+  }
+}

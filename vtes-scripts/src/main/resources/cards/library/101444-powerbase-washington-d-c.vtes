@@ -1,0 +1,42 @@
+card 101444 "Powerbase: Washington, D.C." {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+During your unlock phase, you may move up to 3 pool to this card and add 1 blood from the blood bank for each pool you move, or you may move 2 blood from this card to your pool. A vampire controlled by another Methuselah may move all the blood on this card to his or her controller's pool as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "blood" {
+    when unlock_phase(you)
+    // "During X, do Y": once each unlock phase (Rulebook p. 16)
+    limit 1 per turn
+    effect {
+      either {
+        choose n: int where n >= 1 and n <= 3 and n <= you.pool {
+          together {
+            burn_pool(you, n)
+            add_counters(self, n)
+          }
+        }
+      } or {
+        if self.counters >= 2 {
+          together {
+            gain_pool(you, 2)
+            remove_counters(self, 2)
+          }
+        }
+      }
+    }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.controller != you
+    effect {
+      together {
+        gain_pool(this.controller, self.counters)
+        set_counters(self, 0)
+      }
+    }
+  }
+}

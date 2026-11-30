@@ -1,0 +1,17 @@
+card 100090 "Arms Dealer" {
+  traits {
+    type: [ALLY]
+    clan: Brujah
+    text: """Mortal with 1 life. 1 strength, 0 bleed.
+Arms Dealer may take a +1 stealth action to allow you to search your library for a weapon and move it to your hand. Shuffle and discard afterward."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose e: card in library(you) where e.has_tag(#weapon) { move_to_hand(e) }
+      shuffle(library(you))
+      discard_down(you)
+    }
+  }
+}

@@ -1,0 +1,22 @@
+card 100477 "Cryptic Mission" {
+  traits {
+    type: [ACTION]
+    disciplines: [tha]
+    text: """+1 stealth action.
+[tha] (D) Burn 1 blood on a vampire, or do 1 unpreventable damage to any ally or retainer.
+[THA] As above, and the acting vampire gains 1 blood from the blood bank."""
+  }
+  mode [tha] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.controller == m and (t.is_vampire or t.is_ally)
+    effect { if t.is_vampire { burn_blood(t, 1) } else { damage(t, 1, unpreventable: true) } }
+  }
+  mode [THA] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.controller == m and (t.is_vampire or t.is_ally)
+    effect {
+      if t.is_vampire { burn_blood(t, 1) } else { damage(t, 1, unpreventable: true) }
+      gain_blood(this, 1)
+    }
+  }
+}

@@ -1,0 +1,19 @@
+card 100035 "Al's Army Apparatus" {
+  traits {
+    type: [MASTER]
+    clan: Brujah
+    text: """Master: unique location.
+During your minion phase, you may lock this card to search your library for a weapon and move it to your hand (shuffle and discard afterward)."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "search" {
+    when minion_phase(you)
+    cost { lock(self) }
+    effect {
+      choose e: card in library(you) where e.has_tag(#weapon) { move_to_hand(e) }
+      shuffle(library(you))
+      discard_down(you)
+    }
+  }
+}

@@ -1,0 +1,11 @@
+card 100018 "Aching Beauty" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Toreador
+    text: """Put this card on a Toreador. If this Toreador is blocked, the blocking minion's controller burns 1 pool before block resolution."""
+  }
+  target v: vampire where v.clan == Toreador
+  effect { put_on(self, v) }
+  on blocked if action.acting == bearer { burn_pool(blocker.controller, 1) }
+}

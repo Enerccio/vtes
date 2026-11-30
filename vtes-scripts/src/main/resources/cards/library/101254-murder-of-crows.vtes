@@ -1,0 +1,21 @@
+card 101254 "Murder of Crows" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Animal with 1 life.
+[ani] Murder of Crows inflicts 1R damage on the opposing minion each round of combat during normal strike resolution.
+[ANI] As above, but Murder of Crows has 2 life."""
+  }
+  mode [ani] {
+    on combat_begins if combat.involves(bearer) {
+      lasting combat { damage_at_strike_resolution(combat.opponent_of(bearer), 1) }
+    }
+  }
+  mode [ANI] {
+    static { starting_life(self, 2) }
+    on combat_begins if combat.involves(bearer) {
+      lasting combat { damage_at_strike_resolution(combat.opponent_of(bearer), 1) }
+    }
+  }
+}

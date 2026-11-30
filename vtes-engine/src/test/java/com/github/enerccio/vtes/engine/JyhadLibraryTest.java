@@ -191,4 +191,77 @@ class JyhadLibraryTest {
         assertTrue(t.g.log().contains("Kathy Glens presses to end combat"), log(t));
         assertFalse(t.g.log().contains("round 2"), log(t));
     }
+
+    /** Cat Burglary: "If more than 1 pool is bled with this action, ignore the excess", with Leverage's +1 on top. */
+    @Test
+    void catBurglaryIgnoresTheExcess() {
+        Scenario s = Scenario.table("Anna", "Bob").edge("Anna");
+        s.ready("Anna", "Tamoszius", 4);
+        s.hand("Anna", "Cat Burglary", "Leverage");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Cat Burglary [cel]", "Anna: play Leverage");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Leverage")), log(s));
+        assertEquals(29, s.pool("Bob"), "bleed 2, 1 burned: " + log(s));
+    }
+
+    /** Dominate Kine [DOM]: (D) steal a location. */
+    @Test
+    void dominateKineStealsALocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Gerald Windham", 4);
+        int haven = s.card("Bob", "Powerbase: Chicago", Zone.IN_PLAY);
+        s.hand("Anna", "Dominate Kine");
+        s.turn("Anna", Phase.MINION).run("Anna: Gerald Windham plays Dominate Kine [DOM]", "Anna: Bob",
+                "Anna: Powerbase: Chicago");
+        assertEquals(s.seat("Anna"), s.g.controller(haven), log(s));
+    }
+
+    /** Powerbase: Chicago: a blood each unlock phase, then all of it to the pool. */
+    @Test
+    void powerbaseChicagoSavesBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int chicago = s.card("Anna", "Powerbase: Chicago", Zone.IN_PLAY);
+        s.c(chicago).counters = 3;
+        s.turn("Anna", Phase.UNLOCK).run("Anna: blood", "Anna: gain_pool");
+        assertEquals(33, s.pool("Anna"), log(s));
+        assertEquals(0, s.c(chicago).counters);
+    }
+
+    /** Society of Leopold: in its bearer's controller's unlock phase, 1 blood or the vampire is burned. */
+    @Test
+    void societyOfLeopoldTakesItsBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Bob", "Tamoszius", 3);
+        s.hand("Anna", "Society of Leopold");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Society of Leopold", "Anna: Tamoszius");
+        s.turn("Bob", Phase.UNLOCK, 2).run("Bob: burn_blood");
+        assertEquals(2, s.c(v).counters, log(s));
+    }
+
+    /** Aching Beauty's pool burn is triggered by the block, so it applies even when Change of Target ends the action (RTR 19991206). */
+    @Test
+    void achingBeautyAgainstChangeOfTarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 3);
+        s.on("Anna", "Aching Beauty", tamoszius);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Change of Target");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Ayelech blocks", "Anna: play Change of Target");
+        assertTrue(s.g.log().contains("the action ends"), log(s));
+        assertEquals(29, s.pool("Bob"), log(s));
+    }
+
+    /** KRCG News Radio's intercept for a minion under Secure Haven costs nothing more: a card in play (ANK 20221120). */
+    @Test
+    void krcgNewsRadioOnASecureHaven() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 3);
+        s.on("Anna", "Secure Haven", tamoszius);
+        s.card("Anna", "KRCG News Radio", Zone.IN_PLAY);
+        s.ready("Bob", "Lucretia, Cess Queen", 4);
+        s.turn("Bob", Phase.MINION).run("Bob: Lucretia, Cess Queen bleeds Anna", "Anna: Tamoszius blocks",
+                "Anna: use KRCG News Radio \"intercept\"", "Anna: Tamoszius");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("KRCG")), log(s));
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("is blocked by Tamoszius")), log(s));
+        assertEquals(30, s.pool("Anna"), "no bleed, nothing more paid: " + log(s));
+    }
 }

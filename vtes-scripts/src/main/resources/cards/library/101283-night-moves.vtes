@@ -1,0 +1,14 @@
+card 101283 "Night Moves" {
+  traits {
+    type: [ACTION]
+    disciplines: [obf]
+    text: """[obf] (D) Bleed your predator or prey at +3 stealth. If more than 1 pool is bled with this action, ignore the excess.
+[OBF] (D) As above, but bleed at +6 stealth."""
+  }
+  mode [obf] {
+    act bleed directed at m: methuselah where m == you.prey or m == you.predator { stealth(+3); bleed_cap(1) }
+  }
+  mode [OBF] {
+    act bleed directed at m: methuselah where m == you.prey or m == you.predator { stealth(+6); bleed_cap(1) }
+  }
+}

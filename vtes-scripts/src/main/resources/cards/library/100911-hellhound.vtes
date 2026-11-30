@@ -1,0 +1,10 @@
+card 100911 "Hellhound" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    text: """Ghoul with 2 life. 1 strength, 0 bleed.
+The Hellhound cannot take actions. If the Hellhound has only 1 life during your unlock phase, it gains 1 life from the blood bank."""
+  }
+  static { cannot_act(self) }
+  on unlock_phase(you) if self.blood == 1 { gain_blood(self, 1) }
+}

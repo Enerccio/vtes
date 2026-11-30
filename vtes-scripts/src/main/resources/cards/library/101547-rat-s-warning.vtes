@@ -1,0 +1,20 @@
+card 101547 "Rat's Warning" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani]
+    text: """Only usable by a locked vampire during a bleed action against you.
+[ani] Unlock this vampire.
+[ANI] As above, with 1 optional press during the resulting combat if this vampire blocks."""
+  }
+  requires this.locked
+  when during_action if action.kind == bleed and action.target == you
+  mode [ani] {
+    effect { unlock(this) }
+  }
+  mode [ANI] {
+    effect {
+      unlock(this)
+      on blocked if blocker == this { grant_optional_press(this, 1) }
+    }
+  }
+}

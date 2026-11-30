@@ -1,0 +1,14 @@
+card 100266 "Bum's Rush" {
+  traits {
+    type: [ACTION]
+    text: """Do not replace until after this action.
+(D) Enter combat with a minion. This acting minion gets 1 optional maneuver during that combat."""
+  }
+  replace until action_resolved
+  act other directed at m: methuselah where m != you
+  target t: minion where t.ready and t.controller == m
+  effect {
+    grant_optional_maneuver(this, 1)
+    enter_combat(this, t)
+  }
+}

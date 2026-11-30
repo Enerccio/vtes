@@ -1,0 +1,19 @@
+card 101602 "Renegade Garou" {
+  traits {
+    type: [ALLY]
+    pool_cost: 5
+    clan: Gangrel
+    text: """Werewolf with 3 life. 2 strength, 0 bleed.
+Renegade Garou gets an additional strike {(limited)} each round and an optional maneuver each combat. He may enter combat with a minion controlled by another Methuselah as a +1 stealth (D) action. If Renegade Garou has 2 or fewer life during your unlock phase, he gains 1 life from the blood bank."""
+  }
+  tags limited
+  static { optional_additional_strike(self, 1, limited: true) }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  on unlock_phase(you) if self.blood <= 2 { gain_blood(self, 1) }
+}

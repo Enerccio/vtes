@@ -540,6 +540,9 @@ public final class Catalog {
                 + "Angeles).", req("player", METHUSELAH), req("amount", INT));
         effect("bleed_fails", "\"Instead, the bleed burns no pool, is unsuccessful\": the current bleed action succeeds but its "
                 + "bleed does not (no pool burned, no Edge, not a successful bleed): Spying Mission [OBF].");
+        modifier("bleed_cap", "\"If more than N pool is bled with this action, ignore the excess\": the current bleed burns at most "
+                + "that much pool, whatever its bleed amount (Cat Burglary, Night Moves). Written in the act block.",
+                req("amount", INT));
         modifier("damage_at_strike_resolution", "The minion takes that much more damage, environmental, at the normal (not "
                         + "first strike) strike resolution of the round, even against a dodge; none if combat ends first or a "
                         + "combatant went to torpor from a first strike (Thoughts Betrayed [dom], RTR 19970630, RTR 19941109).",

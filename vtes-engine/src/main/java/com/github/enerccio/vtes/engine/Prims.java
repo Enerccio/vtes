@@ -26,7 +26,7 @@ final class Prims {
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action",
             "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
-            "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails",
+            "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round",
             "persist_until_combat_ends", "set_counters", "mandatory_press");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
@@ -941,6 +941,12 @@ final class Prims {
                 if (g.action != null) {
                     g.action.bleedFailed = true;
                     g.log("the bleed will be unsuccessful");
+                }
+            }
+            case "bleed_cap" -> {
+                // "if more than 1 pool is bled with this action, ignore the excess" (Cat Burglary, Night Moves)
+                if (g.action != null) {
+                    g.action.bleedCap = Math.min(g.action.bleedCap, intArg(g, a.get(0), env));
                 }
             }
             case "lock_failed_blockers" -> {

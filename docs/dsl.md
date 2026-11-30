@@ -280,6 +280,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
 - `press(end_only: true)`: a press only usable to end combat (Open Grate). `replace until combat_ends` ("Do not replace until
   after combat": Dodge) and `replace until action_resolved` ("Do not replace until after the action": Arson; released as the
   action ends, however it ends).
+- `bleed_cap(1)` in an act block: "If more than 1 pool is bled with this action, ignore the excess" (Cat Burglary, Night
+  Moves); the pool burned by the bleed is at most that, whatever the bleed amount.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

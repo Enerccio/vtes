@@ -1,0 +1,15 @@
+card 100305 "Cat Burglary" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel]
+    text: """+1 stealth action.
+[cel] (D) Bleed. If more than 1 pool is bled with this action, ignore the excess.
+[CEL] (D) Bleed any Methuselah. If more than 1 pool is bled with this action, ignore the excess."""
+  }
+  mode [cel] {
+    act bleed directed { stealth(+1); bleed_cap(1) }
+  }
+  mode [CEL] {
+    act bleed directed at m: methuselah where m != you { stealth(+1); bleed_cap(1) }
+  }
+}

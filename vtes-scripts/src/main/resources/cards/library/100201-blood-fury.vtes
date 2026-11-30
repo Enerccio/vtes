@@ -1,0 +1,28 @@
+card 100201 "Blood Fury" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """Only usable at close range.
+[tha] Strike: hand strike at +1 damage. Damage from this strike cannot be prevented by cards requiring Fortitude [for]. The opposing vampire's strikes with weapons inflict no damage this round.
+[THA] As above, but at +2 damage."""
+  }
+  mode [tha] {
+    strike {
+      range close
+      effect {
+        hand_strike(bonus: 1, unpreventable_by: [for])
+        lasting round { weapon_strikes_no_damage(opponent) }
+      }
+    }
+  }
+  mode [THA] {
+    strike {
+      range close
+      effect {
+        hand_strike(bonus: 2, unpreventable_by: [for])
+        lasting round { weapon_strikes_no_damage(opponent) }
+      }
+    }
+  }
+}

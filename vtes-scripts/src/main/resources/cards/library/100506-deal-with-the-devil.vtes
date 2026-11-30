@@ -1,0 +1,11 @@
+card 100506 "Deal with the Devil" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Discard your hand and draw a new one. Do not replace this card until after you discard your hand."""
+  }
+  effect {
+    for each c: card in hand(you) { move_to_ash_heap(c) }
+    draw_up(you)
+  }
+}

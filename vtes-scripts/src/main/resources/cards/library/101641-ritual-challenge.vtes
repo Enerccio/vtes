@@ -1,0 +1,13 @@
+card 101641 "Ritual Challenge" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Gangrel
+    text: """+1 stealth action.
+If this action succeeds, put this card on the acting Gangrel. This vampire gets +1 strength. A vampire may have only one Ritual Challenge card."""
+  }
+  holding_limit 1
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  static { strength(bearer, +1) }
+}
