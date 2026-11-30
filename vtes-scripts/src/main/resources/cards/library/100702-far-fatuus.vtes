@@ -1,0 +1,25 @@
+card 100702 "Far Fatuus" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """[chi] Strike: 2R damage; only usable at long range.
+[CHI] As above, and prevent all damage from opponent's strikes for the remainder of this round."""
+  }
+  mode [chi] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 2) } } }
+  mode [CHI] {
+    strike {
+      range ranged
+      requires combat.range == long_range
+      effect {
+        damage(opponent, 2)
+        lasting round {
+          grant "prevent all" {
+            when damage_prevention if damage.target == this and damage.from_strike
+            effect { prevent(damage, damage.amount) }
+          }
+        }
+      }
+    }
+  }
+}

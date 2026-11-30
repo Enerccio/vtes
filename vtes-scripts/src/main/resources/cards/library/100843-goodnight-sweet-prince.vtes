@@ -1,0 +1,18 @@
+card 100843 "Goodnight, Sweet Prince" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Ravnos
+    text: """Master.
+Only usable if you have at least one unlocked Ravnos in play. Lock one of your Ravnos. Move the top card in the crypt of any Methuselah to that Methuselah's ash heap. If the card you place in the ash heap is a prince, gain 2 pool."""
+  }
+  ruling "TOM 19960419": "can be used on your own crypt"
+  target r: vampire where r.controller == you and r.ready and not r.locked and r.clan == Ravnos
+  target m: methuselah
+  effect {
+    lock(r)
+    let c = top(crypt(m))
+    move_to_ash_heap(c)
+    if minion(c).title == prince { gain_pool(you, 2) }
+  }
+}

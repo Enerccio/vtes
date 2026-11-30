@@ -91,6 +91,13 @@ final class Eval {
                     }
                     yield new CardRef(z.getFirst());
                 }
+                case "random_card" -> {
+                    List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
+                    if (z.isEmpty()) {
+                        throw new Unbound("no card in the zone");
+                    }
+                    yield new CardRef(z.get(g.rng.nextInt(z.size())));
+                }
                 case "first_of_type" -> {
                     Object type = expr(g, q.args().get(1), env);
                     for (int c : Choices.zoneCards(g, expr(g, q.args().getFirst(), env))) {
@@ -105,6 +112,14 @@ final class Eval {
                     yield new Cards(z.subList(0, Math.min(z.size(), integer(g, q.args().get(1), env))));
                 }
                 case "count" -> Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
+                case "named_in_play" -> {
+                    String want = String.valueOf(expr(g, q.args().getFirst(), env));
+                    boolean found = false;
+                    for (CardInstance c : g.cards) {
+                        found |= Game.inPlay(c.zone) && g.name(c.iid).equals(want);
+                    }
+                    yield found;
+                }
                 case "count_vampires" -> {
                     Object other = q.args().size() > 0 && q.args().get(0) != null ? expr(g, q.args().get(0), env) : null;
                     boolean ready = q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env);
@@ -138,7 +153,12 @@ final class Eval {
                 case "edge_holder" -> new Meth(g.edge);
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
                         && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
-                case "minion" -> expr(g, q.args().getFirst(), env);
+                case "minion", "vampire" -> expr(g, q.args().getFirst(), env);
+                case "coin_flip" -> {
+                    boolean heads = g.rng.nextInt(2) == 0;
+                    g.log("the coin comes up " + (heads ? "heads" : "tails"));
+                    yield heads;
+                }
                 default -> throw new Unsupported("query " + q.primitive().name());
             };
             case Ir.Unary u -> u.op().equals("not") ? !bool(g, u.operand(), env) : -integer(g, u.operand(), env);
@@ -202,6 +222,26 @@ final class Eval {
                 case "pool" -> g.player(m.seat()).pool;
                 case "prey" -> new Meth(g.prey(m.seat()));
                 case "predator" -> new Meth(g.predator(m.seat()));
+                case "oldest_capacity" -> {
+                    Object clan = args.isEmpty() || args.getFirst() == null ? null : expr(g, args.getFirst(), env);
+                    int best = 0;
+                    for (int iid : g.player(m.seat()).zone(Zone.READY)) {
+                        if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan))) {
+                            best = Math.max(best, g.capacity(iid));
+                        }
+                    }
+                    yield best;
+                }
+                case "controls_prince_of" -> {
+                    String city = String.valueOf(expr(g, args.getFirst(), env));
+                    List<Statics.Effect> all = Statics.all(g);
+                    boolean found = false;
+                    for (int iid : g.player(m.seat()).zone(Zone.READY)) {
+                        Game.Held h = g.isVampire(iid) ? g.held(all, iid) : null;
+                        found |= h != null && "prince".equals(g.title(iid)) && city.equals(h.city());
+                    }
+                    yield found;
+                }
                 case "controls_named" -> {
                     // a vampire of that name the Methuselah controls, ready or in torpor (Betrayer)
                     String wanted = String.valueOf(expr(g, args.getFirst(), env));
@@ -216,11 +256,13 @@ final class Eval {
                 case "vampire_count" -> {
                     Ir.Expr clan = args.isEmpty() ? null : args.getFirst();
                     Object c = clan == null ? null : expr(g, clan, env);
+                    Object notSect = args.size() > 1 && args.get(1) != null ? expr(g, args.get(1), env) : null;
                     int n = 0;
                     for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
                         for (int iid : g.player(m.seat()).zone(z)) {
                             List<String> clans = g.clans(iid);
-                            if (g.isVampire(iid) && (c == null || clans.contains(c))) {
+                            if (g.isVampire(iid) && (c == null || clans.contains(c))
+                                    && (notSect == null || !notSect.equals(g.sect(iid)))) {
                                 n++;
                             }
                         }
@@ -471,9 +513,12 @@ final class Eval {
             case "minion_card" -> g.program(iid).traits().types().stream().anyMatch(CardType::playedByMinion);
             case "master_discipline" -> Game.isMasterDiscipline(g.program(iid));
             case "pool_cost" -> CardPlays.poolCost(g.program(iid));
+            case "blood_cost" -> CardPlays.bloodCost(g.program(iid));
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
                     && firstSentence(g, iid).contains("mortal");
             case "of_kind" -> firstSentence(g, iid).contains(String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT));
+            case "requires_clan" -> g.program(iid).traits().clans() != null
+                    && g.program(iid).traits().clans().contains(String.valueOf(expr(g, args.getFirst(), env)));
             case "requires_sect" -> {
                 // the card's requirement names the sect, or a title of it: a baron is an Anarch title (Rulebook
                 // p. 40), so "requires a non-sterile baron" counts as requiring an Anarch (LSJ 20080603, ANK 20250320)
@@ -506,6 +551,12 @@ final class Eval {
                     throw new Unbound(g.name(iid) + " marks no Methuselah");
                 }
                 yield new Meth(c.markedSeat);
+            }
+            case "marked_card" -> {
+                if (c.marked < 0) {
+                    throw new Unbound(g.name(iid) + " marks no card");
+                }
+                yield new CardRef(c.marked);
             }
             case "marked" -> {
                 if (c.marked < 0) {
@@ -609,6 +660,12 @@ final class Eval {
             case "passed" -> r.passed;
             case "political" -> r.political;
             case "margin" -> r.votesFor - r.votesAgainst;
+            case "blood_hunt_on" -> {
+                if (r.huntOn < 0) {
+                    throw new Unbound("not a blood hunt");
+                }
+                yield new CardRef(r.huntOn);
+            }
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
             case "voted_for" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), true);
             case "voted_against" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), false);
@@ -653,6 +710,8 @@ final class Eval {
             case "fizzled" -> a.fizzled;
             case "reactions_played" -> a.stack().stream().anyMatch(x -> x.role().equals("reaction"));
             case "bleed_amount" -> Math.max(0, g.bleedAmount(a.acting));
+            case "stealth" -> g.stealth(a.acting);
+            case "intercept" -> a.blocker >= 0 && !a.blocked && !a.resolved ? g.intercept(a.blocker) : 0;
             case "bleed_payer" -> new Meth(a.bleedPayer >= 0 ? a.bleedPayer : a.target);
             case "first_in_phase" -> g.actionsThisPhase <= 1;
             case "can_take" -> {
@@ -682,6 +741,7 @@ final class Eval {
             // the action card requires the sect (CrimethInc.: "an action requiring an Anarch"), or the card in play that
             // gives the action does (G00138); a basic action requires none
             case "requires_sect" -> a.card >= 0 && (boolean) card(g, a.card, "requires_sect", args, env);
+            case "card_requires" -> a.card >= 0 && (boolean) card(g, a.card, "requires_discipline", args, env);
             // no card targets yet: a directed action is directed at its target Methuselah only
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);

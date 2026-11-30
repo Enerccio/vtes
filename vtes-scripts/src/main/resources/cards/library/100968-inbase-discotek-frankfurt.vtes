@@ -1,0 +1,14 @@
+card 100968 "Inbase Discotek, Frankfurt" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master: unique location.
+Lock to give a vampire who successfully hunts an additional blood from the blood bank. (Ignore excess blood.)"""
+  }
+  tags unique, location
+  ability "blood" {
+    when after_resolution if action.kind == hunt and action.hunt_successful
+    cost { lock(self) }
+    effect { gain_blood(action.acting, 1) }
+  }
+}

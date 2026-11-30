@@ -1,0 +1,17 @@
+card 201139 "Queen Anne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 10
+    disciplines: [aus] [DOM] [FOR] [obf] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "London"
+    group: 2
+    text: """Camarilla Prince of London: Anne gets an additional +1 bleed when bleeding a Methuselah who controls a ready Tremere. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Tremere) >= 1 {
+    bleed(self, +1)
+  }
+}

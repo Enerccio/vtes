@@ -1,0 +1,14 @@
+card 201468 "Wilhelm Waldburg" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 9
+    disciplines: [aus] [cel] [DOM] [FOR] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Berlin"
+    group: 2
+    text: """Camarilla Prince of Berlin: If Wilhelm's title is contested, the cost of contesting is increased by 1 blood for the other vampire(s)."""
+  }
+  static { title_contest_cost(self, 1) }
+}

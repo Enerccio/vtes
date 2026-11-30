@@ -1,0 +1,24 @@
+card 100183 "Blessing of Durga Syn" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """[chi] Strike: steal equipment.
+[CHI] As above, with first strike."""
+  }
+  mode [chi] {
+    strike "steal equipment" {
+      ruling "RTR 19980928": "not usable with no equipment to steal"
+      requires combat.opponent_of(this).equipped
+      effect { choose e: card where e.bearer == opponent and e.card_type == Equipment and this.may_hold(e) { put_on(e, this) } }
+    }
+  }
+  mode [CHI] {
+    tags first_strike
+    strike "steal equipment" {
+      ruling "RTR 19980928": "not usable with no equipment to steal"
+      requires combat.opponent_of(this).equipped
+      effect { choose e: card where e.bearer == opponent and e.card_type == Equipment and this.may_hold(e) { put_on(e, this) } }
+    }
+  }
+}

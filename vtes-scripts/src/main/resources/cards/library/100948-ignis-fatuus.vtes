@@ -1,0 +1,17 @@
+card 100948 "Ignis Fatuus" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] The acting minion gets -1 stealth until the end of the turn.
+[CHI] Reduce a bleed against any Methuselah by 1."""
+  }
+  mode [chi] {
+    when during_action
+    effect { lasting turn { stealth(action.acting, -1) } }
+  }
+  mode [CHI] {
+    when during_action if action.kind == bleed
+    effect { bleed(action.acting, -1) }
+  }
+}

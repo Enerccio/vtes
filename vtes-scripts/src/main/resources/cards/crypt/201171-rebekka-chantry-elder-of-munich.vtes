@@ -1,0 +1,15 @@
+card 201171 "Rebekka, Chantry Elder of Munich" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 8
+    disciplines: [AUS] [pot] [PRE] [THA]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Rebekka gets +1 stealth on each of her actions. Rebekka gets +1 bleed when bleeding a Methuselah who controls a ready Malkavian."""
+  }
+  static during during_action if action.acting == self { stealth(self, +1) }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Malkavian) >= 1 {
+    bleed(self, +1)
+  }
+}

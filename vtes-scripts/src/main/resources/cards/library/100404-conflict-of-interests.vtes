@@ -1,0 +1,10 @@
+card 100404 "Conflict of Interests" {
+  traits {
+    type: [REACTION]
+    text: """Only usable during a referendum.
+Cancel the votes and ballots of a vampire who belongs to the same clan as this reacting minion."""
+  }
+  when polling
+  target v: vampire where v.ready and v.clan == this.clan
+  effect { abstain(v) }
+}

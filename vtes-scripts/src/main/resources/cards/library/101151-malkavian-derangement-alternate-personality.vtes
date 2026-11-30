@@ -1,0 +1,18 @@
+card 101151 "Malkavian Derangement: Alternate Personality" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master.
+Choose a ready Malkavian. Put this card on the vampire. Each time the Malkavian takes an action, his or her controller flips a coin. If the result is heads, continue with the action. If the result is tails, the action fails: his or her controller burns 1 pool and locks the Malkavian."""
+  }
+  target v: vampire where v.ready and v.clan == Malkavian
+  effect { put_on(self, v) }
+  on action_taken if action.acting == bearer {
+    if not coin_flip() {
+      // "the action fails": it reached resolution, so it is not repeated (G00157)
+      end_action(fails: true)
+      burn_pool(bearer.controller, 1)
+      lock(bearer)
+    }
+  }
+}

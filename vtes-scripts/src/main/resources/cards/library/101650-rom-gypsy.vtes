@@ -1,0 +1,19 @@
+card 101650 "Rom Gypsy" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Ravnos
+    text: """Mortal with 2 life. 0 strength, 0 bleed.
+Rom Gypsy may strike for 1R damage. Rom Gypsy gets one optional maneuver each combat. Lock to give a Ravnos you control +1 stealth."""
+  }
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "stealth" {
+    when during_action if action.acting.clan == Ravnos and action.acting.controller == you
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

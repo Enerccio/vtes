@@ -1,0 +1,12 @@
+card 200210 "Blythe Candeleria" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 3
+    disciplines: [aus] [THA]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Blythe gets -1 strength when in combat with a Malkavian."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Malkavian { strength(self, -1) }
+}

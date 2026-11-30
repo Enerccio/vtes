@@ -1,0 +1,16 @@
+card 200761 "Katarina" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 9
+    disciplines: [ANI] [FOR] [pot] [pro]
+    sect: Camarilla
+    title: prince
+    city: "Glasgow"
+    group: 2
+    text: """Camarilla Prince of Glasgow: Katarina gets +1 bleed when bleeding a Methuselah who controls a ready Ravnos."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Ravnos) >= 1 {
+    bleed(self, +1)
+  }
+}

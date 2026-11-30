@@ -1,0 +1,15 @@
+card 100776 "Fortune Teller" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    clan: Ravnos
+    text: """Mortal with 1 life.
+During your minion phase, you may look at one card picked at random from your prey's hand."""
+  }
+  ability "look" {
+    when minion_phase(you)
+    // "During X, do Y": once each minion phase (Rulebook p. 16)
+    limit 1 per turn
+    effect { look_at(you, random_card(hand(you.prey))) }
+  }
+}

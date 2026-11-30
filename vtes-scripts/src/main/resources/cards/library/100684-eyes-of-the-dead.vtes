@@ -1,0 +1,17 @@
+card 100684 "Eyes of the Dead" {
+  traits {
+    type: [REACTION]
+    disciplines: [nec]
+    text: """Only usable when a reacting vampire you control attempts to block a vampire who is attempting to diablerize one of your vampires.
+[nec] This reacting vampire gets +1 intercept.
+[NEC] As above, but with +2 intercept."""
+  }
+  mode [nec] {
+    when during_action if action.diablerie and action.directed_at(you)
+    effect { intercept(+1) }
+  }
+  mode [NEC] {
+    when during_action if action.diablerie and action.directed_at(you)
+    effect { intercept(+2) }
+  }
+}

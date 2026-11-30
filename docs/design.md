@@ -808,6 +808,78 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     declines both questions).
   - **The Jyhad library is ported**: 323 of its 326 cards, all but Cunctator Motion and High Stakes (ante) and Monocle of
     Clarity (batch 13).
+- **For the Dark Sovereigns crypt** (`DarkSovereignsTest`: every DS vampire runs, a scenario for each piece):
+  - **A random card from a zone** (`random_card(hand(m))`, Darius Styx) and **looking at a card** (`look_at`, Harrod's look
+    into the prey's uncontrolled region: information only, logged). Darius puts an equipment or retainer he looked at on
+    himself, or burns it if he may not hold it (TOM 19950407).
+  - **Holding limits by tag are counted** (`Rearrange.mayHold`: "a minion may have only 1 vehicle" counts every vehicle, not
+    copies of the name), and equipping from hand checks them; until now a second vehicle could be equipped.
+  - **A card's effects cancelled** (`loses_abilities`, Klaus van der Veken's "cancel the effects of one of your prey's
+    hunting grounds"): its abilities are not offered and its statics not read; Klaus marks one in the prey's unlock phase
+    (`mark` now takes any card, read as `marked_card`).
+  - **Damage counted per combat** (`CombatState.damageTaken`, after prevention): `burned_over_combat_damage` burns Franciscus,
+    without torpor, once he has taken more than 3 in one combat. **A dearer title contest** (`title_contest_cost`, Wilhelm
+    Waldburg: the rivals pay 1 more blood each unlock phase). **A crypt card to the top of the crypt** (`move_to_crypt`,
+    Gaspare Giovanni). **Transfers lost for the turn** (`lasting turn { transfers(p, -10) }`, Leandro's mandatory choice).
+  - Cost changes: "action cards and strike cards that require Celerity cost an additional blood" (`blood_cost_change(...,
+    strike: true)`, Antoinette DuChamp, Magdalena Schaefer), an increase applying to a card costing nothing too;
+    "allies and retainers cost Regina 1 fewer" (`kind_cost` now matches the card type as well as its kind).
+  - Not yet: Alexandra's lock or unlock during an action (abilities with no timing are offered between actions only,
+    TOM 19960214), Amadeo's +1 hunt on a hunt from a card (G00004: `hunt_bonus` is the basic hunt's).
+- **For the Dark Sovereigns library** (`DarkSovereignsTest`, card by card; the cards not yet scripted are waiting, and
+  `everyScriptedDsLibraryCardRuns` checks the rest):
+  - **Losing a title** (`lose_title`, Command of the Harpies, Wrath of the Inner Circle): as a yield, the title card burned,
+    a printed title lost. **What an action's card requires** (`action.card_requires([nec])`: Giuseppe, Dartmoor), and
+    **a card of that name in play** (`named_in_play`, The Mausoleum's "if Ventrue Headquarters is not in play").
+  - **Damage from melee weapons does nothing** (`immune_to_melee_weapons`, Werewolf Pack): a weapon whose strike isn't
+    ranged. **A retainer immune to normal damage** (Spiritual Protector): `damage_retainer` now says whether the damage is
+    aggravated (Body of Sun's is).
+  - **A card leaving for the ash heap ends what was applied to it** (ENGINE-CONV-007): its yielded printed title, a title
+    waiting, its sect set by an effect, so a vampire brought back by Possession [NEC] is new (LSJ 20040726).
+  - **Blocks**: `blocker_cost` (Giovanni Discrimination: a Giovanni burns 1 more blood to attempt any block; one that can't
+    pay can't attempt), `cannot_block_clan` (Destructive Secrets, for the turn), Incriminating Videotape's minion chosen as
+    it is equipped (`mark`, so it stays with the card when stolen, TOM 19960114).
+  - `stealth` in a `lasting turn` (Ignis Fatuus [chi]: -1 for the rest of the turn). The Corpse Minion's "burn X blood for
+    +X intercept" is 1 blood for each +1, used as often as the blood lasts (TOM 19960109); Oxford University's "burn X
+    pool" an `either` from 1 to 4 (an ability has no cost of X), Powerbase: Rome's "burn X counters" an ability for each X.
+    An ability whose cost is a master phase action needs no limit under "During ..." (the check of the text): the actions are
+    its limit. Riposte's damage comes after the combat it ends, at close range only, unpreventable (`on combat_ends`).
+  - **Stealth and intercept as they stand** (`action.stealth`, `action.intercept`): Forest of Shadows' "+X stealth until the
+    end of the turn ... only 1 greater than the blocking minion's current intercept" and Powerbase: Berlin's "burn X blood
+    from it for +X intercept" burn exactly what makes the attempt fail or succeed by 1, the only amount both allowed and
+    useful. Stealth or intercept in a `lasting` block counts as stealth or intercept for "only when needed" (and a `let`
+    before it is read), so such a card is offered while a block is attempted. Clan Loyalty's block fails, unlocked
+    (ANK 20180321), and that clan can't block the vampire for the turn (`cannot_be_blocked_by_clan`); Horrific Countenance
+    undoes the block and makes the action unblockable.
+  - **One target of two kinds** (Nosferatu Performance Art: "send a Toreador into torpor or burn a location that requires
+    a Toreador"): a card target with either condition, and `vampire(x)` to send it to torpor. Sacrificial Lamb moves the
+    equipment before its burn, a Soul Gem of Etrius excepted (LSJ 19970516). Shackles of Enkidu, put on the opposing
+    minion before range, stay their player's (`still_controlled`), mark themselves used, and hold that minion (no unlock;
+    2 blood in each of your unlock phases, not for an ally: RTR 19971201). Judgment: Death to the Brujah! is once a game
+    (`limit 1 per game per name`), its combat an ability action directed at the Brujah's controller.
+  - **An event as an action is announced** (`action_taken`, raised before anything is played in it): Malkavian Derangement:
+    Alternate Personality flips a coin (`coin_flip()`, the game's seeded random, logged) and on tails the action fails
+    (`end_action(fails: true)`: it reached resolution, so it can't be taken again, G00157, where an action merely ended is
+    effectively cancelled); Triole's Revenge marks a hunt made at full capacity and burns the Ventrue once that hunt
+    resolves unblocked (TOM 19951212-3). **A blood cost to unlock** (`unlock_blood_cost`, Whispers of the Nictuku): paid in
+    the unlock phase, a minion that can't pay staying locked. Transfers spent by a card's ability are the turn player's
+    (whose influence phase it is), not the card controller's.
+  - Brujah Debate locks one of each Methuselah's oldest Brujah in their master phase (`oldest_capacity`, their choice among
+    equals, a locked one too: LSJ 19980224, LSJ 20010508). The Hunt Club's vampire casts no votes in the blood hunt on
+    it (`referendum.blood_hunt_on`). Shepherd's Innocence [ANI] moves your own Animalism equipment and retainers onto your
+    vampires first, then takes the others'. Giovanni and Ravnos Acceptance: once it passes, each Methuselah may make each
+    of their vampires of the clan Camarilla (`set_sect`), and again as one enters play (`on enters_play(any: true)`,
+    `entering`).
+  - Not yet: a combat card usable at any time in combat (Apparition, LSJ 20010315: played after strikes are chosen), an
+    action directed only for another Methuselah's target (Of Noble Blood, ANK 20190606), an action directed at a set of
+    Methuselahs (Shepherd's Innocence [ANI]), the after-resolution window of a failed action (G00157); Shackles of Enkidu put on a
+    minion that may not have equipment (LSJ 19980831) or following a change of control of its user (RTR 19960708).
+  - **Not scripted yet** (11 cards, each waiting for a kernel piece): Anathema, Compel the Spirit (a vampire burned since
+    your last turn), Horrid Reality (the library's first weapon), Kindred Coercion (X votes abstaining, [DOM] changing a
+    vote), Legacy of Power (a reaction as combat begins), Père Lachaise, Soul Stealing (after burning the prey's
+    vampire), The Treatment (bled you since your last turn), Tremere Convocation (combat cards played as superior),
+    Veiled Sight ([CHI]'s strike for the combat), Vial of Elder Vitae (a chosen Discipline +1). Not ported: Madness of the
+    Bard (a rhyme the table enforces) and Playing for Keeps (ante).
 - **For the VTES set** (`VtesSetTest`): its four cards of its own. Protected Resources caps the pool a Methuselah burns to
   a bleed (`bleed_burn_cap`, read as the bleed resolves, after every modifier, TOM 19960413), the bleed amount staying
   what it is, so it is still a successful bleed and gives the Edge (LSJ 20030211); the card burns after its controller's
@@ -2543,6 +2615,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   So every VTES card runs but the ante cards and Monocle of Clarity; their 5 rulings are annotated (`RulingCoverageTest`
   reads the four cards beside the Jyhad crypt). 300 five-seat fuzzer games from the VTES set's cards (`-Dfuzz.set=VTES`)
   run without a failure, all to an oust.
+- **Dark Sovereigns** (1995, 2026-11-30): the crypt first, all 51 vampires (45 new: the Giovanni, the Ravnos, the Camarilla
+  princes and Inner Circle) scripted and run (`DarkSovereignsTest`, Engine kernel "For the Dark Sovereigns crypt"), their
+  rulings annotated (`RulingCoverageTest` reads the DS crypt). Then its library, in batches: 109 of its 122 cards run
+  (with the 20 Jyhad reprints), Madness of the Bard (a rhyme the table enforces) and Playing for Keeps (ante) not ported.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

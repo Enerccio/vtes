@@ -234,7 +234,7 @@ final class ActionTask extends Task {
         }
         if (a != null && a.ended && state != State.END) {
             state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
-            if (!a.resolved && !a.blocked && a.key != null) {
+            if (!a.resolved && !a.blocked && !a.failed && a.key != null) {
                 // ended before resolution without a successful block (The Kiss of Ra): effectively cancelled, so the
                 // minion may take the same action again (ANK 20211015); it still took an action (ANK 20210124)
                 List<String> keys = new ArrayList<>(g.card(acting).actedKeys);
@@ -300,6 +300,8 @@ final class ActionTask extends Task {
                 }
                 state = State.ANNOUNCED;
                 recordAims(g, a, at);
+                // "each time the Malkavian takes an action" (Alternate Personality): before anything is played in it
+                g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
                 if (ability) {
                     g.log(g.name(acting) + " takes an action: " + kind + " " + g.name(card) + (at >= 0 ? " (" + g.seatName(at) + ")" : ""));
                     if (env.isEmpty()) {
@@ -1173,8 +1175,8 @@ final class ActionTask extends Task {
 
     /** "Vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]), paid as the attempt is declared. */
     static void payBlockCost(Game g, ActionState a) {
-        int cost = Statics.blockCost(g, a.acting);
-        if (cost > 0 && g.isVampire(a.blocker)) {
+        int cost = g.isMinion(a.blocker) ? Statics.blockCost(g, a.acting, a.blocker) : 0;
+        if (cost > 0) {
             g.card(a.blocker).counters -= Math.min(cost, g.card(a.blocker).counters);
             g.log(g.name(a.blocker) + " burns " + cost + " blood to attempt to block");
         }

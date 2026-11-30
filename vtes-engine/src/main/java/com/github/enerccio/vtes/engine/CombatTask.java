@@ -451,7 +451,13 @@ final class CombatTask extends Task {
                     int dealt = c.normal[side] + c.aggravated[side];
                     c.roundTaken[side] += dealt;
                     int byWeapon = Math.max(0, dealt - c.environmental[side]);
-                    if (wounds(g, m, c.normal[side], c.aggravated[side])) {
+                    int taken = dealt > 0 ? c.damageTaken.merge(m, dealt, Integer::sum) : c.damageTaken.getOrDefault(m, 0);
+                    int burnOver = Statics.minionTotal(g, "burned_over_combat_damage", m);
+                    if (dealt > 0 && burnOver > 0 && taken > burnOver && Game.inPlay(g.card(m).zone)) {
+                        // "burned (without going into torpor) if he takes more than 3 damage during a single combat"
+                        g.log(g.name(m) + " has taken " + taken + " damage this combat and is burned");
+                        burnedInCombat(g, m);
+                    } else if (wounds(g, m, c.normal[side], c.aggravated[side])) {
                         w.add(m);
                     }
                     // "if more than 1 damage is inflicted on an opposing vampire by this weapon in a given combat"

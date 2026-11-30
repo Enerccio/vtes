@@ -1,0 +1,16 @@
+card 200289 "Constanza Vinti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [DOM] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Rome"
+    group: 2
+    text: """Camarilla Prince of Rome: Constanza gets +2 bleed when bleeding a Methuselah who controls a ready Ventrue."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Ventrue) >= 1 {
+    bleed(self, +2)
+  }
+}

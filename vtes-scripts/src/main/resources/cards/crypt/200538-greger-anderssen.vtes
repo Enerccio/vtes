@@ -1,0 +1,13 @@
+card 200538 "Greger Anderssen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [dom] [OBF] [pro]
+    sect: Camarilla
+    title: prince
+    city: "Stockholm"
+    group: 2
+    text: """Camarilla Prince of Stockholm."""
+  }
+}

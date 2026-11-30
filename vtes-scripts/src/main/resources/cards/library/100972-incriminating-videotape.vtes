@@ -1,0 +1,11 @@
+card 100972 "Incriminating Videotape" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Equipment.
+Choose a minion your prey controls. The chosen minion cannot block the minion with this equipment."""
+  }
+  // the minion is chosen as the card is equipped, and remembered by the card
+  effect { choose t: minion where t.controller == you.prey { mark(self, t) } }
+  static { cannot_block_minion(self.marked, bearer) }
+}

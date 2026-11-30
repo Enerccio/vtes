@@ -1,0 +1,25 @@
+card 101029 "Judgment: Death to the Brujah!" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """Requires a ready prince or justicar. +1 stealth action.
+Put this card in play. Any vampire may take a (D) action to enter combat with any Brujah controlled by another Methuselah. Any Methuselah may burn this card by burning a Brujah he or she controls during his or her minion phase. Only one Death to the Brujah! card may be played during a game."""
+  }
+  requires this.title in {prince, justicar}
+  limit 1 per game per name
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  ability "combat" {
+    act other directed at m: methuselah where m != this.controller
+    requires this.is_vampire
+    target b: vampire where b.controller == m and b.ready and b.clan == Brujah
+    effect { enter_combat(this, b) }
+  }
+  ability "burn" {
+    when minion_phase(any: true)
+    by turn_player
+    limit 1 per turn
+    cost { choose v: vampire where v.controller == turn_player and v.clan == Brujah { burn(v) } }
+    effect { burn(self) }
+  }
+}

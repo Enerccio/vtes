@@ -1,0 +1,15 @@
+card 101120 "London Evening Star, Tabloid Newspaper" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Master: unique location.
+Lock to give any minion +1 intercept for the current action."""
+  }
+  tags unique, location
+  ability "intercept" {
+    when during_action
+    target t: minion where t.ready
+    cost { lock(self) }
+    effect { intercept(t, +1) }
+  }
+}

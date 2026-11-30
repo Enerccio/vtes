@@ -1,0 +1,17 @@
+card 200792 "Kostantin, Baro of the Caravan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 9
+    disciplines: [ANI] [cel] [CHI] [dom] [FOR]
+    sect: Independent
+    group: 2
+    text: """Independent: Kostantin can steal an equipment as a +1 stealth (D) action."""
+  }
+  ability "steal equipment" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target e: card where e.card_type == Equipment and e.bearer.controller == m and self.may_hold(e)
+    effect { put_on(e, self) }
+  }
+}

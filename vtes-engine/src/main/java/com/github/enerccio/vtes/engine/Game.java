@@ -1500,6 +1500,14 @@ public final class Game {
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.CONTESTED) {
             c.path = null; // a path taken is the vampire's while it is in play or waits out of it (ENGINE-CONV-007)
         }
+        if (to == Zone.ASH_HEAP || to == Zone.REMOVED || to == Zone.LIBRARY || to == Zone.CRYPT || to == Zone.HAND) {
+            // effects on a card end once it leaves for the ash heap (ENGINE-CONV-007): a vampire brought back (Possession,
+            // LSJ 20040726) has its sect and printed title again
+            c.printedTitleLost = false;
+            c.titleWaits = null;
+            c.sect = null;
+            c.mustBleedPrey = false;
+        }
         if (!to.controlled() && to != Zone.IN_PLAY) {
             c.locked = false;
         }
@@ -1522,7 +1530,7 @@ public final class Game {
         CardInstance c = card(iid);
         boolean now = inPlay(c.zone);
         if (now && !wasInPlay) {
-            raise("enters_play", -1, iid, Map.of());
+            raise("enters_play", -1, iid, Map.of("entering", new Eval.CardRef(iid)));
         } else if (!now && wasInPlay) {
             // the cards stored on it are burned (G00028, LSJ 20021128)
             for (int s : List.copyOf(c.stored)) {

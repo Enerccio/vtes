@@ -1,0 +1,13 @@
+card 200064 "Amadeo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ani] [aus] [OBF] [POT] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 2
+    text: """Camarilla primogen: {+1 hunt.}"""
+  }
+  static { hunt_bonus(self, 1) }
+}

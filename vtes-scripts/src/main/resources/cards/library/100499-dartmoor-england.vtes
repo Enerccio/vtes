@@ -1,0 +1,12 @@
+card 100499 "Dartmoor, England" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+The vampire with this location gets +1 stealth on any action requiring Animalism [ani] or Protean [pro]."""
+  }
+  tags location, not_equipment_in_play, unique
+  static during during_action if action.acting == bearer and (action.card_requires([ani]) or action.card_requires([pro])) {
+    stealth(bearer, +1)
+  }
+}

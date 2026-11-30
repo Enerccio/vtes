@@ -1,0 +1,16 @@
+card 201175 "Regina Giovanni, The Right Hand of Augustus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 10
+    disciplines: [aus] [DOM] [for] [NEC] [POT]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): Allies and retainers cost Regina 1 fewer blood or pool."""
+  }
+  static {
+    kind_cost(self, "ally", -1)
+    kind_cost(self, "retainer", -1)
+  }
+}

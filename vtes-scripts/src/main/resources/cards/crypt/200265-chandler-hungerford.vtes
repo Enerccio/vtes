@@ -1,0 +1,12 @@
+card 200265 "Chandler Hungerford" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [PRO]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Chandler gets +1 intercept when attempting to block other Gangrel."""
+  }
+  static during during_action if action.acting != self and action.acting.clan == Gangrel { intercept(self, +1) }
+}

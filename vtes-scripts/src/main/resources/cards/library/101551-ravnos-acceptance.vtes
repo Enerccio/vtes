@@ -1,0 +1,16 @@
+card 101551 "Ravnos Acceptance" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means this card is put in play and each Ravnos can choose to become Camarilla. As any Ravnos enters play, they can choose to become Camarilla."""
+  }
+  // "each Ravnos can choose to become Camarilla": its controller chooses, for each one in play and for each one entering play
+  passes {
+    put_in_play(self)
+    for each v: vampire where v.clan == Ravnos and v.sect != Camarilla {
+      may by v.controller { set_sect(v, Camarilla) }
+    }
+  }
+  on enters_play(any: true) if entering.card_type == Vampire and minion(entering).clan == Ravnos {
+    may by minion(entering).controller { set_sect(vampire(entering), Camarilla) }
+  }
+}

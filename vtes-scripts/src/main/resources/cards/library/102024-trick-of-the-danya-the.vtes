@@ -1,0 +1,17 @@
+card 102024 "Trick of the Danya, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """+1 stealth action.
+[chi] Move 1 blood from an uncontrolled minion in your prey's uncontrolled region to your pool or to a vampire in your uncontrolled region."""
+  }
+  mode [chi] {
+    act other undirected { stealth(+1) }
+    target v: vampire in uncontrolled(you.prey) where v.blood >= 1
+    effect {
+      either { burn_blood(v, 1); gain_pool(you, 1) }
+      or { choose w: vampire in uncontrolled(you) { burn_blood(v, 1); gain_blood(w, 1) } }
+    }
+  }
+}

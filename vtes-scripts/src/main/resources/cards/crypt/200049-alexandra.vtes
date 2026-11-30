@@ -1,0 +1,24 @@
+card 200049 "Alexandra" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 11
+    disciplines: [ANI] [AUS] [CEL] [dom] [PRE]
+    sect: Camarilla
+    title: inner_circle
+    group: 2
+    text: """Camarilla Toreador Inner Circle: Once during your turn, you may lock or unlock another ready Toreador. +2 bleed."""
+  }
+  static { bleed(self, +2) }
+  ruling "TOM 19960214": "at any point during the turn, during a political action too"
+  ability "lock or unlock" {
+    when any_time if in_phase("unlock", you) or in_phase("master", you) or in_phase("minion", you)
+      or in_phase("influence", you) or in_phase("discard", you)
+    limit 1 per turn
+    effect {
+      choose t: vampire where t.ready and t.clan == Toreador and t != self {
+        either { lock(t) } or { unlock(t) }
+      }
+    }
+  }
+}

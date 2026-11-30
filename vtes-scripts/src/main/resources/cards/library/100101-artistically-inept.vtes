@@ -1,0 +1,19 @@
+card 100101 "Artistically Inept" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Brujah
+    text: """Master.
+Put this card on any ready Brujah. Toreador cannot attempt to block the actions of that vampire. This card may be burned by any Toreador as a (D) action."""
+  }
+  target v: vampire where v.ready and v.clan == Brujah
+  effect { put_on(self, v) }
+  static during during_action if action.acting == bearer {
+    for each t: vampire where t.clan == Toreador { cannot_block_minion(t, bearer) }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.clan == Toreador
+    effect { burn(self) }
+  }
+}

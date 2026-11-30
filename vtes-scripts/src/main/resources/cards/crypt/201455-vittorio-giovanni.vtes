@@ -1,0 +1,11 @@
+card 201455 "Vittorio Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 5
+    disciplines: [dom] [for] [nec] [pot]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

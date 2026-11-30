@@ -1,0 +1,15 @@
+card 100777 "Fortune Teller Shop" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Ravnos
+    text: """Unique location.
+You can lock this card to give a Ravnos +1 stealth."""
+  }
+  tags unique, location
+  ability "stealth" {
+    when during_action if action.acting.clan == Ravnos
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

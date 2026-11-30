@@ -1,0 +1,31 @@
+card 101733 "Shackles of Enkidu" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    clan: Gangrel
+    text: """Unique equipment.
+Before range is chosen in a round of combat, you may put the Shackles on any minion opposing the vampire with this card; you still controls this card, however. Combat ends. The Shackled minion does not unlock as normal during his or her unlock phases; he or she burns 2 blood during each of your unlock phases. Any minion may burn this card as a (D) action."""
+  }
+  // the Shackles stay their player's on the opposing minion (RTR 19960708)
+  tags unique, still_controlled
+  ruling "TOM 19951212-2": "the shackled minion is the one the card is put on"
+  ruling "RTR 19971201": "an ally burns no blood"
+  ruling "LSJ 20100527": "still equipment once on the shackled minion"
+  ability "shackle" {
+    when before_range if combat.involves(bearer)
+    limit 1 per combat
+    requires self.counters_of("shackled") == 0
+    effect {
+      let o = combat.opponent_of(bearer)
+      put_on(self, o)
+      add_counters(self, 1, kind: "shackled")
+      end_combat()
+    }
+  }
+  static if self.counters_of("shackled") > 0 { does_not_unlock(bearer) }
+  on unlock_phase(you) if self.counters_of("shackled") > 0 and bearer.is_vampire { burn_blood(bearer, 2) }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

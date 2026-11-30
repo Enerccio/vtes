@@ -1,0 +1,21 @@
+card 200245 "Carlotta Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 7
+    disciplines: [dom] [NEC] [obf] [POT]
+    sect: Independent
+    group: 2
+    text: """Independent: Carlotta can exchange one card from your hand for one library card in your ash heap as a +1 stealth action that costs 1 blood."""
+  }
+  ability "exchange" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    target h: card in hand(you)
+    target a: card in ash_heap(you) where a.library_card
+    effect {
+      together { move_to_ash_heap(h); move_to_hand(a) }
+    }
+  }
+}

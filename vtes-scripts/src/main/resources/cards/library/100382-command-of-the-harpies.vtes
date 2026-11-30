@@ -1,0 +1,10 @@
+card 100382 "Command of the Harpies" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire.
+Choose a ready prince. Successful referendum means the prince loses his or her title."""
+  }
+  requires this.sect == Camarilla
+  terms { choose t: vampire where t.ready and t.titled and t.title == prince }
+  passes { lose_title(t) }
+}

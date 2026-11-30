@@ -1,0 +1,31 @@
+card 100766 "Forest of Shadows" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Malkavian
+    text: """Master: unique location.
+You may lock this card to give a Malkavian you control +X stealth until the end of the turn, where X is the amount of blood the Malkavian burns. You may only increase your stealth to 1 greater than the blocking minion's current intercept. Any minion can burn this location as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  // "+X stealth ... where X is the amount of blood the Malkavian burns", at most 1 above the blocker's intercept: the
+  // engine burns exactly what that takes, the only amount that is both allowed and useful
+  ruling "TOM 19960109": "usable whenever it is unlocked, again in the same action if it was unlocked"
+  ability "stealth" {
+    when during_action if action.attempting and action.acting.controller == you and action.acting.clan == Malkavian
+      and action.intercept >= action.stealth and action.acting.blood > action.intercept - action.stealth
+    cost {
+      lock(self)
+      burn_blood(action.acting, action.intercept - action.stealth + 1)
+    }
+    effect {
+      let m = action.acting
+      let x = action.intercept - action.stealth + 1
+      lasting turn { stealth(m, x) }
+    }
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

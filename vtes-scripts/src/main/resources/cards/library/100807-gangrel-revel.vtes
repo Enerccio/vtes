@@ -1,0 +1,17 @@
+card 100807 "Gangrel Revel" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Gangrel
+    text: """Unique.
+Put this card in play. Gangrel you control get +1 strength. Non-Ravnos minions can burn this card as a (D) action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.controller == you and v.clan == Gangrel { strength(v, +1) } }
+  ability "burn" {
+    act burn directed
+    requires this.clan != Ravnos
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,16 @@
+card 101094 "Leonardo, Mortician" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    clan: Giovanni
+    text: """Unique mortal with 2 life. 1 strength, 0 bleed.
+Leonardo can add 1 blood to a ready vampire as a +1 stealth action."""
+  }
+  tags unique
+  ability "add blood" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready
+    effect { gain_blood(v, 1) }
+  }
+}

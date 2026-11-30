@@ -118,12 +118,14 @@ public final class ScriptChecks {
                     : "'replace until' but the card text has no \"Do not replace until\""));
         }
         // "During X, do Y": only one Y per X with this card (Rulebook p. 16), so such an ability needs a limit, or a
-        // lock as its cost (locked, it can't be used again)
+        // lock as its cost (locked, it can't be used again); one whose cost is a master phase action is limited by those
+        // (Powerbase: Rome: "during the polling step" is another ability's)
         if (DURING.matcher(text).find()) {
             for (Ir.ModeProgram mode : program.modes()) {
                 for (Ir.Ability a : mode.abilities()) {
                     Ir.Play p = a.play();
-                    if (p.when() != null && p.act() == null && p.limits().isEmpty() && !invokes(p.cost(), "lock")) {
+                    if (p.when() != null && p.act() == null && p.limits().isEmpty() && !invokes(p.cost(), "lock")
+                            && !invokes(p.cost(), "spend_master_phase_action")) {
                         out.add(Diagnostic.error(decl.pos(), "the card text says \"During ...\": ability "
                                 + (a.label() == null ? "" : "\"" + a.label() + "\" ")
                                 + "needs a limit (one per that window, Rulebook p. 16) or a lock cost"));

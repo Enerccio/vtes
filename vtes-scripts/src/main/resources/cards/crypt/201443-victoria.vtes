@@ -1,0 +1,17 @@
+card 201443 "Victoria" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 5
+    disciplines: [AUS] [cel] [obf]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: During your master phase, you may burn the Edge to gain 2 pool if Victoria is ready."""
+  }
+  ability "burn the Edge" {
+    when master_phase(you) if self.ready and you.has_edge
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { gain_pool(you, 2) }
+  }
+}

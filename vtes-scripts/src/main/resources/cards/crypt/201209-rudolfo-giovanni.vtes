@@ -1,0 +1,11 @@
+card 201209 "Rudolfo Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 3
+    disciplines: [NEC]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

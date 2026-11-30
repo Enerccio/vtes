@@ -1,0 +1,11 @@
+card 201391 "Tsigane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [aus] [chi]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

@@ -1,0 +1,19 @@
+card 100936 "Horrific Countenance" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 4
+    disciplines: [pro]
+    text: """Only usable when this vampire is blocked.
+[pro] Unlock the blocking minion. This action is not blocked, and it is now unblockable."""
+  }
+  when blocked_before_resolution if action.acting == this
+  mode [pro] {
+    effect {
+      together {
+        unlock(blocker)
+        block_fails()
+        cannot_be_blocked(this)
+      }
+    }
+  }
+}

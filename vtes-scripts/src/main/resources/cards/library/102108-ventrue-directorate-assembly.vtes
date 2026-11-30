@@ -1,0 +1,18 @@
+card 102108 "Ventrue Directorate Assembly" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Ventrue
+    text: """Master.
+Put this card in play. Each ready Ventrue gets an additional vote during political actions. This card may be burned by any minion as a (D) action; Brujah get +1 stealth when attempting that action."""
+  }
+  effect { put_in_play(self) }
+  // "an additional vote during political actions": not in a blood hunt (no action)
+  static during polling if referendum.political {
+    for each v: vampire where v.clan == Ventrue { standing_votes(v, 1) }
+  }
+  ability "burn" {
+    act burn directed { if this.clan == Brujah { stealth(+1) } }
+    effect { burn(self) }
+  }
+}

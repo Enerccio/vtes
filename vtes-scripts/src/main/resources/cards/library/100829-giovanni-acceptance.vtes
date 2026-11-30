@@ -1,0 +1,16 @@
+card 100829 "Giovanni Acceptance" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means this card is put in play and each Giovanni can choose to become Camarilla. As any Giovanni enters play, they can choose to become Camarilla."""
+  }
+  // "each Giovanni can choose to become Camarilla": its controller chooses, for each one in play and for each one entering play
+  passes {
+    put_in_play(self)
+    for each v: vampire where v.clan == Giovanni and v.sect != Camarilla {
+      may by v.controller { set_sect(v, Camarilla) }
+    }
+  }
+  on enters_play(any: true) if entering.card_type == Vampire and minion(entering).clan == Giovanni {
+    may by minion(entering).controller { set_sect(vampire(entering), Camarilla) }
+  }
+}

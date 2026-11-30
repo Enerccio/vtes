@@ -1,0 +1,19 @@
+card 201314 "Stefano Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [DOM] [nec] [pot] [pre]
+    sect: Independent
+    group: 2
+    text: """Independent: During the polling step of a political action, Stefano can burn 1 blood to get +1 vote."""
+  }
+  ability "vote" {
+    when polling if referendum.political
+    // "During the polling step ..., Stefano can burn 1 blood": one each polling step (Rulebook p. 16)
+    limit 1 per action
+    requires self.ready
+    cost { burn_blood(self, 1) }
+    effect { votes(self, +1) }
+  }
+}

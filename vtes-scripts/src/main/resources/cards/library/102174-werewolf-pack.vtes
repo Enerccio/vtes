@@ -1,0 +1,11 @@
+card 102174 "Werewolf Pack" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Gangrel
+    text: """Unique werewolf with 3 life. 3 strength, 0 bleed.
+Werewolf Pack is not affected by damage from melee weapons."""
+  }
+  tags unique
+  static { immune_to_melee_weapons(self) }
+}

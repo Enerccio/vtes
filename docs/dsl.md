@@ -285,6 +285,23 @@ Added for the Jyhad library (`JyhadLibraryTest`):
 - `static { bleed_burn_cap(you, 2) }`: "If you would burn more than 2 pool to a bleed, you burn 2 pool instead" (Protected
   Resources), for the Methuselah who burns the pool, after every bleed modifier; the bleed amount is unchanged, so the
   bleed is still successful. `v.bleed`: a minion's current bleed amount (Justicar Retribution's "current bleed of 3 or more").
+- Dark Sovereigns crypt: `random_card(zone)` (a card at random; none if the zone is empty), `look_at(viewer, card)`
+  (information only), `move_to_crypt(card)` (top of its owner's crypt), `static { loses_abilities(card) }` (no abilities,
+  no statics; Klaus van der Veken), `mark(self, card)` with any card and `self.marked_card`,
+  `burned_over_combat_damage(m, 3)` (Franciscus), `title_contest_cost(m, 1)` (Wilhelm Waldburg),
+  `blood_cost_change(m, +1, card_type: Combat, discipline: [cel], strike: true)` (strike cards only), and `transfers` in a
+  `lasting turn` (Leandro). `kind_cost(self, "ally", -1)` matches allies (and "retainer" retainers) by type.
+- Dark Sovereigns library: `lose_title(v)`, `action.card_requires([nec])` (the action card requires the Discipline),
+  `named_in_play("Ventrue Headquarters")`, `immune_to_melee_weapons(m)`, `damage_retainer(r, n, aggravated: true)`,
+  `blocker_cost(m, 1)` (the minion pays more to attempt a block), `cannot_block_clan(m, Nosferatu)`, and `stealth` in a
+  `lasting turn`; `cannot_be_blocked_by_clan(m, c)` (Clan Loyalty), `action.stealth` and `action.intercept` (as they stand
+  now: Forest of Shadows, Powerbase: Berlin), `m.vampire_count(not_sect: Camarilla)`, `card.requires_clan(Toreador)`,
+  `m.controls_prince_of("Paris")` (The Louvre), `vampire(card)` (a card a condition has shown to be a vampire), and
+  `optional_additional_strike` in a `lasting combat` (Vial of Garou Blood); `m.oldest_capacity(Brujah)`, `card.blood_cost`,
+  `referendum.blood_hunt_on`, `coin_flip()`, `unlock_blood_cost(m, 1)` (Whispers of the Nictuku), the event `action_taken`
+  (as an action is announced: Alternate Personality, Triole's Revenge), and `end_action(fails: true)` ("the action fails":
+  it reached resolution, G00157); `on enters_play(any: true)` with `entering` bound (Giovanni and Ravnos Acceptance:
+  "as any Giovanni enters play").
 - `press(minion: m)`: a press for a combatant named by a card not on it (Police Department, Mob Connections); `edge_holder()`:
   the Methuselah with the Edge, for "a Methuselah can burn the Edge to ..." (`by edge_holder()`); ammo:
   `combat.strike_of(this).weapon` and `weapon_damage(weapon, +1[, aggravated: true])` in a `lasting combat`.

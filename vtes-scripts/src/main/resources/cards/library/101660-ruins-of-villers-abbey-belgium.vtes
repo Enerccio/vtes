@@ -1,0 +1,15 @@
+card 101660 "Ruins of Villers Abbey, Belgium" {
+  traits {
+    type: [EQUIPMENT]
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+The vampire with this location may burn X blood before range is determined on the first round of a combat to get X optional maneuvers for that combat."""
+  }
+  // "represents a location and does not count as equipment while in play"
+  tags unique, location, not_equipment_in_play
+  // "burn X blood ... to get X optional maneuvers": 1 blood for each, as often as the blood lasts
+  ability "maneuver" {
+    when before_range if combat.involves(bearer) and combat.round == 1
+    cost { burn_blood(bearer, 1) }
+    effect { grant_optional_maneuver(bearer, 1) }
+  }
+}

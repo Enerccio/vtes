@@ -1,0 +1,33 @@
+card 100076 "Apparition" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """Do not replace until after combat.
+[chi] This vampire can prevent 1 damage each round this combat.
+[CHI] This vampire can prevent 2 damage each round this combat."""
+  }
+  replace until combat_ends
+  mode [chi] {
+    effect {
+      lasting combat {
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+  mode [CHI] {
+    effect {
+      lasting combat {
+        grant "prevent 2" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 2) }
+        }
+      }
+    }
+  }
+}

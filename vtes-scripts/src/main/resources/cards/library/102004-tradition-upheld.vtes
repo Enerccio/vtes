@@ -1,0 +1,10 @@
+card 102004 "Tradition Upheld" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince, justicar, or Inner Circle member.
+Choose a ready Caitiff. If this referendum is successful, burn that Caitiff."""
+  }
+  requires this.title in {prince, justicar, inner_circle}
+  terms { choose t: vampire where t.ready and t.clan == Caitiff }
+  passes { burn(t) }
+}

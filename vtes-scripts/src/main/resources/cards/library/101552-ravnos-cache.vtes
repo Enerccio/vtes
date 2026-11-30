@@ -1,0 +1,54 @@
+card 101552 "Ravnos Cache" {
+  traits {
+    type: [MASTER]
+    clan: Ravnos
+    text: """Unique location.
+During your master phase, you can move 1 counter from your pool to this location and add 1 counter (from the blood bank) to it. Minions you control can lock this location to use those counters to pay some or all of the blood or pool cost of equipment they equip."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  // "move 1 counter from your pool to this location and add 1 counter (from the blood bank) to it"
+  ability "counters" {
+    when master_phase(you)
+    limit 1 per turn
+    cost { burn_pool(you, 1) }
+    effect { add_counters(self, 2) }
+  }
+  // "some or all": an ability for each amount from 1 to 4 (an ability has no cost of X)
+  ability "pay 1" {
+    when paying_cost if played.card_type == Equipment and played.controller == you
+    requires self.counters >= 1
+    cost {
+      lock(self)
+      remove_counters(self, 1)
+    }
+    effect { reduce_cost(played, 1) }
+  }
+  ability "pay 2" {
+    when paying_cost if played.card_type == Equipment and played.controller == you
+    requires self.counters >= 2
+    cost {
+      lock(self)
+      remove_counters(self, 2)
+    }
+    effect { reduce_cost(played, 2) }
+  }
+  ability "pay 3" {
+    when paying_cost if played.card_type == Equipment and played.controller == you
+    requires self.counters >= 3
+    cost {
+      lock(self)
+      remove_counters(self, 3)
+    }
+    effect { reduce_cost(played, 3) }
+  }
+  ability "pay 4" {
+    when paying_cost if played.card_type == Equipment and played.controller == you
+    requires self.counters >= 4
+    cost {
+      lock(self)
+      remove_counters(self, 4)
+    }
+    effect { reduce_cost(played, 4) }
+  }
+}

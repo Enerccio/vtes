@@ -1,0 +1,9 @@
+card 100692 "Faithful Servant" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 2
+    text: """Mortal with 1 life.
+If the vampire with this retainer is in torpor, he or she gains 1 blood at the beginning of his or her minion phase."""
+  }
+  on minion_phase(bearer.controller) if bearer.in_torpor { gain_blood(bearer, 1) }
+}

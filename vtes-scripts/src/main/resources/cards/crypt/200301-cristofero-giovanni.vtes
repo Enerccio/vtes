@@ -1,0 +1,11 @@
+card 200301 "Cristofero Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 3
+    disciplines: [nec] [pot]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

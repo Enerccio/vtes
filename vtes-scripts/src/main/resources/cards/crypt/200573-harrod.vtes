@@ -1,0 +1,18 @@
+card 200573 "Harrod" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 11
+    disciplines: [ANI] [aus] [CEL] [OBF] [POT] [pre]
+    sect: Camarilla
+    title: inner_circle
+    group: 2
+    text: """Camarilla Nosferatu Inner Circle: During your unlock phase, you may look at a card in your prey's uncontrolled region. +2 bleed."""
+  }
+  static { bleed(self, +2) }
+  ability "look" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { choose c: card in uncontrolled(you.prey) { look_at(you, c) } }
+  }
+}

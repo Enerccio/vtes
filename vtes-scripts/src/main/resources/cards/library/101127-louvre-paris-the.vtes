@@ -1,0 +1,22 @@
+card 101127 "Louvre, Paris, The" {
+  traits {
+    type: [MASTER]
+    clan: Toreador
+    text: """Unique location.
+You can lock this location to lock a Toreador. If you control the Prince of Paris, you can lock this location to lock a minion. Minions can steal this location as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ruling "ANK 20210608": "usable at any time, between two actions of another Methuselah's turn too"
+  ability "lock" {
+    when any_time
+    cost { lock(self) }
+    target v: minion where v.ready and not v.locked and (v.clan == Toreador or you.controls_prince_of("Paris"))
+    effect { lock(v) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.controller != self.controller
+    effect { take_control(self, this.controller) }
+  }
+}

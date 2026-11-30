@@ -1,0 +1,37 @@
+card 101765 "Shepherd's Innocence" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [ani]
+    text: """+1 stealth action.
+[ani] (D) Take control of a card in play that requires Animalism. If it is an equipment or retainer card, place it on any vampire you control.
+[ANI] Take control of all cards in play that require Animalism. Place the equipment and retainer cards on any vampires you control."""
+  }
+  mode [ani] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target c: card where c.controller == m and c.in_play and c.requires_discipline([ani])
+    effect {
+      take_control(c, you)
+      if c.card_type == Equipment or c.card_type == Retainer {
+        choose v: vampire where v.controller == you and v.ready { put_on(c, v) }
+      }
+    }
+  }
+  mode [ANI] {
+    act other undirected { stealth(+1) }
+    effect {
+      // your own such equipment and retainers too: each put on a vampire you control, the same one if you like, off an
+      // ally (LSJ 20080803-2, LSJ 19981102); then the others' cards, taken
+      for each c: card where c.controller == you and (c.card_type == Equipment or c.card_type == Retainer)
+          and c.requires_discipline([ani]) {
+        choose v: vampire where v.controller == you and v.ready { put_on(c, v) }
+      }
+      for each c: card where c.controller != you and c.in_play and c.requires_discipline([ani]) {
+        take_control(c, you)
+        if c.card_type == Equipment or c.card_type == Retainer {
+          choose v: vampire where v.controller == you and v.ready { put_on(c, v) }
+        }
+      }
+    }
+  }
+}

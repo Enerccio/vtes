@@ -1,0 +1,11 @@
+card 200474 "Francesca Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 4
+    disciplines: [dom] [nec] [pot]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

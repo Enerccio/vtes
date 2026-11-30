@@ -1,0 +1,23 @@
+card 101028 "Judgment: Camarilla Segregation" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a prince or justicar.
+Put this card in play. Each Methuselah controlling a non-Camarilla vampire burns 1 pool during their unlock phase. Methuselahs can burn a non-Camarilla vampire they control during their master phase to burn this card."""
+  }
+  requires this.title in {prince, justicar}
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  // each copy is paid for (ANK 20200703-4); checked as it resolves, other unlock effects possibly before (ANK 20181016)
+  ruling "ANK 20200703-4": "several copies in play each cost 1 pool"
+  ruling "ANK 20181016": "no pool lost if the last non-Camarilla vampire is burned first"
+  on unlock_phase(any: true) {
+    if turn_player.vampire_count(not_sect: Camarilla) > 0 { burn_pool(turn_player, 1) }
+  }
+  ability "burn" {
+    when master_phase(any: true)
+    by turn_player
+    cost { choose v: vampire where v.controller == turn_player and v.sect != Camarilla { burn(v) } }
+    effect { burn(self) }
+  }
+}

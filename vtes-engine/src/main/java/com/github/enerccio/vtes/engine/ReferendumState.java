@@ -24,6 +24,8 @@ public final class ReferendumState {
     int card = -1;
     /** The vampire that called it (the acting minion of its political action), -1 for none (a blood hunt). */
     int caller = -1;
+    /** The diablerist a blood hunt is called on; -1 for a political action's referendum. */
+    int huntOn = -1;
     /** Cancelled (Delaying Tactics): polling stops, no votes are counted, it neither passes nor fails. */
     boolean cancelled;
     /** An effect made it fail, whatever the votes (Fakir al Sidi). */
@@ -60,6 +62,7 @@ public final class ReferendumState {
         ReferendumState r = new ReferendumState(action, political);
         r.card = card;
         r.caller = caller;
+        r.huntOn = huntOn;
         r.cancelled = cancelled;
         r.failed = failed;
         r.autoPass = autoPass;

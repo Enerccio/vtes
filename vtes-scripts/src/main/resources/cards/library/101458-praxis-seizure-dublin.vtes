@@ -1,0 +1,11 @@
+card 101458 "Praxis Seizure: Dublin" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire. Title.
+If this referendum is successful, put this card on the acting vampire to represent the unique Camarilla title of Prince of Dublin. This could lead to a contested title."""
+  }
+  requires this.sect == Camarilla
+  tags title
+  passes { put_on(self, this) }
+  static { title(bearer, prince, city: "Dublin") }
+}

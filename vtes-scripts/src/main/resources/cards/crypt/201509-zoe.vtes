@@ -1,0 +1,13 @@
+card 201509 "Zöe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 3
+    disciplines: [AUS] [cel] [obf]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Zöe does not get the usual +1 stealth when hunting."""
+  }
+  // the hunt's usual +1 stealth (Rulebook p. 20) taken back; only the basic hunt's (as Igo the Hungry, PIB 20150820-2)
+  static during during_action if action.kind == hunt and action.basic and action.acting == self { stealth(self, -1) }
+}

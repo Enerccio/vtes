@@ -1,0 +1,20 @@
+card 200478 "François Villon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [chi] [obf] [pot] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Paris"
+    group: 2
+    text: """Camarilla Prince of Paris: François may steal up to 2 blood from a younger vampire as a +1 stealth (D) action. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "steal blood" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: vampire where t.controller == m and t.younger_than(self)
+    effect { either { steal_blood(t, self, 2) } or { steal_blood(t, self, 1) } }
+  }
+}

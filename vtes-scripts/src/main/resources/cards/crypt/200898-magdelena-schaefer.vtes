@@ -1,0 +1,12 @@
+card 200898 "Magdelena Schaefer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 2
+    disciplines: [THA]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Strike cards that require Thaumaturgy [tha] cost Magdalena an additional blood."""
+  }
+  static { blood_cost_change(self, +1, card_type: Combat, discipline: [tha], strike: true) }
+}

@@ -100,6 +100,8 @@ public final class CombatState {
     List<Integer> weaponUses = new ArrayList<>();
     /** The damage each weapon has inflicted in this combat, after prevention (Wooden Stake). */
     java.util.Map<Integer, Integer> weaponDamage = new java.util.HashMap<>();
+    /** The damage each minion has taken in this combat, after prevention (Franciscus). */
+    java.util.Map<Integer, Integer> damageTaken = new java.util.HashMap<>();
     /** The weapons the strikes of this resolution were made with (Dragon's Breath Rounds burns its gun after it). */
     List<Integer> struckWith = new ArrayList<>();
     /** Damage inflicted on each side this round so far, after prevention (Flesh of Marble). */
@@ -162,6 +164,7 @@ public final class CombatState {
         c.roundDamageDone = new ArrayList<>(roundDamageDone);
         c.weaponUses = new ArrayList<>(weaponUses);
         c.weaponDamage = new java.util.HashMap<>(weaponDamage);
+        c.damageTaken = new java.util.HashMap<>(damageTaken);
         c.struckWith = new ArrayList<>(struckWith);
         c.roundTaken = roundTaken.clone();
         c.cardsPlayed = cardsPlayed;

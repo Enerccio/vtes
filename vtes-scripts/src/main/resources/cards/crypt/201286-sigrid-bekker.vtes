@@ -1,0 +1,14 @@
+card 201286 "Sigrid Bekker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [AUS] [cel] [pot] [pre]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Sigrid gets +1 bleed when bleeding a Methuselah who controls a ready Nosferatu."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Nosferatu) >= 1 {
+    bleed(self, +1)
+  }
+}

@@ -23,7 +23,7 @@ final class Triggers {
             "minion_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
             "replacing", "combat_begins", "burned_in_combat", "bearer_burned", "unlock_phase_ends", "referendum_resolved",
             "successful_bleed", "edge_gained", "edge_burned_for_vote", "card_being_played", "combat_ends", "press_step", "weapon_inflicted", "minion_burned", "blocked", "bleed_about_to_succeed", "diablerie", "successful_hunt", "action_resolved", "state_check",
-            "turn_begins", "card_unlocks", "range_determined");
+            "turn_begins", "card_unlocks", "range_determined", "action_taken");
 
     /** The card has a trigger on that timing (in its current mode). */
     static boolean has(Game g, int card, String timing) {
@@ -90,6 +90,9 @@ final class Triggers {
             return card == subject; // the card on the burned minion, nothing else
         }
         if (timing.equals("enters_play") || timing.equals("leaves_play")) {
+            if (args.size() > 1 && args.get(1) != null && Eval.bool(g, args.get(1), env)) {
+                return true; // any card's
+            }
             int c = first == null ? card : Prims.cardArg(g, first, env);
             return c == subject;
         }

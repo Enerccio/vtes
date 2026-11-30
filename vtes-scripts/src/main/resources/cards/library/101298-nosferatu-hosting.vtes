@@ -1,0 +1,21 @@
+card 101298 "Nosferatu Hosting" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Nosferatu
+    text: """Master.
+You may use a master phase action to look at one vampire in another Methuselah's uncontrolled region. Any minion who is not Toreador may burn Nosferatu Hosting as a (D) action."""
+  }
+  effect { put_in_play(self) }
+  ability "look" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    target m: methuselah where m != you
+    effect { choose v: card in uncontrolled(m) { look_at(you, v) } }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.clan != Toreador
+    effect { burn(self) }
+  }
+}

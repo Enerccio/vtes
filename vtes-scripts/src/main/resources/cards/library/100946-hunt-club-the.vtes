@@ -1,0 +1,12 @@
+card 100946 "Hunt Club, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique Master.
+Put this card on any ready vampire. This vampire gets +1 stealth when attempting to commit diablerie. This vampire may not cast votes or ballots during a referendum to call a blood hunt on this vampire."""
+  }
+  tags unique
+  target v: vampire where v.ready
+  effect { put_on(self, v) }
+  static during during_action if action.diablerie and action.acting == bearer { stealth(bearer, +1) }
+  static during polling if not referendum.political and referendum.blood_hunt_on == bearer { cannot_vote(bearer) }
+}

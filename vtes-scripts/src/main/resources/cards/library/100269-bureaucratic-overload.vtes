@@ -1,0 +1,15 @@
+card 100269 "Bureaucratic Overload" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. Political actions cost 1 additional blood. Any vampire can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire { blood_cost_change(v, +1, card_type: Political_Action) } }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

@@ -1,0 +1,15 @@
+card 100830 "Giovanni Discrimination" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique Master.
+Put this card in play. Any Giovanni burns 1 additional blood when attempting to block an action. This card may be burned by any minion as a (D) action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.clan == Giovanni { blocker_cost(v, 1) } }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

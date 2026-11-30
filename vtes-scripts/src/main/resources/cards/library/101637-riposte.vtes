@@ -1,0 +1,32 @@
+card 101637 "Riposte" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """Not usable on the first round of combat.
+[cel] Strike: combat ends, and inflict 1 damage to the opposing minion once combat ends if the range is close (damage not preventable).
+[CEL] As above, but inflict 2 damage."""
+  }
+  mode [cel] {
+    strike {
+      requires combat.round > 1
+      // a combat-ends strike; the damage comes once combat has ended, at close range only, unpreventable
+      effect {
+        let o = opponent
+        if combat.range == close_range { on combat_ends { damage(o, 1, unpreventable: true) } }
+        end_combat()
+      }
+    }
+  }
+  mode [CEL] {
+    strike {
+      requires combat.round > 1
+      // a combat-ends strike; the damage comes once combat has ended, at close range only, unpreventable
+      effect {
+        let o = opponent
+        if combat.range == close_range { on combat_ends { damage(o, 2, unpreventable: true) } }
+        end_combat()
+      }
+    }
+  }
+}

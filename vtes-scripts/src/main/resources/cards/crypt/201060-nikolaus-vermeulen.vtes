@@ -1,0 +1,19 @@
+card 201060 "Nikolaus Vermeulen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ani] [for] [obf] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Brussels"
+    group: 2
+    text: """Camarilla Prince of Brussels: During your unlock phase, you may move 1 blood from Nikolaus to any Nosferatu in your uncontrolled region."""
+  }
+  ability "move blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    requires self.blood >= 1
+    effect { choose v: vampire in uncontrolled(you) where v.clan == Nosferatu { move_blood(self, v, 1) } }
+  }
+}

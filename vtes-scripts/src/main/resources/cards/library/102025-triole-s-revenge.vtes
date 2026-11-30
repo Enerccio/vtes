@@ -1,0 +1,29 @@
+card 102025 "Triole's Revenge" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    clan: Brujah
+    text: """+1 stealth action.
+(D) Put this card on a Ventrue who is not at full capacity. A Ventrue suffering Triole's Revenge must hunt once each minion phase as his or her first action. If the Ventrue hunts while at full capacity, he or she is burned. Any Ventrue can take an action to burn this card."""
+  }
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  target v: vampire where v.controller == m and v.ready and v.clan == Ventrue and v.blood < v.capacity
+  effect { put_on(self, v) }
+  // "must hunt once each minion phase as his or her first action"
+  static { must_hunt(bearer) }
+  // "hunts while at full capacity": full as the hunt is announced, burned if the hunt is not blocked, even for no blood
+  // (TOM 19951212-3)
+  ruling "TOM 19951212-3": "burned only if the hunt is not blocked, even if it gains nothing"
+  on action_taken if action.acting == bearer and action.kind == hunt and bearer.blood >= bearer.capacity {
+    add_counters(self, 1, kind: "full")
+  }
+  on action_resolved if action.acting == bearer and self.counters_of("full") > 0 {
+    remove_counters(self, self.counters_of("full"), kind: "full")
+    if action.successful { burn(bearer) }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.clan == Ventrue
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,62 @@
+card 101441 "Powerbase: Rome" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+You can use a master phase action to add 1 counter to this card. Any Giovanni you control can move up to 2 blood from themselves to this card as a +1 stealth action. Lock and burn X counters from this card during the polling step of a political action to get +X votes. Any minion can burn all counters from this card as a (D) action."""
+  }
+  tags unique, location
+  ability "counter" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect { add_counters(self, 1) }
+  }
+  ability "store" {
+    act other undirected { stealth(+1) }
+    requires this.clan == Giovanni and this.controller == you and this.blood >= 1
+    effect {
+      either { burn_blood(this, 1); add_counters(self, 1) }
+      or { burn_blood(this, 2); add_counters(self, 2) }
+    }
+  }
+  // "burn X counters": one ability for each X from 1 to 4 (an ability has no cost of X)
+  ability "1 vote" {
+    when polling if referendum.political
+    requires self.counters >= 1
+    cost {
+      lock(self)
+      remove_counters(self, 1)
+    }
+    effect { gain_votes(you, 1) }
+  }
+  ability "2 votes" {
+    when polling if referendum.political
+    requires self.counters >= 2
+    cost {
+      lock(self)
+      remove_counters(self, 2)
+    }
+    effect { gain_votes(you, 2) }
+  }
+  ability "3 votes" {
+    when polling if referendum.political
+    requires self.counters >= 3
+    cost {
+      lock(self)
+      remove_counters(self, 3)
+    }
+    effect { gain_votes(you, 3) }
+  }
+  ability "4 votes" {
+    when polling if referendum.political
+    requires self.counters >= 4
+    cost {
+      lock(self)
+      remove_counters(self, 4)
+    }
+    effect { gain_votes(you, 4) }
+  }
+  ability "burn counters" {
+    act other directed
+    effect { remove_counters(self, self.counters) }
+  }
+}

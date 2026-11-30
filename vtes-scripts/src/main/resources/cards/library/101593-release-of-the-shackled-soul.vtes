@@ -1,0 +1,19 @@
+card 101593 "Release of the Shackled Soul" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """[nec] (D) Burn an ally or retainer controlled by your prey.
+[NEC] As above, with +1 stealth."""
+  }
+  mode [nec] {
+    act other directed at m: methuselah where m == you.prey
+    target t: minion where t.controller == m and (t.is_ally or t.card_type == Retainer)
+    effect { burn(t) }
+  }
+  mode [NEC] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    target t: minion where t.controller == m and (t.is_ally or t.card_type == Retainer)
+    effect { burn(t) }
+  }
+}

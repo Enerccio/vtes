@@ -1,0 +1,16 @@
+card 101157 "Malkavian Seven Miseries, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Malkavian
+    text: """Master.
+Put this card in play. Any minion attempting a political action gets -1 stealth. This card may be burned by any minion who is not Tremere as a (D) action."""
+  }
+  effect { put_in_play(self) }
+  static during during_action if action.kind == political { stealth(action.acting, -1) }
+  ability "burn" {
+    act burn directed
+    requires this.clan != Tremere
+    effect { burn(self) }
+  }
+}

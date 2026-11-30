@@ -1,0 +1,20 @@
+card 101329 "Order of Hermes Cabal" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    text: """Unique mage with 2 life. 0 strength, 1 bleed.
+Cabal may strike for 1R aggravated damage. Cabal may enter combat with any Tremere controlled by another Methuselah as a (D) action."""
+  }
+  tags unique
+  tags mage
+  strike "1R aggravated damage" {
+    range ranged
+    effect { damage(opponent, 1, aggravated: true) }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.clan == Tremere
+    effect { enter_combat(self, t) }
+  }
+}

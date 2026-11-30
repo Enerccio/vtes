@@ -1,0 +1,11 @@
+card 101843 "Spectral Divination" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """[nec] [ACTION MODIFIER] +1 stealth.
+[NEC] [REACTION] +1 intercept."""
+  }
+  mode [nec] [ACTION MODIFIER] { effect { stealth(+1) } }
+  mode [NEC] [REACTION] { effect { intercept(+1) } }
+}

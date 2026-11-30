@@ -1,0 +1,14 @@
+card 101315 "Of Noble Blood" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """Requires a ready primogen. +1 stealth action. Title.
+Choose a Camarilla vampire with a capacity above 5 who does not have a title. Put this card on that vampire to represent the Camarilla title of primogen. Not usable on Caitiff."""
+  }
+  requires this.title == primogen
+  tags title
+  act other undirected { stealth(+1) }
+  target v: vampire where v.sect == Camarilla and v.capacity > 5 and not v.titled and v.clan != Caitiff
+  effect { put_on(self, v) }
+  static { title(bearer, primogen) }
+}

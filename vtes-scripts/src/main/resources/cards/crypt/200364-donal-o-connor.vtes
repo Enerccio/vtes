@@ -1,0 +1,16 @@
+card 200364 "Dónal O'Connor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [DOM] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Dublin"
+    group: 2
+    text: """Camarilla Prince of Dublin: Any vampire blocking Dónal burns 1 blood (before combat begins, if any)."""
+  }
+  ruling "RTR 19960530": "the blocker burns 1 blood as the block succeeds, whether combat begins or not"
+  ruling "TOM 19951215-1": "an empty vampire may still block"
+  on blocked if action.acting == self and blocker.is_vampire { burn_blood(blocker, 1) }
+}

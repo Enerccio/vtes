@@ -1,0 +1,14 @@
+card 101345 "Palatial Estate" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+During your master phase, the vampire with this location gains 1 blood."""
+  }
+  tags location, not_equipment_in_play, unique
+  ability "blood" {
+    when master_phase(you)
+    limit 1 per turn
+    effect { gain_blood(bearer, 1) }
+  }
+}

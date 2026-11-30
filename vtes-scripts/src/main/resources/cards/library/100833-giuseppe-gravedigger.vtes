@@ -1,0 +1,10 @@
+card 100833 "Giuseppe, Gravedigger" {
+  traits {
+    type: [RETAINER]
+    clan: Giovanni
+    text: """Unique mortal with 1 life.
+This vampire gets +1 stealth during actions requiring Necromancy [nec]."""
+  }
+  tags unique
+  static during during_action if action.acting == bearer and action.card_requires([nec]) { stealth(bearer, +1) }
+}

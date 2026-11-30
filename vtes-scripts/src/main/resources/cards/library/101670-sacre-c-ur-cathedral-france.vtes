@@ -1,0 +1,10 @@
+card 101670 "Sacré-Cœur Cathedral, France" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+Allies cannot block th{is} vampire{}."""
+  }
+  tags location, not_equipment_in_play, unique
+  static during during_action if action.acting == bearer { for each a: minion where a.is_ally { cannot_block_minion(a, bearer) } }
+}

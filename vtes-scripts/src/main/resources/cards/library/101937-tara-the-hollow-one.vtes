@@ -1,0 +1,26 @@
+card 101937 "Tara, The Hollow One" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Ravnos
+    text: """Unique mage with 2 life. 0 strength, 0 bleed.
+Tara {can} strike{:} 1R damage. Tara {can} burn an equipment{} on a Ravnos as a (D) action{; that} Ravnos gains blood equal to the cost of the equipment{}{, 1 blood instead i}f the equipment{} has no cost{}."""
+  }
+  tags unique, mage
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+  // "gains blood equal to the cost of the equipment": its pool and blood cost
+  ability "burn equipment" {
+    act other directed at m: methuselah
+    requires this == self
+    target e: card where e.controller == m and e.card_type == Equipment and e.bearer.clan == Ravnos
+    effect {
+      let b = e.bearer
+      let c = e.pool_cost + e.blood_cost
+      burn(e)
+      if c == 0 { gain_blood(b, 1) } else { gain_blood(b, c) }
+    }
+  }
+}

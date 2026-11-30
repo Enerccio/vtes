@@ -1,0 +1,15 @@
+card 101687 "Scapelli, The Family \"Mechanic\"" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Giovanni
+    text: """Unique mortal with 3 life. 0 strength, 1 bleed.
+Scapelli may strike for 2R damage. Once each combat, Scapelli may press to continue combat."""
+  }
+  tags unique
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1, continue_only: true) }
+}

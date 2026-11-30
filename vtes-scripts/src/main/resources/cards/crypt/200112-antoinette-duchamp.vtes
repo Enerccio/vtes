@@ -1,0 +1,15 @@
+card 200112 "Antoinette DuChamp" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [cel] [pre]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Action cards and strike cards that require Celerity [cel] cost Antoinette an additional blood."""
+  }
+  static {
+    blood_cost_change(self, +1, card_type: Action, discipline: [cel])
+    blood_cost_change(self, +1, card_type: Combat, discipline: [cel], strike: true)
+  }
+}

@@ -1,0 +1,14 @@
+card 102195 "Wrath of the Inner Circle" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires an Inner Circle member.
+Choose a ready justicar. If the referendum is successful, put this card on that justicar. The justicar loses his or her title, and his or her capacity decreases by 1. (A vampire's capacity cannot go below 1.)"""
+  }
+  requires this.title == inner_circle
+  terms { choose t: vampire where t.ready and t.titled and t.title == justicar }
+  passes {
+    put_on(self, t)
+    lose_title(t)
+  }
+  static { capacity(bearer, -1) }
+}

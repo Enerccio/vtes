@@ -1,0 +1,26 @@
+card 100260 "Brujah Debate" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Brujah
+    text: """Put this card in play. During each Methuselah's master phase, that Methuselah locks one of the oldest Brujah they control (if any). Brujah get +1 strength and 1 optional maneuver each combat. Non-Ventrue minions can burn this card as a (D) action."""
+  }
+  effect { put_in_play(self) }
+  // "locks one of the oldest Brujah they control (if any)": the Methuselah chooses among the ready ones of the highest
+  // capacity (LSJ 19980224), a locked one too (LSJ 20010508)
+  ruling "LSJ 19980224": "the controller chooses among Brujah of the same highest capacity"
+  ruling "LSJ 20010508": "a locked Brujah may be the one chosen"
+  on master_phase(any: true) {
+    choose v: vampire where v.controller == turn_player and v.ready and v.clan == Brujah
+      and v.capacity == turn_player.oldest_capacity(Brujah) by turn_player { lock(v) }
+  }
+  static { for each v: vampire where v.clan == Brujah { strength(v, +1) } }
+  on combat_begins {
+    for each v: vampire where combat.involves(v) and v.clan == Brujah { grant_optional_maneuver(v, 1) }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.clan != Ventrue
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,21 @@
+card 101471 "Praxis Seizure: Venice" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title. Requires a Camarilla vampire.
+Successful referendum means this card is put on this vampire to represent the unique Camarilla title of Prince of Venice, and if this vampire is not Giovanni, lock all Giovanni. In this referendum, each ready Giovanni gets +1 vote."""
+  }
+  requires this.sect == Camarilla
+  tags title
+  terms {
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Giovanni { votes(v, +1) }
+    }
+  }
+  passes {
+    put_on(self, this)
+    if this.clan != Giovanni {
+      for each v: vampire where v.clan == Giovanni and v.ready { lock(v) }
+    }
+  }
+  static { title(bearer, prince, city: "Venice") }
+}

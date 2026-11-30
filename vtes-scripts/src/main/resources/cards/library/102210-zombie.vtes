@@ -1,0 +1,22 @@
+card 102210 "Zombie" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    clan: Giovanni
+    text: """Zombie with 2 life.
+Zombie inflicts 1 damage on the opposing minion each round of combat during normal strike resolution at close range. This vampire can burn this retainer to gain 2 blood as a +1 stealth action."""
+  }
+  // "1 damage ... during normal strike resolution at close range": a retainer's damage, environmental (glossary),
+  // as Ghoul Retainer's
+  static during combat if combat.involves(bearer) and combat.range == close_range {
+    damage_at_strike_resolution(combat.opponent_of(bearer), 1)
+  }
+  ability "burn for blood" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    effect {
+      burn(self)
+      gain_blood(bearer, 2)
+    }
+  }
+}

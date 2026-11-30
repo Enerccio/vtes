@@ -1,0 +1,12 @@
+card 201420 "Vaclav Petalengro" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ANI] [CHI] [for] [pot]
+    sect: Independent
+    group: 2
+    text: """Independent: Vaclav gets +1 intercept against Gangrel."""
+  }
+  static during during_action if action.acting.clan == Gangrel { intercept(self, +1) }
+}

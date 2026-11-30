@@ -1,0 +1,15 @@
+card 100354 "Clan Loyalty" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    text: """Only usable when this vampire is successfully blocked by a vampire of the same clan (play before combat).
+Cancel the block and combat. The action continues as normal, and no vampires of that clan may block the acting vampire for the remainder of the turn."""
+  }
+  when blocked_before_resolution if action.acting == this and blocker.is_vampire and blocker.clan == this.clan
+  ruling "ANK 20180321": "the blocking minion is not locked"
+  effect {
+    let c = blocker.clan
+    block_fails()
+    lasting turn { cannot_be_blocked_by_clan(this, c) }
+  }
+}

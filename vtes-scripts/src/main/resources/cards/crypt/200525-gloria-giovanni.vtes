@@ -1,0 +1,11 @@
+card 200525 "Gloria Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 4
+    disciplines: [DOM] [nec]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

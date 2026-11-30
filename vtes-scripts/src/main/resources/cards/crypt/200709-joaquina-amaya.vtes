@@ -1,0 +1,12 @@
+card 200709 "Joaquina Amaya" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ANI] [CHI] [FOR]
+    sect: Independent
+    group: 2
+    text: """Independent: Joaquina gets +1 stealth during equip actions."""
+  }
+  static during during_action if action.acting == self and action.kind == equip { stealth(self, +1) }
+}

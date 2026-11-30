@@ -79,9 +79,18 @@ class RulingCoverageTest {
                 ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
             }
         }
-        // the sets ported whole so far: the Jyhad crypt, and the cards the VTES set added to Jyhad's
+        // the sets ported whole so far: the Jyhad crypt, the cards the VTES set added to Jyhad's, the Dark Sovereigns crypt
         for (com.github.enerccio.vtes.cards.Card c : JyhadCryptTest.jyhad(true)) {
             ids.putIfAbsent(c.id(), c.name());
+        }
+        for (com.github.enerccio.vtes.cards.Card c : DarkSovereignsTest.ds(true)) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
+        // the Dark Sovereigns library, card by card: the cards scripted so far
+        for (com.github.enerccio.vtes.cards.Card c : DarkSovereignsTest.ds(false)) {
+            if (Scenario.REGISTRY.find(c.id()).isPresent()) {
+                ids.putIfAbsent(c.id(), c.name());
+            }
         }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());

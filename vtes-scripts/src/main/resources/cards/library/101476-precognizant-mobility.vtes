@@ -1,0 +1,19 @@
+card 101476 "Precognizant Mobility" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] Unlock a younger vampire or an ally.
+[AUS] Unlock a vampire."""
+  }
+  act other undirected { stealth(+1) }
+  mode [aus] {
+    target t: minion where t.locked and (t.is_ally or t.younger_than(this))
+    effect { unlock(t) }
+  }
+  mode [AUS] {
+    target t: vampire where t.locked
+    effect { unlock(t) }
+  }
+}

@@ -1,0 +1,12 @@
+card 200477 "Franciscus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [aus]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Franciscus is burned (without going into torpor) if he takes more than 3 damage during a single combat."""
+  }
+  static { burned_over_combat_damage(self, 3) }
+}

@@ -1,0 +1,38 @@
+card 101672 "Sacrificial Lamb" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [obf]
+    text: """[obf] Burn a vampire in torpor that you control. The acting vampire gains blood equal to the burned vampire's capacity (ignore excess blood). You may also transfer equipment from the burned vampire to this one. This action is not considered diablerie.
+[OBF] (D) As above, but burn a vampire in another Methuselah's torpor region."""
+  }
+  ruling "LSJ 19970516": "a Soul Gem of Etrius applies and cannot be transferred"
+  mode [obf] {
+    act other undirected
+    target v: vampire where v.in_torpor and v.controller == you
+    effect {
+      let c = v.capacity
+      // the equipment moves before the burn would burn it; not a Soul Gem, which applies instead (LSJ 19970516)
+      may {
+        for each e: card where e.bearer == v and e.card_type == Equipment and e.name != "Soul Gem of Etrius" { put_on(e, this) }
+      }
+      burn(v)
+      // "not considered diablerie": no blood hunt; no blood if it did not burn (LSJ 20100423)
+      if not v.in_torpor { gain_blood(this, c) }
+    }
+  }
+  mode [OBF] {
+    act other directed at m: methuselah where m != you
+    target v: vampire where v.in_torpor and v.controller == m
+    effect {
+      let c = v.capacity
+      // the equipment moves before the burn would burn it; not a Soul Gem, which applies instead (LSJ 19970516)
+      may {
+        for each e: card where e.bearer == v and e.card_type == Equipment and e.name != "Soul Gem of Etrius" { put_on(e, this) }
+      }
+      burn(v)
+      // "not considered diablerie": no blood hunt; no blood if it did not burn (LSJ 20100423)
+      if not v.in_torpor { gain_blood(this, c) }
+    }
+  }
+}

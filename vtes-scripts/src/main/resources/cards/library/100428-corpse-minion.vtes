@@ -1,0 +1,15 @@
+card 100428 "Corpse Minion" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 1
+    clan: Tremere
+    text: """Ghoul with 1 life.
+Vampire with this retainer may burn X blood to get +X intercept for the current action."""
+  }
+  // "burn X blood to get +X intercept": a blood for each +1, used as often as the blood lasts
+  ability "intercept" {
+    when during_action
+    cost { burn_blood(bearer, 1) }
+    effect { intercept(bearer, +1) }
+  }
+}

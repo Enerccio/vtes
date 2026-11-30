@@ -1,0 +1,19 @@
+card 201355 "Tereza Rostas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ani] [aus] [CHI] [FOR] [pot]
+    sect: Independent
+    group: 2
+    text: """Independent: Tereza can steal the Edge as a (D) action that costs 2 blood."""
+  }
+  ruling "TOM 19951214-2": "not if the Edge is uncontrolled"
+  ruling "RTR 19980623": "the Edge comes even if the target burns it during the action"
+  ability "steal the Edge" {
+    act other directed at m: methuselah where m != you and m.has_edge
+    requires this == self
+    cost { burn_blood(self, 2) }
+    effect { gain_edge(you) }
+  }
+}

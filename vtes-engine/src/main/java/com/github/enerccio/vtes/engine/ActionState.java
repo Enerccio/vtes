@@ -36,6 +36,8 @@ public final class ActionState {
     boolean retargeted;
     /** An effect ended the action (Change of Target, Mirror Walk): no resolution, no block consequences (p. 26). */
     boolean ended;
+    /** "The action fails" (Alternate Personality, G00157): ended, but it reached resolution, so it is not repeated. */
+    boolean failed;
     /**
      * Resolved unblocked with no effect (G00077): a requirement or a target no longer met, or the cost not payable in
      * full. Still a successful action (ENGINE-CONV-025).
@@ -113,6 +115,7 @@ public final class ActionState {
         a.huntGain = huntGain;
         a.retargeted = retargeted;
         a.ended = ended;
+        a.failed = failed;
         a.fizzled = fizzled;
         a.key = key;
         a.woken = new HashSet<>(woken);

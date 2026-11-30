@@ -1,0 +1,16 @@
+card 101853 "Spiritual Protector" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 3
+    clan: Giovanni
+    text: """Unique wraith with 1 life.
+Spiritual Protector is immune to non-aggravated damage. Minions blocking or blocked by the employer cannot use equipment during the resulting combat."""
+  }
+  tags unique
+  static { immune_to_normal_damage(minion(self)) }
+  // "blocking or blocked by the employer": the combat a block began, with the employer in it
+  static during combat if combat.involves(bearer)
+    and (combat.from_block_by(bearer) or combat.from_block_by(combat.opponent_of(bearer))) {
+    cannot_use_equipment(combat.opponent_of(bearer))
+  }
+}

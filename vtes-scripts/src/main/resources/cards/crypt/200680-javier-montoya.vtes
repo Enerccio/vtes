@@ -1,0 +1,15 @@
+card 200680 "Javier Montoya" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [ani] [AUS] [cel] [pre] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Barcelona"
+    group: 2
+    text: """Camarilla Prince of Barcelona: Javier burns 1 less blood when rescuing a vampire in torpor. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static { rescue_cost(-1, rescuer: self) }
+}

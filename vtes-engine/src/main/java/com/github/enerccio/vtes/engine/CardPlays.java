@@ -569,8 +569,9 @@ final class CardPlays {
         checkMembers(program);
         Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
         int[] cost = allyCost(g, program, m);
-        if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])) {
-            return null;
+        if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])
+                || !Rearrange.mayHold(g, c, m)) {
+            return null; // nor beyond its holding limit ("a minion may have only 1 vehicle")
         }
         if (program.tags().contains("unique") || program.traits().text().startsWith("Unique")) {
             for (int iid : Abilities.inPlay(g)) {
@@ -611,7 +612,10 @@ final class CardPlays {
         int pool = poolCost(program);
         String first = program.traits().text();
         int dot = first.indexOf('.');
-        String kind = (dot < 0 ? first : first.substring(0, dot)).toLowerCase(java.util.Locale.ROOT);
+        String kind = (dot < 0 ? first : first.substring(0, dot)).toLowerCase(java.util.Locale.ROOT)
+                // "allies and retainers cost Regina 1 fewer" match by card type too
+                + (CardRegistry.is(program, com.github.enerccio.vtes.cards.CardType.ALLY) ? " ally" : "")
+                + (CardRegistry.is(program, com.github.enerccio.vtes.cards.CardType.RETAINER) ? " retainer" : "");
         for (Statics.Effect e : Statics.of(g, "kind_cost")) {
             if (e.minion() == minion && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))) {
                 int change = e.amount();
@@ -914,8 +918,9 @@ final class CardPlays {
         }
         // "combat cards requiring Fortitude cost Una 1 fewer blood": of the type, requiring the Discipline at any level
         for (Statics.Effect e : Statics.of(g, "blood_cost_change")) {
-            if (e.minion() == minion && cost > 0
+            if (e.minion() == minion && (cost > 0 || e.amount() > 0)
                     && (e.except() == null || program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.except())))
+                    && (!"strike".equals(e.by()) || !program.modes().get(Math.min(mode, program.modes().size() - 1)).strikes().isEmpty())
                     && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
                 cost = Math.max(0, cost + e.amount());
             }

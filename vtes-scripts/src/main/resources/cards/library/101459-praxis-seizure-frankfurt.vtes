@@ -1,0 +1,11 @@
+card 101459 "Praxis Seizure: Frankfurt" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire. Title.
+If this referendum is successful, put this card on the acting vampire to represent the unique Camarilla title of Prince of Frankfurt. This could lead to a contested title."""
+  }
+  requires this.sect == Camarilla
+  tags title
+  passes { put_on(self, this) }
+  static { title(bearer, prince, city: "Frankfurt") }
+}

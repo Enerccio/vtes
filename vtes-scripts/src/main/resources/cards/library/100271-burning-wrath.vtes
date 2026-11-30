@@ -1,0 +1,11 @@
+card 100271 "Burning Wrath" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 3
+    disciplines: [pot]
+    text: """[pot] Strike: hand strike at +1 damage, aggravated.
+[POT] Strike: hand strike at +2 damage, aggravated."""
+  }
+  mode [pot] { strike { effect { hand_strike(bonus: 1, aggravated: true) } } }
+  mode [POT] { strike { effect { hand_strike(bonus: 2, aggravated: true) } } }
+}

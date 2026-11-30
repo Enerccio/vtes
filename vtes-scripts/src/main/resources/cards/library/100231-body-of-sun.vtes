@@ -15,13 +15,13 @@ card 100231 "Body of Sun" {
           damage(opponent, 3, aggravated: true)
           damage(this, 3, aggravated: true, environmental: true)
           for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
-            damage_retainer(r, 3)
+            damage_retainer(r, 3, aggravated: true)
           }
         } else {
           damage(opponent, 1, aggravated: true)
           damage(this, 1, aggravated: true, environmental: true)
           for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
-            damage_retainer(r, 1)
+            damage_retainer(r, 1, aggravated: true)
           }
         }
       }
@@ -35,12 +35,12 @@ card 100231 "Body of Sun" {
         if combat.range == close_range {
           damage(opponent, 3, aggravated: true)
           for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
-            damage_retainer(r, 3)
+            damage_retainer(r, 3, aggravated: true)
           }
         } else {
           damage(opponent, 1, aggravated: true)
           for each r: card where r.in_play and r.card_type == Retainer and (r.bearer == this or r.bearer == opponent) {
-            damage_retainer(r, 1)
+            damage_retainer(r, 1, aggravated: true)
           }
         }
       }

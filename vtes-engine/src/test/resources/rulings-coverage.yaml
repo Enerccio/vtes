@@ -2943,3 +2943,305 @@
   hash: "1479cc87"
   status: tested
   scenarios: [VtesSetTest.protectedResourcesStaysAfterABleedForZero]
+- ruling_of: 200049  # Alexandra: Can use her unlock ability at any point during the turn, including during a political act
+  ref: "TOM 19960214"
+  hash: "a1bb2231"
+  status: todo
+  why: "abilities with no timing are offered between actions and in the phases, not yet inside an action (docs/design.md, Effects with no timing)"
+- ruling_of: "G00004"  # Amadeo: The hunt bonus applies to non-standard hunt actions, blood comes from the target of the hunt
+  ref: "RTR 20030519"
+  hash: "a9795cea"
+  status: todo
+  why: "hunt_bonus adds to the basic hunt only; a hunt from a card gains only what its effect gives"
+- ruling_of: 200320  # Darius Styx: If the equipment cannot be legally placed on the vampire (e.g. a second vehicle), it is
+  ref: "TOM 19950407"
+  hash: "f6af3625"
+  status: tested
+  scenarios: [DarkSovereignsTest.dariusBurnsAnEquipmentHeCannotHold]
+- ruling_of: 200364  # Dónal O'Connor: An empty blocking vampire may still block and will try and fail to burn a blood if t
+  ref: "TOM 19951215-1"
+  hash: "202a4f1b"
+  status: tested
+  scenarios: [DarkSovereignsTest.donalsBlockerBurnsBlood]
+- ruling_of: 200364  # Dónal O'Connor: The blocking vampire burns 1 blood immediately upon successfully blocking Donal, reg
+  ref: "RTR 19960530"
+  hash: "5690d5c7"
+  status: tested
+  scenarios: [DarkSovereignsTest.donalsBlockerBurnsBlood]
+- ruling_of: 200826  # Leandro: Choice is mandatory, there is no default.
+  ref: "LSJ 20021210-1"
+  hash: "69187852"
+  status: tested
+  scenarios: [DarkSovereignsTest.leandroTaxesTheOthers]
+- ruling_of: 200826  # Leandro: When a Methuselah decides to get no transfer, he can still use other effects that put blood
+  ref: "LSJ 20100527"
+  hash: "0de76243"
+  status: not-testable
+  why: "the choice takes only the influence phase's transfers (a lasting transfers modifier); effects that put blood on uncontrolled vampires never read it"
+- ruling_of: "G00068"  # Regina Giovanni, The Right Hand of Augustus: Keeps their title and votes if they changes sects.
+  ref: "LSJ 20010714"
+  hash: "e8ee2e46"
+  status: tested
+  scenarios: [DarkSovereignsTest.reginaKeepsHerVotesAcrossSects]
+- ruling_of: 201355  # Tereza Rostas: She cannot steal the Edge if it is uncontrolled.
+  ref: "TOM 19951214-2"
+  hash: "24d7eb9c"
+  status: tested
+  scenarios: [DarkSovereignsTest.terezaStealsTheEdge]
+- ruling_of: 201355  # Tereza Rostas: If the target of the action burns the Edge during the action, her controller still ge
+  ref: "RTR 19980623"
+  hash: "59316c36"
+  status: not-testable
+  why: "no scripted card lets the target burn the Edge during an action; gain_edge takes the Edge from wherever it is"
+- ruling_of: 100076  # Apparition: Can be played at any time in combat, even if there is no damage to prevent yet.
+  ref: "LSJ 20010315"
+  hash: "49b83961"
+  status: todo
+  why: "a combat card with no timing of its own is played after strikes are chosen, not in every step of the round"
+- ruling_of: 100183  # Blessing of Durga Syn: Cannot be used if there is no equipment to steal.
+  ref: "RTR 19980928"
+  hash: "e0efc160"
+  status: tested
+  scenarios: [DarkSovereignsTest.blessingOfDurgaSynNeedsEquipment]
+- ruling_of: 100271  # Burning Wrath: All the damage is aggravated.
+  ref: "LSJ 20020122"
+  hash: "ad30696a"
+  status: tested
+  scenarios: [DarkSovereignsTest.burningWrathIsAllAggravated]
+- ruling_of: 100428  # Corpse Minion: May be used any number of times during a single action.
+  ref: "TOM 19960109"
+  hash: "a31619b8"
+  status: tested
+  scenarios: [DarkSovereignsTest.corpseMinionTwice]
+- ruling_of: 101021  # Jar the Soul: Does not damage vampires: an empty vampire will simply attempt to burn blood and fail.
+  ref: "TOM 19951212-2"
+  hash: "bd15d957"
+  status: tested
+  scenarios: [DarkSovereignsTest.jarTheSoulOnAnEmptyVampire]
+- ruling_of: 101021  # Jar the Soul: [SER] If it burns an ally as a result, this counts as a (D) action burning an ally.
+  ref: "ANK 20220507"
+  hash: "4c675a0d"
+  status: not-testable
+  why: "no scripted card counts (D) actions that burn an ally (Predator's Transformation, the Trophies)"
+  needs: [101479]
+- ruling_of: "G00103"  # London Evening Star, Tabloid Newspaper: Sequencing rules apply.
+  ref: "ANK 20200607"
+  hash: "2f3a8383"
+  status: tested
+  scenarios: [DarkSovereignsTest.londonEveningStarBeforeTheBlock]
+- ruling_of: 101315  # Of Noble Blood: Is a directed action if a vampire controlled by another Methuselah is chosen.
+  ref: "ANK 20190606"
+  hash: "52d0c351"
+  status: todo
+  why: "an action card's act is directed or undirected as written; directed only for another Methuselah's target is not expressible yet"
+- ruling_of: 101423  # Possession: Any continuous effect having been applied to the vampire before is lost when they go in the ash heap.
+  ref: "LSJ 20040726"
+  hash: "f7671270"
+  status: tested
+  scenarios: [DarkSovereignsTest.possessedVampireIsNew]
+- ruling_of: "G00119"  # Rom Gypsy: They can lock to use their ability the turn they where recruited.
+  ref: "ANK 20180517"
+  hash: "d80c1d16"
+  status: tested
+  scenarios: [DarkSovereignsTest.romGypsyLocksTheTurnItIsRecruited]
+- ruling_of: "G00016"  # Zombie: The damage is environmental, the retainer is the damage source.
+  ref: "ANK 20180612"
+  hash: "12498cde"
+  status: not-testable
+  why: "the damage is environmental (damage_at_strike_resolution, as Ghoul Retainer's); no scripted card gives immunity to a retainer's damage"
+- ruling_of: "G00029"  # Zombie: Does not gain additional strikes from its owner.
+  ref: "RTR 19941109"
+  hash: "326e7e6f"
+  status: not-testable
+  why: "its damage is a static at the round's strike resolution, not a strike, so its bearer's additional strikes never repeat it"
+- ruling_of: 100968  # Inbase Discotek, Frankfurt: The hunt bonus applies to non-standard hunt actions, from the blood bank.
+  ref: "RTR 20030519"
+  hash: "f3f42595"
+  status: todo
+  why: "the bank's blood is tested (inbaseDiscotekAddsToAHunt); a scenario with a hunt from a card is still to write"
+- ruling_of: 100968  # Inbase Discotek, Frankfurt: A hunt is not successful if no blood is gained.
+  ref: "LSJ 20050720-2"
+  hash: "35d5b8b2"
+  status: tested
+  scenarios: [DeckRulingsTest.anUnsuccessfulHunt, DarkSovereignsTest.inbaseDiscotekAddsToAHunt]
+- ruling_of: 100972  # Incriminating Videotape: The target is chosen when the card is played, and does not change.
+  ref: "TOM 19960114"
+  hash: "13aa1db6"
+  status: tested
+  scenarios: [DarkSovereignsTest.incriminatingVideotapeChoosesABlocker]
+- ruling_of: 100972  # Incriminating Videotape: If it is not equipped but merely put into play, no minion is chosen.
+  ref: "LSJ 20090506"
+  hash: "fa5bcce5"
+  status: todo
+  why: "the choice is the equipment's effect, which put_on (Alastor) doesn't run; a scenario with Alastor is still to write"
+- ruling_of: 101853  # Spiritual Protector: Does not restrict the opposing minion if no block occurred.
+  ref: "TOM 19951208-2"
+  hash: "eca2f927"
+  status: todo
+  why: "read through combat.from_block_by; a scenario with a combat that no block began (Deep Song) is still to write"
+- ruling_of: 101853  # Spiritual Protector: Does not restrict the ability of retainers to use equipment.
+  ref: "RTR 19960112"
+  hash: "b4e4bc24"
+  status: not-testable
+  why: "retainers don't use equipment in the engine yet (Ghoul Retainer's weapon use is not built)"
+- ruling_of: "G00035"  # Powerbase: Rome: The two actions provided are not cross-restrictive.
+  ref: "LSJ 20100909"
+  hash: "86e2a105"
+  status: todo
+  why: "the same action is keyed by the card in play, not by its ability; two abilities' actions of one card aren't told apart yet"
+- ruling_of: 101637  # Riposte: The damage is only dealt if the strike was resolved at close range.
+  ref: "LSJ 19970915"
+  hash: "d6a0540f"
+  status: tested
+  scenarios: [DarkSovereignsTest.riposteDamagesAfterCombat]
+- ruling_of: 101637  # Riposte: If the strike is dodged, no damage is done.
+  ref: "LSJ 19980526"
+  hash: "67a4bd46"
+  status: todo
+  why: "a scenario with a dodge against Riposte is still to write"
+- ruling_of: 101637  # Riposte: Is a damage dealing strike and can be modified by Target Vitals or Dam the Heart's River, even after combat.
+  ref: "ANK 20170111"
+  hash: "37f40822"
+  status: todo
+  why: "its damage after combat is not the strike's damage, so an aim's +2 doesn't reach it yet"
+- ruling_of: 101879  # Strained Vitae Supply: The effect only applies to the default hunt action provided by the rulebook.
+  ref: "PIB 20120204"
+  hash: "2d2cedf3"
+  status: tested
+  scenarios: [DarkSovereignsTest.strainedVitaeSupply]
+- ruling_of: 100354  # Clan Loyalty: The blocking minion is not locked
+  ref: "ANK 20180321"
+  hash: "c2d68dfd"
+  status: tested
+  scenarios: [DarkSovereignsTest.clanLoyaltyCancelsTheBlock]
+- ruling_of: 100766  # Forest of Shadows: usable again in the same action once unlocked
+  ref: "TOM 19960109"
+  hash: "8acb2328"
+  status: not-testable
+  why: "no limit on the ability, only its lock; no scripted card unlocks a location during an action"
+- ruling_of: 100843  # Goodnight, Sweet Prince: Can be used on your own crypt.
+  ref: "TOM 19960419"
+  hash: "32a436c8"
+  status: tested
+  scenarios: [DarkSovereignsTest.goodnightSweetPrinceOnYourOwnCrypt]
+- ruling_of: 101028  # Judgment: Camarilla Segregation: several copies stack
+  ref: "ANK 20200703-4"
+  hash: "50af68f4"
+  status: tested
+  scenarios: [DarkSovereignsTest.camarillaSegregationStacks]
+- ruling_of: 101028  # Judgment: Camarilla Segregation: the last non-Camarilla vampire burned first, no pool lost
+  ref: "ANK 20181016"
+  hash: "1c551065"
+  status: not-testable
+  why: "the condition is read as the trigger resolves, ordered with the unlock phase's other effects; no scripted card burns a vampire in an unlock phase before it"
+- ruling_of: 101127  # Louvre, Paris, The: usable at any time, in another Methuselah's turn too
+  ref: "ANK 20210608"
+  hash: "10c67e12"
+  status: tested
+  scenarios: [DarkSovereignsTest.louvreInAnotherMinionPhase]
+- ruling_of: 101432  # Powerbase: Berlin: the blood comes from the Ventrue
+  ref: "LSJ 19970414"
+  hash: "8b0fe78f"
+  status: tested
+  scenarios: [DarkSovereignsTest.powerbaseBerlin]
+- ruling_of: 101432  # Powerbase: Berlin: an action requiring Ventrue
+  ref: "LSJ 20080604"
+  hash: "0c77d206"
+  status: not-testable
+  why: "the action is offered only to a Ventrue; no scripted card reads a clan requirement of an action given by a card in play"
+- ruling_of: 101672  # Sacrificial Lamb: a Soul Gem of Etrius applies and is not transferred
+  ref: "LSJ 19970516"
+  hash: "344fcd85"
+  status: tested
+  scenarios: [DarkSovereignsTest.sacrificialLambLeavesTheSoulGem]
+- ruling_of: 101672  # Sacrificial Lamb: a target that does not burn gives no blood and no equipment
+  ref: "LSJ 20100423"
+  hash: "e4d70bcb"
+  status: not-testable
+  why: "the equipment moves before the burn; Byzar is not scripted"
+  needs: [200229]
+- ruling_of: G00080  # Sacrificial Lamb: a target no longer in torpor makes the action fizzle
+  ref: "ANK 20210124"
+  hash: "45687c70"
+  status: not-testable
+  why: "the fizzle check reads the target's condition (in torpor) at resolution; no scripted card moves a vampire out of torpor during another's action"
+- ruling_of: 101733  # Shackles of Enkidu: burned on a minion that cannot have equipment
+  ref: "LSJ 19980831"
+  hash: "9b9dfcfb"
+  status: todo
+  why: "put_on doesn't check whether the minion may have equipment"
+- ruling_of: 101733  # Shackles of Enkidu: the shackled minion is the one it is put on
+  ref: "TOM 19951212-2"
+  hash: "abba6d56"
+  status: tested
+  scenarios: [DarkSovereignsTest.shacklesOfEnkidu]
+- ruling_of: 101733  # Shackles of Enkidu: harm the minion they are on, after diablerie or theft too
+  ref: "LSJ 19990602"
+  hash: "32ece6f1"
+  status: todo
+  why: "the counter marking them as used moves with them, but no scenario takes them by diablerie yet"
+- ruling_of: 101733  # Shackles of Enkidu: An ally does not suffer the "burn 2 blood" effect
+  ref: "RTR 19971201"
+  hash: "35c38954"
+  status: tested
+  scenarios: [DarkSovereignsTest.shacklesOnAnAlly]
+- ruling_of: 101733  # Shackles of Enkidu: controlled by the controller of the vampire who used it
+  ref: "RTR 19960708"
+  hash: "4d5d8096"
+  status: todo
+  why: "the card stays its player's (still_controlled); a change of control of the user doesn't move it yet"
+- ruling_of: 101733  # Shackles of Enkidu: still equipment once activated
+  ref: "LSJ 20100527"
+  hash: "15698089"
+  status: not-testable
+  why: "the card keeps its type wherever it is; no scenario has a card read it as equipment on the shackled minion"
+- ruling_of: 100260  # Brujah Debate: the controller chooses among Brujah sharing the highest capacity
+  ref: "LSJ 19980224"
+  hash: "6a24ee5f"
+  status: tested
+  scenarios: [DarkSovereignsTest.brujahDebateChoosesAmongTheOldest]
+- ruling_of: 100260  # Brujah Debate: Can lock a locked Brujah.
+  ref: "LSJ 20010508"
+  hash: "efef7c6a"
+  status: tested
+  scenarios: [DarkSovereignsTest.brujahDebateChoosesAmongTheOldest]
+- ruling_of: G00157  # Malkavian Derangement: Alternate Personality: after-resolution cards still usable after a failed action
+  ref: "ANK 20221205"
+  hash: "38956165"
+  status: todo
+  why: "an action ended by an effect skips its after-resolution window; a failed action should still open it"
+- ruling_of: G00157  # Malkavian Derangement: Alternate Personality: a failed action reached resolution (not repeatable)
+  ref: "ANK 20211015"
+  hash: "0ff831d0"
+  status: not-testable
+  why: "end_action(fails: true) keeps the action's record, but the Malkavian is locked as it fails, and no scripted card unlocks it in the same minion phase"
+- ruling_of: G00157  # Malkavian Derangement: Alternate Personality: a failed action was not blocked
+  ref: "LSJ 20070219"
+  hash: "7de8f80c"
+  status: not-testable
+  why: "the action ends unblocked, so nothing depending on a block is offered; no scenario has such a card in hand"
+- ruling_of: 101552  # Ravnos Cache: the counters pay pool or blood, as the equipment costs
+  ref: "RTR 19960112"
+  hash: "93876374"
+  status: tested
+  scenarios: [DarkSovereignsTest.ravnosCache]
+- ruling_of: 101721  # Sensory Deprivation: an unlocked minion may be targeted; other unlocks still work
+  ref: "PIB 20150111"
+  hash: "9b170b3b"
+  status: not-testable
+  why: "the target has no lock condition, and does_not_unlock is read only by the unlock phase's normal unlocking"
+- ruling_of: 101765  # Shepherd's Innocence: [ANI] is directed at all Methuselahs controlling a card requiring Animalism
+  ref: "RBK who-may-attempt-to-block"
+  hash: "da0b8af3"
+  status: todo
+  why: "an action directed at a set of Methuselahs is not built: [ANI] is undirected for now"
+- ruling_of: 101765  # Shepherd's Innocence: [ANI] your own equipment and retainers move onto your vampires too
+  ref: "LSJ 20080803-2"
+  hash: "3686125f"
+  status: tested
+  scenarios: [DarkSovereignsTest.shepherdsInnocenceTakesThemAll]
+- ruling_of: 102025  # Triole's Revenge: burned only if the hunt isn't blocked, even if it gains nothing
+  ref: "TOM 19951212-3"
+  hash: "a9cf500b"
+  status: tested
+  scenarios: [DarkSovereignsTest.triolesRevenge, DarkSovereignsTest.triolesRevengeBlockedHunt]

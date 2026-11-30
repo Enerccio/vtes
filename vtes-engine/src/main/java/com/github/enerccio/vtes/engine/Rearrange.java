@@ -50,7 +50,15 @@ final class Rearrange extends Task {
             return false;
         }
         var mode = program.modes().isEmpty() ? null : program.modes().get(Math.min(g.card(card).mode, program.modes().size() - 1));
-        return mode == null || mode.holdingLimit() == null || copies < mode.holdingLimit().count();
+        if (mode == null || mode.holdingLimit() == null) {
+            return true;
+        }
+        String tag = mode.holdingLimit().tag();
+        if (tag != null) {
+            // "a minion may have only 1 vehicle": cards with the tag, whatever their name (Hawg, Helicopter)
+            copies = g.card(minion).attached.stream().filter(x -> x != card && g.program(x).tags().contains(tag)).count();
+        }
+        return copies < mode.holdingLimit().count();
     }
 
     @Override

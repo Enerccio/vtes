@@ -1,0 +1,14 @@
+card 201162 "Ranjan Rishi, Camarilla Scholar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [DOM] [for] [PRE]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Ranjan gets +1 bleed when bleeding a Methuselah who controls a ready Brujah."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Brujah) >= 1 {
+    bleed(self, +1)
+  }
+}

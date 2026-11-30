@@ -1,0 +1,20 @@
+card 200788 "Klaus van der Veken" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [aus] [CEL] [obf] [PRE] [tha]
+    sect: Camarilla
+    title: prince
+    city: "Amsterdam"
+    group: 2
+    text: """Camarilla Prince of Amsterdam: Klaus may cancel the effects of one of your prey's hunting grounds."""
+  }
+  // "may cancel the effects of one of your prey's hunting grounds": chosen in the prey's unlock phase, once each turn
+  ability "cancel a hunting ground" {
+    when unlock_phase(any: true) if turn_player == you.prey
+    limit 1 per turn
+    effect { choose h: card where h.controller == you.prey and h.has_tag(#hunting_ground) { mark(self, h) } }
+  }
+  static if self.marked_card.controller == you.prey { loses_abilities(self.marked_card) }
+}

@@ -29,15 +29,16 @@ final class Prims {
             "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers",
-            "skip_turn", "swap_seats", "set_seating", "yield_contests");
+            "skip_turn", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
-            "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost",
+            "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
-            "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace");
+            "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
+            "cannot_be_blocked_by_clan", "optional_additional_strike");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -54,7 +55,7 @@ final class Prims {
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
-            "hand", "ash_heap", "top", "first_of_type", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
+            "hand", "ash_heap", "top", "first_of_type", "random_card", "named_in_play", "vampire", "coin_flip", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
             "contested", "pick_seating", "pick_yields");
     /** Properties {@link Eval} evaluates, of any owner type. */
@@ -67,10 +68,10 @@ final class Prims {
             "amount", "from_strike", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
-            "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
-            "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "bleed_payer", "can_take", "controls_named", "first_in_phase", "called_by_card", "card",
+            "mortal", "of_kind", "requires_clan", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
+            "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
             "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "blocker_had", "played_by",
-            "minion_count", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bleed", "bearer", "capacity_or_cost", "pool_lost",
+            "minion_count", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
@@ -229,7 +230,25 @@ final class Prims {
     static Shape shape(Game g, Ir.Effect e, Map<String, Object> env) {
         return switch (e) {
             case null -> NOTHING;
-            case Ir.Seq s -> s.steps().stream().map(x -> shape(g, x, env)).reduce(NOTHING, Shape::plus);
+            case Ir.Seq s -> {
+                // a let binds for the steps after it ("let x = ...; lasting turn { stealth(m, x) }": Forest of Shadows)
+                Map<String, Object> bound = env;
+                Shape out = NOTHING;
+                for (Ir.Effect x : s.steps()) {
+                    if (x instanceof Ir.Let l) {
+                        try {
+                            Object v = Eval.expr(g, l.value(), bound);
+                            bound = new java.util.HashMap<>(bound);
+                            bound.put(l.name(), v);
+                        } catch (RuntimeException ex) {
+                            // a value only known as it resolves (a choice): the steps after it read what they can
+                        }
+                        continue;
+                    }
+                    out = out.plus(shape(g, x, bound));
+                }
+                yield out;
+            }
             case Ir.Together t -> t.parts().stream().map(x -> shape(g, x, env)).reduce(NOTHING, Shape::plus);
             case Ir.If i -> shape(g, Eval.bool(g, i.condition(), env) ? i.then() : i.otherwise(), env);
             case Ir.Invoke inv -> switch (inv.primitive().name()) {
@@ -256,7 +275,15 @@ final class Prims {
             // make stealth or intercept needed, but it does something, so a card that is only that is playable when
             // nothing is needed (Closed Session's "during this referendum")
             case Ir.On o -> new Shape(0, 0, false, true, false);
-            case Ir.Lasting l -> new Shape(0, 0, false, true, false);
+            // stealth or intercept "until the end of the turn" adds it now too (Forest of Shadows): it counts as such
+            case Ir.Lasting l -> {
+                try {
+                    Shape b = shape(g, l.body(), env);
+                    yield b.stealth() > 0 || b.intercept() > 0 ? b : new Shape(0, 0, false, true, false);
+                } catch (RuntimeException ex) {
+                    yield new Shape(0, 0, false, true, false);
+                }
+            }
             default -> new Shape(0, 0, false, true, false);
         };
     }
@@ -575,7 +602,7 @@ final class Prims {
                 from.counters = 0;
             }
             case "spend_transfers" -> {
-                PlayerState p = g.player(you);
+                PlayerState p = g.player(g.turnPlayer); // the turn player's, in their influence phase
                 p.transfers -= Math.min(p.transfers, intArg(g, a.get(0), env));
             }
             case "damage" -> {
@@ -642,6 +669,13 @@ final class Prims {
                             && Statics.has(g, "weapon_strikes_no_damage", t.iid())) {
                         amount = 0;
                     }
+                    // "not affected by damage from melee weapons" (Werewolf Pack): a weapon whose strike isn't ranged
+                    if (env.get("$weapon") instanceof Integer mw && mw >= 0 && meleeStrike(g, mw) != null
+                            && Statics.has(g, "immune_to_melee_weapons", c.minions[side])) {
+                        g.log(g.name(c.minions[side]) + " is not affected by damage from " + g.name(mw));
+                        amount = 0;
+                        ammoAggravated = 0;
+                    }
                     if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         c.aggravated[side] += amount;
                     } else {
@@ -673,6 +707,12 @@ final class Prims {
                         g.log(g.name(r) + " is immune to damage from " + g.name(from));
                         return;
                     }
+                }
+                // "immune to non-aggravated damage" (Spiritual Protector)
+                boolean aggravated = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
+                if (!aggravated && Statics.has(g, "immune_to_normal_damage", r)) {
+                    g.log(g.name(r) + " is immune to non-aggravated damage");
+                    return;
                 }
                 rc.counters = Math.max(0, rc.counters - amount);
                 g.log(g.name(r) + " takes " + amount + " damage, " + rc.counters + " life left");
@@ -762,6 +802,7 @@ final class Prims {
             case "end_action" -> {
                 if (g.action != null && !g.action.ended) {
                     g.action.ended = true;
+                    g.action.failed = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
                     g.log("the action ends");
                 }
             }
@@ -901,6 +942,11 @@ final class Prims {
                 }
             }
             case "mark" -> g.card(cardArg(g, a.get(0), env)).marked = cardArg(g, a.get(1), env);
+            case "look_at" -> {
+                // information only: the bots read no hidden cards
+                int c = cardArg(g, a.get(1), env);
+                g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at a card (" + g.name(c) + ")");
+            }
             case "imprint" -> {
                 // the clan and sect as they are now, copied once (LSJ 20070707; ENGINE-CONV-013)
                 int card = cardArg(g, a.get(0), env);
@@ -1048,6 +1094,17 @@ final class Prims {
                     lib.remove(Integer.valueOf(c));
                     lib.addFirst(c);
                 }
+            }
+            case "lose_title" -> g.yieldTitle(cardArg(g, a.get(0), env));
+            case "move_to_crypt" -> {
+                // the top of its owner's crypt (Gaspare Giovanni: a vampire from the ash heap)
+                int c = cardArg(g, a.get(0), env);
+                int owner = g.card(c).owner;
+                g.move(c, Zone.CRYPT, owner);
+                List<Integer> crypt = g.player(owner).zone(Zone.CRYPT);
+                crypt.remove(Integer.valueOf(c));
+                crypt.addFirst(c);
+                g.log(g.name(c) + " goes on top of " + g.seatName(owner) + "'s crypt");
             }
             case "move_to_ash_heap" -> {
                 int c = cardArg(g, a.get(0), env);

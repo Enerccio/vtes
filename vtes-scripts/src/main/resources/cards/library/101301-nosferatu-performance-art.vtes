@@ -1,0 +1,16 @@
+card 101301 "Nosferatu Performance Art" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    clan: Nosferatu
+    text: """(D) Send a Toreador into torpor or burn a location that requires a Toreador. If this acting Nosferatu has a capacity above 5, this action is at +1 stealth."""
+  }
+  // "send a Toreador into torpor or burn a location that requires a Toreador": one target, either kind
+  act other directed at m: methuselah where m != you { if this.capacity > 5 { stealth(+1) } }
+  target x: card where x.controller == m
+    and (x.card_type == Vampire and minion(x).ready and minion(x).clan == Toreador
+      or x.card_type == Master and x.in_play and x.has_tag(#location) and x.requires_clan(Toreador))
+  effect {
+    if x.card_type == Master { burn(x) } else { send_to_torpor(vampire(x)) }
+  }
+}

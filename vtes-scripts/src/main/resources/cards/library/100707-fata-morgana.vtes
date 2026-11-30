@@ -1,0 +1,15 @@
+card 100707 "Fata Morgana" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] +1 stealth.
+[CHI] Only usable during a bleed action. +1 bleed (limited), or +1 stealth and +1 bleed (limited)."""
+  }
+  mode [chi] { effect { stealth(+1) } }
+  mode [CHI] {
+    when during_action if action.kind == bleed
+    tags limited
+    effect { either { bleed(this, +1) } or { stealth(+1); bleed(this, +1) } }
+  }
+}

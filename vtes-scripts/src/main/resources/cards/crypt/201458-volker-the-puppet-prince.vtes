@@ -1,0 +1,14 @@
+card 201458 "Volker, The Puppet Prince" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [CEL] [pot]
+    sect: Camarilla
+    title: prince
+    city: "Frankfurt"
+    group: 2
+    text: """Camarilla Prince of Frankfurt: Volker cannot attempt to block primogen."""
+  }
+  static during during_action if action.acting.titled and action.acting.title == primogen { cannot_block(self) }
+}

@@ -45,7 +45,22 @@ final class UnlockPhase extends Task {
                 }
             }
             // an infernal minion does not unlock as normal (Rulebook p. 41): its controller may pay for it below
-            all.stream().filter(iid -> !Statics.doesNotUnlock(g, iid) && !infernal(g, iid)).forEach(g::unlock);
+            for (int iid : all) {
+                if (Statics.doesNotUnlock(g, iid) || infernal(g, iid)) {
+                    continue;
+                }
+                // "burns 1 additional blood to unlock" (Whispers of the Nictuku): one that can't pay stays locked
+                int cost = g.card(iid).locked ? Statics.unlockBloodCost(g, iid) : 0;
+                if (cost > 0) {
+                    if (g.card(iid).counters < cost) {
+                        g.log(g.name(iid) + " can't burn " + cost + " blood to unlock and stays locked");
+                        continue;
+                    }
+                    g.card(iid).counters -= cost;
+                    g.log(g.name(iid) + " burns " + cost + " blood to unlock");
+                }
+                g.unlock(iid);
+            }
             p.unlocks++; // the unlocking is the boundary between unlock cycles
             for (int v : vampires(g, seat)) {
                 CardInstance c = g.card(v);
@@ -158,12 +173,13 @@ final class UnlockPhase extends Task {
             }
             contested = append(contested, v);
             CardInstance c = g.card(v);
-            if (c.zone != Zone.READY || c.counters == 0) {
+            int cost = contestCost(g, all, v, key);
+            if (c.zone != Zone.READY || c.counters < cost) {
                 g.yieldTitle(v); // only ready vampires can contest titles; no blood, no contest (p. 18)
                 continue;
             }
             return new Question(seat, "unlock.contest", g.name(v) + "'s title is contested", List.of(
-                    Question.Option.of("contest:pay:" + v, g.name(v) + " pays 1 blood to contest the title"),
+                    Question.Option.of("contest:pay:" + v, g.name(v) + " pays " + cost + " blood to contest the title"),
                     Question.Option.of("contest:yield:" + v, g.name(v) + " yields the title")), false);
         }
         // contested cards (p. 17): left alone by the others' yielding, the card is unlocked and turned face up; else
@@ -227,8 +243,11 @@ final class UnlockPhase extends Task {
             String[] parts = chosen.id().split(":");
             int v = Integer.parseInt(parts[2]);
             if (parts[1].equals("pay")) {
-                g.card(v).counters--;
-                g.log(g.name(v) + " pays 1 blood to contest the title");
+                List<Statics.Effect> all = Statics.all(g);
+                Game.Held h = g.held(all, v);
+                int cost = h == null ? 1 : contestCost(g, all, v, g.uniqueKey(h, v));
+                g.card(v).counters -= cost;
+                g.log(g.name(v) + " pays " + cost + " blood to contest the title");
             } else {
                 g.yieldTitle(v);
             }
@@ -276,5 +295,16 @@ final class UnlockPhase extends Task {
         // "by the end of the unlock phase" (Anarch Revolt, LSJ 20080106)
         g.raise("unlock_phase_ends", g.turnPlayer, -1, java.util.Map.of());
         return DONE;
+    }
+
+    /** 1 blood, more against a rival whose title costs more to contest (Wilhelm Waldburg: "+1 blood for the other vampires"). */
+    private static int contestCost(Game g, List<Statics.Effect> all, int v, String key) {
+        int cost = 1;
+        if (key != null) {
+            for (int r : g.rivals(all, v, key)) {
+                cost += Statics.minionTotal(g, "title_contest_cost", r);
+            }
+        }
+        return cost;
     }
 }

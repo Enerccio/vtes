@@ -1,0 +1,21 @@
+card 102115 "Vial of Garou Blood" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Equipment.
+The vampire with this Vial may burn it before range is chosen in a round of combat to get +1 strength and an additional strike {(limited)} each round for the remainder of combat. If he or she does so, he or she cannot use other equipment cards for the remainder of combat."""
+  }
+  tags limited
+  ability "burn" {
+    when before_range if combat.involves(bearer)
+    effect {
+      let b = bearer
+      lasting combat {
+        strength(b, +1)
+        optional_additional_strike(b, 1, limited: true)
+        cannot_use_equipment(b)
+      }
+      burn(self)
+    }
+  }
+}

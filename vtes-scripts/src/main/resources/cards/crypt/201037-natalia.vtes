@@ -1,0 +1,12 @@
+card 201037 "Natalia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 7
+    disciplines: [ANI] [chi] [dom] [for]
+    sect: Independent
+    group: 2
+    text: """Independent: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

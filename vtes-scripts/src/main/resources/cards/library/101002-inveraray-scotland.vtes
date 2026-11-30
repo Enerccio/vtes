@@ -1,0 +1,15 @@
+card 101002 "Inveraray, Scotland" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 1
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+The vampire with this location may move 1 blood to this card as an action; no more than 3 blood may be put on this card. This vampire gets +X bleed, where X is the amount of blood on this card."""
+  }
+  tags location, not_equipment_in_play, unique
+  ability "store blood" {
+    act other undirected
+    requires this == bearer and self.counters < 3 and this.blood >= 1
+    effect { move_blood_to_card(bearer, self, 1) }
+  }
+  static { bleed(bearer, +self.counters) }
+}

@@ -1,0 +1,22 @@
+card 101879 "Strained Vitae Supply" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card in play. Vampires do not get the normal +1 stealth when hunting. Any Methuselah may use a master phase action to put 1 blood counter on this card from his or her pool. If the number of counters on this card equals or exceeds the number of Methuselahs in the game, burn this card."""
+  }
+  effect { put_in_play(self) }
+  // "the normal +1 stealth when hunting": the basic hunt's (Igo the Hungry's reading, PIB 20150820-2)
+  static during during_action if action.kind == hunt and action.basic { stealth(action.acting, -1) }
+  ability "counter" {
+    when master_phase(any: true)
+    by turn_player
+    cost {
+      spend_master_phase_action(turn_player)
+      burn_pool(turn_player, 1)
+    }
+    effect {
+      add_counters(self, 1)
+      if self.counters >= methuselah_count() { burn(self) }
+    }
+  }
+}

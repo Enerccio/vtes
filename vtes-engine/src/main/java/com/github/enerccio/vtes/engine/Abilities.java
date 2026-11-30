@@ -496,7 +496,9 @@ final class Abilities {
                     case "lock" -> !g.card(Prims.cardArg(g, a.get(0), env)).locked;
                     case "burn_pool" -> g.player(Prims.seatArg(g, a.get(0), env)).pool >= Prims.intArg(g, a.get(1), env);
                     case "burn_blood" -> g.card(Prims.cardArg(g, a.get(0), env)).counters >= Prims.intArg(g, a.get(1), env);
-                    case "spend_transfers" -> g.player(((Eval.Meth) env.get("you")).seat()).transfers >= Prims.intArg(g, a.get(0), env);
+                    // transfers are the turn player's, in their influence phase (Whispers of the Nictuku: "any Methuselah ... during
+                    // his or her influence phase")
+                    case "spend_transfers" -> g.player(g.turnPlayer).transfers >= Prims.intArg(g, a.get(0), env);
                     // a master phase action of the Methuselah's own master phase
                     case "spend_master_phase_action" -> g.phase == Phase.MASTER && g.turnPlayer == Prims.seatArg(g, a.get(0), env)
                             && g.masterActionsLeft > 0;

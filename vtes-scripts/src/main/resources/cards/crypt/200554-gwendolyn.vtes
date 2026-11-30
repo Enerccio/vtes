@@ -1,0 +1,13 @@
+card 200554 "Gwendolyn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 11
+    disciplines: [aus] [CEL] [FOR] [POT] [PRE] [tha]
+    sect: Camarilla
+    title: inner_circle
+    group: 2
+    text: """Camarilla Brujah Inner Circle: +2 bleed."""
+  }
+  static { bleed(self, +2) }
+}

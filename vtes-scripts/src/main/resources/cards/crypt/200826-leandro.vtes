@@ -1,0 +1,18 @@
+card 200826 "Leandro" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 11
+    disciplines: [AUS] [cel] [dom] [OBF] [PRE]
+    sect: Camarilla
+    title: inner_circle
+    group: 2
+    text: """Camarilla Malkavian Inner Circle: During each other Methuselah's unlock phase, if Leandro is ready, that Methuselah chooses either to burn 1 pool or to lose all transfers during his or her next influence phase. +2 bleed."""
+  }
+  static { bleed(self, +2) }
+  ruling "LSJ 20021210-1": "the choice is mandatory"
+  ruling "LSJ 20100527": "with no transfers, other effects may still put blood on uncontrolled vampires"
+  on unlock_phase(any: true) if turn_player != you and self.ready {
+    either by turn_player { burn_pool(turn_player, 1) } or { lasting turn { transfers(turn_player, -10) } }
+  }
+}

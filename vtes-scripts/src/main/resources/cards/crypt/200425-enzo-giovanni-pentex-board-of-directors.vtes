@@ -1,0 +1,19 @@
+card 200425 "Enzo Giovanni, Pentex Board of Directors" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 8
+    disciplines: [ani] [DOM] [NEC] [pot] [tha]
+    sect: Independent
+    group: 2
+    text: """Independent: Enzo ignores the normal prey or predator restrictions for blocking actions while a vampire controlled by another Methuselah is performing a political action. He gets +1 intercept during political actions not performed by a prince, justicar, or Inner Circle member."""
+  }
+  static during during_action if action.kind == political and action.acting.is_vampire and action.acting.controller != you {
+    block_any_seat(self)
+  }
+  static during during_action if action.kind == political and action.acting != self
+    and not (action.acting.titled and (action.acting.title == prince or action.acting.title == justicar
+      or action.acting.title == inner_circle)) {
+    intercept(self, +1)
+  }
+}

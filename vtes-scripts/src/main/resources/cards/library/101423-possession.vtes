@@ -1,0 +1,24 @@
+card 101423 "Possession" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [nec]
+    text: """[nec] Move a vampire from your ash heap to your uncontrolled region.
+[NEC] Move a vampire from your ash heap to your ready region with 1 blood."""
+  }
+  mode [nec] {
+    act other undirected
+    target v: card in ash_heap(you) where v.card_type == Vampire
+    effect { move_to_uncontrolled(v) }
+  }
+  mode [NEC] {
+    act other undirected
+    target v: card in ash_heap(you) where v.card_type == Vampire
+    effect {
+      together {
+        move_to_ready(minion(v))
+        gain_blood(minion(v), 1)
+      }
+    }
+  }
+}

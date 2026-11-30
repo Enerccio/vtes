@@ -1,0 +1,37 @@
+card 101721 "Sensory Deprivation" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [chi]
+    text: """[chi] (D) Burn a retainer or put this card on an ally. The attached minion does not unlock as normal. Burn this card after this acting vampire leaves the ready region.
+[CHI] As above, but put this card on a vampire in play."""
+  }
+  // "Burn this card after this acting vampire leaves the ready region"
+  on state_check if not self.marked.ready { burn(self) }
+  static { does_not_unlock(bearer) }
+  mode [chi] {
+    act other directed at m: methuselah where m != you
+    target x: card where x.controller == m and x.in_play and (x.card_type == Retainer or x.card_type == Ally)
+    effect {
+      if x.card_type == Retainer {
+        burn(x)
+      } else {
+        put_on(self, minion(x))
+        mark(self, this)
+      }
+    }
+  }
+  mode [CHI] {
+    act other directed at m: methuselah where m != you
+    target x: card where x.controller == m
+      and (x.in_play and (x.card_type == Retainer or x.card_type == Ally) or x.card_type == Vampire and minion(x).ready)
+    effect {
+      if x.card_type == Retainer {
+        burn(x)
+      } else {
+        put_on(self, minion(x))
+        mark(self, this)
+      }
+    }
+  }
+}

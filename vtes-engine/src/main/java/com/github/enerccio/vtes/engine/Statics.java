@@ -48,17 +48,17 @@ final class Statics {
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
-            "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
+            "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
             "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
-            "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
+            "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
-            "cannot_block_minion", "bleed_burn_cap");
+            "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "title_contest_cost");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -143,6 +143,16 @@ final class Statics {
         }
         if (!silenced.isEmpty()) {
             out.removeIf(e -> e.source() >= 0 && retainerOf(g, e.source(), silenced));
+        }
+        // "may cancel the effects of one of your prey's hunting grounds" (Klaus van der Veken)
+        java.util.Set<Integer> cancelled = new java.util.HashSet<>();
+        for (Effect e : out) {
+            if (e.primitive().equals("loses_abilities")) {
+                cancelled.add(e.minion());
+            }
+        }
+        if (!cancelled.isEmpty()) {
+            out.removeIf(e -> cancelled.contains(e.source()));
         }
         // lasting effects hold modifiers too, with the bindings they were made with
         for (Game.LastingEffect l : g.lastingAlive()) {
@@ -272,15 +282,18 @@ final class Statics {
                             null, -1, -1));
                     case "influence_surcharge" -> out.add(new Effect("influence_surcharge", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
+                    case "loses_abilities" -> out.add(new Effect("loses_abilities", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "first_strike" -> out.add(new Effect("first_strike", Prims.cardArg(g, a.get(0), env), 1, null, -1, -1));
-                    case "strength", "standing_votes", "cannot_be_blocked_by_capacity", "hunt_bonus" -> out.add(new Effect(
+                    case "strength", "standing_votes", "cannot_be_blocked_by_capacity", "hunt_bonus", "burned_over_combat_damage",
+                         "title_contest_cost" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     // the card type rides in except
                     case "half_blood_cost" -> out.add(new Effect("half_blood_cost", Prims.cardArg(g, a.get(0), env), 0, null,
                             -1, -1, a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : null, null));
                     case "blood_cost_change" -> out.add(new Effect("blood_cost_change", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
-                            a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null)
+                            a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null,
+                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "strike" : null)
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     case "discipline", "master_discipline" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(1), env)));
@@ -340,7 +353,7 @@ final class Statics {
                     case "only_hand_strikes" -> out.add(new Effect("only_hand_strikes", -1, 0, null, -1, -1));
                     case "cannot_block_vampires", "cannot_be_blocked_by_younger", "long_range_each_round" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
-                    case "block_cost" -> out.add(new Effect("block_cost", Prims.cardArg(g, a.get(0), env),
+                    case "block_cost", "blocker_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "open_hand" -> out.add(new Effect("open_hand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "votes_with" -> out.add(new Effect("votes_with", Prims.cardArg(g, a.get(0), env), 0,
@@ -353,6 +366,10 @@ final class Statics {
                             Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
                     case "cannot_gain_edge" -> out.add(new Effect("cannot_gain_edge", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     // the clan rides in cardName
+                    case "cannot_block_clan" -> out.add(new Effect("cannot_block_clan", Prims.cardArg(g, a.get(0), env),
+                            0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    case "cannot_be_blocked_by_clan" -> out.add(new Effect("cannot_be_blocked_by_clan", Prims.cardArg(g, a.get(0), env),
+                            0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "damage_reduction_from_clan" -> out.add(new Effect("damage_reduction_from_clan", Prims.cardArg(g, a.get(0), env),
                             0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     // the capacity rides in target
@@ -396,6 +413,8 @@ final class Statics {
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "vampires" : null));
                     case "immune_to_damage_from" -> out.add(new Effect("immune_to_damage_from", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, Prims.cardArg(g, a.get(1), env)));
+                    case "unlock_blood_cost" -> out.add(new Effect("unlock_blood_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block_minion" -> out.add(new Effect("cannot_block_minion", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, Prims.cardArg(g, a.get(1), env)));
                     case "cannot_bleed" -> out.add(new Effect("cannot_bleed", Prims.cardArg(g, a.get(0), env), 0, null,
@@ -403,7 +422,7 @@ final class Statics {
                     case "strike_cost" -> out.add(new Effect("strike_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
-                         "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage",
+                         "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to",
@@ -459,6 +478,9 @@ final class Statics {
     /** A retainer that has lost its abilities (Stanislava): its abilities are not offered, its statics not read. */
     static boolean silenced(Game g, int card) {
         CardInstance c = g.card(card);
+        if (of(g, "loses_abilities").stream().anyMatch(e -> e.minion() == card)) {
+            return true;
+        }
         return c.zone == Zone.ON_CARD && has(g, "retainers_lose_abilities", c.host) && retainerOf(g, card, java.util.Set.of(c.host));
     }
 
@@ -481,6 +503,12 @@ final class Statics {
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_block") && e.minion() == minion);
     }
 
+    /** Blood the minion burns to unlock (Whispers of the Nictuku), copies adding up. */
+    static int unlockBloodCost(Game g, int minion) {
+        return all(g).stream().filter(e -> e.primitive().equals("unlock_blood_cost") && e.minion() == minion)
+                .mapToInt(Effect::amount).sum();
+    }
+
     static boolean doesNotUnlock(Game g, int minion) {
         return all(g).stream().anyMatch(e -> e.primitive().equals("does_not_unlock") && e.minion() == minion);
     }
@@ -497,6 +525,16 @@ final class Statics {
     static boolean cannotBeBlocked(Game g, int minion, String kind, int blocker) {
         // "the vampire with this card cannot block this acting vampire" (Blood Bond)
         if (of(g, "cannot_block_minion").stream().anyMatch(e -> e.minion() == blocker && e.target() == minion)) {
+            return true;
+        }
+        // "the chosen minion cannot block Nosferatu until the end of the turn" (Destructive Secrets)
+        if (g.isVampire(minion) && of(g, "cannot_block_clan").stream()
+                .anyMatch(e -> e.minion() == blocker && g.clans(minion).contains(e.cardName()))) {
+            return true;
+        }
+        // "no vampires of that clan may block the acting vampire for the remainder of the turn" (Clan Loyalty)
+        if (g.isVampire(blocker) && of(g, "cannot_be_blocked_by_clan").stream()
+                .anyMatch(e -> e.minion() == minion && g.clans(blocker).contains(e.cardName()))) {
             return true;
         }
         // a card blocking as a vampire counts as one, of its capacity (Unleash Hell's Fury)
@@ -517,14 +555,21 @@ final class Statics {
                 || e.primitive().equals("cannot_block_vampires") && e.minion() == blocker && g.isVampire(minion)
                 // "vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]): one who can't pay can't
                 || e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
-                && g.card(blocker).counters < blockCost(g, minion));
+                && g.card(blocker).counters < blockCost(g, minion, blocker)
+                // "any Giovanni burns 1 additional blood when attempting to block" (Giovanni Discrimination)
+                || e.primitive().equals("blocker_cost") && e.minion() == blocker
+                && g.card(blocker).counters < blockCost(g, minion, blocker));
     }
 
-    /** The blood a vampire burns to attempt to block the minion's action (Neutral Guard [for]). */
-    static int blockCost(Game g, int minion) {
+    /**
+     * The blood the blocker burns to attempt to block the minion's action: the action's (Neutral Guard [for], vampires
+     * only) and the blocker's own (Giovanni Discrimination).
+     */
+    static int blockCost(Game g, int minion, int blocker) {
         int total = 0;
         for (Effect e : all(g)) {
-            if (e.primitive().equals("block_cost") && e.minion() == minion) {
+            if (e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
+                    || e.primitive().equals("blocker_cost") && e.minion() == blocker) {
                 total += e.amount();
             }
         }

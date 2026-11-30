@@ -1,0 +1,15 @@
+card 101187 "Mausoleum, Venice, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Giovanni
+    text: """Unique location.
+Lock during the polling step of a political action to get +1 vote, with an additional +1 vote if the card named /Ventrue Headquarters/ is not in play."""
+  }
+  tags unique, location
+  ability "votes" {
+    when polling if referendum.political
+    cost { lock(self) }
+    effect { if not named_in_play("Ventrue Headquarters") { gain_votes(you, 2) } else { gain_votes(you, 1) } }
+  }
+}

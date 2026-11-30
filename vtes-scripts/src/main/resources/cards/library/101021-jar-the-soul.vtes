@@ -1,0 +1,22 @@
+card 101021 "Jar the Soul" {
+  traits {
+    type: [ACTION]
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] (D) Lock a ready minion.
+[NEC] As above, and burn 1 blood or life from the target minion."""
+  }
+  mode [nec] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.ready and t.controller == m
+    effect { lock(t) }
+  }
+  mode [NEC] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.ready and t.controller == m
+    effect {
+      lock(t)
+      burn_blood(t, 1)
+    }
+  }
+}

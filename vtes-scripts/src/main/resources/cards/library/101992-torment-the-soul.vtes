@@ -1,0 +1,11 @@
+card 101992 "Torment the Soul" {
+  traits {
+    type: [COMBAT]
+    disciplines: [nec]
+    text: """Not usable during the first round of combat.
+[nec] Strike: 1R damage.
+[NEC] Strike: 1R aggravated damage."""
+  }
+  mode [nec] { strike { range ranged requires combat.round > 1 effect { damage(opponent, 1) } } }
+  mode [NEC] { strike { range ranged requires combat.round > 1 effect { damage(opponent, 1, aggravated: true) } } }
+}

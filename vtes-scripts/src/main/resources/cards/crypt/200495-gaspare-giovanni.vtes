@@ -1,0 +1,18 @@
+card 200495 "Gaspare Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [cel] [nec] [POT]
+    sect: Independent
+    group: 2
+    text: """Independent: During your master phase, Gaspare can burn 2 blood to move a vampire from your ash heap to the top of your crypt. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "to the crypt" {
+    when master_phase(you)
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    effect { choose v: card in ash_heap(you) where not v.library_card { move_to_crypt(v) } }
+  }
+}

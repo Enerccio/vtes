@@ -1,0 +1,20 @@
+card 102176 "Whispers of the Nictuku" {
+  traits {
+    type: [MASTER]
+    text: """Unique Master.
+Put this card in play. Every Nosferatu burns 1 additional blood to unlock during his or her controller's unlock phase. Any Methuselah can burn this card by burning 1 pool and spending four transfers during his or her influence phase."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.clan == Nosferatu { unlock_blood_cost(v, 1) } }
+  ability "burn" {
+    when influence_phase(any: true)
+    by turn_player
+    limit 1 per turn
+    cost {
+      burn_pool(turn_player, 1)
+      spend_transfers(4)
+    }
+    effect { burn(self) }
+  }
+}

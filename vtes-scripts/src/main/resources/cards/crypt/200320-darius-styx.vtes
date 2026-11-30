@@ -1,0 +1,23 @@
+card 200320 "Darius Styx" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 9
+    disciplines: [ani] [CHI] [FOR] [PRO] [tha]
+    sect: Independent
+    group: 2
+    text: """Independent: Darius can look at 1 random card from another Methuselah's hand as a (D) action; if it is an equipment or retainer card, put it on Darius (ignore requirements and cost)."""
+  }
+  ability "look at a card" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    effect {
+      let c = random_card(hand(m))
+      look_at(you, c)
+      if c.card_type == Equipment or c.card_type == Retainer {
+        // a card he may not hold (a second vehicle) is burned (TOM 19950407)
+        if self.may_hold(c) { put_on(c, self) } else { move_to_ash_heap(c) }
+      }
+    }
+  }
+}

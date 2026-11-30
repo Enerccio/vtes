@@ -1,0 +1,20 @@
+card 101341 "Oxford University, England" {
+  traits {
+    type: [MASTER]
+    clan: Brujah
+    text: """Unique location.
+You can lock this card and burn X pool during the polling step of a political action to get +2X votes."""
+  }
+  tags unique, location
+  ability "votes" {
+    when polling if referendum.political
+    cost { lock(self) }
+    // X from 1 to 4 (an ability has no cost of X; more than 8 votes from it is never needed at five seats)
+    effect {
+      either { burn_pool(you, 1); gain_votes(you, 2) }
+      or { burn_pool(you, 2); gain_votes(you, 4) }
+      or { burn_pool(you, 3); gain_votes(you, 6) }
+      or { burn_pool(you, 4); gain_votes(you, 8) }
+    }
+  }
+}
