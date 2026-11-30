@@ -1,0 +1,14 @@
+card 102102 "Veneficorum Artum Sanguis" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique equipment.
+The vampire with this equipment has superior Thaumaturgy [THA]. Any Tremere or Tremere antitribu may enter combat with the minion with this equipment as a (D) action."""
+  }
+  tags unique
+  static { discipline(bearer, [THA]) }
+  ability "enter combat" {
+    act other directed
+    requires this.is_vampire and (this.clan == Tremere or this.clan == Tremere_antitribu)
+    effect { enter_combat(this, bearer) }
+  }
+}

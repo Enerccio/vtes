@@ -1,0 +1,22 @@
+card 200149 "Augustus Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 11
+    disciplines: [AUS] [cel] [DOM] [NEC] [POT] [pre]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): If a vampire you control has been burned since your last turn, Augustus can move that vampire from your ash heap to the ready region (with no blood) as an action that costs 1 pool. +1 bleed."""
+  }
+  ability "return" {
+    act other undirected
+    requires this == self
+    target v: card in ash_heap(you) where v.card_type == Vampire and v.burned_since_turn_of(you)
+    cost { burn_pool(you, 1) }
+    effect { move_to_ready(minion(v)) }
+  }
+  static {
+    bleed(self, +1)
+  }
+}

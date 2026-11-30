@@ -1,0 +1,17 @@
+card 100659 "Eruption of Vitae" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable at long range. Not usable the first round of combat.
+[qui] Strike: 2R aggravated damage.
+[QUI] As above, and this vampire can burn X blood and randomly discard X cards to inflict X additional non-aggravated damage this strike."""
+  }
+  // [QUI]'s "burn X blood and randomly discard X cards to inflict X additional non-aggravated damage" is not built
+  mode [qui] {
+    strike { range ranged requires combat.range == long_range and combat.round >= 2 effect { damage(opponent, 2, aggravated: true) } }
+  }
+  mode [QUI] {
+    strike { range ranged requires combat.range == long_range and combat.round >= 2 effect { damage(opponent, 2, aggravated: true) } }
+  }
+}

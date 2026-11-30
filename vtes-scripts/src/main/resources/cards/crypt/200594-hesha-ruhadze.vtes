@@ -1,0 +1,13 @@
+card 200594 "Hesha Ruhadze" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 6
+    disciplines: [ani] [obf] [pre] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: Hesha gets +1 stealth when hunting. +1 hunt."""
+  }
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, +1) }
+  static { hunt_bonus(self, 1) }
+}

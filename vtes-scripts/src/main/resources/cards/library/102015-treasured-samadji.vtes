@@ -1,0 +1,15 @@
+card 102015 "Treasured Samadji" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    clan: Ravnos
+    text: """Unique.
+This Ravnos gets +1 bleed. Once each combat, this Ravnos can strike: dodge."""
+  }
+  tags unique
+  static { bleed(bearer, +1) }
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+}

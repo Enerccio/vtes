@@ -1,0 +1,35 @@
+card 100291 "Canopic Jar" {
+  traits {
+    type: [EQUIPMENT]
+    disciplines: [ser]
+    text: """[ser] Choose a ready minion. The bearer gets +1 intercept against the chosen minion. If the bearer blocks the chosen minion, the bearer can burn this equipment before block resolution to cancel combat and unlock.
+[SER] As above, and the chosen minion burns 1 blood or life after this equipment is burned."""
+  }
+  // "Choose a ready minion": marked as it is equipped
+  mode [ser] {
+    target t: minion where t.ready
+    effect {
+      mark(self, t)
+    }
+  }
+  mode [SER] {
+    target t: minion where t.ready
+    effect {
+      mark(self, t)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during during_action if action.acting == self.marked { intercept(bearer, +1) }
+  ability "cancel combat" {
+    when blocked_before_resolution if action.blocker == bearer and action.acting == self.marked
+    by bearer.controller
+    effect {
+      let t = self.marked
+      let s = self.counters_of("superior")
+      burn(self)
+      block_without_combat()
+      unlock(bearer)
+      if s >= 1 { burn_blood(t, 1) }
+    }
+  }
+}

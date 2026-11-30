@@ -1,0 +1,12 @@
+card 100132 "Banner of Neutrality" {
+  traits {
+    type: [REACTION]
+    requirement: "Independent,anarch"
+    text: """Requires a{n}{} Independent {or Anarch} vampire. Only usable {if} a Camarilla or Sabbat vampire is bleeding you.
+Reduce the bleed {amount} by 1."""
+  }
+  requires this.is_vampire and (this.sect == Independent or this.sect == Anarch)
+  when during_action if action.kind == bleed and action.target == you
+    and (action.acting.sect == Camarilla or action.acting.sect == Sabbat)
+  effect { bleed(-1) }
+}

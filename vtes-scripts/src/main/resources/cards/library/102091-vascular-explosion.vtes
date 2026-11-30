@@ -1,0 +1,25 @@
+card 102091 "Vascular Explosion" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [qui]
+    text: """[qui] Strike: 2 unpreventable damage. If the opposing minion is an ally, this strike inflicts +1 unpreventable damage.
+[QUI] As above, but for 3 unpreventable damage."""
+  }
+  mode [qui] {
+    strike {
+      effect {
+        if opponent.is_ally { damage(opponent, 3, unpreventable: true) }
+        if not opponent.is_ally { damage(opponent, 2, unpreventable: true) }
+      }
+    }
+  }
+  mode [QUI] {
+    strike {
+      effect {
+        if opponent.is_ally { damage(opponent, 4, unpreventable: true) }
+        if not opponent.is_ally { damage(opponent, 3, unpreventable: true) }
+      }
+    }
+  }
+}

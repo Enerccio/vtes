@@ -1,0 +1,17 @@
+card 101484 "Priestess of Sekhmet" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    clan: Ministry
+    text: """Mortal with 1 life.
+This Follower of Set gets +1 bleed against a Methuselah who controls a ready Camarilla vampire. While the employer is bleeding, Camarilla vampires get -1 intercept. A vampire can have only one Priestess of Sekhmet."""
+  }
+  holding_limit 1
+  static during during_action if action.acting == bearer and action.kind == bleed and bearer.clan == Ministry
+      and action.target.ready_vampires(sect: Camarilla) >= 1 {
+    bleed(bearer, +1)
+  }
+  static during during_action if action.acting == bearer and action.kind == bleed {
+    sect_intercept(Camarilla, -1)
+  }
+}

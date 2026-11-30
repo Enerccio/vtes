@@ -1,0 +1,25 @@
+card 101506 "Pseudo-Blindness" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """Only usable by a blocking vampire.
+[chi] Cancel an action modifier card requiring Chimerstry [chi] or Obfuscate [obf] as it is played.
+[CHI] As above, and the acting minion cannot use cards requiring Chimerstry or Obfuscate during the resulting combat if this vampire blocks."""
+  }
+  requires this == action.blocker
+  when as_played if played.card_type == Action_Modifier and (played.requires_discipline([chi]) or played.requires_discipline([obf]))
+  mode [chi] { effect { cancel(played) } }
+  mode [CHI] {
+    effect {
+      cancel(played)
+      let a = action.acting
+      on blocked if blocker == this {
+        lasting combat {
+          cannot_play_discipline_cards(a, discipline: [chi])
+          cannot_play_discipline_cards(a, discipline: [obf])
+        }
+      }
+    }
+  }
+}

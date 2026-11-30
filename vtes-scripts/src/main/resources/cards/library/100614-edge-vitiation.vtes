@@ -1,0 +1,27 @@
+card 100614 "Edge Vitiation" {
+  traits {
+    type: [ACTION]
+    disciplines: [ser]
+    text: """+1 stealth action.
+[ser] (D) Only usable if your prey has the Edge. Your prey burns 1 pool and burns the Edge.
+[SER] Put this card in play. If your predator would get the Edge for successfully bleeding you, instead you get the Edge. Any minion can burn this card as a (D) action."""
+  }
+  mode [ser] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    requires you.prey.has_edge
+    effect {
+      burn_pool(you.prey, 1)
+      burn_edge(you.prey)
+    }
+  }
+  mode [SER] {
+    act other undirected { stealth(+1) }
+    effect { put_in_play(self) }
+  }
+  // "If your predator would get the Edge for successfully bleeding you, instead you get the Edge"
+  static if self.in_play { edge_from_bleed(you) }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

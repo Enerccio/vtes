@@ -1,0 +1,25 @@
+card 101722 "Sensory Overload" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] (D) Put this card on a ready minion; you still control this card. The attached minion cannot perform actions or block. Burn this card during their discard phase.
+[CHI] As above, but burn this card during your unlock phase."""
+  }
+  tags still_controlled
+  act other directed
+  target m: minion where m.ready
+  mode [chi] { effect { put_on(self, m) } }
+  mode [CHI] {
+    effect {
+      put_on(self, m)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static {
+    cannot_act(bearer)
+    cannot_block(bearer)
+  }
+  on discard_phase(bearer.controller) if self.counters_of("superior") == 0 { burn(self) }
+  on unlock_phase(you) if self.counters_of("superior") >= 1 { burn(self) }
+}

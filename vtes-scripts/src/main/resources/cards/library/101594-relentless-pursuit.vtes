@@ -1,0 +1,17 @@
+card 101594 "Relentless Pursuit" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """[pot] Press.
+[POT] Press, and if another round of combat starts, you get +2 hand size for the remainder of combat."""
+  }
+  mode [pot] { effect { press() } }
+  mode [POT] {
+    effect {
+      press()
+      // "if another round of combat starts": from the press on (approximated)
+      lasting combat { hand_size(you, 2) }
+    }
+  }
+}

@@ -120,6 +120,8 @@ public final class CombatState {
     List<Integer> struckWith = new ArrayList<>();
     /** Damage inflicted on each side this round so far, after prevention (Flesh of Marble). */
     int[] roundTaken = new int[2];
+    /** The damage each side took in the previous round, after prevention (Ecstatic Agony). */
+    int[] lastRoundTaken = new int[2];
     /** Cards played in this round of combat, and the rounds in a row with none since a vampire persists. */
     int cardsPlayed;
     int quietRounds;
@@ -191,6 +193,7 @@ public final class CombatState {
         c.damageTaken = new java.util.HashMap<>(damageTaken);
         c.struckWith = new ArrayList<>(struckWith);
         c.roundTaken = roundTaken.clone();
+        c.lastRoundTaken = lastRoundTaken.clone();
         c.cardsPlayed = cardsPlayed;
         c.quietRounds = quietRounds;
         return c;
@@ -224,6 +227,7 @@ public final class CombatState {
         limitedAdditional = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
         inflicted = new int[2];
+        lastRoundTaken = roundTaken;
         roundTaken = new int[2];
         bloodLost = new int[2];
         toTorpor = new ArrayList<>();

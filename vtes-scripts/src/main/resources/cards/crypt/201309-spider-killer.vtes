@@ -1,0 +1,12 @@
+card 201309 "Spider-Killer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 10
+    disciplines: [ANI] [aus] [cel] [CHI] [FOR] [OBF]
+    sect: Independent
+    group: 2
+    text: """Independent: +1 stealth."""
+  }
+  static during during_action if action.acting == self { stealth(self, +1) }
+}

@@ -1,0 +1,20 @@
+card 101860 "Starshell Grenade Launcher" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon.
+1R aggravated damage each strike, only usable once per combat, and only usable at long range. The minion with this equipment may lock to give an acting minion -1 stealth for the current action."""
+  }
+  tags weapon
+  strike "1R aggravated damage" {
+    range ranged
+    limit 1 per combat
+    requires combat.range == long_range
+    effect { damage(opponent, 1, aggravated: true) }
+  }
+  ability "stealth" {
+    when during_action if action.acting.controller != you or true
+    cost { lock(bearer) }
+    effect { stealth(action.acting, -1) }
+  }
+}

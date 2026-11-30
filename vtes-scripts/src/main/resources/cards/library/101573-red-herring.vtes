@@ -1,0 +1,27 @@
+card 101573 "Red Herring" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """Only usable if this vampire is blocked, before block resolution.
+[chi] Unlock this vampire, and the action ends (unsuccessfully). If an action card was used to perform the action, return it to its owner's hand (discard down afterward). Vampires you control cannot perform the same action again this turn.
+[CHI] As above, and lock the blocking minion."""
+  }
+  when blocked_before_resolution if action.acting == this
+  // "Vampires you control cannot perform the same action again this turn": the acting vampire can't (end_action fails)
+  mode [chi] {
+    effect {
+      unlock(this)
+      return_action_card()
+      end_action(fails: true)
+    }
+  }
+  mode [CHI] {
+    effect {
+      lock(action.blocker)
+      unlock(this)
+      return_action_card()
+      end_action(fails: true)
+    }
+  }
+}

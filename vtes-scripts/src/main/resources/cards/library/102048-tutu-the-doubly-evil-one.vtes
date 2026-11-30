@@ -1,0 +1,31 @@
+card 102048 "Tutu the Doubly Evil One" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Ministry
+    text: """Unique mummy with 3 life. 2 strength, 1 bleed.
+Once each combat, Tutu can strike: dodge. During your minion phase, Tutu can unlock. Tutu can steal an equipment from a vampire in torpor as a (D) action. If Tutu is burned, shuffle him into his owner's library."""
+  }
+  tags unique
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+  ability "unlock" {
+    when minion_phase(you) if self.locked
+    limit 1 per turn
+    effect { unlock(self) }
+  }
+  ability "steal equipment" {
+    act other directed
+    requires this == self
+    target e: card where e.card_type == Equipment and e.bearer.in_torpor
+    effect { put_on(e, self) }
+  }
+  // "If he is burned, shuffle him into his owner's library"
+  on leaves_play if self.in_ash_heap {
+    let o = self.owner
+    move_to_library(self)
+    shuffle(library(o))
+  }
+}

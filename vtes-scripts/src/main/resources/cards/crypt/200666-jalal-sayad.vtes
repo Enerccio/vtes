@@ -1,0 +1,23 @@
+card 200666 "Jalal Sayad" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 6
+    disciplines: [CEL] [pot] [QUI]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each turn after combat ends, Jalal can burn 1 blood to start a new combat with the opposing minion. Blood cursed."""
+  }
+  // "once each turn after combat ends ... start a new combat with the opposing minion": in the after-combat window
+  ability "new combat" {
+    when after_combat if action.blocker == self or action.acting == self
+    limit 1 per turn
+    requires self.ready
+    cost { burn_blood(self, 1) }
+    effect {
+      if action.blocker == self { enter_combat(self, action.acting) }
+      if action.acting == self { enter_combat(self, action.blocker) }
+    }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

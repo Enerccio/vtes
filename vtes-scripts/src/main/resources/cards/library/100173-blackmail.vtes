@@ -1,0 +1,29 @@
+card 100173 "Blackmail" {
+  traits {
+    type: [ACTION]
+    disciplines: [obf]
+    text: """[obf] (D) Lock a ready vampire.
+[OBF] (D) Put this card on a ready vampire. The vampire with this card cannot block this acting vampire. He or she may burn this card by burning 2 blood during his or her unlock phase."""
+  }
+  mode [obf] {
+    act other directed
+    target v: vampire where v.ready
+    effect { lock(v) }
+  }
+  mode [OBF] {
+    act other directed
+    target v: vampire where v.ready
+    effect {
+      put_on(self, v)
+      mark(self, this)
+    }
+  }
+  static { cannot_block_minion(bearer, self.marked) }
+  ability "burn" {
+    when unlock_phase(bearer.controller)
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 2) }
+    effect { burn(self) }
+  }
+}

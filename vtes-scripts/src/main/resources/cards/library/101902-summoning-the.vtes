@@ -1,0 +1,26 @@
+card 101902 "Summoning, The" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """+1 stealth action.
+[pre] Search your library for an ally or retainer. Show it to all players and put it in your hand (shuffle and discard afterward).
+[PRE] Search your library for an ally. This vampire recruits that ally (requirements and cost apply as normal). Shuffle afterward."""
+  }
+  act other undirected { stealth(+1) }
+  mode [pre] {
+    effect {
+      choose c: card in library(you) where c.card_type == Ally or c.card_type == Retainer {
+        reveal(c)
+        move_to_hand(c)
+      }
+      shuffle(library(you))
+      discard_down(you)
+    }
+  }
+  mode [PRE] {
+    effect {
+      choose c: card in library(you) where c.card_type == Ally and this.meets_requirements(c) { put_ally_in_play(c) }
+      shuffle(library(you))
+    }
+  }
+}

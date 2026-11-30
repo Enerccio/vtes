@@ -1,0 +1,23 @@
+card 101894 "Succulent Vitae" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [qui]
+    text: """Only usable if this vampire is about to successfully hunt.
+[qui] Put this card on this vampire. This vampire can burn this card to reduce the cost of a card requiring Quietus [qui] they play by 1 blood.
+[QUI] As above, and this vampire gets +1 hunt this action."""
+  }
+  // "Only usable if this vampire is about to successfully hunt": as an action modifier of a hunt nobody blocked
+  when blocks_declined if action.kind == hunt and action.acting == this
+  mode [qui] { effect { put_on(self, this) } }
+  mode [QUI] {
+    effect {
+      put_on(self, this)
+      hunt_bonus(this, 1)
+    }
+  }
+  ability "reduce" {
+    when paying_cost if played.played_by == bearer and played.requires_discipline([qui]) and played.blood_cost >= 1
+    cost { burn(self) }
+    effect { reduce_cost(played, 1) }
+  }
+}

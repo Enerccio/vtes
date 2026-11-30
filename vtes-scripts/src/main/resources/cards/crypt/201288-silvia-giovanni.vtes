@@ -1,0 +1,15 @@
+card 201288 "Silvia Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 10
+    disciplines: [ANI] [DOM] [for] [NEC] [POT] [vic]
+    sect: Independent
+    group: 2
+    text: """Independent: Silvia gets 1 optional press each combat. +1 strength."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  static {
+    strength(self, +1)
+  }
+}

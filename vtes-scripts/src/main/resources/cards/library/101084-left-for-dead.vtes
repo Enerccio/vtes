@@ -1,0 +1,19 @@
+card 101084 "Left for Dead" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Only usable when an ally would be burned in combat. Combat ends. Put this card on that ally; that ally is not burned. Put 1 life on the ally from the blood bank if he or she has no life. Lock the ally. This ally does not unlock as normal. If he or she enters combat, he or she is burned. Burn this card during his or her next unlock phase."""
+  }
+  tags out_of_turn
+  when would_burn if vampire.is_ally and vampire.in_combat
+  effect {
+    let a = vampire
+    not_burned()
+    end_combat()
+    put_on(self, a)
+    lock(a)
+  }
+  static { does_not_unlock(bearer) }
+  on combat_begins if combat.involves(bearer) { burn(bearer) }
+  on unlock_phase(bearer.controller) { burn(self) }
+}

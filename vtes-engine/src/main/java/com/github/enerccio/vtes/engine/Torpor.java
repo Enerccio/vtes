@@ -54,7 +54,18 @@ final class Torpor {
     static int actionCost(Game g, int minion) {
         int cost = 0;
         for (Statics.Effect e : Statics.of(g, "action_cost")) {
-            if (e.minion() == minion) {
+            if (e.minion() == minion && e.except() == null) {
+                cost += e.amount();
+            }
+        }
+        return cost;
+    }
+
+    /** Extra blood the minion's actions of the kind cost (Marciana Giovanni: "bleed actions cost Marciana 1 additional blood"). */
+    static int kindCost(Game g, int minion, String kind) {
+        int cost = 0;
+        for (Statics.Effect e : Statics.of(g, "action_cost")) {
+            if (e.minion() == minion && kind.equals(e.except())) {
                 cost += e.amount();
             }
         }
@@ -190,6 +201,7 @@ final class Torpor {
                 // unsuccessful, nothing is taken and no blood hunt is called (LSJ 19970224)
                 burnAsked = true;
                 g.wouldBurn = victim;
+                g.wouldBurnBy = diablerist;
                 g.burnAverted = false;
                 if (g.card(victim).zone == Zone.TORPOR && SoloWindow.any(g, g.controller(victim), CardPlays.Window.WOULD_BURN)) {
                     g.push(new SoloWindow(g.controller(victim), CardPlays.Window.WOULD_BURN));
@@ -198,6 +210,7 @@ final class Torpor {
             }
             if (g.wouldBurn == victim) {
                 g.wouldBurn = -1;
+                g.wouldBurnBy = -1;
                 if (g.burnAverted) {
                     g.burnAverted = false;
                     g.log(g.name(victim) + " is saved from the diablerie: it is unsuccessful");

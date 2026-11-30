@@ -1,0 +1,11 @@
+card 201290 "Sir Marriot D'Urban" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [aus] [obf] [PRE] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

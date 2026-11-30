@@ -1,0 +1,11 @@
+card 200295 "Count Ormonde" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [dom] [OBF] [pre] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

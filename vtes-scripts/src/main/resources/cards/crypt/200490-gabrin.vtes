@@ -1,0 +1,20 @@
+card 200490 "Gabrin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ANI] [CHI] [dom] [for]
+    sect: Independent
+    group: 2
+    text: """Independent: Cards requiring Chimerstry [chi] cost Gabrin 1 fewer blood. He can lock an ally or a younger vampire as a +1 stealth (D) action."""
+  }
+  static {
+    blood_cost_change(self, -1, discipline: [chi])
+  }
+  ability "lock" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target m: minion where m.ready and (m.is_ally or m.is_vampire and m.younger_than(self))
+    effect { lock(m) }
+  }
+}

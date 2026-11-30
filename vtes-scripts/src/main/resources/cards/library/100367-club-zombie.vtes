@@ -1,0 +1,19 @@
+card 100367 "Club Zombie" {
+  traits {
+    type: [MASTER]
+    pool_cost: 4
+    text: """Master: unique location.
+Lock to give a vampire you control +1 intercept for the current action. If Club Zombie is unlocked at the start of your turn, a ready vampire you control gains 1 blood during your unlock phase."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action if action.directed
+    cost { lock(self) }
+    target v: vampire where v.controller == you and v.ready
+    effect { intercept(v, +1) }
+  }
+  on unlock_phase(you) if self.unlocked_at_turn_start {
+    choose v: vampire where v.controller == you and v.ready { gain_blood(v, 1) }
+  }
+}

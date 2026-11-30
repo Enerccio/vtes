@@ -1,0 +1,15 @@
+card 200518 "Gillespi Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 7
+    disciplines: [aus] [DOM] [NEC] [POT]
+    sect: Independent
+    group: 2
+    text: """Independent: Gillespi gets +1 bleed against a Methuselah who controls a ready Camarilla vampire."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(sect: Camarilla) >= 1 {
+    bleed(self, +1)
+  }
+}

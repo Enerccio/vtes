@@ -1,0 +1,27 @@
+card 201413 "Ur-Shulgi, The Shepherd" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 11
+    disciplines: [aus] [CEL] [DOM] [OBF] [QUI] [THA]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): If Ur-Shulgi is ready during your unlock phase, you can search your library for a card named /Tajdid/, reveal it, and move it to your hand. Blood cursed. +1 bleed."""
+  }
+  ability "search" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    effect {
+      choose t: card in library(you) where t.name == "Tajdid" {
+        reveal(t)
+        move_to_hand(t)
+      }
+      shuffle(library(you))
+    }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static {
+    bleed(self, +1)
+  }
+}

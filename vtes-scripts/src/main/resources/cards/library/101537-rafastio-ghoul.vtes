@@ -1,0 +1,9 @@
+card 101537 "Rafastio Ghoul" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    text: """Ghoul with 2 life. 1 bleed, 1 strength.
+Rafastio Ghoul can play cards requiring basic Thaumaturgy [tha] as a vampire with a capacity of 3."""
+  }
+  static { play_as_vampire(self, [tha], capacity: 3) }
+}

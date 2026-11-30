@@ -1,0 +1,32 @@
+card 100042 "Amam the Devourer" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Ministry
+    text: """Unique mummy with 3 life. 2 strength, 0 bleed.
+Amam can enter combat with a minion as a (D) action. Amam can burn a vampire in torpor to gain 1 life as a (D) action. If a minion opposing Amam in combat is burned, Amam can gain 1 life. If Amam is burned, shuffle him into his owner's library."""
+  }
+  tags unique
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready
+    effect { enter_combat(self, t) }
+  }
+  ability "burn" {
+    act other directed
+    requires this == self
+    target v: vampire where v.in_torpor
+    effect {
+      burn(v)
+      gain_blood(self, 1)
+    }
+  }
+  on burned_in_combat if combat.involves(self) and minion != self { may { gain_blood(self, 1) } }
+  // "If he is burned, shuffle him into his owner's library"
+  on leaves_play if self.in_ash_heap {
+    let o = self.owner
+    move_to_library(self)
+    shuffle(library(o))
+  }
+}

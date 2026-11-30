@@ -1,0 +1,14 @@
+card 201229 "Samat Ramal-Ra, Archon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 6
+    disciplines: [OBF] [pre] [ser] [tha]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Blood hunts cannot be called on Samat."""
+  }
+  static {
+    no_blood_hunt(self)
+  }
+}

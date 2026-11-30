@@ -1,0 +1,21 @@
+card 201137 "Qadir ul-Ghani" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [CEL] [nec] [OBF] [QUI] [tha]
+    sect: Independent
+    group: 2
+    text: """Independent: Qadir can change his clan to any other clan as a +1 stealth action that costs 1 blood. Blood cursed. +1 bleed."""
+  }
+  ability "change clan" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    effect { choose_clan(self) }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static {
+    bleed(self, +1)
+  }
+}

@@ -1,0 +1,17 @@
+card 101527 "Qetu the Evil Doer" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Ministry
+    text: """Unique mummy with 3 life. 1 strength, 2 bleed.
+Qetu gets 1 optional press each combat, only usable to end combat. If Qetu is burned, shuffle her into her owner's library."""
+  }
+  tags unique
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1, end_only: true) }
+  // "If he is burned, shuffle him into his owner's library"
+  on leaves_play if self.in_ash_heap {
+    let o = self.owner
+    move_to_library(self)
+    shuffle(library(o))
+  }
+}

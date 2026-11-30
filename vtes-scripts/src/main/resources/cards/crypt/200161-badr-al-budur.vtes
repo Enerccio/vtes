@@ -1,0 +1,12 @@
+card 200161 "Badr al-Budur" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 5
+    disciplines: [cel] [dom] [OBF] [qui]
+    sect: Independent
+    group: 2
+    text: """Independent: Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

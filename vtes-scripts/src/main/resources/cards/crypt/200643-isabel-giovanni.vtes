@@ -1,0 +1,11 @@
+card 200643 "Isabel Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 5
+    disciplines: [DOM] [NEC] [pot]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

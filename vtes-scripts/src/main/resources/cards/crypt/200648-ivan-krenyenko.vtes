@@ -1,0 +1,25 @@
+card 200648 "Ivan Krenyenko" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 10
+    disciplines: [ANI] [CHI] [FOR] [obf] [POT]
+    sect: Independent
+    group: 2
+    text: """Independent: If Ivan is ready during your unlock phase, you can search your library for a non-location equipment card, reveal it and move it to your hand. +1 strength."""
+  }
+  ability "search" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    effect {
+      choose e: card in library(you) where e.card_type == Equipment and not e.has_tag(#location) {
+        reveal(e)
+        move_to_hand(e)
+      }
+      shuffle(library(you))
+    }
+  }
+  static {
+    strength(self, +1)
+  }
+}

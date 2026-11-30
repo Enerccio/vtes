@@ -1,0 +1,23 @@
+card 101023 "Jones, The" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ser]
+    text: """Only usable in combat with an ally or younger vampire.
+[ser] Strike: dodge, with 1 optional press, only usable to end combat.
+[SER] Cancel the opposing minion's strike card as it is played, and its cost is not paid (the minion chooses another strike). A vampire can play only one The Jones at superior each round."""
+  }
+  requires combat.opponent_of(this).is_ally or combat.opponent_of(this).younger_than(this)
+  mode [ser] {
+    strike {
+      effect {
+        dodge()
+        grant_optional_press(this, 1, end_only: true)
+      }
+    }
+  }
+  mode [SER] {
+    when as_played if played.strike_card and played.played_by == combat.opponent_of(this)
+    limit 1 per round per minion
+    effect { cancel(played, cost_paid: false) }
+  }
+}

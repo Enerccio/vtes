@@ -109,6 +109,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : SabbatWarTest.sw()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Final Nights, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : FinalNightsTest.fn()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

@@ -1,0 +1,18 @@
+card 101519 "Puppeteer" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    disciplines: [nec]
+    text: """Wraith with 1 life. 1 strength, 0 bleed.
+[nec] Puppeteer can take control of an ally or a vampire with capacity 4 or less until the end of your turn as a (D) action.
+[NEC] As above, but Puppeteer has 2 life."""
+  }
+  ability "take control" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready and t.controller != you and (t.is_ally or t.is_vampire and t.capacity <= 4)
+    effect { take_control(t, you, until_end_of_turn: true) }
+  }
+  mode [nec] { }
+  mode [NEC] { static { starting_life(self, 2) } }
+}

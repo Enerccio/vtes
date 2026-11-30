@@ -1,0 +1,27 @@
+card 102161 "Wave of Lethargy" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable before range is determined. A vampire can play only one Wave of Lethargy each round.
+[qui] Cards providing maneuvers and/or presses cost the opposing vampire 1 additional blood to play this round.
+[QUI] As above, and strike cards cost the opposing vampire 1 additional blood to play this round."""
+  }
+  when before_range
+  limit 1 per round per minion
+  mode [qui] {
+    effect {
+      let o = combat.opponent_of(this)
+      lasting round { blood_cost_change(o, +1, maneuver_press: true) }
+    }
+  }
+  mode [QUI] {
+    effect {
+      let o = combat.opponent_of(this)
+      lasting round {
+        blood_cost_change(o, +1, maneuver_press: true)
+        blood_cost_change(o, +1, strike: true)
+      }
+    }
+  }
+}

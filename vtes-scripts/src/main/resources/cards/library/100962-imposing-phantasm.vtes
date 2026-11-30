@@ -1,0 +1,28 @@
+card 100962 "Imposing Phantasm" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """Only usable before range is determined. A vampire can play only one Imposing Phantasm each combat.
+[chi] This vampire gets +1 strength this combat. After combat ends, if the opposing minion is ready, the opposing minion gains blood or life equal to the amount they lost to damage this combat.
+[CHI] As above, with 1 additional strike (limited) this round."""
+  }
+  when before_range
+  limit 1 per combat per minion
+  mode [chi] {
+    effect {
+      let o = combat.opponent_of(this)
+      lasting combat { strength(this, +1) }
+      on combat_ends if o.ready { gain_blood(o, combat.blood_lost_to_damage(o)) }
+    }
+  }
+  mode [CHI] {
+    tags limited
+    effect {
+      let o = combat.opponent_of(this)
+      lasting combat { strength(this, +1) }
+      additional_strike(this, 1, limited: true)
+      on combat_ends if o.ready { gain_blood(o, combat.blood_lost_to_damage(o)) }
+    }
+  }
+}

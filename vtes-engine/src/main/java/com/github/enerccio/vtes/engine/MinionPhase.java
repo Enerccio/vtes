@@ -38,6 +38,7 @@ final class MinionPhase extends Task {
         List<Integer> free = new ArrayList<>();
         List<Integer> torpor = new ArrayList<>();
         List<Integer> locked = new ArrayList<>();
+        List<Integer> restricted = new ArrayList<>();
         for (int m : minions) {
             CardInstance c = g.card(m);
             if (Statics.has(g, "cannot_act", m)) {
@@ -57,7 +58,9 @@ final class MinionPhase extends Task {
             }
             boolean mustHunt = g.isVampire(m) && (c.counters == 0
                     || Statics.has(g, "must_hunt", m) && c.huntedTurn != g.turnNumber);
-            if (mustHunt) {
+            if (Statics.has(g, "only_card_actions", m)) {
+                restricted.add(m); // Reality [chi]: "cannot perform actions except to burn this card"
+            } else if (mustHunt) {
                 mandatory.add(m);
             } else {
                 free.add(m);
@@ -126,7 +129,8 @@ final class MinionPhase extends Task {
         }
         for (int m : free) {
             // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
-            if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)) {
+            if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)
+                    && g.card(m).counters >= Torpor.kindCost(g, m, "bleed") && !Statics.has(g, "cannot_take_directed_actions", m)) {
                 options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
             }
             if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
@@ -166,6 +170,13 @@ final class MinionPhase extends Task {
         }
         for (CardPlays.ActionPlay a : Abilities.actions(g, seat, free)) {
             options.add(Question.Option.of(Abilities.actionId(a), a.label()));
+        }
+        for (CardPlays.ActionPlay a : Abilities.actions(g, seat, restricted)) {
+            for (Statics.Effect e : Statics.of(g, "only_card_actions")) {
+                if (e.minion() == a.minion() && e.target() == a.card()) {
+                    options.add(Question.Option.of(Abilities.actionId(a), a.label()));
+                }
+            }
         }
         return new Offer(options, false);
     }

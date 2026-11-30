@@ -52,7 +52,7 @@ final class Statics {
             "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
-            "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
+            "cannot_play_strike_cards", "cannot_strike", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
@@ -302,7 +302,8 @@ final class Statics {
                     case "blood_cost_change" -> out.add(new Effect("blood_cost_change", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null,
-                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "strike" : null)
+                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "strike"
+                                    : a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "maneuver_press" : null)
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     case "discipline", "master_discipline" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(1), env)));
@@ -346,8 +347,10 @@ final class Statics {
                     case "discipline_card_cost" -> out.add(new Effect("discipline_card_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "superior_only" : null));
+                    // kind rides in except
                     case "action_cost" -> out.add(new Effect("action_cost", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                            Prims.intArg(g, a.get(1), env), null, -1, -1,
+                            a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null));
                     case "rescue_cost" -> out.add(new Effect("rescue_cost",
                             a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1,
                             Prims.intArg(g, a.get(0), env), null, -1,
@@ -393,8 +396,23 @@ final class Statics {
                     // the clan rides in cardName
                     case "cannot_block_clan" -> out.add(new Effect("cannot_block_clan", Prims.cardArg(g, a.get(0), env),
                             0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    // younger_only rides in amount
                     case "cannot_be_blocked_by_clan" -> out.add(new Effect("cannot_be_blocked_by_clan", Prims.cardArg(g, a.get(0), env),
-                            0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? 1 : 0,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    case "directed_stealth" -> out.add(new Effect("directed_stealth", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
+                    case "sect_intercept" -> out.add(new Effect("sect_intercept", -1, Prims.intArg(g, a.get(1), env),
+                            String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
+                    case "clan_blood_cost_change" -> out.add(new Effect("clan_blood_cost_change", -1, Prims.intArg(g, a.get(1), env),
+                            String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1, null, null, -1,
+                            a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
+                    case "only_card_actions" -> out.add(new Effect("only_card_actions", Prims.cardArg(g, a.get(0), env), 0, null, -1,
+                            Prims.cardArg(g, a.get(1), env)));
+                    case "no_target_change" -> out.add(new Effect("no_target_change", -1, 0, null, -1, -1));
+                    case "edge_from_bleed" -> out.add(new Effect("edge_from_bleed", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "every_hand_size" -> out.add(new Effect("every_hand_size", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
+                    case "no_votes_against_with_counters" -> out.add(new Effect("no_votes_against_with_counters", -1, 0,
+                            String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
                     case "damage_reduction_from_clan" -> out.add(new Effect("damage_reduction_from_clan", Prims.cardArg(g, a.get(0), env),
                             0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     // the capacity rides in target
@@ -413,7 +431,9 @@ final class Statics {
                             -1, Prims.cardArg(g, a.get(1), env)));
                     // at_long_range rides in "by"
                     case "strike_damage" -> out.add(new Effect("strike_damage", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            Prims.intArg(g, a.get(1), env), null, -1, -1,
+                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "hand"
+                                    : a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "melee" : null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "long" : null)
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // aggravated rides in "by"
@@ -464,7 +484,7 @@ final class Statics {
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long",
                          "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
-                         "cannot_vote", "no_block_lock", "edge_pool_to",
+                         "cannot_vote", "no_block_lock", "edge_pool_to", "cannot_take_directed_actions", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior",
                          "cannot_use_equipment" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     // the city rides in "by" (Game.held)
@@ -525,6 +545,10 @@ final class Statics {
 
     /** Whether a static of that primitive applies to the minion (sterile, must_hunt, cannot_hunt, untargetable...). */
     static boolean has(Game g, String primitive, int minion) {
+        // "Until the end of the game, the Blood Curse no longer prevents Assamites from committing diablerie" (Tajdid)
+        if (primitive.equals("cannot_diablerise") && g.bloodCurseLifted && g.clans(minion).contains("Assamite")) {
+            return false;
+        }
         return all(g).stream().anyMatch(e -> e.primitive().equals(primitive) && e.minion() == minion);
     }
 
@@ -573,7 +597,8 @@ final class Statics {
         }
         // "no vampires of that clan may block the acting vampire for the remainder of the turn" (Clan Loyalty)
         if (g.isVampire(blocker) && of(g, "cannot_be_blocked_by_clan").stream()
-                .anyMatch(e -> e.minion() == minion && g.clans(blocker).contains(e.cardName()))) {
+                .anyMatch(e -> e.minion() == minion && g.clans(blocker).contains(e.cardName())
+                        && (e.amount() == 0 || g.isVampire(minion) && g.capacity(blocker) < g.capacity(minion)))) {
             return true;
         }
         // a card blocking as a vampire counts as one, of its capacity (Unleash Hell's Fury)

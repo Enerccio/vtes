@@ -1,0 +1,20 @@
+card 200637 "Intisar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [cel] [OBF] [pot] [PRE] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: If Intisar is ready and you have the Edge during your unlock phase, you can give another Methuselah 1 pool to lock a minion they control."""
+  }
+  ability "lock" {
+    when unlock_phase(you) if self.ready and you.has_edge
+    limit 1 per turn
+    target m: minion where m.controller != you and m.ready and not m.locked
+    effect {
+      move_pool(you, m.controller, 1)
+      lock(m)
+    }
+  }
+}

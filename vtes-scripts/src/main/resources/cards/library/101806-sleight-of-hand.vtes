@@ -1,0 +1,28 @@
+card 101806 "Sleight of Hand" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] (D) Look at another Methuselah's hand and discard all equipment cards from it.
+[CHI] As above, and you can put one of the non-location equipment cards discarded on this vampire (ignore requirements and cost)."""
+  }
+  act other directed at m: methuselah where m != you
+  mode [chi] {
+    effect {
+      look_at_hand(you, m)
+      for each e: card in hand(m) where e.card_type == Equipment { discard(e) }
+    }
+  }
+  mode [CHI] {
+    effect {
+      look_at_hand(you, m)
+      let before = count(ash_heap(m))
+      for each e: card in hand(m) where e.card_type == Equipment { discard(e) }
+      may {
+        choose q: card in ash_heap(m) where q.card_type == Equipment and not q.has_tag(#location) and q.burned_since_turn_of(m) {
+          equip(this, q, free: true, ignore_requirements: true)
+        }
+      }
+    }
+  }
+}

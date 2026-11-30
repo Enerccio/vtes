@@ -1,0 +1,20 @@
+card 200155 "Aziz, Dammar of Istanbul" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 10
+    disciplines: [CEL] [OBF] [PRE] [QUI] [ser]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): Put 1 status counter on Aziz after a vampire opposing him is burned in combat. He gets +1 vote for each status counter on him. Blood cursed. +1 strength."""
+  }
+  on burned_in_combat if combat.involves(self) and minion != self and minion.is_vampire {
+    add_counters(self, 1, kind: "status")
+  }
+  static {
+    standing_votes(self, self.counters_of("status"))
+    strength(self, +1)
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

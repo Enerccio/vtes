@@ -1,0 +1,29 @@
+card 100893 "Haunt" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] Put this card on a location you control. You can burn this card to have an action directed at the attached location fail. A location can have only one Haunt.
+[NEC] (D) Burn a location that does not require Giovanni to play."""
+  }
+  // "Put this card on a location you control": in play, marking the location (a card can't hold another card yet)
+  mode [nec] {
+    act other undirected { stealth(+1) }
+    target l: card where l.in_play and l.has_tag(#location) and l.controller == you
+    effect {
+      put_in_play(self)
+      mark(self, l)
+    }
+  }
+  mode [NEC] {
+    act other directed { stealth(+1) }
+    target l: card where l.in_play and l.has_tag(#location) and not l.requires_clan(Giovanni)
+    effect { burn(l) }
+  }
+  ability "fail" {
+    when during_action if action.directed and action.targets_card(self.marked_card)
+    cost { burn(self) }
+    effect { end_action(fails: true) }
+  }
+}

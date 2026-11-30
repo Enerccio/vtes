@@ -1,0 +1,35 @@
+card 101694 "Scorpion's Touch" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """[qui] Strike: hand strike or use a melee weapon strike and put this card on the opposing minion. The attached minion gets -1 strength (this does not affect the current strike resolution). Any vampire can burn this card as a +1 stealth action. A minion can have only one Scorpion's Touch.
+[QUI] As above, and the attached minion burns 1 blood or life during their unlock phase."""
+  }
+  // "The attached minion gets -1 strength (this does not affect the current strike resolution)"
+  holding_limit 1
+  mode [qui] {
+    strike {
+      effect {
+        hand_strike()
+        put_on(self, opponent)
+      }
+    }
+  }
+  mode [QUI] {
+    strike {
+      effect {
+        hand_strike()
+        put_on(self, opponent)
+        add_counters(self, 1, kind: "superior")
+      }
+    }
+  }
+  static { strength(bearer, -1) }
+  on unlock_phase(bearer.controller) if self.counters_of("superior") >= 1 { burn_blood(bearer, 1) }
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

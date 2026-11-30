@@ -1,0 +1,43 @@
+card 101262 "Mythic Form" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 3
+    disciplines: [pro]
+    text: """Only usable before range is determined during the first round. A vampire can play only one Mythic Form each combat.
+[pro] This combat, this vampire gets +1 strength and can prevent 1 non-aggravated damage each round.
+[PRO] As above, but with 1 optional maneuver this round, and this vampire can strike: 2R aggravated damage once each round this combat."""
+  }
+  when before_range if combat.round == 1
+  limit 1 per combat per minion
+  mode [pro] {
+    effect {
+      lasting combat {
+        strength(this, +1)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this and damage.aggravated == 0
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+  mode [PRO] {
+    effect {
+      grant_optional_maneuver(this, 1)
+      lasting combat {
+        strength(this, +1)
+        strikes_from(this, self)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this and damage.aggravated == 0
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+    strike "2R aggravated" {
+      range ranged
+      limit 1 per round
+      effect { damage(opponent, 2, aggravated: true) }
+    }
+  }
+}

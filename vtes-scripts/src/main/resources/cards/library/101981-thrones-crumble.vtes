@@ -1,0 +1,17 @@
+card 101981 "Thrones Crumble" {
+  traits {
+    type: [ACTION]
+    disciplines: [ser]
+    text: """[ser] (D) Burn 2 blood from a ready titled vampire.
+[SER] As above, and lock the target vampire."""
+  }
+  act other directed
+  target v: vampire where v.ready and v.titled
+  mode [ser] { effect { burn_blood(v, 2) } }
+  mode [SER] {
+    effect {
+      burn_blood(v, 2)
+      lock(v)
+    }
+  }
+}

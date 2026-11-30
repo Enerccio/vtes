@@ -237,8 +237,13 @@ final class CardPlays {
                 if (g.wouldBurn < 0 || g.controller(g.wouldBurn) != seat) {
                     return out;
                 }
-                minions.add(g.wouldBurn);
-                type = g.combat != null ? CardType.COMBAT : CardType.REACTION;
+                if (!g.isVampire(g.wouldBurn)) {
+                    // "only usable when an ally would be burned in combat" (Left for Dead): out-of-turn master cards
+                    type = CardType.MASTER;
+                } else {
+                    minions.add(g.wouldBurn);
+                    type = g.combat != null ? CardType.COMBAT : CardType.REACTION;
+                }
             }
             case DIABLERIE_BEGINS -> {
                 if (g.diablerieDone == null || g.controller(g.diablerieDone[0]) != seat) {
@@ -542,6 +547,15 @@ final class CardPlays {
     }
 
     /** An action card or equipment the minion could use for an action now (Rulebook pp. 19-21). */
+    /** The mode's action is directed (Aabbt Kindred "cannot perform directed actions"). */
+    static boolean directed(Ir.CardProgram program, int mode) {
+        if (program.modes().isEmpty()) {
+            return false;
+        }
+        Ir.Play play = program.modes().get(Math.min(mode, program.modes().size() - 1)).play();
+        return play != null && play.act() != null && play.act().directed();
+    }
+
     record ActionPlay(int card, int mode, int minion, String kind, int target, String label, String suffix) {
         ActionPlay(int card, int mode, int minion, String kind, int target, String label) {
             this(card, mode, minion, kind, target, label, "");
@@ -587,7 +601,8 @@ final class CardPlays {
                                 : equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
                         if (a != null && g.mayTake(m, "card:" + program.id())
-                                && !(a.kind().equals("bleed") && a.target() >= 0 && Statics.cannotBleed(g, m, a.target()))) {
+                                && !(a.kind().equals("bleed") && a.target() >= 0 && Statics.cannotBleed(g, m, a.target()))
+                                && !(directed(program, i) && Statics.has(g, "cannot_take_directed_actions", m))) {
                             out.add(a);
                         }
                         // a retainer with an action of its own (Charnas the Imp: "a +1 stealth (D) action if the target
@@ -894,6 +909,16 @@ final class CardPlays {
 
     private static boolean meetsDisciplines(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         List<DisciplineLevel> sel = mode.selector().disciplines();
+        // "cannot play cards requiring any superior Disciplines" (Fata Amria)
+        if (sel.stream().anyMatch(DisciplineLevel::superior) && Statics.has(g, "cannot_play_superior", minion)) {
+            return false;
+        }
+        // "Cancel a minion card that would change the target of the bleed as it is played (no cost is paid)"
+        // (Contingency Planning): such a card is not offered while it is in effect, which comes to the same
+        if (g.action != null && g.action.kind.equals("bleed") && mode.play() != null && Prims.contains(mode.play().effect(), "change_target")
+                && Statics.all(g).stream().anyMatch(e -> e.primitive().equals("no_target_change"))) {
+            return false;
+        }
         if (g.mirrorOpen() && g.mirror.minion() == minion && g.card(g.mirror.card()).cardId == program.id()) {
             // Reality Mirror: "as if this vampire had the basic level of 1 of the Discipline(s) required": its own
             // levels, or the basic level of one of them
@@ -1080,6 +1105,14 @@ final class CardPlays {
             if (e.minion() == minion && (cost > 0 || e.amount() > 0)
                     && (e.except() == null || program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.except())))
                     && (!"strike".equals(e.by()) || !program.modes().get(Math.min(mode, program.modes().size() - 1)).strikes().isEmpty())
+                    && (!"maneuver_press".equals(e.by()) || maneuverOrPress(program, mode))
+                    && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
+                cost = Math.max(0, cost + e.amount());
+            }
+        }
+        // "cards requiring Necromancy cost Giovanni 1 fewer blood" (The Path of Bone)
+        for (Statics.Effect e : Statics.of(g, "clan_blood_cost_change")) {
+            if (minion >= 0 && g.isVampire(minion) && g.clans(minion).contains(e.cardName()) && (cost > 0 || e.amount() > 0)
                     && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
                 cost = Math.max(0, cost + e.amount());
             }
@@ -1224,5 +1257,12 @@ final class CardPlays {
             env.put("played", new Eval.CardRef(g.asPlayed.getLast().card()));
         }
         return env;
+    }
+
+    /** Whether the card's mode gives a maneuver or a press (Wave of Lethargy). */
+    static boolean maneuverOrPress(Ir.CardProgram program, int mode) {
+        Ir.ModeProgram m = program.modes().get(Math.min(mode, program.modes().size() - 1));
+        return m.play() != null && m.play().effect() != null
+                && (Prims.contains(m.play().effect(), "maneuver") || Prims.contains(m.play().effect(), "press"));
     }
 }

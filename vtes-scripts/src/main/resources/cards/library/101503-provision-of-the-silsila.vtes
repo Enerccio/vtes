@@ -1,0 +1,26 @@
+card 101503 "Provision of the Silsila" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Assamite
+    text: """Only usable after a combat involving this Assamite and a minion with a contract. Only usable if this Assamite has been chosen for that contract. Only usable if the opposing minion is not ready and this Assamite is ready. Usable by a locked vampire.
+This Assamite gains enough blood to reach full capacity. Burn the contract if it is still in play."""
+  }
+  // after the combat with a minion carrying a contract this Assamite was chosen for, the opponent not ready
+  when after_combat if (action.blocker == this or action.acting == this) and this.ready
+  tags usable_locked
+  requires this.clan == Assamite
+  effect {
+    if action.acting == this {
+      for each k: card where k.has_tag(#contract) and k.bearer == action.blocker and k.marked == this and not action.blocker.ready {
+        gain_blood(this, this.capacity - this.blood)
+        if k.in_play { burn(k) }
+      }
+    }
+    if action.blocker == this {
+      for each k: card where k.has_tag(#contract) and k.bearer == action.acting and k.marked == this and not action.acting.ready {
+        gain_blood(this, this.capacity - this.blood)
+        if k.in_play { burn(k) }
+      }
+    }
+  }
+}

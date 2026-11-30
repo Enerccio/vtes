@@ -1,0 +1,23 @@
+card 102096 "Veil of Silence" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """[qui] Only usable by a vampire who successfully blocks an action. This vampire gets First Strike with hand and melee weapon strikes during the first round of the resulting combat.
+[QUI] As above, and the acting minion cannot dodge during the first round of the resulting combat."""
+  }
+  when blocked_before_resolution if action.blocker == this
+  // "first strike with hand strikes and melee weapons": every strike (approximated)
+  mode [qui] {
+    effect { lasting first_round { first_strike(this) } }
+  }
+  mode [QUI] {
+    effect {
+      let a = action.acting
+      lasting first_round {
+        first_strike(this)
+        cannot_dodge(a)
+      }
+    }
+  }
+}

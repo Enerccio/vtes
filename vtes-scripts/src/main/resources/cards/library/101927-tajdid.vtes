@@ -1,0 +1,11 @@
+card 101927 "Tajdid" {
+  traits {
+    type: [MASTER]
+    clan: Assamite
+    text: """Only one Tajdid can be played in a game.
+Until the end of the game, the Blood Curse no longer prevents Assamites from committing diablerie."""
+  }
+  limit 1 per game per name
+  // "the Blood Curse no longer prevents Assamites from committing diablerie"
+  effect { lift_blood_curse() }
+}

@@ -1,0 +1,24 @@
+card 100611 "Ecstatic Agony" {
+  traits {
+    type: [ACTION]
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] Put this card on this acting vampire. Each round of combat, this vampire gets +X strength, where X is the amount of damage successfully inflicted on this vampire in the previous round of this combat.
+[AUS] As above, and once per combat, this vampire may press to continue combat if any damage has been successfully inflicted on him or her in the current round."""
+  }
+  act other undirected { stealth(+1) }
+  // "+X strength, where X is the amount of damage successfully inflicted on this vampire in the previous round"
+  mode [aus] { effect { put_on(self, this) } }
+  mode [AUS] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during combat if combat.involves(bearer) { strength(bearer, combat.damage_last_round(bearer)) }
+  ability "press" {
+    when press if combat.involves(bearer) and self.counters_of("superior") >= 1 and combat.damage_this_round(bearer) >= 1
+    limit 1 per combat
+    effect { press(continue_only: true, minion: bearer) }
+  }
+}

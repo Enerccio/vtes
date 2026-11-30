@@ -1,0 +1,14 @@
+card 200031 "Aisling Sturbridge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [AUS] [dom] [THA]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Younger Tremere cannot block Aisling."""
+  }
+  static {
+    cannot_be_blocked_by_clan(self, Tremere, younger_only: true)
+  }
+}

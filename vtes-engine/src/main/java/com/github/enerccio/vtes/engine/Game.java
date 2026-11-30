@@ -113,6 +113,10 @@ public final class Game {
     Mirror mirror;
     /** The vampire that would be burned, in the would_burn window (Reform Body), or -1. */
     int wouldBurn = -1;
+    /** Tajdid: "Until the end of the game, the Blood Curse no longer prevents Assamites from committing diablerie". */
+    boolean bloodCurseLifted;
+    /** The diablerist of the diablerie in its would-be-burned window (Crimson Fury), -1 otherwise. */
+    int wouldBurnBy = -1;
     /** "Instead, this vampire goes to torpor" was played in the would_burn window. */
     boolean burnAverted;
     /** The passed blood hunt was cancelled before its burn (Absolution of the Diabolist). */
@@ -567,6 +571,8 @@ public final class Game {
         g.bloodHuntBurning = bloodHuntBurning;
         g.mirror = mirror;
         g.wouldBurn = wouldBurn;
+        g.bloodCurseLifted = bloodCurseLifted;
+        g.wouldBurnBy = wouldBurnBy;
         g.burnAverted = burnAverted;
         g.bloodHuntCancelled = bloodHuntCancelled;
         g.skipTurn = skipTurn;
@@ -656,9 +662,9 @@ public final class Game {
         while (!over && !stack.isEmpty()) {
             // a task that runs on and on without asking anything is a kernel bug: fail with where it is, rather than
             // hang a game (the fuzzer then reports its seed)
-            if (++steps > 2_000_000) {
-                throw new IllegalStateException("no question after " + steps + " steps; tasks: "
-                        + stack.stream().map(x -> x.getClass().getSimpleName()).toList() + "; last log: "
+            if (++steps > 2_000_000 || stack.size() > 10_000) {
+                throw new IllegalStateException("no question after " + steps + " steps (" + stack.size() + " tasks): "
+                        + stack.stream().limit(20).map(x -> x.getClass().getSimpleName()).toList() + "; last log: "
                         + log.subList(Math.max(0, log.size() - 15), log.size()));
             }
             if (drain()) {
@@ -967,7 +973,9 @@ public final class Game {
      * Acceptance's sect): the latest such card wins (LSJ 20021209), or null.
      */
     private String imprinted(int iid, boolean clan) {
-        String out = null;
+        // a vampire's own clan changed (Qadir ul-Ghani: "change his clan to any other clan"; Theron's derangement), under
+        // any card on it
+        String out = clan ? card(iid).imprintClan : card(iid).imprintSect;
         for (int on : card(iid).attached) {
             CardInstance c = card(on);
             String v = clan ? c.imprintClan : c.imprintSect;
@@ -1153,7 +1161,7 @@ public final class Game {
     int handSize(int seat) {
         int n = 7;
         for (Statics.Effect e : Statics.all(this)) {
-            if (e.primitive().equals("hand_size") && e.player() == seat) {
+            if (e.primitive().equals("hand_size") && e.player() == seat || e.primitive().equals("every_hand_size")) {
                 n += e.amount();
             }
         }
@@ -1345,6 +1353,12 @@ public final class Game {
                 }
             }
         }
+        // "Minions get -1 stealth on directed actions" (National Guard Support)
+        if (action != null && action.acting == minion && action.directed()) {
+            for (Statics.Effect e : Statics.of(this, "directed_stealth")) {
+                base += e.amount();
+            }
+        }
         return base + sum(Modifier.Stat.STEALTH, minion) + Statics.sum(this, Modifier.Stat.STEALTH, minion);
     }
 
@@ -1356,6 +1370,12 @@ public final class Game {
                 if (e.minion() == minion) {
                     asVampire += e.target();
                 }
+            }
+        }
+        // "Camarilla vampires get -1 intercept" while the employer is bleeding (Priestess of Sekhmet)
+        for (Statics.Effect e : Statics.of(this, "sect_intercept")) {
+            if (isVampire(minion) && e.cardName().equals(sect(minion))) {
+                asVampire += e.amount();
             }
         }
         return asVampire + sum(Modifier.Stat.INTERCEPT, minion) + Statics.sum(this, Modifier.Stat.INTERCEPT, minion);
@@ -1930,6 +1950,11 @@ public final class Game {
         if (!inPlay(c.zone) && c.zone != Zone.UNCONTROLLED) {
             return; // burned on its way into play (a Soul Gem's second copy): nothing to gain blood
         }
+        if (inPlay(c.zone) && Statics.has(this, "cannot_gain_blood", iid)) {
+            // "cannot gain blood (instead, any blood they would gain goes to the blood bank)" (Blood Clots, Ex Nihilo)
+            log(name(iid) + " cannot gain blood");
+            return;
+        }
         c.counters += amount;
         if (isVampire(iid) && c.zone.controlled() && c.counters > capacity(iid)) {
             c.counters = capacity(iid);
@@ -2214,10 +2239,16 @@ public final class Game {
      */
     void endTemporaryControl(int kind, int arg) {
         for (CardInstance c : cards) {
-            if (c.controlReturnsTo < 0 || c.controlUntil != kind && kind != CardInstance.END_OF_TURN) {
+            boolean unlockOf = c.controlUntil == CardInstance.UNLOCK_OF;
+            if (c.controlReturnsTo < 0 || c.controlUntil != kind && kind != CardInstance.END_OF_TURN
+                    && !(unlockOf && kind == CardInstance.NEXT_UNLOCK)) {
                 continue;
             }
-            if (kind == CardInstance.NEXT_UNLOCK && c.zoneSeat != arg
+            // "until your next unlock phase" (Parmenides): that Methuselah's, not the taker's
+            if (unlockOf && (kind != CardInstance.NEXT_UNLOCK || c.controlActionFrom != arg)) {
+                continue;
+            }
+            if (!unlockOf && kind == CardInstance.NEXT_UNLOCK && c.zoneSeat != arg
                     || kind == CardInstance.END_OF_NEXT_ACTION && arg < c.controlActionFrom) {
                 continue;
             }

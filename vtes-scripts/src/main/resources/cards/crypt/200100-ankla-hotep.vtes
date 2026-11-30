@@ -1,0 +1,15 @@
+card 200100 "Ankla Hotep" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 9
+    disciplines: [CHI] [FOR] [OBF] [PRE] [pro]
+    sect: Independent
+    group: 2
+    text: """Independent: Rescuing Ankla from torpor costs 2 fewer blood. He gets 1 optional press each combat."""
+  }
+  static {
+    rescue_cost(-2, rescued: self)
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

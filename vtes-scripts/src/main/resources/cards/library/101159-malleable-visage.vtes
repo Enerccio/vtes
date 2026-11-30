@@ -1,0 +1,34 @@
+card 101159 "Malleable Visage" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """Only usable by a ready unlocked vampire other than the acting minion.
+[vic] Only usable if an ally you control is blocked, before block resolution. Instead of resolving the block, unlock the acting minion, and this vampire and the blocking minion lock and enter combat (the action is still blocked).
+[VIC] As above, but usable if a vampire you control is blocked."""
+  }
+  when blocked_before_resolution
+  requires this != action.acting and this.ready and not this.locked and action.acting.controller == you
+  mode [vic] {
+    requires action.acting.is_ally
+    effect {
+      let b = action.blocker
+      block_without_combat()
+      unlock(action.acting)
+      lock(this)
+      lock(b)
+      enter_combat(this, b)
+    }
+  }
+  mode [VIC] {
+    requires action.acting.is_vampire
+    effect {
+      let b = action.blocker
+      block_without_combat()
+      unlock(action.acting)
+      lock(this)
+      lock(b)
+      enter_combat(this, b)
+    }
+  }
+}

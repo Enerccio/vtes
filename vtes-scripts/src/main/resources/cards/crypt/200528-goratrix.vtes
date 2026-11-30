@@ -1,0 +1,18 @@
+card 200528 "Goratrix" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 10
+    disciplines: [ANI] [AUS] [DOM] [THA] [vic]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Goratrix can steal 2 blood as a ranged strike. +1 bleed."""
+  }
+  strike "steal 2 blood" {
+    range ranged
+    effect { steal_blood(opponent, self, 2) }
+  }
+  static {
+    bleed(self, +1)
+  }
+}

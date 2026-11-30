@@ -1,0 +1,24 @@
+card 100790 "Free States Rant" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "Independent,anarch"
+    text: """Requires an Independent {or Anarch} vampire.
+Allocate X points among one or more ready vampires, where X is half the capacity of the acting vampire (rounded up). No more than 3 points points can be allocated to each vampire. Successful referendum means each vampire burns 1 blood for each point {allocated}. In this referendum, {non-priscus titles are worth 1 less vote each, priscus title is worth 1 less ballot}, and burning the Edge is worth {1} additional vote."""
+  }
+  requires this.is_vampire and (this.sect == Independent or this.sect == Anarch)
+  // "Allocate X points among one or more ready vampires, where X is half the capacity of the acting vampire (rounded up).
+  // No more than 3 points can be allocated to each vampire"; titles worth 1 less, the Edge 1 more (not built)
+  // the points are rant counters put on the vampires, one point at a time, removed once the referendum is over
+  terms {
+    if (action.acting.capacity + 1) / 2 >= 1 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
+    if (action.acting.capacity + 1) / 2 >= 2 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
+    if (action.acting.capacity + 1) / 2 >= 3 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
+    if (action.acting.capacity + 1) / 2 >= 4 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
+    if (action.acting.capacity + 1) / 2 >= 5 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
+    if (action.acting.capacity + 1) / 2 >= 6 { choose v: vampire where v.ready and v.counters_of("rant") < 3 { add_counters(v, 1, kind: "rant") } }
+    on referendum_resolved {
+      for each v: vampire where v.counters_of("rant") >= 1 { remove_counters(v, v.counters_of("rant"), kind: "rant") }
+    }
+  }
+  passes { for each v: vampire where v.counters_of("rant") >= 1 { burn_blood(v, v.counters_of("rant")) } }
+}

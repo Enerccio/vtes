@@ -1,0 +1,16 @@
+card 102001 "Tower of London" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Giovanni
+    text: """Unique location.
+Lock after resolution of a successful action requiring Necromancy [nec] to gain 1 pool."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "pool" {
+    when after_resolution if action.successful and action.acting.controller == you and action.card_requires([nec])
+    cost { lock(self) }
+    effect { gain_pool(you, 1) }
+  }
+}

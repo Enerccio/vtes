@@ -1,0 +1,13 @@
+card 100332 "Charisma" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card on a ready vampire. Recruit ally actions cost this vampire -1 blood or pool."""
+  }
+  tags unique
+  target v: vampire where v.ready
+  effect { put_on(self, v) }
+  static {
+    kind_cost(bearer, "ally", -1)
+  }
+}

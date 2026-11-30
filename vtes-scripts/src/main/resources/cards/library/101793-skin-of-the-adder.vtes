@@ -1,0 +1,35 @@
+card 101793 "Skin of the Adder" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """Only usable before range is determined. A vampire can play only one Skin of the Adder each combat.
+[ser] This vampire can prevent 1 damage each round.
+[SER] As above, and this vampire's hand strikes inflict +1 damage this combat."""
+  }
+  when before_range
+  limit 1 per combat per minion
+  mode [ser] {
+    effect {
+      lasting combat {
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+  mode [SER] {
+    effect {
+      lasting combat {
+        strike_damage(this, 1, hand_only: true)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+}

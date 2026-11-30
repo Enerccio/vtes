@@ -121,6 +121,20 @@ final class Eval {
                         ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
                                 .filter(i -> g.program(i).traits().crypt()).count()
                         : Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
+                case "diablerist" -> {
+                    if (g.wouldBurnBy < 0) {
+                        throw new Unbound("no diablerie");
+                    }
+                    yield new CardRef(g.wouldBurnBy);
+                }
+                case "ready_named" -> {
+                    String want = String.valueOf(expr(g, q.args().getFirst(), env));
+                    boolean found = false;
+                    for (CardInstance c : g.cards) {
+                        found |= c.zone == Zone.READY && g.isVampire(c.iid) && g.name(c.iid).equals(want);
+                    }
+                    yield found;
+                }
                 case "named_in_play" -> {
                     String want = String.valueOf(expr(g, q.args().getFirst(), env));
                     boolean found = false;
@@ -418,6 +432,14 @@ final class Eval {
                         }
                         yield new StrikeRef(side);
                     }
+                    case "damage_last_round" -> {
+                        int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield sd < 0 ? 0 : c.lastRoundTaken[sd];
+                    }
+                    case "damage_this_round" -> {
+                        int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield sd < 0 ? 0 : c.roundTaken[sd];
+                    }
                     case "damage_inflicted_by" -> c.inflicted[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     case "blood_lost_to_damage" -> c.bloodLost[c.side(((CardRef) expr(g, args.getFirst(), env)).iid())];
                     case "burned" -> c.burned.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
@@ -568,6 +590,9 @@ final class Eval {
             }
             case "in_ash_heap" -> c.zone == Zone.ASH_HEAP;
             case "unique" -> g.unique(iid);
+            // "Unique mummy with 3 life" (Sutekh's "mummy ally"): the ally's text names it a mummy
+            case "mummy" -> g.program(iid).traits().types().contains(CardType.ALLY)
+                    && g.program(iid).traits().text().toLowerCase().contains(" mummy");
             case "library_card" -> !g.program(iid).traits().crypt();
             case "minion_card" -> g.program(iid).traits().types().stream().anyMatch(CardType::playedByMinion);
             case "master_discipline" -> Game.isMasterDiscipline(g.program(iid));
@@ -836,6 +861,10 @@ final class Eval {
             case "requires_sect" -> a.card >= 0 && (boolean) card(g, a.card, "requires_sect", args, env);
             case "card_requires" -> a.card >= 0 && (boolean) card(g, a.card, "requires_discipline", args, env);
             // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
+            case "targets_card" -> {
+                int t = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                yield a.aims().stream().anyMatch(x -> x.card() == t);
+            }
             case "targets_minion_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 int except = args.size() > 1 && args.get(1) != null ? ((CardRef) expr(g, args.get(1), env)).iid() : -1;

@@ -1,0 +1,27 @@
+card 100447 "Crimson Fury" {
+  traits {
+    type: [COMBAT] [REACTION]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Only usable when this vampire is being diablerized. Usable by a locked vampire. Usable by a vampire in torpor.
+[ani] The diablerie is canceled and the diablerist burns 1 blood.
+[ANI] Burn both the diablerist and this vampire. (The diablerie is still considered successful.)"""
+  }
+  // "only usable when this vampire is being diablerized": the would-be-burned window of a diablerie (Reform Body's);
+  // "the diablerie is canceled" as Reform Body's saved victim: nothing is taken and no blood hunt is called
+  when would_burn if vampire == this
+  requires diablerist().ready
+  mode [ani] {
+    effect {
+      let d = diablerist()
+      torpor_instead_of_burn()
+      burn_blood(d, 1)
+    }
+  }
+  mode [ANI] {
+    effect {
+      burn(diablerist())
+      burn(this)
+    }
+  }
+}

@@ -1,0 +1,26 @@
+card 200913 "Marciana Giovanni, Investigator" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 2
+    disciplines: [dom]
+    sect: Independent
+    group: 2
+    text: """Independent: Bleed actions cost Marciana 1 additional blood. During an action, you can lock her and choose a non-Sabbat vampire to allow that vampire to burn 1 blood to get +1 intercept."""
+  }
+  static { action_cost(self, 1, kind: bleed) }
+  // "During an action, you can lock her and choose a non-Sabbat vampire to allow that vampire to burn 1 blood to get +1
+  // intercept": the chosen vampire's controller decides
+  ability "intercept" {
+    when during_action if self.ready and not self.locked
+    limit 1 per action
+    cost { lock(self) }
+    target v: vampire where v.ready and v.sect != Sabbat
+    effect {
+      may by v.controller {
+        burn_blood(v, 1)
+        intercept(v, +1)
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+card 100197 "Blood Clots" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """+1 stealth action.
+[qui] (D) Put this card on a minion controlled by another Methuselah. The attached minion cannot gain blood or life (instead, any blood or life this minion would gain goes to the blood bank). Any minion can burn this card as an action.
+[QUI] As above, and burning this card also burns 1 blood or life from the attached minion."""
+  }
+  act other directed { stealth(+1) }
+  target m: minion where m.controller != you
+  mode [qui] { effect { put_on(self, m) } }
+  mode [QUI] {
+    effect {
+      put_on(self, m)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { cannot_gain_blood(bearer) }
+  ability "burn" {
+    act burn undirected
+    effect {
+      let b = bearer
+      if self.counters_of("superior") >= 1 { burn_blood(b, 1) }
+      burn(self)
+    }
+  }
+}

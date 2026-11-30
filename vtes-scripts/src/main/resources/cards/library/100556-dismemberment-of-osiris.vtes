@@ -1,0 +1,27 @@
+card 100556 "Dismemberment of Osiris" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """[ser] (D) Burn a titled vampire in torpor (this is not diablerie). Each ready vampire of the same clan as the titled vampire burns 1 blood.
+[SER] As above, and the titled vampire's controller burns 1 pool."""
+  }
+  act other directed
+  target v: vampire where v.in_torpor and v.titled
+  mode [ser] {
+    effect {
+      let c = v.clan
+      burn(v)
+      for each w: vampire where w.ready and w.clan == c { burn_blood(w, 1) }
+    }
+  }
+  mode [SER] {
+    effect {
+      let c = v.clan
+      let p = v.controller
+      burn(v)
+      for each w: vampire where w.ready and w.clan == c { burn_blood(w, 1) }
+      burn_pool(p, 1)
+    }
+  }
+}

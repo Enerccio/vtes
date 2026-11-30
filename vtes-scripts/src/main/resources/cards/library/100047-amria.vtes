@@ -1,0 +1,17 @@
+card 100047 "Amria" {
+  traits {
+    type: [COMBAT]
+    disciplines: [chi]
+    text: """[chi] Maneuver, only usable to get to long range.
+[CHI] Strike: dodge, with 1 optional press, only usable to end combat."""
+  }
+  mode [chi] { effect { maneuver(long_only: true) } }
+  mode [CHI] {
+    strike {
+      effect {
+        dodge()
+        grant_optional_press(this, 1, end_only: true)
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+card 200268 "Chas Giovanni Tello" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 4
+    disciplines: [DOM] [POT]
+    sect: Independent
+    group: 2
+    text: """Independent: As Chas announces an action, any other Methuselah can discard one master card as an out-of-turn master to have the action fail. He gets +1 strength in combat with a titled vampire."""
+  }
+  // "any other Methuselah can discard one master card as an out-of-turn master to have the action fail": one ability
+  // for each of the other four seats of a five-seat table (prey, prey's prey, predator, predator's predator); it uses a
+  // master phase action of their next master phase as an out-of-turn master card does (Rulebook p. 9)
+  ability "fail prey" {
+    when action_announced if action.acting == self
+    by you.prey
+    limit 1 per action
+    cost {
+      choose m: card in hand(you.prey) where m.card_type == Master { discard(m) }
+      spend_master_phase_action(you.prey)
+    }
+    effect { end_action(fails: true) }
+  }
+  ability "fail grand prey" {
+    when action_announced if action.acting == self
+    by you.prey.prey
+    limit 1 per action
+    cost {
+      choose m: card in hand(you.prey.prey) where m.card_type == Master { discard(m) }
+      spend_master_phase_action(you.prey.prey)
+    }
+    effect { end_action(fails: true) }
+  }
+  ability "fail predator" {
+    when action_announced if action.acting == self
+    by you.predator
+    limit 1 per action
+    cost {
+      choose m: card in hand(you.predator) where m.card_type == Master { discard(m) }
+      spend_master_phase_action(you.predator)
+    }
+    effect { end_action(fails: true) }
+  }
+  ability "fail grand predator" {
+    when action_announced if action.acting == self
+    by you.predator.predator
+    limit 1 per action
+    cost {
+      choose m: card in hand(you.predator.predator) where m.card_type == Master { discard(m) }
+      spend_master_phase_action(you.predator.predator)
+    }
+    effect { end_action(fails: true) }
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).titled { strength(self, +1) }
+}

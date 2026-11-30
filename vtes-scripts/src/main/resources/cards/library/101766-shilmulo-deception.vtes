@@ -1,0 +1,18 @@
+card 101766 "Shilmulo Deception" {
+  traits {
+    type: [REACTION]
+    disciplines: [chi]
+    text: """Only usable if a minion you control blocks, before block resolution. Not usable if the blocking minion played any reaction cards that this vampire could not play.
+[chi] This action is blocked with this vampire as the blocking minion instead (and the block is resolved as normal).
+[CHI] As above, and this vampire gets 1 optional maneuver during the first round of the resulting combat."""
+  }
+  when blocked_before_resolution if action.blocker.controller == you and action.blocker != this
+  requires this.ready and not this.locked
+  mode [chi] { effect { swap_blocker(this) } }
+  mode [CHI] {
+    effect {
+      swap_blocker(this)
+      grant_optional_maneuver(this, 1)
+    }
+  }
+}

@@ -408,6 +408,19 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `cannot_dodge(m)`, `drain_at_strike_resolution(m, card, 1)` and `move_blood_from_card(card, m, n)` (Darkness Within),
   `combat_disciplines_superior(m)` (Haven Affinity), `requirement_cost(m, Tzimisce, [vic], -1)` (Little Tailor of
   Prague), `m.starting_life` (Vagabond Mystic).
+- Final Nights: `shuffle_top(library(p), n)` (Anatole), `take_control(..., until_unlock_of: p)` (Parmenides),
+  `cannot_be_blocked_by_clan(m, clan, younger_only: true)` (Aisling Sturbridge), `cannot_take_directed_actions(m)` with
+  `ready_named("Nefertiti")` (Aabbt Kindred), `every_hand_size(n)` (Jan Pieterzoon), `no_votes_against_with_counters(kind)`
+  (Khay'tall), `action_cost(m, n, kind: bleed)` (an extra blood on one kind of action), `diablerist()` in the `would_burn`
+  window (Crimson Fury), `card.mummy` (the Spell of Life mummies), `maneuver(long_only: true)` (Amria), `cannot_gain_blood(m)`
+  (Blood Clots, Ex Nihilo), `inflicts_no_damage(m)` (Ex Nihilo), `cannot_play_superior(m)` (Fata Amria),
+  `no_target_change()` (Contingency Planning), `edge_from_bleed(p)` (Edge Vitiation), `combat.damage_last_round(m)` and
+  `combat.damage_this_round(m)` (Ecstatic Agony), `action.targets_card(c)` (Haunt, Guard Duty), `not_burned()` (Left for
+  Dead: an ally that would be burned stays, with at least 1 life), `directed_stealth(n)` (National Guard Support),
+  `sect_intercept(Camarilla, n)` (Priestess of Sekhmet), `clan_blood_cost_change(Giovanni, -1, discipline: [nec])` (the
+  Paths), `only_card_actions(m, card)` (Reality), `lift_blood_curse()` (Tajdid), `swap_blocker(m)` (Shilmulo Deception),
+  `return_action_card()` (Red Herring), `blood_cost_change(m, +1, maneuver_press: true)` (Wave of Lethargy),
+  `strike_damage(m, n, hand_only: true)` and `melee_only: true` (Skin of the Adder, Wendell Delburton).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

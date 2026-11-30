@@ -1,0 +1,12 @@
+card 200082 "Andrea Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 7
+    disciplines: [DOM] [NEC] [pot] [vic]
+    sect: Independent
+    group: 2
+    text: """Independent: Andrea gets +1 stealth during actions requiring Necromancy [nec]."""
+  }
+  static during during_action if action.acting == self and action.card_requires([nec]) { stealth(self, +1) }
+}

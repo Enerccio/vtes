@@ -1,0 +1,19 @@
+card 100810 "Garrote" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Melee weapon.
+Strike: strength damage, only usable at close range. If the opposing vampire {would go to torpor} during the strike resolution step of this strike and the bearer remains ready, the bearer may burn this card to burn the opposing vampire {instead}. This is not considered diablerie."""
+  }
+  tags weapon, melee
+  strike "strength damage" {
+    requires combat.range == close_range
+    effect {
+      damage(opponent, this.strength)
+      let o = opponent
+      let b = this
+      // "if the opposing vampire goes to torpor from this damage": read as the combat ends
+      on combat_ends if o.in_torpor and b.ready { may { burn(self); burn(o) } }
+    }
+  }
+}

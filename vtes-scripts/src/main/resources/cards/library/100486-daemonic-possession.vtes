@@ -1,0 +1,28 @@
+card 100486 "Daemonic Possession" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [nec]
+    text: """[nec] Choose a minion {that was} controlled by another Methuselah who has been burned since your last turn. Move the chosen minion from their owner's ash heap to your ready region with 1 blood or life, and lock them.
+[NEC] As above, but do not lock the chosen minion."""
+  }
+  mode [nec] {
+    act other undirected
+    target c: card where c.in_ash_heap and c.minion_card and c.burned_since_turn_of(you) and c.owner != you
+    effect {
+      move_to_ready(minion(c))
+      take_control(c, you)
+      gain_blood(minion(c), 1)
+      lock(minion(c))
+    }
+  }
+  mode [NEC] {
+    act other undirected
+    target c: card where c.in_ash_heap and c.minion_card and c.burned_since_turn_of(you) and c.owner != you
+    effect {
+      move_to_ready(minion(c))
+      take_control(c, you)
+      gain_blood(minion(c), 1)
+    }
+  }
+}

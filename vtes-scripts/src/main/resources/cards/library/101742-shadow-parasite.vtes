@@ -1,0 +1,12 @@
+card 101742 "Shadow Parasite" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """Only usable at long range.
+[obt] Strike: 3R damage.
+[OBT] Strike: 4R damage."""
+  }
+  mode [obt] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 3) } } }
+  mode [OBT] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 4) } } }
+}

@@ -1,0 +1,13 @@
+card 201045 "Nehsi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [aus] [for] [OBF] [PRE] [PRO] [SER]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): Nehsi gets 1 optional maneuver each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+}

@@ -1,0 +1,11 @@
+card 200260 "Celine Chevalier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [obf] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

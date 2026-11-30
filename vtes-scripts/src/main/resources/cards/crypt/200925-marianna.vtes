@@ -1,0 +1,15 @@
+card 200925 "Marianna" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 8
+    disciplines: [aus] [DOM] [nec] [POT] [THA]
+    sect: Independent
+    group: 2
+    text: """Independent: While Marianna is ready, any other Methuselah controlling a ready Giovanni burns 1 pool during their unlock phase. She gets +1 strength in combat with a Giovanni."""
+  }
+  on unlock_phase(any: true) if self.ready and turn_player != you and turn_player.ready_vampires(clan: Giovanni) >= 1 {
+    burn_pool(turn_player, 1)
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Giovanni { strength(self, +1) }
+}

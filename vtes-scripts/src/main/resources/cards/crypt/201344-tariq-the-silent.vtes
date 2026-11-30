@@ -1,0 +1,21 @@
+card 201344 "Tariq, The Silent" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [AUS] [cel] [FOR] [OBF] [QUI]
+    sect: Independent
+    group: 2
+    text: """Independent: While Tariq is controlled, he gets -4 capacity. He can enter combat with a vampire as a (D) action. Blood hunts cannot be called on him."""
+  }
+  static {
+    capacity(self, -4)
+    no_blood_hunt(self)
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target v: vampire where v.ready
+    effect { enter_combat(self, v) }
+  }
+}

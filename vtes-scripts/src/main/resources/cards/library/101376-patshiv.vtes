@@ -1,0 +1,11 @@
+card 101376 "Patshiv" {
+  traits {
+    type: [ACTION]
+    clan: Ravnos
+    text: """+1 stealth action.
+Each ready unlocked Ravnos gains 1 blood."""
+  }
+  requires this.clan == Ravnos
+  act other undirected { stealth(+1) }
+  effect { for each v: vampire where v.ready and not v.locked and v.clan == Ravnos { gain_blood(v, 1) } }
+}

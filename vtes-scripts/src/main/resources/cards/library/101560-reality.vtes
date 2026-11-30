@@ -1,0 +1,30 @@
+card 101560 "Reality" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [chi]
+    text: """[chi] (D) Put this card on a younger vampire. This vampire cannot be the target of directed actions, cannot perform actions except to burn this card, cannot block and cannot cast votes or ballots. This vampire can burn this card as a +1 stealth action.
+[CHI] (D) Move a locked younger vampire to the uncontrolled region (breaking any temporary control effects); any cards and counters on the target vampire stay with them but are out of play as long as the target vampire remains uncontrolled."""
+  }
+  mode [chi] {
+    act other directed
+    target v: vampire where v.ready and v.younger_than(this)
+    effect { put_on(self, v) }
+  }
+  mode [CHI] {
+    act other directed
+    target v: vampire where v.ready and v.locked and v.younger_than(this)
+    effect { move_to_uncontrolled(v) }
+  }
+  static {
+    untargetable(bearer)
+    cannot_block(bearer)
+    cannot_vote(bearer)
+  }
+  static { only_card_actions(bearer, self) }
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,11 @@
+card 200567 "Hannigan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 5
+    disciplines: [AUS] [dom] [THA]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

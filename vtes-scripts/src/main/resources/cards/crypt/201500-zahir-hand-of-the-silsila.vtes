@@ -1,0 +1,24 @@
+card 201500 "Zahir, Hand of the Silsila" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 6
+    disciplines: [CEL] [OBF] [qui] [tha]
+    sect: Independent
+    group: 2
+    text: """Independent: Zahir can search your library for a contract card, reveal it, and move it to your hand as a +1 stealth action (shuffle and discard down afterward). Blood cursed."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose t: card in library(you) where t.has_tag(#contract) {
+        reveal(t)
+        move_to_hand(t)
+      }
+      shuffle(library(you))
+      discard_down(you)
+    }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

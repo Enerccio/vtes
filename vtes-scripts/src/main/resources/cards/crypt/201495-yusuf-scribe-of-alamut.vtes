@@ -1,0 +1,28 @@
+card 201495 "Yusuf, Scribe of Alamut" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 5
+    disciplines: [aus] [CEL] [obf] [qui]
+    sect: Independent
+    group: 2
+    text: """Independent: If Yusuf performs a successful action to equip with an equipment requiring an Assamite, he can unlock during the discard phase. Blood cursed."""
+  }
+  // "can unlock during the discard phase": marked by the successful equip action, used in that discard phase
+  on action_resolved if action.acting == self and action.kind == equip and action.successful
+      and action.card.requires_clan(Assamite) {
+    add_counters(self, 1, kind: "yusuf")
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.counters_of("yusuf") >= 1
+    limit 1 per turn
+    effect {
+      remove_counters(self, self.counters_of("yusuf"), kind: "yusuf")
+      unlock(self)
+    }
+  }
+  on turn_ends if self.counters_of("yusuf") >= 1 and not in_phase("minion", you) {
+    remove_counters(self, self.counters_of("yusuf"), kind: "yusuf")
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

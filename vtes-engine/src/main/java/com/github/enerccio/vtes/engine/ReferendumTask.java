@@ -343,7 +343,7 @@ final class ReferendumTask extends Task {
                 if (way != null) {
                     // "you may change the votes ... to votes of your choice": that way, or none (Kindred Coercion [DOM])
                     out.add(Question.Option.of("vote:minion:" + v + ":" + (way ? "for" : "against"), label + (way ? " for" : " against")));
-                } else if (bloodHunt() && Statics.has(g, "no_votes_against_blood_hunt", v)) {
+                } else if (bloodHunt() && Statics.has(g, "no_votes_against_blood_hunt", v) || withCounters(g, v)) {
                     out.add(Question.Option.of("vote:minion:" + v + ":for", label + " for")); // Troius
                 } else {
                     votes(out, "minion:" + v, label);
@@ -383,6 +383,18 @@ final class ReferendumTask extends Task {
         out.addAll(CardPlays.options(g, CardPlays.legal(g, seat, CardPlays.Window.POLLING)));
         out.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.POLLING)));
         return out;
+    }
+
+    /** "Vampires with any corruption counters cannot cast votes or ballots against" (Khay'tall's referendums). */
+    private static boolean withCounters(Game g, int v) {
+        for (Statics.Effect e : Statics.of(g, "no_votes_against_with_counters")) {
+            String kind = e.cardName();
+            if (g.card(v).kinds.entrySet().stream().anyMatch(k -> (k.getKey().equals(kind) || k.getKey().startsWith(kind + "@"))
+                    && k.getValue() > 0)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void votes(List<Question.Option> out, String source, String label) {

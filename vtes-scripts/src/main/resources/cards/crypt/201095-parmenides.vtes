@@ -1,0 +1,19 @@
+card 201095 "Parmenides" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [CEL] [qui]
+    sect: Independent
+    group: 2
+    text: """Independent: As Parmenides enters play, your predator takes control of him until your next unlock phase. Blood cursed. +1 strength."""
+  }
+  // "your predator takes control of him until your next unlock phase"
+  on enters_play {
+    take_control(self, you.predator, until_unlock_of: you)
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static {
+    strength(self, +1)
+  }
+}

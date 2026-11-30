@@ -1,0 +1,19 @@
+card 200459 "Fatima al-Faqadi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [aus] [CEL] [for] [OBF] [QUI]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each combat, before range is determined, Fatima can equip with a weapon from your hand (requirements and cost apply as normal). Blood cursed."""
+  }
+  // "requirements and cost apply as normal": the equipment's own, paid through the paying_cost window (equip)
+  ability "equip" {
+    when before_range if combat.involves(self)
+    limit 1 per combat
+    target w: card in hand(you) where w.has_tag(#weapon)
+    effect { equip(self, w) }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

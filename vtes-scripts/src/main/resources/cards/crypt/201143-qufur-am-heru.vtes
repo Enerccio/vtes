@@ -1,0 +1,18 @@
+card 201143 "Qufur am-Heru" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [cel] [OBF] [PRE] [SER] [tha]
+    sect: Independent
+    group: 2
+    text: """Independent: If Qufur is burned from play, you can move him from your ash heap to your uncontrolled region during your next influence phase."""
+  }
+  // "you can move him from your ash heap to your uncontrolled region during your next influence phase": marked as he
+  // burns, moved as that phase begins (the engine does it then, the "can" kept as a choice)
+  on leaves_play if self.in_ash_heap { add_counters(self, 1, kind: "qufur") }
+  on influence_phase(you) if self.in_ash_heap and self.counters_of("qufur") >= 1 {
+    remove_counters(self, self.counters_of("qufur"), kind: "qufur")
+    may { move_to_uncontrolled(self) }
+  }
+}

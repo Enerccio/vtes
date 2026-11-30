@@ -97,7 +97,8 @@ public final class CardInstance {
     /** When temporary control ends: END_OF_TURN, the taker's NEXT_UNLOCK (Malkavian Dementia), or the END_OF_NEXT_ACTION
      *  (Spirit Marionette [OBE]). */
     int controlUntil;
-    static final int END_OF_TURN = 0, NEXT_UNLOCK = 1, END_OF_NEXT_ACTION = 2, END_OF_NEXT_TURN = 3;
+    static final int END_OF_TURN = 0, NEXT_UNLOCK = 1, END_OF_NEXT_ACTION = 2, END_OF_NEXT_TURN = 3,
+            UNLOCK_OF = 4;
     /** For END_OF_NEXT_ACTION: the id the next action will have at least (ActionState.id). */
     int controlActionFrom;
     /** "That minion must bleed your prey unless they must hunt" (Spirit Marionette [OBE]): while under that control. */

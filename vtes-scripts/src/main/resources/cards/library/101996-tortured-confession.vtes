@@ -1,0 +1,15 @@
+card 101996 "Tortured Confession" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    text: """Only usable when the opposing vampire goes into torpor. Not usable by a vampire {being burned or} going to torpor.
+Combat ends. You may look at the opposing vampire's controller's hand."""
+  }
+  when torpor_replacement if vampire == combat.opponent_of(this)
+  requires not this.going_to_torpor and not this.being_burned
+  effect {
+    let p = vampire.controller
+    end_combat()
+    may { look_at_hand(you, p) }
+  }
+}

@@ -1,0 +1,11 @@
+card 200965 "Max Lowell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 3
+    disciplines: [cel] [obf]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

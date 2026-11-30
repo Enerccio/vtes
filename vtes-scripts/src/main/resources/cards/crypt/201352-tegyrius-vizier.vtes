@@ -1,0 +1,25 @@
+card 201352 "Tegyrius, Vizier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [AUS] [CEL] [FOR] [pre] [QUI]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: If Tegyrius is ready, any Assamite can put 1 allegiance counter on themselves as a +1 stealth action. Any Assamite with any allegiance counters is considered Camarilla. Blood cursed. +1 strength."""
+  }
+  // "any Assamite can put 1 allegiance counter on themselves as a +1 stealth action. Any Assamite with any allegiance
+  // counters is considered Camarilla": the sect set as the counter goes on (counters are never removed)
+  ability "allegiance" {
+    act other undirected { stealth(+1) }
+    requires this.is_vampire and this.clan == Assamite and self.ready
+    effect {
+      add_counters(this, 1, kind: "allegiance")
+      set_sect(this, Camarilla)
+    }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static {
+    strength(self, +1)
+  }
+}

@@ -1,0 +1,29 @@
+card 201327 "Sutekh, The Dark God" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 11
+    disciplines: [cel] [NEC] [OBF] [pot] [PRE] [SER]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): You can gain 1 pool after resolution of any successful action to recruit a mummy ally. During your unlock phase, you can move 1 blood between Sutekh and another Follower of Set you control. +1 bleed."""
+  }
+  // "after resolution of any successful action to recruit a mummy ally"
+  ability "pool" {
+    when after_resolution if action.kind == recruit and action.successful and action.card.mummy
+    limit 1 per action
+    effect { gain_pool(you, 1) }
+  }
+  ability "move blood" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    target f: vampire where f.controller == you and f.ready and f.clan == Ministry and f != self
+    effect {
+      either { move_blood(f, self, 1) } or { move_blood(self, f, 1) }
+    }
+  }
+  static {
+    bleed(self, +1)
+  }
+}

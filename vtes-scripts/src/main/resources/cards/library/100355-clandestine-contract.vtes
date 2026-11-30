@@ -1,0 +1,24 @@
+card 100355 "Clandestine Contract" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    clan: Assamite
+    requirement: "capacity 5 or more"
+    text: """+1 stealth action. Contract. Requires an Assamite with capacity 5 or more.
+(D) Enter combat with a minion and put this card on the target minion. This Assamite is chosen for this contract. This Assamite can enter combat with the attached minion as a +1 stealth (D) action."""
+  }
+  tags contract
+  requires this.clan == Assamite and this.capacity >= 5
+  act other directed { stealth(+1) }
+  target t: minion where t.ready
+  effect {
+    put_on(self, t)
+    mark(self, this)
+    enter_combat(this, t)
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == self.marked
+    effect { enter_combat(this, bearer) }
+  }
+}

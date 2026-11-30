@@ -1,0 +1,29 @@
+card 100488 "Dagon's Call" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """A vampire can play only one Dagon's Call each combat.
+[qui] Strike: hand strike, and the opposing minion takes 1 unpreventable environmental damage during the press step each round this combat (only effective if this strike was made at close range).
+[QUI] As above, and this hand strike is at +1 damage."""
+  }
+  limit 1 per combat per minion
+  mode [qui] {
+    strike {
+      effect {
+        hand_strike()
+        let o = opponent
+        if combat.range == close_range { lasting combat { press_step_damage(o, 1) } }
+      }
+    }
+  }
+  mode [QUI] {
+    strike {
+      effect {
+        hand_strike(bonus: 1)
+        let o = opponent
+        if combat.range == close_range { lasting combat { press_step_damage(o, 1) } }
+      }
+    }
+  }
+}

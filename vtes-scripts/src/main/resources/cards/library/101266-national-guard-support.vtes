@@ -1,0 +1,18 @@
+card 101266 "National Guard Support" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a titled vampire.
+You may not play this card if another National Guard Support is in play. If this referendum is successful, put this card in play. Minions get -1 stealth on {directed} actions. During your unlock phase, put a counter on this card. Any vampire can call a referendum to burn this card as a +1 stealth political action; in that referendum, each counter represents a vote in favor of burning the card."""
+  }
+  requires this.titled and not named_in_play("National Guard Support")
+  passes { put_in_play(self) }
+  static if self.in_play { directed_stealth(-1) }
+  on unlock_phase(you) if self.in_play { add_counters(self, 1) }
+  // "each counter represents a vote in favor of burning the card": votes for the calling vampire
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    terms { lasting referendum { votes(this, self.counters) } }
+    passes { burn(self) }
+  }
+}

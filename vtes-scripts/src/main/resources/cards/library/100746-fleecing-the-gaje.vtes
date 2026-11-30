@@ -1,0 +1,17 @@
+card 100746 "Fleecing the Gaje" {
+  traits {
+    type: [ACTION]
+    clan: Ravnos
+    text: """(D) Move a retainer, an equipment or 1 blood from a younger vampire controlled by another Methuselah to this Ravnos."""
+  }
+  requires this.clan == Ravnos
+  act other directed
+  target v: vampire where v.controller != you and v.younger_than(this)
+  effect {
+    either {
+      choose r: card where r.bearer == v and (r.card_type == Retainer or r.card_type == Equipment) { put_on(r, this) }
+    } or {
+      move_blood(v, this, 1)
+    }
+  }
+}

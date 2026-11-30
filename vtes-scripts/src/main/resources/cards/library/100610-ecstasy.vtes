@@ -1,0 +1,17 @@
+card 100610 "Ecstasy" {
+  traits {
+    type: [REACTION]
+    disciplines: [ser]
+    text: """[ser] Reduce a bleed against you by 1.
+[SER] As above, and after action resolution, if the bleed resolved for 0 (or less), the acting minion burns 1 blood or life."""
+  }
+  when during_action if action.kind == bleed and action.target == you
+  mode [ser] { effect { bleed(-1) } }
+  mode [SER] {
+    effect {
+      bleed(-1)
+      let a = action.acting
+      on action_resolved if action.bleed_amount <= 0 { burn_blood(a, 1) }
+    }
+  }
+}

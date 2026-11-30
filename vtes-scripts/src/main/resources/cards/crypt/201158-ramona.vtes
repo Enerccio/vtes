@@ -1,0 +1,17 @@
+card 201158 "Ramona" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [for] [pro]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: During your unlock phase, you may move 1 blood from any ready Gangrel you control to Ramona."""
+  }
+  ability "move blood" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    target g: vampire where g.controller == you and g.ready and g.clan == Gangrel and g != self and g.blood >= 1
+    effect { move_blood(g, self, 1) }
+  }
+}

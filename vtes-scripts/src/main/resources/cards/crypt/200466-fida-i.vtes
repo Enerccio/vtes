@@ -1,0 +1,20 @@
+card 200466 "Fida'i" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 2
+    disciplines: [cel] [qui]
+    sect: Independent
+    group: 2
+    text: """Independent: Fida'i do not unlock as normal. During your unlock phase, any ready Assamite you control with capacity 7 or more can burn 1 blood to unlock this Fida'i. Blood cursed. Non-unique."""
+  }
+  static { does_not_unlock(self) }
+  ability "unlock" {
+    when unlock_phase(you) if self.locked
+    limit 1 per turn
+    target a: vampire where a.controller == you and a.ready and a.clan == Assamite and a.capacity >= 7
+    cost { burn_blood(a, 1) }
+    effect { unlock(self) }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

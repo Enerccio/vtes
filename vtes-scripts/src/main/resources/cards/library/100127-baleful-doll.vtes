@@ -1,0 +1,34 @@
+card 100127 "Baleful Doll" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """Unique.
+[nec] Choose a vampire controlled by your prey. The bearer can lock themselves and burn this equipment during their unlock phase to burn 3 blood from the chosen vampire.
+[NEC] As above, but choose a vampire controlled by any Methuselah."""
+  }
+  tags unique
+  // "Choose a vampire controlled by your prey": marked as it is equipped
+  mode [nec] {
+    target v: vampire where v.controller == you.prey
+    effect {
+      mark(self, v)
+    }
+  }
+  mode [NEC] {
+    target v: vampire
+    effect {
+      mark(self, v)
+    }
+  }
+  ability "burn blood" {
+    when unlock_phase(bearer.controller) if bearer.ready and not bearer.locked
+    by bearer.controller
+    limit 1 per turn
+    cost {
+      lock(bearer)
+      burn(self)
+    }
+    effect { burn_blood(self.marked, 3) }
+  }
+}

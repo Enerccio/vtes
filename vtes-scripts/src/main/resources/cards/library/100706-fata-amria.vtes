@@ -1,0 +1,32 @@
+card 100706 "Fata Amria" {
+  traits {
+    type: [COMBAT] [REACTION]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] [COMBAT] Strike: put this card on the opposing vampire; this strike cannot be dodged. The attached vampire cannot play cards requiring any superior Disciplines. They can burn this card during their unlock phase instead of unlocking as normal.
+[CHI] [REACTION] As above, but put this card on the acting vampire after resolution of a successful action directed at you (or a card you control)."""
+  }
+  // "The attached vampire cannot play cards requiring any superior Disciplines. They can burn this card during their
+  // unlock phase instead of unlocking as normal."
+  tags undodgeable
+  mode [chi] [COMBAT] {
+    strike {
+      requires opponent.is_vampire
+      effect { put_on(self, opponent) }
+    }
+  }
+  mode [CHI] [REACTION] {
+    when after_resolution if action.successful and action.directed_at(you) and action.acting.is_vampire
+    effect { put_on(self, action.acting) }
+  }
+  static { cannot_play_superior(bearer) }
+  ability "burn" {
+    when unlock_phase(bearer.controller) if bearer.locked
+    by bearer.controller
+    limit 1 per turn
+    effect {
+      burn(self)
+      lasting turn { does_not_unlock(bearer) }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+card 101057 "King of the Mountain" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [for]
+    text: """[for] Prevent all damage from the opposing minion's strike. If the strike was made with a melee weapon, that weapon is destroyed.
+[FOR] Play after range is determined and before strikes are chosen. If the opposing minion inflicts damage with a hand strike this round (even if the damage is prevented), he or she takes an equal amount of damage during strike resolution as well."""
+  }
+  mode [for] {
+    when damage_prevention if damage.target == this and damage.from_strike
+    effect {
+      prevent(damage, damage.amount)
+      if combat.strike_of(combat.opponent_of(this)).melee { burn(combat.strike_of(combat.opponent_of(this)).weapon) }
+    }
+  }
+  // [FOR]: the opposing hand strike's damage reflected; approximated by reflecting the opposing strike's damage
+  mode [FOR] {
+    when before_strikes if combat.involves(this)
+    effect { lasting round { reflect_damage(this) } }
+  }
+}

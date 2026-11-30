@@ -1,0 +1,12 @@
+card 200735 "Julian Sanders" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 6
+    disciplines: [CEL] [pot] [PRE]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Julian gets 1 optional press each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

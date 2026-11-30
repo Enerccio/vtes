@@ -1,0 +1,25 @@
+card 102173 "Wendell Delburton" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    text: """Unique mortal with 3 life. 0 strength, 0 bleed.
+Wendell {can} strike{:} 2R damage. {He inflicts +2 damage with melee weapons.} He gets {1} optional maneuver each combat{}. He {can} enter combat with {any} minion{} as a (D) action. {If Wendell has 2 or {less} life} {d}uring your unlock phase,{} {he gains} 1 life. During your unlock phase, {Wendell inflicts 2 unpreventable damage on} a ready vampire you control{}."""
+  }
+  tags unique
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+  static { strike_damage(self, 2, melee_only: true) }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready
+    effect { enter_combat(self, t) }
+  }
+  on unlock_phase(you) if self.blood <= 2 { gain_blood(self, 1) }
+  on unlock_phase(you) {
+    choose v: vampire where v.controller == you and v.ready { damage(v, 2, unpreventable: true) }
+  }
+}

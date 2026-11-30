@@ -1,0 +1,18 @@
+card 200001 "Aabbt Kindred" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 4
+    disciplines: [for] [pre] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent: Aabbt Kindred cannot perform directed actions unless /Nefertiti/ is ready. Aabbt Kindred can prevent 1 damage each combat. Non-unique."""
+  }
+  // "unless Nefertiti is ready": a ready vampire of that name, whoever controls her
+  static if not ready_named("Nefertiti") { cannot_take_directed_actions(self) }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

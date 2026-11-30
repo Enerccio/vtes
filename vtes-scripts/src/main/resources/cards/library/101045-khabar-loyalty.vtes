@@ -1,0 +1,12 @@
+card 101045 "Khabar: Loyalty" {
+  traits {
+    type: [ACTION]
+    clan: Assamite
+    text: """+1 stealth action.
+Add 2 blood to a younger Assamite in your uncontrolled region."""
+  }
+  requires this.clan == Assamite
+  act other undirected { stealth(+1) }
+  target v: vampire in uncontrolled(you) where v.clan == Assamite and v.younger_than(this)
+  effect { add_blood(v, 2) }
+}

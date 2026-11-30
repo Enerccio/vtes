@@ -1,0 +1,20 @@
+card 100254 "Brigitte Gebauer" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Giovanni
+    text: """Unique wraith with 3 life. 1 strength, 2 bleed.
+Lock Brigitte as a minion you control announces a bleed action to give them +1 bleed for that action. If that action is blocked and combat occurs, Brigitte burns 1 life."""
+  }
+  tags unique
+  ability "bleed" {
+    when action_announced if action.kind == bleed and action.acting.controller == you and self.ready and not self.locked
+    limit 1 per action
+    cost { lock(self) }
+    effect {
+      bleed(+1)
+      let b = self
+      on blocked { burn_blood(b, 1) }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+card 100578 "Draba" {
+  traits {
+    type: [ACTION] [REACTION]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] [ACTION] +1 stealth action. (D) Put this card on a ready minion; you still control this card. Burn this card to reduce the attached minion's stealth to 0. (The attached minion can still increase their stealth.)
+[CHI] [REACTION] Reduce the acting minion's stealth to 0. (The minion can still increase their stealth.)"""
+  }
+  tags still_controlled
+  // "reduce ... stealth to 0": -X for the X it has, nothing at 0 or below (Veiled Sight, G00162)
+  mode [chi] [ACTION] {
+    act other directed { stealth(+1) }
+    target m: minion where m.ready
+    effect { put_on(self, m) }
+  }
+  mode [CHI] [REACTION] {
+    when during_action if action.acting.controller != you
+    effect { if action.stealth > 0 { stealth(action.acting, 0 - action.stealth) } }
+  }
+  ability "burn" {
+    when during_action if action.acting == bearer
+    cost { burn(self) }
+    effect { if action.stealth > 0 { stealth(action.acting, 0 - action.stealth) } }
+  }
+}

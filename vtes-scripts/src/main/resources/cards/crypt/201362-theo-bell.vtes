@@ -1,0 +1,18 @@
+card 201362 "Theo Bell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [cel] [dom] [POT] [pre]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Theo may enter combat with any ready minion controlled by another Methuselah as a (D) action. If you control a ready prince or justicar, blood hunts cannot be called on Theo."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.controller == m and t.ready
+    effect { enter_combat(self, t) }
+  }
+  static if you.ready_vampires(title: prince) + you.ready_vampires(title: justicar) >= 1 { no_blood_hunt(self) }
+}

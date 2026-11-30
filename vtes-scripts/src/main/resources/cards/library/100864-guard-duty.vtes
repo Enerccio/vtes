@@ -1,0 +1,23 @@
+card 100864 "Guard Duty" {
+  traits {
+    type: [ACTION]
+    text: """+2 stealth action.
+Put this card on the acting minion and choose a location. If the chosen location is the target of a {directed} action (and you control the location), this minion can burn 1 blood or burn this card to unlock and attempt to block with +1 intercept."""
+  }
+  act other undirected { stealth(+2) }
+  target l: card where l.in_play and l.has_tag(#location) and l.controller == you
+  effect {
+    put_on(self, this)
+    mark(self, l)
+  }
+  ability "block" {
+    when during_action if action.directed and action.targets_card(self.marked_card) and self.marked_card.controller == you
+    limit 1 per action
+    effect {
+      either { burn_blood(bearer, 1) } or { burn(self) }
+      unlock(bearer)
+      intercept(bearer, +1)
+      attempt_block(bearer)
+    }
+  }
+}

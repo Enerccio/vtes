@@ -1,0 +1,18 @@
+card 201444 "Victoria Ash" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [aus] [cel] [dom] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 2
+    text: """Camarilla primogen: Victoria can lock a younger ready vampire as a +1 stealth (D) action."""
+  }
+  ability "lock" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready and v.younger_than(self)
+    effect { lock(v) }
+  }
+}

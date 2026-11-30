@@ -1,0 +1,17 @@
+card 100719 "Felix \"Fix\" Hessian" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Giovanni
+    text: """Unique wraith with 2 life. 1 strength, 1 bleed.
+Felix can burn a location as a +1 stealth (D) action that costs 1 pool."""
+  }
+  tags unique
+  ability "burn a location" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target l: card where l.in_play and l.has_tag(#location)
+    cost { burn_pool(you, 1) }
+    effect { burn(l) }
+  }
+}

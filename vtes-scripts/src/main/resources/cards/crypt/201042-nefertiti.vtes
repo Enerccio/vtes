@@ -1,0 +1,21 @@
+card 201042 "Nefertiti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [cel] [DOM] [OBF] [pot] [PRE] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: Nefertiti can put 1 corruption counter on a minion controlled by your prey as a +1 stealth (D) action that costs 1 blood. +1 bleed."""
+  }
+  ability "corrupt" {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    requires this == self
+    target t: minion where t.controller == m
+    cost { burn_blood(self, 1) }
+    effect { add_counters(t, 1, kind: "corruption", owner: you) }
+  }
+  static {
+    bleed(self, +1)
+  }
+}

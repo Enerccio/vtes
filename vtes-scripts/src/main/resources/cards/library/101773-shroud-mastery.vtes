@@ -1,0 +1,20 @@
+card 101773 "Shroud Mastery" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [nec]
+    text: """[nec] Only usable by a ready vampire other than the acting wraith. The acting wraith gets +1 stealth.
+[NEC] Only usable as an action to recruit or employ a wraith is announced. Unlock this vampire after action resolution if this action is successful."""
+  }
+  mode [nec] {
+    requires this != action.acting and action.acting.of_kind("wraith")
+    effect { stealth(action.acting, +1) }
+  }
+  mode [NEC] {
+    when action_announced if action.acting == this and (action.kind == recruit or action.kind == employ)
+      and action.card.of_kind("wraith")
+    effect {
+      let v = this
+      on action_resolved if action.successful { unlock(v) }
+    }
+  }
+}

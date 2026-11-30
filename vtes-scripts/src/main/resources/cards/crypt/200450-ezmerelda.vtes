@@ -1,0 +1,21 @@
+card 200450 "Ezmerelda" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 11
+    disciplines: [ANI] [CHI] [dom] [FOR] [PRE] [tha]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): If Ezmerelda is ready during your unlock phase, you can remove her from the game to gain 11 pool. +1 bleed."""
+  }
+  ability "remove" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    cost { remove_from_game(self) }
+    effect { gain_pool(you, 11) }
+  }
+  static {
+    bleed(self, +1)
+  }
+}

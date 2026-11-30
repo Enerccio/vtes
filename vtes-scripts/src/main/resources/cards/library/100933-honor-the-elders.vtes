@@ -1,0 +1,12 @@
+card 100933 "Honor the Elders" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each ready vampire with capacity of 8 or more gains 1 blood from the blood bank, and each vampire with capacity of 8 or more in any uncontrolled region gains 1 blood from the blood bank."""
+  }
+  passes {
+    for each v: vampire where v.ready and v.capacity >= 8 { gain_blood(v, 1) }
+    for each m: methuselah {
+      for each u: vampire in uncontrolled(m) where u.capacity >= 8 { add_blood(u, 1) }
+    }
+  }
+}

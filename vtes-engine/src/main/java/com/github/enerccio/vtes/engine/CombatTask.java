@@ -621,7 +621,11 @@ final class CombatTask extends Task {
                     if (!Game.inPlay(g.card(v).zone)) {
                         continue;
                     }
-                    if (averted) {
+                    if (averted && !g.isVampire(v)) {
+                        // "that ally is not burned. Put 1 life on the ally from the blood bank if he or she has no life"
+                        g.log(g.name(v) + " is not burned");
+                        g.card(v).counters = Math.max(1, g.card(v).counters);
+                    } else if (averted) {
                         g.log(g.name(v) + " goes to torpor instead of being burned");
                         if (g.card(v).zone == Zone.READY) {
                             c.toTorpor.add(v);
@@ -1621,8 +1625,8 @@ final class CombatTask extends Task {
     }
 
     private static void burnedInCombat(Game g, int m) {
-        if (g.combat != null && g.combat.deferBurns != null && g.combat.side(m) >= 0 && g.isVampire(m)) {
-            // a vampire burned at the mend step waits for the would_burn window (Reform Body)
+        if (g.combat != null && g.combat.deferBurns != null && g.combat.side(m) >= 0 && (g.isVampire(m) || g.isAlly(m))) {
+            // a vampire burned at the mend step waits for the would_burn window (Reform Body), an ally too (Left for Dead)
             if (!g.combat.deferBurns.contains(m)) {
                 g.combat.deferBurns.add(m);
             }

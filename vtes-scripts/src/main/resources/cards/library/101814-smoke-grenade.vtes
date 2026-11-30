@@ -1,0 +1,16 @@
+card 101814 "Smoke Grenade" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Weapon.
+End combat as a strike, only usable at long range. Burn after use."""
+  }
+  tags weapon
+  strike "end combat" {
+    range ranged
+    requires combat.range == long_range
+    effect {
+      end_combat()
+      burn(self)
+    }
+  }
+}

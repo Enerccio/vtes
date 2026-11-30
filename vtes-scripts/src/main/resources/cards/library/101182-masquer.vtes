@@ -1,0 +1,22 @@
+card 101182 "Masquer" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """Wraith with 1 life.
+[nec] Masquer is immune to non-aggravated damage. The employer gets +1 intercept. You can burn this retainer to give any minion +1 intercept.
+[NEC] As above, but Masquer has 2 life."""
+  }
+  static {
+    immune_to_normal_damage(minion(self))
+    intercept(bearer, +1)
+  }
+  mode [nec] { }
+  mode [NEC] { static { starting_life(self, 2) } }
+  ability "intercept" {
+    when during_action if action.attempting or action.acting.controller != you
+    cost { burn(self) }
+    target m: minion where m.ready
+    effect { intercept(m, +1) }
+  }
+}

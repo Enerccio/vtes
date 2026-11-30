@@ -1,0 +1,31 @@
+card 100675 "Extortion" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """Only usable by a vampire who has blocked, after block resolution. Usable by a locked vampire.
+[ser] Put this card on the acting minion. The attached minion burns 1 additional blood to unlock during their unlock phase (allies cannot burn blood). A Methuselah can burn the Edge to burn all Extortion cards they have.
+[SER] Put this card in play under the control of the acting minion's controller. The controller of this card burns 1 pool during their unlock phase. They can burn the Edge to burn all Extortion cards they have."""
+  }
+  when after_combat if action.blocker == this
+  tags usable_locked
+  // a vampire who has blocked, after block resolution: the after-combat window of the block
+  mode [ser] {
+    effect { put_on(self, action.acting) }
+  }
+  mode [SER] {
+    effect {
+      put_in_play(self)
+      add_counters(self, 1, kind: "superior")
+      take_control(self, action.acting.controller)
+    }
+  }
+  static if self.counters_of("superior") == 0 { unlock_blood_cost(bearer, 1) }
+  on unlock_phase(you) if self.counters_of("superior") >= 1 { burn_pool(you, 1) }
+  ability "burn" {
+    when any_time
+    by edge_holder()
+    cost { burn_edge(edge_holder()) }
+    effect { for each e: card where e.name == "Extortion" and e.in_play { burn(e) } }
+  }
+}

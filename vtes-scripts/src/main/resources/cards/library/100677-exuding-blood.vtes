@@ -1,0 +1,11 @@
+card 100677 "Exuding Blood" {
+  traits {
+    type: [COMBAT]
+    disciplines: [qui]
+    text: """Only usable at long range.
+[qui] Strike: 1R unpreventable damage.
+[QUI] Strike: 2R unpreventable damage."""
+  }
+  mode [qui] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 1, unpreventable: true) } } }
+  mode [QUI] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 2, unpreventable: true) } } }
+}

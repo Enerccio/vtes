@@ -1,0 +1,17 @@
+card 201242 "Sarrasine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [aus] [nec] [OBF] [PRE] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent: If Sarrasine is ready during your master phase, you can burn the Edge to get +1 master phase action."""
+  }
+  ability "master phase action" {
+    when master_phase(you) if self.ready and you.has_edge
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { gain_master_phase_action(you, 1) }
+  }
+}

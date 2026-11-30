@@ -1,0 +1,38 @@
+card 100669 "Ex Nihilo" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] Put this card on this vampire. This vampire gets +1 stealth, inflicts no damage in combat, and is immune to non-aggravated damage. This vampire cannot gain blood (instead, any blood they would gain goes to the blood bank). During your master phase, this vampire burns 1 blood or is burned. You can burn this card during your unlock phase.
+[NEC] As above, but you can burn this card during any Methuselah's unlock phase."""
+  }
+  act other undirected { stealth(+1) }
+  mode [nec] { effect { put_on(self, this) } }
+  mode [NEC] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during during_action if action.acting == bearer { stealth(bearer, +1) }
+  static {
+    immune_to_normal_damage(bearer)
+    cannot_gain_blood(bearer)
+    inflicts_no_damage(bearer)
+  }
+  on master_phase(you) {
+    let b = bearer
+    either { burn_blood(b, 1) } or { burn(b) }
+  }
+  ability "burn" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { burn(self) }
+  }
+  ability "burn on any" {
+    when unlock_phase(any: true) if self.counters_of("superior") >= 1 and turn_player != you
+    limit 1 per turn
+    effect { burn(self) }
+  }
+}

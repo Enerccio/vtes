@@ -661,9 +661,8 @@
 - ruling_of: 100709  # FBI Special Affairs Division: Does not trigger if the ally is saved by {101084|Left for Dead}. [PIB 
   ref: "PIB 20121028"
   hash: "aa0205cb"
-  status: not-testable
-  why: "needs Left for Dead"
-  needs: [101084]
+  status: todo
+  why: "Final Nights: no scenario for this yet"
 - ruling_of: 100709  # FBI Special Affairs Division: Does not trigger if the ally is considered the acting minion during th
   ref: "ANK 20180913-2"
   hash: "43192a10"
@@ -2752,9 +2751,8 @@
 - ruling_of: "101242"  # Monster: Is used after combat effectively ends and can be order against other cards and effects played after combat (eg. {101503|Provision of the Silsila}). [ANK 20230314]
   ref: "ANK 20230314"
   hash: "3270a9f1"
-  status: not-testable
-  why: "no other scripted card played after combat to order it against (Provision of the Silsila)"
-  needs: [101503]
+  status: todo
+  why: "Final Nights: no scenario for this yet (a referendum ordered against Provision of the Silsila)"
 - ruling_of: "G00019"  # Owl Companion: Is neither a mortal nor a monster. [ANK 20200203-2] [LSJ 20060515]
   ref: "ANK 20200203-2"
   hash: "cc870440"
@@ -4857,3 +4855,408 @@
   hash: "f737b235"
   status: todo
   why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100010  # Abomination: Can be played by burning a werewolf that has been recruited the same turn. [RTR 20180303]
+  ref: RTR 20180303
+  hash: "1792e1ec"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100127  # Baleful Doll: The bearer (if he unlocks normally) unlocks at the beginning of the unlock phase, before this effect can be used. [PIB 20151009] [RBK unlock-phase]
+  ref: PIB 20151009
+  hash: "cc6c0849"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: G00163  # Blood Clots: Any effect that gives a vampire more blood counts as gaining blood (e.g. moving blood with {100908|Heidelberg Castle, Germany}, stealing blood with {101966|Theft of Vitae}, etc.) and the blood is moved to the blood bank instead. [ANK 20221019-2]
+  ref: ANK 20221019-2
+  hash: "f59b7805"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100205  # Blood of the Cobra: [QUI] If the chosen strike says to make a hand strike or a melee weapon strike, then the strike is ranged, but the hand or melee weapon portion of the strike is still only effective at close range. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "9c633792"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100355  # Clandestine Contract: The action to put the card in play and the one once the card is in play are different (a vampire can take both in the same turn if they unlock in between). [ANK 20220910]
+  ref: ANK 20220910
+  hash: "fe31f2c6"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: G00122  # Daemonic Possession: Is an undirected action, even when targeting another Methuselah's ash heap. [LSJ 20010627] [ANK 20180202]
+  ref: LSJ 20010627
+  hash: "409ed4d2"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: G00122  # Daemonic Possession: Cannot be played if no target is available in any Methuselah's ash heap. [ANK 20200420-3]
+  ref: ANK 20200420-3
+  hash: "fe87c570"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100488  # Dagon's Call: Both the strike and the environmental damage would get boosted by {100489|Dam the Heart's River}. [PIB 20150520]
+  ref: PIB 20150520
+  hash: "ffbaa677"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100488  # Dagon's Call: [QUI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "b9346403"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100610  # Ecstasy: [SER] The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
+  ref: ANK 20180206
+  hash: "caab14c0"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100650  # Enticement: Is directed at your prey. [LSJ 20010807]
+  ref: LSJ 20010807
+  hash: "c10c4f92"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100650  # Enticement: If the edge is lost during the action (eg. {200597|High Priest Angra Mainyu}), the prey takes no damage but you still cannot bleed anymore this turn. [LSJ 20100527]
+  ref: LSJ 20100527
+  hash: "a56cd6d6"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100669  # Ex Nihilo: During the master phase, the controller chooses between paying the blood or burning the vampire. Reversal of previous rulings. [ANK 20220503]
+  ref: ANK 20220503
+  hash: "0d6bbeb3"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100669  # Ex Nihilo: If the owner treats aggravated damage as normal, he is immune to them too. [LSJ 20040120]
+  ref: LSJ 20040120
+  hash: "40eaa4e6"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100706  # Fata Amria: The target can burn it at unlock even if they're already unlocked, but cannot burn it if they do not unlock as normal (eg. {101721|Sensory Deprivation}). [LSJ 20010814-3] [LSJ 20020109]
+  ref: LSJ 20010814-3
+  hash: "ae2ea1a2"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100790  # Free States Rant: If there are insuffient targets to which to allocate all of the points allowed, then the card cannot be played. [LSJ 20010810]
+  ref: LSJ 20010810
+  hash: "bc946792"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100810  # Garrote: The ability to burn an opponent going to torpor is not part of the strike. It can be used if the opponent dodges the strike but is still going to torpor. [ANK 20210612] [LSJ 20020416-2]
+  ref: ANK 20210612
+  hash: "068f83d8"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100851  # Grasp the Ghostly: If the equipment is burned before it runs out of pathos counters, it goes to its owner's ash heap and is not removed from the game. [LSJ 20060209]
+  ref: LSJ 20060209
+  hash: "1d8c6e5b"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100864  # Guard Duty: Cannot be used to unlock if the vampire cannot attempt to block the action (eg. {100492|Daring the Dawn}). [LSJ 20010714-2]
+  ref: LSJ 20010714-2
+  hash: "71cc5ae6"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100864  # Guard Duty: When used to block, does not ignore the normal prey, predator or target restrictions. [ANK 20180623]
+  ref: ANK 20180623
+  hash: "974c39f0"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100864  # Guard Duty: If used to unlock, the block attempt and subsequent combat still happen if the action lacks a suitable target because of the unlock (eg. {100046|Ambush}). [LSJ 20090514]
+  ref: LSJ 20090514
+  hash: "a47ee5e4"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100893  # Haunt: [NEC] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block] [LSJ 20090324]
+  ref: RBK who-may-attempt-to-block
+  hash: "683c9193"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 100962  # Imposing Phantasm: The opposing minion get their blood back even if they changed controller. [ANK 20220525]
+  ref: ANK 20220525
+  hash: "69ff3c2e"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101057  # King of the Mountain: [FOR] Damage dealt to the opponent is environmental. [RTR 19970630] [LSJ 19970801]
+  ref: RTR 19970630
+  hash: "876ca0c6"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101084  # Left for Dead: Effects to begin a new combat cannot be used on the Left for Dead ally as he is not ready. [LSJ 20020509]
+  ref: LSJ 20020509
+  hash: "1541baa5"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101159  # Malleable Visage: Does not change the acting minion (for purposes of the "No Repeat Actions" rule, among other things) and may be played by a minion who is not capable of taking the action. [LSJ 20011023] [RTR 20020501]
+  ref: LSJ 20011023
+  hash: "08042904"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101159  # Malleable Visage: Requires a ready, unlocked vampire. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "f1c31686"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101386  # Perfect Clarity: Does prevent bleed redirection (eg. {100518|Deflection}). [LSJ 20010621] [LSJ 20010830]
+  ref: LSJ 20010621
+  hash: "adf1186a"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101503  # Provision of the Silsila: Can be used even if the target is burned of if the contract is burned when the target leaves the ready region (eg. {101487|Priority Contract}). [PIB 20150512]
+  ref: PIB 20150512
+  hash: "50180fdf"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101503  # Provision of the Silsila: Is used after combat effectively ends and can be order before or after other cards and effects played after combat (eg. {101242|Monster}). [ANK 20230314]
+  ref: ANK 20230314
+  hash: "9872c9b0"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101507  # Psyche!: [CEL] Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
+  ref: LSJ 19980109
+  hash: "0460fc36"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101507  # Psyche!: [CEL] Cannot be played if there is already a combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "edd98d0d"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101507  # Psyche!: [CEL] Replacements effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play afterwards. [ANK 20191219]
+  ref: ANK 20191219
+  hash: "0040a4ae"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101507  # Psyche!: [CEL] Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
+  ref: LSJ 20021113
+  hash: "bd6d2928"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101507  # Psyche!: [CEL] Cards that are only replaced after combat (eg. {101131|Lucky Blow}) are replaced before the new combat. [LSJ 20001122]
+  ref: LSJ 20001122
+  hash: "f441fc32"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101507  # Psyche!: [CEL] The new combat is still part of the current action: that action can be continued (eg. {100771|Form of Mist}, {101222|Mirror Image}). [LSJ 20021213]
+  ref: LSJ 20021213
+  hash: "9a277309"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101573  # Red Herring: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709] [ANK 20221011-2]
+  ref: LSJ 20070709
+  hash: "12dd72d2"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101573  # Red Herring: Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ 20060522] [LSJ 20060824] [LSJ 20080725] [LSJ 20090617]
+  ref: LSJ 20060522
+  hash: "604edd70"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101573  # Red Herring: Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion targets the equipments: if one equipment is the same, the action is the same. [RTR 19950509] [LSJ 20080710] [ANK 20200502]
+  ref: RTR 19950509
+  hash: "476c33dc"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101573  # Red Herring: Actions provided by cards in play are not the same if the card is not the same, even if the cards have the same name. [LSJ 20080725]
+  ref: LSJ 20080725
+  hash: "fec8df0e"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101684  # Save Face: Can be used by a vampire in torpor. [LSJ 20020416]
+  ref: LSJ 20020416
+  hash: "f588f3ae"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101684  # Save Face: Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]
+  ref: ANK 20181101
+  hash: "143aa6e6"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101684  # Save Face: The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses the order of after-combat effects. [LSJ 20071116]
+  ref: LSJ 20071116
+  hash: "e9978593"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101694  # Scorpion's Touch: If it is declared with first strike and if the opposing minion declared a strike based on strength, that minion’s strength is decreased by Scorpion’s Touch when it resolves. [PIB 20110830]
+  ref: PIB 20110830
+  hash: "06d17a95"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101694  # Scorpion's Touch: You cannot play another strike card to serve as the hand strike for Scorpion's Touch. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "a7dcc176"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101730  # Set's Call: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101730  # Set's Call: The acting vampire's controller is the one who makes the choices pertaining to the ally or retainer entry in play. [LSJ 20030701-2]
+  ref: LSJ 20030701-2
+  hash: "1ce403ce"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101751  # Shambling Hordes: The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Shambling Hordes. [LSJ 20030701-2]
+  ref: LSJ 20030701-2
+  hash: "a21ea7d0"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101751  # Shambling Hordes: The damage the strike does is determined when the strike resolution begins, before the Hordes loses life from any opposing "burn life" or "steal life" effect. Damage done before strike resolution, e.g. with First Strike, will reduce the damage done by the Hordes. [LSJ 20030307] [LSJ 20100119]
+  ref: LSJ 20030307
+  hash: "da2c3794"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101773  # Shroud Mastery: [NEC] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "8cd6c3d0"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101773  # Shroud Mastery: [NEC] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: ANK 20181208
+  hash: "09e9c058"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101814  # Smoke Grenade: Still burns when used if the opponent uses a "strike: combat ends" too. It does not burn if combat ends before strike resolution (eg. {101654|Rötschreck}). [LSJ 20001127-2] [LSJ 20010806-1]
+  ref: LSJ 20001127-2
+  hash: "81628288"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101814  # Smoke Grenade: Still burns if the combat continues or a new combat begins. [RTR 20020501] [LSJ 20040602]
+  ref: RTR 20020501
+  hash: "58c9fc32"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101860  # Starshell Grenade Launcher: Using the Launcher to reduce stealth does not force the minion to strike with it if he blocks. [LSJ 19971215]
+  ref: LSJ 19971215
+  hash: "a08b53b5"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101860  # Starshell Grenade Launcher: Can be used to reduce stealth multiple times in the same action if the bearer manages to unlock. [LSJ 20011023-2]
+  ref: LSJ 20011023-2
+  hash: "3d4377b5"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101889  # Stutter-Step: It is both a hand strike and a dodge. It cannot be used if only hand strikes or only dodges are allowed. [LSJ 20010919]
+  ref: LSJ 20010919
+  hash: "0c937637"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101889  # Stutter-Step: The dodge part protects from the opponent's strike (even if done with First Strike), the hand strike part inflicts damage during the normal strike resolution. [ANK 20180913-1]
+  ref: ANK 20180913-1
+  hash: "1af18a0f"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: G00137  # Stutter-Step: The affected minion cannot play a card that provides an additional strike, even if just to benefit from another effect (e.g. {100020|Acrobatics}). [LSJ 20011214-5]
+  ref: LSJ 20011214-5
+  hash: "54a4e358"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101894  # Succulent Vitae: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
+  ref: LSJ 20050720-2
+  hash: "35d5b8b2"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101898  # Summon Soul: [NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]
+  ref: ANK 20170331
+  hash: "26e63484"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101902  # Summoning, The: [PRE] The ally cannot act this turn. [RBK recruit-ally]
+  ref: RBK recruit-ally
+  hash: "e061e49f"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101902  # Summoning, The: [PRE] The ally card itself cannot be cancelled (eg. {200860|Louhi}'s ability cannot cancel it). [ANK 20201229]
+  ref: ANK 20201229
+  hash: "b6139585"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101902  # Summoning, The: [PRE] Is not an action to recruit a specific type of ally (i.e. {102300|Paths in Two Worlds} or {101773|Shroud Mastery} cannot be played) [ANK 20250526]
+  ref: ANK 20250526
+  hash: "b5ed1fb9"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 101996  # Tortured Confession: Not usable by vampires burned in combat, either. [RTR 19950622]
+  ref: RTR 19950622
+  hash: "56255e7b"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 102104  # Venenation: Modifiers that are played before block resolution like {100323|Change of Target} can be played after Venenation. [ANK 20190524] [LSJ 20020126]
+  ref: ANK 20190524
+  hash: "b55f8265"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 102104  # Venenation: If the combat is canceled by Venenation, the action is still blocked, the blocking minion locks. {101179|Mask of a Thousand Faces} cannot be used to continue it, but an effect can be used to continue the action as if unblocked (eg. {100476|Crypt's Sons}, {101236|Momentary Delay}). [ANK 20181003] [LSJ 20010803] [ANK 20220127]
+  ref: ANK 20181003
+  hash: "f37a5850"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 102161  # Wave of Lethargy: Card text was changed in 2007, previous rulings do not apply. [ANK 20200408-1]
+  ref: ANK 20200408-1
+  hash: "32137718"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 200459  # Fatima al-Faqadi: Can only use her ability when she is in combat herself. [ANK 20221021]
+  ref: ANK 20221021
+  hash: "727cafdb"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 200528  # Goratrix: Can steal 2 blood or life. [ANK 20190701]
+  ref: ANK 20190701
+  hash: "0739e7de"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 200666  # Jalal Sayad: If his ability is used to start a new combat, effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
+  ref: LSJ 19980109
+  hash: "416c67a0"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 200666  # Jalal Sayad: His ability cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "3bbbdbb2"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 200780  # Khay'tall, Snake of Eden: If a minion gains a corruption counter after they cast their votes (eg. [ser] {102100|Velvet Tongue}), their votes are cancelled and they're forced to abstain instead. [PIB 20141026-2]
+  ref: PIB 20141026-2
+  hash: "b46a381a"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 200913  # Marciana Giovanni, Investigator: The beneficiary of her ability can choose to burn a blood for intercept for the duration of the action. [LSJ 20100604-2] [LSJ 20100611]
+  ref: LSJ 20100604-2
+  hash: "10735a74"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 200913  # Marciana Giovanni, Investigator: Her ability to give intercept can be used when she is in torpor. [LSJ 20010813-2]
+  ref: LSJ 20010813-2
+  hash: "5d0de793"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 201095  # Parmenides: He comes back as the unlock phase begins and unlocks as normal. [LSJ 20010622]
+  ref: LSJ 20010622
+  hash: "ae92ad76"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 201095  # Parmenides: If it enters contest when it enters play, control does not change and it stays contested on his owner's board. (reversal of LSJ 20010623-2) [LSJ 20030304]
+  ref: LSJ 20030304
+  hash: "e5175e64"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 201095  # Parmenides: If the owner is ousted before Parmenides comes back, the predator keeps control of him indefinitely. [LSJ 20021111]
+  ref: LSJ 20021111
+  hash: "104a1cb5"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 201127  # Pochtli: When using his ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "0f587af8"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 201344  # Tariq, The Silent: His capacity is reduced immediately when he get controlled, before it can be merged with the advanced version. [ANK 20190522]
+  ref: ANK 20190522
+  hash: "6b8505f2"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 201352  # Tegyrius, Vizier: Allegiance counters continue to function even if Tegyrius leaves play. [LSJ 20010616] [LSJ 20030522-1]
+  ref: LSJ 20010616
+  hash: "8e76ac55"
+  status: todo
+  why: "Final Nights: no scenario for this yet"
+- ruling_of: 201352  # Tegyrius, Vizier: The allegiance counter is a continuous effect: an Assamite with it stays Camarilla even if he changes his underlying sect (eg. rulebook action to become anarch). [ANK 20180626-2]
+  ref: ANK 20180626-2
+  hash: "c03e4e5c"
+  status: todo
+  why: "Final Nights: no scenario for this yet"

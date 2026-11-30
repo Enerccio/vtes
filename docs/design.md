@@ -895,7 +895,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     blood hunt, RTR 19991206: Soul Stealing [nec]; [NEC] at the end of a round in which the opponent was burned,
     `combat.burned(m)`, LSJ 20090922). **The end of the master phase** (`master_phase_ends`, raised once every Methuselah is
     done with it: Père Lachaise, France, its stored vampire's blood added with master phase actions, coming in at capacity).
-  - Not ported: Madness of the Bard (a rhyme the table enforces) and Playing for Keeps (ante).
+  - Not ported: Madness of the Bard (a rhyme the table enforces) and Playing for Keeps (ante). Madness of the Bard
+    could be scripted later for games among people only, with the rhyme checked by the app (see the legacy script set
+    idea under Technology and modules).
 - **For the VTES set** (`VtesSetTest`): its four cards of its own. Protected Resources caps the pool a Methuselah burns to
   a bleed (`bleed_burn_cap`, read as the bleed resolves, after every modifier, TOM 19960413), the bleed amount staying
   what it is, so it is still a successful bleed and gives the Edge (LSJ 20030211); the card burns after its controller's
@@ -1015,6 +1017,39 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Lunatic Eruption with two copies (LSJ 20041103: stuck); High Museum's pool when its control changes other than by its
     own steal action; Greta Kircher's reduction is offered as an ability during the bleed, not limited to an unlocked
     Greta; Courier and Patterns in the Chaos look at cards, information only.
+- **For Final Nights** (`FinalNightsTest`: every Final Nights card runs but Illusions of the Kindred, a scenario for each
+  piece; 385 cards with the reprints):
+  - **Directed actions and their costs**: a minion that cannot take directed actions (`cannot_take_directed_actions`:
+    Aabbt Kindred, unless a vampire named Nefertiti is ready, `ready_named`) is offered no bleed and no directed card or
+    ability action; an extra blood for one kind of action (`action_cost(..., kind:)`), paid as the action succeeds;
+    `directed_stealth` (National Guard Support: -1 stealth on every directed action); `edge_from_bleed` (Edge Vitiation:
+    the bled Methuselah gets the Edge instead).
+  - **A minion held to one card's action** (`only_card_actions`, Reality [chi]: no action but burning the card), and
+    `cannot_play_superior` (Fata Amria). **The Blood Curse lifted** (`lift_blood_curse`, Tajdid: Assamites may diablerise
+    for the rest of the game, `Game.bloodCurseLifted`).
+  - **Blocks**: `swap_blocker` (Shilmulo Deception: another vampire of the blocker's Methuselah becomes the blocker),
+    `return_action_card` (Red Herring: the action card back to its owner's hand, the action ended and failed),
+    `cannot_be_blocked_by_clan(..., younger_only: true)` (Aisling Sturbridge).
+  - **Hand size and votes**: `every_hand_size` (Jan Pieterzoon: every Methuselah's hand 1 smaller), votes cast only for
+    with a counter (`no_votes_against_with_counters`, Khay'tall), `sect_intercept` (Priestess of Sekhmet).
+  - **Costs**: `clan_blood_cost_change` (the Paths: Necromancy cards cost Giovanni 1 fewer blood), `blood_cost_change(...,
+    maneuver_press: true)` (Wave of Lethargy: cards that give a maneuver or press cost more).
+  - **Combat**: `inflicts_no_damage` and `cannot_gain_blood` (Ex Nihilo, Blood Clots), damage taken in the last round and
+    this round (`CombatState.lastRoundTaken`, Ecstatic Agony), `maneuver(long_only: true)` (Amria), `strike_damage(...,
+    hand_only|melee_only)` (Skin of the Adder [SER], Wendell Delburton), an ally that would be burned in combat kept with
+    at least 1 life (`not_burned`, Left for Dead; burns of allies in combat are now deferred to the `would_burn` window as
+    vampires' are, and the window offers master cards for an ally), the diablerist in that window (`diablerist()`, Crimson
+    Fury). Temporary control until the taker's next unlock phase (`until_unlock_of`, Parmenides), `shuffle_top` (Anatole),
+    the Spell of Life mummies (`mummy`).
+  - Not yet, approximated: Perfect Clarity [tha]'s immunity to Dominate and Presence reactions (only [THA]'s combat part
+    is built); King of the Mountain [FOR] reflects the opposing strike's damage, not only a hand strike's; Veil of
+    Silence's first strike covers every strike, not hand strikes and melee weapons only; Red Herring stops only the acting
+    vampire from the same action, not every vampire you control; Reinforcements is removed only when its referendum is
+    resolved (a blocked or cancelled action leaves it in the ash heap); Relentless Pursuit [POT]'s +2 hand size comes with
+    the press, not only once another round starts; Stutter-Step [CEL] is usable as an additional strike; Venenation
+    compares the counters with a vampire's capacity only (not an ally's cost); Garrote reads its torpor as the combat
+    ends; Mirror Image [CHI] reads "a non-bleed action" as one not bleeding the blocker's controller; Set's Call puts the
+    retainer or ally in play for the blocker with no cost paid by the acting Methuselah.
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -1064,6 +1099,9 @@ vtes/
   its printing instead of the CSV, and the engine conventions kept apart, since a convention that fills a gap the
   rulings later closed may read differently there. The kernel stays one: rules changes between rulebooks (Jyhad's
   rulebook vs V5) would be options of the base modules, not a second engine.
+  **Madness of the Bard** belongs here too (noted 2026-11-30): its effect is a rhyme the table enforces, which no bot can
+  take part in. It could be scripted for games among people only (no bot seat: the game refuses it otherwise), the app
+  checking the rhyme (a rhyming dictionary, or the other players confirming it) and applying the card's penalty.
 - **Decided (2026-11-25): `vtes-app` depends on marginalia's `marginalia-platform`** (`io.github.enerccio:marginalia-platform`,
   1.9.1 at the time of the decision; module `../marginalia/marginalia/platform`). It provides users/login, settings, AI model config,
   OpenAI-compatible inference, the Vaadin UI shell (workspace, dialogs, jobs, notifications), and `MockLLMServer`/`PlatformTestBase` for tests,
@@ -2767,6 +2805,13 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (`SabbatWarTest`, Engine kernel "For Sabbat War"), so all 437 of its cards run. Their rulings are annotated
   (`RulingCoverageTest` reads the set). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=SW`) run without a
   failure, all to an oust.
+- **Final Nights** (2001, 2026-11-30): the crypt (106 vampires: the Assamites, the Followers of Set, the Giovanni and the
+  Ravnos again, the Mummies) and the library, scripted and run (`FinalNightsTest`, Engine kernel "For Final Nights"), so all
+  385 of its cards run but Illusions of the Kindred, which still waits. Their 81 new rulings are annotated, as to do
+  (`RulingCoverageTest` reads the set). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=FN`) run without a
+  failure, 298 to an oust, once a loop they found was fixed: Canopic Jar and Baleful Doll equipped themselves again in their
+  own equip effect. The engine now also fails a game whose task stack passes 10,000 tasks (`Game.next`), which such a loop
+  had grown for half an hour under the step limit, and `-Dfuzz.verbose=true` prints each seed as it runs.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

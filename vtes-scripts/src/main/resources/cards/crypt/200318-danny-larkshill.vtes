@@ -1,0 +1,15 @@
+card 200318 "Danny Larkshill" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [obf] [obt] [pot] [PRE] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: Danny gets +1 strength in combat with a younger vampire."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire
+      and combat.opponent_of(self).younger_than(self) {
+    strength(self, +1)
+  }
+}

@@ -1,0 +1,34 @@
+card 100010 "Abomination" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    requirement: "non-sterile"
+    text: """+1 stealth action. Requires a ready non-sterile vampire.
+Burn a ready unlocked werewolf ally you control to put this card in play. It becomes a unique Independent Abomination with 4 capacity, superior Protean [PRO] and +1 strength. Move up to 4 blood from the acting vampire to this vampire. This vampire gets an additional strike {(limited)} each round and an optional maneuver each combat. He may enter combat with a ready minion as a (D) action."""
+  }
+  tags limited
+  requires this.is_vampire and this.ready and not this.sterile
+  act other undirected { stealth(+1) }
+  target w: minion where w.controller == you and w.ready and not w.locked and w.is_ally and w.of_kind("werewolf")
+  effect {
+    burn(w)
+    put_in_play(self)
+    become_vampire(self, 4, Independent, unique: true)
+    let v = minion(self)
+    choose n: int where n >= 0 and n <= 4 { move_blood(this, v, n) }
+  }
+  static if self.in_play {
+    discipline(minion(self), [PRO])
+    strength(minion(self), +1)
+  }
+  static during combat if self.in_play and combat.involves(minion(self)) {
+    optional_additional_strike(minion(self), 1, limited: true)
+  }
+  on combat_begins if self.in_play and combat.involves(minion(self)) { grant_optional_maneuver(minion(self), 1) }
+  ability "enter combat" {
+    act other directed
+    requires this == minion(self)
+    target t: minion where t.ready
+    effect { enter_combat(this, t) }
+  }
+}

@@ -1,0 +1,21 @@
+card 200551 "Gustav Mallenhous" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 8
+    disciplines: [AUS] [DOM] [for] [obt]
+    sect: Sabbat
+    title: priscus
+    group: 2
+    text: """Sabbat priscus: Gustav can remove a bishop's or archbishop's title as a (D) action. +1 bleed."""
+  }
+  ability "remove a title" {
+    act other directed
+    requires this == self
+    target v: vampire where v.title == bishop or v.title == archbishop
+    effect { lose_title(v) }
+  }
+  static {
+    bleed(self, +1)
+  }
+}

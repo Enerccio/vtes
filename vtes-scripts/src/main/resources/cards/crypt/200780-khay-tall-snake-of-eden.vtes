@@ -1,0 +1,16 @@
+card 200780 "Khay'tall, Snake of Eden" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 9
+    disciplines: [aus] [DOM] [OBF] [PRE] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: Kay'tall gets +1 stealth during political actions. Vampires with any corruption counters cannot cast votes or ballots against referendums called by Khay'tall."""
+  }
+  static during during_action if action.acting == self and action.kind == political { stealth(self, +1) }
+  // "vampires with any corruption counters cannot cast votes or ballots against referendums called by Khay'tall"
+  static during during_action if action.acting == self and action.kind == political {
+    no_votes_against_with_counters("corruption")
+  }
+}

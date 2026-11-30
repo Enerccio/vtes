@@ -1,0 +1,11 @@
+card 201101 "Paul DiCarlo, The Alpha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 2
+    disciplines: [pot]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

@@ -85,8 +85,15 @@ class RandomDecksTest {
         List<String> failures = new ArrayList<>();
         int over = 0;
         for (long seed = 1; seed <= games; seed++) {
+            long start = System.nanoTime();
             try {
+                if (Boolean.getBoolean("fuzz.verbose")) {
+                    System.out.println("seed " + seed + "...");
+                }
                 Game g = game(pool, seed, seats);
+                if (Boolean.getBoolean("fuzz.verbose")) {
+                    System.out.println("seed " + seed + ": " + (System.nanoTime() - start) / 1_000_000 + " ms");
+                }
                 if (g.over()) {
                     over++;
                 }

@@ -1,0 +1,16 @@
+card 100419 "Contingency Planning" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: out-of-turn.
+Only usable when a minion you control is bleeding. You may play this card during your turn. Cancel a minion card that would change the target of the bleed as it is played (no cost is paid). If more than 1 pool is bled in this action, ignore the excess."""
+  }
+  tags out_of_turn, own_minion_phase
+  // "Cancel a minion card that would change the target of the bleed as it is played (no cost is paid). If more than 1
+  // pool is bled in this action, ignore the excess": the cancel waits on the action for a redirecting card
+  when during_action if action.kind == bleed and action.acting.controller == you
+  effect {
+    bleed_cap(1)
+    lasting action { no_target_change() }
+  }
+}

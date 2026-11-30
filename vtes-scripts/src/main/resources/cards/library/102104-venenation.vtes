@@ -1,0 +1,38 @@
+card 102104 "Venenation" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """Only usable if this minion is blocked, before block resolution.
+[ser] Put 1 corruption counter on the blocking minion. If the number of your corruption counters on the minion equals or exceeds their capacity or cost, you can burn those counters to steal the blocking minion (combat does not occur).
+[SER] As above, but this card costs 1 fewer blood."""
+  }
+  when blocked_before_resolution if action.acting == this
+  // the counters compared with a vampire's capacity; an ally's cost is not read (not built)
+  mode [ser] {
+    effect {
+      let b = action.blocker
+      add_counters(b, 1, kind: "corruption", owner: you)
+      if b.is_vampire and b.counters_of("corruption", owner: you) >= b.capacity {
+        may {
+          remove_counters(b, b.counters_of("corruption", owner: you), kind: "corruption")
+          take_control(b, you)
+          end_action()
+        }
+      }
+    }
+  }
+  mode [SER] {
+    effect {
+      let b = action.blocker
+      add_counters(b, 1, kind: "corruption", owner: you)
+      if b.is_vampire and b.counters_of("corruption", owner: you) >= b.capacity {
+        may {
+          remove_counters(b, b.counters_of("corruption", owner: you), kind: "corruption")
+          take_control(b, you)
+          end_action()
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+card 100205 "Blood of the Cobra" {
+  traits {
+    type: [COMBAT]
+    disciplines: [qui]
+    text: """[qui] Strike: 1R damage.
+[QUI] Strike: ranged. Play a non-ranged strike that requires Quietus [qui] from your hand and use that strike as if it were ranged (if the chosen strike is a hand strike, the hand strike's damage is not ranged and this strike is not a hand strike)."""
+  }
+  // [QUI]: "play a non-ranged strike that requires Quietus from your hand and use that strike as if it were ranged" is
+  // not built; approximated as a 1R strike at superior too
+  mode [qui] { strike { range ranged effect { damage(opponent, 1) } } }
+  mode [QUI] { strike { range ranged effect { damage(opponent, 1) } } }
+}

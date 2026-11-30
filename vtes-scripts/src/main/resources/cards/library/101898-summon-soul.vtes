@@ -1,0 +1,18 @@
+card 101898 "Summon Soul" {
+  traits {
+    type: [ACTION]
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] This vampire gains 2 blood.
+[NEC] Remove this card from the game and shuffle up to two library cards from your ash heap into your library."""
+  }
+  act other undirected { stealth(+1) }
+  mode [nec] { effect { gain_blood(this, 2) } }
+  mode [NEC] {
+    effect {
+      remove_from_game(self)
+      for each c: card in select(ash_heap(you), 2, library_only: true) { move_to_library(c) }
+      shuffle(library(you))
+    }
+  }
+}

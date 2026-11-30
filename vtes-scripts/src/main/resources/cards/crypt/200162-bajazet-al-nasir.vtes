@@ -1,0 +1,18 @@
+card 200162 "Bajazet al-Nasir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [cel] [for] [OBF] [pre] [QUI]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each combat, Bajazet can burn 1 blood to make the damage from his hand strikes aggravated for the current round. Blood cursed."""
+  }
+  ability "aggravated" {
+    when before_range if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

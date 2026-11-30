@@ -1,0 +1,12 @@
+card 100731 "Final Nights, The" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each vampire burns 1 blood. If this referendum fails, the acting vampire burns 1 blood."""
+  }
+  passes { for each v: vampire where v.ready { burn_blood(v, 1) } }
+  // "If this referendum fails, the acting vampire burns 1 blood"
+  terms {
+    let a = action.acting
+    on referendum_resolved if not referendum.passed { burn_blood(a, 1) }
+  }
+}

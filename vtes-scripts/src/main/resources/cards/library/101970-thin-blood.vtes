@@ -1,0 +1,15 @@
+card 101970 "Thin Blood" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable at close range before strikes are chosen. A vampire can play only one Thin Blood each round.
+[qui] The opposing vampire burns 1 blood.
+[QUI] The opposing vampire burns 2 blood."""
+  }
+  when before_strikes if combat.range == close_range
+  limit 1 per round per minion
+  requires combat.opponent_of(this).is_vampire
+  mode [qui] { effect { burn_blood(combat.opponent_of(this), 1) } }
+  mode [QUI] { effect { burn_blood(combat.opponent_of(this), 2) } }
+}

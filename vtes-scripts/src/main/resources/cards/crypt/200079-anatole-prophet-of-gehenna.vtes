@@ -1,0 +1,23 @@
+card 200079 "Anatole, Prophet of Gehenna" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [DEM] [dom] [for] [OBF]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: If Anatole is ready during your master phase, you may look at the top 5 cards of your library and then shuffle the top 5 cards of your library. +1 intercept."""
+  }
+  // "look at the top 5 cards of your library and then shuffle the top 5": information, then the five in a new order
+  ability "look" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    effect {
+      for each c: card in top_cards(library(you), 5) { look_at(you, c) }
+      shuffle_top(library(you), 5)
+    }
+  }
+  static {
+    intercept(self, +1)
+  }
+}

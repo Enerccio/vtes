@@ -1,0 +1,24 @@
+card 100650 "Enticement" {
+  traits {
+    type: [ACTION]
+    disciplines: [ser]
+    text: """[ser] (D) Burn the Edge to burn 2 pool from your prey. Minions you control cannot bleed until the end of the turn.
+[SER] As above, but your prey burns 3 pool."""
+  }
+  act other directed at m: methuselah where m == you.prey
+  requires you.has_edge
+  mode [ser] {
+    cost { burn_edge(you) }
+    effect {
+      burn_pool(m, 2)
+      for each v: minion where v.controller == you { lasting turn { cannot_bleed(v, m) } }
+    }
+  }
+  mode [SER] {
+    cost { burn_edge(you) }
+    effect {
+      burn_pool(m, 3)
+      for each v: minion where v.controller == you { lasting turn { cannot_bleed(v, m) } }
+    }
+  }
+}

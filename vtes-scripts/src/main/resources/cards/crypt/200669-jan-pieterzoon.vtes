@@ -1,0 +1,15 @@
+card 200669 "Jan Pieterzoon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [DOM] [FOR] [pot] [pre]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: While Jan is ready, every Methuselah's hand size is reduced by 1. +1 bleed."""
+  }
+  static if self.ready { every_hand_size(-1) }
+  static {
+    bleed(self, +1)
+  }
+}

@@ -577,6 +577,14 @@ final class ActionTask extends Task {
                 if (surcharge > 0) {
                     g.burnPool(a.actingSeat, surcharge, "action directed at a minion that costs more");
                 }
+                // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
+                int extra = Torpor.kindCost(g, a.acting, a.kind);
+                if (extra > 0) {
+                    CardInstance m = g.card(a.acting);
+                    int paid = Math.min(extra, m.counters);
+                    m.counters -= paid;
+                    g.log(g.name(a.acting) + " pays " + paid + " blood for the " + a.kind + " action");
+                }
                 resolve(g, a);
                 return AGAIN;
             }
@@ -923,7 +931,15 @@ final class ActionTask extends Task {
                     java.util.Map<Integer, Integer> bled = new java.util.HashMap<>(g.card(acting).bledTurns);
                     bled.put(a.target, g.turnNumber);
                     g.card(acting).bledTurns = java.util.Map.copyOf(bled);
-                    g.giveEdge(seat);
+                    // "If your predator would get the Edge for successfully bleeding you, instead you get the Edge" (Edge
+                    // Vitiation [SER])
+                    int edgeTo = seat;
+                    for (Statics.Effect e : Statics.of(g, "edge_from_bleed")) {
+                        if (e.player() == a.target && seat == g.predator(a.target)) {
+                            edgeTo = a.target;
+                        }
+                    }
+                    g.giveEdge(edgeTo);
                 }
                 if (payer != a.target) {
                     g.log(g.seatName(payer) + " burns the pool instead");

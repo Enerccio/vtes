@@ -1,0 +1,15 @@
+card 101191 "Meat Hook" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Melee weapon.
+Strike: strength+1 damage, only usable once each round. Once each combat, if this weapon is used to strike at close range and the opponent doesn't dodge the strike, the bearer gets an optional press this round, only usable to continue combat. At close range, a vampire with Potence [pot] may destroy this weapon as a strike with first strike that costs 1 blood."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    limit 1 per round
+    effect {
+      damage(opponent, this.strength + 1)
+      if combat.range == close_range { grant_optional_press(this, 1, continue_only: true) }
+    }
+  }
+}

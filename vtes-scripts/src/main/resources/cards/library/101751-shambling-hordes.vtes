@@ -1,0 +1,30 @@
+card 101751 "Shambling Hordes" {
+  traits {
+    type: [ALLY]
+    blood_cost: 3
+    disciplines: [nec]
+    text: """Zombie with 3 life. 0 strength, 0 bleed.
+[nec] After this ally enters play, remove an ally or vampire in your ash heap from the game or burn this ally. This ally gets +1 strength for each life it has. This ally can enter combat with a minion as a (D) action. It cannot gain life (instead, any life it would gain goes to the blood bank).
+[NEC] As above, but this ally has 4 life."""
+  }
+  // "After this ally enters play, remove an ally or vampire in your ash heap from the game or burn this ally"
+  on enters_play {
+    either {
+      choose c: card in ash_heap(you) where c.card_type == Ally or c.card_type == Vampire { remove_from_game(c) }
+    } or {
+      burn(self)
+    }
+  }
+  static {
+    strength(self, self.blood)
+    cannot_gain_blood(self)
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready
+    effect { enter_combat(self, t) }
+  }
+  mode [nec] { }
+  mode [NEC] { static { starting_life(self, 4) } }
+}

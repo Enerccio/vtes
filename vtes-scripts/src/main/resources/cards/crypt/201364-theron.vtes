@@ -1,0 +1,22 @@
+card 201364 "Theron" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 8
+    disciplines: [AUS] [DEM] [for] [OBF] [obt]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Theron can put 1 derangement counter on a vampire as a (D) action. If the number of derangement counters equals or exceeds the vampire's capacity, that vampire is considered to be Malkavian antitribu."""
+  }
+  // "If the number of derangement counters equals or exceeds the vampire's capacity, that vampire is considered to be
+  // Malkavian antitribu": checked as each counter goes on, the clan then imprinted
+  ability "derange" {
+    act other directed
+    requires this == self
+    target v: vampire where v.ready
+    effect {
+      add_counters(v, 1, kind: "derangement")
+      if v.counters_of("derangement") >= v.capacity { choose_clan(v, clan: Malkavian_antitribu) }
+    }
+  }
+}

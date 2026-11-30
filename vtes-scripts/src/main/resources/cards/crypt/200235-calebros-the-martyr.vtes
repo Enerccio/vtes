@@ -1,0 +1,27 @@
+card 200235 "Calebros, The Martyr" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ANI] [obf] [pot]
+    sect: Camarilla
+    title: prince
+    city: "New York"
+    group: 2
+    text: """Camarilla Prince of New York: If Calebros is the Prince of New York, any older Camarilla vampire controlled by another Methuselah can steal the title from him as a (D) action that Calebros cannot block."""
+  }
+  // "any older Camarilla vampire controlled by another Methuselah can steal the title from him as a (D) action that
+  // Calebros cannot block": an ability action of that vampire, directed at Calebros's controller; the stealer is
+  // marked on Calebros, whose card gives it the title while he is in play (an approximation: the title leaves with him)
+  ability "steal the title" {
+    act other directed
+    requires this.is_vampire and this.sect == Camarilla and self.younger_than(this) and this.controller != self.controller
+      and self.title == prince
+    effect {
+      cannot_block(self)
+      lose_title(self)
+      mark(self, this)
+    }
+  }
+  static { title(self.marked, prince, city: "New York") }
+}

@@ -1,0 +1,21 @@
+card 101222 "Mirror Image" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] [ACTION MODIFIER] +1 stealth.
+[CHI] [COMBAT] Strike: combat ends. If this vampire was blocked while performing a non-bleed action, the action continues as if unblocked."""
+  }
+  mode [chi] [ACTION MODIFIER] { effect { stealth(+1) } }
+  // "If this vampire was blocked while performing a non-bleed action, the action continues as if unblocked"
+  mode [CHI] [COMBAT] {
+    strike {
+      effect {
+        end_combat()
+        if combat.acting == this {
+          on combat_ends if not combat.from_bleed_against(combat.opponent_of(this).controller) { continue_as_unblocked(this, 0) }
+        }
+      }
+    }
+  }
+}

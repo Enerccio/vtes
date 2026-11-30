@@ -1,0 +1,34 @@
+card 100822 "Ghouls of Plaza Morería, The" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Assamite
+    text: """Unique ghoul with 2 life. 1 strength, 0 bleed.
+The Ghouls of Plaza Morería can strike: 1R damage. They get 1 optional maneuver each combat. They can burn 1 blood from a ready vampire and put 1 container counter on themselves as a +1 stealth (D) action. Any ready Assamite can burn X container counters from them to gain X blood as a +1 stealth action."""
+  }
+  tags unique
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "container" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready
+    effect {
+      burn_blood(v, 1)
+      add_counters(self, 1, kind: "container")
+    }
+  }
+  ability "drink" {
+    act other undirected { stealth(+1) }
+    requires this.is_vampire and this.clan == Assamite and self.counters_of("container") >= 1
+    effect {
+      choose n: int where n >= 1 and n <= self.counters_of("container") {
+        remove_counters(self, n, kind: "container")
+        gain_blood(this, n)
+      }
+    }
+  }
+}

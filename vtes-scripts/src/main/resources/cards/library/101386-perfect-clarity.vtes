@@ -1,0 +1,26 @@
+card 101386 "Perfect Clarity" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 2
+    disciplines: [tha]
+    text: """Only usable when the action is announced.
+[tha] Reaction cards that require Dominate [dom] or Presence [pre] do not affect this vampire for the duration of this action.
+[THA] As above, and for the remainder of this action, minions opposing this vampire in combat cannot play cards that require Dominate or Presence."""
+  }
+  when action_announced if action.acting == this
+  // [tha]'s immunity to Dominate and Presence reactions is not built; [THA]'s combat part is
+  mode [tha] {
+    effect { stealth(+0, even_if_not_needed: true) }
+  }
+  mode [THA] {
+    effect {
+      // the minion opposing it in combat: the blocker
+      on blocked {
+        lasting combat {
+          cannot_play_discipline_cards(blocker, discipline: [dom])
+          cannot_play_discipline_cards(blocker, discipline: [pre])
+        }
+      }
+    }
+  }
+}

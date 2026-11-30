@@ -1,0 +1,13 @@
+card 200972 "Melisande" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 9
+    disciplines: [AUS] [CEL] [DOM] [PRE] [tha]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Melisande gets an optional additional strike {(limited)} on the first round of combat."""
+  }
+  tags limited
+  static during combat if combat.involves(self) and combat.round == 1 { optional_additional_strike(self, 1, limited: true) }
+}

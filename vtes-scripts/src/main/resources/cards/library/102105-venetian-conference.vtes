@@ -1,0 +1,12 @@
+card 102105 "Venetian Conference" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    clan: Giovanni
+    text: """Only usable if a Camarilla vampire is acting.
++2 intercept."""
+  }
+  requires this.clan == Giovanni
+  when during_action if action.acting.sect == Camarilla
+  effect { intercept(+2) }
+}

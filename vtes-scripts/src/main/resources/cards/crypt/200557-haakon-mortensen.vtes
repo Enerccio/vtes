@@ -1,0 +1,26 @@
+card 200557 "Haakon Mortensen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 8
+    disciplines: [ANI] [FOR] [PRO]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: During your unlock phase, you can move 1 blood from Haakon to any Gangrel or Gangrel antitribu in your uncontrolled region. Haakon can take an action to move 1 blood from the blood bank to any unlocked vampire."""
+  }
+  ability "move blood" {
+    when unlock_phase(you) if self.ready and self.blood >= 1
+    limit 1 per turn
+    target v: vampire in uncontrolled(you) where v.clan == Gangrel or v.clan == Gangrel_antitribu
+    effect {
+      burn_blood(self, 1)
+      add_blood(v, 1)
+    }
+  }
+  ability "give blood" {
+    act other undirected
+    requires this == self
+    target v: vampire where v.ready and not v.locked
+    effect { gain_blood(v, 1) }
+  }
+}
