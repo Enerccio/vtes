@@ -1,0 +1,10 @@
+card 100570 "Domain Challenge" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each Methuselah burns 1 pool for each locked minion they control."""
+  }
+  // "each Methuselah burns": one batch, so ousts are simultaneous (ENGINE-CONV-008)
+  passes {
+    for each x: minion where x.locked { burn_pool(x.controller, 1) }
+  }
+}

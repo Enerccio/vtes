@@ -1,0 +1,7 @@
+card 100504 "Dead-End Alley" {
+  traits {
+    type: [COMBAT]
+    text: """Press, only usable to continue combat."""
+  }
+  effect { press(continue_only: true) }
+}

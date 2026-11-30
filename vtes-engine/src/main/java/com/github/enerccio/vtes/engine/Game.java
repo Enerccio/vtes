@@ -136,7 +136,7 @@ public final class Game {
             }
             return switch (t) {
                 case "leaves_play" -> card == subject;
-                case "diablerie", "successful_hunt", "leaves_torpor" -> true;
+                case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends" -> true;
                 // Blood Weakens: the end of that action (whose: the action id), or a hand emptied (w: -1)
                 case "end_of_action" -> w < 0 || whose == w;
                 default -> whose == w;
@@ -840,16 +840,40 @@ public final class Game {
         return null;
     }
 
-    /** Master: Discipline cards on a vampire: each "+1 level of X and +1 capacity". */
-    List<Integer> masterDisciplines(int iid) {
-        List<Integer> out = new ArrayList<>();
-        for (int on : card(iid).attached) {
-            Ir.CardProgram p = program(on);
-            if (p.traits().types().contains(CardType.MASTER) && p.traits().text().startsWith("Master: Discipline")) {
-                out.add(on);
+    /**
+     * Master: Discipline cards on a vampire, each "+1 level of X and +1 capacity": its {@code master_discipline} static,
+     * with the Discipline it gives.
+     */
+    List<Statics.Effect> masterDisciplines(int iid) {
+        List<Statics.Effect> out = new ArrayList<>();
+        for (Statics.Effect e : Statics.of(this, "master_discipline")) {
+            if (e.minion() == iid) {
+                out.add(e);
             }
         }
         return out;
+    }
+
+    /** A Master: Discipline card: one whose statics give {@code master_discipline}. */
+    static boolean isMasterDiscipline(Ir.CardProgram p) {
+        for (Ir.ModeProgram m : p.modes()) {
+            for (Ir.StaticEffect st : m.statics()) {
+                if (invokes(st.body(), "master_discipline")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean invokes(Ir.Effect e, String primitive) {
+        return switch (e) {
+            case Ir.Seq s -> s.steps().stream().anyMatch(x -> invokes(x, primitive));
+            case Ir.Together t -> t.parts().stream().anyMatch(x -> invokes(x, primitive));
+            case Ir.If i -> invokes(i.then(), primitive) || (i.otherwise() != null && invokes(i.otherwise(), primitive));
+            case Ir.Invoke inv -> inv.primitive().name().equals(primitive);
+            case null, default -> false;
+        };
     }
 
     boolean isAlly(int iid) {
@@ -1047,9 +1071,8 @@ public final class Game {
             }
         }
         if (isVampire(iid)) {
-            for (int on : masterDisciplines(iid)) {
-                List<List<DisciplineLevel>> mg = program(on).traits().disciplines();
-                if (!mg.isEmpty() && mg.getFirst().stream().anyMatch(d -> d.discipline() == level.discipline())) {
+            for (Statics.Effect e : masterDisciplines(iid)) {
+                if (e.value() instanceof DisciplineLevel d && d.discipline() == level.discipline()) {
                     levels++;
                 }
             }
@@ -1544,6 +1567,11 @@ public final class Game {
             return;
         }
         String t = until.timing().name();
+        if (t.equals("action_resolved") && action != null) {
+            // "Do not replace until after the action" (Arson): the end of this action, blocked, ended or cancelled alike
+            delayed.add(new Delayed(seat, "end_of_action", action.id, card, minion));
+            return;
+        }
         Ir.Expr arg = until.args().isEmpty() ? null : until.args().getFirst();
         int whose = seat;
         int on = card;

@@ -1,0 +1,13 @@
+card 100739 "Flak Jacket" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Equipment.
+The minion with this equipment may prevent 1 damage each combat."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

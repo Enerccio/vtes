@@ -1,0 +1,10 @@
+card 100772 "Form of the Ghost" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pro]
+    text: """[pro] Maneuver.
+[PRO] Press."""
+  }
+  mode [pro] { effect { maneuver() } }
+  mode [PRO] { effect { press() } }
+}

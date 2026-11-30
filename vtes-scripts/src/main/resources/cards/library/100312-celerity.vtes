@@ -1,0 +1,10 @@
+card 100312 "Celerity" {
+  traits {
+    type: [MASTER]
+    text: """Discipline.
+Put this card on a vampire. This vampire gets +1 level of Celerity [cel] and +1 capacity. Cannot be put on a vampire with superior Celerity [CEL]."""
+  }
+  target v: vampire where not v.has([CEL])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [cel]) }
+}

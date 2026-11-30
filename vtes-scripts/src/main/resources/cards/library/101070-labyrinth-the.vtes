@@ -1,0 +1,15 @@
+card 101070 "Labyrinth, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Nosferatu
+    text: """Unique location.
+You can lock this card to give a Nosferatu you control +1 stealth."""
+  }
+  tags unique, location
+  ability {
+    when during_action if action.acting.controller == you and action.acting.clan == Nosferatu
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

@@ -1,0 +1,9 @@
+card 101007 "IR Goggles" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Electronic equipment.
+This minion gets an optional maneuver each combat."""
+  }
+  tags electronic
+  on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
+}

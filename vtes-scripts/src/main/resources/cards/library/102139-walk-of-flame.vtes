@@ -1,0 +1,11 @@
+card 102139 "Walk of Flame" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tha]
+    text: """Not usable during the first round.
+[tha] Strike: 1R aggravated damage.
+[THA] Strike: 2R aggravated damage."""
+  }
+  mode [tha] { strike { range ranged requires combat.round > 1 effect { damage(opponent, 1, aggravated: true) } } }
+  mode [THA] { strike { range ranged requires combat.round > 1 effect { damage(opponent, 2, aggravated: true) } } }
+}

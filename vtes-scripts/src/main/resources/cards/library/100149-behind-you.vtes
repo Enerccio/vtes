@@ -1,0 +1,12 @@
+card 100149 "Behind You!" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obf]
+    text: """Only usable on the first round of combat.
+[obf] Maneuver.
+[OBF] Strike: dodge."""
+  }
+  requires combat.round == 1
+  mode [obf] { effect { maneuver() } }
+  mode [OBF] { strike { effect { dodge() } } }
+}

@@ -1,0 +1,12 @@
+card 100727 "Fifth Tradition: Hospitality" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a prince or justicar.
+Add 4 blood to another vampire."""
+  }
+  requires this.title in {prince, justicar}
+  act other undirected { stealth(+1) }
+  target v: vampire where v != this
+  effect { gain_blood(v, 4) }
+}

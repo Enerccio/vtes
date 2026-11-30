@@ -1,0 +1,18 @@
+card 101682 "Saturday-Night Special" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Weapon, gun.
+1R damage each strike, with an optional maneuver each combat."""
+  }
+  tags weapon, gun
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver() }
+    }
+  }
+}

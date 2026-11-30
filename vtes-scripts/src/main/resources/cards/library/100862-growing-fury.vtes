@@ -1,0 +1,20 @@
+card 100862 "Growing Fury" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """[pot] Strike: hand strike or use a melee weapon strike. This strike is at +2 damage. Not usable first round of combat.
+[POT] Strike: hand or use a melee weapon strike. This strike is at +3 damage. Not usable first round of combat."""
+  }
+  mode [pot] {
+    strike {
+      requires combat.round > 1
+      effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } }
+    }
+  }
+  mode [POT] {
+    strike {
+      requires combat.round > 1
+      effect { either { hand_strike(bonus: 3) } or { weapon_strike(bonus: 3, melee: true) } }
+    }
+  }
+}

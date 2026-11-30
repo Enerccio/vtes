@@ -1,0 +1,17 @@
+card 102089 "Vampiric Speed" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Strike: dodge.
+[CEL] Strike: dodge, with an optional press."""
+  }
+  mode [cel] { strike { effect { dodge() } } }
+  mode [CEL] {
+    strike {
+      effect {
+        dodge()
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+}

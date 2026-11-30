@@ -1,0 +1,27 @@
+card 101983 "Thrown Sewer Lid" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Only usable at long range.
+[pot] Strike: 3R damage.
+[POT] As above, with an optional press."""
+  }
+  mode [pot] {
+    strike {
+      range ranged
+      requires combat.range == long_range
+      effect { damage(opponent, 3) }
+    }
+  }
+  mode [POT] {
+    strike {
+      range ranged
+      requires combat.range == long_range
+      // the press comes with the strike: a strike that doesn't resolve gives none (docs/design.md, Combat)
+      effect {
+        damage(opponent, 3)
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+}

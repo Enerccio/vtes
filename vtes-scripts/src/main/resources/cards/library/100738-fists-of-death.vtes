@@ -1,0 +1,13 @@
+card 100738 "Fists of Death" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """Only usable before range is chosen.
+[pot] This vampire gets +1 strength for the remainder of the combat.
+[POT] As above, but with +2 strength."""
+  }
+  when before_range
+  mode [pot] { effect { lasting combat { strength(this, +1) } } }
+  mode [POT] { effect { lasting combat { strength(this, +2) } } }
+}

@@ -1,0 +1,18 @@
+card 100107 "Assault Rifle" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 5
+    text: """Weapon: gun.
+Strike: 4R damage, with 1 optional maneuver each combat."""
+  }
+  tags weapon, gun
+  strike "4R damage" {
+    range ranged
+    effect { damage(opponent, 4) }
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver() }
+    }
+  }
+}

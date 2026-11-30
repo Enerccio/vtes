@@ -1,0 +1,18 @@
+card 101891 "Submachine Gun" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 4
+    text: """Weapon, gun.
+3R damage each strike, with an optional maneuver each combat."""
+  }
+  tags weapon, gun
+  strike "3R damage" {
+    range ranged
+    effect { damage(opponent, 3) }
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver() }
+    }
+  }
+}

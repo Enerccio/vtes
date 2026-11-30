@@ -1,0 +1,12 @@
+card 101613 "Restoration" {
+  traits {
+    type: [ACTION]
+    disciplines: [for]
+    text: """+1 stealth action.
+[for] This vampire gains 2 blood.
+[FOR] This vampire gains 3 blood."""
+  }
+  act other undirected { stealth(+1) }
+  mode [for] { effect { gain_blood(this, 2) } }
+  mode [FOR] { effect { gain_blood(this, 3) } }
+}

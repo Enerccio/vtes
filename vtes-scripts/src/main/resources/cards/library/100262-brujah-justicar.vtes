@@ -1,0 +1,16 @@
+card 100262 "Brujah Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Brujah. If this referendum passes, put this card on the chosen Brujah to represent the unique Camarilla title of Brujah Justicar. In this referendum, each ready Brujah gets 1 additional vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Brujah
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Brujah { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

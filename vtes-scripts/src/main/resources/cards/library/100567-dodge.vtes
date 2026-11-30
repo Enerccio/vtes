@@ -1,0 +1,9 @@
+card 100567 "Dodge" {
+  traits {
+    type: [COMBAT]
+    text: """Do not replace until after combat.
+Strike: dodge."""
+  }
+  replace until combat_ends
+  strike { effect { dodge() } }
+}

@@ -1,0 +1,9 @@
+card 100693 "Fake Out" {
+  traits {
+    type: [COMBAT]
+    text: """Do not replace until after combat.
+Maneuver."""
+  }
+  replace until combat_ends
+  effect { maneuver() }
+}

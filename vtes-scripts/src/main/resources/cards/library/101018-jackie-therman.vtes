@@ -1,0 +1,9 @@
+card 101018 "Jackie Therman" {
+  traits {
+    type: [RETAINER]
+    text: """Unique mortal with 1 life.
+This minion gets an optional maneuver each combat."""
+  }
+  tags unique
+  on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
+}

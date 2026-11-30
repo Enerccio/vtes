@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.dsl.compile;
 
+import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.cards.Discipline;
 import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.cards.Rulings;
@@ -58,6 +59,11 @@ public final class ScriptChecks {
         String text = traits.text().trim();
         // "Sabbat: Black Hand." (Piotr Andreikov): a sect keyword after the colon, nothing to run (G00012)
         if (traits.crypt() && text.matches("[A-Za-z ]+: Black Hand\\.")) {
+            return true;
+        }
+        // an ally whose text is only its data: "Unique mortal with 2 life. 2 strength, 0 bleed." (The Knights)
+        if (traits.types().contains(CardType.ALLY)
+                && text.matches("(Unique )?[A-Za-z ]+ with \\d+ life\\. \\d+ strength, \\d+ bleed\\.")) {
             return true;
         }
         return traits.crypt() && !text.contains(":") && text.split("\\.\\s").length == 1;

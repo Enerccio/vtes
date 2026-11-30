@@ -88,7 +88,7 @@ PRIM	prevent	EFFECT	void	false	damage:damage:r,amount:int:r	Prevent damage of a 
 PRIM	end_combat	EFFECT	void	false	abort:bool:o,after_resolution:bool:o	Combat ends. In a strike it is a combat-ends strike: it resolves before all others and at any range (Rulebook p. 33). abort: pending strikes are dropped (Rötschreck). after_resolution: combat ends right after this strike's resolution instead; the strike is not a combat-ends strike, its damage is prevented and mended as normal, and a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210).
 PRIM	hand_strike	EFFECT	void	false	bonus:int:o,unpreventable_by:discipline:o,aggravated:bool:o	Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33). bonus: at +X damage. unpreventable_by: its damage can't be prevented by cards requiring that discipline (Bollix [tha]: Fortitude). aggravated: its damage is aggravated (Donnybrook [pro]).
 PRIM	additional_strike	EFFECT	void	false	minion:minion:r,amount:int:r,limited:bool:o	The minion gets additional strikes this round (Rulebook p. 31). limited: it counts against the one source of additional strikes per round (docs/design.md, Limited effects).
-PRIM	press	EFFECT	void	false	continue_only:bool:o	A press. continue_only: only usable to continue combat.
+PRIM	press	EFFECT	void	false	continue_only:bool:o,end_only:bool:o	A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against the opposing minion's press to continue (Open Grate).
 PRIM	maneuver	EFFECT	void	false	close_only:bool:o	A maneuver. close_only: only usable to get to close range (Dance with the Devil).
 PRIM	weapon_strike	EFFECT	void	false	bonus:int:o,melee:bool:o	Strike: use a weapon strike of a weapon the minion has (melee: a melee weapon, not a gun), at +X damage (Decapitate).
 PRIM	set_range	EFFECT	void	false	range:range:r	Set the range of the current round (G00127): the determine range step is skipped. The first effect to set a round's range wins, and once it is set no other effect can be used to reset it (a card or ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.
@@ -150,6 +150,7 @@ PRIM	half_blood_cost	MODIFIER	void	false	minion:minion:r,except_card_type:card_t
 PRIM	optional_additional_strike	MODIFIER	void	false	minion:minion:r,amount:int:r,limited:bool:o	Each round the minion may take additional strikes (Black Metamorphosis); limited: it counts against the one source of additional strikes per round (Rulebook p. 31).
 PRIM	aggravated_hand_strikes	MODIFIER	void	false	minion:minion:r	Damage from the minion's hand strikes is aggravated (Claws of the Dead).
 PRIM	discipline	MODIFIER	void	false	minion:minion:r,discipline:discipline:r	The minion has the discipline at that level (equipment: Hand of Conrad's [POT]); unusable while the minion cannot use the card that gives it (RTR 20010711).
+PRIM	master_discipline	MODIFIER	void	false	minion:minion:r,discipline:discipline:r	A Master: Discipline card on the vampire: +1 level of the discipline (a basic level for the first, superior with a second or over a basic printed one) and +1 capacity.
 PRIM	starting_life	MODIFIER	void	false	card:card:r,amount:int:r	The ally or retainer's starting life is the amount (Homunculus [PRO]).
 PRIM	standing_votes	MODIFIER	void	false	minion:minion:r,amount:int:r	The vampire has votes in every referendum while it is ready (Legendary Vampire), as a title's votes (Rulebook p. 28).
 PRIM	redirect_victory_points	MODIFIER	void	false	from:methuselah:r,to:methuselah:r,amount:int:r	Victory points the from Methuselah would gain go to the to Methuselah instead, half points included, until to has gained amount from this card, which is then burned; not while to is being ousted (Life Boon, RTR 19991206, RTR 19951017).
@@ -246,7 +247,7 @@ PROP	card	in_ash_heap	bool	-	In its owner's ash heap: an ability of such a card 
 PROP	card	unique	bool	-	The card is unique (an attribute: docs/design.md, Unique cards and contests).
 PROP	card	library_card	bool	-	A library card, not a crypt card.
 PROP	card	minion_card	bool	-	A library card played by a minion (action, modifier, reaction, combat, political action, equipment, ally, retainer).
-PROP	card	master_discipline	bool	-	A Master: Discipline card ("+1 level of X and +1 capacity").
+PROP	card	master_discipline	bool	-	A Master: Discipline card ("+1 level of X and +1 capacity"): its statics give master_discipline.
 PROP	card	pool_cost	int	-	The card's pool cost, after cost changes not limited to cards played (LSJ 20040701).
 PROP	card	strike_damage	int	-	A weapon's damage with a regular strike against a generic opponent, without strength or other bonuses (Concealed Weapon, RTR 19980623, LSJ 20020821).
 PROP	card	strike_aggravated	bool	-	A weapon's regular strike inflicts aggravated damage, unconditional effects only (LSJ 20020729).

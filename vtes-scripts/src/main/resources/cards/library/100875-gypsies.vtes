@@ -1,0 +1,14 @@
+card 100875 "Gypsies" {
+  traits {
+    type: [ALLY]
+    life: 1
+    strength: 1
+    bleed: 1
+    pool_cost: 3
+    clan: Gangrel
+    text: """Unique mortal with 1 life. 1 strength, 1 bleed.
+Gypsies get +1 stealth on each of their actions."""
+  }
+  tags unique
+  static during during_action if action.acting == self { stealth(self, +1) }
+}

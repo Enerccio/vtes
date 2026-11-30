@@ -1,0 +1,9 @@
+card 100115 "Autarkis Persecution" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each Methuselah gains 1 pool for each minion he or she controls."""
+  }
+  passes {
+    for each m: methuselah { gain_pool(m, m.minion_count) }
+  }
+}

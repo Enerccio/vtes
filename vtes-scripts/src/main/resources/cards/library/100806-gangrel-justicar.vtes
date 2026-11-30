@@ -1,0 +1,16 @@
+card 100806 "Gangrel Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+In this referendum, each Gangrel gets an extra vote. Choose a ready Camarilla Gangrel. If this referendum is successful, put this card on the chosen Gangrel to represent the unique Camarilla title of Gangrel Justicar. This could lead to a contested title."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Gangrel and t.sect == Camarilla
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Gangrel { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

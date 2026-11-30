@@ -1,0 +1,11 @@
+card 101129 "Loyal Street Gang" {
+  traits {
+    type: [ALLY]
+    life: 2
+    strength: 1
+    bleed: 0
+    pool_cost: 1
+    clan: Brujah
+    text: """Mortal with 2 life. 1 strength, 0 bleed."""
+  }
+}

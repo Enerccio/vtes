@@ -1,0 +1,10 @@
+card 102080 "Unnatural Disaster" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master.
+Burn a location."""
+  }
+  target l: card where l.has_tag(#location)
+  effect { burn(l) }
+}

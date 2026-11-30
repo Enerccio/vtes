@@ -1,0 +1,13 @@
+card 101819 "Social Charm" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """[pre] (D) Bleed with +1 bleed.
+[PRE] As above, and gain 1 pool if the bleed is successful (for 1 or more)."""
+  }
+  mode [pre] { act bleed directed { bleed(+1) } }
+  mode [PRE] {
+    act bleed directed { bleed(+1) }
+    effect { if action.bleed_successful { gain_pool(you, 1) } }
+  }
+}

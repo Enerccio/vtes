@@ -1,0 +1,10 @@
+card 101424 "Potence" {
+  traits {
+    type: [MASTER]
+    text: """Discipline.
+Put this card on a vampire. This vampire gets +1 level of Potence [pot] and +1 capacity. Cannot be put on a vampire with superior Potence [POT]."""
+  }
+  target v: vampire where not v.has([POT])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [pot]) }
+}

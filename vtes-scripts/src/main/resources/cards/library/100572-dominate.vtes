@@ -1,0 +1,10 @@
+card 100572 "Dominate" {
+  traits {
+    type: [MASTER]
+    text: """Discipline.
+Put this card on a vampire. This vampire gets +1 level of Dominate [dom] and +1 capacity. Cannot be put on a vampire with superior Dominate [DOM]."""
+  }
+  target v: vampire where not v.has([DOM])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [dom]) }
+}

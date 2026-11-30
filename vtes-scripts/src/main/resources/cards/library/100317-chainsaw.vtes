@@ -1,0 +1,13 @@
+card 100317 "Chainsaw" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon.
+3 damage as a strike, only usable once each combat."""
+  }
+  tags weapon
+  strike "3 damage" {
+    limit 1 per combat
+    effect { damage(opponent, 3) }
+  }
+}

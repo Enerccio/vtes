@@ -1,0 +1,25 @@
+card 102171 "Well-Aimed Car" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """[pot] Strike: 4R damage; only usable at long range. Not usable first round of combat.
+[POT] As above, with an optional press."""
+  }
+  mode [pot] {
+    strike {
+      range ranged
+      requires combat.range == long_range and combat.round > 1
+      effect { damage(opponent, 4) }
+    }
+  }
+  mode [POT] {
+    strike {
+      range ranged
+      requires combat.range == long_range and combat.round > 1
+      effect {
+        damage(opponent, 4)
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+}

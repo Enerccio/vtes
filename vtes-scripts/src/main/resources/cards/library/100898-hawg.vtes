@@ -1,0 +1,10 @@
+card 100898 "Hawg" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Vehicle.
+The minion with this vehicle gets an optional press each combat. A minion may have only 1 vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  on combat_begins if combat.involves(bearer) { grant_optional_press(bearer, 1) }
+}

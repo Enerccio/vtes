@@ -1,0 +1,10 @@
+card 101097 "Letter from Vienna" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Lock all ready Tremere."""
+  }
+  effect {
+    for each v: vampire where v.ready and v.clan == Tremere { lock(v) }
+  }
+}

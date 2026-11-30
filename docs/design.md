@@ -602,6 +602,27 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     the press step (Marty Lechtansi, PIB 20150121), a vampire defecting to the prey with more pool (Uriah Winter, from
     torpor too: RTR 19941109), the Edge burned for a vote as an event (Melissa Barton).
   - Not yet: Lucian's stolen equipment unusable until the next round (LSJ 19980206).
+- **For the Jyhad library** (`JyhadLibraryTest`: every scripted Jyhad library card runs, and a scenario for each piece):
+  - **Master: Discipline cards say what they give** (`static { master_discipline(bearer, [cel]) }`): half of Jyhad's print
+    "Discipline." where the others print "Master: Discipline.", so the kernel no longer reads the text. Each is +1 level and
+    +1 capacity, and none goes on a vampire with the superior level.
+  - **A strike card played for its maneuver** (Rulebook p. 29: "the minion plays the strike card during this step instead of
+    during the choose strike step"): offered in the maneuver step with the strike's own `ability { when maneuver }` (Thrown
+    Gate, Aid from Bats), only when the strike could be used this round, the range aside (G00024). It is played then (its
+    "as played" window, cost, replacement), set aside with the round's strike cards, and the minion is committed to it: in
+    the strike step it is the only strike (pp. 29-30). Cancelled as played, the minion chooses any strike.
+  - **"Do not replace until after combat"** (Dodge, Fake Out, Boxed In, Lucky Blow) is released as the combat ends, and
+    **"after the action"** (Arson) as the action ends, blocked, ended or cancelled alike. A strike card chosen as the strike
+    had been replaced at once whatever its text said; it follows its "do not replace" now.
+  - A press "only usable to end combat" (`press(end_only: true)`: Open Grate, Read Intentions [aus]) answers the opposing
+    press to continue. An ally whose text is only its data ("Unique mortal with 2 life. 2 strength, 0 bleed.": The Knights)
+    is vanilla.
+  - Held back, each waiting for a piece: Aaron's Feeding Razor (+1 hunt), Grenade (its bearer's own damage at close range,
+    burned after use), Torn Signpost ("a strength of 2": a set value, not a bonus), Burst of Sunlight and Body of Sun (damage
+    to the striker), Mighty Grapple (grapple), Skin of Night (aggravated as normal for the round), Sideslip [CEL] (one each
+    round), Political Backlash (a reaction as a referendum fails), Ventrue Headquarters (votes for a Methuselah), Police
+    Department (a press given by a location), Rampage (stealth when you control the location), Gird Minions (pool to several
+    vampires).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -2292,7 +2313,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   vampires (57 with rules, 54 vanilla), scripted and run by the kernel (`JyhadCryptTest.everyJyhadVampireRuns`), with the
   pieces under Engine kernel ("For the Jyhad crypt"). Their rulings are annotated (`RulingCoverageTest` now covers the Jyhad
   crypt beside the decks: 560 rulings, 376 tested, 2 by convention, 165 not testable with the cards scripted, 17 to do).
-  Left: 239 of the 326 Jyhad library cards.
+  Then its library (`JyhadLibraryTest`), card by card, the cards like ones already scripted first (hunting grounds, Praxis
+  Seizures, justicars, Discipline cards, guns, strikes, dodges, maneuvers and presses, bleeds, allies and retainers): 190 of
+  the 326 are scripted and run, and 300 five-seat fuzzer games with them all end in an oust (2026-11-30). Left: 136.
 - **Still uncovered after these:** temporary control during an action or combat, the stages of the end of combat (Psyche!,
   "at the end of combat").
 

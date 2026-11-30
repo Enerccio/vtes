@@ -1,0 +1,9 @@
+card 101131 "Lucky Blow" {
+  traits {
+    type: [COMBAT]
+    text: """Do not replace until after combat.
+Strike: hand strike or use a melee weapon strike. This strike is at +1 damage."""
+  }
+  replace until combat_ends
+  strike { effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } } }
+}

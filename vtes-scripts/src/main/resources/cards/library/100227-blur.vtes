@@ -1,0 +1,12 @@
+card 100227 "Blur" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """[cel] Additional strike (limited).
+[CEL] 2 additional strikes (limited)."""
+  }
+  tags limited
+  mode [cel] { effect { additional_strike(this, 1, limited: true) } }
+  mode [CEL] { effect { additional_strike(this, 2, limited: true) } }
+}

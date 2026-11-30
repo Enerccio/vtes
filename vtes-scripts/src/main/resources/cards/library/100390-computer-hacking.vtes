@@ -1,0 +1,7 @@
+card 100390 "Computer Hacking" {
+  traits {
+    type: [ACTION]
+    text: """(D) Bleed with +1 bleed."""
+  }
+  act bleed directed { bleed(+1) }
+}

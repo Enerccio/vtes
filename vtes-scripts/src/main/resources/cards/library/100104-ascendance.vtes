@@ -1,0 +1,8 @@
+card 100104 "Ascendance" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Gain 1 pool."""
+  }
+  effect { gain_pool(you, 1) }
+}

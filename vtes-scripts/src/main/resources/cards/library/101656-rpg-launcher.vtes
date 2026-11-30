@@ -1,0 +1,14 @@
+card 101656 "RPG Launcher" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon.
+6R damage each strike; only usable after the first round of combat; only usable at long range."""
+  }
+  tags weapon
+  strike "6R damage" {
+    range ranged
+    requires combat.round > 1 and combat.range == long_range
+    effect { damage(opponent, 6) }
+  }
+}

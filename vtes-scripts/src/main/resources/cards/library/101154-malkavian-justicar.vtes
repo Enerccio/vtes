@@ -1,0 +1,16 @@
+card 101154 "Malkavian Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Camarilla Malkavian. Successful referendum means this card is put on the chosen Malkavian to represent the unique Camarilla title of Malkavian Justicar. In this referendum, each Malkavian gets +1 vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Malkavian and t.sect == Camarilla
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Malkavian { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

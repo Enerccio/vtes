@@ -1,0 +1,11 @@
+card 101217 "Minion Tap" {
+  traits {
+    type: [MASTER]
+    text: """Move any amount of blood from a vampire you control to your pool."""
+  }
+  target v: vampire where v.controller == you
+  effect {
+    choose n: int where n >= 0 and n <= v.blood
+    blood_to_pool(v, n)
+  }
+}

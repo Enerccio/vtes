@@ -1,0 +1,14 @@
+card 101685 "Sawed-Off Shotgun" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon, gun.
+3R damage each strike, only usable once each combat."""
+  }
+  tags weapon, gun
+  strike "3R damage" {
+    range ranged
+    limit 1 per combat
+    effect { damage(opponent, 3) }
+  }
+}

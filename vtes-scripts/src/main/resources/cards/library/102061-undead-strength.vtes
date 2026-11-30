@@ -1,0 +1,10 @@
+card 102061 "Undead Strength" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """[pot] Strike: hand strike or use a melee weapon strike. This strike is at +1 damage.
+[POT] Strike: hand strike or use a melee weapon strike. This strike is at +2 damage."""
+  }
+  mode [pot] { strike { effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) } } } }
+  mode [POT] { strike { effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } } } }
+}

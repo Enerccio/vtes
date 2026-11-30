@@ -1,0 +1,10 @@
+card 101480 "Presence" {
+  traits {
+    type: [MASTER]
+    text: """Master: Discipline.
+Put this card on a vampire. This vampire gains 1 level of Presence [pre]. Capacity increases by 1: the vampire is one generation older. Cannot be placed on a vampire with superior Presence [PRE]."""
+  }
+  target v: vampire where not v.has([PRE])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [pre]) }
+}

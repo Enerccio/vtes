@@ -1,0 +1,15 @@
+card 100744 "Flash" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Maneuver or press.
+[CEL] Maneuver with 1 optional press."""
+  }
+  mode [cel] { effect { either { maneuver() } or { press() } } }
+  mode [CEL] {
+    effect {
+      maneuver()
+      grant_optional_press(this, 1)
+    }
+  }
+}

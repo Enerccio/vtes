@@ -419,8 +419,7 @@ final class Eval {
             case "unique" -> g.unique(iid);
             case "library_card" -> !g.program(iid).traits().crypt();
             case "minion_card" -> g.program(iid).traits().types().stream().anyMatch(CardType::playedByMinion);
-            case "master_discipline" -> g.program(iid).traits().types().contains(CardType.MASTER)
-                    && g.program(iid).traits().text().startsWith("Master: Discipline");
+            case "master_discipline" -> Game.isMasterDiscipline(g.program(iid));
             case "pool_cost" -> CardPlays.poolCost(g.program(iid));
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
                     && firstSentence(g, iid).contains("mortal");

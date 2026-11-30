@@ -1,0 +1,10 @@
+card 101965 "Thaumaturgy" {
+  traits {
+    type: [MASTER]
+    text: """Master: Discipline.
+Put this card on a vampire. This vampire gains 1 level of Thaumaturgy [tha]. Capacity increases by 1: the vampire is one generation older. Cannot be placed on a vampire with superior Thaumaturgy [THA]."""
+  }
+  target v: vampire where not v.has([THA])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [tha]) }
+}

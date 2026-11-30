@@ -1,0 +1,10 @@
+card 102090 "Vanish from the Mind's Eye" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obf]
+    text: """[obf] Press, only usable to end combat.
+[OBF] Press."""
+  }
+  mode [obf] { effect { press(end_only: true) } }
+  mode [OBF] { effect { press() } }
+}

@@ -1,0 +1,11 @@
+card 101073 "Laptop Computer" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Electronic.
+The bearer gets +1 bleed. A minion can have only one Laptop Computer."""
+  }
+  tags electronic
+  holding_limit 1
+  static { bleed(bearer, +1) }
+}

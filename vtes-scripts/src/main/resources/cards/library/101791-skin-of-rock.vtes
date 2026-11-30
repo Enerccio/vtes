@@ -1,0 +1,11 @@
+card 101791 "Skin of Rock" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] Prevent 1 damage.
+[FOR] Prevent 2 damage."""
+  }
+  when damage_prevention if damage.target == this
+  mode [for] { effect { prevent(damage, 1) } }
+  mode [FOR] { effect { prevent(damage, 2) } }
+}

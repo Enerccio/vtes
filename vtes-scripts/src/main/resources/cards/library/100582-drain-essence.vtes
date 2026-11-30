@@ -1,0 +1,12 @@
+card 100582 "Drain Essence" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """Not usable on the first round of combat.
+[tha] Strike: ranged; steal 2 blood.
+[THA] Strike: ranged; steal 4 blood."""
+  }
+  mode [tha] { strike { range ranged requires combat.round > 1 effect { steal_blood(opponent, this, 2) } } }
+  mode [THA] { strike { range ranged requires combat.round > 1 effect { steal_blood(opponent, this, 4) } } }
+}

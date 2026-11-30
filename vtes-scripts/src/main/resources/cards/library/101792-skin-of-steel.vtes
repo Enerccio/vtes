@@ -1,0 +1,22 @@
+card 101792 "Skin of Steel" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [for]
+    text: """[for] Prevent all damage from the opponent's strike.
+[FOR] As above, and prevent all damage from the opponent's strikes for the remainder of this round."""
+  }
+  when damage_prevention if damage.target == this and damage.from_strike
+  mode [for] { effect { prevent(damage, damage.amount) } }
+  mode [FOR] {
+    effect {
+      prevent(damage, damage.amount)
+      lasting round {
+        grant "prevent" {
+          when damage_prevention if damage.target == this and damage.from_strike
+          effect { prevent(damage, damage.amount) }
+        }
+      }
+    }
+  }
+}

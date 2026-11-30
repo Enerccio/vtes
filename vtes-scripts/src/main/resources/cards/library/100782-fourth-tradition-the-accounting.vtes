@@ -1,0 +1,12 @@
+card 100782 "Fourth Tradition: The Accounting" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a prince or justicar.
+Add 3 blood to a younger vampire in your uncontrolled region."""
+  }
+  requires this.title in {prince, justicar}
+  act other undirected { stealth(+1) }
+  target v: vampire in uncontrolled(you) where v.younger_than(this)
+  effect { add_blood(v, 3) }
+}

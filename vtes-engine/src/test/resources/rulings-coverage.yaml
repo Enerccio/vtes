@@ -1820,9 +1820,8 @@
 - ruling_of: G00074  # Ensnare a Beast: If an opponent then plays an effect that grants a strike (e.g, {100029|Aid from Bats}), they pay the additional cost. [LSJ 20090529]
   ref: "LSJ 20090529"
   hash: "97db89c5"
-  status: not-testable
-  why: "no scripted effect grants a strike during strike choice"
-  needs: [100029]
+  status: tested
+  scenarios: [JyhadLibraryTest.ensnareABeastTaxesAStrikeCardsManeuver]
 - ruling_of: G00074  # Ensnare a Beast: Strikes are paid at declaration. If an ally spends their last life on a strike, combat ends before strike resolution. If the strike damage depends on the amount of life/blood of the striking minion, it is calculated after the strike is paid for (e.g. {101751|Shambling Hordes}). [LSJ 20090703]
   ref: "LSJ 20090703"
   hash: "7db535d0"
@@ -2243,9 +2242,8 @@
 - ruling_of: 101976  # Thoughts Betrayed: [DOM] Strike cards that are played during the Determine Range step because they provide a maneuver (eg. {100029|Aid from Bats}) are not allowed. [ANK 20210928-2]
   ref: ANK 20210928-2
   hash: "0c362522"
-  status: not-testable
-  why: "needs a strike card played for its maneuver"
-  needs: [100029]
+  status: tested
+  scenarios: [JyhadLibraryTest.thoughtsBetrayedStopsAStrikeCardsManeuver]
 - ruling_of: 101654  # Rötschreck: Is played on the vampire that would receive the aggravated damage. [RTR 19980623]
   ref: "RTR 19980623"
   hash: "e688b182"
@@ -2486,9 +2484,8 @@
 - ruling_of: 101848  # Spirit Marionette: [OBE] The mandatory bleed can be performed by playing a card (eg. {100390|Computer Hacking}). [LSJ 20021121-2]
   ref: "LSJ 20021121-2"
   hash: "62f4c486"
-  status: not-testable
-  why: "needs a bleed action card the taken minion can play"
-  needs: [100390]
+  status: tested
+  scenarios: [JyhadLibraryTest.spiritMarionetteBleedsWithACard]
 - ruling_of: 101848  # Spirit Marionette: [OBE] If the bleed is canceled, the vampire still returns to its original controller. [RTR 20020501]
   ref: "RTR 20020501"
   hash: "44b730a3"
@@ -2815,9 +2812,8 @@
 - ruling_of: "101942"  # Target Vitals: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: "LSJ 20080409"
   hash: "c7805d4e"
-  status: not-testable
-  why: "no scripted strike that commits in the determine range step (Thrown Gate)"
-  needs: [101982]
+  status: tested
+  scenarios: [JyhadLibraryTest.targetVitalsOnACommittedStrike]
 - ruling_of: "101942"  # Target Vitals: The additional damage is the same type as the strike's damage. [RTR 19970630]
   ref: "RTR 19970630"
   hash: "d54f6ceb"

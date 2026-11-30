@@ -1,0 +1,12 @@
+card 101063 "Knights, The" {
+  traits {
+    type: [ALLY]
+    life: 2
+    strength: 2
+    bleed: 0
+    pool_cost: 1
+    clan: Brujah
+    text: """Unique mortal with 2 life. 2 strength, 0 bleed."""
+  }
+  tags unique
+}

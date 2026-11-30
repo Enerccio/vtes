@@ -1,0 +1,17 @@
+card 101799 "Slashers, The" {
+  traits {
+    type: [ALLY]
+    life: 3
+    strength: 0
+    bleed: 0
+    pool_cost: 1
+    clan: Brujah
+    text: """Unique mortal with 3 life. 0 strength, 0 bleed.
+The Slashers may strike for 1R damage."""
+  }
+  tags unique
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+}

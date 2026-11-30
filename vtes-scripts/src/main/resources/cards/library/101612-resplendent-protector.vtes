@@ -1,0 +1,13 @@
+card 101612 "Resplendent Protector" {
+  traits {
+    type: [RETAINER]
+    clan: Toreador
+    text: """Mortal with 1 life.
+The minion with this retainer may prevent 1 damage each combat."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

@@ -1,0 +1,12 @@
+card 100309 "Cauldron of Blood" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """Not usable on the first round of combat.
+[tha] Strike: hand strike at +2 damage.
+[THA] Strike: hand strike at +4 damage."""
+  }
+  mode [tha] { strike { requires combat.round > 1 effect { hand_strike(bonus: 2) } } }
+  mode [THA] { strike { requires combat.round > 1 effect { hand_strike(bonus: 4) } } }
+}

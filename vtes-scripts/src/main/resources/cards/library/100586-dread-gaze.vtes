@@ -1,0 +1,12 @@
+card 100586 "Dread Gaze" {
+  traits {
+    type: [REACTION]
+    disciplines: [pre]
+    text: """Only usable during a referendum.
+[pre] This reacting vampire gains 2 votes.
+[PRE] This reacting vampire gains 4 votes."""
+  }
+  when polling
+  mode [pre] { effect { votes(this, 2) } }
+  mode [PRE] { effect { votes(this, 4) } }
+}

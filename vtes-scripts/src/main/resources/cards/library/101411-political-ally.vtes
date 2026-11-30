@@ -1,0 +1,12 @@
+card 101411 "Political Ally" {
+  traits {
+    type: [ALLY]
+    life: 1
+    strength: 0
+    bleed: 3
+    pool_cost: 2
+    clan: Ventrue
+    text: """Unique mortal with 1 life. 0 strength, 3 bleed."""
+  }
+  tags unique
+}

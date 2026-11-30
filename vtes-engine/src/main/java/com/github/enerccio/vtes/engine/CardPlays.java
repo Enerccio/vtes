@@ -715,7 +715,7 @@ final class CardPlays {
     static final Set<String> SCOPES = Set.of("turn", "action", "combat", "round", "game", "unlock_cycle");
     /** Release points of "do not replace until" the kernel raises. */
     static final Set<String> RELEASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
-            "leaves_play", "diablerie", "successful_hunt", "leaves_torpor");
+            "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved");
 
     /**
      * What the card does once in play must be runnable too: its statics applied ({@link Statics#APPLIED}) and its

@@ -1,0 +1,10 @@
+card 100411 "Consanguineous Condemnation" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a clan. Successful referendum locks all vampires of that clan."""
+  }
+  terms { choose k: clan }
+  passes {
+    for each v: vampire where v.clan == k { lock(v) }
+  }
+}

@@ -1,0 +1,16 @@
+card 102021 "Tremere Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Tremere. If this referendum is successful, put this card on the chosen Tremere to represent the unique Camarilla title of Tremere Justicar. In this referendum, each Tremere gets 1 extra vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Tremere
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Tremere { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

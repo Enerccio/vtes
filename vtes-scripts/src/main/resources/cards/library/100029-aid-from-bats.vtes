@@ -1,0 +1,25 @@
+card 100029 "Aid from Bats" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani]
+    text: """[ani] Strike: 1R damage, with 1 optional maneuver.
+[ANI] As above, with 1 optional press."""
+  }
+  mode [ani] {
+    strike {
+      range ranged
+      effect { damage(opponent, 1) }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
+    }
+  }
+  mode [ANI] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 1)
+        grant_optional_press(this, 1)
+      }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
+    }
+  }
+}

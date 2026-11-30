@@ -1,0 +1,18 @@
+card 101337 "Outcast Mage" {
+  traits {
+    type: [ALLY]
+    life: 2
+    strength: 0
+    bleed: 1
+    pool_cost: 3
+    clan: Tremere
+    text: """Mage with 2 life. 0 strength, 1 bleed.
+Outcast Mage may strike for 2R damage. Outcast Mage gets one optional maneuver each combat."""
+  }
+  tags mage
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+}

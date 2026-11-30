@@ -1,0 +1,13 @@
+card 101978 "Threats" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom]
+    text: """Only usable during a bleed action.
+[dom] +1 bleed (limited).
+[DOM] +2 bleed (limited)."""
+  }
+  tags limited
+  when during_action if action.kind == bleed
+  mode [dom] { effect { bleed(+1) } }
+  mode [DOM] { effect { bleed(+2) } }
+}

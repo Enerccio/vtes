@@ -1,0 +1,18 @@
+card 100516 "Deer Rifle" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon: gun.
+1R damage each strike, with two optional maneuvers each combat."""
+  }
+  tags weapon, gun
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+    ability "optional maneuver" {
+      when maneuver
+      limit 2 per combat
+      effect { maneuver() }
+    }
+  }
+}

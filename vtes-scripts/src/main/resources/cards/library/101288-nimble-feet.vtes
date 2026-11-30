@@ -1,0 +1,11 @@
+card 101288 "Nimble Feet" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Press.
+[CEL] Additional strike {(limited)}."""
+  }
+  tags limited
+  mode [cel] { effect { press() } }
+  mode [CEL] { effect { additional_strike(this, 1, limited: true) } }
+}

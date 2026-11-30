@@ -1,0 +1,16 @@
+card 102111 "Ventrue Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Ventrue. If this referendum is successful, put this card on the chosen Ventrue to represent the unique Camarilla title of Ventrue Justicar. In this referendum, each Ventrue gets 1 extra vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Ventrue
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Ventrue { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

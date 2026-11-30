@@ -1,0 +1,11 @@
+card 100094 "Arson" {
+  traits {
+    type: [ACTION]
+    text: """Do not replace until after the action.
+(D) Burn a location."""
+  }
+  replace until action_resolved
+  act burn directed at m: methuselah
+  target l: card where l.has_tag(#location) and l.controller == m
+  effect { burn(l) }
+}

@@ -33,7 +33,7 @@ final class Prims {
     static final Set<String> LASTING_MODIFIERS = Set.of("cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
-            "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "cannot_gain_edge", "block_cost",
+            "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
@@ -311,8 +311,11 @@ final class Prims {
             case "maneuver" -> c != null && c.step.equals("maneuver") && c.lastManeuver != c.side(thisMinion(env))
                     && !(inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env) && !c.longRange);
             case "weapon_strike" -> c != null && meleeWeapon(g, thisMinion(env)) >= 0;
+            // end_only: only against a pending press to continue, which it cancels (Open Grate)
             case "press" -> c != null && pressUsable(g, c.side(thisMinion(env)),
-                    inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env));
+                    inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env))
+                    && (inv.args().size() < 2 || inv.args().get(1) == null || !Eval.bool(g, inv.args().get(1), env)
+                    || c.pressContinue);
             default -> true;
         };
     }

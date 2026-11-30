@@ -1,0 +1,8 @@
+card 101583 "Regaining the Upper Hand" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a Methuselah. Successful referendum means the chosen Methuselah gets the Edge."""
+  }
+  terms { choose m: methuselah }
+  passes { gain_edge(m) }
+}

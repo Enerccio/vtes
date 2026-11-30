@@ -1,0 +1,9 @@
+card 101909 "Surprise Influence" {
+  traits {
+    type: [REACTION]
+    text: """Requires a ready vampire. Only usable during the referendum of a political action.
+This reacting vampire gains 2 votes."""
+  }
+  when polling if referendum.political
+  effect { votes(this, 2) }
+}

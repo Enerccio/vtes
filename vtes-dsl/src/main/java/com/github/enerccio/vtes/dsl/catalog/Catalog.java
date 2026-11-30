@@ -281,7 +281,8 @@ public final class Catalog {
         effect("additional_strike", "The minion gets additional strikes this round (Rulebook p. 31). limited: it counts "
                         + "against the one source of additional strikes per round (docs/design.md, Limited effects).",
                 req("minion", MINION), req("amount", INT), opt("limited", BOOL));
-        effect("press", "A press. continue_only: only usable to continue combat.", opt("continue_only", BOOL));
+        effect("press", "A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against "
+                + "the opposing minion's press to continue (Open Grate).", opt("continue_only", BOOL), opt("end_only", BOOL));
         effect("maneuver", "A maneuver. close_only: only usable to get to close range (Dance with the Devil).",
                 opt("close_only", BOOL));
         effect("weapon_strike", "Strike: use a weapon strike of a weapon the minion has (melee: a melee weapon, not a gun), "
@@ -447,6 +448,9 @@ public final class Catalog {
                 req("minion", MINION));
         modifier("discipline", "The minion has the discipline at that level (equipment: Hand of Conrad's [POT]); unusable "
                 + "while the minion cannot use the card that gives it (RTR 20010711).", req("minion", MINION),
+                req("discipline", DISCIPLINE));
+        modifier("master_discipline", "A Master: Discipline card on the vampire: +1 level of the discipline (a basic level "
+                + "for the first, superior with a second or over a basic printed one) and +1 capacity.", req("minion", MINION),
                 req("discipline", DISCIPLINE));
         modifier("starting_life", "The ally or retainer's starting life is the amount (Homunculus [PRO]).", req("card", CARD),
                 req("amount", INT));
@@ -659,7 +663,8 @@ public final class Catalog {
         prop(CARD, "library_card", BOOL, "A library card, not a crypt card.");
         prop(CARD, "minion_card", BOOL, "A library card played by a minion (action, modifier, reaction, combat, political "
                 + "action, equipment, ally, retainer).");
-        prop(CARD, "master_discipline", BOOL, "A Master: Discipline card (\"+1 level of X and +1 capacity\").");
+        prop(CARD, "master_discipline", BOOL, "A Master: Discipline card (\"+1 level of X and +1 capacity\"): its statics give "
+                + "master_discipline.");
         prop(CARD, "pool_cost", INT, "The card's pool cost, after cost changes not limited to cards played (LSJ 20040701).");
         prop(CARD, "strike_damage", INT, "A weapon's damage with a regular strike against a generic opponent, without "
                 + "strength or other bonuses (Concealed Weapon, RTR 19980623, LSJ 20020821).");

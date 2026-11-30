@@ -272,6 +272,15 @@ Added for the Jyhad crypt (the first set ported whole, `JyhadCryptTest`):
   before anything unlocked), `action.basic` (the rulebook's own action, no card giving it: Igo the Hungry),
   `m.may_hold(card)` (no second unique copy, no more than a holding limit: Lucian's steal), `edge_uncontrolled()`.
 
+Added for the Jyhad library (`JyhadLibraryTest`):
+- `master_discipline(bearer, [cel])` in a static: a Master: Discipline card, +1 level and +1 capacity (`card.master_discipline`
+  reads it, so the text's wording doesn't matter).
+- A strike card's optional maneuver is an `ability { when maneuver effect { maneuver() } }` inside its `strike` block, as a
+  weapon's: the card can then be played in the maneuver step for it, committing the minion to that strike (Thrown Gate).
+- `press(end_only: true)`: a press only usable to end combat (Open Grate). `replace until combat_ends` ("Do not replace until
+  after combat": Dodge) and `replace until action_resolved` ("Do not replace until after the action": Arson; released as the
+  action ends, however it ends).
+
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
 it is played, bounded by a `requires`: Monkey Wrench's `requires X >= 1 and X <= 3`), plus what the window binds:

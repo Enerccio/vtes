@@ -1,0 +1,10 @@
+card 100070 "Animalism" {
+  traits {
+    type: [MASTER]
+    text: """Discipline.
+Put this card on a vampire. This vampire gets +1 level of Animalism [ani] and +1 capacity. Cannot be put on a vampire with superior Animalism [ANI]."""
+  }
+  target v: vampire where not v.has([ANI])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [ani]) }
+}

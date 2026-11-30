@@ -1,0 +1,16 @@
+card 101299 "Nosferatu Justicar" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a ready Nosferatu. If this referendum is successful, put this card on the chosen Nosferatu to represent the unique Camarilla title of Nosferatu Justicar. In this referendum, each Nosferatu gets 1 extra vote."""
+  }
+  tags title
+  terms {
+    choose t: vampire where t.ready and t.clan == Nosferatu
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Nosferatu { votes(v, +1) }
+    }
+  }
+  passes { put_on(self, t) }
+  static { title(bearer, justicar) }
+}

@@ -1,0 +1,11 @@
+card 101948 "Telepathic Counter" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus]
+    text: """[aus] Reduce a bleed against you by 1.
+[AUS] Reduce a bleed against you by 2."""
+  }
+  when during_action if action.kind == bleed and action.target == you
+  mode [aus] { effect { bleed(action.acting, -1) } }
+  mode [AUS] { effect { bleed(action.acting, -2) } }
+}

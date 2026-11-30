@@ -67,6 +67,11 @@ final class CombatTask extends Task {
     private boolean additionalPair;
     /** A strike card chosen and in its "as played" window, waiting to be used or cancelled; null if none. */
     private String pendingStrike;
+    /**
+     * A strike card played in the maneuver step for its maneuver (Rulebook p. 29), in its "as played" window: the side,
+     * then its strike ("card:id:mode:strike") and the ability's index; null if none.
+     */
+    private String pendingManeuver;
     /** How many Methuselahs have been asked in the strike-declared window since the last card played there. */
     private int outOfTurn;
     /** The strike-declared window after the first strike only has been run this round (Rötschreck "before or after the
@@ -151,6 +156,10 @@ final class CombatTask extends Task {
             }
             case RANGE -> {
                 c.step = "maneuver";
+                if (pendingManeuver != null) {
+                    maneuverCardPlayed(g, c);
+                    return AGAIN;
+                }
                 Step s = c.rangeSet ? null : alternate(g, c, "combat.maneuver");
                 if (s != null) {
                     return s;
@@ -657,6 +666,36 @@ final class CombatTask extends Task {
                 }
             }
         }
+        if (c.step.equals("maneuver") && c.lastManeuver != side && c.committed[side] == null
+                && !Statics.has(g, "cannot_strike", m)) {
+            // "To use a maneuver from a strike card, the minion plays the strike card during this step instead of during
+            // the choose strike step" (p. 29): it is then the minion's strike for the round
+            Set<String> seen = new HashSet<>();
+            for (int card : g.playable(g.controller(m))) {
+                Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+                if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
+                    continue;
+                }
+                for (int i = 0; i < program.modes().size(); i++) {
+                    List<Ir.Strike> strikes = program.modes().get(i).strikes();
+                    for (int j = 0; j < strikes.size(); j++) {
+                        String desc = "card:" + card + ":" + i + ":" + j;
+                        for (int k = 0; k < strikes.get(j).abilities().size(); k++) {
+                            Ir.Ability a = strikes.get(j).abilities().get(k);
+                            try {
+                                if (seen.add(program.id() + ":" + i + ":" + j + ":" + k)
+                                        && cardManeuverUsable(g, c, m, card, desc, a)) {
+                                    out.add(Question.Option.of("hmaneuver:" + card + ":" + i + ":" + j + ":" + k,
+                                            label(g, desc).replaceFirst("^strike with", "play") + " for its maneuver"));
+                                }
+                            } catch (Unsupported e) {
+                                // not offered
+                            }
+                        }
+                    }
+                }
+            }
+        }
         if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] > 0) {
             out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
         }
@@ -691,6 +730,61 @@ final class CombatTask extends Task {
         return (play.condition() == null || Eval.bool(g, play.condition(), env))
                 && Abilities.limitsOk(g, play.limits(), env, src, 2000 + j * 10 + k, g.controller(m))
                 && Prims.can(g, play.effect(), "maneuver", env);
+    }
+
+    /** A strike card's maneuver, played from the hand: the strike usable this round, the range aside (G00024). */
+    private boolean cardManeuverUsable(Game g, CombatState c, int m, int card, String desc, Ir.Ability a) {
+        Ir.Play play = a.play();
+        if (play.when() == null || !play.when().timing().name().equals("maneuver")) {
+            return false;
+        }
+        Abilities.checkRunnable(play);
+        boolean longRange = c.longRange;
+        c.longRange = false;
+        try {
+            if (!strikeUsable(g, c, m, desc)) {
+                return false;
+            }
+        } finally {
+            c.longRange = longRange;
+        }
+        Map<String, Object> env = strikeEnv(g, m, card);
+        return (play.condition() == null || Eval.bool(g, play.condition(), env))
+                && Prims.can(g, play.effect(), "maneuver", env);
+    }
+
+    /**
+     * A strike card played for its maneuver is through its "as played" window: cancelled, it goes to the ash heap and is
+     * replaced, and the minion may still choose any strike; else its cost is paid, it is replaced, it is set aside with
+     * the round's strike cards, the minion is committed to its strike, and the maneuver is used.
+     */
+    private void maneuverCardPlayed(Game g, CombatState c) {
+        String[] f = pendingManeuver.split(":");
+        pendingManeuver = null;
+        int side = Integer.parseInt(f[0]);
+        int card = Integer.parseInt(f[1]);
+        int mode = Integer.parseInt(f[2]);
+        int j = Integer.parseInt(f[3]);
+        int k = Integer.parseInt(f[4]);
+        int m = minion(side);
+        int seat = g.controller(m);
+        int blood = CardPlays.bloodCost(g, g.program(card), mode, m);
+        Ir.TimingUse until = g.program(card).modes().get(mode).play().replaceUntil();
+        Game.AsPlayed played = g.lastAsPlayed;
+        if (played != null && played.card() == card && played.cancelled()) {
+            if (played.costPaid()) {
+                g.card(m).counters -= Math.min(g.card(m).counters, blood);
+            }
+            g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+            g.replace(seat, card, -1, null, Map.of());
+            return;
+        }
+        g.card(m).counters -= Math.min(g.card(m).counters, blood + strikeCardCost(g, m));
+        g.replacePlayed(seat, card, m, until, Map.of());
+        c.strikeCards.add(card);
+        c.committed[side] = "card:" + card + ":" + mode + ":" + j;
+        Ir.Ability a = g.program(card).modes().get(mode).strikes().get(j).abilities().get(k);
+        g.push(new EffectTask(a.play().effect(), strikeEnv(g, m, card), seat, card));
     }
 
     /** Combat cards the side's minion may play in this step (not strikes: those are chosen in the strike step). */
@@ -874,7 +968,7 @@ final class CombatTask extends Task {
                     return false;
                 }
             }
-            if (desc.startsWith("card:")) {
+            if (desc.startsWith("card:") && !c.strikeCards.contains(src)) {
                 Ir.CardProgram program = g.program(src);
                 Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
                 if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT
@@ -1150,7 +1244,9 @@ final class CombatTask extends Task {
             return;
         }
         g.card(m).counters -= Math.min(g.card(m).counters, blood + strikeCardCost(g, m));
-        g.replacePlayed(seat, card, m, null, Map.of());
+        // "Do not replace until after combat" (Dodge)
+        g.replacePlayed(seat, card, m, g.program(card).modes().get(Integer.parseInt(desc.split(":")[2])).play().replaceUntil(),
+                Map.of());
         c.strikeCards.add(card);
         strikeChosen(c, desc);
     }
@@ -1227,6 +1323,15 @@ final class CombatTask extends Task {
                         c.committed[turn] = "on:" + src + ":" + j;
                         g.log(g.name(m) + " uses " + g.name(src) + "'s maneuver");
                         g.push(new EffectTask(a.play().effect(), env, q.seat(), src));
+                    } else if (id.startsWith("hmaneuver:")) {
+                        String[] f = id.split(":");
+                        int card = Integer.parseInt(f[1]);
+                        int m = minion(turn);
+                        g.card(card).mode = Integer.parseInt(f[2]);
+                        g.log(g.name(m) + " plays " + g.name(card) + " for its maneuver");
+                        g.move(card, Zone.SET_ASIDE, q.seat());
+                        pendingManeuver = turn + ":" + card + ":" + f[2] + ":" + f[3] + ":" + f[4];
+                        g.push(new AsPlayedTask(card, m, q.seat()));
                     } else if (id.equals("optional_maneuver")) {
                         c.optionalManeuvers[turn]--;
                         Prims.maneuver(g, turn);
@@ -1261,6 +1366,12 @@ final class CombatTask extends Task {
                 }
                 String desc = chosen.pass() ? "hand" : id.substring("strike:".length());
                 int m = minion(turn);
+                if (desc.startsWith("card:") && c.strikeCards.contains(sourceCard(desc))) {
+                    // played already, for its maneuver (p. 29): it is the strike
+                    g.log(g.name(m) + " strikes: " + chosen.label());
+                    strikeChosen(c, desc);
+                    return;
+                }
                 if (desc.startsWith("card:")) {
                     // a strike card is played as the strike is chosen: set aside, then its "as played" window (p. 16)
                     int card = sourceCard(desc);

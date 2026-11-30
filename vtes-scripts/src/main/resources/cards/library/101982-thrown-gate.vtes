@@ -1,0 +1,22 @@
+card 101982 "Thrown Gate" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """[pot] Strike: 1R damage, with an optional maneuver.
+[POT] Strike: 2R damage, with an optional maneuver."""
+  }
+  mode [pot] {
+    strike {
+      range ranged
+      effect { damage(opponent, 1) }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
+    }
+  }
+  mode [POT] {
+    strike {
+      range ranged
+      effect { damage(opponent, 2) }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+card 100244 "Boxed In" {
+  traits {
+    type: [COMBAT]
+    text: """Do not replace until after combat.
+Press."""
+  }
+  replace until combat_ends
+  effect { press() }
+}

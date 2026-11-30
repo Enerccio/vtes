@@ -1,0 +1,10 @@
+card 101498 "Protean" {
+  traits {
+    type: [MASTER]
+    text: """Discipline.
+Put this card on a vampire. This vampire gets +1 level of Protean [pro] and +1 capacity. Cannot be put on a vampire with superior Protean [PRO]."""
+  }
+  target v: vampire where not v.has([PRO])
+  effect { put_on(self, v) }
+  static { master_discipline(bearer, [pro]) }
+}

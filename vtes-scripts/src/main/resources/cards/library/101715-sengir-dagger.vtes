@@ -1,0 +1,12 @@
+card 101715 "Sengir Dagger" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Unique melee weapon.
+Strike: strength aggravated damage."""
+  }
+  tags unique, weapon, melee
+  strike "strength aggravated damage" {
+    effect { damage(opponent, bearer.strength, aggravated: true) }
+  }
+}
