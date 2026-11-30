@@ -1,0 +1,11 @@
+card 101156 "Malkavian Rider Clause" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    clan: Malkavian
+    text: """Only usable during the polling step of a political action before votes and ballots are cast.
+If the referendum passes, the next referendum a vampire you control calls passes automatically (skip the polling step)."""
+  }
+  when before_votes_cast if referendum.political
+  effect { on referendum_resolved if referendum.passed { pass_next_referendum(you, any_turn: true) } }
+}

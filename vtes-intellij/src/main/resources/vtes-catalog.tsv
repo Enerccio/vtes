@@ -55,7 +55,7 @@ PRIM	burn_random	EFFECT	void	false	zone:zone:r,amount:int:r	Burn cards at random
 PRIM	move_to_hand	EFFECT	void	false	card:card:r	Move a card to its owner's hand (from a library or an ash heap; returning a played card).
 PRIM	move_to_library	EFFECT	void	false	card:card:r,bottom:bool:o	Move a card into its owner's library: on top, or at the bottom when bottom is true; shuffle afterwards with shuffle() when the card says so.
 PRIM	lose_title	EFFECT	void	false	minion:minion:r	The vampire loses its title (Command of the Harpies, Wrath of the Inner Circle): as a yield, a title card burned, a printed title lost for the rest of the game.
-PRIM	move_to_crypt	EFFECT	void	false	card:card:r	Move a crypt card to the top of its owner's crypt (Gaspare Giovanni).
+PRIM	move_to_crypt	EFFECT	void	false	card:card:r,bottom:bool:o	Move a crypt card to the top of its owner's crypt (Gaspare Giovanni); bottom: to the bottom (Memory's Fading Glimpse).
 PRIM	move_to_ash_heap	EFFECT	void	false	card:card:r	Move a card to its owner's ash heap without burning or discarding it (an exchange with the ash heap: Garibaldi-Meucci Museum).
 PRIM	reveal	EFFECT	void	false	card:card:r	Show the card to all players (it goes into every player's known facts).
 PRIM	add_counters	EFFECT	void	true	card:card:r,amount:int:r,kind:string:o,owner:methuselah:o	Put counters on a card (not blood: a card's own counters). kind: counters of a kind of their own, read by counters_of, on a minion too (Week of Nightmares' nightmare counters). owner: the Methuselah whose counters they are ("your corruption counters": The Platinum Protocol).
@@ -77,12 +77,14 @@ PRIM	exempt	EFFECT	void	false	player:methuselah:r,card:card:r	The Methuselah ign
 PRIM	reverse_turn_order	EFFECT	void	false		The direction of play is reversed: the next turn is the predator's; prey and predator, and "clockwise", stay (Reversal of Fortunes, ENGINE-CONV-006).
 PRIM	set_oust_reward	EFFECT	void	false	amount:int:r	The next predator to oust their prey earns this much pool instead of 6, every one of simultaneous ousts (Political Flux, LSJ 20100116).
 PRIM	pass_next_referendum_any	EFFECT	void	false		The next referendum called by any vampire passes automatically, with no polling (Charming Lobby; PIB 20110719: another Methuselah's vampire too; not a blood hunt, TOM 19950921).
-PRIM	pass_next_referendum	EFFECT	void	false	player:methuselah:r	The next referendum a vampire of the Methuselah calls this turn passes automatically, with no polling (Cryptic Rider, LSJ 19980107).
+PRIM	pass_next_referendum	EFFECT	void	false	player:methuselah:r,any_turn:bool:o	The next referendum a vampire of the Methuselah calls this turn passes automatically, with no polling (Cryptic Rider, LSJ 19980107). any_turn: the next one, whenever it is called (Malkavian Rider Clause).
 PRIM	gain_master_phase_action	EFFECT	void	false	player:methuselah:r,amount:int:r	The Methuselah gets more master phase actions this master phase.
 PRIM	reduce_cost	EFFECT	void	false	card:card:r,amount:int:r	The card being played costs less pool or blood (the player chooses which, within its cost): The Shard.
 PRIM	cancel	EFFECT	void	false	card:card:r,cost_paid:bool:o	Cancel a card as it is played (docs/design.md, Cancel effects): it has no effect but still counts as played. Its cost is paid as normal unless cost_paid is false. A cancelled action card: the acting minion does not lock; a cancelled strike card: the minion chooses another strike (Rulebook p. 16).
 PRIM	instead	EFFECT	void	false		In a trigger on a 'would' event (replacing): the event does not happen; the rest of the trigger replaces it. When several replacements apply, the player affected chooses which (ANK 20200905).
 PRIM	cancel_referendum	EFFECT	void	false		The current referendum is cancelled: no votes are counted, it neither passes nor fails.
+PRIM	cancel_blood_hunt	EFFECT	void	false		The passed blood hunt that would burn a vampire is cancelled: the vampire is not burned (Absolution of the Diabolist, in the blood_hunt_burns window).
+PRIM	choose_clan	EFFECT	void	false	card:card:r	The card's controller chooses a clan (any but Caitiff and the imbued creeds), imprinted on the card as the clan of the minion it is on, the sect left as it is (Clan Impersonation).
 PRIM	take_action	EFFECT	void	false	minion:minion:r	The minion takes an action now, out of the normal turn: its controller is the acting Methuselah, the turn player stays who it is (ENGINE-CONV-005).
 PRIM	end_action	EFFECT	void	false	successful:bool:o,fails:bool:o	The current action ends; unsuccessful unless stated. fails: "the action fails", which reached resolution, so the same action can't be taken again (Alternate Personality, G00157); otherwise an action ended before resolution with no successful block is effectively cancelled (ANK 20211015).
 PRIM	change_target	EFFECT	void	false	action:action:r,player:methuselah:r	Change the target Methuselah of the current directed action (back to state A, docs/design.md).
@@ -173,6 +175,8 @@ PRIM	standing_votes	MODIFIER	void	false	minion:minion:r,amount:int:r	The vampire
 PRIM	redirect_victory_points	MODIFIER	void	false	from:methuselah:r,to:methuselah:r,amount:int:r	Victory points the from Methuselah would gain go to the to Methuselah instead, half points included, until to has gained amount from this card, which is then burned; not while to is being ousted (Life Boon, RTR 19991206, RTR 19951017).
 PRIM	cannot_be_blocked_by_capacity	MODIFIER	void	false	minion:minion:r,capacity:int:r	Vampires with that capacity or more cannot attempt to block the minion (The Signet of King Saul).
 PRIM	cannot_use_equipment	MODIFIER	void	false	minion:minion:r	The minion cannot use equipment (Form of the Bat).
+PRIM	cannot_have_ranged_weapons	MODIFIER	void	false	minion:minion:r,except:string:o	The minion cannot have a weapon with a ranged strike (LSJ 20060825), but the one named (Anachronism: "except the Ivory Bow").
+PRIM	cannot_have_tagged	MODIFIER	void	false	minion:minion:r,tag:tag:r	No card with the tag can be put on the minion (Iliana: "contracts cannot be placed on Iliana"): may_hold is false for it.
 PRIM	cannot_have_equipment	MODIFIER	void	false	minion:minion:r	The minion cannot have equipment: none is offered to it, from hand or another minion (Beast, The Leatherface of Detroit; Ponticulus).
 PRIM	cannot_play_action_cards	MODIFIER	void	false	minion:minion:r	The minion cannot play action cards (Beast, The Leatherface of Detroit); basic actions and actions from cards in play stay open.
 PRIM	cannot_recruit	MODIFIER	void	false	minion:minion:r	The minion cannot recruit allies (Depravity).
@@ -200,7 +204,7 @@ PRIM	influence_surcharge	MODIFIER	void	false	amount:int:r	Moving a vampire from 
 PRIM	first_strike	MODIFIER	void	false	minion:minion:r	Every strike of the minion has first strike (Muddled Vampire Hunter: "strikes with first strike"), hand strikes too (Rulebook p. 33).
 PRIM	hunt_bonus	MODIFIER	void	false	minion:minion:r,amount:int:r	"+1 hunt": the minion's basic hunt gains that much more blood (Aaron's Feeding Razor).
 PRIM	weapon_damage	MODIFIER	void	false	weapon:card:r,amount:int:r,aggravated:bool:o	Each strike made with the weapon inflicts that much more damage (aggravated: as aggravated damage), in a lasting block for the rest of the combat: ammo (Manstopper Rounds, Dragon's Breath Rounds).
-PRIM	strike_damage	MODIFIER	void	false	minion:minion:r,amount:int:r,at_long_range:bool:o	The minion's strikes inflict more (or less) damage; at_long_range: only in a round at long range (Mateusz Gryzbowsky). A damage never goes below 0.
+PRIM	strike_damage	MODIFIER	void	false	minion:minion:r,amount:int:r,at_long_range:bool:o,discipline:discipline:o	The minion's strikes inflict more (or less) damage; at_long_range: only in a round at long range (Mateusz Gryzbowsky); requires: only strikes from cards requiring the Discipline (Increased Strength). A damage never goes below 0.
 PRIM	no_votes_against_blood_hunt	MODIFIER	void	false	minion:minion:r	The vampire cannot cast votes or ballots against blood hunt referendums (Troius).
 PRIM	cannot_vote	MODIFIER	void	false	minion:minion:r	The vampire cannot cast votes or ballots in the current referendum (Closed Session).
 PRIM	immune_to_normal_damage	MODIFIER	void	false	minion:minion:r	Damage that isn't aggravated does nothing to the minion (Ponticulus: "immune to non-aggravated damage").
@@ -221,7 +225,9 @@ PRIM	look_at	EFFECT	void	false	viewer:methuselah:r,card:card:r	The Methuselah lo
 PRIM	loses_abilities	MODIFIER	void	false	card:card:r	The card has no effects: its abilities are not offered and its statics not read (Klaus van der Veken: "may cancel the effects of one of your prey's hunting grounds").
 PRIM	burned_over_combat_damage	MODIFIER	void	false	minion:minion:r,amount:int:r	The minion is burned, without going to torpor, once it has taken more than that much damage in one combat (Franciscus), counted after prevention as each damage resolution's mend step comes.
 PRIM	title_contest_cost	MODIFIER	void	false	minion:minion:r,amount:int:r	Vampires contesting the minion's title pay that much more blood each unlock phase (Wilhelm Waldburg).
-PRIM	imprint	EFFECT	void	false	card:card:r,minion:minion:r	Copies the minion's clan and sect onto the card, once (Derange: set as it is played, LSJ 20070707).
+PRIM	imprint	EFFECT	void	false	card:card:r,minion:minion:r,clan_only:bool:o	Copies the minion's clan and sect onto the card, once (Derange: set as it is played, LSJ 20070707). clan_only: the clan alone, the bearer keeping its sect (Revelation of the Sire).
+PRIM	replace_after_combat	EFFECT	void	false	card:card:r	The card, burned or discarded from hand, is replaced only once the combat ends, its owner's hand short until then (The Death of My Conscience: "do not replace these cards until after combat").
+PRIM	imprint_sect	EFFECT	void	false	card:card:r,sect:sect:r	The card gives its bearer the sect while it is on it (Writ of Acceptance: "considered a Camarilla vampire"); the bearer's clan stays its own.
 PRIM	look_at_hand	EFFECT	void	false	viewer:methuselah:r,player:methuselah:r	The first Methuselah looks at the second's hand (Nkechi): the cards go into their known facts.
 PRIM	link	EFFECT	void	false	card:card:r,player:methuselah:r	The card refers to the Methuselah from now on (a boon's other party); read as card.linked.
 PRIM	forced_press	EFFECT	void	false	minion:minion:r	The minion gets 1 press that it must use, only to continue combat, in the first round (Talbot's Chainsaw).
@@ -288,7 +294,7 @@ PRIM	first_of_type	QUERY	card	false	zone:zone:r,card_type:card_type:r,tag:tag:o	
 PRIM	top_cards	QUERY	zone	false	zone:zone:r,amount:int:r	The top cards of a zone (as many as there are, up to the amount).
 PRIM	select	QUERY	zone	false	zone:zone:r,max:int:r,by:methuselah:o,exact:bool:o,library_only:bool:o	Cards chosen from a zone, up to max (exact: exactly max, or all if fewer), by the controller or by; library_only: true offers only library cards, not crypt cards (Ashur Tablets).
 PRIM	named_in_play	QUERY	bool	false	name:string:r	A card of that name is in play, at any seat (The Mausoleum: "if the card named Ventrue Headquarters is not in play").
-PRIM	count	QUERY	int	false	zone:zone:r	How many cards a zone holds.
+PRIM	count	QUERY	int	false	zone:zone:r,crypt_only:bool:o	How many cards a zone holds; crypt_only: only crypt cards (Mark of the Damned: "the number of vampires in his or her prey's ash heap").
 PRIM	count_vampires	QUERY	int	false	other_than:methuselah:o,ready:bool:o,titled:bool:o	How many vampires in play match: ready, titled, not controlled by other_than (Gerald Windham: "each ready titled vampire controlled by other Methuselahs").
 PRIM	gehenna_events	QUERY	int	false		How many Gehenna events are in play.
 PRIM	contested	QUERY	zone	false		The contested cards, every Methuselah's (face down, out of play, Rulebook p. 17).
@@ -311,6 +317,8 @@ PROP	card	locked	bool	-
 PROP	card	unlocked_at_turn_start	bool	-	The minion was ready and unlocked as its controller's turn began, before the unlock phase unlocked anything (Dr. Jest). Read in that turn.
 PROP	card	card_type	card_type	-	
 PROP	card	has_tag	bool	tag:tag:r	
+PROP	card	had_tagged	bool	tag:tag:r	The card had a card with the tag on it as it was last burned (Husamettin: "a vampire with a contract on them").
+PROP	card	contract_for	bool	assassin:minion:r	The minion has a contract on it for which the vampire was chosen (The Khabar: Honor: "this Assamite has been chosen for a contract on the opposing minion").
 PROP	card	targets	bool	card:card:r	The card, as it is played, has the minion or card among its targets ("a frenzy card played on this vampire": Devil-Channel: Hands, Invoking the Beast).
 PROP	card	strike_card	bool	-	The card, in the mode played, is a strike card: it has a strike (Evil Eye: "a strike card played by the opposing minion").
 PROP	card	requires_discipline	bool	discipline:discipline:r	The card requires the Discipline, at any level (Dr. John Dee: "a card requiring Thaumaturgy").
@@ -327,7 +335,7 @@ PROP	card	strike_damage	int	-	A weapon's damage with a regular strike against a 
 PROP	card	strike_aggravated	bool	-	A weapon's regular strike inflicts aggravated damage, unconditional effects only (LSJ 20020729).
 PROP	card	played_by	minion	-	The minion playing the card, as it is played.
 PROP	card	of_kind	bool	kind:string:r	An ally or retainer of that kind ("mage", "wraith", "mortal"): the first words of its text.
-PROP	card	requires_clan	bool	clan:clan:r	A library card requiring the clan (its clan trait: Nosferatu Performance Art's "a location that requires a Toreador").
+PROP	card	requires_clan	bool	clan:clan:o	A library card requiring the clan (its clan trait: Nosferatu Performance Art's "a location that requires a Toreador"); with no clan, any clan: Al-Ashrad's "a location requiring a clan").
 PROP	card	requires_sect	bool	sect:sect:r	The card requires a minion of that sect ("requiring an Anarch").
 PROP	card	copies_in_play	int	-	Copies of the card by name in play, whoever controls them, this one included.
 PROP	card	counters_of	int	kind:string:r,owner:methuselah:o	The card's counters of a kind (add_counters with kind), only the owner's if given.
@@ -364,6 +372,7 @@ PROP	minion	diablerized_since_turn_of	bool	player:methuselah:r	The vampire commi
 PROP	minion	bled_since_turn_of	bool	player:methuselah:r	The minion has successfully bled the Methuselah since that Methuselah's last turn (The Treatment; G00010).
 PROP	minion	meets_requirements	bool	card:card:r	The minion could play the card (its requirements and costs).
 PROP	minion	strength	int	-	The minion's strength, with every modifier.
+PROP	minion	votes	int	-	The votes the vampire has now: its title's and those from cards (Island of Yiaros: "a prince gets +2 strength").
 PROP	minion	bleed	int	-	The minion's current bleed amount, with the modifiers in effect now: its bleed as it would attempt to bleed its prey (Justicar Retribution, RTR 19980623).
 PROP	minion	capacity_or_cost	int	-	A vampire's capacity, else the card's cost as paid (an ally's X as recruited, ANK 20170716).
 PROP	minion	entered_ready_last_influence	bool	-	The vampire entered its controller's ready region during their last influence phase (not by merging, LSJ 20030519-2).
@@ -503,12 +512,14 @@ TIM	minion_phase_ends	EVENT	player:methuselah:o,any:bool:o	turn_player:methusela
 TIM	referendum_resolved	EVENT		action:action,referendum:referendum	The referendum's results are tallied ("once results are tallied": Hartmut Stover).
 TIM	unlock_phase_ends	EVENT	player:methuselah:o,any:bool:o	turn_player:methuselah	A Methuselah's unlock phase has ended (default: yours; any: every Methuselah's): "by the end of the unlock phase" (Anarch Revolt, LSJ 20080106). Binds turn_player.
 TIM	edge_burned_for_vote	EVENT		player:methuselah	A Methuselah burns the Edge for a vote in a referendum (Melissa Barton).
+TIM	pool_gained	EVENT		gainer:methuselah	A Methuselah gains pool, from any effect (The Realm of the Black Sun).
 TIM	edge_gained	EVENT		gainer:methuselah	A Methuselah gains the Edge anew (from another or the central area).
 TIM	being_ousted	WINDOW		ousted:methuselah	A Methuselah is about to be ousted (docs/design.md, Boons and ousting): out-of-turn cards that keep them in the game (Life Boon).
 TIM	blocked	EVENT		action:action,blocker:minion	A block attempt succeeded.
 TIM	combat_begins	EVENT		combat:combat	
 TIM	combat_ends	EVENT		combat:combat	
 TIM	round_ends	WINDOW		combat:combat	The end of a round of combat, after damage resolution (Taste of Vitae, Disarm), before presses.
+TIM	after_strikes	WINDOW		combat:combat	After both combatants have chosen their strikes, before they resolve (Island of Yiaros: "usable after both combatants have chosen their strike"); cards with no timing of their own in combat are played here too.
 TIM	before_strikes	WINDOW		combat:combat	After range is determined, before strikes are chosen (Immortal Grapple).
 TIM	torpor_replacement	WINDOW		vampire:vampire,combat:combat	A vampire is about to go to torpor at the mend step: cards that do something instead (Decapitate [POT]: burned, so it doesn't go).
 TIM	before_votes_cast	WINDOW		action:action,referendum:referendum	The polling step, before any vote or ballot is cast (Rulebook p. 28: cards usable "before votes and ballots are cast"; Closed Session).
@@ -516,7 +527,7 @@ TIM	minion_burned	EVENT		minion:minion,was_ready:bool,former_controller:methusel
 TIM	successful_bleed	EVENT		action:action	
 TIM	bleed_would_succeed	WINDOW		action:action	A bleed would be successful (for 1 or more): after action modifiers, once the other Methuselahs have declined to block and to play reactions, for the acting Methuselah (Spying Mission [OBF], FAQ p. 50); nothing else is played until the action resolves (LSJ 19980105).
 TIM	bleed_about_to_succeed	EVENT		action:action	The bleed is about to be successful, just before it resolves: triggers here may still change its amount (Spying Mission's +2).
-TIM	blood_hunt_burns	WINDOW		vampire:vampire	A blood hunt referendum has passed and would burn the vampire (Lay Low): played instead of the burn, by the vampire's controller.
+TIM	blood_hunt_burns	WINDOW		vampire:vampire	A blood hunt referendum has passed and would burn the vampire (Lay Low): played instead of the burn, by the vampire's controller; the other Methuselahs then play out-of-turn master cards there (Absolution of the Diabolist).
 TIM	combat_would_end	WINDOW		combat:combat	Combat would end at the end of a round with both combatants still ready (no press to continue): cards that start a new round instead (Telepathic Tracking [AUS], group G00142), alternating from the acting minion.
 TIM	strike_chosen	WINDOW		combat:combat	A minion has chosen its strike for the round: aims are played by it (Target Vitals: "only usable as this minion chooses a strike"; LSJ 20080409).
 TIM	press_step	EVENT		combat:combat	The press step of a round of combat begins (Conquer the Beast).
@@ -626,4 +637,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,vampires
-WORDS	tags	acts_when_recruited,aim,ammo,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,demon,discard_two_combat_to_cancel,electronic,first_strike,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,no_ammo,no_transfers,not_equipment_in_play,out_of_turn,outsider,play_stored,represents_equipment,scarce,stays_in_play,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon
+WORDS	tags	acts_when_recruited,aim,ammo,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,contract,demon,discard_two_combat_to_cancel,electronic,first_strike,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,no_ammo,no_transfers,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,represents_equipment,scarce,stays_in_play,still_controlled,title,trifle,undodgeable,unique,usable_locked,vehicle,wake,weapon

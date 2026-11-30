@@ -1,0 +1,12 @@
+card 200732 "Judah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ani] [dom] [POT]
+    sect: Camarilla
+    title: primogen
+    group: 2
+    text: """Camarilla primogen."""
+  }
+}

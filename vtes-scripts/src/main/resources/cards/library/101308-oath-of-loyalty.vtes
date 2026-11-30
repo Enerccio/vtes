@@ -1,0 +1,15 @@
+card 101308 "Oath of Loyalty" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on an Assamite controlled by another Methuselah. That Assamite cannot attempt to bleed you. This card can be burned by another Assamite as a (D) action."""
+  }
+  target v: vampire where v.clan == Assamite and v.controller != you
+  effect { put_on(self, v) }
+  static { cannot_bleed(bearer, you) }
+  ability "burn" {
+    act burn directed
+    requires this.clan == Assamite and this != bearer
+    effect { burn(self) }
+  }
+}

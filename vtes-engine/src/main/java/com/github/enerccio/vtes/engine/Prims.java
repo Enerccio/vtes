@@ -28,7 +28,7 @@ final class Prims {
             "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
-            "lock_failed_blockers", "diablerize", "mark", "imprint", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
+            "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers",
             "skip_turn", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
@@ -39,7 +39,7 @@ final class Prims {
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
-            "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from");
+            "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -63,7 +63,7 @@ final class Prims {
     static final Set<String> PROPERTIES = Set.of(
             "pool", "prey", "predator", "vampire_count", "torpor_vampires",
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
-            "capacity", "clan", "sect", "has", "younger_than", "card_type", "has_tag", "targets", "titled", "title",
+            "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
             "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at",
             "amount", "from_strike", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start",
@@ -361,6 +361,9 @@ final class Prims {
     }
 
     /** The minion's first weapon with a strike that isn't ranged (a melee weapon: not a gun), or -1. */
+    /** PlayerState.autoPassTurn for "the next referendum", whatever the turn (Malkavian Rider Clause). */
+    static final int ANY_TURN = -2;
+
     static int meleeWeapon(Game g, int m) {
         for (int w : g.card(m).attached) {
             if (g.program(w).tags().contains("weapon") && meleeStrike(g, w) != null && !Statics.has(g, "cannot_use_equipment", m)) {
@@ -368,6 +371,22 @@ final class Prims {
             }
         }
         return -1;
+    }
+
+    /** A weapon with a ranged strike, in any of its modes: a "ranged weapon" (LSJ 20060825). */
+    static boolean rangedWeapon(Game g, int w) {
+        Ir.CardProgram p = g.program(w);
+        if (!p.tags().contains("weapon")) {
+            return false;
+        }
+        for (Ir.ModeProgram m : p.modes()) {
+            for (Ir.Strike s : m.strikes()) {
+                if ("ranged".equals(s.range())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static Ir.Strike meleeStrike(Game g, int w) {
@@ -387,11 +406,23 @@ final class Prims {
     static int strikeBonus(Game g, CombatState c, int m, Map<String, Object> env) {
         int bonus = env.get("$bonus") instanceof Integer b ? b : 0;
         for (Statics.Effect e : Statics.of(g, "strike_damage")) {
-            if (e.minion() == m && (e.by() == null || c.longRange)) {
+            if (e.minion() == m && (e.by() == null || c.longRange) && (e.value() == null || strikeRequires(g, env, e.value()))) {
                 bonus += e.amount();
             }
         }
         return bonus;
+    }
+
+    /** The strike comes from a card that requires the Discipline (Increased Strength: "strikes that require Potence"). */
+    private static boolean strikeRequires(Game g, Map<String, Object> env, Object discipline) {
+        if (!(env.get("self") instanceof Eval.CardRef r) || r.iid() < 0) {
+            return false;
+        }
+        String want = discipline instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name()
+                : String.valueOf(discipline);
+        Ir.ModeProgram mode = g.program(r.iid()).modes().get(Math.min(Math.max(g.card(r.iid()).mode, 0),
+                g.program(r.iid()).modes().size() - 1));
+        return mode.selector().disciplines().stream().anyMatch(l -> l.discipline().name().equals(want));
     }
 
     /** A maneuver: close to long range or back (p. 29). */
@@ -961,8 +992,17 @@ final class Prims {
                 int m = cardArg(g, a.get(1), env);
                 List<String> clans = g.clans(m);
                 g.card(card).imprintClan = clans.isEmpty() ? null : clans.getFirst();
-                g.card(card).imprintSect = g.sect(m);
+                if (!(a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env))) {
+                    g.card(card).imprintSect = g.sect(m);
+                }
             }
+            case "replace_after_combat" -> {
+                int c = cardArg(g, a.get(0), env);
+                g.delayed.add(new Game.Delayed(g.card(c).owner, "combat_ends", g.card(c).owner, c, -1));
+            }
+            case "imprint_sect" -> g.card(cardArg(g, a.get(0), env)).imprintSect = String.valueOf(Eval.expr(g, a.get(1), env));
+            case "choose_clan" -> g.push(new Rearrange.ChooseClan(cardArg(g, a.get(0), env)));
+            case "cancel_blood_hunt" -> g.bloodHuntCancelled = true;
             case "gain_edge" -> g.giveEdge(seatArg(g, a.get(0), env));
             case "look_at_hand" -> g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at " + g.seatName(seatArg(g, a.get(1), env))
                     + "'s hand"); // information only: the bots read no hidden hands
@@ -1114,8 +1154,13 @@ final class Prims {
                 g.move(c, Zone.CRYPT, owner);
                 List<Integer> crypt = g.player(owner).zone(Zone.CRYPT);
                 crypt.remove(Integer.valueOf(c));
-                crypt.addFirst(c);
-                g.log(g.name(c) + " goes on top of " + g.seatName(owner) + "'s crypt");
+                boolean bottom = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
+                if (bottom) {
+                    crypt.addLast(c); // Memory's Fading Glimpse: "to the bottom of his or her crypt"
+                } else {
+                    crypt.addFirst(c);
+                }
+                g.log(g.name(c) + " goes to the " + (bottom ? "bottom" : "top") + " of " + g.seatName(owner) + "'s crypt");
             }
             case "move_to_ash_heap" -> {
                 int c = cardArg(g, a.get(0), env);
@@ -1363,7 +1408,8 @@ final class Prims {
                 g.log("the next predator to oust their prey earns " + g.oustReward + " pool");
             }
             case "pass_next_referendum_any" -> g.autoPassNext = true;
-            case "pass_next_referendum" -> g.player(seatArg(g, a.get(0), env)).autoPassTurn = g.turnNumber;
+            case "pass_next_referendum" -> g.player(seatArg(g, a.get(0), env)).autoPassTurn =
+                    a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? ANY_TURN : g.turnNumber;
             case "gain_master_phase_action" -> {
                 int seat = seatArg(g, a.get(0), env);
                 int n = intArg(g, a.get(1), env);

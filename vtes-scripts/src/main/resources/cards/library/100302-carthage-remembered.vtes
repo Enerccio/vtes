@@ -1,0 +1,18 @@
+card 100302 "Carthage Remembered" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Brujah
+    text: """Master.
+Put this card in play. Brujah princes and Brujah justicars get +1 stealth on bleed actions. Any minion may burn this card as a (D) action; Ventrue and Malkavians get -1 stealth on that action."""
+  }
+  effect { put_in_play(self) }
+  static during during_action if action.kind == bleed and action.acting.clan == Brujah
+      and (action.acting.title == prince or action.acting.title == justicar) {
+    stealth(action.acting, +1)
+  }
+  ability "burn" {
+    act burn directed { if this.clan == Ventrue or this.clan == Malkavian { stealth(-1) } }
+    effect { burn(self) }
+  }
+}

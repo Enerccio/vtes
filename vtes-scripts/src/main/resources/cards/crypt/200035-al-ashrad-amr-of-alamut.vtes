@@ -1,0 +1,20 @@
+card 200035 "Al-Ashrad, Amr of Alamut" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [aus] [CEL] [obf] [QUI] [THA]
+    sect: Independent
+    group: 2
+    text: """Independent: Al-Ashrad can burn a location requiring a clan as a (D) action that costs 2 blood. Blood cursed. +1 bleed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static { bleed(self, +1) }
+  ability "burn a location" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target l: card where l.in_play and l.controller == m and l.has_tag(#location) and l.requires_clan()
+    cost { burn_blood(self, 2) }
+    effect { burn(l) }
+  }
+}

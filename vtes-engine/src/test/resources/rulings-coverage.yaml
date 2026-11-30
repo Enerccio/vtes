@@ -3390,3 +3390,380 @@
   hash: "15629502"
   status: tested
   scenarios: [DarkSovereignsTest.veiledSight]
+
+# ---- Ancient Hearts ---------------------------------------------------------------------------------------------------
+- ruling_of: 200033  # Akram: If his ability is used to start a new combat, effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
+  ref: LSJ 19980109
+  hash: "416c67a0"
+  status: todo
+  why: "Akram's new combat is queue_combat, Psyche!'s (its losses and the one queued combat are Psyche!'s scenarios); no Akram scenario of them"
+- ruling_of: 200033  # Akram: His ability cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "3bbbdbb2"
+  status: todo
+  why: "Akram's new combat is queue_combat, Psyche!'s (its losses and the one queued combat are Psyche!'s scenarios); no Akram scenario of them"
+- ruling_of: 200199  # Bindusara, Historian of the Kindred: He cannot perform his special action twice in the same turn, even to fetch different cards. [ANK 20200810]
+  ref: ANK 20200810
+  hash: "93d7abfe"
+  status: todo
+  why: "no scenario of Bindusara's search yet (once each turn by its limit; the requirements are not checked for a card put in play)"
+- ruling_of: 200199  # Bindusara, Historian of the Kindred: When using his special ability, requirements do not apply (eg. {100081|Arcane Library} is put into play even if you have no ready Tremere). [ANK 20200810]
+  ref: ANK 20200810
+  hash: "6f7a5514"
+  status: todo
+  why: "no scenario of Bindusara's search yet (once each turn by its limit; the requirements are not checked for a card put in play)"
+- ruling_of: 201017  # Muaziz, Archon of Ulugh Beg: Her ability does not apply to the {100202|Blood Hunt} card. [TOM 19960604]
+  ref: TOM 19960604
+  hash: "8c965a95"
+  status: todo
+  why: "Muaziz's no_blood_hunt is the diablerie's; the Blood Hunt card is not built"
+- ruling_of: 201098  # Patrizia Giovanni, Collector of Secrets: When using her ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "368b04e7"
+  status: todo
+  why: "the card is a target chosen as the action is announced; no scenario checks the timing"
+- ruling_of: 201310  # Spiridonas: His special ability is treated as an action modifier as far as timing goes: it can be used after the block attempts are concluded. [SFC 19960819]
+  ref: SFC 19960819
+  hash: "6fe44615"
+  status: todo
+  why: "no scenario of Spiridonas after the blocks are declined"
+- ruling_of: 201464  # Watenda: The cost he pays takes into account any cost modification that applies for the opposing minion. [LSJ 20091124]
+  ref: LSJ 20091124
+  hash: "455282cb"
+  status: todo
+  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+- ruling_of: 201464  # Watenda: When canceling a card, he pays any pool cost in blood. [LSJ 20071015-2]
+  ref: LSJ 20071015-2
+  hash: "bc86f944"
+  status: todo
+  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+- ruling_of: 201464  # Watenda: Can use his ability even if he's going to torpor. [LSJ 20021007]
+  ref: LSJ 20021007
+  hash: "227b51fd"
+  status: todo
+  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+- ruling_of: 201464  # Watenda: Can only use his ability when he is in combat himself. [ANK 20221021]
+  ref: ANK 20221021
+  hash: "5537eba3"
+  status: todo
+  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+- ruling_of: G00056  # Akhenaten, The Sun Pharaoh: If burned and shuffled into the library, other effects that apply when it is burned still apply (eg. {101731|Set's Curse} puts an ally into play). [ANK 20200813]
+  ref: ANK 20200813
+  hash: "b71eafb9"
+  status: todo
+  why: "no scenario of an Akhenaten discarded, or of Set's Curse"
+- ruling_of: G00056  # Akhenaten, The Sun Pharaoh: Is not shuffled into the library when it is discarded. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "8f6729cb"
+  status: todo
+  why: "no scenario of an Akhenaten discarded, or of Set's Curse"
+- ruling_of: 100050  # Anachronism: All weapons that provide ranged strikes are considered "ranged weapons" (eg. {101039|Kerrie}). [LSJ 20060825]
+  ref: LSJ 20060825
+  hash: "f0131651"
+  status: tested
+  scenarios: [AncientHeartsTest.anachronismBurnsRangedWeapons]
+- ruling_of: 100063  # Ancestor's Talisman, The: The effect is not optional. [RTR 19980707] [LSJ 19980722]
+  ref: RTR 19980707
+  hash: "85de1662"
+  status: todo
+  why: "no scenario of The Ancestor's Talisman's intercept"
+- ruling_of: 100083  # Arcanum Investigator: His action is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"
+  ref: LSJ 20090324
+  hash: "9e643467"
+  status: todo
+  why: "the action is directed at the equipment's controller (its target Methuselah); no scenario"
+- ruling_of: 100124  # Backstab: Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]
+  ref: LSJ 20000215
+  hash: "749c21f5"
+  status: todo
+  why: "Backstab is a combat card with no timing (after strikes are chosen too); no scenario"
+- ruling_of: 100214  # Blood to Water: Must be played after range is chosen, can be played before or after strikes are chosen. [ANK 20200703] [LSJ 20031008]
+  ref: ANK 20200703
+  hash: "b8257f14"
+  status: todo
+  why: "Blood to Water is played after strikes are chosen; no scenario before them"
+- ruling_of: 100353  # Clan Impersonation: Does not remove any slave status. [LSJ 20030511]
+  ref: LSJ 20030511
+  hash: "173702f2"
+  status: todo
+  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+- ruling_of: 100353  # Clan Impersonation: Does not changes the sect. [RTR 20201130]
+  ref: RTR 20201130
+  hash: "a7c3e86e"
+  status: tested
+  scenarios: [AncientHeartsTest.clanImpersonation]
+- ruling_of: 100353  # Clan Impersonation: When removed, the vampire goes back to its underlying clan. [RTR 20201130] [ANK 20200415]
+  ref: RTR 20201130
+  hash: "b7262ac8"
+  status: todo
+  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+- ruling_of: 100353  # Clan Impersonation: If the vampire changes clan to a clan inappropriate for his title, he loses its benefit until his clan is appropriate. He immediately yields the title if it is contested or he receives a new one. [RTR 20201130] [LSJ 20060904]
+  ref: RTR 20201130
+  hash: "588a6d06"
+  status: todo
+  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+- ruling_of: 100353  # Clan Impersonation: If another effect also changes the clan (eg. {100527|Derange}), the most recent one takes precedenced. [LSJ 20021209]
+  ref: LSJ 20021209
+  hash: "2e989f08"
+  status: todo
+  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+- ruling_of: 100490  # Damned, The: The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
+  ref: ANK 20180206
+  hash: "65de75f2"
+  status: todo
+  why: "The Damned's blood burn is an after-resolution trigger, ordered with the others; no scenario"
+- ruling_of: 100568  # Dog Pack: If put on a minion after an opponent as declared a "strike: combat ends" (eg. using {101342|Pack Alpha} or {101899|Summon Spirit Beast}), the opponent's strike has no effect. [ANK 20190412]
+  ref: ANK 20190412
+  hash: "cc1827d2"
+  status: todo
+  why: "Dog Pack's restriction is read as strikes are chosen; no scenario of one put on after a strike was declared"
+- ruling_of: 100658  # Erosion: Erosion resets a minion's base strength. Any modifiers, including inherent modifiers, are applied to the new base. If another effect like {101993|Torn Signpost} later resets the base damage again, then the new amount wins out. [LSJ 19971211-2]
+  ref: LSJ 19971211-2
+  hash: "14a383a6"
+  status: todo
+  why: "Erosion's strength is set_strength (Torn Signpost's rulings are tested); no Erosion scenario"
+- ruling_of: 100778  # Foul Blood: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
+  ref: LSJ 20050720-2
+  hash: "35d5b8b2"
+  status: todo
+  why: "a hunt that gains no blood is not successful (tested for The Anarch Free Press); no Foul Blood scenario"
+- ruling_of: 100954  # Illusions of the Kindred: If the combat continues nonetheless (eg. {101950|Telepathic Tracking}), the card has no effect (no crypt card is drawn, no new combat occurs afterwards). [RTR 20020501]
+  ref: RTR 20020501
+  hash: "06daf530"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: Queues a combat. No other combat can be queued afterwards (eg. {101507|Psyche!} cannot be used). [LSJ 19971003]
+  ref: LSJ 19971003
+  hash: "69e7aa1b"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: Cannot be used if there is already another combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "a6ca3a7b"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire does not enter combat, then they are removed from the game at the end of the current action. [LSJ 19991110]
+  ref: LSJ 19991110
+  hash: "308728f8"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire is burned in combat (aggravated damage or blood hunt referendum after an {100043|Amaranth}), they go to the ash heap and cannot be removed from the game. [PIB 20110810]
+  ref: PIB 20110810
+  hash: "8327fbcf"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: Even if they have the same name as a vampire in play, the illusionary vampire is considered different for all purposes (eg. {200705|Jimmy Dunn}'s ability does not trigger). [LSJ 20100213] [LSJ 19991110]
+  ref: LSJ 20100213
+  hash: "321f295c"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire has a title, they can use the votes (eg. in a Blood Hunt referendum) even if there is another instance of the title in play. [LSJ 20030419]
+  ref: LSJ 20030419
+  hash: "b8d4e238"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: If the card drawn is an imbued, the imbued would briefly come into play, become incapacitated, and then be removed from the game. [LSJ 20060323]
+  ref: LSJ 20060323
+  hash: "4ee97f7c"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: If the vampire playing it goes to torpor (eg. {101338|Outside the Hourglass}), the new combat still occurs. [ANK 20180104]
+  ref: ANK 20180104
+  hash: "fc00f411"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100954  # Illusions of the Kindred: The effect is resolved fully (including the blood gain) before resolving other effects tied to the illusionary vampire entering play (eg. {200434|Erlik}'s ability). [ANK 20240724]
+  ref: ANK 20240724
+  hash: "530bf154"
+  status: todo
+  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+- ruling_of: 100957  # Immaculate Vitae: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
+  ref: LSJ 20050720-2
+  hash: "35d5b8b2"
+  status: todo
+  why: "a hunt that gains no blood is not successful (tested for The Anarch Free Press); no Immaculate Vitae scenario"
+- ruling_of: 100971  # Increased Strength: The additional damage is the same type as the strike's damage. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "d54f6ceb"
+  status: todo
+  why: "no scenario of Increased Strength's damage type"
+- ruling_of: 101013  # Island of Yiaros: Provides no additional strength to a Priscus for his ballots. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "20e02de4"
+  status: todo
+  why: "no priscus ballots are run"
+- ruling_of: 101044  # Khabar: Honor, The: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "the bonus is the hand strike's own damage; no scenario of it aggravated"
+- ruling_of: G00084  # Kherebutu: Can be used to meet one (but not more than one) of the normal Discipline requirements of a multi-Discipline card. [LSJ 20011217] [LSJ 20090508]
+  ref: LSJ 20011217
+  hash: "91a41cfc"
+  status: todo
+  why: "no scenario of Kherebutu with a multi-Discipline card"
+- ruling_of: 101134  # Lure of the Serpent: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "no scenario of Lure of the Serpent"
+- ruling_of: 101156  # Malkavian Rider Clause: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
+  ref: LSJ 19980107
+  hash: "73aa9553"
+  status: todo
+  why: "no scenario of the Rider Clause's passed referendum (Cryptic Rider's automatic pass is tested)"
+- ruling_of: 101185  # Mass Reality: Multiple copies stack their bonuses. [LSJ 20020904]
+  ref: LSJ 20020904
+  hash: "afd175b7"
+  status: todo
+  why: "no scenario of two Mass Realities"
+- ruling_of: 101200  # Memory's Fading Glimpse: Any cards on the target minion are burned. [SFC 19960919]
+  ref: SFC 19960919
+  hash: "f1b74baf"
+  status: todo
+  why: "no scenario of Memory's Fading Glimpse"
+- ruling_of: 101200  # Memory's Fading Glimpse: When played on a merged vamprie that was banished (see {100131|Banishment}), move both copies to the bottom of your crypt (advanced copy on the bottom). They are then treated as separate vampire cards once again. [LSJ 20030422]
+  ref: LSJ 20030422
+  hash: "e06d7f5d"
+  status: todo
+  why: "no scenario of Memory's Fading Glimpse"
+- ruling_of: G00002  # Memory's Fading Glimpse: Crypt cards cannot be put in the library and library cards cannot be put in the crypt. [LSJ 20041201]
+  ref: LSJ 20041201
+  hash: "25de04d4"
+  status: todo
+  why: "no scenario of Memory's Fading Glimpse"
+- ruling_of: 101204  # Mercy for the Weak: The blood gain takes place after the end of combat. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "5b0a84b5"
+  status: todo
+  why: "the blood comes on combat_ends, as Riposte's damage; no Mercy for the Weak scenario"
+- ruling_of: 101204  # Mercy for the Weak: The blood is not gained if an effect continues the combat or begins a new combat. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "2b5eb622"
+  status: todo
+  why: "the blood comes on combat_ends, as Riposte's damage; no Mercy for the Weak scenario"
+- ruling_of: 101251  # Mummify: The unlock effect takes place before the end of combat. The rest of the effect takes place after the end of combat. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "4f1ef2f2"
+  status: todo
+  why: "the torpor comes on combat_ends, after the unlock; no Mummify scenario"
+- ruling_of: 101251  # Mummify: If combat continues or a new combat begins, the vampire unlocks but does not go to torpor. [RTR 20020501] [LSJ 20020505]
+  ref: RTR 20020501
+  hash: "db2323ec"
+  status: todo
+  why: "the torpor comes on combat_ends, after the unlock; no Mummify scenario"
+- ruling_of: 101422  # Portrait, The: If the revealed vampire is between 7 and 10 capacity and the acting vampire has bled this turn already, he simply unlocks and the remainder of the effect is lost. [LSJ 20021118]
+  ref: LSJ 20021118
+  hash: "18b68a9a"
+  status: todo
+  why: "The Portrait's 7 to 10 is an unlock and take_action, which offers no second bleed to a vampire that bled; no scenario"
+- ruling_of: 101693  # Scorpion Sting: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "no scenario of Scorpion Sting's damage type"
+- ruling_of: G00109  # Scorpion Sting: Does not prevent the opponent from dodging, the dodge just has no effect. [LSJ 20030902-2] [LSJ 20060808-1]
+  ref: LSJ 20030902-2
+  hash: "53f8506d"
+  status: todo
+  why: "Scorpion Sting [ANI] makes its strike undodgeable (tag undodgeable); no scenario"
+- ruling_of: 101741  # Shadow of the Wolf: The +1 damage only applies to the additional strike. [LSJ 19970331]
+  ref: LSJ 19970331
+  hash: "b9498011"
+  status: todo
+  why: "no scenario of Shadow of the Wolf"
+- ruling_of: 101783  # Sins of the Cauchemar: [AUS] Can be played even if no block attempt is made, several minions can play it on the same action. [LSJ 19990611]
+  ref: LSJ 19990611
+  hash: "2ca3c7ba"
+  status: todo
+  why: "no scenario of two Sins of the Cauchemar"
+- ruling_of: 101926  # Tainted Vitae: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
+  ref: LSJ 20050720-2
+  hash: "35d5b8b2"
+  status: todo
+  why: "a hunt that gains no blood is not successful (tested for The Anarch Free Press); no Tainted Vitae scenario"
+- ruling_of: 101930  # Talaq, The Immortal: While he can play cards that require [qui] or [tha], he does not actually have those Disciplines. He does not benefit from {102020|Tremere Convocation}, for example. [LSJ 19980303]
+  ref: LSJ 19980303
+  hash: "f724d70d"
+  status: todo
+  why: "play_as_vampire does not give the Discipline (tested for the G00011 allies); no Talaq scenario"
+- ruling_of: 101954  # Temptation: If played on one of your own vampires, the action is undirected. Its effect can be used to unlock the vampire. [LSJ 20010828] [ANK 20180917]
+  ref: LSJ 20010828
+  hash: "36c75cf9"
+  status: todo
+  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+- ruling_of: 101954  # Temptation: Multiple Temptations on the same minion are handled separately. Counters from one Temptation do not affect counters on another Temptation. [LSJ 20010227]
+  ref: LSJ 20010227
+  hash: "c30498c5"
+  status: todo
+  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+- ruling_of: 101954  # Temptation: There is no stack in VTES; no effect can be used in response to the decision to burn the counters (e.g. {201274|Shalmath} cannot unlock). [PIB 20121028]
+  ref: PIB 20121028
+  hash: "754d777b"
+  status: todo
+  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+- ruling_of: 101954  # Temptation: If Temptation has 0 counters, you may still burn all counters to unlock and take control of a vampire with 0 blood. [LSJ 20010828-2]
+  ref: LSJ 20010828-2
+  hash: "cbe842a5"
+  status: todo
+  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+- ruling_of: G00133  # Terrorists: Does not prevent the acting ally from playing the equipment directly this turn if he unlocks (not the same action). [ANK 20180817]
+  ref: ANK 20180817
+  hash: "aa7b81d3"
+  status: todo
+  why: "no scenario of the Terrorists' equip action"
+- ruling_of: G00133  # Terrorists: Their special is an equip action. [TOM 19960130]
+  ref: TOM 19960130
+  hash: "d7330d7d"
+  status: todo
+  why: "no scenario of the Terrorists' equip action"
+- ruling_of: G00133  # Terrorists: Requirements apply. [ANK 20180817] [LSJ 20100303] [LSJ 20100725]
+  ref: ANK 20180817
+  hash: "174302f3"
+  status: todo
+  why: "no scenario of the Terrorists' equip action"
+- ruling_of: 101988  # Tongue of the Serpent: Can target a minion with less blood than the amount stolen. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "8730d3bf"
+  status: todo
+  why: "no scenario of Tongue of the Serpent with a smaller target"
+- ruling_of: 102014  # Treachery: [pre] The pool is burned after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]
+  ref: LSJ 20090115-2
+  hash: "6a6680a1"
+  status: todo
+  why: "no scenario of Treachery's two timings"
+- ruling_of: 102014  # Treachery: [PRE] The pool is burned when the votes are tallied, before applying the referendum effects. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "dbf62f1e"
+  status: todo
+  why: "no scenario of Treachery's two timings"
+- ruling_of: 102058  # Uncontrollable Rage: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "no scenario of Uncontrollable Rage's damage"
+- ruling_of: 102058  # Uncontrollable Rage: All the damage is aggravated. [LSJ 20011204]
+  ref: LSJ 20011204
+  hash: "61d5aaf0"
+  status: todo
+  why: "no scenario of Uncontrollable Rage's damage"
+- ruling_of: 102175  # Whispers from the Dead: The card to retrieve must be announced when declaring the action. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "a1acd2fd"
+  status: todo
+  why: "the card is a target chosen as the action is announced; no scenario checks the timing"
+- ruling_of: 102196  # Writ of Acceptance: The effect is not optional. [RTR 19980707]
+  ref: RTR 19980707
+  hash: "c63ce90a"
+  status: tested
+  scenarios: [AncientHeartsTest.writOfAcceptance]
+- ruling_of: 102196  # Writ of Acceptance: Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if another effect changes the underlying sect, like using the default action to become Anarch. [LSJ 20100811] [ANK 20190619]
+  ref: LSJ 20100811
+  hash: "ff2c5eba"
+  status: todo
+  why: "no scenario of the Writ with another sect change or a title"
+- ruling_of: 102196  # Writ of Acceptance: If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate. He immediately yields the title if it is contested or he receives a new one. [LSJ 20060904]
+  ref: LSJ 20060904
+  hash: "6a9b0b53"
+  status: todo
+  why: "no scenario of the Writ with another sect change or a title"

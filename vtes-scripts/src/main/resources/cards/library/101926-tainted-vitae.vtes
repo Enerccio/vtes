@@ -1,0 +1,17 @@
+card 101926 "Tainted Vitae" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    clan: Ministry
+    text: """Only usable if a vampire controlled by your predator is about to successfully hunt.
+The hunting vampire gets +2 hunt this action and put this card on them; you still control this card. The attached vampire must burn 1 additional blood to announce a bleed action (if it is not canceled as played) against you."""
+  }
+  tags still_controlled
+  when blocks_declined if action.kind == hunt and action.acting.controller == you.predator
+  effect {
+    lasting action { hunt_bonus(action.acting, 2) }
+    put_on(self, action.acting)
+  }
+  // "must burn 1 additional blood to announce a bleed action against you": burned as it is announced
+  on action_taken if action.acting == bearer and action.kind == bleed and action.target == self.controller { burn_blood(bearer, 1) }
+}

@@ -1,0 +1,12 @@
+card 101944 "Taste of Death" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable at long range.
+[qui] Strike: 1R aggravated damage.
+[QUI] Strike: 2R aggravated damage."""
+  }
+  mode [qui] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 1, aggravated: true) } } }
+  mode [QUI] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 2, aggravated: true) } } }
+}

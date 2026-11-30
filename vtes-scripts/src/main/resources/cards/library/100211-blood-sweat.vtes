@@ -1,0 +1,12 @@
+card 100211 "Blood Sweat" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable at long range.
+[qui] Strike: 2R unpreventable damage.
+[QUI] Strike: 3R unpreventable damage."""
+  }
+  mode [qui] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 2, unpreventable: true) } } }
+  mode [QUI] { strike { range ranged requires combat.range == long_range effect { damage(opponent, 3, unpreventable: true) } } }
+}

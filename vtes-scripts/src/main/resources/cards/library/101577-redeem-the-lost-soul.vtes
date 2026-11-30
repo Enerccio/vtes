@@ -1,0 +1,13 @@
+card 101577 "Redeem the Lost Soul" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Choose a vampire in your ash heap. Gain X pool, where X is half of the capacity of that vampire (round down). Remove that vampire from the game."""
+  }
+  effect {
+    choose v: card in ash_heap(you) where not v.library_card {
+      gain_pool(you, vampire(v).capacity / 2)
+      remove_from_game(v)
+    }
+  }
+}

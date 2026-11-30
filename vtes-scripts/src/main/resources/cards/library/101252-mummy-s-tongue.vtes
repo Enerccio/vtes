@@ -1,0 +1,20 @@
+card 101252 "Mummy's Tongue" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    clan: Ministry
+    text: """Unique.
+This vampire can burn this card during your master phase to lock any vampire. The locked vampire does not unlock as normal during their next unlock phase."""
+  }
+  tags unique
+  ability "lock" {
+    when master_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready
+    effect {
+      burn(self)
+      lock(v)
+      lasting next_unlock { does_not_unlock(v) }
+    }
+  }
+}

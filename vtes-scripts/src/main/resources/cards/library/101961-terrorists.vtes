@@ -1,0 +1,17 @@
+card 101961 "Terrorists" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Assamite
+    text: """Mortal with 1 life. 2 strength, 1 bleed.
+Terrorists may take a +1 stealth action to go through your library, find a Bomb, and equip them with it. Pay the cost to equip as normal. Reshuffle your library afterwards."""
+  }
+  ability "find a bomb" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose b: card in library(you) where b.name == "Bomb" { equip(self, b) }
+      shuffle(library(you))
+    }
+  }
+}

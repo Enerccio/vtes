@@ -1,0 +1,27 @@
+card 200769 "Kemintiri" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [aus] [dom] [OBF] [PRE] [SER] [THA]
+    sect: Independent
+    group: 2
+    text: """Independent: Kemintiri gets +1 bleed and +1 stealth when bleeding a Methuselah who controls a Ventrue. Any Ventrue can enter combat with her as a (D) action. She can enter combat with a Ventrue as a +1 stealth (D) action."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.vampire_count(Ventrue) >= 1 {
+    bleed(self, +1)
+    stealth(self, +1)
+  }
+  ability "enter combat with a Ventrue" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.clan == Ventrue
+    effect { enter_combat(self, t) }
+  }
+  // "any Ventrue can enter combat with her": an action of another Methuselah's Ventrue, directed at her controller
+  ability "a Ventrue enters combat" {
+    act other directed at m: methuselah where m == self.controller and m != you
+    requires this.clan == Ventrue and self.ready
+    effect { enter_combat(this, self) }
+  }
+}

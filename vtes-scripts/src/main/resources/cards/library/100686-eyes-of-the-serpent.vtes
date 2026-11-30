@@ -1,0 +1,10 @@
+card 100686 "Eyes of the Serpent" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [ser]
+    text: """[ser] This acting minion cannot be blocked by allies until the end of this action.
+[SER] Strike: combat ends. Only usable in combat with an ally."""
+  }
+  mode [ser] { effect { cannot_be_blocked(this, by: allies) } }
+  mode [SER] { strike { requires opponent.is_ally effect { end_combat() } } }
+}

@@ -1,0 +1,11 @@
+card 200817 "Laurent de Valois" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [ani] [dom] [obf]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

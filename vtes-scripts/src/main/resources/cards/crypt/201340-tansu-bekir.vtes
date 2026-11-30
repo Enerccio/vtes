@@ -1,0 +1,12 @@
+card 201340 "Tansu Bekir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [cel] [OBF]
+    sect: Independent
+    group: 2
+    text: """Independent: Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

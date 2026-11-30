@@ -1,0 +1,79 @@
+card 100507 "Death of My Conscience, The" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 3
+    disciplines: [pot]
+    requirement: "capacity 6 or more"
+    text: """Requires a vampire with a capacity above 5. Do not replace until after combat. Play before strikes are chosen.
+[pot] Burn up to four cards in your hand. For each card you burn this way, this vampire gets +1 strength for the remainder of combat. Do not replace these cards until after combat.
+[POT] As above, but this vampire gets +2 strength for the remainder of combat for each card you burn this way."""
+  }
+  replace until combat_ends
+  when before_strikes
+  requires this.capacity > 5
+  // "Burn up to four cards in your hand": one at a time, each "may"; "do not replace these cards until after combat"
+  mode [pot] {
+    effect {
+      may {
+        choose c1: card in hand(you) {
+          burn(c1)
+          replace_after_combat(c1)
+          lasting combat { strength(this, +1) }
+          may {
+            choose c2: card in hand(you) {
+              burn(c2)
+              replace_after_combat(c2)
+              lasting combat { strength(this, +1) }
+              may {
+                choose c3: card in hand(you) {
+                  burn(c3)
+                  replace_after_combat(c3)
+                  lasting combat { strength(this, +1) }
+                  may {
+                    choose c4: card in hand(you) {
+                      burn(c4)
+                      replace_after_combat(c4)
+                      lasting combat { strength(this, +1) }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  mode [POT] {
+    effect {
+      may {
+        choose c1: card in hand(you) {
+          burn(c1)
+          replace_after_combat(c1)
+          lasting combat { strength(this, +2) }
+          may {
+            choose c2: card in hand(you) {
+              burn(c2)
+              replace_after_combat(c2)
+              lasting combat { strength(this, +2) }
+              may {
+                choose c3: card in hand(you) {
+                  burn(c3)
+                  replace_after_combat(c3)
+                  lasting combat { strength(this, +2) }
+                  may {
+                    choose c4: card in hand(you) {
+                      burn(c4)
+                      replace_after_combat(c4)
+                      lasting combat { strength(this, +2) }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

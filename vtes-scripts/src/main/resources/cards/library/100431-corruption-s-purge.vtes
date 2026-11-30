@@ -1,0 +1,13 @@
+card 100431 "Corruption's Purge" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince, justicar, or Inner Circle member.
+If this referendum is successful, each Follower of Set burns 2 blood. Each Follower of Set with zero blood then goes into torpor."""
+  }
+  requires this.title in {prince, justicar, inner_circle}
+  requires this.title == prince or this.title == justicar or this.title == inner_circle
+  passes {
+    for each v: vampire where v.ready and v.clan == Ministry { burn_blood(v, 2) }
+    for each v: vampire where v.ready and v.clan == Ministry and v.blood == 0 { send_to_torpor(v) }
+  }
+}

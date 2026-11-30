@@ -1,0 +1,8 @@
+card 100158 "Beyond Reproach" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince.
+If this referendum is successful, put this card in play. Primogen cannot attempt political actions and get one less vote during political actions. This card may be burned by a referendum called by any vampire as a +1 stealth political action."""
+  }
+  requires this.title == prince
+}

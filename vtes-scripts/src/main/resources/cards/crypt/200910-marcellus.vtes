@@ -1,0 +1,15 @@
+card 200910 "Marcellus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [CEL] [pro]
+    sect: Camarilla
+    title: prince
+    city: "Monaco"
+    group: 2
+    text: """Camarilla Prince of Monaco: If Marcellus is ready, political actions cost Nosferatu 1 additional blood. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static { for each v: vampire where self.ready and v.clan == Nosferatu { blood_cost_change(v, +1, card_type: Political_Action) } }
+}

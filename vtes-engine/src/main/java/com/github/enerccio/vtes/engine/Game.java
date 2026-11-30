@@ -103,6 +103,8 @@ public final class Game {
     boolean discardActionUsed;
     /** The vampire a passed blood hunt would burn, while its Lay Low window is open (SoloWindow); else -1. */
     int bloodHuntBurning = -1;
+    /** The passed blood hunt was cancelled before its burn (Absolution of the Diabolist). */
+    boolean bloodHuntCancelled;
     /** The turn player skips this turn (First Tradition: The Masquerade), decided as the turn begins. */
     boolean skipTurn;
     /** The diablerie just committed, while its window before the blood hunt is open: diablerist, victim, victim's blood. */
@@ -511,6 +513,7 @@ public final class Game {
         g.discardActionUsed = discardActionUsed;
         g.extraDiscardActions = extraDiscardActions;
         g.bloodHuntBurning = bloodHuntBurning;
+        g.bloodHuntCancelled = bloodHuntCancelled;
         g.skipTurn = skipTurn;
         g.diablerieDone = diablerieDone;
         g.burnedBy = burnedBy;
@@ -897,22 +900,27 @@ public final class Game {
             return m.clan() == null ? List.of() : List.of(m.clan());
         }
         // "considered the same clan and sect as this acting vampire" (Derange), set as it was played (LSJ 20070707)
-        CardInstance from = imprintOn(iid);
-        if (from != null && from.imprintClan != null) {
-            return List.of(from.imprintClan);
+        String clan = imprinted(iid, true);
+        if (clan != null) {
+            return List.of(clan);
         }
         return program(iid).traits().clans();
     }
 
-    /** A card on the vampire whose imprint gives it a clan and sect (Derange's clan_and_sect_from), or null. */
-    private CardInstance imprintOn(int iid) {
+    /**
+     * The clan (or sect) a card on the vampire gives it (Derange's clan and sect, Clan Impersonation's clan, Writ of
+     * Acceptance's sect): the latest such card wins (LSJ 20021209), or null.
+     */
+    private String imprinted(int iid, boolean clan) {
+        String out = null;
         for (int on : card(iid).attached) {
             CardInstance c = card(on);
-            if (c.imprintClan != null || c.imprintSect != null) {
-                return c;
+            String v = clan ? c.imprintClan : c.imprintSect;
+            if (v != null) {
+                out = v;
             }
         }
-        return null;
+        return out;
     }
 
     /**
@@ -1010,9 +1018,9 @@ public final class Game {
     String sect(int iid) {
         CardInstance c = card(iid);
         String s = c.sect != null ? c.sect : java.util.Objects.requireNonNullElse(program(iid).traits().sect(), "");
-        CardInstance from = imprintOn(iid);
-        if (from != null && from.imprintSect != null) {
-            s = from.imprintSect;
+        String imprintedSect = imprinted(iid, false);
+        if (imprintedSect != null) {
+            s = imprintedSect;
         }
         for (Statics.Effect e : Statics.all(this)) {
             if (e.primitive().equals("sect_rewrite") && e.cardName().equals(s)) {
@@ -1773,6 +1781,9 @@ public final class Game {
 
     void gainPool(int seat, int amount) {
         players.get(seat).pool += amount;
+        if (amount > 0) {
+            raise("pool_gained", -1, -1, Map.of("gainer", new Eval.Meth(seat))); // The Realm of the Black Sun
+        }
     }
 
     /** Gains pool and logs it with what caused it ("gains 1 pool (the Edge), now 8"). */
@@ -1875,6 +1886,11 @@ public final class Game {
         if (isVampire(iid) && inPlay(c.zone)) {
             c.lastCapacity = capacity(iid); // as it burns, the title card still on it (ENGINE-CONV-017)
         }
+        java.util.Set<String> tags = new java.util.HashSet<>();
+        for (int on : c.attached) {
+            tags.addAll(program(on).tags());
+        }
+        c.burnedWithTags = java.util.Set.copyOf(tags);
         for (int on : List.copyOf(c.attached)) {
             if (Triggers.has(this, on, "bearer_burned") && isMinion(iid)) {
                 int seat = controller(on);

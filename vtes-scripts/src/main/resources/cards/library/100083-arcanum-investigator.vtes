@@ -1,0 +1,15 @@
+card 100083 "Arcanum Investigator" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    text: """Mortal with 2 life. 1 strength, 0 bleed.
+As a (D) action, Arcanum Investigator can burn an equipment card possessed by a minion controlled by your predator or prey."""
+  }
+  ability "burn equipment" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator
+    requires this == self
+    ruling "LSJ 20090324": "directed at the Methuselah controlling the equipment"
+    target e: card where e.card_type == Equipment and e.in_play and e.bearer.controller == m
+    effect { burn(e) }
+  }
+}

@@ -1,0 +1,18 @@
+card 200074 "Amisa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [OBF] [pre] [pro] [SER]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): Amisa can lock a vampire with capacity 8 or more as a (D) action."""
+  }
+  ability "lock" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target v: vampire where v.ready and v.controller == m and v.capacity >= 8
+    effect { lock(v) }
+  }
+}

@@ -1,0 +1,13 @@
+card 101522 "Purity of the Beast" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready vampire.
+(D) Enter combat with an ally controlled by your prey. The acting vampire gets +2 strength in that combat."""
+  }
+  act other directed at m: methuselah where m == you.prey { stealth(+1) }
+  target t: minion where t.ready and t.controller == m and t.is_ally
+  effect {
+    lasting combat { strength(this, +2) }
+    enter_combat(this, t)
+  }
+}

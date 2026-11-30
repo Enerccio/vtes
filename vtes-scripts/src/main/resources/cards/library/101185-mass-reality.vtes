@@ -1,0 +1,23 @@
+card 101185 "Mass Reality" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """[chi] Put this card in play. Minions you control inflict +1 damage with weapons {each strike}. Any minion can burn this card as a (D) action.
+[CHI] As above, but they inflict +2 damage {each strike}."""
+  }
+  mode [chi] {
+    act other undirected
+    effect { put_in_play(self) }
+    static { for each w: card where w.in_play and w.has_tag(#weapon) and w.controller == self.controller { weapon_damage(w, +1) } }
+  }
+  mode [CHI] {
+    act other undirected
+    effect { put_in_play(self) }
+    static { for each w: card where w.in_play and w.has_tag(#weapon) and w.controller == self.controller { weapon_damage(w, +2) } }
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,14 @@
+card 101208 "Might of the Camarilla" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a justicar or Inner Circle member.
+If this referendum is successful, each Methuselah burns a vampire (of his or her choosing) in his or her uncontrolled region."""
+  }
+  requires this.title in {justicar, inner_circle}
+  requires this.title == justicar or this.title == inner_circle
+  passes {
+    for each m: methuselah {
+      choose v: card in uncontrolled(m) by m { burn(v) }
+    }
+  }
+}

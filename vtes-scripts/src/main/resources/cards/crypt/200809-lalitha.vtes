@@ -1,0 +1,11 @@
+card 200809 "Lalitha" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 2
+    disciplines: [ser]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

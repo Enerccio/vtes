@@ -134,7 +134,7 @@ final class ReferendumTask extends Task {
                     g.referendum.caller = a.acting;
                     // "the next referendum a vampire you control calls this turn passes automatically" (Cryptic Rider)
                     PlayerState caller = g.player(a.actingSeat);
-                    if (caller.autoPassTurn == g.turnNumber) {
+                    if (caller.autoPassTurn == g.turnNumber || caller.autoPassTurn == Prims.ANY_TURN) {
                         caller.autoPassTurn = -1;
                         g.referendum.autoPass = true;
                     } else if (g.autoPassNext) {
@@ -252,8 +252,17 @@ final class ReferendumTask extends Task {
                         // "when a blood hunt referendum passes and would burn this anarch": its controller may play a card
                         // instead (Lay Low), then the burn, if the vampire is still there
                         g.bloodHuntBurning = diablerist;
+                        g.bloodHuntCancelled = false;
                         state = State.BURN;
-                        g.push(new SoloWindow(g.controller(diablerist), CardPlays.Window.BLOOD_HUNT_BURNS));
+                        // the vampire's controller first (Lay Low), then the others clockwise from them, who may cancel
+                        // the blood hunt with an out-of-turn master card (Absolution of the Diabolist)
+                        int first = g.controller(diablerist);
+                        for (int i = g.players.size() - 1; i >= 0; i--) {
+                            int seat = g.around(first, i);
+                            if (!g.player(seat).ousted) {
+                                g.push(new SoloWindow(seat, CardPlays.Window.BLOOD_HUNT_BURNS));
+                            }
+                        }
                         return AGAIN;
                     }
                 } else if (r.passed && !CardPlays.empty(play(g).passes())) {
@@ -271,7 +280,10 @@ final class ReferendumTask extends Task {
                 g.bloodHuntBurning = -1;
                 state = State.END;
                 Zone z = g.card(diablerist).zone;
-                if (z == Zone.READY || z == Zone.TORPOR) {
+                if (g.bloodHuntCancelled) {
+                    g.bloodHuntCancelled = false;
+                    g.log("the blood hunt is cancelled");
+                } else if (z == Zone.READY || z == Zone.TORPOR) {
                     g.log(g.name(diablerist) + " is burned by the blood hunt");
                     g.burn(diablerist);
                 }

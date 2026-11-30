@@ -1,0 +1,19 @@
+card 101134 "Lure of the Serpent" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """[ser] (D) Steal a retainer controlled by another vampire.
+[SER] (D) Steal an ally controlled by another Methuselah."""
+  }
+  mode [ser] {
+    act other directed at m: methuselah where m != you
+    target r: card where r.card_type == Retainer and r.in_play and r.bearer.controller == m
+    effect { put_on(r, this) }
+  }
+  mode [SER] {
+    act other directed at m: methuselah where m != you
+    target a: minion where a.is_ally and a.controller == m
+    effect { take_control(a, you) }
+  }
+}

@@ -1,0 +1,19 @@
+card 200312 "Dan Murdock" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 3
+    disciplines: [aus] [obf]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla: Dan may take an action to allow you to go though your library, find Giant's Blood, and take it into your hand (reshuffle afterwards and discard to your maximum hand size)."""
+  }
+  ability "search" {
+    act other undirected
+    requires this == self
+    effect {
+      choose a: card in library(you) where a.name == "Giant's Blood" { move_to_hand(a) }
+      shuffle(library(you))
+    }
+  }
+}

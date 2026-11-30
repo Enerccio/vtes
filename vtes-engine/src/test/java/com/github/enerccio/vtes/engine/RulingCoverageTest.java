@@ -92,6 +92,12 @@ class RulingCoverageTest {
                 ids.putIfAbsent(c.id(), c.name());
             }
         }
+        // Ancient Hearts, crypt and library
+        for (boolean crypt : new boolean[] {true, false}) {
+            for (com.github.enerccio.vtes.cards.Card c : AncientHeartsTest.ah(crypt)) {
+                ids.putIfAbsent(c.id(), c.name());
+            }
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

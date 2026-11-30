@@ -1,0 +1,32 @@
+card 101987 "Tomb of Rameses III" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Master: unique location.
+When this card is played or the controller of this card changes, the controller chooses a vampire in his or her uncontrolled region. For each blood counter you transfer to the chosen vampire during your influence phase, move one counter from the blood bank to the Tomb. At the end of your influence phase, if the total number of counters on the chosen vampire and on the Tomb equals or exceeds that vampire's capacity, you may move the vampire to the ready region. Burn this card (and the counters on it) when this vampire leaves the uncontrolled region."""
+  }
+  tags unique, location
+  effect {
+    put_in_play(self)
+    choose v: card in uncontrolled(you) where vampire(v).is_vampire { mark(self, v) }
+  }
+  // "For each blood counter you transfer to the chosen vampire ..., move one counter from the blood bank to the Tomb"
+  ability "transfer" {
+    when influence_phase(you)
+    cost { spend_transfers(1) }
+    target v: card in uncontrolled(you) where v == self.marked_card
+    effect {
+      add_blood(vampire(v), 1)
+      add_counters(self, 1)
+    }
+  }
+  ability "move to ready" {
+    when influence_phase(you)
+    limit 1 per turn
+    target v: card in uncontrolled(you) where v == self.marked_card and vampire(v).blood + self.counters >= vampire(v).capacity
+    effect {
+      move_to_ready(minion(v))
+      burn(self)
+    }
+  }
+}

@@ -1,0 +1,26 @@
+card 101047 "Kherebutu" {
+  traits {
+    type: [ALLY]
+    pool_cost: 5
+    clan: Ministry
+    text: """Unique mummy with 3 life. 3 strength, 2 bleed.
+Kherebutu {can} play cards requiring basic Necromancy [nec] as a vampire with{} capacity{} 3.{}{} {}Kherebutu {can burn himself and} a Tremere with{} capacity {4 or less} controlled by your prey {as a (D) action}. {If he is burned, shuffle him in {his owner's} library.}"""
+  }
+  tags unique
+  static { play_as_vampire(self, [nec], capacity: 3) }
+  ability "burn" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self
+    target v: vampire where v.controller == m and v.clan == Tremere and v.capacity <= 4
+    effect {
+      burn(self)
+      burn(v)
+    }
+  }
+  // "If he is burned, shuffle him into his owner's library"
+  on leaves_play if self.in_ash_heap {
+    let o = self.owner
+    move_to_library(self)
+    shuffle(library(o))
+  }
+}

@@ -1,0 +1,26 @@
+card 100902 "Heart of Darkness" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [ser]
+    text: """[ser] Put this card on this vampire. This vampire treats aggravated damage as normal damage. Any minion can burn this card as a (D) action.
+[SER] As above, and this vampire can prevent 1 damage each combat."""
+  }
+  mode [ser] {
+    effect { put_on(self, this) }
+    static { aggravated_as_normal(bearer) }
+  }
+  mode [SER] {
+    effect { put_on(self, this) }
+    static { aggravated_as_normal(bearer) }
+    ability "prevent" {
+      when damage_prevention if damage.target == bearer
+      limit 1 per combat
+      effect { prevent(damage, 1) }
+    }
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

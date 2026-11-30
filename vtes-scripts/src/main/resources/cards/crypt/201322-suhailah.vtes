@@ -1,0 +1,18 @@
+card 201322 "Suhailah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 9
+    disciplines: [FOR] [OBF] [pot] [ser]
+    sect: Camarilla
+    title: prince
+    city: "Cairo"
+    group: 2
+    text: """Camarilla Prince of Cairo: Suhailah gets +1 stealth on each of her actions if your prey has a ready prince or justicar. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static during during_action if action.acting == self
+      and (you.prey.ready_vampires(title: prince) + you.prey.ready_vampires(title: justicar)) >= 1 {
+    stealth(self, +1)
+  }
+}

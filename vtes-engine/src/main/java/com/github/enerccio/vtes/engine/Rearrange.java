@@ -45,6 +45,16 @@ final class Rearrange extends Task {
     /** The minion may hold the card: not a second copy of a unique card, and no more than the card's holding limit. */
     static boolean mayHold(Game g, int card, int minion) {
         var program = g.program(card);
+        for (Statics.Effect e : Statics.of(g, "cannot_have_tagged")) {
+            if (e.minion() == minion && program.tags().contains(String.valueOf(e.value()))) {
+                return false; // "contracts cannot be placed on Iliana"
+            }
+        }
+        for (Statics.Effect e : Statics.of(g, "cannot_have_ranged_weapons")) {
+            if (e.minion() == minion && Prims.rangedWeapon(g, card) && !g.name(card).equals(String.valueOf(e.value()))) {
+                return false; // Anachronism: "cannot have or use any ranged weapons except the Ivory Bow"
+            }
+        }
         long copies = g.card(minion).attached.stream().filter(x -> g.name(x).equals(g.name(card))).count();
         if (program.tags().contains("unique") && copies > 0) {
             return false;
@@ -240,6 +250,40 @@ final class Rearrange extends Task {
             c.raised = List.copyOf(r);
             g.log(g.name(minion) + " gets +1 level of " + d.abbreviation() + " until the next "
                     + (any ? "unlock" : "master") + " phase");
+            done = true;
+        }
+    }
+
+    /** "Choose a clan": the card's controller names one, imprinted on the card as its bearer's clan (Clan Impersonation). */
+    static final class ChooseClan extends Task {
+        private static final java.util.Set<String> NOT_CLANS = java.util.Set.of("Caitiff", "Avenger", "Defender", "Innocent",
+                "Judge", "Martyr", "Redeemer", "Visionary");
+        private final int card;
+        private boolean done;
+
+        ChooseClan(int card) {
+            this.card = card;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (done || g.card(card).zone != Zone.ON_CARD) {
+                return DONE;
+            }
+            List<Question.Option> options = new ArrayList<>();
+            for (String c : com.github.enerccio.vtes.cards.Clans.ALL) {
+                if (!NOT_CLANS.contains(c)) {
+                    options.add(Question.Option.of("clan:" + c, c));
+                }
+            }
+            return ask(new Question(g.controller(card), "effect.clan", g.name(card) + ": choose a clan", options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            String clan = chosen.id().substring("clan:".length());
+            g.card(card).imprintClan = clan;
+            g.log(g.name(card) + ": " + clan + " is chosen");
             done = true;
         }
     }

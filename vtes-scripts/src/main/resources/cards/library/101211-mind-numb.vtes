@@ -1,0 +1,27 @@
+card 101211 "Mind Numb" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """[pre] (D) Stun an unlocked vampire.
+[PRE] As above, and this is a +1 stealth action."""
+  }
+  mode [pre] {
+    act other directed at m: methuselah where m != you
+    target v: vampire where v.controller == m and v.ready and not v.locked
+    // "Stun": locked, and it does not unlock in its controller's next unlock phase (ENGINE-CONV-036)
+    effect {
+      lock(v)
+      lasting next_unlock { does_not_unlock(v) }
+    }
+  }
+  mode [PRE] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target v: vampire where v.controller == m and v.ready and not v.locked
+    // "Stun": locked, and it does not unlock in its controller's next unlock phase (ENGINE-CONV-036)
+    effect {
+      lock(v)
+      lasting next_unlock { does_not_unlock(v) }
+    }
+  }
+}

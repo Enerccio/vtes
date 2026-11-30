@@ -1,0 +1,11 @@
+card 201090 "Panagos Levidis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [ani] [obf]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

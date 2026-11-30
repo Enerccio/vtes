@@ -1,0 +1,9 @@
+card 101164 "Marijava Ghoul" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 2
+    text: """Ghoul with 2 life.
+The minion with this retainer gets +1 stealth when attempting an action that requires Presence [pre]."""
+  }
+  static during during_action if action.acting == bearer and action.card_requires([pre]) { stealth(bearer, +1) }
+}

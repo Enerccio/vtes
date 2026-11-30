@@ -1,0 +1,9 @@
+card 101499 "Protect Thine Own" {
+  traits {
+    type: [POLITICAL ACTION]
+    blood_cost: 1
+    text: """Requires a justicar or Inner Circle member.
+Choose a non-Camarilla vampire with a capacity below 6. If the acting vampire is a member of the Inner Circle, you may choose any non-Camarilla vampire instead. If this referendum is successful, burn that vampire."""
+  }
+  requires this.title in {justicar, inner_circle}
+}

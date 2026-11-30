@@ -115,7 +115,10 @@ final class Eval {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
                     yield new Cards(z.subList(0, Math.min(z.size(), integer(g, q.args().get(1), env))));
                 }
-                case "count" -> Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
+                case "count" -> q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env)
+                        ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
+                                .filter(i -> g.program(i).traits().crypt()).count()
+                        : Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
                 case "named_in_play" -> {
                     String want = String.valueOf(expr(g, q.args().getFirst(), env));
                     boolean found = false;
@@ -221,6 +224,15 @@ final class Eval {
     private static Object prop(Game g, Object target, Ir.Prop p, Map<String, Object> env) {
         String name = p.property().name();
         List<Ir.Expr> args = p.args() == null ? List.of() : p.args();
+        if (target instanceof Meth m && m.seat() < 0) {
+            // a Methuselah who isn't there (the prey of the last one left): nothing to read
+            return switch (p.property().result()) {
+                case INT -> 0;
+                case BOOL -> false;
+                case METHUSELAH -> new Meth(-1);
+                default -> throw new Unbound(name + " of no Methuselah");
+            };
+        }
         return switch (target) {
             case Meth m -> switch (name) {
                 case "pool" -> g.player(m.seat()).pool;
@@ -464,6 +476,16 @@ final class Eval {
                 yield types.getFirst();
             }
             case "has_tag" -> g.program(iid).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
+            case "had_tagged" -> c.burnedWithTags.contains(String.valueOf(expr(g, args.getFirst(), env)));
+            case "contract_for" -> {
+                // "this Assamite has been chosen for a contract on the opposing minion" (The Khabar: Honor)
+                int who = expr(g, args.getFirst(), env) instanceof CardRef r ? r.iid() : -1;
+                boolean on = false;
+                for (int x : c.attached) {
+                    on |= g.program(x).tags().contains("contract") && g.card(x).marked == who;
+                }
+                yield on;
+            }
             case "targets" -> {
                 // the card as it is played, played on that card or minion
                 int t = ((CardRef) expr(g, args.getFirst(), env)).iid();
@@ -522,8 +544,9 @@ final class Eval {
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
                     && firstSentence(g, iid).contains("mortal");
             case "of_kind" -> firstSentence(g, iid).contains(String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT));
-            case "requires_clan" -> g.program(iid).traits().clans() != null
-                    && g.program(iid).traits().clans().contains(String.valueOf(expr(g, args.getFirst(), env)));
+            case "requires_clan" -> g.program(iid).traits().clans() != null && (args.isEmpty() || args.getFirst() == null
+                    ? !g.program(iid).traits().clans().isEmpty()
+                    : g.program(iid).traits().clans().contains(String.valueOf(expr(g, args.getFirst(), env))));
             case "requires_sect" -> {
                 // the card's requirement names the sect, or a title of it: a baron is an Anarch title (Rulebook
                 // p. 40), so "requires a non-sterile baron" counts as requiring an Anarch (LSJ 20080603, ANK 20250320)
@@ -581,6 +604,7 @@ final class Eval {
                 yield new Meth(c.linked);
             }
             case "strength" -> g.strength(iid);
+            case "votes" -> g.votes(iid);
             case "bleed" -> g.bleedAmount(iid);
             // the earliest copy of the card its controller has in play ("only 1 pool each turn with Army of Rats cards")
             case "first_copy" -> {

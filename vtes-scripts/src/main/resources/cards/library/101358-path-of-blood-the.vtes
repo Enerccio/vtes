@@ -1,0 +1,19 @@
+card 101358 "Path of Blood, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Assamite
+    text: """Unique.
+Put this card in play. Cards requiring Quietus [qui] cost Assamites 1 fewer blood. Any minion can burn this card as a (D) action that inflicts 1 unpreventable environmental damage on acting vampires."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.clan == Assamite { blood_cost_change(v, -1, discipline: [qui]) } }
+  ability "burn" {
+    act burn directed
+    effect {
+      burn(self)
+      damage(this, 1, unpreventable: true, environmental: true)
+    }
+  }
+}

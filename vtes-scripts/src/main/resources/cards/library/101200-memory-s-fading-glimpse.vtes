@@ -1,0 +1,31 @@
+card 101200 "Memory's Fading Glimpse" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [obf]
+    text: """[obf] (D) Move an uncontrolled minion from your prey's uncontrolled region to the bottom of his or her crypt. Move all of the blood on that card to your prey's blood pool.
+[OBF] As above, but move one blood from the card to the acting vampire."""
+  }
+  mode [obf] {
+    act other directed at m: methuselah where m == you.prey
+    target v: card in uncontrolled(m)
+    effect {
+      gain_pool(m, vampire(v).blood)
+      set_counters(v, 0)
+      move_to_crypt(v, bottom: true)
+    }
+  }
+  mode [OBF] {
+    act other directed at m: methuselah where m == you.prey
+    target v: card in uncontrolled(m)
+    effect {
+      if vampire(v).blood >= 1 {
+        gain_blood(this, 1)
+        set_counters(v, vampire(v).blood - 1)
+      }
+      gain_pool(m, vampire(v).blood)
+      set_counters(v, 0)
+      move_to_crypt(v, bottom: true)
+    }
+  }
+}

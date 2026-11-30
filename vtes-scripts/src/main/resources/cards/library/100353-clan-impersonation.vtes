@@ -1,0 +1,20 @@
+card 100353 "Clan Impersonation" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    text: """+1 stealth action.
+Choose a clan and put this card on the acting vampire. This vampire is considered to be of the chosen clan instead of his or her original clan (if any). This vampire can burn this card as an action."""
+  }
+  act other undirected { stealth(+1) }
+  requires this.is_vampire
+  ruling "RTR 20201130": "the sect does not change; removed, the vampire goes back to its clan"
+  effect {
+    put_on(self, this)
+    choose_clan(self)
+  }
+  ability "burn" {
+    act other undirected
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

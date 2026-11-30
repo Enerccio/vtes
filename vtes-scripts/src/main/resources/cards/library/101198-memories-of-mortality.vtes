@@ -1,0 +1,25 @@
+card 101198 "Memories of Mortality" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Put this card on a vampire; this vampire cannot attempt to block allies. Any damage this vampire inflicts on allies is reduced to 0. This vampire may burn 1 blood during his or her controller's influence phase to burn this card; he or she then goes into torpor."""
+  }
+  target v: vampire
+  effect { put_on(self, v) }
+  static { for each a: minion where a.is_ally { cannot_block_minion(bearer, a) } }
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).is_ally {
+    damage_reduction(combat.opponent_of(bearer), 99)
+  }
+  ability "burn" {
+    when influence_phase(any: true) if turn_player == bearer.controller
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    effect {
+      let b = bearer
+      burn(self)
+      send_to_torpor(vampire(b))
+    }
+  }
+}

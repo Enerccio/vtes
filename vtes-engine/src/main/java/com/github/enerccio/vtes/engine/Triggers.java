@@ -22,7 +22,7 @@ final class Triggers {
     static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "minion_phase_ends", "master_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
             "replacing", "combat_begins", "burned_in_combat", "bearer_burned", "unlock_phase_ends", "referendum_resolved",
-            "successful_bleed", "blood_reduced_to_zero", "edge_gained", "edge_burned_for_vote", "card_being_played", "combat_ends", "press_step", "weapon_inflicted", "minion_burned", "blocked", "bleed_about_to_succeed", "diablerie", "successful_hunt", "action_resolved", "state_check",
+            "successful_bleed", "blood_reduced_to_zero", "edge_gained", "pool_gained", "edge_burned_for_vote", "card_being_played", "combat_ends", "press_step", "weapon_inflicted", "minion_burned", "blocked", "bleed_about_to_succeed", "diablerie", "successful_hunt", "action_resolved", "state_check",
             "turn_begins", "card_unlocks", "range_determined", "action_taken");
 
     /** The card has a trigger on that timing (in its current mode). */
@@ -41,7 +41,9 @@ final class Triggers {
     static List<Game.Firing> matching(Game g, String timing, int whose, int subject, Map<String, Object> bound) {
         List<Integer> cards = new ArrayList<>(Abilities.inPlay(g));
         // a card leaving play still hears its own leaving ("after this card leaves play")
-        if (subject >= 0 && !cards.contains(subject) && timing.equals("leaves_play")) {
+        // and a minion burned hears its own burning ("if Nakova is burned in combat")
+        if (subject >= 0 && !cards.contains(subject)
+                && (timing.equals("leaves_play") || timing.equals("burned_in_combat") || timing.equals("minion_burned"))) {
             cards.add(subject);
         }
         List<Game.Firing> out = new ArrayList<>();

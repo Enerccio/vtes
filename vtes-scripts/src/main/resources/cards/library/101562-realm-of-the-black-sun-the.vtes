@@ -1,0 +1,15 @@
+card 101562 "Realm of the Black Sun, The" {
+  traits {
+    type: [MASTER]
+    clan: Ministry
+    text: """Unique.
+Put this card in play. If your prey gains 1 or more pool during their master phase, you can gain 1 pool. Any minion can burn this card as a (D) action; titled vampires get -1 stealth during that action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on pool_gained if gainer == you.prey and in_phase("master", you.prey) { may { gain_pool(you, 1) } }
+  ability "burn" {
+    act burn directed { if this.titled { stealth(-1) } }
+    effect { burn(self) }
+  }
+}

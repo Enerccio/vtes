@@ -1,0 +1,13 @@
+card 100490 "Damned, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique master.
+Put this card on a vampire with a capacity below 5. The vampire with this card burns 1 additional blood for each bleeding action he or she successfully performs (after resolving the action)."""
+  }
+  tags unique
+  target v: vampire where v.capacity < 5
+  effect { put_on(self, v) }
+  ruling "ANK 20180206": "the acting Methuselah orders it with the other after-resolution effects"
+  on action_resolved if action.acting == bearer and action.kind == bleed and action.successful { burn_blood(bearer, 1) }
+}

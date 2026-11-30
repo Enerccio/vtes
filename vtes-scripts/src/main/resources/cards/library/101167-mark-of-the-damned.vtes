@@ -1,0 +1,7 @@
+card 101167 "Mark of the Damned" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """If this referendum is successful, each Methuselah burns X pool, where X is the number of vampires in his or her prey's ash heap."""
+  }
+  passes { for each m: methuselah { burn_pool(m, count(ash_heap(m.prey), crypt_only: true)) } }
+}

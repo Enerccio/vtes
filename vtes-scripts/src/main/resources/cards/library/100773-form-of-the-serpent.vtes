@@ -1,0 +1,11 @@
+card 100773 "Form of the Serpent" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """[ser] [ACTION MODIFIER] +1 stealth.
+[SER] [COMBAT] Maneuver."""
+  }
+  mode [ser] [ACTION MODIFIER] { effect { stealth(+1) } }
+  mode [SER] [COMBAT] { when maneuver effect { maneuver() } }
+}

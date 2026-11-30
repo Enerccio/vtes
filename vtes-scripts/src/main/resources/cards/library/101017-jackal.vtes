@@ -1,0 +1,22 @@
+card 101017 "Jackal" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Animal with 1 life.
+[ani] If your prey controls a ready Follower of Set or Assamite, the minion with this retainer gets +1 stealth.
+[ANI] As above, but this minion gets +2 stealth."""
+  }
+  mode [ani] {
+    static during during_action if action.acting == bearer
+        and (you.prey.ready_vampires(clan: Ministry) + you.prey.ready_vampires(clan: Assamite)) >= 1 {
+      stealth(bearer, +1)
+    }
+  }
+  mode [ANI] {
+    static during during_action if action.acting == bearer
+        and (you.prey.ready_vampires(clan: Ministry) + you.prey.ready_vampires(clan: Assamite)) >= 1 {
+      stealth(bearer, +2)
+    }
+  }
+}

@@ -1,0 +1,25 @@
+card 200899 "Makarios, The Seducer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [dom] [PRE] [SER]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: As a (D) action, Makarios can put a seduction counter on a Ventrue or Brujah controlled by your prey. That vampire may burn the seduction counter as an action. Makarios cannot be blocked by a vampire with a seduction counter. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "seduce" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and (t.clan == Ventrue or t.clan == Brujah)
+    effect { add_counters(t, 1, kind: "seduction") }
+  }
+  // "that vampire may burn the seduction counter as an action": an action of the seduced vampire's own
+  ability "burn the seduction counter" {
+    act other undirected
+    requires this.counters_of("seduction") >= 1
+    effect { remove_counters(this, 1, kind: "seduction") }
+  }
+  static { for each v: vampire where v.counters_of("seduction") >= 1 { cannot_block_minion(v, self) } }
+}

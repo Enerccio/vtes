@@ -1,0 +1,20 @@
+card 101463 "Praxis Seizure: Istanbul" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title. Requires a Camarilla vampire.
+Successful referendum means this card is put on this vampire to represent the unique Camarilla title of Prince of Istanbul, and if this vampire is not an Assamite, lock all Assamites. In this referendum, each ready Assamite gets +1 vote."""
+  }
+  requires this.sect == Camarilla
+  tags title
+  requires this.sect == Camarilla
+  terms {
+    lasting referendum {
+      for each v: vampire where v.ready and v.clan == Assamite { votes(v, +1) }
+    }
+  }
+  passes {
+    put_on(self, this)
+    if this.clan != Assamite { for each v: vampire where v.clan == Assamite and v.ready { lock(v) } }
+  }
+  static { title(bearer, prince, city: "Istanbul") }
+}

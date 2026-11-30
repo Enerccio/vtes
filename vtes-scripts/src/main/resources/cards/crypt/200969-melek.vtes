@@ -1,0 +1,16 @@
+card 200969 "Melek" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [cel] [OBF] [pre] [QUI]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each combat, Melek can strike: dodge. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+}

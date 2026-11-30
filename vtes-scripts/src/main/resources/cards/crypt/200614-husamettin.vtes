@@ -1,0 +1,19 @@
+card 200614 "Husamettin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [CEL] [OBF] [pot] [pre] [QUI]
+    sect: Independent
+    group: 2
+    text: """Independent: After Husamettin burns a vampire with a contract on them, you can search your library for a master Discipline card and put it on him (shuffle afterward). Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  // "after Husamettin burns a vampire with a contract on them": in combat (the opposing minion burned)
+  on burned_in_combat if minion != self and combat.involves(self) and minion.had_tagged(#contract) {
+    may {
+      choose c: card in library(you) where c.master_discipline and self.may_hold(c) { put_on(c, self) }
+      shuffle(library(you))
+    }
+  }
+}

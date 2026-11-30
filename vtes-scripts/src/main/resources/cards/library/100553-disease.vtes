@@ -1,0 +1,13 @@
+card 100553 "Disease" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable before range is determined.
+[qui] The opposing minion gets -1 strength this combat.
+[QUI] The opposing minion gets -2 strength this combat."""
+  }
+  when before_range
+  mode [qui] { effect { lasting combat { strength(opponent, -1) } } }
+  mode [QUI] { effect { lasting combat { strength(opponent, -2) } } }
+}

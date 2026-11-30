@@ -1,0 +1,16 @@
+card 100082 "Arcanum Chapterhouse, Alexandria" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location.
+Each of your predator and prey burns 1 pool during his or her unlock phase for each Hunting Ground he or she controls. Any minion may burn this card as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  on unlock_phase(any: true) if turn_player == you.prey or turn_player == you.predator {
+    burn_pool(turn_player, turn_player.controls_tagged(#hunting_ground))
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

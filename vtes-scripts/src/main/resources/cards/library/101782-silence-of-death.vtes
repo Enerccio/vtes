@@ -1,0 +1,18 @@
+card 101782 "Silence of Death" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable before range is determined.
+[qui] This vampire gets first strike with hand and melee-weapon strikes this round.
+[QUI] As above, with an optional maneuver."""
+  }
+  when before_range
+  mode [qui] { effect { lasting round { first_strike(this) } } }
+  mode [QUI] {
+    effect {
+      lasting round { first_strike(this) }
+      grant_optional_maneuver(this, 1)
+    }
+  }
+}

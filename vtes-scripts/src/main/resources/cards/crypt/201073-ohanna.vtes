@@ -1,0 +1,11 @@
+card 201073 "Ohanna" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 2
+    disciplines: [dom]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

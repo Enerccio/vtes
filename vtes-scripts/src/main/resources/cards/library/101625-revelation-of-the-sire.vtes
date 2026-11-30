@@ -1,0 +1,17 @@
+card 101625 "Revelation of the Sire" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    requirement: "non-sterile,non-caitiff"
+    text: """Requires a ready non-sterile vampire who is not Caitiff.
+Put this card on a younger Caitiff. The vampire with this card is now considered to be a member of the same clan as the acting vampire. He or she is no longer considered Caitiff. His or her capacity increases by 1."""
+  }
+  act other undirected
+  requires this.is_vampire and not this.sterile and this.clan != Caitiff
+  target v: vampire where v.clan == Caitiff and v.younger_than(this)
+  effect {
+    put_on(self, v)
+    imprint(self, this, clan_only: true)
+  }
+  static { capacity(bearer, +1) }
+}

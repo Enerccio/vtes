@@ -95,7 +95,7 @@ class RandomDecksTest {
                 e.printStackTrace(new PrintWriter(w));
                 String[] lines = w.toString().split("\n");
                 failures.add("seed " + seed + " (" + (seed % 2 == 0 ? "random" : "coherent") + "): "
-                        + String.join("\n    ", java.util.Arrays.copyOf(lines, Math.min(8, lines.length))));
+                        + String.join("\n    ", java.util.Arrays.copyOf(lines, Math.min(Integer.getInteger("fuzz.lines", 8), lines.length))));
             }
         }
         System.out.println(set + ": " + games + " games, " + over + " ended with an oust, " + failures.size() + " failed");

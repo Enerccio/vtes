@@ -1,0 +1,22 @@
+card 101194 "Mehemet of the Ahl-i-Batin" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    text: """Unique mage with 2 life. 0 strength, 0 bleed.
+Mehemet {can} strike{:} 2R damage. {}Mehemet {can} burn {1} blood and a {m}aster {d}iscipline card on a vampire controlled by your prey {as a (D) action}."""
+  }
+  tags unique
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+  ability "burn master" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self and self.blood >= 1
+    target c: card where c.master_discipline and c.in_play and c.bearer.controller == m and c.bearer.is_vampire
+    effect {
+      burn_blood(self, 1)
+      burn(c)
+    }
+  }
+}

@@ -1,0 +1,7 @@
+card 102019 "Treaty of Tyre Enforced" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """If this referendum is successful, each Methuselah burns X+1 pool, where X is the number of Assamites he or she controls."""
+  }
+  passes { for each m: methuselah { burn_pool(m, m.vampire_count(Assamite) + 1) } }
+}

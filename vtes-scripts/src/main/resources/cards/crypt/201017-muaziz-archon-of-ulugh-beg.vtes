@@ -1,0 +1,15 @@
+card 201017 "Muaziz, Archon of Ulugh Beg" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [aus] [dom] [for] [THA]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Blood hunts cannot be called on Muaziz. Muaziz gets +1 stealth on each of her actions."""
+  }
+  static during during_action if action.acting == self { stealth(self, +1) }
+  // "Blood hunts cannot be called on Muaziz", not the Blood Hunt card (TOM 19960604)
+  ruling "TOM 19960604": "not the Blood Hunt card"
+  static { no_blood_hunt(self) }
+}

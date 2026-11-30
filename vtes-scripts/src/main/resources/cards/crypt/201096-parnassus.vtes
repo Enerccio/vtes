@@ -1,0 +1,13 @@
+card 201096 "Parnassus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [aus] [CEL] [QUI] [tha]
+    sect: Independent
+    group: 2
+    text: """Independent: Blood cursed. +1 strength."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static { strength(self, +1) }
+}

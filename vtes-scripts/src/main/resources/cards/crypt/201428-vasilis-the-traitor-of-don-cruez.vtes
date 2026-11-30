@@ -1,0 +1,15 @@
+card 201428 "Vasilis, The Traitor of Don Cruez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 2
+    disciplines: [pre]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: If Vasilis is ready, all Giovanni get +1 bleed when bleeding a Methuselah who controls a ready Brujah."""
+  }
+  static during during_action if self.ready and action.kind == bleed and action.acting.clan == Giovanni
+      and action.target.ready_vampires(clan: Brujah) >= 1 {
+    bleed(action.acting, +1)
+  }
+}

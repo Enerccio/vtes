@@ -1,0 +1,14 @@
+card 101448 "Praxis Seizure: Athens" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire. Title.
+If this referendum is successful, put this card on the acting vampire to represent the unique Camarilla title of Prince of Athens. This could lead to a contested title. If the prince is Tremere, his or her capacity increases by 1."""
+  }
+  requires this.sect == Camarilla
+  tags title
+  requires this.sect == Camarilla
+  passes { put_on(self, this) }
+  static { title(bearer, prince, city: "Athens") }
+  // a capacity from a title card holds only while the title does: not while it is contested (Rulebook p. 18)
+  static if bearer.clan == Tremere { capacity(bearer, +1) }
+}

@@ -1,0 +1,23 @@
+card 100961 "Imperial Decree" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """Requires a ready justicar or Inner Circle member. +1 stealth action.
+Put this card in play. As a (D) action, any Camarilla vampire may enter combat with any Non-Camarilla vampire controlled by another Methuselah. Any vampire may burn this card as a (D) action; Non-Camarilla vampires get -1 stealth when attempting that action."""
+  }
+  requires this.title in {justicar, inner_circle}
+  act other undirected { stealth(+1) }
+  requires this.title == justicar or this.title == inner_circle
+  effect { put_in_play(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this.is_vampire and this.sect == Camarilla
+    target t: vampire where t.ready and t.controller == m and t.sect != Camarilla
+    effect { enter_combat(this, t) }
+  }
+  ability "burn" {
+    act burn directed { if this.sect != Camarilla { stealth(-1) } }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

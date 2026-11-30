@@ -1,0 +1,12 @@
+card 100306 "Catacombs" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 1
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+When attempting to rescue a vampire from torpor, the vampire with this location gets +1 stealth and burns 1 less blood if successful."""
+  }
+  tags unique, not_equipment_in_play
+  // "when attempting to rescue a vampire from torpor": +1 stealth, 1 less blood if successful
+  static during during_action if action.acting == bearer and action.kind == rescue { stealth(bearer, +1) }
+  static { rescue_cost(-1, rescuer: bearer) }
+}

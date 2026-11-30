@@ -995,7 +995,7 @@ final class CombatTask extends Task {
             // a combat card that is no maneuver, press, strike or prevention and names no step (Claws of the Dead [pro]:
             // "damage from this vampire's hand strikes is aggravated this round"): before range, the round's first step
             case "before_range" -> step.equals(when) || when == null && untimed(play.effect());
-            case "after_strikes" -> when == null && untimed(play.effect());
+            case "after_strikes" -> step.equals(when) || when == null && untimed(play.effect());
             default -> step.equals(when);
         };
         return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))
@@ -1277,16 +1277,21 @@ final class CombatTask extends Task {
     }
 
     private static boolean firstStrike(Game g, String desc) {
+        return strikeTagged(g, desc, "first_strike");
+    }
+
+    /** The strike's card, or its mode, has the tag (first_strike; undodgeable: Scorpion Sting [ANI]). */
+    private static boolean strikeTagged(Game g, String desc, String tag) {
         if (desc == null || desc.equals("hand")) {
             return false;
         }
         int src = sourceCard(desc);
         Ir.CardProgram p = g.program(src);
-        if (p.tags().contains("first_strike")) {
+        if (p.tags().contains(tag)) {
             return true;
         }
         int mode = desc.startsWith("card:") ? Integer.parseInt(desc.split(":")[2]) : Math.min(g.card(src).mode, p.modes().size() - 1);
-        return p.modes().get(mode).tags().contains("first_strike");
+        return p.modes().get(mode).tags().contains(tag);
     }
 
     private boolean inGroup(Game g, int side) {
@@ -1306,7 +1311,8 @@ final class CombatTask extends Task {
         String s = strike(side);
         int m = minion(side);
         // a dodge protects from the effects of the opposing strike, but combat still ends after its resolution (LSJ 20011210-2)
-        if (dodges(g, strike(1 - side))) {
+        // "this strike cannot be dodged" (Scorpion Sting [ANI])
+        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable")) {
             if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream().anyMatch(CombatTask::afterResolution)) {
                 c.endAfterResolution = true;
             }

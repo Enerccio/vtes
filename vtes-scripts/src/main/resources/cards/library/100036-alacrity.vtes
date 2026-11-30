@@ -1,0 +1,16 @@
+card 100036 "Alacrity" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 2
+    disciplines: [cel]
+    text: """[cel] +1 stealth.
+[CEL] As above, and if this action is blocked, this acting vampire gets an optional maneuver during the first round of the resulting combat."""
+  }
+  mode [cel] { effect { stealth(+1) } }
+  mode [CEL] {
+    effect {
+      stealth(+1)
+      on blocked { grant_optional_maneuver(this, 1) }
+    }
+  }
+}

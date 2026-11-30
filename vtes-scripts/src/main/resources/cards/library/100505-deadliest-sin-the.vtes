@@ -1,0 +1,12 @@
+card 100505 "Deadliest Sin, The" {
+  traits {
+    type: [REACTION]
+    text: """Requires a ready vampire. Only usable when a vampire attempts to commit diablerie.
+This reacting vampire gets +2 intercept. If this vampire successfully blocks and combat occurs, this reacting vampire gets +2 strength until the end of combat."""
+  }
+  requires this.is_vampire and action.diablerie
+  effect {
+    intercept(this, +2)
+    on blocked if action.blocker == this { lasting combat { strength(this, +2) } }
+  }
+}

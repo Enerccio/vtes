@@ -1,0 +1,16 @@
+card 100050 "Anachronism" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Put this card on a vampire with capacity above 6. This vampire cannot have or use any ranged weapons except the Ivory Bow. (If he or she currently has any, they are burned.)"""
+  }
+  target v: vampire where v.capacity > 6
+  ruling "LSJ 20060825": "a ranged weapon is any weapon that provides a ranged strike"
+  effect {
+    put_on(self, v)
+    // "If he or she currently has any, they are burned"
+    for each w: card where w.bearer == v and w.card_type == Equipment and not v.may_hold(w) { burn(w) }
+  }
+  static { cannot_have_ranged_weapons(bearer, except: "Ivory Bow") }
+}

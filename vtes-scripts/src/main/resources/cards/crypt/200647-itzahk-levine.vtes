@@ -1,0 +1,11 @@
+card 200647 "Itzahk Levine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 3
+    disciplines: [cel] [pre]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

@@ -1,0 +1,15 @@
+card 200412 "Elisabetta Romano" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [dom] [pro] [qui] [tha]
+    sect: Camarilla
+    title: primogen
+    group: 2
+    text: """Camarilla primogen: Elisabetta gets +1 bleed when bleeding a Methuselah who controls a ready Follower of Set."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Ministry) >= 1 {
+    bleed(self, +1)
+  }
+}

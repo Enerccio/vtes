@@ -1,0 +1,57 @@
+card 201310 "Spiridonas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [DOM] [pot] [pre] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Athens"
+    group: 2
+    text: """Camarilla Prince of Athens: Once each turn, Spiridonas can burn X+2 blood to get +X bleed for the current action."""
+  }
+  ruling "SFC 19960819": "used as an action modifier: after the block attempts too"
+  // "burn X+2 blood": one ability for each X (an ability has no cost of X), once each turn between them ("per name": every ability of the card)
+  ability "+1 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per name
+    cost { burn_blood(self, 3) }
+    effect { bleed(self, +1) }
+  }
+  ability "+2 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per name
+    cost { burn_blood(self, 4) }
+    effect { bleed(self, +2) }
+  }
+  ability "+3 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per name
+    cost { burn_blood(self, 5) }
+    effect { bleed(self, +3) }
+  }
+  ability "+4 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per name
+    cost { burn_blood(self, 6) }
+    effect { bleed(self, +4) }
+  }
+  ability "+5 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per name
+    cost { burn_blood(self, 7) }
+    effect { bleed(self, +5) }
+  }
+  ability "+6 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per name
+    cost { burn_blood(self, 8) }
+    effect { bleed(self, +6) }
+  }
+  ability "+7 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per name
+    cost { burn_blood(self, 9) }
+    effect { bleed(self, +7) }
+  }
+}

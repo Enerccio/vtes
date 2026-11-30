@@ -1,0 +1,15 @@
+card 100272 "Burnt Offerings" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """[aus] This reacting vampire gets +1 intercept.
+[AUS] Only usable if a minion controlled by your predator successfully bleeds you. Your predator burns 1 pool."""
+  }
+  mode [aus] { effect { intercept(this, +1) } }
+  mode [AUS] {
+    when after_resolution if action.kind == bleed and action.bleed_successful and action.target == you
+      and action.acting.controller == you.predator
+    effect { burn_pool(you.predator, 1) }
+  }
+}

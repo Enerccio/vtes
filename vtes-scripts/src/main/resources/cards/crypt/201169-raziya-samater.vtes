@@ -1,0 +1,11 @@
+card 201169 "Raziya Samater" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [ani] [pot]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

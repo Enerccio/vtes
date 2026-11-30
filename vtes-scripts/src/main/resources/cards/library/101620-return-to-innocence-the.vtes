@@ -1,0 +1,24 @@
+card 101620 "Return to Innocence, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 4
+    text: """(D) Bleed. If you successfully bleed your prey for one or more, put this card on the acting vampire. Burn this card if this vampire loses any blood or goes to torpor, or if your prey is ousted. During your next unlock, this vampire is removed from the game and your prey burns X pool, where X is the capacity of this vampire."""
+  }
+  act bleed directed at m: methuselah where m == you.prey
+  effect {
+    if action.bleed_successful {
+      put_on(self, this)
+      mark_player(self, m)
+      set_counters(self, this.blood)
+    }
+  }
+  // "Burn this card if this vampire loses any blood": its blood is followed on the card's counters
+  on state_check if bearer.blood > self.counters { set_counters(self, bearer.blood) }
+  on state_check if bearer.blood < self.counters or self.marked_player.ousted { burn(self) }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+  on unlock_phase(you) {
+    let b = bearer
+    burn_pool(self.marked_player, b.capacity)
+    remove_from_game(b)
+  }
+}

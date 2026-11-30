@@ -1,0 +1,14 @@
+card 100012 "Absolution of the Diabolist" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    requirement: "justicar,inner circle"
+    text: """Master: out-of-turn.
+Requires a ready justicar or Inner Circle member. This card is playable during your minion phase. Only usable when a vampire is about to be burned by a blood hunt. Cancel that blood hunt."""
+  }
+  tags out_of_turn, own_minion_phase
+  // "This card is playable during your minion phase" (tag own_minion_phase, as Emergency Preparations: ENGINE-CONV-030)
+  requires you.ready_vampires(title: justicar) + you.ready_vampires(title: inner_circle) >= 1
+  when blood_hunt_burns
+  effect { cancel_blood_hunt() }
+}

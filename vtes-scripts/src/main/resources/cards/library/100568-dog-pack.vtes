@@ -1,0 +1,10 @@
+card 100568 "Dog Pack" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 2
+    clan: Gangrel
+    text: """Animal with 1 life.
+Minions in combat with the employer cannot strike: combat ends."""
+  }
+  static during combat if combat.involves(bearer) { cannot_use_combat_ends(combat.opponent_of(bearer)) }
+}

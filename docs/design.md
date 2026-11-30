@@ -904,6 +904,35 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   against you, a redirected one too (RTR 19960530), replaced after the action. Shadow of the Beast: an optional maneuver
   each combat, and with [PRO] an optional press. Not yet: Elder Intervention's "not both with Pack Tactics" (Pack Tactics
   is not scripted).
+- **For Ancient Hearts** (`AncientHeartsTest`: every AH vampire and library card runs but Illusions of the Kindred, a
+  scenario for each piece):
+  - **Contracts** (tag `contract`): Contract marks the Assamite chosen for it (`mark`) and gives it a (D) action to enter
+    combat with the bearer. A burned minion remembers the tags of the cards it had (`CardInstance.burnedWithTags`, read as
+    `had_tagged`), so Husamettin's trigger after burning "a vampire with a contract on them" sees it once the contract is
+    burned with it; `contract_for(v)` (The Khabar: Honor); Iliana `cannot_have_tagged(self, #contract)`, read by
+    `Rearrange.mayHold`. `minion_burned`, `burned_in_combat` and `leaves_play` now also fire the burned card's own triggers
+    (Nakova's 4 damage as she is burned in combat).
+  - **A strike a dodge doesn't stop** (tag `undodgeable`, Scorpion Sting [ANI]; G00109: the dodge has no effect).
+  - **Absolution of the Diabolist**: the `blood_hunt_burns` window goes round every Methuselah, the vampire's controller
+    first (Lay Low), the others with out-of-turn master cards; `cancel_blood_hunt()` keeps the vampire. Its "playable
+    during your minion phase" is the tag `own_minion_phase` (the turn player may play it then, as ENGINE-CONV-030).
+  - **A clan or a sect from a card on the vampire**: Clan Impersonation (`choose_clan`, any clan but Caitiff and the
+    imbued creeds), Revelation of the Sire (`imprint(..., clan_only: true)`, +1 capacity), Writ of Acceptance
+    (`imprint_sect`). The clan and the sect are read separately, the latest card of each winning (LSJ 20021209), so a
+    Writ and a Clan Impersonation on one vampire both apply; Derange still gives both.
+  - **Ranged weapons** (Anachronism, LSJ 20060825: any weapon with a ranged strike): `cannot_have_ranged_weapons`, and the
+    ones on the vampire burned as it is played.
+  - **The Realm of the Black Sun** (`pool_gained`, raised whenever a Methuselah gains pool), **Island of Yiaros** (`after_strikes`
+    as a timing, `m.votes`), **Malkavian Rider Clause** (`pass_next_referendum(you, any_turn: true)`: whenever the next one
+    is called), **The Death of My Conscience** (`replace_after_combat`: the cards burned from hand are owed until combat
+    ends), **Increased Strength** (`strike_damage(..., discipline: [pot])`, from a card requiring it), **Memory's Fading
+    Glimpse** (`move_to_crypt(..., bottom: true)`), **Mind Numb**'s stun (ENGINE-CONV-036), **Temptation** (counters,
+    then control until the end of the turn), **Mummify** and **Mercy for the Weak** (their after-combat part on
+    `combat_ends`, lost if combat goes on), Tomb of Rameses III (its transfers as an ability paid in transfers).
+  - Not yet: Illusions of the Kindred (a crypt card brought into a queued combat, with no contest: see Later); Erosion's
+    "cannot use melee weapons"; Blood Agony's melee weapon strikes; The Portrait's +1 stealth, +1 bleed bleed (the vampire
+    is unlocked and takes an action); Seeds of Corruption's blood is paid as the action's cost, not as it is attempted;
+    Tainted Vitae's extra blood is burned as the bleed is announced.
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -1209,6 +1238,11 @@ cannot gain blood by hunting", the spread in combat, the blood at each unlock), 
 ash heap. The engine keeps the card in play as the holder of those rules: one copy for every disease counter, a second copy
 played going to the ash heap once its counter is placed. A rule then depends on that card staying in play (its controller
 ousted removes it). No ruling covers it.
+
+### ENGINE-CONV-036: what "stun" means (Convention)
+Mind Numb (Ancient Hearts) says "Stun an unlocked vampire", and neither the V5 rulebook nor the rulings define stun. The
+engine reads it as: the vampire locks and does not unlock as normal in its controller's next unlock phase (`lock` and
+`lasting next_unlock { does_not_unlock }`), as On the Qui Vive's ally. Needs a source.
 
 ### ENGINE-CONV-035: damage outside combat has no prevention step (Convention)
 Damage dealt outside combat (Charnas the Imp's 1 damage to its employer in their unlock phase) is resolved at once: the
@@ -2635,6 +2669,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   princes and Inner Circle) scripted and run (`DarkSovereignsTest`, Engine kernel "For the Dark Sovereigns crypt"), their
   rulings annotated (`RulingCoverageTest` reads the DS crypt). Then its library, in batches: 120 of its 122 cards run
   (with the 20 Jyhad reprints), Madness of the Bard (a rhyme the table enforces) and Playing for Keeps (ante) not ported.
+- **Ancient Hearts** (1996, 2026-11-30): the crypt, all 55 vampires (the Assamites, the Followers of Set, the Camarilla of
+  the Middle East, the 1996 promos with them), and the library, 123 of its 124 cards, scripted and run (`AncientHeartsTest`,
+  Engine kernel "For Ancient Hearts"); Illusions of the Kindred waits. Their rulings are annotated (`RulingCoverageTest`
+  reads the set). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=AH`) run without a failure, all to an oust, once
+  two kernel bugs they found were fixed: a property read on the prey of the last Methuselah left, and an action ended as
+  it resolved (its acting Methuselah ousted).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
@@ -2825,6 +2865,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-033: the rules of Vampiric Disease's counters are held by one copy of the card kept in play.
 - ENGINE-CONV-034: Masquerade Endangered burns the blood the hunt gained, as it is played after the hunt.
 - ENGINE-CONV-035: damage outside combat is resolved at once, with no prevention step.
+- ENGINE-CONV-036: "stun" (Mind Numb) is lock and no unlock in the next unlock phase; no source found.
 - ENGINE-CONV-032: a card won at an auction that was on another's minion and that the winner has no minion to hold is burned.
 - ENGINE-CONV-004: linked-attribute dependency order (Treaty of Laibach), our choice.
 - ENGINE-CONV-005: turn player ≠ acting Methuselah during off-turn actions (Madness Network, Enkil Cog, Ankou).

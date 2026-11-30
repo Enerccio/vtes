@@ -1,0 +1,11 @@
+card 101988 "Tongue of the Serpent" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ser]
+    text: """[ser] Strike: steal 1 blood or life (becoming blood).
+[SER] Strike: steal 2 blood or life (becoming blood)."""
+  }
+  ruling "RTR 20010711": "usable on a minion with less blood than the amount stolen"
+  mode [ser] { strike { range close effect { steal_blood(opponent, this, 1) } } }
+  mode [SER] { strike { range close effect { steal_blood(opponent, this, 2) } } }
+}

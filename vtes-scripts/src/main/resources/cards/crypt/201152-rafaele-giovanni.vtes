@@ -1,0 +1,16 @@
+card 201152 "Rafaele Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [cel] [NEC] [obf]
+    sect: Independent
+    group: 2
+    text: """Independent: Rafaele can bleed your predator as a (D) action. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "bleed your predator" {
+    act bleed directed at m: methuselah where m == you.predator
+    requires this == self
+  }
+}

@@ -1,0 +1,17 @@
+card 200745 "Kalinda" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 6
+    disciplines: [CEL] [OBF] [tha]
+    sect: Independent
+    group: 2
+    text: """Independent: Kalinda can bleed with +1 bleed as a +1 stealth (D) action that costs 2 blood. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  ability "bleed" {
+    act bleed directed at m: methuselah where m == you.prey { stealth(+1); bleed(+1) }
+    requires this == self
+    cost { burn_blood(self, 2) }
+  }
+}

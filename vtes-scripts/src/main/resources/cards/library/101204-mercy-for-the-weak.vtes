@@ -1,0 +1,16 @@
+card 101204 "Mercy for the Weak" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    text: """Strike: combat ends. Only usable if this vampire has more blood than the opposing vampire. Opposing vampire gains 1 blood (even at long range)."""
+  }
+  strike {
+    requires opponent.is_vampire and this.blood > opponent.blood
+    effect {
+      let o = opponent
+      // "the blood gain takes place after the end of combat" (RTR 19970630); not if it goes on (RTR 20020501)
+      on combat_ends { gain_blood(o, 1) }
+      end_combat()
+    }
+  }
+}

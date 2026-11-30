@@ -1,0 +1,25 @@
+card 200199 "Bindusara, Historian of the Kindred" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 9
+    disciplines: [AUS] [DOM] [FOR] [PRE] [tha]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Bindusara can take an action to allow you to search your library for an Arcane Library, Elder Library or Fragment of the Book of Nod and put that card in play. (Pay cost as normal.) Shuffle your library afterward. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ruling "ANK 20200810": "once each turn; the card's requirements don't apply, its cost does"
+  ability "search" {
+    act other undirected
+    requires this == self
+    effect {
+      choose a: card in library(you) where a.name == "Arcane Library" or a.name == "Elder Library"
+          or a.name == "Fragment of the Book of Nod" {
+        burn_pool(you, a.pool_cost)
+        put_in_play(a)
+      }
+      shuffle(library(you))
+    }
+  }
+}

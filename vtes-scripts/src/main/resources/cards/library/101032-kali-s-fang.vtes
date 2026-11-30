@@ -1,0 +1,13 @@
+card 101032 "Kali's Fang" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    clan: Assamite
+    text: """Unique melee weapon.
+Strike: strength+1 aggravated damage."""
+  }
+  tags unique, weapon, melee
+  strike "strength+1 aggravated damage" {
+    effect { damage(opponent, bearer.strength + 1, aggravated: true) }
+  }
+}

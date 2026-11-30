@@ -1,0 +1,14 @@
+card 201365 "Thetmes, Caliph of Alamut" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 10
+    disciplines: [CEL] [dom] [OBF] [pot] [QUI]
+    sect: Independent
+    title: two_votes
+    group: 2
+    text: """Independent. 2 votes (titled): Damage from Thetmes's hand strikes is aggravated. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static { aggravated_hand_strikes(self) }
+}

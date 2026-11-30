@@ -1,0 +1,15 @@
+card 101630 "Revocation of Tyre" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means this card is put in play and each Assamite can choose to become Camarilla. As any Assamite enters play, they can choose to become Camarilla."""
+  }
+  passes {
+    put_in_play(self)
+    for each v: vampire where v.clan == Assamite and v.sect != Camarilla {
+      may by v.controller { set_sect(v, Camarilla) }
+    }
+  }
+  on enters_play(any: true) if entering.card_type == Vampire and minion(entering).clan == Assamite {
+    may by minion(entering).controller { set_sect(vampire(entering), Camarilla) }
+  }
+}

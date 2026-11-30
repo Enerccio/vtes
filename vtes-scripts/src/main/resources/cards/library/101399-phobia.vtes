@@ -1,0 +1,31 @@
+card 101399 "Phobia" {
+  traits {
+    type: [ACTION]
+    disciplines: [ser]
+    text: """[ser] (D) Put this card on any vampire; you still control this card. During your master phase, you can put 1 phobia counter on this card. If a minion you control blocks the attached vampire, you can burn 5 phobia counters from this card before range is determined to end combat.
+[SER] As above, and this is a +1 stealth action."""
+  }
+  tags still_controlled
+  mode [ser] {
+    act other directed at m: methuselah
+    target v: vampire where v.controller == m
+    effect { put_on(self, v) }
+  }
+  mode [SER] {
+    act other directed at m: methuselah { stealth(+1) }
+    target v: vampire where v.controller == m
+    effect { put_on(self, v) }
+  }
+  ability "counter" {
+    when master_phase(you)
+    limit 1 per turn
+    effect { add_counters(self, 1) }
+  }
+  ability "end combat" {
+    when before_range if combat.acting == bearer and combat.opponent_of(bearer).controller == you
+      and combat.from_block_by(combat.opponent_of(bearer)) and self.counters >= 5
+    limit 1 per combat
+    cost { remove_counters(self, 5) }
+    effect { end_combat() }
+  }
+}

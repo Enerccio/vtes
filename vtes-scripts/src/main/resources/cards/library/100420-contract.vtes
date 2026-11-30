@@ -1,0 +1,20 @@
+card 100420 "Contract" {
+  traits {
+    type: [MASTER]
+    text: """Contract.
+Choose an Assamite and put this card on a ready minion. The chosen Assamite can enter combat with the attached minion as a +1 stealth (D) action."""
+  }
+  tags contract
+  // "choose an Assamite": any Assamite in play (the card names no controller)
+  target a: vampire where a.clan == Assamite
+  target m: minion where m.ready and m.may_hold(self)
+  effect {
+    put_on(self, m)
+    mark(self, a)
+  }
+  ability "enter combat" {
+    act other directed at p: methuselah where p == bearer.controller and p != you { stealth(+1) }
+    requires this == self.marked
+    effect { enter_combat(this, bearer) }
+  }
+}

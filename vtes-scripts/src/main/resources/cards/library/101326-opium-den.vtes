@@ -1,0 +1,16 @@
+card 101326 "Opium Den" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ministry
+    text: """Unique location.
+Lock to give a Follower of Set you control +1 stealth."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability {
+    when during_action if action.acting.clan == Ministry and action.acting.controller == you
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

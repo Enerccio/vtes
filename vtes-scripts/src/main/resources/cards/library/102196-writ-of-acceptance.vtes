@@ -1,0 +1,9 @@
+card 102196 "Writ of Acceptance" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Equipment.
+The vampire with this equipment is considered a Camarilla vampire."""
+  }
+  effect { imprint_sect(self, Camarilla) }
+  ruling "RTR 19980707": "the effect is not optional"
+}

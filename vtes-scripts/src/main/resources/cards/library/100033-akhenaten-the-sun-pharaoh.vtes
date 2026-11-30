@@ -1,0 +1,26 @@
+card 100033 "Akhenaten, The Sun Pharaoh" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    text: """Unique mummy with 3 life. 3 strength, 1 bleed.
+Akhenaten can play cards requiring basic Necromancy [nec] as a 3-capacity vampire. In combat with a Follower of Set, any damage he inflicts is aggravated. Akhenaten can burn himself to burn a Follower of Set controlled by your prey as a (D) action. If he is burned, shuffle him into his owner's library."""
+  }
+  tags unique
+  static { play_as_vampire(self, [nec], capacity: 3) }
+  ability "burn" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self
+    target v: vampire where v.controller == m and v.clan == Ministry
+    effect {
+      burn(self)
+      burn(v)
+    }
+  }
+  // "If he is burned, shuffle him into his owner's library"
+  on leaves_play if self.in_ash_heap {
+    let o = self.owner
+    move_to_library(self)
+    shuffle(library(o))
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Ministry { aggravated_hand_strikes(self) }
+}

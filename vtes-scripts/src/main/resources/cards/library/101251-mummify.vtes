@@ -1,0 +1,38 @@
+card 101251 "Mummify" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ser]
+    text: """[ser] Strike: combat ends. This vampire unlocks and goes into torpor; put this card on the vampire. This vampire cannot attempt a leave torpor action. Burn this card if the vampire leaves torpor.
+[SER] As above, but this vampire may attempt a leave torpor action."""
+  }
+  mode [ser] {
+    strike {
+      // "the unlock before the end of combat, the rest after it" (RTR 19970630); none of it if combat goes on (RTR 20020501)
+      effect {
+        let t = this
+        unlock(t)
+        on combat_ends {
+          send_to_torpor(vampire(t))
+          put_on(self, t)
+        }
+        end_combat()
+      }
+    }
+    static { cannot_act(bearer) }
+  }
+  mode [SER] {
+    strike {
+      // "the unlock before the end of combat, the rest after it" (RTR 19970630); none of it if combat goes on (RTR 20020501)
+      effect {
+        let t = this
+        unlock(t)
+        on combat_ends {
+          send_to_torpor(vampire(t))
+          put_on(self, t)
+        }
+        end_combat()
+      }
+    }
+  }
+  on leaves_torpor if vampire == bearer { burn(self) }
+}

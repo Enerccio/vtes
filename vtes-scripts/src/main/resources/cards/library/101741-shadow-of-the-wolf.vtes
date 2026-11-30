@@ -1,0 +1,20 @@
+card 101741 "Shadow of the Wolf" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [pro]
+    text: """Only usable before range is chosen.
+[pro] This vampire gets an additional strike {(limited)} with +1 strength during this round of combat.
+[PRO] As above, with an optional press."""
+  }
+  tags limited
+  when before_range
+  ruling "LSJ 19970331": "the +1 strength is for the additional strike only"
+  mode [pro] { effect { additional_strike(this, 1, limited: true) } }
+  mode [PRO] {
+    effect {
+      additional_strike(this, 1, limited: true)
+      grant_optional_press(this, 1)
+    }
+  }
+}

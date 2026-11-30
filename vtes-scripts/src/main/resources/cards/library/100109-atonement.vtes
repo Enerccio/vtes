@@ -1,0 +1,19 @@
+card 100109 "Atonement" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    requirement: "capacity 5 or less"
+    text: """+1 stealth action. Requires a vampire with capacity 5 or less.
+Put this card on this vampire. This vampire gets +1 intercept and does not lock for blocking a vampire the same age or younger. Any vampire can burn this card as a (D) action; Followers of Set get -1 stealth during that action."""
+  }
+  act other undirected { stealth(+1) }
+  requires this.capacity <= 5
+  effect { put_on(self, this) }
+  static { intercept(bearer, +1) }
+  static during during_action if action.acting.is_vampire and action.acting.capacity <= bearer.capacity { no_block_lock(bearer) }
+  ability "burn" {
+    act burn directed { if this.clan == Ministry { stealth(-1) } }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

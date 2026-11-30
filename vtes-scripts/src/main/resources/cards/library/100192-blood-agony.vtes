@@ -1,0 +1,19 @@
+card 100192 "Blood Agony" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Not usable during the first round of combat.
+[qui] Damage from this vampire's next hand or melee weapon strike is aggravated.
+[QUI] Damage from this vampire's hand and melee weapon strikes is aggravated this combat."""
+  }
+  // "the next hand or melee weapon strike": the hand strikes of this round (a melee weapon's damage is not made aggravated)
+  mode [qui] {
+    requires combat.round > 1
+    effect { lasting round { aggravated_hand_strikes(this) } }
+  }
+  mode [QUI] {
+    requires combat.round > 1
+    effect { lasting combat { aggravated_hand_strikes(this) } }
+  }
+}

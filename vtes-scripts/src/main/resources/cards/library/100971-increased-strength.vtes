@@ -1,0 +1,12 @@
+card 100971 "Increased Strength" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Only usable before range is determined.
+[pot] For the remainder of combat, all damaging strikes that require Potence [pot] made by this vampire inflict +1 damage.
+[POT] As above, but those strikes inflict +2 damage."""
+  }
+  when before_range
+  mode [pot] { effect { lasting combat { strike_damage(this, 1, discipline: [pot]) } } }
+  mode [POT] { effect { lasting combat { strike_damage(this, 2, discipline: [pot]) } } }
+}

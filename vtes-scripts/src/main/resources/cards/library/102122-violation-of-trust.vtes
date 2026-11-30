@@ -1,0 +1,10 @@
+card 102122 "Violation of Trust" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action.
+Burn a contract on a minion you control."""
+  }
+  act other undirected { stealth(+1) }
+  target c: card where c.in_play and c.has_tag(#contract) and c.bearer.controller == you
+  effect { burn(c) }
+}

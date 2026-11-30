@@ -1,0 +1,11 @@
+card 201241 "Sarisha Veliku" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [ANI] [chi] [dom] [FOR]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

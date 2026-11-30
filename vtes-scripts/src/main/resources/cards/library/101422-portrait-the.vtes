@@ -1,0 +1,22 @@
+card 101422 "Portrait, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Toreador
+    text: """(D) Show the top card of your prey's crypt to all players. If it is a Nosferatu, this vampire burns 2 blood. If its cost is below 7, this vampire gains 2 blood (ignore excess blood); if it is from 7 to 10, this vampire unlocks and bleeds your prey with +1 bleed as a +1 stealth (D) action; if it is above 10, this vampire burns 1 blood."""
+  }
+  act other directed at m: methuselah where m == you.prey
+  effect {
+    let c = top(crypt(m))
+    reveal(c)
+    if vampire(c).clan == Nosferatu { burn_blood(this, 2) }
+    if vampire(c).capacity < 7 { gain_blood(this, 2) }
+    // "unlocks and bleeds your prey ... as a +1 stealth (D) action": unlocked to take an action (LSJ 20021118: one that
+    // has bled already only unlocks)
+    if vampire(c).capacity >= 7 and vampire(c).capacity <= 10 {
+      unlock(this)
+      take_action(this)
+    }
+    if vampire(c).capacity > 10 { burn_blood(this, 1) }
+  }
+}

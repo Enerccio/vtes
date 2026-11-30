@@ -1,0 +1,11 @@
+card 201027 "Mustafa Rahman" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 2
+    disciplines: [dom]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

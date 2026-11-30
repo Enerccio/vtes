@@ -1,0 +1,11 @@
+card 200994 "Mirembe Kabbada" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ani] [PRO] [SER]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

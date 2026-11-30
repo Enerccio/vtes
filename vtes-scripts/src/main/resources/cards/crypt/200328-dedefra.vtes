@@ -1,0 +1,12 @@
+card 200328 "Dedefra" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [nec] [obf] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: Dedefra gets +1 strength in combat with a Camarilla vampire."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).sect == Camarilla { strength(self, +1) }
+}

@@ -1,0 +1,11 @@
+card 101693 "Scorpion Sting" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani]
+    text: """[ani] Strike: hand strike at +1 damage.
+[ANI] As above, and this strike cannot be dodged."""
+  }
+  ruling "TOM 19960225": "the additional damage has the properties of the base damage"
+  mode [ani] { strike { range close effect { hand_strike(bonus: 1) } } }
+  mode [ANI] { tags undodgeable strike { range close effect { hand_strike(bonus: 1) } } }
+}

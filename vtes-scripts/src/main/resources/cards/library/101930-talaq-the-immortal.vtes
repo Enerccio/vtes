@@ -1,0 +1,19 @@
+card 101930 "Talaq, The Immortal" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    text: """Unique mage with 3 life. 0 strength, 0 bleed.
+Talaq may strike for 1R damage. Talaq may play cards that require basic Quietus [qui] or basic Thaumaturgy [tha] as a vampire with a capacity of 3. Talaq gets an optional maneuver each combat."""
+  }
+  tags unique
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+  ruling "LSJ 19980303": "he does not have those Disciplines"
+  static {
+    play_as_vampire(self, [qui], capacity: 3, exclusive: true)
+    play_as_vampire(self, [tha], capacity: 3, exclusive: true)
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+}

@@ -1,0 +1,27 @@
+card 101166 "Mark of Damnation" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """[ser] (D) Put this card on a vampire controlled by your prey. Any minion in combat with that vampire gets +1 strength and gets one optional press to continue combat. The vampire with this card may burn this card as an action.
+[SER] As above, but opposing minions get +2 strength."""
+  }
+  mode [ser] {
+    act other directed at m: methuselah where m == you.prey
+    target v: vampire where v.controller == m
+    effect { put_on(self, v) }
+    static during combat if combat.involves(bearer) { strength(combat.opponent_of(bearer), +1) }
+  }
+  mode [SER] {
+    act other directed at m: methuselah where m == you.prey
+    target v: vampire where v.controller == m
+    effect { put_on(self, v) }
+    static during combat if combat.involves(bearer) { strength(combat.opponent_of(bearer), +2) }
+  }
+  on combat_begins if combat.involves(bearer) { grant_optional_press(combat.opponent_of(bearer), 1) }
+  ability "burn" {
+    act other undirected
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

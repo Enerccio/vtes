@@ -67,6 +67,8 @@ public final class CardInstance {
     java.util.Map<Integer, Integer> bledTurns = java.util.Map.of();
     /** The turn this card was last burned from play, -1 if never (Compel the Spirit). */
     int burnedTurn = -1;
+    /** The tags of the cards that were on it as it was last burned (Husamettin: "a vampire with a contract on them"). */
+    java.util.Set<String> burnedWithTags = java.util.Set.of();
     /** It does not contest any card in play while it stays in play (Horrid Reality's weapon). */
     boolean noContest;
     boolean diablerieSinceGehenna;
@@ -157,6 +159,7 @@ public final class CardInstance {
         c.diablerieTurn = diablerieTurn;
         c.bledTurns = bledTurns;
         c.burnedTurn = burnedTurn;
+        c.burnedWithTags = burnedWithTags;
         c.noContest = noContest;
         c.diablerieSinceGehenna = diablerieSinceGehenna;
         c.minted = minted;

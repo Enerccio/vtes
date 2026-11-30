@@ -1,0 +1,15 @@
+card 101004 "Invitation Accepted" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means this card is put in play and each Follower of Set can choose to become Camarilla. As any Follower of Set enters play, they can choose to become Camarilla."""
+  }
+  passes {
+    put_in_play(self)
+    for each v: vampire where v.clan == Ministry and v.sect != Camarilla {
+      may by v.controller { set_sect(v, Camarilla) }
+    }
+  }
+  on enters_play(any: true) if entering.card_type == Vampire and minion(entering).clan == Ministry {
+    may by minion(entering).controller { set_sect(vampire(entering), Camarilla) }
+  }
+}

@@ -1,0 +1,11 @@
+card 100063 "Ancestor's Talisman, The" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Assamite
+    text: """Unique.
+The bearer gets +1 intercept during actions requiring Dominate [dom] or Presence [pre]."""
+  }
+  tags unique
+  ruling "RTR 19980707": "not optional"
+  static during during_action if action.card_requires([dom]) or action.card_requires([pre]) { intercept(bearer, +1) }
+}

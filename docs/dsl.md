@@ -360,6 +360,19 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `equip(m, c, free: true, no_contest: true)` (Horrid Reality); the timings `blood_reduced_to_zero` (Anathema),
   `vampire_burned` (binds `burner`, `burned`: Soul Stealing [nec]) and `master_phase_ends` (Père Lachaise), and
   `combat.burned(m)` (Soul Stealing [NEC]).
+- Ancient Hearts: the tags `contract` (with `m.had_tagged(#contract)`, the tags of the cards a burned minion had: Husamettin,
+  and `m.contract_for(v)`: The Khabar: Honor), `undodgeable` (a strike a dodge doesn't stop: Scorpion Sting [ANI]) and
+  `own_minion_phase` (an out-of-turn master card its player may also play in their own minion phase: Absolution of the
+  Diabolist); `cannot_have_tagged(m, #tag)` (Iliana), `cannot_have_ranged_weapons(m, except: name)` (Anachronism);
+  `requires_clan()` with no clan (a card that requires any clan); `count(zone, crypt_only: true)`; `cancel_blood_hunt()`
+  in the `blood_hunt_burns` window, now offered to every Methuselah, the vampire's controller first; `choose_clan(card)`
+  (Clan Impersonation), `imprint(card, m, clan_only: true)` (Revelation of the Sire) and `imprint_sect(card, sect)` (Writ
+  of Acceptance): a card on a vampire giving it a clan or a sect, the latest one of each winning; the timings
+  `pool_gained` (binds `gainer`: The Realm of the Black Sun) and `after_strikes` (Island of Yiaros, and a card with that
+  `when`); `m.votes`; `pass_next_referendum(p, any_turn: true)` (Malkavian Rider Clause); `replace_after_combat(card)`
+  (a card burned from hand, replaced only after combat: The Death of My Conscience); `strike_damage(m, n, discipline: d)`
+  (only strikes from cards requiring it: Increased Strength); `move_to_crypt(c, bottom: true)` (Memory's Fading Glimpse).
+  An ability whose cost is a transfer needs no limit under "During ..." (Tomb of Rameses III): the transfers are its limit.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

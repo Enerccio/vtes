@@ -1,0 +1,12 @@
+card 200558 "Hadrian Garrick" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 4
+    disciplines: [obf] [pre]
+    sect: Independent
+    group: 2
+    text: """Independent: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

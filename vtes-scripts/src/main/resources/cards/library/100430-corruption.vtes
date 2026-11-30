@@ -1,0 +1,19 @@
+card 100430 "Corruption" {
+  traits {
+    type: [ACTION]
+    clan: Ministry
+    text: """+1 stealth action.
+(D) Put 1 corruption counter on a minion controlled by your prey. If the number of your corruption counters on the minion equals or exceeds their capacity or cost, you can burn those counters to steal the target minion."""
+  }
+  act other directed at m: methuselah where m == you.prey { stealth(+1) }
+  target t: minion where t.controller == m
+  effect {
+    add_counters(t, 1, kind: "corruption", owner: you)
+    if t.counters_of("corruption", owner: you) >= t.capacity_or_cost {
+      may {
+        remove_counters(t, t.counters_of("corruption", owner: you), kind: "corruption", owner: you)
+        take_control(t, you)
+      }
+    }
+  }
+}

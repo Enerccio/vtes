@@ -1,0 +1,17 @@
+card 101171 "Market Square" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Assamite
+    text: """Unique location.
+Lock to give an Assamite you control +1 intercept."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability {
+    when during_action
+    target v: vampire where v.ready and v.clan == Assamite and v.controller == you
+    cost { lock(self) }
+    effect { intercept(v, +1) }
+  }
+}

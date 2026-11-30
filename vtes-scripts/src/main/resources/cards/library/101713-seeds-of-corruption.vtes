@@ -1,0 +1,39 @@
+card 101713 "Seeds of Corruption" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [tha]
+    text: """+1 stealth action.
+[tha] (D) Put this card on one of your prey's vampires. If the vampire is a Follower of Set, he or she burns 2 additional blood when attempting an action; otherwise, he or she burns 1 additional blood when attempting an action. The vampire's special abilities cannot be used. Any vampire(s) may burn this card with two +1 stealth actions.
+[THA] As above, but the vampire burns 2 additional blood when attempting an action; Followers of Set burn 3 additional blood."""
+  }
+  // "burns N additional blood when attempting an action": paid as the action's cost
+  mode [tha] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    target v: vampire where v.controller == m
+    effect { put_on(self, v) }
+    static {
+      for each x: vampire where x == bearer and x.clan == Ministry { action_cost(x, 2) }
+      for each x: vampire where x == bearer and x.clan != Ministry { action_cost(x, 1) }
+    }
+  }
+  mode [THA] {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    target v: vampire where v.controller == m
+    effect { put_on(self, v) }
+    static {
+      for each x: vampire where x == bearer and x.clan == Ministry { action_cost(x, 3) }
+      for each x: vampire where x == bearer and x.clan != Ministry { action_cost(x, 2) }
+    }
+  }
+  static { loses_abilities(bearer) }
+  // "Any vampire(s) may burn this card with two +1 stealth actions": the first puts a counter on it
+  ability "burn" {
+    act other directed { stealth(+1) }
+    requires this.is_vampire
+    effect {
+      add_counters(self, 1)
+      if self.counters >= 2 { burn(self) }
+    }
+  }
+}

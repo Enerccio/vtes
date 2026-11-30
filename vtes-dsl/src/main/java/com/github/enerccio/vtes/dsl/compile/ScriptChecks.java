@@ -119,13 +119,14 @@ public final class ScriptChecks {
         }
         // "During X, do Y": only one Y per X with this card (Rulebook p. 16), so such an ability needs a limit, or a
         // lock as its cost (locked, it can't be used again); one whose cost is a master phase action is limited by those
-        // (Powerbase: Rome: "during the polling step" is another ability's)
+        // (Powerbase: Rome: "during the polling step" is another ability's), and one paid in transfers by the transfers
+        // (Tomb of Rameses III: "for each blood counter you transfer")
         if (DURING.matcher(text).find()) {
             for (Ir.ModeProgram mode : program.modes()) {
                 for (Ir.Ability a : mode.abilities()) {
                     Ir.Play p = a.play();
                     if (p.when() != null && p.act() == null && p.limits().isEmpty() && !invokes(p.cost(), "lock")
-                            && !invokes(p.cost(), "spend_master_phase_action")) {
+                            && !invokes(p.cost(), "spend_master_phase_action") && !invokes(p.cost(), "spend_transfers")) {
                         out.add(Diagnostic.error(decl.pos(), "the card text says \"During ...\": ability "
                                 + (a.label() == null ? "" : "\"" + a.label() + "\" ")
                                 + "needs a limit (one per that window, Rulebook p. 16) or a lock cost"));

@@ -1,0 +1,12 @@
+card 101044 "Khabar: Honor, The" {
+  traits {
+    type: [COMBAT]
+    clan: Assamite
+    text: """Only usable if this Assamite has been chosen for a contract on the opposing minion.
+Strike: hand strike at +3 damage."""
+  }
+  strike {
+    requires opponent.contract_for(this)
+    effect { hand_strike(bonus: 3) }
+  }
+}

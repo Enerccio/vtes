@@ -1,0 +1,17 @@
+card 201117 "Petru Sipos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 7
+    disciplines: [ani] [CHI] [for] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: Petru can steal 1 blood from a vampire in torpor as a (D) action."""
+  }
+  ability "steal" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.in_torpor and t.controller == m
+    effect { steal_blood(t, self, 1) }
+  }
+}

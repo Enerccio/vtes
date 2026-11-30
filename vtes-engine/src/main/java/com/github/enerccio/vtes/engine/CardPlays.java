@@ -220,11 +220,15 @@ final class CardPlays {
             case BLOOD_HUNT_BURNS -> {
                 // a card usable "when a blood hunt referendum passes and would burn this anarch" (Lay Low), an action
                 // modifier though there is no action: played by the vampire itself
-                if (g.bloodHuntBurning < 0 || g.controller(g.bloodHuntBurning) != seat) {
+                if (g.bloodHuntBurning < 0) {
                     return out;
                 }
-                minions.add(g.bloodHuntBurning);
-                type = CardType.ACTION_MODIFIER;
+                if (g.controller(g.bloodHuntBurning) == seat) {
+                    minions.add(g.bloodHuntBurning);
+                    type = CardType.ACTION_MODIFIER;
+                } else {
+                    type = CardType.MASTER; // out-of-turn master cards only, below (Absolution of the Diabolist)
+                }
             }
             case DIABLERIE_BEGINS -> {
                 if (g.diablerieDone == null || g.controller(g.diablerieDone[0]) != seat) {
@@ -306,10 +310,15 @@ final class CardPlays {
         }
         // out-of-turn master cards, in another Methuselah's turn: one between your turns, using a master phase action
         // of your next master phase (Rulebook p. 9)
-        if (w != Window.MASTER && w != Window.DISCARD && seat != g.turnPlayer && !g.player(seat).outOfTurnPlayed) {
+        // "This card is playable during your minion phase" (Absolution of the Diabolist, tag own_minion_phase): the turn
+        // player too, in their minion phase, as Emergency Preparations' second mode (ENGINE-CONV-030)
+        boolean ownMinionPhase = seat == g.turnPlayer && g.phase == Phase.MINION;
+        if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase)
+                && !g.player(seat).outOfTurnPlayed) {
             for (int c : g.playable(seat)) {
                 Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
-                if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")) {
+                if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")
+                        || seat == g.turnPlayer && !program.tags().contains("own_minion_phase")) {
                     continue;
                 }
                 for (int i = 0; i < program.modes().size(); i++) {

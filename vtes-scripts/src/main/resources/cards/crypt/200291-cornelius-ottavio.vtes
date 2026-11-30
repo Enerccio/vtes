@@ -1,0 +1,16 @@
+card 200291 "Cornelius Ottavio" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [OBF] [pre] [qui]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: +1 bleed. Cornelius gets an additional +1 bleed when bleeding a Methuselah who controls a ready non-Camarilla vampire."""
+  }
+  static { bleed(self, +1) }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires() > action.target.ready_vampires(sect: Camarilla) {
+    bleed(self, +1)
+  }
+}

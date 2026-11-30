@@ -1,0 +1,23 @@
+card 100124 "Backstab" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [cel]
+    text: """Only usable by a blocking vampire. Only usable on the first round of combat.
+[cel] This vampire gets first strike on his or her initial strike this round.
+[CEL] As above, with an additional strike {(limited)}."""
+  }
+  tags limited
+  // "Only usable by a blocking vampire. Only usable on the first round of combat."
+  mode [cel] {
+    requires combat.from_block_by(this) and combat.round == 1
+    effect { lasting round { first_strike(this) } }
+  }
+  mode [CEL] {
+    requires combat.from_block_by(this) and combat.round == 1
+    effect {
+      lasting round { first_strike(this) }
+      additional_strike(this, 1, limited: true)
+    }
+  }
+}

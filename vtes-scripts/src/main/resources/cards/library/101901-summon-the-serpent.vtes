@@ -1,0 +1,18 @@
+card 101901 "Summon the Serpent" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    clan: Ministry
+    text: """+1 stealth action.
+Search your crypt for a vampire with Serpentis [ser], reveal them, and move them to your uncontrolled region with 1 blood (shuffle afterward)."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    choose v: card in crypt(you) where vampire(v).has([ser]) {
+      reveal(v)
+      move_to_uncontrolled(v)
+      add_blood(vampire(v), 1)
+    }
+    shuffle(crypt(you))
+  }
+}

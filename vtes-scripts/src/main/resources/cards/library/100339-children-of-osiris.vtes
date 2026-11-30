@@ -1,0 +1,16 @@
+card 100339 "Children of Osiris" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master.
+Put this card in play. Followers of Set do not unlock as normal. Each Follower of Set may burn 1 blood to unlock during each of his or her controller's unlock phases. This card may be burned by any vampire as a (D) action; Followers of Set get -1 stealth when attempting that action."""
+  }
+  effect { put_in_play(self) }
+  // "do not unlock as normal; each may burn 1 blood to unlock": the unlock costs a blood (Whispers of the Nictuku)
+  static { for each v: vampire where v.clan == Ministry { unlock_blood_cost(v, 1) } }
+  ability "burn" {
+    act burn directed { if this.clan == Ministry { stealth(-1) } }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

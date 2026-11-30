@@ -1,0 +1,22 @@
+card 100212 "Blood Tears of Kephran" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique equipment.
+The vampire with this equipment may burn this card to prevent 2 points of damage in combat or to gain 2 blood (ignore excess blood)."""
+  }
+  tags unique
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    effect {
+      burn(self)
+      prevent(damage, 2)
+    }
+  }
+  ability "blood" {
+    when any_time
+    effect {
+      burn(self)
+      gain_blood(bearer, 2)
+    }
+  }
+}

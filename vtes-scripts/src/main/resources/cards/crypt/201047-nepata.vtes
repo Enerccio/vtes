@@ -1,0 +1,11 @@
+card 201047 "Nepata" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 4
+    disciplines: [obf] [pre] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}

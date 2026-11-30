@@ -1,0 +1,22 @@
+card 200033 "Akram" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [pot] [pre] [QUI]
+    sect: Camarilla
+    title: primogen
+    group: 2
+    text: """Camarilla primogen: Once each turn after completing combat, if Akram and the opposing minion are still ready, Akram may burn 1 blood to begin another combat with the opposing minion."""
+  }
+  // "begin another combat": queued as the combat would end, as Psyche! [CEL]: effects that end combat and do something
+  // after it are lost, unlocks excepted, and not when a combat is queued already
+  ruling "LSJ 19980109": "effects that end combat and then do something after it are lost, unlocks excepted"
+  ruling "RTR 20020501": "not when a combat is queued already"
+  ability "another combat" {
+    when combat_would_end if combat.involves(self) and not combat.queued
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { queue_combat() }
+  }
+}

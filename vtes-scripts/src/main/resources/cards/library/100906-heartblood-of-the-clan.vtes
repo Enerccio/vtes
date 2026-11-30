@@ -1,0 +1,22 @@
+card 100906 "Heartblood of the Clan" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Assamite
+    text: """Unique location.
+Any Assamite can add 1 blood to this card as an action. During your influence phase, you can move any amount of blood from this card to an Assamite in your uncontrolled region."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "add blood" {
+    act other directed
+    requires this.clan == Assamite
+    effect { add_counters(self, 1) }
+  }
+  ability "move blood" {
+    when influence_phase(you) if self.counters >= 1
+    limit 1 per turn
+    target t: card in uncontrolled(you) where vampire(t).clan == Assamite
+    effect { move_counters(self, t) }
+  }
+}

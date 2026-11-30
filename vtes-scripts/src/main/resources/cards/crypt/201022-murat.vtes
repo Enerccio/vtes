@@ -1,0 +1,16 @@
+card 201022 "Murat" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [OBF] [POT] [ser]
+    sect: Camarilla
+    title: prince
+    city: "Istanbul"
+    group: 2
+    text: """Camarilla Prince of Istanbul: Combat cards requiring Serpentis [ser] cost Followers of Set an additional blood when in combat with Murat."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Ministry {
+    blood_cost_change(combat.opponent_of(self), +1, card_type: Combat, discipline: [ser])
+  }
+}

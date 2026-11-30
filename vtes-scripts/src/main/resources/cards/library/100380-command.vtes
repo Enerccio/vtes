@@ -1,0 +1,28 @@
+card 100380 "Command" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom]
+    text: """[dom] Only usable when an ally attempts to block. The attempt fails and lock that ally. That ally cannot attempt to block this action again.
+[DOM] As above, and put this card on the ally. This ally does not unlock as normal. During this ally's next unlock phase, burn this card."""
+  }
+  when block_attempted if blocker.is_ally
+  mode [dom] {
+    effect {
+      let b = blocker
+      block_fails()
+      lock(b)
+      lasting action { cannot_block(b) }
+    }
+  }
+  mode [DOM] {
+    effect {
+      let b = blocker
+      block_fails()
+      lock(b)
+      lasting action { cannot_block(b) }
+      put_on(self, b)
+    }
+    static { does_not_unlock(bearer) }
+    on unlock_phase(bearer.controller) { burn(self) }
+  }
+}

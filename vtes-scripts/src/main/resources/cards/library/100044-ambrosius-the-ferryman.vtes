@@ -1,0 +1,27 @@
+card 100044 "Ambrosius, The Ferryman" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Giovanni
+    text: """Unique wraith with 2 life. 1 strength, 0 bleed.
+Ambrosius can move a retainer from your ash heap to a ready vampire you control and put 3 pathos counters on that retainer as an action. During your unlock phase, burn 1 pathos counter from that retainer. Remove the retainer from the game if it has no pathos counters. Ambrosius is immune to non-aggravated damage."""
+  }
+  tags unique
+  static { immune_to_normal_damage(self) }
+  ability "retainer" {
+    act other undirected
+    requires this == self
+    target r: card in ash_heap(you) where r.card_type == Retainer
+    target v: vampire where v.ready and v.controller == you
+    effect {
+      put_ally_in_play(r, pay_cost: false, minion: v)
+      add_counters(r, 3, kind: "pathos")
+    }
+  }
+  on unlock_phase(you) {
+    for each r: card where r.in_play and r.counters_of("pathos") > 0 {
+      remove_counters(r, 1, kind: "pathos")
+      if r.counters_of("pathos") == 0 { remove_from_game(r) }
+    }
+  }
+}

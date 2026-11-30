@@ -49,7 +49,7 @@ final class Statics {
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
-            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
+            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
@@ -297,6 +297,10 @@ final class Statics {
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     case "discipline", "master_discipline" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(1), env)));
+                    case "cannot_have_tagged" -> out.add(new Effect("cannot_have_tagged", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                            .with(String.valueOf(Eval.expr(g, a.get(1), env))));
+                    case "cannot_have_ranged_weapons" -> out.add(new Effect("cannot_have_ranged_weapons", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1).with(a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : ""));
                     case "strikes_from" -> out.add(new Effect("strikes_from", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Prims.cardArg(g, a.get(1), env)));
                     case "combat_cards_as_superior" -> out.add(new Effect("combat_cards_as_superior", -1, 0, null, -1, -1)
@@ -393,7 +397,8 @@ final class Statics {
                     // at_long_range rides in "by"
                     case "strike_damage" -> out.add(new Effect("strike_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
-                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "long" : null));
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "long" : null)
+                            .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // aggravated rides in "by"
                     case "weapon_damage" -> out.add(new Effect("weapon_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,

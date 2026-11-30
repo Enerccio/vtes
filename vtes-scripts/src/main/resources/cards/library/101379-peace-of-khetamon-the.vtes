@@ -1,0 +1,8 @@
+card 101379 "Peace of Khetamon, The" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a vampire in torpor. Successful referendum means that vampire is moved to the uncontrolled region (facedown). The vampire's blood counters, master cards and minion cards stay with that vampire, with any counters they have on them (they are out of play as long as the vampire remains uncontrolled)."""
+  }
+  terms { choose v: vampire where v.in_torpor }
+  passes { move_to_uncontrolled(v) }
+}

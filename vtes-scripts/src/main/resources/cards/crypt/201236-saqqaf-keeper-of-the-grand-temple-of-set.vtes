@@ -1,0 +1,16 @@
+card 201236 "Saqqaf, Keeper of the Grand Temple of Set" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 9
+    disciplines: [cel] [for] [OBF] [PRE] [SER]
+    sect: Independent
+    group: 2
+    text: """Independent: Once each turn, you can gain 1 pool after Saqqaf performs a successful action requiring Serpentis [ser]."""
+  }
+  ability "pool" {
+    when after_resolution if action.acting == self and action.successful and action.card_requires([ser])
+    limit 1 per turn
+    effect { gain_pool(you, 1) }
+  }
+}

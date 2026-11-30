@@ -1,0 +1,26 @@
+card 100957 "Immaculate Vitae" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    disciplines: [qui]
+    text: """Only usable when a vampire controlled by another Methuselah successfully hunts.
+[qui] Put this card on that vampire; that vampire cannot block this reacting vampire. Burn this card if that vampire goes into torpor.
+[QUI] As above, but the acting vampire does not gain blood from the current hunting action."""
+  }
+  when after_resolution if action.kind == hunt and action.hunt_successful
+  mode [qui] {
+    effect {
+      put_on(self, action.acting)
+      mark(self, this)
+    }
+  }
+  mode [QUI] {
+    effect {
+      burn_blood(action.acting, action.hunt_gain)
+      put_on(self, action.acting)
+      mark(self, this)
+    }
+  }
+  static { cannot_block_minion(bearer, self.marked) }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

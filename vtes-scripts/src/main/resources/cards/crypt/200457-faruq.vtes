@@ -1,0 +1,20 @@
+card 200457 "Faruq" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [dom] [for] [pot] [PRO]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Faruq may enter combat with any Assamite controlled by another Methuselah as a (D) action. In that combat, Faruq gets +1 strength."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.clan == Assamite
+    effect {
+      lasting combat { strength(self, +1) }
+      enter_combat(self, t)
+    }
+  }
+}

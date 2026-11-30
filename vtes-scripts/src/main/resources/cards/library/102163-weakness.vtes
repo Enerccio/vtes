@@ -1,0 +1,24 @@
+card 102163 "Weakness" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """[qui] Strike: burn one Master Discipline card on the opposing vampire (Remove excess blood).
+[QUI] As above, and the opposing vampire also takes one damage."""
+  }
+  mode [qui] {
+    strike {
+      requires opponent.is_vampire
+      effect { choose c: card where c.master_discipline and c.bearer == opponent { burn(c) } }
+    }
+  }
+  mode [QUI] {
+    strike {
+      requires opponent.is_vampire
+      effect {
+        choose c: card where c.master_discipline and c.bearer == opponent { burn(c) }
+        damage(opponent, 1)
+      }
+    }
+  }
+}

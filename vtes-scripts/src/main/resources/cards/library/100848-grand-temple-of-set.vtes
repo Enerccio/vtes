@@ -1,0 +1,33 @@
+card 100848 "Grand Temple of Set" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Ministry
+    text: """Unique location.
+During your master phase, you can move 1 counter from your pool to this card. Lock and burn X counters from this card during your influence phase to steal a vampire controlled by your prey with capacity less than X. Any vampire can burn this card as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "store pool" {
+    when master_phase(you)
+    limit 1 per turn
+    cost { burn_pool(you, 1) }
+    effect { add_counters(self, 1) }
+  }
+  // "burn X counters ... to steal a vampire with capacity less than X": the X that does it, its capacity + 1
+  ability "steal" {
+    when influence_phase(you)
+    limit 1 per turn
+    cost { lock(self) }
+    target v: vampire where v.ready and v.controller == you.prey and v.capacity < self.counters
+    effect {
+      remove_counters(self, v.capacity + 1)
+      take_control(v, you)
+    }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

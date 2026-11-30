@@ -1,0 +1,25 @@
+card 101783 "Sins of the Cauchemar" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """[aus] +1 intercept.
+[AUS] Put this card on the acting vampire. You still control this card. This reacting vampire gets +1 intercept when the vampire with this card attempts to bleed you. The vampire with this card can burn this card as a (D) action."""
+  }
+  tags still_controlled
+  mode [aus] { effect { intercept(this, +1) } }
+  mode [AUS] {
+    effect {
+      put_on(self, action.acting)
+      mark(self, this)
+    }
+  }
+  static during during_action if action.acting == bearer and action.kind == bleed and action.target == self.controller {
+    intercept(self.marked, +1)
+  }
+  ability "burn" {
+    act other directed
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

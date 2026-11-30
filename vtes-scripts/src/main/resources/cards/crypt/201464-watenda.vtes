@@ -1,0 +1,20 @@
+card 201464 "Watenda" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 3
+    disciplines: [obf]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Once each combat, Watenda can cancel the effect of a combat card the opposing minion plays by burning an amount of blood equal to the blood or pool cost of the card. If the card is a strike card, the opposing minion chooses a new strike."""
+  }
+  ruling "ANK 20221021": "only when he is in combat himself"
+  ruling "LSJ 20071015-2": "a pool cost is paid in blood"
+  ability "cancel" {
+    // the other minion in his combat (no combat is bound as a card is played)
+    when as_played if self.in_combat and played.card_type == Combat and played.played_by != self and played.played_by.in_combat
+    limit 1 per combat
+    cost { burn_blood(self, played.blood_cost + played.pool_cost) }
+    effect { cancel(played) }
+  }
+}

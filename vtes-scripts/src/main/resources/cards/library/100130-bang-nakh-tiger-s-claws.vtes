@@ -1,0 +1,12 @@
+card 100130 "Bang Nakh — Tiger's Claws" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Melee weapon.
+Strike: strength{}+2 damage."""
+  }
+  tags weapon, melee
+  strike "strength+2 damage" {
+    effect { damage(opponent, bearer.strength + 2) }
+  }
+}

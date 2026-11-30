@@ -1,0 +1,16 @@
+card 100277 "Cairo Int'l Airport" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master: unique location.
+Any minion you control may burn 1 blood on an uncontrolled minion in your prey's uncontrolled region as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "burn blood" {
+    act other directed at m: methuselah where m == you.prey
+    requires this.controller == you
+    target v: card in uncontrolled(m) where vampire(v).blood >= 1
+    effect { burn_blood(vampire(v), 1) }
+  }
+}

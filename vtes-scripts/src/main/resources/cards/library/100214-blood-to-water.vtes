@@ -1,0 +1,22 @@
+card 100214 "Blood to Water" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [tha]
+    text: """Only usable at close range, before strike resolution. Not usable during the first round of combat.
+[tha] If the opposing minion is an ally, he or she is burned. Otherwise, the opposing vampire burns 3 blood.
+[THA] Opposing vampire burns 5 blood."""
+  }
+  when after_strikes
+  mode [tha] {
+    requires combat.range == close_range and combat.round > 1
+    effect {
+      let o = combat.opponent_of(this)
+      if o.is_ally { burn(o) } else { burn_blood(o, 3) }
+    }
+  }
+  mode [THA] {
+    requires combat.range == close_range and combat.round > 1 and combat.opponent_of(this).is_vampire
+    effect { burn_blood(combat.opponent_of(this), 5) }
+  }
+}

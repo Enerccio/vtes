@@ -1,0 +1,26 @@
+card 100778 "Foul Blood" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable if a vampire would successfully hunt.
+[qui] The acting vampire gets -1 hunt and, after action resolution, takes 1 unpreventable environmental damage. Lock this reacting vampire.
+[QUI] As above, but do not lock this reacting vampire."""
+  }
+  when blocks_declined if action.kind == hunt and action.acting.is_vampire
+  mode [qui] {
+    effect {
+      let a = action.acting
+      lasting action { hunt_bonus(a, -1) }
+      on action_resolved { damage(a, 1, unpreventable: true, environmental: true) }
+      lock(this)
+    }
+  }
+  mode [QUI] {
+    effect {
+      let a = action.acting
+      lasting action { hunt_bonus(a, -1) }
+      on action_resolved { damage(a, 1, unpreventable: true, environmental: true) }
+    }
+  }
+}

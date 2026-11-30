@@ -1,0 +1,17 @@
+card 101013 "Island of Yiaros" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Ventrue
+    text: """Unique location.
+Lock to give a striking vampire you control +X strength for that strike (usable after both combatants have chosen their strike), where X is the number of votes the vampire has (e.g., a prince gets +2 strength)."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "strength" {
+    when after_strikes
+    cost { lock(self) }
+    target v: vampire where v.in_combat and v.controller == you and v.votes >= 1
+    effect { lasting round { strength(v, v.votes) } }
+  }
+}

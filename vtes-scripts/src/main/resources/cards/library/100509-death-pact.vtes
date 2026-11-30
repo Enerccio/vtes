@@ -1,0 +1,38 @@
+card 100509 "Death Pact" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """This card is an action card that becomes a retainer card. +1 stealth action.
+[nec] (D) Put this card on a ready vampire. If that vampire is burned, put this card on the vampire who brought this card into play. This card then represents a wraith retainer with 2 life. Once each combat, the vampire with this retainer may treat one aggravated damage inflicted on him or her as normal.
+[NEC] As above, but the retainer has 3 life."""
+  }
+  // "This card then represents a wraith retainer with N life": its life on the card's counters
+  mode [nec] {
+    act other directed at m: methuselah { stealth(+1) }
+    target v: vampire where v.ready and v.controller == m
+    effect {
+      put_on(self, v)
+      set_counters(self, 2)
+      mark(self, this)
+    }
+  }
+  mode [NEC] {
+    act other directed at m: methuselah { stealth(+1) }
+    target v: vampire where v.ready and v.controller == m
+    effect {
+      put_on(self, v)
+      set_counters(self, 3)
+      mark(self, this)
+    }
+  }
+  // "If that vampire is burned, put this card on the vampire who brought this card into play"
+  on bearer_burned {
+    if self.marked.ready { put_on(self, self.marked) } else { burn(self) }
+  }
+  ability "aggravated as normal" {
+    when damage_prevention if damage.target == bearer and damage.aggravated > 0
+    limit 1 per combat
+    effect { treat_as_normal(damage, 1) }
+  }
+}

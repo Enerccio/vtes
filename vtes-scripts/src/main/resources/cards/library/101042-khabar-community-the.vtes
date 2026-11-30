@@ -1,0 +1,16 @@
+card 101042 "Khabar: Community, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Assamite
+    text: """Unique.
+Put this card in play. Assamites get +1 stealth when bleeding. Minions can burn this card as a (D) action; Tremere get +1 stealth during that action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static during during_action if action.kind == bleed and action.acting.clan == Assamite { stealth(action.acting, +1) }
+  ability "burn" {
+    act burn directed { if this.clan == Tremere { stealth(+1) } }
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,22 @@
+card 100436 "Covenant of Blood" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    requirement: "non-camarilla,capacity 8 or more"
+    text: """Requires a ready non-Camarilla vampire with a capacity above 7.
+Put this card in play. Any non-Camarilla vampire may enter combat with any Camarilla vampire controlled by another Methuselah as a (D) action. Any vampire may burn this card as a (D) action. Camarilla vampires get -1 stealth when attempting that action."""
+  }
+  requires this.sect != Camarilla and this.capacity > 7
+  effect { put_in_play(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this.is_vampire and this.sect != Camarilla
+    target t: vampire where t.ready and t.controller == m and t.sect == Camarilla
+    effect { enter_combat(this, t) }
+  }
+  ability "burn" {
+    act burn directed { if this.sect == Camarilla { stealth(-1) } }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

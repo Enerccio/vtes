@@ -1,0 +1,20 @@
+card 100368 "Coagulate Blood" {
+  traits {
+    type: [COMBAT]
+    disciplines: [qui]
+    text: """[qui] Strike: 1R damage. If the opposing minion is an ally, this strike inflicts +1 damage.
+[QUI] As above, but for 2R damage."""
+  }
+  mode [qui] {
+    strike {
+      range ranged
+      effect { if opponent.is_ally { damage(opponent, 2) } else { damage(opponent, 1) } }
+    }
+  }
+  mode [QUI] {
+    strike {
+      range ranged
+      effect { if opponent.is_ally { damage(opponent, 3) } else { damage(opponent, 2) } }
+    }
+  }
+}

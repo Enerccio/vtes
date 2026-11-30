@@ -1,0 +1,23 @@
+card 102014 "Treachery" {
+  traits {
+    type: [REACTION]
+    disciplines: [pre]
+    text: """Only usable during a referendum before any votes and ballots are cast.
+[pre] If the referendum passes, the controller of the vampire calling the referendum burns 1 pool.
+[PRE] As above, and any other Methuselahs who cast votes or ballots in favor of the referendum burn 1 pool when the votes are tallied."""
+  }
+  when before_votes_cast
+  mode [pre] {
+    effect { on referendum_resolved if referendum.passed { burn_pool(referendum.caller.controller, 1) } }
+  }
+  mode [PRE] {
+    effect {
+      on referendum_resolved {
+        if referendum.passed { burn_pool(referendum.caller.controller, 1) }
+        for each m: methuselah where m != you and m != referendum.caller.controller and referendum.voted_for(m) {
+          burn_pool(m, 1)
+        }
+      }
+    }
+  }
+}

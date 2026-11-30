@@ -1,0 +1,14 @@
+card 100943 "Humanitas" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card on a ready vampire you control. When attempting to rescue a vampire from torpor, this vampire gets +1 stealth and burns 1 less blood if successful. This vampire cannot commit diablerie."""
+  }
+  tags unique
+  target v: vampire where v.ready and v.controller == you
+  effect { put_on(self, v) }
+  // "when attempting to rescue a vampire from torpor": +1 stealth, 1 less blood if successful
+  static during during_action if action.acting == bearer and action.kind == rescue { stealth(bearer, +1) }
+  static { rescue_cost(-1, rescuer: bearer) }
+  static { cannot_diablerise(bearer) }
+}

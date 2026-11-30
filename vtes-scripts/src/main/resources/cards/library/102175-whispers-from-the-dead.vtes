@@ -1,0 +1,13 @@
+card 102175 "Whispers from the Dead" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """[nec] Move a library card from your ash heap to your hand (discard down afterward).
+[NEC] As above, and this is a +1 stealth action."""
+  }
+  ruling "LSJ 20010627": "the card is named as the action is announced"
+  target c: card in ash_heap(you) where c.library_card
+  mode [nec] { effect { move_to_hand(c); discard_down(you) } }
+  mode [NEC] { act other undirected { stealth(+1) } effect { move_to_hand(c); discard_down(you) } }
+}

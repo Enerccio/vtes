@@ -1,0 +1,18 @@
+card 200310 "Damaskenos, Herald of Leandro" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [aus] [cel] [DOM] [pot]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: If Damaskenos becomes the Prince of Cairo, each ready Follower of Set burns 1 blood. If he becomes the Malkavian Justicar, each ready Follower of Set burns 2 blood."""
+  }
+  // "becomes the Prince of Cairo" / "the Malkavian Justicar": as the title card is put on him
+  on enters_play(any: true) if entering.bearer == self and entering.name == "Praxis Seizure: Cairo" {
+    for each v: vampire where v.ready and v.clan == Ministry { burn_blood(v, 1) }
+  }
+  on enters_play(any: true) if entering.bearer == self and entering.name == "Malkavian Justicar" {
+    for each v: vampire where v.ready and v.clan == Ministry { burn_blood(v, 2) }
+  }
+}

@@ -1,0 +1,11 @@
+card 200642 "Isabel de Leon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 3
+    disciplines: [AUS]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla."""
+  }
+}

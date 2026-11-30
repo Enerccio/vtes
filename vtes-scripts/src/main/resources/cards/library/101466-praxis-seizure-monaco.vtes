@@ -1,0 +1,14 @@
+card 101466 "Praxis Seizure: Monaco" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire. Title.
+If this referendum is successful, put this card on the acting vampire to represent the unique Camarilla title of Prince of Monaco. This could lead to a contested title. If the prince is Toreador, his or her capacity increases by 1."""
+  }
+  requires this.sect == Camarilla
+  tags title
+  requires this.sect == Camarilla
+  passes { put_on(self, this) }
+  static { title(bearer, prince, city: "Monaco") }
+  // a capacity from a title card holds only while the title does: not while it is contested (Rulebook p. 18)
+  static if bearer.clan == Toreador { capacity(bearer, +1) }
+}

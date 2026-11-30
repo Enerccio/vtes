@@ -1,0 +1,12 @@
+card 200626 "Iliana" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [DOM] [FOR] [PRO] [tha]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: Contracts cannot be placed on Iliana."""
+  }
+  static { cannot_have_tagged(self, #contract) }
+}

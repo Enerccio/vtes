@@ -1,0 +1,11 @@
+card 200924 "Mariana Gilbert" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [cel] [PRE]
+    sect: Camarilla
+    group: 1
+    text: """Camarilla."""
+  }
+}

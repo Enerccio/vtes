@@ -1,0 +1,12 @@
+card 200737 "Julius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [qui] [ser]
+    sect: Camarilla
+    group: 2
+    text: """Camarilla: If Julius goes into torpor, burn him."""
+  }
+  on goes_to_torpor if vampire == self { burn(self) }
+}

@@ -1,0 +1,40 @@
+card 101954 "Temptation" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """[ser] (D) Put this card on a ready vampire; you still control this card. During your master phase, you can add 1 counter to this card. During your minion phase, if the number of counters on this card equals or exceeds the amount of blood on the attached vampire, you can burn the counters to unlock and take control of them until the end of the turn.
+[SER] As above, and this card comes into play with 1 counter."""
+  }
+  tags still_controlled
+  mode [ser] {
+    act other directed at m: methuselah
+    target v: vampire where v.ready and v.controller == m
+    effect {
+      put_on(self, v)
+    }
+  }
+  mode [SER] {
+    act other directed at m: methuselah
+    target v: vampire where v.ready and v.controller == m
+    effect {
+      put_on(self, v)
+      add_counters(self, 1)
+    }
+  }
+  ability "counter" {
+    when master_phase(you)
+    limit 1 per turn
+    effect { add_counters(self, 1) }
+  }
+  ability "take control" {
+    when minion_phase(you) if self.counters >= bearer.blood
+    limit 1 per turn
+    effect {
+      let b = bearer
+      remove_counters(self, self.counters)
+      unlock(b)
+      take_control(b, you, until_end_of_turn: true)
+    }
+  }
+}

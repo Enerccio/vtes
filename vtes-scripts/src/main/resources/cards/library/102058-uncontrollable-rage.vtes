@@ -1,0 +1,28 @@
+card 102058 "Uncontrollable Rage" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 2
+    disciplines: [pro]
+    text: """Only usable when the action is announced.
+[pro] This vampire's hand strikes inflict +1 damage, aggravated, until the end of the action.
+[PRO] As above, but the hand strikes inflict +2 damage, aggravated."""
+  }
+  when action_announced
+  // "hand strikes inflict +N damage, aggravated": every strike of the vampire's gets the +N
+  mode [pro] {
+    effect {
+      lasting action {
+        aggravated_hand_strikes(this)
+        strike_damage(this, 1)
+      }
+    }
+  }
+  mode [PRO] {
+    effect {
+      lasting action {
+        aggravated_hand_strikes(this)
+        strike_damage(this, 2)
+      }
+    }
+  }
+}

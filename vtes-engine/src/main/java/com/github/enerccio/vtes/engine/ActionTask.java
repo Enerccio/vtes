@@ -554,6 +554,9 @@ final class ActionTask extends Task {
                 return AGAIN;
             }
             case RESOLVED -> {
+                if (a == null) {
+                    return DONE; // the action ended as it resolved (its acting Methuselah ousted, RTR 19951110)
+                }
                 // after resolution (of a successful action, its referendum included; of a blocked one, after its
                 // combat): "after action resolution" triggers (Forced March [CEL]), then the window for cards usable
                 // "after resolution" (Voter Captivation, Freak Drive)

@@ -1,0 +1,11 @@
+card 200777 "Khalil Anvari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 3
+    disciplines: [pre] [ser]
+    sect: Independent
+    group: 2
+    text: """Independent."""
+  }
+}
