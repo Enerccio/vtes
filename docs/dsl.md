@@ -282,6 +282,18 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   action ends, however it ends).
 - `bleed_cap(1)` in an act block: "If more than 1 pool is bled with this action, ignore the excess" (Cat Burglary, Night
   Moves); the pool burned by the bleed is at most that, whatever the bleed amount.
+- `press(minion: m)`: a press for a combatant named by a card not on it (Police Department, Mob Connections); `edge_holder()`:
+  the Methuselah with the Edge, for "a Methuselah can burn the Edge to ..." (`by edge_holder()`); ammo:
+  `combat.strike_of(this).weapon` and `weapon_damage(weapon, +1[, aggravated: true])` in a `lasting combat`.
+- `referendum.voted_for(m)` / `referendum.voted_against(m)`: the Methuselah cast votes or ballots that way through any
+  source (Scorn of Adonis, Bribes; read in the action's own `on referendum_resolved`). `lasting game { ... }`: for the
+  remainder of the game (Camarilla Exemplary). `first_strike(m)`: every strike of the minion has first strike (Muddled
+  Vampire Hunter).
+- `m.vp_since_turn_of(you)`: the Methuselah gained a victory point since your last turn (Lextalionis).
+  `torpor_instead_of_hunt(v)`: a vampire that must hunt goes to torpor instead (Pulled Fangs). `influence_surcharge(n)`:
+  moving a vampire from the uncontrolled region costs n more pool (Masquerade Enforcement).
+- `reverse_turn_order()` (Reversal of Fortunes), `set_oust_reward(n)` (Political Flux), `pass_next_referendum(you)`
+  (Cryptic Rider), `set_strength(m, n)` in a `lasting combat` (Torn Signpost: the base strength, +X added to it).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

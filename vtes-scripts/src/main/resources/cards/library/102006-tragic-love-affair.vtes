@@ -1,0 +1,29 @@
+card 102006 "Tragic Love Affair" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Toreador. Lock that Toreador. The Toreador suffering the Tragic Love Affair does not unlock during the unlock phase. The Toreador's controller may burn 1 pool during his or her master phase to transfer this card to another Toreador. A Methuselah can burn the Edge to burn this card."""
+  }
+  target v: vampire where v.clan == Toreador
+  effect {
+    put_on(self, v)
+    lock(v)
+  }
+  static { does_not_unlock(bearer) }
+  ability "transfer" {
+    when master_phase(bearer.controller)
+    by bearer.controller
+    // "During X, do Y": once each master phase (Rulebook p. 16)
+    limit 1 per turn
+    cost { burn_pool(bearer.controller, 1) }
+    target t: vampire where t.clan == Toreador and t != bearer
+    effect { put_on(self, t) }
+  }
+  ability "burn" {
+    when any_time
+    by edge_holder()
+    limit 1 per turn
+    cost { burn_edge(edge_holder()) }
+    effect { burn(self) }
+  }
+}

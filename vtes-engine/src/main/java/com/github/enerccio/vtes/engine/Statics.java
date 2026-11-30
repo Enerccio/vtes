@@ -55,7 +55,7 @@ final class Statics {
             "cannot_play_strike_cards", "cannot_strike", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
-            "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline");
+            "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -263,7 +263,14 @@ final class Statics {
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
                     case "hand_size", "transfers" -> out.add(new Effect(inv.primitive().name(), -1, Prims.intArg(g, a.get(1), env),
                             null, Prims.seatArg(g, a.get(0), env), -1));
-                    case "strength", "standing_votes", "cannot_be_blocked_by_capacity" -> out.add(new Effect(
+                    case "set_strength" -> out.add(new Effect("set_strength", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "torpor_instead_of_hunt" -> out.add(new Effect("torpor_instead_of_hunt", Prims.cardArg(g, a.get(0), env), 1,
+                            null, -1, -1));
+                    case "influence_surcharge" -> out.add(new Effect("influence_surcharge", -1, Prims.intArg(g, a.get(0), env),
+                            null, -1, -1));
+                    case "first_strike" -> out.add(new Effect("first_strike", Prims.cardArg(g, a.get(0), env), 1, null, -1, -1));
+                    case "strength", "standing_votes", "cannot_be_blocked_by_capacity", "hunt_bonus" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     // the card type rides in except
                     case "half_blood_cost" -> out.add(new Effect("half_blood_cost", Prims.cardArg(g, a.get(0), env), 0, null,
@@ -363,6 +370,10 @@ final class Statics {
                     case "strike_damage" -> out.add(new Effect("strike_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "long" : null));
+                    // aggravated rides in "by"
+                    case "weapon_damage" -> out.add(new Effect("weapon_damage", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "aggravated" : null));
                     case "strike_cost" -> out.add(new Effect("strike_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",

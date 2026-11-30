@@ -1,0 +1,12 @@
+card 101993 "Torn Signpost" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Only usable before range is determined.
+[pot] This vampire gets a strength of 2 this combat.
+[POT] This vampire gets a strength of 3 this combat."""
+  }
+  when before_range
+  mode [pot] { effect { lasting combat { set_strength(this, 2) } } }
+  mode [POT] { effect { lasting combat { set_strength(this, 3) } } }
+}

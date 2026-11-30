@@ -1,0 +1,18 @@
+card 101516 "Pulling Strings" {
+  traits {
+    type: [REACTION]
+    disciplines: [dom]
+    text: """Only usable during a referendum.
+[dom] Force a younger vampire to abstain. This can cancel that vampire's votes and ballots.
+[DOM] As above, but the affected vampire can be the same age or older."""
+  }
+  when polling
+  mode [dom] {
+    target v: vampire where v.younger_than(this)
+    effect { abstain(v) }
+  }
+  mode [DOM] {
+    target v: vampire
+    effect { abstain(v) }
+  }
+}

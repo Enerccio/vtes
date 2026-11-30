@@ -1,0 +1,7 @@
+card 101629 "Reversal of Fortunes" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means direction of play is reversed. Prey is still to the left, however."""
+  }
+  passes { reverse_turn_order() }
+}

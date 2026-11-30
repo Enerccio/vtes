@@ -1,0 +1,30 @@
+card 101973 "Third Tradition: Progeny" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    requirement: "prince,justicar,non-sterile"
+    text: """+1 stealth action. Requires a non-sterile prince or justicar.
+Put this card in play. It becomes a 1-capacity (non-unique) Camarilla vampire of the same clan as the acting vampire and cannot perform actions this turn. You can search your library (shuffle afterward), hand and/or ash heap for a Discipline master card and put it on this new vampire. Move up to 2 blood from the acting vampire to this new vampire."""
+  }
+  requires this.title in {prince, justicar} and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 1, Camarilla, clan_of: this)
+      lasting turn { cannot_act(minion(self)) }
+    }
+    let v = minion(self)
+    may {
+      either {
+        choose d: card in library(you) where d.master_discipline { put_on(d, v) }
+        shuffle(library(you))
+      } or {
+        choose d: card in hand(you) where d.master_discipline { put_on(d, v) }
+      } or {
+        choose d: card in ash_heap(you) where d.master_discipline { put_on(d, v) }
+      }
+    }
+    choose n: int where n >= 0 and n <= 2 { move_blood(this, v, n) }
+  }
+}

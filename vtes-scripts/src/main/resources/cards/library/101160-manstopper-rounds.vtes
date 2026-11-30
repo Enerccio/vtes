@@ -1,0 +1,12 @@
+card 101160 "Manstopper Rounds" {
+  traits {
+    type: [COMBAT]
+    text: """Ammo.
+Only usable before resolution of a gun's strike. The gun inflicts +1 damage each strike for the remainder of this combat. No more than one ammo card can be used on a gun each combat."""
+  }
+  tags ammo
+  // "No more than one ammo card can be used on a gun each combat": counted per minion, which holds the gun
+  limit 1 per combat per minion shared ammo
+  requires combat.strike_of(this).weapon.has_tag(#gun)
+  effect { lasting combat { weapon_damage(combat.strike_of(this).weapon, 1) } }
+}

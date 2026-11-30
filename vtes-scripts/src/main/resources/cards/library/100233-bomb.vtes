@@ -1,0 +1,26 @@
+card 100233 "Bomb" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Weapon.
+Strike: 5R damage. If the bomb is used in combat, the bearer takes 5 damage as well. The minion with this weapon may burn a location as a (D) action. Burn the Bomb after use."""
+  }
+  tags weapon
+  strike "5R damage" {
+    range ranged
+    effect {
+      damage(opponent, 5)
+      damage(this, 5)
+      burn(self)
+    }
+  }
+  ability "burn location" {
+    act burn directed at m: methuselah { if m == you { stealth(+1) } }
+    requires this == bearer
+    target l: card where l.has_tag(#location) and l.controller == m
+    effect {
+      burn(l)
+      burn(self)
+    }
+  }
+}

@@ -1,0 +1,17 @@
+card 101210 "Millicent Smith, Puritan Vampire Hunter" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. If any of your vampires are blocked, burn Millicent and your acting vampire (without combat). During your discard phase, your predator takes control of Millicent."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on blocked if action.acting.controller == you {
+    together {
+      burn(self)
+      burn(action.acting)
+    }
+    end_action()
+  }
+  on discard_phase(you) { take_control(self, you.predator) }
+}

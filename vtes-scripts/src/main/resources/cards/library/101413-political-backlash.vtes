@@ -1,0 +1,9 @@
+card 101413 "Political Backlash" {
+  traits {
+    type: [REACTION]
+    text: """Only usable when a referendum fails.
+The controller of the acting vampire burns 2 pool."""
+  }
+  when after_resolution if action.kind == political and not referendum.passed
+  effect { burn_pool(action.acting.controller, 2) }
+}

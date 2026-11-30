@@ -47,6 +47,10 @@ public final class Game {
     ArrayList<String> log = new ArrayList<>();
     ArrayList<String> answers = new ArrayList<>();
     ArrayDeque<Task> stack = new ArrayDeque<>();
+    /** The direction of play is reversed (Reversal of Fortunes): the next turn is the predator's. Prey and predator stay. */
+    boolean reversed;
+    /** The pool the next predator earns for ousting their prey instead of 6 (Political Flux), -1 for the usual. */
+    int oustReward = -1;
     Question pending;
     boolean over;
     /** Open {@code together} / {@code for each} batches: ousts wait until the outermost one ends. */
@@ -320,6 +324,7 @@ public final class Game {
                         ? g.combat.id == key && (scope.equals("combat") || g.combat.round == 1)
                         : g.nextCombatId == key && g.action != null && g.action.id == action;
                 case "next_unlock" -> g.player(seat).unlocks < key;
+                case "game" -> true;
                 // "this round": the combat and round it was made in
                 case "round" -> g.combat != null && g.combat.id * ROUNDS + g.combat.round == key;
                 default -> false;
@@ -426,6 +431,8 @@ public final class Game {
         g.turnNumber = turnNumber;
         g.phase = phase;
         g.edge = edge;
+        g.reversed = reversed;
+        g.oustReward = oustReward;
         g.oustPending = new ArrayList<>(oustPending);
         g.beingOusted = beingOusted;
         g.oustWindowDone = oustWindowDone;
@@ -549,7 +556,15 @@ public final class Game {
         if (pending != null) {
             return pending;
         }
+        long steps = 0;
         while (!over && !stack.isEmpty()) {
+            // a task that runs on and on without asking anything is a kernel bug: fail with where it is, rather than
+            // hang a game (the fuzzer then reports its seed)
+            if (++steps > 2_000_000) {
+                throw new IllegalStateException("no question after " + steps + " steps; tasks: "
+                        + stack.stream().map(x -> x.getClass().getSimpleName()).toList() + "; last log: "
+                        + log.subList(Math.max(0, log.size() - 15), log.size()));
+            }
             if (drain()) {
                 continue;
             }
@@ -1084,7 +1099,30 @@ public final class Game {
     int strength(int iid) {
         CardInstance.MintedAlly ally = card(iid).mintedAlly;
         Integer s = ally != null ? Integer.valueOf(ally.strength()) : program(iid).traits().strength();
+        if (s == null) {
+            s = printed(iid, 1);
+        }
+        // "gets a strength of 2": sets the base strength, lower too, and +X strength adds to it (Torn Signpost,
+        // PIB 20130303, LSJ 20100813); the latest one wins
+        for (Statics.Effect e : Statics.of(this, "set_strength")) {
+            if (e.minion() == iid) {
+                s = e.amount();
+            }
+        }
         return (s == null ? 1 : s) + Statics.minionTotal(this, "strength", iid);
+    }
+
+    /** An ally's or retainer's "N strength, M bleed" as its text prints it, when its script has no such trait. */
+    private static final java.util.regex.Pattern PRINTED = java.util.regex.Pattern.compile(
+            "(\\d+) strength, (-?\\d+) bleed");
+
+    /** Group 1 (strength) or 2 (bleed) of {@link #PRINTED} in a non-vampire minion's text, else null. */
+    Integer printed(int iid, int group) {
+        if (isVampire(iid)) {
+            return null;
+        }
+        var m = PRINTED.matcher(program(iid).traits().text());
+        return m.find() ? Integer.valueOf(m.group(group)) : null;
     }
 
     /**
@@ -1359,6 +1397,9 @@ public final class Game {
     int bleedAmount(int minion) {
         CardInstance.MintedAlly ally = card(minion).mintedAlly;
         Integer b = ally != null ? Integer.valueOf(ally.bleed()) : program(minion).traits().bleed();
+        if (b == null) {
+            b = printed(minion, 2);
+        }
         return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion) + Statics.sum(this, Modifier.Stat.BLEED, minion)
                 + bleedAgainst(minion);
     }
@@ -1825,14 +1866,18 @@ public final class Game {
         for (int s : out) {
             predators.put(s, predator(s));
         }
+        // "the amount of pool the next predator will earn for ousting his or her prey" (Political Flux): every
+        // beneficiary of simultaneous ousts gets it (LSJ 20100116)
+        int reward = oustReward >= 0 ? oustReward : 6;
         for (int s : out) {
             int pred = predators.get(s);
             if (pred >= 0) {
                 PlayerState p = players.get(pred);
                 awardVp(pred, out);
                 if (!out.contains(pred)) {
-                    p.pool += 6; // the pool stays with the predator, the point may not (LSJ 20021029)
-                    log(p.name() + " gains 6 pool (ousting " + players.get(s).name() + "), now " + p.pool);
+                    p.pool += reward; // the pool stays with the predator, the point may not (LSJ 20021029)
+                    log(p.name() + " gains " + reward + " pool (ousting " + players.get(s).name() + "), now " + p.pool);
+                    oustReward = -1;
                 }
             }
         }
@@ -1871,6 +1916,7 @@ public final class Game {
             if (e.player() == seat && e.target() >= 0 && !players.get(e.target()).ousted && !beingOusted.contains(e.target())) {
                 PlayerState to = players.get(e.target());
                 to.vp = to.vp.plus(Vp.ONE);
+                to.vpTurn = turnNumber;
                 log(to.name + " gains the victory point " + players.get(seat).name + " would gain (" + name(e.source()) + ")");
                 if (e.source() >= 0) {
                     burn(e.source()); // "burn this card after you have gained 1 victory point from this card"
@@ -1880,6 +1926,7 @@ public final class Game {
         }
         PlayerState p = players.get(seat);
         p.vp = p.vp.plus(Vp.ONE);
+        p.vpTurn = turnNumber;
     }
 
     /**

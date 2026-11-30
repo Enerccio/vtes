@@ -1,0 +1,39 @@
+card 100207 "Blood Puppy" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique master.
+Put this card in play. Move 3 blood from the blood bank to the Blood Puppy. During your unlock phase, you can move a blood from the Puppy to your pool, move a blood from the blood bank to the Puppy, or burn the Puppy to move all its blood to your pool. Any minion can burn the Puppy and all the blood on it as a (D) action."""
+  }
+  tags unique
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, 3)
+    }
+  }
+  ability "blood" {
+    when unlock_phase(you)
+    // "During X, do Y": once each unlock phase (Rulebook p. 16)
+    limit 1 per turn
+    effect {
+      either {
+        if self.counters >= 1 {
+          together {
+            gain_pool(you, 1)
+            remove_counters(self, 1)
+          }
+        }
+      } or { add_counters(self, 1) } or {
+        together {
+          gain_pool(you, self.counters)
+          burn(self)
+        }
+      }
+    }
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

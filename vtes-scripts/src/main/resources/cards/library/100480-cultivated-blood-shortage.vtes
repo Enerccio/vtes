@@ -1,0 +1,18 @@
+card 100480 "Cultivated Blood Shortage" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card in play. Each Ventrue burns 1 blood during his or her controller's unlock phase, and each Ventrue who cannot burn a blood is locked instead. Any vampire can burn this card as a +1 stealth (D) action."""
+  }
+  effect { put_in_play(self) }
+  on unlock_phase(any: true) {
+    for each v: vampire where v.controller == turn_player and v.ready and v.clan == Ventrue {
+      if v.blood >= 1 { burn_blood(v, 1) } else { lock(v) }
+    }
+  }
+  ability "burn" {
+    act burn directed { stealth(+1) }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

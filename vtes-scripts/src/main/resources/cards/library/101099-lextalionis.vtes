@@ -1,0 +1,13 @@
+card 101099 "Lextalionis" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a Methuselah who has received a victory point since your last turn. Successful referendum means the Methuselah must immediately lock all of his or her minions; the minions do not unlock as normal during the Methuselah's next unlock phase."""
+  }
+  terms { choose m: methuselah where m.vp_since_turn_of(you) }
+  passes {
+    for each n: minion where n.controller == m {
+      lock(n)
+      lasting next_unlock { does_not_unlock(n) }
+    }
+  }
+}

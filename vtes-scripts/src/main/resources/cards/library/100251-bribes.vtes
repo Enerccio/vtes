@@ -1,0 +1,14 @@
+card 100251 "Bribes" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Only usable during a referendum before votes and ballots are cast.
+Gain 1 pool. Any other Methuselah who casts one or more votes or ballots in favor of and does not cast votes or ballots against the referendum gains 1 pool when the results of the referendum are tallied."""
+  }
+  when before_votes_cast
+  effect {
+    gain_pool(you, 1)
+    on referendum_resolved {
+      for each m: methuselah where m != you and referendum.voted_for(m) and not referendum.voted_against(m) { gain_pool(m, 1) }
+    }
+  }
+}

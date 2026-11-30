@@ -1,0 +1,20 @@
+card 101250 "Muddled Vampire Hunter" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Malkavian
+    life: 1
+    strength: 4
+    bleed: 0
+    text: """Unique mortal with 1 life. 4 strength, 0 bleed.
+The Muddled Vampire Hunter strikes with first strike. He may enter combat with a ready vampire controlled by another Methuselah as a (D) action."""
+  }
+  tags unique
+  static { first_strike(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+}

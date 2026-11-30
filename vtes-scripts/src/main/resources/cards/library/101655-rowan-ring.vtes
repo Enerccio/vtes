@@ -1,0 +1,19 @@
+card 101655 "Rowan Ring" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique melee weapon.
+Strike: Send the opposing vampire to torpor. This card is transferred to that vampire, and he or she doesn't unlock as normal during the unlock phase as long as he or she remains in torpor."""
+  }
+  tags unique, weapon, melee
+  strike "send to torpor" {
+    requires opponent.is_vampire
+    effect {
+      choose v: vampire where v == opponent {
+        send_to_torpor(v)
+        put_on(self, v)
+      }
+    }
+  }
+  static if bearer.in_torpor { does_not_unlock(bearer) }
+}

@@ -1,0 +1,19 @@
+card 101229 "Mob Connections" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play. You can lock this card to give a minion you control 1 press, only usable to continue combat. Minions can burn this card as a (D) action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "press" {
+    when press
+    cost { lock(self) }
+    target m: minion where m.controller == you and combat.involves(m)
+    effect { press(continue_only: true, minion: m) }
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

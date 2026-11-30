@@ -1,0 +1,18 @@
+card 100483 "Curse of Nitocris" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Choose a Methuselah and put this card in play under the control of the chosen Methuselah. The controller of this card burns 1 pool during each of his or her unlock phases. Each time a new Methuselah gets the Edge, the current controller of this card chooses any Methuselah, and that chosen Methuselah takes control of this card."""
+  }
+  tags unique
+  effect {
+    choose m: methuselah {
+      together {
+        put_in_play(self)
+        take_control(self, m)
+      }
+    }
+  }
+  on unlock_phase(you) { burn_pool(you, 1) }
+  on edge_gained { choose m: methuselah { take_control(self, m) } }
+}

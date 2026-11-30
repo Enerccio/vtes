@@ -31,6 +31,8 @@ public final class CombatState {
     String[] declared = new String[2];
     /** Damage waiting for damage resolution, by side. */
     int[] normal = new int[2];
+    /** Damage was dealt in the end-of-round window (Pulled Fangs): resolved before the window goes on. */
+    boolean damageAtRoundEnd;
     int[] aggravated = new int[2];
     /** Provenance of the pending damage: inflicted as a strike, and with which weapon (-1 none). */
     boolean[] fromStrike = new boolean[2];
@@ -93,6 +95,7 @@ public final class CombatState {
         CombatState c = new CombatState(id, minions[0], minions[1]);
         c.round = round;
         c.step = step;
+        c.damageAtRoundEnd = damageAtRoundEnd;
         c.longRange = longRange;
         c.lastManeuver = lastManeuver;
         c.pressContinue = pressContinue;

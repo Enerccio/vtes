@@ -1,0 +1,20 @@
+card 100703 "Far Mastery" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [dom]
+    text: """+1 stealth action.
+[dom] (D) Steal a retainer controlled by another vampire.
+[DOM] (D) Steal an ally controlled by another Methuselah."""
+  }
+  mode [dom] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target r: card where r.card_type == Retainer and r.bearer.controller == m
+    effect { put_on(r, this) }
+  }
+  mode [DOM] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target a: minion where a.is_ally and a.controller == m
+    effect { take_control(a, you) }
+  }
+}

@@ -31,6 +31,10 @@ public final class PlayerState {
     int lastTurn = -1;
     /** The turn number of this Methuselah's turn before {@link #lastTurn}, -1 if none. */
     int previousTurn = -1;
+    /** The turn number in which this Methuselah last gained a victory point (Lextalionis), -1 if never. */
+    int vpTurn = -1;
+    /** The turn in which the next referendum a vampire of this Methuselah calls passes automatically (Cryptic Rider). */
+    int autoPassTurn = -1;
     /** The turn whose unlock phase this Methuselah used a burn option in (one each unlock phase, p. 17), -1 if none. */
     int burnOptionTurn = -1;
     final EnumMap<Zone, ArrayList<Integer>> zones = new EnumMap<>(Zone.class);
@@ -58,6 +62,8 @@ public final class PlayerState {
         p.masterDebt = masterDebt;
         p.lastTurn = lastTurn;
         p.previousTurn = previousTurn;
+        p.vpTurn = vpTurn;
+        p.autoPassTurn = autoPassTurn;
         p.burnOptionTurn = burnOptionTurn;
         for (Map.Entry<Zone, ArrayList<Integer>> e : zones.entrySet()) {
             p.zones.put(e.getKey(), new ArrayList<>(e.getValue()));

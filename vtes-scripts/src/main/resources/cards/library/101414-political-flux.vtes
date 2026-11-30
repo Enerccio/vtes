@@ -1,0 +1,8 @@
+card 101414 "Political Flux" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a number from 1 to 12. Successful referendum means this is the amount of pool the next predator will earn for ousting his or her prey (instead of the usual 6 pool)."""
+  }
+  terms { choose n: int where n >= 1 and n <= 12 }
+  passes { set_oust_reward(n) }
+}

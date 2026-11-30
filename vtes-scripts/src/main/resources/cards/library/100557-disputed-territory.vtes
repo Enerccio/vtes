@@ -1,0 +1,11 @@
+card 100557 "Disputed Territory" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a location and a Methuselah. Successful referendum means the chosen Methuselah takes control of the chosen location."""
+  }
+  terms {
+    choose l: card where l.has_tag(#location)
+    choose m: methuselah
+  }
+  passes { take_control(l, m) }
+}

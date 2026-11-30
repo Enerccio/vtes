@@ -23,7 +23,7 @@ final class Prims {
             "wake", "attempt_block",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
-            "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action",
+            "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action", "reverse_turn_order", "set_oust_reward", "pass_next_referendum",
             "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap",
@@ -34,7 +34,7 @@ final class Prims {
             "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost",
-            "long_range_each_round", "cannot_be_blocked_by_younger");
+            "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -43,15 +43,15 @@ final class Prims {
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "state_check", "combat_ends",
-            "successful_bleed");
+            "successful_bleed", "referendum_resolved");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
-    static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round");
+    static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round", "game");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
     static final Set<Type> CHOOSABLE = Set.of(Type.METHUSELAH, Type.CLAN, Type.INT, Type.CARD, Type.MINION, Type.VAMPIRE);
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "allocate", "limit_allocation",
-            "hand", "ash_heap", "top", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "in_phase", "minion",
+            "hand", "ash_heap", "top", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
@@ -61,16 +61,16 @@ final class Prims {
             "passed", "political", "margin", "has_cast",
             "kind", "acting", "target", "directed", "undirected", "blocked", "bleed_successful", "hunt_successful", "directed_at",
             "amount", "from_strike", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start",
-            "has_edge", "hand_size", "ready_vampires", "copies_controlled", "exempt_from",
+            "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
             "mortal", "of_kind", "requires_sect", "must_hunt", "hunted_this_phase", "diablerist_since_gehenna",
             "diablerized_since_turn_of", "successful", "ended", "bleed_amount", "first_in_phase", "called_by_card", "card",
             "sterile", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "played_by",
-            "minion_count", "vampires_with", "cast_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
+            "minion_count", "vampires_with", "cast_against", "voted_for", "voted_against", "caller", "strength", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "blood_lost_to_damage", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
-            "strike_of", "declared_aggravated", "effective_at_range", "marked", "copies_on", "victory_points");
+            "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "copies_on", "victory_points");
 
     private Prims() {
     }
@@ -312,7 +312,7 @@ final class Prims {
                     && !(inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env) && !c.longRange);
             case "weapon_strike" -> c != null && meleeWeapon(g, thisMinion(env)) >= 0;
             // end_only: only against a pending press to continue, which it cancels (Open Grate)
-            case "press" -> c != null && pressUsable(g, c.side(thisMinion(env)),
+            case "press" -> c != null && pressUsable(g, c.side(pressMinion(g, inv, env)),
                     inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env))
                     && (inv.args().size() < 2 || inv.args().get(1) == null || !Eval.bool(g, inv.args().get(1), env)
                     || c.pressContinue);
@@ -393,6 +393,11 @@ final class Prims {
         c.pressContinue = !c.pressContinue;
         c.lastPress = side;
         g.log(g.name(c.minions[side]) + (c.pressContinue ? " presses to continue" : " presses to end combat"));
+    }
+
+    /** The minion a press is for: its {@code minion} argument (a location's press: Police Department), else {@code this}. */
+    private static int pressMinion(Game g, Ir.Invoke inv, Map<String, Object> env) {
+        return inv.args().size() > 2 && inv.args().get(2) != null ? cardArg(g, inv.args().get(2), env) : thisMinion(env);
     }
 
     private static int thisMinion(Map<String, Object> env) {
@@ -569,7 +574,21 @@ final class Prims {
                 int side = c.side(cardArg(g, a.get(0), env));
                 if (side >= 0) {
                     int bonus = Boolean.TRUE.equals(env.get("$strike")) ? strikeBonus(g, c, thisMinion(env), env) : 0;
-                    int amount = Math.max(0, intArg(g, a.get(1), env) + bonus - reduction(g, c, side, env));
+                    int ammo = 0;
+                    int ammoAggravated = 0;
+                    if (Boolean.TRUE.equals(env.get("$strike")) && env.get("$weapon") instanceof Integer w && w >= 0) {
+                        // ammo: "this gun inflicts +1 damage each strike for the remainder of this combat"
+                        for (Statics.Effect e : Statics.of(g, "weapon_damage")) {
+                            if (e.minion() == w) {
+                                if (e.by() != null) {
+                                    ammoAggravated += e.amount();
+                                } else {
+                                    ammo += e.amount();
+                                }
+                            }
+                        }
+                    }
+                    int amount = Math.max(0, intArg(g, a.get(1), env) + bonus + ammo - reduction(g, c, side, env));
                     // "strikes with weapons inflict no damage" this round (Bollix [tha])
                     if (env.get("$weapon") instanceof Integer w && w >= 0 && env.get("this") instanceof Eval.CardRef t
                             && Statics.has(g, "weapon_strikes_no_damage", t.iid())) {
@@ -580,7 +599,14 @@ final class Prims {
                     } else {
                         c.normal[side] += amount;
                     }
+                    if (ammoAggravated > 0 && !(env.get("$weapon") instanceof Integer w2 && w2 >= 0 && env.get("this") instanceof Eval.CardRef t2
+                            && Statics.has(g, "weapon_strikes_no_damage", t2.iid()))) {
+                        c.aggravated[side] += ammoAggravated; // Dragon's Breath Rounds
+                    }
                     c.fromStrike[side] = Boolean.TRUE.equals(env.get("$strike"));
+                    if ("round_ends".equals(c.step)) {
+                        c.damageAtRoundEnd = true;
+                    }
                     c.weapon[side] = env.get("$weapon") instanceof Integer w ? w : -1;
                 }
             }
@@ -669,7 +695,7 @@ final class Prims {
                     g.log("the action ends");
                 }
             }
-            case "press" -> press(g, g.combat.side(thisMinion(env)));
+            case "press" -> press(g, g.combat.side(pressMinion(g, inv, env)));
             case "aim" -> {
                 // the aim of the minion's strike this round (Target Vitals): its bonus comes if the strike deals damage
                 CombatState c = g.combat;
@@ -1063,6 +1089,15 @@ final class Prims {
                 }
             }
             case "choose_circle" -> g.log(g.name(cardArg(g, a.get(0), env)) + " chooses a circle"); // no circles read yet
+            case "reverse_turn_order" -> {
+                g.reversed = !g.reversed;
+                g.log("the direction of play is reversed");
+            }
+            case "set_oust_reward" -> {
+                g.oustReward = intArg(g, a.get(0), env);
+                g.log("the next predator to oust their prey earns " + g.oustReward + " pool");
+            }
+            case "pass_next_referendum" -> g.player(seatArg(g, a.get(0), env)).autoPassTurn = g.turnNumber;
             case "gain_master_phase_action" -> {
                 int seat = seatArg(g, a.get(0), env);
                 int n = intArg(g, a.get(1), env);

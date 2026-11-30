@@ -1,0 +1,17 @@
+card 100113 "Aura Reading" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus]
+    text: """Only usable before range is chosen.
+[aus] The opposing minion's controller plays with an open hand for the remainder of combat.
+[AUS] You get +2 hand size for the remainder of this combat. A vampire can play only one Aura Reading at superior each combat."""
+  }
+  when before_range
+  mode [aus] {
+    effect { lasting combat { open_hand(combat.opponent_of(this).controller) } }
+  }
+  mode [AUS] {
+    limit 1 per combat per minion
+    effect { lasting combat { hand_size(you, 2) } }
+  }
+}

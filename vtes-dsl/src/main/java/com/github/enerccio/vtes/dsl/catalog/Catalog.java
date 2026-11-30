@@ -49,7 +49,7 @@ public final class Catalog {
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
     public static final Set<String> TAGS = Set.of("unique", "location", "hunting_ground", "trifle", "boon", "title",
-            "weapon", "gun", "melee", "vehicle", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
+            "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
             "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
             "play_stored", "discard_two_combat_to_cancel");
@@ -237,6 +237,12 @@ public final class Catalog {
                 + "the vampire belongs to it.", req("vampire", VAMPIRE));
         effect("exempt", "The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).",
                 req("player", METHUSELAH), req("card", CARD));
+        effect("reverse_turn_order", "The direction of play is reversed: the next turn is the predator's; prey and predator, "
+                + "and \"clockwise\", stay (Reversal of Fortunes, ENGINE-CONV-006).");
+        effect("set_oust_reward", "The next predator to oust their prey earns this much pool instead of 6, every one of "
+                + "simultaneous ousts (Political Flux, LSJ 20100116).", req("amount", INT));
+        effect("pass_next_referendum", "The next referendum a vampire of the Methuselah calls this turn passes automatically, "
+                + "with no polling (Cryptic Rider, LSJ 19980107).", req("player", METHUSELAH));
         effect("gain_master_phase_action", "The Methuselah gets more master phase actions this master phase.",
                 req("player", METHUSELAH), req("amount", INT));
         effect("reduce_cost", "The card being played costs less pool or blood (the player chooses which, within its cost): "
@@ -282,7 +288,9 @@ public final class Catalog {
                         + "against the one source of additional strikes per round (docs/design.md, Limited effects).",
                 req("minion", MINION), req("amount", INT), opt("limited", BOOL));
         effect("press", "A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against "
-                + "the opposing minion's press to continue (Open Grate).", opt("continue_only", BOOL), opt("end_only", BOOL));
+                + "the opposing minion's press to continue (Open Grate). minion: the combatant who gets it, when the card giving it is "
+                + "not that minion's (Police Department, a location: \"give a press to a minion you control\").",
+                opt("continue_only", BOOL), opt("end_only", BOOL), opt("minion", MINION));
         effect("maneuver", "A maneuver. close_only: only usable to get to close range (Dance with the Devil).",
                 opt("close_only", BOOL));
         effect("weapon_strike", "Strike: use a weapon strike of a weapon the minion has (melee: a melee weapon, not a gun), "
@@ -481,6 +489,19 @@ public final class Catalog {
                 + "of a leave torpor action (Alastor).", req("minion", MINION));
         modifier("cannot_use_combat_ends", "The minion cannot choose a strike: combat ends (Dr. John Dee: \"Ventrue in combat "
                 + "with John cannot strike: combat ends\").", req("minion", MINION));
+        modifier("set_strength", "The minion's base strength is this (\"gets a strength of 2\"), lower too; +X strength adds "
+                + "to it (Torn Signpost: PIB 20130303, LSJ 20100813).", req("minion", MINION), req("amount", INT));
+        modifier("torpor_instead_of_hunt", "The vampire, when it must hunt, goes to torpor instead (Pulled Fangs: \"cannot hunt; if "
+                + "they must hunt, they go to torpor instead\").", req("minion", MINION));
+        modifier("influence_surcharge", "Moving a vampire from the uncontrolled region to the ready region costs that much more "
+                + "pool, burned as it moves (Masquerade Enforcement).", req("amount", INT));
+        modifier("first_strike", "Every strike of the minion has first strike (Muddled Vampire Hunter: \"strikes with first "
+                + "strike\"), hand strikes too (Rulebook p. 33).", req("minion", MINION));
+        modifier("hunt_bonus", "\"+1 hunt\": the minion's basic hunt gains that much more blood (Aaron's Feeding Razor).",
+                req("minion", MINION), req("amount", INT));
+        modifier("weapon_damage", "Each strike made with the weapon inflicts that much more damage (aggravated: as aggravated "
+                + "damage), in a lasting block for the rest of the combat: ammo (Manstopper Rounds, Dragon's Breath Rounds).",
+                req("weapon", CARD), req("amount", INT), opt("aggravated", BOOL));
         modifier("strike_damage", "The minion's strikes inflict more (or less) damage; at_long_range: only in a round at long "
                 + "range (Mateusz Gryzbowsky). A damage never goes below 0.", req("minion", MINION), req("amount", INT),
                 opt("at_long_range", BOOL));
@@ -628,6 +649,8 @@ public final class Catalog {
                 opt("other_than", CARD));
         query("stored", ZONE, "The cards stored on a card (store).", req("holder", CARD));
         query("methuselah_count", INT, "How many Methuselahs are left in the game.");
+        query("edge_holder", METHUSELAH, "The Methuselah who has the Edge (none while it is in the central area): \"a Methuselah "
+                + "can burn the Edge to ...\" is an ability `by edge_holder()` (Tragic Love Affair).");
         query("minion", MINION, "The card as a minion: a card that has become one (become_vampire), or a crypt card out of play (the top card of a crypt: Soul Gem of Etrius).", req("card", CARD));
         query("in_phase", BOOL, "It is that phase (unlock, master, minion, influence, discard) of the Methuselah's turn.",
                 req("phase", STRING), req("player", METHUSELAH));
@@ -722,6 +745,9 @@ public final class Catalog {
         pred(METHUSELAH, "ready_vampires", INT, "Ready vampires the Methuselah controls, of the clan, sect and title if given, "
                 + "unique ones only if unique is true (\"Requires a ready Anarch\").", opt("clan", CLAN), opt("sect", SECT),
                 opt("title", TITLE), opt("unique", BOOL));
+        pred(METHUSELAH, "vp_since_turn_of", BOOL, "The Methuselah gained a victory point since the other's last turn "
+                + "(Lextalionis: \"since your last turn\"): from the end of that one's previous turn to now.",
+                req("methuselah", METHUSELAH));
         pred(METHUSELAH, "copies_controlled", INT, "Copies of the card (by name) the Methuselah controls in play.",
                 req("card", CARD));
         pred(METHUSELAH, "exempt_from", BOOL, "The Methuselah ignores the card's effects (exempt).", req("card", CARD));
@@ -789,6 +815,8 @@ public final class Catalog {
 
         prop(STRIKE, "declared_aggravated", BOOL, "The strike as declared inflicts aggravated damage (before any change).");
         prop(STRIKE, "effective_at_range", BOOL, "The strike's damage is effective at the current range.");
+        prop(STRIKE, "weapon", CARD, "The weapon the strike is made with (none for a hand strike or a strike card): ammo is "
+                + "usable only on a gun's strike (`combat.strike_of(this).weapon.has_tag(#gun)`).");
 
         prop(DAMAGE, "target", MINION, "");
         prop(DAMAGE, "amount", INT, "");
@@ -798,6 +826,10 @@ public final class Catalog {
 
         prop(ACTION, "pool_lost", INT, "The pool the bleed's target lost (Alamut).");
         prop(REFERENDUM, "caller", MINION, "The vampire that called the referendum, if any.");
+        pred(REFERENDUM, "voted_for", BOOL, "The Methuselah cast votes or ballots for it, through any source (their vampires, "
+                + "the calling card, the Edge, a political action card): Bribes, Scorn of Adonis.", req("methuselah", METHUSELAH));
+        pred(REFERENDUM, "voted_against", BOOL, "The Methuselah cast votes or ballots against it, through any source.",
+                req("methuselah", METHUSELAH));
         pred(REFERENDUM, "cast_against", BOOL, "The vampire cast votes or ballots against it.", req("minion", MINION));
         prop(METHUSELAH, "minion_count", INT, "Minions the Methuselah controls.");
         pred(METHUSELAH, "vampires_with", INT, "Vampires the Methuselah controls with capacity at least min_capacity and at "

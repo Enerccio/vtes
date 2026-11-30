@@ -1,0 +1,12 @@
+card 100619 "Elder Kindred Network" {
+  traits {
+    type: [REACTION]
+    clan: Ventrue
+    text: """Only usable during a referendum before any votes or ballots are cast.
+If the referendum fails, the Methuselah calling the referendum burns 1 pool plus 1 additional pool for each vote difference."""
+  }
+  when before_votes_cast
+  effect {
+    on referendum_resolved if not referendum.passed { burn_pool(action.acting.controller, 1 - referendum.margin) }
+  }
+}

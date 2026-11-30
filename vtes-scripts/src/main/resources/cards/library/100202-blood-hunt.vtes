@@ -1,0 +1,16 @@
+card 100202 "Blood Hunt" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready prince or justicar.
+(D) Put this card on a vampire who is not a prince, a justicar or an Inner Circle member. Any vampire controlled by another Methuselah may enter combat with this vampire as a +1 stealth (D) action."""
+  }
+  requires this.title in {prince, justicar}
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  target v: vampire where v.controller == m and not (v.title in {prince, justicar, inner_circle})
+  effect { put_on(self, v) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == bearer.controller { stealth(+1) }
+    requires this.is_vampire and this.controller != bearer.controller
+    effect { enter_combat(this, bearer) }
+  }
+}

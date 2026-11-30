@@ -189,6 +189,7 @@ final class EffectTask extends Task {
                     case "action" -> g.action.id;
                     case "next_unlock" -> g.player(seat).unlocks + 1; // through their next unlock phase
                     case "round" -> g.combat.id * Game.LastingEffect.ROUNDS + g.combat.round;
+                    case "game" -> 0; // "for the remainder of the game" (Camarilla Exemplary)
                     default -> g.combat != null ? g.combat.id : g.nextCombatId; // combat, first_round: the resulting one
                 };
                 g.stateDirty = true; // a lasting effect may change what a state check reads

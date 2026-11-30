@@ -1,0 +1,20 @@
+card 101517 "Pulse of the Canaille" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] For the remainder of this turn, you may look at all Methuselahs' hands.
+[AUS] Put this card on the acting vampire. The vampire with this card gets +2 bleed. A vampire can have only one Pulse of the Canaille."""
+  }
+  act other undirected { stealth(+1) }
+  holding_limit 1
+  mode [aus] {
+    // "for the remainder of this turn": the hands as they are now go into the known facts
+    effect { for each m: methuselah where m != you { look_at_hand(you, m) } }
+  }
+  mode [AUS] {
+    effect { put_on(self, this) }
+    static { bleed(bearer, +2) }
+  }
+}

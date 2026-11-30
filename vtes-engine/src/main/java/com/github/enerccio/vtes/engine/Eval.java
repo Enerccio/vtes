@@ -124,6 +124,8 @@ final class Eval {
                 }
                 case "stored" -> new Cards(List.copyOf(g.card(((CardRef) expr(g, q.args().getFirst(), env)).iid()).stored));
                 case "methuselah_count" -> g.alive().size();
+                // -1 while the Edge is in the central area: no seat, so an ability "by" it is offered to nobody
+                case "edge_holder" -> new Meth(g.edge);
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
                         && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
                 case "minion" -> expr(g, q.args().getFirst(), env);
@@ -227,6 +229,10 @@ final class Eval {
                     }
                     yield n;
                 }
+                // "a Methuselah who has received a victory point since your last turn" (Lextalionis): from the end of
+                // that Methuselah's previous turn to now, as diablerized_since_turn_of
+                case "vp_since_turn_of" -> g.player(m.seat()).vpTurn >= 0
+                        && g.player(m.seat()).vpTurn > g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
                 case "copies_controlled" -> {
                     String n = g.name(((CardRef) expr(g, args.getFirst(), env)).iid());
                     int count = 0;
@@ -315,6 +321,13 @@ final class Eval {
                 yield switch (name) {
                     case "declared_aggravated" -> CombatTask.declaredAggravated(g, c, s.side());
                     case "effective_at_range" -> CombatTask.rangeOk(g, c, c.declared[s.side()]);
+                    case "weapon" -> {
+                        int w = CombatTask.strikeWeapon(g, c, s.side());
+                        if (w < 0) {
+                            throw new Unbound("no weapon");
+                        }
+                        yield new CardRef(w);
+                    }
                     default -> throw new Unsupported("strike." + name);
                 };
             }
@@ -551,6 +564,8 @@ final class Eval {
             case "political" -> r.political;
             case "margin" -> r.votesFor - r.votesAgainst;
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
+            case "voted_for" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), true);
+            case "voted_against" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), false);
             case "cast_against" -> Boolean.FALSE.equals(r.cast.get("minion:" + ((CardRef) expr(g, args.getFirst(), env)).iid()));
             case "caller" -> {
                 if (r.caller < 0) {

@@ -1,0 +1,11 @@
+card 100478 "Cryptic Rider" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    text: """Only usable on a successful referendum.
+The next referendum a vampire you control calls this turn passes automatically."""
+  }
+  // "can be used after a referendum that is automatically passing" (PIB 20150105)
+  when after_resolution if action.kind == political and referendum.passed
+  effect { pass_next_referendum(you) }
+}

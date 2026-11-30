@@ -875,7 +875,8 @@ final class ActionTask extends Task {
             case "hunt" -> {
                 g.card(acting).huntedTurn = g.turnNumber;
                 if (card < 0) {
-                    g.gainBlood(acting, 1);
+                    // "+1 hunt" (Aaron's Feeding Razor): the basic hunt gains more
+                    g.gainBlood(acting, 1 + Statics.minionTotal(g, "hunt_bonus", acting));
                     g.log(g.name(acting) + " hunts");
                     a.huntSuccessful = true;
                     g.raise("successful_hunt", -1, acting, Map.of("action", new Eval.ActionRef()));

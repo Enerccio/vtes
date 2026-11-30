@@ -1,0 +1,12 @@
+card 100831 "Gird Minions" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Move any number of blood counters from your pool to 1 or more vampires you control."""
+  }
+  effect {
+    for each v: vampire where v.controller == you {
+      choose n: int where n >= 0 and n <= you.pool { pool_to_blood(v, n) }
+    }
+  }
+}

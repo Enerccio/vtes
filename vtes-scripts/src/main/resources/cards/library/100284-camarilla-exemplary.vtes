@@ -1,0 +1,11 @@
+card 100284 "Camarilla Exemplary" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Camarilla vampire.
+Choose a Camarilla vampire. Successful referendum means that for the remainder of the game, any vampire attempting to block that vampire burns 1 blood."""
+  }
+  requires this.sect == Camarilla
+  requires this.sect == Camarilla
+  terms { choose t: vampire where t.sect == Camarilla }
+  passes { lasting game { block_cost(t, 1) } }
+}

@@ -1,0 +1,17 @@
+card 102198 "XTC-Laced Blood" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Only usable when a vampire successfully hunts. Put this card on that vampire. During this vampire's minion phase, he or she must hunt, even if at capacity. Any vampire may burn this card as a +1 stealth (D) action."""
+  }
+  tags out_of_turn
+  when after_resolution if action.kind == hunt and action.hunt_successful
+  target v: vampire where v == action.acting
+  effect { put_on(self, v) }
+  static { must_hunt(bearer) }
+  ability "burn" {
+    act burn directed { stealth(+1) }
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

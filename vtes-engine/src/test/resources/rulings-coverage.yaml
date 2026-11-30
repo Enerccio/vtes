@@ -1141,9 +1141,8 @@
 - ruling_of: 100519  # Delaying Tactics: The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have 
   ref: "LSJ 20010209"
   hash: "f5909632"
-  status: not-testable
-  why: "needs Scorn of Adonis, Bribes"
-  needs: [101692, 100251]
+  status: tested
+  scenarios: [JyhadLibraryTest.delayingTacticsStopsTheTally]
 - ruling_of: 100519  # Delaying Tactics: If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}),
   ref: "LSJ 20020201"
   hash: "84965e5b"
@@ -2730,9 +2729,8 @@
 - ruling_of: "101816"  # Sniper Rifle: The ability to set the range can only be used if the weapon was equipped when blocking (eg. not when using {100555|Disguised Weapon} after the block). [LSJ 20021028]
   ref: "LSJ 20021028"
   hash: "3eb2b256"
-  status: not-testable
-  why: "needs Disguised Weapon"
-  needs: [100555]
+  status: tested
+  scenarios: [JyhadLibraryTest.disguisedSniperRifleSetsNoRange]
 - ruling_of: "101816"  # Sniper Rifle: When used to set range, you may choose not to strike if another card gives the option not to strike (e.g. {200871|Lucian, the Perfect}, {100489|Dam the Heart's River}) was played after Sniper Rifle was used to set range [LSJ 20071017]
   ref: "LSJ 20071017"
   hash: "67d1d0ca"

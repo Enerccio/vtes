@@ -1,0 +1,29 @@
+card 101515 "Pulled Fangs" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable at close range at the end of a round during which this minion successfully inflicted more damage than the opposing vampire. Not usable by a minion being burned or going to torpor.
+Put this card on the opposing vampire; this minion inflicts 1 damage on them. The attached vampire cannot hunt; if they must hunt, they go to torpor instead. Any vampire(s) can burn this card with two +1 stealth actions. A vampire can have only one Pulled Fangs."""
+  }
+  holding_limit 1
+  // damage by the minions only: a retainer's and environmental damage don't count (TOM 19950304, LSJ 20010812)
+  when round_ends if combat.range == close_range and combat.damage_inflicted_by(this) > combat.damage_inflicted_by(opponent)
+  requires not this.going_to_torpor and not this.being_burned
+  target v: vampire where v == opponent
+  effect {
+    put_on(self, v)
+    damage(v, 1)
+  }
+  static {
+    cannot_hunt(bearer)
+    torpor_instead_of_hunt(bearer)
+  }
+  // "a total of two actions must be performed (by whomever) to remove it" (ANK 20170202-2)
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires this.is_vampire
+    effect {
+      add_counters(self, 1, kind: "removal")
+      if self.counters_of("removal") >= 2 { burn(self) }
+    }
+  }
+}

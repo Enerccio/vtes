@@ -36,7 +36,8 @@ final class InfluencePhase extends Task {
             if (p.transfers >= 2 && c.counters >= 1) {
                 options.add(Question.Option.of("withdraw:" + v, "move 1 blood from " + n + " to your pool"));
             }
-            if (g.isVampire(v) && c.counters >= g.capacity(v) && !controlsSameName(g, seat, n)) {
+            if (g.isVampire(v) && c.counters >= g.capacity(v) && !controlsSameName(g, seat, n)
+                    && p.pool >= surcharge(g)) {
                 options.add(Question.Option.of("ready:" + v, "move " + n + " to the ready region"));
             }
         }
@@ -107,6 +108,11 @@ final class InfluencePhase extends Task {
             }
             case "ready" -> {
                 int v = Integer.parseInt(parts[1]);
+                // "when any Methuselah moves a vampire from uncontrolled to controlled, he or she burns 1 additional
+                // pool" (Masquerade Enforcement)
+                if (surcharge(g) > 0) {
+                    g.burnPool(q.seat(), surcharge(g));
+                }
                 // "Scarce: ... they must burn 3 pool for each vampire of the same clan they already control" (Rulebook,
                 // glossary), counted before it comes in, by the clans the controlled vampires have now (LSJ 20011015)
                 if (g.program(v).tags().contains("scarce")) {
@@ -142,5 +148,10 @@ final class InfluencePhase extends Task {
             return AGAIN;
         }
         return DONE;
+    }
+
+    /** The additional pool burned to move a vampire from the uncontrolled region to the ready region. */
+    static int surcharge(Game g) {
+        return Statics.of(g, "influence_surcharge").stream().mapToInt(Statics.Effect::amount).sum();
     }
 }

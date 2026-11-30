@@ -620,18 +620,62 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **A bleed with a cap** (`bleed_cap(1)` in the act block: Cat Burglary, Night Moves, "If more than 1 pool is bled with this
     action, ignore the excess"): the bleed amount is what it is (bleed modifiers can still be played, Leverage included),
     but the pool burned is at most the cap, read as the bleed resolves, so a bounce keeps it.
-  - Held back, each waiting for a piece: Aaron's Feeding Razor (+1 hunt), Grenade (its bearer's own damage at close range,
-    burned after use), Torn Signpost ("a strength of 2": a set value, not a bonus), Burst of Sunlight and Body of Sun (damage
-    to the striker), Mighty Grapple (grapple), Skin of Night (aggravated as normal for the round), Sideslip [CEL] (one each
-    round), Political Backlash (a reaction as a referendum fails), Ventrue Headquarters (votes for a Methuselah), Police
-    Department (a press given by a location), Rampage (stealth when you control the location), Gird Minions (pool to several
-    vampires), Blood Bond ("cannot block this acting vampire"), Masquerade Endangered (played as a hunt succeeds, before the
+  - `must_hunt` as a static of a card in play (XTC-Laced Blood, put on a vampire as its hunt succeeds: an out-of-turn
+    master in the after-resolution window), read like the lasting one: the vampire's only action is a hunt, even at capacity,
+    until it has hunted that turn.
+  - **A press given by a location to a combatant** (`press(end_only: true, minion: m)`, chosen among your minions in the
+    combat: Police Department, Mob Connections), offered in the press step with the combatants' abilities.
+  - **Ammo** (Manstopper Rounds, tag `ammo`): played after both strikes are chosen (the declared strikes are now recorded as
+    that window opens), on a strike with a gun (`combat.strike_of(this).weapon`), `weapon_damage(gun, +1)` for the rest
+    of the combat. "No more than one ammo card on a gun each combat" is counted per minion, which holds the gun.
+  - **"+1 hunt"** (`hunt_bonus`: Aaron's Feeding Razor): the basic hunt gains that much more blood. **A strike that hurts
+    its own minion** (`damage(this, ...)` in the strike: Burst of Sunlight, Grenade at close range, burned after use).
+    **Political Backlash** reads the referendum in the after-resolution window (`not referendum.passed`).
+  - **"A Methuselah can burn the Edge to ..."** (Tragic Love Affair): an ability `by edge_holder()`, offered to whoever has
+    the Edge, to nobody while it is in the central area.
+  - **Who voted which way** (`referendum.voted_for(m)`, `voted_against(m)`: any source of the Methuselah's, their vampires,
+    the calling card, the Edge, a discarded political action card), read by the action's own `on referendum_resolved`,
+    which now fires at the tally beside the cards in play's: Scorn of Adonis burns 1 pool of each Methuselah who voted
+    against, Bribes pays 1 pool to each other one who voted only for. A referendum that is cancelled is not tallied, so neither
+    applies (Delaying Tactics, LSJ 20010209).
+  - **`lasting game`** ("for the remainder of the game": Camarilla Exemplary's block cost). An ally whose **strikes all have
+    first strike** (`first_strike(self)`, hand strikes too: Muddled Vampire Hunter). `open_hand` in a `lasting combat` (Aura
+    Reading [aus]).
+  - **An ally's strength and bleed come from its text** ("2 strength, 0 bleed") when its script has no such trait, as its
+    life already did: Renegade Garou, Mylan Horseed, Thadius Zho, Hellhound, Arms Dealer and Ponticulus had been played at
+    1 strength and 1 bleed (found as the Muddled Vampire Hunter's import came without its traits).
+  - **Damage at the end of a round** (Pulled Fangs' 1 damage): a card in the end-of-round window that deals damage has it
+    resolved at once, prevention, mend and torpor, then the window goes on; until now such damage was collected and never
+    resolved. Only damage dealt in that window is resolved there (`CombatState.damageAtRoundEnd`). A first version that
+    resolved whatever damage was left over looped whenever a strike had taken a combatant out of the round (Rowan Ring's
+    torpor, a steal burning an ally), so the engine now also fails a game that runs 2,000,000 steps without a question
+    (`Game.next`), naming its tasks and last log lines, instead of hanging (the fuzzer then reports the seed). The attached vampire cannot hunt, and **when it must hunt it goes to torpor instead**
+    (`torpor_instead_of_hunt`: the turn player's mandatory option in place of the hunt). Its "two +1 stealth actions" count
+    on the card (ANK 20170202-2: by whomever).
+  - **"Since your last turn" for victory points** (`m.vp_since_turn_of(you)`, `PlayerState.vpTurn`: Lextalionis), and **a
+    surcharge on influencing a vampire in** (`influence_surcharge`: Masquerade Enforcement, offered only when the pool
+    covers it, copies adding up, LSJ 20020904). Third Tradition: Progeny is Childe of the Revolution's Camarilla twin; its
+    new vampire cannot act that turn (`cannot_act` in a `lasting turn`). Elder Kindred Network reads the failed
+    referendum's margin. Disguised Weapon equips from hand before range (Concealed Weapon's `equip`).
+  - **Rules the table changes** (`reverse_turn_order`, `set_oust_reward`, `pass_next_referendum`): Reversal of Fortunes
+    (ENGINE-CONV-006: only the next turn follows the direction), Political Flux (every beneficiary of simultaneous ousts gets
+    the amount, LSJ 20100116, then the usual 6 again), Cryptic Rider (the next referendum a vampire of yours calls this
+    turn passes automatically, with no polling, so nothing "during a referendum" is played in it: LSJ 19980107).
+    Rumors of Gehenna marks its chosen Methuselahs with counters on the card they own and gives each a master phase
+    action as their master phase begins. **A set strength** (`set_strength`, Torn Signpost: the base, lower too, with
+    +X strength added to it, PIB 20130303, LSJ 20100813). Wolf Companion's bite is environmental damage at strike
+    resolution, at close range only.
+  - Not yet: Disguised Weapon [OBF]'s "usable when choosing a strike" (played before range, as [obf]).
+  - Held back, each waiting for a piece: Body of Sun (damage
+    to the retainers too), Mighty Grapple (grapple), Skin of Night (aggravated as normal for the round), Ventrue Headquarters
+    (votes for a Methuselah), Glaser Rounds (not the gun's first use in a combat), Dragon's Breath Rounds (the gun burned
+    after the strike), Blood Bond ("cannot block this acting vampire"), Masquerade Endangered (played as a hunt succeeds, before the
     blood), Patagia (flight), Rapid Healing and Movement of the Slow Body (a leave torpor action from a card), Storm Sewers
-    (close range each round), Wolf Companion (damage at strike resolution only at close range), Flesh of Marble (prevention
+    (close range each round), Flesh of Marble (prevention
     after the first damage of a round), Vast Wealth (equipping from the library's first equipment), Wooden Stake (torpor from
     a weapon's damage, then no unlock), Ghoul Escort (a retainer's ability before block resolution), Psychic Veil (stealth for
-    every action of the turn), Mob Connections (a location's press for a combatant), The Spawning Pool (the action and its
-    blocker read in combat by a location's ability).
+    every action of the turn), The Spawning Pool (the action and its
+    blocker read in combat by a location's ability), Kindred Society Games (burned when no younger locked vampire can take it).
 - Not yet: the prisci sub-referendum (ballots),
   diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -1629,7 +1673,8 @@ Three separate things, never one list:
    Methuselah is ousted, the turn ends after the current action, **the ousted player's predator takes the next turn**, and there is no discard phase (the new
    turn starts immediately, so e.g. The Unmasking is not replaced). The minion phase ends (LSJ 20090731).
 
-**ENGINE-CONV-006 (Convention):** what reversal flips. Proposal: only `nextTurn` follows the direction. **"Clockwise" in the rules and in
+**ENGINE-CONV-006 (Convention):** what reversal flips. Only `nextTurn` follows the direction (built: `Game.reversed`, read by
+`TurnTask` as the turn ends, so the predator takes the next turn). **"Clockwise" in the rules and in
 card text means the physical seating direction and does not flip**: impulse order, polling, Igoli's Loyalty "starting with your prey and
 going clockwise", Nod, Malkavian Time Auction "starting to your left", The Admonitions "passes counter-clockwise". Predator/prey never
 change. Needs a source; no rulings exist for Reversal of Fortunes.
@@ -2323,8 +2368,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   pieces under Engine kernel ("For the Jyhad crypt"). Their rulings are annotated (`RulingCoverageTest` now covers the Jyhad
   crypt beside the decks: 560 rulings, 376 tested, 2 by convention, 165 not testable with the cards scripted, 17 to do).
   Then its library (`JyhadLibraryTest`), card by card, the cards like ones already scripted first (hunting grounds, Praxis
-  Seizures, justicars, Discipline cards, guns, strikes, dodges, maneuvers and presses, bleeds, allies and retainers, then locations, investments, Powerbases and the other masters): 223 of
-  the 326 are scripted and run, and 300 five-seat fuzzer games with them run without a failure, 298 to an oust (2026-11-30). Left: 103.
+  Seizures, justicars, Discipline cards, guns, strikes, dodges, maneuvers and presses, bleeds, allies and retainers, then locations, investments, Powerbases and the other masters, then referendums and masters that steal, burn or bind):
+  270 of the 326 are scripted and run, and 300 five-seat fuzzer games with them run without a failure, 299 to an oust
+  (2026-11-30). Left: 56.
 - **Still uncovered after these:** temporary control during an action or combat, the stages of the end of combat (Psyche!,
   "at the end of combat").
 
@@ -2515,7 +2561,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-003: the auction procedure (proposed), supported only indirectly by the Malkavian Time Auction ruling.
 - ENGINE-CONV-004: linked-attribute dependency order (Treaty of Laibach), our choice.
 - ENGINE-CONV-005: turn player ≠ acting Methuselah during off-turn actions (Madness Network, Enkil Cog, Ankou).
-- ENGINE-CONV-006: what Reversal of Fortunes flips (proposed: only `nextTurn`; "clockwise" stays physical). No rulings exist.
+- ENGINE-CONV-006: what Reversal of Fortunes flips (only `nextTurn`; "clockwise" stays physical). No rulings exist.
 - ENGINE-CONV-007: card identity across zones (effects end in the ash heap or removed from game, pause in the uncontrolled region or a contest).
 - ENGINE-CONV-008: `for each` is simultaneous (one batch). ENGINE-CONV-009: Enchant Kindred's target is hidden, by analogy with Govern the Unaligned.
 - ENGINE-CONV-010: a vampire treated as an ally (The Grandest Trick) has its vampire-only attributes and the effects that need a vampire paused for the action.

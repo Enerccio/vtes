@@ -101,7 +101,8 @@ final class ReferendumTask extends Task {
     @Override
     protected Step step(Game g) {
         ActionState a = g.action;
-        if (g.referendum != null && g.referendum.failed && (state == State.BEFORE_VOTES || state == State.POLLING)) {
+        if (g.referendum != null && (g.referendum.failed || g.referendum.autoPass)
+                && (state == State.BEFORE_VOTES || state == State.POLLING)) {
             state = State.RESOLVE; // no more votes: it fails as it is resolved
         }
         if (g.referendum != null && g.referendum.cancelled && state != State.END) {
@@ -116,6 +117,12 @@ final class ReferendumTask extends Task {
                 }
                 if (!bloodHunt()) {
                     g.referendum.caller = a.acting;
+                    // "the next referendum a vampire you control calls this turn passes automatically" (Cryptic Rider)
+                    PlayerState caller = g.player(a.actingSeat);
+                    if (caller.autoPassTurn == g.turnNumber) {
+                        caller.autoPassTurn = -1;
+                        g.referendum.autoPass = true;
+                    }
                 }
                 Map<String, Object> e = new HashMap<>(env);
                 e.put("referendum", new Eval.ReferendumRef());
@@ -213,8 +220,9 @@ final class ReferendumTask extends Task {
                     }
                 }
                 r.resolved = true;
-                r.passed = !r.failed && r.votesFor > r.votesAgainst; // ties fail (p. 28)
-                g.log("the referendum " + (r.passed ? "passes" : "fails") + ", " + r.votesFor + " to " + r.votesAgainst);
+                r.passed = r.autoPass || !r.failed && r.votesFor > r.votesAgainst; // ties fail (p. 28)
+                g.log(r.autoPass ? "the referendum passes automatically"
+                        : "the referendum " + (r.passed ? "passes" : "fails") + ", " + r.votesFor + " to " + r.votesAgainst);
                 if (bloodHunt()) {
                     if (r.passed && g.card(diablerist).zone.controlled()) {
                         // "when a blood hunt referendum passes and would burn this anarch": its controller may play a card
@@ -227,9 +235,12 @@ final class ReferendumTask extends Task {
                 } else if (r.passed && !CardPlays.empty(play(g).passes())) {
                     g.push(new EffectTask(play(g).passes(), env, a.actingSeat, card));
                 }
-                // "once results are tallied" (Hartmut Stover)
+                // "once results are tallied" (Hartmut Stover), and the action's own triggers (Scorn of Adonis, Bribes)
                 g.raise("referendum_resolved", -1, -1, Map.of("referendum", new Eval.ReferendumRef(),
                         "action", new Eval.ActionRef()));
+                if (!bloodHunt()) {
+                    g.fire("referendum_resolved", Map.of("referendum", new Eval.ReferendumRef(), "action", new Eval.ActionRef()));
+                }
                 return AGAIN;
             }
             case BURN -> {

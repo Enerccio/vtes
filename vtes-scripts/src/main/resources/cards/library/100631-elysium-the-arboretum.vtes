@@ -1,0 +1,22 @@
+card 100631 "Elysium: The Arboretum" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location.
+Only usable when a Camarilla vampire you control is in combat with another Camarilla vampire. You may lock this card before range is determined to end combat. Any Camarilla vampire can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "end combat" {
+    when before_range
+    cost { lock(self) }
+    // "only usable when a Camarilla vampire you control is in combat with another Camarilla vampire"
+    target v: vampire where v.controller == you and combat.involves(v) and v.sect == Camarilla
+      and combat.opponent_of(v).is_vampire and combat.opponent_of(v).sect == Camarilla
+    effect { end_combat() }
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire and this.sect == Camarilla
+    passes { burn(self) }
+  }
+}

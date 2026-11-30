@@ -1,0 +1,17 @@
+card 101779 "Sideslip" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Strike: dodge.
+[CEL] Prevent 1 damage. A vampire can play only one Sideslip at superior each round."""
+  }
+  mode [cel] {
+    strike { effect { dodge() } }
+  }
+  mode [CEL] {
+    // "A vampire can play only one Sideslip at superior each round"
+    limit 1 per round per minion
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+}

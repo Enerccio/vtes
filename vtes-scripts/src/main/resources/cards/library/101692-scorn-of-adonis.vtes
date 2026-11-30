@@ -1,0 +1,14 @@
+card 101692 "Scorn of Adonis" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Toreador
+    text: """Only usable during the polling step of a political action.
+Methuselahs casting (including controlling a minion casting) votes or ballots against the referendum burn 1 pool once results are tallied."""
+  }
+  when polling if referendum.political
+  effect {
+    on referendum_resolved {
+      for each m: methuselah where referendum.voted_against(m) { burn_pool(m, 1) }
+    }
+  }
+}

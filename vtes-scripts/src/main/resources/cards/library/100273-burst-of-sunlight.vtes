@@ -1,0 +1,26 @@
+card 100273 "Burst of Sunlight" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tha]
+    text: """[tha] Strike: 1R aggravated damage. This striking vampire also takes 1 aggravated damage.
+[THA] Strike: 2R aggravated damage. This striking vampire also takes 2 aggravated damage."""
+  }
+  mode [tha] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 1, aggravated: true)
+        damage(this, 1, aggravated: true)
+      }
+    }
+  }
+  mode [THA] {
+    strike {
+      range ranged
+      effect {
+        damage(opponent, 2, aggravated: true)
+        damage(this, 2, aggravated: true)
+      }
+    }
+  }
+}

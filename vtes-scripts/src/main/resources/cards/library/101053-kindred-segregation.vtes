@@ -1,0 +1,11 @@
+card 101053 "Kindred Segregation" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means that all allies are burned. Any Methuselah can keep an ally or allies he or she controls by repaying their pool cost to recruit."""
+  }
+  passes {
+    for each a: minion where a.is_ally {
+      either by a.controller { burn_pool(a.controller, a.pool_cost) } or { burn(a) }
+    }
+  }
+}

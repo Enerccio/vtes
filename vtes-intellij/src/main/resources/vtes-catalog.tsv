@@ -72,6 +72,9 @@ PRIM	set_sect	EFFECT	void	false	vampire:minion:r,sect:sect:r	The vampire's sect 
 PRIM	become_vampire	EFFECT	void	false	card:card:r,capacity:int:r,sect:sect:r,clan_of:minion:o,unique:bool:o	The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its type layer becomes vampire, with the capacity and sect given and the clan of clan_of, read once as the effect resolves (ENGINE-CONV-013). Non-unique unless unique is true. Use minion(card) to name it afterwards.
 PRIM	choose_circle	EFFECT	void	false	vampire:vampire:r	The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); the vampire belongs to it.
 PRIM	exempt	EFFECT	void	false	player:methuselah:r,card:card:r	The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).
+PRIM	reverse_turn_order	EFFECT	void	false		The direction of play is reversed: the next turn is the predator's; prey and predator, and "clockwise", stay (Reversal of Fortunes, ENGINE-CONV-006).
+PRIM	set_oust_reward	EFFECT	void	false	amount:int:r	The next predator to oust their prey earns this much pool instead of 6, every one of simultaneous ousts (Political Flux, LSJ 20100116).
+PRIM	pass_next_referendum	EFFECT	void	false	player:methuselah:r	The next referendum a vampire of the Methuselah calls this turn passes automatically, with no polling (Cryptic Rider, LSJ 19980107).
 PRIM	gain_master_phase_action	EFFECT	void	false	player:methuselah:r,amount:int:r	The Methuselah gets more master phase actions this master phase.
 PRIM	reduce_cost	EFFECT	void	false	card:card:r,amount:int:r	The card being played costs less pool or blood (the player chooses which, within its cost): The Shard.
 PRIM	cancel	EFFECT	void	false	card:card:r,cost_paid:bool:o	Cancel a card as it is played (docs/design.md, Cancel effects): it has no effect but still counts as played. Its cost is paid as normal unless cost_paid is false. A cancelled action card: the acting minion does not lock; a cancelled strike card: the minion chooses another strike (Rulebook p. 16).
@@ -88,7 +91,7 @@ PRIM	prevent	EFFECT	void	false	damage:damage:r,amount:int:r	Prevent damage of a 
 PRIM	end_combat	EFFECT	void	false	abort:bool:o,after_resolution:bool:o	Combat ends. In a strike it is a combat-ends strike: it resolves before all others and at any range (Rulebook p. 33). abort: pending strikes are dropped (Rötschreck). after_resolution: combat ends right after this strike's resolution instead; the strike is not a combat-ends strike, its damage is prevented and mended as normal, and a dodge does not stop combat from ending (Anesthetic Touch, LSJ 20011210).
 PRIM	hand_strike	EFFECT	void	false	bonus:int:o,unpreventable_by:discipline:o,aggravated:bool:o	Strike: a hand strike, damage equal to the minion's strength, at close range (Rulebook p. 33). bonus: at +X damage. unpreventable_by: its damage can't be prevented by cards requiring that discipline (Bollix [tha]: Fortitude). aggravated: its damage is aggravated (Donnybrook [pro]).
 PRIM	additional_strike	EFFECT	void	false	minion:minion:r,amount:int:r,limited:bool:o	The minion gets additional strikes this round (Rulebook p. 31). limited: it counts against the one source of additional strikes per round (docs/design.md, Limited effects).
-PRIM	press	EFFECT	void	false	continue_only:bool:o,end_only:bool:o	A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against the opposing minion's press to continue (Open Grate).
+PRIM	press	EFFECT	void	false	continue_only:bool:o,end_only:bool:o,minion:minion:o	A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against the opposing minion's press to continue (Open Grate). minion: the combatant who gets it, when the card giving it is not that minion's (Police Department, a location: "give a press to a minion you control").
 PRIM	maneuver	EFFECT	void	false	close_only:bool:o	A maneuver. close_only: only usable to get to close range (Dance with the Devil).
 PRIM	weapon_strike	EFFECT	void	false	bonus:int:o,melee:bool:o	Strike: use a weapon strike of a weapon the minion has (melee: a melee weapon, not a gun), at +X damage (Decapitate).
 PRIM	set_range	EFFECT	void	false	range:range:r	Set the range of the current round (G00127): the determine range step is skipped. The first effect to set a round's range wins, and once it is set no other effect can be used to reset it (a card or ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.
@@ -165,6 +168,12 @@ PRIM	cannot_employ	MODIFIER	void	false	minion:minion:r	The minion cannot employ 
 PRIM	cannot_act	MODIFIER	void	false	minion:minion:r	The minion cannot take actions (Ponticulus).
 PRIM	cannot_diablerise	MODIFIER	void	false	minion:minion:r	The vampire cannot commit diablerie: no diablerise action, no diablerie as the blocker of a leave torpor action (Alastor).
 PRIM	cannot_use_combat_ends	MODIFIER	void	false	minion:minion:r	The minion cannot choose a strike: combat ends (Dr. John Dee: "Ventrue in combat with John cannot strike: combat ends").
+PRIM	set_strength	MODIFIER	void	false	minion:minion:r,amount:int:r	The minion's base strength is this ("gets a strength of 2"), lower too; +X strength adds to it (Torn Signpost: PIB 20130303, LSJ 20100813).
+PRIM	torpor_instead_of_hunt	MODIFIER	void	false	minion:minion:r	The vampire, when it must hunt, goes to torpor instead (Pulled Fangs: "cannot hunt; if they must hunt, they go to torpor instead").
+PRIM	influence_surcharge	MODIFIER	void	false	amount:int:r	Moving a vampire from the uncontrolled region to the ready region costs that much more pool, burned as it moves (Masquerade Enforcement).
+PRIM	first_strike	MODIFIER	void	false	minion:minion:r	Every strike of the minion has first strike (Muddled Vampire Hunter: "strikes with first strike"), hand strikes too (Rulebook p. 33).
+PRIM	hunt_bonus	MODIFIER	void	false	minion:minion:r,amount:int:r	"+1 hunt": the minion's basic hunt gains that much more blood (Aaron's Feeding Razor).
+PRIM	weapon_damage	MODIFIER	void	false	weapon:card:r,amount:int:r,aggravated:bool:o	Each strike made with the weapon inflicts that much more damage (aggravated: as aggravated damage), in a lasting block for the rest of the combat: ammo (Manstopper Rounds, Dragon's Breath Rounds).
 PRIM	strike_damage	MODIFIER	void	false	minion:minion:r,amount:int:r,at_long_range:bool:o	The minion's strikes inflict more (or less) damage; at_long_range: only in a round at long range (Mateusz Gryzbowsky). A damage never goes below 0.
 PRIM	no_votes_against_blood_hunt	MODIFIER	void	false	minion:minion:r	The vampire cannot cast votes or ballots against blood hunt referendums (Troius).
 PRIM	cannot_vote	MODIFIER	void	false	minion:minion:r	The vampire cannot cast votes or ballots in the current referendum (Closed Session).
@@ -230,6 +239,7 @@ PRIM	gehenna_events	QUERY	int	false		How many Gehenna events are in play.
 PRIM	events	QUERY	zone	false	other_than:card:o	The events in play, every Methuselah's (other_than: leaving that one out).
 PRIM	stored	QUERY	zone	false	holder:card:r	The cards stored on a card (store).
 PRIM	methuselah_count	QUERY	int	false		How many Methuselahs are left in the game.
+PRIM	edge_holder	QUERY	methuselah	false		The Methuselah who has the Edge (none while it is in the central area): "a Methuselah can burn the Edge to ..." is an ability `by edge_holder()` (Tragic Love Affair).
 PRIM	minion	QUERY	minion	false	card:card:r	The card as a minion: a card that has become one (become_vampire), or a crypt card out of play (the top card of a crypt: Soul Gem of Etrius).
 PRIM	in_phase	QUERY	bool	false	phase:string:r,player:methuselah:r	It is that phase (unlock, master, minion, influence, discard) of the Methuselah's turn.
 PROP	card	name	string	-	The card's name.
@@ -298,6 +308,7 @@ PROP	methuselah	torpor_vampires	int	-	Vampires in torpor the Methuselah controls
 PROP	methuselah	vampire_count	int	clan:clan:o	Vampires the Methuselah controls (of the clan, if given).
 PROP	methuselah	infernal_vampires	int	-	Infernal vampires the Methuselah controls, ready or in torpor (Infernal Servitor: "if you control no infernal vampires").
 PROP	methuselah	ready_vampires	int	clan:clan:o,sect:sect:o,title:title:o,unique:bool:o	Ready vampires the Methuselah controls, of the clan, sect and title if given, unique ones only if unique is true ("Requires a ready Anarch").
+PROP	methuselah	vp_since_turn_of	bool	methuselah:methuselah:r	The Methuselah gained a victory point since the other's last turn (Lextalionis: "since your last turn"): from the end of that one's previous turn to now.
 PROP	methuselah	copies_controlled	int	card:card:r	Copies of the card (by name) the Methuselah controls in play.
 PROP	methuselah	exempt_from	bool	card:card:r	The Methuselah ignores the card's effects (exempt).
 PROP	methuselah	has_edge	bool	-	The Methuselah has the Edge.
@@ -339,6 +350,8 @@ PROP	referendum	card	card	-	The political action card that called the referendum
 PROP	referendum	called_by_card	bool	-	A political action card was played to call it (not a basic political action or a blood hunt).
 PROP	referendum	has_cast	bool	minion:minion:r	The vampire has cast votes or ballots in it.
 PROP	referendum	caller	minion	-	The vampire that called the referendum, if any.
+PROP	referendum	voted_for	bool	methuselah:methuselah:r	The Methuselah cast votes or ballots for it, through any source (their vampires, the calling card, the Edge, a political action card): Bribes, Scorn of Adonis.
+PROP	referendum	voted_against	bool	methuselah:methuselah:r	The Methuselah cast votes or ballots against it, through any source.
 PROP	referendum	cast_against	bool	minion:minion:r	The vampire cast votes or ballots against it.
 PROP	combat	involves	bool	minion:minion:r	
 PROP	combat	damage_inflicted_by	int	minion:minion:r	The damage the minion's strikes inflicted this round, after prevention (Disarm: "successfully inflicted more damage").
@@ -353,6 +366,7 @@ PROP	combat	from_block_by	bool	minion:minion:r	The combat began because the mini
 PROP	combat	blocker_had	bool	card:card:r	The card was on the blocker when it blocked (not equipped afterwards, LSJ 20021028).
 PROP	strike	declared_aggravated	bool	-	The strike as declared inflicts aggravated damage (before any change).
 PROP	strike	effective_at_range	bool	-	The strike's damage is effective at the current range.
+PROP	strike	weapon	card	-	The weapon the strike is made with (none for a hand strike or a strike card): ammo is usable only on a gun's strike (`combat.strike_of(this).weapon.has_tag(#gun)`).
 PROP	damage	target	minion	-	
 PROP	damage	amount	int	-	
 PROP	damage	from_strike	bool	-	Provenance: inflicted as a strike.
@@ -517,4 +531,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,vampires
-WORDS	tags	acts_when_recruited,aim,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,demon,discard_two_combat_to_cancel,electronic,first_strike,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,not_equipment_in_play,out_of_turn,play_stored,scarce,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon
+WORDS	tags	acts_when_recruited,aim,ammo,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,demon,discard_two_combat_to_cancel,electronic,first_strike,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,not_equipment_in_play,out_of_turn,play_stored,scarce,still_controlled,title,trifle,unique,usable_locked,vehicle,wake,weapon

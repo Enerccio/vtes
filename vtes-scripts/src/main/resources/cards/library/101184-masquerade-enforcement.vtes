@@ -1,0 +1,15 @@
+card 101184 "Masquerade Enforcement" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince or justicar.
+If this referendum is successful, put this card in play. While in play, when any Methuselah moves a vampire from uncontrolled to controlled, he or she burns 1 additional pool. Any Camarilla vampire can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  requires this.title in {prince, justicar}
+  passes { put_in_play(self) }
+  static { influence_surcharge(1) }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire and this.sect == Camarilla
+    passes { burn(self) }
+  }
+}

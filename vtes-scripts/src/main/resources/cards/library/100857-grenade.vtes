@@ -1,0 +1,16 @@
+card 100857 "Grenade" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Weapon.
+3R damage as a strike. If Grenade is used at close range, the minion with this weapon takes 1 damage. Burn after use."""
+  }
+  tags weapon
+  strike "3R damage" {
+    range ranged
+    effect {
+      damage(opponent, 3)
+      if combat.range == close_range { damage(this, 1) }
+      burn(self)
+    }
+  }
+}

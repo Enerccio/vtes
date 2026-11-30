@@ -48,6 +48,8 @@ final class CombatTask extends Task {
     /** This round's strikes have been resolved, so its end comes even if a minion left (Taste of Vitae after a torpor). */
     /** The round's end window (Taste of Vitae, Disarm) has been run: after the presses, or as the combat ended early. */
     private boolean roundEnded;
+    /** Resolving damage dealt in the end-of-round window (Pulled Fangs), then back to that window. */
+    private boolean lateDamage;
     /** The vampires wounded at this mend step, each still to go to torpor after the torpor_replacement window. */
     private List<Integer> wounded = List.of();
 
@@ -119,7 +121,8 @@ final class CombatTask extends Task {
         }
         CombatState c = g.combat;
         boolean over = c.ended || !ready(g, first) || !ready(g, second);
-        if (over && state != State.END && state != State.ROUND_ENDS && state != State.TORPOR && state != State.WOULD_END) {
+        if (over && !lateDamage && state != State.END && state != State.ROUND_ENDS && state != State.TORPOR
+                && state != State.WOULD_END) {
             // a round that ends early still has its end: Taste of Vitae and Disarm "can be played if the round ends
             // prematurely" (RTR 20030519), the opponent burned too (LSJ 20031201-2); not after an abort (Rötschreck)
             if (!roundEnded && !c.aborted) {
@@ -234,6 +237,8 @@ final class CombatTask extends Task {
                 // after both strikes are chosen, before they resolve: the combat cards that name no step still may
                 // be played (Claws of the Dead [pro], RTR 19960112), the acting minion first
                 c.step = "after_strikes";
+                // the strikes are declared: cards played here read them (ammo on a gun's strike: Manstopper Rounds)
+                c.declared = new String[]{strike0, strike1};
                 Step s = alternate(g, c, "combat.after_strikes");
                 if (s != null) {
                     return s;
@@ -278,8 +283,8 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case CHECK_COMBAT_ENDS -> {
-                boolean firstStrike0 = firstStrike(g, strike0);
-                boolean firstStrike1 = firstStrike(g, strike1);
+                boolean firstStrike0 = firstStrike(g, 0);
+                boolean firstStrike1 = firstStrike(g, 1);
                 group = firstStrike0 == firstStrike1 ? 1 : 0;
                 state = State.GROUP;
                 return AGAIN;
@@ -433,6 +438,11 @@ final class CombatTask extends Task {
                 }
                 wounded = List.of();
                 c.torporCandidate = -1;
+                if (lateDamage) {
+                    lateDamage = false;
+                    beginAlternating(State.ROUND_ENDS);
+                    return AGAIN;
+                }
                 c.step = "strike";
                 if (c.endAfterResolution) {
                     c.ended = true;
@@ -486,6 +496,15 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case ROUND_ENDS -> {
+                // damage a card dealt at the end of the round (Pulled Fangs) is resolved at once, prevention, mend and
+                // torpor, before the impulse goes on
+                if (c.damageAtRoundEnd) {
+                    c.damageAtRoundEnd = false;
+                    lateDamage = true;
+                    preventSide = 0;
+                    state = State.PREVENT;
+                    return AGAIN;
+                }
                 // "at the end of a round" (Taste of Vitae, Disarm)
                 c.step = "round_ends";
                 Step s = alternate(g, c, "combat.round_ends");
@@ -1013,6 +1032,17 @@ final class CombatTask extends Task {
      * The side's declared strike inflicts aggravated damage as declared (Rötschreck reads it before anything changes it:
      * a dodge, a combat-ends strike, aggravated damage treated as normal; LSJ 20011005, ANK 20200130-1).
      */
+    /** The weapon the minion's declared strike is made with, or -1 (a hand strike, a strike card, the minion's own). */
+    static int strikeWeapon(Game g, CombatState c, int side) {
+        String d = c.declared[side];
+        if (d == null || d.equals("hand")) {
+            return -1;
+        }
+        int src = sourceCard(d);
+        CardInstance s = g.card(src);
+        return s.zone == Zone.ON_CARD && s.host == c.minions[side] && g.program(src).tags().contains("weapon") ? src : -1;
+    }
+
     static boolean declaredAggravated(Game g, CombatState c, int side) {
         String d = c.declared[side];
         int m = c.minions[side];
@@ -1062,6 +1092,15 @@ final class CombatTask extends Task {
         return inv.args().size() > 1 && inv.args().get(1) instanceof Ir.Const k && Boolean.TRUE.equals(k.value());
     }
 
+    /** The side's strike has first strike: from its card, or every strike of the minion (Muddled Vampire Hunter). */
+    private boolean firstStrike(Game g, int side) {
+        String desc = strike(side);
+        if (desc != null && g.combat != null && Statics.minionTotal(g, "first_strike", g.combat.minions[side]) > 0) {
+            return true;
+        }
+        return firstStrike(g, desc);
+    }
+
     private static boolean firstStrike(Game g, String desc) {
         if (desc == null || desc.equals("hand")) {
             return false;
@@ -1080,7 +1119,7 @@ final class CombatTask extends Task {
         if (s == null || !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
             return false;
         }
-        boolean alone = firstStrike(g, s) && !firstStrike(g, strike(1 - side));
+        boolean alone = firstStrike(g, side) && !firstStrike(g, 1 - side);
         return group == 0 ? alone : !alone;
     }
 

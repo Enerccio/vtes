@@ -1,0 +1,12 @@
+card 101539 "Rampage" {
+  traits {
+    type: [ACTION]
+    disciplines: [pot]
+    text: """[pot] (D) Burn any location. If you control the location, this is a +1 stealth action."""
+  }
+  mode [pot] {
+    act burn directed at m: methuselah { if m == you { stealth(+1) } }
+    target l: card where l.has_tag(#location) and l.controller == m
+    effect { burn(l) }
+  }
+}

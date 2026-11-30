@@ -1,0 +1,22 @@
+card 102191 "Wolf Companion" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Animal with 2 life.
+[ani] When the minion with this retainer is in combat, the opposing minion takes 1 damage during strike resolution (if the range is close).
+[ANI] As above, but Wolf Companion has 3 life."""
+  }
+  // the retainer's damage: environmental, not a strike, so a dodge doesn't stop it; none at long range
+  mode [ani] {
+    static during combat if combat.involves(bearer) and combat.range == close_range {
+      damage_at_strike_resolution(combat.opponent_of(bearer), 1)
+    }
+  }
+  mode [ANI] {
+    static { starting_life(self, 3) }
+    static during combat if combat.involves(bearer) and combat.range == close_range {
+      damage_at_strike_resolution(combat.opponent_of(bearer), 1)
+    }
+  }
+}

@@ -1,0 +1,19 @@
+card 100555 "Disguised Weapon" {
+  traits {
+    type: [COMBAT]
+    disciplines: [obf]
+    text: """Only usable before range is chosen if you have a weapon card in your hand.
+[obf] Equip this vampire with that weapon (and pay cost to equip as normal).
+[OBF] As above, but usable when choosing a strike."""
+  }
+  mode [obf] {
+    when before_range
+    target w: card in hand(you) where w.has_tag(#weapon)
+    effect { equip(this, w) }
+  }
+  mode [OBF] {
+    when before_range
+    target w: card in hand(you) where w.has_tag(#weapon)
+    effect { equip(this, w) }
+  }
+}

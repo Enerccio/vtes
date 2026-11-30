@@ -1,0 +1,26 @@
+card 100084 "Archon" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a prince or justicar.
+Choose a Camarilla vampire. Successful referendum means this card is put on the chosen vampire. The attached vampire can enter combat with a vampire as a +1 stealth (D) action. Vampires attempting to block the attached vampire burn 1 blood. Blood hunts cannot be called on the attached vampire. Camarilla vampires can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  requires this.title in {prince, justicar}
+  tags title
+  terms { choose t: vampire where t.sect == Camarilla }
+  passes { put_on(self, t) }
+  static {
+    block_cost(bearer, 1)
+    no_blood_hunt(bearer)
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == bearer
+    target t: vampire where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  ability "burn" {
+    act political undirected
+    requires this.is_vampire and this.sect == Camarilla
+    passes { burn(self) }
+  }
+}

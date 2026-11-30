@@ -70,6 +70,10 @@ final class MinionPhase extends Task {
             if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
                 options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
             }
+            // "the attached vampire cannot hunt; if they must hunt, they go to torpor instead" (Pulled Fangs)
+            if (Statics.has(g, "torpor_instead_of_hunt", m)) {
+                options.add(Question.Option.of("fangs:" + m, g.name(m) + " must hunt: goes to torpor instead"));
+            }
         }
         if (!mandatory.isEmpty()) {
             for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, mandatory)) {
@@ -255,6 +259,11 @@ final class MinionPhase extends Task {
             return;
         }
         int minion = Integer.parseInt(parts[1]);
+        if (parts[0].equals("fangs")) {
+            g.log(g.name(minion) + " must hunt and cannot: goes to torpor instead");
+            g.sendToTorpor(minion);
+            return;
+        }
         if (parts[0].equals("equipfrom")) {
             g.push(ActionTask.equipFrom(minion, Integer.parseInt(parts[2])));
             return;

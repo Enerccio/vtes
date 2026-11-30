@@ -1,0 +1,24 @@
+card 100502 "Day Operation" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [for]
+    text: """[for] Only usable as the action is announced. Vampires cannot block this action. The acting vampire goes to torpor after resolving the action.
+[FOR] As above, but usable if a minion is attempting to block."""
+  }
+  mode [for] {
+    when action_announced if action.acting == this
+    effect {
+      cannot_be_blocked(this, by: vampires)
+      on action_resolved { choose v: vampire where v == this { send_to_torpor(v) } }
+    }
+  }
+  mode [FOR] {
+    // "as above, but usable if a minion is attempting to block": any time before resolution
+    when during_action if action.acting == this
+    effect {
+      cannot_be_blocked(this, by: vampires)
+      on action_resolved { choose v: vampire where v == this { send_to_torpor(v) } }
+    }
+  }
+}

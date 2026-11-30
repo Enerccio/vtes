@@ -1,0 +1,11 @@
+card 101380 "Peace Treaty" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means all weapons are burned. A Methuselah may keep any of his or her minions' weapons by repaying their pool cost to equip."""
+  }
+  passes {
+    for each w: card where w.has_tag(#weapon) {
+      either by w.controller { burn_pool(w.controller, w.pool_cost) } or { burn(w) }
+    }
+  }
+}

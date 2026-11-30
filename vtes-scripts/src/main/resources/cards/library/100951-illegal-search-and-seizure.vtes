@@ -1,0 +1,13 @@
+card 100951 "Illegal Search and Seizure" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Burn a weapon that costs more than 2 pool or inflicts (with a regular strike) aggravated damage or more than 3 damage. The bearer of the weapon takes 1 damage. This damage cannot be prevented."""
+  }
+  target w: card where w.has_tag(#weapon) and (w.pool_cost > 2 or w.strike_aggravated or w.strike_damage > 3)
+  effect {
+    let b = w.bearer
+    burn(w)
+    damage(b, 1, unpreventable: true)
+  }
+}

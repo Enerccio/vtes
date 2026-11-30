@@ -27,6 +27,8 @@ public final class ReferendumState {
     boolean cancelled;
     /** An effect made it fail, whatever the votes (Fakir al Sidi). */
     boolean failed;
+    /** It passes automatically (Cryptic Rider): no polling, nothing played during it (LSJ 19980107). */
+    boolean autoPass;
     /** Source → true for, false against, in casting order. */
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
     /** Vampires that abstained (Scalpel Tongue): their votes are cancelled and they cast no more. */
@@ -54,6 +56,7 @@ public final class ReferendumState {
         r.caller = caller;
         r.cancelled = cancelled;
         r.failed = failed;
+        r.autoPass = autoPass;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);
         r.allocation = allocation;
@@ -75,6 +78,31 @@ public final class ReferendumState {
 
     public int votesAgainst() {
         return votesAgainst;
+    }
+
+    /**
+     * Whether {@code seat} cast votes or ballots {@code way} (for or against), through any source it controls: its
+     * vampires, its calling card, the Edge, a discarded political action card (Scorn of Adonis, Bribes).
+     */
+    boolean castBy(Game g, int seat, boolean way) {
+        for (var c : cast.entrySet()) {
+            if (c.getValue() != way) {
+                continue;
+            }
+            String k = c.getKey();
+            int who;
+            if (k.startsWith("minion:")) {
+                who = g.controller(Integer.parseInt(k.substring(7)));
+            } else if (k.equals("caller")) {
+                who = caller >= 0 ? g.controller(caller) : -1;
+            } else {
+                who = Integer.parseInt(k.split(":")[1]);
+            }
+            if (who == seat) {
+                return true;
+            }
+        }
+        return false;
     }
 
     boolean hasCast(int minion) {

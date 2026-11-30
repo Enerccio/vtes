@@ -1,0 +1,26 @@
+card 100852 "Graverobbing" {
+  traits {
+    type: [ACTION]
+    disciplines: [dom]
+    text: """[dom] (D) Steal a vampire in torpor controlled by another Methuselah.
+[DOM] As above, and this acting vampire can burn 2 blood to move the stolen vampire to your ready region."""
+  }
+  mode [dom] {
+    act other directed at m: methuselah where m != you
+    target v: vampire where v.in_torpor and v.controller == m
+    effect { take_control(v, you) }
+  }
+  mode [DOM] {
+    act other directed at m: methuselah where m != you
+    target v: vampire where v.in_torpor and v.controller == m
+    effect {
+      take_control(v, you)
+      may {
+        together {
+          burn_blood(this, 2)
+          move_to_ready(v)
+        }
+      }
+    }
+  }
+}
