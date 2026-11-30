@@ -4150,7 +4150,7 @@
   ref: LSJ 19990421
   hash: "df1a46ac"
   status: tested
-  scenarios: [SabbatTest.forcedAwakeningCostsABloodWithoutABlock]
+  scenarios: [SabbatTest.forcedAwakeningCostsABloodWithoutABlock, SabbatTest.forcedAwakeningBurnsBeforeTheBlockResolves]
 - ruling_of: 100760  # Forced Awakening: The vampire needs not pay a blood if he successfully blocks, even if the action continues as if unblocked after the block (eg. {100771|Form of Mist}). [LSJ 20070417]
   ref: LSJ 20070417
   hash: "c9b24232"

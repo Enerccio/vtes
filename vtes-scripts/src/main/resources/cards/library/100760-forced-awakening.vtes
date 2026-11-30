@@ -9,6 +9,6 @@ This vampire wakes (they ignore the requirement to be unlocked for playing react
     wake(this)
     // "If they do not block this action, they burn 1 blood before action resolution"
     let w = this
-    on action_resolved if not action.blocked or action.blocker != w { burn_blood(w, 1) }
+    on action_resolving if not action.blocked or action.blocker != w { burn_blood(w, 1) }
   }
 }

@@ -113,6 +113,15 @@ final class ActionTask extends Task {
     }
 
     /** Which mode of the card this action is: its Discipline level and what it does (Deep Song: bleed or enter combat). */
+    /**
+     * The action begins to resolve, successful or blocked: after the last window of reactions, before its effects or
+     * the block's lock and combat ("before action resolution", Forced Awakening, LSJ 19990421). Only the action's own
+     * delayed triggers hear it.
+     */
+    private static void resolving(Game g) {
+        g.fire("action_resolving", Map.of("action", new Eval.ActionRef()));
+    }
+
     private String modeNote(Game g) {
         Ir.ModeProgram m = g.program(card).modes().get(mode);
         String sel = String.join("", m.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
@@ -446,6 +455,9 @@ final class ActionTask extends Task {
                     case AFTER_COMBAT_WINDOW -> State.AFTER_COMBAT;
                     default -> kind.equals("bleed") ? State.WOULD_SUCCEED : State.RESOLVE;
                 };
+                if (state == State.RESOLVE || state == State.BLOCKED) {
+                    resolving(g);
+                }
                 return AGAIN;
             }
             case WOULD_SUCCEED -> {
@@ -462,6 +474,7 @@ final class ActionTask extends Task {
                     }
                 }
                 state = State.RESOLVE;
+                resolving(g);
                 if (succeeds) {
                     g.raise("bleed_about_to_succeed", -1, acting, Map.of("action", new Eval.ActionRef()));
                 }

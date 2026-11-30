@@ -245,6 +245,25 @@ class SabbatTest {
         s.hand("Bob", "Forced Awakening");
         s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: play Forced Awakening with Corine Marcón");
         assertEquals(3, s.c(corine).counters(), log(s));
+        // before action resolution (LSJ 19990421): the blood goes before the bleed burns any pool
+        String l = log(s);
+        assertTrue(l.indexOf("Corine Marcón burns 1 blood") >= 0 && l.indexOf("Corine Marcón burns 1 blood") < l.indexOf("Bob burns"), l);
+    }
+
+    /** Forced Awakening: woken, the vampire doesn't block, another does; the blood is burned before the combat. */
+    @Test
+    void forcedAwakeningBurnsBeforeTheBlockResolves() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int corine = s.ready("Bob", "Corine Marcón", 4);
+        s.c(corine).locked = true;
+        s.ready("Bob", "Tamoszius", 3);
+        s.hand("Bob", "Forced Awakening");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: play Forced Awakening with Corine Marcón",
+                "Bob: Tamoszius blocks");
+        assertEquals(3, s.c(corine).counters(), log(s));
+        String l = log(s);
+        assertTrue(l.indexOf("Corine Marcón burns 1 blood") >= 0 && l.indexOf("Corine Marcón burns 1 blood") < l.indexOf("combat"), l);
     }
 
     /** Camarilla Threat: discarding a card as the discard phase action costs 1 pool more. */

@@ -518,6 +518,7 @@ TIM	enters_play	WINDOW_AND_EVENT	card:card:o,any:bool:o	entering:card	As the car
 TIM	leaves_play	EVENT	card:card:o		The card (default: this card) leaves play: burned, removed, contested or its controller ousted.
 TIM	block_failed	EVENT		action:action,blocker:minion	A block attempt failed (Rigby: "if Rigby attempts to block ... and fails").
 TIM	block_attempted	WINDOW		action:action,blocker:minion	A minion has declared a block attempt (state B, Rulebook p. 26).
+TIM	action_resolving	EVENT		action:action	The action begins to resolve, successful or blocked: after the last reactions, before its effects, or before the block's lock and combat ("before action resolution": Forced Awakening, LSJ 19990421). Only for an `on` inside the action's own effects.
 TIM	action_resolved	EVENT		action:action	The action has resolved ("after action resolution, if the action was successful").
 TIM	state_check	EVENT			A check of the table's state, made at the next step boundary after anything happened (an event raised, a lasting effect made): for "burn this card if ..." (Maleficia: `on state_check if not bearer.infernal { burn(self) }`). It fires again while its condition holds, so its body must end the condition.
 TIM	action_taken	EVENT		action:action	A minion has announced an action, before anything is played in it (Malkavian Derangement: Alternate Personality's "each time the Malkavian takes an action"; Triole's Revenge's "hunts while at full capacity").

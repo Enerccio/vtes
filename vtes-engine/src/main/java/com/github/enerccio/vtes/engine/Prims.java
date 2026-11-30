@@ -48,7 +48,7 @@ final class Prims {
                 && !ACTION_MODIFIERS.contains(inv.primitive().name()) && LASTING_MODIFIERS.contains(inv.primitive().name());
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
-    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolved", "state_check", "combat_ends",
+    static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolving", "action_resolved", "state_check", "combat_ends",
             "successful_bleed", "referendum_resolved");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round", "game", "torpor");
@@ -542,8 +542,15 @@ final class Prims {
             case "lock" -> g.lock(cardArg(g, a.get(0), env));
             case "unlock" -> g.unlock(cardArg(g, a.get(0), env));
             case "burn_blood" -> {
-                CardInstance c = g.card(cardArg(g, a.get(0), env));
-                c.counters -= Math.min(c.counters, intArg(g, a.get(1), env));
+                int m = cardArg(g, a.get(0), env);
+                CardInstance c = g.card(m);
+                int amount = Math.min(c.counters, intArg(g, a.get(1), env));
+                if (amount > 0) {
+                    String cause = cause(g, source);
+                    g.log(g.name(m) + " burns " + amount + (g.isVampire(m) ? " blood" : g.isMinion(m) ? " life" : " counters")
+                            + (cause == null ? "" : " (" + cause + ")") + ", " + (c.counters - amount) + " left");
+                }
+                c.counters -= amount;
             }
             case "burn_pool" -> g.burnPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env), cause(g, source));
             case "gain_blood" -> g.gainBlood(cardArg(g, a.get(0), env), intArg(g, a.get(1), env));

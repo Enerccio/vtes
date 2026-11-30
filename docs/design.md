@@ -971,8 +971,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     combat by 1 blood, not one; Kindred Manipulation changes the votes of one vampire of the acting vampire's capacity or
     less (Kindred Coercion's rule), not strictly younger; Rave moves to one vampire; Shadow Twin damages minions, not
     retainers; Sascha Vykos's +2 hand size is not limited to once each turn.
-  - Not yet, approximated: Forced Awakening's blood is burned as the action resolves (LSJ 19990421: as it begins to
-    resolve, after any reactions); Communal Haven: Temple counts directed actions at you other than bleeds and political
+  - **An action begins to resolve** (`action_resolving`, fired for the action's own delayed triggers as it goes to resolution
+    unblocked, after the last reactions and the bleed's "would be successful" window, or as a block resolves, before the
+    lock and combat): Forced Awakening's woken vampire that didn't block burns its blood then (LSJ 19990421), not after
+    resolution. `burn_blood` is logged now.
+  - Not yet, approximated: Communal Haven: Temple counts directed actions at you other than bleeds and political
     actions; Blessing of Chaos's ban holds while the vampire is the blocker, not from its block attempt (LSJ 20080818);
     Orgy of Blood is played at the round's end; Twisting the Knife reads the damage before prevention; Superior Mettle
     [FOR] doesn't check that the strike is the initial one; Crimson Sentinel keeps its counters through a change of control;

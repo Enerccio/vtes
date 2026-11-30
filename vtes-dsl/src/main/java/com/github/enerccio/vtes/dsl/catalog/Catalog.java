@@ -1210,6 +1210,9 @@ public final class Catalog {
                 + "fails\").", ordered("action", ACTION, "blocker", MINION));
         timing("block_attempted", Timing.Kind.WINDOW, "A minion has declared a block attempt (state B, Rulebook p. 26).",
                 ordered("action", ACTION, "blocker", MINION));
+        timing("action_resolving", Timing.Kind.EVENT, "The action begins to resolve, successful or blocked: after the last "
+                + "reactions, before its effects, or before the block's lock and combat (\"before action resolution\": "
+                + "Forced Awakening, LSJ 19990421). Only for an `on` inside the action's own effects.", act);
         timing("action_resolved", Timing.Kind.EVENT, "The action has resolved (\"after action resolution, if the action was "
                 + "successful\").", act);
         timing("state_check", Timing.Kind.EVENT, "A check of the table's state, made at the next step boundary after "
