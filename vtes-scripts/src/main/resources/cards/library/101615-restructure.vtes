@@ -1,0 +1,28 @@
+card 101615 "Restructure" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [dem]
+    text: """[dem] (D) Put this card on an ally. The attached ally does not unlock as normal. Their controller can burn 1 pool during their unlock phase to unlock the attached ally.
+[DEM] (D) Steal an ally controlled by another Methuselah."""
+  }
+  mode [dem] {
+    act other directed at p: methuselah where p != you
+    target a: minion where a.controller == p and a.is_ally
+    effect { put_on(self, a) }
+    static { does_not_unlock(bearer) }
+    ability "unlock" {
+      when unlock_phase(bearer.controller) if bearer.locked
+      by bearer.controller
+      limit 1 per turn
+      cost { burn_pool(bearer.controller, 1) }
+      effect { unlock(bearer) }
+    }
+  }
+  mode [DEM] {
+    act other directed at p: methuselah where p != you
+    target a: minion where a.controller == p and a.is_ally
+    ruling "TOM 19960226-1": "requirements do not apply"
+    effect { take_control(a, you) }
+  }
+}

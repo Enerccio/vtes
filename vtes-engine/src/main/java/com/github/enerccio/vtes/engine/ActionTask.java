@@ -563,6 +563,20 @@ final class ActionTask extends Task {
                     }
                 }
                 state = State.RESOLVED;
+                // "actions directed at him cost 1 additional pool" (Ambrosio Luis Monçada): another Methuselah's directed
+                // action naming the minion among its targets, paid with the action's cost (LSJ 20030214-2)
+                int surcharge = 0;
+                if (a.directed()) {
+                    for (Statics.Effect e : Statics.of(g, "directed_action_cost")) {
+                        if (g.controller(e.minion()) != a.actingSeat && a.targetsMinionOf(g, g.controller(e.minion()), -1)
+                                && a.aims().stream().anyMatch(x -> x.card() == e.minion())) {
+                            surcharge += e.amount();
+                        }
+                    }
+                }
+                if (surcharge > 0) {
+                    g.burnPool(a.actingSeat, surcharge, "action directed at a minion that costs more");
+                }
                 resolve(g, a);
                 return AGAIN;
             }

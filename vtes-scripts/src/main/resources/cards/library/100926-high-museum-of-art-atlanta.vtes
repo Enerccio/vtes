@@ -1,0 +1,23 @@
+card 100926 "High Museum of Art, Atlanta" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location.
+Gain 4 pool when you put this card into play or gain control of it. Any vampire can steal this location for his or her controller as a (D) action. Burn 4 pool when you lose control of the High Museum (including when it is burned or becomes contested)."""
+  }
+  tags unique, location
+  effect {
+    put_in_play(self)
+    gain_pool(you, 4)
+  }
+  ability "steal" {
+    act other directed
+    requires this.controller != self.controller
+    effect {
+      burn_pool(self.controller, 4)
+      take_control(self, this.controller)
+      gain_pool(this.controller, 4)
+    }
+  }
+  // "when it is burned or becomes contested"
+  on leaves_play(card: self) { burn_pool(self.controller, 4) }
+}

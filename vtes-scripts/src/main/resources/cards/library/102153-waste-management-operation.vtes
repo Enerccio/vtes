@@ -1,0 +1,17 @@
+card 102153 "Waste Management Operation" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Brujah_antitribu
+    text: """Unique location.
+During your discard phase, you can lock this location to move a card from your ash heap to the bottom of your library."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "recycle" {
+    when discard_phase(you)
+    cost { lock(self) }
+    target c: card in ash_heap(you)
+    effect { move_to_library(c, bottom: true) }
+  }
+}

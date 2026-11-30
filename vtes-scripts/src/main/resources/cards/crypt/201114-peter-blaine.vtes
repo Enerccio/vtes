@@ -1,0 +1,14 @@
+card 201114 "Peter Blaine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 4
+    disciplines: [aus] [dom] [for]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Peter gets +1 bleed when bleeding a Methuselah who controls a ready Ventrue."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Ventrue) >= 1 {
+    bleed(self, +1)
+  }
+}

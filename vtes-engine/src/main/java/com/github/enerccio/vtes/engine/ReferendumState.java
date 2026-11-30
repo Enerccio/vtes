@@ -36,6 +36,8 @@ public final class ReferendumState {
     boolean lockVoters;
     /** Vote sources of a Methuselah's from a card ("extra:seat:card" to votes: Ventrue Headquarters). */
     Map<String, Integer> extra = new LinkedHashMap<>();
+    /** Votes a vampire bought with blood in this referendum (Blood Siege), counted with its own. */
+    Map<Integer, Integer> bloodVotes = new LinkedHashMap<>();
     int lockExcept = -1;
     /** Source → true for, false against, in casting order. */
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
@@ -70,6 +72,7 @@ public final class ReferendumState {
         r.autoPass = autoPass;
         r.lockVoters = lockVoters;
         r.extra = new LinkedHashMap<>(extra);
+        r.bloodVotes = new LinkedHashMap<>(bloodVotes);
         r.lockExcept = lockExcept;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);

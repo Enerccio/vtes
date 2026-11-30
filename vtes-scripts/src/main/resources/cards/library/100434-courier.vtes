@@ -1,0 +1,17 @@
+card 100434 "Courier" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    clan: Nosferatu_antitribu
+    text: """Mortal with 1 life. 0 strength, 1 bleed.
+Courier gets -1 intercept when attempting to block a vampire. When a minion you control successfully bleeds, you may look at the top card of the library of the Methuselah being bled, and you may lock the Courier to discard that card."""
+  }
+  ruling "LSJ 20001102": "needs not be unlocked to look"
+  static during during_action if action.acting.is_vampire { intercept(self, -1) }
+  on successful_bleed if action.acting.controller == you {
+    for each c: card in top_cards(library(action.target), 1) {
+      look_at(you, c)
+      if not self.locked { may { together { lock(self); move_to_ash_heap(c) } } }
+    }
+  }
+}

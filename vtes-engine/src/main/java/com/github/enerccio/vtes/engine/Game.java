@@ -103,6 +103,14 @@ public final class Game {
     boolean discardActionUsed;
     /** The vampire a passed blood hunt would burn, while its Lay Low window is open (SoloWindow); else -1. */
     int bloodHuntBurning = -1;
+    /**
+     * A combat card in an ash heap that a minion may play now as if from its controller's hand (Reality Mirror), for
+     * the rest of the combat step it was made playable in.
+     */
+    record Mirror(int card, int minion, int combat, int round, String step) {
+    }
+
+    Mirror mirror;
     /** The vampire that would be burned, in the would_burn window (Reform Body), or -1. */
     int wouldBurn = -1;
     /** "Instead, this vampire goes to torpor" was played in the would_burn window. */
@@ -557,6 +565,7 @@ public final class Game {
         g.discardActionUsed = discardActionUsed;
         g.extraDiscardActions = extraDiscardActions;
         g.bloodHuntBurning = bloodHuntBurning;
+        g.mirror = mirror;
         g.wouldBurn = wouldBurn;
         g.burnAverted = burnAverted;
         g.bloodHuntCancelled = bloodHuntCancelled;
@@ -984,6 +993,33 @@ public final class Game {
     }
 
     /** A Master: Discipline card: one whose statics give {@code master_discipline}. */
+    /** The Discipline a Master: Discipline card gives (its master_discipline static), at the basic level. */
+    static DisciplineLevel masterDisciplineOf(Ir.CardProgram p) {
+        for (Ir.ModeProgram m : p.modes()) {
+            for (Ir.StaticEffect st : m.statics()) {
+                DisciplineLevel d = masterDisciplineIn(st.body());
+                if (d != null) {
+                    return new DisciplineLevel(d.discipline(), false);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static DisciplineLevel masterDisciplineIn(Ir.Effect e) {
+        return switch (e) {
+            case Ir.Invoke i when i.primitive().name().equals("master_discipline") && i.args().size() > 1
+                    && i.args().get(1) instanceof Ir.Const c -> switch (c.value()) {
+                        case DisciplineLevel d -> d;
+                        case List<?> l when !l.isEmpty() && l.getFirst() instanceof DisciplineLevel d -> d;
+                        default -> null;
+                    };
+            case Ir.Seq s -> s.steps().stream().map(Game::masterDisciplineIn).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+            case Ir.Together t -> t.parts().stream().map(Game::masterDisciplineIn).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+            case null, default -> null;
+        };
+    }
+
     static boolean isMasterDiscipline(Ir.CardProgram p) {
         for (Ir.ModeProgram m : p.modes()) {
             for (Ir.StaticEffect st : m.statics()) {
@@ -1185,6 +1221,11 @@ public final class Game {
                     levels = d.superior() ? 2 : 1;
                 }
             }
+        }
+        // a Master: Discipline card standing for a vampire (Shock Troops): the basic level of its Discipline
+        CardInstance.Minted mint = card(iid).minted;
+        if (mint != null && mint.discipline() != null && mint.discipline().discipline() == level.discipline()) {
+            levels = 1;
         }
         // +1 level until the controller's next master phase (Camarilla Vitae Slave), which stays if the retainer goes
         // (LSJ 19970224)
@@ -1518,7 +1559,9 @@ public final class Game {
                 }
             }
         }
-        return base + extra + sum(Modifier.Stat.VOTES, minion) + Statics.minionTotal(this, "standing_votes", minion);
+        // votes bought with blood in this referendum (Blood Siege)
+        int bought = referendum == null ? 0 : referendum.bloodVotes.getOrDefault(minion, 0);
+        return base + extra + bought + sum(Modifier.Stat.VOTES, minion) + Statics.minionTotal(this, "standing_votes", minion);
     }
 
     /**
@@ -1586,6 +1629,16 @@ public final class Game {
             c.fromStore = true;
             c.keepOn = c.host;
             card(c.host).storeUsedCombat = combat == null ? -1 : combat.id;
+        }
+        if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && mirror != null && mirror.card() == iid) {
+            // played through Reality Mirror: not from the hand, so not replaced; back to its owner's ash heap after
+            c.fromStore = true;
+            c.mirrored = true;
+            mirror = null;
+        }
+        if (c.mirrored && to != Zone.SET_ASIDE) {
+            c.mirrored = false;
+            c.fromStore = false;
         }
         if (c.keepOn >= 0 && (to == Zone.ASH_HEAP || to == Zone.REMOVED)) {
             int holder = c.keepOn;
@@ -1737,7 +1790,20 @@ public final class Game {
                 }
             }
         }
+        // Reality Mirror: "play a combat card from the opposing minion's controller's ash heap as if from your hand"
+        if (mirrorOpen() && controller(mirror.minion()) == seat) {
+            if (out == null) {
+                out = new ArrayList<>(hand);
+            }
+            out.add(mirror.card());
+        }
         return out == null ? hand : out;
+    }
+
+    /** Reality Mirror's card is still there to play, in the same step of the same round. */
+    boolean mirrorOpen() {
+        return mirror != null && combat != null && combat.id == mirror.combat() && combat.round == mirror.round()
+                && combat.step.equals(mirror.step()) && card(mirror.card()).zone == Zone.ASH_HEAP;
     }
 
     /** Stores the card face down and out of play on the holder (Shilmulo Tarot). */

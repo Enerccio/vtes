@@ -1,0 +1,11 @@
+card 200978 "Mercy, Knight Inquisitor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 5
+    disciplines: [AUS] [cel] [dom] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

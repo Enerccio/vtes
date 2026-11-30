@@ -90,6 +90,21 @@ final class MinionPhase extends Task {
         if (!options.isEmpty()) {
             return new Offer(options, true);
         }
+        // "the attached minion must enter combat with a minion controlled by their prey as a (D) action unless they must
+        // hunt" (Lunatic Eruption): before any action that is not mandatory (LSJ 20001127); the action a card tagged
+        // forced_action on it gives; once taken, or with none it can take, the minion is free (LSJ 20090226)
+        List<Integer> forced = free.stream().filter(m -> Statics.has(g, "must_take_card_action", m)).toList();
+        if (!forced.isEmpty()) {
+            for (CardPlays.ActionPlay a : Abilities.actions(g, seat, forced)) {
+                if (g.program(a.card()).tags().contains("forced_action")
+                        && "forced".equals(Abilities.mode(g, a.card()).abilities().get(a.mode()).label())) {
+                    options.add(Question.Option.of(Abilities.actionId(a), a.label()));
+                }
+            }
+            if (!options.isEmpty()) {
+                return new Offer(options, true);
+            }
+        }
         int prey = g.prey(seat);
         // "that minion must bleed your prey unless they must hunt" (Spirit Marionette [OBE]), before any action that is
         // not mandatory (LSJ 20011216-2), with a card too (LSJ 20021121-2)

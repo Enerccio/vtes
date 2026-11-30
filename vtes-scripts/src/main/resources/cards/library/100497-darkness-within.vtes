@@ -1,0 +1,35 @@
+card 100497 "Darkness Within" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """Only usable before range is determined. A vampire can play only one Darkness Within each combat.
+[obt] Put this card in play. Move 1 blood or life from the opposing minion to this card even at long range each round this combat during normal strike resolution. After combat ends, move half the blood rounded up from this card to this vampire and burn this card.
+[OBT] As above, with 1 optional maneuver."""
+  }
+  when before_range
+  limit 1 per combat
+  mode [obt] {
+    effect {
+      put_in_play(self)
+      lasting combat { drain_at_strike_resolution(combat.opponent_of(this), self, 1) }
+      let v = this
+      on combat_ends {
+        move_blood_from_card(self, v, (self.counters + 1) / 2)
+        burn(self)
+      }
+    }
+  }
+  mode [OBT] {
+    effect {
+      put_in_play(self)
+      lasting combat { drain_at_strike_resolution(combat.opponent_of(this), self, 1) }
+      grant_optional_maneuver(this, 1)
+      let v = this
+      on combat_ends {
+        move_blood_from_card(self, v, (self.counters + 1) / 2)
+        burn(self)
+      }
+    }
+  }
+}

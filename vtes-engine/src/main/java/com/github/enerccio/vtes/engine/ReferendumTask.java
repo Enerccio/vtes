@@ -350,6 +350,14 @@ final class ReferendumTask extends Task {
                 }
             }
         }
+        // "any ready vampire can gain votes during this referendum by burning one blood per vote gained" (Blood Siege)
+        if (!Statics.of(g, "votes_for_blood").isEmpty()) {
+            for (int v : g.player(seat).zone(Zone.READY)) {
+                if (g.isVampire(v) && g.card(v).counters > 0 && !r.abstained.contains(v) && !Statics.has(g, "cannot_vote", v)) {
+                    out.add(Question.Option.of("bloodvote:" + v, g.name(v) + ": burn 1 blood for 1 vote"));
+                }
+            }
+        }
         if (seat == caller && byCard() && !r.cast.containsKey("caller")) {
             votes(out, "caller", g.name(card) + ": 1 vote");
         }
@@ -396,6 +404,13 @@ final class ReferendumTask extends Task {
         }
         if (id.startsWith("use:")) {
             g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(id)));
+            return;
+        }
+        if (id.startsWith("bloodvote:")) {
+            int v = Integer.parseInt(id.substring("bloodvote:".length()));
+            g.card(v).counters--;
+            g.referendum.bloodVotes.merge(v, 1, Integer::sum);
+            g.log(g.name(v) + " burns 1 blood for 1 vote");
             return;
         }
         boolean inFavour = id.endsWith(":for");

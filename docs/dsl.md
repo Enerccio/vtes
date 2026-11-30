@@ -398,6 +398,16 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   Satyr): the combat card stored on the card is used once each combat by it, as from hand and as a vampire with the basic
   level of one of its Disciplines, and goes back onto it after use.
   For the Sabbat War precons: `torpor_over_combat_damage(m, n)` (Kraken's Kiss), in a `lasting combat`.
+- Sabbat War: `directed_action_cost(m, n)` (Ambrosio: other Methuselahs' directed actions naming the minion cost n more
+  pool), `action.targets_minion_of(you, except: self)` (Talley), `action.card` (Lobotomy's recruited ally:
+  `minion(action.card)`), `must_take_card_action(m)` with the tag `forced_action` and an ability named `forced` (Lunatic
+  Eruption's mandatory attack), `votes_for_blood()` in a `lasting referendum` of the terms (Blood Siege),
+  `mirror(card, m)` (Reality Mirror: a combat card in an ash heap playable now as if from hand),
+  `become_vampire(c, 1, Sabbat, placeholder: true)` (Shock Troops: a Master: Discipline card as a vampire with its
+  Discipline), `grant_optional_press(m, 1, end_only: true)`, `no_fortitude_prevention(m, equipment: true)`,
+  `cannot_dodge(m)`, `drain_at_strike_resolution(m, card, 1)` and `move_blood_from_card(card, m, n)` (Darkness Within),
+  `combat_disciplines_superior(m)` (Haven Affinity), `requirement_cost(m, Tzimisce, [vic], -1)` (Little Tailor of
+  Prague), `m.starting_life` (Vagabond Mystic).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

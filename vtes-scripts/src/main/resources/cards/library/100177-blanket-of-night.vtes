@@ -1,0 +1,22 @@
+card 100177 "Blanket of Night" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """[obt] +1 stealth.
+[OBT] Only usable by a ready vampire other than the acting minion if a minion attempts to block. Lock this modifying vampire to have that attempt fail; the blocking minion cannot attempt to block this action again."""
+  }
+  mode [obt] { effect { stealth(+1) } }
+  mode [OBT] {
+    // "only usable by a ready vampire other than the acting minion if a minion attempts to block" (ANK 20200515: by
+    // each of them); "lock this modifying vampire to" is the cost
+    when block_attempted
+    requires this != action.acting and this.ready and not this.locked
+    cost { lock(this) }
+    effect {
+      let b = blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+    }
+  }
+}

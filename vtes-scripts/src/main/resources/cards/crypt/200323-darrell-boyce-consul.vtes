@@ -1,0 +1,11 @@
+card 200323 "Darrell Boyce, Consul" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [CEL] [OBF] [PRO]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

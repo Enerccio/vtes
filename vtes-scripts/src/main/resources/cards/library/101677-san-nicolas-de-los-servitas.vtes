@@ -1,0 +1,15 @@
+card 101677 "San Nicolás de los Servitas" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    clan: Lasombra
+    text: """While in play, this equipment card represents a location and does not count as equipment. Unique.
+Actions directed at this Lasombra cost 1 additional pool. If this location is burned, this Lasombra takes 2 unpreventable environmental damage. This card cannot be contested. If a card would contest this location, instead it is burned."""
+  }
+  tags unique, location, not_equipment_in_play
+  static {
+    directed_action_cost(bearer, 1)
+    burned_instead_of_contest(self)
+  }
+  on leaves_play(card: self) { damage(bearer, 2, unpreventable: true, environmental: true) }
+}

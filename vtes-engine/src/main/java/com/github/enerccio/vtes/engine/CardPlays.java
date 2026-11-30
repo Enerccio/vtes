@@ -681,6 +681,19 @@ final class CardPlays {
                 }
             }
         }
+        // "allies and retainers requiring a Tzimisce or Vicissitude cost the Tailor 1 fewer blood or pool"
+        for (Statics.Effect e : Statics.of(g, "requirement_cost")) {
+            if (e.minion() != minion) {
+                continue;
+            }
+            boolean clan = program.traits().clans().stream().anyMatch(cl -> cl.equalsIgnoreCase(e.cardName()));
+            boolean disc = e.value() instanceof DisciplineLevel d && program.traits().disciplines().stream()
+                    .anyMatch(alt -> alt.stream().anyMatch(l -> l.discipline() == d.discipline()));
+            if (clan || disc) {
+                pool = Math.max(0, pool + e.amount());
+                blood = Math.max(0, blood + e.amount());
+            }
+        }
         return new int[]{blood, pool};
     }
 
@@ -881,6 +894,20 @@ final class CardPlays {
 
     private static boolean meetsDisciplines(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         List<DisciplineLevel> sel = mode.selector().disciplines();
+        if (g.mirrorOpen() && g.mirror.minion() == minion && g.card(g.mirror.card()).cardId == program.id()) {
+            // Reality Mirror: "as if this vampire had the basic level of 1 of the Discipline(s) required": its own
+            // levels, or the basic level of one of them
+            List<DisciplineLevel> req = !sel.isEmpty() ? sel : program.traits().disciplines().isEmpty() ? List.of()
+                    : program.traits().disciplines().getFirst();
+            long missing = req.stream().filter(d -> !g.has(minion, d)).count();
+            if (missing == 0 || missing == 1 && req.stream().filter(d -> !g.has(minion, d)).allMatch(d -> !d.superior())) {
+                return true;
+            }
+            if (sel.isEmpty() && program.traits().disciplines().stream().anyMatch(gr -> gr.stream()
+                    .filter(d -> !g.has(minion, d)).allMatch(d -> !d.superior()) && gr.stream().filter(d -> !g.has(minion, d)).count() <= 1)) {
+                return true;
+            }
+        }
         if (storedOn(g, program, minion)) {
             // Shadow Court Satyr uses the card on him "as a vampire with the basic level of 1 of the Discipline(s)": any
             // one basic Discipline effect of the card (a split card's too)
@@ -967,7 +994,8 @@ final class CardPlays {
                 return true;
             }
         }
-        return false;
+        // "can play combat cards ... as if they had the superior level of all their Disciplines" (Haven Affinity)
+        return Statics.has(g, "combat_disciplines_superior", minion);
     }
 
     /**

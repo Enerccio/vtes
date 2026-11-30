@@ -1,0 +1,19 @@
+card 100219 "Bloodform" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vic]
+    text: """[vic] Only usable in combat with an ally. Strike: combat ends.
+[VIC] Only usable before range is determined. This round, this vampire is immune to non-aggravated damage, cannot strike and gets 1 optional press, only usable to end combat."""
+  }
+  mode [vic] { strike { requires opponent.is_ally effect { end_combat() } } }
+  mode [VIC] {
+    when before_range
+    effect {
+      lasting round {
+        immune_to_normal_damage(this)
+        cannot_strike(this)
+      }
+      grant_optional_press(this, 1, end_only: true)
+    }
+  }
+}

@@ -23,6 +23,8 @@ public final class CombatState {
     int[] optionalPresses = new int[2];
     /** How many of those are only usable to continue combat (Mighty Grapple [POT]). */
     int[] optionalContinueOnly = new int[2];
+    /** Optional presses "only usable to end combat" (Bloodform [VIC]), among optionalPresses. */
+    int[] optionalEndOnly = new int[2];
     /** A press the side must use to continue combat in the first round (Talbot's Chainsaw), by side. */
     boolean[] forcedPress = new boolean[2];
     /** Optional maneuvers for the whole combat (Spirit's Touch: "during the resulting combat"), by side. */
@@ -82,6 +84,8 @@ public final class CombatState {
     boolean[] noPress = new boolean[2];
     /** "This damage cannot be prevented by cards requiring Fortitude" (Soul Burn), this round. */
     boolean[] noFortitude = new boolean[2];
+    /** "This damage cannot be prevented by equipment" (Personal Scourge): this round. */
+    boolean[] noEquipmentPrevention = new boolean[2];
     /** This round's choose-strike step goes the other way (Rapid Thought [CEL]). */
     boolean strikeOrderSwapped;
     /** The side whose strike is cancelled, to choose a new one (Primal Instincts [AUS]); -1 for none. */
@@ -138,6 +142,7 @@ public final class CombatState {
         c.lastPress = lastPress;
         c.optionalPresses = optionalPresses.clone();
         c.optionalContinueOnly = optionalContinueOnly.clone();
+        c.optionalEndOnly = optionalEndOnly.clone();
         c.forcedPress = forcedPress.clone();
         c.optionalManeuvers = optionalManeuvers.clone();
         c.committed = committed.clone();
@@ -167,6 +172,7 @@ public final class CombatState {
         c.environmental = environmental.clone();
         c.noPress = noPress.clone();
         c.noFortitude = noFortitude.clone();
+        c.noEquipmentPrevention = noEquipmentPrevention.clone();
         c.strikeOrderSwapped = strikeOrderSwapped;
         c.rechoose = rechoose;
         c.deferBurns = deferBurns == null ? null : new ArrayList<>(deferBurns);
@@ -213,6 +219,7 @@ public final class CombatState {
         declared = new String[2];
         optionalPresses = new int[2]; // an optional press is usable only during the current round (G00096)
         optionalContinueOnly = new int[2];
+        optionalEndOnly = new int[2];
         additional = new int[2];
         limitedAdditional = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
@@ -225,6 +232,7 @@ public final class CombatState {
         aim = new int[2];
         noPress = new boolean[2];
         noFortitude = new boolean[2];
+        noEquipmentPrevention = new boolean[2];
         strikeOrderSwapped = false;
         rechoose = -1;
         cardsPlayed = 0;

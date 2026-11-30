@@ -1,0 +1,13 @@
+card 201337 "Talley, The Hound" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [aus] [dom] [OBT] [POT]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Talley gets +1 intercept during actions directed at another minion you control."""
+  }
+  ruling "RTR 20080808": "any one target is enough"
+  static during during_action if action.directed and action.targets_minion_of(you, except: self) { intercept(self, +1) }
+}

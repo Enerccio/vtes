@@ -1,0 +1,16 @@
+card 200844 "Little Tailor of Prague" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ANI] [AUS] [dem] [VIC]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Allies and retainers requiring a Tzimisce or Vicissitude [vic] cost the Tailor {-1} blood or pool. +1 bleed."""
+  }
+  // "allies and retainers requiring a Tzimisce or Vicissitude": the ones that require either
+  static {
+    requirement_cost(self, Tzimisce, [vic], -1)
+    bleed(self, +1)
+  }
+}

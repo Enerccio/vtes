@@ -1,0 +1,13 @@
+card 100206 "Blood of the Sabbat" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a ready archbishop, priscus, cardinal or regent.
+Put this card on a Sabbat vampire other than the acting vampire. The vampire with this card gains 1 blood after each successful {directed} action he or she performs. A vampire may have only one Blood of the Sabbat."""
+  }
+  act other undirected { stealth(+1) }
+  requires this.title in {archbishop, priscus, cardinal, regent}
+  target t: vampire where t.sect == Sabbat and t != this and t.copies_on(self) == 0
+  effect { put_on(self, t) }
+  on action_resolved if action.acting == bearer and action.directed and action.successful { gain_blood(bearer, 1) }
+}

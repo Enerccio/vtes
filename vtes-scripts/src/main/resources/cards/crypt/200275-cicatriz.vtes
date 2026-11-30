@@ -1,0 +1,13 @@
+card 200275 "Cicatriz" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 5
+    disciplines: [ani] [obf] [pot]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: If Cicatriz is ready during your discard phase, you get an additional discard phase action."""
+  }
+  on discard_phase(you) if self.ready { gain_discard_phase_action(you, 1) }
+}

@@ -1,0 +1,22 @@
+card 100210 "Blood Siege" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a archbishop, priscus, cardinal or regent. Title.
+No action modifiers can be played during or after this referendum. Choose a ready Sabbat vampire and a ready prince. Successful referendum means that that prince loses his or her title; put this card on the Sabbat vampire to represent the unique Sabbat title of Archbishop of that city. Any ready vampire can gain votes during this referendum by burning one blood per vote gained."""
+  }
+  tags title
+  requires this.title in {archbishop, priscus, cardinal, regent}
+  terms {
+    choose s: vampire where s.ready and s.sect == Sabbat
+    choose p: vampire where p.ready and p.title == prince
+    // "any ready vampire can gain votes during this referendum by burning one blood per vote gained"
+    lasting referendum { votes_for_blood() }
+  }
+  // "no action modifiers can be played during or after this referendum": not built
+  passes {
+    lose_title(p)
+    put_on(self, s)
+  }
+  // "Archbishop of that city": the prince's city is not read, so the title has none
+  static { title(bearer, archbishop) }
+}

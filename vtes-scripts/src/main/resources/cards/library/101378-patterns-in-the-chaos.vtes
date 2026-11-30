@@ -1,0 +1,12 @@
+card 101378 "Patterns in the Chaos" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dem]
+    text: """Only usable after resolution of a successful bleed.
+[dem] Look at the top card of the library of the target Methuselah.
+[DEM] Look at the target Methuselah's hand."""
+  }
+  when after_resolution if action.acting == this and action.kind == bleed and action.bleed_successful
+  mode [dem] { effect { for each c: card in top_cards(library(action.target), 1) { look_at(you, c) } } }
+  mode [DEM] { effect { look_at_hand(you, action.target) } }
+}

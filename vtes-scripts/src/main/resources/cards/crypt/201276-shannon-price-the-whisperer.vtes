@@ -1,0 +1,11 @@
+card 201276 "Shannon Price, the Whisperer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 3
+    disciplines: [ani] [obf]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

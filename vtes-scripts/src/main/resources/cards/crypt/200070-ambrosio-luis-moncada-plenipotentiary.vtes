@@ -1,0 +1,23 @@
+card 200070 "Ambrosio Luis Monçada, Plenipotentiary" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 10
+    disciplines: [aus] [DOM] [for] [OBT] [POT] [PRE]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    text: """Sabbat cardinal: Monçada cannot block. Actions directed at him cost 1 additional pool. If he is ready during your discard phase, you can unlock another ready Lasombra."""
+  }
+  static {
+    cannot_block(self)
+    // "actions directed at him": another Methuselah's actions only (LSJ 20030214-2)
+    directed_action_cost(self, 1)
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.ready
+    limit 1 per turn
+    target v: vampire where v.ready and v.locked and v.controller == you and v.clan == Lasombra and v != self
+    effect { unlock(v) }
+  }
+}

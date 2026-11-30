@@ -1,0 +1,26 @@
+card 200620 "Idalia, Prophet of Guadalajara" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 4
+    disciplines: [AUS] [dem]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: If Idalia performs a successful equip action, she can unlock during the next discard phase."""
+  }
+  // "can unlock during the next discard phase": marked by the successful equip action, used in that discard phase
+  on action_resolved if action.acting == self and action.kind == equip and action.successful {
+    add_counters(self, 1, kind: "idalia")
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.counters_of("idalia") >= 1
+    limit 1 per turn
+    effect {
+      remove_counters(self, self.counters_of("idalia"), kind: "idalia")
+      unlock(self)
+    }
+  }
+  on turn_ends if self.counters_of("idalia") >= 1 and not in_phase("minion", you) {
+    remove_counters(self, self.counters_of("idalia"), kind: "idalia")
+  }
+}

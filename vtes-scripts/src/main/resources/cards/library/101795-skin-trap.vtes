@@ -1,0 +1,24 @@
+card 101795 "Skin Trap" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """Only usable before range is determined. A vampire can play only one Skin Trap each round.
+[vic] The opposing minion cannot dodge this round.
+[VIC] As above, and the opposing minion cannot strike this round unless they burn 1 blood immediately (allies cannot burn blood)."""
+  }
+  when before_range
+  limit 1 per round
+  mode [vic] { effect { lasting round { cannot_dodge(combat.opponent_of(this)) } } }
+  mode [VIC] {
+    effect {
+      let o = combat.opponent_of(this)
+      lasting round { cannot_dodge(o) }
+      if o.is_vampire and o.blood >= 1 {
+        either by o.controller { burn_blood(o, 1) } or { lasting round { cannot_strike(o) } }
+      } else {
+        lasting round { cannot_strike(o) }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+card 200355 "Dolphin Black" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 6
+    disciplines: [AUS] [DEM] [OBF]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

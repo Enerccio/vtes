@@ -1,0 +1,28 @@
+card 101116 "Lobotomy" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [vic]
+    text: """Only usable during a recruit ally action.
+[vic] Put this card on the ally and lock the ally after action resolution if this action is successful. Actions requiring Dominate [dom] or Presence [pre] have no effect on the attached ally. The attached ally gets -1 bleed and cannot maneuver.
+[VIC] As above, but the ally is not locked."""
+  }
+  when during_action if action.kind == recruit
+  mode [vic] {
+    effect {
+      on action_resolved if action.successful {
+        let a = minion(action.card)
+        put_on(self, a)
+        lock(a)
+      }
+    }
+  }
+  mode [VIC] {
+    effect { on action_resolved if action.successful { put_on(self, minion(action.card)) } }
+  }
+  // "actions requiring Dominate or Presence have no effect on the attached ally": not built
+  static {
+    bleed(bearer, -1)
+    cannot_maneuver_to_close(bearer)
+    cannot_maneuver_to_long(bearer)
+  }
+}

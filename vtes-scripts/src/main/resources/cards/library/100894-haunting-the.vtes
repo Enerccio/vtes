@@ -1,0 +1,24 @@
+card 100894 "Haunting, The" {
+  traits {
+    type: [ACTION]
+    disciplines: [dem]
+    text: """[dem] (D) Put this card on a minion. The attached minion burns 1 blood or life during their unlock phase. Minions can burn this card as an action. A minion can have only one The Haunting.
+[DEM] As above, and this is a +1 stealth action."""
+  }
+  mode [dem] {
+    act other directed at p: methuselah where p != you
+    // "a minion can have only one The Haunting"
+    target m: minion where m.controller == p and m.copies_on(self) == 0
+    effect { put_on(self, m) }
+  }
+  mode [DEM] {
+    act other directed at p: methuselah where p != you { stealth(+1) }
+    target m: minion where m.controller == p and m.copies_on(self) == 0
+    effect { put_on(self, m) }
+  }
+  on unlock_phase(bearer.controller) { burn_blood(bearer, 1) }
+  ability "burn" {
+    act other directed at m: methuselah where m == bearer.controller
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,24 @@
+card 101768 "Shock Troops" {
+  traits {
+    type: [MASTER]
+    pool_cost: X
+    requirement: "archbishop,cardinal,regent"
+    text: """Master. Requires a ready archbishop, cardinal or regent.
+Put X Master: Discipline cards from your hand into play. These cards represent clanless Sabbat vampires of 1 capacity with those respective Disciplines and do not count as Master: Discipline cards while in play. These vampires are not unique, must hunt the turn they are created, have -1 stealth on all actions and cannot attempt bleeds or political actions."""
+  }
+  requires you.ready_vampires(title: archbishop) + you.ready_vampires(title: cardinal)
+    + you.ready_vampires(title: regent) >= 1
+  // "put X Master: Discipline cards from your hand into play": clanless Sabbat vampires of 1 capacity, non-unique
+  effect {
+    for each c: card in select(hand(you), X, exact: true) where c.master_discipline {
+      become_vampire(c, 1, Sabbat, placeholder: true)
+      let v = minion(c)
+      lasting turn { must_hunt(v) }
+      lasting game {
+        stealth(v, -1)
+        for each m: methuselah { cannot_bleed(v, m) }
+        cannot_take_political_actions(v)
+      }
+    }
+  }
+}

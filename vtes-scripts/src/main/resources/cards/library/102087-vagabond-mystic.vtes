@@ -1,0 +1,18 @@
+card 102087 "Vagabond Mystic" {
+  traits {
+    type: [ALLY]
+    text: """Unique mortal with 2 life. 0 strength, 0 bleed.
+Vagabond Mystic can lock to add 1 life to an ally you control who has fewer life than its starting life. Vagabond Mystic cannot block vampires."""
+  }
+  tags unique
+  static {
+    starting_life(self, 2)
+    cannot_block_vampires(self)
+  }
+  ability "life" {
+    when any_time
+    cost { lock(self) }
+    target a: minion where a.is_ally and a.controller == you and a.blood < a.starting_life
+    effect { gain_blood(a, 1) }
+  }
+}

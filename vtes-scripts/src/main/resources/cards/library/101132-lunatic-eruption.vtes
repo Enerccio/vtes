@@ -1,0 +1,39 @@
+card 101132 "Lunatic Eruption" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [dem]
+    text: """[dem] (D) Put this card on a ready minion. During their minion phase, the attached minion must enter combat with a minion controlled by their prey as a (D) action unless they must hunt. Minions can burn this card as an action.
+[DEM] As above, and burning this card as an action inflicts 1 unpreventable environmental damage on the acting minion."""
+  }
+  tags forced_action
+  mode [dem] {
+    act other directed at q: methuselah where q != you
+    target m: minion where m.controller == q and m.ready
+    effect { put_on(self, m) }
+    ability "burn" {
+      act other directed at p: methuselah where p == bearer.controller
+      effect { burn(self) }
+    }
+  }
+  mode [DEM] {
+    act other directed at q: methuselah where q != you
+    target m: minion where m.controller == q and m.ready
+    effect { put_on(self, m) }
+    ability "burn" {
+      act other directed at p: methuselah where p == bearer.controller
+      effect {
+        burn(self)
+        damage(this, 1, unpreventable: true, environmental: true)
+      }
+    }
+  }
+  static { must_take_card_action(bearer) }
+  // the ability named "forced" is the action the static makes mandatory
+  ability "forced" {
+    act other directed at p: methuselah where p == bearer.controller.prey
+    requires this == bearer
+    target t: minion where t.controller == p and t.ready
+    effect { enter_combat(bearer, t) }
+  }
+}

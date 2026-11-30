@@ -205,6 +205,16 @@ public final class ActionState {
         return n;
     }
 
+    /** A minion the Methuselah controls is among the action's targets, other than {@code except}. */
+    boolean targetsMinionOf(Game g, int seat, int except) {
+        for (Aim x : aims) {
+            if (x.card() >= 0 && x.card() != except && g.isMinion(x.card()) && g.controller(x.card()) == seat) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void aim(Aim a) {
         if (!aims.contains(a)) {
             java.util.List<Aim> l = new java.util.ArrayList<>(aims);

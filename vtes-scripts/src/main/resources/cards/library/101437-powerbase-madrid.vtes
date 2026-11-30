@@ -1,0 +1,26 @@
+card 101437 "Powerbase: Madrid" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
+If this card has 3 or fewer counters during your unlock phase, you can add 1 counter to it. You can lock this card during the polling step of any referendum to give a titled Sabbat vampire +1 vote for each counter on this card. Vampires controlled by other Methuselahs can burn all the counters from this card as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "counter" {
+    when unlock_phase(you) if self.counters <= 3
+    limit 1 per turn
+    effect { add_counters(self, 1) }
+  }
+  ability "votes" {
+    when polling
+    cost { lock(self) }
+    target v: vampire where v.ready and v.titled and v.sect == Sabbat
+    effect { lasting referendum { votes(v, self.counters) } }
+  }
+  ability "burn counters" {
+    act other directed at m: methuselah where m == self.controller
+    requires this.is_vampire and this.controller != self.controller
+    effect { remove_counters(self, self.counters) }
+  }
+}

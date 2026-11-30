@@ -4727,3 +4727,133 @@
   hash: "aa3b383c"
   status: todo
   why: "no scenario of Zip Gun for this yet"
+- ruling_of: 100177  # Blanket of Night: [OBT] Can only be played by the controller of the acting minion. [LSJ 19990425]
+  ref: LSJ 19990425
+  hash: "05f3c820"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100177  # Blanket of Night: [OBT] Multiple copies can be played by different minions on the same action. [ANK 20200515]
+  ref: ANK 20200515
+  hash: "6f3d4f4b"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100219  # Bloodform: [VIC] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629] [LSJ 20090304-1]
+  ref: LSJ 20010627
+  hash: "5ba09dc3"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100434  # Courier: Needs not be unlocked to let you look at a card. [LSJ 20001102]
+  ref: LSJ 20001102
+  hash: "ae7df28a"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100434  # Courier: Multiple Courier can look at and discard the top library card in succession. [LSJ 20001102]
+  ref: LSJ 20001102
+  hash: "d61bbdd3"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100434  # Courier: One Courier only lets you look at the top library card once per bleed. [LSJ 20001102-2]
+  ref: LSJ 20001102-2
+  hash: "a15d5f73"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100497  # Darkness Within: The blood is removed during strike resolution, before mending damage. It is not removed if a "strike: combat ends" resolves. [LSJ 20051123]
+  ref: LSJ 20051123
+  hash: "30f16e13"
+  status: tested
+  scenarios: [SabbatWarTest.darknessWithinDrains]
+- ruling_of: 100497  # Darkness Within: The effect is ordered against steal blood effects (eg. {101966|Theft of Vitae}) by the acting minion's controller. [LSJ 20020301]
+  ref: LSJ 20020301
+  hash: "8045533e"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100916  # Hidden Lurker: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
+  ref: LSJ 19980109
+  hash: "30d52d0a"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100916  # Hidden Lurker: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "8a1299b2"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100916  # Hidden Lurker: Can only be played by the controller of the acting minion. [LSJ 19990425]
+  ref: LSJ 19990425
+  hash: "838e8d9d"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 100916  # Hidden Lurker: Cannot be used to enter combat with a vampire on his way to torpor. [LSJ 20100604-1]
+  ref: LSJ 20100604-1
+  hash: "de2c766a"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 101132  # Lunatic Eruption: The mandatory attack action must be taken before any non-mandatory actions. [LSJ 20001127]
+  ref: LSJ 20001127
+  hash: "17e52e61"
+  status: tested
+  scenarios: [SabbatWarTest.lunaticEruptionForcesTheAttack]
+- ruling_of: 101132  # Lunatic Eruption: If the minion it is on has entered combat and unlocks, he is free to take any other action. [LSJ 20090226] [ANK 20200227]
+  ref: LSJ 20090226
+  hash: "e3f1fc22"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 101132  # Lunatic Eruption: If a minion has two of those, he is stuck and cannot act. [LSJ 20041103]
+  ref: LSJ 20041103
+  hash: "d595c598"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 101132  # Lunatic Eruption: The action to burn it is directed at the Methuselah who controls the minion it is on. It is undirected if it is yourself. [LSJ 20010328]
+  ref: LSJ 20010328
+  hash: "27ecd76c"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 101395  # Personal Scourge: If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]
+  ref: LSJ 20040928
+  hash: "16f37cb4"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 101395  # Personal Scourge: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
+  ref: LSJ 19980216
+  hash: "fa8d2e30"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 101561  # Reality Mirror: Cannot be used to bypass restrictions (like Clan restriction or any other play restriction). [LSJ 20020426]
+  ref: LSJ 20020426
+  hash: "e6f6cefc"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 101615  # Restructure: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: G00113  # Shock Troops: If an {100025|Agent of Power} is choosen its card text is not appled. The created vampire has no dsiciplines, is still non-unique and does not burn in your discard phase. [LSJ 20071001-1]
+  ref: LSJ 20071001-1
+  hash: "66c3aeab"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 102087  # Vagabond Mystic: His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]
+  ref: LSJ 20001111
+  hash: "a193d756"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 102153  # Waste Management Operation: If the library is empty and the hand not full, you draw immediately after using it. [ANK 20211201]
+  ref: ANK 20211201
+  hash: "919bbb43"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 200070  # Ambrosio Luis Monçada, Plenipotentiary: Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ 20030214-2]
+  ref: LSJ 20030214-2
+  hash: "4f9be5a1"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 200844  # Little Tailor of Prague: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
+  ref: ANK 20210913
+  hash: "0fabd33c"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"
+- ruling_of: 201337  # Talley, The Hound: Gets his +1 intercept if an action has any one target that would be enough to enable his effect. [RTR 20080808] [RTR 20081119]
+  ref: RTR 20080808
+  hash: "f737b235"
+  status: todo
+  why: "Sabbat War: no scenario for this yet"

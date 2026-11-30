@@ -1,0 +1,13 @@
+card 200786 "Kite" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 7
+    disciplines: [AUS] [DEM] [obf] [pre]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

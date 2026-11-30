@@ -1,0 +1,18 @@
+card 200540 "Greta Kircher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 7
+    disciplines: [AUS] [CEL] [obf] [PRE]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Once each action, if Greta is ready and you are being bled by an ally or a younger vampire, Greta may burn a blood to reduce the bleed amount by one."""
+  }
+  ability "reduce" {
+    when during_action if self.ready and action.kind == bleed and action.target == you
+      and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(self))
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(-1) }
+  }
+}

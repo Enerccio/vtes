@@ -1,0 +1,13 @@
+card 100895 "Haven Affinity" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Tzimisce
+    text: """Unique.
+Put this card on a Tzimisce. If this Tzimisce blocks, they can play combat cards during the resulting combat as if they had the superior level of all their Disciplines."""
+  }
+  tags unique
+  target v: vampire where v.controller == you and v.clan == Tzimisce
+  effect { put_on(self, v) }
+  static during combat if combat.from_block_by(bearer) { combat_disciplines_superior(bearer) }
+}

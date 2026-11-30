@@ -1,0 +1,18 @@
+card 101587 "Regent" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Title.
+Put this card on a Sabbat vampire you control with capacity 8 or more to represent the unique Sabbat title of regent. Sabbat vampires can enter combat with this vampire as a (D) action. If a Sabbat vampire diablerizes this vampire, move this card to the diablerist (before the blood hunt is called)."""
+  }
+  tags title
+  target v: vampire where v.controller == you and v.sect == Sabbat and v.capacity >= 8
+  effect { put_on(self, v) }
+  static { title(bearer, regent) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == bearer.controller
+    requires this.is_vampire and this.sect == Sabbat and this != bearer
+    effect { enter_combat(this, bearer) }
+  }
+  on diablerie if victim == bearer and diablerist.sect == Sabbat { put_on(self, diablerist) }
+}

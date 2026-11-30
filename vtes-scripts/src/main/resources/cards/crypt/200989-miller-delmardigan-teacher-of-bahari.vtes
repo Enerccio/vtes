@@ -1,0 +1,16 @@
+card 200989 "Miller Delmardigan, Teacher of Bahari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 8
+    disciplines: [aus] [CEL] [PRE] [pro]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Cards that require Celerity [cel] cost Miller one less blood. +1 strength."""
+  }
+  static {
+    blood_cost_change(self, -1, discipline: [cel])
+    strength(self, +1)
+  }
+}

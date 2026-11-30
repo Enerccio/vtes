@@ -1,0 +1,11 @@
+card 200446 "Evangeline" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 4
+    disciplines: [cel] [pot] [pre]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

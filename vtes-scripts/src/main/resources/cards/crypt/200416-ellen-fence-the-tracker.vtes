@@ -1,0 +1,18 @@
+card 200416 "Ellen Fence, the Tracker" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 8
+    disciplines: [aus] [CEL] [OBF] [PRO]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    text: """Sabbat bishop: Ellen can enter combat with any locked minion controlled by your predator or prey as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator
+    requires this == self
+    target t: minion where t.controller == m and t.ready and t.locked
+    effect { enter_combat(self, t) }
+  }
+}

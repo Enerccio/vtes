@@ -1,0 +1,30 @@
+card 102129 "Voice of Madness" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [dem]
+    text: """Only usable if this vampire blocks an ally or younger vampire, before block resolution.
+[dem] Lock this vampire and end the action.
+[DEM] As above, and the acting minion burns 1 blood or life."""
+  }
+  when blocked_before_resolution if blocker == this
+    and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this))
+  mode [dem] {
+    effect {
+      together {
+        lock(this)
+        end_action()
+      }
+    }
+  }
+  mode [DEM] {
+    effect {
+      let a = action.acting
+      together {
+        lock(this)
+        end_action()
+      }
+      burn_blood(a, 1)
+    }
+  }
+}

@@ -41,6 +41,8 @@ public final class CardInstance {
     boolean faceUp;
     /** Played from a card's store (The Erciyes Fragments): not replaced, and removed from the game when burned. */
     boolean fromStore;
+    /** Played from an ash heap through Reality Mirror: not replaced, back to the ash heap after. */
+    boolean mirrored;
     /** Played from Shadow Court Satyr's store: the card goes back onto him instead of the ash heap (-1: none). */
     int keepOn = -1;
     /** The last combat (its id) in which the stored card of this card was used (Shadow Court Satyr: once each combat). */
@@ -126,7 +128,14 @@ public final class CardInstance {
     int seizes = -1;
 
     /** The traits a card that became a vampire has instead of its printed ones. */
-    record Minted(int capacity, String clan, boolean unique) {
+    /**
+     * The traits of a card that became a vampire. discipline: a Master: Discipline card standing for a vampire (Shock
+     * Troops, G00113), with the basic level of its Discipline and none of the card's own text.
+     */
+    record Minted(int capacity, String clan, boolean unique, com.github.enerccio.vtes.cards.DisciplineLevel discipline) {
+        Minted(int capacity, String clan, boolean unique) {
+            this(capacity, clan, unique, null);
+        }
     }
 
     record MintedAlly(int strength, int bleed, boolean unique) {
@@ -157,6 +166,7 @@ public final class CardInstance {
         c.bindings = bindings;
         c.faceUp = faceUp;
         c.fromStore = fromStore;
+        c.mirrored = mirrored;
         c.keepOn = keepOn;
         c.storeUsedCombat = storeUsedCombat;
         c.recruitedTurn = recruitedTurn;

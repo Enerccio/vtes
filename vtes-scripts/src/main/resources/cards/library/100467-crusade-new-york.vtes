@@ -1,0 +1,11 @@
+card 100467 "Crusade: New York" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire. Title.
+If this referendum is successful, put this card on the acting vampire to represent the unique Sabbat title of Archbishop of New York. This could lead to a contested title."""
+  }
+  tags title
+  requires this.sect == Sabbat
+  passes { put_on(self, this) }
+  static { title(bearer, archbishop, city: "New York") }
+}

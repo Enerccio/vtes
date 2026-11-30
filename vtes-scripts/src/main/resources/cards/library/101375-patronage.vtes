@@ -1,0 +1,18 @@
+card 101375 "Patronage" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    clan: Toreador_antitribu
+    text: """+1 stealth action.
+Unlock a younger Toreador antitribu and this acting vampire. You may play only one Patronage per turn."""
+  }
+  act other undirected { stealth(+1) }
+  limit 1 per turn per player
+  target y: vampire where y.clan == Toreador_antitribu and y.younger_than(this)
+  effect {
+    together {
+      unlock(y)
+      unlock(this)
+    }
+  }
+}

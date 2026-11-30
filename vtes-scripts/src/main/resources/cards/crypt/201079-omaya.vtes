@@ -1,0 +1,16 @@
+card 201079 "Omaya" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [ANI] [AUS] [FOR] [pro]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat: Omaya may prevent one damage each combat."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

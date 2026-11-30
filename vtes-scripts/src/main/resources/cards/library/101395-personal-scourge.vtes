@@ -1,0 +1,30 @@
+card 101395 "Personal Scourge" {
+  traits {
+    type: [COMBAT]
+    disciplines: [dem]
+    text: """Only usable at close range.
+[dem] Strike: 1 damage. This damage cannot be prevented by equipment or cards requiring Fortitude [for]. The opposing vampire's strikes with weapons inflict no damage this round.
+[DEM] As above, with 1 optional press, only usable to end combat."""
+  }
+  mode [dem] {
+    strike {
+      range close
+      effect {
+        damage(opponent, 1)
+        no_fortitude_prevention(opponent, equipment: true)
+        lasting round { weapon_strikes_no_damage(opponent) }
+      }
+    }
+  }
+  mode [DEM] {
+    strike {
+      range close
+      effect {
+        damage(opponent, 1)
+        no_fortitude_prevention(opponent, equipment: true)
+        lasting round { weapon_strikes_no_damage(opponent) }
+        grant_optional_press(this, 1, end_only: true)
+      }
+    }
+  }
+}

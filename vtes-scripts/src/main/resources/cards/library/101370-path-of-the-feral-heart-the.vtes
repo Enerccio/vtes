@@ -1,0 +1,19 @@
+card 101370 "Path of the Feral Heart, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Gangrel_antitribu
+    text: """Unique master.
+Put this card in play. Cards that require Protean [pro] cost Gangrel antitribu 1 less blood. Any minion may burn this card as a (D) action; if that minion is a vampire, he or she takes 1 unpreventable damage when this card is burned."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.clan == Gangrel_antitribu { blood_cost_change(v, -1, discipline: [pro]) } }
+  ability "burn" {
+    act other directed at m: methuselah where m == self.controller
+    effect {
+      burn(self)
+      if this.is_vampire { damage(this, 1, unpreventable: true, environmental: true) }
+    }
+  }
+}

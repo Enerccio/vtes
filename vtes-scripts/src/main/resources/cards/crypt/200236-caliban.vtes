@@ -1,0 +1,11 @@
+card 200236 "Caliban" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ANI] [AUS] [VIC]
+    sect: Sabbat
+    group: 2
+    text: """Sabbat."""
+  }
+}

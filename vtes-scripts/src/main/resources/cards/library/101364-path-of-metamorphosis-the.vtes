@@ -1,0 +1,19 @@
+card 101364 "Path of Metamorphosis, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Tzimisce
+    text: """Unique.
+Put this card in play. Cards requiring Vicissitude [vic] cost Tzimisce {-1} blood. Minions can burn this card as a (D) action that inflicts 1 unpreventable environmental damage on acting vampires."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.clan == Tzimisce { blood_cost_change(v, -1, discipline: [vic]) } }
+  ability "burn" {
+    act other directed at m: methuselah where m == self.controller
+    effect {
+      burn(self)
+      if this.is_vampire { damage(this, 1, unpreventable: true, environmental: true) }
+    }
+  }
+}

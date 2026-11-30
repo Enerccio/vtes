@@ -1,0 +1,14 @@
+card 101561 "Reality Mirror" {
+  traits {
+    type: [COMBAT]
+    clan: Malkavian_antitribu
+    text: """Only one Reality Mirror can be played in a game.
+Play a combat card from the opposing minion's controller's ash heap as if from your hand. If the card requires a Discipline this vampire does not have, you can play the card as if this vampire had the basic level of 1 of the Discipline(s) required (if any)."""
+  }
+  // "only one Reality Mirror can be played in a game": counted for each Methuselah
+  limit 1 per game per name
+  // played with the cards that have no timing of their own in combat, after strikes are chosen
+  effect {
+    choose c: card in ash_heap(combat.opponent_of(this).controller) where c.card_type == Combat { mirror(c, this) }
+  }
+}

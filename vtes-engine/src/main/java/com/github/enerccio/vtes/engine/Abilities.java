@@ -109,7 +109,7 @@ final class Abilities {
         }
     }
 
-    private static Ir.ModeProgram mode(Game g, int card) {
+    static Ir.ModeProgram mode(Game g, int card) {
         Ir.CardProgram program = g.program(card);
         return program.modes().get(Math.min(g.card(card).mode, program.modes().size() - 1));
     }

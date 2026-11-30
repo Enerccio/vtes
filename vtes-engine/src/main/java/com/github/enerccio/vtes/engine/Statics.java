@@ -60,7 +60,8 @@ final class Statics {
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
             "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "torpor_over_combat_damage", "title_contest_cost",
             "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
-            "burned_instead_of_contest");
+            "burned_instead_of_contest", "directed_action_cost", "requirement_cost", "drain_at_strike_resolution",
+            "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -186,6 +187,9 @@ final class Statics {
             return;
         }
         CardInstance c = g.card(iid);
+        if (c.minted != null && c.minted.discipline() != null) {
+            return; // a placeholder doesn't apply its own text (G00113)
+        }
         Ir.ModeProgram mode = program.modes().get(Math.min(c.mode, program.modes().size() - 1));
         if (mode.statics().isEmpty()) {
             return;
@@ -285,12 +289,12 @@ final class Statics {
                     case "influence_surcharge" -> out.add(new Effect("influence_surcharge", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
                     case "cannot_take_political_actions", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
-                         "burned_instead_of_contest" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0,
+                         "burned_instead_of_contest", "combat_disciplines_superior", "must_take_card_action", "cannot_dodge" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1));
                     case "loses_abilities" -> out.add(new Effect("loses_abilities", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "first_strike" -> out.add(new Effect("first_strike", Prims.cardArg(g, a.get(0), env), 1, null, -1, -1));
                     case "strength", "standing_votes", "cannot_be_blocked_by_capacity", "hunt_bonus", "burned_over_combat_damage", "torpor_over_combat_damage",
-                         "title_contest_cost", "ballots" -> out.add(new Effect(
+                         "title_contest_cost", "ballots", "directed_action_cost" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     // the card type rides in except
                     case "half_blood_cost" -> out.add(new Effect("half_blood_cost", Prims.cardArg(g, a.get(0), env), 0, null,
@@ -308,6 +312,13 @@ final class Statics {
                             null, -1, -1).with(a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : ""));
                     case "strikes_from" -> out.add(new Effect("strikes_from", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Prims.cardArg(g, a.get(1), env)));
+                    // the clan rides in cardName, the Discipline in value
+                    case "requirement_cost" -> out.add(new Effect("requirement_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(3), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1)
+                            .with(Eval.expr(g, a.get(2), env)));
+                    case "drain_at_strike_resolution" -> out.add(new Effect("drain_at_strike_resolution", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(2), env), null, -1, Prims.cardArg(g, a.get(1), env)));
+                    case "votes_for_blood" -> out.add(new Effect("votes_for_blood", -1, 0, null, -1, -1));
                     case "combat_cards_as_superior" -> out.add(new Effect("combat_cards_as_superior", -1, 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(0), env)));
                     case "play_as_vampire" -> out.add(new Effect("play_as_vampire", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)

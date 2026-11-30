@@ -30,10 +30,10 @@ final class Prims {
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
-            "skip_turn", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title");
+            "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
-            "player_cannot_repeat_action", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
+            "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
@@ -66,7 +66,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
-            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at",
+            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "starting_life",
             "amount", "from_strike", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
@@ -1059,6 +1059,9 @@ final class Prims {
                 if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                     c.optionalContinueOnly[c.side(m)] += intArg(g, a.get(1), env); // "only usable to continue combat"
                 }
+                if (a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env)) {
+                    c.optionalEndOnly[c.side(m)] += intArg(g, a.get(1), env); // "only usable to end combat"
+                }
             }
             case "prevent" -> {
                 CombatState c = g.combat;
@@ -1384,10 +1387,30 @@ final class Prims {
             case "rock_paper_scissors" -> g.push(new NumbersTask(g, you, source, seatArg(g, a.get(0), env), intArg(g, a.get(1), env)));
             case "swap_strike_order" -> g.combat.strikeOrderSwapped = true;
             case "rechoose_strike" -> g.combat.rechoose = g.combat.side(cardArg(g, a.get(0), env));
+            case "mirror" -> {
+                // Reality Mirror: the card chosen is playable now, in this step, as if from the hand
+                CombatState cs = g.combat;
+                if (cs != null) {
+                    int m = cardArg(g, a.get(1), env);
+                    g.mirror = new Game.Mirror(cardArg(g, a.get(0), env), m, cs.id, cs.round, cs.step);
+                    g.log(g.name(m) + " may play " + g.name(cardArg(g, a.get(0), env)) + " from the ash heap");
+                }
+            }
+            case "move_blood_from_card" -> {
+                CardInstance from = g.card(cardArg(g, a.get(0), env));
+                int n = Math.min(from.counters, intArg(g, a.get(2), env));
+                if (n > 0) {
+                    from.counters -= n;
+                    g.gainBlood(cardArg(g, a.get(1), env), n);
+                }
+            }
             case "no_fortitude_prevention" -> {
                 int side = g.combat.side(cardArg(g, a.get(0), env));
                 if (side >= 0) {
                     g.combat.noFortitude[side] = true;
+                    if (a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env)) {
+                        g.combat.noEquipmentPrevention[side] = true; // "nor by equipment" (Personal Scourge)
+                    }
                 }
             }
             case "torpor_instead_of_burn" -> g.burnAverted = true;
@@ -1525,7 +1548,12 @@ final class Prims {
                 }
                 boolean unique = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
                 CardInstance ci = g.card(c);
-                ci.minted = new CardInstance.Minted(intArg(g, a.get(1), env), clan, unique);
+                // a Master: Discipline card standing for a vampire (Shock Troops): the basic level of its Discipline
+                com.github.enerccio.vtes.cards.DisciplineLevel disc = null;
+                if (a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env)) {
+                    disc = Game.masterDisciplineOf(g.program(c));
+                }
+                ci.minted = new CardInstance.Minted(intArg(g, a.get(1), env), clan, unique, disc);
                 ci.sect = String.valueOf(Eval.expr(g, a.get(2), env));
                 ci.counters = 0;
                 if (ci.zone != Zone.READY) {

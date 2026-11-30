@@ -980,6 +980,41 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Orgy of Blood is played at the round's end; Twisting the Knife reads the damage before prevention; Superior Mettle
     [FOR] doesn't check that the strike is the initial one; Crimson Sentinel keeps its counters through a change of control;
     the Satyr's card can still be cancelled as it is played (LSJ 20010716), and a moved card is not followed.
+- **For Sabbat War** (`SabbatWarTest`: every Sabbat War card runs, a scenario for each piece; its precons' cards are in
+  `SabbatTest`):
+  - **Actions directed at a minion cost more** (`directed_action_cost`: Ambrosio Luis Monçada, San Nicolás de los
+    Servitas): another Methuselah's directed action naming the minion among its targets burns that much more pool as it
+    succeeds, with its cost; an action of the minion's own controller isn't directed at it (LSJ 20030214-2). Not yet: the
+    surcharge is not checked when the action is offered. **What an action targets** (`action.targets_minion_of(m,
+    except:)`: Talley, The Hound's +1 intercept, any one target being enough, RTR 20080808), and `action.card` (the ally a
+    recruit action brings in: Lobotomy).
+  - **A forced action** (Lunatic Eruption, `must_take_card_action` with the card's ability named `forced` and the tag
+    `forced_action`): in its controller's minion phase the minion takes that action before any action that isn't
+    mandatory (LSJ 20001127), unless it must hunt; once taken, or with none it can take, it is free (LSJ 20090226).
+  - **Votes bought with blood** (Blood Siege, `votes_for_blood` in a `lasting referendum` of its terms): in polling each
+    ready vampire may burn 1 blood for 1 vote, counted with its own votes at the tally (`ReferendumState.bloodVotes`).
+  - **A card played from an ash heap** (Reality Mirror, `mirror(card, minion)`): the combat card chosen in the opposing
+    Methuselah's ash heap is offered with the hand for the rest of the combat step, not replaced, back to the ash heap after,
+    its Discipline requirement met with the basic level of one Discipline the vampire lacks; its other requirements stand
+    (LSJ 20020426). Reality Mirror has no timing of its own, so it is played after strikes are chosen.
+  - **Master: Discipline cards as vampires** (Shock Troops, `become_vampire(..., placeholder: true)`, G00113): each is a
+    1-capacity non-unique Sabbat vampire with the basic level of its card's Discipline and none of the card's own text,
+    which must hunt that turn and for the rest of the game has -1 stealth and can neither bleed nor take political actions.
+  - **Combat**: optional presses only usable to end combat (`grant_optional_press(..., end_only: true)`: Bloodform [VIC],
+    Personal Scourge [DEM]), damage equipment cannot prevent (`no_fortitude_prevention(..., equipment: true)`), no dodge
+    (`cannot_dodge`: Skin Trap), 1 blood a round moved to a card at strike resolution, even at long range, before the mend
+    (`drain_at_strike_resolution`: Darkness Within, LSJ 20051123), then half of it to the vampire after combat
+    (`move_blood_from_card`), combat cards played as if at the superior level of every Discipline (Haven Affinity,
+    `combat_disciplines_superior`).
+  - **Smaller pieces**: allies and retainers requiring a clan or a Discipline cost less (`requirement_cost`: Little Tailor
+    of Prague, ENGINE-CONV-027), `starting_life` as a property (Vagabond Mystic), San Nicolás burned instead of
+    contested (`burned_instead_of_contest` now on any card), the paths' cheaper Discipline cards (The Path of
+    Metamorphosis, of Night, of the Feral Heart).
+  - Not yet, approximated: Blood Siege's "no action modifiers during or after this referendum" and the city of its
+    archbishop title (it has none); Lobotomy's "actions requiring Dominate or Presence have no effect on the attached ally";
+    Lunatic Eruption with two copies (LSJ 20041103: stuck); High Museum's pool when its control changes other than by its
+    own steal action; Greta Kircher's reduction is offered as an ability during the bleed, not limited to an unlocked
+    Greta; Courier and Patterns in the Chaos look at cards, information only.
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -2728,6 +2763,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   precons** (2000; there are no Sabbat precons) are deck files, `data/decks/sw-*.txt` (Brujah antitribu, Lasombra,
   Tzimisce, Ventrue antitribu, from the CSV's `SW:P?` codes, 12 crypt and 77 library cards each); their 25 cards not yet
   scripted are, and rule bots play the four decks (`BotGamesTest.theNewDecksPlay`).
+- **Sabbat War** (2000, 2026-11-30): the rest of the set, 18 vampires and 29 library cards, scripted and run
+  (`SabbatWarTest`, Engine kernel "For Sabbat War"), so all 437 of its cards run. Their rulings are annotated
+  (`RulingCoverageTest` reads the set). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=SW`) run without a
+  failure, all to an oust.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

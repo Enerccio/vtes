@@ -405,6 +405,19 @@ final class CombatTask extends Task {
                             g.log(g.name(e.minion()) + " takes " + e.amount() + " damage at strike resolution");
                         }
                     }
+                    // "move 1 blood or life from the opposing minion to this card even at long range each round ...
+                    // during normal strike resolution" (Darkness Within): before the mend (LSJ 20051123)
+                    for (Statics.Effect e : Statics.of(g, "drain_at_strike_resolution")) {
+                        int side = c.side(e.minion());
+                        if (side >= 0 && ready(g, e.minion()) && g.inPlayNow(e.target())) {
+                            int n = Math.min(e.amount(), g.card(e.minion()).counters);
+                            if (n > 0) {
+                                g.card(e.minion()).counters -= n;
+                                g.card(e.target()).counters += n;
+                                g.log(n + " blood moves from " + g.name(e.minion()) + " to " + g.name(e.target()));
+                            }
+                        }
+                    }
                 }
                 return AGAIN;
             }
@@ -460,8 +473,12 @@ final class CombatTask extends Task {
                     if (c.normal[preventSide] + c.aggravated[preventSide] > 0 && ready(g, m)) {
                         c.preventing = preventSide;
                         int seat = g.controller(m);
-                        List<Question.Option> options = new ArrayList<>(
-                                Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PREVENT)));
+                        List<Abilities.Use> uses = Abilities.legal(g, seat, Abilities.Window.PREVENT);
+                        if (c.noEquipmentPrevention[preventSide]) {
+                            // "cannot be prevented by equipment" (Personal Scourge)
+                            uses = uses.stream().filter(u -> !CardRegistry.is(g.program(u.card()), CardType.EQUIPMENT)).toList();
+                        }
+                        List<Question.Option> options = new ArrayList<>(Abilities.options(g, uses));
                         List<CardPlays.Play> prevent = plays(g, preventSide, "damage_prevention");
                         if (c.noFortitude[preventSide]) {
                             // "this damage cannot be prevented by cards requiring Fortitude" (Soul Burn)
@@ -996,8 +1013,12 @@ final class CombatTask extends Task {
             }
             return add;
         }
+        // a press to continue needs one that is not "only usable to end combat", a press to end one that is not "only
+        // usable to continue combat"
         if (c.step.equals("press") && c.optionalPresses[side] > 0
-                && Prims.pressUsable(g, side, c.optionalPresses[side] <= c.optionalContinueOnly[side])) {
+                && (c.pressContinue ? c.optionalPresses[side] > c.optionalContinueOnly[side]
+                        : c.optionalPresses[side] > c.optionalEndOnly[side])
+                && Prims.pressUsable(g, side, false)) {
             out.add(Question.Option.of("optional_press", "use an optional press"));
         }
         return out;
@@ -1282,6 +1303,9 @@ final class CombatTask extends Task {
             }
             // "cannot strike: combat ends" (Dr. John Dee); "strikes that are not hand strikes cannot be used" (Immortal
             // Grapple): a strike that is a hand strike (Soulgrinder, Decapitate's hand strike) still can
+            if (Prims.contains(s.play().effect(), "dodge") && Statics.has(g, "cannot_dodge", m)) {
+                return false; // "the opposing minion cannot dodge this round" (Skin Trap)
+            }
             if (combatEnds(s.play().effect()) && Statics.has(g, "cannot_use_combat_ends", m)
                     || !Statics.of(g, "only_hand_strikes").isEmpty() && !Prims.contains(s.play().effect(), "hand_strike")) {
                 return false;
@@ -1747,6 +1771,8 @@ final class CombatTask extends Task {
                         c.optionalPresses[turn]--;
                         if (!c.pressContinue && c.optionalContinueOnly[turn] > 0) {
                             c.optionalContinueOnly[turn]--; // a press to continue uses a continue-only one first
+                        } else if (c.pressContinue && c.optionalEndOnly[turn] > 0) {
+                            c.optionalEndOnly[turn]--; // and a press to end an end-only one
                         }
                         Prims.press(g, turn);
                     } else if (id.equals("optional_additional")) {

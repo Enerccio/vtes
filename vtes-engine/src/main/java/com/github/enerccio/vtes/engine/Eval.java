@@ -472,6 +472,7 @@ final class Eval {
             case "owner" -> new Meth(c.owner);
             case "locked" -> c.locked;
             case "blood" -> c.counters;
+            case "starting_life" -> Rearrange.startingLife(g, iid);
             case "ready" -> c.zone == Zone.READY;
             case "unlocked_at_turn_start" -> g.unlockedAtTurnStart.contains(iid);
             case "in_torpor" -> c.zone == Zone.TORPOR;
@@ -775,6 +776,12 @@ final class Eval {
         }
         return switch (name) {
             case "kind" -> a.kind;
+            case "card" -> {
+                if (a.card < 0) {
+                    throw new Unbound("a basic action has no card");
+                }
+                yield new CardRef(a.card);
+            }
             case "acting" -> new CardRef(a.acting);
             case "target" -> new Meth(a.target);
             case "directed" -> a.directed();
@@ -828,6 +835,12 @@ final class Eval {
             // gives the action does (G00138); a basic action requires none
             case "requires_sect" -> a.card >= 0 && (boolean) card(g, a.card, "requires_sect", args, env);
             case "card_requires" -> a.card >= 0 && (boolean) card(g, a.card, "requires_discipline", args, env);
+            // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
+            case "targets_minion_of" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                int except = args.size() > 1 && args.get(1) != null ? ((CardRef) expr(g, args.get(1), env)).iid() : -1;
+                yield a.targetsMinionOf(g, seat, except);
+            }
             // no card targets yet: a directed action is directed at its target Methuselah only
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);

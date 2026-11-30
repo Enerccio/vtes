@@ -1,0 +1,24 @@
+card 101997 "Total Insanity" {
+  traits {
+    type: [ACTION]
+    disciplines: [dem]
+    text: """[dem] (D) Put this card on an ally or younger vampire. The attached minion gets -1 stealth. During their unlock phase, add 1 counter to this card. Burn this card if it has 3 counters.
+[DEM] As above, and the attached minion cannot play action cards."""
+  }
+  mode [dem] {
+    act other directed at p: methuselah where p != you
+    target m: minion where m.controller == p and (m.is_ally or m.is_vampire and m.younger_than(this))
+    effect { put_on(self, m) }
+  }
+  mode [DEM] {
+    act other directed at p: methuselah where p != you
+    target m: minion where m.controller == p and (m.is_ally or m.is_vampire and m.younger_than(this))
+    effect { put_on(self, m) }
+    static { cannot_play_action_cards(bearer) }
+  }
+  static { stealth(bearer, -1) }
+  on unlock_phase(bearer.controller) {
+    add_counters(self, 1)
+    if self.counters >= 3 { burn(self) }
+  }
+}

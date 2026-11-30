@@ -71,7 +71,7 @@ PRIM	spend_discard_phase_action	EFFECT	void	true	player:methuselah:r	Use the dis
 PRIM	spend_master_phase_action	EFFECT	void	true	player:methuselah:r	Use a master phase action (Tension in the Ranks: "use a master phase action ... to burn this card").
 PRIM	put_ally_in_play	EFFECT	void	false	card:card:r,pay_cost:bool:o,minion:minion:o	Put an ally (or retainer) card into play with life equal to its starting life, under the controller of the effect; its cost is paid as normal unless pay_cost is false. minion: a retainer goes on that minion (Compel the Spirit [NEC]).
 PRIM	set_sect	EFFECT	void	false	vampire:minion:r,sect:sect:r	The vampire's sect becomes the sect (a set-layer effect, docs/design.md, Events and global rule changes): permanent, unless in a lasting block.
-PRIM	become_vampire	EFFECT	void	false	card:card:r,capacity:int:r,sect:sect:r,clan_of:minion:o,unique:bool:o	The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its type layer becomes vampire, with the capacity and sect given and the clan of clan_of, read once as the effect resolves (ENGINE-CONV-013). Non-unique unless unique is true. Use minion(card) to name it afterwards.
+PRIM	become_vampire	EFFECT	void	false	card:card:r,capacity:int:r,sect:sect:r,clan_of:minion:o,unique:bool:o,placeholder:bool:o	The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its type layer becomes vampire, with the capacity and sect given and the clan of clan_of, read once as the effect resolves (ENGINE-CONV-013). Non-unique unless unique is true. Use minion(card) to name it afterwards. placeholder: a Master: Discipline card standing for a vampire (Shock Troops, G00113), with the basic level of the card's Discipline and none of its own text.
 PRIM	choose_circle	EFFECT	void	false	vampire:vampire:r	The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); the vampire belongs to it.
 PRIM	exempt	EFFECT	void	false	player:methuselah:r,card:card:r	The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).
 PRIM	reverse_turn_order	EFFECT	void	false		The direction of play is reversed: the next turn is the predator's; prey and predator, and "clockwise", stay (Reversal of Fortunes, ENGINE-CONV-006).
@@ -106,7 +106,7 @@ PRIM	weapon_strike	EFFECT	void	false	bonus:int:o,melee:bool:o	Strike: use a weap
 PRIM	set_range	EFFECT	void	false	range:range:r	Set the range of the current round (G00127): the determine range step is skipped. The first effect to set a round's range wins, and once it is set no other effect can be used to reset it (a card or ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.
 PRIM	dodge	EFFECT	void	false		Strike: dodge.
 PRIM	grant_optional_maneuver	EFFECT	void	false	minion:minion:r,count:int:r	The minion gets optional maneuvers for the current or resulting combat.
-PRIM	grant_optional_press	EFFECT	void	false	minion:minion:r,count:int:r,continue_only:bool:o	The minion gets optional presses for the current combat. continue_only: only usable to continue combat (Mighty Grapple [POT]).
+PRIM	grant_optional_press	EFFECT	void	false	minion:minion:r,count:int:r,continue_only:bool:o,end_only:bool:o	The minion gets optional presses for the current combat. continue_only: only usable to continue combat (Mighty Grapple [POT]).
 PRIM	bleed	MODIFIER	void	false	minion:minion:o,amount:int:r	+X bleed (default: this minion).
 PRIM	stealth	MODIFIER	void	false	minion:minion:o,amount:int:r,even_if_not_needed:bool:o	+X stealth (default: this minion).
 PRIM	intercept	MODIFIER	void	false	minion:minion:o,amount:int:r,even_if_not_needed:bool:o,against:minion_kind:o	+X intercept (default: this minion). against: only against acting minions of that kind (Carlton Van Wyk, The Unmasking: against vampires).
@@ -143,7 +143,16 @@ PRIM	hand_size	MODIFIER	void	false	player:methuselah:r,amount:int:r	The Methusel
 PRIM	bleed_burn_cap	MODIFIER	void	false	player:methuselah:r,amount:int:r	"If you would burn more than 2 pool to a bleed, you burn 2 pool instead" (Protected Resources): the Methuselah burns at most that much for a bleed; the bleed amount is unchanged (LSJ 20030211), so the bleed is still successful and gives the Edge, and the cap applies after every bleed modifier (TOM 19960413).
 PRIM	cannot_hunt	MODIFIER	void	false	minion:minion:r	The vampire cannot take the hunt action (Restricted Vitae: unless it must hunt).
 PRIM	cannot_take_political_actions	MODIFIER	void	false	minion:minion:r	The vampire cannot take political actions (Gillian Krader).
-PRIM	burned_instead_of_contest	MODIFIER	void	false	minion:minion:r	The vampire cannot be contested: if a second copy would enter play, the first copy in play is burned instead (Jimmy Dunn).
+PRIM	burned_instead_of_contest	MODIFIER	void	false	card:card:r	The card cannot be contested: if a second copy would enter play, the first copy in play is burned instead (Jimmy Dunn, San Nicolás de los Servitas).
+PRIM	directed_action_cost	MODIFIER	void	false	minion:minion:r,pool:int:r	Another Methuselah's directed actions that name the minion among their targets cost that much more pool, paid with the action's cost as it succeeds (Ambrosio Luis Monçada; an action of the minion's own controller is not directed at it, LSJ 20030214-2).
+PRIM	requirement_cost	MODIFIER	void	false	minion:minion:r,clan:clan:r,discipline:discipline:r,amount:int:r	Allies and retainers requiring the clan or the Discipline cost the minion that much more or fewer blood or pool, off each cost the card has (Little Tailor of Prague, ENGINE-CONV-027).
+PRIM	drain_at_strike_resolution	MODIFIER	void	false	minion:minion:r,card:card:r,amount:int:r	At the normal strike resolution of each round, even at long range, 1 blood or life (that much) moves from the minion to the card (Darkness Within); none if combat ends first.
+PRIM	mirror	EFFECT	void	false	card:card:r,minion:minion:r	The minion may play the combat card, in an ash heap, as if from its controller's hand, for the rest of the current combat step: not replaced, back to the ash heap after; it meets a card's Discipline requirement with the basic level of one Discipline it lacks (Reality Mirror). Other requirements stand (LSJ 20020426).
+PRIM	move_blood_from_card	EFFECT	void	false	card:card:r,minion:minion:r,amount:int:r	Move that much blood from a card to a vampire (Darkness Within's blood after combat); excess drains.
+PRIM	combat_disciplines_superior	MODIFIER	void	false	minion:minion:r	The vampire plays combat cards as if it had the superior level of each Discipline it has (Haven Affinity).
+PRIM	must_take_card_action	MODIFIER	void	false	minion:minion:r	In its controller's minion phase the minion must take the action of the ability named "forced" of a card tagged forced_action on it, unless it must hunt (Lunatic Eruption); once it has taken one this turn, or with none it can take, it is free (LSJ 20090226).
+PRIM	cannot_dodge	MODIFIER	void	false	minion:minion:r	The minion cannot use a dodge (Skin Trap).
+PRIM	votes_for_blood	MODIFIER	void	false		In this referendum any ready vampire may burn blood for votes, 1 vote for each blood (Blood Siege), a source of its own cast with the vampire's votes.
 PRIM	cannot_gain_title	MODIFIER	void	false	minion:minion:r	The vampire cannot receive any title (Lena Rowe): a title card can't be put on it, and a title card's title gives it nothing.
 PRIM	ballots	MODIFIER	void	false	minion:minion:r,amount:int:r	+X ballots in the prisci sub-referendum (Rulebook p. 40: each ready priscus has 1; Gratiano: "+1 ballot"), cast with the vampire's votes.
 PRIM	any_discipline_basic	MODIFIER	void	false	minion:minion:r	The vampire may play cards that require a Discipline as though it had the basic level of that Discipline (Ian Forestal); not Maleficia or Striga, which are not Disciplines.
@@ -281,7 +290,7 @@ PRIM	numbers_game	EFFECT	void	false	you_max:int:r,others_max:int:r	Each other Me
 PRIM	rock_paper_scissors	EFFECT	void	false	player:methuselah:r,stakes:int:r	You and the Methuselah play Rock-Paper-Scissors, each choosing in secret; the winner steals stakes pool from the loser, and each tie plays again for 1 more (Malkavian Game).
 PRIM	swap_strike_order	EFFECT	void	false		In this round's choose-strike step the opposing minion chooses first (Rapid Thought [CEL]).
 PRIM	rechoose_strike	EFFECT	void	false	minion:minion:r	The minion's strike is cancelled and it chooses a new one (Primal Instincts [AUS]); a strike card played for it stays played.
-PRIM	no_fortitude_prevention	EFFECT	void	false	minion:minion:r	This round's damage to the minion cannot be prevented by cards requiring Fortitude (Soul Burn).
+PRIM	no_fortitude_prevention	EFFECT	void	false	minion:minion:r,equipment:bool:o	This round's damage to the minion cannot be prevented by cards requiring Fortitude (Soul Burn); equipment: nor by equipment (Personal Scourge).
 PRIM	seize	EFFECT	void	false	card:card:r,location:card:r	The card contests the location as if it were the same card, unique or not; both are turned face down (Political Seizure). If the location's last copy would be yielded, the card is burned instead and its controller takes control of the location, face up; if the card is yielded, the location stays its controller's (LSJ 19980223).
 PRIM	torpor_instead_of_burn	EFFECT	void	false		The vampire that would be burned goes to torpor instead (Reform Body); a diablerie is then unsuccessful: nothing is taken and no blood hunt is called (LSJ 19970224).
 PRIM	choose_discipline	EFFECT	void	false	card:card:r	The card's controller chooses a Discipline (Infernal Pact), read as card.chosen_discipline.
@@ -377,6 +386,7 @@ PROP	card	first_copy	bool	-	The earliest of the copies of this card its controll
 PROP	minion	first_round_strikes	bool	-	The minion may play strikes not usable in the first round (Shotgun Ritual).
 PROP	minion	lacks_discipline_for	bool	card:card:r	The card requires a Discipline level the minion does not have of its own (Infernal Familiar: "a card that requires a Discipline he or she does not have").
 PROP	minion	blood	int	-	Blood, or life for an ally.
+PROP	minion	starting_life	int	-	An ally's or retainer's starting life (Vagabond Mystic: "fewer life than its starting life").
 PROP	minion	ready	bool	-	In the ready region.
 PROP	minion	in_torpor	bool	-	
 PROP	minion	in_combat	bool	-	
@@ -459,6 +469,8 @@ PROP	action	intercept	int	-	The intercept of the minion attempting to block, as 
 PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every modifier.
 PROP	action	basic	bool	-	The rulebook's own action (Rulebook pp. 20-23), not one an action card or a card in play gives (Igo the Hungry: "the default rulebook hunt action", PIB 20150820-2).
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
+PROP	action	targets_minion_of	bool	player:methuselah:r,except:minion:o	The action names a minion the Methuselah controls among its targets (Talley, The Hound: any one is enough, RTR 20080808); except: not that one.
+PROP	action	card	card	-	The action card (the ally of a recruit action: Lobotomy); none for a basic action.
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
 PROP	action	pool_lost	int	-	The pool the bleed's target lost (Alamut).
 PROP	action	requires_sect	bool	sect:sect:r	The action requires a minion of the sect: its card does, or the card in play that provides it (G00138); a baron's counts as an Anarch's (LSJ 20080603).
@@ -679,4 +691,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,vampires
-WORDS	tags	acts_when_recruited,aim,ammo,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,contract,demon,discard_two_combat_to_cancel,electronic,first_strike,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,no_ammo,no_transfers,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,represents_equipment,scarce,stays_in_play,still_controlled,title,trifle,undodgeable,unique,usable_locked,vehicle,wake,weapon
+WORDS	tags	acts_when_recruited,aim,ammo,announced_cost,archetype,black_hand,boon,cancel_as_played,combine_modes,contract,demon,discard_two_combat_to_cancel,electronic,first_strike,forced_action,frenzy,gehenna,ghoul,grapple,gun,haven,hunting_ground,inconnu,infernal,limited,location,mage,melee,no_ammo,no_transfers,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,represents_equipment,scarce,stays_in_play,still_controlled,title,trifle,undodgeable,unique,usable_locked,vehicle,wake,weapon
