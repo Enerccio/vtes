@@ -67,6 +67,8 @@ final class CombatTask extends Task {
     private int preventSide;
     /** The strikes being chosen are additional strikes (p. 31): only minions with additional strikes left strike. */
     private boolean additionalPair;
+    /** The opposing combatant's Methuselah has had the would-burn window for the minion now burning. */
+    private boolean opposingBurnWindow;
     /** A strike card chosen and in its "as played" window, waiting to be used or cancelled; null if none. */
     private String pendingStrike;
     /**
@@ -720,6 +722,16 @@ final class CombatTask extends Task {
                             return AGAIN;
                         }
                     }
+                    // then the opposing combatant's Methuselah, if it is still to burn (Orgy of Blood)
+                    if (!opposingBurnWindow && !g.burnAverted && Game.inPlay(g.card(v).zone) && c.side(v) >= 0) {
+                        opposingBurnWindow = true;
+                        int o = g.controller(c.opponent(v));
+                        if (o != g.controller(v) && SoloWindow.any(g, o, CardPlays.Window.WOULD_BURN)) {
+                            g.push(new SoloWindow(o, CardPlays.Window.WOULD_BURN));
+                            return AGAIN;
+                        }
+                    }
+                    opposingBurnWindow = false;
                     burning = List.copyOf(burning.subList(1, burning.size()));
                     c.burningNow = burning;
                     burnWindow = false;

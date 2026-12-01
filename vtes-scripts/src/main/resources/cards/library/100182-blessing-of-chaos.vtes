@@ -21,8 +21,8 @@ card 100182 "Blessing of Chaos" {
     cannot_play_discipline_cards(combat.opponent_of(bearer), discipline: [dom])
     cannot_play_discipline_cards(combat.opponent_of(bearer), discipline: [pre])
   }
-  // "If this vampire attempts to block ... until the end of the action": while it is the blocker
-  static during during_action if action.blocker == bearer {
+  // "If this vampire attempts to block ... until the end of the action": from the attempt, even if it fails (LSJ 20080818)
+  static during during_action if action.attempted_block_by(bearer) {
     cannot_play_discipline_cards(action.acting, discipline: [dem], card_type: Action_Modifier)
     cannot_play_discipline_cards(action.acting, discipline: [chi], card_type: Action_Modifier)
     cannot_play_discipline_cards(action.acting, discipline: [dom], card_type: Action_Modifier)

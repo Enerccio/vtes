@@ -65,7 +65,9 @@ final class AsPlayedTask extends Task {
             return AGAIN;
         }
         List<Integer> order = order(g);
-        while (!frame(g).cancelled() && passes < order.size()) {
+        // the card on Shadow Court Satyr is used "as if played from your hand", not played from it: only cards played from
+        // hand in the normal way can be cancelled (RTR 20001020)
+        while (g.card(card).keepOn < 0 && !frame(g).cancelled() && passes < order.size()) {
             int s = order.get(impulse % order.size());
             List<Question.Option> options = new ArrayList<>(CardPlays.options(g, CardPlays.legal(g, s, CardPlays.Window.AS_PLAYED)));
             // abilities of cards in play that cancel as the card is played (Bleeding the Vine)

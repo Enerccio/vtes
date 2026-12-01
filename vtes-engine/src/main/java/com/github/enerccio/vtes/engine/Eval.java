@@ -484,6 +484,8 @@ final class Eval {
                     case "amount" -> c.normal[d.side()] + c.aggravated[d.side()];
                     case "aggravated" -> c.aggravated[d.side()];
                     case "from_strike" -> c.fromStrike[d.side()];
+                    // the round's initial strike, not an additional one (Superior Mettle [FOR])
+                    case "initial" -> c.fromStrike[d.side()] && !c.additionalPair;
                     case "weapon_has" -> c.weapon[d.side()] >= 0
                             && g.program(c.weapon[d.side()]).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
                     default -> throw new Unsupported("damage." + name);
@@ -916,9 +918,14 @@ final class Eval {
             case "targets_minion_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 int except = args.size() > 1 && args.get(1) != null ? ((CardRef) expr(g, args.get(1), env)).iid() : -1;
-                yield a.targetsMinionOf(g, seat, except);
+                String sect = args.size() > 2 && args.get(2) != null ? String.valueOf(expr(g, args.get(2), env)) : null;
+                yield a.targetsMinionOf(g, seat, except, sect);
             }
             // no card targets yet: a directed action is directed at its target Methuselah only
+            case "attempted_block_by" -> {
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                yield a.blocker == m || a.attempted.contains(m);
+            }
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);
         };

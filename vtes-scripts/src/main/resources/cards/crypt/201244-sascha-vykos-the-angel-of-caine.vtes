@@ -9,8 +9,12 @@ card 201244 "Sascha Vykos, The Angel of Caine" {
     group: 2
     text: """Sabbat priscus: Once each turn, after a vampire in combat with Sascha goes to torpor, you can get +2 hand size until the end of the turn."""
   }
-  // "once each turn, after a vampire in combat with Sascha goes to torpor": the opponent of his combat
-  on goes_to_torpor if self.in_combat and vampire != self {
-    may { lasting turn { hand_size(you, +2) } }
+  // "once each turn, after a vampire in combat with Sascha goes to torpor": a counter for the turn
+  on goes_to_torpor if self.in_combat and vampire != self and self.counters_of("used") == 0 {
+    may {
+      add_counters(self, 1, kind: "used")
+      lasting turn { hand_size(you, +2) }
+    }
   }
+  on turn_ends if self.counters_of("used") >= 1 { remove_counters(self, self.counters_of("used"), kind: "used") }
 }

@@ -243,10 +243,18 @@ final class CardPlays {
             }
             case WOULD_BURN -> {
                 // "only usable if this vampire would be burned. Usable by a vampire in torpor. Usable by a locked vampire"
-                if (g.wouldBurn < 0 || g.controller(g.wouldBurn) != seat) {
+                if (g.wouldBurn < 0) {
                     return out;
                 }
-                if (!g.isVampire(g.wouldBurn)) {
+                if (g.controller(g.wouldBurn) != seat) {
+                    // the opposing combatant: "only usable if the opposing ally is being burned" (Orgy of Blood)
+                    CombatState c = g.combat;
+                    if (c == null || c.side(g.wouldBurn) < 0 || g.controller(c.opponent(g.wouldBurn)) != seat) {
+                        return out;
+                    }
+                    minions.add(c.opponent(g.wouldBurn));
+                    type = CardType.COMBAT;
+                } else if (!g.isVampire(g.wouldBurn)) {
                     // "only usable when an ally would be burned in combat" (Left for Dead): out-of-turn master cards
                     type = CardType.MASTER;
                 } else {

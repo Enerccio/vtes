@@ -303,8 +303,9 @@ public final class Catalog {
         effect("coerce_votes", "In a referendum, the minion's controller picks that many ready vampires with votes, none older "
                 + "than the minion, one at a time; each abstains, its cast votes and ballots cancelled. change: they may instead "
                 + "make its votes go a way of their choice: cast ones are changed, and one that hasn't cast may only cast them "
-                + "that way or abstain (Kindred Coercion [DOM], RTR 19991001).", req("minion", MINION), req("count", INT),
-                opt("change", BOOL));
+                + "that way or abstain (Kindred Coercion [DOM], RTR 19991001). younger: only vampires younger than the minion "
+                + "(Kindred Manipulation).", req("minion", MINION), req("count", INT),
+                opt("change", BOOL), opt("younger", BOOL));
 
         // combat
         effect("damage", "Inflict damage (a strike's damage when used in a strike). unpreventable: no prevention step; "
@@ -1187,8 +1188,11 @@ public final class Catalog {
                 + "gives (Igo the Hungry: \"the default rulebook hunt action\", PIB 20150820-2).");
         prop(ACTION, "first_in_phase", BOOL, "The first action of the current minion phase (Channel 10).");
         pred(ACTION, "targets_minion_of", BOOL, "The action names a minion the Methuselah controls among its targets "
-                + "(Talley, The Hound: any one is enough, RTR 20080808); except: not that one.", req("player", METHUSELAH),
-                opt("except", MINION));
+                + "(Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect "
+                + "(Communal Haven: Temple).", req("player", METHUSELAH),
+                opt("except", MINION), opt("sect", SECT));
+        pred(ACTION, "attempted_block_by", BOOL, "The minion is the blocker or has attempted to block this action, whether "
+                + "the attempt failed or not (Blessing of Chaos, LSJ 20080818).", req("minion", MINION));
         prop(ACTION, "card", CARD, "The action card (the ally of a recruit action: Lobotomy); none for a basic action.");
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));
 
@@ -1241,6 +1245,7 @@ public final class Catalog {
         prop(DAMAGE, "target", MINION, "");
         prop(DAMAGE, "amount", INT, "");
         prop(DAMAGE, "from_strike", BOOL, "Provenance: inflicted as a strike.");
+        prop(DAMAGE, "initial", BOOL, "Inflicted by the round's initial strike, not an additional one (Superior Mettle [FOR]).");
         prop(DAMAGE, "aggravated", INT, "How much of the damage is aggravated.");
         pred(DAMAGE, "weapon_has", BOOL, "The strike was made with a weapon carrying the tag.", req("tag", TAG));
 

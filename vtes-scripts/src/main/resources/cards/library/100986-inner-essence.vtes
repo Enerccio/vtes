@@ -8,11 +8,27 @@ card 100986 "Inner Essence" {
   }
   when before_range
   limit 1 per combat
-  // "once this combat, reduce the cost of a combat card by 1 blood": every combat card of this combat, for now
-  mode [vic] { effect { lasting combat { blood_cost_change(this, -1, card_type: Combat) } } }
+  // "once this combat, this vampire can reduce the cost of a combat card they play by 1 blood": as its cost is paid
+  mode [vic] {
+    effect {
+      lasting combat {
+        grant "reduce" {
+          when paying_cost if played.played_by == this and played.card_type == Combat and played.blood_cost >= 1
+          limit 1 per combat
+          effect { reduce_cost(played, 1) }
+        }
+      }
+    }
+  }
   mode [VIC] {
     effect {
-      lasting combat { blood_cost_change(this, -1, card_type: Combat) }
+      lasting combat {
+        grant "reduce" {
+          when paying_cost if played.played_by == this and played.card_type == Combat and played.blood_cost >= 1
+          limit 1 per combat
+          effect { reduce_cost(played, 1) }
+        }
+      }
       gain_blood(this, 1)
     }
   }

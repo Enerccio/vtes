@@ -15,15 +15,25 @@ card 101066 "Kraken's Kiss" {
       }
     }
   }
-  // [VIC]'s steal strike each round is not built yet
   mode [VIC] {
     strike {
       range ranged
+      requires not self.in_ash_heap
       effect {
         damage(opponent, this.strength + 1)
-        lasting combat { torpor_over_combat_damage(this, 3) }
+        lasting combat {
+          torpor_over_combat_damage(this, 3)
+          // "once each round this combat, this vampire can strike, ranged: steal 2 blood or life": the card's second strike
+          strikes_from(this, self)
+        }
         grant_optional_press(this, 1, continue_only: true)
       }
+    }
+    // offered once the card is in the ash heap, its first round over
+    strike "steal" {
+      range ranged
+      requires self.in_ash_heap
+      effect { steal_blood(opponent, this, 2) }
     }
   }
 }

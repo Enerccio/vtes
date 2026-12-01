@@ -97,7 +97,7 @@ PRIM	change_target	EFFECT	void	false	action:action:r,player:methuselah:r	Change 
 PRIM	attempt_block	EFFECT	void	false	minion:minion:r,any_seat:bool:o	The minion attempts to block the current action. any_seat: ignoring the prey, predator and target restrictions on who may block, and only those (Eagle's Sight [AUS], RTR 19950413).
 PRIM	block_fails	EFFECT	void	false		The current block attempt fails (or is cancelled): the action goes on as if this minion had not attempted to block.
 PRIM	abstain	EFFECT	void	false	minion:minion:r	The vampire abstains: its cast votes and ballots are cancelled.
-PRIM	coerce_votes	EFFECT	void	false	minion:minion:r,count:int:r,change:bool:o	In a referendum, the minion's controller picks that many ready vampires with votes, none older than the minion, one at a time; each abstains, its cast votes and ballots cancelled. change: they may instead make its votes go a way of their choice: cast ones are changed, and one that hasn't cast may only cast them that way or abstain (Kindred Coercion [DOM], RTR 19991001).
+PRIM	coerce_votes	EFFECT	void	false	minion:minion:r,count:int:r,change:bool:o,younger:bool:o	In a referendum, the minion's controller picks that many ready vampires with votes, none older than the minion, one at a time; each abstains, its cast votes and ballots cancelled. change: they may instead make its votes go a way of their choice: cast ones are changed, and one that hasn't cast may only cast them that way or abstain (Kindred Coercion [DOM], RTR 19991001). younger: only vampires younger than the minion (Kindred Manipulation).
 PRIM	damage	EFFECT	void	false	target:minion:r,amount:int:r,aggravated:bool:o,unpreventable:bool:o,environmental:bool:o	Inflict damage (a strike's damage when used in a strike). unpreventable: no prevention step; environmental: not inflicted by a minion (glossary): it can't be dodged and isn't reduced by effects keyed on the opposing minion (Nephandus, PIB 20111017).
 PRIM	damage_retainer	EFFECT	void	false	retainer:card:r,amount:int:r,aggravated:bool:o	Inflict damage on a retainer: it loses that much life (aggravated damage is normal damage to it, Rulebook glossary) and is burned at 0 life. Resolved at once, with no prevention (Body of Sun).
 PRIM	trade	EFFECT	void	false		You may trade with a Methuselah who agrees: pool, cards from hand (one for one, so no hand ends below its size) and cards you control, the offer built item by item and accepted or declined whole (Succubus Club).
@@ -509,7 +509,8 @@ PROP	action	intercept	int	-	The intercept of the minion attempting to block, as 
 PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every modifier.
 PROP	action	basic	bool	-	The rulebook's own action (Rulebook pp. 20-23), not one an action card or a card in play gives (Igo the Hungry: "the default rulebook hunt action", PIB 20150820-2).
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
-PROP	action	targets_minion_of	bool	player:methuselah:r,except:minion:o	The action names a minion the Methuselah controls among its targets (Talley, The Hound: any one is enough, RTR 20080808); except: not that one.
+PROP	action	targets_minion_of	bool	player:methuselah:r,except:minion:o,sect:sect:o	The action names a minion the Methuselah controls among its targets (Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect (Communal Haven: Temple).
+PROP	action	attempted_block_by	bool	minion:minion:r	The minion is the blocker or has attempted to block this action, whether the attempt failed or not (Blessing of Chaos, LSJ 20080818).
 PROP	action	card	card	-	The action card (the ally of a recruit action: Lobotomy); none for a basic action.
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
 PROP	action	pool_lost	int	-	The pool the bleed's target lost (Alamut).
@@ -556,6 +557,7 @@ PROP	strike	weapon	card	-	The weapon the strike is made with (none for a hand st
 PROP	damage	target	minion	-	
 PROP	damage	amount	int	-	
 PROP	damage	from_strike	bool	-	Provenance: inflicted as a strike.
+PROP	damage	initial	bool	-	Inflicted by the round's initial strike, not an additional one (Superior Mettle [FOR]).
 PROP	damage	aggravated	int	-	How much of the damage is aggravated.
 PROP	damage	weapon_has	bool	tag:tag:r	The strike was made with a weapon carrying the tag.
 PROP	allocation	of	int	player:methuselah:r	Points allocated to the Methuselah.

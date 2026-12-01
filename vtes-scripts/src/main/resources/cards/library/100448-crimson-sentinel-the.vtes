@@ -14,5 +14,10 @@ Strength+1 damage as a strike. If this weapon successfully inflicts damage on an
   on round_ends if self.counters_of("inflicted") >= 1 {
     remove_counters(self, 1, kind: "inflicted")
     add_counters(self, 1, kind: "soul")
+    mark(self, bearer)
+  }
+  // "remove all soul counters from this card if another minion gains control of it": the minion it gained them on
+  on state_check if self.counters_of("soul") >= 1 and self.marked != bearer {
+    remove_counters(self, self.counters_of("soul"), kind: "soul")
   }
 }

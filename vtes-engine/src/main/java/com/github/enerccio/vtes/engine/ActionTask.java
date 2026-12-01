@@ -1229,6 +1229,7 @@ final class ActionTask extends Task {
 
     /** "Vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]), paid as the attempt is declared. */
     static void payBlockCost(Game g, ActionState a) {
+        a.attempted.add(a.blocker);
         int cost = g.isMinion(a.blocker) ? Statics.blockCost(g, a.acting, a.blocker) : 0;
         if (cost > 0) {
             g.card(a.blocker).counters -= Math.min(cost, g.card(a.blocker).counters);

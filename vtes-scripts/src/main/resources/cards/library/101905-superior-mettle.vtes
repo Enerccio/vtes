@@ -13,7 +13,7 @@ card 101905 "Superior Mettle" {
       prevent(damage, damage.amount)
       lasting combat {
         grant "prevent" {
-          when damage_prevention if damage.target == this and damage.from_strike
+          when damage_prevention if damage.target == this and damage.initial
           limit 1 per round
           cost { burn_blood(this, 1) }
           effect { prevent(damage, damage.amount) }

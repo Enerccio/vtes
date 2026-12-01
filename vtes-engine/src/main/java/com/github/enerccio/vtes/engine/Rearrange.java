@@ -127,11 +127,18 @@ final class Rearrange extends Task {
     static final class Coerce extends Task {
         private final int minion;
         private final int count;
+        private final boolean younger;
         private final boolean change;
         private List<Integer> picked = List.of();
         private int pending = -1;
 
         Coerce(int minion, int count, boolean change) {
+            this(minion, count, change, false);
+        }
+
+        /** younger: strictly younger than the minion (Kindred Manipulation), not of its capacity or less. */
+        Coerce(int minion, int count, boolean change, boolean younger) {
+            this.younger = younger;
             this.minion = minion;
             this.count = count;
             this.change = change;
@@ -152,7 +159,8 @@ final class Rearrange extends Task {
             List<Question.Option> options = new ArrayList<>();
             for (PlayerState p : g.players) {
                 for (int v : p.zone(Zone.READY)) {
-                    if (g.isVampire(v) && !picked.contains(v) && g.votes(v) > 0 && g.capacity(v) <= g.capacity(minion)) {
+                    if (g.isVampire(v) && !picked.contains(v) && g.votes(v) > 0
+                            && (younger ? g.capacity(v) < g.capacity(minion) : g.capacity(v) <= g.capacity(minion))) {
                         options.add(Question.Option.of("coerce:" + v, g.name(v)));
                     }
                 }

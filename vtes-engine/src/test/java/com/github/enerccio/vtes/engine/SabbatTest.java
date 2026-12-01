@@ -359,4 +359,32 @@ class SabbatTest {
         assertEquals(1, s.c(christine).counters(), log(s));
         assertEquals(4, s.c(corine).counters(), log(s));
     }
+
+    /** Orgy of Blood: as the opposing ally would be burned, each vampire of the blocker's Methuselah gains its cost. */
+    @Test
+    void orgyOfBloodAsTheAllyBurns() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Political Antagonist", 1);
+        int hester = s.ready("Bob", "Hester Reed", 1);
+        int greer = s.ready("Bob", "Greer Worder", 1);
+        s.hand("Bob", "Orgy of Blood");
+        s.turn("Anna", Phase.MINION).run("Anna: Political Antagonist bleeds Bob", "Bob: Hester Reed blocks",
+                "Bob: Orgy of Blood");
+        String l = log(s) + asked(s);
+        assertTrue(l.contains("Orgy of Blood"), l);
+        assertEquals(3, s.c(greer).counters(), l);
+    }
+
+    /** Shadow Twin [obt] on a retainer: 1 damage, its life lost. */
+    @Test
+    void shadowTwinDamagesARetainer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Hester Reed", 3);
+        int caliban = s.ready("Bob", "Caliban", 6);
+        int ghoul = s.on("Bob", "Ghoul Retainer", caliban);
+        s.c(ghoul).counters = 2;
+        s.hand("Anna", "Shadow Twin");
+        s.turn("Anna", Phase.MINION).run("Anna: Hester Reed plays Shadow Twin [obt]", "Anna: Bob", "Anna: Ghoul Retainer");
+        assertEquals(1, s.c(ghoul).counters(), log(s) + asked(s));
+    }
 }

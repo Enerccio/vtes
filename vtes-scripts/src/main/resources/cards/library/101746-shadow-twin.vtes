@@ -7,13 +7,21 @@ card 101746 "Shadow Twin" {
 [OBT] As above, and put this card on the target minion; you still control this card. The attached minion gets -1 stealth. Burn this card during your unlock phase."""
   }
   tags still_controlled
-  act other directed { stealth(+1) }
-  target m: minion
-  mode [obt] { effect { damage(m, 1, unpreventable: true) } }
+  act other directed at q: methuselah where q != you { stealth(+1) }
+  // "any minion or retainer"
+  target m: card where m.controller == q and (m.card_type == Vampire or m.card_type == Ally or m.card_type == Retainer)
+  mode [obt] {
+    effect {
+      if m.card_type == Retainer { damage_retainer(m, 1) } else { damage(minion(m), 1, unpreventable: true) }
+    }
+  }
   mode [OBT] {
     effect {
-      damage(m, 1, unpreventable: true)
-      put_on(self, m)
+      // "[OBT] has no additional effect on a retainer" (LSJ 20010503)
+      if m.card_type == Retainer { damage_retainer(m, 1) } else {
+        damage(minion(m), 1, unpreventable: true)
+        put_on(self, minion(m))
+      }
     }
   }
   static { stealth(bearer, -1) }

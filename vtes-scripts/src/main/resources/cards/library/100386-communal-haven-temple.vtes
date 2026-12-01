@@ -8,8 +8,8 @@ Each Sabbat vampire you control gets +1 intercept when attempting to block {}act
   tags location
   requires you.copies_controlled(self) == 0
   effect { put_in_play(self) }
-  // "actions directed against Sabbat vampires you control": a directed action at you that is not a bleed or a political action
-  static during during_action if action.directed and action.target == you and action.kind != bleed and action.kind != political {
+  // "actions directed against Sabbat vampires you control": an action naming one among its targets
+  static during during_action if action.targets_minion_of(you, sect: Sabbat) {
     for each v: vampire where v.ready and v.controller == you and v.sect == Sabbat { intercept(v, +1) }
   }
 }

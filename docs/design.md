@@ -969,19 +969,25 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     life; it is not in play, ANK 20190629).
   - **The Sabbat War precons' cards** (25 more: `SabbatTest.everySabbatWarPreconCardRuns`): `torpor_over_combat_damage`
     (Kraken's Kiss: to torpor once 4 or more damage is taken in the combat, counted after prevention from the card on).
-    Approximated: Kraken's Kiss [VIC]'s steal strike each round is not built; Inner Essence lowers every combat card of the
-    combat by 1 blood, not one; Kindred Manipulation changes the votes of one vampire of the acting vampire's capacity or
-    less (Kindred Coercion's rule), not strictly younger; Rave moves to one vampire; Shadow Twin damages minions, not
-    retainers; Sascha Vykos's +2 hand size is not limited to once each turn.
+    Built since (2026-12-01): Kraken's Kiss [VIC]'s steal strike in the later rounds (`strikes_from`, the card's second
+    strike offered once it is in the ash heap); Inner Essence reduces one combat card's blood cost, once (a granted
+    paying_cost ability); Kindred Manipulation changes only a younger vampire's votes (`coerce_votes(..., younger: true)`);
+    Rave moves to each of your ready vampires in turn; Shadow Twin also hits a retainer (`damage_retainer`, and [OBT] puts
+    nothing on it, LSJ 20010503); Sascha Vykos's +2 hand size once each turn.
   - **An action begins to resolve** (`action_resolving`, fired for the action's own delayed triggers as it goes to resolution
     unblocked, after the last reactions and the bleed's "would be successful" window, or as a block resolves, before the
     lock and combat): Forced Awakening's woken vampire that didn't block burns its blood then (LSJ 19990421), not after
     resolution. `burn_blood` is logged now.
-  - Not yet, approximated: Communal Haven: Temple counts directed actions at you other than bleeds and political
-    actions; Blessing of Chaos's ban holds while the vampire is the blocker, not from its block attempt (LSJ 20080818);
-    Orgy of Blood is played at the round's end; Twisting the Knife reads the damage before prevention; Superior Mettle
-    [FOR] doesn't check that the strike is the initial one; Crimson Sentinel keeps its counters through a change of control;
-    the Satyr's card can still be cancelled as it is played (LSJ 20010716), and a moved card is not followed.
+  - **The cards approximated at first, now built** (2026-12-01): Communal Haven: Temple's intercept against actions that
+    name a Sabbat vampire you control (`action.targets_minion_of(you, sect: Sabbat)`); Blessing of Chaos from the block
+    attempt, failed or not (`action.attempted_block_by`, LSJ 20080818); Orgy of Blood as the opposing ally would be burned
+    (the would-burn window now also goes to the opposing combatant's Methuselah after the burning minion's own, for combat
+    cards); Superior Mettle [FOR] against the initial strike only (`damage.initial`); The Crimson Sentinel's soul counters
+    removed once it is on another minion than the one it gained them on (a `state_check`); the Satyr's card is not
+    cancelled as it is played, being used "as if played from your hand" (RTR 20001020: only cards played from hand in the
+    normal way), and a card moved off him is no longer his (LSJ 20010716: it isn't stored on him any more). Twisting the
+    Knife stays read before prevention: a strike inflicts its damage, and what is left after prevention is "successfully
+    inflicted" (Rulebook p. 31); the card says "inflicts".
 - **For Sabbat War** (`SabbatWarTest`: every Sabbat War card runs, a scenario for each piece; its precons' cards are in
   `SabbatTest`):
   - **Actions directed at a minion cost more** (`directed_action_cost`: Ambrosio Luis Monçada, San Nicolás de los

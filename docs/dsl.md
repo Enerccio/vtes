@@ -412,6 +412,10 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   city of the minion's title: Blood Siege's archbishop of the prince's city). `look_at` and `look_at_hand` make the cards
   known to that Methuselah (`PlayerView.card`) while they stay in the zone they were seen in. A `bleed` with no minion
   named is always the acting minion's (a reaction's "reduce the bleed by 1").
+- Sabbat, later: `coerce_votes(m, 1, change: true, younger: true)` (Kindred Manipulation),
+  `action.targets_minion_of(you, sect: Sabbat)` (Communal Haven: Temple), `action.attempted_block_by(m)` (Blessing of
+  Chaos), `damage.initial` (Superior Mettle [FOR]), `when would_burn` on a combat card of the opposing combatant (Orgy of
+  Blood: `vampire` is the ally being burned).
 - Final Nights: `shuffle_top(library(p), n)` (Anatole), `take_control(..., until_unlock_of: p)` (Parmenides),
   `cannot_be_blocked_by_clan(m, clan, younger_only: true)` (Aisling Sturbridge), `cannot_take_directed_actions(m)` with
   `ready_named("Nefertiti")` (Aabbt Kindred), `every_hand_size(n)` (Jan Pieterzoon), `no_votes_against_with_counters(kind)`

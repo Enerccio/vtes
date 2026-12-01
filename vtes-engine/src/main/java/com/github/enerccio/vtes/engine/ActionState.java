@@ -79,6 +79,8 @@ public final class ActionState {
     boolean lockFailedBlockers;
     /** The minions whose block attempt failed this action. */
     Set<Integer> failedBlockers = new HashSet<>();
+    /** Every minion that has attempted to block this action, whatever came of it (Blessing of Chaos, LSJ 20080818). */
+    Set<Integer> attempted = new HashSet<>();
 
     /** The cards played in this action, in order (the table shows them next to the acting minion). */
     java.util.List<Played> stack = java.util.List.of();
@@ -134,6 +136,7 @@ public final class ActionState {
         a.noCombat = noCombat;
         a.lockFailedBlockers = lockFailedBlockers;
         a.failedBlockers = new HashSet<>(failedBlockers);
+        a.attempted = new HashSet<>(attempted);
         a.stack = stack;
         a.aims = aims;
         return a;
@@ -207,8 +210,14 @@ public final class ActionState {
 
     /** A minion the Methuselah controls is among the action's targets, other than {@code except}. */
     boolean targetsMinionOf(Game g, int seat, int except) {
+        return targetsMinionOf(g, seat, except, null);
+    }
+
+    /** The same, of that sect only (Communal Haven: Temple: "actions directed against Sabbat vampires you control"). */
+    boolean targetsMinionOf(Game g, int seat, int except, String sect) {
         for (Aim x : aims) {
-            if (x.card() >= 0 && x.card() != except && g.isMinion(x.card()) && g.controller(x.card()) == seat) {
+            if (x.card() >= 0 && x.card() != except && g.isMinion(x.card()) && g.controller(x.card()) == seat
+                    && (sect == null || g.isVampire(x.card()) && sect.equals(g.sect(x.card())))) {
                 return true;
             }
         }
