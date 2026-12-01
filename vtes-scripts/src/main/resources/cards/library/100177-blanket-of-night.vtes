@@ -11,7 +11,8 @@ card 100177 "Blanket of Night" {
     // "only usable by a ready vampire other than the acting minion if a minion attempts to block" (ANK 20200515: by
     // each of them); "lock this modifying vampire to" is the cost
     when block_attempted
-    requires this != action.acting and this.ready and not this.locked
+    // only by the acting minion's controller (LSJ 19990425)
+    requires this != action.acting and this.ready and not this.locked and this.controller == action.acting.controller
     cost { lock(this) }
     effect {
       let b = blocker
