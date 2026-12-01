@@ -8,16 +8,17 @@ card 102104 "Venenation" {
 [SER] As above, but this card costs 1 fewer blood."""
   }
   when blocked_before_resolution if action.acting == this
-  // the counters compared with a vampire's capacity; an ally's cost is not read (not built)
   mode [ser] {
     effect {
       let b = action.blocker
       add_counters(b, 1, kind: "corruption", owner: you)
-      if b.is_vampire and b.counters_of("corruption", owner: you) >= b.capacity {
+      if b.is_vampire and b.counters_of("corruption", owner: you) >= b.capacity
+        or b.is_ally and b.counters_of("corruption", owner: you) >= b.pool_cost {
         may {
           remove_counters(b, b.counters_of("corruption", owner: you), kind: "corruption")
           take_control(b, you)
-          end_action()
+          // the action is still blocked and the blocker locks; only the combat is cancelled (ANK 20181003)
+          block_without_combat()
         }
       }
     }
@@ -26,11 +27,13 @@ card 102104 "Venenation" {
     effect {
       let b = action.blocker
       add_counters(b, 1, kind: "corruption", owner: you)
-      if b.is_vampire and b.counters_of("corruption", owner: you) >= b.capacity {
+      if b.is_vampire and b.counters_of("corruption", owner: you) >= b.capacity
+        or b.is_ally and b.counters_of("corruption", owner: you) >= b.pool_cost {
         may {
           remove_counters(b, b.counters_of("corruption", owner: you), kind: "corruption")
           take_control(b, you)
-          end_action()
+          // the action is still blocked and the blocker locks; only the combat is cancelled (ANK 20181003)
+          block_without_combat()
         }
       }
     }

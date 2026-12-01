@@ -6,11 +6,14 @@ card 101730 "Set's Call" {
 [SER] Only usable if this vampire blocks a recruit ally action, before block resolution. This action is successful (and the cost is paid), but this vampire steals the ally and combat does not occur."""
   }
   when blocked_before_resolution if action.blocker == this
-  // the action succeeds (its cost paid) and the retainer or ally comes in under this vampire's controller instead
+  // the action succeeds and its cost is paid by the acting Methuselah, then the retainer or ally comes in for this vampire
   mode [ser] {
     requires action.kind == employ
     effect {
       let c = action.card
+      let a = action.acting
+      burn_pool(a.controller, c.pool_cost)
+      burn_blood(a, c.blood_cost)
       end_action(successful: true)
       put_ally_in_play(c, pay_cost: false, minion: this)
     }
@@ -19,6 +22,9 @@ card 101730 "Set's Call" {
     requires action.kind == recruit
     effect {
       let c = action.card
+      let a = action.acting
+      burn_pool(a.controller, c.pool_cost)
+      burn_blood(a, c.blood_cost)
       end_action(successful: true)
       put_ally_in_play(c, pay_cost: false)
     }

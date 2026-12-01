@@ -1183,6 +1183,9 @@ public final class Game {
     int handSize(int seat) {
         int n = 7;
         for (Statics.Effect e : Statics.all(this)) {
+            if (e.primitive().equals("hand_size") && e.target() >= 0 && (combat == null || combat.round <= e.target())) {
+                continue; // "if another round of combat starts" (Relentless Pursuit [POT]): not yet
+            }
             if (e.primitive().equals("hand_size") && e.player() == seat || e.primitive().equals("every_hand_size")) {
                 n += e.amount();
             }
@@ -1660,6 +1663,11 @@ public final class Game {
         }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
+        if (from == Zone.SET_ASIDE && to == Zone.ASH_HEAP && program(iid).tags().contains("removed_after_play")) {
+            // "remove this card from the game, even if the action or the referendum fails or is canceled" (Reinforcements)
+            to = Zone.REMOVED;
+            log(name(iid) + " is removed from the game");
+        }
         if (to == Zone.READY && !wasInPlay && from != Zone.CONTESTED) {
             c.enteredTurn = turnNumber;
             c.wasContested = false;

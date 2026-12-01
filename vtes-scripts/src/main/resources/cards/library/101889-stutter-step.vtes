@@ -6,14 +6,14 @@ card 101889 "Stutter-Step" {
 [CEL] Strike: hand strike and dodge. Only usable if both strike: hand strike and strike: dodges could be chosen (individually). Only usable at close range. Not usable as an additional strike, and this vampire cannot use any additional strikes this round."""
   }
   mode [cel] { strike { effect { dodge() } } }
-  // [CEL]: "not usable as an additional strike, and this vampire cannot use any additional strikes this round" (not
-  // built)
   mode [CEL] {
     strike {
       range close
+      requires not combat.additional
       effect {
         dodge()
         hand_strike()
+        lasting round { no_additional_strikes(this) }
       }
     }
   }

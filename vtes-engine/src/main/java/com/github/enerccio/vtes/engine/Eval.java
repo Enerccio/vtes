@@ -441,6 +441,7 @@ final class Eval {
                         yield sd < 0 ? 0 : c.roundTaken[sd];
                     }
                     // a minion not in this combat has inflicted and lost nothing in it
+                    case "additional" -> c.additionalPair;
                     case "damage_inflicted_by" -> {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.inflicted[sd];

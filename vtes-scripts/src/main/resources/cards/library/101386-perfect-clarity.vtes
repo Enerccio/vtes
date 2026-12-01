@@ -8,12 +8,20 @@ card 101386 "Perfect Clarity" {
 [THA] As above, and for the remainder of this action, minions opposing this vampire in combat cannot play cards that require Dominate or Presence."""
   }
   when action_announced if action.acting == this
-  // [tha]'s immunity to Dominate and Presence reactions is not built; [THA]'s combat part is
   mode [tha] {
-    effect { stealth(+0, even_if_not_needed: true) }
+    effect {
+      lasting action {
+        immune_to_reactions(this, [dom])
+        immune_to_reactions(this, [pre])
+      }
+    }
   }
   mode [THA] {
     effect {
+      lasting action {
+        immune_to_reactions(this, [dom])
+        immune_to_reactions(this, [pre])
+      }
       // the minion opposing it in combat: the blocker
       on blocked {
         lasting combat {

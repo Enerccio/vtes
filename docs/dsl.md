@@ -421,6 +421,13 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   Paths), `only_card_actions(m, card)` (Reality), `lift_blood_curse()` (Tajdid), `swap_blocker(m)` (Shilmulo Deception),
   `return_action_card()` (Red Herring), `blood_cost_change(m, +1, maneuver_press: true)` (Wave of Lethargy),
   `strike_damage(m, n, hand_only: true)` and `melee_only: true` (Skin of the Adder, Wendell Delburton).
+  Then: `immune_to_reactions(m, [dom])` (in a `lasting action`: reaction cards requiring that Discipline can't be played
+  during the minion's action, unless they give intercept: Perfect Clarity), `reflect_hand_damage(m)` (the opposing hand
+  strike's damage reflected: King of the Mountain [FOR]), `first_strike(m, hand_melee: true)` (hand strikes and melee
+  weapon strikes only: Veil of Silence), `hand_size(p, n, after_round: r)` (only once a round after `r` has begun:
+  Relentless Pursuit), `combat.additional` (the strike being chosen is an additional strike), and the tags
+  `removed_after_play` (removed from the game instead of going to the ash heap after it is played, blocked, cancelled or
+  failed: Reinforcements) and `not_additional`.
 - Bloodlines: `circle(self, "Chicago")` (a Blood Brother's circle, a static), `choose_circle(self)` (New Blood),
   `m.same_circle(other)` (true for the minion itself and for one of the same circle), the tag `bystander` (a combat card
   played by a minion outside the combat: Octopod), `block_cost(m, n, younger_only: true)` (Ferox),

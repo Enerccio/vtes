@@ -8,12 +8,17 @@ Strike: strength damage, only usable at close range. If the opposing vampire {wo
   tags weapon, melee
   strike "strength damage" {
     requires combat.range == close_range
-    effect {
-      damage(opponent, this.strength)
-      let o = opponent
-      let b = this
-      // "if the opposing vampire goes to torpor from this damage": read as the combat ends
-      on combat_ends if o.in_torpor and b.ready { may { burn(self); burn(o) } }
-    }
+    effect { damage(opponent, this.strength) }
+  }
+  // "if the opposing vampire would go to torpor during the strike resolution step of this strike and the bearer remains
+  // ready, the bearer may burn this card to burn the opposing vampire instead": not part of the strike, so usable even
+  // if it was dodged (ANK 20210612)
+  ability "burn" {
+    when torpor_replacement if combat.involves(bearer) and bearer.ready
+      and combat.opponent_of(bearer).going_to_torpor and combat.strike_of(bearer).weapon == self
+    by bearer.controller
+    limit 1 per turn
+    cost { burn(self) }
+    effect { burn(combat.opponent_of(bearer)) }
   }
 }

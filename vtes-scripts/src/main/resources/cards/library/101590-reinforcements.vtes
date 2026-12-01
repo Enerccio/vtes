@@ -4,9 +4,8 @@ card 101590 "Reinforcements" {
     text: """Requires a titled vampire.
 Choose one or more Methuselahs. Successful referendum means each chosen Methuselah chooses up to three library cards in their ash heap and shuffles them into their library. Remove this card from the game, even if the action or the referendum fails or is canceled."""
   }
+  tags removed_after_play
   requires this.titled
-  // "Remove this card from the game, even if the action or the referendum fails": removed as the referendum is
-  // resolved either way; a blocked or cancelled action leaves it in the ash heap (not built)
   terms { let ms = pick_methuselahs(1) }
   passes {
     for each m: methuselah where ms.of(m) >= 1 {
@@ -14,5 +13,4 @@ Choose one or more Methuselahs. Successful referendum means each chosen Methusel
       shuffle(library(m))
     }
   }
-  on referendum_resolved { remove_from_game(self) }
 }

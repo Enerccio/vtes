@@ -1041,15 +1041,16 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     vampires' are, and the window offers master cards for an ally), the diablerist in that window (`diablerist()`, Crimson
     Fury). Temporary control until the taker's next unlock phase (`until_unlock_of`, Parmenides), `shuffle_top` (Anatole),
     the Spell of Life mummies (`mummy`).
-  - Not yet, approximated: Perfect Clarity [tha]'s immunity to Dominate and Presence reactions (only [THA]'s combat part
-    is built); King of the Mountain [FOR] reflects the opposing strike's damage, not only a hand strike's; Veil of
-    Silence's first strike covers every strike, not hand strikes and melee weapons only; Red Herring stops only the acting
-    vampire from the same action, not every vampire you control; Reinforcements is removed only when its referendum is
-    resolved (a blocked or cancelled action leaves it in the ash heap); Relentless Pursuit [POT]'s +2 hand size comes with
-    the press, not only once another round starts; Stutter-Step [CEL] is usable as an additional strike; Venenation
-    compares the counters with a vampire's capacity only (not an ally's cost); Garrote reads its torpor as the combat
-    ends; Mirror Image [CHI] reads "a non-bleed action" as one not bleeding the blocker's controller; Set's Call puts the
-    retainer or ally in play for the blocker with no cost paid by the acting Methuselah.
+  - **The cards approximated at first, now built** (2026-12-01): Perfect Clarity's immunity to Dominate and Presence
+    reactions during the action (`immune_to_reactions`, a reaction that gives intercept excepted), King of the Mountain
+    [FOR] reflecting only a hand strike's damage (`reflect_hand_damage`), Veil of Silence's first strike for hand strikes
+    and melee weapons only (`first_strike(..., hand_melee: true)`), Red Herring stopping every vampire you control from
+    the same action this turn (`player_cannot_repeat_action`), Reinforcements removed from the game however its play ends
+    (tag `removed_after_play`), Relentless Pursuit [POT]'s +2 hand size only once another round starts (`hand_size(...,
+    after_round:)`), Stutter-Step [CEL] not usable as an additional strike, and none after it that round (`combat.additional`,
+    `no_additional_strikes`), Venenation against an ally's cost too, the block still made and only the combat cancelled
+    (ANK 20181003), Garrote's burn an ability as the opposing vampire would go to torpor, even after a dodge (ANK
+    20210612), Mirror Image [CHI] on any action other than a bleed, and Set's Call paid by the acting Methuselah.
 - **For Bloodlines** (`BloodlinesTest`: every Bloodlines card and promo runs but Call the Great Beast and The Grandest
   Trick, a reprint whose action properties are not built; a scenario for each piece; 194 cards):
   - **Circles** (Rulebook p. 41: each Blood Brother has a circle, one without a designation is its own circle of one):

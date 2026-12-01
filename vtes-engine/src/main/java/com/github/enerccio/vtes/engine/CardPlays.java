@@ -415,6 +415,16 @@ final class CardPlays {
                 && !(program.tags().contains("usable_locked") && g.readyMinions(seat).contains(p.minion))) {
             return false;
         }
+        if (type == CardType.REACTION && g.action != null && !Prims.contains(play.effect(), "intercept")) {
+            // "reaction cards that require Dominate or Presence do not affect this vampire for the duration of this action"
+            // (Perfect Clarity [tha]): only those giving intercept to a blocker affect another minion
+            var sel = mode.selector();
+            for (Statics.Effect e : Statics.of(g, "immune_to_reactions")) {
+                if (e.minion() == g.action.acting && sel.disciplines().stream().anyMatch(l -> l.discipline().name().equals(e.cardName()))) {
+                    return false;
+                }
+            }
+        }
         if (Prims.contains(play.effect(), "attempt_block") && !mayDeclareBlock(g, seat, w, anySeat(play.effect()))) {
             return false;
         }

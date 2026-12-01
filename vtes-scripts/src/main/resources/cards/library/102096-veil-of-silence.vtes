@@ -7,15 +7,14 @@ card 102096 "Veil of Silence" {
 [QUI] As above, and the acting minion cannot dodge during the first round of the resulting combat."""
   }
   when blocked_before_resolution if action.blocker == this
-  // "first strike with hand strikes and melee weapons": every strike (approximated)
   mode [qui] {
-    effect { lasting first_round { first_strike(this) } }
+    effect { lasting first_round { first_strike(this, hand_melee: true) } }
   }
   mode [QUI] {
     effect {
       let a = action.acting
       lasting first_round {
-        first_strike(this)
+        first_strike(this, hand_melee: true)
         cannot_dodge(a)
       }
     }

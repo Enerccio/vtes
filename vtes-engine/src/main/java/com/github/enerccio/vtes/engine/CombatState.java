@@ -138,6 +138,8 @@ public final class CombatState {
     int[] mendCredit = new int[2];
     /** The round in which a maneuver was cancelled (Rigor Mortis [THN]: once each round), -1 for none. */
     int maneuverCancelRound = -1;
+    /** The strikes being chosen are additional ones (Stutter-Step [CEL]: "not usable as an additional strike"). */
+    boolean additionalPair;
     /** The last round whose "each round" grants were given (Fear of the Void Below), and whose range a setter chose. */
     int eachRoundGranted;
     int rangeChosen;
@@ -171,6 +173,7 @@ public final class CombatState {
         c.otherPrevented = otherPrevented.clone();
         c.mendCredit = mendCredit.clone();
         c.maneuverCancelRound = maneuverCancelRound;
+        c.additionalPair = additionalPair;
         c.eachRoundGranted = eachRoundGranted;
         c.rangeChosen = rangeChosen;
         c.committed = committed.clone();

@@ -48,7 +48,7 @@ public final class Catalog {
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("contract", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "slave", "fortitude_burns", "condemnation", "no_ammo", "represents_equipment", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("contract", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
             "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
@@ -431,6 +431,12 @@ public final class Catalog {
                         + "only its strikes against that minion, not those aimed at cards on it (Lucian, LSJ 20090528-2). A minion "
                         + "committed to a strike that it cannot pay for gets no strike (ENGINE-CONV-012).",
                 req("minion", MINION), req("amount", INT), opt("against", MINION), opt("cards_only", BOOL));
+        modifier("immune_to_reactions", "Reaction cards requiring the Discipline do not affect the minion (Perfect Clarity "
+                + "[tha]): during its action they are not played, but for those that only give intercept to a blocker; a "
+                + "bleed redirection is stopped too (LSJ 20010621).", req("minion", MINION), req("discipline", DISCIPLINE));
+        modifier("reflect_hand_damage", "If the opposing minion's hand strike deals damage this round, even if it is "
+                + "prevented, the opposing minion takes as much environmental damage at the same strike resolution (King of "
+                + "the Mountain [FOR], RTR 19970630).", req("minion", MINION));
         modifier("torpor_on_hand_damage", "If any damage from the minion's hand strikes is successfully inflicted this round, "
                 + "the opposing vampire burns that much blood and goes to torpor, or the opposing ally is burned (Basilisk's Touch), "
                 + "at the mend step.", req("minion", MINION), req("blood", INT));
@@ -464,8 +470,9 @@ public final class Catalog {
         modifier("cost_change", "Cards named card_name cost more or less pool to play (for player, or on target).",
                 req("card_name", STRING), req("pool", INT), opt("player", METHUSELAH), opt("target", MINION));
 
-        modifier("hand_size", "The Methuselah's hand size changes (Rulebook p. 16: unreplaced cards count against it).",
-                req("player", METHUSELAH), req("amount", INT));
+        modifier("hand_size", "The Methuselah's hand size changes (Rulebook p. 16: unreplaced cards count against it). "
+                + "after_round: only once the combat is past that round (Relentless Pursuit [POT]: \"if another round of "
+                + "combat starts\").", req("player", METHUSELAH), req("amount", INT), opt("after_round", INT));
         modifier("bleed_burn_cap", "\"If you would burn more than 2 pool to a bleed, you burn 2 pool instead\" (Protected Resources): "
                 + "the Methuselah burns at most that much for a bleed; the bleed amount is unchanged (LSJ 20030211), so the "
                 + "bleed is still successful and gives the Edge, and the cap applies after every bleed modifier (TOM 19960413).",
@@ -709,7 +716,8 @@ public final class Catalog {
         modifier("influence_surcharge", "Moving a vampire from the uncontrolled region to the ready region costs that much more "
                 + "pool, burned as it moves (Masquerade Enforcement).", req("amount", INT));
         modifier("first_strike", "Every strike of the minion has first strike (Muddled Vampire Hunter: \"strikes with first "
-                + "strike\"), hand strikes too (Rulebook p. 33).", req("minion", MINION));
+                + "strike\"), hand strikes too (Rulebook p. 33). hand_melee: only hand strikes and melee weapon strikes (Veil "
+                + "of Silence).", req("minion", MINION), opt("hand_melee", BOOL));
         modifier("hunt_bonus", "\"+1 hunt\": the minion's basic hunt gains that much more blood (Aaron's Feeding Razor).",
                 req("minion", MINION), req("amount", INT));
         modifier("weapon_damage", "Each strike made with the weapon inflicts that much more damage (aggravated: as aggravated "
@@ -1269,6 +1277,8 @@ public final class Catalog {
         pred(MINION, "put_in_play_since_turn_of", BOOL, "The minion entered the ready region from outside play since that "
                 + "Methuselah's last turn (Toy Chest Test).", req("methuselah", METHUSELAH));
         prop(MINION, "was_contested", BOOL, "The minion has been contested since it entered play (Toy Chest Test).");
+        prop(COMBAT, "additional", BOOL, "The strikes being chosen are additional strikes (Stutter-Step [CEL]: \"not usable as "
+                + "an additional strike\").");
         pred(ACTION, "card_requires", BOOL, "The action card, or the card in play giving the action, requires the "
                 + "Discipline (\"actions requiring Necromancy\"); a basic action requires none.", req("discipline", DISCIPLINE));
         pred(ACTION, "disciplines_used_by", INT, "How many Disciplines the minion used to play cards during this action, the "

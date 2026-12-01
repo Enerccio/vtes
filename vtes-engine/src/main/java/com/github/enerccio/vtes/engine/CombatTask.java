@@ -515,6 +515,17 @@ final class CombatTask extends Task {
                 acid = false;
                 state = State.PREVENT;
                 if (!lateDamage) {
+                    // "if the opposing minion inflicts damage with a hand strike this round (even if the damage is
+                    // prevented), he or she takes an equal amount of damage during strike resolution as well" (King of
+                    // the Mountain [FOR]): environmental (RTR 19970630), prevented as any other damage of this resolution
+                    for (int side = 0; side < 2; side++) {
+                        int dealt = c.fromStrike[side] ? Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]) : 0;
+                        if (dealt > 0 && handStrike(g, c, 1 - side) && Statics.has(g, "reflect_hand_damage", minion(side))) {
+                            c.normal[1 - side] += dealt;
+                            c.environmental[1 - side] += dealt;
+                            g.log(g.name(minion(1 - side)) + " takes " + dealt + " damage back (" + g.name(minion(side)) + ")");
+                        }
+                    }
                     c.forPrevented = new int[2];
                     c.otherPrevented = new int[2];
                     c.mendCredit = new int[2];
@@ -819,6 +830,9 @@ final class CombatTask extends Task {
                 }
                 if (c.additional[0] > 0 || c.additional[1] > 0) {
                     additionalPair = true;
+                    if (g.combat != null) {
+                        g.combat.additionalPair = true;
+                    }
                     state = State.CHOOSE;
                     turn = 0;
                     strike0 = null;
@@ -827,6 +841,9 @@ final class CombatTask extends Task {
                     return AGAIN;
                 }
                 additionalPair = false;
+                    if (g.combat != null) {
+                        g.combat.additionalPair = false;
+                    }
                 beginAlternating(State.PRESS);
                 c.step = "press";
                 if (c.autoPress) {
@@ -899,6 +916,9 @@ final class CombatTask extends Task {
                     state = State.END;
                 } else if (c.pressContinue && !c.ended) {
                     additionalPair = false;
+                    if (g.combat != null) {
+                        g.combat.additionalPair = false;
+                    }
                     roundEnded = false;
                     c.nextRound();
                     g.log("round " + c.round);
@@ -925,6 +945,9 @@ final class CombatTask extends Task {
                     c.endAfterResolution = false;
                     dropAfterCombat(g);
                     additionalPair = false;
+                    if (g.combat != null) {
+                        g.combat.additionalPair = false;
+                    }
                     roundEnded = false;
                     c.nextRound();
                     g.log("round " + c.round + " instead of the end of combat");
@@ -1552,8 +1575,18 @@ final class CombatTask extends Task {
     /** The side's strike has first strike: from its card, or every strike of the minion (Muddled Vampire Hunter). */
     private boolean firstStrike(Game g, int side) {
         String desc = strike(side);
-        if (desc != null && g.combat != null && Statics.minionTotal(g, "first_strike", g.combat.minions[side]) > 0) {
-            return true;
+        if (desc != null && g.combat != null) {
+            for (Statics.Effect e : Statics.of(g, "first_strike")) {
+                if (e.minion() != g.combat.minions[side]) {
+                    continue;
+                }
+                // "first strike with hand and melee weapon strikes" (Veil of Silence)
+                int w = strikeWeapon(g, g.combat, side);
+                if (e.except() == null || handStrike(g, g.combat, side)
+                        || w >= 0 && g.program(w).tags().contains("melee")) {
+                    return true;
+                }
+            }
         }
         return firstStrike(g, desc);
     }

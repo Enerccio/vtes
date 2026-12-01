@@ -98,4 +98,30 @@ class FinalNightsTest {
         assertFalse(l.contains("combat begins"), l);
         assertEquals(30, s.pool("Bob"), l);
     }
+
+    /** Veil of Silence [qui]: the blocker's hand strike has first strike, so the acting ally is burned before it strikes. */
+    @Test
+    void veilOfSilenceGivesTheHandStrikeFirstStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ally = s.ready("Anna", "Political Antagonist", 1);
+        int rodrigo = s.ready("Bob", "Rodrigo", 5);
+        s.hand("Bob", "Veil of Silence");
+        s.turn("Anna", Phase.MINION).run("Anna: Political Antagonist bleeds Bob", "Bob: Rodrigo blocks", "Bob: Veil of Silence");
+        String l = log(s);
+        assertTrue(l.contains("Veil of Silence"), l);
+        // the ally is burned by the first strike before its own strike resolves
+        assertEquals(4, s.c(rodrigo).counters, l);
+        assertEquals(Zone.ASH_HEAP, s.c(ally).zone, l);
+    }
+
+    /** Reinforcements is removed from the game even when the action is blocked. */
+    @Test
+    void reinforcementsIsRemovedWhenBlocked() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anson", 8);
+        s.ready("Bob", "Caliban", 6);
+        int r = s.card("Anna", "Reinforcements", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Anson plays Reinforcements", "Anna: choose Bob");
+        assertEquals(Zone.REMOVED, s.c(r).zone, log(s) + s.pending());
+    }
 }

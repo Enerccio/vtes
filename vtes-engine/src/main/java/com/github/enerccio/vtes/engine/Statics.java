@@ -62,7 +62,7 @@ final class Statics {
             "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "requirement_cost", "drain_at_strike_resolution",
             "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood",
-            "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike");
+            "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -281,8 +281,12 @@ final class Statics {
                     case "intercept" -> out.add(new Effect("intercept", a.get(0) == null ? -1 : Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
+                    // the round after which a hand size counts rides in target (Relentless Pursuit [POT])
                     case "hand_size", "transfers", "bleed_burn_cap" -> out.add(new Effect(inv.primitive().name(), -1, Prims.intArg(g, a.get(1), env),
-                            null, Prims.seatArg(g, a.get(0), env), -1));
+                            null, Prims.seatArg(g, a.get(0), env), a.size() > 2 && a.get(2) != null ? Prims.intArg(g, a.get(2), env) : -1));
+                    case "immune_to_reactions" -> out.add(new Effect("immune_to_reactions", Prims.cardArg(g, a.get(0), env), 0,
+                            Eval.expr(g, a.get(1), env) instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name() : null, -1, -1));
+                    case "reflect_hand_damage" -> out.add(new Effect("reflect_hand_damage", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "set_strength" -> out.add(new Effect("set_strength", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "torpor_instead_of_hunt" -> out.add(new Effect("torpor_instead_of_hunt", Prims.cardArg(g, a.get(0), env), 1,
@@ -293,7 +297,8 @@ final class Statics {
                          "burned_instead_of_contest", "combat_disciplines_superior", "must_take_card_action", "cannot_dodge" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1));
                     case "loses_abilities" -> out.add(new Effect("loses_abilities", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
-                    case "first_strike" -> out.add(new Effect("first_strike", Prims.cardArg(g, a.get(0), env), 1, null, -1, -1));
+                    case "first_strike" -> out.add(new Effect("first_strike", Prims.cardArg(g, a.get(0), env), 1, null, -1, -1,
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "hand_melee" : null, null));
                     case "strength", "standing_votes", "cannot_be_blocked_by_capacity", "hunt_bonus", "burned_over_combat_damage", "torpor_over_combat_damage",
                          "title_contest_cost", "ballots", "directed_action_cost" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));

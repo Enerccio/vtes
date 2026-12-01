@@ -13,9 +13,8 @@ card 101057 "King of the Mountain" {
       if combat.strike_of(combat.opponent_of(this)).melee { burn(combat.strike_of(combat.opponent_of(this)).weapon) }
     }
   }
-  // [FOR]: the opposing hand strike's damage reflected; approximated by reflecting the opposing strike's damage
   mode [FOR] {
     when before_strikes if combat.involves(this)
-    effect { lasting round { reflect_damage(this) } }
+    effect { lasting round { reflect_hand_damage(this) } }
   }
 }

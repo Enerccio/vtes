@@ -10,8 +10,8 @@ card 101594 "Relentless Pursuit" {
   mode [POT] {
     effect {
       press()
-      // "if another round of combat starts": from the press on (approximated)
-      lasting combat { hand_size(you, 2) }
+      let r = combat.round
+      lasting combat { hand_size(you, 2, after_round: r) }
     }
   }
 }
