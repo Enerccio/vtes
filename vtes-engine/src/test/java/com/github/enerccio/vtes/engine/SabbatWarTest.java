@@ -13,6 +13,7 @@ import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -170,5 +171,82 @@ class SabbatWarTest {
                 "Anna: Hartmut Stover: burn 1 blood for 1 vote");
         assertTrue(log(s).contains("Hartmut Stover burns 1 blood for 1 vote"), log(s) + asked(s));
         assertEquals(5, s.c(hartmut).counters(), log(s));
+    }
+
+    /** Blood Siege names the archbishop for the prince's city, and no action modifier can follow its referendum. */
+    @Test
+    void bloodSiegeTakesThePrincesCity() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hartmut = s.ready("Anna", "Hartmut Stover", 6);
+        int anson = s.ready("Bob", "Anson", 8);
+        String city = s.g.held(Statics.all(s.g), anson).city();
+        s.hand("Anna", "Blood Siege");
+        s.turn("Anna", Phase.MINION).run("Anna: Blood Siege", "Anna: Hartmut", "Anna: Anson",
+                "Anna: Hartmut Stover: burn 1 blood for 1 vote", "Anna: Hartmut Stover: burn 1 blood for 1 vote",
+                "Anna: Hartmut Stover: 4 votes for");
+        String l = log(s) + asked(s);
+        assertEquals("archbishop", s.g.title(hartmut), l + asked(s));
+        assertEquals(city, s.g.held(Statics.all(s.g), hartmut).city(), l);
+    }
+
+    /** Lunatic Eruption: a minion with two is stuck and cannot act (LSJ 20041103). */
+    @Test
+    void twoLunaticEruptionsLeaveTheMinionStuck() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dolphin Black", 6);
+        int caliban = s.ready("Bob", "Caliban", 6);
+        s.on("Anna", "Lunatic Eruption", caliban);
+        s.on("Anna", "Lunatic Eruption", caliban);
+        s.turn("Bob", Phase.MINION).run();
+        assertTrue(s.asked("Bob", "minion.action").stream().noneMatch(q -> q.options().toString().contains("Caliban")), asked(s));
+    }
+
+    /** Greta Kircher reduces a younger vampire's bleed against her Methuselah, locked or not. */
+    @Test
+    void gretaReducesTheBleedLocked() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 3);
+        int greta = s.ready("Bob", "Greta Kircher", 4);
+        s.c(greta).locked = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob", "Bob: reduce");
+        assertEquals(30, s.pool("Bob"), log(s) + asked(s)); // bled for 0
+        assertEquals(3, s.c(greta).counters(), log(s));
+    }
+
+    /** High Museum of Art: gaining control of it gains 4 pool, losing it burns 4, however control changes. */
+    @Test
+    void highMuseumMovesPoolWithControl() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dolphin Black", 6);
+        int museum = s.card("Bob", "High Museum of Art, Atlanta", Zone.IN_PLAY);
+        s.c(museum).markedSeat = 1;
+        s.turn("Anna", Phase.MINION).run("Anna: Dolphin Black others High Museum");
+        String l = log(s);
+        assertEquals(0, s.g.controller(museum), l + asked(s));
+        assertEquals(34, s.pool("Anna"), l);
+    }
+
+    /** Patterns in the Chaos [dem]: the card looked at is known to its player while it stays on top of the library. */
+    @Test
+    void patternsInTheChaosShowsTheTopCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dolphin Black", 6);
+        s.hand("Anna", "Patterns in the Chaos");
+        s.library("Bob", "Deflection");
+        int top = s.g.player(1).zone(Zone.LIBRARY).getFirst();
+        assertThrows(IllegalArgumentException.class, () -> s.g.view(0).card(top));
+        s.turn("Anna", Phase.MINION).run("Anna: Dolphin Black bleeds Bob", "Anna: Patterns in the Chaos [dem]");
+        assertEquals("Deflection", s.g.view(0).cardName(top), log(s) + asked(s));
+    }
+
+    /** Folderol [aus]: a reaction's bleed reduction changes the acting minion's bleed. */
+    @Test
+    void folderolReducesTheBleed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 3);
+        s.ready("Bob", "Dolphin Black", 6);
+        s.hand("Bob", "Folderol");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob", "Bob: Folderol [aus]");
+        assertEquals(30, s.pool("Bob"), log(s) + asked(s));
     }
 }

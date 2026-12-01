@@ -106,7 +106,7 @@ public final class PlayerView {
         boolean hidden = c.zone == Zone.HAND || c.zone == Zone.LIBRARY || c.zone == Zone.CRYPT || c.zone == Zone.UNCONTROLLED
                 || c.zone == Zone.STORED && !(c.host >= 0 && game.program(c.host).tags().contains("play_stored"));
         boolean top = (c.zone == Zone.LIBRARY || c.zone == Zone.CRYPT) && seenTop(game.areaSeat(c), c.zone) == iid;
-        if (hidden && !own && !top && !(c.zone == Zone.HAND && openHand(game.areaSeat(c)))) {
+        if (hidden && !own && !top && !game.knows(seat, iid) && !(c.zone == Zone.HAND && openHand(game.areaSeat(c)))) {
             throw new IllegalArgumentException("card " + iid + " is hidden from seat " + seat);
         }
         return c.copy();

@@ -11,12 +11,14 @@ No action modifiers can be played during or after this referendum. Choose a read
     choose p: vampire where p.ready and p.title == prince
     // "any ready vampire can gain votes during this referendum by burning one blood per vote gained"
     lasting referendum { votes_for_blood() }
+    // "no action modifiers can be played during or after this referendum": for the rest of the action
+    lasting action { no_action_modifiers() }
   }
-  // "no action modifiers can be played during or after this referendum": not built
   passes {
+    // "Archbishop of that city": the prince's, read before the title is lost
+    set_city(self, p.city)
     lose_title(p)
     put_on(self, s)
   }
-  // "Archbishop of that city": the prince's city is not read, so the title has none
-  static { title(bearer, archbishop) }
+  static { title(bearer, archbishop, city: self.city) }
 }

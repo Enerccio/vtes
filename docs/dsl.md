@@ -407,7 +407,11 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   Discipline), `grant_optional_press(m, 1, end_only: true)`, `no_fortitude_prevention(m, equipment: true)`,
   `cannot_dodge(m)`, `drain_at_strike_resolution(m, card, 1)` and `move_blood_from_card(card, m, n)` (Darkness Within),
   `combat_disciplines_superior(m)` (Haven Affinity), `requirement_cost(m, Tzimisce, [vic], -1)` (Little Tailor of
-  Prague), `m.starting_life` (Vagabond Mystic).
+  Prague), `m.starting_life` (Vagabond Mystic). Then: `no_action_modifiers()` (in a `lasting action`: no action modifier
+  cards for the rest of the action, Blood Siege), `set_city(card, city)` and `card.city` (a city set on a card, else the
+  city of the minion's title: Blood Siege's archbishop of the prince's city). `look_at` and `look_at_hand` make the cards
+  known to that Methuselah (`PlayerView.card`) while they stay in the zone they were seen in. A `bleed` with no minion
+  named is always the acting minion's (a reaction's "reduce the bleed by 1").
 - Final Nights: `shuffle_top(library(p), n)` (Anatole), `take_control(..., until_unlock_of: p)` (Parmenides),
   `cannot_be_blocked_by_clan(m, clan, younger_only: true)` (Aisling Sturbridge), `cannot_take_directed_actions(m)` with
   `ready_named("Nefertiti")` (Aabbt Kindred), `every_hand_size(n)` (Jan Pieterzoon), `no_votes_against_with_counters(kind)`

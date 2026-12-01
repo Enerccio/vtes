@@ -13,6 +13,6 @@ card 200540 "Greta Kircher" {
       and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(self))
     limit 1 per action
     cost { burn_blood(self, 1) }
-    effect { bleed(-1) }
+    effect { bleed(action.acting, -1) }
   }
 }

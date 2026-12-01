@@ -58,6 +58,9 @@ final class MinionPhase extends Task {
             }
             boolean mustHunt = g.isVampire(m) && (c.counters == 0
                     || Statics.has(g, "must_hunt", m) && c.huntedTurn != g.turnNumber);
+            if (!mustHunt && Statics.of(g, "must_take_card_action").stream().filter(e -> e.minion() == m).count() >= 2) {
+                continue; // "if a minion has two of those, he is stuck and cannot act" (Lunatic Eruption, LSJ 20041103)
+            }
             if (Statics.has(g, "only_card_actions", m)) {
                 restricted.add(m); // Reality [chi]: "cannot perform actions except to burn this card"
             } else if (mustHunt) {

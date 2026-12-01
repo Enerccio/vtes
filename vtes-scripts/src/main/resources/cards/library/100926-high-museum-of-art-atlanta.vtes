@@ -8,15 +8,19 @@ Gain 4 pool when you put this card into play or gain control of it. Any vampire 
   effect {
     put_in_play(self)
     gain_pool(you, 4)
+    mark_player(self, you)
   }
   ability "steal" {
     act other directed
     requires this.controller != self.controller
-    effect {
-      burn_pool(self.controller, 4)
-      take_control(self, this.controller)
-      gain_pool(this.controller, 4)
-    }
+    effect { take_control(self, this.controller) }
+  }
+  // "gain 4 pool when you ... gain control of it", "burn 4 pool when you lose control": however control changes (the
+  // steal action, a trade, an auction), read as the change is seen
+  on state_check if self.marked_player != self.controller {
+    burn_pool(self.marked_player, 4)
+    gain_pool(self.controller, 4)
+    mark_player(self, self.controller)
   }
   // "when it is burned or becomes contested"
   on leaves_play(card: self) { burn_pool(self.controller, 4) }

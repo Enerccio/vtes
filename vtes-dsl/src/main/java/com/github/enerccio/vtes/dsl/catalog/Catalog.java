@@ -250,6 +250,8 @@ public final class Catalog {
                         + "basic level of the card's Discipline and none of its own text.",
                 req("card", CARD), req("capacity", INT), req("sect", SECT), opt("clan_of", MINION), opt("unique", BOOL),
                 opt("placeholder", BOOL), opt("clan", CLAN));
+        effect("set_city", "Sets a city on the card, read by card.city (Blood Siege: the archbishop's city, taken from the prince "
+                + "before the prince loses the title).", req("card", CARD), req("city", STRING));
         effect("choose_circle", "The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); "
                 + "the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own.",
                 req("vampire", VAMPIRE));
@@ -642,6 +644,8 @@ public final class Catalog {
                 + "(Beast, The Leatherface of Detroit; Ponticulus).", req("minion", MINION));
         modifier("cannot_play_action_cards", "The minion cannot play action cards (Beast, The Leatherface of Detroit); basic "
                 + "actions and actions from cards in play stay open.", req("minion", MINION));
+        modifier("no_action_modifiers", "No action modifier cards can be played (Blood Siege: \"no action modifiers can be "
+                + "played during or after this referendum\", in a lasting action made with the terms).");
         modifier("cannot_recruit", "The minion cannot recruit allies (Depravity).", req("minion", MINION));
         modifier("cannot_play_reactions", "The minion cannot play reaction cards, nor use the reaction abilities of cards in "
                 + "play (Psalm of the Damned [mal]: \"cannot play reaction cards (including [REACTION] abilities of power "
@@ -1276,6 +1280,8 @@ public final class Catalog {
                 + "action given by the card in play, enters combat (Lithrac).");
         pred(MINION, "put_in_play_since_turn_of", BOOL, "The minion entered the ready region from outside play since that "
                 + "Methuselah's last turn (Toy Chest Test).", req("methuselah", METHUSELAH));
+        prop(CARD, "city", STRING, "A city set on the card (set_city), else the city of the title the minion claims (a prince's or "
+                + "baron's, printed or from a card); null if none.");
         prop(MINION, "was_contested", BOOL, "The minion has been contested since it entered play (Toy Chest Test).");
         prop(COMBAT, "additional", BOOL, "The strikes being chosen are additional strikes (Stutter-Step [CEL]: \"not usable as "
                 + "an additional strike\").");

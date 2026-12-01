@@ -72,6 +72,23 @@ public final class Game {
     boolean bargains;
     /** The promises made at the table, kept and broken alike (public: they are made aloud). Records, so a copy is shallow. */
     List<Bargains.Promise> promises = List.of();
+    /**
+     * Hidden cards a Methuselah has looked at (Courier, Patterns in the Chaos): "seat:iid" to the zone it was seen in. The
+     * card stays known to them while it stays in that zone. Records of strings, so a copy is shallow.
+     */
+    java.util.Map<String, Zone> known = java.util.Map.of();
+
+    /** Records that the Methuselah has looked at a hidden card. */
+    void look(int seat, int iid) {
+        java.util.Map<String, Zone> k = new java.util.HashMap<>(known);
+        k.put(seat + ":" + iid, card(iid).zone);
+        known = java.util.Map.copyOf(k);
+    }
+
+    /** Whether the Methuselah has looked at the card and it is still where they saw it. */
+    boolean knows(int seat, int iid) {
+        return known.get(seat + ":" + iid) == card(iid).zone;
+    }
     /** The turn player's ready minions that were unlocked as their turn began (Dr. Jest), read in the unlock phase. */
     java.util.Set<Integer> unlockedAtTurnStart = new java.util.HashSet<>();
     /** The combat in progress, null if none. */
@@ -571,6 +588,7 @@ public final class Game {
         g.referendum = referendum == null ? null : referendum.copy();
         g.bargains = bargains;
         g.promises = promises;
+        g.known = known;
         g.unlockedAtTurnStart = new java.util.HashSet<>(unlockedAtTurnStart);
         g.effectEnv = effectEnv;
         g.combat = combat == null ? null : combat.copy();
@@ -629,6 +647,8 @@ public final class Game {
     public Game sample(int seat, long seed) {
         Game g = copy(false);
         g.rng = new Rng(seed);
+        // the cards are dealt again, so what was looked at is no longer where it was (the known-facts log is not built)
+        g.known = java.util.Map.of();
         for (PlayerState p : g.players) {
             if (p.seat == seat) {
                 g.rng.shuffle(p.zone(Zone.LIBRARY));

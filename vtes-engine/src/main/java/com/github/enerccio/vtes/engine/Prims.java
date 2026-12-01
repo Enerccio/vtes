@@ -24,7 +24,7 @@ final class Prims {
             "wake", "attempt_block",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
-            "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "gain_master_phase_action", "reverse_turn_order", "set_oust_reward", "pass_next_referendum",
+            "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "set_city", "gain_master_phase_action", "reverse_turn_order", "set_oust_reward", "pass_next_referendum",
             "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
@@ -32,7 +32,7 @@ final class Prims {
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
             "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
+    static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
             "cannot_use_equipment", "cannot_vote", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
@@ -74,7 +74,7 @@ final class Prims {
             "diablerized_since_turn_of", "bled_since_turn_of", "burned_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
             "sterile", "same_circle", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "inflicting", "melee", "blocker_had", "played_by",
             "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "cast_for", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
-            "first_copy", "entered_ready_last_influence", "enters_combat", "put_in_play_since_turn_of", "was_contested", "additional", "linked", "blocker", "diablerie", "range",
+            "first_copy", "entered_ready_last_influence", "enters_combat", "put_in_play_since_turn_of", "was_contested", "city", "additional", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "damage_last_round", "damage_this_round", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
@@ -1044,9 +1044,11 @@ final class Prims {
             }
             case "mark" -> g.card(cardArg(g, a.get(0), env)).marked = cardArg(g, a.get(1), env);
             case "look_at" -> {
-                // information only: the bots read no hidden cards
+                // the card is known to that Methuselah while it stays where it was seen (PlayerView.card)
                 int c = cardArg(g, a.get(1), env);
-                g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at a card (" + g.name(c) + ")");
+                int seat = seatArg(g, a.get(0), env);
+                g.look(seat, c);
+                g.log(g.seatName(seat) + " looks at a card (" + g.name(c) + ")");
             }
             case "imprint" -> {
                 // the clan and sect as they are now, copied once (LSJ 20070707; ENGINE-CONV-013)
@@ -1078,8 +1080,14 @@ final class Prims {
             }
             case "cancel_blood_hunt" -> g.bloodHuntCancelled = true;
             case "gain_edge" -> g.giveEdge(seatArg(g, a.get(0), env));
-            case "look_at_hand" -> g.log(g.seatName(seatArg(g, a.get(0), env)) + " looks at " + g.seatName(seatArg(g, a.get(1), env))
-                    + "'s hand"); // information only: the bots read no hidden hands
+            case "look_at_hand" -> {
+                int seat = seatArg(g, a.get(0), env);
+                int other = seatArg(g, a.get(1), env);
+                for (int c : g.players.get(other).cards(Zone.HAND)) {
+                    g.look(seat, c);
+                }
+                g.log(g.seatName(seat) + " looks at " + g.seatName(other) + "'s hand");
+            }
             case "raise_inferior_discipline" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env)));
             case "gain_discipline_level" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env), true));
             case "rearrange" -> g.push(new Rearrange(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env)));
@@ -1146,9 +1154,8 @@ final class Prims {
                     throw new IllegalStateException("conditional_bleed outside an action");
                 }
                 Ir.Expr who = a.size() > 2 ? a.get(2) : null;
-                // with no minion named: the one that plays it, else (a location's ability) the acting minion
-                int minion = who != null ? cardArg(g, who, env)
-                        : env.get("this") instanceof Eval.CardRef t ? t.iid() : g.action.acting;
+                // with no minion named: the acting minion's bleed
+                int minion = who != null ? cardArg(g, who, env) : g.action.acting;
                 boolean limited = Boolean.TRUE.equals(env.get("$limited"));
                 g.modifiers.add(new Modifier(Modifier.Stat.BLEED, minion, intArg(g, a.get(0), env), g.action.id, source,
                         limited, intArg(g, a.get(1), env)));
@@ -1164,9 +1171,10 @@ final class Prims {
                 }
                 Modifier.Stat stat = Modifier.Stat.valueOf(inv.primitive().name().toUpperCase(java.util.Locale.ROOT));
                 Ir.Expr who = a.get(0);
-                // with no minion named: the one that plays it, else (a location's ability) the acting minion
+                // with no minion named: the one that plays it, else (a location's ability) the acting minion; a bleed is
+                // always the acting minion's, so a reaction's "reduce the bleed by 1" (Folderol, Ecstasy) changes it
                 int minion = who != null ? cardArg(g, who, env)
-                        : env.get("this") instanceof Eval.CardRef t ? t.iid() : g.action.acting;
+                        : stat != Modifier.Stat.BLEED && env.get("this") instanceof Eval.CardRef t ? t.iid() : g.action.acting;
                 boolean limited = stat == Modifier.Stat.BLEED && Boolean.TRUE.equals(env.get("$limited"));
                 g.modifiers.add(new Modifier(stat, minion, intArg(g, a.get(1), env), g.action.id, source, limited));
             }
@@ -1555,6 +1563,7 @@ final class Prims {
                 }
             }
             case "choose_circle" -> g.push(new Rearrange.ChooseCircle(cardArg(g, a.get(0), env)));
+            case "set_city" -> g.card(cardArg(g, a.get(0), env)).city = (String) Eval.expr(g, a.get(1), env);
             case "reverse_turn_order" -> {
                 g.reversed = !g.reversed;
                 g.log("the direction of play is reversed");

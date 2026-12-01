@@ -69,6 +69,8 @@ final class Triggers {
                     }
                     Prims.check(t.body());
                     out.add(new Game.Firing(card, t.body(), Map.copyOf(env), g.controller(card)));
+                } catch (Unbound e) {
+                    // a condition naming something that doesn't exist does not hold (High Museum marking no Methuselah)
                 } catch (Unsupported e) {
                     g.log(g.name(card) + ": its " + timing + " trigger is not run yet (" + e.getMessage() + ")");
                 }

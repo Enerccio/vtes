@@ -61,7 +61,7 @@ final class Statics {
             "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "torpor_over_combat_damage", "title_contest_cost",
             "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "requirement_cost", "drain_at_strike_resolution",
-            "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood",
+            "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood", "no_action_modifiers",
             "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
@@ -349,6 +349,7 @@ final class Statics {
                             Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
                     // "cannot be the target of directed actions requiring Dominate or Presence" (True Faith): the Discipline
                     // rides in cardName
+                    case "no_action_modifiers" -> out.add(new Effect("no_action_modifiers", -1, 0, null, -1, -1));
                     case "untargetable" -> out.add(new Effect("untargetable", Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
                             a.size() > 2 && a.get(2) != null && Eval.expr(g, a.get(2), env) instanceof com.github.enerccio.vtes.cards.DisciplineLevel l

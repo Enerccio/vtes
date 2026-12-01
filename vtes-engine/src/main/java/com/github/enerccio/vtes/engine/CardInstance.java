@@ -116,6 +116,8 @@ public final class CardInstance {
     String chosenDiscipline;
     /** A Blood Brother circle chosen by an effect (New Blood), over the printed one. */
     String circle;
+    /** A city set by an effect (Blood Siege: the archbishop's city, the prince's it was taken from). */
+    String city;
     String imprintSect;
     /**
      * The vampire has lost its printed title: it gained a title from a card, or yielded the printed one (Rulebook
@@ -201,6 +203,7 @@ public final class CardInstance {
         c.imprintClan = imprintClan;
         c.chosenDiscipline = chosenDiscipline;
         c.circle = circle;
+        c.city = city;
         c.imprintSect = imprintSect;
         c.printedTitleLost = printedTitleLost;
         c.titleWaits = titleWaits;

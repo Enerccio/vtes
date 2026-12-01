@@ -77,6 +77,7 @@ PRIM	spend_master_phase_action	EFFECT	void	true	player:methuselah:r	Use a master
 PRIM	put_ally_in_play	EFFECT	void	false	card:card:r,pay_cost:bool:o,minion:minion:o	Put an ally (or retainer) card into play with life equal to its starting life, under the controller of the effect; its cost is paid as normal unless pay_cost is false. minion: a retainer goes on that minion (Compel the Spirit [NEC]).
 PRIM	set_sect	EFFECT	void	false	vampire:minion:r,sect:sect:r	The vampire's sect becomes the sect (a set-layer effect, docs/design.md, Events and global rule changes): permanent, unless in a lasting block.
 PRIM	become_vampire	EFFECT	void	false	card:card:r,capacity:int:r,sect:sect:r,clan_of:minion:o,unique:bool:o,placeholder:bool:o,clan:clan:o	The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its type layer becomes vampire, with the capacity and sect given and the clan of clan_of, read once as the effect resolves (ENGINE-CONV-013). Non-unique unless unique is true. Use minion(card) to name it afterwards. placeholder: a Master: Discipline card standing for a vampire (Shock Troops, G00113), with the basic level of the card's Discipline and none of its own text.
+PRIM	set_city	EFFECT	void	false	card:card:r,city:string:r	Sets a city on the card, read by card.city (Blood Siege: the archbishop's city, taken from the prince before the prince loses the title).
 PRIM	choose_circle	EFFECT	void	false	vampire:vampire:r	The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own.
 PRIM	exempt	EFFECT	void	false	player:methuselah:r,card:card:r	The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).
 PRIM	reverse_turn_order	EFFECT	void	false		The direction of play is reversed: the next turn is the predator's; prey and predator, and "clockwise", stay (Reversal of Fortunes, ENGINE-CONV-006).
@@ -224,6 +225,7 @@ PRIM	cannot_have_ranged_weapons	MODIFIER	void	false	minion:minion:r,except:strin
 PRIM	cannot_have_tagged	MODIFIER	void	false	minion:minion:r,tag:tag:r	No card with the tag can be put on the minion (Iliana: "contracts cannot be placed on Iliana"): may_hold is false for it.
 PRIM	cannot_have_equipment	MODIFIER	void	false	minion:minion:r	The minion cannot have equipment: none is offered to it, from hand or another minion (Beast, The Leatherface of Detroit; Ponticulus).
 PRIM	cannot_play_action_cards	MODIFIER	void	false	minion:minion:r	The minion cannot play action cards (Beast, The Leatherface of Detroit); basic actions and actions from cards in play stay open.
+PRIM	no_action_modifiers	MODIFIER	void	false		No action modifier cards can be played (Blood Siege: "no action modifiers can be played during or after this referendum", in a lasting action made with the terms).
 PRIM	cannot_recruit	MODIFIER	void	false	minion:minion:r	The minion cannot recruit allies (Depravity).
 PRIM	cannot_play_reactions	MODIFIER	void	false	minion:minion:r	The minion cannot play reaction cards, nor use the reaction abilities of cards in play (Psalm of the Damned [mal]: "cannot play reaction cards (including [REACTION] abilities of power cards) this action").
 PRIM	not_infernal	MODIFIER	void	false	minion:minion:r	The minion is not infernal (Rulebook p. 41: it unlocks as normal, and cards that need an infernal vampire don't see it). No printed card does this yet; Maleficia's "burn this card if this vampire is not infernal" is tested with a card made for the test.
@@ -411,6 +413,7 @@ PROP	card	copies_in_play	int	-	Copies of the card by name in play, whoever contr
 PROP	card	counters_of	int	kind:string:r,owner:methuselah:o	The card's counters of a kind (add_counters with kind), only the owner's if given.
 PROP	card	burned_since_turn_of	bool	player:methuselah:r	The card was burned from play since the Methuselah's last turn and is in an ash heap (Compel the Spirit; G00010, RTR 19980928).
 PROP	card	bearer	minion	-	The minion the card is on, if any.
+PROP	card	city	string	-	A city set on the card (set_city), else the city of the title the minion claims (a prince's or baron's, printed or from a card); null if none.
 PROP	card	linked	methuselah	-	The Methuselah the card refers to (link).
 PROP	card	marked_player	methuselah	-	The Methuselah the card refers to (mark_player).
 PROP	card	marked	minion	-	The minion the card refers to (mark).

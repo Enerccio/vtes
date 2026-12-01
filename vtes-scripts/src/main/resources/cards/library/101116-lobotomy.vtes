@@ -19,8 +19,10 @@ card 101116 "Lobotomy" {
   mode [VIC] {
     effect { on action_resolved if action.successful { put_on(self, minion(action.card)) } }
   }
-  // "actions requiring Dominate or Presence have no effect on the attached ally": not built
   static {
+    // "actions requiring Dominate or Presence have no effect on the attached ally": they can't target it
+    untargetable(bearer, requiring: [dom])
+    untargetable(bearer, requiring: [pre])
     bleed(bearer, -1)
     cannot_maneuver_to_close(bearer)
     cannot_maneuver_to_long(bearer)

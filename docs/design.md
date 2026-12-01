@@ -1012,11 +1012,16 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     of Prague, ENGINE-CONV-027), `starting_life` as a property (Vagabond Mystic), San Nicolás burned instead of
     contested (`burned_instead_of_contest` now on any card), the paths' cheaper Discipline cards (The Path of
     Metamorphosis, of Night, of the Feral Heart).
-  - Not yet, approximated: Blood Siege's "no action modifiers during or after this referendum" and the city of its
-    archbishop title (it has none); Lobotomy's "actions requiring Dominate or Presence have no effect on the attached ally";
-    Lunatic Eruption with two copies (LSJ 20041103: stuck); High Museum's pool when its control changes other than by its
-    own steal action; Greta Kircher's reduction is offered as an ability during the bleed, not limited to an unlocked
-    Greta; Courier and Patterns in the Chaos look at cards, information only.
+  - **The cards approximated at first, now built** (2026-12-01): Blood Siege bans action modifiers for the rest of the
+    action (`no_action_modifiers`) and its archbishop takes the prince's city (`set_city`, read before the title is lost; an
+    archbishop contests any title to that city, Rulebook p. 40); Lobotomy's ally can't be the target of actions requiring
+    Dominate or Presence (`untargetable(..., requiring:)`); a minion with two Lunatic Eruptions is stuck (LSJ 20041103);
+    High Museum moves its 4 pool however its control changes (a `state_check` against the Methuselah it marks); Greta
+    Kircher, locked or not, reduces the acting minion's bleed (found with it: a `bleed` with no minion named on a reaction
+    went to the reacting minion, so Folderol, Ecstasy, Banner of Neutrality and Rewind Time [pre] reduced nothing; a
+    bleed is now always the acting minion's); a card looked at (Courier, Patterns in the Chaos, a hand looked at) is known
+    to that Methuselah while it stays where it was seen (`Game.known`, read by `PlayerView.card`; a sampled game forgets
+    it). A trigger condition naming something that doesn't exist does not hold (no log line).
 - **For Final Nights** (`FinalNightsTest`: every Final Nights card runs but Illusions of the Kindred, a scenario for each
   piece; 385 cards with the reprints):
   - **Directed actions and their costs**: a minion that cannot take directed actions (`cannot_take_directed_actions`:

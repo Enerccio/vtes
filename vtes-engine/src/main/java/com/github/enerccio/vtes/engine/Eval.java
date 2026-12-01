@@ -698,6 +698,14 @@ final class Eval {
                 yield c.enteredTurn > g.player(seat).previousTurn && c.enteredTurn > 0;
             }
             case "was_contested" -> c.wasContested;
+            // a city set on the card (Blood Siege), else the city of the title the minion claims (a prince's, a baron's)
+            case "city" -> {
+                if (c.city != null) {
+                    yield c.city;
+                }
+                Game.Held h = g.isMinion(iid) ? g.held(Statics.all(g), iid) : null;
+                yield h == null ? null : h.city();
+            }
             case "entered_ready_last_influence" -> c.influencedTurn >= 0
                     && (c.influencedTurn == g.player(g.controller(iid)).previousTurn
                     || g.turnPlayer != g.controller(iid) && c.influencedTurn == g.player(g.controller(iid)).lastTurn);

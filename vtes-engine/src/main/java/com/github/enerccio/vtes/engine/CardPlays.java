@@ -415,6 +415,9 @@ final class CardPlays {
                 && !(program.tags().contains("usable_locked") && g.readyMinions(seat).contains(p.minion))) {
             return false;
         }
+        if (type == CardType.ACTION_MODIFIER && g.action != null && !Statics.of(g, "no_action_modifiers").isEmpty()) {
+            return false; // "no action modifiers can be played during or after this referendum" (Blood Siege)
+        }
         if (type == CardType.REACTION && g.action != null && !Prims.contains(play.effect(), "intercept")) {
             // "reaction cards that require Dominate or Presence do not affect this vampire for the duration of this action"
             // (Perfect Clarity [tha]): only those giving intercept to a blocker affect another minion
