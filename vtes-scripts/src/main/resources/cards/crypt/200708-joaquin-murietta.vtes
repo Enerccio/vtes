@@ -1,0 +1,14 @@
+card 200708 "Joaquin Murietta" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [AUS] [CEL] [obf] [pre] [qui]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Joaquin gets an optional additional strike {(limited)} in the first round of combat. At long range, his strikes with guns are at +1 damage."""
+  }
+  tags limited
+  static during combat if combat.involves(self) and combat.round == 1 { optional_additional_strike(self, 1, limited: true) }
+  static { strike_damage(self, +1, at_long_range: true, gun_only: true) }
+}

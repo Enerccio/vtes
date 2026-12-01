@@ -1,0 +1,25 @@
+card 200935 "Maris Streck" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 9
+    disciplines: [ani] [AUS] [dem] [dom] [OBF]
+    sect: Camarilla
+    title: justicar
+    group: 3
+    text: """Camarilla Malkavian Justicar: Maris can burn a blood to give a blocking minion +1 intercept. She can take a +1 stealth action to allow you to look at and rearrange the top 5 cards of your library."""
+  }
+  tags usable_locked
+  ruling "LSJ 20020814": "several times each action"
+  ruling "ANK 20220705": "usable while she is locked"
+  ability "intercept" {
+    when during_action if action.attempting and action.blocker.controller == you
+    cost { burn_blood(self, 1) }
+    effect { intercept(action.blocker, +1) }
+  }
+  ability "rearrange" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect { arrange_top(library(you), 5) }
+  }
+}

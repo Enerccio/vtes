@@ -76,6 +76,7 @@ final class TurnTask extends Task {
         // "at the end of the turn" (Leather Jacket, Carrion Coffin): raised once, its triggers run before the turn passes
         if (!endRaised && !g.player(g.turnPlayer).ousted) {
             endRaised = true;
+            g.raise("discard_phase_ends", g.turnPlayer, -1, java.util.Map.of()); // Rachel Brandywine, before the turn's end
             g.raise("turn_ends", g.turnPlayer, -1, java.util.Map.of());
             return AGAIN;
         }

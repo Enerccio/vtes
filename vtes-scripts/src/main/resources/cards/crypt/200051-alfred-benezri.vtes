@@ -1,0 +1,13 @@
+card 200051 "Alfred Benezri" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 6
+    disciplines: [aus] [dom] [PRE] [THA]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    text: """Sabbat bishop: Alfred gets -1 strength in combat with an ally."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_ally { strength(self, -1) }
+}

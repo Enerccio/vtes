@@ -1,0 +1,22 @@
+card 200252 "Casino Reeds" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 9
+    disciplines: [ANI] [cel] [dem] [OBF] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Seattle"
+    group: 3
+    text: """Camarilla Prince of Seattle: Casino may move up to 3 blood from himself to a younger Nosferatu in your uncontrolled region as an action. Casino inflicts +1 damage with ranged strikes (even at close range)."""
+  }
+  ability "move blood" {
+    act other undirected
+    requires this == self
+    target v: vampire in uncontrolled(you) where v.clan == Nosferatu and v.younger_than(self)
+    effect {
+      either { move_blood(self, v, 3) } or { move_blood(self, v, 2) } or { move_blood(self, v, 1) }
+    }
+  }
+  static { strike_damage(self, +1, ranged_only: true) }
+}

@@ -1,0 +1,20 @@
+card 200835 "Lille Haake" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [AUS] [DOM] [nec] [pre] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: Lille gets +1 bleed when bleeding a Methuselah who controls a ready Sabbat vampire. During your master phase, you may use a master phase action to discard a card from your hand."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(sect: Sabbat) >= 1 {
+    bleed(self, +1)
+  }
+  ability "discard" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect { choose c: card in hand(you) { discard(c) } }
+  }
+}

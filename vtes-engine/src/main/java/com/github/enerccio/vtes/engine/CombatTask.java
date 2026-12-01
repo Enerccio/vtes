@@ -1595,8 +1595,9 @@ final class CombatTask extends Task {
                 }
                 // "first strike with hand and melee weapon strikes" (Veil of Silence)
                 int w = strikeWeapon(g, g.combat, side);
-                if (e.except() == null || handStrike(g, g.combat, side)
-                        || w >= 0 && g.program(w).tags().contains("melee")) {
+                if (e.except() == null || "gun".equals(e.except()) && w >= 0 && g.program(w).tags().contains("gun")
+                        || "hand_melee".equals(e.except()) && (handStrike(g, g.combat, side)
+                        || w >= 0 && g.program(w).tags().contains("melee"))) {
                     return true;
                 }
             }
@@ -1682,6 +1683,7 @@ final class CombatTask extends Task {
         Ir.CardProgram p = g.program(src);
         env.put("$weapon", s.startsWith("on:") && p.tags().contains("weapon") ? src : -1);
         env.put("$strike", true);
+        env.put("$ranged", "ranged".equals(strikeOf(g, s).range()));
         return new EffectTask(strikeOf(g, s).play().effect(), env, g.controller(m), src);
     }
 

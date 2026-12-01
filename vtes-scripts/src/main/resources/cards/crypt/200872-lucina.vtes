@@ -1,0 +1,14 @@
+card 200872 "Lucina" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [AUS] [cel] [PRE] [pro]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: Lucina gets +1 strength in combat with a vampire whose capacity is 4 or less. During your unlock phase, if you control the Edge, Lucina gains 1 blood."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire and combat.opponent_of(self).capacity <= 4 { strength(self, +1) }
+  on unlock_phase(you) if you.has_edge and self.ready { gain_blood(self, 1) }
+}

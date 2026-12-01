@@ -1,0 +1,32 @@
+card 100128 "Baltimore Purge" {
+  traits {
+    type: [ACTION]
+    text: """Requires a vampire.
+If this vampire is Ravnos, this is a +1 stealth action. Put this card on this vampire. During your unlock phase, burn this card and each other Methuselah chooses a ready vampire they control who is not older than this vampire; if you control a ready Lasombra, you choose the vampires instead; this vampire and the chosen vampires go to torpor."""
+  }
+  requires this.is_vampire
+  act other undirected { if this.clan == Ravnos { stealth(+1) } }
+  effect { put_on(self, this) }
+  // each chosen vampire is marked, then they all go to torpor together: no time to use effects in between (LSJ 20050111);
+  // not an action, so a Secure Haven doesn't stop the choice (PIB 20121028); with your ready Lasombra you choose, still
+  // none older than this vampire (ANK 20210529)
+  ruling "LSJ 20050111": "no effects between choosing the vampires and their going to torpor"
+  ruling "PIB 20121028": "not an action: a vampire with a Secure Haven may be chosen"
+  ruling "ANK 20210529": "with a ready Lasombra, the chosen vampires may still not be older"
+  on unlock_phase(you) {
+    let v = bearer
+    let lasombra = you.ready_vampires(clan: Lasombra) >= 1
+    for each m: methuselah where m != you {
+      if lasombra {
+        choose w: vampire where w.controller == m and w.ready and w.capacity <= v.capacity { add_counters(w, 1, kind: "purge") }
+      } else {
+        choose w: vampire where w.controller == m and w.ready and w.capacity <= v.capacity by m { add_counters(w, 1, kind: "purge") }
+      }
+    }
+    burn(self)
+    for each w: vampire where w.counters_of("purge") >= 1 or w == v {
+      remove_counters(w, w.counters_of("purge"), kind: "purge")
+      send_to_torpor(w)
+    }
+  }
+}

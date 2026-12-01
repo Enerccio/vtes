@@ -1,0 +1,19 @@
+card 200868 "Lucas Halton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [AUS] [CEL] [DOM] [qui] [THA]
+    sect: Camarilla
+    title: prince
+    city: "Houston"
+    group: 3
+    text: """Camarilla Prince of Houston: Once each turn, when Lucas blocks an action, he may burn a blood instead of locking for the successful block (before combat occurs)."""
+  }
+  ability "stay unlocked" {
+    when blocked_before_resolution if action.blocker == self
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { lasting action { no_block_lock(self) } }
+  }
+}

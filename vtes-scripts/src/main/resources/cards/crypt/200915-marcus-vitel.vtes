@@ -1,0 +1,23 @@
+card 200915 "Marcus Vitel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 10
+    disciplines: [DOM] [FOR] [OBF] [OBT] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Washington, D"
+    group: 3
+    text: """Camarilla Prince of Washington, D.C.: Marcus can burn a retainer as a +1 stealth (D) action. While Marcus is ready and a prince, Sabbat vampires you control get +1 bleed when bleeding a Methuselah who controls a ready Camarilla vampire."""
+  }
+  ability "burn a retainer" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target r: card where r.in_play and r.card_type == Retainer
+    effect { burn(r) }
+  }
+  static during during_action if self.ready and self.title == prince and action.kind == bleed and action.acting.is_vampire
+      and action.acting.controller == you and action.acting.sect == Sabbat and action.target.ready_vampires(sect: Camarilla) >= 1 {
+    bleed(action.acting, +1)
+  }
+}

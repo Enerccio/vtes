@@ -1,0 +1,13 @@
+card 201212 "Ruth McGinley" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [aus] [cel] [DEM] [obf]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: Ruth gets first strike when striking with a gun."""
+  }
+  static { first_strike(self, gun_only: true) }
+}

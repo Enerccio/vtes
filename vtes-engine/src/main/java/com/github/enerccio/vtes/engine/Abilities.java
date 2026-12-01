@@ -232,7 +232,7 @@ final class Abilities {
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
         if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT, Window.PREVENT, Window.ENTERS, Window.PAYING,
-                Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED).contains(w) && !actionMinionOk(g, seat, w, minion, play)) {
+                Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED).contains(w) && !actionMinionOk(g, seat, w, minion, play, card)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -258,7 +258,7 @@ final class Abilities {
     }
 
     /** An ability of a card on a minion, used during an action, is that minion's: acting, blocking, or reacting. */
-    private static boolean actionMinionOk(Game g, int seat, Window w, int minion, Ir.Play play) {
+    private static boolean actionMinionOk(Game g, int seat, Window w, int minion, Ir.Play play, int card) {
         ActionState act = g.action;
         if (act == null) {
             return false;
@@ -284,7 +284,10 @@ final class Abilities {
         return switch (w) {
             case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat && minion == act.acting;
             case INTERCEPT -> minion == act.blocker;
-            case REACT, REACT_DECLINED -> act.actingSeat != seat && g.mayReact(seat).contains(minion);
+            // an ability that is not a reaction card may be used locked when its card says so (Maris Streck, ANK 20220705;
+            // Helena "if locked"): tag usable_locked
+            case REACT, REACT_DECLINED -> act.actingSeat != seat && (g.mayReact(seat).contains(minion)
+                    || g.program(card).tags().contains("usable_locked") && g.readyMinions(seat).contains(minion));
             default -> false;
         };
     }

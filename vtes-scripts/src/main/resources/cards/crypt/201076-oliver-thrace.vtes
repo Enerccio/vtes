@@ -1,0 +1,20 @@
+card 201076 "Oliver Thrace" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [AUS] [DOM] [nec] [obf] [pot] [THA]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Vampires opposing Oliver in combat may not end combat as a strike. Once each action, he may burn a card that requires Thaumaturgy [tha] from your hand to get +1 bleed."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire {
+    cannot_use_combat_ends(combat.opponent_of(self))
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.requires_discipline([tha]) { discard(c) } }
+    effect { bleed(+1) }
+  }
+}

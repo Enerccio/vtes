@@ -1,0 +1,12 @@
+card 201338 "Tammy Walenski" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [nec] [OBF] [POT] [tha]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Tammy gets 1 optional maneuver each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+}

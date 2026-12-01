@@ -68,6 +68,7 @@ final class DiscardPhase extends Task {
             g.payPool(q.seat(), surcharge, "discarding a card");
         }
         g.move(c, Zone.ASH_HEAP, g.card(c).owner);
+        g.card(c).discardedTurn = g.turnNumber; // Rachel Brandywine
         g.log(g.seatName(q.seat()) + " discards " + g.name(c));
         g.replace(q.seat(), c, -1, null, java.util.Map.of());
     }

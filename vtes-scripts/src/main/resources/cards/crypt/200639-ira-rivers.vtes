@@ -1,0 +1,15 @@
+card 200639 "Ira Rivers" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [ani] [AUS] [CEL] [pre]
+    sect: Camarilla
+    title: prince
+    city: "Dallas"
+    group: 3
+    text: """Camarilla Prince of Dallas: Ira gets +1 intercept when attempting to block political actions. When Ira plays a card that requires Auspex [aus], you may draw an additional card from your library (discard down to your hand size afterward)."""
+  }
+  static during during_action if action.kind == political { intercept(self, +1) }
+  static { extra_replacement_draw(self, discipline: [aus]) }
+}

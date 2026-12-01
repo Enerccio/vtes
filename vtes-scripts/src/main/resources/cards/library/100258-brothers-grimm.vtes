@@ -1,0 +1,32 @@
+card 100258 "Brothers Grimm" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card into play. During your unlock phase, put 1 counter on this card from the blood bank. When this card has 5 counters on it, it is burned and you gain 5 pool. Any Methuselah can use a master phase action and discard a master card from his or her hand to take control of the Brothers Grimm. You may cancel that (and keep the Brothers Grimm) by discarding a master card from your hand."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on unlock_phase(you) {
+    add_counters(self, 1)
+    if self.counters >= 5 {
+      gain_pool(you, 5)
+      burn(self)
+    }
+  }
+  ability "take control" {
+    when master_phase(any: true) if turn_player != you
+    by turn_player
+    cost {
+      spend_master_phase_action(turn_player)
+      choose m: card in hand(turn_player) where m.card_type == Master { discard(m) }
+    }
+    effect {
+      let t = turn_player
+      either by you {
+        choose k: card in hand(you) where k.card_type == Master { discard(k) }
+      } or {
+        take_control(self, t)
+      }
+    }
+  }
+}

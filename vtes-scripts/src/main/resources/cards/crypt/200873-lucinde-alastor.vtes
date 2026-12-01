@@ -1,0 +1,24 @@
+card 200873 "Lucinde, Alastor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 10
+    disciplines: [DOM] [FOR] [obf] [pot] [PRE] [tha]
+    sect: Camarilla
+    title: justicar
+    group: 3
+    text: """Camarilla Ventrue Justicar: Lucinde can enter combat with any ready non-Camarilla vampire controlled by another Methuselah as a (D) action. During your unlock phase, you can burn the Edge to give Lucinde 1 blood from the blood bank."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.controller != you and t.sect != Camarilla
+    effect { enter_combat(self, t) }
+  }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { gain_blood(self, 1) }
+  }
+}

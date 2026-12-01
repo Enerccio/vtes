@@ -1,0 +1,23 @@
+card 200402 "Edward Neally" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 7
+    disciplines: [aus] [DOM] [FOR] [pre]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: If Edward is ready, you can use a master phase action to increase your hand size by 1 card for the remainder of the turn. Edward can look at your prey's hand as a +1 stealth (D) action that costs 1 blood."""
+  }
+  ruling "LSJ 20020814": "more than once a turn, with more master phase actions"
+  ability "hand size" {
+    when master_phase(you) if self.ready
+    cost { spend_master_phase_action(you) }
+    effect { lasting turn { hand_size(you, +1) } }
+  }
+  ability "look" {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    effect { look_at_hand(you, you.prey) }
+  }
+}

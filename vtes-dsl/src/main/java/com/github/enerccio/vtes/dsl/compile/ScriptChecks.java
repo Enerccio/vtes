@@ -220,8 +220,9 @@ public final class ScriptChecks {
         for (Ast.Mode mode : modes) {
             if (mode.selectors().isEmpty()) {
                 // a mode with a label only: a way to play the card that the text gives with "Alternatively"
-                // (Emergency Preparations), not a line marker
-                if (!text.contains("Alternatively")) {
+                // (Emergency Preparations), or a second timing it names ("play before range is determined to set the
+                // range": High Ground), not a line marker
+                if (!text.contains("Alternatively") && !text.contains("play before range is determined to")) {
                     out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
                 }
                 continue;

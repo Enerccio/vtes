@@ -1,0 +1,11 @@
+card 100768 "Forgery" {
+  traits {
+    type: [ACTION]
+    requirement: "capacity 5 or more"
+    text: """Requires a ready vampire with capacity 5 or more.
+(D) Bleed. If the bleed is successful, this acting vampire gains 1 blood."""
+  }
+  requires this.capacity >= 5
+  act bleed directed
+  effect { if action.bleed_successful { gain_blood(this, 1) } }
+}

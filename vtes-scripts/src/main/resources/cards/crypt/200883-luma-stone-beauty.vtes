@@ -11,10 +11,10 @@ card 200883 "Luma, Stone Beauty" {
   tags slave
   static { discipline(self, [fli]) }
   // slave to the Tremere (Rulebook p. 41)
-  static if you.ready_vampires(clan: Tremere) == 0 { cannot_take_directed_actions(self) }
+  static if you.ready_vampires(clan: Tremere) == 0 and not self.freed { cannot_take_directed_actions(self) }
   ability "slave" {
     when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == you
-      and action.acting != self and self.ready and not self.locked
+      and action.acting != self and self.ready and not self.locked and not self.freed
     cost { lock(self) }
     effect {
       let a = action.acting

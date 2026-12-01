@@ -1,0 +1,21 @@
+card 201148 "Rachel Brandywine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 10
+    disciplines: [ani] [AUS] [DEM] [OBF] [PRO]
+    sect: Camarilla
+    title: prince
+    city: "Cleveland"
+    group: 3
+    text: """Camarilla Prince of Cleveland: If Rachel is ready, at the end of your discard phase, you may place cards you discard during that discard phase in your library (shuffle afterward). +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ruling "RTR 20030519": "the discards and draws first, then the discards shuffled into the library"
+  on discard_phase_ends(you) if self.ready {
+    may {
+      for each c: card in ash_heap(you) where c.discarded_this_phase { move_to_library(c) }
+      shuffle(library(you))
+    }
+  }
+}

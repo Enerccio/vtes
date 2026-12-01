@@ -50,6 +50,8 @@ public final class ActionState {
     String key = "";
     /** Minions woken this action: they block and play reactions as though unlocked (Rulebook glossary p. 44). */
     Set<Integer> woken = new HashSet<>();
+    /** Woken minions that may play only reactions requiring this Discipline (Helena: Auspex). */
+    java.util.Map<Integer, String> wakeOnly = new java.util.HashMap<>();
     /** Methuselahs who declined to block: final for the action unless the target changes (p. 26). */
     java.util.List<Integer> passed = java.util.List.of();
     /** A card declared a block attempt ({@code attempt_block}: Second Tradition); the action goes to state B. */
@@ -121,6 +123,7 @@ public final class ActionState {
         a.fizzled = fizzled;
         a.key = key;
         a.woken = new HashSet<>(woken);
+        a.wakeOnly = new java.util.HashMap<>(wakeOnly);
         a.passed = passed;
         a.blockDeclared = blockDeclared;
         a.blockFailed = blockFailed;

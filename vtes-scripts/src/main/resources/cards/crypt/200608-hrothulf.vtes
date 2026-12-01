@@ -1,0 +1,21 @@
+card 200608 "Hrothulf" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [CEL] [dom] [FOR] [pot] [PRE] [pro]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: If you control the Edge, Hrothulf can burn it to enter combat with a ready minion controlled by another Methuselah as a (D) action."""
+  }
+  ruling "LSJ 20030519": "the Edge is burned only if the action succeeds"
+  ability "enter combat" {
+    act other directed
+    requires this == self and you.has_edge
+    target t: minion where t.ready and t.controller != you
+    effect {
+      burn_edge(you)
+      enter_combat(self, t)
+    }
+  }
+}

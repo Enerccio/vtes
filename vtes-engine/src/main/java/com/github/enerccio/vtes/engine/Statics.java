@@ -43,7 +43,7 @@ final class Statics {
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
     static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
-            "sect_rewrite", "replacement_source", "extra_replacement_draw", "kind_cost", "no_more", "no_blood_hunt",
+            "sect_rewrite", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
@@ -298,7 +298,8 @@ final class Statics {
                             null, -1, -1));
                     case "loses_abilities" -> out.add(new Effect("loses_abilities", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "first_strike" -> out.add(new Effect("first_strike", Prims.cardArg(g, a.get(0), env), 1, null, -1, -1,
-                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "hand_melee" : null, null));
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "hand_melee"
+                                    : a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "gun" : null, null));
                     case "strength", "standing_votes", "cannot_be_blocked_by_capacity", "hunt_bonus", "burned_over_combat_damage", "torpor_over_combat_damage",
                          "title_contest_cost", "ballots", "directed_action_cost" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
@@ -360,7 +361,9 @@ final class Statics {
                             Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "random_discard_each_round", "sets_range", "unusable_equipment", "cancel_maneuvers", "may_decline_strike" ->
                             out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
-                    case "extra_replacement_draw", "sterile", "must_hunt", "cannot_hunt", "damage_reduction",
+                    case "extra_replacement_draw" -> out.add(new Effect("extra_replacement_draw", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
+                    case "sterile", "must_hunt", "cannot_hunt", "damage_reduction",
                          "delayed_discipline_replacement" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null
                             && List.of("damage_reduction").contains(inv.primitive().name())
@@ -453,6 +456,8 @@ final class Statics {
                     // the clan rides in cardName
                     case "off_turn_actions" -> out.add(new Effect("off_turn_actions", -1, 0,
                             String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
+                    case "no_action_lock" -> out.add(new Effect("no_action_lock", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), null));
                     case "may_block_actions_on" -> out.add(new Effect("may_block_actions_on", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     // the card rides in target
@@ -462,13 +467,17 @@ final class Statics {
                     case "strike_damage" -> out.add(new Effect("strike_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "hand"
-                                    : a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "melee" : null,
+                                    : a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "melee"
+                                    : a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env) ? "ranged"
+                                    : a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "gun" : null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "long" : null)
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // aggravated rides in "by"
                     case "weapon_damage" -> out.add(new Effect("weapon_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "aggravated" : null));
+                    case "no_replacement_in_minion_phase" -> out.add(new Effect("no_replacement_in_minion_phase", -1, 1, null,
+                            Prims.seatArg(g, a.get(0), env), -1));
                     case "draw_extra_on_replace" -> out.add(new Effect("draw_extra_on_replace", -1, 1, null,
                             Prims.seatArg(g, a.get(0), env), -1));
                     case "burn_after_strike" -> out.add(new Effect("burn_after_strike", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));

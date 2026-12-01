@@ -1,0 +1,12 @@
+card 201328 "Suzanne Kadim" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [aus] [CEL] [dom] [obf] [PRE]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

@@ -1,0 +1,26 @@
+card 200677 "Jara Drory" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [aus] [OBF] [pot]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: During your unlock phase, you may look at 1 card at random from your predator's hand, and Jara may burn 1 blood to exchange that card with a card from your predator's ash heap."""
+  }
+  ability "look" {
+    when unlock_phase(you) if you.predator.hand_size >= 1
+    limit 1 per turn
+    effect {
+      let c = random_card(hand(you.predator))
+      look_at(you, c)
+      may {
+        burn_blood(self, 1)
+        choose d: card in ash_heap(you.predator) {
+          together { move_to_ash_heap(c); move_to_hand(d) }
+        }
+      }
+    }
+  }
+}

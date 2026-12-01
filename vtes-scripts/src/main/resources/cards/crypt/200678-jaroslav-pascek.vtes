@@ -1,0 +1,20 @@
+card 200678 "Jaroslav Pascek" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [CEL] [for] [obf] [POT] [PRE]
+    sect: Camarilla
+    title: justicar
+    group: 3
+    text: """Camarilla Brujah Justicar: Jaroslav inflicts +2 damage with melee weapons. He can inflict 1 damage on each of your prey's Sabbat vampires as a (D) action. +1 intercept."""
+  }
+  static { intercept(self, +1) }
+  static { strike_damage(self, +2, melee_only: true) }
+  ruling "RTR 20080808": "minions it may not target are left out"
+  ability "damage" {
+    act other directed at m: methuselah where m == you.prey
+    requires this == self
+    effect { for each v: vampire where v.controller == you.prey and v.ready and v.sect == Sabbat { damage(v, 1) } }
+  }
+}

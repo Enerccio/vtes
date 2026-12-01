@@ -1,0 +1,16 @@
+card 200510 "Gerard Rafin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ani] [for] [OBF] [POT]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: During your unlock phase, if Gerard is ready, you may look at 1 card at random from your prey's hand."""
+  }
+  ability "look" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    effect { look_at(you, random_card(hand(you.prey))) }
+  }
+}

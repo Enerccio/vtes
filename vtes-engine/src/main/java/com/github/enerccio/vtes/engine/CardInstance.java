@@ -60,6 +60,12 @@ public final class CardInstance {
     /** The turn it last entered the ready region from outside play, and whether it was contested since (Toy Chest Test). */
     int enteredTurn = -1;
     boolean wasContested;
+    /** Freed from its slave status (Virstania). */
+    boolean freed;
+    /** The turn this minion last took a recruit ally action (Marlena). */
+    int recruitTurn = -1;
+    /** The turn this card was discarded as a discard phase action (Rachel Brandywine). */
+    int discardedTurn = -1;
     /** A Methuselah this card in play is linked to (Life Boon's "that Methuselah"), -1 for none. */
     int linked = -1;
     /** +1 level of a Discipline until its controller's master phase count reaches {@code until} (Camarilla Vitae Slave). */
@@ -183,6 +189,9 @@ public final class CardInstance {
         c.huntedTurn = huntedTurn;
         c.influencedTurn = influencedTurn;
         c.enteredTurn = enteredTurn;
+        c.freed = freed;
+        c.recruitTurn = recruitTurn;
+        c.discardedTurn = discardedTurn;
         c.wasContested = wasContested;
         c.linked = linked;
         c.raised = raised;

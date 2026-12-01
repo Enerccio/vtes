@@ -1,0 +1,13 @@
+card 200762 "Katarina Kornfeld" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [ani] [DOM] [FOR] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: If another ready vampire you control is a prince, Katarina gets +1 stealth."""
+  }
+  static if (self.title != prince and you.ready_vampires(title: prince) >= 1) or you.ready_vampires(title: prince) >= 2 { stealth(self, +1) }
+}

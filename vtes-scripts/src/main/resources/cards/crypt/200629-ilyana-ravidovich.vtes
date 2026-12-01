@@ -1,0 +1,23 @@
+card 200629 "Ilyana Ravidovich" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [aus] [dom] [for] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: You get 2 additional votes in any referendum to call a blood hunt on Ilyana. Once each action, Ilyana may burn 1 blood to get +1 intercept."""
+  }
+  ability "blood hunt votes" {
+    when polling if referendum.blood_hunt_on == self
+    by you
+    limit 1 per action
+    effect { gain_votes(you, 2) }
+  }
+  ability "intercept" {
+    when during_action
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { intercept(+1) }
+  }
+}

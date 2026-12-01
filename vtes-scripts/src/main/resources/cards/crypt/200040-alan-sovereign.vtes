@@ -1,0 +1,12 @@
+card 200040 "Alan Sovereign" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [AUS] [DOM] [for] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: When you play an investment card, add an additional counter to it from the blood bank."""
+  }
+  on enters_play(any: true) if entering.controller == you and entering.has_tag(#investment) { add_counters(entering, 1) }
+}

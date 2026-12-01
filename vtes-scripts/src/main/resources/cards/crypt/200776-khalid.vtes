@@ -1,0 +1,20 @@
+card 200776 "Khalid" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 9
+    disciplines: [ANI] [AUS] [OBF] [POT] [tha]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: During your master phase, if Khalid is ready, you may use a master phase action and discard a card that requires Obfuscate [obf] from your hand to gain a pool."""
+  }
+  ability "pool" {
+    when master_phase(you) if self.ready
+    cost {
+      spend_master_phase_action(you)
+      choose c: card in hand(you) where c.requires_discipline([obf]) { discard(c) }
+    }
+    effect { gain_pool(you, 1) }
+  }
+}

@@ -1,0 +1,18 @@
+card 200975 "Menele" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [aus] [CEL] [dom] [POT] [PRE] [THA]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: During your unlock phase, you may move 2 blood from Menele to a younger vampire in your uncontrolled region. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "move blood" {
+    when unlock_phase(you) if self.blood >= 2
+    limit 1 per turn
+    target v: vampire in uncontrolled(you) where v.younger_than(self)
+    effect { move_blood(self, v, 2) }
+  }
+}

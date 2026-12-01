@@ -1,0 +1,13 @@
+card 200939 "Marlena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [cel] [POT] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Marlena does not lock when performing a recruit ally action. She can perform only 1 recruit ally action each turn."""
+  }
+  static { no_action_lock(self, kind: recruit) }
+  static if self.recruited_this_turn { cannot_recruit(self) }
+}

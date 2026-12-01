@@ -1,0 +1,15 @@
+card 201291 "Sir Ralph Hamilton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [cel] [POT] [PRE] [ser]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Ralph gets +1 strength in combat with a younger Camarilla vampire. Followers of Set get +1 bleed when bleeding Ralph's controller."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire and combat.opponent_of(self).sect == Camarilla and combat.opponent_of(self).younger_than(self) { strength(self, +1) }
+  static during during_action if action.kind == bleed and action.target == you and action.acting.clan == Follower_of_Set {
+    bleed(action.acting, +1)
+  }
+}

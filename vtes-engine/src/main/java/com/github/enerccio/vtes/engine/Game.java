@@ -1925,8 +1925,14 @@ public final class Game {
         if (card >= 0 && card(card).fromStore) {
             return; // it didn't leave the hand: nothing to replace
         }
+        if (until == null && phase == Phase.MINION && Statics.playerTotal(this, "no_replacement_in_minion_phase", seat) > 0) {
+            // "does not replace cards during any Methuselah's minion phase" (The Meddling of Semsith)
+            delayed.add(new Delayed(seat, "minion_phase_ends", turnPlayer, card, minion));
+            log(name(card) + " is not replaced until the minion phase ends");
+            return;
+        }
         if (until == null) {
-            push(new ReplaceTask(seat, card, minion, true));
+            push(new ReplaceTask(seat, card, minion, true, replacingPlayedBy));
             return;
         }
         String t = until.timing().name();
@@ -1958,13 +1964,33 @@ public final class Game {
             log(name(card) + " is not replaced until the end of the action");
             return;
         }
-        replace(seat, card, actingIf(minion), until, env);
+        replacingPlayedBy = minion;
+        try {
+            replace(seat, card, actingIf(minion), until, env);
+        } finally {
+            replacingPlayedBy = -1;
+        }
     }
+
+    /** The minion that played the card being replaced, in any role (Ira Rivers), while {@link #replacePlayed} runs. */
+    transient int replacingPlayedBy = -1;
 
     /**
      * The card, in the mode it is played, requires a Discipline: a real one, so not Maleficia or Striga ("[mal] is not a
      * Discipline", Discipline.Kind), nor a virtue.
      */
+    /** The card, in the mode it is played, requires that Discipline (by its name). */
+    boolean requiresDiscipline(int card, String discipline) {
+        Ir.CardProgram p = program(card);
+        if (!p.modes().isEmpty()) {
+            var sel = p.modes().get(Math.min(Math.max(card(card).mode, 0), p.modes().size() - 1)).selector().disciplines();
+            if (!sel.isEmpty()) {
+                return sel.stream().anyMatch(d -> d.discipline().name().equals(discipline));
+            }
+        }
+        return p.traits().disciplines().stream().flatMap(List::stream).anyMatch(d -> d.discipline().name().equals(discipline));
+    }
+
     boolean requiresDiscipline(int card) {
         Ir.CardProgram p = program(card);
         if (!p.modes().isEmpty()) {

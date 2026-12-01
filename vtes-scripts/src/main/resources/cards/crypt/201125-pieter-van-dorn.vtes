@@ -1,0 +1,17 @@
+card 201125 "Pieter van Dorn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [dom] [pre] [tha]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Pieter may burn a blood from a ready Tremere as a (D) action."""
+  }
+  ability "burn blood" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.clan == Tremere and t.blood >= 1
+    effect { burn_blood(t, 1) }
+  }
+}

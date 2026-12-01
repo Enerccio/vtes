@@ -1,0 +1,42 @@
+card 102211 "Zoning Board" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique master.
+Put this card in play. During your master phase, you may choose a location controlled by another Methuselah. Until the end of your minion phase, any minion can move that location to its owner's library as a (D) action (the owner shuffles afterward). If that action is successful, that controller gains X pool, where X is the pool cost of the location. Any vampire can call a referendum to burn this card as a +1 stealth political action. You may lock this card to gain 1 vote in that referendum."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "choose" {
+    when master_phase(you)
+    limit 1 per turn
+    target l: card where l.in_play and l.has_tag(#location) and l.controller != you
+    effect {
+      mark(self, l)
+      add_counters(self, 1, kind: "zoning")
+    }
+  }
+  on minion_phase_ends(you) if self.counters_of("zoning") >= 1 { remove_counters(self, 1, kind: "zoning") }
+  ability "rezone" {
+    act other directed at m: methuselah where m == self.marked_card.controller
+    requires this.ready and self.counters_of("zoning") >= 1 and self.marked_card.in_play
+    effect {
+      let l = self.marked_card
+      let c = l.controller
+      let x = l.pool_cost
+      move_to_library(l)
+      shuffle(library(l.owner))
+      gain_pool(c, x)
+    }
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+  ability "vote" {
+    when polling if referendum.card == self
+    cost { lock(self) }
+    effect { gain_votes(you, 1) }
+  }
+}

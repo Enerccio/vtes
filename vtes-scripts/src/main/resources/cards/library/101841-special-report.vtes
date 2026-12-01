@@ -1,0 +1,22 @@
+card 101841 "Special Report" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Choose a ready vampire you control. That vampire unlocks and attempts to block. Once this action you may burn 1 pool to give that vampire +1 intercept."""
+  }
+  tags out_of_turn
+  when during_action if action.acting.controller != you
+  target v: vampire where v.ready and v.controller == you
+  effect {
+    unlock(v)
+    attempt_block(v)
+    lasting action {
+      grant "intercept" {
+        when during_action if action.blocker == v
+        limit 1 per action
+        cost { burn_pool(you, 1) }
+        effect { intercept(v, +1) }
+      }
+    }
+  }
+}

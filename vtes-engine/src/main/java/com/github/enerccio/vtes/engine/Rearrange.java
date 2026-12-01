@@ -138,6 +138,14 @@ final class Rearrange extends Task {
 
         /** younger: strictly younger than the minion (Kindred Manipulation), not of its capacity or less. */
         Coerce(int minion, int count, boolean change, boolean younger) {
+            this(minion, count, change, younger, null);
+        }
+
+        /** title: only vampires with that title, of any age (Ellison Humboldt: "a ready prince"). */
+        private final String title;
+
+        Coerce(int minion, int count, boolean change, boolean younger, String title) {
+            this.title = title;
             this.younger = younger;
             this.minion = minion;
             this.count = count;
@@ -160,7 +168,8 @@ final class Rearrange extends Task {
             for (PlayerState p : g.players) {
                 for (int v : p.zone(Zone.READY)) {
                     if (g.isVampire(v) && !picked.contains(v) && g.votes(v) > 0
-                            && (younger ? g.capacity(v) < g.capacity(minion) : g.capacity(v) <= g.capacity(minion))) {
+                            && (title != null ? title.equalsIgnoreCase(String.valueOf(g.title(v)))
+                            : younger ? g.capacity(v) < g.capacity(minion) : g.capacity(v) <= g.capacity(minion))) {
                         options.add(Question.Option.of("coerce:" + v, g.name(v)));
                     }
                 }

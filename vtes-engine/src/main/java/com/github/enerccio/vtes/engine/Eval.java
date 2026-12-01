@@ -147,6 +147,7 @@ final class Eval {
                     Object other = q.args().size() > 0 && q.args().get(0) != null ? expr(g, q.args().get(0), env) : null;
                     boolean ready = q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env);
                     boolean titled = q.args().size() > 2 && q.args().get(2) != null && bool(g, q.args().get(2), env);
+                    Object title = q.args().size() > 3 && q.args().get(3) != null ? expr(g, q.args().get(3), env) : null;
                     int n = 0;
                     for (int seat : g.alive()) {
                         if (other instanceof Meth m && m.seat() == seat) {
@@ -154,7 +155,8 @@ final class Eval {
                         }
                         for (Zone z : ready ? List.of(Zone.READY) : List.of(Zone.READY, Zone.TORPOR)) {
                             for (int v : g.player(seat).zone(z)) {
-                                if (g.isVampire(v) && (!titled || g.title(v) != null)) {
+                                if (g.isVampire(v) && (!titled || g.title(v) != null)
+                                        && (title == null || title.toString().equalsIgnoreCase(String.valueOf(g.title(v))))) {
                                     n++;
                                 }
                             }
@@ -177,6 +179,12 @@ final class Eval {
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
                         && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
                 case "minion", "vampire" -> expr(g, q.args().getFirst(), env);
+                case "die_roll" -> {
+                    int sides = Math.max(1, ((Number) expr(g, q.args().getFirst(), env)).intValue());
+                    int roll = 1 + g.rng.nextInt(sides);
+                    g.log("the die rolls " + roll);
+                    yield roll;
+                }
                 case "coin_flip" -> {
                     boolean heads = g.rng.nextInt(2) == 0;
                     g.log("the coin comes up " + (heads ? "heads" : "tails"));
@@ -278,7 +286,8 @@ final class Eval {
                     // a vampire of that name the Methuselah controls, ready or in torpor (Betrayer)
                     String wanted = String.valueOf(expr(g, args.getFirst(), env));
                     boolean found = false;
-                    for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                    boolean readyOnly = args.size() > 1 && args.get(1) != null && bool(g, args.get(1), env);
+                    for (Zone z : readyOnly ? List.of(Zone.READY) : List.of(Zone.READY, Zone.TORPOR)) {
                         for (int iid : g.player(m.seat()).zone(z)) {
                             found |= g.isVampire(iid) && g.name(iid).equals(wanted);
                         }
@@ -700,6 +709,9 @@ final class Eval {
                 yield c.enteredTurn > g.player(seat).previousTurn && c.enteredTurn > 0;
             }
             case "was_contested" -> c.wasContested;
+            case "freed" -> c.freed;
+            case "recruited_this_turn" -> c.recruitTurn == g.turnNumber;
+            case "discarded_this_phase" -> c.discardedTurn == g.turnNumber && c.zone == Zone.ASH_HEAP;
             // a city set on the card (Blood Siege), else the city of the title the minion claims (a prince's, a baron's)
             case "city" -> {
                 if (c.city != null) {

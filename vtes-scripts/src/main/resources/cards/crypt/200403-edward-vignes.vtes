@@ -1,0 +1,18 @@
+card 200403 "Edward Vignes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [DOM] [for] [PRE]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: You may burn a card that requires Dominate [dom] from your hand to cause an action directed at Edward to fail."""
+  }
+  tags usable_locked
+  ability "fail" {
+    when during_action if action.directed and action.targets_card(self) and action.acting.controller != you
+    limit 1 per action
+    cost { choose c: card in hand(you) where c.requires_discipline([dom]) { discard(c) } }
+    effect { end_action(fails: true) }
+  }
+}

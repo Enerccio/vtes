@@ -1,0 +1,17 @@
+card 200499 "Gemini" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [OBF] [obt] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: During your unlock phase, if Gemini is ready, you may move a blood from a minion in your prey's uncontrolled region to his or her pool."""
+  }
+  ability "drain" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    target v: vampire in uncontrolled(you.prey) where v.blood >= 1
+    effect { blood_to_pool(v, 1) }
+  }
+}

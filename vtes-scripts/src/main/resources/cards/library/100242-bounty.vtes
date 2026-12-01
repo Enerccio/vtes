@@ -1,0 +1,38 @@
+card 100242 "Bounty" {
+  traits {
+    type: [MASTER]
+    pool_cost: X
+    text: """Master.
+Put this card on any ready vampire and put X+1 counters on this card. If this vampire is sent to torpor in combat, the opposing minion's controller moves up to 2 counters from this card to his or her pool. If this vampire is burned in combat or by diablerie, the controller of the opposing minion or diablerist takes all of the counters from this card. Burn this card when it has no counters."""
+  }
+  target v: vampire where v.ready
+  effect {
+    put_on(self, v)
+    add_counters(self, X + 1)
+    mark(self, v)
+  }
+  // the opposing minion of the bearer's combat, remembered as it begins: the burn comes before the triggers run
+  on combat_begins if combat.involves(bearer) { mark_player(self, combat.opponent_of(bearer).controller) }
+  on goes_to_torpor if vampire == bearer and in_combat() {
+    if self.counters >= 2 {
+      remove_counters(self, 2)
+      gain_pool(self.marked_player, 2)
+    } else {
+      gain_pool(self.marked_player, self.counters)
+      remove_counters(self, self.counters)
+    }
+  }
+  on bearer_burned {
+    if in_combat() {
+      gain_pool(self.marked_player, self.counters)
+      burn(self)
+    } else {
+      add_counters(self, 1, kind: "aside")
+    }
+  }
+  on diablerie if victim == self.marked and self.counters_of("aside") >= 1 {
+    gain_pool(diablerist.controller, self.counters)
+    remove_counters(self, self.counters)
+  }
+  on state_check if self.counters_of("aside") >= 1 or self.counters == 0 { burn(self) }
+}

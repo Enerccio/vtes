@@ -423,6 +423,11 @@ final class CardPlays {
                 && !(program.tags().contains("usable_locked") && g.readyMinions(seat).contains(p.minion))) {
             return false;
         }
+        if (type == CardType.REACTION && g.action != null && p.minion >= 0 && g.card(p.minion).locked
+                && g.action.wakeOnly.containsKey(p.minion) && mode.selector().disciplines().stream()
+                .noneMatch(d -> d.discipline().name().equals(g.action.wakeOnly.get(p.minion)))) {
+            return false; // woken only for reactions that require Auspex (Helena)
+        }
         if (type == CardType.ACTION_MODIFIER && g.action != null && !Statics.of(g, "no_action_modifiers").isEmpty()) {
             return false; // "no action modifiers can be played during or after this referendum" (Blood Siege)
         }
@@ -891,7 +896,7 @@ final class CardPlays {
     static final Set<String> SCOPES = Set.of("turn", "action", "combat", "round", "game", "unlock_cycle");
     /** Release points of "do not replace until" the kernel raises. */
     static final Set<String> RELEASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
-            "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved");
+            "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved", "minion_phase_ends");
 
     /**
      * What the card does once in play must be runnable too: its statics applied ({@link Statics#APPLIED}) and its

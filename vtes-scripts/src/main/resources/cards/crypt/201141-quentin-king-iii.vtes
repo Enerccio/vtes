@@ -1,0 +1,13 @@
+card 201141 "Quentin King III" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DEM] [obf] [pre]
+    sect: Camarilla
+    title: prince
+    city: "Boston"
+    group: 3
+    text: """Camarilla Prince of Boston."""
+  }
+}

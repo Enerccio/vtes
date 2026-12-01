@@ -1,0 +1,22 @@
+card 201257 "Sébastien Goulet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 8
+    disciplines: [cel] [DOM] [OBF] [pre] [pro]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Allies and retainers cost Sébasti{e}n 1 less blood or pool{}. Once each action, he can burn 1 blood to get +1 bleed."""
+  }
+  ruling "ANK 20210913": "allies brought in another way too"
+  static {
+    kind_cost(self, "ally", -1)
+    kind_cost(self, "retainer", -1)
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

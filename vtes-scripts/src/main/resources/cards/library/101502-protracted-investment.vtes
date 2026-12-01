@@ -5,6 +5,7 @@ card 101502 "Protracted Investment" {
     text: """Master. Investment.
 Put this card in play and move 5 blood from the blood bank to this card. You may use a master phase action to move 1 blood from this card to your pool. Burn this card when all blood has been removed."""
   }
+  tags investment
   effect {
     together {
       put_in_play(self)

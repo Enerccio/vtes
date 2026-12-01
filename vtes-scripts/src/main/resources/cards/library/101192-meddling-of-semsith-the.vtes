@@ -1,0 +1,21 @@
+card 101192 "Meddling of Semsith, The" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose another Methuselah. Successful referendum means this card is put in play. You get -1 hand size. The chosen Methuselah does not replace cards during any Methuselah's minion phase. Vampires can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  ruling "LSJ 20021008": "it stays, still reducing your hand size, when the chosen Methuselah is ousted"
+  ruling "LSJ 20070320-1": "with a card's own do not replace, the longest wins"
+  terms {
+    choose m: methuselah where m != you { mark_player(self, m) }
+  }
+  passes { put_in_play(self) }
+  static {
+    hand_size(you, -1)
+    no_replacement_in_minion_phase(self.marked_player)
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

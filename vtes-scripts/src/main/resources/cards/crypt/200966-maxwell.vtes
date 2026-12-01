@@ -1,0 +1,24 @@
+card 200966 "Maxwell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 9
+    disciplines: [CEL] [FOR] [POT] [PRE] [PRO]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Once each turn, Maxwell can burn a blood to get +1 stealth on an action that requires Presence [pre]. If he doesn't have a title, he can call a referendum to become the Prince of Chicago as a +1 stealth political action."""
+  }
+  ability "stealth" {
+    when during_action if action.acting == self and action.card_requires([pre])
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+  // "if he doesn't have a title": a Camarilla vampire only (LSJ 20030202)
+  ruling "LSJ 20030202": "not once he has changed sect and is no longer Camarilla"
+  ability "become prince" {
+    act political undirected { stealth(+1) }
+    requires this == self and not self.titled and self.sect == Camarilla
+    passes { lasting game { title(self, prince, city: "Chicago") } }
+  }
+}

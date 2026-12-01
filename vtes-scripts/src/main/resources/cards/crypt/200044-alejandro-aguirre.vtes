@@ -1,0 +1,17 @@
+card 200044 "Alejandro Aguirre" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 5
+    disciplines: [ani] [aus] [dom] [tha]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: If Alejandro is ready, he may lock before range is determined in any combat that does not involve him to inflict 1 unpreventable damage on each combatant."""
+  }
+  ruling "ANK 20210620": "a card turning his damage aggravated applies to it"
+  ability "damage" {
+    when before_range if not combat.involves(self) and self.ready
+    cost { lock(self) }
+    effect { for each m: minion where combat.involves(m) { damage(m, 1, unpreventable: true) } }
+  }
+}

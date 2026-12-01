@@ -1,0 +1,22 @@
+card 200679 "Jason, The World's Voice" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [DEM] [for] [OBF]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: If Jason is blocked, the blocking vampire burns 1 blood after the resulting combat. Once per action, Jason can burn 1 blood to get +1 bleed."""
+  }
+  on blocked if action.acting == self {
+    let b = blocker
+    on combat_ends { burn_blood(b, 1) }
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

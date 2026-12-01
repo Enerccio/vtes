@@ -1,0 +1,17 @@
+card 200078 "Anastasz di Zagreb" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 8
+    disciplines: [ani] [AUS] [cel] [dom] [THA]
+    sect: Camarilla
+    title: justicar
+    group: 3
+    text: """Camarilla Tremere Justicar: If there are any other justicars ready, Anastasz gets 1 fewer vote from his justicar title. Anastasz may steal 1 blood as a ranged strike."""
+  }
+  static if count_vampires(ready: true, title: justicar) > 1 { standing_votes(self, -1) }
+  strike "steal 1 blood" {
+    range ranged
+    effect { steal_blood(opponent, self, 1) }
+  }
+}

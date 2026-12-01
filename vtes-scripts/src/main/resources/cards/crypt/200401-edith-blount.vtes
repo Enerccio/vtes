@@ -1,0 +1,15 @@
+card 200401 "Edith Blount" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [aus] [cel] [pot] [vic]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: If Enid Blount is in your ready region, Edith gets an optional maneuver and an optional press each combat."""
+  }
+  on combat_begins if combat.involves(self) and you.controls_named("Enid Blount", ready: true) {
+    grant_optional_maneuver(self, 1)
+    grant_optional_press(self, 1)
+  }
+}

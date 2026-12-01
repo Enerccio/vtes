@@ -1,0 +1,17 @@
+card 200532 "Gracis Nostinus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [aus] [DOM] [for] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla Primogen: If a younger vampire attempts to block Gracis and fails, lock that vampire at the end of the action."""
+  }
+  // "lock that vampire at the end of the action": once the action is over, blocked by another or not
+  on block_failed if action.acting == self and blocker.younger_than(self) {
+    let b = blocker
+    on action_resolved { lock(b) }
+  }
+}

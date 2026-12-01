@@ -1,0 +1,15 @@
+card 200072 "Amelia, The Blood Red Tears" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [obf] [POT]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: After combat with Amelia, the opposing minion burns 1 blood or life."""
+  }
+  ruling "ANK 20200420-1": "after each combat she is in, even in torpor, not if she is burned"
+  on combat_ends if combat.involves(self) and (self.ready or self.in_torpor) {
+    burn_blood(combat.opponent_of(self), 1)
+  }
+}

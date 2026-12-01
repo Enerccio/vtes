@@ -16,10 +16,10 @@ import java.util.Set;
 final class Triggers {
 
     private static final Set<String> PHASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase",
-            "discard_phase", "minion_phase_ends", "master_phase_ends", "unlock_phase_ends", "turn_begins", "turn_ends");
+            "discard_phase", "discard_phase_ends", "minion_phase_ends", "master_phase_ends", "unlock_phase_ends", "turn_begins", "turn_ends");
 
     /** The events the kernel raises ({@link Game#raise}). */
-    static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
+    static final Set<String> RAISED = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase", "discard_phase_ends",
             "minion_phase_ends", "master_phase_ends", "enters_play", "leaves_play", "goes_to_torpor", "leaves_torpor", "card_locks", "card_played",
             "replacing", "combat_begins", "burned_in_combat", "bearer_burned", "unlock_phase_ends", "referendum_resolved",
             "successful_bleed", "blood_reduced_to_zero", "edge_gained", "pool_gained", "edge_burned_for_vote", "card_being_played", "combat_ends", "press_step", "weapon_inflicted", "minion_burned", "blocked", "bleed_about_to_succeed", "diablerie", "successful_hunt", "action_resolved", "state_check",

@@ -1,0 +1,26 @@
+card 100855 "Gregory Winter" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    text: """Unique ghoul with 4 life. 1 strength, 1 bleed.
+Gregory can steal 1 blood (becoming life) from a vampire controlled by another Methuselah as a +1 stealth (D) action. He can burn a vampire in torpor to gain 2 life as a (D) action. During your unlock phase, Gregory burns 1 life."""
+  }
+  tags unique
+  ruling "RTR 20010711": "his steal may target a vampire with no blood"
+  ability "steal" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target v: vampire where v.controller != you
+    effect { steal_blood(v, self, 1) }
+  }
+  ability "burn" {
+    act other directed
+    requires this == self
+    target v: vampire where v.in_torpor
+    effect {
+      burn(v)
+      gain_blood(self, 2)
+    }
+  }
+  on unlock_phase(you) { burn_blood(self, 1) }
+}

@@ -1,0 +1,14 @@
+card 200171 "Barth" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [aus] [cel] [PRE]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Vampires of capacity 3 or less controlled by your prey or predator get -1 stealth when Barth is ready and unlocked."""
+  }
+  static if self.ready and not self.locked {
+    for each v: vampire where v.capacity <= 3 and (v.controller == you.prey or v.controller == you.predator) { stealth(v, -1) }
+  }
+}

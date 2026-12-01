@@ -1,0 +1,19 @@
+card 200736 "Julio Martinez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 9
+    disciplines: [ANI] [DOM] [nec] [OBF] [POT]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    text: """Sabbat bishop: +1 strength. Julio may burn a blood to get +1 intercept when attempting to block a Camarilla vampire."""
+  }
+  static { strength(self, +1) }
+  ruling "LSJ 20040617": "several times each action"
+  ability "intercept" {
+    when during_action if action.acting.is_vampire and action.acting.sect == Camarilla
+    cost { burn_blood(self, 1) }
+    effect { intercept(+1) }
+  }
+}

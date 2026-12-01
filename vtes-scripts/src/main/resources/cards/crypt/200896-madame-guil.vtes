@@ -1,0 +1,13 @@
+card 200896 "Madame Guil" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [for] [pot] [PRE] [ser]
+    sect: Camarilla
+    title: justicar
+    group: 3
+    text: """Camarilla Toreador Justicar: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

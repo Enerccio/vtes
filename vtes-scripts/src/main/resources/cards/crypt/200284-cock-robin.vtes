@@ -1,0 +1,19 @@
+card 200284 "Cock Robin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 10
+    disciplines: [ANI] [aus] [for] [OBF] [POT]
+    sect: Camarilla
+    title: justicar
+    group: 3
+    text: """Camarilla Nosferatu Justicar: Once per turn, when Cock Robin successfully performs an action that requires Animalism [ani], he unlocks at the end of the action. +1 strength."""
+  }
+  static { strength(self, +1) }
+  on action_resolved if action.acting == self and action.successful and action.card_requires([ani])
+      and self.counters_of("robin") == 0 {
+    add_counters(self, 1, kind: "robin")
+    unlock(self)
+  }
+  on turn_ends(any: true) if self.counters_of("robin") >= 1 { remove_counters(self, self.counters_of("robin"), kind: "robin") }
+}

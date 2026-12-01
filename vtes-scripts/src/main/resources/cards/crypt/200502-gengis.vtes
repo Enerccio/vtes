@@ -1,0 +1,19 @@
+card 200502 "Gengis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [aus] [cel] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Any Brujah controlled by another Methuselah can take a (D) action to unlock Gengis and take control of him until the end of the turn. Gengis cannot block that action."""
+  }
+  ability "take Gengis" {
+    act other directed { cannot_block(self) }
+    requires this.clan == Brujah and this.controller != self.controller
+    effect {
+      unlock(self)
+      take_control(self, this.controller, until_end_of_turn: true)
+    }
+  }
+}

@@ -1,0 +1,13 @@
+card 100886 "Harass" {
+  traits {
+    type: [ACTION]
+    text: """(D) Enter combat with a vampire who has 3 or fewer blood or with a locked minion. This acting minion gets 1 optional press, only usable to continue combat, during that combat."""
+  }
+  ruling "LSJ 20070411": "a target no longer valid as the action resolves: it fizzles"
+  act other directed
+  target t: minion where t.ready and (t.locked or t.is_vampire and t.blood <= 3)
+  effect {
+    grant_optional_press(this, 1, continue_only: true)
+    enter_combat(this, t)
+  }
+}

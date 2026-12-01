@@ -1,0 +1,21 @@
+card 200423 "Enid Blount" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [aus] [dom] [pre] [vic]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: If Edith Blount is in your ready region, she may burn a blood to give Enid +1 stealth for the current action."""
+  }
+  ruling "LSJ 20040617": "Edith may give the stealth several times each action"
+  ability "Edith's stealth" {
+    when during_action if action.acting == self and you.controls_named("Edith Blount", ready: true)
+    effect {
+      choose e: vampire where e.name == "Edith Blount" and e.controller == you and e.ready and e.blood >= 1 {
+        burn_blood(e, 1)
+        stealth(+1)
+      }
+    }
+  }
+}

@@ -292,8 +292,11 @@ final class ActionTask extends Task {
                 g.taken(acting, a.key);
                 prevBled = g.card(acting).bledTurn;
                 prevPolitical = g.card(acting).politicalTurn;
-                if (ability || card < 0) {
+                if ((ability || card < 0) && !noLock(g, acting, kind)) {
                     g.lock(acting); // an action card locks the minion once it is not cancelled as played
+                }
+                if (kind.equals("recruit")) {
+                    g.card(acting).recruitTurn = g.turnNumber; // Marlena: one recruit ally action each turn
                 }
                 if (kind.equals("bleed")) {
                     g.card(acting).bledTurn = g.turnNumber;
@@ -366,7 +369,9 @@ final class ActionTask extends Task {
                     state = State.END;
                     return AGAIN;
                 }
-                g.lock(acting);
+                if (!noLock(g, acting, kind)) {
+                    g.lock(acting);
+                }
                 payAnnounced(g, a);
                 state = State.ANNOUNCED;
                 if (env.isEmpty()) {
@@ -1251,6 +1256,16 @@ final class ActionTask extends Task {
             g.card(acting).counters -= paid;
             g.log(g.name(acting) + " burns " + paid + " blood to attempt the action");
         }
+    }
+
+    /** "Does not lock when performing a recruit ally action" (Marlena). */
+    static boolean noLock(Game g, int acting, String kind) {
+        for (Statics.Effect e : Statics.of(g, "no_action_lock")) {
+            if (e.minion() == acting && kind.equals(e.except())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A block attempt failed: the blocker is recorded (Faceless Night) and the event raised (Rigby). */

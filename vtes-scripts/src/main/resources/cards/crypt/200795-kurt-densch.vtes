@@ -1,0 +1,24 @@
+card 200795 "Kurt Densch" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ani] [aus] [cel] [OBF] [POT]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: During your unlock phase, you may look at the top card of your library, and Kurt may burn 1 blood to move that card to the bottom of your library. +1 intercept."""
+  }
+  static { intercept(self, +1) }
+  ability "look" {
+    when unlock_phase(you) if count(library(you)) >= 1
+    limit 1 per turn
+    effect {
+      let c = top(library(you))
+      look_at(you, c)
+      may {
+        burn_blood(self, 1)
+        move_to_library(c, bottom: true)
+      }
+    }
+  }
+}

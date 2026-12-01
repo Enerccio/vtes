@@ -1,0 +1,26 @@
+card 102169 "Weighted Walking Stick" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable before range is determined during the first round.
+Put this card with 5 counters on it on this minion; it becomes a melee weapon equipment that can strike: strength+1 damage. For each damage inflicted by this strike (even if prevented), burn 1 counter from this card. Burn this card if it has no counters. A minion can have only one Weighted Walking Stick."""
+  }
+  tags weapon, melee, represents_equipment
+  holding_limit 1
+  when before_range if combat.round == 1
+  effect {
+    put_on(self, this)
+    add_counters(self, 5)
+  }
+  strike "strength+1" {
+    effect { hand_strike(bonus: 1) }
+  }
+  // "for each damage inflicted by this strike (even if prevented)": before prevention; damage reduced or not inflicted
+  // burns none (LSJ 20100519), and the full damage is inflicted with 1 counter left (ANK 20201229-2)
+  ruling "LSJ 20100519": "damage reduced or not inflicted burns no counter"
+  ruling "ANK 20201229-2": "full damage with any counter left"
+  on damage_dealt if combat.involves(bearer) and minion == combat.opponent_of(bearer)
+      and combat.strike_of(bearer).weapon == self {
+    if amount >= self.counters { remove_counters(self, self.counters) } else { remove_counters(self, amount) }
+  }
+  on state_check if self.counters == 0 { burn(self) }
+}

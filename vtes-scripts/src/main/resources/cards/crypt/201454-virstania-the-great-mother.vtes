@@ -1,0 +1,24 @@
+card 201454 "Virstania, The Great Mother" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [AUS] [dom] [pre] [THA] [vic]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: If Virstania is ready, any ready slave Gargoyle may remove his or her slave status and become an Independent vampire as a +1 stealth action, and non-slave Gargoyles can bleed at +1 bleed as a (D) action that costs a blood."""
+  }
+  ability "free a slave" {
+    act other undirected { stealth(+1) }
+    requires this.clan == Gargoyle and this.has_tag(#slave) and not this.freed and self.ready and this.controller == you
+    effect {
+      free_slave(this)
+      set_sect(this, Independent)
+    }
+  }
+  ability "bleed" {
+    act bleed directed { bleed(+1) }
+    requires this.clan == Gargoyle and (not this.has_tag(#slave) or this.freed) and self.ready and this.controller == you
+    cost { burn_blood(this, 1) }
+  }
+}

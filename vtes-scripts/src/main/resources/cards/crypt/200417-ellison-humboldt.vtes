@@ -1,0 +1,20 @@
+card 200417 "Ellison Humboldt" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 9
+    disciplines: [ANI] [OBF] [POT] [PRE] [pro]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: Princes cannot block Ellison. During a referendum, Ellison may burn a blood to force a ready prince to cast votes and ballots as Ellison's controller wishes. This can change the prince's votes and ballots."""
+  }
+  static { for each v: vampire where v.title == prince { cannot_block_minion(v, self) } }
+  ruling "ANK 20180307-2": "once each referendum"
+  ability "coerce" {
+    when polling
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { coerce_votes(self, 1, change: true, title: prince) }
+  }
+}

@@ -1,0 +1,22 @@
+card 200103 "Annabelle Triabell" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [AUS] [CEL] [dom] [for] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: Annabelle can give Toreador vampires +1 bleed for the remainder of the turn as a +1 stealth action that costs 1 blood. If that action is successful, Annabelle unlocks."""
+  }
+  ruling "LSJ 20030811": "every Toreador for the rest of the turn, those that come into play later too"
+  ability "toreador bleed" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    effect {
+      lasting turn { for each v: vampire where v.clan == Toreador { bleed(v, +1) } }
+      unlock(self)
+    }
+  }
+}

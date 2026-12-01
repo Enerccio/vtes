@@ -1,0 +1,16 @@
+card 200726 "Joshua Tarnopolski" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [CEL] [obf] [pot] [PRE]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Allies and retainers cost Joshua 1 less pool or blood to recruit or employ. He gets +2 strength in combat with a Sabbat vampire."""
+  }
+  static {
+    kind_cost(self, "ally", -1)
+    kind_cost(self, "retainer", -1)
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire and combat.opponent_of(self).sect == Sabbat { strength(self, +2) }
+}

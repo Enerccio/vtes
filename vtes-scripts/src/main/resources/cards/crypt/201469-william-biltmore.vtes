@@ -1,0 +1,18 @@
+card 201469 "William Biltmore" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 9
+    disciplines: [AUS] [DEM] [dom] [OBF] [THA]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Once each action, William can burn 1 blood to get +1 stealth. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "stealth" {
+    when during_action if action.acting == self and true
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+}

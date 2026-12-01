@@ -1,0 +1,19 @@
+card 200118 "Antonio Veradas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 8
+    disciplines: [CEL] [obf] [POT] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    text: """Sabbat bishop: Antonio gets +1 stealth during actions to equip with a weapon. During your discard phase, he can burn 1 blood to unlock."""
+  }
+  static during during_action if action.acting == self and action.kind == equip and action.card.has_tag(#weapon) { stealth(self, +1) }
+  ability "unlock" {
+    when discard_phase(you) if self.locked
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

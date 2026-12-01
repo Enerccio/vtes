@@ -35,7 +35,15 @@ final class ReplaceTask extends Task {
     private boolean drawn;
     private List<Game.Firing> insteads = List.of();
 
+    /** The minion that played it in any role (Ira Rivers: "when Ira plays a card that requires Auspex"), else -1. */
+    private final int playedBy;
+
     ReplaceTask(int seat, int card, int minion, boolean immediate) {
+        this(seat, card, minion, immediate, -1);
+    }
+
+    ReplaceTask(int seat, int card, int minion, boolean immediate, int playedBy) {
+        this.playedBy = playedBy;
         this.seat = seat;
         this.card = card;
         this.minion = minion;
@@ -81,8 +89,7 @@ final class ReplaceTask extends Task {
                 return DONE;
             }
             case EXTRA -> {
-                if (minion < 0 || !Game.inPlay(g.card(minion).zone) || !Statics.has(g, "extra_replacement_draw", minion)
-                        || g.player(seat).zone(Zone.LIBRARY).isEmpty()) {
+                if (!extraDraw(g) || g.player(seat).zone(Zone.LIBRARY).isEmpty()) {
                     return DONE;
                 }
                 return ask(new Question(seat, "replace.extra", "Draw an additional card (discard afterward)",
@@ -90,6 +97,22 @@ final class ReplaceTask extends Task {
             }
         }
         throw new IllegalStateException(state.toString());
+    }
+
+    /** Learjet's additional draw for a card its minion played as the acting minion, or Ira Rivers' for his Auspex cards. */
+    private boolean extraDraw(Game g) {
+        for (Statics.Effect e : Statics.of(g, "extra_replacement_draw")) {
+            if (e.value() == null) {
+                if (e.minion() == minion && minion >= 0 && Game.inPlay(g.card(minion).zone)) {
+                    return true;
+                }
+            } else if (e.minion() == playedBy && playedBy >= 0 && card >= 0 && Game.inPlay(g.card(playedBy).zone)
+                    && g.requiresDiscipline(card, String.valueOf(e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel l
+                    ? l.discipline().name() : e.value()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

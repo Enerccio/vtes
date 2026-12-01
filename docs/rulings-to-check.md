@@ -7,6 +7,21 @@ what the engine does, and why. When one is checked, write the source next to it,
 
 ## The approximations pass (2026-12-01)
 
+### Camarilla Edition
+- **Bounty**: the Methuselah paid is the controller of the minion opposing the bearer as the combat begins; each time the
+  bearer goes to torpor in combat 2 counters are paid (or what is left), and burned in combat it pays all of them.
+- **Gengis**: his taker's action is an ability of the Brujah, directed at Gengis's controller.
+- **Special Report**: the vampire unlocks and attempts to block, and its intercept is bought 1 pool for +1, once each
+  action.
+- **The Meddling of Semsith**: the chosen Methuselah's cards are replaced as the minion phase ends; with a card's own
+  "do not replace until", the longer delay wins (LSJ 20070320-1, read as such).
+- **Gracis Nostinus**: "lock that vampire at the end of the action" once the action is over, whether another blocked or
+  not.
+- **Helena**: woken only for blocks and Auspex reactions; other reactions stay locked.
+- **Weighted Walking Stick**: counters are burned for the damage the strike dealt before prevention, not after a
+  reduction.
+- **Rachel Brandywine**: the cards discarded that phase (by the discard phase action or the hand rule) may go back.
+
 ### Bloodlines
 - **Basilisk's Touch [MYT]**: the opponent goes to torpor at the mend step if a hand strike's damage got through that
   round; damage from other strikes that round doesn't count. Reading of "hand strike ... inflicts damage".

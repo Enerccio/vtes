@@ -1,0 +1,17 @@
+card 201375 "Tobias Smith" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 7
+    disciplines: [DOM] [OBT] [pot] [PRE]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Tobias can give any other non-titled Sabbat vampire you control with capacity 6 or more the title of bishop as an action."""
+  }
+  ability "make a bishop" {
+    act other undirected
+    requires this == self
+    target v: vampire where v != self and v.controller == you and v.ready and v.sect == Sabbat and not v.titled and v.capacity >= 6
+    effect { lasting game { title(v, bishop) } }
+  }
+}

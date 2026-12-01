@@ -5,6 +5,7 @@ card 102110 "Ventrue Investment" {
     text: """Master. Investment.
 Put this card in play with 1 blood on it for each Ventrue antitribu you control. You may use a master phase action to move 1 blood from this card to your pool. Burn this card if it has no blood."""
   }
+  tags investment
   effect {
     together {
       put_in_play(self)

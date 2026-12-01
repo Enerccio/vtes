@@ -1,0 +1,17 @@
+card 200651 "J. Oswald \"Ozzy\" Hyde-White" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [dom] [FOR] [OBF] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: During your unlock phase, roll a 6-sided die. On a 1 or 2, Ozzy gets +1 stealth, on a 5 or 6, Ozzy gets -1 bleed and +1 strength. This effect lasts until your next unlock phase."""
+  }
+  on unlock_phase(you) {
+    let r = die_roll(6)
+    if r <= 2 { lasting next_unlock { stealth(self, +1) } }
+    if r >= 5 { lasting next_unlock { bleed(self, -1); strength(self, +1) } }
+  }
+}

@@ -453,6 +453,12 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `unusable_equipment(card)`, `m.put_in_play_since_turn_of(p)`, `m.was_contested`, `damage_on_strike(m, n)`,
   `may_decline_strike(m)`, `cancel_maneuvers(m)`, the tag `fortitude_burns`, `untargetable(m, requiring: [dom])`,
   `cannot_be_blocked(m, by: infernal)`.
+- Camarilla Edition: `strike_damage(m, n, ranged_only: true | gun_only: true)`, `first_strike(m, gun_only: true)`,
+  `wake(m, reactions: [aus])` (woken for those reactions and blocks only), `arrange_top(zone, n)`, `die_roll(sides)`,
+  `no_action_lock(m, kind: recruit)`, `no_replacement_in_minion_phase(p)`, `free_slave(m)`, `count_vampires(title:)`,
+  `controls_named(..., ready: true)`, `coerce_votes(..., title:)`, `extra_replacement_draw(..., discipline: [aus])`, the
+  timing `discard_phase_ends`, the properties `m.freed`, `m.recruited_this_turn`, `card.discarded_this_phase`, and the
+  tags `investment` and `bleed_or_vote`.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

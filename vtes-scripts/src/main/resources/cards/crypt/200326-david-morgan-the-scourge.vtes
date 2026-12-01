@@ -1,0 +1,12 @@
+card 200326 "David Morgan, The Scourge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 3
+    disciplines: [aus] [pot]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: David gets +1 intercept when attempting to block a vampire of capacity 2 or less."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.capacity <= 2 { intercept(self, +1) }
+}

@@ -1,0 +1,22 @@
+card 200470 "Fleurdumal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [cel] [DEM] [PRE] [tha]
+    sect: Camarilla
+    title: prince
+    city: "Miami"
+    group: 3
+    text: """Camarilla Prince of Miami: If Fleurdumal is blocked, she may burn 1 blood before combat to force the opposing minion's controller to play with an open hand during the resulting combat."""
+  }
+  ability "open hand" {
+    when blocked_before_resolution if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect {
+      let o = action.blocker.controller
+      lasting combat { open_hand(o) }
+    }
+  }
+}

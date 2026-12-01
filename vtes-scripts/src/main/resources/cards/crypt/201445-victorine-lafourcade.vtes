@@ -1,0 +1,22 @@
+card 201445 "Victorine Lafourcade" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [DOM] [FOR] [PRE] [tha]
+    sect: Camarilla
+    title: prince
+    city: "Atlanta"
+    group: 3
+    text: """Camarilla Prince of Atlanta: When a vampire of capacity 4 or less is bleeding you, you may burn the Edge to cause the action to fail. Victorine gets an optional press each combat."""
+  }
+  tags usable_locked
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  ability "fail" {
+    when during_action if action.kind == bleed and action.target == you and action.acting.is_vampire and action.acting.capacity <= 4
+    by you
+    limit 1 per action
+    cost { burn_edge(you) }
+    effect { end_action(fails: true) }
+  }
+}

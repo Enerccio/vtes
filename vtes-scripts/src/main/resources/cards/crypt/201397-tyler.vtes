@@ -1,0 +1,28 @@
+card 201397 "Tyler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 9
+    disciplines: [CEL] [dom] [for] [obt] [POT] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: When Tyler diablerizes a vampire, she unlocks and gains a blood from the blood bank. Once per turn, she may burn a blood to get +1 bleed or an additional vote."""
+  }
+  on diablerie if diablerist == self {
+    unlock(self)
+    gain_blood(self, 1)
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per turn per minion shared bleed_or_vote
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+  ability "vote" {
+    when polling
+    limit 1 per turn per minion shared bleed_or_vote
+    cost { burn_blood(self, 1) }
+    effect { votes(self, +1) }
+  }
+}

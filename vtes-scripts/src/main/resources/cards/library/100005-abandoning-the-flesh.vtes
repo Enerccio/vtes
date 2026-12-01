@@ -1,0 +1,26 @@
+card 100005 "Abandoning the Flesh" {
+  traits {
+    type: [COMBAT] [REACTION]
+    disciplines: [dem]
+    text: """Only usable if this vampire would be burned. Usable by a vampire in torpor.
+[dem] Instead, remove this vampire from the game (diablerie, if any, is canceled) and put this card in play. You can lock this card during a bleed action to give an acting vampire with Dementation [dem] +1 bleed. A Methuselah can have only one Abandoning the Flesh."""
+  }
+  when would_burn if vampire == this
+  ruling "LSJ 20070417": "not when the vampire is burned by a blood hunt"
+  ruling "LSJ 20021010": "removed from the game, not burned: no Soul Gem of Etrius"
+  // "(diablerie, if any, is canceled)": the diablerie is unsuccessful, as with Reform Body (LSJ 19970224)
+  mode [dem] {
+    requires you.copies_controlled(self) == 0
+    effect {
+      not_burned()
+      remove_from_game(this)
+      put_in_play(self)
+    }
+  }
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.acting.controller == you and action.acting.is_vampire
+      and action.acting.has([dem])
+    cost { lock(self) }
+    effect { bleed(action.acting, +1) }
+  }
+}

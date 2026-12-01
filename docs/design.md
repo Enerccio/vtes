@@ -1105,6 +1105,27 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     the preventing card requires Fortitude); targets of actions requiring a Discipline and blocks by infernal minions
     (`untargetable(..., requiring:)`, `cannot_be_blocked(..., by: infernal)`, True Faith). New Blood may join any
     vampire's circle of one, another New Blood's too (ANK 20211113).
+- **For Camarilla Edition** (`CamarillaEditionTest`: every Camarilla Edition card and its 2002 promos runs but Will of
+  the Council and Monocle of Clarity; 547 cards, most of them reprints):
+  - **Strike bonuses by weapon or range** (`strike_damage(m, n, ranged_only: true | gun_only: true)`: Casino Reeds' +1 on
+    ranged strikes even at close range, Joaquin Murietta's +1 with guns at long range), `first_strike(m, gun_only: true)`
+    (Ruth McGinley: the strike's weapon carries the tag `gun`).
+  - **A wake for some reactions only** (`wake(m, reactions: [aus])`, Helena: she may block, and play only reactions that
+    require Auspex, as if unlocked; `ActionState.wakeOnly`), and abilities of a locked minion tagged `usable_locked`
+    (Maris Streck's intercept, Edward Vignes, Victorine, Secret Passage) offered in the reaction window.
+  - **Rearranging the top of a library** (`arrange_top(library(you), 5)`, `ArrangeTask`: Maris Streck; the cards are known
+    to that Methuselah), **a die roll** (`die_roll(6)`, the game's seeded random, logged: Ozzy Hyde-White), **no lock for
+    one kind of action** (`no_action_lock(m, kind: recruit)`, Marlena, with `m.recruited_this_turn` for her one recruit
+    each turn), **no replacement in any minion phase** (`no_replacement_in_minion_phase(p)`, The Meddling of Semsith: the
+    card is replaced as that minion phase ends), **the end of the discard phase** (`discard_phase_ends`, raised before
+    `turn_ends`, with `card.discarded_this_phase`: Rachel Brandywine), **a freed slave** (`free_slave(m)`, `m.freed`:
+    Virstania's Gargoyles are no longer slaves), Ira Rivers' extra replacement draw for cards requiring Auspex
+    (`extra_replacement_draw(..., discipline:)`, played in any role), `count_vampires(title:)`, `controls_named(...,
+    ready:)`, `coerce_votes(..., title:)` (any age), the tags `investment` and `bleed_or_vote` (Tyler's one bleed or vote
+    each turn).
+  - A label-only mode passes the script check when the text says "Alternatively" or "play before range is determined to"
+    (High Ground's two uses).
+  - Not yet: Will of the Council ("as if he or she were a prince": requirement grants). Not ported: Monocle of Clarity.
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -2878,6 +2899,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   the circles). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BL`) run without a failure, 295 to an oust, once
   what they found was fixed: a combat count read for a minion not in the combat (now 0), and a location's stealth ability
   (Paris Opera House) with no minion named (a stealth, bleed or intercept with none now goes to the acting minion).
+- **Camarilla Edition** (2002, 2026-12-01): the crypt (63 new vampires beside the reprints: the Camarilla princes,
+  primogen and justicars of 2002) and 14 new library cards, with the 2002 promos, scripted and run
+  (`CamarillaEditionTest`, Engine kernel "For Camarilla Edition"), so 547 of its cards run; Will of the Council waits and
+  Monocle of Clarity is not ported. Their 169 new rulings are annotated, as to do. 300 five-seat fuzzer games from its
+  cards (`-Dfuzz.set=CE`) run without a failure; 190 end with an oust and the rest reach the 80-turn limit (its random
+  decks are slow: Blood Dolls and low bleeds).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
