@@ -2994,6 +2994,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Sabbat** (1996, 2026-11-30): the crypt, all 110 vampires (the Sabbat clans, the Panders, the prisci, bishops,
   archbishops and cardinals), and the library, all 300 cards, scripted and run (`SabbatTest`, Engine kernel "For Sabbat").
   Their rulings are annotated (`RulingCoverageTest` reads the set), most as to do: a scenario each is still owed.
+  Scenarios since (`SabbatRulingsTest`, 2026-12-01) found two bugs: a card of two types costs as the type it is played
+  as (`CardPlays.playedAs`: its mode's type, else combat when its minion is in combat), so Rex, The Necronomist's +1 on
+  combat cards left Plasmic Form [vic] played as an action modifier alone (PIB 20150924-2); and stealth or intercept
+  inside an `either` counts for "only when needed", so Angelica, The Canonicus's "discard X master cards for +X
+  intercept" is offered while a block is attempted (it had been offered only when nothing was needed).
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=Sabbat`) run without a failure, 299 to an oust. **The Sabbat War
   precons** (2000; there are no Sabbat precons) are deck files, `data/decks/sw-*.txt` (Brujah antitribu, Lasombra,
   Tzimisce, Ventrue antitribu, from the CSV's `SW:P?` codes, 12 crypt and 77 library cards each); their 25 cards not yet

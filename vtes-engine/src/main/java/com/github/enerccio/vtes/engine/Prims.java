@@ -301,6 +301,28 @@ final class Prims {
             // make stealth or intercept needed, but it does something, so a card that is only that is playable when
             // nothing is needed (Closed Session's "during this referendum")
             case Ir.On o -> new Shape(0, 0, false, true, false);
+            // "discard X master cards to get +X intercept" (Angelica, The Canonicus, an either over X): stealth or
+            // intercept in any option counts, the most any gives; an option usable at any time makes the card usable at
+            // any time ("+1 bleed, or +1 stealth and +1 bleed": Revelation of the Serpent)
+            case Ir.Either ei -> {
+                Shape out = NOTHING;
+                boolean anyTime = false;
+                for (Ir.Effect x : ei.options()) {
+                    Shape b;
+                    try {
+                        b = shape(g, x, env);
+                    } catch (RuntimeException ex) {
+                        b = new Shape(0, 0, false, true, false);
+                    }
+                    anyTime |= b.anyTime();
+                    out = new Shape(Math.max(out.stealth(), b.stealth()), Math.max(out.intercept(), b.intercept()),
+                            out.bleed() || b.bleed(), out.other() || b.other(), out.evenIfNotNeeded() || b.evenIfNotNeeded());
+                }
+                if (out.stealth() <= 0 && out.intercept() <= 0) {
+                    yield out;
+                }
+                yield new Shape(out.stealth(), out.intercept(), out.bleed(), false, out.evenIfNotNeeded() || anyTime);
+            }
             // stealth or intercept "until the end of the turn" adds it now too (Forest of Shadows): it counts as such
             case Ir.Lasting l -> {
                 try {

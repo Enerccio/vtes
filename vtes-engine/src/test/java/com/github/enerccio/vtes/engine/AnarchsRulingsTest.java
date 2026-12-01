@@ -627,4 +627,30 @@ class AnarchsRulingsTest {
         assertFalse(uses.isEmpty(), DeckRulingsTest.asked(s));
         assertTrue(uses.stream().allMatch(q -> q.kind().contains("press")), DeckRulingsTest.asked(s));
     }
+
+    /** Torn Signpost sets the base strength, lower too: Rock Cat's 3 becomes 2 (PIB 20130303). */
+    @Test
+    void tornSignpostLowersRockCat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Rock Cat", 4);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Torn Signpost");
+        s.turn("Anna", Phase.MINION).run("Anna: Rock Cat action: enter combat", "Anna: Kathy Glens", "Bob: no block",
+                "Anna: play Torn Signpost [pot]");
+        assertTrue(log(s).contains("Torn Signpost"), log(s) + DeckRulingsTest.asked(s));
+        assertEquals(3, s.c(kathy).counters, log(s));
+    }
+
+    /** Uncontrollable Rage: all the hand strike's damage is aggravated, the +1 with the rest (LSJ 20011204, TOM 19960225). */
+    @Test
+    void uncontrollableRageAllAggravated() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mark Decker", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Uncontrollable Rage");
+        s.turn("Anna", Phase.MINION).run("Anna: Mark Decker bleeds Bob", "Anna: play Uncontrollable Rage [PRO]",
+                "Bob: Kathy Glens blocks");
+        assertTrue(log(s).contains("Uncontrollable Rage"), log(s) + DeckRulingsTest.asked(s));
+        assertEquals(Zone.TORPOR, s.c(kathy).zone(), "3 aggravated damage can't be mended: " + log(s));
+    }
 }

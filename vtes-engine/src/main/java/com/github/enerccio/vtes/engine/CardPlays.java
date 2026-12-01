@@ -1160,10 +1160,12 @@ final class CardPlays {
                 cost += 1;
             }
         }
-        // "combat cards requiring Fortitude cost Una 1 fewer blood": of the type, requiring the Discipline at any level
+        // "combat cards requiring Fortitude cost Una 1 fewer blood": of the type, requiring the Discipline at any level;
+        // a card of two types is of the type it is played as (Rex, The Necronomist, PIB 20150924-2)
+        List<CardType> playedAs = playedAs(g, program, mode, minion);
         for (Statics.Effect e : Statics.of(g, "blood_cost_change")) {
             if (e.minion() == minion && (cost > 0 || e.amount() > 0)
-                    && (e.except() == null || program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.except())))
+                    && (e.except() == null || playedAs.stream().anyMatch(t -> String.valueOf(t).equals(e.except())))
                     && (!"strike".equals(e.by()) || !program.modes().get(Math.min(mode, program.modes().size() - 1)).strikes().isEmpty())
                     && (!"maneuver_press".equals(e.by()) || maneuverOrPress(program, mode))
                     && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
@@ -1187,6 +1189,28 @@ final class CardPlays {
             }
         }
         return cost;
+    }
+
+    /**
+     * The types a card counts as while played: one of a two-type card's types, the one its mode names, or else combat
+     * when its minion is in combat and the others otherwise (PIB 20150924-2).
+     */
+    static List<CardType> playedAs(Game g, Ir.CardProgram program, int mode, int minion) {
+        List<CardType> types = program.traits().types();
+        if (types.size() < 2) {
+            return types;
+        }
+        if (!program.modes().isEmpty()) {
+            CardType t = program.modes().get(Math.max(0, Math.min(mode, program.modes().size() - 1))).selector().type();
+            if (t != null) {
+                return List.of(t);
+            }
+        }
+        if (!types.contains(CardType.COMBAT)) {
+            return types;
+        }
+        boolean inCombat = g.combat != null && minion >= 0 && g.combat.side(minion) >= 0;
+        return inCombat ? List.of(CardType.COMBAT) : types.stream().filter(t -> t != CardType.COMBAT).toList();
     }
 
     /** The minion is acting, attempting to block (not after the attempt failed) or in combat (Libertas). */

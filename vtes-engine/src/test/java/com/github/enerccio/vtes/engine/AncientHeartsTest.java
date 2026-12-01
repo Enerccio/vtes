@@ -437,4 +437,30 @@ class AncientHeartsTest {
         assertEquals(2, s.c(andrei).counters(), log(s));
         assertEquals(29, s.pool("Bob"), log(s));
     }
+
+    /** Clan Impersonation: removed, the vampire goes back to its own clan (RTR 20201130, ANK 20200415). */
+    @Test
+    void clanImpersonationRemoved() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int itzahk = s.ready("Anna", "Itzahk Levine", 3);
+        List<String> own = s.g.clans(itzahk);
+        int ci = s.card("Anna", "Clan Impersonation", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Itzahk Levine plays Clan Impersonation", "Anna: Tremere");
+        assertEquals(List.of("Tremere"), s.g.clans(itzahk), log(s));
+        s.g.burn(ci);
+        assertEquals(own, s.g.clans(itzahk), log(s));
+    }
+
+    /** The Ancestor's Talisman: its intercept is not optional (RTR 19980707): the block of a Dominate action succeeds. */
+    @Test
+    void ancestorsTalismanNotOptional() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Krassimir", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", "Ancestor's Talisman, The", kathy);
+        s.card("Bob", "Lauren", Zone.UNCONTROLLED);
+        s.hand("Anna", "Govern the Unaligned");
+        s.turn("Anna", Phase.MINION).run("Anna: Krassimir plays Govern the Unaligned [dom]", "Bob: Kathy Glens blocks");
+        assertTrue(log(s).contains("is blocked by Kathy Glens"), log(s) + asked(s));
+    }
 }

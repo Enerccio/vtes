@@ -3451,8 +3451,8 @@
 - ruling_of: 100063  # Ancestor's Talisman, The: The effect is not optional. [RTR 19980707] [LSJ 19980722]
   ref: RTR 19980707
   hash: "85de1662"
-  status: todo
-  why: "no scenario of The Ancestor's Talisman's intercept"
+  status: tested
+  scenarios: [AncientHeartsTest.ancestorsTalismanNotOptional]
 - ruling_of: 100083  # Arcanum Investigator: His action is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"
   ref: LSJ 20090324
   hash: "9e643467"
@@ -3481,8 +3481,8 @@
 - ruling_of: 100353  # Clan Impersonation: When removed, the vampire goes back to its underlying clan. [RTR 20201130] [ANK 20200415]
   ref: RTR 20201130
   hash: "b7262ac8"
-  status: todo
-  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+  status: tested
+  scenarios: [AncientHeartsTest.clanImpersonationRemoved]
 - ruling_of: 100353  # Clan Impersonation: If the vampire changes clan to a clan inappropriate for his title, he loses its benefit until his clan is appropriate. He immediately yields the title if it is contested or he receives a new one. [RTR 20201130] [LSJ 20060904]
   ref: RTR 20201130
   hash: "588a6d06"
@@ -3726,13 +3726,13 @@
 - ruling_of: 102058  # Uncontrollable Rage: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "no scenario of Uncontrollable Rage's damage"
+  status: tested
+  scenarios: [AnarchsRulingsTest.uncontrollableRageAllAggravated]
 - ruling_of: 102058  # Uncontrollable Rage: All the damage is aggravated. [LSJ 20011204]
   ref: LSJ 20011204
   hash: "61d5aaf0"
-  status: todo
-  why: "no scenario of Uncontrollable Rage's damage"
+  status: tested
+  scenarios: [AnarchsRulingsTest.uncontrollableRageAllAggravated]
 - ruling_of: 102175  # Whispers from the Dead: The card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "a1acd2fd"
@@ -3762,13 +3762,13 @@
 - ruling_of: 200092  # Angelica, The Canonicus: Can only use her ability once per action if she needs intercept, but she can get more than she needs. [RBK wording-templates] [RBK who-may-attempt-to-block] [LSJ 20010111]
   ref: RBK wording-templates
   hash: "0ac039bc"
-  status: todo
-  why: "no scenario of Angelica, The Canonicus for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.angelicaOnceEachAction]
 - ruling_of: 200092  # Angelica, The Canonicus: The cards must all be burned at once. No further burning can be done once they're replaced. [LSJ 19981005]
   ref: LSJ 19981005
   hash: "5455b327"
-  status: todo
-  why: "no scenario of Angelica, The Canonicus for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.angelicaOnceEachAction]
 - ruling_of: 200232  # Cailean: When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can be played afterwards. [RTR 19970630] [ANK 20180720]
   ref: RTR 19970630
   hash: "fbf5869a"
@@ -3832,13 +3832,13 @@
 - ruling_of: 200960  # Matteus, Flesh Sculptor: Can use his ability to get intercept multiple times during the same action. [ANK 20180307-2]
   ref: ANK 20180307-2
   hash: "96b72710"
-  status: todo
-  why: "no scenario of Matteus, Flesh Sculptor for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.matteusInterceptAgain]
 - ruling_of: 201184  # Rex, The Necronomist: Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "0d7974b0"
-  status: todo
-  why: "no scenario of Rex, The Necronomist for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.rexPaysForTheTypePlayedAs]
 - ruling_of: 201449  # Violet Tremain: Capacity reduction happens at end of combat even if {101507|Psyche!} Is used [LSJ 20020915]
   ref: LSJ 20020915
   hash: "8b7f5194"
@@ -3982,8 +3982,8 @@
 - ruling_of: 100281  # Call the Lamprey: [OBT] Can be played against a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "dc857580"
-  status: todo
-  why: "no scenario of Call the Lamprey for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.callTheLampreyOnAnEmptyVampire]
 - ruling_of: 100307  # Catatonic Fear: [PRE] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]
   ref: RTR 19970630
   hash: "a51a3d46"
@@ -4002,8 +4002,8 @@
 - ruling_of: 100325  # Changeling Skin Mask: The superior Obfuscate is not optional. [RTR 19980707] [LSJ 19980722]
   ref: RTR 19980707
   hash: "133d18e5"
-  status: todo
-  why: "no scenario of Changeling Skin Mask for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.changelingSkinMaskObfuscate]
 - ruling_of: 100378  # Coma: Only effective at close range. [RBK resolve-strike] [LSJ 20000110]
   ref: RBK resolve-strike
   hash: "9dfe0c57"
@@ -4087,8 +4087,8 @@
 - ruling_of: 100641  # Enchanted Marionette: The effect is not optional. [RTR 19980707] [LSJ 19980722]
   ref: RTR 19980707
   hash: "85de1662"
-  status: todo
-  why: "no scenario of Enchanted Marionette for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.enchantedMarionetteNotOptional]
 - ruling_of: 100661  # Escaped Mental Patient: Must choose when declaring strike between a normal hand strike or the aggravated hand strike his ability gives him. [ANK 20190717-2]
   ref: ANK 20190717-2
   hash: "d7ca138b"
@@ -4477,8 +4477,8 @@
 - ruling_of: 101892  # Succubus: Can use her action on a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "2bf195a4"
-  status: todo
-  why: "no scenario of Succubus for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.succubusOnAnEmptyVampire]
 - ruling_of: 101892  # Succubus: If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "a1724924"
@@ -4597,8 +4597,8 @@
 - ruling_of: 101993  # Torn Signpost: Sets base strength. It can reduce the base strength of a minion (eg. {101645|Rock Cat}). [PIB 20130303]
   ref: PIB 20130303
   hash: "c9c89fec"
-  status: todo
-  why: "no scenario of Torn Signpost for this yet"
+  status: tested
+  scenarios: [AnarchsRulingsTest.tornSignpostLowersRockCat]
 - ruling_of: 101993  # Torn Signpost: Any "+X strength" effect adds to it. [LSJ 20100813]
   ref: LSJ 20100813
   hash: "9a7d36e1"
@@ -4687,8 +4687,8 @@
 - ruling_of: 101217  # Minion Tap: If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216]
   ref: LSJ 20100216
   hash: "82463a80"
-  status: todo
-  why: "no scenario of Minion Tap for this yet"
+  status: not-testable
+  why: "the amount is chosen as the card resolves, from the blood the vampire has then, so an announced amount above it never comes up"
 - ruling_of: 100703  # Far Mastery: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
