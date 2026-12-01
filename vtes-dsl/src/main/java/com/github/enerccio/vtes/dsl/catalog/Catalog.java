@@ -46,9 +46,9 @@ public final class Catalog {
             "burn", "other");
     public static final Set<String> DIRECTIONS = Set.of("directed", "undirected");
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
-    public static final Set<String> MINION_KINDS = Set.of("vampires", "allies");
+    public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("contract", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "condemnation", "no_ammo", "represents_equipment", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("contract", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "slave", "fortitude_burns", "condemnation", "no_ammo", "represents_equipment", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
             "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
@@ -344,8 +344,12 @@ public final class Catalog {
                         + "ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.",
                 req("range", RANGE));
         effect("dodge", "Strike: dodge.");
-        effect("grant_optional_maneuver", "The minion gets optional maneuvers for the current or resulting combat.",
-                req("minion", MINION), req("count", INT));
+        effect("grant_optional_maneuver", "The minion gets optional maneuvers for the current or resulting combat. next_round: "
+                + "only during the next round, if there is one (Circle).",
+                req("minion", MINION), req("count", INT), opt("next_round", BOOL));
+        effect("mend_for", "Blood burned elsewhere mends that much of the damage at the mend step (Brother's Blood: \"burn his "
+                + "own blood to heal or prevent destruction from damage taken by a member of this circle\"): the damage is "
+                + "still inflicted, and the victim's own blood is used only for the rest.", req("damage", DAMAGE), req("amount", INT));
         effect("grant_optional_press", "The minion gets optional presses for the current combat. continue_only: only usable "
                 + "to continue combat (Mighty Grapple [POT]).", req("minion", MINION), req("count", INT), opt("continue_only", BOOL), opt("end_only", BOOL));
 
@@ -427,6 +431,21 @@ public final class Catalog {
                         + "only its strikes against that minion, not those aimed at cards on it (Lucian, LSJ 20090528-2). A minion "
                         + "committed to a strike that it cannot pay for gets no strike (ENGINE-CONV-012).",
                 req("minion", MINION), req("amount", INT), opt("against", MINION), opt("cards_only", BOOL));
+        modifier("torpor_on_hand_damage", "If any damage from the minion's hand strikes is successfully inflicted this round, "
+                + "the opposing vampire burns that much blood and goes to torpor, or the opposing ally is burned (Basilisk's Touch), "
+                + "at the mend step.", req("minion", MINION), req("blood", INT));
+        modifier("optional_press_each_round", "While the minion is in combat, it gets 1 optional press each round (Fear of the "
+                + "Void Below); end_only: only usable to end combat.", req("minion", MINION), opt("end_only", BOOL));
+        modifier("random_discard_each_round", "While the minion is in combat, its controller discards 1 card at random at each "
+                + "round's normal strike resolution (Fear of the Void Below [DAI]).", req("minion", MINION));
+        modifier("sets_range", "The minion's controller chooses the range of the round, before range is determined (Internal "
+                + "Recursion [tem], in a lasting first_round): a range setter as in G00127.", req("minion", MINION));
+        modifier("unusable_equipment", "The equipment cannot be used (Gift of Bellona [VAL]: its strike is not offered).",
+                req("equipment", CARD));
+        modifier("damage_on_strike", "The minion takes that much unpreventable damage when it strikes in combat (Putrefaction "
+                + "[THN]), at the strike's resolution.", req("minion", MINION), req("amount", INT));
+        modifier("cancel_maneuvers", "Once each round, the minion's controller may cancel a maneuver used by the minion opposing "
+                + "it in combat (Rigor Mortis [THN]).", req("minion", MINION));
         modifier("may_decline_strike", "The minion may choose not to strike (a decision when strikes are chosen). It releases a "
                         + "minion committed to a strike only if it came into effect after the commitment (LSJ 20071017, "
                         + "LSJ 20090528-2-2; ENGINE-CONV-012).",
@@ -513,7 +532,9 @@ public final class Catalog {
                 req("minion", MINION), req("name", STRING));
         modifier("untargetable", "The minion cannot be the target of other Methuselahs' actions (Secure Haven). capacity: only "
                 + "of actions by allies and by vampires with that capacity or less (Veneficti: \"a directed action performed by an "
-                + "ally or a vampire with capacity 6 or less\").", req("minion", MINION), opt("capacity", INT));
+                + "ally or a vampire with capacity 6 or less\"). requiring: only of action cards requiring that Discipline "
+                + "(True Faith: \"directed actions requiring Dominate or Presence\").", req("minion", MINION), opt("capacity", INT),
+                opt("requiring", DISCIPLINE));
         modifier("targeting_cost", "Cards of the type that target the minion cost more pool (Secure Haven: master cards, "
                 + "+1; the bleeding vampire counts, LSJ 20010817).", req("minion", MINION), req("card_type", CARD_TYPE),
                 req("pool", INT));
@@ -1243,6 +1264,11 @@ public final class Catalog {
         prop(MINION, "has_retainer", BOOL, "The minion has a retainer.");
         pred(ACTION, "requires_sect", BOOL, "The action requires a minion of the sect: its card does, or the card in play "
                 + "that provides it (G00138); a baron's counts as an Anarch's (LSJ 20080603).", req("sect", SECT));
+        prop(ACTION, "enters_combat", BOOL, "The action is one to enter combat: the action card's effect, or the effect of an "
+                + "action given by the card in play, enters combat (Lithrac).");
+        pred(MINION, "put_in_play_since_turn_of", BOOL, "The minion entered the ready region from outside play since that "
+                + "Methuselah's last turn (Toy Chest Test).", req("methuselah", METHUSELAH));
+        prop(MINION, "was_contested", BOOL, "The minion has been contested since it entered play (Toy Chest Test).");
         pred(ACTION, "card_requires", BOOL, "The action card, or the card in play giving the action, requires the "
                 + "Discipline (\"actions requiring Necromancy\"); a basic action requires none.", req("discipline", DISCIPLINE));
         pred(ACTION, "disciplines_used_by", INT, "How many Disciplines the minion used to play cards during this action, the "
@@ -1285,6 +1311,10 @@ public final class Catalog {
         timing("turn_ends", Timing.Kind.EVENT, "A Methuselah's turn ends, after the discard phase (default: yours; any: every "
                 + "Methuselah's: Carrion Coffin). Binds turn_player.", Map.of("turn_player", METHUSELAH), opt("player", METHUSELAH),
                 opt("any", BOOL));
+        timing("damage_dealt", Timing.Kind.EVENT, "A strike of the opposing minion deals damage to a minion in combat, before "
+                + "prevention (Improvised Flamethrower: \"inflicts any damage on this minion at long range (even if it is "
+                + "prevented)\"): the minion, the amount and whether the round is at long range.",
+                ordered("minion", MINION, "amount", INT, "long_range", BOOL));
         timing("damage_inflicted", Timing.Kind.EVENT, "Damage was successfully inflicted on a minion in combat, after "
                 + "prevention, at the mend step (Masochism): the minion and the amount.", ordered("minion", MINION, "amount", INT));
         timing("weapon_inflicted", Timing.Kind.EVENT, "A strike made with a weapon has inflicted damage, after prevention, at "

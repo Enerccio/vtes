@@ -8,6 +8,7 @@ card 200467 "Fidus, The Shrunken Beast" {
     group: 2
     text: """Camarilla Tremere Slave: Fidus gets +1 stealth on undirected actions. -1 strength. Flight [FLIGHT]."""
   }
+  tags slave
   static { discipline(self, [fli]) }
   // slave to the Tremere (Rulebook p. 41)
   static if you.ready_vampires(clan: Tremere) == 0 { cannot_take_directed_actions(self) }

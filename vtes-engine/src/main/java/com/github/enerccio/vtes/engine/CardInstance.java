@@ -57,6 +57,9 @@ public final class CardInstance {
     int huntedTurn = -1;
     /** The turn it was moved from the uncontrolled region to the ready region by influence, -1 if never (Legendary Vampire). */
     int influencedTurn = -1;
+    /** The turn it last entered the ready region from outside play, and whether it was contested since (Toy Chest Test). */
+    int enteredTurn = -1;
+    boolean wasContested;
     /** A Methuselah this card in play is linked to (Life Boon's "that Methuselah"), -1 for none. */
     int linked = -1;
     /** +1 level of a Discipline until its controller's master phase count reaches {@code until} (Camarilla Vitae Slave). */
@@ -177,6 +180,8 @@ public final class CardInstance {
         c.path = path;
         c.huntedTurn = huntedTurn;
         c.influencedTurn = influencedTurn;
+        c.enteredTurn = enteredTurn;
+        c.wasContested = wasContested;
         c.linked = linked;
         c.raised = raised;
         c.diablerieTurn = diablerieTurn;

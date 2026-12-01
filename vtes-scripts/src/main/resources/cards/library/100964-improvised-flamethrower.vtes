@@ -11,9 +11,7 @@ Strike: 2R aggravated damage, only usable once per combat. If the opposing minio
     range ranged
     effect { damage(opponent, 2, aggravated: true) }
   }
-  // "if the opposing minion inflicts any damage on this minion at long range (even if it is prevented)": approximated
-  // as damage taken after prevention, at any range (the event does not carry the range)
-  on damage_inflicted if minion == bearer {
+  on damage_dealt if minion == bearer and long_range {
     let b = bearer
     burn(self)
     damage(b, 2, aggravated: true, environmental: true)

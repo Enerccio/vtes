@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Path;
 import java.util.List;
 
+
 import static com.github.enerccio.vtes.engine.AncientHeartsTest.problems;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -107,5 +108,58 @@ class BloodlinesTest {
         assertTrue(s.c(nettie).locked, log(s));
         s.run("Anna: end the influence phase");
         assertFalse(s.c(nettie).locked, log(s));
+    }
+
+    /** Basilisk's Touch [MYT]: the younger opponent hit by a hand strike burns 1 blood and goes to torpor. */
+    @Test
+    void basilisksTouchSendsToTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Béatrice L'Angou", 4);
+        int angel = s.ready("Bob", "Angel Chavarria", 3);
+        s.hand("Anna", "Basilisk's Touch");
+        s.turn("Bob", Phase.MINION).run("Bob: Angel Chavarria bleeds Anna", "Anna: Béatrice L'Angou blocks",
+                "Anna: Basilisk's Touch [MYT]");
+        String l = log(s);
+        assertEquals(Zone.TORPOR, s.c(angel).zone, l);
+        assertEquals(1, s.c(angel).counters, l);
+    }
+
+    /** Internal Recursion [tem]: the blocking vampire chooses the range of the first round. */
+    @Test
+    void internalRecursionSetsTheRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 4);
+        s.ready("Bob", "Krassimir", 5);
+        s.hand("Bob", "Internal Recursion");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob", "Bob: Krassimir blocks",
+                "Bob: Internal Recursion [tem]", "Bob: long range");
+        assertTrue(log(s).contains("the range is set: long"), log(s));
+    }
+
+    /** Putrefaction [THN]: the minion with it may choose not to strike. */
+    @Test
+    void putrefactionLetsTheMinionDeclineToStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int andrei = s.ready("Anna", "Andrei Puxon", 4);
+        s.ready("Bob", "Caliban", 5);
+        int p = s.on("Bob", "Putrefaction", andrei);
+        s.c(p).kinds.put("superior", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob", "Bob: Caliban blocks", "Anna: no strike");
+        assertTrue(log(s).contains("Andrei Puxon chooses not to strike"), log(s));
+    }
+
+    /** Rigor Mortis [THN]: once each round, a maneuver of the opposing minion may be cancelled. */
+    @Test
+    void rigorMortisCancelsAManeuver() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mister Schwartz", 4);
+        s.ready("Bob", "George Frederick", 4);
+        s.hand("Anna", "Rigor Mortis");
+        s.hand("Bob", "Fear of the Void Below");
+        s.turn("Bob", Phase.MINION).run("Bob: George Frederick bleeds Anna", "Anna: Mister Schwartz blocks",
+                "Anna: Rigor Mortis [THN]", "Bob: Fear of the Void Below [obf]", "Anna: cancel the maneuver");
+        String l = log(s);
+        assertTrue(l.contains("George Frederick's maneuver is cancelled"), l);
+        assertTrue(l.contains("range: close"), l);
     }
 }

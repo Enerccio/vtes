@@ -61,7 +61,8 @@ final class Statics {
             "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "torpor_over_combat_damage", "title_contest_cost",
             "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "requirement_cost", "drain_at_strike_resolution",
-            "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood");
+            "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood",
+            "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -341,10 +342,22 @@ final class Statics {
                     case "replacement_source" -> out.add(new Effect("replacement_source", -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? 1 : 0, null,
                             Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
-                    case "extra_replacement_draw", "sterile", "must_hunt", "cannot_hunt", "untargetable", "damage_reduction",
+                    // "cannot be the target of directed actions requiring Dominate or Presence" (True Faith): the Discipline
+                    // rides in cardName
+                    case "untargetable" -> out.add(new Effect("untargetable", Prims.cardArg(g, a.get(0), env),
+                            a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
+                            a.size() > 2 && a.get(2) != null && Eval.expr(g, a.get(2), env) instanceof com.github.enerccio.vtes.cards.DisciplineLevel l
+                                    ? l.discipline().name() : null, -1, -1));
+                    case "optional_press_each_round" -> out.add(new Effect("optional_press_each_round", Prims.cardArg(g, a.get(0), env),
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
+                    case "torpor_on_hand_damage", "damage_on_strike" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "random_discard_each_round", "sets_range", "unusable_equipment", "cancel_maneuvers", "may_decline_strike" ->
+                            out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "extra_replacement_draw", "sterile", "must_hunt", "cannot_hunt", "damage_reduction",
                          "delayed_discipline_replacement" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null
-                            && List.of("damage_reduction", "untargetable").contains(inv.primitive().name())
+                            && List.of("damage_reduction").contains(inv.primitive().name())
                             ? Prims.intArg(g, a.get(1), env) : 0, null, -1, -1));
                     case "discipline_card_cost" -> out.add(new Effect("discipline_card_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
@@ -627,6 +640,7 @@ final class Statics {
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_be_blocked") && e.minion() == minion
                 && (e.except() == null || !e.except().equals(kind))
                 && (e.by() == null || (e.by().equals("vampires") ? vampire : e.by().equals("allies") ? g.isAlly(blocker)
+                : e.by().equals("infernal") ? g.isMinion(blocker) && g.infernal(blocker)
                 : !vampire))
                 // "vampires with capacity 8 or more cannot attempt to block the bearer" (The Signet of King Saul)
                 || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && vampire
@@ -698,11 +712,22 @@ final class Statics {
      * with capacity 6 or less" (Veneficti: {@code untargetable(self, 6)}) holds only against such an actor.
      */
     static boolean untargetable(Game g, int minion, int seat, int actor) {
+        return untargetable(g, minion, seat, actor, -1);
+    }
+
+    /** The same for an action played with {@code card} (True Faith: only actions requiring Dominate or Presence). */
+    static boolean untargetable(Game g, int minion, int seat, int actor, int card) {
         if (g.controller(minion) == seat) {
             return false;
         }
         for (Effect e : of(g, "untargetable")) {
             if (e.minion() != minion) {
+                continue;
+            }
+            if (e.cardName() != null) {
+                if (card >= 0 && requires(g, card, e.cardName())) {
+                    return true;
+                }
                 continue;
             }
             if (e.amount() <= 0 || actor >= 0 && (!g.isVampire(actor) || g.capacity(actor) <= e.amount())) {
@@ -737,5 +762,20 @@ final class Statics {
             }
         }
         return total;
+    }
+
+    /** The card, in the mode it is played (or any mode before one is chosen), requires the Discipline. */
+    static boolean requires(Game g, int card, String discipline) {
+        var program = g.program(card);
+        int mode = g.card(card).mode;
+        for (int i = 0; i < program.modes().size(); i++) {
+            if (mode >= 0 && mode < program.modes().size() && i != mode) {
+                continue;
+            }
+            if (program.modes().get(i).selector().disciplines().stream().anyMatch(l -> l.discipline().name().equals(discipline))) {
+                return true;
+            }
+        }
+        return false;
     }
 }

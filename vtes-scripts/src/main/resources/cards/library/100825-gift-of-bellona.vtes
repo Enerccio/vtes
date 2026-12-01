@@ -14,9 +14,13 @@ card 100825 "Gift of Bellona" {
       and action.card.has_tag(#weapon)
     effect { unlock(this) }
   }
-  // [VAL]: equipping the blocked weapon instead of burning it is not built; approximated as unlocking nothing more
   mode [VAL] {
     when blocked_before_resolution if action.acting == this and action.kind == equip and action.card.has_tag(#weapon)
-    effect { lasting first_round { cannot_use_equipment(this) } }
+      and action.card.in_ash_heap
+    effect {
+      let w = action.card
+      equip(this, w)
+      lasting first_round { unusable_equipment(w) }
+    }
   }
 }

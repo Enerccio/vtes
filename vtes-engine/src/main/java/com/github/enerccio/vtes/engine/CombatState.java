@@ -125,6 +125,22 @@ public final class CombatState {
     /** Cards played in this round of combat, and the rounds in a row with none since a vampire persists. */
     int cardsPlayed;
     int quietRounds;
+    /** Damage each side's hand strikes inflicted this round, after prevention (Basilisk's Touch). */
+    int[] handInflicted = new int[2];
+    /** Optional maneuvers for this round only, and for the next one (Circle). */
+    int[] roundManeuvers = new int[2];
+    int[] nextRoundManeuvers = new int[2];
+    /** This strike resolution, by side: the damage before prevention, and how much was prevented by cards requiring
+     *  Fortitude and by anything else (Poker); blood burned elsewhere to mend it (Brother's Blood). */
+    int[] dealtBefore = new int[2];
+    int[] forPrevented = new int[2];
+    int[] otherPrevented = new int[2];
+    int[] mendCredit = new int[2];
+    /** The round in which a maneuver was cancelled (Rigor Mortis [THN]: once each round), -1 for none. */
+    int maneuverCancelRound = -1;
+    /** The last round whose "each round" grants were given (Fear of the Void Below), and whose range a setter chose. */
+    int eachRoundGranted;
+    int rangeChosen;
     /** Each side's blood at the last check, for "blood is reduced to 0 in combat" (Anathema). */
     int[] lastBlood = {-1, -1};
 
@@ -147,6 +163,16 @@ public final class CombatState {
         c.optionalEndOnly = optionalEndOnly.clone();
         c.forcedPress = forcedPress.clone();
         c.optionalManeuvers = optionalManeuvers.clone();
+        c.handInflicted = handInflicted.clone();
+        c.roundManeuvers = roundManeuvers.clone();
+        c.nextRoundManeuvers = nextRoundManeuvers.clone();
+        c.dealtBefore = dealtBefore.clone();
+        c.forPrevented = forPrevented.clone();
+        c.otherPrevented = otherPrevented.clone();
+        c.mendCredit = mendCredit.clone();
+        c.maneuverCancelRound = maneuverCancelRound;
+        c.eachRoundGranted = eachRoundGranted;
+        c.rangeChosen = rangeChosen;
         c.committed = committed.clone();
         c.declared = declared.clone();
         c.normal = normal.clone();
@@ -227,6 +253,9 @@ public final class CombatState {
         limitedAdditional = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
         inflicted = new int[2];
+        handInflicted = new int[2];
+        roundManeuvers = nextRoundManeuvers;
+        nextRoundManeuvers = new int[2];
         lastRoundTaken = roundTaken;
         roundTaken = new int[2];
         bloodLost = new int[2];

@@ -23,12 +23,12 @@ card 101636 "Rigor Mortis" {
       grant_optional_press(this, 1)
     }
   }
-  // [THN] "cancel a maneuver used by the opposing minion": not built
   mode [THN] {
     effect {
       let o = opponent
       lasting round { no_additional_strikes(o) }
       grant_optional_press(this, 1)
+      lasting combat { cancel_maneuvers(this) }
     }
   }
 }

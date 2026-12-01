@@ -8,7 +8,6 @@ Press. If another round of combat occurs, this minion gets an optional maneuver 
   requires this.has([fli])
   effect {
     press()
-    // "If another round of combat occurs, this minion gets an optional maneuver during that round"
-    grant_optional_maneuver(this, 1)
+    grant_optional_maneuver(this, 1, next_round: true)
   }
 }

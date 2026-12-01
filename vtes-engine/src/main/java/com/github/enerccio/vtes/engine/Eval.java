@@ -691,6 +691,12 @@ final class Eval {
             }
             // entered its controller's ready region by influence during their last influence phase (not by merging,
             // LSJ 20030519-2): their previous turn, as the card is played in a master phase
+            // "put into play since your last turn (not usable on a vampire that has been contested)" (Toy Chest Test)
+            case "put_in_play_since_turn_of" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                yield c.enteredTurn > g.player(seat).previousTurn && c.enteredTurn > 0;
+            }
+            case "was_contested" -> c.wasContested;
             case "entered_ready_last_influence" -> c.influencedTurn >= 0
                     && (c.influencedTurn == g.player(g.controller(iid)).previousTurn
                     || g.turnPlayer != g.controller(iid) && c.influencedTurn == g.player(g.controller(iid)).lastTurn);
@@ -873,6 +879,26 @@ final class Eval {
             // gives the action does (G00138); a basic action requires none
             case "requires_sect" -> a.card >= 0 && (boolean) card(g, a.card, "requires_sect", args, env);
             case "card_requires" -> a.card >= 0 && (boolean) card(g, a.card, "requires_discipline", args, env);
+            // "an action to enter combat with another minion" (Lithrac): the action card's effect, or an action of the
+            // card in play giving it, enters combat
+            case "enters_combat" -> {
+                if (a.card < 0) {
+                    yield false;
+                }
+                var p = g.program(a.card);
+                boolean found = false;
+                if (!a.fromAbility) {
+                    var mode = p.modes().get(Math.min(Math.max(a.cardMode, 0), p.modes().size() - 1));
+                    found = mode.play() != null && Prims.contains(mode.play().effect(), "enter_combat");
+                } else {
+                    for (var mode : p.modes()) {
+                        for (var ab : mode.abilities()) {
+                            found |= ab.play().act() != null && Prims.contains(ab.play().effect(), "enter_combat");
+                        }
+                    }
+                }
+                yield found;
+            }
             // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
             case "targets_card" -> {
                 int t = ((CardRef) expr(g, args.getFirst(), env)).iid();

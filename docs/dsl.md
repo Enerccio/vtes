@@ -429,6 +429,12 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `referendum.cast_for(m)`, `no_block_lock` in a `lasting` block (Read the Winds), and `on discard_phase(you)` / `on
   turn_ends` inside an effect: a trigger for the rest of this turn, fired once (Engling Fury). A slave's ability is
   `when blocked_before_resolution` with a lock cost (offered to its controller as the block is about to resolve).
+  Then: `torpor_on_hand_damage(m, blood)`, `optional_press_each_round(m, end_only: true)`, `random_discard_each_round(m)`,
+  `sets_range(m)`, `grant_optional_maneuver(m, 1, next_round: true)`, the tag `slave`, `mend_for(damage, n)`,
+  `action.enters_combat`, `on damage_dealt` (binds `minion`, `amount`, `long_range`; before prevention),
+  `unusable_equipment(card)`, `m.put_in_play_since_turn_of(p)`, `m.was_contested`, `damage_on_strike(m, n)`,
+  `may_decline_strike(m)`, `cancel_maneuvers(m)`, the tag `fortitude_burns`, `untargetable(m, requiring: [dom])`,
+  `cannot_be_blocked(m, by: infernal)`.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

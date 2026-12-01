@@ -8,6 +8,7 @@ card 201136 "Pugfar" {
     group: 2
     text: """Sabbat Tremere antitribu Slave: Pugfar can burn one blood to give a Tremere antitribu you control a press. Flight [FLIGHT]."""
   }
+  tags slave
   static { discipline(self, [fli]) }
   // slave to the Tremere antitribu (Rulebook p. 41)
   static if you.ready_vampires(clan: Tremere_antitribu) == 0 { cannot_take_directed_actions(self) }

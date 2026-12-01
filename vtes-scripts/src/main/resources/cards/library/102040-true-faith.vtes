@@ -12,11 +12,14 @@ Put this card on a non-infernal mortal ally you control, or burn 2 pool to put t
     if not (m.is_ally and m.mortal) { burn_pool(you, 2) }
     put_on(self, m)
   }
-  // "cannot be the target of directed actions requiring Dominate or Presence": not built
+  static {
+    untargetable(bearer, requiring: [dom])
+    untargetable(bearer, requiring: [pre])
+    cannot_be_blocked(bearer, by: infernal)
+  }
   static during combat if combat.involves(bearer) and combat.opponent_of(bearer).infernal {
     aggravated_hand_strikes(bearer)
     cannot_strike(combat.opponent_of(bearer))
   }
-  // "Infernal minions cannot block ... this minion": not built
   on state_check if bearer.infernal { burn(self) }
 }

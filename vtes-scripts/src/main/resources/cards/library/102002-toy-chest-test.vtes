@@ -6,9 +6,7 @@ card 102002 "Toy Chest Test" {
     text: """Master. Requires a ready Sabbat vampire with a capacity above 4.
 Burn a Sabbat vampire with a capacity below 4 that has been put into play since your last turn (not usable on a vampire that has been contested)."""
   }
-  // "put into play since your last turn (not usable on a vampire that has been contested)": approximated as a vampire
-  // that came in during the last influence phase
   requires you.oldest_capacity() > 4
-  target v: vampire where v.sect == Sabbat and v.capacity < 4 and v.entered_ready_last_influence
+  target v: vampire where v.sect == Sabbat and v.capacity < 4 and v.put_in_play_since_turn_of(you) and not v.was_contested
   effect { burn(v) }
 }

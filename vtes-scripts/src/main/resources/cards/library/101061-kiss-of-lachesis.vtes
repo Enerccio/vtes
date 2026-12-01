@@ -18,13 +18,12 @@ card 101061 "Kiss of Lachesis" {
     target c: card where c.in_play and (c.card_type == Ally or c.card_type == Retainer or c.card_type == Equipment and not c.unique)
     effect { burn(c) }
   }
-  // [TEM]: the cost paid is not built (half from your own ash heap, nothing from another's); approximated as free
   mode [TEM] {
     act other undirected { stealth(+1) }
     effect {
       choose m: methuselah {
         choose c: card in ash_heap(m) where c.card_type == Equipment and not c.unique and this.may_hold(c) {
-          equip(this, c, free: true)
+          if m == you { equip(this, c, half_cost: true) } else { equip(this, c, free: true) }
         }
       }
     }

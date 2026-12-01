@@ -167,6 +167,32 @@ final class CombatTask extends Task {
         }
         switch (state) {
             case BEFORE_RANGE -> {
+                if (c.eachRoundGranted != c.round) {
+                    // "this vampire gets 1 optional press each round, only usable to end combat" (Fear of the Void Below)
+                    c.eachRoundGranted = c.round;
+                    for (Statics.Effect e : Statics.of(g, "optional_press_each_round")) {
+                        int side = c.side(e.minion());
+                        if (side >= 0) {
+                            c.optionalPresses[side]++;
+                            if (e.amount() > 0) {
+                                c.optionalEndOnly[side]++;
+                            }
+                        }
+                    }
+                }
+                if (!c.rangeSet && c.rangeChosen != c.round) {
+                    // "this blocking vampire sets the range for the first round" (Internal Recursion [tem]): a range
+                    // fixed before combat, so before the each-round setters (G00127, PIB 20120214)
+                    for (int side = 0; side < 2; side++) {
+                        if (Statics.has(g, "sets_range", minion(side))) {
+                            c.rangeChosen = c.round;
+                            return ask(new Question(g.controller(minion(side)), "combat.set_range",
+                                    g.name(minion(side)) + " sets the range", List.of(
+                                    Question.Option.of("range:close", "close range"),
+                                    Question.Option.of("range:long", "long range")), false));
+                        }
+                    }
+                }
                 // "each round is at long range (skip the determine range step for each round)" (Neutral Guard [obe]),
                 // after the range fixed before combat, the first setter winning: it has priority over Immortal Grapple's
                 // next round at close range (PIB 20120214, G00127)
@@ -394,6 +420,16 @@ final class CombatTask extends Task {
                         resolveStrike(g, c, side);
                     }
                 }
+                // "this minion takes 1 unpreventable damage when he or she strikes in combat" (Putrefaction [THN]):
+                // resolved at once, as other unpreventable damage in combat (RTR 19970630)
+                for (int side = 0; side < 2; side++) {
+                    int m = minion(side);
+                    int n = Statics.minionTotal(g, "damage_on_strike", m);
+                    if (n > 0 && inGroup(g, side) && strike(side) != null && ready(g, m)) {
+                        g.log(g.name(m) + " takes " + n + " unpreventable damage for striking");
+                        g.damage(m, n, 0);
+                    }
+                }
                 if (group == 1) {
                     // "takes 1 damage at strike resolution": environmental, at the normal strike resolution, even
                     // against a dodge (Thoughts Betrayed [dom], RTR 19970630)
@@ -403,6 +439,20 @@ final class CombatTask extends Task {
                             c.normal[side] += e.amount();
                             c.environmental[side] += e.amount();
                             g.log(g.name(e.minion()) + " takes " + e.amount() + " damage at strike resolution");
+                        }
+                    }
+                    // "the opposing minion's controller discards 1 card at random each round during normal strike
+                    // resolution" (Fear of the Void Below [DAI])
+                    for (Statics.Effect e : Statics.of(g, "random_discard_each_round")) {
+                        if (c.side(e.minion()) >= 0 && ready(g, e.minion())) {
+                            int seat = g.controller(e.minion());
+                            List<Integer> hand = new ArrayList<>(g.player(seat).zone(Zone.HAND));
+                            if (!hand.isEmpty()) {
+                                int card = hand.get(g.rng.nextInt(hand.size()));
+                                g.log(g.seatName(seat) + " discards " + g.name(card) + " at random");
+                                g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+                                g.replace(seat, card, -1, null, new java.util.HashMap<>());
+                            }
                         }
                     }
                     // "move 1 blood or life from the opposing minion to this card even at long range each round ...
@@ -464,6 +514,21 @@ final class CombatTask extends Task {
                 c.step = "strike";
                 acid = false;
                 state = State.PREVENT;
+                if (!lateDamage) {
+                    c.forPrevented = new int[2];
+                    c.otherPrevented = new int[2];
+                    c.mendCredit = new int[2];
+                    for (int side = 0; side < 2; side++) {
+                        c.dealtBefore[side] = c.fromStrike[side]
+                                ? Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]) : 0;
+                        if (c.dealtBefore[side] > 0) {
+                            // "if the opposing minion inflicts any damage on this minion at long range (even if it is
+                            // prevented)" (Improvised Flamethrower): before prevention
+                            g.raise("damage_dealt", -1, minion(side), Map.of("minion", new Eval.CardRef(minion(side)),
+                                    "amount", c.dealtBefore[side], "long_range", c.longRange, "combat", new Eval.CombatRef()));
+                        }
+                    }
+                }
                 return AGAIN;
             }
             case PREVENT -> {
@@ -552,8 +617,20 @@ final class CombatTask extends Task {
                     boolean wasReady = ready(g, m);
                     capRound(g, c, side, m);
                     // environmental damage is inflicted by no minion (Disarm doesn't count it, LSJ 20010812)
-                    c.inflicted[1 - side] += Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
+                    int byStrike = Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
+                    c.inflicted[1 - side] += byStrike;
+                    if (byStrike > 0 && handStrike(g, c, 1 - side)) {
+                        c.handInflicted[1 - side] += byStrike;
+                    }
                     int dealt = c.normal[side] + c.aggravated[side];
+                    // "if all of the damage done by this strike is prevented by cards that require Fortitude, burn this
+                    // weapon after strike resolution" (Poker)
+                    int foe = c.weapon[1 - side];
+                    if (foe >= 0 && g.program(foe).tags().contains("fortitude_burns") && c.dealtBefore[side] > 0 && byStrike == 0
+                            && c.forPrevented[side] > 0 && c.otherPrevented[side] == 0 && g.inPlayNow(foe)) {
+                        g.log(g.name(foe) + "'s damage was all prevented by Fortitude: it is burned");
+                        g.burn(foe);
+                    }
                     c.roundTaken[side] += dealt;
                     if (dealt > 0) {
                         // "whenever damage is successfully inflicted on this vampire" (Masochism)
@@ -567,7 +644,7 @@ final class CombatTask extends Task {
                         // "burned (without going into torpor) if he takes more than 3 damage during a single combat"
                         g.log(g.name(m) + " has taken " + taken + " damage this combat and is burned");
                         burnedInCombat(g, m);
-                    } else if (wounds(g, m, c.normal[side], c.aggravated[side])) {
+                    } else if (mendWithCredit(g, c, side, m)) {
                         w.add(m);
                     } else if (dealt > 0 && g.isVampire(m) && g.card(m).zone == Zone.READY
                             && Statics.minionTotal(g, "torpor_over_combat_damage", m) > 0
@@ -586,6 +663,26 @@ final class CombatTask extends Task {
                     }
                     if (wasReady && g.card(m).zone == Zone.READY || g.card(m).zone == Zone.ASH_HEAP) {
                         c.bloodLost[side] += Math.max(0, before - Math.max(0, g.card(m).counters));
+                    }
+                    // "if any damage is successfully inflicted from this vampire's hand strikes this round, send the
+                    // opposing vampire to torpor or burn the opposing ally" (Basilisk's Touch), [MYT] burning 1 blood first
+                    int striker = minion(1 - side);
+                    if (byStrike > 0 && handStrike(g, c, 1 - side) && Statics.has(g, "torpor_on_hand_damage", striker)
+                            && g.card(m).zone == Zone.READY) {
+                        if (g.isVampire(m)) {
+                            int b = Math.min(g.card(m).counters, Statics.minionTotal(g, "torpor_on_hand_damage", striker));
+                            if (b > 0) {
+                                g.card(m).counters -= b;
+                                g.log(g.name(m) + " burns " + b + " blood (" + g.name(striker) + "'s hand strike)");
+                            }
+                            if (!w.contains(m)) {
+                                g.log(g.name(m) + " is sent to torpor by " + g.name(striker) + "'s hand strike");
+                                w.add(m);
+                            }
+                        } else {
+                            g.log(g.name(m) + " is burned by " + g.name(striker) + "'s hand strike");
+                            burnedInCombat(g, m);
+                        }
                     }
                 }
                 c.normal = new int[2];
@@ -1007,7 +1104,8 @@ final class CombatTask extends Task {
                 }
             }
         }
-        if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] > 0 && Prims.maneuverAllowed(g, side)) {
+        if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] + c.roundManeuvers[side] > 0
+                && Prims.maneuverAllowed(g, side)) {
             out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
         }
         if (c.step.equals("additional")) {
@@ -1221,6 +1319,9 @@ final class CombatTask extends Task {
         out.add(m);
         boolean noEquipment = Statics.has(g, "cannot_use_equipment", m); // Form of the Bat
         for (int on : g.card(m).attached) {
+            if (Statics.has(g, "unusable_equipment", on)) {
+                continue; // "during the first round of this combat, that weapon cannot be used" (Gift of Bellona [VAL])
+            }
             if (!noEquipment || !CardRegistry.is(g.program(on), CardType.EQUIPMENT)
                     && !g.program(on).tags().contains("represents_equipment")) {
                 out.add(on);
@@ -1298,6 +1399,11 @@ final class CombatTask extends Task {
         }
         // the hand strike is the default (p. 30): the pass option, so with nothing else nothing is asked
         out.add(Question.Option.pass("hand strike"));
+        if (Statics.has(g, "may_decline_strike", m)) {
+            // "may choose not to strike during the Choose Strike step" (Putrefaction [THN]); not for a minion committed
+            // to a strike before, which returned above (ENGINE-CONV-012)
+            out.add(Question.Option.of("nostrike", "no strike"));
+        }
         return out;
     }
 
@@ -1573,6 +1679,30 @@ final class CombatTask extends Task {
      * does (in combat, after the torpor_replacement window: Decapitate [POT]). A minion burned here is recorded on the
      * combat ("being burned").
      */
+    /**
+     * The mend step with blood burned elsewhere for it (Brother's Blood): that blood is used first, as if it were the
+     * victim's, then the victim's own; whatever of it is not needed is lost.
+     */
+    private static boolean mendWithCredit(Game g, CombatState c, int side, int m) {
+        int credit = c.mendCredit[side];
+        if (credit <= 0 || !g.isVampire(m)) {
+            return wounds(g, m, c.normal[side], c.aggravated[side]);
+        }
+        CardInstance v = g.card(m);
+        int before = v.counters;
+        v.counters += credit;
+        boolean wounded = wounds(g, m, c.normal[side], c.aggravated[side]);
+        int consumed = before + credit - v.counters;
+        int fromCredit = Math.min(credit, consumed);
+        if (Game.inPlay(v.zone)) {
+            v.counters = before - (consumed - fromCredit);
+        }
+        if (fromCredit > 0) {
+            g.log(fromCredit + " damage to " + g.name(m) + " is mended with another's blood");
+        }
+        return wounded;
+    }
+
     static boolean wounds(Game g, int m, int normal, int aggravated) {
         if (Statics.has(g, "immune_to_normal_damage", m)) {
             normal = 0; // Ponticulus: "immune to non-aggravated damage"
@@ -1720,6 +1850,12 @@ final class CombatTask extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         CombatState c = g.combat;
         String id = chosen.id();
+        if (q.kind().equals("combat.set_range")) {
+            c.longRange = id.equals("range:long");
+            c.rangeSet = true;
+            g.log("the range is set: " + (c.longRange ? "long" : "close"));
+            return;
+        }
         switch (state) {
             case STRIKE_DECLARED -> {
                 if (!chosen.pass()) {
@@ -1776,7 +1912,11 @@ final class CombatTask extends Task {
                         pendingManeuver = turn + ":" + card + ":" + f[2] + ":" + f[3] + ":" + f[4];
                         g.push(new AsPlayedTask(card, m, q.seat()));
                     } else if (id.equals("optional_maneuver")) {
-                        c.optionalManeuvers[turn]--;
+                        if (c.roundManeuvers[turn] > 0) {
+                            c.roundManeuvers[turn]--; // one for this round only goes first (Circle)
+                        } else {
+                            c.optionalManeuvers[turn]--;
+                        }
                         Prims.maneuver(g, turn);
                     } else if (id.equals("optional_press")) {
                         c.optionalPresses[turn]--;
@@ -1810,6 +1950,12 @@ final class CombatTask extends Task {
                     if (!chosen.pass()) {
                         g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
                     }
+                    return;
+                }
+                if (id.equals("nostrike")) {
+                    g.log(g.name(minion(chooser(g, turn))) + " chooses not to strike");
+                    strikeChosen(c, null);
+                    aiming = -1;
                     return;
                 }
                 String desc = chosen.pass() ? "hand" : id.substring("strike:".length());
@@ -1854,7 +2000,7 @@ final class CombatTask extends Task {
         }
     }
 
-    private static boolean requiresFortitude(Ir.CardProgram p, int mode) {
+    static boolean requiresFortitude(Ir.CardProgram p, int mode) {
         java.util.List<DisciplineLevel> req = new ArrayList<>();
         if (mode >= 0 && mode < p.modes().size()) {
             req.addAll(p.modes().get(mode).selector().disciplines());

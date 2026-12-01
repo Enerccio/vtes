@@ -361,6 +361,7 @@ public final class Game {
         c.contestHost = c.zone == Zone.ON_CARD ? c.host : -1;
         detach(c);
         c.zone = Zone.CONTESTED;
+        c.wasContested = true;
         c.zoneSeat = seat;
         players.get(seat).zone(Zone.CONTESTED).add(iid);
         handsDirty = true;
@@ -1659,6 +1660,10 @@ public final class Game {
         }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
+        if (to == Zone.READY && !wasInPlay && from != Zone.CONTESTED) {
+            c.enteredTurn = turnNumber;
+            c.wasContested = false;
+        }
         if (!inPlay(to)) {
             c.noContest = false; // out of play, it is a card like any other again
         }

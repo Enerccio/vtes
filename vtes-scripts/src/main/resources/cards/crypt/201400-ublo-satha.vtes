@@ -8,6 +8,7 @@ card 201400 "Ublo-Satha" {
     group: 2
     text: """Camarilla Tremere Slave: Ublo-Satha may prevent 1 damage each combat. Brujah get +1 bleed when bleeding Ublo-Satha's controller. Flight [FLIGHT]."""
   }
+  tags slave
   static { discipline(self, [fli]) }
   // slave to the Tremere (Rulebook p. 41)
   static if you.ready_vampires(clan: Tremere) == 0 { cannot_take_directed_actions(self) }

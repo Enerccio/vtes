@@ -14,7 +14,5 @@ card 200843 "Lithrac" {
     limit 1 per turn
     effect { gain_votes(you, 2) }
   }
-  // "an action to enter combat with another minion": approximated as his directed actions other than bleeds and
-  // political actions (the actions that enter combat are directed card or ability actions)
-  static during during_action if action.acting == self and action.directed and action.kind == other { stealth(self, +1) }
+  static during during_action if action.acting == self and action.enters_combat { stealth(self, +1) }
 }

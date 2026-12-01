@@ -1070,15 +1070,24 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Combat**: `no_additional_strikes` (Rigor Mortis), `undodgeable_strikes` (Shadow Feint [CEL][OBF]: the vampire's
     strikes this round can't be dodged), `damage_at_strike_resolution(..., close_only: true)`, `become_vampire(..., clan:)`,
     `referendum.cast_for(m)`, `no_block_lock` in a `lasting` block (Read the Winds).
-  - Not yet, approximated: Basilisk's Touch reads any damage the vampire inflicted in the combat, as the combat ends, not
-    only its hand strikes' this round; Fear of the Void Below's optional press and random discard come once for the combat,
-    not each round; Internal Recursion [tem] gives long range in the first round rather than letting the blocker set it;
-    Circle's optional maneuver comes at once, not only in another round; Armor of Terra accepts any Gargoyle; Brother's
-    Blood prevents damage to the other Blood Brother in combat, 1 for each blood burned; Lithrac's "action to enter combat"
-    is any directed action but a bleed; Improvised Flamethrower reads any damage at long range; Gift of Bellona [VAL]'s
-    weapon is not equipped; Kiss of Lachesis [TEM] costs nothing; Toy Chest Test reads a vampire put into play this turn.
-    Not built: Putrefaction [THN]'s choice not to strike, Rigor Mortis [THN]'s cancelled maneuver, Poker's burn when its
-    bearer lacks Fortitude, True Faith's immunities.
+  - **The cards approximated at first, now built** (2026-12-01): a hand strike's damage sending the opponent to torpor at
+    the mend step (`torpor_on_hand_damage`, Basilisk's Touch, counted per round from hand strikes only); an optional press
+    each round and a random discard at each normal strike resolution (`optional_press_each_round`,
+    `random_discard_each_round`, Fear of the Void Below); a range chosen by a combatant (`sets_range`, Internal Recursion
+    [tem], before the each-round setters as a range fixed before combat, G00127); an optional maneuver for the next round
+    only (`grant_optional_maneuver(..., next_round: true)`, Circle); slaves tagged `slave` (Armor of Terra); blood burned
+    by another vampire mending the damage at the mend step, the damage still inflicted (`mend_for`, Brother's Blood); an
+    action to enter combat (`action.enters_combat`, Lithrac); damage dealt before prevention, with the range
+    (`damage_dealt`, Improvised Flamethrower); the blocked weapon equipped from the ash heap and unusable in the first
+    round (`unusable_equipment`, Gift of Bellona [VAL]); half the cost from your own ash heap (Kiss of Lachesis [TEM]); a
+    minion put into play since a Methuselah's last turn and never contested (`put_in_play_since_turn_of`, `was_contested`,
+    Toy Chest Test); damage when striking and the choice not to strike (`damage_on_strike`, `may_decline_strike`,
+    Putrefaction [THN], an option "no strike" when strikes are chosen); a maneuver cancelled once each round
+    (`cancel_maneuvers`, Rigor Mortis [THN]: every maneuver goes through `Prims.maneuver`, which asks); a weapon burned
+    when Fortitude cards prevented all of its strike's damage (tag `fortitude_burns`, Poker: prevention records whether
+    the preventing card requires Fortitude); targets of actions requiring a Discipline and blocks by infernal minions
+    (`untargetable(..., requiring:)`, `cannot_be_blocked(..., by: infernal)`, True Faith). New Blood may join any
+    vampire's circle of one, another New Blood's too (ANK 20211113).
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

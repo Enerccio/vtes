@@ -320,6 +320,42 @@ final class Rearrange extends Task {
     }
 
     /** New Blood's circle: one of the Blood Brother circles in play, or a new one (its own name). */
+    /** "You may cancel a maneuver used by the opposing minion" (Rigor Mortis [THN]): asked once each round. */
+    static final class CancelManeuver extends Task {
+        private final int side;
+        private boolean done;
+
+        CancelManeuver(int side) {
+            this.side = side;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            CombatState c = g.combat;
+            if (done || c == null) {
+                return DONE;
+            }
+            int other = c.minions[1 - side];
+            return ask(new Question(g.controller(other), "combat.cancel_maneuver", g.name(c.minions[side]) + " maneuvers",
+                    List.of(Question.Option.of("cancel_maneuver", "cancel the maneuver"),
+                            Question.Option.pass("let it be")), false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            CombatState c = g.combat;
+            done = true;
+            if (!chosen.pass()) {
+                c.maneuverCancelRound = c.round;
+                g.log(g.name(c.minions[side]) + "'s maneuver is cancelled");
+                return;
+            }
+            c.longRange = !c.longRange;
+            c.lastManeuver = side;
+            g.log(g.name(c.minions[side]) + " maneuvers to " + (c.longRange ? "long" : "close") + " range");
+        }
+    }
+
     static final class ChooseCircle extends Task {
         private final int vampire;
         private boolean done;
@@ -344,13 +380,26 @@ final class Rearrange extends Task {
             for (String c : circles) {
                 options.add(Question.Option.of("circle:" + c, c + " Circle"));
             }
+            // the "unique circle of one" of any vampire with no circle, another New Blood included (ANK 20211113)
+            for (int i = 0; i < g.cards.size(); i++) {
+                if (i != vampire && g.isVampire(i) && g.card(i).zone == Zone.READY && Statics.circle(g, i) == null) {
+                    options.add(Question.Option.of("one:" + i, g.name(i) + "'s circle of one"));
+                }
+            }
             options.add(Question.Option.of("circle:" + g.name(vampire), "a circle of " + g.name(vampire) + "'s own"));
             return ask(new Question(g.controller(vampire), "effect.circle", g.name(vampire) + ": choose a circle", options, false));
         }
 
         @Override
         protected void answer(Game g, Question q, Question.Option chosen) {
-            String circle = chosen.id().substring("circle:".length());
+            String circle;
+            if (chosen.id().startsWith("one:")) {
+                int other = Integer.parseInt(chosen.id().substring(4));
+                circle = g.name(other) + " #" + other;
+                g.card(other).circle = circle;
+            } else {
+                circle = chosen.id().substring("circle:".length());
+            }
             g.card(vampire).circle = circle;
             g.log(g.name(vampire) + " joins the " + circle + " Circle");
             done = true;

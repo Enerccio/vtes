@@ -13,19 +13,21 @@ card 100711 "Fear of the Void Below" {
   mode [dai] {
     when before_range
     effect {
-      // "this vampire gets 1 optional press each round": approximated as one for the combat
-      lasting combat { long_range_each_round(this) }
-      grant_optional_press(this, 1, end_only: true)
+      lasting combat {
+        long_range_each_round(this)
+        optional_press_each_round(this, end_only: true)
+      }
     }
   }
   mode [DAI] {
     when before_range
     effect {
       let o = opponent
-      // "1 optional press each round" and "discards 1 card at random each round": approximated as once for the combat
-      lasting combat { long_range_each_round(this) }
-      grant_optional_press(this, 1, end_only: true)
-      discard_random(hand(o.controller), 1)
+      lasting combat {
+        long_range_each_round(this)
+        optional_press_each_round(this, end_only: true)
+        random_discard_each_round(o)
+      }
     }
   }
 }

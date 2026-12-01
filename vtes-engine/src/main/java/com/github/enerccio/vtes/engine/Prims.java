@@ -30,11 +30,11 @@ final class Prims {
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
-            "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title");
+            "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
-            "cannot_use_equipment", "cannot_vote", "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
+            "cannot_use_equipment", "cannot_vote", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
@@ -74,7 +74,7 @@ final class Prims {
             "diablerized_since_turn_of", "bled_since_turn_of", "burned_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
             "sterile", "same_circle", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "inflicting", "melee", "blocker_had", "played_by",
             "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "cast_for", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
-            "first_copy", "entered_ready_last_influence", "linked", "blocker", "diablerie", "range",
+            "first_copy", "entered_ready_last_influence", "enters_combat", "put_in_play_since_turn_of", "was_contested", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "damage_last_round", "damage_this_round", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
@@ -444,6 +444,13 @@ final class Prims {
     /** A maneuver: close to long range or back (p. 29). */
     static void maneuver(Game g, int side) {
         CombatState c = g.combat;
+        int opposing = c.minions[1 - side];
+        if (c.maneuverCancelRound != c.round && Statics.has(g, "cancel_maneuvers", opposing)) {
+            // "once each round this combat, you may cancel a maneuver used by the opposing minion" (Rigor Mortis [THN])
+            c.lastManeuver = side;
+            g.push(new Rearrange.CancelManeuver(side));
+            return;
+        }
         c.longRange = !c.longRange;
         c.lastManeuver = side;
         g.log(g.name(c.minions[side]) + " maneuvers to " + (c.longRange ? "long" : "close") + " range");
@@ -865,7 +872,11 @@ final class Prims {
                 int m = cardArg(g, a.get(0), env);
                 int n = intArg(g, a.get(1), env);
                 CombatState c = g.combat;
-                if (c != null && c.side(m) >= 0) {
+                boolean nextRound = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
+                if (c != null && c.side(m) >= 0 && nextRound) {
+                    // "if another round of combat occurs, this minion gets an optional maneuver during that round" (Circle)
+                    c.nextRoundManeuvers[c.side(m)] += n;
+                } else if (c != null && c.side(m) >= 0) {
                     c.optionalManeuvers[c.side(m)] += n;
                 } else if (g.action != null) {
                     g.pendingManeuvers.add(new int[]{m, n, g.action.id}); // for the resulting combat
@@ -1099,8 +1110,21 @@ final class Prims {
                 // prevention may take the aggravated damage before the normal (p. 32)
                 int agg = Math.min(c.aggravated[side], amount);
                 c.aggravated[side] -= agg;
-                c.normal[side] -= Math.min(c.normal[side], amount - agg);
+                int norm = Math.min(c.normal[side], amount - agg);
+                c.normal[side] -= norm;
+                // what prevented it: a card requiring Fortitude, or anything else (Poker)
+                if (env.get("self") instanceof Eval.CardRef src && src.iid() >= 0 && !g.isMinion(src.iid())
+                        && CombatTask.requiresFortitude(g.program(src.iid()), Math.max(0, g.card(src.iid()).mode))) {
+                    c.forPrevented[side] += agg + norm;
+                } else {
+                    c.otherPrevented[side] += agg + norm;
+                }
                 g.log(g.name(c.minions[side]) + " prevents " + amount + " damage");
+            }
+            case "mend_for" -> {
+                CombatState c = g.combat;
+                int side = ((Eval.DamageRef) Eval.expr(g, a.get(0), env)).side();
+                c.mendCredit[side] += intArg(g, a.get(1), env);
             }
             case "coerce_votes" -> g.push(new Rearrange.Coerce(cardArg(g, a.get(0), env), intArg(g, a.get(1), env),
                     a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)));

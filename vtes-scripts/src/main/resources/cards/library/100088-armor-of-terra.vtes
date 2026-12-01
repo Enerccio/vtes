@@ -8,11 +8,9 @@ card 100088 "Armor of Terra" {
 [vis] As [tha] above, but put this card on this acting Gargoyle.
 [VIS] As [vis] above, and the Gargoyle with this card may prevent 1 damage each combat."""
   }
-  // "a slave Gargoyle": every Gargoyle the engine runs from these sets is a slave but Obsidian, Erinyi, Ferox and the
-  // Rock Lord's kin; approximated as any Gargoyle
   act other undirected { stealth(+1) }
   mode [tha] {
-    target g: vampire where g.controller == you and g.clan == Gargoyle and g.copies_on(self) == 0
+    target g: vampire where g.controller == you and g.clan == Gargoyle and g.has_tag(#slave) and g.copies_on(self) == 0
     effect { put_on(self, g) }
   }
   mode [vis] {

@@ -40,5 +40,8 @@ card 101525 "Putrefaction" {
   on action_taken if action.acting == bearer and self.counters_of("superior") >= 1 {
     damage(bearer, 1, unpreventable: true, environmental: true)
   }
-  // [THN] "may choose not to strike during the Choose Strike step": not built
+  static if self.counters_of("superior") >= 1 {
+    damage_on_strike(bearer, 1)
+    may_decline_strike(bearer)
+  }
 }

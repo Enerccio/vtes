@@ -20,8 +20,7 @@ card 100998 "Internal Recursion" {
     }
   }
   mode [tem] {
-    // "this blocking vampire sets the range for the first round": approximated as long range in the first round
-    effect { lasting first_round { long_range_each_round(this) } }
+    effect { lasting first_round { sets_range(this) } }
   }
   mode [TEM] {
     effect {

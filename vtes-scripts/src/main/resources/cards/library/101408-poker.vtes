@@ -4,12 +4,10 @@ card 101408 "Poker" {
     text: """Melee weapon.{}
 Strength+1 damage each strike. {Damage inflicted on a Kiasyd by this weapon is aggravated.} If all of the damage done by this strike is prevented by a card or cards that require Fortitude [for], burn this weapon after strike resolution."""
   }
-  tags weapon, melee
+  tags weapon, melee, fortitude_burns
   strike "strength+1" {
     effect { hand_strike(bonus: 1) }
   }
-  // "Damage inflicted on a Kiasyd by this weapon is aggravated"; "if all of the damage ... is prevented by cards that
-  // require Fortitude, burn this weapon": not built
   static during combat if combat.involves(bearer) and combat.opponent_of(bearer).clan == Kiasyd {
     weapon_damage(self, 0, aggravated: true)
   }

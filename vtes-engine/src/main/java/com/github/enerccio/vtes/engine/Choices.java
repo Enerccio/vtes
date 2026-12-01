@@ -137,7 +137,8 @@ final class Choices {
         List<Object> out = new ArrayList<>(candidates(g, t.name(), t.type(), t.zone(), t.where(), env));
         if (seat >= 0) {
             int actor = env.get("this") instanceof Eval.CardRef a ? a.iid() : -1;
-            out.removeIf(o -> o instanceof Eval.CardRef c && g.isMinion(c.iid()) && Statics.untargetable(g, c.iid(), seat, actor));
+            int played = env.get("self") instanceof Eval.CardRef p && p.iid() >= 0 && !g.isMinion(p.iid()) ? p.iid() : -1;
+            out.removeIf(o -> o instanceof Eval.CardRef c && g.isMinion(c.iid()) && Statics.untargetable(g, c.iid(), seat, actor, played));
         }
         // a bleed redirected by a card: not to a Methuselah the acting minion cannot bleed (Minor Boon, PIB 20130711)
         if (g.action != null && g.action.kind.equals("bleed") && env.get("self") instanceof Eval.CardRef self

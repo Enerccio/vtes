@@ -11,27 +11,6 @@ card 100138 "Basilisk's Touch" {
   when before_range
   requires combat.opponent_of(this).is_ally or combat.opponent_of(this).is_vampire and combat.opponent_of(this).younger_than(this)
   mode [pot] { effect { lasting combat { strength(this, +1) } } }
-  // "If any damage is successfully inflicted from this vampire's hand strikes this round": approximated as any damage
-  // this vampire inflicted in the combat, read as the combat ends
-  mode [myt] {
-    effect {
-      let o = opponent
-      let v = this
-      on combat_ends if combat.damage_inflicted_by(v) >= 1 and o.ready {
-        if o.is_vampire { send_to_torpor(vampire(o)) } else { burn(o) }
-      }
-    }
-  }
-  mode [MYT] {
-    effect {
-      let o = opponent
-      let v = this
-      on combat_ends if combat.damage_inflicted_by(v) >= 1 and o.ready {
-        if o.is_vampire {
-          burn_blood(o, 1)
-          send_to_torpor(vampire(o))
-        } else { burn(o) }
-      }
-    }
-  }
+  mode [myt] { effect { lasting round { torpor_on_hand_damage(this, 0) } } }
+  mode [MYT] { effect { lasting round { torpor_on_hand_damage(this, 1) } } }
 }
