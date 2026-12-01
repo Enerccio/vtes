@@ -61,6 +61,22 @@ final class Torpor {
         return cost;
     }
 
+    /**
+     * Blood the minion burns as it announces an action of that kind against that Methuselah ("burns 1 additional blood when
+     * attempting an action": Seeds of Corruption; "must burn 1 additional blood to announce a bleed action against you":
+     * Tainted Vitae). kind null and target -1: any action.
+     */
+    static int announceCost(Game g, int minion, String kind, int target) {
+        int cost = 0;
+        for (Statics.Effect e : Statics.of(g, "announce_cost")) {
+            if (e.minion() == minion && (e.except() == null || kind != null && kind.equals(e.except()))
+                    && (e.player() < 0 || e.player() == target)) {
+                cost += e.amount();
+            }
+        }
+        return cost;
+    }
+
     /** Extra blood the minion's actions of the kind cost (Marciana Giovanni: "bleed actions cost Marciana 1 additional blood"). */
     static int kindCost(Game g, int minion, String kind) {
         int cost = 0;

@@ -285,7 +285,8 @@ public final class Catalog {
                 + "card as the clan of the minion it is on, the sect left as it is (Clan Impersonation). clan: that clan, "
                 + "with no choice (Unacceptable Appearance: \"considered a Pander\").", req("card", CARD), opt("clan", CLAN));
         effect("take_action", "The minion takes an action now, out of the normal turn: its controller is the acting "
-                + "Methuselah, the turn player stays who it is (ENGINE-CONV-005).", req("minion", MINION));
+                + "Methuselah, the turn player stays who it is (ENGINE-CONV-005). bleed_prey: only the basic bleed of its prey "
+                + "(The Portrait), none if it has bled this turn.", req("minion", MINION), opt("bleed_prey", BOOL));
 
         // actions, blocks, referendums
         effect("end_action", "The current action ends; unsuccessful unless stated. fails: \"the action fails\", which reached "
@@ -618,6 +619,14 @@ public final class Catalog {
         modifier("optional_additional_strike", "Each round the minion may take additional strikes (Black Metamorphosis); "
                 + "limited: it counts against the one source of additional strikes per round (Rulebook p. 31).",
                 req("minion", MINION), req("amount", INT), opt("limited", BOOL));
+        modifier("aggravated_melee_strikes", "Damage from the minion's melee weapon strikes is aggravated (Blood Agony).",
+                req("minion", MINION));
+        modifier("cannot_use_melee_weapons", "The minion cannot use melee weapons: their strikes are not offered (Erosion).",
+                req("minion", MINION));
+        modifier("announce_cost", "The minion burns that much blood as it announces an action (\"burns 1 additional blood when "
+                + "attempting an action\": Seeds of Corruption), paid even if the action is blocked, and can't announce one without "
+                + "it; kind: only actions of that kind; against: only directed at that Methuselah (Tainted Vitae).",
+                req("minion", MINION), req("blood", INT), opt("kind", ACTION_KIND), opt("against", METHUSELAH));
         modifier("aggravated_hand_strikes", "Damage from the minion's hand strikes is aggravated (Claws of the Dead).",
                 req("minion", MINION));
         modifier("discipline", "The minion has the discipline at that level (equipment: Hand of Conrad's [POT]); unusable "

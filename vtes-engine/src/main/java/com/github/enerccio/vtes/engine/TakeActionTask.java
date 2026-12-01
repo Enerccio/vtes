@@ -13,11 +13,18 @@ import java.util.List;
 final class TakeActionTask extends Task {
 
     private final int minion;
+    /** Only the basic bleed of the prey (The Portrait: "bleeds your prey ... as a +1 stealth (D) action"). */
+    private final boolean bleedPrey;
     private boolean acted;
     private int cancelledBefore;
 
     TakeActionTask(int minion) {
+        this(minion, false);
+    }
+
+    TakeActionTask(int minion, boolean bleedPrey) {
         this.minion = minion;
+        this.bleedPrey = bleedPrey;
     }
 
     /** The actions the minion may take now, for its controller. */
@@ -35,6 +42,12 @@ final class TakeActionTask extends Task {
             return DONE;
         }
         List<Question.Option> options = new ArrayList<>(c.options());
+        if (bleedPrey) {
+            options.removeIf(o -> !o.id().equals("bleed:" + minion));
+            if (options.isEmpty()) {
+                return DONE; // one that has bled already this turn only unlocks (LSJ 20021118)
+            }
+        }
         options.add(Question.Option.pass("take no action"));
         return ask(new Question(g.controller(minion), "minion.take_action", g.name(minion) + ": take an action", options, false));
     }

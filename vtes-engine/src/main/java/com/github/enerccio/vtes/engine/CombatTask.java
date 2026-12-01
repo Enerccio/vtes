@@ -1353,8 +1353,9 @@ final class CombatTask extends Task {
         List<Integer> out = new ArrayList<>();
         out.add(m);
         boolean noEquipment = Statics.has(g, "cannot_use_equipment", m); // Form of the Bat
+        boolean noMelee = Statics.has(g, "cannot_use_melee_weapons", m); // Erosion
         for (int on : g.card(m).attached) {
-            if (Statics.has(g, "unusable_equipment", on)) {
+            if (Statics.has(g, "unusable_equipment", on) || noMelee && g.program(on).tags().contains("melee")) {
                 continue; // "during the first round of this combat, that weapon cannot be used" (Gift of Bellona [VAL])
             }
             if (!noEquipment || !CardRegistry.is(g.program(on), CardType.EQUIPMENT)

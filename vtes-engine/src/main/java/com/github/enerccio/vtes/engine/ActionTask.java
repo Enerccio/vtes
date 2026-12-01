@@ -309,6 +309,11 @@ final class ActionTask extends Task {
                 }
                 state = State.ANNOUNCED;
                 recordAims(g, a, at);
+                // "burns 1 additional blood when attempting an action" (Seeds of Corruption): paid as it is announced, an
+                // action card's once its "as played" window is over ("if it is not canceled as played": Tainted Vitae)
+                if (ability || card < 0) {
+                    payAnnounced(g, a);
+                }
                 // "each time the Malkavian takes an action" (Alternate Personality): before anything is played in it
                 g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
                 if (ability) {
@@ -362,6 +367,7 @@ final class ActionTask extends Task {
                     return AGAIN;
                 }
                 g.lock(acting);
+                payAnnounced(g, a);
                 state = State.ANNOUNCED;
                 if (env.isEmpty()) {
                     env = Map.copyOf(baseEnv(g));
@@ -1234,6 +1240,16 @@ final class ActionTask extends Task {
         if (cost > 0) {
             g.card(a.blocker).counters -= Math.min(cost, g.card(a.blocker).counters);
             g.log(g.name(a.blocker) + " burns " + cost + " blood to attempt to block");
+        }
+    }
+
+    /** Burns the blood the acting vampire owes for announcing the action (Seeds of Corruption, Tainted Vitae). */
+    private void payAnnounced(Game g, ActionState a) {
+        int announce = Torpor.announceCost(g, acting, kind, a.target);
+        if (announce > 0 && g.isVampire(acting)) {
+            int paid = Math.min(announce, g.card(acting).counters);
+            g.card(acting).counters -= paid;
+            g.log(g.name(acting) + " burns " + paid + " blood to attempt the action");
         }
     }
 

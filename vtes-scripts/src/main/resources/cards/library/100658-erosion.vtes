@@ -7,7 +7,6 @@ card 100658 "Erosion" {
 [qui] (D) Put this card on a minion controlled by another Methuselah. The attached minion gets a strength of 0 and cannot use melee weapons. They can burn this card as a +1 stealth action.
 [QUI] As above, but the action to burn this card does not get +1 stealth."""
   }
-  // "cannot use melee weapons" is not run yet: only the strength of 0
   mode [qui] {
     act other directed at m: methuselah where m != you { stealth(+1) }
     target t: minion where t.controller == m
@@ -28,5 +27,8 @@ card 100658 "Erosion" {
       effect { burn(self) }
     }
   }
-  static { set_strength(bearer, 0) }
+  static {
+    set_strength(bearer, 0)
+    cannot_use_melee_weapons(bearer)
+  }
 }

@@ -416,6 +416,9 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `action.targets_minion_of(you, sect: Sabbat)` (Communal Haven: Temple), `action.attempted_block_by(m)` (Blessing of
   Chaos), `damage.initial` (Superior Mettle [FOR]), `when would_burn` on a combat card of the opposing combatant (Orgy of
   Blood: `vampire` is the ally being burned).
+- Ancient Hearts, later: `cannot_use_melee_weapons(m)` (Erosion), `aggravated_melee_strikes(m)` (Blood Agony),
+  `announce_cost(m, n, kind: bleed, against: p)` (Seeds of Corruption, Tainted Vitae: burned as the action is announced),
+  `take_action(m, bleed_prey: true)` (The Portrait), and an `if` inside a `lasting` block, its condition read live.
 - Final Nights: `shuffle_top(library(p), n)` (Anatole), `take_control(..., until_unlock_of: p)` (Parmenides),
   `cannot_be_blocked_by_clan(m, clan, younger_only: true)` (Aisling Sturbridge), `cannot_take_directed_actions(m)` with
   `ready_named("Nefertiti")` (Aabbt Kindred), `every_hand_size(n)` (Jan Pieterzoon), `no_votes_against_with_counters(kind)`

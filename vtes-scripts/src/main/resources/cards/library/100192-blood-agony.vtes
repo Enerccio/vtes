@@ -7,13 +7,25 @@ card 100192 "Blood Agony" {
 [qui] Damage from this vampire's next hand or melee weapon strike is aggravated.
 [QUI] Damage from this vampire's hand and melee weapon strikes is aggravated this combat."""
   }
-  // "the next hand or melee weapon strike": the hand strikes of this round (a melee weapon's damage is not made aggravated)
+  // "the next hand or melee weapon strike": this round's initial strike
   mode [qui] {
     requires combat.round > 1
-    effect { lasting round { aggravated_hand_strikes(this) } }
+    effect {
+      lasting round {
+        if not combat.additional {
+          aggravated_hand_strikes(this)
+          aggravated_melee_strikes(this)
+        }
+      }
+    }
   }
   mode [QUI] {
     requires combat.round > 1
-    effect { lasting combat { aggravated_hand_strikes(this) } }
+    effect {
+      lasting combat {
+        aggravated_hand_strikes(this)
+        aggravated_melee_strikes(this)
+      }
+    }
   }
 }

@@ -404,4 +404,37 @@ class AncientHeartsTest {
                 "Anna: strike with Weakness [qui]", "Anna: Potence");
         assertEquals(Zone.ASH_HEAP, s.c(md).zone(), log(s) + asked(s));
     }
+
+    /** Seeds of Corruption [tha]: the vampire burns 1 blood as it attempts an action, blocked or not. */
+    @Test
+    void seedsOfCorruptionCostsBloodToAttempt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int andrei = s.ready("Anna", "Andrei Puxon", 3);
+        s.ready("Bob", "Caliban", 6);
+        s.on("Bob", "Seeds of Corruption", andrei);
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob", "Bob: Caliban blocks");
+        String l = log(s);
+        assertTrue(l.contains("Andrei Puxon burns 1 blood to attempt the action"), l);
+    }
+
+    /** Seeds of Corruption: a vampire without the blood can't attempt any action. */
+    @Test
+    void seedsOfCorruptionNeedsTheBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int andrei = s.ready("Anna", "Andrei Puxon", 0);
+        s.on("Bob", "Seeds of Corruption", andrei);
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.asked("Anna", "minion.action").stream().noneMatch(q -> q.options().toString().contains("Andrei")), asked(s));
+    }
+
+    /** Tainted Vitae: the attached vampire burns 1 blood to bleed its card's controller, not to bleed anyone else. */
+    @Test
+    void taintedVitaeTaxesBleedsAgainstItsController() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int andrei = s.ready("Anna", "Andrei Puxon", 3);
+        s.on("Bob", "Tainted Vitae", andrei);
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob");
+        assertEquals(2, s.c(andrei).counters(), log(s));
+        assertEquals(29, s.pool("Bob"), log(s));
+    }
 }

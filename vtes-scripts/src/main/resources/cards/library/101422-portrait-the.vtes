@@ -11,11 +11,15 @@ card 101422 "Portrait, The" {
     reveal(c)
     if vampire(c).clan == Nosferatu { burn_blood(this, 2) }
     if vampire(c).capacity < 7 { gain_blood(this, 2) }
-    // "unlocks and bleeds your prey ... as a +1 stealth (D) action": unlocked to take an action (LSJ 20021118: one that
-    // has bled already only unlocks)
+    // "unlocks and bleeds your prey with +1 bleed as a +1 stealth (D) action": the basic bleed, at +1 stealth and +1 bleed
+    // for the rest of the turn (LSJ 20021118: one that has bled already only unlocks)
     if vampire(c).capacity >= 7 and vampire(c).capacity <= 10 {
       unlock(this)
-      take_action(this)
+      lasting turn {
+        stealth(this, +1)
+        bleed(this, +1)
+      }
+      take_action(this, bleed_prey: true)
     }
     if vampire(c).capacity > 10 { burn_blood(this, 1) }
   }

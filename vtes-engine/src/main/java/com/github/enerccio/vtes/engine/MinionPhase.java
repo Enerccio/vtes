@@ -58,6 +58,9 @@ final class MinionPhase extends Task {
             }
             boolean mustHunt = g.isVampire(m) && (c.counters == 0
                     || Statics.has(g, "must_hunt", m) && c.huntedTurn != g.turnNumber);
+            if (g.isVampire(m) && c.counters < Torpor.announceCost(g, m, null, -1)) {
+                continue; // it can't burn the blood to attempt any action (Seeds of Corruption)
+            }
             if (!mustHunt && Statics.of(g, "must_take_card_action").stream().filter(e -> e.minion() == m).count() >= 2) {
                 continue; // "if a minion has two of those, he is stuck and cannot act" (Lunatic Eruption, LSJ 20041103)
             }
@@ -133,7 +136,7 @@ final class MinionPhase extends Task {
         for (int m : free) {
             // one bleed action each turn, even if the minion unlocks (Rulebook p. 20)
             if (prey >= 0 && g.card(m).bledTurn != g.turnNumber && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)
-                    && g.card(m).counters >= Torpor.kindCost(g, m, "bleed") && !Statics.has(g, "cannot_take_directed_actions", m)) {
+                    && g.card(m).counters >= Torpor.kindCost(g, m, "bleed") + Torpor.announceCost(g, m, "bleed", prey) && !Statics.has(g, "cannot_take_directed_actions", m)) {
                 options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
             }
             if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {

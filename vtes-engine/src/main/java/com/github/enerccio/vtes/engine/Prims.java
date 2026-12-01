@@ -32,8 +32,8 @@ final class Prims {
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
             "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
-            "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes",
+    static final Set<String> LASTING_MODIFIERS = Set.of("torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
+            "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
             "cannot_use_equipment", "cannot_vote", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
@@ -202,6 +202,12 @@ final class Prims {
                 checkExpr(f.zone());
                 checkExpr(f.where());
                 checkLasting(f.body());
+            }
+            // a condition read live, as a static's (Blood Agony [qui]: only the round's initial strike)
+            case Ir.If i -> {
+                checkExpr(i.condition());
+                checkLasting(i.then());
+                checkLasting(i.otherwise());
             }
             case Ir.Grant gr -> {
                 if (gr.ability().play().act() != null) {
@@ -770,7 +776,11 @@ final class Prims {
                         amount = 0;
                         ammoAggravated = 0;
                     }
-                    if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
+                    // "damage from this vampire's ... melee weapon strikes is aggravated" (Blood Agony)
+                    boolean meleeAggravated = Boolean.TRUE.equals(env.get("$strike")) && env.get("$weapon") instanceof Integer aw
+                            && aw >= 0 && g.program(aw).tags().contains("melee") && env.get("this") instanceof Eval.CardRef at
+                            && Statics.has(g, "aggravated_melee_strikes", at.iid());
+                    if (meleeAggravated || a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         c.aggravated[side] += amount;
                     } else {
                         c.normal[side] += amount;
@@ -1629,7 +1639,8 @@ final class Prims {
                     g.log(g.name(m) + " gets " + intArg(g, a.get(1), env) + " additional strike(s)");
                 }
             }
-            case "take_action" -> g.push(new TakeActionTask(cardArg(g, a.get(0), env)));
+            case "take_action" -> g.push(new TakeActionTask(cardArg(g, a.get(0), env),
+                    a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env)));
             case "become_vampire" -> {
                 // the card's type layer becomes vampire, with traits read once now (ENGINE-CONV-013), in the ready region
                 int c = cardArg(g, a.get(0), env);

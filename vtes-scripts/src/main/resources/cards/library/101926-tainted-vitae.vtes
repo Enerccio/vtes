@@ -12,6 +12,7 @@ The hunting vampire gets +2 hunt this action and put this card on them; you stil
     lasting action { hunt_bonus(action.acting, 2) }
     put_on(self, action.acting)
   }
-  // "must burn 1 additional blood to announce a bleed action against you": burned as it is announced
-  on action_taken if action.acting == bearer and action.kind == bleed and action.target == self.controller { burn_blood(bearer, 1) }
+  // "must burn 1 additional blood to announce a bleed action against you": burned as it is announced, after the action
+  // card's "as played" window, so not for one cancelled as played
+  static { announce_cost(bearer, 1, kind: bleed, against: self.controller) }
 }

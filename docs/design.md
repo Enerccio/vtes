@@ -931,10 +931,15 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Glimpse** (`move_to_crypt(..., bottom: true)`), **Mind Numb**'s stun (ENGINE-CONV-036), **Temptation** (counters,
     then control until the end of the turn), **Mummify** and **Mercy for the Weak** (their after-combat part on
     `combat_ends`, lost if combat goes on), Tomb of Rameses III (its transfers as an ability paid in transfers).
-  - Not yet: Illusions of the Kindred (a crypt card brought into a queued combat, with no contest: see Later); Erosion's
-    "cannot use melee weapons"; Blood Agony's melee weapon strikes; The Portrait's +1 stealth, +1 bleed bleed (the vampire
-    is unlocked and takes an action); Seeds of Corruption's blood is paid as the action's cost, not as it is attempted;
-    Tainted Vitae's extra blood is burned as the bleed is announced.
+  - Not yet: Illusions of the Kindred (a crypt card brought into a queued combat, with no contest: see Later).
+  - **The cards approximated at first, now built** (2026-12-01): Erosion's "cannot use melee weapons"
+    (`cannot_use_melee_weapons`: their strikes are not offered); Blood Agony's melee weapon strikes aggravated too
+    (`aggravated_melee_strikes`), [qui] for the round's initial strike only (an `if` in a `lasting` block, read live);
+    The Portrait's bleed is the basic bleed of the prey at +1 stealth and +1 bleed (`take_action(..., bleed_prey: true)`,
+    none if the vampire has bled this turn, LSJ 20021118); Seeds of Corruption's and Tainted Vitae's blood is burned as
+    the action is announced, blocked or not, an action card's once it is not cancelled as played, and a vampire without
+    the blood can't attempt the action (`announce_cost`; Seeds of Corruption's `action_cost` had only touched leaving
+    torpor).
 - **For Sabbat** (`SabbatTest`: every Sabbat vampire and library card runs, a scenario for each piece):
   - **The prisci block** (Rulebook p. 40): each ready priscus has 1 ballot (Gratiano +1, `ballots`), cast with its
     vampire's votes, all one way (p. 40); the side with more ballots in the sub-referendum gains the block's 3 votes, a
