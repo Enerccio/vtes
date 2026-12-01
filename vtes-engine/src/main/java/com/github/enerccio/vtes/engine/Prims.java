@@ -67,7 +67,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
-            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "attempted_block_by", "targets_card", "starting_life",
+            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "pending_combat", "attempted_block_by", "targets_card", "starting_life",
             "amount", "from_strike", "initial", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "mummy", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
@@ -654,6 +654,7 @@ final class Prims {
             case "shuffle" -> {
                 Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(0), env);
                 g.rng.shuffle(g.player(z.seat()).zone(z.zone()));
+                g.log(g.seatName(z.seat()) + " shuffles their " + z.zone().name().toLowerCase(java.util.Locale.ROOT));
             }
             case "arrange_top" -> {
                 Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(0), env);
@@ -997,6 +998,7 @@ final class Prims {
                 // "combat would end. Instead, start a new round" (Telepathic Tracking [AUS])
                 if (g.combat != null && !g.combat.aborted) {
                     g.combat.newRound = true;
+                    g.combatsAfter.clear(); // a combat begun as this one ended doesn't happen (Blissful Agony [VAL], RTR 20020501)
                 }
             }
             case "gain_votes" -> {
@@ -1077,7 +1079,14 @@ final class Prims {
                         // a new combat after the block's (Fast Reaction): continuing as if unblocked is lost (LSJ 19980109)
                         CombatTask.dropAfterCombat(g);
                     }
-                    g.push(acting == other ? new CombatTask(other, m) : new CombatTask(m, other));
+                    int[] pair = acting == other ? new int[] {other, m} : new int[] {m, other};
+                    if (g.combat != null) {
+                        // begun during a combat (Blissful Agony [VAL]: "combat ends ... enters combat with that minion"):
+                        // it starts once that combat is over
+                        g.combatsAfter.add(pair);
+                    } else {
+                        g.push(new CombatTask(pair[0], pair[1]));
+                    }
                 }
             }
             case "move_to_uncontrolled" -> {

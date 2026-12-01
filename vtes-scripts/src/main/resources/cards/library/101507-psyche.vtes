@@ -8,7 +8,8 @@ card 101507 "Psyche!" {
   mode [cel] { effect { press() } }
   mode [CEL] {
     when combat_would_end
-    requires not combat.queued
+    requires not combat.queued and not combat.pending_combat
+    // nor after Blissful Agony [VAL] began another combat (its ruling LSJ 19971003)
     ruling "RTR 20020501": "not playable if a combat is already queued"
     ruling "LSJ 19980109": "effects that end combat and then do something after it are lost, unlocks excepted"
     ruling "LSJ 20021213": "the new combat is still part of the action"

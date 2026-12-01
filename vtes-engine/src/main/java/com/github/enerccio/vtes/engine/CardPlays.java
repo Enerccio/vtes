@@ -125,8 +125,10 @@ final class CardPlays {
                 }
                 if (a.actingSeat == seat) {
                     minions.add(a.acting);
-                    if (w == Window.AFTER_COMBAT) {
-                        // "only usable by a ready unlocked vampire other than the acting minion" (Hidden Lurker)
+                    {
+                        // "only usable by a ready unlocked vampire other than the acting minion" (Hidden Lurker), "usable
+                        // by a ready vampire other than the acting minion" in polling (Echo of Harmonies [mel], locked
+                        // too: LSJ 19980210); only modes that say so (below)
                         for (int m : g.readyMinions(seat)) {
                             if (m != a.acting) {
                                 minions.add(m);
@@ -226,6 +228,10 @@ final class CardPlays {
                             minions.add(m);
                         }
                     }
+                    // "can be used by a vampire in torpor" (Martyr's Resilience, LSJ 20020416; tag from_torpor)
+                    for (int m : g.players.get(seat).cards(Zone.TORPOR)) {
+                        minions.add(m);
+                    }
                 }
             }
             case BLOOD_HUNT_BURNS -> {
@@ -317,6 +323,9 @@ final class CardPlays {
             for (int i = 0; i < program.modes().size(); i++) {
                 for (int m : minions) {
                     if (w == Window.COMBAT_STEP && (m < 0 ? !program.tags().contains("outsider") : !program.tags().contains("bystander"))) {
+                        continue;
+                    }
+                    if (w == Window.COMBAT_STEP && m >= 0 && g.card(m).zone == Zone.TORPOR && !program.tags().contains("from_torpor")) {
                         continue;
                     }
                     if (a != null && m >= 0 && m != a.acting && type == CardType.ACTION_MODIFIER && w != Window.AS_PLAYED
@@ -532,7 +541,7 @@ final class CardPlays {
     /** A requirement "this != action.acting": the card is played by a minion other than the acting one (Cloak the Gathering). */
     static boolean otherMinion(Ir.Expr e) {
         return switch (e) {
-            case Ir.Binary b when b.op().equals("and") -> otherMinion(b.left()) || otherMinion(b.right());
+            case Ir.Binary b when b.op().equals("and") || b.op().equals("or") -> otherMinion(b.left()) || otherMinion(b.right());
             case Ir.Binary b when b.op().equals("!=") -> isThis(b.left()) && isActing(b.right())
                     || isThis(b.right()) && isActing(b.left());
             case null, default -> false;

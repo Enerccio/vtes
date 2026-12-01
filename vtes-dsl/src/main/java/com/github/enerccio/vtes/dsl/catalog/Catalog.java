@@ -48,7 +48,7 @@ public final class Catalog {
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("contract", "directed_all", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("contract", "directed_all", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
             "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
@@ -1225,6 +1225,8 @@ public final class Catalog {
         prop(ACTION, "basic", BOOL, "The rulebook's own action (Rulebook pp. 20-23), not one an action card or a card in play "
                 + "gives (Igo the Hungry: \"the default rulebook hunt action\", PIB 20150820-2).");
         prop(ACTION, "first_in_phase", BOOL, "The first action of the current minion phase (Channel 10).");
+        pred(ACTION, "targets_minion", BOOL, "The action names the minion among its targets (Chanjelin Ward: any one of "
+                + "its targets is enough, LSJ 20080809-2).", req("minion", MINION));
         pred(ACTION, "targets_minion_of", BOOL, "The action names a minion the Methuselah controls among its targets "
                 + "(Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect "
                 + "(Communal Haven: Temple).", req("player", METHUSELAH),
@@ -1257,6 +1259,8 @@ public final class Catalog {
         prop(COMBAT, "round", INT, "");
         prop(COMBAT, "queued", BOOL, "A combat is queued after this one (Psyche! [CEL]): no other can be (RTR 20020501), and no "
                 + "\"would end\" replacement can be played after it (ANK 20191219).");
+        prop(COMBAT, "pending_combat", BOOL, "A combat begun by an effect in this one waits for it to end (Blissful Agony [VAL]): no "
+                + "other combat can be queued (LSJ 19971003), though the combat may still go on (Telepathic Tracking, RTR 20020501).");
         prop(COMBAT, "acting", MINION, "The acting minion of the action the combat is part of.");
         prop(COMBAT, "range", RANGE, "The range of the current round: close_range or long_range.");
         prop(COMBAT, "range_set", BOOL, "An effect has set the current round's range (G00127).");

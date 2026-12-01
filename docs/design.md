@@ -1105,6 +1105,24 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     the preventing card requires Fortitude); targets of actions requiring a Discipline and blocks by infernal minions
     (`untargetable(..., requiring:)`, `cannot_be_blocked(..., by: infernal)`, True Faith). New Blood may join any
     vampire's circle of one, another New Blood's too (ANK 20211113).
+  - **Found by its rulings** (`BloodlinesRulingsTest`, 2026-12-01):
+    - **A combat begun by an effect inside a combat waits for it to end** (Blissful Agony [VAL]'s strike, `enter_combat`
+      during combat: `Game.combatsAfter`, run after a queued Psyche! combat); while one waits, `combat.pending_combat`
+      holds, so neither another Blissful Agony nor Psyche! queues a second (LSJ 19971003, RTR 20020501). Telepathic
+      Tracking still starts its new round, which drops it.
+    - **The action card goes to the ash heap as the action resolves** (Rulebook p. 25: set aside "until the action
+      resolves"), before the after-resolution window, so Echo of Harmonies [MEL] stores a political action card from
+      there (LSJ 20050804). Echo's [mel] is offered to the acting Methuselah's other vampires in polling (a mode whose
+      `requires` has `or` with `this != action.acting` now counts as one for another minion).
+    - **Would-burn for a ready victim** (Ashes to Ashes against Amaranth's diablerie in combat): the window opens and an
+      averted burn sends the vampire to torpor. **Cards from torpor in another's combat** (tag `from_torpor`, Martyr's
+      Resilience, a bystander in torpor). **An action targeting a minion** (`action.targets_minion(m)`: Chanjelin Ward's
+      fail, any one target, its controller's choice, G00161). The equip action from another minion names its card
+      (`action.card`: Renewed Vigor's stealth on actions directed at a minion, PIB 20121210). Riddle Phantastique burns
+      at 0 counters (a state check), Feline Saboteur [ANI][OBF] burns the library card before the random discard
+      (ANK 20180725), Madrigal [MEL] counts only vampires that cast votes. The Edge and a shuffle are logged.
+    - Left to do: about fifty, each waiting for a scenario (Pounce, Siren's Lure, Draught of the Soul, Domain of
+      Evernight), a kernel piece (a Ghoul Retainer using a weapon, an unlock during an action), or The Grandest Trick.
 - **For Camarilla Edition** (`CamarillaEditionTest`: every Camarilla Edition card and its 2002 promos runs but Will of
   the Council and Monocle of Clarity; 547 cards, most of them reprints):
   - **Strike bonuses by weapon or range** (`strike_damage(m, n, ranged_only: true | gun_only: true)`: Casino Reeds' +1 on
@@ -2972,8 +2990,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   circles, the Kiasyd, the Salubri, the Harbingers of Skulls, the Daughters of Cacophony, the True Brujah, the Samedi) and
   the library (121 cards), with the December 2001 promos, scripted and run (`BloodlinesTest`, Engine kernel "For
   Bloodlines"), so 194 of its cards run; Call the Great Beast (see Later) and The Grandest Trick wait. Their 117 rulings
-  are annotated, as to do, with four earlier annotations whose cards are now scripted (Poker, Unwholesome Bond, the slaves,
-  the circles). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BL`) run without a failure, 295 to an oust, once
+  are annotated, with four earlier annotations whose cards are now scripted (Poker, Unwholesome Bond, the slaves, the
+  circles): 70 tested since (`BloodlinesRulingsTest`), 7 not testable with the cards scripted. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BL`) run without a failure, 295 to an oust, once
   what they found was fixed: a combat count read for a minion not in the combat (now 0), and a location's stealth ability
   (Paris Opera House) with no minion named (a stealth, bleed or intercept with none now goes to the acting minion).
 - **Camarilla Edition** (2002, 2026-12-01): the crypt (63 new vampires beside the reprints: the Camarilla princes,

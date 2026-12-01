@@ -542,6 +542,7 @@ PROP	action	intercept	int	-	The intercept of the minion attempting to block, as 
 PROP	action	bleed_amount	int	-	The bleed amount as it stands now, with every modifier.
 PROP	action	basic	bool	-	The rulebook's own action (Rulebook pp. 20-23), not one an action card or a card in play gives (Igo the Hungry: "the default rulebook hunt action", PIB 20150820-2).
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
+PROP	action	targets_minion	bool	minion:minion:r	The action names the minion among its targets (Chanjelin Ward: any one of its targets is enough, LSJ 20080809-2).
 PROP	action	targets_minion_of	bool	player:methuselah:r,except:minion:o,sect:sect:o	The action names a minion the Methuselah controls among its targets (Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect (Communal Haven: Temple).
 PROP	action	attempted_block_by	bool	minion:minion:r	The minion is the blocker or has attempted to block this action, whether the attempt failed or not (Blessing of Chaos, LSJ 20080818).
 PROP	action	card	card	-	The action card (the ally of a recruit action: Lobotomy); none for a basic action.
@@ -574,6 +575,7 @@ PROP	combat	burned	bool	minion:minion:r	The minion was burned in this combat: it
 PROP	combat	strike_of	strike	minion:minion:r	The minion's pending (declared) strike this round.
 PROP	combat	round	int	-	
 PROP	combat	queued	bool	-	A combat is queued after this one (Psyche! [CEL]): no other can be (RTR 20020501), and no "would end" replacement can be played after it (ANK 20191219).
+PROP	combat	pending_combat	bool	-	A combat begun by an effect in this one waits for it to end (Blissful Agony [VAL]): no other combat can be queued (LSJ 19971003), though the combat may still go on (Telepathic Tracking, RTR 20020501).
 PROP	combat	acting	minion	-	The acting minion of the action the combat is part of.
 PROP	combat	range	range	-	The range of the current round: close_range or long_range.
 PROP	combat	range_set	bool	-	An effect has set the current round's range (G00127).
@@ -775,4 +777,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,infernal,vampires
-WORDS	tags	acts_when_recruited,aim,ammo,announced_cost,archetype,black_hand,bleed_or_vote,boon,bystander,cancel_as_played,combine_modes,condemnation,contract,demon,directed_all,discard_two_combat_to_cancel,double_mend,electronic,first_strike,forced_action,fortitude_burns,frenzy,gehenna,ghoul,grapple,gun,haven,hold,hunting_ground,inconnu,infernal,investment,limited,location,mage,melee,no_ammo,no_transfers,not_additional,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,play_stored_magazine,removed_after_play,represents_equipment,scarce,slave,stays_in_play,still_controlled,strike_from_hand,title,trifle,undodgeable,unique,unmovable_while_ready,usable_locked,vehicle,wake,weapon
+WORDS	tags	acts_when_recruited,aim,ammo,announced_cost,archetype,black_hand,bleed_or_vote,boon,bystander,cancel_as_played,combine_modes,condemnation,contract,demon,directed_all,discard_two_combat_to_cancel,double_mend,electronic,first_strike,forced_action,fortitude_burns,frenzy,from_torpor,gehenna,ghoul,grapple,gun,haven,hold,hunting_ground,inconnu,infernal,investment,limited,location,mage,melee,no_ammo,no_transfers,not_additional,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,play_stored_magazine,removed_after_play,represents_equipment,scarce,slave,stays_in_play,still_controlled,strike_from_hand,title,trifle,undodgeable,unique,unmovable_while_ready,usable_locked,vehicle,wake,weapon

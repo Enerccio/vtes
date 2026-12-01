@@ -433,6 +433,7 @@ final class Eval {
                     case "round" -> c.round;
                     case "range_set" -> c.rangeSet;
                     case "queued" -> c.queued;
+                    case "pending_combat" -> !g.combatsAfter.isEmpty();
                     case "from_block_by" -> c.blockedBy >= 0 && c.blockedBy == ((CardRef) expr(g, args.getFirst(), env)).iid();
                     case "from_bleed_against" -> g.action != null && g.action.kind().equals("bleed")
                             && g.action.target() == ((Meth) expr(g, args.getFirst(), env)).seat();
@@ -891,6 +892,9 @@ final class Eval {
         return switch (name) {
             case "kind" -> a.kind;
             case "card" -> {
+                if (a.card < 0 && a.kind.equals("equip") && a.victim >= 0) {
+                    yield new CardRef(a.victim); // equipping from another minion: the equipment taken (Gift of Bellona, ANK 20170326)
+                }
                 if (a.card < 0) {
                     throw new Unbound("a basic action has no card");
                 }
@@ -978,6 +982,10 @@ final class Eval {
             case "targets_card" -> {
                 int t = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.aims().stream().anyMatch(x -> x.card() == t);
+            }
+            case "targets_minion" -> {
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                yield a.aims.stream().anyMatch(x -> x.card() == m);
             }
             case "targets_minion_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();

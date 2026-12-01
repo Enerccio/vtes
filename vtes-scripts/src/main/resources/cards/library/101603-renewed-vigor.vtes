@@ -9,20 +9,24 @@ card 101603 "Renewed Vigor" {
 [obe] Add enough life to an ally or retainer to reach their starting life.
 [OBE] Add enough blood to another vampire to reach full capacity."""
   }
-  act other undirected { stealth(+1) }
   mode [for] {
+    act other undirected { stealth(+1) }
     requires this.copies_on(self) == 0
     effect { put_on(self, this) }
   }
+  // [obe], [OBE]: undirected if you control the target, else directed at its controller (PIB 20121210)
   mode [obe] "torpor" {
+    act other directed { stealth(+1) }
     target v: vampire where v.in_torpor
     effect { move_to_ready(v) }
   }
   mode [obe] "life" {
+    act other directed { stealth(+1) }
     target a: minion where (a.is_ally or a.of_kind("retainer")) and a.blood < a.starting_life
     effect { gain_blood(a, a.starting_life - a.blood) }
   }
   mode [OBE] {
+    act other directed { stealth(+1) }
     target v: vampire where v != this and v.ready
     effect { gain_blood(v, v.capacity - v.blood) }
   }

@@ -11,17 +11,21 @@ card 100608 "Echo of Harmonies" {
     when polling if referendum.political and action.acting == this
     effect { votes(+2) }
   }
+  // [mel]: by the acting minion or another ready vampire of its Methuselah, one copy each (ANK 20200515)
   mode [mel] {
     when polling if referendum.political
+    requires this == action.acting or this != action.acting
     effect { votes(+2) }
   }
-  // [MEL]: the political action card stored on this vampire, played from there as if from hand
+  // [MEL]: the political action card that called the referendum, stored on this vampire and played from there as if
+  // from hand; not usable with no such card in the ash heap (LSJ 20020911), and lost if it has left it (LSJ 20050804)
   mode [MEL] {
     tags play_stored
     when after_resolution if action.kind == political and action.acting.controller == you
+      and action.card.card_type == Political_Action and action.card.in_ash_heap
     requires this != action.acting
     effect {
-      choose c: card in ash_heap(you) where c.card_type == Political_Action { store(c, this) }
+      if action.card.in_ash_heap { store(action.card, this) }
     }
   }
 }

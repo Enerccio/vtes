@@ -17,7 +17,10 @@ card 100190 "Blissful Agony" {
     }
   }
   mode [VAL] {
+    ruling "PIB 20111105": "not against an ally: the opposing vampire is the one moved into the new combat"
+    ruling "RTR 20020501": "not if a combat is already queued"
     strike {
+      requires opponent.is_vampire and not combat.queued and not combat.pending_combat
       effect {
         let o = opponent
         end_combat()

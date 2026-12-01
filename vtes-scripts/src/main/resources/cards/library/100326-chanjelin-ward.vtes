@@ -8,9 +8,10 @@ Put this card on a vampire you control. Other Methuselahs' actions targeting thi
   }
   target v: vampire where v.controller == you and v.copies_on(self) == 0
   effect { put_on(self, v) }
-  static { directed_action_cost(bearer, 1) }
+  static { directed_action_cost(bearer, 1, blood: true) }
   ability "fail" {
-    when during_action if action.targets_minion_of(bearer.controller) and action.acting.controller != bearer.controller
+    // an action targeting him or her, any one of its targets (LSJ 20080809-2), used or not as its controller chooses (G00161)
+    when during_action if action.targets_minion(bearer)
     by bearer.controller
     cost { burn(self) }
     effect { end_action(fails: true) }

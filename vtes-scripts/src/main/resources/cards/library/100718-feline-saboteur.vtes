@@ -8,9 +8,11 @@ card 100718 "Feline Saboteur" {
   act other directed at m: methuselah where m != you
   mode [ani][obf] { effect { discard_random(hand(m), 1) } }
   mode [ANI][OBF] {
+    // the discard, then the four cards burned, then the replacement (ANK 20180725): the replacement comes with the
+    // discard, so the library's cards are burned first, which leaves the same hand, library and ash heap
     effect {
-      discard_random(hand(m), 1)
       for each c: card in top_cards(library(m), 4) { burn(c) }
+      discard_random(hand(m), 1)
     }
   }
 }

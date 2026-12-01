@@ -219,7 +219,9 @@ final class Torpor {
                 g.wouldBurn = victim;
                 g.wouldBurnBy = diablerist;
                 g.burnAverted = false;
-                if (g.card(victim).zone == Zone.TORPOR && SoloWindow.any(g, g.controller(victim), CardPlays.Window.WOULD_BURN)) {
+                // a victim in torpor, or a ready one diablerised in combat instead of going to torpor (Amaranth)
+                Zone vz = g.card(victim).zone;
+                if ((vz == Zone.TORPOR || vz == Zone.READY) && SoloWindow.any(g, g.controller(victim), CardPlays.Window.WOULD_BURN)) {
                     g.push(new SoloWindow(g.controller(victim), CardPlays.Window.WOULD_BURN));
                     return AGAIN;
                 }
@@ -230,6 +232,9 @@ final class Torpor {
                 if (g.burnAverted) {
                     g.burnAverted = false;
                     g.log(g.name(victim) + " is saved from the diablerie: it is unsuccessful");
+                    if (g.card(victim).zone == Zone.READY) {
+                        g.sendToTorpor(victim); // it was going to torpor (Amaranth; Ashes to Ashes [for], LSJ 19970224)
+                    }
                     done = true;
                     return AGAIN;
                 }

@@ -414,7 +414,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   known to that Methuselah (`PlayerView.card`) while they stay in the zone they were seen in. A `bleed` with no minion
   named is always the acting minion's (a reaction's "reduce the bleed by 1").
 - Sabbat, later: `coerce_votes(m, 1, change: true, younger: true)` (Kindred Manipulation),
-  `action.targets_minion_of(you, sect: Sabbat)` (Communal Haven: Temple), `action.attempted_block_by(m)` (Blessing of
+  `action.targets_minion_of(you, sect: Sabbat)` (Communal Haven: Temple), `action.targets_minion(m)` (Chanjelin Ward: the action names that minion among its targets), `action.attempted_block_by(m)` (Blessing of
   Chaos), `damage.initial` (Superior Mettle [FOR]), `when would_burn` on a combat card of the opposing combatant (Orgy of
   Blood: `vampire` is the ally being burned).
 - Ancient Hearts, later: `cannot_use_melee_weapons(m)` (Erosion), `aggravated_melee_strikes(m)` (Blood Agony),
@@ -442,7 +442,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   failed: Reinforcements) and `not_additional`.
 - Bloodlines: `circle(self, "Chicago")` (a Blood Brother's circle, a static), `choose_circle(self)` (New Blood),
   `m.same_circle(other)` (true for the minion itself and for one of the same circle), the tag `bystander` (a combat card
-  played by a minion outside the combat: Octopod), `block_cost(m, n, younger_only: true)` (Ferox), `block_cost(m, n, what_they_can: true)` (Archon: a blocker with too little blood burns what it has and still blocks),
+  played by a minion outside the combat: Octopod; with `from_torpor`, by a vampire in torpor too: Martyr's Resilience), `block_cost(m, n, younger_only: true)` (Ferox), `block_cost(m, n, what_they_can: true)` (Archon: a blocker with too little blood burns what it has and still blocks),
   `blocker_cost(m, n, older_only: true)`, `no_additional_strikes(m)` (Rigor Mortis) and `undodgeable_strikes(m)` (Shadow
   Feint), in a `lasting` block, `damage_at_strike_resolution(..., close_only: true)`, `become_vampire(..., clan: c)`,
   `referendum.cast_for(m)`, `no_block_lock` in a `lasting` block (Read the Winds), and `on discard_phase(you)` / `on

@@ -625,6 +625,11 @@ final class ActionTask extends Task {
                 // Methuselah may resolve them before or after the cards (LSJ 20010715), and in any order
                 // (LSJ 20040120-2); whatever is left resolves as the window closes.
                 a.resolved = true;
+                // the action card is set aside "until the action resolves" (Rulebook p. 25): in the ash heap for the
+                // window after resolution (Echo of Harmonies [MEL] takes it from there, LSJ 20050804)
+                if (card >= 0 && !ability && g.card(card).zone == Zone.SET_ASIDE) {
+                    g.move(card, Zone.ASH_HEAP, g.card(card).owner);
+                }
                 state = State.AFTER;
                 impulse = 0;
                 afterEffects = List.copyOf(g.due("action_resolved"));

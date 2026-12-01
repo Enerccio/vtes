@@ -15,12 +15,14 @@ card 101141 "Madrigal" {
       votes(+2)
       let v = this
       on referendum_resolved {
-        // in agreement with this vampire: the way it voted, for unless it voted against
+        // in agreement with this vampire: the way it voted, itself included (an acting vampire agrees with itself,
+        // LSJ 20020123); nothing if it abstained, read at the tally (LSJ 20020123)
         if referendum.cast_against(v) {
-          for each w: vampire where w != v and referendum.cast_against(w) { gain_blood(w, 1) }
+          for each w: vampire where referendum.cast_against(w) { gain_blood(w, 1) }
           for each w: vampire where referendum.cast_for(w) { burn_blood(w, 1) }
-        } else {
-          for each w: vampire where w != v and referendum.cast_for(w) { gain_blood(w, 1) }
+        }
+        if referendum.cast_for(v) {
+          for each w: vampire where referendum.cast_for(w) { gain_blood(w, 1) }
           for each w: vampire where referendum.cast_against(w) { burn_blood(w, 1) }
         }
       }

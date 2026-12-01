@@ -105,6 +105,8 @@ public final class Game {
     int nextLastingId;
     /** Optional maneuvers granted for the resulting combat of an action (Spirit's Touch): {minion, count, action id}. */
     ArrayList<int[]> pendingManeuvers = new ArrayList<>();
+    /** Combats begun by an effect during a combat (Blissful Agony [VAL]), run once that combat is over: {first, second}. */
+    ArrayList<int[]> combatsAfter = new ArrayList<>();
 
     /** Replacements waiting ("do not replace until"): {@code seat} draws when {@code timing} of {@code whose} comes. */
     ArrayList<Delayed> delayed = new ArrayList<>();
@@ -640,6 +642,9 @@ public final class Game {
         g.lastCombat = lastCombat == null ? null : lastCombat.copy();
         g.lasting = new ArrayList<>(lasting);
         g.nextLastingId = nextLastingId;
+        for (int[] m : combatsAfter) {
+            g.combatsAfter.add(m.clone());
+        }
         for (int[] m : pendingManeuvers) {
             g.pendingManeuvers.add(m.clone());
         }
@@ -2289,6 +2294,7 @@ public final class Game {
         }
         if (edge != seat) {
             edge = seat;
+            log(seatName(seat) + " gains the Edge");
             raise("edge_gained", -1, -1, Map.of("gainer", new Eval.Meth(seat))); // "gets the Edge anew"
         }
     }

@@ -16,6 +16,6 @@ card 101634 "Riddle Phantastique" {
   static { does_not_unlock(bearer) }
   on unlock_phase(bearer.controller) {
     remove_counters(self, 1, kind: "riddle")
-    if self.counters_of("riddle") == 0 { burn(self) }
   }
+  on state_check if self.counters_of("riddle") == 0 { burn(self) }
 }

@@ -153,6 +153,13 @@ final class CombatTask extends Task {
                     return AGAIN;
                 }
             }
+            while (!g.combatsAfter.isEmpty()) {
+                int[] pair = g.combatsAfter.remove(0);
+                if (ready(g, pair[0]) && ready(g, pair[1])) {
+                    g.push(new CombatTask(pair[0], pair[1]));
+                    return AGAIN;
+                }
+            }
             return DONE;
         }
         CombatState c = g.combat;
