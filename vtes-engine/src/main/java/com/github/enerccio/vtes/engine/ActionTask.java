@@ -1024,11 +1024,20 @@ final class ActionTask extends Task {
                 } else if (card < 0) {
                     // "+1 hunt" (Aaron's Feeding Razor): the basic hunt gains more
                     int before = g.card(acting).counters;
-                    g.gainBlood(acting, 1 + Statics.minionTotal(g, "hunt_bonus", acting));
+                    int gain = 1 + Statics.minionTotal(g, "hunt_bonus", acting);
+                    if (gain > 0) {
+                        g.gainBlood(acting, gain);
+                    }
                     a.huntGain = Math.max(0, g.card(acting).counters - before);
-                    g.log(g.name(acting) + " hunts");
-                    a.huntSuccessful = true;
-                    g.raise("successful_hunt", -1, acting, Map.of("action", new Eval.ActionRef()));
+                    if (gain > 0) {
+                        g.log(g.name(acting) + " hunts");
+                        a.huntSuccessful = true;
+                        g.raise("successful_hunt", -1, acting, Map.of("action", new Eval.ActionRef()));
+                    } else {
+                        // "-1 hunt" (Foul Blood): no blood gained, so not a successful hunt, though the action succeeds
+                        // (LSJ 20050720-2)
+                        g.log(g.name(acting) + " hunts, but gains no blood: not a successful hunt");
+                    }
                 } else if (!g.over) {
                     // a hunt from a card (Restricted Vitae's steal): the blood is what its effect gives, all of it from
                     // the target (RTR 20180511); with none gained the hunt is unsuccessful, though the action succeeds

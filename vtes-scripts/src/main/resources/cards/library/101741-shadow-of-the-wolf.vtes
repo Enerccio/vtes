@@ -10,10 +10,16 @@ card 101741 "Shadow of the Wolf" {
   tags limited
   when before_range
   ruling "LSJ 19970331": "the +1 strength is for the additional strike only"
-  mode [pro] { effect { additional_strike(this, 1, limited: true) } }
+  mode [pro] {
+    effect {
+      additional_strike(this, 1, limited: true)
+      lasting round { if combat.additional { strength(this, +1) } }
+    }
+  }
   mode [PRO] {
     effect {
       additional_strike(this, 1, limited: true)
+      lasting round { if combat.additional { strength(this, +1) } }
       grant_optional_press(this, 1)
     }
   }

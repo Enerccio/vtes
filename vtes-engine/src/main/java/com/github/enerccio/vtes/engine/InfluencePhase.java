@@ -40,7 +40,9 @@ final class InfluencePhase extends Task {
             if (p.transfers >= 2 && c.counters >= 1) {
                 options.add(Question.Option.of("withdraw:" + v, "move 1 blood from " + n + " to your pool"));
             }
-            if (g.isVampire(v) && c.counters >= g.capacity(v) && !controlsSameName(g, seat, n)
+            // a second copy burns the first instead of contesting it (Jimmy Dunn): it may come in (RTR 20180303)
+            if (g.isVampire(v) && c.counters >= g.capacity(v) && (!controlsSameName(g, seat, n)
+                    || g.program(v).modes().stream().flatMap(m -> m.statics().stream()).anyMatch(st -> Prims.contains(st.body(), "burned_instead_of_contest")))
                     && p.pool >= surcharge(g)) {
                 options.add(Question.Option.of("ready:" + v, "move " + n + " to the ready region"));
             }

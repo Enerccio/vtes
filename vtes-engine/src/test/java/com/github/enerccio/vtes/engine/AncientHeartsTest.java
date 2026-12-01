@@ -463,4 +463,37 @@ class AncientHeartsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Krassimir plays Govern the Unaligned [dom]", "Bob: Kathy Glens blocks");
         assertTrue(log(s).contains("is blocked by Kathy Glens"), log(s) + asked(s));
     }
+
+    /** Shadow of the Wolf: the +1 strength is for the additional strike only (LSJ 19970331). */
+    @Test
+    void shadowOfTheWolfStrengthOnTheAdditionalStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mark Decker", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 6);
+        s.hand("Anna", "Shadow of the Wolf");
+        s.turn("Anna", Phase.MINION).run("Anna: Mark Decker bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Shadow of the Wolf [pro]");
+        assertTrue(log(s).contains("Shadow of the Wolf"), log(s) + asked(s));
+        assertEquals(6 - 2 - 3, s.c(kathy).counters, "Mark Decker's strength is 2: " + log(s) + asked(s));
+    }
+
+    /** A hunt that gains no blood is not a successful hunt (LSJ 20050720-2): after Foul Blood's -1, no Immaculate Vitae. */
+    @Test
+    void foulBloodHuntNotSuccessful() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 1);
+        s.ready("Bob", "Kamau Jafari", 6);
+        s.hand("Bob", "Foul Blood", "Immaculate Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens hunts", "Bob: no block", "Bob: play Foul Blood [QUI]");
+        assertTrue(log(s).contains("Foul Blood"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Immaculate Vitae"), asked(s) + log(s));
+        assertEquals(0, s.c(kathy).counters, "1 blood, no gain, 1 unpreventable damage: " + log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Kathy Glens", 1);
+        t.ready("Bob", "Kamau Jafari", 6);
+        t.hand("Bob", "Immaculate Vitae");
+        t.turn("Anna", Phase.MINION).run("Anna: Kathy Glens hunts", "Bob: no block");
+        assertTrue(offered(t, "Bob", "Immaculate Vitae"), asked(t) + log(t));
+    }
 }

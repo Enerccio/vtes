@@ -3511,8 +3511,8 @@
 - ruling_of: 100778  # Foul Blood: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
-  status: todo
-  why: "a hunt that gains no blood is not successful (tested for The Anarch Free Press); no Foul Blood scenario"
+  status: tested
+  scenarios: [AncientHeartsTest.foulBloodHuntNotSuccessful]
 - ruling_of: 100954  # Illusions of the Kindred: If the combat continues nonetheless (eg. {101950|Telepathic Tracking}), the card has no effect (no crypt card is drawn, no new combat occurs afterwards). [RTR 20020501]
   ref: RTR 20020501
   hash: "06daf530"
@@ -3566,8 +3566,8 @@
 - ruling_of: 100957  # Immaculate Vitae: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
-  status: todo
-  why: "a hunt that gains no blood is not successful (tested for The Anarch Free Press); no Immaculate Vitae scenario"
+  status: tested
+  scenarios: [AncientHeartsTest.foulBloodHuntNotSuccessful]
 - ruling_of: 100971  # Increased Strength: The additional damage is the same type as the strike's damage. [RTR 19970630]
   ref: RTR 19970630
   hash: "d54f6ceb"
@@ -3656,8 +3656,8 @@
 - ruling_of: 101741  # Shadow of the Wolf: The +1 damage only applies to the additional strike. [LSJ 19970331]
   ref: LSJ 19970331
   hash: "b9498011"
-  status: todo
-  why: "no scenario of Shadow of the Wolf"
+  status: tested
+  scenarios: [AncientHeartsTest.shadowOfTheWolfStrengthOnTheAdditionalStrike]
 - ruling_of: 101783  # Sins of the Cauchemar: [AUS] Can be played even if no block attempt is made, several minions can play it on the same action. [LSJ 19990611]
   ref: LSJ 19990611
   hash: "2ca3c7ba"
@@ -3666,8 +3666,8 @@
 - ruling_of: 101926  # Tainted Vitae: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
-  status: todo
-  why: "a hunt that gains no blood is not successful (tested for The Anarch Free Press); no Tainted Vitae scenario"
+  status: tested
+  scenarios: [AncientHeartsTest.foulBloodHuntNotSuccessful]
 - ruling_of: 101930  # Talaq, The Immortal: While he can play cards that require [qui] or [tha], he does not actually have those Disciplines. He does not benefit from {102020|Tremere Convocation}, for example. [LSJ 19980303]
   ref: LSJ 19980303
   hash: "f724d70d"
@@ -3812,8 +3812,8 @@
 - ruling_of: 200705  # Jimmy Dunn: Can be influenced out if you already control one. [RTR 20180303]
   ref: RTR 20180303
   hash: "04fc4504"
-  status: todo
-  why: "no scenario of Jimmy Dunn for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.jimmyDunnInfluencedOut]
 - ruling_of: 200705  # Jimmy Dunn: If a second Jimmy Dunn is brought out during an action, and the first Jimmy (if he has Vicissitude) plays {101581|Reform Body}, the first Jimmy will go to torpor (from Reform Body), but will then be burned anyhow, since he cannot be contested. [LSJ 19990719] [RTR 19991001]
   ref: LSJ 19990719
   hash: "cedd51c7"
@@ -3957,8 +3957,8 @@
 - ruling_of: 100218  # Bloodbath: The target does not get an extra vote if it already has or subsequently gains a title. If the target loses his title, then he again gets his extra vote. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "b394a8a1"
-  status: todo
-  why: "no scenario of Bloodbath for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.bloodbathOnlyUntitled]
 - ruling_of: 100237  # Bone Spur: Must be played before strike resolution and damage prevention in order to affect the current strike. (can be played after both strikes have been chosen) [RTR 19960112]
   ref: RTR 19960112
   hash: "80ffbb22"
@@ -4122,8 +4122,8 @@
 - ruling_of: 100723  # Festivo dello Estinto: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
-  status: todo
-  why: "no scenario of Festivo dello Estinto for this yet"
+  status: tested
+  scenarios: [AncientHeartsTest.foulBloodHuntNotSuccessful]
 - ruling_of: 100733  # Fire Dance: The target vampire is chosen when the action is announced. [RTR 19970425]
   ref: RTR 19970425
   hash: "0cf155ef"
@@ -4222,8 +4222,8 @@
 - ruling_of: 101087  # Legacy of Pander: Multiple copies in play give only 1 vote in total to non-titled Panders. [LSJ 20010819] [PIB 20130723]
   ref: LSJ 20010819
   hash: "27e4aa36"
-  status: todo
-  why: "no scenario of Legacy of Pander for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.legacyOfPanderCopiesDontAdd]
 - ruling_of: 101137  # Machine Blitz: A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a generic opponent at the appropriate range. [RTR 19980623]
   ref: RTR 19980623
   hash: "fa212f1c"
@@ -4292,8 +4292,8 @@
 - ruling_of: 101380  # Peace Treaty: Only requires that the pool cost be paid in order to keep the weapon. Blood costs, if any, need not be repaid to keep a weapon. [RTR 20010711]
   ref: RTR 20010711
   hash: "11f8d7c4"
-  status: todo
-  why: "no scenario of Peace Treaty for this yet"
+  status: not-testable
+  why: "no weapon has a blood cost (the CSV has none), so only the pool cost is ever repaid"
 - ruling_of: 101380  # Peace Treaty: Can be called even if there are no weapons in play. [RTR 20010711]
   ref: RTR 20010711
   hash: "0972fb1a"
@@ -4337,8 +4337,8 @@
 - ruling_of: 101440  # Powerbase: New York: The action to steal the blood from your powerbase cannot be attempted by your own vampires. [RTR 19980928]
   ref: RTR 19980928
   hash: "8510937f"
-  status: todo
-  why: "no scenario of Powerbase for this yet"
+  status: tested
+  scenarios: [SabbatRulingsTest.powerbaseNewYorkNotByItsController]
 - ruling_of: 101482  # Preternatural Evasion: [CEL] The blood is burned when playing the card. [ANK 20200703-2]
   ref: ANK 20200703-2
   hash: "bf18bbe8"

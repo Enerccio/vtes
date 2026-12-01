@@ -2998,7 +2998,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   as (`CardPlays.playedAs`: its mode's type, else combat when its minion is in combat), so Rex, The Necronomist's +1 on
   combat cards left Plasmic Form [vic] played as an action modifier alone (PIB 20150924-2); and stealth or intercept
   inside an `either` counts for "only when needed", so Angelica, The Canonicus's "discard X master cards for +X
-  intercept" is offered while a block is attempted (it had been offered only when nothing was needed).
+  intercept" is offered while a block is attempted (it had been offered only when nothing was needed). Later ones
+  found more: the basic hunt is a successful hunt only if it gains blood (Foul Blood's -1 hunt made a hunt for nothing
+  successful, LSJ 20050720-2); a second Jimmy Dunn is offered in the influence phase while you control one, since it
+  burns the first instead of contesting (RTR 20180303); Powerbase: New York's steal is only for other Methuselahs'
+  vampires; Shadow of the Wolf's +1 strength on its additional strike (`if combat.additional` in a `lasting round`) had
+  been left out of the script.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=Sabbat`) run without a failure, 299 to an oust. **The Sabbat War
   precons** (2000; there are no Sabbat precons) are deck files, `data/decks/sw-*.txt` (Brujah antitribu, Lasombra,
   Tzimisce, Ventrue antitribu, from the CSV's `SW:P?` codes, 12 crypt and 77 library cards each); their 25 cards not yet

@@ -25,7 +25,8 @@ As a master phase action, you may burn 1 pool to move 3 blood counters from the 
   }
   ability "take" {
     act other directed
-    requires this.is_vampire and this.sect == Sabbat
+    // "controlled by another Methuselah": not your own vampires (RTR 19980928)
+    requires this.is_vampire and this.sect == Sabbat and this.controller != self.controller
     effect {
       gain_pool(this.controller, self.counters)
       remove_counters(self, self.counters)
