@@ -644,7 +644,7 @@ final class CardPlays {
                         continue;
                     }
                     try {
-                        ActionPlay a = ally ? recruit(g, seat, program, c, m) : retainer ? employ(g, seat, program, c, i, m)
+                        ActionPlay a = ally ? recruit(g, seat, program, c, i, m) : retainer ? employ(g, seat, program, c, i, m)
                                 : equipment ? equip(g, seat, program, c, m)
                                 : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
                         if (a != null && g.mayTake(m, "card:" + program.id())
@@ -675,9 +675,10 @@ final class CardPlays {
      * Recruit ally (Rulebook p. 22): any ready minion, undirected, +1 stealth, the cost paid on success. A unique ally
      * you already control would contest your own card, which you cannot do voluntarily (p. 17).
      */
-    private static ActionPlay recruit(Game g, int seat, Ir.CardProgram program, int c, int m) {
+    private static ActionPlay recruit(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
         checkMembers(program);
-        Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
+        // each mode its own action (Shambling Hordes [nec] or [NEC]), as for retainers
+        Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().get(i);
         int[] cost = allyCost(g, program, m);
         if (mode != null && !meetsRequirements(g, seat, program, mode, m) || !g.canPay(seat, c, m, cost[0], cost[1])
                 || !Rearrange.mayHold(g, c, m)) {
@@ -690,7 +691,9 @@ final class CardPlays {
                 }
             }
         }
-        return new ActionPlay(c, 0, m, "recruit", -1, g.name(m) + " recruits " + program.name());
+        String sel = mode == null || program.modes().size() < 2 ? ""
+                : String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
+        return new ActionPlay(c, i, m, "recruit", -1, g.name(m) + " recruits " + program.name() + (sel.isEmpty() ? "" : " " + sel));
     }
 
     /**

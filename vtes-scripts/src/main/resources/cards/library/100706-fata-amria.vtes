@@ -21,7 +21,8 @@ card 100706 "Fata Amria" {
   }
   static { cannot_play_superior(bearer) }
   ability "burn" {
-    when unlock_phase(bearer.controller) if bearer.locked
+    // even if already unlocked (LSJ 20010814-3), but not while it does not unlock as normal (LSJ 20020109)
+    when unlock_phase(bearer.controller) if not bearer.held_locked
     by bearer.controller
     limit 1 per turn
     effect {

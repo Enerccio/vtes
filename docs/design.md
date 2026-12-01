@@ -1067,6 +1067,21 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     `no_additional_strikes`), Venenation against an ally's cost too, the block still made and only the combat cancelled
     (ANK 20181003), Garrote's burn an ability as the opposing vampire would go to torpor, even after a dodge (ANK
     20210612), Mirror Image [CHI] on any action other than a bleed, and Set's Call paid by the acting Methuselah.
+  - **Found by its rulings** (`FinalNightsRulingsTest`, 2026-12-01):
+    - **A target in an ash heap** (`target c: card in ash_heaps() where ...`): a target is otherwise chosen among cards in
+      play, so Grasp the Ghostly and Daemonic Possession had never been offered. Such an action is undirected (G00122).
+    - **An ally recruited in a mode** (Shambling Hordes [nec] or [NEC], Infernal Servitor [dai] or [DAI]): each mode is a
+      recruit of its own, as employing a retainer is, and the ally keeps its mode (its [NEC] 4 life, its [DAI] plays as a
+      vampire); every recruit had been the first mode, offered once per mode under the same id.
+    - **Save Face** had no `bystander` tag, so it was never offered; now by a vampire in torpor too (LSJ 20020416).
+      Marciana Giovanni gives her intercept from torpor (LSJ 20010813-2).
+    - **Immune to normal damage after aggravated damage is treated as normal** (Ex Nihilo with Skin of Night,
+      LSJ 20040120). **No card that gives an additional strike** for a minion that cannot use one, even for its other
+      effect (G00137), from the choice of a strike that says so (Stutter-Step [CEL]).
+    - Fata Amria is burned in the unlock phase even by an unlocked vampire, not by one that does not unlock as normal
+      (`m.held_locked`, LSJ 20020109); Free States Rant only when its points can all be allocated (LSJ 20010810).
+    - Left to do: about 45, each waiting for a scenario, after-combat effects ordered against each other (Monster,
+      Provision of the Silsila), or "at the end of combat" effects (Psyche!).
 - **For Bloodlines** (`BloodlinesTest`: every Bloodlines card and promo runs but Call the Great Beast and The Grandest
   Trick, a reprint whose action properties are not built; a scenario for each piece; 194 cards):
   - **Circles** (Rulebook p. 41: each Blood Brother has a circle, one without a designation is its own circle of one):
@@ -2978,8 +2993,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   failure, all to an oust.
 - **Final Nights** (2001, 2026-11-30): the crypt (106 vampires: the Assamites, the Followers of Set, the Giovanni and the
   Ravnos again, the Mummies) and the library, scripted and run (`FinalNightsTest`, Engine kernel "For Final Nights"), so all
-  385 of its cards run but Illusions of the Kindred, which still waits. Their 81 new rulings are annotated, as to do
-  (`RulingCoverageTest` reads the set). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=FN`) run without a
+  385 of its cards run but Illusions of the Kindred, which still waits. Their 81 new rulings are annotated (`RulingCoverageTest` reads the set):
+  36 tested since (`FinalNightsRulingsTest`), 1 not testable. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=FN`) run without a
   failure, 298 to an oust, once a loop they found was fixed: Canopic Jar and Baleful Doll equipped themselves again in their
   own equip effect. The engine now also fails a game whose task stack passes 10,000 tasks (`Game.next`), which such a loop
   had grown for half an hour under the step limit, and `-Dfuzz.verbose=true` prints each seed as it runs.

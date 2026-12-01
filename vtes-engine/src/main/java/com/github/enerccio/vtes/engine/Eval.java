@@ -86,6 +86,7 @@ final class Eval {
                 case "contested" -> new Choices.ZoneRef(-1, Zone.CONTESTED);
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
                 case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);
+                case "ash_heaps" -> new Choices.ZoneRef(-1, Zone.ASH_HEAP);
                 case "top" -> {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
                     if (z.isEmpty()) {
@@ -526,6 +527,7 @@ final class Eval {
             case "starting_life" -> Rearrange.startingLife(g, iid);
             case "ready" -> c.zone == Zone.READY;
             case "unlocked_at_turn_start" -> g.unlockedAtTurnStart.contains(iid);
+            case "held_locked" -> Statics.doesNotUnlock(g, iid);
             case "in_torpor" -> c.zone == Zone.TORPOR;
             // a combat that has ended (Rötschreck's "Combat ends.") holds no one, though its task is still winding up
             case "in_combat" -> g.combat != null && !g.combat.ended && g.combat.side(iid) >= 0;

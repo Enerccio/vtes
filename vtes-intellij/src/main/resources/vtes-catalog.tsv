@@ -362,6 +362,7 @@ PRIM	library	QUERY	zone	false	player:methuselah:r	A Methuselah's library (search
 PRIM	hand	QUERY	zone	false	player:methuselah:r	A Methuselah's hand.
 PRIM	crypt	QUERY	zone	false	player:methuselah:r	A Methuselah's crypt (hidden; its top card is drawn by top).
 PRIM	ash_heap	QUERY	zone	false	player:methuselah:r	A Methuselah's ash heap.
+PRIM	ash_heaps	QUERY	zone	false		Every Methuselah's ash heap, for a target there (Grasp the Ghostly: "from another Methuselah's ash heap"; a target is otherwise chosen among cards in play).
 PRIM	top	QUERY	card	false	zone:zone:r	The top card of a zone (a library).
 PRIM	random_card	QUERY	card	false	zone:zone:r	A card of the zone at random (Darius Styx: "1 random card from another Methuselah's hand"); none if the zone is empty.
 PRIM	first_of_type	QUERY	card	false	zone:zone:r,card_type:card_type:r,tag:tag:o	The first card of that type in a zone, working down from the top (Vast Wealth: "the first equipment you find in your library"); none if there is no such card. tag: only cards with the tag (Horrid Reality: "the first weapon").
@@ -407,6 +408,7 @@ PROP	card	owner	methuselah	-	Fixed at deck load.
 PROP	card	combat_uses	int	-	How many times the weapon has been used for a strike in the current combat, the strike just declared included (Glaser Rounds: "not usable the first time the gun is used in a given combat").
 PROP	card	combat_damage	int	-	The damage the weapon has inflicted in the current combat, after prevention, environmental damage aside (Wooden Stake: "if more than 1 damage is inflicted ... by this weapon in a given combat").
 PROP	card	locked	bool	-	
+PROP	card	held_locked	bool	-	The minion does not unlock as normal (Rötschreck, Sensory Deprivation): Fata Amria can't be burned then (LSJ 20020109).
 PROP	card	unlocked_at_turn_start	bool	-	The minion was ready and unlocked as its controller's turn began, before the unlock phase unlocked anything (Dr. Jest). Read in that turn.
 PROP	card	card_type	card_type	-	
 PROP	card	has_tag	bool	tag:tag:r	

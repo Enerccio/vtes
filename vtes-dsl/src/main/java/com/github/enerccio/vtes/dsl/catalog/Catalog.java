@@ -994,6 +994,8 @@ public final class Catalog {
         query("hand", ZONE, "A Methuselah's hand.", req("player", METHUSELAH));
         query("crypt", ZONE, "A Methuselah's crypt (hidden; its top card is drawn by top).", req("player", METHUSELAH));
         query("ash_heap", ZONE, "A Methuselah's ash heap.", req("player", METHUSELAH));
+        query("ash_heaps", ZONE, "Every Methuselah's ash heap, for a target there (Grasp the Ghostly: \"from another "
+                + "Methuselah's ash heap\"; a target is otherwise chosen among cards in play).");
         query("top", CARD, "The top card of a zone (a library).", req("zone", ZONE));
         query("random_card", CARD, "A card of the zone at random (Darius Styx: \"1 random card from another Methuselah's "
                 + "hand\"); none if the zone is empty.", req("zone", ZONE));
@@ -1059,6 +1061,8 @@ public final class Catalog {
         prop(CARD, "combat_damage", INT, "The damage the weapon has inflicted in the current combat, after prevention, "
                 + "environmental damage aside (Wooden Stake: \"if more than 1 damage is inflicted ... by this weapon in a given combat\").");
         prop(CARD, "locked", BOOL, "");
+        prop(CARD, "held_locked", BOOL, "The minion does not unlock as normal (Rötschreck, Sensory Deprivation): Fata Amria "
+                + "can't be burned then (LSJ 20020109).");
         prop(CARD, "unlocked_at_turn_start", BOOL, "The minion was ready and unlocked as its controller's turn began, "
                 + "before the unlock phase unlocked anything (Dr. Jest). Read in that turn.");
         prop(CARD, "card_type", CARD_TYPE, "");

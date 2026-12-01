@@ -8,7 +8,7 @@ card 100486 "Daemonic Possession" {
   }
   mode [nec] {
     act other undirected
-    target c: card where c.in_ash_heap and c.minion_card and c.burned_since_turn_of(you) and c.owner != you
+    target c: card in ash_heaps() where c.in_ash_heap and c.minion_card and c.burned_since_turn_of(you) and c.owner != you
     effect {
       move_to_ready(minion(c))
       take_control(c, you)
@@ -18,7 +18,7 @@ card 100486 "Daemonic Possession" {
   }
   mode [NEC] {
     act other undirected
-    target c: card where c.in_ash_heap and c.minion_card and c.burned_since_turn_of(you) and c.owner != you
+    target c: card in ash_heaps() where c.in_ash_heap and c.minion_card and c.burned_since_turn_of(you) and c.owner != you
     effect {
       move_to_ready(minion(c))
       take_control(c, you)

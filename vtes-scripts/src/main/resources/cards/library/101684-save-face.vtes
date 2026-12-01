@@ -5,7 +5,9 @@ card 101684 "Save Face" {
 Choose a younger vampire of the same clan who is involved in the combat. The chosen vampire gets a mandatory press, only usable to continue combat. If the chosen combatant is still ready after the combat ends, he or she gains 1 blood from the blood bank. Only one Save Face may be played each combat."""
   }
   when press
-  requires this.ready and not this.locked and not combat.involves(this)
+  // by a vampire in torpor too (LSJ 20020416), or one of a Methuselah with no minion in the combat (ANK 20181101)
+  tags bystander, from_torpor
+  requires this.is_vampire and not this.locked and not combat.involves(this)
   limit 1 per combat per name
   target v: vampire where combat.involves(v) and v.ready and combat.opponent_of(v).ready and v.clan == this.clan
     and v.younger_than(this)

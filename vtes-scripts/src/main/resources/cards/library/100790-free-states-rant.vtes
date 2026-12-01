@@ -5,7 +5,9 @@ card 100790 "Free States Rant" {
     text: """Requires an Independent {or Anarch} vampire.
 Allocate X points among one or more ready vampires, where X is half the capacity of the acting vampire (rounded up). No more than 3 points points can be allocated to each vampire. Successful referendum means each vampire burns 1 blood for each point {allocated}. In this referendum, {non-priscus titles are worth 1 less vote each, priscus title is worth 1 less ballot}, and burning the Edge is worth {1} additional vote."""
   }
+  // all X points must be allocatable, no more than 3 to a ready vampire (LSJ 20010810)
   requires this.is_vampire and (this.sect == Independent or this.sect == Anarch)
+    and count_vampires(ready: true) * 3 >= (this.capacity + 1) / 2
   // "Allocate X points among one or more ready vampires, where X is half the capacity of the acting vampire (rounded up).
   // No more than 3 points can be allocated to each vampire"; titles worth 1 less, the Edge 1 more (not built)
   // the points are rant counters put on the vampires, one point at a time, removed once the referendum is over

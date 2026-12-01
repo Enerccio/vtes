@@ -339,7 +339,7 @@ class MaleficiaTest {
     void infernalServitorActsAndGoes() {
         Scenario s = baali();
         s.hand("Anna", "Infernal Servitor");
-        s.turn("Anna", Phase.MINION).run("Anna: unnamed, The recruits Infernal Servitor", "Bob: no block",
+        s.turn("Anna", Phase.MINION).run("Anna: unnamed, The recruits Infernal Servitor [dai]", "Bob: no block",
                 "Anna: Infernal Servitor bleeds Bob", "Bob: no block");
         assertEquals(30 - 3, s.pool("Bob"), "3 bleed: " + log(s));
         assertTrue(s.g.player(0).cards(Zone.REMOVED).stream().anyMatch(c -> s.g.name(c).equals("Infernal Servitor")), log(s));

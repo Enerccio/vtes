@@ -1072,8 +1072,8 @@ final class ActionTask extends Task {
                 // in your ready region with its life; it cannot act this turn (p. 22)
                 g.enterReady(card, seat);
                 CardInstance ally = g.card(card);
-                Integer life = g.program(card).traits().life();
-                ally.counters = life == null ? 1 : life;
+                ally.mode = mode; // Shambling Hordes [NEC]: 4 life, read by its mode's static
+                ally.counters = Rearrange.startingLife(g, card);
                 ally.recruitedTurn = g.turnNumber;
                 g.log(g.name(acting) + " recruits " + g.name(card));
             }

@@ -133,7 +133,8 @@ Properties: `v.blood`, `v.clan`, `action.acting.controller`, and predicates with
 `limit_allocation(points, m.pool)` (keep at most that many of the allocated points, the player choosing which).
 
 Phases of every Methuselah: `on unlock_phase(any: true) { … turn_player … }` ("During each Methuselah's unlock phase,
-that Methuselah ..."). Zones: `hand(m)`, `ash_heap(m)`, `library(m)`, `uncontrolled(m)`, `torpor()`, the top of one
+that Methuselah ..."). Zones: `hand(m)`, `ash_heap(m)` (`ash_heaps()` for every one: a target there, Grasp the Ghostly's
+`target e: card in ash_heaps() where ...`, a target being otherwise chosen among cards in play), `library(m)`, `uncontrolled(m)`, `torpor()`, the top of one
 (`top(library(m))`, `top_cards(zone, n)`), a selection from one (`select(hand(m), 5, by: m, exact: true)`: "discards 5 cards
 of their choice"; `library_only: true` leaves out crypt cards, as Ashur Tablets' ash heap choice does), its size (`count(zone)`). `limit 1 per turn per name` counts every copy of the card ("Only one Ashur
 Tablets can be played each turn"). A trigger on a "would" event replaces it with `instead()` (Visit from the Capuchin's
@@ -271,7 +272,7 @@ Added for the Jyhad crypt (the first set ported whole, `JyhadCryptTest`):
   (Justine), `edge_pool_to(m)` (Heather Florent: the Edge's pool as 1 blood on her), and `kind_cost(m, "equipment", -1, of:
   "pool")` (Black Cat).
 - Properties and queries: `damage.aggravated`, `m.unlocked_at_turn_start` (Dr. Jest: ready and unlocked as the turn began,
-  before anything unlocked), `action.basic` (the rulebook's own action, no card giving it: Igo the Hungry),
+  before anything unlocked), `m.held_locked` (does not unlock as normal: Fata Amria), `action.basic` (the rulebook's own action, no card giving it: Igo the Hungry),
   `m.may_hold(card)` (no second unique copy, no more than a holding limit: Lucian's steal), `edge_uncontrolled()`.
 
 Added for the Jyhad library (`JyhadLibraryTest`):

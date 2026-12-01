@@ -12,7 +12,8 @@ card 200913 "Marciana Giovanni, Investigator" {
   // "During an action, you can lock her and choose a non-Sabbat vampire to allow that vampire to burn 1 blood to get +1
   // intercept": the chosen vampire's controller decides
   ability "intercept" {
-    when during_action if self.ready and not self.locked
+    // in torpor too (LSJ 20010813-2)
+    when during_action if not self.locked
     limit 1 per action
     cost { lock(self) }
     target v: vampire where v.ready and v.sect != Sabbat

@@ -1594,8 +1594,15 @@ final class CombatTask extends Task {
      * source this round, even for its other parts (p. 31; Dust Up, ANK 20220204).
      */
     private static boolean additionalOk(Game g, Ir.Effect e, int minion) {
+        if (minion >= 0 && Statics.has(g, "no_additional_strikes", minion) && Prims.contains(e, "additional_strike")) {
+            return false; // "cannot use any additional strikes": not even for the card's other effect (G00137, LSJ 20011214-5)
+        }
         CombatState c = g.combat;
         int side = c == null ? -1 : c.side(minion);
+        if (side >= 0 && c.declared[side] != null && !c.declared[side].equals("hand") && Prims.contains(e, "additional_strike")
+                && Prims.contains(strikeOf(g, c.declared[side]).play().effect(), "no_additional_strikes")) {
+            return false; // the strike chosen says so, from its choice (Stutter-Step [CEL])
+        }
         return side < 0 || !c.limitedAdditional[side] || Prims.invokes(e, "additional_strike").stream()
                 .noneMatch(inv -> inv.args().size() > 2 && inv.args().get(2) instanceof Ir.Const k && Boolean.TRUE.equals(k.value()));
     }
@@ -1792,7 +1799,7 @@ final class CombatTask extends Task {
 
     static boolean wounds(Game g, int m, int normal, int aggravated) {
         if (Statics.has(g, "immune_to_normal_damage", m)) {
-            normal = 0; // Ponticulus: "immune to non-aggravated damage"
+            normal = 0; // Ponticulus: "immune to non-aggravated damage"; again below, after aggravated damage treated as normal
         }
         if (g.combat != null && normal > 0 && g.isVampire(m) && Statics.has(g, "aggravated_combat_damage", -1)) {
             // "all damage inflicted on vampires during the resulting combat is aggravated" (Dawn Operation)
@@ -1803,6 +1810,9 @@ final class CombatTask extends Task {
             // "treats aggravated damage as normal damage for the remainder of this round" (Skin of Night)
             normal += aggravated;
             aggravated = 0;
+            if (Statics.has(g, "immune_to_normal_damage", m)) {
+                normal = 0; // Ex Nihilo: aggravated damage treated as normal is normal damage (LSJ 20040120)
+            }
         }
         CardInstance c = g.card(m);
         boolean persisting = g.combat != null && g.combat.persisting.contains(m) && c.zone == Zone.READY;

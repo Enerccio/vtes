@@ -8,14 +8,14 @@ card 100851 "Grasp the Ghostly" {
   }
   act other undirected { stealth(+1) }
   mode [nec] {
-    target e: card where e.in_ash_heap and e.owner != you and e.card_type == Equipment and not e.unique and not e.has_tag(#location)
+    target e: card in ash_heaps() where e.in_ash_heap and e.owner != you and e.card_type == Equipment and not e.unique and not e.has_tag(#location)
     effect {
       equip(this, e, free: true, ignore_requirements: true)
       add_counters(e, 3, kind: "pathos")
     }
   }
   mode [NEC] {
-    target e: card where e.in_ash_heap and e.owner != you and e.card_type == Equipment and not e.has_tag(#location)
+    target e: card in ash_heaps() where e.in_ash_heap and e.owner != you and e.card_type == Equipment and not e.has_tag(#location)
     effect {
       equip(this, e, free: true, ignore_requirements: true)
       add_counters(e, 3, kind: "pathos")
