@@ -571,6 +571,11 @@ final class CombatTask extends Task {
                             // "cannot be prevented by equipment" (Personal Scourge)
                             uses = uses.stream().filter(u -> !CardRegistry.is(g.program(u.card()), CardType.EQUIPMENT)).toList();
                         }
+                        if (c.noFortitude[preventSide]) {
+                            // nor by a card in play that requires Fortitude (Ablative Skin, LSJ 19990216)
+                            uses = uses.stream().filter(u -> g.program(u.card()).traits().crypt() || !requiresFortitude(g.program(u.card()),
+                                    Math.min(g.card(u.card()).mode, Math.max(0, g.program(u.card()).modes().size() - 1)))).toList();
+                        }
                         List<Question.Option> options = new ArrayList<>(Abilities.options(g, uses));
                         List<CardPlays.Play> prevent = plays(g, preventSide, "damage_prevention");
                         if (c.noFortitude[preventSide]) {

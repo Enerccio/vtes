@@ -3000,9 +3000,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   scripted are, and rule bots play the four decks (`BotGamesTest.theNewDecksPlay`).
 - **Sabbat War** (2000, 2026-11-30): the rest of the set, 18 vampires and 29 library cards, scripted and run
   (`SabbatWarTest`, Engine kernel "For Sabbat War"), so all 437 of its cards run. Their rulings are annotated
-  (`RulingCoverageTest` reads the set), 8 tested since (`SabbatWarRulingsTest`, 2026-12-01: Blanket of Night [OBT] and
+  (`RulingCoverageTest` reads the set), 16 tested since (`SabbatWarRulingsTest`, 2026-12-01: Blanket of Night [OBT] and
   Hidden Lurker only by the acting minion's controller (LSJ 19990425), Hidden Lurker not against a blocker going to
-  torpor (LSJ 20100604-1)). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=SW`) run without a
+  torpor (LSJ 20100604-1); a card in play that requires Fortitude can't prevent damage Fortitude cards can't prevent,
+  Ablative Skin against Soul Burn (LSJ 19990216); Bauble's burn needs its chosen equipment still in play (RTR 20080808);
+  Sabbat Priests add up on one vampire, a blocker with too little blood burning what it has). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=SW`) run without a
   failure, all to an oust.
 - **Final Nights** (2001, 2026-11-30): the crypt (106 vampires: the Assamites, the Followers of Set, the Giovanni and the
   Ravnos again, the Mummies) and the library, scripted and run (`FinalNightsTest`, Engine kernel "For Final Nights"), so all

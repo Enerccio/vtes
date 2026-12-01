@@ -21,6 +21,8 @@ card 100142 "Bauble" {
     }
     ability "burn" {
       when unlock_phase(you)
+      // not once the chosen equipment has left play (RTR 20080808)
+      requires self.marked_card.in_play
       limit 1 per turn
       effect {
         burn(self.marked_card)
@@ -41,6 +43,7 @@ card 100142 "Bauble" {
     }
     ability "burn" {
       when any_time
+      requires self.marked_card.in_play
       limit 1 per turn
       effect {
         burn(self.marked_card)

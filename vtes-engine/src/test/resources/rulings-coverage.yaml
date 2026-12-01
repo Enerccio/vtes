@@ -1074,8 +1074,8 @@
 - ruling_of: 101272  # Nephandus: Damage reduction applies to damage done outside of or after combat if it comes from a str
   ref: "LSJ 20080630"
   hash: "aa702a44"
-  status: todo
-  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs Catatonic Fear"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.catatonicFearIsTheVampires]
 - ruling_of: 101272  # Nephandus: Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PI
   ref: "PIB 20111017"
   hash: "0f83930c"
@@ -3601,8 +3601,8 @@
 - ruling_of: 101185  # Mass Reality: Multiple copies stack their bonuses. [LSJ 20020904]
   ref: LSJ 20020904
   hash: "afd175b7"
-  status: todo
-  why: "no scenario of two Mass Realities"
+  status: tested
+  scenarios: [FinalNightsRulingsTest.massRealitiesStack]
 - ruling_of: 101200  # Memory's Fading Glimpse: Any cards on the target minion are burned. [SFC 19960919]
   ref: SFC 19960919
   hash: "f1b74baf"
@@ -3711,8 +3711,8 @@
 - ruling_of: 101988  # Tongue of the Serpent: Can target a minion with less blood than the amount stolen. [RTR 20010711]
   ref: RTR 20010711
   hash: "8730d3bf"
-  status: todo
-  why: "no scenario of Tongue of the Serpent with a smaller target"
+  status: tested
+  scenarios: [FinalNightsRulingsTest.tongueOfTheSerpentOnALowMinion]
 - ruling_of: 102014  # Treachery: [pre] The pool is burned after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "6a6680a1"
@@ -3852,8 +3852,8 @@
 - ruling_of: 100008  # Ablative Skin: Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]
   ref: LSJ 19990216
   hash: "f5d5551e"
-  status: todo
-  why: "no scenario of Ablative Skin for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.ablativeSkinAgainstSoulBurn]
 - ruling_of: "G00033"  # Ablative Skin: Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin of Night}). [LSJ 20040812-2] [PIB 20130327]
   ref: LSJ 20040812-2
   hash: "b6243586"
@@ -3887,13 +3887,13 @@
 - ruling_of: 100142  # Bauble: If it is burned by another mean than its effect, the weapon is not burned. [LSJ 20090113-1]
   ref: LSJ 20090113-1
   hash: "87841b6e"
-  status: todo
-  why: "no scenario of Bauble for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.baubleNeedsItsEquipment]
 - ruling_of: 100142  # Bauble: It cannot be burned if the target equipment is not in play. [RTR 20080808]
   ref: RTR 20080808
   hash: "fae58903"
-  status: todo
-  why: "no scenario of Bauble for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.baubleNeedsItsEquipment]
 - ruling_of: 100142  # Bauble: Still cannot be burned if the target equipment was burned and somehow returned to play. [LSJ 20040726] [ANK 20191031]
   ref: LSJ 20040726
   hash: "73a12ef8"
@@ -3942,8 +3942,8 @@
 - ruling_of: 100203  # Blood of Acid: Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]
   ref: PIB 20150426
   hash: "337eac7e"
-  status: todo
-  why: "no scenario of Blood of Acid for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.bloodOfAcidWhileGoingToTorpor]
 - ruling_of: 100203  # Blood of Acid: Proceed with strikes damage prevention (acting player first), then the target can prevent Blood of Acid damage, if any. All the damage is applied (and the blood lost) at once, after all preventions.[ANK 20170427] [LSJ 20040805]
   ref: ANK 20170427
   hash: "a5bf5f5c"
@@ -4387,18 +4387,18 @@
 - ruling_of: 101667  # Sabbat Priest: Burn blood effects are cumulative. [LSJ 19980225]
   ref: LSJ 19980225
   hash: "649225f3"
-  status: todo
-  why: "no scenario of Sabbat Priest for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.sabbatPriestsAddUp]
 - ruling_of: 101667  # Sabbat Priest: A vampire with no blood can still block, he burns what he can. [LSJ 19970707]
   ref: LSJ 19970707
   hash: "2058c27b"
-  status: todo
-  why: "no scenario of Sabbat Priest for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.sabbatPriestsAddUp]
 - ruling_of: 101667  # Sabbat Priest: The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]
   ref: LSJ 19970707
   hash: "8e541976"
-  status: todo
-  why: "no scenario of Sabbat Priest for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.sabbatPriestsAddUp]
 - ruling_of: 101671  # Sacrifice: Does not require a specific clan: vampires that can play cards as if they were of a required clan (eg. {200955|Mata Hari}) cannot use their ability to match a target's clan. [LSJ 20100526]
   ref: LSJ 20100526
   hash: "5b5148bf"
@@ -4517,8 +4517,8 @@
 - ruling_of: 102023  # Tribute to the Master: Can be played with no ready vampire. [ANK 20210717]
   ref: ANK 20210717
   hash: "3b43f9fb"
-  status: todo
-  why: "no scenario of Tribute to the Master for this yet"
+  status: tested
+  scenarios: [SabbatWarRulingsTest.tributeWithNoReadyVampire]
 - ruling_of: 102055  # Unacceptable Appearance: The action to enter combat with this vampire is considered to be an action requiring Nosferatu antitribu. [LSJ 20080604]
   ref: LSJ 20080604
   hash: "77433539"
@@ -4547,14 +4547,13 @@
 - ruling_of: 102179  # White Phosphorus Grenade: Damage done to the bearer is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "93894e07"
-  status: todo
-  why: "no scenario of White Phosphorus Grenade for this yet"
+  status: tested
+  scenarios: [FinalNightsRulingsTest.whitePhosphorusSelfDamageIsEnvironmental]
 - ruling_of: 102179  # White Phosphorus Grenade: Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "26791437"
-  status: todo
-  why: "no scenario of White Phosphorus Grenade for this yet"
-# ---- the Sabbat War precons (cards of other sets in them too) ----
+  status: tested
+  scenarios: [FinalNightsRulingsTest.whitePhosphorusNotBurnedWhenCombatEndsFirst]
 - ruling_of: 101515  # Pulled Fangs: Counts up damage successfully inflicted during the round by the minions, retainers and environmental damage do not count. [TOM 19950304] [LSJ 20010812]
   ref: TOM 19950304
   hash: "8257cbcc"

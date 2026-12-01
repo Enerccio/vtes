@@ -426,4 +426,57 @@ class FinalNightsRulingsTest {
         t.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Abd al-Rashid blocks");
         assertTrue(offered(t, "Bob", "play Acrobatics"), asked(t) + log(t));
     }
+
+    /** White Phosphorus Grenade: not burned when a combat-ends strike ends combat before it resolves (LSJ 20001127-2). */
+    @Test
+    void whitePhosphorusNotBurnedWhenCombatEndsFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Majesty");
+        int hector = s.ready("Bob", "Hector Sosa", 5);
+        int wpg = s.on("Bob", "White Phosphorus Grenade", hector);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks",
+                "Anna: strike with Majesty [PRE]", "Bob: White Phosphorus Grenade: 2R aggravated damage");
+        assertEquals(Zone.ON_CARD, s.c(wpg).zone(), log(s));
+    }
+
+    /** White Phosphorus Grenade: the damage to its bearer is environmental, so Blood Fury doesn't stop it (LSJ 19970801). */
+    @Test
+    void whitePhosphorusSelfDamageIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hector = s.ready("Anna", "Hector Sosa", 9);
+        s.on("Anna", "White Phosphorus Grenade", hector);
+        int gerald = s.ready("Bob", "Gerald Windham", 5);
+        s.hand("Bob", "Blood Fury");
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Sosa bleeds Bob", "Bob: Gerald Windham blocks",
+                "Anna: White Phosphorus Grenade: 2R aggravated damage", "Bob: strike with Blood Fury [THA]");
+        assertEquals(5 - 1, s.c(gerald).counters, "only Blood Fury's cost: " + log(s));
+        assertEquals(Zone.TORPOR, s.c(hector).zone(), "its own aggravated point, which no blood mends: " + log(s));
+    }
+
+    /** Tongue of the Serpent [SER] is used against a minion with less blood than it steals (RTR 20010711). */
+    @Test
+    void tongueOfTheSerpentOnALowMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cao = s.ready("Anna", "Cao Nguyen", 3);
+        s.hand("Anna", "Tongue of the Serpent");
+        int kathy = s.ready("Bob", "Kathy Glens", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Cao Nguyen bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Tongue of the Serpent [SER]");
+        assertEquals(0, s.c(kathy).counters, log(s));
+        assertTrue(log(s).contains("Cao Nguyen steals 1"), log(s));
+    }
+
+    /** Mass Reality: two copies add up (LSJ 20020904). */
+    @Test
+    void massRealitiesStack() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hector = s.ready("Anna", "Hector Sosa", 5);
+        s.on("Anna", ".44 Magnum", hector);
+        s.card("Anna", "Mass Reality", Zone.IN_PLAY);
+        s.card("Anna", "Mass Reality", Zone.IN_PLAY);
+        int gerald = s.ready("Bob", "Gerald Windham", 9);
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Sosa bleeds Bob", "Bob: Gerald Windham blocks", "Anna: .44 Magnum: 2R damage");
+        assertEquals(9 - 4, s.c(gerald).counters, log(s));
+    }
 }
