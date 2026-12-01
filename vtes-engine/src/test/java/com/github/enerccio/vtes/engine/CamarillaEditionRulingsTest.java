@@ -1456,4 +1456,57 @@ class CamarillaEditionRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Caliban blocks");
         assertFalse(offered(s, "Bob", "Hidden Lurker"), log(s));
     }
+
+    /** Peace Treaty is called with no weapon in play (RTR 20010711). */
+    @Test
+    void peaceTreatyWithNoWeapons() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Peace Treaty");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Peace Treaty", "Anna: Peace Treaty: 1 vote for");
+        assertTrue(log(s).contains("passes"), log(s));
+    }
+
+    /** Peace Treaty: a weapon with no pool cost may be burned rather than kept for nothing (ANK 20190724). */
+    @Test
+    void peaceTreatyBurnsAFreeWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Peace Treaty");
+        int hector = s.ready("Bob", "Hector Sosa", 4);
+        int stake = s.on("Bob", "Wooden Stake", hector);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Peace Treaty", "Bob: no block", "Anna: Peace Treaty: 1 vote for",
+                "Bob: burn");
+        assertEquals(Zone.ASH_HEAP, s.c(stake).zone(), log(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** Minion Tap: the cost Secure Haven adds is paid as the pool is gained, so its player isn't ousted between (LSJ 20020620). */
+    @Test
+    void minionTapCostWithItsGain() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int trevon = s.ready("Anna", "Trevon Parker", 4);
+        s.on("Anna", "Secure Haven", trevon);
+        s.ready("Bob", "Tamoszius", 4);
+        s.g.player(s.seat("Anna")).pool = 1;
+        s.hand("Anna", "Minion Tap");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Minion Tap", "Anna: Trevon Parker", "Anna: 3");
+        assertFalse(s.g.player(s.seat("Anna")).ousted, log(s));
+        assertEquals(1 - 1 + 3, s.pool("Anna"), log(s));
+    }
+
+    /** Command of the Beast [DOM] doesn't count against the limit: a limited bleed modifier goes before or after it (LSJ 20100218). */
+    @Test
+    void commandOfTheBeastBeforeOrAfterALimitedBleed() {
+        for (boolean commandFirst : new boolean[]{true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Arika", 6);
+            s.hand("Anna", "Command of the Beast", "Conditioning");
+            String[] cards = commandFirst
+                    ? new String[]{"Anna: play Command of the Beast [DOM]", "Anna: play Conditioning [DOM]"}
+                    : new String[]{"Anna: play Conditioning [DOM]", "Anna: play Command of the Beast [DOM]"};
+            s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", cards[0], cards[1]);
+            assertEquals(30 - 3 - 1 - 3, s.pool("Bob"), log(s));
+        }
+    }
 }

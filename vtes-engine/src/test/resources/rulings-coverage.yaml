@@ -4022,8 +4022,8 @@
 - ruling_of: 100381  # Command of the Beast: [DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
   ref: LSJ 20100218
   hash: "cc2c57fa"
-  status: todo
-  why: "no scenario of Command of the Beast for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.commandOfTheBeastBeforeOrAfterALimitedBleed]
 - ruling_of: 100394  # Concoction of Vitality: Can be used after declaring an action using a discipline (eg. {100845|Govern the Unaligned}). [LSJ 20100402]
   ref: LSJ 20100402
   hash: "5a113e4d"
@@ -4297,13 +4297,13 @@
 - ruling_of: 101380  # Peace Treaty: Can be called even if there are no weapons in play. [RTR 20010711]
   ref: RTR 20010711
   hash: "0972fb1a"
-  status: todo
-  why: "no scenario of Peace Treaty for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.peaceTreatyWithNoWeapons]
 - ruling_of: 101380  # Peace Treaty: One can decide to burn a weapon with no pool cost (not paying zero). [ANK 20190724]
   ref: ANK 20190724
   hash: "0a9ba1a3"
-  status: todo
-  why: "no scenario of Peace Treaty for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.peaceTreatyBurnsAFreeWeapon]
 - ruling_of: 101416  # Political Seizure: If you yield the Political Seizure, the location it was contesting does not come into play under your control. [LSJ 19980223]
   ref: LSJ 19980223
   hash: "3a02c833"
@@ -4683,8 +4683,8 @@
 - ruling_of: 101217  # Minion Tap: Pay the cost (if any, eg. {101711|Secure Haven} or {102121|Villein} on the target) at the same time you gain pool from it, you do not get ousted in between. [LSJ 20020620]
   ref: LSJ 20020620
   hash: "18293551"
-  status: todo
-  why: "no scenario of Minion Tap for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.minionTapCostWithItsGain]
 - ruling_of: 101217  # Minion Tap: If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216]
   ref: LSJ 20100216
   hash: "82463a80"
