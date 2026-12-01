@@ -7,5 +7,5 @@ Choose a Camarilla vampire. Successful referendum means that for the remainder o
   requires this.sect == Camarilla
   requires this.sect == Camarilla
   terms { choose t: vampire where t.sect == Camarilla }
-  passes { lasting game { block_cost(t, 1) } }
+  passes { lasting game { block_cost(t, 1, what_they_can: true) } }
 }

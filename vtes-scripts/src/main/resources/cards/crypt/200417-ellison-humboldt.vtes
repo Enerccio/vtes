@@ -13,7 +13,7 @@ card 200417 "Ellison Humboldt" {
   ruling "ANK 20180307-2": "once each referendum"
   ability "coerce" {
     when polling
-    limit 1 per action
+    limit 1 per referendum
     cost { burn_blood(self, 1) }
     effect { coerce_votes(self, 1, change: true, title: prince) }
   }

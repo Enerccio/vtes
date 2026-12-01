@@ -1126,6 +1126,27 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - A label-only mode passes the script check when the text says "Alternatively" or "play before range is determined to"
     (High Ground's two uses).
   - Not yet: Will of the Council ("as if he or she were a prince": requirement grants). Not ported: Monocle of Clarity.
+  - **Found by its rulings** (`CamarillaEditionRulingsTest`, 2026-12-01):
+    - **A strike's damage to its own striker is environmental** (Bomb, Grenade, Burst of Sunlight): Blood Fury's "weapon
+      strikes do no damage" leaves it (LSJ 19980216).
+    - **Block costs burn what the blocker has** (Archon, Camarilla Exemplary, Sabbat Priest: `block_cost(m, n,
+      what_they_can: true)`, LSJ 19970707): a vampire with too little blood still blocks; copies add up (LSJ 19980225).
+    - Archon is not a title card: a vampire may have two, each with its own action (RTR 20030519). Vast Wealth's action is
+      offered only while the card's controller controls its bearer (RTR 19951017), and it burns an equipment the minion
+      may not hold. Charming Lobby checks the political action card's own requirements. Shattering Blow needs equipment
+      to destroy. Rowan Ring's "does not unlock" outlasts the ring (`lasting torpor`, LSJ 19980831). Ellison Humboldt's
+      coercion is once each referendum.
+    - **The redirect targets of a card are checked as it is offered** (Deflection with only a Minor Boon's Methuselah to
+      bleed: not offered, PIB 20130711): `Abilities.exists` now reads `Choices.targetCandidates`.
+    - **A card that only sets the range is not offered once the round's range is set** (High Ground after Storm Sewers,
+      RTR 19970630).
+    - **The effects after resolution are ordered** whenever there are two or more (Force of Will's damage and Day
+      Operation's torpor, LSJ 20040120-2), even with no card to play.
+    - **A new combat after the block's** (Fast Reaction, `enter_combat` in the after-combat window) drops Form of Mist's
+      continuation, as a queued combat does (LSJ 19980109).
+    - **An ousted Methuselah's minions go with every card on them**, another Methuselah's included (Charnas the Imp:
+      removed from the game, not burned, ANK 20180408).
+    - **Stealth or intercept inside a `choose`** counts for "only when needed" (Enid Blount's stealth from Edith).
 - **For Anarchs** (`AnarchsTest`: every Anarchs card and its promos of November 2002 to March 2003 runs but
   Brinksmanship; 261 cards):
   - **Merging advanced vampires** (Rulebook p. 36): in the influence phase, a Methuselah who controls one version of a
@@ -2958,7 +2979,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Camarilla Edition** (2002, 2026-12-01): the crypt (63 new vampires beside the reprints: the Camarilla princes,
   primogen and justicars of 2002) and 14 new library cards, with the 2002 promos, scripted and run
   (`CamarillaEditionTest`, Engine kernel "For Camarilla Edition"), so 547 of its cards run; Will of the Council waits and
-  Monocle of Clarity is not ported. Their 169 new rulings are annotated, as to do. 300 five-seat fuzzer games from its
+  Monocle of Clarity is not ported. Their 169 new rulings are annotated: 115 tested (`CamarillaEditionRulingsTest`), 12 not
+  testable with the cards scripted, 42 to do. 300 five-seat fuzzer games from its
   cards (`-Dfuzz.set=CE`) run without a failure; 190 end with an oust and the rest reach the 80-turn limit (its random
   decks are slow: Blood Dolls and low bleeds).
 - **Anarchs** (2003, 2026-12-01): the crypt (42 new vampires: the anarch barons and gangs, the advanced vampires that

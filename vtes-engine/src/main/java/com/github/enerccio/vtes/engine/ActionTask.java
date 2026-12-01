@@ -432,13 +432,14 @@ final class ActionTask extends Task {
                         default -> impulse == 0 ? CardPlays.Window.BLOCKS_DECLINED : CardPlays.Window.REACT_DECLINED;
                     };
                     List<Question.Option> options = options(g, seat, w);
-                    if (state == State.AFTER && impulse == 0 && !afterEffects.isEmpty() && options.isEmpty()) {
-                        // nothing for the acting Methuselah to play now: its effects resolve first, in order
+                    if (state == State.AFTER && impulse == 0 && afterEffects.size() == 1 && options.isEmpty()) {
+                        // nothing for the acting Methuselah to play now: its one effect resolves first
                         fireAfter(g);
                         return AGAIN;
                     }
-                    if (state == State.AFTER && impulse == 0 && !options.isEmpty()) {
-                        // ordering the action's own effects against cards matters only when there are cards to play
+                    if (state == State.AFTER && impulse == 0 && (!options.isEmpty() || afterEffects.size() > 1)) {
+                        // the acting Methuselah orders the effects after resolution, against cards and against each other
+                        // (Day Operation and Force of Will, LSJ 20040120-2)
                         for (int i = 0; i < afterEffects.size(); i++) {
                             Game.Trigger t = afterEffects.get(i);
                             options.add(Question.Option.of("after:" + i, "resolve the effect of " + g.name(t.source())));
@@ -1288,8 +1289,10 @@ final class ActionTask extends Task {
         a.attempted.add(a.blocker);
         int cost = g.isMinion(a.blocker) ? Statics.blockCost(g, a.acting, a.blocker) : 0;
         if (cost > 0) {
-            g.card(a.blocker).counters -= Math.min(cost, g.card(a.blocker).counters);
-            g.log(g.name(a.blocker) + " burns " + cost + " blood to attempt to block");
+            // what it can: a "burn what they can" cost may be more than the blood left (Archon, LSJ 19970707)
+            int paid = Math.min(cost, g.card(a.blocker).counters);
+            g.card(a.blocker).counters -= paid;
+            g.log(g.name(a.blocker) + " burns " + paid + " blood to attempt to block");
         }
     }
 

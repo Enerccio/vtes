@@ -9,7 +9,8 @@ card 102092 "Vast Wealth" {
   // library is searched only if it succeeds (TOM 19951107), the cards not shown (PIB 20121028)
   ability "equip" {
     act equip undirected { stealth(+1) }
-    requires this == bearer and bearer.controller == you
+    // only while the same Methuselah controls the card and the vampire (RTR 19951017)
+    requires this == bearer and bearer.controller == self.controller
     effect {
       let e = first_of_type(library(you), Equipment)
       equip(this, e)

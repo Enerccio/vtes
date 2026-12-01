@@ -268,6 +268,15 @@ final class Prims {
             }
             case Ir.Together t -> t.parts().stream().map(x -> shape(g, x, env)).reduce(NOTHING, Shape::plus);
             case Ir.If i -> shape(g, Eval.bool(g, i.condition(), env) ? i.then() : i.otherwise(), env);
+            // "Edith may burn a blood to give Enid +1 stealth" (Enid Blount): the stealth inside a choice still counts
+            case Ir.Choose c -> {
+                try {
+                    Shape b = shape(g, c.body(), env);
+                    yield b.stealth() > 0 || b.intercept() > 0 ? b : new Shape(0, 0, false, true, false);
+                } catch (RuntimeException ex) {
+                    yield new Shape(0, 0, false, true, false);
+                }
+            }
             case Ir.Invoke inv -> switch (inv.primitive().name()) {
                 case "stealth", "intercept" -> {
                     int amount = Eval.integer(g, inv.args().get(1), env);
@@ -673,6 +682,14 @@ final class Prims {
                 if (a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env)) {
                     g.card(eq).noContest = true; // "this weapon does not contest any card in play" (Horrid Reality)
                 }
+                int holder = cardArg(g, a.get(0), env);
+                if (eq >= 0 && holder >= 0 && g.card(eq).zone() != Zone.ON_CARD && !Rearrange.mayHold(g, eq, holder)) {
+                    // one it may not have (a second vehicle, a second Laptop Computer) is burned without cost (Vast
+                    // Wealth, TOM 19950407)
+                    g.log(g.name(eq) + " can't be placed on " + g.name(holder) + " and is burned");
+                    g.burn(eq);
+                    return;
+                }
                 g.push(new EquipTask(cardArg(g, a.get(0), env), eq,
                         a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env),
                         a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env),
@@ -751,7 +768,11 @@ final class Prims {
                     g.damage(target, agg ? 0 : amount, agg ? amount : 0);
                     return;
                 }
-                if (side >= 0 && a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env)) {
+                // a strike's damage to its own striker (Bomb, Grenade, Burst of Sunlight) is environmental: inflicted by
+                // no minion's strike, so no strike bonus and no "weapons inflict no damage" (LSJ 19970801, LSJ 19980216)
+                boolean selfInflicted = side >= 0 && Boolean.TRUE.equals(env.get("$strike"))
+                        && env.get("this") instanceof Eval.CardRef st && cardArg(g, a.get(0), env) == st.iid();
+                if (side >= 0 && (selfInflicted || a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env))) {
                     // environmental: inflicted by no minion, so no bonus, reduction or provenance (Zip Gun's kick on its
                     // bearer, LSJ 19970801)
                     int amount = intArg(g, a.get(1), env);
@@ -1052,6 +1073,10 @@ final class Prims {
                 int other = cardArg(g, a.get(1), env);
                 int acting = a.size() > 2 && a.get(2) != null ? cardArg(g, a.get(2), env) : m;
                 if (g.card(m).zone == Zone.READY && g.card(other).zone == Zone.READY) {
+                    if (g.combat == null && g.action != null && g.action.continueUnblocked) {
+                        // a new combat after the block's (Fast Reaction): continuing as if unblocked is lost (LSJ 19980109)
+                        CombatTask.dropAfterCombat(g);
+                    }
                     g.push(acting == other ? new CombatTask(other, m) : new CombatTask(m, other));
                 }
             }

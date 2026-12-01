@@ -1011,7 +1011,7 @@ final class CombatTask extends Task {
      * will be lost, except for unlock effects" (RTR 20020501, LSJ 19980109): a new round instead of the end (Telepathic
      * Tracking), or a queued combat after it (Psyche!).
      */
-    private static void dropAfterCombat(Game g) {
+    static void dropAfterCombat(Game g) {
         if (g.action != null && g.action.continueUnblocked) {
             g.action.continueUnblocked = false;
             g.log("the action will no longer continue as if unblocked");
@@ -1285,6 +1285,9 @@ final class CombatTask extends Task {
         Map<String, Object> env = CardPlays.env(g, seat, p);
         if (!play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), p.mode(), seat)) {
             return false; // "a vampire can play only one Taste of Vitae each round"
+        }
+        if (g.combat != null && g.combat.rangeSet && Prims.contains(play.effect(), "set_range")) {
+            return false; // once the round's range is set, no other effect can reset it (G00127, RTR 19970630: High Ground)
         }
         String when = play.when() == null ? null : play.when().timing().name();
         boolean timing = switch (step) {

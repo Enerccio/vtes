@@ -427,7 +427,8 @@ final class Statics {
                     // the age restriction rides in except
                     case "block_cost", "blocker_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
-                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age" : null, null));
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age"
+                                    : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "partial" : null, null));
                     case "open_hand" -> out.add(new Effect("open_hand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "votes_with" -> out.add(new Effect("votes_with", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
@@ -696,7 +697,7 @@ final class Statics {
                 || e.primitive().equals("cannot_block_vampires") && e.minion() == blocker && g.isVampire(minion)
                 // "vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]): one who can't pay can't
                 || e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
-                && blockCost(g, minion, blocker) > 0 && g.card(blocker).counters < blockCost(g, minion, blocker)
+                && strictBlockCost(g, minion, blocker) > 0 && g.card(blocker).counters < strictBlockCost(g, minion, blocker)
                 // "any Giovanni burns 1 additional blood when attempting to block" (Giovanni Discrimination)
                 || e.primitive().equals("blocker_cost") && e.minion() == blocker
                 && blockCost(g, minion, blocker) > 0 && g.card(blocker).counters < blockCost(g, minion, blocker));
@@ -707,12 +708,25 @@ final class Statics {
      * only) and the blocker's own (Giovanni Discrimination).
      */
     static int blockCost(Game g, int minion, int blocker) {
+        return blockCost(g, minion, blocker, false);
+    }
+
+    /** The block costs a vampire must pay in full to attempt: all but the "burn what they can" ones (Archon, LSJ 19970707). */
+    static int strictBlockCost(Game g, int minion, int blocker) {
+        return blockCost(g, minion, blocker, true);
+    }
+
+    private static int blockCost(Game g, int minion, int blocker, boolean strict) {
         int total = 0;
         for (Effect e : all(g)) {
+            if (strict && "partial".equals(e.except())) {
+                continue;
+            }
             // younger_only (Ferox): only a blocker younger than the minion; older_only (Angela Preston): only against an
             // acting vampire older than the blocker
             if (e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
-                    && (e.except() == null || g.isVampire(minion) && g.capacity(blocker) < g.capacity(minion))
+                    && (e.except() == null || "partial".equals(e.except())
+                    || g.isVampire(minion) && g.capacity(blocker) < g.capacity(minion))
                     || e.primitive().equals("blocker_cost") && e.minion() == blocker
                     && (e.except() == null || g.isVampire(minion) && g.capacity(minion) > g.capacity(blocker))) {
                 total += e.amount();

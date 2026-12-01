@@ -5844,78 +5844,78 @@
 - ruling_of: 100003  # Aaron's Feeding Razor: The effect is not optional. [RTR 19980707] [LSJ 19980722]
   ref: RTR 19980707
   hash: "85de1662"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.feedingRazorAddsToTheHunt]
 - ruling_of: 100005  # Abandoning the Flesh: Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]
   ref: LSJ 20070417
   hash: "0be3cc5a"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.abandoningTheFleshNotAfterABloodHunt]
 - ruling_of: 100005  # Abandoning the Flesh: Will not trigger the {101832|Soul Gem of Etrius} since the vampire is removed from the game instead of being burned. [LSJ 20021010]
   ref: LSJ 20021010
   hash: "b068206e"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.abandoningTheFleshNoSoulGem]
 - ruling_of: 100018  # Aching Beauty: Burn pool effects are cumulative. [LSJ 19980225]
   ref: LSJ 19980225
   hash: "80e02934"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.achingBeautyTwice]
 - ruling_of: 100084  # Archon: Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform the action more than once (once per copy). [RTR 20030519]
   ref: RTR 20030519
   hash: "bf281ed6"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.archonTwoCopiesTwoActions]
 - ruling_of: 100084  # Archon: Burn blood effects are cumulative. [LSJ 19980225]
   ref: LSJ 19980225
   hash: "649225f3"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.archonAndExemplaryAddUp]
 - ruling_of: 100084  # Archon: A vampire with no blood can still block, they burn what they can. [LSJ 19970707]
   ref: LSJ 19970707
   hash: "4287f278"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.archonBlockedByAnEmptyVampire]
 - ruling_of: 100128  # Baltimore Purge: There is no time to use other effects between the choosing of the vampires and those vampires going to torpor. [LSJ 20050111]
   ref: LSJ 20050111
   hash: "d0759f59"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.baltimorePurgeChoosesASecureHaven]
 - ruling_of: 100128  # Baltimore Purge: The effect during the unlock phase is not an action, you can choose a vampire with a {101711|Secure Haven} on them. [PIB 20121028]
   ref: PIB 20121028
   hash: "40a42998"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.baltimorePurgeChoosesASecureHaven]
 - ruling_of: 100128  # Baltimore Purge: If you control a ready Lasombra, the chosen vampires may not be older than the acting vampire. [ANK 20210529]
   ref: ANK 20210529
   hash: "47fe1fc8"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.baltimorePurgeWithALasombra]
 - ruling_of: 100201  # Blood Fury: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodFuryLeavesTheBombsSelfDamage]
 - ruling_of: 100201  # Blood Fury: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
   ref: LSJ 19980216
   hash: "fa8d2e30"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodFuryLeavesTheBombsSelfDamage]
 - ruling_of: 100201  # Blood Fury: If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]
   ref: LSJ 20040928
   hash: "16f37cb4"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodFuryDodged]
 - ruling_of: 100201  # Blood Fury: A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]
   ref: LSJ 20040928
   hash: "cfbfd266"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodFuryAfterAFirstStrikeWeapon]
 - ruling_of: 100201  # Blood Fury: Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring a strike with {101014|Ivory Bow}. [ANK 20170519]
   ref: ANK 20170519
   hash: "de041f3e"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodFuryLeavesRotschreck]
 - ruling_of: 100208  # Blood Rage: [THA] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "f4c9b278"
@@ -5924,28 +5924,28 @@
 - ruling_of: 100208  # Blood Rage: If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]
   ref: LSJ 20040928
   hash: "16f37cb4"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodRageDodged]
 - ruling_of: 100208  # Blood Rage: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
   ref: LSJ 19980216
   hash: "fa8d2e30"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodRageLeavesTheBombsSelfDamage]
 - ruling_of: 100233  # Bomb: Using the provided action does not force the minion to strike with it if he is blocked. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "77d636c4"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bombActionNoForcedStrike]
 - ruling_of: 100233  # Bomb: Damage done to the bearer is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "93894e07"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bombSelfDamageIsEnvironmental, CamarillaEditionRulingsTest.bloodFuryLeavesTheBombsSelfDamage]
 - ruling_of: 100233  # Bomb: When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 19981006] [LSJ 20001127-2] [LSJ 20010806-1]
   ref: LSJ 19981006
   hash: "c97d26df"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bombNotBurnedWhenCombatEndsFirst]
 - ruling_of: 100245  # Brainwash: Only transfers are forbidden, other movements are not affected (eg. {100845|Govern the Unaligned} at superior [DOM]). The vampire can become controlled if it reaches capacity, Brainwash stays on it (if {100131|Banishment} is used, the effect resumes). [LSJ 20010211]
   ref: LSJ 20010211
   hash: "2ff86757"
@@ -5964,38 +5964,38 @@
 - ruling_of: 100273  # Burst of Sunlight: Damage done to the striking minion is environmental, it is inflicted regardless of the range. [LSJ 19970801] [ANK 20221212]
   ref: LSJ 19970801
   hash: "3ae9feb4"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.burstOfSunlightHurtsTheStrikerAtLongRange]
 - ruling_of: 100284  # Camarilla Exemplary: Burn blood effects are cumulative. [LSJ 19980225]
   ref: LSJ 19980225
   hash: "649225f3"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.camarillaExemplaryTwiceOnOneVampire]
 - ruling_of: 100284  # Camarilla Exemplary: A vampire with no blood can still block, they burn what they can. [LSJ 19970707]
   ref: LSJ 19970707
   hash: "4287f278"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.camarillaExemplaryTwiceOnOneVampire]
 - ruling_of: 100284  # Camarilla Exemplary: The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]
   ref: LSJ 19970707
   hash: "8e541976"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.camarillaExemplaryTwiceOnOneVampire]
 - ruling_of: 100334  # Charming Lobby: The target Political Action card is announced when announcing the action. It must be in hand before replacing the Charming Lobby. [RTR 19991001] [LSJ 20101210]
   ref: RTR 19991001
   hash: "99397236"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.charmingLobbyBlocked, JyhadLibraryTest.charmingLobbyCallsAReferendumFromHand]
 - ruling_of: 100334  # Charming Lobby: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
   ref: LSJ 19980107
   hash: "73aa9553"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.crypticRiderPassesTheNextReferendum]
 - ruling_of: 100334  # Charming Lobby: The next referendum (passing automatically) can be called by another Methuselah's vampire. [PIB 20110719]
   ref: PIB 20110719
   hash: "a63e9123"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.charmingLobbyPassesAnotherMethuselahsReferendum]
 - ruling_of: 100334  # Charming Lobby: Cannot be used on effects that allow to play a political action card "as if from hand" (eg. {100608|Echo of Harmonies}) [ANK 20201029]
   ref: ANK 20201029
   hash: "4ac227c9"
@@ -6004,13 +6004,13 @@
 - ruling_of: 100334  # Charming Lobby: If used on a political action card in hand, that card must be announced and in hand when Charming Lobby is played, before it is replaced, but need not to be shown: it can be kept apart face down. If the action is canceled or failed, the political action card stays in hand. [ANK 20220704] [ANK 20180925-2] [LSJ 20101210] [LSJ 20100130]
   ref: ANK 20220704
   hash: "753673a3"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.charmingLobbyBlocked]
 - ruling_of: 100334  # Charming Lobby: If used on a political action card in hand, that card is considered "played" when the action reaches successful resolution and provides its inherent vote. [ANK 20220704]
   ref: ANK 20220704
   hash: "d86eefc4"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.charmingLobbyCallsAReferendumFromHand]
 - ruling_of: 100334  # Charming Lobby: If used on a political action card in hand, that card cannot be canceled as it is played (eg. by {100545|Direct Intervention}). [LSJ 20090113-3]
   ref: LSJ 20090113-3
   hash: "502cbbe5"
@@ -6019,13 +6019,13 @@
 - ruling_of: 100334  # Charming Lobby: If {100519|Delaying Tactics} is used, the chosen political action card (if any) goes back into its owner's hand, and other minions are forbidden to perform Charming Lobby. [ANK 20201029-2] [LSJ 20030426]
   ref: ANK 20201029-2
   hash: "a88f597f"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.delayingTacticsOnCharmingLobby]
 - ruling_of: 100334  # Charming Lobby: The requirements and cost of the political action card (if any) apply. If the cost is X, X is chosen at resolution. [ANK 20220704] [LSJ 20100819]
   ref: ANK 20220704
   hash: "36a13049"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.charmingLobbyNeedsThePoliticalActionsRequirements]
 - ruling_of: 100334  # Charming Lobby: The cost of the political action card (if any) is not a cost of the action (eg. {101553|Ravnos Carnival} cannot be used to pay it). [LSJ 20091021]
   ref: LSJ 20091021
   hash: "0a95298a"
@@ -6044,8 +6044,8 @@
 - ruling_of: 100334  # Charming Lobby: Is a political action but not a "political action card" [POLITICAL ACTION] (eg. {200885|Luna Giovanni}'s ability cannot target it, it cannot be discarded for a vote). [ANK 20220704][LSJ 20070927] [LSJ 20050407]
   ref: ANK 20220704
   hash: "a85e389b"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.charmingLobbyIsNoVote]
 - ruling_of: G00140  # Charming Lobby: Requirements apply but do not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the chosen card requires an Anarch). [LSJ 20100725] [LSJ 20100303] [ANK 20180817]
   ref: LSJ 20100725
   hash: "0fb84f3f"
@@ -6054,13 +6054,13 @@
 - ruling_of: 100335  # Charnas the Imp: Cannot be damaged by host, but does not stop host from using effects which would normally damage it. [RTR 19941109]
   ref: RTR 19941109
   hash: "d3b2559e"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.charnasImmuneToItsEmployersBodyOfSun]
 - ruling_of: 100335  # Charnas the Imp: Is not burned if the controller of the vampire it is on is ousted: it is removed from the game. [ANK 20180408]
   ref: ANK 20180408
   hash: "3caf2df9"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.charnasRemovedWithTheOustedMinion]
 - ruling_of: G00094  # Charnas the Imp: The option to place the card on another minion can only be used when playing the card normally; for any other action or put into play effect, the card is placed on the playing minion. [LSJ 20090824] [LSJ 20051121]
   ref: LSJ 20090824
   hash: "e6f43743"
@@ -6074,38 +6074,38 @@
 - ruling_of: 100501  # Dawn Operation: Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314] [PIB 20130319]
   ref: LSJ 20020314
   hash: "cec371e8"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.dawnOperationNotAfterCombat]
 - ruling_of: 100501  # Dawn Operation: Applies to environmental and retainer damage too. [PIB 20150603-1]
   ref: PIB 20150603-1
   hash: "36aa7204"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.dawnOperationAggravatesEnvironmentalDamage]
 - ruling_of: 100502  # Day Operation: When played together with post-resolution, aggravated damage effects (e.g. {100759|Force of Will}), the acting Methuselah can resolve these effects in any order. [LSJ 20040120-2]
   ref: LSJ 20040120-2
   hash: "f2171959"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.dayOperationOrderedWithForceOfWill]
 - ruling_of: 100516  # Deer Rifle: The optional maneuvers cannot be used if the strike cannot be used (eg. {100916|Hidden Lurker}). [LSJ 20021028]
   ref: LSJ 20021028
   hash: "77758c7f"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.deerRifleNoManeuverWithoutItsStrike]
 - ruling_of: 100550  # Disarming Presence: Locking is a side effect, not a cost. Locked vampires can still vote. [RTR 19941109]
   ref: RTR 19941109
   hash: "47362476"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.disarmingPresenceLocksTheVoter]
 - ruling_of: 100550  # Disarming Presence: Vampires are locked when they cast their votes. [RTR 19970425]
   ref: RTR 19970425
   hash: "1c34a825"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.disarmingPresenceLocksTheVoter]
 - ruling_of: 100570  # Domain Challenge: Locked minions are counted after the referendum is completed. [RTR 19941109]
   ref: RTR 19941109
   hash: "335546de"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.domainChallengeCountsTheActingVampire]
 - ruling_of: 100573  # Dominate Kine: [DOM] If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller. [RTR 19960112]
   ref: RTR 19960112
   hash: "15d458a0"
@@ -6114,48 +6114,48 @@
 - ruling_of: 100580  # Dragon's Breath Rounds: Does not burn the gun if combat ends before the strike resolves (eg. {101654|Rötschreck} or if the opponent uses a "strike: combat ends"). [LSJ 19981006] [LSJ 20001127-2]
   ref: LSJ 19981006
   hash: "4da037fe"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.dragonsBreathRoundsNotBurnedWhenCombatEndsFirst]
 - ruling_of: 100580  # Dragon's Breath Rounds: Does not make the gun base damage aggravated. [LSJ 20030419-2]
   ref: LSJ 20030419-2
   hash: "f4ac084c"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.dragonsBreathRoundsLeavesTheBaseDamageNormal]
 - ruling_of: 100582  # Drain Essence: Can target a minion with less blood or life than the amount stolen. [RTR 20010711]
   ref: RTR 20010711
   hash: "97cd43ba"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.drainEssenceAgainstLessBlood]
 - ruling_of: 100631  # Elysium: The Arboretum: When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae}, {100549|Disarm}). [RTR 20001020] [LSJ 20001024]
   ref: RTR 20001020
   hash: "e8da2198"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "the Arboretum ends combat before range, so no damage is inflicted and none of the scripted end-of-round cards (Taste of Vitae, Disarm: both need damage) is usable; the end-of-round window after a combat ended early is tested with Taste of Vitae (CaineRulingsTest.tasteOfVitaeAfterGaribaldiEndsTheCombat)"
 - ruling_of: 100705  # Fast Reaction: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
   ref: LSJ 19980109
   hash: "30d52d0a"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.fastReactionDropsFormOfMist]
 - ruling_of: 100705  # Fast Reaction: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "8a1299b2"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "a combat queued by Psyche! begins as the combat ends, before the after-combat window opens, so no combat is still queued when Fast Reaction could be played"
 - ruling_of: 100737  # First Tradition: The Masquerade: The decision to skip the turn is made before the unlock phase. If the turn is not skipped, other unlock effects (eg. using a {102113|Vessel}) can be ordered by the acting Methuselah before paying for the First Tradition. [ANK 20210110]
   ref: ANK 20210110
   hash: "677ecdf9"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.firstTraditionOrderedWithVessel]
 - ruling_of: 100737  # First Tradition: The Masquerade: One or the other condition must be met fully for it to be burned. It is not burned if the controller skips two turns and pay 4 pool to play two other. [LSJ 20031011]
   ref: LSJ 20031011
   hash: "7f045eb7"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.firstTraditionTwoSkipsAndTwoPayments]
 - ruling_of: 100737  # First Tradition: The Masquerade: The burn pool effect is cumulative with other copies (if there are two of them, you burn 4 pool to play your turn), the controller skipping a turn counts towards all his copies. [RTR 19941222]
   ref: RTR 19941222
   hash: "975e0157"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.firstTraditionTwoCopiesAddUp]
 - ruling_of: 100785  # Fragment of the Book of Nod: Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]
   ref: RTR 20040501
   hash: "230a8e33"
@@ -6169,13 +6169,14 @@
 - ruling_of: 100791  # Frenzy: Can be played on a minion that cannot play or use presses (eg. Mukhtar Bey) and does provide the presses, the minion is not the one pressing. [LSJ 20040521]
   ref: LSJ 20040521
   hash: "2a16c29c"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Mukhtar Bey is not scripted"
+  needs: [201021]
 - ruling_of: 100819  # Ghoul Retainer: The 1 Damage is not inflicted at long range. [ANK 20210929]
   ref: ANK 20210929
   hash: "20961abf"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.ghoulRetainerNotAtLongRange]
 - ruling_of: 100819  # Ghoul Retainer: The Ghoul is not the bearer of the weapon, the employer is (eg. using {100810|Garrote} does not allow the bearer to burn the opponent, {102208|Zip Gun}'s damage go to the employer). [TOM 19951114] [LSJ 20080210]
   ref: TOM 19951114
   hash: "2d1774f1"
@@ -6194,48 +6195,48 @@
 - ruling_of: 100836  # Glaser Rounds: Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]
   ref: RTR 19941109
   hash: "23dc334b"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.glaserRoundsOnTheSecondShot]
 - ruling_of: 100836  # Glaser Rounds: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.glaserRoundsOnTheSecondShot]
 - ruling_of: 100855  # Gregory Winter: Can use his action on a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "6d02275c"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.gregoryWinterAgainstAnEmptyVampire]
 - ruling_of: 100857  # Grenade: Damage done to the bearer is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "93894e07"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.grenadeSelfDamageUnderBloodFury]
 - ruling_of: 100857  # Grenade: Does not burn nor inflict damage if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "64200375"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.grenadeNotBurnedWhenCombatEndsFirst]
 - ruling_of: 100886  # Harass: If the action is not blocked and the target has now more then 3 blood and is unlocked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [LSJ 20070411] [LSJ 20090514]
   ref: LSJ 20070411
   hash: "c892a389"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.harassFizzles]
 - ruling_of: 100925  # High Ground: When setting the range for the round, no other effect can be used to reset the range. Skip the determine range step this round, but other pre-range effects can be played afterwards. [RTR 19970630] [ANK 20180720]
   ref: RTR 19970630
   hash: "3500c939"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.highGroundAfterTheRangeIsSet]
 - ruling_of: 100939  # Hostile Takeover: The bidding is conducted in an open format, similar to a referendum. The player who played the card conducts the auction. [LSJ 19990104]
   ref: LSJ 19990104
   hash: "d1884b58"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.hostileTakeoverWonByAnother]
 - ruling_of: 100939  # Hostile Takeover: A Methuselah must be able to pay for their bid. Since the controller pays a reduce cost, they can bid up to twice their current pool total, while other Methuselahs can bid up to their pool total. [LSJ 19990825]
   ref: LSJ 19990825
   hash: "566bcb2b"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.hostileTakeoverBidsUpToWhatCanBePaid]
 - ruling_of: 100951  # Illegal Search and Seizure: A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a generic opponent. [RTR 19980623]
   ref: RTR 19980623
   hash: "598bc1f0"
@@ -6279,28 +6280,28 @@
 - ruling_of: 101053  # Kindred Segregation: Only requires the pool cost to be paid in order to keep the ally. Allies with blood costs can be kept by paying 0 pool. [RTR 20010711]
   ref: RTR 20010711
   hash: "464c416f"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.kindredSegregationKeepsABloodCostAllyForNothing]
 - ruling_of: 101053  # Kindred Segregation: Can be called even if there are no allies in play. [RTR 20010711]
   ref: RTR 20010711
   hash: "c58478ce"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.kindredSegregationWithNoAllies]
 - ruling_of: 101053  # Kindred Segregation: One can decide to burn an ally with no pool cost (not paying zero). [ANK 20190724]
   ref: ANK 20190724
   hash: "80b3b0c4"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.kindredSegregationKeepsABloodCostAllyForNothing]
 - ruling_of: 101053  # Kindred Segregation: Imbued can be kept by paying 0 pool, as they have a "pool cost to recruit" of zero. [LSJ 20060409]
   ref: LSJ 20060409
   hash: "1d4ede8a"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "no imbued is scripted"
 - ruling_of: 101054  # Kindred Society Games: If a vampire has two copies of Kindred Society Games, each copy exerts its own effect. Unlocking the vampire normally would require a total of 2 blood. If the vampire does not unlock normally, both Games are moved to other vampire(s), although the vampire could burn 1 blood to prevent one of the Games from moving on. [RTR 19951017]
   ref: RTR 19951017
   hash: "c166ba5e"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.kindredSocietyGamesTwice]
 - ruling_of: 101145  # Major Boon: Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after Major Boon is played or burned. [LSJ 20090205]
   ref: LSJ 20090205
   hash: "4cd3397a"
@@ -6309,18 +6310,18 @@
 - ruling_of: 101145  # Major Boon: Cannot be played in succession. The loss from the play of a Major Boon is due to a card effect, not a bleed. So a second cannot be played to Boon the first. [RTR 19970630]
   ref: RTR 19970630
   hash: "f09f2918"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.majorBoonCannotBoonTheFirst]
 - ruling_of: 101145  # Major Boon: Multiple Major Boons in play cannot be burned on the same bleed action - after the first is burned, "you" are no longer the Methuselah burning pool. [LSJ 19990218]
   ref: LSJ 19990218
   hash: "6d1a6189"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.majorBoonOnlyOnePerBleed]
 - ruling_of: 101179  # Mask of a Thousand Faces: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.maskOnlyByTheActingMethuselah]
 - ruling_of: 101179  # Mask of a Thousand Faces: Cannot be used to take over an action granted by an equipment the masked minion has, even if the masking vampire also has the same equipment. [LSJ 20020926]
   ref: LSJ 20020926
   hash: "bf800508"
@@ -6339,8 +6340,8 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: Can be used after the action is blocked and before the block resolution (eg. {102104|Venenation} can be played both before and after). [LSJ 20010803]
   ref: LSJ 20010803
   hash: "f856831d"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.maskAfterTheBlockNotInCombat]
 - ruling_of: 101179  # Mask of a Thousand Faces: Can be used after blocks are declined if the masked minion was benefiting from an effect that made him unblockable, even if the masking minion does not benefit from the same effect (eg. {101989|Toreador Grand Ball}, {201033|Nakhthorheb}). [PIB 20150924-1] [PIB 20150930]
   ref: PIB 20150924-1
   hash: "f12cc30d"
@@ -6349,18 +6350,18 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: Cannot be used to take over an action requiring a locked minion like {100759|Force of Will}, since Mask requires an unlocked vampire. [LSJ 20020927]
   ref: LSJ 20020927
   hash: "25be0798"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.maskNotOnForceOfWill]
 - ruling_of: 101179  # Mask of a Thousand Faces: Cannot be used during the resolution of an action, like during a referendum or during combat. [LSJ 19980825]
   ref: LSJ 19980825
   hash: "300c00ef"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.maskAfterTheBlockNotInCombat]
 - ruling_of: 101179  # Mask of a Thousand Faces: Can be used to take over a mandatory action that was not mandatory for the masker, but that he could perform (eg. a hunt). [LSJ 20001113]
   ref: LSJ 20001113
   hash: "ca1cb2f8"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.maskTakesOverAMandatoryHunt]
 - ruling_of: 101179  # Mask of a Thousand Faces: A minion attempting to block before is still attempting to block after. [LSJ 19990106]
   ref: LSJ 19990106
   hash: "1f6fca3f"
@@ -6374,33 +6375,33 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: Multiple copies can be played by different vampires on the same action. [ANK 20200515]
   ref: ANK 20200515
   hash: "d2443c8c"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.maskTwiceOnOneAction]
 - ruling_of: 101183  # Masquerade Endangered: Multiple copies may be played by different Methuselahs after a single action, but all would be burned during the vampire's next unlock phase. [TOM 19950921]
   ref: TOM 19950921
   hash: "ea7871f9"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.masqueradeEndangeredTwoCopies]
 - ruling_of: 101183  # Masquerade Endangered: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.noMasqueradeEndangeredOrXtcAfterAnUnsuccessfulHunt]
 - ruling_of: 101184  # Masquerade Enforcement: Does not affect merging (base with advanced vampire cards). [LSJ 20030527]
   ref: LSJ 20030527
   hash: "4dcb0f38"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.masqueradeEnforcementLeavesMerging]
 - ruling_of: 101192  # Meddling of Semsith, The: Stays in play and still reduces your handsize when the target is ousted. [LSJ 20021008]
   ref: LSJ 20021008
   hash: "a7e000b6"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.meddlingOfSemsithAndTheOusts]
 - ruling_of: 101192  # Meddling of Semsith, The: Is removed from play and its effect cancelled if the Methuselah who played it is ousted. [LSJ 20021008]
   ref: LSJ 20021008
   hash: "fca1ddd1"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.meddlingOfSemsithAndTheOusts]
 - ruling_of: 101192  # Meddling of Semsith, The: The "do not replace" effect stacks with whatever "do not replace" clause the card itself has, so that the longest one wins out. [LSJ 20070320-1]
   ref: LSJ 20070320-1
   hash: "c34719cd"
@@ -6419,38 +6420,38 @@
 - ruling_of: 101219  # Minor Boon: A bleed from this vampire cannot be redirected to you either. [PIB 20130711]
   ref: PIB 20130711
   hash: "4caa5671"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.minorBoonNoRedirectToYou]
 - ruling_of: 101219  # Minor Boon: Is played after the combat ends, keeping the vampire out of torpor. [RTR 19950509-2]
   ref: RTR 19950509-2
   hash: "e766e418"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.minorBoonKeepsTheVampireOutOfTorpor]
 - ruling_of: 101240  # Monocle of Clarity: The answer must be "yes" or "no", to the best of the player's knowledge. [LSJ 20021122-4]
   ref: LSJ 20021122-4
   hash: "f5062455"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Monocle of Clarity is not ported (a free question between players)"
 - ruling_of: 101240  # Monocle of Clarity: The owner and target Methuselah have to agree on the meanings of the terms of the question (eg. "bounce" card). In case of doubt, they should discuss to agree on a shared meaning for those terms before answering the question. [LSJ 20030908]
   ref: LSJ 20030908
   hash: "162c84fe"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Monocle of Clarity is not ported (a free question between players)"
 - ruling_of: 101240  # Monocle of Clarity: The answer may be inexact when pertaining to an unverifiable element, such as the deck's content. A judge cannot be called to check the deck content. [LSJ 20021121-3] [PIB 20111213]
   ref: LSJ 20021121-3
   hash: "580ecd05"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Monocle of Clarity is not ported (a free question between players)"
 - ruling_of: 101240  # Monocle of Clarity: The owner must indicate that they are using the Monocle to ask the question, by whatever method passes for such an indication. [LSJ 20021121-4]
   ref: LSJ 20021121-4
   hash: "e8a1d541"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Monocle of Clarity is not ported (a free question between players)"
 - ruling_of: 101240  # Monocle of Clarity: You can ask a question about multiple things using conjunctions, as long as the question as a whole can be answered by "yes" or "no". [LSJ 20021212]
   ref: LSJ 20021212
   hash: "a12ec857"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Monocle of Clarity is not ported (a free question between players)"
 - ruling_of: 101254  # Murder of Crows: Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]
   ref: ANK 20200203-2
   hash: "0fba0f55"
@@ -6459,33 +6460,34 @@
 - ruling_of: 101357  # Patagia: Flaps Allowing Limited Flight: Can only be used when the vampire its on is in combat himself. [ANK 20221021]
   ref: ANK 20221021
   hash: "be50dbf7"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.patagiaOnlyInItsVampiresCombat]
 - ruling_of: 101414  # Political Flux: In case of simultaneous ousts, all beneficiaries get the alternate amount. [LSJ 20100116] [LSJ 20010612]
   ref: LSJ 20100116
   hash: "f7920759"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.politicalFluxForSimultaneousOusts]
 - ruling_of: 101655  # Rowan Ring: Adding damage to the Ring strike will not deal damage. [RTR 19960221]
   ref: RTR 19960221
   hash: "0197f684"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.rowanRingStakesTheVampire]
 - ruling_of: 101655  # Rowan Ring: Only usable at close range. Damage prevention cannot be used against it. [LSJ 19980219]
   ref: LSJ 19980219
   hash: "1334e0a4"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.rowanRingNotAtLongRange]
 - ruling_of: 101655  # Rowan Ring: If the opponent dodges or ends combat, they avoid the effect and the ring stays. [LSJ 19980219] [ANK 20220923]'
   ref: LSJ 19980219
   hash: "8f4b9385"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.rowanRingDodged]
 - ruling_of: 101655  # Rowan Ring: If the strike is inflicted, the opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "a45aecdf"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Undying Tenacity is not scripted"
+  needs: [102068]
 - ruling_of: 101655  # Rowan Ring: If placed on a minion that cannot have equipment, the Ring is burned. The "does not unlock as normal" effect still applies. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "6398e132"
@@ -6494,83 +6496,83 @@
 - ruling_of: 101655  # Rowan Ring: The "does not unlock as normal" effect continues to apply if the Ring is burned or moved. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "17ebcd45"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.rowanRingHoldsAfterItIsBurned]
 - ruling_of: 101668  # Sabbat Threat: You can gain pool from the Edge before burning it to remove the threat counters, and loose no pool to the threat counters. [TOM 19951214-1]
   ref: TOM 19951214-1
   hash: "b394f7fc"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.sabbatThreatAfterTheEdgesPool]
 - ruling_of: 101692  # Scorn of Adonis: May be played at any time during the voting process and, when votes are tallied, will cause the loss of pool to Methuselahs voting 'no' before it is played, as well as to Methuselahs voting 'no' after it is played. [RTR 19951110]
   ref: RTR 19951110
   hash: "02ed6923"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.scornOfAdonisAfterTheVotes]
 - ruling_of: 101692  # Scorn of Adonis: Each Scorn played may only cause the loss of one pool to a given Methuselah, regardless of how may 'no' votes that Methuselah casts. [RTR 19951110]
   ref: RTR 19951110
   hash: "94e9e188"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.scornOfAdonisAfterTheVotes]
 - ruling_of: 101710  # Secret Passage: When burned to make an action fail, the action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [ANK 20211015]
   ref: ANK 20211015
   hash: "fbe7530b"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.secretPassageFailIsResolved]
 - ruling_of: 101760  # Shattering Blow: Cannot be used if there is no equipment to destroy. [RTR 19980928]
   ref: RTR 19980928
   hash: "f032e5f6"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.shatteringBlowNeedsEquipment]
 - ruling_of: 101878  # Storm Sewers: If another effect also sets the range, the first to resolve has priority. [PIB 20120214]
   ref: PIB 20120214
   hash: "9485d43d"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.stormSewersBeforeNeutralGuard]
 - ruling_of: 101973  # Third Tradition: Progeny: The decision to move blood on the Progeny or not is taken upon resolution. [PIB 20150418]
   ref: PIB 20150418
   hash: "dceed291"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.progenyBecomesACamarillaVampire]
 - ruling_of: 102092  # Vast Wealth: The provided action is an "equip action" [TOM 19960130] [RTR 19960124]
   ref: TOM 19960130
   hash: "eb4a1348"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [JyhadLibraryTest.vastWealthEquipsTheFirstEquipment]
 - ruling_of: 102092  # Vast Wealth: You only search your library if the action is successful. [TOM 19951107]
   ref: TOM 19951107
   hash: "f912bc6f"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.vastWealthBlocked]
 - ruling_of: 102092  # Vast Wealth: Paying for the equipment found is not optional. If paying the cost will oust the controlling Methuselah, then she is ousted. [RTR 19941109] [RTR 20010711]
   ref: RTR 19941109
   hash: "170e02d8"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.vastWealthPaysEvenToTheOust]
 - ruling_of: 102092  # Vast Wealth: If the equipment cannot be legally placed on the vampire (e.g. a second vehicle or a second {101073|Laptop Computer}), it is burned without cost. [TOM 19950407]
   ref: TOM 19950407
   hash: "f6af3625"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.vastWealthBurnsASecondVehicle]
 - ruling_of: 102092  # Vast Wealth: Vast Wealth's ability is not usable if the vampire does not share the same controller as Vast Wealth. [RTR 19951017]
   ref: RTR 19951017
   hash: "1d127e36"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.vastWealthOnAnotherMethuselahsVampire]
 - ruling_of: 102092  # Vast Wealth: You do not show cards when you search. [PIB 20121028]
   ref: PIB 20121028
   hash: "937c88ec"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.vastWealthOnAnotherMethuselahsVampire]
 - ruling_of: 102164  # Weather Control: The damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "7969d38b"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.weatherControlDamageIsEnvironmental]
 - ruling_of: 102164  # Weather Control: The damage is applied even if the combat ends prematurely (eg. by {200929|Mariel, Lady Thunder}, {100040|Alpha Glint}). [LSJ 19971110] [ANK 20190725]
   ref: LSJ 19971110
   hash: "82e1b12a"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.weatherControlBeforeTheCombatEnds]
 - ruling_of: 102164  # Weather Control: Both minions have the opportunity to play prevention and non-prevention pre-range effects before mending the damage. If another pre-range damaging effect is played then, all damages are prevented and mended together. [ANK 20170930]
   ref: ANK 20170930
   hash: "80f1e772"
@@ -6589,13 +6591,13 @@
 - ruling_of: 102169  # Weighted Walking Stick: Full damage is applied if there are any counter left, even just 1. [ANK 20201229-2]
   ref: ANK 20201229-2
   hash: "65afa5d6"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.walkingStickWithOneCounter]
 - ruling_of: 102198  # XTC-Laced Blood: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.noMasqueradeEndangeredOrXtcAfterAnUnsuccessfulHunt]
 - ruling_of: 200044  # Alejandro Aguirre: If a card transforms the damage he inflicts to aggravated (eg. {102040|True Faith}), this includes the damage from his ability. [ANK 20210620]
   ref: ANK 20210620
   hash: "ea8c3334"
@@ -6604,53 +6606,54 @@
 - ruling_of: 200072  # Amelia, The Blood Red Tears: Her ability triggers after combat if she's still in play, even in torpor. If she is burned during combat, it does not trigger. [ANK 20200420-1]
   ref: ANK 20200420-1
   hash: "de27e175"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.ameliaFromTorporNotWhenBurned]
 - ruling_of: 200072  # Amelia, The Blood Red Tears: If multiple combats occur in the same action, the opposing minion burns 1 blood or life each time the combat ends. [ANK 20200420-1]
   ref: ANK 20200420-1
   hash: "0f0c2806"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.ameliaAfterEachCombat]
 - ruling_of: 200072  # Amelia, The Blood Red Tears: In the case of {100789|Free Fight}, the last opposing minion burns the blood. [ANK 20200420-1]
   ref: ANK 20200420-1
   hash: "80d7503d"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: not-testable
+  why: "Free Fight is not scripted"
+  needs: [100789]
 - ruling_of: 200103  # Annabelle Triabell: Her ability applies to all Toreadors, not just the ones in play at the time the action resolved. [LSJ 20030811]
   ref: LSJ 20030811
   hash: "cc9bea34"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.annabelleTriabellsBleedForLaterToreadors]
 - ruling_of: 200401  # Edith Blount: Edith may burn a blood to give {200423|Enid Blount} stealth multiple times each action. [LSJ 20040617]
   ref: LSJ 20040617
   hash: "2587e5d1"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.edithAndJulioSeveralTimesEachAction]
 - ruling_of: 200402  # Edward Neally: Hand size can be increased more than once per turn (in case of multiple master phase actions). [LSJ 20020814]
   ref: LSJ 20020814
   hash: "fdf04028"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.edwardNeallyTwiceWithTwoMasterPhaseActions]
 - ruling_of: 200417  # Ellison Humboldt: Can use his ability only once per referendum. [ANK 20180307-2] [RBK wording-templates]
   ref: ANK 20180307-2
   hash: "ca182f8f"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.ellisonOncePerReferendum]
 - ruling_of: 200423  # Enid Blount: {200401|Edith Blount} may burn a blood to give Enid stealth multiple times each action. [LSJ 20040617]
   ref: LSJ 20040617
   hash: "a29ea63f"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.edithAndJulioSeveralTimesEachAction]
 - ruling_of: 200604  # Horatio Ballard: Cannot use his special ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]
   ref: LSJ 20030202
   hash: "6c56f38b"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.horatioAndMaxwellOnlyAsCamarilla]
 - ruling_of: 200608  # Hrothulf: Only burns the Edge if the action is successful. [LSJ 20030519]
   ref: LSJ 20030519
   hash: "4f722ed6"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.hrothulfKeepsTheEdgeWhenBlocked]
 - ruling_of: 200678  # Jaroslav Pascek: When using the action provided by his ability, if some minions cannot be targeted because of another effect, the action will simply have no effect on the things it cannot target. [RTR 20080808]
   ref: RTR 20080808
   hash: "506c3fc5"
@@ -6659,34 +6662,34 @@
 - ruling_of: 200736  # Julio Martinez: His special can be used multiple times each action [LSJ 20040617]
   ref: LSJ 20040617
   hash: "18fae79e"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.edithAndJulioSeveralTimesEachAction]
 - ruling_of: 200935  # Maris Streck: Can use her ability multiple times each action. [LSJ 20020814] [ANK 20180307-2]
   ref: LSJ 20020814
   hash: "15ce608b"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.marisStreckSeveralTimesWhileLocked]
 - ruling_of: 200935  # Maris Streck: Can use her ability while locked. [ANK 20220705]
   ref: ANK 20220705
   hash: "a18704b3"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.marisStreckSeveralTimesWhileLocked]
 - ruling_of: 200966  # Maxwell: Cannot use his ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]
   ref: LSJ 20030202
   hash: "c804d68d"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.horatioAndMaxwellOnlyAsCamarilla]
 - ruling_of: 201148  # Rachel Brandywine: When using her ability, make all discards and redraws first, then shuffle the discards back into the library. [RTR 20030519]
   ref: RTR 20030519
   hash: "7112f2c7"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.rachelBrandywineShufflesTheDiscardsBack]
 - ruling_of: 201257  # Sébastien Goulet: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "0fabd33c"
-  status: todo
-  why: "Camarilla Edition: a scenario is owed"
-# Anarchs and its promos
+  status: not-testable
+  why: "Piper is not scripted"
+  needs: [101401]
 - ruling_of: 100133  # Banshee Ironwail: Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "fe4717ab"

@@ -11,9 +11,11 @@ Strike: Send the opposing vampire to torpor. This card is transferred to that va
     effect {
       choose v: vampire where v == opponent {
         send_to_torpor(v)
+        // the vampire's, not the ring's: it holds if the ring is burned or moved, or burned for a minion that can't
+        // have equipment (LSJ 19980831)
+        lasting torpor { does_not_unlock(v) }
         put_on(self, v)
       }
     }
   }
-  static if bearer.in_torpor { does_not_unlock(bearer) }
 }

@@ -6,5 +6,5 @@ Choose a ready Sabbat vampire. Successful referendum means that for the remainde
   }
   requires this.ready and this.sect == Sabbat
   terms { choose t: vampire where t.ready and t.sect == Sabbat }
-  passes { lasting game { block_cost(t, 1) } }
+  passes { lasting game { block_cost(t, 1, what_they_can: true) } }
 }

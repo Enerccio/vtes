@@ -442,7 +442,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   failed: Reinforcements) and `not_additional`.
 - Bloodlines: `circle(self, "Chicago")` (a Blood Brother's circle, a static), `choose_circle(self)` (New Blood),
   `m.same_circle(other)` (true for the minion itself and for one of the same circle), the tag `bystander` (a combat card
-  played by a minion outside the combat: Octopod), `block_cost(m, n, younger_only: true)` (Ferox),
+  played by a minion outside the combat: Octopod), `block_cost(m, n, younger_only: true)` (Ferox), `block_cost(m, n, what_they_can: true)` (Archon: a blocker with too little blood burns what it has and still blocks),
   `blocker_cost(m, n, older_only: true)`, `no_additional_strikes(m)` (Rigor Mortis) and `undodgeable_strikes(m)` (Shadow
   Feint), in a `lasting` block, `damage_at_strike_resolution(..., close_only: true)`, `become_vampire(..., clan: c)`,
   `referendum.cast_for(m)`, `no_block_lock` in a `lasting` block (Read the Winds), and `on discard_phase(you)` / `on

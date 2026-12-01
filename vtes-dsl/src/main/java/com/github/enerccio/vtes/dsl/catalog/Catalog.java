@@ -381,8 +381,10 @@ public final class Catalog {
                 + "Discrimination); one that can't pay can't attempt. older_only: only against an acting vampire older than the "
                 + "minion (Angela Preston).", req("minion", MINION), req("blood", INT), opt("older_only", BOOL));
         modifier("block_cost", "Vampires must burn that much blood to attempt to block the minion's action (Neutral Guard [for]); "
-                + "younger_only: only vampires younger than the minion (Ferox).", req("minion", MINION), req("blood", INT),
-                opt("younger_only", BOOL));
+                + "younger_only: only vampires younger than the minion (Ferox). what_they_can: a vampire with too little blood "
+                + "still attempts, burning what it has (Archon, Camarilla Exemplary: \"vampires attempting to block burn 1 "
+                + "blood\", LSJ 19970707); otherwise one that can't pay can't attempt.", req("minion", MINION), req("blood", INT),
+                opt("younger_only", BOOL), opt("what_they_can", BOOL));
         modifier("long_range_each_round", "While the minion is in combat, each round is at long range: the determine range step "
                 + "is skipped (Neutral Guard [obe], G00127).", req("minion", MINION));
         modifier("cannot_gain_edge", "The Methuselah cannot gain the Edge: if they would, it is burned instead (Leverage).",

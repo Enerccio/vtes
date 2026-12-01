@@ -532,7 +532,7 @@ final class Abilities {
             return leaf.test(env);
         }
         Ir.Target t = targets.get(index);
-        for (Object o : Choices.candidates(g, t.name(), t.type(), t.zone(), t.where(), env)) {
+        for (Object o : Choices.targetCandidates(g, t, env, -1)) {
             Map<String, Object> e = new HashMap<>(env);
             e.put(t.name(), o);
             if (exists(g, targets, index + 1, e, leaf)) {

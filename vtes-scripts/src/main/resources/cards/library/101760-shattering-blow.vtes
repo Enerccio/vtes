@@ -5,14 +5,17 @@ card 101760 "Shattering Blow" {
     text: """[pot] Strike: destroy equipment.
 [POT] Strike: destroy equipment with first strike."""
   }
+  // not usable with no equipment to destroy (RTR 19980928)
   mode [pot] {
     strike "destroy equipment" {
+      requires opponent.equipped
       effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } }
     }
   }
   mode [POT] {
     tags first_strike
     strike "destroy equipment" {
+      requires opponent.equipped
       effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } }
     }
   }

@@ -5,11 +5,11 @@ card 100084 "Archon" {
 Choose a Camarilla vampire. Successful referendum means this card is put on the chosen vampire. The attached vampire can enter combat with a vampire as a +1 stealth (D) action. Vampires attempting to block the attached vampire burn 1 blood. Blood hunts cannot be called on the attached vampire. Camarilla vampires can call a referendum to burn this card as a +1 stealth political action."""
   }
   requires this.title in {prince, justicar}
-  tags title
+  // not a title card: a vampire may have two, each with its own action (RTR 20030519)
   terms { choose t: vampire where t.sect == Camarilla }
   passes { put_on(self, t) }
   static {
-    block_cost(bearer, 1)
+    block_cost(bearer, 1, what_they_can: true)
     no_blood_hunt(bearer)
   }
   ability "enter combat" {

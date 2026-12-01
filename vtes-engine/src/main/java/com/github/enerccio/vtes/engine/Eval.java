@@ -786,7 +786,23 @@ final class Eval {
                 // this minion could play the card: its disciplines and clan (Antonio d'Erlette's mages)
                 int card = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 Ir.CardProgram p = g.program(card);
-                yield !p.modes().isEmpty() && CardPlays.meetsRequirements(g, g.controller(iid), p, p.modes().getFirst(), iid);
+                if (p.modes().isEmpty() || !CardPlays.meetsRequirements(g, g.controller(iid), p, p.modes().getFirst(), iid)) {
+                    yield false;
+                }
+                // and its own requirement on the minion ("requires a prince or justicar": Archon through Charming Lobby,
+                // LSJ 20100819), read with this minion as its player
+                var play = p.modes().getFirst().play();
+                if (play != null && play.requires() != null) {
+                    Map<String, Object> e2 = new java.util.HashMap<>();
+                    e2.put("this", new CardRef(iid));
+                    e2.put("you", new Meth(g.controller(iid)));
+                    try {
+                        yield bool(g, play.requires(), e2);
+                    } catch (RuntimeException unbound) {
+                        yield true; // a requirement on something only the card's play binds
+                    }
+                }
+                yield true;
             }
             case "diablerized_since_turn_of" -> {
                 // "since your last turn": from the end of their previous turn to now, the current turn included
