@@ -450,7 +450,10 @@ final class CardPlays {
                 }
             }
         }
-        if (Prims.contains(play.effect(), "attempt_block") && !mayDeclareBlock(g, seat, w, anySeat(play.effect()))) {
+        if (Prims.contains(play.effect(), "attempt_block") && (!mayDeclareBlock(g, seat, w, anySeat(play.effect()))
+                || p.minion() >= 0 && (Statics.cannotBlock(g, p.minion()) || Statics.cannotBeBlocked(g, a.acting, a.kind, p.minion())))) {
+            // a card's block attempt lifts the seating at most (Eagle's Sight, Falcon's Eye): the minion's own
+            // restrictions still hold (Seduction, Blood Bond; RTR 19950413, LSJ 20030227)
             return false;
         }
         if (!play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env(g, seat, p), -program.id(), p.mode, seat)) {

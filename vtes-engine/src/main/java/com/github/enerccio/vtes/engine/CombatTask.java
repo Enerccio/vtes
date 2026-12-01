@@ -399,7 +399,15 @@ final class CombatTask extends Task {
                 for (int side = 1; side >= 0; side--) {
                     String s = strike(side);
                     if (s != null && !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
-                        g.push(strikeTask(g, side, s));
+                        EffectTask t = strikeTask(g, side, s);
+                        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable")
+                                && !Statics.has(g, "undodgeable_strikes", minion(side))) {
+                            // a dodge doesn't stop combat from ending (p. 33), but the strike's other effects are
+                            // dodged: Catatonic Fear [PRE]'s damage after combat (LSJ 19980526)
+                            Ir.Effect end = Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").getFirst();
+                            t = strikeTask(g, side, s, end);
+                        }
+                        g.push(t);
                     }
                 }
                 return AGAIN;
@@ -1660,6 +1668,11 @@ final class CombatTask extends Task {
             return false;
         }
         boolean alone = firstStrike(g, side) && !firstStrike(g, 1 - side);
+        if (group == 1 && !alone && !dodges(g, s) && Statics.has(g, "cannot_strike", minion(side))) {
+            // a first strike made the minion unable to strike this round (Pounce): its strike chosen already
+            // doesn't resolve, a dodge excepted (LSJ 20011214, LSJ 20020624)
+            return false;
+        }
         return group == 0 ? alone : !alone;
     }
 
@@ -1690,6 +1703,14 @@ final class CombatTask extends Task {
                 c.endAfterResolution = true;
             }
             g.log(g.name(minion(1 - side)) + " dodges " + g.name(m) + "'s strike");
+            if (strikeTagged(g, s, "dodged_backlash")) {
+                // "if this strike is dodged, this striking minion takes 1 damage during strike resolution and the
+                // opposing minion gets an optional press" (Pounce): environmental damage (LSJ 19970801)
+                c.normal[side] += 1;
+                c.environmental[side] += 1;
+                c.optionalPresses[1 - side] += 1;
+                g.log(g.name(m) + " takes 1 damage, its strike dodged");
+            }
             return;
         }
         if (s.equals("hand")) {
@@ -1708,6 +1729,10 @@ final class CombatTask extends Task {
     }
 
     private EffectTask strikeTask(Game g, int side, String s) {
+        return strikeTask(g, side, s, strikeOf(g, s).play().effect());
+    }
+
+    private EffectTask strikeTask(Game g, int side, String s, Ir.Effect effect) {
         int m = minion(side);
         int src = sourceCard(s);
         Map<String, Object> env = strikeEnv(g, m, src);
@@ -1715,7 +1740,7 @@ final class CombatTask extends Task {
         env.put("$weapon", s.startsWith("on:") && p.tags().contains("weapon") ? src : -1);
         env.put("$strike", true);
         env.put("$ranged", "ranged".equals(strikeOf(g, s).range()));
-        return new EffectTask(strikeOf(g, s).play().effect(), env, g.controller(m), src);
+        return new EffectTask(effect, env, g.controller(m), src);
     }
 
     private static Map<String, Object> strikeEnv(Game g, int m, int src) {

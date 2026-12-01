@@ -5,6 +5,9 @@ card 101426 "Pounce" {
     text: """Strike: hand strike at +2 damage, and the opposing minion cannot strike for the remainder of the round (this doesn't affect the current strike resolution). If this strike is dodged, this striking minion takes 1 damage during strike resolution and the opposing minion gets an optional press."""
   }
   requires this.has([fli])
+  // "if this strike is dodged, this striking minion takes 1 damage during strike resolution and the opposing minion gets
+  // an optional press": read by the engine as the strike is dodged, the damage environmental (LSJ 19970801)
+  tags dodged_backlash
   strike {
     effect {
       hand_strike(bonus: 2)

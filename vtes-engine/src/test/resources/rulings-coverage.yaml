@@ -3927,8 +3927,8 @@
 - ruling_of: 100199  # Blood Doll: Can be used when the vampire is in torpor. [PIB 20150522]
   ref: PIB 20150522
   hash: "b8442f4c"
-  status: todo
-  why: "no scenario of Blood Doll for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.bloodDollInTorpor]
 - ruling_of: 100203  # Blood of Acid: Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]
   ref: RTR 19970630
   hash: "e5a78d85"
@@ -3987,13 +3987,13 @@
 - ruling_of: 100307  # Catatonic Fear: [PRE] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]
   ref: RTR 19970630
   hash: "a51a3d46"
-  status: todo
-  why: "no scenario of Catatonic Fear for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.catatonicFearIsTheVampires]
 - ruling_of: 100307  # Catatonic Fear: [PRE] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [LSJ 20070124]
   ref: LSJ 19980526
   hash: "51be1bf9"
-  status: todo
-  why: "no scenario of Catatonic Fear for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.catatonicFearDodged]
 - ruling_of: 100309  # Cauldron of Blood: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
@@ -4112,8 +4112,8 @@
 - ruling_of: 100704  # Fast Hands: Cannot be used if there is no weapon to steal. [RTR 19980928]
   ref: RTR 19980928
   hash: "e9b2912c"
-  status: todo
-  why: "no scenario of Fast Hands for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.stealAndDestroyNeedATarget]
 - ruling_of: 100723  # Festivo dello Estinto: The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR 20030519]
   ref: RTR 20030519
   hash: "f3f42595"
@@ -4157,8 +4157,8 @@
 - ruling_of: 100784  # Fractured Armament: Cannot be used if there is no equipment to destroy. [RTR 19980928]
   ref: RTR 19980928
   hash: "f032e5f6"
-  status: todo
-  why: "no scenario of Fractured Armament for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.stealAndDestroyNeedATarget]
 - ruling_of: 100784  # Fractured Armament: [pot] Is not a damaging strike. [LSJ 19970225]
   ref: LSJ 19970225
   hash: "ca310cc4"
@@ -4467,8 +4467,8 @@
 - ruling_of: 101829  # Soul Burn: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
   ref: LSJ 19980216
   hash: "fa8d2e30"
-  status: todo
-  why: "no scenario of Soul Burn for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.soulBurnLeavesTheBombsSelfDamage]
 - ruling_of: 101829  # Soul Burn: Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring a strike with {101014|Ivory Bow}. [ANK 20170519]
   ref: ANK 20170519
   hash: "de041f3e"
@@ -4603,8 +4603,8 @@
 - ruling_of: 101993  # Torn Signpost: Any "+X strength" effect adds to it. [LSJ 20100813]
   ref: LSJ 20100813
   hash: "9a7d36e1"
-  status: todo
-  why: "no scenario of Torn Signpost for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.tornSignpostSetsBaseStrength]
 - ruling_of: 102192  # Wooden Stake: If placed on a minion that cannot have equipment, the Stake is burned. The "does not unlock as normal" effect still applies. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "b6328dfb"
@@ -4648,8 +4648,8 @@
 - ruling_of: 100585  # Drawing Out the Beast: Cannot be played against an ally. [PIB 20121028]
   ref: PIB 20121028
   hash: "7ae80aed"
-  status: todo
-  why: "no scenario of Drawing Out the Beast for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.drawingOutTheBeastNotAgainstAnAlly]
 - ruling_of: "G00114"  # Drawing Out the Beast: The effect in the press step does not happen if the combat ends prematurely (e.g. from torpor or "strike: combat ends"). [LSJ 20010312] [LSJ 20001027]
   ref: LSJ 20010312
   hash: "da77c47c"
@@ -4703,8 +4703,8 @@
 - ruling_of: 101543  # Rapid Healing: Is not the default action, no blood is paid to leave torpor. [ANK 20181017]
   ref: ANK 20181017
   hash: "ded16ae0"
-  status: todo
-  why: "no scenario of Rapid Healing for this yet"
+  status: tested
+  scenarios: [JyhadLibraryTest.rapidHealingLeavesTorpor]
 - ruling_of: 101543  # Rapid Healing: Is a "leave torpor" action. [LSJ 19980126]
   ref: LSJ 19980126
   hash: "5f1823ab"
@@ -4713,13 +4713,13 @@
 - ruling_of: 102208  # Zip Gun: Damage done to the bearer is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "93894e07"
-  status: todo
-  why: "no scenario of Zip Gun for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.zipGunKickIsEnvironmental]
 - ruling_of: 102208  # Zip Gun: No damage is done to the bearer if he does not strike with the gun (eg. if it is destroyed with first strike). [LSJ 20100310]
   ref: LSJ 20100310
   hash: "aa3b383c"
-  status: todo
-  why: "no scenario of Zip Gun for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.zipGunNoKickWithoutItsStrike]
 - ruling_of: 100177  # Blanket of Night: [OBT] Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "05f3c820"
@@ -4773,8 +4773,8 @@
 - ruling_of: 100916  # Hidden Lurker: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
-  status: todo
-  why: "no scenario of Hidden Lurker for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.hiddenLurkerOnlyByTheActingController]
 - ruling_of: 100916  # Hidden Lurker: Cannot be used to enter combat with a vampire on his way to torpor. [LSJ 20100604-1]
   ref: LSJ 20100604-1
   hash: "de2c766a"
@@ -4808,8 +4808,8 @@
 - ruling_of: 101395  # Personal Scourge: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
   ref: LSJ 19980216
   hash: "fa8d2e30"
-  status: todo
-  why: "no scenario of Personal Scourge for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.personalScourgeLeavesTheBombsSelfDamage]
 - ruling_of: 101561  # Reality Mirror: Cannot be used to bypass restrictions (like Clan restriction or any other play restriction). [LSJ 20020426]
   ref: LSJ 20020426
   hash: "e6f6cefc"
@@ -5028,8 +5028,8 @@
 - ruling_of: 101507  # Psyche!: [CEL] The new combat is still part of the current action: that action can be continued (eg. {100771|Form of Mist}, {101222|Mirror Image}). [LSJ 20021213]
   ref: LSJ 20021213
   hash: "9a277309"
-  status: todo
-  why: "no scenario of Psyche! for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.psycheCombatThenFormOfMist]
 - ruling_of: 101573  # Red Herring: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709] [ANK 20221011-2]
   ref: LSJ 20070709
   hash: "12dd72d2"
@@ -5133,8 +5133,8 @@
 - ruling_of: 101889  # Stutter-Step: The dodge part protects from the opponent's strike (even if done with First Strike), the hand strike part inflicts damage during the normal strike resolution. [ANK 20180913-1]
   ref: ANK 20180913-1
   hash: "1af18a0f"
-  status: todo
-  why: "no scenario of Stutter-Step for this yet"
+  status: tested
+  scenarios: [CamarillaEditionRulingsTest.stutterStepAgainstFirstStrike]
 - ruling_of: G00137  # Stutter-Step: The affected minion cannot play a card that provides an additional strike, even if just to benefit from another effect (e.g. {100020|Acrobatics}). [LSJ 20011214-5]
   ref: LSJ 20011214-5
   hash: "54a4e358"
@@ -5263,8 +5263,8 @@
 - ruling_of: 100013  # Absorb the Mind: [MYT] cannot be used to steal a discipline that could not be played on the stealing vampire (e.g. Dominate is ineligible on a vampire that already has superior) [LSJ 20011205-2]
   ref: LSJ 20011205-2
   hash: "fc33b8e7"
-  status: todo
-  why: "no scenario of Absorb the Mind for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.absorbTheMindOnlyEligible]
 - ruling_of: 100088  # Armor of Terra: [vis], [VIS] Can be used by a non-slave Gargoyle. [LSJ 20011204-2]
   ref: LSJ 20011204-2
   hash: "bec1d41e"
@@ -5405,8 +5405,8 @@
 - ruling_of: 100395  # Concordance: [dai], [DAI] Once played, it continues to apply even if the vampire stops being Infernal (eg. {101962|The Textbook Damnation}) [LSJ 20090207]
   ref: LSJ 20090207
   hash: "83327263"
-  status: todo
-  why: "no scenario of Concordance for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.concordanceOutlastsInfernal]
 - ruling_of: 100412  # Conscripted Statue: [vis] Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "247fe482"
@@ -5505,13 +5505,13 @@
 - ruling_of: 100694  # Falcon's Eye: [SPI] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements to block. In particular, {100194|Blood Bond}, {100502|Day Operation}, {101712|Seduction} and prior decision not to block are not circumvented. [RTR 19950413] [LSJ 20020112] [RTR 20020501]
   ref: RTR 19950413
   hash: "0e5f5758"
-  status: todo
-  why: "no scenario of Falcon's Eye for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.falconsEyeKeepsOtherRestrictions]
 - ruling_of: 100694  # Falcon's Eye: [SPI] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another one is needed. [LSJ 20030227]
   ref: LSJ 20030227
   hash: "7ddb8f47"
-  status: todo
-  why: "no scenario of Falcon's Eye for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.falconsEyeOneAttempt]
 - ruling_of: 100711  # Fear of the Void Below: [dai], [DAI] Affects the range immediately (eg. {101338|Outside the Hourglass} and {100040|Alpha Glint} could be played, but not {100549|Disarm} because the range is long). [LSJ 20100709]
   ref: LSJ 20100709
   hash: "2f308c15"
@@ -5626,8 +5626,8 @@
 - ruling_of: 101426  # Pounce: Damage done to the striking minion is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "8c7f6ed7"
-  status: todo
-  why: "no scenario of Pounce for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.pounceDodged]
 - ruling_of: 101426  # Pounce: Minions can (uselessly) gain additional strikes even if they cannot strike. [LSJ 19970814-2]
   ref: LSJ 19970814-2
   hash: "74a22595"
@@ -5636,13 +5636,13 @@
 - ruling_of: 101426  # Pounce: If used with First Strike (e.g. Shadow Feint) it prevents the opponents normal non-dodge non-combat ends strike from resolving [LSJ 20011214] [LSJ 20020624]
   ref: LSJ 20011214
   hash: "c5dcabfe"
-  status: todo
-  why: "no scenario of Pounce for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.pounceWithFirstStrike]
 - ruling_of: 101525  # Putrefaction: [THN] Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "b139583c"
-  status: todo
-  why: "no scenario of Putrefaction for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.putrefactionDamageIsEnvironmental]
 - ruling_of: 101525  # Putrefaction: [thn] [THN] It can still be burned if the vampire is already prevented from unlocking as normal by another effect. [RTR 20070707]
   ref: RTR 20070707
   hash: "2aa9b9d6"
@@ -5806,8 +5806,8 @@
 - ruling_of: 200824  # Le Dinh Tho: When using his ability, you do not get to see the card drawn as replacement. [PIB 20121031]
   ref: PIB 20121031
   hash: "dd9c3cb9"
-  status: todo
-  why: "no scenario of Le Dinh Tho for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.leDinhThoDoesNotSeeTheDraw]
 - ruling_of: 201067  # Nu, The Pillar: He can unlock during an action, for instance during the polling step of a {100570|Domain Challenge} so that their controller loses 1 fewer pool. [LSJ 20020309]
   ref: LSJ 20020309
   hash: "16ad30d8"
@@ -5826,8 +5826,8 @@
 - ruling_of: 201173  # Reg Driscoll: You may move all or none the equipment he gets to just one minion, but you cannot split. [LSJ 20050217] [LSJ 20090622]
   ref: LSJ 20050217
   hash: "145234cd"
-  status: todo
-  why: "no scenario of Reg Driscoll for this yet"
+  status: tested
+  scenarios: [BloodlinesRulingsTest.regDriscollMovesEquipment]
 - ruling_of: 201240  # Sargon: His controller gets the Edge after the action resolves. If it is a referendum, he gets the Edge after the referendum is concluded. [LSJ 20011222] [ANK 20221028-2]
   ref: LSJ 20011222
   hash: "9814436d"

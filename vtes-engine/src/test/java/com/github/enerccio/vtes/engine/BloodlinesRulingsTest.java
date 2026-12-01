@@ -771,4 +771,136 @@ class BloodlinesRulingsTest {
                 "Anna: play Echo of Harmonies [MEL] with Angela Preston");
         assertEquals(angela, t.c(kine).host(), log(t));
     }
+
+    /** Pounce dodged: the striker takes 1 environmental damage (LSJ 19970801) and the opponent gets an optional press. */
+    @Test
+    void pounceDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        int obsidian = s.ready("Bob", "Obsidian", 5);
+        s.hand("Anna", "Side Strike");
+        s.hand("Bob", "Pounce");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Obsidian blocks",
+                "Anna: strike with Side Strike [cel]", "Bob: strike with Pounce");
+        assertTrue(log(s).contains("takes 1 damage, its strike dodged"), log(s));
+        assertEquals(5 - 1, s.c(obsidian).counters, log(s));
+    }
+
+    /** Putrefaction [THN]: the damage its bearer takes when striking is environmental, so Nephandus doesn't reduce it (RTR 19970630). */
+    @Test
+    void putrefactionDamageIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int nephandus = s.ready("Anna", "Nephandus", 4);
+        int putrefaction = s.on("Bob", "Putrefaction", nephandus);
+        s.c(putrefaction).kinds.put("superior", 1);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Nephandus bleeds Bob", "Bob: Kathy Glens blocks");
+        assertTrue(log(s).contains("combat"), log(s));
+        assertTrue(log(s).contains("takes 1 unpreventable damage for striking"), log(s));
+        assertEquals(4 - 2, s.c(nephandus).counters, "the action's 1 and the strike's 1, Kathy's hand strike reduced to 0: " + log(s));
+    }
+
+    /** Concordance keeps working on a vampire that is no longer infernal (LSJ 20090207). */
+    @Test
+    void concordanceOutlastsInfernal() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "unnamed, The", 4);
+        s.on("Anna", "Concordance", kathy);
+        s.on("Anna", "Test Absolution", kathy);
+        assertFalse(s.g.infernal(kathy), "no longer infernal");
+        int caliban = s.ready("Bob", "Caliban", 6);
+        s.on("Bob", "Flamethrower", caliban);
+        s.turn("Bob", Phase.MINION).run("Bob: Caliban bleeds Anna", "Anna: unnamed, The blocks", "Bob: Flamethrower: 2R");
+        assertEquals(Zone.READY, s.c(kathy).zone, "aggravated treated as normal, mended: " + log(s));
+        assertEquals(4 - 2, s.c(kathy).counters, log(s));
+    }
+
+    /** Pounce with first strike: the opponent can't strike for the round, so its hand strike never resolves (LSJ 20011214). */
+    @Test
+    void pounceWithFirstStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        int chris = s.ready("Bob", "Christopher Houghton", 6);
+        s.on("Bob", "Patagia: Flaps Allowing Limited Flight", chris);
+        s.hand("Bob", "Pounce");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Christopher Houghton blocks",
+                "Bob: first strike", "Bob: flight", "Bob: strike with Pounce");
+        assertEquals(6 - 2, s.c(chris).counters, "two blood for the abilities, no damage from Kathy: " + log(s));
+        assertTrue(s.c(kathy).zone() == Zone.TORPOR || s.c(kathy).counters < 5, log(s));
+    }
+
+    /** Falcon's Eye [SPI] lifts only the seating restriction: Seduction still stops the vampire (LSJ 20030227 group, RTR 20020501). */
+    @Test
+    void falconsEyeKeepsOtherRestrictions() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Arika", 6);
+        int cynthia = s.ready("Carl", "Cynthia Ingold", 4);
+        s.hand("Anna", "Seduction");
+        s.hand("Carl", "Falcon's Eye");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Anna: play Seduction [DOM]", "Anna: Cynthia Ingold");
+        assertFalse(s.c(cynthia).locked(), log(s));
+        assertFalse(offered(s, "Carl", "Falcon's Eye [SPI]"), log(s));
+
+        s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Arika", 6);
+        cynthia = s.ready("Carl", "Cynthia Ingold", 4);
+        s.hand("Carl", "Falcon's Eye");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Carl: play Falcon's Eye [SPI]");
+        assertTrue(s.c(cynthia).locked(), "blocked from across the table: " + log(s));
+    }
+
+    /** Falcon's Eye [SPI] is one block attempt: after Form of Mist's continuation, it doesn't block again (LSJ 20030227). */
+    @Test
+    void falconsEyeOneAttempt() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Indira", 3);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Carl", "Cynthia Ingold", 4);
+        s.hand("Carl", "Falcon's Eye");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Carl: play Falcon's Eye [SPI]",
+                "Anna: Form of Mist [PRO]", "Anna: yes");
+        assertTrue(log(s).contains("continues as if unblocked"), log(s));
+        assertEquals(29, s.pool("Bob"), log(s));
+    }
+
+    /** Reg Driscoll moves the equipment of his successful equip action to one minion, or none (LSJ 20050217). */
+    @Test
+    void regDriscollMovesEquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Reg Driscoll", 8);
+        int kathy = s.ready("Anna", "Kathy Glens", 4);
+        int magnum = s.card("Anna", ".44 Magnum", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Reg Driscoll equips with .44 Magnum", "Anna: yes", "Anna: Kathy Glens");
+        assertEquals(kathy, s.c(magnum).host(), log(s));
+    }
+
+    /** Absorb the Mind [MYT] steals only a Master: Discipline card its vampire may have: no Dominate for superior Dominate (LSJ 20011205-2). */
+    @Test
+    void absorbTheMindOnlyEligible() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int marconius = s.ready("Anna", "Marconius", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 6);
+        int dominate = s.on("Bob", "Dominate", kathy);
+        int auspex = s.on("Bob", "Auspex", kathy);
+        s.hand("Anna", "Absorb the Mind");
+        s.turn("Anna", Phase.MINION).run("Anna: Marconius bleeds Bob", "Bob: Kathy Glens blocks", "Anna: strike with Absorb the Mind [MYT]", "Anna: Auspex");
+        assertFalse(offered(s, "Anna", "Dominate"), "superior Dominate already: " + FinalNightsRulingsTest.asked(s));
+        assertEquals(marconius, s.c(auspex).host(), log(s));
+        assertEquals(kathy, s.c(dominate).host(), log(s));
+    }
+
+    /** Le Dinh Tho looks at the hand and discards a card; the card Bob draws to replace it stays unseen (PIB 20121031). */
+    @Test
+    void leDinhThoDoesNotSeeTheDraw() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Le Dinh Tho", 5);
+        int deflection = s.card("Bob", "Deflection", Zone.HAND);
+        int majesty = s.card("Bob", "Majesty", Zone.HAND);
+        int lapse = s.card("Bob", "Lapse", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).run("Anna: Le Dinh Tho action: discard", "Anna: Bob", "Anna: Deflection");
+        assertEquals(Zone.ASH_HEAP, s.c(deflection).zone(), log(s));
+        assertEquals(Zone.HAND, s.c(lapse).zone(), log(s));
+        assertTrue(s.g.knows(0, majesty), "the card looked at, still in hand");
+        assertFalse(s.g.knows(0, lapse), "the replacement is not seen");
+    }
 }

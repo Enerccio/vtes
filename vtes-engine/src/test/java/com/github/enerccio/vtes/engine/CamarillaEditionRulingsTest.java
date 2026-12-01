@@ -1276,4 +1276,184 @@ class CamarillaEditionRulingsTest {
         t.turn("Anna", Phase.MINION).run("Anna: useact:" + w2 + ":0:" + tamoszius);
         assertFalse(log(t).contains("Deflection"), "the cards searched past are not shown: " + log(t));
     }
+
+    /** Zip Gun: the damage to its bearer is environmental, so Blood Fury doesn't stop it (LSJ 19970801). */
+    @Test
+    void zipGunKickIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hector = s.ready("Anna", "Hector Sosa", 9);
+        s.hand("Anna", "Zip Gun");
+        int gerald = s.ready("Bob", "Gerald Windham", 5);
+        s.hand("Bob", "Blood Fury");
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Sosa bleeds Bob", "Bob: Gerald Windham blocks", "Anna: play Zip Gun",
+                "Anna: Zip Gun: 1R damage", "Bob: strike with Blood Fury [THA]");
+        assertEquals(5 - 1, s.c(gerald).counters, "only Blood Fury's cost: " + log(s));
+        assertEquals(9 - 1 - 3, s.c(hector).counters, "the kick and Blood Fury's 3: " + log(s));
+    }
+
+    /** Zip Gun: no damage to the bearer when he doesn't strike with the gun (LSJ 20100310). */
+    @Test
+    void zipGunNoKickWithoutItsStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int hector = s.ready("Bob", "Hector Sosa", 4);
+        s.hand("Bob", "Zip Gun");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks", "Bob: play Zip Gun",
+                "Bob: hand strike");
+        assertEquals(4 - 1, s.c(hector).counters, "only Tamoszius's hand strike: " + log(s));
+        assertEquals(5 - 1, s.c(tamoszius).counters, log(s));
+    }
+
+    /** Fast Hands and Fractured Armament are not usable with nothing to steal or destroy (RTR 19980928). */
+    @Test
+    void stealAndDestroyNeedATarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Fast Hands");
+        s.ready("Bob", "Hector Sosa", 4);
+        s.hand("Bob", "Fractured Armament");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks");
+        assertFalse(offered(s, "Anna", "Fast Hands"), log(s));
+        assertFalse(offered(s, "Bob", "Fractured Armament"), log(s));
+
+        s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Fast Hands");
+        int hector = s.ready("Bob", "Hector Sosa", 4);
+        int magnum = s.on("Bob", ".44 Magnum", hector);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks", "Anna: strike with Fast Hands [cel]", "Anna: .44 Magnum");
+        assertEquals(tamoszius, s.c(magnum).host(), log(s));
+    }
+
+    /** Torn Signpost sets the base strength, lower too, and +X strength adds to it (PIB 20130303, LSJ 20100813). */
+    @Test
+    void tornSignpostSetsBaseStrength() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 6);
+        s.ready("Bob", "Marconius", 6);
+        s.hand("Bob", "Torn Signpost");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Marconius blocks", "Bob: play Torn Signpost [pot]");
+        assertEquals(6 - 3, s.c(tamoszius).counters, "a strength of 2, and Marconius's +1: " + log(s));
+    }
+
+    /** Catatonic Fear [PRE]: dodged, no damage after combat (LSJ 19980526). */
+    @Test
+    void catatonicFearDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 6);
+        s.hand("Anna", "Catatonic Fear");
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Bob", "Side Strike");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Catatonic Fear [PRE]", "Bob: strike with Side Strike [cel]");
+        assertEquals(5, s.c(kathy).counters, log(s));
+    }
+
+    /** Catatonic Fear [PRE]: the damage is the vampire's, so Nephandus reduces it even after combat (RTR 19970630, LSJ 20080630). */
+    @Test
+    void catatonicFearIsTheVampires() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 6);
+        s.hand("Anna", "Catatonic Fear");
+        int nephandus = s.ready("Bob", "Nephandus", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Nephandus blocks",
+                "Anna: strike with Catatonic Fear [PRE]");
+        assertEquals(4, s.c(nephandus).counters, log(s));
+    }
+
+    /** Drawing Out the Beast is not played against an ally (PIB 20121028); against a vampire it is. */
+    @Test
+    void drawingOutTheBeastNotAgainstAnAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bear Paw", 6);
+        s.hand("Anna", "Drawing Out the Beast");
+        s.ready("Bob", "Renegade Garou", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Bear Paw bleeds Bob", "Bob: Renegade Garou blocks");
+        assertFalse(offered(s, "Anna", "Drawing Out the Beast"), log(s));
+
+        s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bear Paw", 6);
+        s.hand("Anna", "Drawing Out the Beast");
+        s.ready("Bob", "Kathy Glens", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Bear Paw bleeds Bob", "Bob: Kathy Glens blocks");
+        assertTrue(offered(s, "Anna", "Drawing Out the Beast"), log(s));
+    }
+
+    /** Blood Doll is used on a vampire in torpor too (PIB 20150522). */
+    @Test
+    void bloodDollInTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int gerald = s.torpor("Anna", "Gerald Windham", 2);
+        s.on("Anna", "Blood Doll", gerald);
+        s.turn("Anna", Phase.MASTER).run("Anna: Blood Doll", "Anna: blood_to_pool");
+        assertEquals(1, s.c(gerald).counters, log(s));
+        assertEquals(31, s.pool("Anna"), log(s));
+    }
+
+    /** Soul Burn doesn't protect the striker's opponent from its own weapon's damage to itself: the Bomb's (LSJ 19980216). */
+    @Test
+    void soulBurnLeavesTheBombsSelfDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hector = s.ready("Anna", "Hector Sosa", 9);
+        s.on("Anna", "Bomb", hector);
+        int gerald = s.ready("Bob", "Gerald Windham", 5);
+        s.hand("Bob", "Soul Burn");
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Sosa bleeds Bob", "Bob: Gerald Windham blocks",
+                "Anna: Bomb: 5R damage", "Bob: strike with Soul Burn [tha]");
+        assertEquals(5 - 1, s.c(gerald).counters, "only Soul Burn's cost: " + log(s));
+        assertEquals(9 - 5 - 1, s.c(hector).counters, "its own 5 and Soul Burn's 1: " + log(s));
+    }
+
+    /** Personal Scourge doesn't protect from the Bomb's damage to its own bearer either (LSJ 19980216). */
+    @Test
+    void personalScourgeLeavesTheBombsSelfDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hector = s.ready("Anna", "Hector Sosa", 9);
+        s.on("Anna", "Bomb", hector);
+        int adelaide = s.ready("Bob", "Adelaide Davis", 5);
+        s.hand("Bob", "Personal Scourge");
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Sosa bleeds Bob", "Bob: Adelaide Davis blocks",
+                "Anna: Bomb: 5R damage", "Bob: strike with Personal Scourge [dem]");
+        assertEquals(5, s.c(adelaide).counters, log(s));
+        assertEquals(9 - 5 - 1, s.c(hector).counters, "its own 5 and the Scourge's 1: " + log(s));
+    }
+
+    /** Psyche! [CEL]: the queued combat is still part of the action, which Form of Mist can continue (LSJ 20021213). */
+    @Test
+    void psycheCombatThenFormOfMist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 5);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Bob", "Felicia Mostrom", 5);
+        s.hand("Bob", "Psyche!");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: pass", "Bob: pass", "Bob: play Psyche! [CEL]", "Anna: Form of Mist [PRO]", "Anna: yes");
+        assertTrue(s.g.log().contains("the queued combat begins"), log(s));
+        assertTrue(log(s).contains("continues as if unblocked"), log(s));
+    }
+
+    /** Stutter-Step [CEL]: its dodge protects against a first strike, its hand strike inflicts damage at normal resolution (ANK 20200601). */
+    @Test
+    void stutterStepAgainstFirstStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Stutter-Step");
+        int chris = s.ready("Bob", "Christopher Houghton", 6);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Christopher Houghton blocks",
+                "Bob: first strike", "Anna: strike with Stutter-Step [CEL]");
+        assertEquals(5, s.c(tamoszius).counters, log(s));
+        assertEquals(6 - 1 - 1, s.c(chris).counters, "the ability's blood and the hand strike: " + log(s));
+    }
+
+    /** Hidden Lurker is played only by the acting minion's controller (LSJ 19990425): not by the blocker's. */
+    @Test
+    void hiddenLurkerOnlyByTheActingController() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Bob", "Caliban", 6);
+        s.ready("Bob", "Agrippina", 4);
+        s.hand("Bob", "Hidden Lurker");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Caliban blocks");
+        assertFalse(offered(s, "Bob", "Hidden Lurker"), log(s));
+    }
 }

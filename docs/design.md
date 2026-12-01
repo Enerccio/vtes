@@ -1136,6 +1136,10 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       (`action.card`: Renewed Vigor's stealth on actions directed at a minion, PIB 20121210). Riddle Phantastique burns
       at 0 counters (a state check), Feline Saboteur [ANI][OBF] burns the library card before the random discard
       (ANK 20180725), Madrigal [MEL] counts only vampires that cast votes. The Edge and a shuffle are logged.
+    - **Pounce**: dodged, its striker takes 1 environmental damage and the opponent gets an optional press (tag
+      `dodged_backlash`, LSJ 19970801); with first strike, the opponent's strike chosen already doesn't resolve, a dodge
+      excepted (LSJ 20011214). An ability `when combat` is offered in every combat step (Patagia's flight had never
+      been offered).
     - Left to do: about fifty, each waiting for a scenario (Pounce, Siren's Lure, Draught of the Soul, Domain of
       Evernight), a kernel piece (a Ghoul Retainer using a weapon, an unlock during an action), or The Grandest Trick.
 - **For Camarilla Edition** (`CamarillaEditionTest`: every Camarilla Edition card and its 2002 promos runs but Will of
@@ -1180,6 +1184,13 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     - **An ousted Methuselah's minions go with every card on them**, another Methuselah's included (Charnas the Imp:
       removed from the game, not burned, ANK 20180408).
     - **Stealth or intercept inside a `choose`** counts for "only when needed" (Enid Blount's stealth from Edith).
+    - **A card's block attempt keeps the minion's own restrictions** (Falcon's Eye [SPI], Eagle's Sight): a vampire
+      under Seduction or Blood Bond is not offered it (it had been, and then blocked).
+    - **A combat-ends strike dodged** still ends combat, but its other effects are dodged (Catatonic Fear [PRE]'s damage
+      after combat, LSJ 19980526); that damage, undodged, is still the striking vampire's, so Nephandus reduces it
+      (LSJ 20080630).
+    - **A Master: Discipline card can't be moved onto a vampire with the superior level** (`may_hold`: Absorb the Mind
+      [MYT], LSJ 20011205-2). Fast Hands and Fractured Armament need something to steal or destroy (RTR 19980928).
 - **For Anarchs** (`AnarchsTest`: every Anarchs card and its promos of November 2002 to March 2003 runs but
   Brinksmanship; 261 cards):
   - **Merging advanced vampires** (Rulebook p. 36): in the influence phase, a Methuselah who controls one version of a

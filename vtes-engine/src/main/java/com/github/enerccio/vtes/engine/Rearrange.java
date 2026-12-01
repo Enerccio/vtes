@@ -59,6 +59,11 @@ final class Rearrange extends Task {
                 && g.card(minion).attached.stream().anyMatch(x -> x != card && g.program(x).tags().contains("haven"))) {
             return false; // "a minion may have only one haven" (Body Bag, Highway Haven: RV)
         }
+        var md = Game.masterDisciplineOf(program);
+        if (md != null && g.isVampire(minion) && g.card(card).host != minion
+                && g.has(minion, new com.github.enerccio.vtes.cards.DisciplineLevel(md.discipline(), true))) {
+            return false; // a Master: Discipline card can't go on a vampire with the superior level (Absorb the Mind, LSJ 20011205-2)
+        }
         long copies = g.card(minion).attached.stream().filter(x -> g.name(x).equals(g.name(card))).count();
         if (program.tags().contains("unique") && copies > 0) {
             return false;

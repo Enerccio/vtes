@@ -158,11 +158,12 @@ class AnarchsTest {
     @Test
     void nedalReplacesAtUnlock() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Tamoszius", 3);
+        int tamoszius = s.ready("Anna", "Tamoszius", 3);
+        s.on("Anna", ".44 Magnum", tamoszius); // Fast Hands needs a weapon to steal (RTR 19980928)
         s.ready("Bob", "Nedal, The Careless", 1);
         int fh = s.card("Bob", "Fast Hands", Zone.HAND);
         s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Nedal, The Careless blocks",
-                "Bob: strike with Fast Hands [cel]");
+                "Bob: strike with Fast Hands [cel]", "Bob: .44 Magnum");
         assertTrue(s.g.delayed.stream().anyMatch(d -> d.card() == fh && d.timing().equals("unlock_phase")), log(s));
     }
 }

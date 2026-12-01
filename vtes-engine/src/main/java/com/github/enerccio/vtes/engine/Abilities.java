@@ -322,7 +322,7 @@ final class Abilities {
             case PREVENT -> (t.equals("damage_prevention") || t.equals("any_time")) && g.combat != null && g.combat.preventing >= 0;
             case PAYING -> t.equals("paying_cost") && g.paying >= 0;
             // "you can lock this location before range is determined to end a combat" (Garibaldi-Meucci Museum)
-            case COMBAT -> g.combat != null && t.equals(g.combat.step);
+            case COMBAT -> g.combat != null && (t.equals(g.combat.step) || t.equals("combat")); // "when combat": any step
             case AS_PLAYED -> t.equals("as_played") && !g.asPlayed.isEmpty() && !g.asPlayed.getLast().cancelled();
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
             case STEALTH, INTERCEPT -> t.equals("during_action") || t.equals("block_attempted") && g.action != null

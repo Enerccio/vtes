@@ -5,11 +5,16 @@ card 100784 "Fractured Armament" {
     text: """[pot] Strike: destroy equipment.
 [POT] As above, with 1 damage."""
   }
+  // not usable with no equipment to destroy (RTR 19980928)
   mode [pot] {
-    strike { effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } } }
+    strike {
+      requires opponent.equipped
+      effect { choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) } }
+    }
   }
   mode [POT] {
     strike {
+      requires opponent.equipped
       effect {
         choose e: card where e.bearer == opponent and e.card_type == Equipment { burn(e) }
         damage(opponent, 1)

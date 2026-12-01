@@ -6,14 +6,17 @@ card 100704 "Fast Hands" {
     text: """[cel] Strike: steal weapon.
 [CEL] Strike: steal weapon with first strike."""
   }
+  // not usable with no weapon to steal (RTR 19980928)
   mode [cel] {
     strike "steal weapon" {
+      requires opponent.has_equipment_tagged(#weapon)
       effect { choose e: card where e.bearer == opponent and e.has_tag(#weapon) and this.may_hold(e) { put_on(e, this) } }
     }
   }
   mode [CEL] {
     tags first_strike
     strike "steal weapon" {
+      requires opponent.has_equipment_tagged(#weapon)
       effect { choose e: card where e.bearer == opponent and e.has_tag(#weapon) and this.may_hold(e) { put_on(e, this) } }
     }
   }

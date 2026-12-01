@@ -753,6 +753,17 @@ final class Prims {
                     int target = cardArg(g, a.get(0), env);
                     int amount = intArg(g, a.get(1), env);
                     boolean agg = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
+                    if (Boolean.TRUE.equals(env.get("$strike")) && env.get("this") instanceof Eval.CardRef by && by.iid() != target) {
+                        // damage after combat from a strike is still the striking minion's: Nephandus reduces it
+                        // (Catatonic Fear [PRE], LSJ 20080630, RTR 19970630)
+                        int r = 0;
+                        for (Statics.Effect e : Statics.of(g, "damage_reduction")) {
+                            if (e.minion() == target) {
+                                r += e.amount();
+                            }
+                        }
+                        amount = Math.max(0, amount - r);
+                    }
                     g.log(g.name(target) + " takes " + amount + (unpreventable ? " unpreventable" : "") + " damage");
                     g.damage(target, agg ? 0 : amount, agg ? amount : 0);
                     return;
