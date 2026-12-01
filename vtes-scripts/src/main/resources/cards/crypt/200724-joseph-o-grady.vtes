@@ -1,0 +1,18 @@
+card 200724 "Joseph O'Grady" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 7
+    disciplines: [aus] [cel] [DOM] [FOR]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: During a referendum, Joseph may burn 1 blood to gain 1 vote. +1 strength."""
+  }
+  ability "+1 vote" {
+    when polling if self.ready
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { votes(self, 1) }
+  }
+  static { strength(self, +1) }
+}

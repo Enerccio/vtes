@@ -1,0 +1,16 @@
+card 201353 "Tegyrius, Vizier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [AUS] [CEL] [FOR] [PRE] [QUI]
+    sect: Camarilla
+    group: 2
+    advanced: true
+    text: """Camarilla: While Tegyrius is ready, each Camarilla Assamite can burn 1 blood to get +1 vote during the polling step of any referendum. Blood cursed.
+[MERGED] Assamite Justicar."""
+  }
+  static if self.ready { votes_for_blood(clan: Assamite, sect: Camarilla) }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static if self.merged { title(self, justicar) }
+}

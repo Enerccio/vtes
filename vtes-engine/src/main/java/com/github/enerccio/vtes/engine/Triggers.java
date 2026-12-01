@@ -27,7 +27,7 @@ final class Triggers {
 
     /** The card has a trigger on that timing (in its current mode). */
     static boolean has(Game g, int card, String timing) {
-        Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+        Ir.CardProgram program = g.find(card).orElse(null);
         if (program == null || program.modes().isEmpty()) {
             return false;
         }
@@ -48,7 +48,7 @@ final class Triggers {
         }
         List<Game.Firing> out = new ArrayList<>();
         for (int card : cards) {
-            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            Ir.CardProgram program = g.find(card).orElse(null);
             if (program == null || program.modes().isEmpty()) {
                 continue;
             }

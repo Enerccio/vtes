@@ -1,0 +1,23 @@
+card 100375 "Cold Amber's Hold" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    text: """(D) Give this card to another Methuselah and move an action card from that Methuselah's ash heap to this card. The chosen action costs that Methuselah's vampires an additional blood. Any vampire can move up to 4 blood to this card as a +1 stealth action. Burn this card when it has 4 blood counters. A Methuselah can have only 1 Cold Amber's Hold."""
+  }
+  tags hold
+  act other directed at m: methuselah where m != you and m.copies_controlled(self) == 0
+  effect {
+    put_in_play(self, controller: m)
+    choose c: card in ash_heap(m) where c.card_type == Action { store(c, self) }
+  }
+  static { hold_cost(self) }
+  ability "move blood" {
+    act other undirected { stealth(+1) }
+    requires this.is_vampire and this.blood >= 1
+    effect {
+      either { move_blood_to_card(this, self, 4) } or { move_blood_to_card(this, self, 3) }
+        or { move_blood_to_card(this, self, 2) } or { move_blood_to_card(this, self, 1) }
+    }
+  }
+  on state_check if self.counters >= 4 { burn(self) }
+}

@@ -577,16 +577,27 @@ final class ActionTask extends Task {
                 // "actions directed at him cost 1 additional pool" (Ambrosio Luis Monçada): another Methuselah's directed
                 // action naming the minion among its targets, paid with the action's cost (LSJ 20030214-2)
                 int surcharge = 0;
+                int bloodSurcharge = 0; // in blood, paid by the acting minion (Étienne Fauberge)
                 if (a.directed()) {
                     for (Statics.Effect e : Statics.of(g, "directed_action_cost")) {
                         if (g.controller(e.minion()) != a.actingSeat && a.targetsMinionOf(g, g.controller(e.minion()), -1)
                                 && a.aims().stream().anyMatch(x -> x.card() == e.minion())) {
-                            surcharge += e.amount();
+                            if ("blood".equals(e.by())) {
+                                bloodSurcharge += e.amount();
+                            } else {
+                                surcharge += e.amount();
+                            }
                         }
                     }
                 }
                 if (surcharge > 0) {
                     g.burnPool(a.actingSeat, surcharge, "action directed at a minion that costs more");
+                }
+                if (bloodSurcharge > 0) {
+                    CardInstance m = g.card(a.acting);
+                    int paid = Math.min(bloodSurcharge, m.counters);
+                    m.counters -= paid;
+                    g.log(g.name(a.acting) + " pays " + paid + " blood: the action is directed at a minion that costs more");
                 }
                 // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
                 int extra = Torpor.kindCost(g, a.acting, a.kind);

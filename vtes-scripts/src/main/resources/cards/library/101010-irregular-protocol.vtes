@@ -1,0 +1,11 @@
+card 101010 "Irregular Protocol" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Only usable during a referendum.
+Lock this reacting vampire to force the acting vampire to abstain (this can cancel that vampire's votes and ballots)."""
+  }
+  when polling if referendum.political
+  cost { lock(this) }
+  effect { abstain(action.acting) }
+}

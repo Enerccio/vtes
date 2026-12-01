@@ -741,7 +741,8 @@ class GangrelDecksTest {
         Scenario s = Scenario.table("Anna", "Bob");
         int stanislava = s.ready("Bob", "Stanislava", 8);
         int fear = s.on("Anna", "Fear of Mekhet", stanislava);
-        int xaviar = s.torpor("Bob", "Xaviar", 2);
+        int xaviar = s.g.newCard(201478, s.seat("Bob"), Zone.TORPOR); // the advanced Xaviar
+        s.g.card(xaviar).counters = 2;
         s.ready("Anna", "Indira", 3);
         s.turn("Bob", Phase.UNLOCK).run("Anna: Xaviar");
         assertEquals(xaviar, s.c(fear).host(), log(s));

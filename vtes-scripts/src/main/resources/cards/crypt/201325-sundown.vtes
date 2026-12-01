@@ -1,0 +1,17 @@
+card 201325 "Sundown" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ANI] [obf] [POT] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: During a referendum, Sundown can burn 1 blood to gain 1 vote."""
+  }
+  ability "+1 vote" {
+    when polling if self.ready
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { votes(self, 1) }
+  }
+}

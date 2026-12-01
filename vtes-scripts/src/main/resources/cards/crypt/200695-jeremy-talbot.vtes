@@ -1,0 +1,14 @@
+card 200695 "Jeremy Talbot" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [dem] [obf]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: During your unlock phase, check your pool total. Jeremy gains 1 blood if your pool total is even and burns 1 blood if your pool total is odd."""
+  }
+  on unlock_phase(you) {
+    if you.pool / 2 * 2 == you.pool { gain_blood(self, 1) } else { burn_blood(self, 1) }
+  }
+}

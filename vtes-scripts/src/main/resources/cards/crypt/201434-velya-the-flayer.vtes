@@ -1,0 +1,20 @@
+card 201434 "Velya, The Flayer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 9
+    disciplines: [ANI] [AUS] [for] [PRE] [VIC]
+    sect: Sabbat
+    title: cardinal
+    group: 3
+    text: """Sabbat cardinal: Once each combat, Velya can discard one card requiring Auspex [aus] to get 1 press."""
+  }
+  ability "press" {
+    when press if combat.involves(self)
+    limit 1 per combat
+    cost {
+      choose c: card in hand(you) where c.requires_discipline([aus]) { discard(c) }
+    }
+    effect { press() }
+  }
+}

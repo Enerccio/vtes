@@ -210,6 +210,10 @@ public final class ScriptChecks {
                     parts.removeIf(TWO_TYPE_MARKERS::contains);
                 }
                 String key = String.join("", parts.stream().map(p -> "[" + p + "]").toList());
+                if (key.equals("[MERGED]")) {
+                    // an advanced vampire's text once merged (Rulebook p. 36): members guarded by self.merged, not a mode
+                    continue;
+                }
                 expected.merge(key, 1, Integer::sum);
                 if (line.contains("and/or")) {
                     eitherOrBoth.add(key); // "X and/or Y": two plays of the line, Y alone or with X (I am Legion)

@@ -179,6 +179,13 @@ final class Eval {
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
                         && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
                 case "minion", "vampire" -> expr(g, q.args().getFirst(), env);
+                case "acting_minion" -> {
+                    if (g.action == null) {
+                        throw new Unbound("no action is under way");
+                    }
+                    yield new CardRef(g.action.acting);
+                }
+                case "empty_crypts" -> (int) g.alive().stream().filter(s -> g.player(s).zone(Zone.CRYPT).isEmpty()).count();
                 case "die_roll" -> {
                     int sides = Math.max(1, ((Number) expr(g, q.args().getFirst(), env)).intValue());
                     int roll = 1 + g.rng.nextInt(sides);
@@ -381,11 +388,13 @@ final class Eval {
                     Integer min = args.size() > 0 && args.get(0) != null ? integer(g, args.get(0), env) : null;
                     Integer max = args.size() > 1 && args.get(1) != null ? integer(g, args.get(1), env) : null;
                     boolean readyOnly = args.size() > 2 && args.get(2) != null && bool(g, args.get(2), env);
+                    String sect = args.size() > 3 && args.get(3) != null ? String.valueOf(expr(g, args.get(3), env)) : null;
                     int n = 0;
                     for (Zone z : readyOnly ? List.of(Zone.READY) : List.of(Zone.READY, Zone.TORPOR)) {
                         for (int iid : g.player(m.seat()).zone(z)) {
                             int cap = g.isVampire(iid) ? g.capacity(iid) : -1;
-                            if (cap >= 0 && (min == null || cap >= min) && (max == null || cap <= max)) {
+                            if (cap >= 0 && (min == null || cap >= min) && (max == null || cap <= max)
+                                    && (sect == null || sect.equals(g.sect(iid)))) {
                                 n++;
                             }
                         }
@@ -622,8 +631,9 @@ final class Eval {
                     .anyMatch(m -> m.play() != null && m.play().act() != null && "bleed".equals(m.play().act().kind()));
             case "pool_cost" -> CardPlays.poolCost(g.program(iid));
             case "blood_cost" -> CardPlays.bloodCost(g.program(iid));
+            // Ghouled: "considered a ghoul and not a mortal"
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
-                    && firstSentence(g, iid).contains("mortal");
+                    && firstSentence(g, iid).contains("mortal") && !Statics.has(g, "not_mortal", iid);
             case "of_kind" -> firstSentence(g, iid).contains(String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT));
             case "requires_clan" -> g.program(iid).traits().clans() != null && (args.isEmpty() || args.getFirst() == null
                     ? !g.program(iid).traits().clans().isEmpty()
@@ -710,6 +720,23 @@ final class Eval {
             }
             case "was_contested" -> c.wasContested;
             case "freed" -> c.freed;
+            case "merged" -> c.merged >= 0;
+            case "in_uncontrolled" -> c.zone == Zone.UNCONTROLLED;
+            case "crypt_capacity" -> g.program(iid).traits().capacity() == null ? 0 : g.program(iid).traits().capacity();
+            case "last_bearer" -> {
+                if (c.lastHost < 0) {
+                    throw new Unbound(g.name(iid) + " was on no minion");
+                }
+                yield new CardRef(c.lastHost);
+            }
+            case "holds_copy_of" -> {
+                String n = g.name(((CardRef) expr(g, args.getFirst(), env)).iid());
+                yield c.stored.stream().anyMatch(x -> g.name(x).equals(n));
+            }
+            case "has_equipment_tagged" -> {
+                String tag = String.valueOf(expr(g, args.getFirst(), env)).replace("#", "");
+                yield c.attached.stream().anyMatch(x -> g.program(x).tags().contains(tag));
+            }
             case "recruited_this_turn" -> c.recruitTurn == g.turnNumber;
             case "discarded_this_phase" -> c.discardedTurn == g.turnNumber && c.zone == Zone.ASH_HEAP;
             // a city set on the card (Blood Siege), else the city of the title the minion claims (a prince's, a baron's)
@@ -923,6 +950,11 @@ final class Eval {
                 yield found;
             }
             // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
+            case "targets_location_of" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                yield a.aims().stream().anyMatch(x -> x.card() >= 0 && g.program(x.card()).tags().contains("location")
+                        && g.controller(x.card()) == seat);
+            }
             case "targets_card" -> {
                 int t = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.aims().stream().anyMatch(x -> x.card() == t);

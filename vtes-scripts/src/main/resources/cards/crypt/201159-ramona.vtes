@@ -1,0 +1,24 @@
+card 201159 "Ramona" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [for] [pro]
+    sect: Camarilla
+    group: 2
+    advanced: true
+    text: """Advanced, Camarilla: During your unlock phase, you may move 1 blood from Ramona to any ready Gangrel you control.
+[MERGED] During your master phase, you may move 1 blood from Ramona to your pool."""
+  }
+  ability "move blood" {
+    when unlock_phase(you) if self.ready and self.blood >= 1
+    limit 1 per turn
+    target g: vampire where g.controller == you and g.ready and g.clan == Gangrel and g != self
+    effect { move_blood(self, g, 1) }
+  }
+  ability "blood to pool" {
+    when master_phase(you) if self.merged and self.blood >= 1
+    limit 1 per turn
+    effect { blood_to_pool(self, 1) }
+  }
+}

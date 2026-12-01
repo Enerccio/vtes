@@ -62,7 +62,9 @@ final class Statics {
             "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "requirement_cost", "drain_at_strike_resolution",
             "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood", "no_action_modifiers",
-            "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike");
+            "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",
+            "steal_bonus", "cannot_rescue", "combat_cards_replaced_at_unlock", "hold_cost", "not_mortal", "gambit", "hunt_only",
+            "must_strike_with", "equip_stealth", "hunt_stealth");
     /** The windows a {@code static during} is read in: while a combat, or an action, is under way. */
     static final java.util.Set<String> DURING = java.util.Set.of("combat", "during_action", "polling");
 
@@ -183,7 +185,7 @@ final class Statics {
     }
 
     private static void collect(Game g, int iid, List<Effect> out) {
-        Ir.CardProgram program = g.registry.find(g.card(iid).cardId).orElse(null);
+        Ir.CardProgram program = g.find(iid).orElse(null);
         if (program == null || program.modes().isEmpty()) {
             return;
         }
@@ -301,8 +303,12 @@ final class Statics {
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "hand_melee"
                                     : a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "gun" : null, null));
                     case "strength", "standing_votes", "cannot_be_blocked_by_capacity", "hunt_bonus", "burned_over_combat_damage", "torpor_over_combat_damage",
-                         "title_contest_cost", "ballots", "directed_action_cost" -> out.add(new Effect(
+                         "title_contest_cost", "ballots" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    // blood rides in "by"
+                    case "directed_action_cost" -> out.add(new Effect("directed_action_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "blood" : null));
                     // the card type rides in except
                     case "half_blood_cost" -> out.add(new Effect("half_blood_cost", Prims.cardArg(g, a.get(0), env), 0, null,
                             -1, -1, a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : null, null));
@@ -326,10 +332,17 @@ final class Statics {
                             .with(Eval.expr(g, a.get(2), env)));
                     case "drain_at_strike_resolution" -> out.add(new Effect("drain_at_strike_resolution", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(2), env), null, -1, Prims.cardArg(g, a.get(1), env)));
-                    case "votes_for_blood" -> out.add(new Effect("votes_for_blood", -1, 0, null, -1, -1));
+                    // the clan rides in cardName, the sect in except, the least capacity in amount, double_above in target
+                    case "votes_for_blood" -> out.add(new Effect("votes_for_blood", -1,
+                            a.size() > 2 && a.get(2) != null ? Prims.intArg(g, a.get(2), env) : 0,
+                            a.size() > 0 && a.get(0) != null ? String.valueOf(Eval.expr(g, a.get(0), env)) : null, -1,
+                            a.size() > 3 && a.get(3) != null ? Prims.intArg(g, a.get(3), env) : -1,
+                            a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : null, null));
                     case "combat_cards_as_superior" -> out.add(new Effect("combat_cards_as_superior", -1, 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(0), env)));
-                    case "play_as_vampire" -> out.add(new Effect("play_as_vampire", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                    // once each combat rides in "by" (Ghouled)
+                    case "play_as_vampire" -> out.add(new Effect("play_as_vampire", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
+                            null, a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "once_combat" : null)
                             .with(Eval.expr(g, a.get(1), env)));
                     case "redirect_victory_points" -> out.add(new Effect("redirect_victory_points", -1, Prims.intArg(g, a.get(2), env),
                             null, Prims.seatArg(g, a.get(0), env), Prims.seatArg(g, a.get(1), env)));
@@ -540,6 +553,17 @@ final class Statics {
                             ((Eval.ActionKey) Eval.expr(g, a.get(1), env)).key(), Prims.seatArg(g, a.get(0), env), -1));
                     case "cannot_repeat_action" -> out.add(new Effect("cannot_repeat_action", Prims.cardArg(g, a.get(0), env),
                             0, ((Eval.ActionKey) Eval.expr(g, a.get(1), env)).key(), -1, -1));
+                    // Anarchs: the Discipline rides in value
+                    case "steal_bonus" -> out.add(new Effect("steal_bonus", Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env),
+                            null, -1, -1).with(a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
+                    case "cannot_rescue", "combat_cards_replaced_at_unlock", "hold_cost", "not_mortal", "hunt_only" -> out.add(new Effect(
+                            inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "gambit" -> out.add(new Effect("gambit", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "must_strike_with" -> out.add(new Effect("must_strike_with", Prims.cardArg(g, a.get(0), env), 0, null, -1,
+                            Prims.cardArg(g, a.get(1), env)));
+                    case "equip_stealth" -> out.add(new Effect("equip_stealth", Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env),
+                            null, -1, -1));
+                    case "hunt_stealth" -> out.add(new Effect("hunt_stealth", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
                     case "cost_change" -> out.add(new Effect("cost_change", -1, Prims.intArg(g, a.get(1), env),
                             (String) Eval.expr(g, a.get(0), env),
                             a.get(2) == null ? -1 : Prims.seatArg(g, a.get(2), env),

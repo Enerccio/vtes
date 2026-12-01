@@ -1,0 +1,17 @@
+card 100133 "Banshee Ironwail" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Unique melee weapon.{}
+Strength+2 damage each strike. {Damage inflicted on a Kiasyd by this weapon is aggravated.} Bearer gets -1 stealth on each action. If bearer blocks an action, the acting minion burns 1 blood or life (before combat begins, if any)."""
+  }
+  tags weapon, melee, unique
+  strike "strength+2 damage" {
+    effect {
+      if opponent.clan == Kiasyd { damage(opponent, bearer.strength + 2, aggravated: true) }
+      else { damage(opponent, bearer.strength + 2) }
+    }
+  }
+  static during during_action if action.acting == bearer { stealth(bearer, -1) }
+  on blocked if action.blocker == bearer { burn_blood(action.acting, 1) }
+}

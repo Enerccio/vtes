@@ -47,6 +47,8 @@ public final class CardInstance {
     int keepOn = -1;
     /** The last combat (its id) in which the stored card of this card was used (Shadow Court Satyr: once each combat). */
     int storeUsedCombat = -1;
+    /** The combat in which this ally last played a card as a vampire (Ghouled: "once each combat"). */
+    int asVampireCombat = -1;
     /** The turn an ally was recruited: it cannot act that turn (Rulebook p. 22). */
     int recruitedTurn = -1;
     /** A sect set by an effect (Anarch Convert), null for the printed one. */
@@ -66,6 +68,10 @@ public final class CardInstance {
     int recruitTurn = -1;
     /** The turn this card was discarded as a discard phase action (Rachel Brandywine). */
     int discardedTurn = -1;
+    /** The minion the card was last on (Eye of Hazimel's "if this equipment is burned"), -1 if never. */
+    int lastHost = -1;
+    /** The other version of this advanced or base vampire merged with it (Rulebook p. 36), stored on it; -1 if none. */
+    int merged = -1;
     /** A Methuselah this card in play is linked to (Life Boon's "that Methuselah"), -1 for none. */
     int linked = -1;
     /** +1 level of a Discipline until its controller's master phase count reaches {@code until} (Camarilla Vitae Slave). */
@@ -183,6 +189,7 @@ public final class CardInstance {
         c.mirrored = mirrored;
         c.keepOn = keepOn;
         c.storeUsedCombat = storeUsedCombat;
+        c.asVampireCombat = asVampireCombat;
         c.recruitedTurn = recruitedTurn;
         c.sect = sect;
         c.path = path;
@@ -192,6 +199,8 @@ public final class CardInstance {
         c.freed = freed;
         c.recruitTurn = recruitTurn;
         c.discardedTurn = discardedTurn;
+        c.lastHost = lastHost;
+        c.merged = merged;
         c.wasContested = wasContested;
         c.linked = linked;
         c.raised = raised;

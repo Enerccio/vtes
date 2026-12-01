@@ -1,0 +1,14 @@
+card 100799 "Gambit Accepted" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Only usable if you have at least 1 victory point. Lose 1 victory point and put this card in play. During your unlock phase, move 1 pool from your prey's pool to your pool. If you are ousted, your predator gains an additional victory point. At the end of the game, if you have not been ousted, you gain an additional victory point."""
+  }
+  requires you.victory_points >= 1
+  effect {
+    lose_victory_point(you)
+    put_in_play(self)
+  }
+  on unlock_phase(you) { move_pool(you.prey, you, 1) }
+  static { gambit(you) }
+}

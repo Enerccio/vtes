@@ -1,0 +1,18 @@
+card 201384 "Torvus Bloodbeard" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 9
+    disciplines: [ANI] [FOR] [OBF] [pot] [PRO]
+    sect: Independent
+    group: 3
+    text: """Independent: During any Methuselah's minion phase, you may burn the Edge to unlock Torvus. +1 strength."""
+  }
+  ability "unlock" {
+    when minion_phase(any: true) if self.locked
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { unlock(self) }
+  }
+  static { strength(self, +1) }
+}

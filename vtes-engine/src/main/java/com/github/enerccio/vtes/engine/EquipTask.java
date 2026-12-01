@@ -19,6 +19,8 @@ final class EquipTask extends Task {
     private final boolean put;
     /** "Do not pay the cost for this weapon" (Horrid Reality). */
     private final boolean free;
+    /** "costs 1 additional pool", or "1 less pool or blood" (Filchware's Pawn Shop): pool first, then blood. */
+    private final int costChange;
     private boolean windowed;
     private boolean equipped;
 
@@ -31,6 +33,11 @@ final class EquipTask extends Task {
     }
 
     EquipTask(int minion, int equipment, boolean half, boolean put, boolean free) {
+        this(minion, equipment, half, put, free, 0);
+    }
+
+    EquipTask(int minion, int equipment, boolean half, boolean put, boolean free, int costChange) {
+        this.costChange = costChange;
         this.minion = minion;
         this.equipment = equipment;
         this.half = half;
@@ -51,6 +58,14 @@ final class EquipTask extends Task {
         if (free) {
             blood = 0;
             pool = 0;
+        }
+        if (costChange > 0) {
+            pool += costChange;
+        } else if (costChange < 0) {
+            int off = -costChange;
+            int fromPool = Math.min(off, pool);
+            pool -= fromPool;
+            blood = Math.max(0, blood - (off - fromPool));
         }
         if (equipped) {
             return DONE; // its effect has run

@@ -1,0 +1,10 @@
+card 101230 "Mob Rule" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    text: """Only usable during a referendum.
+Each vampire with a capacity above 4 can burn blood to gain votes. A vampire gains 1 vote for each blood he or she burns. A vampire with a capacity above 7 gains an additional vote for each blood he or she burns."""
+  }
+  when polling
+  limit 1 per action per name
+  effect { lasting referendum { votes_for_blood(min_capacity: 5, double_above: 7) } }
+}

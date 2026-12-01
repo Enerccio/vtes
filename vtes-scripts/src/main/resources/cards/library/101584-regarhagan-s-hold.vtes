@@ -1,0 +1,25 @@
+card 101584 "Regarhagan's Hold" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Master: out-of-turn.
+{Put this card in play under the control of another Methuselah} during his or her unlock phase and move a reaction card from that Methuselah's ash heap to this card. The chosen reaction card costs that Methuselah's vampires an additional blood. That Methuselah may move 1 pool to this card as a master phase action. Burn this card when it has 2 pool counters. A Methuselah can have only 1 Regarhagan's Hold."""
+  }
+  tags out_of_turn, hold
+  when unlock_phase(any: true) if turn_player != you and turn_player.copies_controlled(self) == 0
+  effect {
+    let m = turn_player
+    put_in_play(self, controller: m)
+    choose c: card in ash_heap(m) where c.card_type == Reaction { store(c, self) }
+  }
+  static { hold_cost(self) }
+  ability "pool" {
+    when master_phase(you)
+    cost {
+      spend_master_phase_action(you)
+      burn_pool(you, 1)
+    }
+    effect { add_counters(self, 1) }
+  }
+  on state_check if self.counters >= 2 { burn(self) }
+}

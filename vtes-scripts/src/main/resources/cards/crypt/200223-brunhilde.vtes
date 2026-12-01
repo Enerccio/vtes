@@ -1,0 +1,14 @@
+card 200223 "Brunhilde" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [FOR] [pre] [PRO]
+    sect: Independent
+    group: 3
+    text: """Independent: Brunhilde gets +1 bleed when bleeding a Methuselah who controls a ready Ventrue. +1 strength."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Ventrue) >= 1 { bleed(self, +1) }
+  static { strength(self, +1) }
+}

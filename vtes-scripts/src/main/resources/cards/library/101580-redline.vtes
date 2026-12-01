@@ -1,0 +1,27 @@
+card 101580 "Redline" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Only usable when a blood hunt referendum passes and would burn a vampire controlled by another Methuselah. That vampire is not burned. Put this card on that vampire and take control of him or her. This vampire is independent. This vampire gets one optional press when in combat with a Camarilla vampire and can enter combat with any Camarilla vampire as a +1 stealth (D) action. Burn this card if the vampire changes sects."""
+  }
+  tags out_of_turn
+  when blood_hunt_burns if vampire.controller != you
+  effect {
+    let v = vampire
+    cancel_blood_hunt()
+    put_on(self, v)
+    take_control(v, you)
+    set_sect(v, Independent)
+  }
+  on combat_begins if combat.involves(bearer) and combat.opponent_of(bearer).is_vampire
+      and combat.opponent_of(bearer).sect == Camarilla {
+    grant_optional_press(bearer, 1)
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == bearer
+    target t: vampire where t.ready and t.sect == Camarilla and t.controller != you
+    effect { enter_combat(this, t) }
+  }
+  on state_check if self.in_play and bearer.sect != Independent { burn(self) }
+}

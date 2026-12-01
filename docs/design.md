@@ -367,7 +367,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     read from its controller); a zone target whose card left before resolution is the next one of that name (The
     Sargon Fragment, LSJ 20010627).
   - Left to do, each waiting for a card that can bring it about: merging advanced vampires (no deck holds both
-    versions), temporary control (no card steals a minion).
+    versions; built for Anarchs, below), temporary control (no card steals a minion).
 - **For the Milestone 6 decks** ("Magebabes" and "Polish Caine Murderhobos"; `MagebabesRulingsTest`,
   `CaineRulingsTest`, `RunnableCardsTest.milestoneSixDecksRunCompletely`):
   - **The end of a round comes after the presses** (`CombatTask`: additional strikes, presses, then `round_ends`):
@@ -1126,6 +1126,41 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - A label-only mode passes the script check when the text says "Alternatively" or "play before range is determined to"
     (High Ground's two uses).
   - Not yet: Will of the Council ("as if he or she were a prince": requirement grants). Not ported: Monocle of Clarity.
+- **For Anarchs** (`AnarchsTest`: every Anarchs card and its promos of November 2002 to March 2003 runs but
+  Brinksmanship; 261 cards):
+  - **Merging advanced vampires** (Rulebook p. 36): in the influence phase, a Methuselah who controls one version of a
+    vampire (ready or in torpor) and has the other in their uncontrolled region may pay 4 transfers and 1 pool to merge
+    them (option `merge`); Gift of Experience takes the other version from the crypt (`merge_from_crypt`). The incoming
+    card's counters and cards are burned, and it is stored on the one in play (`CardInstance.merged`), the pair a single
+    vampire until burned, kept together in the uncontrolled region (Lay Low). `Game.program` then gives a combined
+    program: the advanced card's traits and members, with the base card's statics, triggers, abilities and strikes added
+    (the base's text applies, the rest of it doesn't). An advanced card's [MERGED] text is written as members guarded by
+    `self.merged` (Lucita's archbishop title, Jeremy MacNeil, Lazarus, Marcus Vitel, Quentin King III, Ramona, Tegyrius,
+    Alfred Benezri). Every lookup of a card's program now goes through `Game.find`/`Game.program`.
+  - **Votes bought with blood, by who** (`votes_for_blood(clan:, sect:, min_capacity:, double_above:)`: Tegyrius, Vizier's
+    Camarilla Assamites, Rant!'s anarchs, Mob Rule's 2 votes per blood above capacity 7); **Michael Luther** changes a
+    vampire's votes, cast already or not (`change_votes`, as Kindred Coercion [DOM]'s change).
+  - **Strikes and combat**: Ardan Lane steals 1 more with a Thaumaturgy strike (`steal_bonus`), Wind Dance [THA]'s
+    additional strike may only be a dodge (`additional_strike(..., dodge_only: true)`), the Sword of Troile's bearer
+    strikes with it at close range when it can (`must_strike_with`), the Sword of Nuln's damage costs twice the blood to
+    mend (tag `double_mend`), Nedal's combat cards are replaced only in his controller's next unlock phase
+    (`combat_cards_replaced_at_unlock`), Ghouled's ally plays a Potence strike card as a vampire once each combat
+    (`play_as_vampire(..., once_each_combat: true)`), and the Magazine's ammo is played from it as from hand, staying on
+    it (tag `play_stored_magazine`).
+  - **Cards given to another Methuselah** (the Holds: `put_in_play(card, controller: m)`), whose stored card costs that
+    Methuselah's vampires 1 more blood (`hold_cost`). **Havens**: a minion may have only one (`Rearrange.mayHold`).
+    The Eye of Hazimel can't be moved while its bearer is ready (tag `unmovable_while_ready`, `Game.unmovable`), and
+    burned it damages its last bearer (`card.last_bearer`, `CardInstance.lastHost`).
+  - **Other pieces**: Gambit Accepted (`lose_victory_point`, and `gambit`: an extra victory point for the predator who
+    ousts its player, or for its player at the end of a game they weren't ousted from), Petra Resonance
+    (`crypt_showdown`, `empty_crypts()`), Étienne Fauberge's directed actions costing blood (`directed_action_cost(...,
+    blood: true)`), Boss Callihan (`cannot_rescue`), Nosferatu Bestial (`hunt_only`), Sunset Strip's hunts and the
+    Unlicensed Taxicab's equip action at +1 stealth (`hunt_stealth`, `equip_stealth`), Filchware's Pawn Shop's equip
+    cost changed (`equip(..., cost_change:)`: 1 more pool, or 1 less pool or blood), Year of Fortune's Methuselahs not
+    chosen for another copy (`pick_methuselahs(..., not_marked_by:)`), Ghouled's ally not mortal (`not_mortal`),
+    `set_counters(..., kind:)`, `vampires_with(..., sect:)`, `acting_minion()`, `action.targets_location_of(p)`,
+    `card.holds_copy_of(c)`, `card.in_uncontrolled`, `card.crypt_capacity`, `m.has_equipment_tagged(t)`.
+  - Not yet: Brinksmanship (withdrawing from the game).
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -2905,6 +2940,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Monocle of Clarity is not ported. Their 169 new rulings are annotated, as to do. 300 five-seat fuzzer games from its
   cards (`-Dfuzz.set=CE`) run without a failure; 190 end with an oust and the rest reach the 80-turn limit (its random
   decks are slow: Blood Dolls and low bleeds).
+- **Anarchs** (2003, 2026-12-01): the crypt (42 new vampires: the anarch barons and gangs, the advanced vampires that
+  merge) and 66 new library cards, with the promos of November 2002 to March 2003, scripted and run (`AnarchsTest`,
+  Engine kernel "For Anarchs"), so 261 of its cards run; Brinksmanship waits (withdrawing is not built). Merging advanced
+  vampires is built with it. Their 52 new rulings are annotated, as to do. 300 five-seat fuzzer games from its cards
+  (`-Dfuzz.set=Anarchs`) run without a failure, 266 to an oust.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

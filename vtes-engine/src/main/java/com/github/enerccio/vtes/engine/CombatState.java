@@ -58,6 +58,8 @@ public final class CombatState {
     int[] additional = new int[2];
     /** A limited source of additional strikes was used this round, by side: one only (p. 31, "(limited)"). */
     boolean[] limitedAdditional = new boolean[2];
+    /** The additional strikes may only be dodges (Wind Dance [THA]: "1 additional strike: dodge"). */
+    boolean[] dodgeOnly = new boolean[2];
     /** An optional additional strike from a card in play was taken this round, by side (Black Metamorphosis: 1 each round). */
     boolean[] optionalAdditionalUsed = new boolean[2];
     /** Strike cards played this round, to the ash heap once the round is over. */
@@ -190,6 +192,7 @@ public final class CombatState {
         c.strikeCards = new ArrayList<>(strikeCards);
         c.additional = additional.clone();
         c.limitedAdditional = limitedAdditional.clone();
+        c.dodgeOnly = dodgeOnly.clone();
         c.optionalAdditionalUsed = optionalAdditionalUsed.clone();
         c.inflicted = inflicted.clone();
         c.bloodLost = bloodLost.clone();
@@ -254,6 +257,7 @@ public final class CombatState {
         optionalEndOnly = new int[2];
         additional = new int[2];
         limitedAdditional = new boolean[2];
+        dodgeOnly = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
         inflicted = new int[2];
         handInflicted = new int[2];

@@ -1,0 +1,30 @@
+card 100563 "Diversion" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel], [for], [tha]
+    text: """Requires an Anarch.
+[cel] Additional strike (limited).
+[for] Prevent 2 damage.
+[tha] Strike, ranged: steal 1 blood or life (becoming blood), with 1 optional maneuver."""
+  }
+  tags limited
+  requires this.sect == Anarch
+  mode [cel] {
+    effect { additional_strike(this, 1, limited: true) }
+  }
+  mode [for] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 2) }
+  }
+  mode [tha] {
+    strike {
+      range ranged
+      effect { steal_blood(opponent, this, 1) }
+      ability "optional maneuver" {
+        when maneuver
+        limit 1 per combat
+        effect { maneuver() }
+      }
+    }
+  }
+}

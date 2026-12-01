@@ -1,0 +1,15 @@
+card 100299 "Carnivale" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card on a ready Toreador. You may burn this card to give this Toreador +1 stealth for the current action."""
+  }
+  tags unique
+  target v: vampire where v.ready and v.clan == Toreador
+  effect { put_on(self, v) }
+  ability "+1 stealth" {
+    when during_action if action.acting == bearer
+    cost { burn(self) }
+    effect { stealth(bearer, +1) }
+  }
+}

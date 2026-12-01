@@ -1,0 +1,17 @@
+card 101796 "Skullduggery" {
+  traits {
+    type: [ACTION]
+    disciplines: [obf], [pre], [pro]
+    text: """Requires a ready anarch.
+[obf] (D) Bleed at +1 stealth, with an optional maneuver in the resulting combat if the action is blocked.
+[pre] (D) Bleed at +1 bleed.
+[pro] (D) Bleed at +1 stealth."""
+  }
+  requires this.sect == Anarch
+  mode [obf] {
+    act bleed directed { stealth(+1) }
+    effect { on blocked { grant_optional_maneuver(this, 1) } }
+  }
+  mode [pre] { act bleed directed { bleed(+1) } }
+  mode [pro] { act bleed directed { stealth(+1) } }
+}

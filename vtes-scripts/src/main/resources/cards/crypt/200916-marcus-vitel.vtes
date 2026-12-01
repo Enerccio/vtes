@@ -1,0 +1,23 @@
+card 200916 "Marcus Vitel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 10
+    disciplines: [DOM] [FOR] [OBF] [OBT] [POT] [PRE]
+    sect: Sabbat
+    group: 3
+    advanced: true
+    text: """Sabbat: Any Brujah can enter combat with Marcus as a (D) action.
+[MERGED] While he is ready and Sabbat, Sabbat vampires you control get +1 bleed against a Methuselah who controls a ready Camarilla vampire."""
+  }
+  ability "enter combat with Marcus" {
+    act other directed
+    requires this.is_vampire and this.clan == Brujah and self.ready
+    effect { enter_combat(this, self) }
+  }
+  static during during_action if self.merged and self.ready and self.sect == Sabbat and action.kind == bleed
+      and action.acting.is_vampire and action.acting.controller == you and action.acting.sect == Sabbat
+      and action.target.ready_vampires(sect: Camarilla) >= 1 {
+    bleed(action.acting, +1)
+  }
+}

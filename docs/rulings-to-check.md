@@ -7,6 +7,21 @@ what the engine does, and why. When one is checked, write the source next to it,
 
 ## The approximations pass (2026-12-01)
 
+### Anarchs
+- **Merging**: the base card's statics, triggers, abilities and strikes are added to the advanced card's; the base
+  card's traits (capacity, Disciplines, sect) are ignored. The incoming card's blood is burned, and excess blood on the
+  vampire in play drains at once.
+- **Mob Rule**: a vampire above capacity 7 gets 2 votes for each blood; "above 4" is read as 5 or more.
+- **Michael Luther**: the vampire's votes go for or against as chosen; abstaining is not offered.
+- **Sword of Nuln**: all the normal damage of the round's strike with the sword counts twice at the mend step; an odd
+  blood left over is spent on a half-mended point (the vampire is still wounded).
+- **Ghouled**: "once each combat" counts any card the ally plays in combat, not only the Potence strike.
+- **Gambit Accepted**: the end-of-game point is given only when the game ends with its player the last one left; a game
+  stopped by the time limit gives none.
+- **Petra Resonance**: a crypt card's cost is its capacity; the steal is at most what the lowest has.
+- **Filchware's Pawn Shop**: "1 less pool or blood" comes off the pool cost first, then the blood.
+- **Eye of Hazimel**: no effect can move it while its bearer is ready, an equip-from action included.
+
 ### Camarilla Edition
 - **Bounty**: the Methuselah paid is the controller of the minion opposing the bearer as the combat begins; each time the
   bearer goes to torpor in combat 2 counters are paid (or what is left), and burned in combat it pays all of them.

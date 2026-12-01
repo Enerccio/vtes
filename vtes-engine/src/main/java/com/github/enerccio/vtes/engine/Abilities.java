@@ -132,7 +132,7 @@ final class Abilities {
             // a master card that "remains in play" on a card in an uncontrolled region (Brainwash, tag stays_in_play)
             for (int iid : p.zone(Zone.UNCONTROLLED)) {
                 for (int on : g.card(iid).attached) {
-                    if (g.registry.find(g.card(on).cardId).map(x -> x.tags().contains("stays_in_play")).orElse(false)) {
+                    if (g.find(on).map(x -> x.tags().contains("stays_in_play")).orElse(false)) {
                         out.add(on);
                     }
                 }
@@ -184,7 +184,7 @@ final class Abilities {
     static List<Use> legal(Game g, int seat, Window w) {
         List<Use> out = new ArrayList<>();
         for (int card : inPlay(g)) {
-            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            Ir.CardProgram program = g.find(card).orElse(null);
             if (program == null || program.modes().isEmpty() || Statics.silenced(g, card)) {
                 continue;
             }
@@ -365,7 +365,7 @@ final class Abilities {
     static List<CardPlays.ActionPlay> actions(Game g, int seat, List<Integer> minions) {
         List<CardPlays.ActionPlay> out = new ArrayList<>();
         for (int card : inPlay(g)) {
-            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            Ir.CardProgram program = g.find(card).orElse(null);
             if (program == null || program.modes().isEmpty() || Statics.silenced(g, card)) {
                 continue;
             }

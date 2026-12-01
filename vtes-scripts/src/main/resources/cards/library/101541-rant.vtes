@@ -1,0 +1,14 @@
+card 101541 "Rant!" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Requires a ready anarch. Only usable during a referendum before any votes and ballots are cast.
+During this referendum, each ready anarch may burn 1 blood to gain 1 additional vote. If the referendum fails, this acting vampire takes 2 unpreventable damage."""
+  }
+  requires this.sect == Anarch
+  when before_votes_cast
+  effect {
+    lasting referendum { votes_for_blood(sect: Anarch) }
+    let a = this
+    on referendum_resolved { if not referendum.passed { damage(a, 2, unpreventable: true) } }
+  }
+}

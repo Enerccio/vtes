@@ -1,0 +1,14 @@
+card 101920 "Sword of Nuln" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    clan: Tremere
+    text: """Unique melee weapon.
+Strike: strength damage. Vampires must spend twice the normal amount of blood to heal the damage from this weapon's strikes."""
+  }
+  tags weapon, melee, unique, double_mend
+  requires this.clan == Tremere
+  strike "strength damage" {
+    effect { damage(opponent, bearer.strength) }
+  }
+}

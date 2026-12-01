@@ -39,6 +39,7 @@ final class MinionPhase extends Task {
         List<Integer> torpor = new ArrayList<>();
         List<Integer> locked = new ArrayList<>();
         List<Integer> restricted = new ArrayList<>();
+        List<Integer> huntOnly = new ArrayList<>();
         for (int m : minions) {
             CardInstance c = g.card(m);
             if (Statics.has(g, "cannot_act", m)) {
@@ -68,6 +69,8 @@ final class MinionPhase extends Task {
                 restricted.add(m); // Reality [chi]: "cannot perform actions except to burn this card"
             } else if (mustHunt) {
                 mandatory.add(m);
+            } else if (Statics.has(g, "hunt_only", m)) {
+                huntOnly.add(m); // "cannot perform non-hunt actions" (Nosferatu Bestial)
             } else {
                 free.add(m);
             }
@@ -146,6 +149,23 @@ final class MinionPhase extends Task {
                 torporActions(g, m, options);
             }
             equipFrom(g, seat, m, options);
+        }
+        for (int m : huntOnly) {
+            if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
+                options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
+            }
+        }
+        if (!huntOnly.isEmpty()) {
+            for (CardPlays.ActionPlay a : CardPlays.actions(g, seat, huntOnly)) {
+                if (a.kind().equals("hunt")) {
+                    options.add(Question.Option.of(a.id(), a.label()));
+                }
+            }
+            for (CardPlays.ActionPlay a : Abilities.actions(g, seat, huntOnly)) {
+                if (a.kind().equals("hunt")) {
+                    options.add(Question.Option.of(Abilities.actionId(a), a.label()));
+                }
+            }
         }
         // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
         for (int m : torpor) {
@@ -330,7 +350,7 @@ final class MinionPhase extends Task {
             }
             for (int e : g.card(o).attached) {
                 if (CardRegistry.is(g.program(e), CardType.EQUIPMENT) && !Statics.has(g, "cannot_have_equipment", m)
-                        && g.mayTake(m, ActionTask.basicKey("equip", -1, e))) {
+                        && !g.unmovable(e) && g.mayTake(m, ActionTask.basicKey("equip", -1, e))) {
                     options.add(Question.Option.of("equipfrom:" + m + ":" + e,
                             g.name(m) + " takes " + g.name(e) + " from " + g.name(o)));
                 }
@@ -349,7 +369,8 @@ final class MinionPhase extends Task {
                     continue;
                 }
                 int at = ActionTask.victimTarget(g, m, v);
-                if (!Torpor.rescueSplits(g, m, v).isEmpty() && g.mayTake(m, ActionTask.basicKey("rescue", at, v))) {
+                if (!Torpor.rescueSplits(g, m, v).isEmpty() && g.mayTake(m, ActionTask.basicKey("rescue", at, v))
+                        && !Statics.has(g, "cannot_rescue", m)) {
                     options.add(Question.Option.of("rescue:" + m + ":" + v, g.name(m) + " rescues " + g.name(v)));
                 }
                 if (g.mayTake(m, ActionTask.basicKey("diablerise", at, v)) && !Statics.has(g, "cannot_diablerise", m)) {

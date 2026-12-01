@@ -1,0 +1,22 @@
+card 101101 "Liberty Club Intrigue" {
+  traits {
+    type: [ACTION]
+    requirement: "non-anarch,titled"
+    text: """Requires a ready titled non-{A}narch vampire. +1 stealth action.
+Choose up to two {A}narch vampires with capacities of 5 or less. Each chosen vampire is locked and does not unlock as normal on his or her next unlock phase."""
+  }
+  requires this.titled and this.sect != Anarch
+  act other undirected { stealth(+1) }
+  effect {
+    choose a: vampire where a.sect == Anarch and a.capacity <= 5 and a.ready {
+      lock(a)
+      lasting next_unlock { does_not_unlock(a) }
+      may {
+        choose b: vampire where b.sect == Anarch and b.capacity <= 5 and b.ready and b != a {
+          lock(b)
+          lasting next_unlock { does_not_unlock(b) }
+        }
+      }
+    }
+  }
+}

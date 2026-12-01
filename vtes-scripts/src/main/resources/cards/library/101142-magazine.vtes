@@ -1,0 +1,16 @@
+card 101142 "Magazine" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable before range is determined.
+Put this card on a gun on this minion and put an ammo card from your hand on this card. When using this gun, you may use the effect of the ammo card as if it were played from your hand (requirements and cost apply as normal)."""
+  }
+  when before_range
+  target g: card where g.in_play and g.bearer == this and g.has_tag(#gun)
+  effect {
+    put_on(self, this)
+    mark(self, g)
+    choose a: card in hand(you) where a.has_tag(#ammo) { store(a, self) }
+  }
+  // the ammo card on it is offered as if from hand while its gun strikes (tag play_stored_magazine)
+  tags play_stored_magazine
+}

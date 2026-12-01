@@ -1,0 +1,12 @@
+card 100826 "Gift of Experience" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Choose an unlocked vampire you control. Lock that vampire. Search your crypt for an advancement card of that vampire (or the base vampire if an advancement is chosen) and put that card under or over the chosen vampire, as appropriate."""
+  }
+  target v: vampire where v.controller == you and v.ready and not v.locked and not v.merged
+  effect {
+    lock(v)
+    merge_from_crypt(v)
+  }
+}

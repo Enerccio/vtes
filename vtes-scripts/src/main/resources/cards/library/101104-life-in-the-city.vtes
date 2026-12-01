@@ -1,0 +1,10 @@
+card 101104 "Life in the City" {
+  traits {
+    type: [MASTER]
+    text: """Trifle.
+Add 1 blood to a ready vampire."""
+  }
+  tags trifle
+  target v: vampire where v.ready
+  effect { gain_blood(v, 1) }
+}

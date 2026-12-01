@@ -1,0 +1,22 @@
+card 201396 "Tusk, The Talebearer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ani] [OBF] [pot]
+    sect: Camarilla
+    group: 1
+    advanced: true
+    text: """Advanced, Camarilla: During the declaration of Tusk's action, you may burn the top card of your library. If the burned card requires Obfuscate [obf], Tusk gets +1 stealth for the current action. Otherwise, Tusk burns 1 blood."""
+  }
+  ability "burn the top card" {
+    when action_announced if action.acting == self
+    limit 1 per action
+    effect {
+      for each c: card in top_cards(library(you), 1) {
+        burn(c)
+        if c.requires_discipline([obf]) { stealth(self, +1, even_if_not_needed: true) } else { burn_blood(self, 1) }
+      }
+    }
+  }
+}

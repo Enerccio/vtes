@@ -1,0 +1,15 @@
+card 101351 "Paragon" {
+  traits {
+    type: [MASTER]
+    clan: Ventrue
+    text: """Unique master.
+Put this card on a ready Ventrue who was moved into your ready region during your last influence phase. This vampire gets 1 additional vote in referendums called by younger vampires. A younger vampire who successfully blocks this vampire burns 1 blood (before combat begins, if any)."""
+  }
+  tags unique
+  target v: vampire where v.controller == you and v.ready and v.clan == Ventrue and v.entered_ready_last_influence
+  effect { put_on(self, v) }
+  static during polling if referendum.caller.is_vampire and referendum.caller.younger_than(bearer) { standing_votes(bearer, 1) }
+  on blocked if action.acting == bearer and action.blocker.is_vampire and action.blocker.younger_than(bearer) {
+    burn_blood(action.blocker, 1)
+  }
+}

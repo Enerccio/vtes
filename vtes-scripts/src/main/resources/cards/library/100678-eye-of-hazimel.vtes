@@ -1,0 +1,28 @@
+card 100678 "Eye of Hazimel" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 3
+    text: """Unique.
+The bearer gets +1 bleed and +1 strength. The bearer can enter combat with a minion as a (D) action. This vampire gets superior Potence [POT] and superior Chimerstry [CHI], and combat cards cost this vampire 1 fewer blood. While the bearer is ready, this equipment cannot be moved or stolen. If this equipment is burned, it inflicts 5 unpreventable environmental damage on the bearer. During your unlock phase, burn 1 pool or burn this equipment."""
+  }
+  tags unique, unmovable_while_ready
+  static {
+    bleed(bearer, +1)
+    strength(bearer, +1)
+    discipline(bearer, [POT])
+    discipline(bearer, [CHI])
+    blood_cost_change(bearer, -1, card_type: Combat)
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == bearer
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(this, t) }
+  }
+  on leaves_play if self.in_ash_heap and self.last_bearer.in_play {
+    damage(self.last_bearer, 5, unpreventable: true, environmental: true)
+  }
+  on unlock_phase(you) {
+    either { burn_pool(you, 1) } or { burn(self) }
+  }
+}

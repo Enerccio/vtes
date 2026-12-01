@@ -1,0 +1,16 @@
+card 100422 "Cooler" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Equipment.
+Put 4 blood counters on this card. During your unlock phase, if the vampire with this equipment is ready, you may move 1 blood from this card to this vampire. Burn this card when it has no counters."""
+  }
+  effect { add_counters(self, 4) }
+  ability "move blood" {
+    when unlock_phase(you) if bearer.ready and self.counters >= 1
+    limit 1 per turn
+    effect { move_blood_from_card(self, bearer, 1) }
+  }
+  on state_check if self.in_play and self.counters == 0 and self.counters_of("filled") >= 1 { burn(self) }
+  on enters_play if entering == self { add_counters(self, 1, kind: "filled") }
+}

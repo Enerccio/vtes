@@ -1,0 +1,12 @@
+card 201040 "Nedal, The Careless" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [cel] [nec]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Combat cards Nedal plays are not replaced until your next unlock phase."""
+  }
+  static { combat_cards_replaced_at_unlock(self) }
+}

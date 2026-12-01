@@ -307,7 +307,7 @@ final class CardPlays {
         }
         Set<String> seen = new HashSet<>();
         for (int c : g.playable(seat)) {
-            Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
+            Ir.CardProgram program = g.find(c).orElse(null);
             if (program == null || !program.traits().types().contains(type)) {
                 continue;
             }
@@ -351,7 +351,7 @@ final class CardPlays {
         if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase)
                 && !g.player(seat).outOfTurnPlayed) {
             for (int c : g.playable(seat)) {
-                Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
+                Ir.CardProgram program = g.find(c).orElse(null);
                 if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")
                         || seat == g.turnPlayer && !program.tags().contains("own_minion_phase")) {
                     continue;
@@ -608,7 +608,7 @@ final class CardPlays {
         List<ActionPlay> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int c : g.playable(seat)) {
-            Ir.CardProgram program = g.registry.find(g.card(c).cardId).orElse(null);
+            Ir.CardProgram program = g.find(c).orElse(null);
             if (program == null) {
                 continue;
             }
@@ -1027,7 +1027,8 @@ final class CardPlays {
     /** "Can play cards that require that Discipline as though he or she has the superior version" (Infernal Pact). */
     static boolean chosenSuperior(Game g, int minion, DisciplineLevel d) {
         for (Statics.Effect e : Statics.of(g, "discipline_as_superior")) {
-            if (e.minion() == minion && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()) {
+            if (e.minion() == minion && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()
+                    && !("once_combat".equals(e.by()) && g.combat != null && g.card(minion).asVampireCombat == g.combat.id)) {
                 return true;
             }
         }
@@ -1136,6 +1137,13 @@ final class CardPlays {
                 && program.modes().stream().anyMatch(m -> m.play() != null && Prims.contains(m.play().effect(), "change_target"))) {
             for (Statics.Effect e : Statics.of(g, "retarget_cost")) {
                 cost += e.amount();
+            }
+        }
+        // "the chosen action costs that Methuselah's vampires an additional blood" (the Holds of Anarchs)
+        for (Statics.Effect e : Statics.of(g, "hold_cost")) {
+            if (minion >= 0 && g.isVampire(minion) && g.controller(e.minion()) == g.controller(minion)
+                    && g.card(e.minion()).stored.stream().anyMatch(st -> g.name(st).equals(program.name()))) {
+                cost += 1;
             }
         }
         // "combat cards requiring Fortitude cost Una 1 fewer blood": of the type, requiring the Discipline at any level

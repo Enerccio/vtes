@@ -1,0 +1,29 @@
+card 200052 "Alfred Benezri" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 7
+    disciplines: [aus] [dom] [PRE] [THA]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    advanced: true
+    text: """Sabbat bishop: If Alfred is ready, he can lock before range is determined to end combat involving two other Sabbat vampires.
+[MERGED] Archbishop of Montreal: During the polling step of any referendum, he can burn 1 blood to get +1 vote."""
+  }
+  ability "end combat" {
+    when before_range if self.ready and not combat.involves(self) and combat.acting.is_vampire
+      and combat.acting.sect == Sabbat and combat.opponent_of(combat.acting).is_vampire
+      and combat.opponent_of(combat.acting).sect == Sabbat
+    cost { lock(self) }
+    effect { end_combat() }
+  }
+  // the [MERGED] text applies only while he is merged with his base version (Rulebook p. 36)
+  static if self.merged { title(self, archbishop, city: "Montreal") }
+  ability "+1 vote" {
+    when polling if self.merged and self.ready
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { votes(self, 1) }
+  }
+}

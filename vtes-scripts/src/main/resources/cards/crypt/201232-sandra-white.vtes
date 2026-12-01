@@ -1,0 +1,12 @@
+card 201232 "Sandra White" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: none
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: If Sandra diablerizes an older vampire, the controller of that vampire burns 1 pool."""
+  }
+  on diablerie if diablerist == self and self.younger_than(victim) { burn_pool(victim.controller, 1) }
+}

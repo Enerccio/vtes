@@ -1,0 +1,14 @@
+card 100056 "Anarch Salon" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires an Anarch.
+Successful referendum means each ready Anarch gains 1 blood and each Methuselah controlling an Anarch gains 1 pool."""
+  }
+  requires this.sect == Anarch
+  passes {
+    together {
+      for each v: vampire where v.ready and v.sect == Anarch { gain_blood(v, 1) }
+      for each m: methuselah where m.vampires_with(sect: Anarch) >= 1 { gain_pool(m, 1) }
+    }
+  }
+}

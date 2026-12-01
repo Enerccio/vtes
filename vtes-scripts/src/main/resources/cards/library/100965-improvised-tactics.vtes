@@ -1,0 +1,48 @@
+card 100965 "Improvised Tactics" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus], [pot], [pro]
+    text: """Requires a ready anarch. Only usable before range is determined on the first round. A minion can play only 1 Improvised Tactics each combat.
+[aus] During the press step each round, draw one card. Discard down to your hand size afterward.
+[pot] At long range, each round, this minion may strike for 2R damage each strike.
+[pro] Once each round, this vampire may burn 1 blood to get one maneuver."""
+  }
+  requires this.sect == Anarch
+  when before_range if combat.round == 1
+  limit 1 per combat per minion
+  mode [aus] {
+    // "During the press step each round, draw one card": offered in each press step
+    effect {
+      lasting combat {
+        grant "draw" {
+          when press if combat.involves(this)
+          limit 1 per round
+          effect {
+            draw(you, 1)
+            discard_down(you)
+          }
+        }
+      }
+    }
+  }
+  mode [pot] {
+    effect { strikes_from(this, self) }
+    strike "2R damage" {
+      range ranged
+      requires combat.range == long_range
+      effect { damage(opponent, 2) }
+    }
+  }
+  mode [pro] {
+    effect {
+      lasting combat {
+        grant "maneuver" {
+          when maneuver if combat.involves(this)
+          limit 1 per round
+          cost { burn_blood(this, 1) }
+          effect { maneuver() }
+        }
+      }
+    }
+  }
+}

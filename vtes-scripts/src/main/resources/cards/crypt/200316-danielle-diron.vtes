@@ -1,0 +1,13 @@
+card 200316 "Danielle Diron" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [chi] [for] [PRO]
+    sect: Independent
+    title: one_vote
+    group: 3
+    text: """Independent: Danielle has 1 vote (titled). During your unlock phase, if Danielle is ready and has no blood, move 2 blood from the blood bank to her."""
+  }
+  on unlock_phase(you) if self.ready and self.blood == 0 { gain_blood(self, 2) }
+}

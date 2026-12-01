@@ -1,0 +1,28 @@
+card 100812 "Gather" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    clan: Gangrel
+    text: """+1 stealth action. Unique.
+Put this card in play, locked, and choose a younger Gangrel in your uncontrolled region. During the influence phase, you may lock this card to move that Gangrel from your uncontrolled region to your ready region, with any counters he or she has, unless that Gangrel would contest a vampire in play. Any vampire can burn this card as a (D) action that costs 1 pool."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  target v: vampire in uncontrolled(you) where v.clan == Gangrel and v.younger_than(this)
+  effect {
+    put_in_play(self)
+    lock(self)
+    mark(self, v)
+  }
+  ability "bring in" {
+    when influence_phase(you) if self.marked.in_uncontrolled and not named_in_play(self.marked.name)
+    cost { lock(self) }
+    effect { move_to_ready(self.marked) }
+  }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire
+    cost { burn_pool(you, 1) }
+    effect { burn(self) }
+  }
+}

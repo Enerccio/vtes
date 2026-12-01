@@ -1,0 +1,30 @@
+card 100144 "Bear-Baiting" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    text: """Requires a ready anarch. Only usable when an older non-{A}narch vampire successfully blocks.
+Compare the costs of the top cards in your crypt and the blocker's crypt and shuffle both. If yours is younger, this anarch takes 1 unpreventable damage (and combat occurs as normal). Otherwise, cancel the combat and place this card on the acting anarch. This anarch gets +2 bleed when bleeding the blocking vampire's controller."""
+  }
+  requires this.sect == Anarch
+  when blocked_before_resolution if action.blocker.is_vampire and action.blocker.sect != Anarch
+    and this.younger_than(action.blocker)
+  effect {
+    let b = action.blocker
+    let mine = top(crypt(you))
+    let theirs = top(crypt(b.controller))
+    reveal(mine)
+    reveal(theirs)
+    if mine.crypt_capacity < theirs.crypt_capacity {
+      damage(this, 1, unpreventable: true)
+    } else {
+      block_without_combat()
+      put_on(self, this)
+      mark_player(self, b.controller)
+    }
+    shuffle(crypt(you))
+    shuffle(crypt(b.controller))
+  }
+  static during during_action if action.acting == bearer and action.kind == bleed and action.target == self.marked_player {
+    bleed(bearer, +2)
+  }
+}

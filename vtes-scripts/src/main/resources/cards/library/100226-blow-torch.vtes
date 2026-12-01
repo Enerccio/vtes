@@ -1,0 +1,12 @@
+card 100226 "Blow Torch" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Weapon.
+1 aggravated damage each strike."""
+  }
+  tags weapon, melee
+  strike "1 aggravated damage" {
+    effect { damage(opponent, 1, aggravated: true) }
+  }
+}

@@ -1,0 +1,19 @@
+card 100938 "Hospital Food" {
+  traits {
+    type: [MASTER]
+    requirement: "anarch"
+    text: """Master: unique location. Requires a ready anarch.
+Lock when an anarch announces a hunting action. If that action is successful, the anarch gains an additional blood."""
+  }
+  tags unique, location
+  requires you.ready_vampires(sect: Anarch) >= 1
+  effect { put_in_play(self) }
+  ability "lock" {
+    when action_announced if action.kind == hunt and action.acting.is_vampire and action.acting.sect == Anarch
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      on action_resolved { if action.successful and a.ready { gain_blood(a, 1) } }
+    }
+  }
+}

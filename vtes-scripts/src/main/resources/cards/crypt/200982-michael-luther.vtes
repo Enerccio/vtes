@@ -1,0 +1,24 @@
+card 200982 "Michael Luther" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [aus] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: You may lock Michael during a referendum to change the votes and ballots of a Camarilla vampire to votes and ballots of your choice. When Michael enters combat, you may draw 1 card. Discard down to your hand size afterward."""
+  }
+  ability "change votes" {
+    when polling if self.ready
+    limit 1 per action
+    cost { lock(self) }
+    target v: vampire where v.ready and v.sect == Camarilla
+    effect { change_votes(v) }
+  }
+  on combat_begins if combat.involves(self) {
+    may {
+      draw(you, 1)
+      discard_down(you)
+    }
+  }
+}

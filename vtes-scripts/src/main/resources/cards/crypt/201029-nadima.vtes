@@ -1,0 +1,12 @@
+card 201029 "Nadima" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ani] [aus] [FOR] [PRO] [SER]
+    sect: Independent
+    group: 3
+    text: """Independent: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

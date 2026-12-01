@@ -1,0 +1,23 @@
+card 200757 "Karsh" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [CEL] [FOR] [POT] [PRO]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Karsh may enter combat with a locked non-Camarilla vampire controlled by another Methuselah as a (D) action. Once each round, he can burn 1 blood to treat aggravated damage as normal damage for the current round."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.locked and t.sect != Camarilla and t.controller != you
+    effect { enter_combat(self, t) }
+  }
+  ability "aggravated as normal" {
+    when damage_prevention if damage.target == self and damage.aggravated >= 1
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_as_normal(self) } }
+  }
+}

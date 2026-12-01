@@ -1,0 +1,16 @@
+card 100840 "Go Anarch" {
+  traits {
+    type: [ACTION]
+    requirement: "non-anarch,non-titled"
+    text: """+1 stealth action. Requires a ready non-titled, non-{A}narch vampire.
+Put this card on the acting vampire{; they become Anarch and unlock.} If this vampire changes sects, burn this card."""
+  }
+  requires this.is_vampire and not this.titled and this.sect != Anarch
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    set_sect(this, Anarch)
+    unlock(this)
+  }
+  on state_check if self.in_play and bearer.sect != Anarch { burn(self) }
+}

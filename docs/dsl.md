@@ -459,6 +459,17 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `controls_named(..., ready: true)`, `coerce_votes(..., title:)`, `extra_replacement_draw(..., discipline: [aus])`, the
   timing `discard_phase_ends`, the properties `m.freed`, `m.recruited_this_turn`, `card.discarded_this_phase`, and the
   tags `investment` and `bleed_or_vote`.
+- Anarchs: `steal_bonus(m, n, discipline:)`, `cannot_rescue(m)`, `combat_cards_replaced_at_unlock(m)`, `hold_cost(card)`,
+  `not_mortal(m)`, `gambit(p)`, `hunt_only(m)`, `must_strike_with(m, weapon)`, `equip_stealth(card, n)`, `hunt_stealth(n)`
+  (in a `lasting` block too), `change_votes(v)`, `lose_victory_point(p)`, `merge_from_crypt(v)`, `crypt_showdown(n)`,
+  `empty_crypts()`, `acting_minion()`, the properties `m.merged` (an advanced vampire's [MERGED] text: members guarded by
+  `self.merged`, the `[MERGED]` marker is not a mode), `action.targets_location_of(p)`, `card.holds_copy_of(c)`,
+  `card.last_bearer`, `m.has_equipment_tagged(t)`, `card.in_uncontrolled`, `card.crypt_capacity`; new options
+  `put_in_play(..., controller:)`, `equip(..., cost_change:)`, `additional_strike(..., dodge_only:)`,
+  `directed_action_cost(..., blood:)`, `votes_for_blood(clan:, sect:, min_capacity:, double_above:)`,
+  `pick_methuselahs(..., not_marked_by:)`, `set_counters(..., kind:)`, `vampires_with(..., sect:)`,
+  `play_as_vampire(..., once_each_combat:)`; the tags `hold`, `haven` (one per minion), `unmovable_while_ready`,
+  `double_mend`, `play_stored_magazine`.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

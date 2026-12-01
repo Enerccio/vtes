@@ -1,0 +1,12 @@
+card 200606 "Horrock" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ANI] [PRO] [vic]
+    sect: Independent
+    group: 3
+    text: """Independent: Protean [pro] cards cost Horrock 1 less blood."""
+  }
+  static { blood_cost_change(self, -1, discipline: [pro]) }
+}

@@ -191,6 +191,20 @@ final class EffectTask extends Task {
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("pick_methuselahs") -> {
                 List<Integer> none = new ArrayList<>();
                 g.players.forEach(p -> none.add(0));
+                if (q.args().size() > 1 && q.args().get(1) != null) {
+                    // "who are not chosen for any other Year of Fortune in play": -1, never offered, of no count
+                    int card = Prims.cardArg(g, q.args().get(1), env);
+                    for (int o = 0; o < g.cards.size(); o++) {
+                        if (o != card && Game.inPlay(g.card(o).zone) && g.name(o).equals(g.name(card))) {
+                            for (Map.Entry<String, Integer> k : g.card(o).kinds.entrySet()) {
+                                int at = k.getKey().indexOf('@');
+                                if (at >= 0 && k.getValue() > 0) {
+                                    none.set(Integer.parseInt(k.getKey().substring(at + 1)), -1);
+                                }
+                            }
+                        }
+                    }
+                }
                 prepend(List.of(new Pick(l.name(), List.copyOf(none), Prims.intArg(g, q.args().getFirst(), env))));
             }
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("limit_allocation") -> {
@@ -391,7 +405,7 @@ final class EffectTask extends Task {
                 options.add(Question.Option.of("methuselah:" + s, "choose " + g.seatName(s)));
             }
         }
-        if (n >= p.min()) {
+        if (n >= p.min() || options.isEmpty()) {
             if (options.isEmpty()) {
                 bind(p.name(), new Eval.Alloc(p.chosen()));
                 return AGAIN;

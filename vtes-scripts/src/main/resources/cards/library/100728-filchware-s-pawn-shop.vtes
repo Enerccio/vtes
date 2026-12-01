@@ -1,0 +1,19 @@
+card 100728 "Filchware's Pawn Shop" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location. Trifle.
+Any minion may equip with any non-location equipment card in any Methuselah's ash heap as an undirected +1 stealth equip action (he or she must meet the requirements of the card, if any). That action costs 1 additional pool if the minion chooses a card from his or her controller's ash heap. Otherwise, the action costs 1 less pool or blood (but never less than zero)."""
+  }
+  tags unique, location, trifle
+  effect { put_in_play(self) }
+  ability "equip" {
+    act equip undirected { stealth(+1) }
+    requires this.ready
+    effect {
+      choose e: card where e.in_ash_heap and e.card_type == Equipment and not e.has_tag(#location)
+          and this.meets_requirements(e) {
+        if e.owner == this.controller { equip(this, e, cost_change: 1) } else { equip(this, e, cost_change: -1) }
+      }
+    }
+  }
+}

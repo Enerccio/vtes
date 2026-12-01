@@ -1,0 +1,24 @@
+card 200274 "Christopher Houghton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [DOM] [pot] [PRE] [PRO]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Once each combat, Christopher may burn 1 blood before range is determined to strike with first strike that round. During your unlock, choose a ready minion. Until your next unlock, he gets +2 intercept when attempting to block that minion."""
+  }
+  ability "first strike" {
+    when before_range if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { lasting round { first_strike(self) } }
+  }
+  // "choose a ready minion. Until your next unlock, he gets +2 intercept when attempting to block that minion"
+  on unlock_phase(you) {
+    choose m: minion where m.ready and m != self { mark(self, m) }
+  }
+  static during during_action if action.attempting and action.blocker == self and action.acting == self.marked {
+    intercept(self, +2)
+  }
+}

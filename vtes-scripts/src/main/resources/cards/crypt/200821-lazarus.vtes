@@ -1,0 +1,21 @@
+card 200821 "Lazarus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 9
+    disciplines: [AUS] [cel] [DOM] [pot] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 1
+    advanced: true
+    text: """Advanced, Camarilla primogen: Lazarus gets one optional maneuver each combat.
+[MERGED] Once each combat, Lazarus may burn 1 blood to get one press, only usable to continue combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  ability "press" {
+    when press if combat.involves(self) and self.merged
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { press(continue_only: true) }
+  }
+}

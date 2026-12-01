@@ -1,0 +1,19 @@
+card 100736 "Firebrand" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires an anarch.
+If this referendum is successful, put this card on the acting anarch. This anarch gets 1 additional vote during a political action. During your minion phase, this anarch can burn 1 blood to unlock a ready younger anarch. Burn this card if this anarch goes to torpor. An anarch may have only 1 Firebrand."""
+  }
+  requires this.sect == Anarch
+  holding_limit 1
+  passes { put_on(self, referendum.caller) }
+  static during during_action if action.kind == political { standing_votes(bearer, 1) }
+  ability "unlock" {
+    when minion_phase(you) if bearer.ready
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    target y: vampire where y.ready and y.locked and y.sect == Anarch and y.younger_than(bearer)
+    effect { unlock(y) }
+  }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

@@ -1,0 +1,22 @@
+card 200853 "Lord Ashton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ANI] [for] [pro]
+    sect: Independent
+    group: 3
+    text: """Independent: Any other Gangrel can search his or her controller's library for an Animalism, Fortitude or Protean Master: Discipline card and move it to himself or herself as a +1 stealth action."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this.is_vampire and this.clan == Gangrel and this != self
+    effect {
+      choose c: card in library(this.controller) where c.card_type == Master
+          and c.master_discipline and (c.name == "Animalism" or c.name == "Fortitude" or c.name == "Protean") {
+        put_on(c, this)
+      }
+      shuffle(library(this.controller))
+    }
+  }
+}

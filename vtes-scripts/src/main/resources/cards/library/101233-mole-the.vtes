@@ -1,0 +1,29 @@
+card 101233 "Mole, The" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani], [cel], [dom]
+    text: """Requires a ready anarch. Only usable when a non-anarch minion is acting.
+[ani] Only usable by a locked vampire. This vampire unlocks and attempts to block.
+[cel] +1 intercept. Not usable if the acting minion has Celerity [cel].
+[dom] Only usable when you are being bled by a younger vampire. Lock this vampire to cause the action to fail."""
+  }
+  requires this.sect == Anarch
+  when during_action if action.acting.sect != Anarch
+  mode [ani] {
+    requires this.locked
+    effect {
+      unlock(this)
+      attempt_block(this)
+    }
+  }
+  mode [cel] {
+    requires not action.acting.has([cel])
+    effect { intercept(this, +1) }
+  }
+  mode [dom] {
+    requires action.kind == bleed and action.target == you and action.acting.is_vampire
+      and action.acting.younger_than(this)
+    cost { lock(this) }
+    effect { end_action(fails: true) }
+  }
+}

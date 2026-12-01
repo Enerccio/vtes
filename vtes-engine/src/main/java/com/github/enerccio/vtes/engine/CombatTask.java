@@ -657,7 +657,7 @@ final class CombatTask extends Task {
                         // "burned (without going into torpor) if he takes more than 3 damage during a single combat"
                         g.log(g.name(m) + " has taken " + taken + " damage this combat and is burned");
                         burnedInCombat(g, m);
-                    } else if (mendWithCredit(g, c, side, m)) {
+                    } else if (mendDoubled(g, c, side, m, c.weapon[side])) {
                         w.add(m);
                     } else if (dealt > 0 && g.isVampire(m) && g.card(m).zone == Zone.READY
                             && Statics.minionTotal(g, "torpor_over_combat_damage", m) > 0
@@ -1113,7 +1113,7 @@ final class CombatTask extends Task {
             // the choose strike step" (p. 29): it is then the minion's strike for the round
             Set<String> seen = new HashSet<>();
             for (int card : g.playable(g.controller(m))) {
-                Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+                Ir.CardProgram program = g.find(card).orElse(null);
                 // a card that represents equipment once in play (Zip Gun) strikes only from there, never from hand
                 if (program == null || !CardRegistry.is(program, CardType.COMBAT)
                         || program.tags().contains("represents_equipment")) {
@@ -1243,7 +1243,7 @@ final class CombatTask extends Task {
         List<CardPlays.Play> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int card : g.playable(seat)) {
-            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            Ir.CardProgram program = g.find(card).orElse(null);
             if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
                 continue;
             }
@@ -1373,7 +1373,7 @@ final class CombatTask extends Task {
     }
 
     private static List<Ir.Strike> strikes(Game g, int src) {
-        Ir.CardProgram p = g.registry.find(g.card(src).cardId).orElse(null);
+        Ir.CardProgram p = g.find(src).orElse(null);
         if (p == null || p.modes().isEmpty()) {
             return List.of();
         }
@@ -1409,7 +1409,7 @@ final class CombatTask extends Task {
         }
         Set<String> seen = new HashSet<>();
         for (int card : g.playable(seat)) {
-            Ir.CardProgram program = g.registry.find(g.card(card).cardId).orElse(null);
+            Ir.CardProgram program = g.find(card).orElse(null);
             if (program == null || !CardRegistry.is(program, CardType.COMBAT)
                     || program.tags().contains("represents_equipment")) {
                 continue;
@@ -1439,6 +1439,22 @@ final class CombatTask extends Task {
             // "may choose not to strike during the Choose Strike step" (Putrefaction [THN]); not for a minion committed
             // to a strike before, which returned above (ENGINE-CONV-012)
             out.add(Question.Option.of("nostrike", "no strike"));
+        }
+        // "each strike the bearer makes at close range must be with this weapon if possible" (Sword of Troile)
+        if (!c.longRange) {
+            for (Statics.Effect e : Statics.of(g, "must_strike_with")) {
+                if (e.minion() != m) {
+                    continue;
+                }
+                String w = "on:" + e.target() + ":";
+                if (out.stream().anyMatch(o -> o.id().startsWith("strike:" + w))) {
+                    out.removeIf(o -> !o.id().startsWith("strike:" + w));
+                }
+            }
+        }
+        if (additionalPair && c.dodgeOnly[side]) {
+            // "1 additional strike: dodge" (Wind Dance [THA]): only a dodge
+            out.removeIf(o -> !o.id().startsWith("strike:") || !Prims.contains(strikeOf(g, o.id().substring(7)).play().effect(), "dodge"));
         }
         return out;
     }
@@ -1731,6 +1747,21 @@ final class CombatTask extends Task {
      * The mend step with blood burned elsewhere for it (Brother's Blood): that blood is used first, as if it were the
      * victim's, then the victim's own; whatever of it is not needed is lost.
      */
+    /**
+     * "Vampires must spend twice the normal amount of blood to heal the damage from this weapon's strikes" (Sword of
+     * Nuln, tag double_mend): the weapon's normal damage counts twice at the mend step.
+     */
+    private static boolean mendDoubled(Game g, CombatState c, int side, int m, int foe) {
+        int extra = foe >= 0 && g.isVampire(m) && g.inPlayNow(foe) && g.program(foe).tags().contains("double_mend")
+                ? Math.max(0, c.normal[side] - c.environmental[side]) : 0;
+        c.normal[side] += extra;
+        try {
+            return mendWithCredit(g, c, side, m);
+        } finally {
+            c.normal[side] -= extra;
+        }
+    }
+
     private static boolean mendWithCredit(Game g, CombatState c, int side, int m) {
         int credit = c.mendCredit[side];
         if (credit <= 0 || !g.isVampire(m)) {
@@ -1837,6 +1868,9 @@ final class CombatTask extends Task {
         int blood = CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m);
         if (g.action != null) {
             g.action.useDisciplines(m, g.program(card), Integer.parseInt(desc.split(":")[2])); // cancelled or not
+        }
+        if (!g.isVampire(m) && desc.startsWith("card:")) {
+            g.card(m).asVampireCombat = c.id; // an ally's card played as a vampire, once each combat (Ghouled)
         }
         Game.AsPlayed f = g.lastAsPlayed;
         if (f != null && f.card() == card && f.cancelled()) {

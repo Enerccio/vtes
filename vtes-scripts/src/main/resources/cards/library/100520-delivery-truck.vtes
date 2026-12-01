@@ -1,0 +1,25 @@
+card 100520 "Delivery Truck" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Vehicle.
+During your master phase, you may show a non-location equipment card from your hand to the other players and place it face down on the Delivery Truck if it doesn't already have one. You may look at the card at any time. Any minion you control may equip that card (face up) as a +1 stealth action (requirements and cost apply as normal). A minion may have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  ability "load" {
+    when master_phase(you) if count(stored(self)) == 0
+    limit 1 per turn
+    target e: card in hand(you) where e.card_type == Equipment and not e.has_tag(#location)
+    effect {
+      reveal(e)
+      store(e, self)
+    }
+  }
+  ability "equip" {
+    act equip undirected { stealth(+1) }
+    requires this.controller == you and count(stored(self)) >= 1
+    effect {
+      choose e: card in stored(self) { equip(this, e) }
+    }
+  }
+}

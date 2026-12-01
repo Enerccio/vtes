@@ -353,8 +353,9 @@ final class ReferendumTask extends Task {
         // "any ready vampire can gain votes during this referendum by burning one blood per vote gained" (Blood Siege)
         if (!Statics.of(g, "votes_for_blood").isEmpty()) {
             for (int v : g.player(seat).zone(Zone.READY)) {
-                if (g.isVampire(v) && g.card(v).counters > 0 && !r.abstained.contains(v) && !Statics.has(g, "cannot_vote", v)) {
-                    out.add(Question.Option.of("bloodvote:" + v, g.name(v) + ": burn 1 blood for 1 vote"));
+                int per = bloodVotes(g, v);
+                if (per > 0 && g.isVampire(v) && g.card(v).counters > 0 && !r.abstained.contains(v) && !Statics.has(g, "cannot_vote", v)) {
+                    out.add(Question.Option.of("bloodvote:" + v, g.name(v) + ": burn 1 blood for " + per + (per == 1 ? " vote" : " votes")));
                 }
             }
         }
@@ -374,7 +375,7 @@ final class ReferendumTask extends Task {
         if ((seat != caller || !byCard()) && !r.cast.containsKey("card:" + seat)) {
             Set<String> seen = new LinkedHashSet<>();
             for (int c : g.player(seat).zone(Zone.HAND)) {
-                Ir.CardProgram p = g.registry.find(g.card(c).cardId).orElse(null);
+                Ir.CardProgram p = g.find(c).orElse(null);
                 if (p != null && CardRegistry.is(p, CardType.POLITICAL_ACTION) && seen.add(p.name())) {
                     votes(out, "card:" + seat + ":" + c, "discard " + p.name() + ": 1 vote");
                 }
@@ -383,6 +384,28 @@ final class ReferendumTask extends Task {
         out.addAll(CardPlays.options(g, CardPlays.legal(g, seat, CardPlays.Window.POLLING)));
         out.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.POLLING)));
         return out;
+    }
+
+    /**
+     * Votes 1 blood buys the vampire now, 0 if no votes_for_blood effect covers it: by clan and sect (Tegyrius, Rant!),
+     * by capacity, and 2 above double_above (Mob Rule: "an additional vote for each blood").
+     */
+    static int bloodVotes(Game g, int v) {
+        int best = 0;
+        for (Statics.Effect e : Statics.of(g, "votes_for_blood")) {
+            if (e.cardName() != null && !g.clans(v).contains(e.cardName())) {
+                continue;
+            }
+            if (e.except() != null && !e.except().equalsIgnoreCase(String.valueOf(g.sect(v)))) {
+                continue;
+            }
+            int cap = g.capacity(v);
+            if (cap < e.amount()) {
+                continue;
+            }
+            best = Math.max(best, e.target() >= 0 && cap > e.target() ? 2 : 1);
+        }
+        return best;
     }
 
     /** "Vampires with any corruption counters cannot cast votes or ballots against" (Khay'tall's referendums). */
@@ -420,9 +443,10 @@ final class ReferendumTask extends Task {
         }
         if (id.startsWith("bloodvote:")) {
             int v = Integer.parseInt(id.substring("bloodvote:".length()));
+            int per = bloodVotes(g, v);
             g.card(v).counters--;
-            g.referendum.bloodVotes.merge(v, 1, Integer::sum);
-            g.log(g.name(v) + " burns 1 blood for 1 vote");
+            g.referendum.bloodVotes.merge(v, per, Integer::sum);
+            g.log(g.name(v) + " burns 1 blood for " + per + (per == 1 ? " vote" : " votes"));
             return;
         }
         boolean inFavour = id.endsWith(":for");

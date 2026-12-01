@@ -1,0 +1,12 @@
+card 200839 "Lisa Noble" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [ani]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Lisa gets -1 strength on the first round of combat."""
+  }
+  static during combat if combat.involves(self) and combat.round == 1 { strength(self, -1) }
+}

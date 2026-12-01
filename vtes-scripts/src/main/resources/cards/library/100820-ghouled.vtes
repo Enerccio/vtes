@@ -1,0 +1,19 @@
+card 100820 "Ghouled" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    text: """Only usable when the action to recruit a mortal ally is announced.
+If this action is successful, put this card on that ally and add 1 additional life to the ally from the blood bank. This ally is considered a ghoul and not a mortal. Once each combat, this ally can play a strike card that requires basic Potence [pot] as a vampire."""
+  }
+  when action_announced if action.kind == recruit and action.card.of_kind("mortal")
+  effect {
+    on action_resolved {
+      if action.successful {
+        put_on(self, minion(action.card))
+        add_counters(action.card, 1)
+      }
+    }
+  }
+  static { not_mortal(bearer) }
+  static { play_as_vampire(bearer, [pot], card_type: Combat, once_each_combat: true) }
+}

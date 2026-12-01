@@ -55,6 +55,10 @@ final class Rearrange extends Task {
                 return false; // Anachronism: "cannot have or use any ranged weapons except the Ivory Bow"
             }
         }
+        if (program.tags().contains("haven")
+                && g.card(minion).attached.stream().anyMatch(x -> x != card && g.program(x).tags().contains("haven"))) {
+            return false; // "a minion may have only one haven" (Body Bag, Highway Haven: RV)
+        }
         long copies = g.card(minion).attached.stream().filter(x -> g.name(x).equals(g.name(card))).count();
         if (program.tags().contains("unique") && copies > 0) {
             return false;
@@ -217,6 +221,45 @@ final class Rearrange extends Task {
             r.cast.remove("minion:" + v);
             r.abstained.add(v);
             g.log(g.name(v) + " abstains");
+        }
+    }
+
+    /**
+     * "Change the votes and ballots of a Camarilla vampire to votes and ballots of your choice" (Michael Luther): cast
+     * already, they now go that way; not yet, it may only cast them that way (as Kindred Coercion [DOM]).
+     */
+    static final class ChangeVotes extends Task {
+        private final int seat;
+        private final int vampire;
+        private boolean done;
+
+        ChangeVotes(int seat, int vampire) {
+            this.seat = seat;
+            this.vampire = vampire;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (done || g.referendum == null) {
+                return DONE;
+            }
+            return ask(new Question(seat, "effect.coerce", g.name(vampire) + ": its votes and ballots",
+                    List.of(Question.Option.of("way:for", "votes for"), Question.Option.of("way:against", "votes against")), false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            done = true;
+            ReferendumState r = g.referendum;
+            boolean way = chosen.id().equals("way:for");
+            String source = "minion:" + vampire;
+            if (r.cast.containsKey(source)) {
+                r.cast.put(source, way);
+                g.log(g.name(vampire) + "'s votes and ballots now go " + (way ? "for" : "against"));
+            } else {
+                r.forced.put(vampire, way);
+                g.log(g.name(vampire) + " may only vote " + (way ? "for" : "against"));
+            }
         }
     }
 

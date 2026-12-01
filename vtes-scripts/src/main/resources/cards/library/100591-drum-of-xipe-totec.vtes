@@ -1,0 +1,11 @@
+card 100591 "Drum of Xipe Totec" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Unique equipment.
+The vampire with this equipment has superior Celerity [CEL]. This vampire gets one optional maneuver each combat."""
+  }
+  tags unique
+  static { discipline(bearer, [CEL]) }
+  on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1) }
+}

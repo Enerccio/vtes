@@ -30,7 +30,8 @@ final class Prims {
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
             "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
-            "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for");
+            "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for",
+            "change_votes", "lose_victory_point", "merge_from_crypt", "crypt_showdown");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
@@ -40,7 +41,7 @@ final class Prims {
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
             "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
-            "capacity", "standing_votes", "intercept", "blood_cost_change", "first_round_strikes", "reflect_damage", "no_target_change");
+            "capacity", "standing_votes", "intercept", "blood_cost_change", "first_round_strikes", "reflect_damage", "no_target_change", "hunt_stealth");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -59,7 +60,7 @@ final class Prims {
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "ready_region", "in_combat", "allocate", "limit_allocation",
             "hand", "ash_heap", "top", "first_of_type", "random_card", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
-            "contested", "pick_seating", "pick_yields");
+            "contested", "pick_seating", "pick_yields", "empty_crypts", "acting_minion");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
             "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "first_round_strikes", "lacks_discipline_for",
@@ -78,7 +79,8 @@ final class Prims {
             "damage_inflicted_by", "damage_last_round", "damage_this_round", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
-            "range_set", "hand", "failed_bleed_since_turn_of");
+            "range_set", "hand", "failed_bleed_since_turn_of",
+            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "in_uncontrolled", "crypt_capacity");
 
     private Prims() {
     }
@@ -609,7 +611,15 @@ final class Prims {
                 }
             }
             case "put_on" -> g.putOn(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
-            case "put_in_play" -> g.move(cardArg(g, a.get(0), env), Zone.IN_PLAY, you);
+            case "put_in_play" -> {
+                // "give this card to another Methuselah" (the Holds): in play under that Methuselah's control
+                int c = cardArg(g, a.get(0), env);
+                int to = a.size() > 1 && a.get(1) != null ? seatArg(g, a.get(1), env) : you;
+                g.move(c, Zone.IN_PLAY, to);
+                if (to != you) {
+                    g.log(g.name(c) + " is given to " + g.seatName(to));
+                }
+            }
             case "remove_from_game" -> g.removeFromGame(cardArg(g, a.get(0), env));
             case "move_to_ready" -> {
                 int m = cardArg(g, a.get(0), env);
@@ -666,7 +676,8 @@ final class Prims {
                 g.push(new EquipTask(cardArg(g, a.get(0), env), eq,
                         a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env),
                         a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env),
-                        a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env)));
+                        a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env),
+                        a.size() > 6 && a.get(6) != null ? intArg(g, a.get(6), env) : 0));
             }
             case "close_range_next_round" -> g.combat.closeNextRound = g.combat.round + 1;
             case "set_range" -> {
@@ -860,7 +871,18 @@ final class Prims {
                 int from = cardArg(g, a.get(0), env);
                 int to = cardArg(g, a.get(1), env);
                 CardInstance f = g.card(from);
-                int amount = Math.min(f.counters, intArg(g, a.get(2), env));
+                int want = intArg(g, a.get(2), env);
+                // "when stealing blood with a strike that requires Thaumaturgy, Ardan steals an additional blood"
+                if (g.combat != null && env.get("self") instanceof Eval.CardRef sr) {
+                    int src = sr.iid();
+                    for (Statics.Effect e : Statics.of(g, "steal_bonus")) {
+                        if (e.minion() == to && (!(e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel d)
+                                || src != to && g.requiresDiscipline(src, d.discipline().name()))) {
+                            want += e.amount();
+                        }
+                    }
+                }
+                int amount = Math.min(f.counters, want);
                 g.log(g.name(to) + " steals " + amount + " from " + g.name(from));
                 CombatState c = g.combat;
                 if (c != null && c.stolen != null && c.side(from) >= 0 && c.side(to) >= 0) {
@@ -1002,7 +1024,11 @@ final class Prims {
             }
             case "set_counters" -> {
                 int card = cardArg(g, a.get(0), env);
-                g.card(card).counters = Math.max(0, intArg(g, a.get(1), env));
+                if (a.size() > 2 && a.get(2) != null) {
+                    g.card(card).kinds.put(String.valueOf(Eval.expr(g, a.get(2), env)), Math.max(0, intArg(g, a.get(1), env)));
+                } else {
+                    g.card(card).counters = Math.max(0, intArg(g, a.get(1), env));
+                }
             }
             case "mandatory_press" -> {
                 // "1 mandatory press to continue combat": used now, unless combat goes on anyway (Conquer the Beast [ani])
@@ -1277,6 +1303,47 @@ final class Prims {
                     lib.addFirst(c);
                 }
             }
+            case "change_votes" -> g.push(new Rearrange.ChangeVotes(you, cardArg(g, a.get(0), env)));
+            case "lose_victory_point" -> {
+                PlayerState p = g.player(seatArg(g, a.get(0), env));
+                p.vp = p.vp.plus(new Vp(-1, 1));
+                g.log(p.name() + " loses 1 victory point, now " + p.vp);
+            }
+            case "crypt_showdown" -> {
+                // "each Methuselah reveals the top card of his or her crypt" (Petra Resonance)
+                Map<Integer, Integer> cost = new java.util.LinkedHashMap<>();
+                for (int s : g.alive()) {
+                    List<Integer> crypt = g.player(s).zone(Zone.CRYPT);
+                    if (!crypt.isEmpty()) {
+                        int top = crypt.getFirst();
+                        Integer cap = g.program(top).traits().capacity();
+                        cost.put(s, cap == null ? 0 : cap);
+                        g.log(g.seatName(s) + " reveals " + g.name(top) + " (" + cost.get(s) + ")");
+                    }
+                }
+                if (!cost.isEmpty()) {
+                    int hi = java.util.Collections.max(cost.values());
+                    int lo = java.util.Collections.min(cost.values());
+                    long his = cost.values().stream().filter(x -> x == hi).count();
+                    long los = cost.values().stream().filter(x -> x == lo).count();
+                    if (his > 1 || los > 1) {
+                        Map<Integer, Integer> burns = new java.util.LinkedHashMap<>();
+                        g.alive().forEach(s -> burns.put(s, 1));
+                        g.log("a tie: every Methuselah burns 1 pool");
+                        g.burnPool(burns);
+                    } else {
+                        int high = cost.entrySet().stream().filter(x -> x.getValue() == hi).findFirst().orElseThrow().getKey();
+                        int low = cost.entrySet().stream().filter(x -> x.getValue() == lo).findFirst().orElseThrow().getKey();
+                        int amount = Math.min(intArg(g, a.get(0), env), Math.max(0, g.player(low).pool));
+                        g.burnPool(low, amount, cause(g, source));
+                        g.gainPool(high, amount, cause(g, source));
+                    }
+                }
+                for (int s : g.alive()) {
+                    g.rng.shuffle(g.player(s).zone(Zone.CRYPT));
+                }
+            }
+            case "merge_from_crypt" -> g.mergeFromCrypt(cardArg(g, a.get(0), env));
             case "lose_title" -> g.yieldTitle(cardArg(g, a.get(0), env));
             case "move_to_crypt" -> {
                 // the top of its owner's crypt (Gaspare Giovanni: a vampire from the ash heap)
@@ -1653,6 +1720,9 @@ final class Prims {
                     c.additional[side] += intArg(g, a.get(1), env);
                     if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         c.limitedAdditional[side] = true; // one limited source of additional strikes each round (p. 31)
+                    }
+                    if (a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env)) {
+                        c.dodgeOnly[side] = true;
                     }
                     g.log(g.name(m) + " gets " + intArg(g, a.get(1), env) + " additional strike(s)");
                 }

@@ -1,0 +1,13 @@
+card 200574 "Harry Reese" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [cel] [FOR] [obf] [PRO]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Damage-dealing strikes Harry makes against non-mortal allies are at +1 damage."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_ally
+      and not combat.opponent_of(self).mortal { strike_damage(self, +1) }
+}

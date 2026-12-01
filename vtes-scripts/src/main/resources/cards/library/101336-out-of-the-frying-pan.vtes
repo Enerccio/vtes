@@ -1,0 +1,10 @@
+card 101336 "Out of the Frying Pan" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trifle.
+Choose a ready Sabbat vampire you control. That vampire becomes Camarilla. (His or her clan is not affected.)"""
+  }
+  tags trifle
+  target v: vampire where v.controller == you and v.ready and v.sect == Sabbat
+  effect { set_sect(v, Camarilla) }
+}

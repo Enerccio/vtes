@@ -1,0 +1,11 @@
+card 101396 "Petra Resonance" {
+  traits {
+    type: [ACTION]
+    clan: Malkavian
+    text: """+1 stealth action. Not usable if any Methuselah's crypt is empty.
+Each Methuselah reveals the top card of his or her crypt. If there is a tie for highest or lowest cost among the revealed cards, every Methuselah burns 1 pool. Otherwise, the Methuselah revealing the highest cost steals 3 pool from the Methuselah revealing the lowest cost. All Methuselahs shuffle their crypts afterward."""
+  }
+  requires this.clan == Malkavian and empty_crypts() == 0
+  act other undirected { stealth(+1) }
+  effect { crypt_showdown(3) }
+}

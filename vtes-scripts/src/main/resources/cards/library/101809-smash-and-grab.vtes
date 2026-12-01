@@ -1,0 +1,22 @@
+card 101809 "Smash and Grab" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani], [dem], [pot]
+    text: """Requires an Anarch.
+[ani] +1 stealth action. (D) Burn 2 life from an ally or retainer.
+[dem] (D) Bleed with +1 bleed.
+[pot] +1 stealth action. (D) Burn a location controlled by your predator or prey."""
+  }
+  requires this.sect == Anarch
+  mode [ani] {
+    act other directed { stealth(+1) }
+    target r: minion where (r.is_ally or r.card_type == Retainer) and r.controller != you
+    effect { burn_blood(r, 2) }
+  }
+  mode [dem] { act bleed directed { bleed(+1) } }
+  mode [pot] {
+    act other directed { stealth(+1) }
+    target l: card where l.in_play and l.has_tag(#location) and (l.controller == you.prey or l.controller == you.predator)
+    effect { burn(l) }
+  }
+}

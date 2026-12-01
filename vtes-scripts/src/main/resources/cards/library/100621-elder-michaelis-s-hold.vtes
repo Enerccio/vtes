@@ -1,0 +1,23 @@
+card 100621 "Elder Michaelis's Hold" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Lock this reacting vampire. Give this card to the controller of the acting minion and move an action modifier from that Methuselah's ash heap to this card. The chosen action modifier costs that Methuselah's vampires an additional blood. That Methuselah may burn this card by discarding a copy of the chosen action modifier card during his or her discard phase. A Methuselah can have only 1 Elder Michaelis's Hold."""
+  }
+  tags hold
+  when during_action if action.acting.controller.copies_controlled(self) == 0
+  effect {
+    lock(this)
+    let m = action.acting.controller
+    put_in_play(self, controller: m)
+    choose c: card in ash_heap(m) where c.card_type == Action_Modifier { store(c, self) }
+  }
+  static { hold_cost(self) }
+  ability "burn" {
+    when discard_phase(you)
+    cost {
+      choose c: card in hand(you) where self.holds_copy_of(c) { discard(c) }
+    }
+    effect { burn(self) }
+  }
+}

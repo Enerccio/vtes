@@ -259,11 +259,18 @@ public final class Game {
      * contested instead, with blood (p. 18; the glossary, "Title").
      */
     boolean contestable(int iid) {
-        return registry.find(card(iid).cardId).isPresent() && unique(iid) && !program(iid).tags().contains("title")
+        return find(iid).isPresent() && unique(iid) && !program(iid).tags().contains("title")
                 && !card(iid).noContest;
     }
 
     /** In play: in a controlled region or among the master cards in play, or on such a card (not on a contested one). */
+    /** "While the bearer is ready, this equipment cannot be moved or stolen" (Eye of Hazimel, tag unmovable_while_ready). */
+    boolean unmovable(int iid) {
+        CardInstance c = card(iid);
+        return c.zone == Zone.ON_CARD && c.host >= 0 && card(c.host).zone == Zone.READY
+                && program(iid).tags().contains("unmovable_while_ready");
+    }
+
     boolean inPlayNow(int iid) {
         CardInstance c = card(iid);
         return c.zone == Zone.ON_CARD ? inPlayNow(c.host) : inPlay(c.zone);
@@ -422,7 +429,7 @@ public final class Game {
     }
 
     private boolean hasEntersAbility(int iid) {
-        Ir.CardProgram p = registry.find(card(iid).cardId).orElse(null);
+        Ir.CardProgram p = find(iid).orElse(null);
         return p != null && p.modes().stream().anyMatch(m -> m.abilities().stream()
                 .anyMatch(a -> a.play().when() != null && a.play().when().timing().name().equals("enters_play")));
     }
@@ -907,7 +914,97 @@ public final class Game {
     }
 
     Ir.CardProgram program(int iid) {
-        return registry.get(card(iid).cardId);
+        CardInstance c = card(iid);
+        Ir.CardProgram p = registry.get(c.cardId);
+        if (c.merged < 0) {
+            return p;
+        }
+        Ir.CardProgram o = registry.get(card(c.merged).cardId);
+        Ir.CardProgram adv = p.traits().advanced() ? p : o;
+        Ir.CardProgram base = adv == p ? o : p;
+        return MERGED.computeIfAbsent(adv.id() + ":" + base.id(), k -> merge(adv, base));
+    }
+
+    /** The card's program, the merged one for a merged vampire; empty for a card with no script. */
+    java.util.Optional<Ir.CardProgram> find(int iid) {
+        return registry.find(card(iid).cardId).map(p -> card(iid).merged < 0 ? p : program(iid));
+    }
+
+    /** The programs of merged vampires, by "advanced id:base id". */
+    private static final Map<String, Ir.CardProgram> MERGED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * A merged vampire (Rulebook p. 36): the advanced card applies in full, its [MERGED] text with it (members guarded by
+     * {@code self.merged}); of the base card only its text applies: its statics, triggers, abilities and strikes.
+     */
+    static Ir.CardProgram merge(Ir.CardProgram adv, Ir.CardProgram base) {
+        if (base.modes().isEmpty()) {
+            return adv;
+        }
+        Ir.ModeProgram b = base.modes().getFirst();
+        List<Ir.ModeProgram> modes = new ArrayList<>();
+        for (Ir.ModeProgram m : adv.modes()) {
+            modes.add(new Ir.ModeProgram(m.selector(), m.tags(), m.play(), cat(m.statics(), b.statics()),
+                    cat(m.triggers(), b.triggers()), cat(m.abilities(), b.abilities()), cat(m.strikes(), b.strikes()),
+                    m.holdingLimit()));
+        }
+        if (modes.isEmpty()) {
+            modes.add(new Ir.ModeProgram(b.selector(), List.of(), null, b.statics(), b.triggers(), b.abilities(), b.strikes(),
+                    b.holdingLimit()));
+        }
+        return new Ir.CardProgram(adv.id(), adv.name(), adv.file(), adv.version(), adv.traits(), adv.tags(), List.copyOf(modes),
+                adv.nativeId(), adv.rulings());
+    }
+
+    private static <T> List<T> cat(List<T> a, List<T> b) {
+        if (b.isEmpty()) {
+            return a;
+        }
+        List<T> out = new ArrayList<>(a);
+        out.addAll(b);
+        return List.copyOf(out);
+    }
+
+    /** The other version of the vampire, advanced or base, for a merge (Rulebook p. 36), by name. */
+    boolean mergesWith(int vampire, int other) {
+        if (vampire == other || !isVampire(vampire) || card(vampire).merged >= 0) {
+            return false;
+        }
+        Ir.CardProgram a = registry.get(card(vampire).cardId);
+        Ir.CardProgram b = registry.get(card(other).cardId);
+        return a.name().equals(b.name()) && a.traits().advanced() != b.traits().advanced()
+                && b.traits().types().contains(CardType.VAMPIRE);
+    }
+
+    /**
+     * Merges {@code incoming} into {@code vampire} (Rulebook p. 36): the counters and cards on the incoming card are
+     * burned, and it is put with the vampire, the pair a single vampire until it is burned; excess blood drains.
+     */
+    void merge(int vampire, int incoming) {
+        CardInstance in = card(incoming);
+        for (int x : List.copyOf(in.attached)) {
+            burn(x);
+        }
+        in.counters = 0;
+        in.kinds.clear();
+        store(incoming, vampire);
+        card(vampire).merged = incoming;
+        log(name(vampire) + " is merged with its other version");
+        gainBlood(vampire, 0);
+    }
+
+    /** "Search your crypt for an advancement card of that vampire (or the base vampire)" (Gift of Experience). */
+    void mergeFromCrypt(int vampire) {
+        int seat = controller(vampire);
+        for (int c : List.copyOf(player(seat).zone(Zone.CRYPT))) {
+            if (mergesWith(vampire, c)) {
+                merge(vampire, c);
+                rng.shuffle(player(seat).zone(Zone.CRYPT));
+                return;
+            }
+        }
+        log(seatName(seat) + " finds no other version of " + name(vampire) + " in the crypt");
+        rng.shuffle(player(seat).zone(Zone.CRYPT));
     }
 
     public String name(int iid) {
@@ -1398,6 +1495,19 @@ public final class Game {
                 }
             }
         }
+        // "hunt actions are at +1 stealth" (Sunset Strip, Hollywood); "the action to equip with this card" (Unlicensed Taxicab)
+        if (action != null && action.acting == minion && action.kind.equals("hunt")) {
+            for (Statics.Effect e : Statics.of(this, "hunt_stealth")) {
+                base += e.amount();
+            }
+        }
+        if (action != null && action.acting == minion && action.kind.equals("equip")) {
+            for (Statics.Effect e : Statics.of(this, "equip_stealth")) {
+                if (action.aims().stream().anyMatch(x -> x.card() == e.minion()) || action.card == e.minion()) {
+                    base += e.amount();
+                }
+            }
+        }
         // "Minions get -1 stealth on directed actions" (National Guard Support)
         if (action != null && action.acting == minion && action.directed()) {
             for (Statics.Effect e : Statics.of(this, "directed_stealth")) {
@@ -1704,6 +1814,11 @@ public final class Game {
             c.keepOn = c.host;
             card(c.host).storeUsedCombat = combat == null ? -1 : combat.id;
         }
+        if (from == Zone.STORED && to == Zone.SET_ASIDE && program(c.host).tags().contains("play_stored_magazine")) {
+            // the ammo on a Magazine is used as if from hand, and stays on the Magazine
+            c.fromStore = true;
+            c.keepOn = c.host;
+        }
         if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && mirror != null && mirror.card() == iid) {
             // played through Reality Mirror: not from the hand, so not replaced; back to its owner's ash heap after
             c.fromStore = true;
@@ -1746,6 +1861,7 @@ public final class Game {
             // effects on a card end once it leaves for the ash heap (ENGINE-CONV-007): a vampire brought back (Possession,
             // LSJ 20040726) has its sect and printed title again
             c.printedTitleLost = false;
+            c.merged = -1;
             c.titleWaits = null;
             c.sect = null;
             c.mustBleedPrey = false;
@@ -1776,6 +1892,9 @@ public final class Game {
         } else if (!now && wasInPlay) {
             // the cards stored on it are burned (G00028, LSJ 20021128)
             for (int s : List.copyOf(c.stored)) {
+                if (s == c.merged && c.zone == Zone.UNCONTROLLED) {
+                    continue; // merged, a single vampire until it is burned, even in the uncontrolled region (p. 36)
+                }
                 burn(s);
             }
             raise("leaves_play", -1, iid, Map.of());
@@ -1792,6 +1911,10 @@ public final class Game {
 
     void putOn(int iid, int host) {
         CardInstance c = card(iid);
+        if (unmovable(iid) && c.host != host) {
+            log(name(iid) + " cannot be moved while its bearer is ready");
+            return;
+        }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
         detach(c);
@@ -1864,6 +1987,22 @@ public final class Game {
                 }
             }
         }
+        // Magazine: "when using this gun, you may use the effect of the ammo card as if it were played from your hand"
+        if (combat != null) {
+            for (int h : players.get(seat).zone(Zone.READY)) {
+                if (combat.side(h) < 0) {
+                    continue;
+                }
+                for (int mag : card(h).attached) {
+                    if (!card(mag).stored.isEmpty() && program(mag).tags().contains("play_stored_magazine")) {
+                        if (out == null) {
+                            out = new ArrayList<>(hand);
+                        }
+                        out.addAll(card(mag).stored);
+                    }
+                }
+            }
+        }
         // Reality Mirror: "play a combat card from the opposing minion's controller's ash heap as if from your hand"
         if (mirrorOpen() && controller(mirror.minion()) == seat) {
             if (out == null) {
@@ -1908,6 +2047,7 @@ public final class Game {
     private void detach(CardInstance c) {
         if (c.zone == Zone.ON_CARD) {
             card(c.host).attached.remove(Integer.valueOf(c.iid));
+            c.lastHost = c.host;
             c.host = -1;
         } else if (c.zone == Zone.STORED) {
             card(c.host).stored.remove(Integer.valueOf(c.iid));
@@ -1962,6 +2102,13 @@ public final class Game {
                 && Statics.has(this, "delayed_discipline_replacement", minion)) {
             delayed.add(new Delayed(seat, "end_of_action", action.id, card, actingIf(minion)));
             log(name(card) + " is not replaced until the end of the action");
+            return;
+        }
+        if (until == null && minion >= 0 && card >= 0 && Statics.has(this, "combat_cards_replaced_at_unlock", minion)
+                && CardRegistry.is(program(card), com.github.enerccio.vtes.cards.CardType.COMBAT)) {
+            // "combat cards Nedal plays are not replaced until your next unlock phase"
+            delayed.add(new Delayed(seat, "unlock_phase", seat, card, minion));
+            log(name(card) + " is not replaced until " + seatName(seat) + "'s next unlock phase");
             return;
         }
         replacingPlayedBy = minion;
@@ -2242,11 +2389,20 @@ public final class Game {
         // "the amount of pool the next predator will earn for ousting his or her prey" (Political Flux): every
         // beneficiary of simultaneous ousts gets it (LSJ 20100116)
         int reward = oustReward >= 0 ? oustReward : 6;
+        // "if you are ousted, your predator gains an additional victory point" (Gambit Accepted), read before its cards go
+        Map<Integer, Integer> gambits = new LinkedHashMap<>();
+        for (Statics.Effect e : Statics.of(this, "gambit")) {
+            gambits.merge(e.player(), 1, Integer::sum);
+        }
         for (int s : out) {
             int pred = predators.get(s);
             if (pred >= 0) {
                 PlayerState p = players.get(pred);
                 awardVp(pred, out);
+                for (int k = 0; k < gambits.getOrDefault(s, 0); k++) {
+                    awardVp(pred, out);
+                    log(p.name() + " gains an additional victory point (Gambit Accepted)");
+                }
                 if (!out.contains(pred)) {
                     p.pool += reward; // the pool stays with the predator, the point may not (LSJ 20021029)
                     log(p.name() + " gains " + reward + " pool (ousting " + players.get(s).name() + "), now " + p.pool);
@@ -2272,6 +2428,11 @@ public final class Game {
         if (alive.size() <= 1) {
             if (alive.size() == 1) {
                 awardVp(alive.getFirst(), out);
+                // "at the end of the game, if you have not been ousted, you gain an additional victory point"
+                for (int k = 0; k < gambits.getOrDefault(alive.getFirst(), 0); k++) {
+                    awardVp(alive.getFirst(), out);
+                    log(players.get(alive.getFirst()).name() + " gains an additional victory point (Gambit Accepted)");
+                }
             }
             over = true;
             log("the game is over");

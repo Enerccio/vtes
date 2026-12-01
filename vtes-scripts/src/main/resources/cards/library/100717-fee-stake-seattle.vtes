@@ -1,0 +1,26 @@
+card 100717 "Fee Stake: Seattle" {
+  traits {
+    type: [ACTION]
+    requirement: "anarch,capacity 5 or more"
+    text: """+1 stealth action. Requires an Anarch with capacity 5 or more. Title.
+Put this card on this Anarch to represent the unique Anarch title of Baron of Seattle. While this Anarch is Gangrel or Gangrel antitribu, they get +1 vote during referendums they call. Vampires can call a referendum to burn this card as a +1 stealth political action; during that referendum, non-Anarch titles are worth -1 vote."""
+  }
+  tags title, unique
+  act other undirected { stealth(+1) }
+  requires this.sect == Anarch and this.capacity >= 5
+  effect { put_on(self, this) }
+  static { title(bearer, baron, city: "Seattle") }
+  static during polling if referendum.caller == bearer and (bearer.clan == Gangrel or bearer.clan == Gangrel_antitribu) {
+    standing_votes(bearer, 1)
+  }
+  ability "burn" {
+    act political undirected
+    requires this.is_vampire
+    terms {
+      lasting referendum {
+        for each v: vampire where v.titled and v.sect != Anarch { votes(v, -1) }
+      }
+    }
+    passes { burn(self) }
+  }
+}

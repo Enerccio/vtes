@@ -1,0 +1,24 @@
+card 101872 "Stolen Police Cruiser" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Vehicle.
+This Anarch gets +1 bleed. Allies and younger vampires get -1 intercept against this Anarch. Vampires can burn this card as a (D) action that costs 1 pool; if that action is successful, this Anarch is locked and does not unlock as normal during their next unlock phase. A minion can have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  static if bearer.sect == Anarch { bleed(bearer, +1) }
+  static during during_action if action.acting == bearer and bearer.sect == Anarch {
+    for each m: minion where m.is_ally or m.is_vampire and m.younger_than(bearer) { intercept(m, -1) }
+  }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire
+    cost { burn_pool(you, 1) }
+    effect {
+      let b = bearer
+      burn(self)
+      lock(b)
+      lasting next_unlock { does_not_unlock(b) }
+    }
+  }
+}

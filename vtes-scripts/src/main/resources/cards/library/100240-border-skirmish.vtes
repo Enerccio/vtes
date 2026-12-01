@@ -1,0 +1,14 @@
+card 100240 "Border Skirmish" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready anarch.
+(D) Each other Methuselah discards one card at random from his or her hand, and this anarch unlocks at the end of the turn."""
+  }
+  requires this.sect == Anarch
+  act other directed { stealth(+1) }
+  effect {
+    for each m: methuselah where m != you { discard_random(hand(m), 1) }
+    let a = this
+    on turn_ends { unlock(a) }
+  }
+}

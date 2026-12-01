@@ -1,0 +1,25 @@
+card 201142 "Quentin King III" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [cel] [DEM] [OBF] [pre]
+    sect: Camarilla
+    group: 3
+    advanced: true
+    text: """Advanced, Camarilla.
+[MERGED] If Quentin is ready during your unlock phase, you may move 1 blood from the blood bank to a ready older vampire. Once each action, Quentin can burn 1 blood to get +1 bleed."""
+  }
+  ability "blood" {
+    when unlock_phase(you) if self.ready and self.merged
+    limit 1 per turn
+    target v: vampire where v.ready and self.younger_than(v)
+    effect { gain_blood(v, 1) }
+  }
+  ability "+1 bleed" {
+    when during_action if self.merged and action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(self, +1) }
+  }
+}

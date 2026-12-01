@@ -169,8 +169,20 @@ final class Scenario {
 
     // ---- setup ----------------------------------------------------------------------------------------------------
 
+    /** The script with that name; for an advanced vampire and its base, which share it, the base one. */
+    static com.github.enerccio.vtes.dsl.ir.Ir.CardProgram byName(String name) {
+        List<com.github.enerccio.vtes.dsl.ir.Ir.CardProgram> all = REGISTRY.cards().stream().filter(p -> p.name().equals(name)).toList();
+        if (all.size() > 1) {
+            List<com.github.enerccio.vtes.dsl.ir.Ir.CardProgram> base = all.stream().filter(p -> !p.traits().advanced()).toList();
+            if (base.size() == 1) {
+                return base.getFirst();
+            }
+        }
+        return REGISTRY.byName(name);
+    }
+
     int card(String player, String card, Zone zone) {
-        return g.newCard(REGISTRY.byName(card).id(), seat(player), zone);
+        return g.newCard(byName(card).id(), seat(player), zone);
     }
 
     /** A card the player put on {@code host} (equipment, a master card played on a minion). */

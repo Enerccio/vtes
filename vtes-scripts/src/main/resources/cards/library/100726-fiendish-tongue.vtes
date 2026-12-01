@@ -1,0 +1,23 @@
+card 100726 "Fiendish Tongue" {
+  traits {
+    type: [ACTION]
+    text: """Requires a Sabbat vampire.
+(D) Bleed with +1 bleed. Anarchs get -1 intercept during this action. If this vampire is Tzimisce and the bleed is successful, this Tzimisce can burn 1 blood during your next discard phase to unlock."""
+  }
+  requires this.sect == Sabbat
+  act bleed directed { bleed(+1) }
+  effect {
+    if action.bleed_successful and this.clan == Tzimisce {
+      let t = this
+      on discard_phase(you) {
+        may {
+          burn_blood(t, 1)
+          unlock(t)
+        }
+      }
+    }
+  }
+  static during during_action if action.card == self {
+    for each m: minion where m.sect == Anarch { intercept(m, -1) }
+  }
+}

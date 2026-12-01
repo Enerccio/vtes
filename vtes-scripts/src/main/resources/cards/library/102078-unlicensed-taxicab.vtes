@@ -1,0 +1,15 @@
+card 102078 "Unlicensed Taxicab" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Vehicle. The action to equip with this vehicle is with an additional +1 stealth.
+This minion gets +1 stealth during hunt, recruit and employ actions. If this minion is blocked by a prince or an archbishop (during any action), burn this vehicle. A minion can have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1 tag vehicle
+  static { equip_stealth(self, 1) }
+  static during during_action if action.acting == bearer
+      and (action.kind == hunt or action.kind == recruit or action.kind == employ) { stealth(bearer, +1) }
+  on blocked if action.acting == bearer and (action.blocker.title == prince or action.blocker.title == archbishop) {
+    burn(self)
+  }
+}

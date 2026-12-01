@@ -1,0 +1,29 @@
+card 101863 "Status Perfectus, The" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready anarch. Unique.
+Put this card in play. During your master phase, you may move 1 blood from a ready anarch you control to another ready anarch. When a blocking anarch has just completed combat with an acting minion, you may lock this card and a ready unlocked anarch you control other than the blocking anarch. That anarch enters combat with the acting minion. The acting minion cannot use any strikes in the first round of that combat."""
+  }
+  tags unique
+  requires this.sect == Anarch
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  ability "move blood" {
+    when master_phase(you)
+    limit 1 per turn
+    target a: vampire where a.controller == you and a.ready and a.sect == Anarch and a.blood >= 1
+    target b: vampire where b.controller == you and b.ready and b.sect == Anarch and b != a
+    effect { move_blood(a, b, 1) }
+  }
+  ability "enter combat" {
+    when after_combat if action.blocker.sect == Anarch and action.blocker.controller == you and action.acting.ready
+    cost { lock(self) }
+    target a: vampire where a.controller == you and a.ready and not a.locked and a.sect == Anarch and a != action.blocker
+    effect {
+      lock(a)
+      let x = action.acting
+      lasting first_round { cannot_strike(x) }
+      enter_combat(a, x)
+    }
+  }
+}

@@ -1,0 +1,19 @@
+card 200183 "Beckett" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [cel] [FOR] [PRO]
+    sect: Independent
+    group: 3
+    text: """Independent: Beckett can allow you to draw 3 cards from your library as a +1 stealth action. Discard down to your hand size afterward."""
+  }
+  ability "draw" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      draw(you, 3)
+      discard_down(you)
+    }
+  }
+}

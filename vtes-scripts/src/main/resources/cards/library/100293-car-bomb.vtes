@@ -1,0 +1,19 @@
+card 100293 "Car Bomb" {
+  traits {
+    type: [REACTION]
+    text: """Requires a ready anarch. {Only usable as the action is announced.}
+Lock this reacting minion. If the acting minion has a vehicle, the action {fails}, the vehicle is burned, and the acting minion takes 2 damage (not preventable). Otherwise, the action gets -1 stealth."""
+  }
+  requires this.sect == Anarch
+  when action_announced
+  effect {
+    lock(this)
+    if action.acting.has_equipment_tagged(#vehicle) {
+      choose e: card where e.in_play and e.bearer == action.acting and e.has_tag(#vehicle) { burn(e) }
+      damage(action.acting, 2, unpreventable: true)
+      end_action(fails: true)
+    } else {
+      stealth(action.acting, -1)
+    }
+  }
+}

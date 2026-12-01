@@ -1,0 +1,15 @@
+card 100229 "Body Bag" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Equipment. Haven.
+Only usable by an anarch. If the anarch with this card is ready, he or she can burn 2 blood to cause an action directed at him or her to fail. A minion may have only one haven."""
+  }
+  tags haven
+  requires this.sect == Anarch
+  ability "fail" {
+    when during_action if action.directed and action.targets_card(bearer) and bearer.ready and bearer.sect == Anarch
+    limit 1 per action
+    cost { burn_blood(bearer, 2) }
+    effect { end_action(fails: true) }
+  }
+}

@@ -142,7 +142,7 @@ final class Choices {
         }
         // a bleed redirected by a card: not to a Methuselah the acting minion cannot bleed (Minor Boon, PIB 20130711)
         if (g.action != null && g.action.kind.equals("bleed") && env.get("self") instanceof Eval.CardRef self
-                && g.registry.find(g.card(self.iid()).cardId).map(Choices::retargets).orElse(false)) {
+                && g.find(self.iid()).map(Choices::retargets).orElse(false)) {
             int acting = g.action.acting;
             out.removeIf(o -> o instanceof Eval.Meth m && Statics.cannotBleed(g, acting, m.seat()));
         }

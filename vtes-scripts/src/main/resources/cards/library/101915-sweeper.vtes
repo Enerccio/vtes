@@ -1,0 +1,21 @@
+card 101915 "Sweeper" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a baron.
+Choose a ready {A}narch vampire. If this referendum is successful, put this card on the chosen anarch. During your unlock phase, if the anarch with this card is ready, you may look at the top card of each Methuselah's library (including your own)."""
+  }
+  requires this.title == baron
+  terms {
+    choose a: vampire where a.ready and a.sect == Anarch { mark(self, a) }
+  }
+  passes { put_on(self, self.marked) }
+  ability "look" {
+    when unlock_phase(you) if bearer.ready
+    limit 1 per turn
+    effect {
+      for each m: methuselah {
+        for each c: card in top_cards(library(m), 1) { look_at(you, c) }
+      }
+    }
+  }
+}

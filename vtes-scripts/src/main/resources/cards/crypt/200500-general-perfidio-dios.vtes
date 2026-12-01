@@ -1,0 +1,21 @@
+card 200500 "General Perfidio Díos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 5
+    disciplines: [AUS] [dem] [obf]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    text: """Sabbat bishop: Perfidio can burn 1 blood to unlock and attempt to block an action directed at a location you control."""
+  }
+  tags usable_locked
+  ability "block" {
+    when during_action if action.directed and action.targets_location_of(you) and self.ready and self.locked
+    cost { burn_blood(self, 1) }
+    effect {
+      unlock(self)
+      attempt_block(self)
+    }
+  }
+}

@@ -1,0 +1,21 @@
+card 200875 "Lucita" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [cel] [DOM] [FOR] [OBT] [pot]
+    sect: Sabbat
+    group: 2
+    advanced: true
+    text: """Sabbat: During an action Lucita performs, she can burn 2 blood to cancel a reaction card as it is played by a vampire with capacity 5 or less, and its cost is not paid.
+[MERGED] Archbishop of Aragon."""
+  }
+  ability "cancel" {
+    when as_played if acting_minion() == self and played.card_type == Reaction
+      and played.played_by.is_vampire and played.played_by.capacity <= 5
+    limit 1 per action
+    cost { burn_blood(self, 2) }
+    effect { cancel(played, cost_paid: false) }
+  }
+  static if self.merged { title(self, archbishop, city: "Aragon") }
+}

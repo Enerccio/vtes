@@ -1,0 +1,32 @@
+card 101297 "Nosferatu Bestial" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    clan: Nosferatu
+    text: """+1 stealth action. Unique.
+Put this card in play; it becomes a 2-capacity unique Nosferatu of the same sect as the acting Nosferatu with basic Animalism [ani]. Nosferatu Bestial cannot perform non-hunt actions, cast votes or ballots, or have or use equipment. During your unlock phase, Nosferatu Bestial can employ a retainer requiring Animalism from your hand (requirements and cost apply as normal; this is not an action and cannot be blocked)."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  requires this.clan == Nosferatu
+  effect {
+    become_vampire(self, 2, this.sect, clan: Nosferatu, unique: true)
+  }
+  static {
+    discipline(minion(self), [ani])
+    hunt_only(minion(self))
+    cannot_vote(minion(self))
+    cannot_have_equipment(minion(self))
+  }
+  ability "employ" {
+    when unlock_phase(you) if minion(self).ready
+    limit 1 per turn
+    target r: card in hand(you) where r.card_type == Retainer and r.requires_discipline([ani])
+      and you.pool >= r.pool_cost and minion(self).blood >= r.blood_cost
+    effect {
+      burn_pool(you, r.pool_cost)
+      burn_blood(minion(self), r.blood_cost)
+      put_ally_in_play(r, minion: minion(self))
+    }
+  }
+}

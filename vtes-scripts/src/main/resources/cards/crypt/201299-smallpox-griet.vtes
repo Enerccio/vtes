@@ -1,0 +1,29 @@
+card 201299 "Smallpox Griet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 9
+    disciplines: [ANI] [CEL] [OBF] [POT] [thn]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: If Smallpox successfully inflicts hand damage in consecutive rounds of a combat, the opponent gets a pox counter. A minion with any pox counters takes 1 damage during his or her unlock phase. Burn all pox counters when Smallpox leaves the ready region."""
+  }
+  // "successfully inflicts hand damage in consecutive rounds": the last round it did is kept on the card
+  on round_ends if combat.involves(self) and combat.strike_of(self).hand and combat.damage_inflicted_by(self) >= 1 {
+    if self.counters_of("pox_round") == combat.round - 1 and combat.round >= 2 {
+      add_counters(combat.opponent_of(self), 1, kind: "pox")
+    }
+    remove_counters(self, self.counters_of("pox_round"), kind: "pox_round")
+    add_counters(self, combat.round, kind: "pox_round")
+  }
+  on combat_ends if self.counters_of("pox_round") >= 1 { remove_counters(self, self.counters_of("pox_round"), kind: "pox_round") }
+  on unlock_phase(any: true) {
+    for each m: minion where m.controller == turn_player and m.counters_of("pox") >= 1 { damage(m, 1) }
+  }
+  on goes_to_torpor if vampire == self {
+    for each m: minion where m.counters_of("pox") >= 1 { remove_counters(m, m.counters_of("pox"), kind: "pox") }
+  }
+  on leaves_play {
+    for each m: minion where m.counters_of("pox") >= 1 { remove_counters(m, m.counters_of("pox"), kind: "pox") }
+  }
+}

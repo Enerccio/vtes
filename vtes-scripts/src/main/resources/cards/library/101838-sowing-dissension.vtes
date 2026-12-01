@@ -1,0 +1,24 @@
+card 101838 "Sowing Dissension" {
+  traits {
+    type: [ACTION]
+    text: """Requires a ready anarch.
+Each other Methuselah locks an unlocked ready younger vampire he or she controls. If this action is blocked by a non-titled vampire, the acting anarch can burn 1 blood to cancel combat and unlock."""
+  }
+  requires this.sect == Anarch
+  act other undirected {
+    on blocked {
+      if not action.blocker.titled {
+        may {
+          burn_blood(this, 1)
+          block_without_combat()
+          unlock(this)
+        }
+      }
+    }
+  }
+  effect {
+    for each m: methuselah where m != you {
+      choose v: vampire where v.controller == m and v.ready and not v.locked and v.younger_than(this) by m { lock(v) }
+    }
+  }
+}

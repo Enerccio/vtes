@@ -1,0 +1,16 @@
+card 201239 "Sarah Raines" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 2
+    disciplines: [for]
+    sect: Independent
+    group: 3
+    text: """Independent: Sarah gets an optional maneuver and an optional press when in combat with a mage ally."""
+  }
+  on combat_begins if combat.involves(self) and combat.opponent_of(self).is_ally
+      and combat.opponent_of(self).of_kind("mage") {
+    grant_optional_maneuver(self, 1)
+    grant_optional_press(self, 1)
+  }
+}

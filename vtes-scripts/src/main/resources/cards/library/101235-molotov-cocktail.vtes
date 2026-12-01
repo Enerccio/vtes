@@ -1,0 +1,22 @@
+card 101235 "Molotov Cocktail" {
+  traits {
+    type: [COMBAT]
+    text: """Ranged strike: put this card on this minion; it becomes a weapon equipment that can strike: 2R aggravated damage, not usable the round it is put in play. Burn after use or at the end of combat."""
+  }
+  tags weapon, represents_equipment
+  strike "throw" {
+    range ranged
+    requires not self.in_play
+    effect {
+      put_on(self, this)
+      set_counters(self, combat.round, kind: "thrown_round")
+    }
+  }
+  strike "2R aggravated damage" {
+    range ranged
+    requires self.in_play and combat.round > self.counters_of("thrown_round")
+    effect { damage(opponent, 2, aggravated: true) }
+  }
+  static during combat if self.in_play { burn_after_strike(self) }
+  on combat_ends if self.in_play { burn(self) }
+}

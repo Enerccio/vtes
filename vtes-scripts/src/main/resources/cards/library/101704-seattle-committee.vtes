@@ -1,0 +1,15 @@
+card 101704 "Seattle Committee" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. {Lock during your master phase to make a ready non-titled, non-Anarch vampire you control Anarch.}"""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "make Anarch" {
+    when master_phase(you)
+    cost { lock(self) }
+    target v: vampire where v.controller == you and v.ready and not v.titled and v.sect != Anarch
+    effect { set_sect(v, Anarch) }
+  }
+}

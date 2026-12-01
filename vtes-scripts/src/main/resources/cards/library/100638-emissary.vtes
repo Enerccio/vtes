@@ -1,0 +1,26 @@
+card 100638 "Emissary" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Requires a ready baron. Only usable during a referendum before votes and ballots are cast.
+Choose a ready unlocked anarch you control. Lock the chosen anarch. That anarch gains 3 votes. Any Camarilla vampire older than that anarch can lock to cancel that anarch's votes and ballots."""
+  }
+  requires this.title == baron
+  when before_votes_cast
+  // "Any Camarilla vampire older than that anarch can lock to cancel that anarch's votes and ballots": each other
+  // Methuselah is asked once, as the votes are given
+  effect {
+    choose a: vampire where a.controller == you and a.ready and not a.locked and a.sect == Anarch {
+      lock(a)
+      votes(a, 3)
+      for each m: methuselah where m != you {
+        may by m {
+          choose c: vampire where c.controller == m and c.ready and not c.locked and c.sect == Camarilla
+              and a.younger_than(c) {
+            lock(c)
+            abstain(a)
+          }
+        }
+      }
+    }
+  }
+}

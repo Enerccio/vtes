@@ -1,0 +1,24 @@
+card 101605 "Repo Man" {
+  traits {
+    type: [ALLY]
+    blood_cost: 1
+    text: """Unique ghoul with 1 life. 0 strength, 0 bleed.
+If the action to recruit Repo Man is successful, unlock the acting minion at the end of the turn. Repo Man can retrieve the first vehicle you find in your library as a +2 stealth action. You then place the vehicle on any ready minion you control who meets the requirements of the card (pay cost to equip as normal). If none of your ready minions meet the requirements of the card, the card is burned without cost. Shuffle afterward."""
+  }
+  tags unique, ghoul
+  on enters_play if entering == self and in_action() {
+    let a = acting_minion()
+    on turn_ends { unlock(a) }
+  }
+  ability "retrieve" {
+    act other undirected { stealth(+2) }
+    requires this == self
+    effect {
+      let v = first_of_type(library(you), Equipment, tag: #vehicle)
+      reveal(v)
+      choose m: minion where m.controller == you and m.ready and m.meets_requirements(v) and m.may_hold(v) { equip(m, v) }
+      if not v.in_play { burn(v) }
+      shuffle(library(you))
+    }
+  }
+}

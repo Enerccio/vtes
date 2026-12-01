@@ -1,0 +1,23 @@
+card 201477 "Xaviar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [aus] [cel] [FOR] [pot] [PRO]
+    sect: Independent
+    title: two_votes
+    group: 3
+    text: """Independent: Xaviar has 2 votes (titled). He can prevent 1 damage each combat. Once each combat, before range is determined, he may burn 2 blood to get +2 strength for the remainder of combat."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+  ability "+2 strength" {
+    when before_range if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 2) }
+    effect { lasting combat { strength(self, +2) } }
+  }
+}

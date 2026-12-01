@@ -1,0 +1,26 @@
+card 201502 "Zayyat, The Sandstorm" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [aus] [FOR] [PRO] [qui] [tha]
+    sect: Independent
+    title: two_votes
+    group: 3
+    text: """Independent: Zayyat has 2 votes (titled). Zayyat can move up to 3 blood from himself to a younger vampire in your uncontrolled region as a +1 stealth action. Once each turn, he can burn 2 blood to get +2 stealth for the current action."""
+  }
+  ability "move blood" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: vampire in uncontrolled(you) where v.younger_than(self)
+    effect {
+      either { move_blood(self, v, 3) } or { move_blood(self, v, 2) } or { move_blood(self, v, 1) }
+    }
+  }
+  ability "+2 stealth" {
+    when during_action if action.acting == self
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    effect { stealth(self, +2) }
+  }
+}

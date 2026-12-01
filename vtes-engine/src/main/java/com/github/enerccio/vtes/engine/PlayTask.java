@@ -70,6 +70,9 @@ final class PlayTask extends Task {
                 // played: it counts as played from now on, cancelled or not (p. 16, G00058)
                 g.log(g.seatName(seat) + ": " + CardPlays.label(g, play));
                 Abilities.recordUse(g, p.limits(), env, -program.id(), play.mode(), seat);
+                if (play.minion() >= 0 && g.combat != null && !g.isVampire(play.minion())) {
+                    g.card(play.minion()).asVampireCombat = g.combat.id; // once each combat (Ghouled)
+                }
                 if (play.minion() >= 0 && g.action != null) {
                     g.action.played.add(play.minion() + ":" + program.id());
                     g.action.useDisciplines(play.minion(), program, play.mode());

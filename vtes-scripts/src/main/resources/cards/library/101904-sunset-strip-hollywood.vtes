@@ -1,0 +1,21 @@
+card 101904 "Sunset Strip, Hollywood" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+Lock to give all vampires +1 stealth on hunt actions until your next unlock phase. Lock to reduce the cost to recruit a mortal ally or employ a mortal retainer by 1 blood or pool (but never less than 0 blood or pool)."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "hunt stealth" {
+    when any_time
+    cost { lock(self) }
+    effect { lasting next_unlock { hunt_stealth(1) } }
+  }
+  ability "reduce cost" {
+    when paying_cost if played.controller == you and (played.card_type == Ally or played.card_type == Retainer)
+      and played.of_kind("mortal")
+    cost { lock(self) }
+    effect { reduce_cost(played, 1) }
+  }
+}

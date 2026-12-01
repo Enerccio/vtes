@@ -56,6 +56,19 @@ final class InfluencePhase extends Task {
                 }
             }
         }
+        // merging advanced vampires: 4 transfers and 1 pool to move the other version from your uncontrolled region onto
+        // the one you control (Rulebook p. 36)
+        if (p.transfers >= 4 && p.pool >= 1) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                for (int v : p.zone(z)) {
+                    for (int u : p.zone(Zone.UNCONTROLLED)) {
+                        if (g.mergesWith(v, u)) {
+                            options.add(Question.Option.of("merge:" + u + ":" + v, "merge " + g.name(u) + " with " + g.name(v)));
+                        }
+                    }
+                }
+            }
+        }
         if (p.transfers >= 4 && p.pool >= 1 && !p.zone(Zone.CRYPT).isEmpty()) {
             options.add(Question.Option.of("crypt", "move a crypt card to your uncontrolled region"));
         }
@@ -104,6 +117,11 @@ final class InfluencePhase extends Task {
                 p.transfers -= 2;
                 g.card(v).counters -= 1;
                 g.gainPool(q.seat(), 1);
+            }
+            case "merge" -> {
+                p.transfers -= 4;
+                g.burnPool(q.seat(), 1, "merging " + g.name(Integer.parseInt(parts[2])));
+                g.merge(Integer.parseInt(parts[2]), Integer.parseInt(parts[1]));
             }
             case "crypt" -> {
                 p.transfers -= 4;

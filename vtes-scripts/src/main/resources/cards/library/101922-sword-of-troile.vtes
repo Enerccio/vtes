@@ -1,0 +1,20 @@
+card 101922 "Sword of Troile" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 3
+    clan: Brujah
+    text: """Unique melee weapon.
+Strike: strength+2 damage. The vampire with this card has superior Potence [POT] and superior Presence [PRE]. Each strike the bearer makes at close range must be with this weapon if possible. Bearer cannot use maneuvers to go to long range."""
+  }
+  tags weapon, melee, unique
+  requires this.clan == Brujah
+  strike "strength+2 damage" {
+    effect { damage(opponent, bearer.strength + 2) }
+  }
+  static {
+    discipline(bearer, [POT])
+    discipline(bearer, [PRE])
+    must_strike_with(bearer, self)
+    cannot_maneuver_to_long(bearer)
+  }
+}

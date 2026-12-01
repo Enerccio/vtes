@@ -1,0 +1,18 @@
+card 102185 "Wind Dance" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tha]
+    text: """[tha] Strike: dodge.
+[THA] As above, with 1 additional strike: dodge (limited)."""
+  }
+  tags limited
+  mode [tha] { strike { effect { dodge() } } }
+  mode [THA] {
+    strike {
+      effect {
+        dodge()
+        additional_strike(this, 1, limited: true, dodge_only: true)
+      }
+    }
+  }
+}

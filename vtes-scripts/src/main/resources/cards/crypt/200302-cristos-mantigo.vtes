@@ -1,0 +1,20 @@
+card 200302 "Cristos Mantigo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 5
+    disciplines: [aus] [cel] [dom] [obf] [pre]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Cristos can search your library for an equipment card and move it to your hand as a +1 stealth action. Discard down to your hand size and shuffle afterward."""
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose e: card in library(you) where e.card_type == Equipment { move_to_hand(e) }
+      discard_down(you)
+      shuffle(library(you))
+    }
+  }
+}

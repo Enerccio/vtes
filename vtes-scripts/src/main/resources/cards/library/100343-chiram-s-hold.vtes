@@ -1,0 +1,24 @@
+card 100343 "Chiram's Hold" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    text: """Requires a ready vampire in combat with an acting minion. Only usable before range is determined.
+Give this card to the controller of the acting minion and move a combat card from that Methuselah's ash heap to this card. The chosen combat card costs that Methuselah's vampires an additional blood. That Methuselah may burn this card by discarding a copy of the chosen combat card during his or her discard phase. A Methuselah can have only 1 Chiram's Hold."""
+  }
+  tags hold
+  when before_range if combat.involves(this) and combat.opponent_of(this) == combat.acting
+    and combat.acting.controller.copies_controlled(self) == 0
+  effect {
+    let m = combat.acting.controller
+    put_in_play(self, controller: m)
+    choose c: card in ash_heap(m) where c.card_type == Combat { store(c, self) }
+  }
+  static { hold_cost(self) }
+  ability "burn" {
+    when discard_phase(you)
+    cost {
+      choose c: card in hand(you) where self.holds_copy_of(c) { discard(c) }
+    }
+    effect { burn(self) }
+  }
+}

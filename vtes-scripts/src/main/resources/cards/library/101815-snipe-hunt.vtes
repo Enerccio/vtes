@@ -1,0 +1,12 @@
+card 101815 "Snipe Hunt" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """If this referendum is successful, put this card in play and lock all vampires with a capacity less than 4. Vampires with a capacity less than 4 do not unlock as normal during the unlock phase. Burn this card during your next master phase."""
+  }
+  passes {
+    put_in_play(self)
+    for each v: vampire where v.ready and v.capacity < 4 { lock(v) }
+  }
+  static { for each v: vampire where v.capacity < 4 { does_not_unlock(v) } }
+  on master_phase(you) { burn(self) }
+}

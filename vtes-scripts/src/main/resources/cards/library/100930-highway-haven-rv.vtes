@@ -1,0 +1,23 @@
+card 100930 "Highway Haven: RV" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Vehicle. Haven.
+This minion gets an optional press to end combat on the first round of combat. If the bearer is an anarch, any vampire attempting {an action directed at} this anarch doesn't unlock as normal on his or her next unlock phase (even if the action isn't successful). Any werewolf may burn this equipment and enter combat with this minion as a +1 stealth (D) action. A minion may have only one haven and only one vehicle."""
+  }
+  tags vehicle, haven
+  holding_limit 1 tag vehicle
+  on combat_begins if combat.involves(bearer) { grant_optional_press(bearer, 1, end_only: true) }
+  on action_taken if action.directed and action.targets_card(bearer) and bearer.sect == Anarch and action.acting.is_vampire {
+    let a = action.acting
+    lasting next_unlock { does_not_unlock(a) }
+  }
+  ability "burn" {
+    act other directed { stealth(+1) }
+    requires this.of_kind("werewolf")
+    effect {
+      let b = bearer
+      burn(self)
+      enter_combat(this, b)
+    }
+  }
+}

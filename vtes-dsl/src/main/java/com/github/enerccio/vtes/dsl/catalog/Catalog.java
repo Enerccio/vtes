@@ -52,7 +52,8 @@ public final class Catalog {
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
             "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
-            "play_stored", "discard_two_combat_to_cancel", "play_stored_combat");
+            "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
+            "play_stored_magazine");
 
     public record Const(String name, Type type, Object value) {
     }
@@ -162,7 +163,8 @@ public final class Catalog {
         // zones and cards
         cost("burn", "Burn a card (to its owner's ash heap). A cost in \"burn X to do Y\" (Carlton Van Wyk).", req("card", CARD));
         effect("put_on", "Put a card on a minion.", req("card", CARD), req("minion", MINION));
-        effect("put_in_play", "Put a card in play in its controller's area.", req("card", CARD));
+        effect("put_in_play", "Put a card in play in its controller's area. controller: under the control of that Methuselah "
+                + "(the Holds of Anarchs: \"give this card to\").", req("card", CARD), opt("controller", METHUSELAH));
         cost("remove_from_game", "Remove a card from the game. A cost in \"remove X from the game to do Y\" (Anarch Convert, Emerald Legionnaire).", req("card", CARD));
         effect("move_to_ready", "Move a minion to its controller's ready region: from torpor, or from an ash heap (Emerald Legionnaire), "
                 + "through the entering-play pipeline when it was not in play.", req("minion", MINION));
@@ -171,7 +173,7 @@ public final class Catalog {
                 + "ignore_requirements: its requirements don't apply; half_cost: its pool cost is halved, rounded down "
                 + "(Alastor). free: no cost is paid; no_contest: it does not contest any card in play (Horrid Reality).",
                 req("minion", MINION), req("equipment", CARD), opt("ignore_requirements", BOOL),
-                opt("half_cost", BOOL), opt("free", BOOL), opt("no_contest", BOOL));
+                opt("half_cost", BOOL), opt("free", BOOL), opt("no_contest", BOOL), opt("cost_change", INT));
         effect("shuffle", "Shuffle a library or crypt.", req("zone", ZONE));
         effect("not_burned", "The ally that would be burned in combat is not burned, with 1 life if it has none (Left for Dead).");
         effect("lift_blood_curse", "Until the end of the game, the Blood Curse no longer prevents Assamites from committing "
@@ -339,7 +341,7 @@ public final class Catalog {
                 opt("bonus", INT), opt("unpreventable_by", DISCIPLINE), opt("aggravated", BOOL));
         effect("additional_strike", "The minion gets additional strikes this round (Rulebook p. 31). limited: it counts "
                         + "against the one source of additional strikes per round (docs/design.md, Limited effects).",
-                req("minion", MINION), req("amount", INT), opt("limited", BOOL));
+                req("minion", MINION), req("amount", INT), opt("limited", BOOL), opt("dodge_only", BOOL));
         effect("press", "A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against "
                 + "the opposing minion's press to continue (Open Grate). minion: the combatant who gets it, when the card giving it is "
                 + "not that minion's (Police Department, a location: \"give a press to a minion you control\").",
@@ -436,7 +438,7 @@ public final class Catalog {
                         + "ANK 20180731-1; ENGINE-CONV-016). card_type / not_card_type: only cards of that type "
                         + "(Reanimated Corpse: combat cards) or not of it (Nocturn: non-ally, Spectral Servitor: non-action).",
                 req("minion", MINION), req("discipline", DISCIPLINE), opt("capacity", INT), opt("sect", SECT),
-                opt("exclusive", BOOL), opt("card_type", CARD_TYPE), opt("not_card_type", CARD_TYPE));
+                opt("exclusive", BOOL), opt("card_type", CARD_TYPE), opt("not_card_type", CARD_TYPE), opt("once_each_combat", BOOL));
         modifier("strike_cost", "The minion's strikes cost more blood (life, for an ally), paid when the strike is chosen. against: "
                         + "only its strikes against that minion, not those aimed at cards on it (Lucian, LSJ 20090528-2). A minion "
                         + "committed to a strike that it cannot pay for gets no strike (ENGINE-CONV-012).",
@@ -495,7 +497,8 @@ public final class Catalog {
                 + "copy in play is burned instead (Jimmy Dunn, San Nicol\u00e1s de los Servitas).", req("card", CARD));
         modifier("directed_action_cost", "Another Methuselah's directed actions that name the minion among their targets cost "
                 + "that much more pool, paid with the action's cost as it succeeds (Ambrosio Luis Mon\u00e7ada; an action of "
-                + "the minion's own controller is not directed at it, LSJ 20030214-2).", req("minion", MINION), req("pool", INT));
+                + "the minion's own controller is not directed at it, LSJ 20030214-2). blood: the cost is in blood, paid by the "
+                + "acting minion (\u00c9tienne Fauberge).", req("minion", MINION), req("pool", INT), opt("blood", BOOL));
         modifier("requirement_cost", "Allies and retainers requiring the clan or the Discipline cost the minion that much more "
                 + "or fewer blood or pool, off each cost the card has (Little Tailor of Prague, ENGINE-CONV-027).",
                 req("minion", MINION), req("clan", CLAN), req("discipline", DISCIPLINE), req("amount", INT));
@@ -528,7 +531,10 @@ public final class Catalog {
         modifier("edge_from_bleed", "If the Methuselah's predator would get the Edge for successfully bleeding them, they get it "
                 + "instead (Edge Vitiation [SER]).", req("player", METHUSELAH));
         modifier("votes_for_blood", "In this referendum any ready vampire may burn blood for votes, 1 vote for each blood "
-                + "(Blood Siege), a source of its own cast with the vampire's votes.");
+                + "(Blood Siege), a source of its own cast with the vampire's votes. clan, sect: only those vampires (Tegyrius, "
+                + "Vizier; Rant!); min_capacity: only vampires with at least that capacity, and double_above: 2 votes for each "
+                + "blood above that capacity (Mob Rule).", opt("clan", CLAN), opt("sect", SECT), opt("min_capacity", INT),
+                opt("double_above", INT));
         modifier("cannot_gain_title", "The vampire cannot receive any title (Lena Rowe): a title card can't be put on it, "
                 + "and a title card's title gives it nothing.", req("minion", MINION));
         modifier("ballots", "+X ballots in the prisci sub-referendum (Rulebook p. 40: each ready priscus has 1; Gratiano: "
@@ -828,7 +834,8 @@ public final class Catalog {
         query("in_action", BOOL, "An action is under way (until it is over: its after-resolution damage and blood hunt "
                 + "included, ANK 20171124, LSJ 20090722-2).");
         query("pick_methuselahs", ALLOCATION, "The player chooses one or more Methuselahs (at least min); of(m) is 1 for a "
-                + "chosen one, else 0 (Neonate Breach).", req("min", INT));
+                + "chosen one, else 0 (Neonate Breach). not_marked_by: not a Methuselah chosen for another copy of that card in "
+                + "play (Year of Fortune).", req("min", INT), opt("not_marked_by", CARD));
 
         // Milestone 8 (Unnamed with snakes, Taste of the bitter rose)
         modifier("opposing_discipline_cost", "Cards requiring the discipline (or or_discipline) cost other minions more blood "
@@ -941,7 +948,7 @@ public final class Catalog {
         modifier("no_hunt_blood", "The minion cannot gain blood by hunting (Vampiric Disease): a hunt gains none, so it is not "
                 + "a successful hunt, though the action succeeds.", req("minion", MINION));
         effect("set_counters", "The card has exactly that many of its own counters (Conquer the Beast: \"reset the number "
-                + "of counters on this card to 3\").", req("card", CARD), req("count", INT));
+                + "of counters on this card to 3\"). kind: counters of that kind.", req("card", CARD), req("count", INT), opt("kind", STRING));
         effect("mandatory_press", "The minion gets 1 press it must use to continue combat this round, if combat would not "
                 + "go on otherwise (Conquer the Beast [ani]).", req("minion", MINION));
         modifier("votes_with", "When the results are tallied, every ready vampire of the clan that cast votes casts them "
@@ -1290,7 +1297,7 @@ public final class Catalog {
         prop(METHUSELAH, "allies_and_retainers", INT, "Allies and retainers the Methuselah controls (War Ghoul).");
         pred(METHUSELAH, "vampires_with", INT, "Vampires the Methuselah controls with capacity at least min_capacity and at "
                 + "most max_capacity, ready ones only if ready_only.", opt("min_capacity", INT), opt("max_capacity", INT),
-                opt("ready_only", BOOL));
+                opt("ready_only", BOOL), opt("sect", SECT));
         prop(MINION, "strength", INT, "The minion's strength, with every modifier.");
         prop(MINION, "votes", INT, "The votes the vampire has now: its title's and those from cards (Island of Yiaros: \"a "
                 + "prince gets +2 strength\").");
@@ -1321,6 +1328,45 @@ public final class Catalog {
                 + "recruit ally action each turn\").");
         prop(CARD, "discarded_this_phase", BOOL, "The card was discarded as a discard phase action in this turn's discard "
                 + "phase and is still in the ash heap (Rachel Brandywine).");
+
+        // Anarchs
+        modifier("steal_bonus", "When the minion steals blood with a strike from a card requiring the discipline, it steals that "
+                + "much more (Ardan Lane).", req("minion", MINION), req("amount", INT), opt("discipline", DISCIPLINE));
+        modifier("cannot_rescue", "The vampire cannot rescue other vampires from torpor (Boss Callihan).", req("minion", MINION));
+        modifier("combat_cards_replaced_at_unlock", "Combat cards the minion plays are not replaced until its controller's next "
+                + "unlock phase (Nedal, The Careless).", req("minion", MINION));
+        modifier("hold_cost", "The cards with the name of a card stored on this card cost its controller's vampires 1 more blood "
+                + "(Chiram's Hold, Cold Amber's Hold, Elder Michaelis's Hold, Regarhagan's Hold).", req("card", CARD));
+        modifier("not_mortal", "The ally is not mortal (Ghouled: \"considered a ghoul and not a mortal\").", req("minion", MINION));
+        modifier("gambit", "If the Methuselah is ousted, the predator gains 1 more victory point; at the end of the game, if not "
+                + "ousted, the Methuselah gains 1 victory point (Gambit Accepted).", req("player", METHUSELAH));
+        modifier("hunt_only", "The minion can take no action but hunting (Nosferatu Bestial).", req("minion", MINION));
+        modifier("must_strike_with", "Each strike the minion makes at close range must be with that weapon if it can be (Sword of "
+                + "Troile).", req("minion", MINION), req("weapon", CARD));
+        modifier("equip_stealth", "The action to equip with this card is at +X stealth (Unlicensed Taxicab).", req("card", CARD),
+                req("amount", INT));
+        modifier("hunt_stealth", "Every vampire's hunt actions are at +X stealth (Sunset Strip, Hollywood).", req("amount", INT));
+        effect("change_votes", "In a referendum, the votes and ballots of the vampire go the way its user chooses, cast already "
+                + "or not (Michael Luther).", req("vampire", MINION));
+        effect("lose_victory_point", "The Methuselah loses 1 victory point (Gambit Accepted).", req("player", METHUSELAH));
+        effect("merge_from_crypt", "Search the controller's crypt for the other version of the vampire (advanced or base) and merge "
+                + "it with the vampire (Gift of Experience; Rulebook p. 36).", req("vampire", MINION));
+        effect("crypt_showdown", "Each Methuselah reveals the top card of their crypt: a tie for the highest or the lowest cost "
+                + "and every Methuselah burns 1 pool, else the highest steals that much pool from the lowest; every crypt is "
+                + "shuffled afterward (Petra Resonance).", req("amount", INT));
+        query("empty_crypts", INT, "How many Methuselahs still in the game have an empty crypt (Petra Resonance).");
+        query("acting_minion", MINION, "The acting minion of the action under way (bound only during an action).");
+        prop(MINION, "merged", BOOL, "The advanced vampire is merged with its base version (Rulebook p. 36): its [MERGED] text "
+                + "applies.");
+        pred(ACTION, "targets_location_of", BOOL, "The action targets a location the Methuselah controls (General Perfidio D\u00edos).",
+                req("player", METHUSELAH));
+        pred(CARD, "holds_copy_of", BOOL, "A card stored on this card has the name of that card (the Holds).", req("card", CARD));
+        prop(CARD, "last_bearer", MINION, "The minion the card was last on (Eye of Hazimel: \"if this equipment is burned\").");
+        pred(MINION, "has_equipment_tagged", BOOL, "The minion has an equipment card with the tag (Car Bomb: a vehicle).",
+                req("tag", TAG));
+        prop(CARD, "in_uncontrolled", BOOL, "The card is in an uncontrolled region.");
+        prop(CARD, "crypt_capacity", INT, "A crypt card's capacity, wherever it is (its printed one; Bear-Baiting: \"compare the "
+                + "costs of the top cards of your crypt\").");
         prop(MINION, "was_contested", BOOL, "The minion has been contested since it entered play (Toy Chest Test).");
         prop(COMBAT, "additional", BOOL, "The strikes being chosen are additional strikes (Stutter-Step [CEL]: \"not usable as "
                 + "an additional strike\").");

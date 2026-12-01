@@ -1,0 +1,14 @@
+card 100798 "Galaric's Legacy" {
+  traits {
+    type: [MASTER]
+    text: """{}Trifle.
+Put this card on a ready non-titled, non-{A}narch vampire you control {to make them Anarch}. If this vampire changes sects, burn this card."""
+  }
+  tags trifle
+  target v: vampire where v.controller == you and v.ready and not v.titled and v.sect != Anarch
+  effect {
+    put_on(self, v)
+    set_sect(v, Anarch)
+  }
+  on state_check if self.in_play and bearer.sect != Anarch { burn(self) }
+}

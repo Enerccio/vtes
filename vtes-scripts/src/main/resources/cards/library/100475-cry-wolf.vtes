@@ -1,0 +1,23 @@
+card 100475 "Cry Wolf" {
+  traits {
+    type: [ALLY]
+    text: """Unique werewolf with 3 life. 2 strength, 0 bleed. Requires a ready anarch.
+If the action to recruit this ally is blocked, the acting anarch goes to torpor. This werewolf must enter combat with any minion controlled by another Methuselah as a (D) action. He gets one optional press each combat. This werewolf does not unlock as normal during your unlock phase. If he is locked during your unlock phase, burn him."""
+  }
+  tags unique, forced_action
+  requires this.sect == Anarch
+  act recruit undirected {
+    on blocked { if this.is_vampire { send_to_torpor(vampire(this)) } }
+  }
+  static { must_take_card_action(self) }
+  // the ability named "forced" is the action the static makes mandatory
+  ability "forced" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(self, t) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  static { does_not_unlock(self) }
+  on unlock_phase(you) if self.locked { burn(self) }
+}

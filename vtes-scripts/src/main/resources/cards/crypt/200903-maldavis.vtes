@@ -1,0 +1,18 @@
+card 200903 "Maldavis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 4
+    disciplines: [AUS] [for] [pre]
+    sect: Camarilla
+    group: 3
+    text: """Camarilla: Any ready primogen can burn 1 blood from Maldavis as a +1 stealth (D) action. Maldavis gets -1 bleed when bleeding a Methuselah who controls a ready primogen."""
+  }
+  ability "burn blood" {
+    act other directed { stealth(+1) }
+    requires this.is_vampire and this.title == primogen
+    effect { burn_blood(self, 1) }
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(title: primogen) >= 1 { bleed(self, -1) }
+}

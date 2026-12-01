@@ -126,6 +126,9 @@ public final class ImportCards {
         }
         Matcher m = MARKERS.matcher(card.text());
         while (m.find()) {
+            if (m.group(1).trim().equals("[MERGED]")) {
+                continue; // an advanced vampire's merged text: members guarded by self.merged, not a mode
+            }
             b.append("  mode ").append(m.group(1).trim().replaceAll("]\\s+\\[", "] [")).append(" {\n  }\n");
         }
         return b.append("}\n").toString();

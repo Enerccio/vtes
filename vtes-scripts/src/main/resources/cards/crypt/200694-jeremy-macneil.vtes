@@ -1,0 +1,20 @@
+card 200694 "Jeremy MacNeil" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [AUS] [cel] [chi] [POT] [PRE]
+    sect: Independent
+    group: 3
+    advanced: true
+    text: """Advanced, Independent: Jeremy can enter combat with a younger vampire controlled by your predator or prey as a (D) action.
+[MERGED] Anarch Baron of Los Angeles."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.younger_than(self) and (t.controller == you.prey or t.controller == you.predator)
+    effect { enter_combat(self, t) }
+  }
+  static if self.merged { title(self, baron, city: "Los Angeles") }
+}

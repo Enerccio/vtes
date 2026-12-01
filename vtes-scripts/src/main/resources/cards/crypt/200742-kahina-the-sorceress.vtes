@@ -1,0 +1,19 @@
+card 200742 "Kahina the Sorceress" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 9
+    disciplines: [AUS] [DOM] [nec] [OBF] [pre] [SER]
+    sect: Independent
+    title: one_vote
+    group: 3
+    text: """Independent. 1 vote (titled): Kahina can call a referendum to inflict 1 damage on each minion who has any of your corruption counters as a +1 stealth political action."""
+  }
+  ability "damage" {
+    act political undirected { stealth(+1) }
+    requires this == self
+    passes {
+      for each m: minion where m.counters_of("corruption", owner: you) >= 1 { damage(m, 1) }
+    }
+  }
+}

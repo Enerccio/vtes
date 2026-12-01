@@ -1,0 +1,13 @@
+card 200128 "Ardan Lane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 8
+    disciplines: [AUS] [dom] [obf] [pre] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 3
+    text: """Camarilla primogen: When stealing blood with a strike that requires Thaumaturgy [tha], Ardan steals an additional blood."""
+  }
+  static { steal_bonus(self, 1, discipline: [tha]) }
+}

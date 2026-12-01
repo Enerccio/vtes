@@ -1,0 +1,14 @@
+card 100594 "Dummy Corporation" {
+  traits {
+    type: [MASTER]
+    text: """Unique location.
+You can burn this card if a minion is bleeding you to reduce the bleed amount by 2."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "reduce the bleed" {
+    when during_action if action.kind == bleed and action.target == you
+    cost { burn(self) }
+    effect { bleed(action.acting, -2) }
+  }
+}

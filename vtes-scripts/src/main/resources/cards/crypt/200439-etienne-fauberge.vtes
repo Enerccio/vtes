@@ -1,0 +1,14 @@
+card 200439 "Étienne Fauberge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ANI] [CEL] [CHI] [FOR]
+    sect: Independent
+    group: 3
+    text: """Independent: Actions directed at Étienne cost 1 additional blood. Damage from Étienne's hand strikes is aggravated in combat with a Baali or Follower of Set."""
+  }
+  static { directed_action_cost(self, 1, blood: true) }
+  static during combat if combat.involves(self) and (combat.opponent_of(self).clan == Baali
+      or combat.opponent_of(self).clan == Follower_of_Set) { aggravated_hand_strikes(self) }
+}

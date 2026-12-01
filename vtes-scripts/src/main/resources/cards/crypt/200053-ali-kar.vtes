@@ -1,0 +1,12 @@
+card 200053 "Ali Kar" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 3
+    disciplines: [obf] [qui]
+    sect: Independent
+    group: 3
+    text: """Independent: Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}
