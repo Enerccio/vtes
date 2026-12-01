@@ -3,7 +3,7 @@ card 101235 "Molotov Cocktail" {
     type: [COMBAT]
     text: """Ranged strike: put this card on this minion; it becomes a weapon equipment that can strike: 2R aggravated damage, not usable the round it is put in play. Burn after use or at the end of combat."""
   }
-  tags weapon, represents_equipment
+  tags weapon, represents_equipment, strike_from_hand
   strike "throw" {
     range ranged
     requires not self.in_play

@@ -124,6 +124,7 @@ final class ReferendumTask extends Task {
         switch (state) {
             case TERMS -> {
                 g.referendum = bloodHunt() ? new ReferendumState(-1, false) : new ReferendumState(a.id, true);
+                g.referendum.id = g.nextReferendumId++;
                 if (bloodHunt()) {
                     g.referendum.huntOn = diablerist;
                 }

@@ -281,6 +281,9 @@ final class ActionTask extends Task {
                 int at = target;
                 if (card >= 0 && play(g) != null && play(g).act() != null && play(g).act().at() != null) {
                     at = ((Eval.Meth) env.get(play(g).act().at().name())).seat();
+                } else if (card >= 0 && !ability && play(g) != null && play(g).act() != null && play(g).act().directed()
+                        && !kind.equals("bleed")) {
+                    at = directedAt(g, seat);
                 }
                 a = g.startAction(acting, kind, at);
                 a.card = card;
@@ -861,6 +864,16 @@ final class ActionTask extends Task {
             return List.of(a.target);
         }
         List<Integer> out = new ArrayList<>();
+        if (directedAtAll(g, a)) {
+            // "a directed action against all other Methuselahs" (Petra Resonance, G00165): each may block, clockwise
+            for (int i = 1; i < g.players.size(); i++) {
+                int s = g.around(a.actingSeat, i);
+                if (!g.players.get(s).ousted) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
         int prey = g.prey(a.actingSeat);
         int predator = g.predator(a.actingSeat);
         if (prey >= 0) {
@@ -870,6 +883,27 @@ final class ActionTask extends Task {
             out.add(predator);
         }
         return out;
+    }
+
+    /**
+     * "(D)" with no Methuselah named: an action card directed at what it targets is directed at that card's controller,
+     * or at the Methuselah it names (Rulebook p. 24); at your own card it is blocked as an undirected one, by your prey
+     * and predator (-1).
+     */
+    private int directedAt(Game g, int seat) {
+        for (Ir.Target t : play(g).targets()) {
+            Object o = env == null ? null : env.get(t.name());
+            int who = o instanceof Eval.CardRef c ? g.controller(c.iid()) : o instanceof Eval.Meth m ? m.seat() : -1;
+            if (who >= 0) {
+                return who == seat ? -1 : who;
+            }
+        }
+        return -1;
+    }
+
+    /** The action card is directed at every other Methuselah (tag {@code directed_all}: Petra Resonance, G00165). */
+    static boolean directedAtAll(Game g, ActionState a) {
+        return a.card >= 0 && g.program(a.card).tags().contains("directed_all");
     }
 
     /** Sequencing order (p. 8): acting, then the target or prey and predator, then the rest clockwise. */

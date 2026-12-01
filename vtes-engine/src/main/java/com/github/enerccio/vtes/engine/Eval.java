@@ -634,7 +634,11 @@ final class Eval {
             // Ghouled: "considered a ghoul and not a mortal"
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
                     && firstSentence(g, iid).contains("mortal") && !Statics.has(g, "not_mortal", iid);
-            case "of_kind" -> firstSentence(g, iid).contains(String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT));
+            case "of_kind" -> {
+                String kind = String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT);
+                // "this ally is considered a ghoul and not a mortal" (Ghouled)
+                yield firstSentence(g, iid).contains(kind) && !(kind.equals("mortal") && Statics.has(g, "not_mortal", iid));
+            }
             case "requires_clan" -> g.program(iid).traits().clans() != null && (args.isEmpty() || args.getFirst() == null
                     ? !g.program(iid).traits().clans().isEmpty()
                     : g.program(iid).traits().clans().contains(String.valueOf(expr(g, args.getFirst(), env))));

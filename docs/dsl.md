@@ -88,7 +88,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `act <kind> directed\|undirected [at <name>: methuselah [where <bool>]] [{ modifiers }]` | Using it is an action of that kind; the block holds the action's own modifiers (`+1 stealth action`) and its delayed triggers (`on action_resolved { … }`: Force of Will's damage "even if the action is blocked"). The target Methuselah of `at` is chosen before the card's `target`s, so a target may name it (Distraction: `target t: minion where t.controller == m`). Kinds: `bleed hunt political equip recruit employ burn other`. `at` chooses the target Methuselah of a directed action as it is announced, when it is not the default (a bleed's default is your prey): Kindred Spirits is `act bleed directed at m: methuselah where m != you`. As the action resolves unblocked, the card's requirements, `requires`, each `target`'s condition and the cost are checked again; if one fails the action fizzles (`action.fizzled`: successful, with no effect; its `on action_resolved` still fires). A hunt action from a card gains only the blood its effect gives (Restricted Vitae's steal); `action.hunt_successful` is whether the hunt gained blood (a successful action that gained none is not a successful hunt). |
 | `terms { … }` / `passes { … }` | Political action: choosing the terms (after the action succeeds), and what a passed referendum does. `passes` sees the names `terms` bound. |
 | `replace until <event>` | Delayed replacement draw. Must agree with "Do not replace until" (or "Do not replace as long as this card is in play": `replace until leaves_play`) in the text. |
-| `limit N per <scope> [per <subject>] [shared <tag>]` | Scopes `action combat round turn game unlock_cycle`; subject `card` (default) `minion player` (the minion using it, else the minion it targets); `shared hunting_ground`: one limit across all cards with that tag. Several limits all apply. "During X, do Y" allows one Y per X with the card (Rulebook p. 16): write `limit 1 per turn` (or `per action` for "during an action"). A card whose text says "During ..." fails to compile if an ability with a `when` has neither a limit nor a lock cost (a lock makes it once already). |
+| `limit N per <scope> [per <subject>] [shared <tag>]` | Scopes `action combat round turn game unlock_cycle referendum`; subject `card` (default) `minion player` (the minion using it, else the minion it targets); `shared hunting_ground`: one limit across all cards with that tag. Several limits all apply. "During X, do Y" allows one Y per X with the card (Rulebook p. 16): write `limit 1 per turn` (or `per action` for "during an action"). A card whose text says "During ..." fails to compile if an ability with a `when` has neither a limit nor a lock cost (a lock makes it once already). |
 | `holding_limit N [tag <tag>]` | A minion can have only N of this card (or of cards with the tag). |
 | `static [during <timing>] [if <bool>] { modifiers }` | Continuous, while the card is in play; recomputed on every read. |
 | `on <event> [if <bool>] { … }` | Trigger while the card is in play. |
@@ -341,7 +341,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   (the minion of its first modifier, while it stays in torpor); `damage_once_each_round(m[, aggravated: true])` (Flesh of
   Marble); `burn_after_strike(gun)` (Dragon's Breath Rounds); `damage(m, n, environmental: true)` in combat;
   `grant_optional_press(m, 1, continue_only: true)` (Mighty Grapple); `draw_extra_on_replace(you)` (Infernal Pursuit).
-  Tags: `represents_equipment` (a combat card put on the minion that strikes from play: Zip Gun), `no_ammo`.
+  Tags: `represents_equipment` (a combat card put on the minion that strikes from play: Zip Gun), `strike_from_hand`
+  (with it, a card whose own strike puts it on the minion, played as that strike: Molotov Cocktail), `no_ammo`.
   `set_range(long_range)` in a strike's `ability { when before_range ... }` (Sniper Rifle, with `combat.from_block_by(m)`
   and `combat.blocker_had(card)`).
 - Retainers: `damage_retainer(r, n)` (a retainer loses that much life, aggravated counting as normal, and is burned at 0:
@@ -469,7 +470,9 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `directed_action_cost(..., blood:)`, `votes_for_blood(clan:, sect:, min_capacity:, double_above:)`,
   `pick_methuselahs(..., not_marked_by:)`, `set_counters(..., kind:)`, `vampires_with(..., sect:)`,
   `play_as_vampire(..., once_each_combat:)`; the tags `hold`, `haven` (one per minion), `unmovable_while_ready`,
-  `double_mend`, `play_stored_magazine`.
+  `double_mend`, `play_stored_magazine`, `directed_all` (an action directed at every other Methuselah, each of whom may
+  block: Petra Resonance). An action card with `directed` and no `at` whose target is a card is directed at that card's
+  controller (blocked as undirected when it is your own).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

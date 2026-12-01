@@ -42,6 +42,8 @@ public final class Game {
     boolean oustWindowDone;
     ActionState action;
     int nextActionId = 1;
+    /** The next referendum's id (ReferendumState.id). */
+    int nextReferendumId = 1;
     ArrayList<Modifier> modifiers = new ArrayList<>();
     Rng rng;
     ArrayList<String> log = new ArrayList<>();
@@ -578,6 +580,7 @@ public final class Game {
         g.oustWindowDone = oustWindowDone;
         g.action = action == null ? null : action.copy();
         g.nextActionId = nextActionId;
+        g.nextReferendumId = nextReferendumId;
         g.modifiers = new ArrayList<>(modifiers);
         g.rng = rng.copy();
         if (history) {
@@ -989,6 +992,9 @@ public final class Game {
         in.kinds.clear();
         store(incoming, vampire);
         card(vampire).merged = incoming;
+        // the advanced card wins conflicts, its sect too (Rulebook p. 36): a sect set on the one in play ends with
+        // the merge, as an anarch token is burned (Marcus Vitel, ANK 20180524)
+        card(vampire).sect = null;
         log(name(vampire) + " is merged with its other version");
         gainBlood(vampire, 0);
     }
@@ -1503,7 +1509,9 @@ public final class Game {
         }
         if (action != null && action.acting == minion && action.kind.equals("equip")) {
             for (Statics.Effect e : Statics.of(this, "equip_stealth")) {
-                if (action.aims().stream().anyMatch(x -> x.card() == e.minion()) || action.card == e.minion()) {
+                // equipping it from another minion of yours too (the victim of that action: LSJ 20060222)
+                if (action.aims().stream().anyMatch(x -> x.card() == e.minion()) || action.card == e.minion()
+                        || action.victim == e.minion()) {
                     base += e.amount();
                 }
             }
@@ -1717,6 +1725,9 @@ public final class Game {
             return 0; // a minion's votes can be used only when it is ready (p. 28)
         }
         String t = title(minion);
+        if (t != null && !titleFitsSect(t, sect(minion))) {
+            t = null; // a title inappropriate for the vampire's sect gives no benefit until it fits again (LSJ 20060904)
+        }
         int base = t == null ? 0 : switch (t) {
             case "primogen", "bishop", "one_vote" -> 1;
             case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes" -> 2;
@@ -1740,6 +1751,22 @@ public final class Game {
     }
 
     /**
+     * The sect a title belongs to (Rulebook pp. 39-40): Camarilla primogen, prince, justicar and Inner Circle; Sabbat
+     * bishop, archbishop, priscus, cardinal and regent; the Anarch baron; the Laibon magaji and kholo. Others (an
+     * Independent's votes) fit any sect.
+     */
+    static boolean titleFitsSect(String title, String sect) {
+        String needs = switch (title) {
+            case "primogen", "prince", "justicar", "inner_circle" -> "Camarilla";
+            case "bishop", "archbishop", "priscus", "cardinal", "regent" -> "Sabbat";
+            case "baron" -> "Anarch";
+            case "magaji", "kholo" -> "Laibon";
+            default -> null;
+        };
+        return needs == null || needs.equals(sect);
+    }
+
+    /**
      * Ballots a ready vampire brings to the prisci sub-referendum (Rulebook p. 40): 1 for a priscus, plus ballots from
      * cards (Gratiano: "+1 ballot").
      */
@@ -1747,7 +1774,8 @@ public final class Game {
         if (card(minion).zone != Zone.READY) {
             return 0;
         }
-        return ("priscus".equals(title(minion)) ? 1 : 0) + Statics.minionTotal(this, "ballots", minion);
+        boolean priscus = "priscus".equals(title(minion)) && titleFitsSect("priscus", sect(minion));
+        return (priscus ? 1 : 0) + Statics.minionTotal(this, "ballots", minion);
     }
 
     /** By default all minions bleed for 1 (Rulebook p. 20). */

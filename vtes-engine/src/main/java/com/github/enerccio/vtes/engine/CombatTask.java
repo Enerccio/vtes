@@ -1115,8 +1115,7 @@ final class CombatTask extends Task {
             for (int card : g.playable(g.controller(m))) {
                 Ir.CardProgram program = g.find(card).orElse(null);
                 // a card that represents equipment once in play (Zip Gun) strikes only from there, never from hand
-                if (program == null || !CardRegistry.is(program, CardType.COMBAT)
-                        || program.tags().contains("represents_equipment")) {
+                if (program == null || !CardRegistry.is(program, CardType.COMBAT) || fromPlayOnly(program)) {
                     continue;
                 }
                 for (int i = 0; i < program.modes().size(); i++) {
@@ -1251,7 +1250,7 @@ final class CombatTask extends Task {
                 Ir.ModeProgram mode = program.modes().get(i);
                 // a strike card is played as the strike is chosen; one that represents equipment once in play (Zip Gun)
                 // is played as a card, and strikes from play
-                if (!mode.strikes().isEmpty() && !program.tags().contains("represents_equipment")
+                if (!mode.strikes().isEmpty() && !fromPlayOnly(program) && !givesStrike(mode)
                         || !seen.add(program.id() + ":" + i)) {
                     continue;
                 }
@@ -1410,8 +1409,7 @@ final class CombatTask extends Task {
         Set<String> seen = new HashSet<>();
         for (int card : g.playable(seat)) {
             Ir.CardProgram program = g.find(card).orElse(null);
-            if (program == null || !CardRegistry.is(program, CardType.COMBAT)
-                    || program.tags().contains("represents_equipment")) {
+            if (program == null || !CardRegistry.is(program, CardType.COMBAT) || fromPlayOnly(program)) {
                 continue;
             }
             for (int i = 0; i < program.modes().size(); i++) {
@@ -2096,4 +2094,24 @@ final class CombatTask extends Task {
         beginAlternating(State.ROUND_ENDS);
         g.raise("round_ends", -1, -1, Map.of("combat", new Eval.CombatRef()));
     }
+
+    /**
+     * A card that represents equipment once in play (Zip Gun) strikes only from there, never from hand; one whose own
+     * strike puts it in play (Molotov Cocktail's throw, tag {@code strike_from_hand}) is played as that strike.
+     */
+    static boolean fromPlayOnly(Ir.CardProgram program) {
+        return program.tags().contains("represents_equipment") && !program.tags().contains("strike_from_hand");
+    }
+
+
+    /**
+     * A mode played before range that gives the minion its strike for the combat (Improvised Tactics [pot]: "at long
+     * range, each round, this minion may strike for 2R damage"): played as a card, its strike then used from it.
+     */
+    static boolean givesStrike(Ir.ModeProgram mode) {
+        Ir.Play play = mode.play();
+        return play != null && play.when() != null && play.when().timing().name().equals("before_range")
+                && Prims.contains(play.effect(), "strikes_from");
+    }
+
 }

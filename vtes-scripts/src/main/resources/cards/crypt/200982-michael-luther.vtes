@@ -10,7 +10,8 @@ card 200982 "Michael Luther" {
   }
   ability "change votes" {
     when polling if self.ready
-    limit 1 per action
+    limit 1 per referendum
+    ruling "LSJ 20041207": "once each referendum, even if he unlocks"
     cost { lock(self) }
     target v: vampire where v.ready and v.sect == Camarilla
     effect { change_votes(v) }

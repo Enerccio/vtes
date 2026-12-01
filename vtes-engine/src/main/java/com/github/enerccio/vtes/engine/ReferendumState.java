@@ -52,6 +52,8 @@ public final class ReferendumState {
     java.util.List<Integer> allocation;
     /** The Methuselahs its terms chose (Parity Shift's "a Methuselah who has more pool than you do"), by seat. */
     java.util.List<Integer> chosen = java.util.List.of();
+    /** Counted from 1 in each game, for "once each referendum" limits (Michael Luther). */
+    int id;
     boolean resolved;
     boolean passed;
     int votesFor;
@@ -64,6 +66,7 @@ public final class ReferendumState {
 
     ReferendumState copy() {
         ReferendumState r = new ReferendumState(action, political);
+        r.id = id;
         r.card = card;
         r.caller = caller;
         r.huntOn = huntOn;

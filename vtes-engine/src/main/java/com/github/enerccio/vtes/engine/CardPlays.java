@@ -855,9 +855,8 @@ final class CardPlays {
                 return null;
             }
             target = play.act().at() == null ? g.prey(seat) : -1;
-        } else if (play.act().directed() && play.act().at() == null) {
-            return null; // directed at a card: not yet
         }
+        // directed with no Methuselah named: at the controller of the card it targets, chosen as it is played (ActionTask)
         String sel = String.join("", mode.selector().disciplines().stream().map(DisciplineLevel::toString).toList());
         return new ActionPlay(c, i, m, kind, target, g.name(m) + " plays " + program.name() + (sel.isEmpty() ? "" : " " + sel));
     }
@@ -893,7 +892,7 @@ final class CardPlays {
     }
 
     /** Limit scopes the kernel counts. */
-    static final Set<String> SCOPES = Set.of("turn", "action", "combat", "round", "game", "unlock_cycle");
+    static final Set<String> SCOPES = Set.of("turn", "action", "combat", "round", "game", "unlock_cycle", "referendum");
     /** Release points of "do not replace until" the kernel raises. */
     static final Set<String> RELEASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved", "minion_phase_ends");

@@ -778,6 +778,15 @@ final class Statics {
                 return true;
             }
         }
+        // "directed actions against him cost 1 blood" (Étienne Fauberge): an ally has no blood to pay, unless it acts
+        // as a vampire with a card that requires a Discipline (LSJ 20030815)
+        if (actor >= 0 && !g.isVampire(actor) && !(card >= 0 && g.requiresDiscipline(card))) {
+            for (Effect e : of(g, "directed_action_cost")) {
+                if (e.minion() == minion && "blood".equals(e.by())) {
+                    return true;
+                }
+            }
+        }
         return false;
     }
 

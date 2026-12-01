@@ -1160,6 +1160,27 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     chosen for another copy (`pick_methuselahs(..., not_marked_by:)`), Ghouled's ally not mortal (`not_mortal`),
     `set_counters(..., kind:)`, `vampires_with(..., sect:)`, `acting_minion()`, `action.targets_location_of(p)`,
     `card.holds_copy_of(c)`, `card.in_uncontrolled`, `card.crypt_capacity`, `m.has_equipment_tagged(t)`.
+  - **Found by its rulings** (`AnarchsRulingsTest`, 2026-12-01):
+    - **Action cards directed at a card** ("(D) Burn a location controlled by your predator or prey", Smash and Grab;
+      Harass, Army of Rats, the Condemnations, Revelations and some twenty more) had never been offered: an action card
+      with `directed` and no `at` was turned away as "not yet". It is now directed at the controller of the card it
+      targets (or the Methuselah it names), and at your own card blocked as an undirected one (Rulebook p. 24), as
+      ability actions already were.
+    - **A title gives nothing while its sect doesn't fit** (LSJ 20060904): a prince made Sabbat by Into the Fire, a bishop
+      made Camarilla by Out of the Frying Pan, a Camarilla vampire under Fall of the Camarilla keep the title but cast no
+      title votes (and a priscus no ballot) until the sect fits again (`Game.titleFitsSect`: Camarilla primogen, prince,
+      justicar, Inner Circle; Sabbat bishop, archbishop, priscus, cardinal, regent; the Anarch baron; the Laibon magaji
+      and kholo). Not yet: yielding such a title at once when it is contested or another comes.
+    - Galaric's Legacy and Go Anarch now make the vampire Anarch (`set_sect`; they had only put themselves on it), a
+      change of the actual sect that a Writ of Acceptance overrides, burning them (LSJ 20100811).
+    - **An action directed at every other Methuselah** (tag `directed_all`, Petra Resonance, G00165): each of them may
+      block, clockwise. **Once each referendum** (`limit 1 per referendum`, Michael Luther, LSJ 20041207). A merge ends a
+      sect set on the vampire in play: the advanced card's wins (Marcus Vitel, ANK 20180524). An ally can't target
+      Étienne Fauberge with a directed action, having no blood to pay, unless it acts as a vampire (LSJ 20030815). A ghoul
+      made by Ghouled is no mortal (`of_kind("mortal")` reads `not_mortal`). Gather in any Methuselah's influence phase
+      (ANK 20240118). The Unlicensed Taxicab's stealth on equipping it from another minion (LSJ 20060222). Molotov
+      Cocktail is played as its throw strike (tag `strike_from_hand`), so a combat-ends strike stops it (ANK
+      20200203-1), and Improvised Tactics [pot] before range gives its 2R strike (`CombatTask.givesStrike`).
   - Not yet: Brinksmanship (withdrawing from the game).
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -2943,7 +2964,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Anarchs** (2003, 2026-12-01): the crypt (42 new vampires: the anarch barons and gangs, the advanced vampires that
   merge) and 66 new library cards, with the promos of November 2002 to March 2003, scripted and run (`AnarchsTest`,
   Engine kernel "For Anarchs"), so 261 of its cards run; Brinksmanship waits (withdrawing is not built). Merging advanced
-  vampires is built with it. Their 52 new rulings are annotated, as to do. 300 five-seat fuzzer games from its cards
+  vampires is built with it. Their 52 new rulings and Derange's last are annotated: 46 tested
+  (`AnarchsRulingsTest`), 7 not testable with the cards scripted. 300 five-seat fuzzer games from its cards
   (`-Dfuzz.set=Anarchs`) run without a failure, 266 to an oust.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 

@@ -2383,8 +2383,8 @@
 - ruling_of: 100527  # Derange: If another effect also changes the clan or sect (eg. {100353|Clan Impersonation}, {101000|Into the Fire}), the most recent one takes precedence. [LSJ 20021209]
   ref: "LSJ 20021209"
   hash: "9fa0b5e6"
-  status: todo
-  why: "Anarchs: the cards it needed are scripted, a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.derangeOverridesALaterSectChange]
 - ruling_of: 100527  # Derange: Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if another effect changes the underlying sect, like using the default action to become Anarch. [LSJ 20100811] [ANK 20190619]
   ref: "LSJ 20100811"
   hash: "ff2c5eba"
@@ -6690,260 +6690,264 @@
 - ruling_of: 100133  # Banshee Ironwail: Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "fe4717ab"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.bansheeIronwailBurnsBloodAsTheBlockSucceeds]
 - ruling_of: 100133  # Banshee Ironwail: If a block is successful, the blood is burned before any other effect can be used (eg. {101494|Promise of 1528}). REVERSAL of earlier rulings. [ANK 20210627]
   ref: ANK 20210627
   hash: "6adf2272"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.bansheeIronwailBurnsBloodAsTheBlockSucceeds]
 - ruling_of: 100144  # Bear-Baiting: Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "4627eceb"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.bearBaitingHurtsTheYoungerAnarch]
 - ruling_of: 100144  # Bear-Baiting: {100323|Change of Target} can be played after Bear-Baiting (younger, older, or the same age). [LSJ 20040312]
   ref: LSJ 20040312
   hash: "f3d4d2ed"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.changeOfTargetAfterBearBaiting]
 - ruling_of: 100144  # Bear-Baiting: If the combat is canceled, the action is still blocked, {101179|Mask of a Thousand Faces} cannot be used to continue it, but an effect can be used to continue the action as if unblocked (eg. {100476|Crypt's Sons}, {101236|Momentary Delay}). [LSJ 20090322] [ANK 20181003] [LSJ 20010803]
   ref: LSJ 20090322
   hash: "cf65f08a"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.bearBaitingCancelsTheCombat]
 - ruling_of: 100229  # Body Bag: Can be equipped by a non-Anarch and would still count as a haven, although the rest of his effect does not apply. [LSJ 20030607]
   ref: LSJ 20030607
   hash: "6d0653ad"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.bodyBagIsAHavenOnANonAnarch]
 - ruling_of: 100293  # Car Bomb: Is to be used when the action is announced. [PIB 20150820]
   ref: PIB 20150820
   hash: "692a610a"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.carBombAsTheActionIsAnnounced]
 - ruling_of: G00147  # Car Bomb: The ability to fail an action must be used before action modifiers or reactions that are not explicitly played "as the action is announced". [ANK 20190425]
   ref: ANK 20190425
   hash: "ca76cd29"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.carBombAsTheActionIsAnnounced]
 - ruling_of: G00147  # Car Bomb: The acting player has the opportunity to play "as announced" effects first (eg. Seduction). [LSJ 20081105]
   ref: LSJ 20081105
   hash: "bb6e7cdd"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.carBombAsTheActionIsAnnounced]
 - ruling_of: 100475  # Cry Wolf: His ability continues to apply fully if he is not a werewolf (eg. {101481|Pressing Flesh}). [LSJ 20100212]
   ref: LSJ 20100212
   hash: "d7c8c4de"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: not-testable
+  why: "Pressing Flesh, the card that makes him no werewolf, is not scripted"
+  needs: [101481]
 - ruling_of: 100475  # Cry Wolf: If he unlocks after having performed his mandatory action, he's free to take any action. [LSJ 20090226]
   ref: LSJ 20090226
   hash: "100a4cc6"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.cryWolfFreeAfterHisForcedAction]
 - ruling_of: 100475  # Cry Wolf: If you manage to unlock it during the unlock phase, it does not need to burn. [LSJ 20031014]
   ref: LSJ 20031014
   hash: "400b2030"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: not-testable
+  why: "no scripted card unlocks an ally during its unlock phase"
 - ruling_of: 100563  # Diversion: [tha] can target a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "0d7bdf34"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.diversionAgainstAnEmptyVampire]
 - ruling_of: 100591  # Drum of Xipe Totec: The minion cannot use the discipline nor the maneuver provided if some effect prevents him to use the equipment (eg. {100585|Drawing Out the Beast}). [RTR 20010711]
   ref: RTR 20010711
   hash: "43c6dedc"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.drumOfXipeTotecUnderDrawingOutTheBeast]
 - ruling_of: 100728  # Filchware's Pawn Shop: Cannot be used to replay a card that can be played only once in a game. [LSJ 20040518]
   ref: LSJ 20040518
   hash: "2852c8d2"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: not-testable
+  why: "no scripted equipment is limited to once a game"
 - ruling_of: 100749  # Flesh of Marble: [pro] Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin of Night}). [LSJ 20040812-2] [PIB 20130327]
   ref: LSJ 20040812-2
   hash: "2a85b4c1"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.fleshOfMarbleBasicLeavesAggravated]
 - ruling_of: 100749  # Flesh of Marble: [PRO] The vampire preventing the damage can choose which one of the damage he does not prevent, normal or aggravated. [LSJ 20021001]
   ref: LSJ 20021001
   hash: "29a91605"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.fleshOfMarbleSuperiorTakesAggravated]
 - ruling_of: 100798  # Galaric's Legacy: Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns (eg. {102196|Writ of Acceptance}). [LSJ 20100811]
   ref: LSJ 20100811
   hash: "bdb83e61"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.galaricsLegacyBurnsUnderAWrit]
 - ruling_of: 100799  # Gambit Accepted: If the controller of a Gambit in play withdraws, his or her predator gets a VP from the Gambit (the Methuselah who withdraws still gets a VP for withdrawing, of course). [RTR 20040501]
   ref: RTR 20040501
   hash: "fa3c6db5"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: not-testable
+  why: "withdrawing from the game is not built (Brinksmanship)"
+  needs: [100255]
 - ruling_of: 100812  # Gather: Only usable to move the target vampire from your uncontrolled region to your ready region. It cannot rescue a vampire from torpor. [LSJ 20030520-1]
   ref: LSJ 20030520-1
   hash: "49ab02d3"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.gatherNotFromTorpor]
 - ruling_of: 100812  # Gather: Can be used (if unlocked) during any Methuselah's influence phase. [ANK 20240118]
   ref: ANK 20240118
   hash: "2ffb5082"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.gatherInAnotherMethuselahsInfluencePhase]
 - ruling_of: 100820  # Ghouled: The ally is recruited as a mortal and changed to a ghoul afterwards (eg. {101904|Sunset Strip, Hollywood} can be used to reduce its cost). His "starting life" is still the base mortal amount. [LSJ 20030520-2]
   ref: LSJ 20030520-2
   hash: "daaad4f1"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.ghouledAllyRecruitedAsAMortal]
 - ruling_of: 100820  # Ghouled: Goes to the ash heap when played, if it has been removed when the action succeeds, it has no effect. [ANK 20220805]
   ref: ANK 20220805
   hash: "164eb91c"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: not-testable
+  why: "no scripted card removes a card from the ash heap during an action"
 - ruling_of: 100840  # Go Anarch: Is not the default action, no blood is paid to become Anarch. [ANK 20181017]
   ref: ANK 20181017
   hash: "43bc5b54"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.goAnarchCostsNoBlood]
 - ruling_of: 100840  # Go Anarch: Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns (eg. {102196|Writ of Acceptance}). [LSJ 20100811]
   ref: LSJ 20100811
   hash: "bdb83e61"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.goAnarchCostsNoBlood]
 - ruling_of: 100938  # Hospital Food: The action is successful even if no blood is gained. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "e55c1916"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.hospitalFoodOnAHunt]
 - ruling_of: 100965  # Improvised Tactics: [pot] Is a strike that requires Potence, so would be enhanced by {100971|Increased Strength}. [LSJ 20030611]
   ref: LSJ 20030611
   hash: "ace3a8cb"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.improvisedTacticsWithIncreasedStrength]
 - ruling_of: 101000  # Into the Fire: Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]
   ref: LSJ 20100811
   hash: "dcb54e62"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.intoTheFireTakesThePrincesVotes]
 - ruling_of: 101000  # Into the Fire: If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate. He immediately yields the title if it is contested or he receives a new one. [LSJ 20060904]
   ref: LSJ 20060904
   hash: "6a9b0b53"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.intoTheFireTakesThePrincesVotes]
 - ruling_of: 101230  # Mob Rule: Each Methuselah must decide how much blood to burn for it during the resolution. It does not give an ability for the rest of the political action. However, there can be some give and take during the resolution. For example, Methuselahs can choose to burn one blood at a time and wait to see what the others do. [LSJ 20030602]
   ref: LSJ 20030602
   hash: "d8d720c1"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.mobRuleOneBloodAtATime]
 - ruling_of: 101235  # Molotov Cocktail: If the opponent strikes: combat ends, this strike is not resolved and the Cocktail is not put on this minion, even if combat continues thanks to another effect like {101595|Relentless Reaper}. [ANK 20200203-1]
   ref: ANK 20200203-1
   hash: "abf2d120"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.molotovAgainstMajesty]
 - ruling_of: 101297  # Nosferatu Bestial: When employing an retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines the normal way. [LSJ 20080803]
   ref: LSJ 20080803
   hash: "bde4d8ef"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.nosferatuBestialEmploysAtBasic]
 - ruling_of: 101336  # Out of the Frying Pan: Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]
   ref: LSJ 20100811
   hash: "dcb54e62"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.outOfTheFryingPanTakesTheBishopsVote]
 - ruling_of: 101336  # Out of the Frying Pan: If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate. He immediately yields the title if it is contested or he receives a new one. [LSJ 20060904]
   ref: LSJ 20060904
   hash: "6a9b0b53"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.outOfTheFryingPanTakesTheBishopsVote]
 - ruling_of: G00165  # Petra Resonance: Is a Directed Action against all (other) Methuselah. (Actions which target another player's hand, uncontrolled region, crypt, or library (or cards therein) are directed at that player. Actions which target another player's ash heap are undirected by default) [LSJ 20010925] [LSJ 20100713] [PIB 20121230] [PIB 20150821] [RTR 20080808]
   ref: LSJ 20010925
   hash: "603e1e75"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.petraResonanceBlockedCrossTable]
 - ruling_of: 101605  # Repo Man: Paying for the equipment found is not optional if a ready minion meet the requirements. If paying the cost will oust the controlling Methuselah, then she is ousted. [RTR 19941109] [RTR 20010711]
   ref: RTR 19941109
   hash: "15e906b3"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.repoManPaysEvenToTheOust]
 - ruling_of: 101809  # Smash and Grab: [ani] If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "2d0e3756"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: not-testable
+  why: "no scripted card reads a (D) action burning an ally (Predator's Transformation)"
+  needs: [101479]
 - ruling_of: 101920  # Sword of Nuln: If the target has only one blood left, he pays what he can, still fails to heal the damage and goes to torpor empty. [LSJ 20090901] [LSJ 20030522-2]
   ref: LSJ 20090901
   hash: "f85a184a"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.swordOfNulnAgainstOneBlood]
 - ruling_of: 101920  # Sword of Nuln: Aggravated damage are not healed by default, so they are not doubled. If the target can heal them (eg. {101604|Repair the Undead Flesh}), he must pay double. [LSJ 20031219] [LSJ 20100527]
   ref: LSJ 20031219
   hash: "978b238c"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: not-testable
+  why: "aggravated damage is never mended; mending it needs Repair the Undead Flesh"
+  needs: [101604]
 - ruling_of: 101920  # Sword of Nuln: If the wielder uses {101945|Taste of Vitae}, he gains as much blood as the opponent has lost. [PIB 20130415]
   ref: PIB 20130415
   hash: "bf4a356d"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.swordOfNulnWithTasteOfVitae]
 - ruling_of: 102078  # Unlicensed Taxicab: Offers the additional stealth on actions to equip it from another friendly minion as well, even with other equipment in the same action. [LSJ 20060222]
   ref: LSJ 20060222
   hash: "cac99ee0"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.taxicabStealthWhenTakenFromAnotherMinion]
 - ruling_of: 102200  # Year of Fortune: The bonus disappears if the card is burned (either burned by a referendum or if the controller is ousted). [PIB 20121028]
   ref: PIB 20121028
   hash: "f7522a99"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.yearOfFortuneBonusGoesWithTheCard]
 - ruling_of: 200439  # Étienne Fauberge: Allies have no blood, they cannot take directed actions against him, except if they are acting as a vampire. [LSJ 20030815]
   ref: LSJ 20030815
   hash: "acf14658"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.etienneFaubergeAgainstAnAlly]
 - ruling_of: 200500  # General Perfidio Díos: Can use his ability multiple times during the same action. [LSJ 20030605]
   ref: LSJ 20030605
   hash: "5a6caa38"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.perfidioUnlocksToBlock]
 - ruling_of: 200606  # Horrock: Card with disciplines choices (eg. [pro]/[obf]) are considered of the discipline they are played as. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "871ff6ad"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.horrockPlaysBeastMeldCheaper]
 - ruling_of: 200742  # Kahina the Sorceress: Her ability inflicts a total of one damage to a minion with one or more corruption counters. [LSJ 20030820]
   ref: LSJ 20030820
   hash: "0ec9a368"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.kahinaDealsOneDamageEach]
 - ruling_of: 200821  # Lazarus: [MERGED] His ability to get a press can only be used during the press step. [PIB 20150121]
   ref: PIB 20150121
   hash: "c9bd5bef"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.lazarusPressesOnlyInThePressStep]
 - ruling_of: 200916  # Marcus Vitel: [MERGED] Is Sabbat. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "47d28607"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.marcusVitelBecomesSabbatAsHeMerges]
 - ruling_of: 200982  # Michael Luther: His ability is only usable once each referendum, even if he unlocks somehow during the referendum. [LSJ 20041207]
   ref: LSJ 20041207
   hash: "7b8497fd"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.michaelLutherOnceEachReferendum]
 - ruling_of: 201299  # Smallpox Griet: Damages from pox counters are environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "50f3fd1d"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.smallpoxGrietsPoxInTheUnlockPhase]
 - ruling_of: 201299  # Smallpox Griet: The opponent gets a pox counter every time Smallpox successfully inflicts hand damage in consecutive rounds. [PIB 20141210]
   ref: PIB 20141210
   hash: "daf90797"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.smallpoxGrietConsecutiveRounds]
 - ruling_of: 201434  # Velya, The Flayer: His ability to get a press can only be used during the press step. [PIB 20150121]
   ref: PIB 20150121
   hash: "dc399c2c"
-  status: todo
-  why: "Anarchs: a scenario is owed"
+  status: tested
+  scenarios: [AnarchsRulingsTest.velyaPressesOnlyInThePressStep]

@@ -29,7 +29,7 @@ public final class Catalog {
     public static final Set<String> LASTING_SCOPES = Set.of("action", "combat", "round", "first_round", "turn",
             "referendum", "game", "next_unlock", "torpor");
     /** What a {@code limit} counts over. {@code unlock_cycle}: between two of the subject's unlock phases. */
-    public static final Set<String> LIMIT_SCOPES = Set.of("action", "combat", "round", "turn", "game", "unlock_cycle");
+    public static final Set<String> LIMIT_SCOPES = Set.of("action", "combat", "round", "turn", "game", "unlock_cycle", "referendum");
     /**
      * Who a {@code limit} counts for; the default is the card (rulings such as .44 Magnum's count per card). {@code name}:
      * every copy of the card, whoever plays it ("Only one Ashur Tablets can be played each turn"); inside a mode, uses
@@ -48,7 +48,7 @@ public final class Catalog {
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("contract", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("contract", "directed_all", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "announced_cost",
             "still_controlled", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",

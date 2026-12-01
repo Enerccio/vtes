@@ -584,6 +584,12 @@ final class Abilities {
                 yield "combat:" + g.combat.id + ":round:" + g.combat.round;
             }
             case "game" -> "game";
+            case "referendum" -> {
+                if (g.referendum == null) {
+                    throw new Unsupported("limit per referendum outside a referendum");
+                }
+                yield "referendum:" + g.referendum.id;
+            }
             case "unlock_cycle" -> {
                 // "between their unlock phases": the minion's controller's unlock phases
                 int seat = g.controller(minionOf(g, env));

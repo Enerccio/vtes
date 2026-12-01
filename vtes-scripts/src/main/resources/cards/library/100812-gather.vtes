@@ -15,7 +15,7 @@ Put this card in play, locked, and choose a younger Gangrel in your uncontrolled
     mark(self, v)
   }
   ability "bring in" {
-    when influence_phase(you) if self.marked.in_uncontrolled and not named_in_play(self.marked.name)
+    when influence_phase(any: true) if self.marked.in_uncontrolled and not named_in_play(self.marked.name)
     cost { lock(self) }
     effect { move_to_ready(self.marked) }
   }
