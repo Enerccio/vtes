@@ -3063,6 +3063,8 @@ Project:
   search.
 
 Rules items waiting for a source or decision:
+- Calls made from card text alone while scripting the sets, each a place a judge might rule otherwise, are listed in
+  [rulings-to-check.md](rulings-to-check.md) for cross-checking.
 - ENGINE-CONV-002: what happens when only one part of an "and" group is impossible (e.g. already locked); the origin of the sentence rule (likely LSJ newsgroup era).
 - ENGINE-CONV-003: the auction procedure (built: `AuctionTask`), supported only indirectly by the Malkavian Time Auction and Hostile Takeover rulings.
 - ENGINE-CONV-033: the rules of Vampiric Disease's counters are held by one copy of the card kept in play.

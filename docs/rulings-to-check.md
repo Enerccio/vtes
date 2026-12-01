@@ -1,0 +1,68 @@
+# Rulings to cross-check
+
+Calls made while scripting cards where no ruling in `data/rulings` settles the question and the reading came from the
+card text alone (or from a ruling stretched to a neighbouring case). They are not engine conventions (those are the
+ENGINE-CONV entries in `design.md`), but each is a place where a judge might rule otherwise. Each line says the card,
+what the engine does, and why. When one is checked, write the source next to it, or fix the script and drop the line.
+
+## The approximations pass (2026-12-01)
+
+### Bloodlines
+- **Basilisk's Touch [MYT]**: the opponent goes to torpor at the mend step if a hand strike's damage got through that
+  round; damage from other strikes that round doesn't count. Reading of "hand strike ... inflicts damage".
+- **Fear of the Void Below [DAI]**: the random discard happens at the round's normal strike resolution only, not at an
+  additional strikes' resolution.
+- **Internal Recursion [tem]**: the chosen range counts as one fixed before combat, so it comes before the "each round"
+  setters (Neutral Guard, Storm Sewers) in G00127's order.
+- **Brother's Blood**: the other vampire's blood mends the damage at the mend step; the damage still counts as inflicted
+  (Disarm, Twisting the Knife and the like still see it).
+- **Gift of Bellona [VAL]**: the weapon taken from the ash heap can't be used in the first round of the combat.
+- **Putrefaction [THN]**: the 1 damage on striking applies to additional strikes too; choosing not to strike avoids it.
+- **Rigor Mortis [THN]**: the maneuver cancelled may come from a card or from an ability alike.
+- **Poker**: if Fortitude cards and something else together prevented all the damage, the weapon stays.
+- **Toy Chest Test**: "has been contested" counts a contest at any time since the vampire was put into play.
+
+### Final Nights
+- **Perfect Clarity**: immune to Dominate and Presence reactions for the action, except reactions that only give
+  intercept.
+- **King of the Mountain [FOR]**: only a hand strike's damage is reflected.
+- **Veil of Silence [qui]**: first strike for hand strikes and melee weapon strikes only.
+- **Red Herring**: none of your vampires may take the same action again this turn, not only the one that took it.
+- **Reinforcements**: removed from the game whenever its play ends, blocked or cancelled too.
+- **Relentless Pursuit [POT]**: the +2 hand size starts only once another round of combat starts.
+- **Stutter-Step [CEL]**: can't be used as an additional strike, and no additional strike follows it that round.
+- **Mirror Image [CHI]**: usable on any action other than a bleed.
+- **Set's Call**: the cost is paid by the acting Methuselah.
+
+### Sabbat War
+- **Lobotomy**: "actions requiring Dominate or Presence have no effect on the attached ally" is built as those actions
+  not being able to target it. An action that affects it without targeting it (a sweep) still does.
+- **Blood Siege**: the archbishop takes the city of the prince it ousts, read before the prince's title is lost; an
+  archbishop then contests any title to that city.
+- **High Museum**: its 4 pool moves however its control changes, not only by the steal it names.
+- **Greta Kircher**: her bleed reduction works whether she is locked or not.
+- **Looked-at cards** (Courier, Patterns in the Chaos, hands looked at): the viewer keeps knowing the card while it stays
+  where it was seen. A design choice, not a ruling.
+
+### Sabbat
+- **Twisting the Knife**: kept reading the damage before prevention. The rulebook (p. 31) separates what a strike
+  inflicts from what is "successfully inflicted" after prevention, and the card says "inflicts".
+- **Shadow Court Satyr**: the card on him can't be cancelled as it is played: it is used "as if played from your hand",
+  and only cards played from hand in the normal way can be cancelled (RTR 20001020, stretched to this case).
+- **Kraken's Kiss [VIC]**: the second strike (steal) is offered in the later rounds only once the card is in the ash
+  heap.
+- **Inner Essence**: reduces one combat card's blood cost, once each combat.
+- **Rave**: moves to each of your ready vampires in turn.
+- **Sascha Vykos**: the +2 hand size is once each turn.
+- **The Crimson Sentinel**: its soul counters are lost once the card is on a different minion from the one they were
+  gained on.
+- **Orgy of Blood**: played as the opposing ally would be burned, by the opposing combatant's Methuselah.
+- **Superior Mettle [FOR]**: prevents against the round's initial strike only.
+
+### Ancient Hearts
+- **Blood Agony [qui]**: "the next strike" is only the round's initial strike, not additional strikes that round.
+- **Erosion**: "cannot use melee weapons" means their strikes are not offered (the weapons stay on).
+- **Seeds of Corruption**, **Tainted Vitae**: the extra blood is burned as the action is announced, blocked or not; for
+  an action card, once it is not cancelled as played; a vampire without the blood can't announce the action.
+- **The Portrait**: the bleed is the basic bleed of the prey at +1 stealth and +1 bleed, and there is none if the
+  vampire has already bled this turn.
