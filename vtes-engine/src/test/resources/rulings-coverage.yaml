@@ -3716,13 +3716,13 @@
 - ruling_of: 102014  # Treachery: [pre] The pool is burned after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "6a6680a1"
-  status: todo
-  why: "no scenario of Treachery's two timings"
+  status: tested
+  scenarios: [LibraryRulingsTest.treacheryAfterTheEffects]
 - ruling_of: 102014  # Treachery: [PRE] The pool is burned when the votes are tallied, before applying the referendum effects. [RTR 20010711]
   ref: RTR 20010711
   hash: "dbf62f1e"
-  status: todo
-  why: "no scenario of Treachery's two timings"
+  status: tested
+  scenarios: [LibraryRulingsTest.treacheryAtTheTally]
 - ruling_of: 102058  # Uncontrollable Rage: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
@@ -3757,8 +3757,8 @@
 - ruling_of: 200063  # Alvaro, The Scion of Angelica: He gains blood if he casts no vote, even if he has lost his title or is in torpor. [LSJ 20010326]
   ref: LSJ 20010326
   hash: "9b0cabac"
-  status: todo
-  why: "no scenario of Alvaro, The Scion of Angelica for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.alvaroAbstainsInTorpor]
 - ruling_of: 200092  # Angelica, The Canonicus: Can only use her ability once per action if she needs intercept, but she can get more than she needs. [RBK wording-templates] [RBK who-may-attempt-to-block] [LSJ 20010111]
   ref: RBK wording-templates
   hash: "0ac039bc"
@@ -3772,8 +3772,8 @@
 - ruling_of: 200232  # Cailean: When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can be played afterwards. [RTR 19970630] [ANK 20180720]
   ref: RTR 19970630
   hash: "fbf5869a"
-  status: todo
-  why: "no scenario of Cailean for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.caileanSetsTheRange]
 - ruling_of: 200357  # Dominique: If a location costs X blood, it would take X vandal counters to burn it. [LSJ 20001118]
   ref: LSJ 20001118
   hash: "ac55adac"
@@ -3972,8 +3972,8 @@
 - ruling_of: "G00045"  # Brass Knuckles: A second copy allows a second use in the same combat. [ANK 20230316]
   ref: ANK 20230316
   hash: "c23f923a"
-  status: todo
-  why: "no scenario of Brass Knuckles for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.secondCopyOfALimitedWeapon]
 - ruling_of: 100250  # Breath of the Dragon: Damage done to the striking minion is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "8c7f6ed7"
@@ -4017,8 +4017,8 @@
 - ruling_of: "G00046"  # Combat Shotgun: A second copy allows a second use in the same round. [ANK 20230316]
   ref: ANK 20230316
   hash: "43278e9c"
-  status: todo
-  why: "no scenario of Combat Shotgun for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.secondCopyOfALimitedWeapon]
 - ruling_of: 100381  # Command of the Beast: [DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
   ref: LSJ 20100218
   hash: "cc2c57fa"
@@ -4027,8 +4027,8 @@
 - ruling_of: 100394  # Concoction of Vitality: Can be used after declaring an action using a discipline (eg. {100845|Govern the Unaligned}). [LSJ 20100402]
   ref: LSJ 20100402
   hash: "5a113e4d"
-  status: todo
-  why: "no scenario of Concoction of Vitality for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.concoctionAfterADisciplineAction]
 - ruling_of: "G00156"  # Consecration Rites: Cannot be used while a block is being attempted, or has already been successful. [ANK 20260316] [LSJ 20041022]
   ref: ANK 20260316
   hash: "e9c35790"
@@ -4512,8 +4512,8 @@
 - ruling_of: "G00101"  # Trap: The provided press is applied before any other press. Another press cannot be used to continue (eg. {100244|Boxed In}, {101931|Talbot's Chainsaw}) if there's already a press to continue. [ANK 20200525-1]
   ref: ANK 20200525-1
   hash: "01a20089"
-  status: todo
-  why: "no scenario of Trap for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.trapsPressBeforeBoxedIn]
 - ruling_of: 102023  # Tribute to the Master: Can be played with no ready vampire. [ANK 20210717]
   ref: ANK 20210717
   hash: "3b43f9fb"
@@ -4632,13 +4632,13 @@
 - ruling_of: 101334  # Oubliette: [OBT] Does not inflict damage (eg. does not benefit from {101942|Target Vitals}). [LSJ 20080226]
   ref: LSJ 20080226
   hash: "d497fba0"
-  status: todo
-  why: "no scenario of Oubliette for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.oublietteWithTargetVitals]
 - ruling_of: 101746  # Shadow Twin: [OBT] has no additional effect on a retainer. [LSJ 20010503]
   ref: LSJ 20010503
   hash: "23682a1b"
-  status: todo
-  why: "no scenario of Shadow Twin for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.shadowTwinSuperiorOnARetainer]
 - ruling_of: 100585  # Drawing Out the Beast: [ANI] The additional damage done during the press step is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "c7d070fd"
@@ -4697,8 +4697,8 @@
 - ruling_of: 101051  # Kindred Manipulation: Playable on an abstaining vampire: it does not force them to vote, but restricts their choice if they do. [RTR 19991001] [LSJ 20030828]
   ref: RTR 19991001
   hash: "276f7010"
-  status: todo
-  why: "no scenario of Kindred Manipulation for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.kindredManipulationOnAnAbstainingVampire]
 - ruling_of: 101543  # Rapid Healing: Is not the default action, no blood is paid to leave torpor. [ANK 20181017]
   ref: ANK 20181017
   hash: "ded16ae0"
@@ -4742,13 +4742,13 @@
 - ruling_of: 100434  # Courier: Multiple Courier can look at and discard the top library card in succession. [LSJ 20001102]
   ref: LSJ 20001102
   hash: "d61bbdd3"
-  status: todo
-  why: "no scenario of Courier for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.couriersOneAfterAnother]
 - ruling_of: 100434  # Courier: One Courier only lets you look at the top library card once per bleed. [LSJ 20001102-2]
   ref: LSJ 20001102-2
   hash: "a15d5f73"
-  status: todo
-  why: "no scenario of Courier for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.couriersOneAfterAnother]
 - ruling_of: 100497  # Darkness Within: The blood is removed during strike resolution, before mending damage. It is not removed if a "strike: combat ends" resolves. [LSJ 20051123]
   ref: LSJ 20051123
   hash: "30f16e13"
@@ -5022,8 +5022,8 @@
 - ruling_of: 101507  # Psyche!: [CEL] Cards that are only replaced after combat (eg. {101131|Lucky Blow}) are replaced before the new combat. [LSJ 20001122]
   ref: LSJ 20001122
   hash: "f441fc32"
-  status: todo
-  why: "no scenario of Psyche! for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.luckyBlowReplacedBeforeTheQueuedCombat]
 - ruling_of: 101507  # Psyche!: [CEL] The new combat is still part of the current action: that action can be continued (eg. {100771|Form of Mist}, {101222|Mirror Image}). [LSJ 20021213]
   ref: LSJ 20021213
   hash: "9a277309"
@@ -5107,13 +5107,13 @@
 - ruling_of: 101814  # Smoke Grenade: Still burns when used if the opponent uses a "strike: combat ends" too. It does not burn if combat ends before strike resolution (eg. {101654|Rötschreck}). [LSJ 20001127-2] [LSJ 20010806-1]
   ref: LSJ 20001127-2
   hash: "81628288"
-  status: todo
-  why: "no scenario of Smoke Grenade for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.smokeGrenadeBurnsWithMajesty]
 - ruling_of: 101814  # Smoke Grenade: Still burns if the combat continues or a new combat begins. [RTR 20020501] [LSJ 20040602]
   ref: RTR 20020501
   hash: "58c9fc32"
-  status: todo
-  why: "no scenario of Smoke Grenade for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.smokeGrenadeBurnsThoughCombatGoesOn]
 - ruling_of: 101860  # Starshell Grenade Launcher: Using the Launcher to reduce stealth does not force the minion to strike with it if he blocks. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "a08b53b5"

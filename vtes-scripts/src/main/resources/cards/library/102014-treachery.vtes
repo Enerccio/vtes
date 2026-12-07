@@ -8,7 +8,13 @@ card 102014 "Treachery" {
   }
   when before_votes_cast
   mode [pre] {
-    effect { on referendum_resolved if referendum.passed { burn_pool(referendum.caller.controller, 1) } }
+    // after the referendum's effects, any oust and pool gained included (LSJ 20090115-2); [PRE] at the tally (RTR 20010711)
+    effect {
+      on referendum_resolved if referendum.passed {
+        let c = referendum.caller.controller
+        on action_resolved { burn_pool(c, 1) }
+      }
+    }
   }
   mode [PRE] {
     effect {

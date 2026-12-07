@@ -3058,7 +3058,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   never binds, is chosen as the strike resolves (it had done nothing); Melange [AUS] and Darksight [OBT] go on the acting
   minion only from the ash heap (ANK 20220805), and Melange stays its player's (`still_controlled`), its +1 bleed
   offered to them though it is on another Methuselah's minion (an ability of a card on another's minion is used from
-  its user's side of the action).
+  its user's side of the action); Treachery [pre]'s pool is burned after the referendum's effects, once the action
+  resolves (LSJ 20090115-2, RTR 20010711), where it had been burned at the tally.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

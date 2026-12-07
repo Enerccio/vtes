@@ -804,4 +804,220 @@ class LibraryRulingsTest {
                 "Anna: strike with Soul Burn [tha]", "Bob: Ivory Bow: 1R aggravated damage", "Bob: play Rötschreck", "Bob: Ian Forestal");
         assertEquals(Zone.TORPOR, s.c(ian).zone(), log(s) + asked(s));
     }
+
+    /** Alvaro gains 2 blood after a political action he cast nothing in, even in torpor (LSJ 20010326). */
+    @Test
+    void alvaroAbstainsInTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrew Emory", 4);
+        int alvaro = s.torpor("Bob", "Alvaro, The Scion of Angelica", 1);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Anna: Kine Resources Contested: 1 vote for", "Bob: yes");
+        assertTrue(log(s).contains("Kine Resources Contested"), log(s) + asked(s));
+        assertEquals(1 + 2, s.c(alvaro).counters(), log(s));
+    }
+
+    /** Cailean sets the range: no other effect resets it, High Ground not offered (RTR 19970630). */
+    @Test
+    void caileanSetsTheRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Cailean", 6);
+        s.ready("Bob", "Obsidian", 5);
+        s.hand("Bob", "High Ground");
+        s.turn("Anna", Phase.MINION).run("Anna: Cailean bleeds Bob", "Bob: Obsidian blocks", "Anna: use Cailean", "Anna: option:0");
+        assertTrue(log(s).contains("the round is at close range"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "High Ground"), asked(s));
+    }
+
+    private static Scenario treachery(String mode) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrew Emory", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Kine Resources Contested");
+        s.hand("Bob", "Treachery");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Bob: play Treachery [" + mode + "]", "Anna: Kine Resources Contested: 1 vote for");
+        assertTrue(log(s).contains("Treachery"), log(s) + asked(s));
+        return s;
+    }
+
+    private static int line(Scenario s, String text) {
+        for (int i = 0; i < s.g.log.size(); i++) {
+            if (s.g.log.get(i).contains(text)) {
+                return i;
+            }
+        }
+        throw new AssertionError("no line with " + text + ":\n" + log(s));
+    }
+
+    /** Treachery [pre]: the pool is burned after the referendum's effects (LSJ 20090115-2). */
+    @Test
+    void treacheryAfterTheEffects() {
+        Scenario s = treachery("pre");
+        assertTrue(line(s, "(Treachery)") > line(s, "(Kine Resources Contested)"), log(s));
+    }
+
+    /** Treachery [PRE]: the pool is burned as the votes are tallied, before the referendum's effects (RTR 20010711). */
+    @Test
+    void treacheryAtTheTally() {
+        Scenario s = treachery("PRE");
+        assertTrue(line(s, "(Treachery)") < line(s, "(Kine Resources Contested)"), log(s));
+    }
+
+    /** Concoction of Vitality: usable after an action using a Discipline is announced (Govern the Unaligned, LSJ 20100402). */
+    @Test
+    void concoctionAfterADisciplineAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 5);
+        int concoction = s.on("Anna", "Concoction of Vitality", arika);
+        s.uncontrolled("Anna", "Ayelech", 0);
+        s.ready("Bob", "Tamoszius", 3);
+        s.hand("Anna", "Govern the Unaligned");
+        s.turn("Anna", Phase.MINION).answer("Anna: Arika plays Govern the Unaligned [DOM]").answer("Anna: Ayelech");
+        s.run("Anna: use Concoction of Vitality");
+        assertEquals(Zone.ASH_HEAP, s.c(concoction).zone(), log(s) + asked(s));
+        assertFalse(log(s).contains("blocked by"), log(s));
+    }
+
+    /** A second copy of a weapon limited to once a round or combat gives a second use (Combat Shotgun, Brass Knuckles: ANK 20230316). */
+    @Test
+    void secondCopyOfALimitedWeapon() {
+        for (String[] w : new String[][] {{"Combat Shotgun", "Combat Shotgun: 3R damage"}, {"Brass Knuckles", "Brass Knuckles: strength+1 damage"}}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int leumeah = s.ready("Anna", "Leumeah", 4);
+            s.on("Anna", w[0], leumeah);
+            s.on("Anna", w[0], leumeah);
+            s.ready("Bob", "Tamoszius", 6);
+            s.hand("Anna", "Lightning Reflexes");
+            s.turn("Anna", Phase.MINION).run("Anna: Leumeah bleeds Bob", "Bob: Tamoszius blocks", "Anna: " + w[1],
+                    "Anna: play Lightning Reflexes [cel]", "Anna: " + w[1]);
+            long uses = s.g.log.stream().filter(l -> l.startsWith("Leumeah strikes: " + w[1])).count();
+            assertEquals(2, uses, w[0] + ": " + log(s) + asked(s));
+        }
+    }
+
+    /** Kindred Manipulation is playable on a vampire that has not voted (RTR 19991001). */
+    @Test
+    void kindredManipulationOnAnAbstainingVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Charice Fontaigne", 4);
+        s.ready("Bob", "Andrew Emory", 4);
+        s.hand("Anna", "Kine Resources Contested", "Kindred Manipulation");
+        s.turn("Anna", Phase.MINION).run("Anna: Charice Fontaigne plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Anna: play Kindred Manipulation");
+        assertTrue(log(s).contains("Kindred Manipulation"), log(s) + asked(s));
+        assertFalse(log(s).contains("Andrew Emory casts"), "he had not voted: " + log(s));
+    }
+
+    /** Trap's press is applied first: another press can't continue the combat, only end it (Boxed In, ANK 20200525-1). */
+    @Test
+    void trapsPressBeforeBoxedIn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 6);
+        s.ready("Bob", "Hector Sosa", 6);
+        s.card("Anna", "Trap", Zone.HAND);
+        s.hand("Anna", "Boxed In");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks", "Anna: play Trap",
+                "Anna: play Boxed In");
+        assertTrue(s.g.log().contains("Tamoszius presses to end combat"), log(s) + asked(s));
+        assertFalse(s.g.log().contains("round 2"), log(s));
+    }
+
+    /** Oubliette [OBT] inflicts no damage, so Target Vitals adds none: only the blood burned after combat (LSJ 20080226). */
+    @Test
+    void oublietteWithTargetVitals() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrew Emory", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Oubliette", "Target Vitals");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Oubliette [OBT]", "Anna: play Target Vitals");
+        assertTrue(log(s).contains("Target Vitals"), log(s) + asked(s));
+        assertEquals(5 - 1, s.c(kathy).counters(), log(s));
+    }
+
+    /** Shadow Twin [OBT] on a retainer: its 1 damage, and the card is not put on it (LSJ 20010503). */
+    @Test
+    void shadowTwinSuperiorOnARetainer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrew Emory", 4);
+        int caliban = s.ready("Bob", "Caliban", 6);
+        int ghoul = s.on("Bob", "Ghoul Retainer", caliban);
+        s.c(ghoul).counters = 2;
+        s.hand("Anna", "Shadow Twin");
+        int twin = ArikaTurboTest.find(s, "Shadow Twin");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory plays Shadow Twin [OBT]", "Anna: Bob", "Anna: Ghoul Retainer");
+        assertEquals(1, s.c(ghoul).counters(), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(twin).zone(), log(s));
+    }
+
+    /** Lucky Blow, replaced only after combat, is replaced before a combat Psyche! queues (LSJ 20001122). */
+    @Test
+    void luckyBlowReplacedBeforeTheQueuedCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 6);
+        s.ready("Bob", "Felicia Mostrom", 6);
+        s.hand("Anna", "Lucky Blow");
+        s.library("Anna", "Lucky Blow");
+        s.hand("Bob", "Psyche!");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: strike with Lucky Blow", "Anna: option:0", "Bob: pass", "Bob: play Psyche! [CEL]",
+                "Anna: strike with Lucky Blow", "Anna: option:0");
+        assertTrue(s.g.log().contains("the queued combat begins"), log(s));
+        assertEquals(2, s.g.log().stream().filter(l -> l.startsWith("Tamoszius strikes: strike with Lucky Blow")).count(), log(s) + asked(s));
+    }
+
+    /** Smoke Grenade still burns when the opponent's combat-ends strike ends the combat too (LSJ 20001127-2). */
+    @Test
+    void smokeGrenadeBurnsWithMajesty() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cailean = s.ready("Anna", "Cailean", 6);
+        int grenade = s.on("Anna", "Smoke Grenade", cailean);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Bob", "Majesty");
+        s.turn("Anna", Phase.MINION).run("Anna: Cailean bleeds Bob", "Bob: Kathy Glens blocks", "Anna: use Cailean", "Anna: option:1",
+                "Anna: Smoke Grenade: end combat", "Bob: strike with Majesty [PRE]");
+        assertTrue(log(s).contains("long range"), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(grenade).zone(), log(s));
+    }
+
+    /** Smoke Grenade still burns when the combat goes on (Telepathic Tracking, RTR 20020501). */
+    @Test
+    void smokeGrenadeBurnsThoughCombatGoesOn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cailean = s.ready("Anna", "Cailean", 6);
+        int grenade = s.on("Anna", "Smoke Grenade", cailean);
+        s.ready("Bob", "Ian Forestal", 6);
+        s.hand("Bob", "Telepathic Tracking");
+        s.turn("Anna", Phase.MINION).run("Anna: Cailean bleeds Bob", "Bob: Ian Forestal blocks", "Anna: use Cailean", "Anna: option:1",
+                "Anna: Smoke Grenade: end combat", "Bob: play Telepathic Tracking [AUS]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("round 2 instead of the end of combat")), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(grenade).zone(), log(s));
+    }
+
+    /** Courier: several Couriers look at and discard the top card one after another (LSJ 20001102); each once a bleed (LSJ 20001102-2). */
+    @Test
+    void couriersOneAfterAnother() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Courier", 1);
+        s.ready("Anna", "Courier", 1);
+        s.library("Bob", "Kine Resources Contested", "Majesty", "Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Anna: yes", "Anna: yes");
+        assertTrue(log(s).contains("bleeds Bob for"), log(s) + asked(s));
+        long discarded = s.g.cards.stream().filter(c -> c.owner == s.seat("Bob") && c.zone() == Zone.ASH_HEAP).count();
+        assertEquals(2, discarded, "one card for each Courier: " + log(s) + asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Tamoszius", 4);
+        t.ready("Anna", "Courier", 1);
+        t.library("Bob", "Kine Resources Contested", "Majesty", "Deflection");
+        t.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Anna: yes");
+        long offers = t.asked.stream().filter(q -> q.seat() == t.seat("Anna") && q.kind().startsWith("effect.may")).count();
+        assertEquals(1, offers, "one Courier, one look: " + asked(t));
+    }
 }
