@@ -1020,4 +1020,251 @@ class LibraryRulingsTest {
         long offers = t.asked.stream().filter(q -> q.seat() == t.seat("Anna") && q.kind().startsWith("effect.may")).count();
         assertEquals(1, offers, "one Courier, one look: " + asked(t));
     }
+
+    /** Bindusara's search puts Arcane Library in play with no Tremere (ANK 20200810), and is once a turn as the same action. */
+    @Test
+    void bindusaraSearchesOnceWithNoRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int b = s.ready("Anna", "Bindusara, Historian of the Kindred", 9);
+        s.ready("Bob", "Ayelech", 4);
+        s.library("Anna", "Arcane Library", "Elder Library", "Deflection");
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.MINION).run("Anna: Bindusara, Historian of the Kindred action: search", "Anna: Arcane Library");
+        int lib = ArikaTurboTest.find(s, "Arcane Library");
+        assertEquals(Zone.IN_PLAY, s.c(lib).zone(), log(s) + asked(s));
+        s.c(b).locked = false;
+        s.turn("Anna", Phase.MINION, s.g.turnNumber).run();
+        assertTrue(s.labels().stream().anyMatch(l -> l.endsWith("bleeds Bob")), s.labels() + log(s));
+        assertFalse(s.labels().stream().anyMatch(l -> l.endsWith("action: search")), "the same action again: " + s.labels());
+    }
+
+    /** Arcanum Investigator's action is directed at the Methuselah controlling the equipment (LSJ 20090324): they may block it. */
+    @Test
+    void arcanumInvestigatorDirectedAtTheEquipmentsController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Arcanum Investigator", 2);
+        int ayelech = s.ready("Bob", "Ayelech", 4);
+        int vest = s.on("Bob", "Kevlar Vest", ayelech);
+        s.ready("Carl", "Caliban", 6);
+        s.turn("Anna", Phase.MINION).run("Anna: Arcanum Investigator action: burn equipment", "Anna: Bob", "Anna: Kevlar Vest");
+        assertTrue(s.asked.stream().anyMatch(q -> q.seat() == s.seat("Bob") && q.kind().equals("action.block")), asked(s) + log(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.seat() == s.seat("Carl") && q.kind().equals("action.block")), asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(vest).zone(), log(s));
+    }
+
+    /** Ethan Locke steals a Master: Discipline card (directed at its controller, LSJ 19970224), and his controller then controls it (LSJ 19990709). */
+    @Test
+    void ethanLockeStealsAMasterDiscipline() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ethan = s.ready("Anna", "Ethan Locke", 9);
+        int itzahk = s.ready("Bob", "Itzahk Levine", 3);
+        int md = s.on("Bob", "Potence", itzahk);
+        s.turn("Anna", Phase.MINION).run("Anna: Ethan Locke action: steal", "Anna: Bob", "Anna: Potence");
+        assertEquals(ethan, s.c(md).host(), log(s) + asked(s));
+        assertEquals(s.seat("Anna"), s.g.controller(md), log(s));
+        assertTrue(s.asked.stream().anyMatch(q -> q.seat() == s.seat("Bob") && q.kind().equals("action.block")), asked(s));
+    }
+
+    /** Taking control of an ally in play ignores its requirements (TOM 19960226-1): a Gargoyle Slave with no Tremere antitribu. */
+    @Test
+    void stealingAnAllyIgnoresItsRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amber", 6);
+        int slave = s.ready("Bob", "Gargoyle Slave", 3);
+        s.hand("Anna", "Art of Love, The");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Art of Love, The", "Anna: Gargoyle Slave");
+        assertEquals(s.seat("Anna"), s.g.controller(slave), log(s) + asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Accorri Giovanni", 6);
+        int slave2 = t.ready("Bob", "Gargoyle Slave", 3);
+        t.hand("Anna", "Far Mastery");
+        t.turn("Anna", Phase.MINION).run("Anna: Accorri Giovanni plays Far Mastery [DOM]", "Anna: Bob", "Anna: Gargoyle Slave");
+        assertEquals(t.seat("Anna"), t.g.controller(slave2), log(t) + asked(t));
+
+        Scenario u = Scenario.table("Anna", "Bob");
+        u.ready("Anna", "Cao Nguyen", 3);
+        int slave3 = u.ready("Bob", "Gargoyle Slave", 3);
+        u.hand("Anna", "Lure of the Serpent");
+        u.turn("Anna", Phase.MINION).run("Anna: Cao Nguyen plays Lure of the Serpent [SER]", "Anna: Bob", "Anna: Gargoyle Slave");
+        assertEquals(u.seat("Anna"), u.g.controller(slave3), log(u) + asked(u));
+    }
+
+    /** Ablative Skin prevents no aggravated damage, even treated as normal by Skin of Night (LSJ 20040812-2). */
+    @Test
+    void ablativeSkinNotAgainstAggravatedTreatedAsNormal() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Samantha", 8);
+        int apache = s.ready("Bob", "Apache Jones", 5);
+        int skin = s.on("Bob", "Ablative Skin", apache);
+        s.c(skin).counters = 3;
+        s.hand("Bob", "Skin of Night");
+        s.turn("Anna", Phase.MINION).run("Anna: Samantha bleeds Bob", "Bob: Apache Jones blocks",
+                "Bob: play Skin of Night [for]");
+        assertTrue(log(s).contains("Skin of Night"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Ablative Skin"), asked(s) + log(s));
+        assertEquals(3, s.c(skin).counters, log(s));
+        assertEquals(4, s.c(apache).counters, "mended as normal: " + log(s));
+    }
+
+    /** Cryptic Rider can follow a referendum that passed automatically (PIB 20150105), which had no polling (LSJ 19980107). */
+    @Test
+    void crypticRiderAfterAnAutomaticPass() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Anna", "Lord Vauxhall", 3);
+        s.edge("Bob");
+        s.hand("Anna", "Political Flux", "Reversal of Fortunes", "Cryptic Rider", "Cryptic Rider", "Kine Resources Contested");
+        s.hand("Bob", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Political Flux", "Anna: 8",
+                "Anna: Ayelech: 2 votes for", "Anna: Cryptic Rider", "Anna: Tamoszius plays Reversal of Fortunes",
+                "Anna: Cryptic Rider");
+        assertTrue(s.g.log().contains("the referendum passes automatically"), log(s));
+        assertEquals(2, s.g.log().stream().filter(l -> l.contains("play Cryptic Rider")).count(), log(s) + asked(s));
+        assertEquals(s.seat("Bob"), s.g.edge, "no polling, so no Edge burned: " + log(s));
+    }
+
+    /** Gargoyle Slave is neither a slave nor a Gargoyle (LSJ 20011210-4): it bleeds with no Tremere antitribu in play. */
+    @Test
+    void gargoyleSlaveIsNoSlave() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Gargoyle Slave", 3);
+        s.ready("Bob", "Ayelech", 4);
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.labels().contains("Gargoyle Slave bleeds Bob"), s.labels() + log(s));
+    }
+
+    /** Ammo goes only on your own minion's gun (LSJ 20020425), after the strikes are declared (RTR 19990105). */
+    @Test
+    void manstopperRoundsNotOnAnOpponentsGun() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        int felicia = s.ready("Bob", "Felicia Mostrom", 5);
+        s.on("Bob", ".44 Magnum", felicia);
+        s.hand("Anna", "Manstopper Rounds");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Felicia Mostrom blocks", "Bob: pass", "Bob: .44 Magnum: 2R");
+        assertTrue(log(s).contains("strikes: .44 Magnum"), log(s) + asked(s));
+        assertFalse(offered(s, "Anna", "Manstopper Rounds"), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int tam = t.ready("Anna", "Tamoszius", 5);
+        t.on("Anna", ".44 Magnum", tam);
+        t.ready("Bob", "Felicia Mostrom", 5);
+        t.hand("Anna", "Manstopper Rounds");
+        t.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Felicia Mostrom blocks", "Anna: pass", "Anna: .44 Magnum: 2R");
+        assertTrue(offered(t, "Anna", "Manstopper Rounds"), asked(t) + log(t));
+    }
+
+    /** Disputed Territory gives the location to a Methuselah who couldn't play it (TOM 19960226-1). */
+    @Test
+    void disputedTerritoryIgnoresRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 11);
+        s.ready("Bob", "Ayelech", 4);
+        int lib = s.card("Bob", "Arcane Library", Zone.IN_PLAY);
+        s.hand("Anna", "Disputed Territory");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Disputed Territory", "Anna: Arcane Library", "Anna: Anna",
+                "Anna: Arika: 4 votes for");
+        assertEquals(s.seat("Anna"), s.g.controller(lib), log(s) + asked(s));
+    }
+
+    /** Fire Dance's vampire is chosen as the action is announced (RTR 19970425), before any block. */
+    @Test
+    void fireDanceTargetChosenAsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Genevieve", 8);
+        s.ready("Bob", "Ayelech", 4);
+        s.hand("Anna", "Fire Dance");
+        s.turn("Anna", Phase.MINION).run("Anna: Genevieve plays Fire Dance", "Anna: Genevieve");
+        int target = -1, block = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (target < 0 && s.asked.get(i).kind().equals("action.target")) {
+                target = i;
+            }
+            if (block < 0 && s.asked.get(i).kind().equals("action.block")) {
+                block = i;
+            }
+        }
+        assertTrue(target >= 0 && block > target, asked(s));
+        int fd = ArikaTurboTest.find(s, "Fire Dance");
+        assertEquals(Zone.ON_CARD, s.c(fd).zone(), log(s));
+    }
+
+    /** Clandestine Contract: playing it and the action it then gives are different actions (ANK 20220910). */
+    @Test
+    void clandestineContractsTwoActions() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int asmin = s.ready("Anna", "Asmin Kobane", 6);
+        s.ready("Bob", "Ayelech", 4);
+        s.hand("Anna", "Clandestine Contract");
+        s.turn("Anna", Phase.MINION).run("Anna: Asmin Kobane plays Clandestine Contract", "Anna: Ayelech");
+        int cc = ArikaTurboTest.find(s, "Clandestine Contract");
+        assertEquals(Zone.ON_CARD, s.c(cc).zone(), log(s) + asked(s));
+        s.c(asmin).locked = false;
+        s.turn("Anna", Phase.MINION, s.g.turnNumber).run();
+        assertTrue(s.labels().stream().anyMatch(l -> l.equals("Asmin Kobane others Clandestine Contract")), s.labels() + log(s));
+    }
+
+    /** Infernal Pursuit [CEL]: the card discarded down to the hand size may be any card in hand, not only one just drawn (TOM 19950924). */
+    @Test
+    void infernalPursuitDiscardsAnyCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Bob", "Felicia Mostrom", 5);
+        s.g.handRule = true;
+        s.hand("Bob", "Infernal Pursuit", "Kine Resources Contested", "Kine Resources Contested", "Kine Resources Contested",
+                "Kine Resources Contested", "Kine Resources Contested", "Kine Resources Contested");
+        s.library("Bob", "Open Grate", "Open Grate", "Open Grate", "Open Grate");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Bob: play Infernal Pursuit [CEL]", "Bob: discard Kine Resources Contested");
+        assertTrue(offered(s, "Bob", "discard Kine Resources Contested"), asked(s) + log(s));
+        long krc = s.g.player(s.seat("Bob")).zone(Zone.HAND).stream().filter(c -> s.g.name(c).equals("Kine Resources Contested")).count();
+        assertEquals(5, krc, "an old card discarded: " + log(s) + asked(s));
+    }
+
+    /** Veiled Sight [CHI]'s steal can be used against a minion with no blood, stealing nothing (RTR 20010711). */
+    @Test
+    void veiledSightStealsFromAnEmptyVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int walter = s.ready("Anna", "Sir Walter Nash", 0);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 3);
+        s.hand("Bob", "Veiled Sight");
+        s.turn("Anna", Phase.MINION).run("Anna: Sir Walter Nash hunts", "Bob: Salbatore Bokkengro blocks",
+                "Bob: play Veiled Sight [CHI] with Salbatore Bokkengro", "Bob: Veiled Sight: steal");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.startsWith("Salbatore Bokkengro strikes: Veiled Sight: steal")), log(s) + asked(s));
+        assertEquals(0, s.c(walter).counters, log(s));
+        assertEquals(0, s.c(salbatore).counters, "3 - 2 for the card, nothing stolen, 1 to mend the hand strike: " + log(s));
+    }
+
+    /** Concealed Weapon: Poker's aggravated damage against Kiasyd is conditional, so not checked (LSJ 20020729). */
+    @Test
+    void concealedWeaponWithPoker() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tam = s.ready("Anna", "Tamoszius", 5);
+        s.ready("Bob", "Felicia Mostrom", 5);
+        s.hand("Anna", "Concealed Weapon", "Poker");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: play Concealed Weapon", "Anna: Poker");
+        int poker = ArikaTurboTest.find(s, "Poker");
+        assertEquals(tam, s.c(poker).host(), log(s) + asked(s));
+    }
+
+    /**
+     * Political Struggle counts neither a priscus's ballots (ANK 20211009, Gratiano) nor votes only had during a political
+     * action (Genevieve's): both prisci count 0 votes.
+     */
+    @Test
+    void politicalStruggleOnPrisci() {
+        for (String priscus : new String[] {"Gratiano", "Genevieve"}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Guido Lucciano", 5);
+            s.ready("Bob", priscus, 5);
+            s.hand("Anna", "Political Struggle");
+            s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano plays Political Struggle", "Anna: " + priscus);
+            int ps = ArikaTurboTest.find(s, "Political Struggle");
+            assertEquals(Zone.ON_CARD, s.c(ps).zone(), log(s) + asked(s));
+            assertEquals(0, s.c(ps).kinds.getOrDefault("votes", 0), priscus + ": " + s.c(ps).kinds + log(s));
+        }
+    }
 }

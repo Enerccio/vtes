@@ -3059,7 +3059,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   minion only from the ash heap (ANK 20220805), and Melange stays its player's (`still_controlled`), its +1 bleed
   offered to them though it is on another Methuselah's minion (an ability of a card on another's minion is used from
   its user's side of the action); Treachery [pre]'s pool is burned after the referendum's effects, once the action
-  resolves (LSJ 20090115-2, RTR 20010711), where it had been burned at the tally.
+  resolves (LSJ 20090115-2, RTR 20010711), where it had been burned at the tally; Ethan Locke's stolen Master: Discipline card becomes his
+  controller's (LSJ 19990709; a master card had stayed its player's); and the hand rule checks every Methuselah whose hand
+  it can change: a Methuselah with a short hand and an empty library had kept the others' hands from being checked, so
+  Infernal Pursuit [CEL]'s extra card was never discarded.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

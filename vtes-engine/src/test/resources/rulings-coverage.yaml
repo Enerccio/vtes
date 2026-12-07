@@ -852,8 +852,8 @@
 - ruling_of: 100392  # Concealed Weapon: Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd
   ref: "LSJ 20020729"
   hash: "731922e4"
-  status: todo
-  why: "Bloodlines: Poker is scripted; no scenario for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.concealedWeaponWithPoker]
 - ruling_of: "G00128"  # Concealed Weapon: The equipment or retainer must be announced by name, and in hand, when the card or
   ref: "LSJ 20100130"
   hash: "b7348db3"
@@ -3359,8 +3359,8 @@
 - ruling_of: 102098  # Veiled Sight: [CHI] The strike can be used on a minion with no blood. [RTR 20010711]
   ref: "RTR 20010711"
   hash: "69976f99"
-  status: todo
-  why: "steal_blood from a minion with none steals nothing; no scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.veiledSightStealsFromAnEmptyVampire]
 - ruling_of: 102098  # Veiled Sight: [CHI] The strike is not ranged. [TOM 19951215-2]
   ref: "TOM 19951215-2"
   hash: "23e4d4c0"
@@ -3370,7 +3370,7 @@
   ref: "LSJ 20021211"
   hash: "1cb270df"
   status: todo
-  why: "the stealth taken is 0 then; no scenario on an action with no stealth"
+  why: "the stealth taken is 0 then, but the blocker is offered cards in state B only when intercept is needed, and a card that adds none is not offered there; needs the blocker's window to offer cards that add nothing"
 - ruling_of: G00162  # Veiled Sight: Effectively gives a -X stealth modifier to the action, where X is the amount of ste
   ref: "RTR 20030519"
   hash: "15629502"
@@ -3391,13 +3391,13 @@
 - ruling_of: 200199  # Bindusara, Historian of the Kindred: He cannot perform his special action twice in the same turn, even to fetch different cards. [ANK 20200810]
   ref: ANK 20200810
   hash: "93d7abfe"
-  status: todo
-  why: "no scenario of Bindusara's search yet (once each turn by its limit; the requirements are not checked for a card put in play)"
+  status: tested
+  scenarios: [LibraryRulingsTest.bindusaraSearchesOnceWithNoRequirements]
 - ruling_of: 200199  # Bindusara, Historian of the Kindred: When using his special ability, requirements do not apply (eg. {100081|Arcane Library} is put into play even if you have no ready Tremere). [ANK 20200810]
   ref: ANK 20200810
   hash: "6f7a5514"
-  status: todo
-  why: "no scenario of Bindusara's search yet (once each turn by its limit; the requirements are not checked for a card put in play)"
+  status: tested
+  scenarios: [LibraryRulingsTest.bindusaraSearchesOnceWithNoRequirements]
 - ruling_of: 201017  # Muaziz, Archon of Ulugh Beg: Her ability does not apply to the {100202|Blood Hunt} card. [TOM 19960604]
   ref: TOM 19960604
   hash: "8c965a95"
@@ -3456,8 +3456,8 @@
 - ruling_of: 100083  # Arcanum Investigator: His action is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"
   ref: LSJ 20090324
   hash: "9e643467"
-  status: todo
-  why: "the action is directed at the equipment's controller (its target Methuselah); no scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.arcanumInvestigatorDirectedAtTheEquipmentsController]
 - ruling_of: 100124  # Backstab: Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]
   ref: LSJ 20000215
   hash: "749c21f5"
@@ -3591,8 +3591,8 @@
 - ruling_of: 101134  # Lure of the Serpent: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
-  status: todo
-  why: "no scenario of Lure of the Serpent"
+  status: tested
+  scenarios: [LibraryRulingsTest.stealingAnAllyIgnoresItsRequirements]
 - ruling_of: 101156  # Malkavian Rider Clause: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
   ref: LSJ 19980107
   hash: "73aa9553"
@@ -3787,13 +3787,13 @@
 - ruling_of: 200438  # Ethan Locke: Ethan's action is directed at the controller of the skill card, not the controller of the vampire. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "b8781f07"
-  status: todo
-  why: "no scenario of Ethan Locke for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ethanLockeStealsAMasterDiscipline]
 - ruling_of: 200438  # Ethan Locke: When he steals a master Discipline card, his controller becomes the controller of the Discipline card. [LSJ 19990709]
   ref: LSJ 19990709
   hash: "e2e9d137"
-  status: todo
-  why: "no scenario of Ethan Locke for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ethanLockeStealsAMasterDiscipline]
 - ruling_of: 200501  # Genevieve: Her votes and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]
   ref: RBK gaining-votes
   hash: "ee706bb1"
@@ -3857,8 +3857,8 @@
 - ruling_of: "G00033"  # Ablative Skin: Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin of Night}). [LSJ 20040812-2] [PIB 20130327]
   ref: LSJ 20040812-2
   hash: "b6243586"
-  status: todo
-  why: "no scenario of Ablative Skin for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ablativeSkinNotAgainstAggravatedTreatedAsNormal]
 - ruling_of: "G00078"  # Ambush: If the action is unblocked when it resolves and the target is unlocked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20210124] [LSJ 20070411] [LSJ 20090514]
   ref: ANK 20210124
   hash: "f49837e1"
@@ -3877,8 +3877,8 @@
 - ruling_of: 100096  # Art of Love, The: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
-  status: todo
-  why: "no scenario of Art of Love, The for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.stealingAnAllyIgnoresItsRequirements]
 - ruling_of: 100096  # Art of Love, The: Effects applied during the discard phase are applied before you return the ally. If you lose control of the ally before that, you do not return it. [ANK 20210313]
   ref: ANK 20210313
   hash: "41c51920"
@@ -4047,13 +4047,13 @@
 - ruling_of: 100478  # Cryptic Rider: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
   ref: LSJ 19980107
   hash: "73aa9553"
-  status: todo
-  why: "no scenario of Cryptic Rider for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.crypticRiderAfterAnAutomaticPass, JyhadLibraryTest.crypticRiderPassesTheNextReferendum]
 - ruling_of: 100478  # Cryptic Rider: Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]
   ref: PIB 20150105
   hash: "0713e084"
-  status: todo
-  why: "no scenario of Cryptic Rider for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.crypticRiderAfterAnAutomaticPass]
 - ruling_of: 100547  # Dirty Little Secrets: If the Methuselah you are bleeding does not burn any pool due to another effect, then she does not burn any cards from her library either. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "7feaa015"
@@ -4067,8 +4067,8 @@
 - ruling_of: 100557  # Disputed Territory: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
-  status: todo
-  why: "no scenario of Disputed Territory for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.disputedTerritoryIgnoresRequirements]
 - ruling_of: 100557  # Disputed Territory: If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller. [RTR 19960112]
   ref: RTR 19960112
   hash: "5d95c50d"
@@ -4127,8 +4127,8 @@
 - ruling_of: 100733  # Fire Dance: The target vampire is chosen when the action is announced. [RTR 19970425]
   ref: RTR 19970425
   hash: "0cf155ef"
-  status: todo
-  why: "no scenario of Fire Dance for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.fireDanceTargetChosenAsAnnounced]
 - ruling_of: 100750  # Fleshcraft: The action to burn Fleshcraft suffers the -1 stealth penalty as well, so is usually at zero stealth to start (or -1 stealth if superior [VIC]). [LSJ 19970224]
   ref: LSJ 19970224
   hash: "461dbdb8"
@@ -4187,8 +4187,8 @@
 - ruling_of: 100808  # Gargoyle Slave: Does not count as a "slave" nor as a "Gargoyle" for game purposes. He is just an ally. [LSJ 20011210-4]
   ref: LSJ 20011210-4
   hash: "a59fe226"
-  status: todo
-  why: "no scenario of Gargoyle Slave for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.gargoyleSlaveIsNoSlave]
 - ruling_of: 100844  # Goth Band: The counter moved to your master card by Goth Band is transformed into the type of counter normally used by the target master card. [RTR 19970306]
   ref: RTR 19970306
   hash: "9934ec6c"
@@ -4252,13 +4252,13 @@
 - ruling_of: "G00050"  # Manstopper Rounds: "Before resolution" means after strikes have been declared but before they resolve. [RTR 19990105]
   ref: RTR 19990105
   hash: "bcc0e303"
-  status: todo
-  why: "no scenario of Manstopper Rounds for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.manstopperRoundsNotOnAnOpponentsGun]
 - ruling_of: "G00050"  # Manstopper Rounds: Cannot be played on an opponent's weapon. [LSJ 20020425]
   ref: LSJ 20020425
   hash: "bf3530bd"
-  status: todo
-  why: "no scenario of Manstopper Rounds for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.manstopperRoundsNotOnAnOpponentsGun]
 - ruling_of: 101169  # Marked Path: If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not considered as part of that set of Methuselahs. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "91b92454"
@@ -4322,13 +4322,13 @@
 - ruling_of: 101418  # Political Struggle: The votes include bonus votes from cards or ability (eg. {200448|Eze, The Demon Prince}, {101091|Legendary Vampire}) but not conditional votes (eg. {201325|Sundown}, {100112|Aura of Invincibility}). [ANK 20211009] [LSJ 20040518-2]
   ref: ANK 20211009
   hash: "f3729766"
-  status: todo
-  why: "no scenario of Political Struggle for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.politicalStruggleOnPrisci]
 - ruling_of: 101418  # Political Struggle: Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]
   ref: ANK 20211009
   hash: "345004b1"
-  status: todo
-  why: "no scenario of Political Struggle for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.politicalStruggleOnPrisci]
 - ruling_of: 101430  # Power Structure: Cannot be used during a Blood Hunt referendum, since there is no political action. [ANK 20190606-2]
   ref: ANK 20190606-2
   hash: "7342a63b"
@@ -4692,8 +4692,8 @@
 - ruling_of: 100703  # Far Mastery: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
-  status: todo
-  why: "no scenario of Far Mastery for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.stealingAnAllyIgnoresItsRequirements]
 - ruling_of: 101051  # Kindred Manipulation: Playable on an abstaining vampire: it does not force them to vote, but restricts their choice if they do. [RTR 19991001] [LSJ 20030828]
   ref: RTR 19991001
   hash: "276f7010"
@@ -4872,8 +4872,8 @@
 - ruling_of: 100355  # Clandestine Contract: The action to put the card in play and the one once the card is in play are different (a vampire can take both in the same turn if they unlock in between). [ANK 20220910]
   ref: ANK 20220910
   hash: "fe31f2c6"
-  status: todo
-  why: "no scenario of Clandestine Contract for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.clandestineContractsTwoActions]
 - ruling_of: G00122  # Daemonic Possession: Is an undirected action, even when targeting another Methuselah's ash heap. [LSJ 20010627] [ANK 20180202]
   ref: LSJ 20010627
   hash: "409ed4d2"
@@ -6251,8 +6251,8 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] The card you discard need not be one of the cards that you just drew. [TOM 19950924]
   ref: TOM 19950924
   hash: "70bda4fc"
-  status: todo
-  why: "no scenario of Infernal Pursuit for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.infernalPursuitDiscardsAnyCard]
 - ruling_of: 100980  # Infernal Pursuit: [CEL] If canceled as it is played, its effect is not applied and only one card is drawn as a replacement. [LSJ 20021022]
   ref: LSJ 20021022
   hash: "31b33239"

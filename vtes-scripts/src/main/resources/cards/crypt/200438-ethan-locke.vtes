@@ -15,6 +15,10 @@ card 200438 "Ethan Locke" {
     act other directed at m: methuselah where m != you
     requires this == self
     target c: card where c.master_discipline and c.bearer != self and c.controller == m and self.may_hold(c)
-    effect { put_on(c, self) }
+    // his controller becomes the card's controller (LSJ 19990709): a master card is otherwise its player's (p. 9)
+    effect {
+      put_on(c, self)
+      take_control(c, you)
+    }
   }
 }

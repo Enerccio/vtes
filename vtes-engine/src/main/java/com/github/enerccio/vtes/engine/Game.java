@@ -811,11 +811,20 @@ public final class Game {
         }
         if (handRule && handsDirty && !(top instanceof HandTask)) {
             handsDirty = false;
-            for (PlayerState p : players) {
-                if (!p.ousted && p.zone(Zone.HAND).size() != handWanted(p.seat)) {
+            // every Methuselah whose hand rule has something to do: a short hand with an empty library has nothing, and
+            // must not keep another Methuselah's long hand from being checked
+            boolean pushed = false;
+            for (int i = players.size() - 1; i >= 0; i--) {
+                PlayerState p = players.get(i);
+                int size = p.zone(Zone.HAND).size();
+                int want = Math.max(0, handWanted(p.seat));
+                if (!p.ousted && (size > want || size < want && !p.zone(Zone.LIBRARY).isEmpty())) {
                     push(new HandTask(p.seat));
-                    return true;
+                    pushed = true;
                 }
+            }
+            if (pushed) {
+                return true;
             }
         }
         return false;
