@@ -1885,7 +1885,9 @@ public final class Game {
         }
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED) {
             c.mintedAlly = null; // not an ally outside play (LSJ 20071014)
-            c.kinds.clear(); // counters stay with a card only in play
+        }
+        if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED && to != Zone.IN_PLAY) {
+            c.kinds.clear(); // counters stay with a card only in play (set aside in play as its bearer burns: Political Struggle)
         }
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.CONTESTED) {
             c.path = null; // a path taken is the vampire's while it is in play or waits out of it (ENGINE-CONV-007)

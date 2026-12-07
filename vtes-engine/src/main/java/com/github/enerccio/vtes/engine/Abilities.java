@@ -271,9 +271,10 @@ final class Abilities {
                 default -> false;
             };
         }
-        if (minion < 0) {
-            // a card on no minion (a location: Anarch Railroad; a granted ability: Enchanting Gaze): its user's side of
-            // the action, the acting Methuselah's in their windows, the others' in theirs
+        if (minion < 0 || g.controller(minion) != seat) {
+            // a card on no minion (a location: Anarch Railroad; a granted ability: Enchanting Gaze), or on another
+            // Methuselah's minion and used by its own controller (Melange's +1 bleed for the vampire that blocked): its
+            // user's side of the action, the acting Methuselah's in their windows, the others' in theirs
             return switch (w) {
                 case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat;
                 case INTERCEPT -> act.blocker >= 0 && g.controller(act.blocker) == seat;

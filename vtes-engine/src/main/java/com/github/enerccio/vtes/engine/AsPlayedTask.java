@@ -51,6 +51,7 @@ final class AsPlayedTask extends Task {
         if (!started) {
             started = true;
             g.asPlayed.add(new Game.AsPlayed(card, minion, seat, false, true, targets));
+            g.card(card).playedBy = minion;
             if (g.combat != null) {
                 g.combat.cardsPlayed++; // "if three rounds of combat pass with no cards played" (Undead Persistence)
             }

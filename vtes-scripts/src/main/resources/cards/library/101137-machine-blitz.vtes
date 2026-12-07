@@ -8,15 +8,17 @@ card 101137 "Machine Blitz" {
   mode [tha] {
     strike {
       range ranged
-      target w: card where w.bearer == opponent and w.has_tag(#weapon)
-      effect { damage(opponent, w.strike_damage) }
+      requires opponent.equipped
+      // the weapon is chosen as the strike resolves (a strike's own targets are not bound as it is chosen)
+      effect { choose w: card where w.bearer == opponent and w.has_tag(#weapon) { damage(opponent, w.strike_damage) } }
     }
   }
   mode [THA] {
     strike {
       range ranged
-      target w: card where w.bearer == opponent and w.has_tag(#weapon)
-      effect { damage(opponent, w.strike_damage + 1) }
+      requires opponent.equipped
+      // the weapon is chosen as the strike resolves (a strike's own targets are not bound as it is chosen)
+      effect { choose w: card where w.bearer == opponent and w.has_tag(#weapon) { damage(opponent, w.strike_damage + 1) } }
     }
   }
 }

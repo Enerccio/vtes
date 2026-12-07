@@ -11,7 +11,8 @@ card 100498 "Darksight" {
     effect {
       intercept(+1)
       let r = this
-      on blocked if blocker == r { put_on(self, action.acting) }
+      // from the ash heap it went to as it was played: removed from there, it does nothing (ANK 20220805)
+      on blocked if blocker == r and self.in_ash_heap { put_on(self, action.acting) }
     }
   }
   static during during_action if action.acting == bearer and action.kind == bleed and action.target == you {

@@ -669,6 +669,9 @@ final class Eval {
                 if (g.paying == iid && g.payingMinion >= 0) {
                     yield new CardRef(g.payingMinion); // its cost is being paid (Ravnos Carnival)
                 }
+                if (c.playedBy >= 0) {
+                    yield new CardRef(c.playedBy); // once played: a trigger on card_played (Infernal Familiar)
+                }
                 throw new Unbound("no minion is playing " + g.name(iid));
             }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
@@ -783,6 +786,10 @@ final class Eval {
                 List<DisciplineLevel> sel = p.modes().isEmpty() ? List.of() : p.modes().get(mode).selector().disciplines();
                 boolean own = sel.isEmpty() ? p.traits().disciplines().isEmpty() || p.traits().disciplines().stream()
                         .anyMatch(gr -> gr.stream().allMatch(d -> g.has(iid, d))) : sel.stream().allMatch(d -> g.has(iid, d));
+                // another effect that lets it play the card (Ian Forestal, a second Familiar): no counter (RTR 20020501)
+                if (!own && Statics.of(g, "any_discipline_basic").stream().filter(e -> e.minion() == iid).count() > 1) {
+                    yield false;
+                }
                 yield !own;
             }
             case "meets_requirements" -> {

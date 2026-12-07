@@ -1,0 +1,807 @@
+package com.github.enerccio.vtes.engine;
+
+import org.junit.jupiter.api.Test;
+
+import static com.github.enerccio.vtes.engine.AnarchsRulingsTest.offered;
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
+import static com.github.enerccio.vtes.engine.FinalNightsRulingsTest.asked;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The rulings of the ported sets' cards that waited only for a scenario, written after the sets were ported
+ * (2026-12-07), one scenario each.
+ */
+class LibraryRulingsTest {
+
+    /**
+     * A strike's bonus damage is of the strike's own type (TOM 19960225): with an aggravated hand strike, the bonus is
+     * aggravated too, so Ablative Skin [for] (non-aggravated damage only) has nothing to prevent. The blood left can't
+     * tell: 2 aggravated wound and burn 1, as 1 normal mended and 1 aggravated would (Rulebook p. 31).
+     */
+    private static Scenario aggravatedBonus(String attacker, String card, String... steps) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", attacker, 8);
+        int apache = s.ready("Bob", "Apache Jones", 5);
+        int skin = s.on("Bob", "Ablative Skin", apache);
+        s.c(skin).counters = 3;
+        s.hand("Anna", card);
+        String[] all = new String[steps.length + 2];
+        all[0] = "Anna: " + attacker + " bleeds Bob";
+        all[1] = "Bob: Apache Jones blocks";
+        System.arraycopy(steps, 0, all, 2, steps.length);
+        s.turn("Anna", Phase.MINION).run(all);
+        assertTrue(log(s).contains(card), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(apache).zone(), log(s));
+        assertFalse(offered(s, "Bob", "Ablative Skin"), "nothing normal to prevent: " + asked(s) + log(s));
+        assertEquals(3, s.c(skin).counters, log(s));
+        return s;
+    }
+
+    /** The control: a normal hand strike's damage is offered to Ablative Skin [for]. */
+    @Test
+    void ablativeSkinPreventsANormalHandStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 6);
+        int apache = s.ready("Bob", "Apache Jones", 5);
+        int skin = s.on("Bob", "Ablative Skin", apache);
+        s.c(skin).counters = 3;
+        s.hand("Anna", "Scorpion Sting");
+        s.turn("Anna", Phase.MINION).run("Anna: Badger bleeds Bob", "Bob: Apache Jones blocks",
+                "Anna: strike with Scorpion Sting [ani]", "Bob: use Ablative Skin \"prevent\"", "Bob: use Ablative Skin \"prevent\"");
+        assertEquals(1, s.c(skin).counters, log(s) + asked(s));
+        assertEquals(5, s.c(apache).counters, log(s));
+    }
+
+    /** Scorpion Sting [ani]: its +1 is aggravated with Samantha's hand strike (TOM 19960225). */
+    @Test
+    void scorpionStingBonusIsAggravated() {
+        aggravatedBonus("Samantha", "Scorpion Sting", "Anna: strike with Scorpion Sting [ani]");
+    }
+
+    /** Blissful Agony [ani]: its +1 is aggravated with Samantha's hand strike (TOM 19960225). */
+    @Test
+    void blissfulAgonyBonusIsAggravated() {
+        aggravatedBonus("Samantha", "Blissful Agony", "Anna: strike with Blissful Agony [ani]");
+    }
+
+    /** Dagon's Call [QUI]: its +1 is aggravated with Thetmes's hand strike (TOM 19960225). */
+    @Test
+    void dagonsCallBonusIsAggravated() {
+        aggravatedBonus("Thetmes, Caliph of Alamut", "Dagon's Call", "Anna: strike with Dagon's Call [QUI]");
+    }
+
+    /** Increased Strength: its +1 is of the strike's type, aggravated with Basilia's Potence hand strike (RTR 19970630). */
+    @Test
+    void increasedStrengthBonusIsAggravated() {
+        Scenario s = aggravatedBonus("Basilia", "Increased Strength", "Anna: play Increased Strength [pot] with Basilia");
+        assertTrue(log(s).contains("Increased Strength"), log(s));
+    }
+
+    /** Bone Spur may be played after both strikes are chosen, before they resolve (RTR 19960112). */
+    @Test
+    void boneSpurAfterStrikesAreChosen() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Bone Spur");
+        s.turn("Anna", Phase.MINION).run("Anna: Badger bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Bone Spur [pro] with Badger");
+        assertTrue(log(s).contains("Bone Spur"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(kathy).zone(), "the hand strike aggravated: " + log(s));
+    }
+
+    /** Bonecraft: dodged, the card is not put on the opposing minion (LSJ 19990106-2). */
+    @Test
+    void bonecraftDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matteus, Flesh Sculptor", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Bonecraft");
+        s.hand("Bob", "Side Strike");
+        s.turn("Anna", Phase.MINION).run("Anna: Matteus, Flesh Sculptor bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Bonecraft [vic]", "Bob: strike with Side Strike [cel]");
+        assertTrue(log(s).contains("dodges"), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(ArikaTurboTest.find(s, "Bonecraft")).zone(), log(s));
+        assertEquals(5, s.c(kathy).counters, log(s));
+    }
+
+    /** Bonecraft: its damage prevented, the card still goes on the opposing minion (LSJ 19990106-2). */
+    @Test
+    void bonecraftPrevented() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matteus, Flesh Sculptor", 6);
+        int ariel = s.ready("Bob", "Ariel", 6);
+        s.hand("Anna", "Bonecraft");
+        s.hand("Bob", "Skin of Rock");
+        s.turn("Anna", Phase.MINION).run("Anna: Matteus, Flesh Sculptor bleeds Bob", "Bob: Ariel blocks",
+                "Anna: strike with Bonecraft [vic]", "Bob: play Skin of Rock [for]");
+        assertTrue(log(s).contains("Skin of Rock"), log(s) + asked(s));
+        assertEquals(ariel, s.c(ArikaTurboTest.find(s, "Bonecraft")).host(), log(s));
+    }
+
+    /** Scorpion Sting [ANI]: the opponent may still dodge, the dodge just has no effect (LSJ 20030902-2). */
+    @Test
+    void scorpionStingThroughADodge() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Basilia", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Scorpion Sting");
+        s.hand("Bob", "Side Strike");
+        s.turn("Anna", Phase.MINION).run("Anna: Basilia bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Scorpion Sting [ANI]", "Bob: strike with Side Strike [cel]");
+        assertTrue(log(s).contains("Side Strike"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(kathy).zone(), "the dodge has no effect: " + log(s));
+    }
+
+    /** Backstab may be played after both strikes are chosen (LSJ 20000215). */
+    @Test
+    void backstabAfterStrikesAreChosen() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guido Lucciano", 5);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Bob", "Backstab");
+        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano bleeds Bob", "Bob: Kathy Glens blocks",
+                "Bob: play Backstab [cel] with Kathy Glens");
+        assertTrue(log(s).contains("Backstab"), log(s) + asked(s));
+    }
+
+    /** Escaped Mental Patient chooses, as he declares his strike, between a hand strike and his own (ANK 20190717-2). */
+    @Test
+    void escapedMentalPatientChoosesHisStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guido Lucciano", 5);
+        s.ready("Bob", "Escaped Mental Patient", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano bleeds Bob", "Bob: Escaped Mental Patient blocks");
+        assertTrue(offered(s, "Bob", "hand strike") && offered(s, "Bob", "Escaped Mental Patient"), asked(s) + log(s));
+    }
+
+    /** Escaped Mental Patient is not burned when his strike doesn't resolve: Majesty ends combat first (LSJ 20001127-2). */
+    @Test
+    void escapedMentalPatientNotBurnedWithoutHisStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        int patient = s.ready("Bob", "Escaped Mental Patient", 1);
+        s.hand("Anna", "Majesty");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Escaped Mental Patient blocks",
+                "Anna: strike with Majesty [PRE]", "Bob: Escaped Mental Patient: hand strike");
+        assertTrue(log(s).contains("Majesty"), log(s) + asked(s));
+        assertEquals(Zone.READY, s.c(patient).zone(), log(s));
+    }
+
+    /** Writ of Acceptance on a Sabbat bishop: Camarilla, he keeps the title but not its vote (LSJ 20060904). */
+    @Test
+    void writTakesTheBishopsVote() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int andrew = s.ready("Anna", "Andrew Emory", 5);
+        assertEquals(1, s.g.votes(andrew));
+        s.hand("Anna", "Writ of Acceptance");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory equips with Writ of Acceptance");
+        assertEquals("Camarilla", s.g.sect(andrew), log(s));
+        assertEquals(0, s.g.votes(andrew), log(s));
+    }
+
+    /** Writ of Acceptance overrides a later change of the underlying sect: Go Anarch leaves him Camarilla (LSJ 20100811). */
+    @Test
+    void writOverridesALaterSectChange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Guido Lucciano", 5);
+        s.hand("Anna", "Writ of Acceptance", "Go Anarch");
+        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano equips with Writ of Acceptance");
+        assertEquals("Camarilla", s.g.sect(v), log(s));
+        s.c(v).locked = false;
+        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano plays Go Anarch");
+        assertTrue(log(s).contains("Go Anarch"), log(s) + asked(s));
+        assertEquals("Camarilla", s.g.sect(v), log(s));
+    }
+
+    /** Reform Body can't be played when the blood hunt burns the vampire (LSJ 20010814-4). */
+    @Test
+    void reformBodyNotOnTheBloodHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ana = s.ready("Anna", "Ana Rita Montaña", 4);
+        s.torpor("Bob", "Kathy Glens", 2);
+        s.hand("Anna", "Reform Body");
+        s.hand("Bob", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Ana Rita Montaña diablerises Kathy Glens",
+                "Bob: discard Kine Resources Contested: 1 vote for");
+        assertEquals(Zone.ASH_HEAP, s.c(ana).zone(), log(s));
+        assertFalse(offered(s, "Anna", "Reform Body"), log(s));
+    }
+
+    /** Gangrel Conspiracy only once a blood hunt has passed (LSJ 20081203-2). */
+    @Test
+    void gangrelConspiracyOnlyOnAPassedBloodHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int blaise = s.ready("Anna", "Blaise", 4);
+        s.torpor("Bob", "Kathy Glens", 2);
+        s.hand("Anna", "Gangrel Conspiracy");
+        s.turn("Anna", Phase.MINION).run("Anna: Blaise diablerises Kathy Glens");
+        assertTrue(log(s).contains("blood hunt"), log(s));
+        assertEquals(Zone.READY, s.c(blaise).zone(), log(s));
+        assertFalse(offered(s, "Anna", "Gangrel Conspiracy"), log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        blaise = t.ready("Anna", "Blaise", 4);
+        t.torpor("Bob", "Kathy Glens", 2);
+        t.hand("Anna", "Gangrel Conspiracy");
+        t.hand("Bob", "Kine Resources Contested");
+        t.turn("Anna", Phase.MINION).run("Anna: Blaise diablerises Kathy Glens",
+                "Bob: discard Kine Resources Contested: 1 vote for", "Anna: play Gangrel Conspiracy");
+        assertEquals(Zone.READY, t.c(blaise).zone(), log(t) + asked(t));
+    }
+
+    /** Oubliette [OBT] dodged: combat ends, but no blood is burned (LSJ 19980526). */
+    @Test
+    void oublietteDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lord Vauxhall", 7);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Oubliette");
+        s.hand("Bob", "Side Strike");
+        s.turn("Anna", Phase.MINION).run("Anna: Lord Vauxhall bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Oubliette [OBT]", "Bob: strike with Side Strike [cel]");
+        assertTrue(log(s).contains("Side Strike") && log(s).contains("combat ends"), log(s) + asked(s));
+        assertEquals(5, s.c(kathy).counters, log(s));
+    }
+
+    /** Oubliette [OBT]: if the combat goes on (Telepathic Tracking), no blood is burned (RTR 20020501). */
+    @Test
+    void oublietteWhenCombatContinues() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Carna, The Princess Witch", 7);
+        s.ready("Bob", "Lord Vauxhall", 7);
+        s.hand("Anna", "Telepathic Tracking");
+        s.hand("Bob", "Oubliette");
+        s.turn("Anna", Phase.MINION).run("Anna: Carna, The Princess Witch bleeds Bob", "Bob: Lord Vauxhall blocks",
+                "Bob: strike with Oubliette [OBT]", "Anna: play Telepathic Tracking [AUS] with Carna, The Princess Witch");
+        assertTrue(log(s).contains("instead of the end of combat"), log(s) + asked(s));
+        assertFalse(log(s).contains("burns 1 blood (Oubliette"), log(s));
+    }
+
+    /** Storage Annex can't be played as the only card in hand: there is nothing to put on it (LSJ 20100527). */
+    @Test
+    void storageAnnexNotAlone() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guido Lucciano", 5);
+        s.hand("Anna", "Storage Annex");
+        s.turn("Anna", Phase.MASTER).run();
+        assertFalse(FinalNightsRulingsTest.pending(s, "Storage Annex"), FinalNightsRulingsTest.pendingLabels(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Guido Lucciano", 5);
+        t.hand("Anna", "Storage Annex", "Bum's Rush");
+        t.turn("Anna", Phase.MASTER).run();
+        assertTrue(FinalNightsRulingsTest.pending(t, "Storage Annex"), FinalNightsRulingsTest.pendingLabels(t));
+    }
+
+    /**
+     * Political Struggle: the acting vampire gets the votes however the attached vampire is burned (LSJ 19990119); by
+     * diablerie, before the blood hunt (LSJ 20050707), so Guido's 2 new votes save him. The votes are those the vampire
+     * had while ready.
+     */
+    @Test
+    void politicalStruggleOnADiablerie() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int guido = s.ready("Anna", "Guido Lucciano", 5);
+        s.ready("Anna", "Lord Vauxhall", 3);
+        int ayelech = s.ready("Bob", "Ayelech", 5);
+        s.hand("Anna", "Political Struggle");
+        s.hand("Bob", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano plays Political Struggle", "Anna: Ayelech");
+        int ps = ArikaTurboTest.find(s, "Political Struggle");
+        assertEquals(ayelech, s.c(ps).host(), log(s) + asked(s));
+        assertEquals(0, s.g.votes(guido), log(s));
+        s.g.move(ayelech, Zone.TORPOR, s.seat("Bob"));
+        s.c(ayelech).counters = 1;
+        assertEquals(ayelech, s.c(ps).host(), "not yet burned: " + log(s));
+        s.turn("Anna", Phase.MINION).run("Anna: Lord Vauxhall diablerises Ayelech",
+                "Bob: discard Kine Resources Contested: 1 vote for", "Anna: Guido Lucciano: 2 votes against");
+        assertEquals(Zone.ASH_HEAP, s.c(ayelech).zone(), log(s));
+        assertEquals(2, s.g.votes(guido), log(s));
+        assertTrue(log(s).contains("blood hunt"), log(s));
+        assertEquals(Zone.READY, s.g.card(ArikaTurboTest.find(s, "Lord Vauxhall")).zone(), log(s) + asked(s));
+    }
+
+    /** Fleshcraft: dodged, the card is not put on the opposing minion (LSJ 19990106-2). */
+    @Test
+    void fleshcraftDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matteus, Flesh Sculptor", 6);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Fleshcraft");
+        s.hand("Bob", "Side Strike");
+        s.turn("Anna", Phase.MINION).run("Anna: Matteus, Flesh Sculptor bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Fleshcraft [vic]", "Bob: strike with Side Strike [cel]");
+        assertTrue(log(s).contains("Side Strike"), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(ArikaTurboTest.find(s, "Fleshcraft")).zone(), log(s));
+    }
+
+    /** Fleshcraft: its damage prevented, the card still goes on the opposing minion (LSJ 19990106-2). */
+    @Test
+    void fleshcraftPrevented() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matteus, Flesh Sculptor", 6);
+        int ariel = s.ready("Bob", "Ariel", 6);
+        s.hand("Anna", "Fleshcraft");
+        s.hand("Bob", "Skin of Rock");
+        s.turn("Anna", Phase.MINION).run("Anna: Matteus, Flesh Sculptor bleeds Bob", "Bob: Ariel blocks",
+                "Anna: strike with Fleshcraft [vic]", "Bob: play Skin of Rock [for]");
+        assertTrue(log(s).contains("Skin of Rock"), log(s) + asked(s));
+        assertEquals(ariel, s.c(ArikaTurboTest.find(s, "Fleshcraft")).host(), log(s));
+    }
+
+    /** Fleshcraft's -1 stealth applies to the action to burn it too, so it is at 0 stealth and blocked (LSJ 19970224). */
+    @Test
+    void fleshcraftBurnActionAtZeroStealth() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.on("Bob", "Fleshcraft", kathy);
+        s.ready("Bob", "Ariel", 6);
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens others Fleshcraft", "Bob: Ariel blocks");
+        assertTrue(log(s).contains("is blocked by Ariel"), log(s) + asked(s));
+    }
+
+    /** Pulled Fangs can be played when the round ends early, the opposing vampire sent to torpor (RTR 20030519). */
+    @Test
+    void pulledFangsWhenTheRoundEndsEarly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 0);
+        s.hand("Anna", "Compress", "Pulled Fangs");
+        s.turn("Anna", Phase.MINION).run("Anna: Badger bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Compress [pot]", "Anna: play Pulled Fangs with Badger", "Anna: Kathy Glens");
+        assertEquals(Zone.TORPOR, s.c(kathy).zone(), log(s));
+        assertEquals(kathy, s.c(ArikaTurboTest.find(s, "Pulled Fangs")).host(), log(s) + asked(s));
+    }
+
+    /** Pulled Fangs: two +1 stealth actions remove it, by whomever: one by each Methuselah's vampire (ANK 20170202-2). */
+    @Test
+    void pulledFangsTwoActionsByAnyone() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guido Lucciano", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        int fangs = s.on("Anna", "Pulled Fangs", kathy);
+        s.turn("Anna", Phase.MINION).run("Anna: Guido Lucciano others Pulled Fangs");
+        assertEquals(kathy, s.c(fangs).host(), log(s) + asked(s));
+        s.turn("Bob", Phase.MINION).run("Bob: Kathy Glens others Pulled Fangs");
+        assertEquals(Zone.ASH_HEAP, s.c(fangs).zone(), log(s) + asked(s));
+    }
+
+    /** Masochism [FOR]: its extra counter comes at the end of a round that ended early (RTR 20030519). */
+    @Test
+    void masochismWhenTheRoundEndsEarly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 6);
+        int ariel = s.ready("Bob", "Ariel", 0);
+        int m = s.on("Bob", "Masochism", ariel);
+        s.c(m).kinds.put("superior", 1);
+        s.hand("Anna", "Compress");
+        s.turn("Anna", Phase.MINION).run("Anna: Badger bleeds Bob", "Bob: Ariel blocks", "Anna: strike with Compress [pot]");
+        assertEquals(Zone.TORPOR, s.c(ariel).zone(), log(s));
+        assertEquals(3 + 1, s.c(m).kinds.getOrDefault("rush", 0), log(s) + s.c(m).kinds);
+    }
+
+    /** Infection [THN] can be played when the round ends early, the opposing vampire sent to torpor (RTR 20030519). */
+    @Test
+    void infectionWhenTheRoundEndsEarly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mister Schwartz", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 0);
+        s.hand("Anna", "Infection");
+        s.turn("Anna", Phase.MINION).run("Anna: Mister Schwartz bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Infection [THN] with Mister Schwartz");
+        assertEquals(Zone.TORPOR, s.c(kathy).zone(), log(s));
+        assertEquals(kathy, s.c(ArikaTurboTest.find(s, "Infection")).host(), log(s) + asked(s));
+    }
+
+    /** Hell-for-Leather [cel] after a limited additional strike: it isn't limited (LSJ 20001206). */
+    @Test
+    void hellForLeatherAfterLightningReflexes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Leumeah", 4);
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Lightning Reflexes", "Hell-for-Leather");
+        s.turn("Anna", Phase.MINION).run("Anna: Leumeah bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: play Lightning Reflexes [cel]", "Anna: play Hell-for-Leather [cel]");
+        assertEquals(1, s.c(tamoszius).counters(), "three hand strikes: " + log(s) + asked(s));
+    }
+
+    /** Quickness [CEL] before a limited additional strike: it isn't limited, so Lightning Reflexes still follows (LSJ 20001206). */
+    @Test
+    void quicknessBeforeLightningReflexes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mark Decker", 6);
+        int tamoszius = s.ready("Bob", "Tamoszius", 6);
+        s.hand("Anna", "Quickness", "Lightning Reflexes");
+        s.turn("Anna", Phase.MINION).run("Anna: Mark Decker bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: play Quickness [CEL]", "Anna: play Lightning Reflexes [cel]");
+        assertTrue(log(s).contains("Lightning Reflexes"), log(s) + asked(s));
+        assertEquals(6 - 2 * 3, s.c(tamoszius).counters(), "three strikes of 2: " + log(s));
+    }
+
+    /** Telepathic Counter may be played after the block attempts, before the bleed succeeds (TOM 19960303). */
+    @Test
+    void telepathicCounterAfterBlocksDeclined() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Bob", "Ariel", 6);
+        s.hand("Bob", "Telepathic Counter");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: no block",
+                "Bob: play Telepathic Counter [AUS] with Ariel");
+        assertTrue(log(s).contains("Telepathic Counter"), log(s) + asked(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** Sins of the Cauchemar [AUS]: with no block attempt, and by two reacting vampires on the same action (LSJ 19990611). */
+    @Test
+    void sinsOfTheCauchemarTwiceWithoutABlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Bob", "Ariel", 6);
+        s.ready("Bob", "Ayelech", 6);
+        s.hand("Bob", "Sins of the Cauchemar", "Sins of the Cauchemar");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: no block",
+                "Bob: play Sins of the Cauchemar [AUS] with Ariel", "Bob: play Sins of the Cauchemar [AUS] with Ayelech");
+        assertEquals(2, s.c(kathy).attached.size(), log(s) + asked(s));
+    }
+
+    /** Templar: each copy gives its own action, so a vampire that unlocks may take it again with the other (RTR 20030519). */
+    @Test
+    void templarEachCopyItsOwnAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int andrew = s.ready("Anna", "Andrew Emory", 5);
+        s.on("Anna", "Templar", andrew);
+        s.ready("Anna", "Guido Lucciano", 5); // keeps the minion phase open
+        s.ready("Bob", "Kathy Glens", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory others Templar", "Anna: Kathy Glens");
+        assertTrue(log(s).contains("combat: Andrew Emory and Kathy Glens"), String.join("\n", s.g.log) + asked(s) + FinalNightsRulingsTest.pendingLabels(s));
+        s.c(andrew).locked = false;
+        s.run("Anna: Guido Lucciano hunts");
+        assertTrue(FinalNightsRulingsTest.pending(s, "Andrew Emory bleeds Bob"), FinalNightsRulingsTest.pendingLabels(s));
+        assertFalse(FinalNightsRulingsTest.pending(s, "Andrew Emory others Templar"), "the same action: " + FinalNightsRulingsTest.pendingLabels(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        andrew = t.ready("Anna", "Andrew Emory", 5);
+        t.on("Anna", "Templar", andrew);
+        t.on("Anna", "Templar", andrew);
+        t.ready("Anna", "Guido Lucciano", 5);
+        t.ready("Bob", "Kathy Glens", 5);
+        t.turn("Anna", Phase.MINION).run("Anna: Andrew Emory others Templar", "Anna: Kathy Glens");
+        assertTrue(log(t).contains("combat: Andrew Emory and Kathy Glens"), log(t) + asked(t));
+        t.c(andrew).locked = false;
+        t.run("Anna: Guido Lucciano hunts");
+        assertTrue(FinalNightsRulingsTest.pending(t, "Andrew Emory others Templar"), "the other copy: " + FinalNightsRulingsTest.pendingLabels(t));
+    }
+
+    /** Preternatural Evasion [CEL]: the blood is burned as it is played, even if a combat-ends strike ends combat first (ANK 20200703-2). */
+    @Test
+    void preternaturalEvasionBloodBurnedAsPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mark = s.ready("Anna", "Mark Decker", 6);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Preternatural Evasion");
+        s.hand("Bob", "Majesty");
+        s.turn("Anna", Phase.MINION).run("Anna: Mark Decker bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Preternatural Evasion [CEL]", "Bob: strike with Majesty [PRE]");
+        assertTrue(log(s).contains("Majesty"), log(s) + asked(s));
+        assertEquals(5, s.c(mark).counters(), log(s));
+        java.util.List<String> lines = s.g.log;
+        int burned = lines.indexOf(lines.stream().filter(l -> l.startsWith("Mark Decker burns 1 blood")).findFirst().orElseThrow());
+        int kathy = lines.indexOf(lines.stream().filter(l -> l.startsWith("Kathy Glens strikes")).findFirst().orElseThrow());
+        assertTrue(burned < kathy, "as the strike is chosen: " + log(s));
+    }
+
+    /** Sword of Judgment: its additional strike comes even when the weapon's strike isn't used (LSJ 20030213-2). */
+    @Test
+    void swordOfJudgmentAdditionalStrikeWithoutTheSword() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int amelia = s.ready("Anna", "Amelia", 7);
+        s.on("Anna", "Sword of Judgment", amelia);
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Amelia bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: hand strike", "Anna: use the additional strike from Sword of Judgment");
+        assertEquals(4 - 2, s.c(tamoszius).counters(), "two hand strikes: " + log(s) + asked(s));
+    }
+
+    /** Infernal Familiar: a counter even when the card it let the vampire play is cancelled as it is played (LSJ 20000424). */
+    @Test
+    void infernalFamiliarCounterForACancelledCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int dani = s.ready("Anna", "Dani", 2);
+        int familiar = s.on("Anna", "Infernal Familiar", dani);
+        s.c(familiar).counters = 2;
+        s.ready("Bob", "Kathy Glens", 1);
+        s.hand("Anna", "Aire of Elation");
+        s.hand("Bob", "Direct Intervention");
+        s.turn("Anna", Phase.MINION).run("Anna: Dani bleeds Bob", "Anna: play Aire of Elation [pre]", "Bob: play Direct Intervention");
+        assertTrue(log(s).contains("Direct Intervention"), log(s) + asked(s));
+        assertEquals(1, s.c(familiar).kinds.getOrDefault("investment", 0), log(s));
+    }
+
+    /** Infernal Familiar: no counter when another effect lets the vampire play the card (Ian Forestal, RTR 20020501). */
+    @Test
+    void infernalFamiliarNoCounterThroughAnotherGrant() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ian = s.ready("Anna", "Ian Forestal", 4);
+        int familiar = s.on("Anna", "Infernal Familiar", ian);
+        s.c(familiar).counters = 2;
+        s.hand("Anna", "Aire of Elation");
+        s.turn("Anna", Phase.MINION).run("Anna: Ian Forestal bleeds Bob", "Anna: play Aire of Elation [pre]");
+        assertTrue(log(s).contains("Aire of Elation"), log(s) + asked(s));
+        assertEquals(0, s.c(familiar).kinds.getOrDefault("investment", 0), log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int dani = t.ready("Anna", "Dani", 2);
+        familiar = t.on("Anna", "Infernal Familiar", dani);
+        t.c(familiar).counters = 2;
+        t.hand("Anna", "Aire of Elation");
+        t.turn("Anna", Phase.MINION).run("Anna: Dani bleeds Bob", "Anna: play Aire of Elation [pre]");
+        assertEquals(1, t.c(familiar).kinds.getOrDefault("investment", 0), "the Familiar alone: " + log(t));
+    }
+
+    /** Power Structure: during a political action's polling, not in a blood hunt, which no political action calls (ANK 20190606-2). */
+    @Test
+    void powerStructureNotInABloodHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrew Emory", 4);
+        s.card("Anna", "Power Structure", Zone.IN_PLAY);
+        s.torpor("Bob", "Kathy Glens", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Andrew Emory diablerises Kathy Glens");
+        assertTrue(log(s).contains("blood hunt"), log(s));
+        assertFalse(asked(s).contains("Power Structure"), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Andrew Emory", 4);
+        t.card("Anna", "Power Structure", Zone.IN_PLAY);
+        t.hand("Anna", "Kine Resources Contested");
+        t.turn("Anna", Phase.MINION).run("Anna: Andrew Emory plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna");
+        assertTrue(asked(t).contains("Power Structure"), "in a political action: " + asked(t));
+    }
+
+    /** The Sleeping Mind [DOM]: no unlock after the action's resolution, Freak Drive's either (PIB 20150703). */
+    @Test
+    void sleepingMindStopsFreakDrive() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 6);
+        s.hand("Anna", "Sleeping Mind, The", "Freak Drive");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Anna: play Sleeping Mind, The [DOM]",
+                "Anna: play Freak Drive [for]");
+        assertTrue(log(s).contains("Sleeping Mind"), log(s));
+        assertTrue(s.c(arika).locked, "no unlock during the action: " + log(s) + asked(s));
+    }
+
+    /** Orgy of Blood by a vampire going to torpor in the same round (LSJ 20100721). */
+    @Test
+    void orgyOfBloodGoingToTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Political Antagonist", 1);
+        int hester = s.ready("Bob", "Hester Reed", 0);
+        int greer = s.ready("Bob", "Greer Worder", 1);
+        s.hand("Bob", "Orgy of Blood");
+        s.turn("Anna", Phase.MINION).run("Anna: Political Antagonist bleeds Bob", "Bob: Hester Reed blocks", "Bob: Orgy of Blood");
+        assertEquals(Zone.TORPOR, s.c(hester).zone(), log(s));
+        assertEquals(3, s.c(greer).counters(), log(s) + asked(s));
+    }
+
+    /** Gang Tactics: the combat is at close range, and no other effect resets it, Sniper Rifle's either (RTR 19970630, PIB 20120214). */
+    @Test
+    void gangTacticsBeforeSniperRifle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Agatha", 4);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", "Sniper Rifle", kathy);
+        s.hand("Anna", "Gang Tactics");
+        s.turn("Anna", Phase.MINION).run("Anna: Agatha bleeds Bob", "Anna: play Gang Tactics", "Bob: Kathy Glens blocks");
+        assertTrue(log(s).contains("the round is at close range"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "set long range"), asked(s));
+        assertFalse(log(s).contains("the round is at long range"), log(s));
+    }
+
+    /** Fractured Armament: [pot] destroys the equipment and does no damage, [POT] also inflicts 1 (LSJ 19970225). */
+    @Test
+    void fracturedArmamentDamage() {
+        for (String mode : new String[] {"pot", "POT"}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int tamoszius = s.ready("Anna", "Tamoszius", 5);
+            int magnum = s.on("Anna", ".44 Magnum", tamoszius);
+            s.ready("Bob", "Hector Sosa", 4);
+            s.hand("Bob", "Fractured Armament");
+            s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks",
+                    "Anna: hand strike", "Bob: strike with Fractured Armament [" + mode + "]", "Bob: .44 Magnum");
+            assertEquals(Zone.ASH_HEAP, s.c(magnum).zone(), log(s) + asked(s));
+            assertEquals(mode.equals("pot") ? 5 : 4, s.c(tamoszius).counters(), mode + ": " + log(s));
+        }
+    }
+
+    /** Answers pass until the player is offered an option containing the text. */
+    private static void until(Scenario s, String player, String text) {
+        for (int i = 0; i < 200; i++) {
+            Question q = s.pending();
+            assertNotNull(q, "the game stopped before " + text + ": " + log(s));
+            if (q.seat() == s.seat(player) && q.options().stream().anyMatch(o -> o.label().contains(text))) {
+                return;
+            }
+            Question.Option pass = q.options().stream().filter(Question.Option::pass).findFirst().orElseThrow(
+                    () -> new AssertionError("no pass before " + text + ": " + q));
+            s.g.answer(pass.id());
+        }
+        fail("never offered " + text);
+    }
+
+    /** Machine Blitz: the weapon's damage as a strike, normal even when the weapon's is aggravated (LSJ 20010806-1). */
+    @Test
+    void machineBlitzNotAggravated() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ian Forestal", 4);
+        int apache = s.ready("Bob", "Apache Jones", 5);
+        s.on("Bob", "Flamethrower", apache);
+        int skin = s.on("Bob", "Ablative Skin", apache);
+        s.c(skin).counters = 3;
+        s.hand("Anna", "Machine Blitz");
+        s.turn("Anna", Phase.MINION).run("Anna: Ian Forestal bleeds Bob", "Bob: Apache Jones blocks",
+                "Anna: strike with Machine Blitz [tha]", "Bob: hand strike", "Anna: Flamethrower", "Bob: use Ablative Skin \"prevent\"",
+                "Bob: use Ablative Skin \"prevent\"");
+        assertEquals(1, s.c(skin).counters, "2 normal damage prevented: " + log(s) + asked(s));
+        assertEquals(5, s.c(apache).counters, log(s));
+    }
+
+    /** Machine Blitz doesn't use the weapon: the Bomb's 5 damage, and the Bomb stays (RTR 19980623, LSJ 20010806-1). */
+    @Test
+    void machineBlitzDoesNotUseTheBomb() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ian Forestal", 4);
+        int kathy = s.ready("Bob", "Kathy Glens", 6);
+        int bomb = s.on("Bob", "Bomb", kathy);
+        s.hand("Anna", "Machine Blitz");
+        s.turn("Anna", Phase.MINION).run("Anna: Ian Forestal bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Machine Blitz [tha]", "Bob: hand strike", "Anna: Bomb");
+        assertEquals(1, s.c(kathy).counters(), "5 damage mended: " + log(s) + asked(s));
+        assertEquals(Zone.ON_CARD, s.c(bomb).zone(), log(s));
+    }
+
+    /** Melange [AUS]: on the acting minion after the block; burned for +1 bleed during the bleed, before its resolution (ANK 20180531). */
+    @Test
+    void melangeBurnedDuringTheBleed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 4);
+        int ian = s.ready("Bob", "Ian Forestal", 6);
+        s.hand("Bob", "Melange");
+        int melange = ArikaTurboTest.find(s, "Melange");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius hunts", "Bob: Ian Forestal blocks", "Bob: play Melange [AUS]");
+        assertEquals(tamoszius, s.c(melange).host(), log(s) + asked(s));
+        s.c(ian).locked = false;
+        s.turn("Bob", Phase.MINION).run("Bob: Ian Forestal bleeds Anna", "Bob: use Melange");
+        assertEquals(Zone.ASH_HEAP, s.c(melange).zone(), log(s) + asked(s));
+        assertEquals(28, s.pool("Anna"), log(s));
+    }
+
+    /** Melange [AUS] and Darksight [OBT] removed from the ash heap before the block: nothing is put on the acting minion (ANK 20220805). */
+    @Test
+    void removedBeforeTheBlock() {
+        for (String[] c : new String[][] {{"Melange", "AUS", "Ian Forestal"}, {"Darksight", "OBT", "Andrew Emory"}}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Arika", 6);
+            s.hand("Anna", "Elder Impersonation");
+            s.ready("Bob", c[2], 6);
+            s.hand("Bob", c[0]);
+            int card = ArikaTurboTest.find(s, c[0]);
+            s.turn("Anna", Phase.MINION).answer("Anna: Arika hunts");
+            until(s, "Bob", c[2] + " blocks");
+            s.answer("Bob: " + c[2] + " blocks");
+            until(s, "Bob", c[0] + " [" + c[1] + "]");
+            s.answer("Bob: play " + c[0] + " [" + c[1] + "]");
+            until(s, "Anna", "Elder Impersonation"); // the acting Methuselah's impulse, with the card in the ash heap
+            assertEquals(Zone.ASH_HEAP, s.c(card).zone(), log(s));
+            s.g.move(card, Zone.REMOVED, s.seat("Bob"));
+            s.run();
+            assertTrue(log(s).contains("combat"), log(s));
+            assertEquals(Zone.REMOVED, s.c(card).zone(), c[0] + ": " + log(s));
+        }
+    }
+
+    /** Drawing Out the Beast [ANI]: no press step damage when a combat-ends strike ends the combat first (LSJ 20010312). */
+    @Test
+    void drawingOutTheBeastNoPressStepAfterCombatEnds() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amavi", 8);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Drawing Out the Beast");
+        s.hand("Bob", "Majesty");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Drawing Out the Beast [ANI] with Amavi", "Bob: strike with Majesty [PRE]");
+        assertTrue(log(s).contains("Majesty"), log(s) + asked(s));
+        assertEquals(4 - 1, s.c(kathy).counters(), "only Majesty's blood: " + log(s));
+    }
+
+    /** Wooden Stake: its "does not unlock as normal" stays when the Stake is burned (LSJ 19980831). */
+    @Test
+    void woodenStakeUnlockAfterTheStakeIsBurned() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int bianca = s.ready("Bob", "Bianca", 4);
+        int stake = s.on("Bob", "Wooden Stake", bianca);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Bianca blocks", "Bob: Wooden Stake: strength damage");
+        assertEquals(tamoszius, s.c(stake).host(), log(s));
+        s.g.burn(stake);
+        assertEquals(Zone.ASH_HEAP, s.c(stake).zone(), log(s));
+        assertTrue(Statics.has(s.g, "does_not_unlock", tamoszius), log(s));
+    }
+
+    /** Meld with the Land [vic]: the opposing minion unlocks as the strike resolves (RTR 19970630). */
+    @Test
+    void meldWithTheLandUnlocks() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Olivia", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Meld with the Land");
+        s.turn("Anna", Phase.MINION).run("Anna: Olivia bleeds Bob", "Bob: Kathy Glens blocks", "Anna: strike with Meld with the Land [vic]");
+        assertTrue(log(s).contains("Meld with the Land"), log(s) + asked(s));
+        assertFalse(s.c(kathy).locked, log(s));
+    }
+
+    /** Meld with the Land [vic]: the opposing minion still unlocks when Telepathic Tracking continues the combat (RTR 20020501). */
+    @Test
+    void meldWithTheLandUnlocksThoughCombatGoesOn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Olivia", 5);
+        int ian = s.ready("Bob", "Ian Forestal", 6);
+        s.hand("Anna", "Meld with the Land");
+        s.hand("Bob", "Telepathic Tracking");
+        s.turn("Anna", Phase.MINION).run("Anna: Olivia bleeds Bob", "Bob: Ian Forestal blocks",
+                "Anna: strike with Meld with the Land [vic]", "Bob: play Telepathic Tracking [AUS]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("round 2 instead of the end of combat")), log(s) + asked(s));
+        assertFalse(s.c(ian).locked, log(s));
+    }
+
+    /** Weighted Walking Stick: damage reduced by Nephandus burns no counter for the reduced point (LSJ 20100519). */
+    @Test
+    void walkingStickAgainstNephandus() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        int stick = s.on("Anna", "Weighted Walking Stick", ArikaTurboTest.find(s, "Tamoszius"));
+        s.c(stick).counters = 5;
+        s.ready("Bob", "Nephandus", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Nephandus blocks", "Anna: Weighted Walking Stick");
+        assertTrue(log(s).contains("Weighted Walking Stick"), log(s) + asked(s));
+        assertEquals(5 - 1, s.c(stick).counters, "2 damage, 1 reduced: " + log(s));
+    }
+
+    /** Coma: a strike only effective at close range (LSJ 20000110): at long range it isn't offered. */
+    @Test
+    void comaOnlyAtCloseRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Apache Jones", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", "Sniper Rifle", kathy);
+        s.hand("Anna", "Coma");
+        s.turn("Anna", Phase.MINION).run("Anna: Apache Jones bleeds Bob", "Bob: Kathy Glens blocks", "Bob: set long range");
+        assertTrue(log(s).contains("long range"), log(s) + asked(s));
+        assertFalse(asked(s).contains("Coma"), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Apache Jones", 6);
+        t.ready("Bob", "Kathy Glens", 5);
+        t.hand("Anna", "Coma");
+        t.turn("Anna", Phase.MINION).run("Anna: Apache Jones bleeds Bob", "Bob: Kathy Glens blocks", "Anna: strike with Coma [dem]");
+        assertEquals(Zone.TORPOR, t.c(ArikaTurboTest.find(t, "Kathy Glens")).zone(), "at close range: " + log(t));
+    }
+
+    /** Soul Burn nullifies the weapon's damage only as it resolves: Rötschreck still answers the declared Ivory Bow (ANK 20170519). */
+    @Test
+    void soulBurnThenRotschreck() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ian = s.ready("Anna", "Ian Forestal", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", "Ivory Bow", kathy);
+        s.hand("Anna", "Soul Burn");
+        s.hand("Bob", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Ian Forestal bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Soul Burn [tha]", "Bob: Ivory Bow: 1R aggravated damage", "Bob: play Rötschreck", "Bob: Ian Forestal");
+        assertEquals(Zone.TORPOR, s.c(ian).zone(), log(s) + asked(s));
+    }
+}

@@ -1921,15 +1921,24 @@ final class CombatTask extends Task {
             g.card(m).asVampireCombat = c.id; // an ally's card played as a vampire, once each combat (Ghouled)
         }
         Game.AsPlayed f = g.lastAsPlayed;
+        // a mode's own cost ("[CEL] this vampire burns 1 blood to end combat": Preternatural Evasion), paid as the card is
+        // played, even if the strike never resolves (ANK 20200703-2)
+        Ir.Effect modeCost = g.program(card).modes().get(Integer.parseInt(desc.split(":")[2])).play().cost();
         if (f != null && f.card() == card && f.cancelled()) {
             if (f.costPaid()) {
                 g.card(m).counters -= Math.min(g.card(m).counters, blood);
+                if (!CardPlays.empty(modeCost)) {
+                    g.push(new EffectTask(modeCost, strikeEnv(g, m, card), seat, card));
+                }
             }
             g.move(card, Zone.ASH_HEAP, g.card(card).owner);
             g.replace(seat, card, -1, null, Map.of());
             return;
         }
         g.card(m).counters -= Math.min(g.card(m).counters, blood + strikeCardCost(g, m));
+        if (!CardPlays.empty(modeCost)) {
+            g.push(new EffectTask(modeCost, strikeEnv(g, m, card), seat, card));
+        }
         // "Do not replace until after combat" (Dodge)
         g.replacePlayed(seat, card, m, g.program(card).modes().get(Integer.parseInt(desc.split(":")[2])).play().replaceUntil(),
                 Map.of());

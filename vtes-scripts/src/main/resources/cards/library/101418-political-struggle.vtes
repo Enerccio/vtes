@@ -17,15 +17,18 @@ card 101418 "Political Struggle" {
     effect { enter_combat(this, bearer) }
   }
   // "If the attached vampire is burned or sent to torpor, this card is burned and the acting vampire gets +X votes"
+  // the votes are counted as the vampire had them while ready: once burned or in torpor it has none (p. 28), so the card
+  // keeps the count of its bearer's votes while it is ready
+  on state_check if bearer.ready and self.counters_of("votes") != bearer.votes { set_counters(self, bearer.votes, kind: "votes") }
   on goes_to_torpor if vampire == bearer {
     let a = self.marked
-    let x = bearer.votes
+    let x = self.counters_of("votes")
     burn(self)
     lasting game { standing_votes(a, x) }
   }
   on bearer_burned {
     let a = self.marked
-    let x = bearer.votes
+    let x = self.counters_of("votes")
     burn(self)
     lasting game { standing_votes(a, x) }
   }

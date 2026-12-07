@@ -7,12 +7,9 @@ card 101482 "Preternatural Evasion" {
   }
   mode [cel] { strike { effect { dodge() } } }
   mode [CEL] {
+    // the blood is burned as the card is played (ANK 20200703-2), even if the strike never resolves
     requires this.blood >= 1
-    strike {
-      effect {
-        burn_blood(this, 1)
-        end_combat()
-      }
-    }
+    cost { burn_blood(this, 1) }
+    strike { effect { end_combat() } }
   }
 }

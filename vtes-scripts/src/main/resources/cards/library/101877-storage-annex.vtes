@@ -5,6 +5,8 @@ card 101877 "Storage Annex" {
 Put a card from your hand face down (out of play) on this card when you play it. You may look at the card at any time. During your master phase, you may exchange a card in your hand for the card on this Storage Annex."""
   }
   tags location
+  // "put a card from your hand ... when you play it": not playable as the only card in hand (LSJ 20100527)
+  requires count(hand(you)) >= 2
   effect {
     put_in_play(self)
     choose c: card in hand(you) { store(c, self) }

@@ -3047,6 +3047,18 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   vampires is built with it. Their 52 new rulings and Derange's last are annotated: 46 tested
   (`AnarchsRulingsTest`), 7 not testable with the cards scripted. 300 five-seat fuzzer games from its cards
   (`-Dfuzz.set=Anarchs`) run without a failure, 266 to an oust.
+- **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
+  of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
+  0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage
+  Annex needs two cards in hand (LSJ 20100527); a strike card's mode cost (Preternatural Evasion [CEL]'s blood) is paid
+  as the strike is chosen, even if a combat-ends strike ends combat first (ANK 20200703-2); `played.played_by` is
+  remembered once the card is through its "as played" window, so Infernal Familiar's investment counter is placed (it
+  never had been), a cancelled card counting (LSJ 20000424) and a card another effect lets the vampire play not
+  (Ian Forestal, a second Familiar: RTR 20020501); Machine Blitz's weapon, a `target` inside its strike that the engine
+  never binds, is chosen as the strike resolves (it had done nothing); Melange [AUS] and Darksight [OBT] go on the acting
+  minion only from the ash heap (ANK 20220805), and Melange stays its player's (`still_controlled`), its +1 bleed
+  offered to them though it is on another Methuselah's minion (an ability of a card on another's minion is used from
+  its user's side of the action).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

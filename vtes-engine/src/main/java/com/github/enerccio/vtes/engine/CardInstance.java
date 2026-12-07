@@ -122,6 +122,8 @@ public final class CardInstance {
     int marked = -1;
     /** The Methuselah the card refers to (Major Boon's "that Methuselah"), -1 if none. */
     int markedSeat = -1;
+    /** The minion that last played the card, -1 if none (read by "played.played_by" after its "as played" window). */
+    int playedBy = -1;
     /** The clan and sect imprinted on the card as it was played (Derange, LSJ 20070707); null if none. */
     String imprintClan;
     /** The Discipline chosen for the card (Infernal Pact), an enum name. */
@@ -218,6 +220,7 @@ public final class CardInstance {
         c.mustBleedPrey = mustBleedPrey;
         c.marked = marked;
         c.markedSeat = markedSeat;
+        c.playedBy = playedBy;
         c.imprintClan = imprintClan;
         c.chosenDiscipline = chosenDiscipline;
         c.circle = circle;

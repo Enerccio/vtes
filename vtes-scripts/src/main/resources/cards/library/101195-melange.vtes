@@ -5,12 +5,15 @@ card 101195 "Melange" {
     text: """[aus] +1 intercept.
 [AUS] As above, and if this vampire blocks, put this card on the acting minion; you still control this card. During a bleed action against the controller of the attached minion, this reacting vampire can burn this card to get +1 bleed."""
   }
+  // "you still control this card" once it is on the acting minion
+  tags still_controlled
   mode [aus] { effect { intercept(this, +1) } }
   mode [AUS] {
     effect {
       intercept(this, +1)
       let r = this
-      on blocked if action.blocker == r {
+      // from the ash heap it went to as it was played: removed from there, it does nothing (ANK 20220805)
+      on blocked if action.blocker == r and self.in_ash_heap {
         put_on(self, action.acting)
         mark(self, r)
       }
