@@ -1492,12 +1492,14 @@ final class CombatTask extends Task {
                 return false;
             }
             // "cannot strike: combat ends" (Dr. John Dee); "strikes that are not hand strikes cannot be used" (Immortal
-            // Grapple): a strike that is a hand strike (Soulgrinder, Decapitate's hand strike) still can
+            // Grapple): a strike that is a hand strike (Soulgrinder, Decapitate's hand strike) still can, but not one
+            // that is a dodge too (Stutter-Step [CEL], LSJ 20010919)
             if (Prims.contains(s.play().effect(), "dodge") && Statics.has(g, "cannot_dodge", m)) {
                 return false; // "the opposing minion cannot dodge this round" (Skin Trap)
             }
             if (combatEnds(s.play().effect()) && Statics.has(g, "cannot_use_combat_ends", m)
-                    || !Statics.of(g, "only_hand_strikes").isEmpty() && !Prims.contains(s.play().effect(), "hand_strike")) {
+                    || !Statics.of(g, "only_hand_strikes").isEmpty() && (!Prims.contains(s.play().effect(), "hand_strike")
+                            || Prims.contains(s.play().effect(), "dodge"))) {
                 return false;
             }
             int src = sourceCard(desc);

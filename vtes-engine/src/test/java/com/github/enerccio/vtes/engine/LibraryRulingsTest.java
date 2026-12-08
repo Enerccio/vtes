@@ -1448,4 +1448,68 @@ class LibraryRulingsTest {
         assertEquals(0, s.c(caliban).counters, log(s));
         assertEquals(Zone.READY, s.c(caliban).zone(), log(s));
     }
+
+    /**
+     * Stutter-Step [CEL] is a hand strike and a dodge, so it can't be used when only hand strikes are allowed (Immortal
+     * Grapple, LSJ 20010919).
+     */
+    @Test
+    void stutterStepNotWhenOnlyHandStrikes() {
+        for (boolean grapple : new boolean[] {true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Abd al-Rashid", 5);
+            s.hand("Anna", "Stutter-Step");
+            s.ready("Bob", "Calebos", 6);
+            s.hand("Bob", "Immortal Grapple");
+            s.turn("Anna", Phase.MINION).run("Anna: Abd al-Rashid bleeds Bob", "Bob: Calebos blocks",
+                    grapple ? "Bob: Immortal Grapple [pot]" : "Bob: pass");
+            List<String> strikes = s.asked("Anna", "combat.strike").stream().flatMap(q -> q.options().stream())
+                    .map(o -> o.label()).toList();
+            assertEquals(!grapple, strikes.stream().anyMatch(l -> l.contains("Stutter-Step [CEL]")), grapple + " " + strikes);
+        }
+    }
+
+    /**
+     * Lucky Blow and Scorpion's Touch are their own hand strike: no other strike card is played as it (LSJ 20010627).
+     * Lucky Blow's strike does strength + 1, and Scorpion's Touch stays in hand.
+     */
+    @Test
+    void luckyBlowIsItsOwnHandStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Homa", 5);
+        s.hand("Anna", "Lucky Blow");
+        int scorpion = s.card("Anna", "Scorpion's Touch", Zone.HAND);
+        int tamoszius = s.ready("Bob", "Tamoszius", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Homa bleeds Bob", "Bob: Tamoszius blocks", "Anna: strike with Lucky Blow",
+                "Anna: hand_strike");
+        assertEquals(1, s.asked("Anna", "combat.strike").size(), "one strike chosen: " + asked(s));
+        assertEquals(Zone.HAND, s.c(scorpion).zone(), log(s));
+        assertEquals(5 - 2, s.c(tamoszius).counters, "strength 1, +1: " + log(s));
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Lucky Blow")), log(s));
+    }
+
+    /** Pulled Fangs counts the minions' damage only: a Wolf Companion's environmental bite doesn't (TOM 19950304). */
+    @Test
+    void pulledFangsCountsNoEnvironmentalDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hector = s.ready("Anna", "Hector Sosa", 4);
+        s.on("Anna", "Wolf Companion", hector);
+        s.ready("Bob", "Tamoszius", 5);
+        s.hand("Anna", "Pulled Fangs");
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Sosa bleeds Bob", "Bob: Tamoszius blocks");
+        assertFalse(offered(s, "Anna", "Pulled Fangs"), "1 to 1, the bite aside: " + log(s) + asked(s));
+    }
+
+    /** Kraken's Kiss [VIC]'s steal in a later round takes what a minion with less than 2 blood has (RTR 20010711). */
+    @Test
+    void krakensKissStealsFromAnAlmostEmptyMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lolita = s.ready("Anna", "Lolita Houston", 5);
+        s.hand("Anna", "Kraken's Kiss");
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Lolita Houston bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: Kraken's Kiss [VIC]", "Anna: use an optional press", "Anna: Kraken's Kiss: steal");
+        assertEquals(0, s.c(tamoszius).counters, "3, less the 2 damage, less the 1 stolen: " + log(s) + asked(s));
+        assertEquals(5 - 1 - 1 + 1 - 1, s.c(lolita).counters, "the card's blood, two hand strikes, the steal: " + log(s));
+    }
 }

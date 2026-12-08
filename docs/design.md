@@ -3067,7 +3067,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   LSJ 20010828; its player had been asked to block it), and a vampire moved to its crypt (Memory's Fading Glimpse)
   has the cards on it burned (SFC 19960919). A combat card is offered when a cost reduction pays what the vampire
   lacks (Inner Essence for Tortured Confession, as The Shard already did for other cards); combat cards had been
-  checked against the vampire's blood alone.
+  checked against the vampire's blood alone. Under Immortal Grapple's "only hand strikes", a strike that is a hand
+  strike and a dodge is not usable (Stutter-Step [CEL], LSJ 20010919).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

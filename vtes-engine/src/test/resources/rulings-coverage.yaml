@@ -4557,8 +4557,8 @@
 - ruling_of: 101515  # Pulled Fangs: Counts up damage successfully inflicted during the round by the minions, retainers and environmental damage do not count. [TOM 19950304] [LSJ 20010812]
   ref: TOM 19950304
   hash: "8257cbcc"
-  status: todo
-  why: "no scenario of Pulled Fangs for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.pulledFangsCountsNoEnvironmentalDamage]
 - ruling_of: 101515  # Pulled Fangs: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
   ref: RTR 20030519
   hash: "56ac6365"
@@ -4662,13 +4662,13 @@
 - ruling_of: 101066  # Kraken's Kiss: [VIC] The strike to steal 2 blood can be used on a minion with less than 2 blood or life. [RTR 20010711]
   ref: RTR 20010711
   hash: "7cd562cc"
-  status: todo
-  why: "no scenario of Kraken's Kiss for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.krakensKissStealsFromAnAlmostEmptyMinion]
 - ruling_of: 101131  # Lucky Blow: You cannot use another strike card as the hand strike for Lucky Blow. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "f4144bf4"
-  status: todo
-  why: "no scenario of Lucky Blow for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.luckyBlowIsItsOwnHandStrike]
 - ruling_of: 101196  # Meld with the Land: [vic] The unlock effect occurs when the strike resolves, before the combat ends. [RTR 19970630] [RTR 20020501]
   ref: RTR 19970630
   hash: "14d5c7fc"
@@ -5127,8 +5127,8 @@
 - ruling_of: 101889  # Stutter-Step: It is both a hand strike and a dodge. It cannot be used if only hand strikes or only dodges are allowed. [LSJ 20010919]
   ref: LSJ 20010919
   hash: "0c937637"
-  status: todo
-  why: "no scenario of Stutter-Step for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.stutterStepNotWhenOnlyHandStrikes]
 - ruling_of: 101889  # Stutter-Step: The dodge part protects from the opponent's strike (even if done with First Strike), the hand strike part inflicts damage during the normal strike resolution. [ANK 20180913-1]
   ref: ANK 20180913-1
   hash: "1af18a0f"
