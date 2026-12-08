@@ -3289,8 +3289,8 @@
 - ruling_of: 100935  # Horrid Reality: If the weapon retrieved has requirements that the vampire does not meet, then it 
   ref: "RTR 20010711"
   hash: "135acc6a"
-  status: todo
-  why: "the script burns a weapon whose requirements the vampire does not meet; no scenario with such a weapon yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.horridRealityBurnsAWeaponItCannotUse]
 - ruling_of: 100935  # Horrid Reality: The weapon is burned or returned to the library if it is still in play, even if i
   ref: "LSJ 20001019"
   hash: "cd4dd673"
@@ -3406,8 +3406,8 @@
 - ruling_of: 201098  # Patrizia Giovanni, Collector of Secrets: When using her ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "368b04e7"
-  status: todo
-  why: "the card is a target chosen as the action is announced; no scenario checks the timing"
+  status: tested
+  scenarios: [LibraryRulingsTest.retrievedCardNamedAsTheActionIsAnnounced]
 - ruling_of: 201310  # Spiridonas: His special ability is treated as an action modifier as far as timing goes: it can be used after the block attempts are concluded. [SFC 19960819]
   ref: SFC 19960819
   hash: "6fe44615"
@@ -3736,8 +3736,8 @@
 - ruling_of: 102175  # Whispers from the Dead: The card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "a1acd2fd"
-  status: todo
-  why: "the card is a target chosen as the action is announced; no scenario checks the timing"
+  status: tested
+  scenarios: [LibraryRulingsTest.retrievedCardNamedAsTheActionIsAnnounced]
 - ruling_of: 102196  # Writ of Acceptance: The effect is not optional. [RTR 19980707]
   ref: RTR 19980707
   hash: "c63ce90a"
@@ -3907,8 +3907,8 @@
 - ruling_of: 100182  # Blessing of Chaos: The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action, even if he fails to block. [LSJ 20080818]
   ref: LSJ 20080818
   hash: "2bb9d500"
-  status: todo
-  why: "no scenario of Blessing of Chaos for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.blessingOfChaosFromTheFailedAttempt]
 - ruling_of: 100195  # Blood Brother Ambush: Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity to commit diablerie. [RTR 20010711]
   ref: RTR 20010711
   hash: "4360e957"
@@ -3937,8 +3937,8 @@
 - ruling_of: 100203  # Blood of Acid: Environmental damage is not counted by Blood of Acid. [RTR 19970630]
   ref: RTR 19970630
   hash: "e202f007"
-  status: todo
-  why: "no scenario of Blood of Acid for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodOfAcidCountsNoEnvironmentalDamage]
 - ruling_of: 100203  # Blood of Acid: Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]
   ref: PIB 20150426
   hash: "337eac7e"
@@ -4502,8 +4502,8 @@
 - ruling_of: 101964  # Thanks for the Donation: If your prey cannot afford to contest, she pays what she has, she is ousted, and you still yield. [RTR 20010711]
   ref: RTR 20010711
   hash: "d57d5608"
-  status: todo
-  why: "no scenario of Thanks for the Donation for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.thanksForTheDonationOustsAPoorPrey]
 - ruling_of: 102012  # Trap: A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion is not the one pressing. [LSJ 20040521]
   ref: LSJ 20040521
   hash: "c608186d"
@@ -4787,8 +4787,8 @@
 - ruling_of: 101132  # Lunatic Eruption: If the minion it is on has entered combat and unlocks, he is free to take any other action. [LSJ 20090226] [ANK 20200227]
   ref: LSJ 20090226
   hash: "e3f1fc22"
-  status: todo
-  why: "no scenario of Lunatic Eruption for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.lunaticEruptionFreeAfterItsCombat]
 - ruling_of: 101132  # Lunatic Eruption: If a minion has two of those, he is stuck and cannot act. [LSJ 20041103]
   ref: LSJ 20041103
   hash: "d595c598"
@@ -4832,13 +4832,13 @@
 - ruling_of: 102153  # Waste Management Operation: If the library is empty and the hand not full, you draw immediately after using it. [ANK 20211201]
   ref: ANK 20211201
   hash: "919bbb43"
-  status: todo
-  why: "no scenario of Waste Management Operation for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.wasteManagementDrawsAtOnce]
 - ruling_of: 200070  # Ambrosio Luis Monçada, Plenipotentiary: Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ 20030214-2]
   ref: LSJ 20030214-2
   hash: "4f9be5a1"
-  status: todo
-  why: "no scenario of Ambrosio Luis Monçada, Plenipotentiary for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ambrosioCostsNothingToHisOwnMethuselah]
 - ruling_of: 200844  # Little Tailor of Prague: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "0fabd33c"
@@ -5242,8 +5242,8 @@
 - ruling_of: 201344  # Tariq, The Silent: His capacity is reduced immediately when he get controlled, before it can be merged with the advanced version. [ANK 20190522]
   ref: ANK 20190522
   hash: "6b8505f2"
-  status: todo
-  why: "no scenario of Tariq, The Silent for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.tariqLosesCapacityAsHeIsControlled]
 - ruling_of: 201352  # Tegyrius, Vizier: Allegiance counters continue to function even if Tegyrius leaves play. [LSJ 20010616] [LSJ 20030522-1]
   ref: LSJ 20010616
   hash: "8e76ac55"

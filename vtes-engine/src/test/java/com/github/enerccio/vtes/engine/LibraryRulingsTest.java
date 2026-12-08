@@ -1512,4 +1512,177 @@ class LibraryRulingsTest {
         assertEquals(0, s.c(tamoszius).counters, "3, less the 2 damage, less the 1 stolen: " + log(s) + asked(s));
         assertEquals(5 - 1 - 1 + 1 - 1, s.c(lolita).counters, "the card's blood, two hand strikes, the steal: " + log(s));
     }
+
+    /** Tariq's -4 capacity applies as he becomes controlled, so his excess blood drains as he comes in (ANK 20190522). */
+    @Test
+    void tariqLosesCapacityAsHeIsControlled() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int tariq = s.card("Anna", "Tariq, The Silent", Zone.UNCONTROLLED);
+        s.c(tariq).counters = 7;
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Tariq, The Silent to the ready region");
+        assertEquals(Zone.READY, s.c(tariq).zone(), log(s) + asked(s));
+        assertEquals(3, s.c(tariq).counters, "capacity 3 once controlled: " + log(s));
+    }
+
+    /** Ambrosio's surcharge is for other Methuselahs' actions: his own Methuselah's action at him is undirected (LSJ 20030214-2). */
+    @Test
+    void ambrosioCostsNothingToHisOwnMethuselah() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Aisha", 3);
+        int ambrosio = s.ready("Anna", "Ambrosio Luis Monçada, Plenipotentiary", 10);
+        s.hand("Anna", "Temptation");
+        int pool = s.pool("Anna");
+        s.turn("Anna", Phase.MINION).run("Anna: Aisha plays Temptation [ser]", "Anna: Anna", "Anna: Ambrosio");
+        assertTrue(s.c(ambrosio).attached.stream().anyMatch(c -> s.g.name(c).equals("Temptation")), log(s) + asked(s));
+        assertEquals(pool, s.pool("Anna"), "no additional pool: " + log(s));
+    }
+
+    /** Lunatic Eruption's minion that entered combat and unlocks may take any other action (LSJ 20090226). */
+    @Test
+    void lunaticEruptionFreeAfterItsCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dolphin Black", 6);
+        int caliban = s.ready("Bob", "Caliban", 6);
+        s.on("Anna", "Lunatic Eruption", caliban);
+        s.turn("Bob", Phase.MINION).run();
+        String forced = s.pending().options().stream().filter(o -> o.id().startsWith("useact:")).findFirst().orElseThrow().id();
+        s.answer("Bob: " + forced);
+        s.run("Bob: Anna", "Bob: Dolphin Black");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("combat: Caliban and Dolphin Black")), log(s) + asked(s));
+        s.c(caliban).locked = false;
+        s.turn("Bob", Phase.MINION, s.g.turnNumber).run();
+        assertTrue(s.labels().contains("Caliban bleeds Anna"), s.labels() + log(s));
+    }
+
+    /** Waste Management Operation into an empty library, the hand short: the card is drawn at once (ANK 20211201). */
+    @Test
+    void wasteManagementDrawsAtOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.card("Anna", "Waste Management Operation", Zone.IN_PLAY);
+        int heap = s.card("Anna", "Kine Resources Contested", Zone.ASH_HEAP);
+        s.hand("Anna", "Bonding", "Bonding", "Bonding", "Bonding", "Bonding", "Bonding");
+        s.g.handRule = true;
+        s.turn("Anna", Phase.DISCARD).run("Anna: use Waste Management Operation \"recycle\"", "Anna: Kine Resources Contested");
+        assertEquals(Zone.HAND, s.c(heap).zone(), log(s) + asked(s));
+        assertEquals(7, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), log(s));
+    }
+
+    /**
+     * Thanks for the Donation with a prey who can't afford the contest: the prey pays what they have and is ousted, and
+     * the card is still yielded (RTR 20010711).
+     */
+    @Test
+    void thanksForTheDonationOustsAPoorPrey() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Ayelech", 3);
+        s.ready("Cara", "Democritus", 3); // the contest costs Anna 2 pool
+        int annas = s.card("Anna", "Dreams of the Sphinx", Zone.HAND);
+        s.card("Cara", "Dreams of the Sphinx", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Dreams of the Sphinx");
+        assertEquals(Zone.CONTESTED, s.c(annas).zone(), log(s) + asked(s));
+        int thanks = s.card("Anna", "Thanks for the Donation", Zone.IN_PLAY);
+        s.c(thanks).marked = annas;
+        s.pool("Bob", 1);
+        s.turn("Anna", Phase.UNLOCK, s.g.turnNumber + 3).run("Anna: Bob pays the 1 pool they have");
+        assertTrue(s.g.player(s.seat("Bob")).ousted, "Bob is ousted: " + log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(annas).zone(), "and Anna still yields: " + log(s));
+    }
+
+    /**
+     * Blessing of Chaos: once its vampire has attempted to block, the acting vampire can't play Dementation action
+     * modifiers for the rest of the action, even though the block failed (LSJ 20080818).
+     */
+    @Test
+    void blessingOfChaosFromTheFailedAttempt() {
+        for (boolean blessed : new boolean[] {true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Adelaide Davis", 5);
+            s.hand("Anna", "Lost in Crowds", "Confusion");
+            int kathy = s.ready("Bob", "Kathy Glens", 4);
+            if (blessed) {
+                s.on("Bob", "Blessing of Chaos", kathy);
+            }
+            s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis bleeds Bob", "Bob: Kathy Glens blocks",
+                    "Anna: play Lost in Crowds [obf]");
+            assertTrue(s.g.log().stream().anyMatch(l -> l.contains("fails to block")), log(s) + asked(s));
+            int attempt = -1;
+            for (int i = 0; i < s.asked.size(); i++) {
+                if (s.asked.get(i).kind().equals("action.block")) {
+                    attempt = i;
+                }
+            }
+            boolean confusion = false;
+            for (int i = attempt + 1; i < s.asked.size(); i++) {
+                Question q = s.asked.get(i);
+                confusion |= q.seat() == s.seat("Anna") && q.options().stream().anyMatch(o -> o.label().contains("Confusion"));
+            }
+            assertEquals(!blessed, confusion, "blessed " + blessed + ": " + asked(s));
+        }
+    }
+
+    /** Blood of Acid reflects only the damage the opposing minion inflicts: a Wolf Companion's bite is not counted (RTR 19970630). */
+    @Test
+    void bloodOfAcidCountsNoEnvironmentalDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hector = s.ready("Anna", "Hector Sosa", 4);
+        s.on("Anna", "Wolf Companion", hector);
+        s.ready("Bob", "Lolita Houston", 6);
+        s.hand("Bob", "Blood of Acid");
+        s.turn("Anna", Phase.MINION).run("Anna: Hector Sosa bleeds Bob", "Bob: Lolita Houston blocks",
+                "Bob: play Blood of Acid [vic]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Blood of Acid")), log(s) + asked(s));
+        assertEquals(4 - 1 - 1, s.c(hector).counters, "the hand strike and 1 reflected, not the bite's: " + log(s));
+    }
+
+    /** Horrid Reality burns the weapon found if the vampire doesn't meet its requirements (RTR 20010711). */
+    @Test
+    void horridRealityBurnsAWeaponItCannotUse() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        int salbatore = s.ready("Bob", "Salbatore Bokkengro", 4);
+        s.library("Bob", "Kevlar Vest", "Sword of Nuln", ".44 Magnum");
+        s.hand("Bob", "Horrid Reality");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Bob: play Horrid Reality [chi] with Salbatore Bokkengro");
+        int sword = ArikaTurboTest.find(s, "Sword of Nuln");
+        assertEquals(Zone.ASH_HEAP, s.c(sword).zone(), "a Tremere's sword, burned: " + log(s) + asked(s));
+        assertEquals(Zone.LIBRARY, s.c(ArikaTurboTest.find(s, ".44 Magnum")).zone(), "not the next weapon: " + log(s));
+        assertTrue(s.c(salbatore).attached.isEmpty(), log(s));
+    }
+
+    /** The card a minion takes back with its action is named as the action is announced, before any block (LSJ 20010627). */
+    @Test
+    void retrievedCardNamedAsTheActionIsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Patrizia Giovanni, Collector of Secrets", 4);
+        s.card("Anna", "Faithful Servant", Zone.ASH_HEAP);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Patrizia Giovanni, Collector of Secrets action: employ from the ash heap",
+                "Anna: Faithful Servant");
+        assertTrue(firstIndex(s, "action.block") < Integer.MAX_VALUE
+                && firstIndex(s, "action.target") < firstIndex(s, "action.block"),
+                asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Pochtli", 4);
+        t.card("Anna", "Kine Resources Contested", Zone.ASH_HEAP);
+        t.hand("Anna", "Whispers from the Dead");
+        t.ready("Bob", "Kathy Glens", 4);
+        t.turn("Anna", Phase.MINION).run("Anna: Pochtli plays Whispers from the Dead [NEC]", "Anna: Kine Resources Contested");
+        assertTrue(firstIndex(t, "action.block") < Integer.MAX_VALUE
+                && firstIndex(t, "action.target") < firstIndex(t, "action.block"),
+                asked(t));
+    }
+
+    private static int firstIndex(Scenario s, String kind) {
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).kind().equals(kind)) {
+                return i;
+            }
+        }
+        return Integer.MAX_VALUE;
+    }
 }

@@ -3068,7 +3068,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   has the cards on it burned (SFC 19960919). A combat card is offered when a cost reduction pays what the vampire
   lacks (Inner Essence for Tortured Confession, as The Shard already did for other cards); combat cards had been
   checked against the vampire's blood alone. Under Immortal Grapple's "only hand strikes", a strike that is a hand
-  strike and a dodge is not usable (Stutter-Step [CEL], LSJ 20010919).
+  strike and a dodge is not usable (Stutter-Step [CEL], LSJ 20010919). When another Methuselah pays your contest and
+  can't afford it (Thanks for the Donation), you may still go on: they pay what they have, which ousts them, and the
+  card is yielded all the same (RTR 20010711); only the yield had been offered.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

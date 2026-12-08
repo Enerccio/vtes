@@ -199,6 +199,11 @@ final class UnlockPhase extends Task {
             if (g.player(payer).pool() >= cost) {
                 options.add(Question.Option.of("contestcard:pay:" + card, (payer == seat ? "pay " : g.seatName(payer) + " pays ")
                         + cost + " pool to go on contesting " + g.name(card)));
+            } else if (payer != seat) {
+                // another Methuselah who can't afford it (Thanks for the Donation): pays what they have, is ousted, and
+                // the card is still yielded (RTR 20010711)
+                options.add(Question.Option.of("contestcard:drain:" + card, g.seatName(payer) + " pays the "
+                        + g.player(payer).pool() + " pool they have, and yield " + g.name(card)));
             }
             options.add(Question.Option.of("contestcard:yield:" + card, "yield " + g.name(card) + " (burn it)"));
             return new Question(seat, "unlock.contest_card", g.name(card) + " is contested", options, false);
@@ -254,6 +259,11 @@ final class UnlockPhase extends Task {
         if (chosen.id().startsWith("contestcard:")) {
             String[] parts = chosen.id().split(":");
             int card = Integer.parseInt(parts[2]);
+            if (parts[1].equals("drain")) {
+                int payer = contestPayer(g, card);
+                int all = g.player(payer).pool();
+                g.payPool(payer, all, "the contest of " + g.name(card));
+            }
             if (parts[1].equals("pay")) {
                 g.payPool(contestPayer(g, card), contestCost(g, card), "the contest of " + g.name(card));
             } else if (seizedBy(g, card) >= 0) {
