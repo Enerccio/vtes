@@ -1416,6 +1416,10 @@ final class Prims {
                 // the top of its owner's crypt (Gaspare Giovanni: a vampire from the ash heap)
                 int c = cardArg(g, a.get(0), env);
                 int owner = g.card(c).owner;
+                // the cards on it are burned (Memory's Fading Glimpse, SFC 19960919)
+                for (int on : List.copyOf(g.card(c).attached)) {
+                    g.burn(on);
+                }
                 g.move(c, Zone.CRYPT, owner);
                 List<Integer> crypt = g.player(owner).zone(Zone.CRYPT);
                 crypt.remove(Integer.valueOf(c));

@@ -2,6 +2,8 @@ package com.github.enerccio.vtes.engine;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static com.github.enerccio.vtes.engine.AnarchsRulingsTest.offered;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static com.github.enerccio.vtes.engine.FinalNightsRulingsTest.asked;
@@ -1266,5 +1268,151 @@ class LibraryRulingsTest {
             assertEquals(Zone.ON_CARD, s.c(ps).zone(), log(s) + asked(s));
             assertEquals(0, s.c(ps).kinds.getOrDefault("votes", 0), priscus + ": " + s.c(ps).kinds + log(s));
         }
+    }
+
+    /**
+     * Temptation on your own vampire is undirected, blocked by prey and predator, and its counters unlock it
+     * (LSJ 20010828, ANK 20180917).
+     */
+    @Test
+    void temptationOnYourOwnVampire() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Aisha", 3);
+        int tamoszius = s.ready("Anna", "Tamoszius", 1);
+        s.ready("Cara", "Kathy Glens", 3);
+        s.hand("Anna", "Temptation");
+        s.turn("Anna", Phase.MINION).run("Anna: Aisha plays Temptation [ser]", "Anna: Anna", "Anna: Tamoszius");
+        assertTrue(s.asked("Cara", "action.block").size() > 0, "the predator may block: " + log(s) + asked(s));
+        int t = ArikaTurboTest.find(s, "Temptation");
+        assertEquals(tamoszius, s.c(t).host(), log(s));
+        s.c(t).counters = 1;
+        s.c(tamoszius).locked = true;
+        s.turn("Anna", Phase.MINION).run("Anna: use Temptation \"take control\"");
+        assertFalse(s.c(tamoszius).locked, "unlocked: " + log(s) + asked(s));
+        assertEquals(s.seat("Anna"), s.g.controller(tamoszius), log(s));
+    }
+
+    /** Temptation with no counters takes a vampire with no blood (LSJ 20010828-2). */
+    @Test
+    void temptationWithNoCounters() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Aisha", 3);
+        int itzahk = s.ready("Bob", "Itzahk Levine", 0);
+        int t = s.on("Anna", "Temptation", itzahk);
+        s.turn("Anna", Phase.MINION).run("Anna: use Temptation \"take control\"");
+        assertEquals(s.seat("Anna"), s.g.controller(itzahk), log(s) + asked(s));
+        assertEquals(0, s.c(t).counters, log(s));
+    }
+
+    /** Two Temptations on one vampire count their counters separately (LSJ 20010227). */
+    @Test
+    void twoTemptationsAreSeparate() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Aisha", 3);
+        int itzahk = s.ready("Bob", "Itzahk Levine", 2);
+        int t1 = s.on("Anna", "Temptation", itzahk);
+        int t2 = s.on("Anna", "Temptation", itzahk);
+        s.c(t1).counters = 1;
+        s.c(t2).counters = 1;
+        s.turn("Anna", Phase.MINION).run();
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("take control")), "1 and 1 are not 2: " + s.labels());
+        s.c(t2).counters = 2;
+        s.turn("Anna", Phase.MINION).run("Anna: use Temptation \"take control\"");
+        assertEquals(s.seat("Anna"), s.g.controller(itzahk), log(s) + asked(s));
+        assertEquals(0, s.c(t2).counters, log(s));
+        assertEquals(1, s.c(t1).counters, "the other's counters stay: " + log(s));
+    }
+
+    /** Parmenides comes back as his owner's unlock phase begins and unlocks as normal (LSJ 20010622). */
+    @Test
+    void parmenidesComesBackAndUnlocks() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int parmenides = s.card("Anna", "Parmenides", Zone.UNCONTROLLED);
+        s.c(parmenides).counters = 4;
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Parmenides to the ready region");
+        assertEquals(s.seat("Bob"), s.g.controller(parmenides), log(s) + asked(s));
+        s.c(parmenides).locked = true;
+        s.turn("Anna", Phase.UNLOCK, s.g.turnNumber + 2).run();
+        assertEquals(s.seat("Anna"), s.g.controller(parmenides), log(s));
+        assertFalse(s.c(parmenides).locked, log(s));
+    }
+
+    /** Genevieve's votes and ballots are cast the same way (RBK gaining-votes): no option splits them. */
+    @Test
+    void genevieveCastsVotesAndBallotsOneWay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Genevieve", 3);
+        s.ready("Bob", "Kendrick", 3);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Genevieve plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna");
+        List<String> genevieve = s.asked("Anna", "referendum.polling").get(0).options().stream()
+                .map(o -> o.label()).filter(l -> l.startsWith("Genevieve")).toList();
+        assertEquals(List.of("Genevieve: 1 vote and 1 ballot for", "Genevieve: 1 vote and 1 ballot against"), genevieve,
+                log(s));
+    }
+
+    /** Parmenides's owner ousted before he comes back: the predator keeps him for good (LSJ 20021111). */
+    @Test
+    void parmenidesKeptWhenItsOwnerIsOusted() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Ayelech", 3);
+        s.ready("Cara", "Kathy Glens", 3);
+        int parmenides = s.card("Anna", "Parmenides", Zone.UNCONTROLLED);
+        s.c(parmenides).counters = 4;
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Parmenides to the ready region");
+        assertEquals(s.seat("Cara"), s.g.controller(parmenides), log(s) + asked(s));
+        s.pool("Anna", 0);
+        s.g.checkOusts();
+        int turn = s.g.turnNumber;
+        s.turn("Bob", Phase.UNLOCK, turn + 1).run();
+        assertTrue(s.g.player(s.seat("Anna")).ousted, log(s));
+        s.turn("Cara", Phase.UNLOCK, turn + 2).run();
+        s.turn("Bob", Phase.UNLOCK, turn + 3).run();
+        assertEquals(s.seat("Cara"), s.g.controller(parmenides), log(s));
+        assertEquals(Zone.READY, s.c(parmenides).zone(), log(s));
+    }
+
+    /**
+     * The referendum the Malkavian Rider Clause passes is not polled: no "during a referendum" effect, no Edge burned
+     * for a vote (LSJ 19980107).
+     */
+    @Test
+    void malkavianRiderClausePassesWithoutPolling() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Bob", "Adelaide Davis", 4);
+        s.ready("Bob", "Arthur Denholm", 4);
+        s.edge("Anna");
+        s.hand("Anna", "Political Flux");
+        s.hand("Bob", "Malkavian Rider Clause", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Political Flux", "Anna: 8",
+                "Bob: Malkavian Rider Clause with Arthur Denholm", "Anna: Ayelech: 2 votes for");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("play Malkavian Rider Clause")), log(s) + asked(s));
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("the referendum passes")), log(s));
+        int polled = s.asked("Anna", "referendum.polling").size();
+        s.turn("Bob", Phase.MINION, s.g.turnNumber + 1).run("Bob: Adelaide Davis plays Kine Resources Contested",
+                "Bob: 1 point to Anna", "Bob: 1 point to Anna", "Bob: 1 point to Anna", "Bob: 1 point to Bob");
+        assertTrue(s.g.log().contains("the referendum passes automatically"), log(s) + asked(s));
+        assertEquals(polled, s.asked("Anna", "referendum.polling").size(), "no polling: " + log(s));
+        assertEquals(s.seat("Anna"), s.g.edge, "no Edge burned: " + log(s));
+    }
+
+    /** Memory's Fading Glimpse burns the cards on the vampire it moves to the crypt (SFC 19960919). */
+    @Test
+    void memorysFadingGlimpseBurnsTheCardsOnIt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adelaide Davis", 4);
+        s.ready("Bob", "Ayelech", 3);
+        int kathy = s.card("Bob", "Kathy Glens", Zone.UNCONTROLLED);
+        s.c(kathy).counters = 2;
+        int jacket = s.on("Bob", "Leather Jacket", kathy);
+        s.hand("Anna", "Memory's Fading Glimpse");
+        s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis plays Memory's Fading Glimpse [obf]", "Anna: Bob",
+                "Anna: Kathy Glens");
+        assertEquals(Zone.CRYPT, s.c(kathy).zone(), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(jacket).zone(), "the card on it is burned: " + log(s));
     }
 }

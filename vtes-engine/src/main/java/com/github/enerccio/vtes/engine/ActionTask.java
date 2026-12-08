@@ -281,6 +281,11 @@ final class ActionTask extends Task {
                 int at = target;
                 if (card >= 0 && play(g) != null && play(g).act() != null && play(g).act().at() != null) {
                     at = ((Eval.Meth) env.get(play(g).act().at().name())).seat();
+                    // directed at yourself (Temptation on your own vampire): undirected, blocked by your prey and
+                    // predator (Rulebook p. 24, LSJ 20010828)
+                    if (at == seat) {
+                        at = -1;
+                    }
                 } else if (card >= 0 && !ability && play(g) != null && play(g).act() != null && play(g).act().directed()
                         && !kind.equals("bleed")) {
                     at = directedAt(g, seat);

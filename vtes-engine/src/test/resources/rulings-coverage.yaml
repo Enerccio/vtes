@@ -3596,8 +3596,8 @@
 - ruling_of: 101156  # Malkavian Rider Clause: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
   ref: LSJ 19980107
   hash: "73aa9553"
-  status: todo
-  why: "no scenario of the Rider Clause's passed referendum (Cryptic Rider's automatic pass is tested)"
+  status: tested
+  scenarios: [LibraryRulingsTest.malkavianRiderClausePassesWithoutPolling]
 - ruling_of: 101185  # Mass Reality: Multiple copies stack their bonuses. [LSJ 20020904]
   ref: LSJ 20020904
   hash: "afd175b7"
@@ -3606,8 +3606,8 @@
 - ruling_of: 101200  # Memory's Fading Glimpse: Any cards on the target minion are burned. [SFC 19960919]
   ref: SFC 19960919
   hash: "f1b74baf"
-  status: todo
-  why: "no scenario of Memory's Fading Glimpse"
+  status: tested
+  scenarios: [LibraryRulingsTest.memorysFadingGlimpseBurnsTheCardsOnIt]
 - ruling_of: 101200  # Memory's Fading Glimpse: When played on a merged vamprie that was banished (see {100131|Banishment}), move both copies to the bottom of your crypt (advanced copy on the bottom). They are then treated as separate vampire cards once again. [LSJ 20030422]
   ref: LSJ 20030422
   hash: "e06d7f5d"
@@ -3676,13 +3676,13 @@
 - ruling_of: 101954  # Temptation: If played on one of your own vampires, the action is undirected. Its effect can be used to unlock the vampire. [LSJ 20010828] [ANK 20180917]
   ref: LSJ 20010828
   hash: "36c75cf9"
-  status: todo
-  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+  status: tested
+  scenarios: [LibraryRulingsTest.temptationOnYourOwnVampire]
 - ruling_of: 101954  # Temptation: Multiple Temptations on the same minion are handled separately. Counters from one Temptation do not affect counters on another Temptation. [LSJ 20010227]
   ref: LSJ 20010227
   hash: "c30498c5"
-  status: todo
-  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+  status: tested
+  scenarios: [LibraryRulingsTest.twoTemptationsAreSeparate]
 - ruling_of: 101954  # Temptation: There is no stack in VTES; no effect can be used in response to the decision to burn the counters (e.g. {201274|Shalmath} cannot unlock). [PIB 20121028]
   ref: PIB 20121028
   hash: "754d777b"
@@ -3691,8 +3691,8 @@
 - ruling_of: 101954  # Temptation: If Temptation has 0 counters, you may still burn all counters to unlock and take control of a vampire with 0 blood. [LSJ 20010828-2]
   ref: LSJ 20010828-2
   hash: "cbe842a5"
-  status: todo
-  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+  status: tested
+  scenarios: [LibraryRulingsTest.temptationWithNoCounters]
 - ruling_of: G00133  # Terrorists: Does not prevent the acting ally from playing the equipment directly this turn if he unlocks (not the same action). [ANK 20180817]
   ref: ANK 20180817
   hash: "aa7b81d3"
@@ -3797,8 +3797,8 @@
 - ruling_of: 200501  # Genevieve: Her votes and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]
   ref: RBK gaining-votes
   hash: "ee706bb1"
-  status: todo
-  why: "no scenario of Genevieve for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.genevieveCastsVotesAndBallotsOneWay]
 - ruling_of: 200534  # Gratiano: If Gratino looses (eg. {100696|Fall of the Sabbat}) or changes his title, he still gets one ballot to cast in the Prisi Sub-Referendum. [LSJ 20040519]
   ref: LSJ 20040519
   hash: "8fc44175"
@@ -3807,8 +3807,8 @@
 - ruling_of: 200534  # Gratiano: The vampire's votes (if any) and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]
   ref: RBK gaining-votes
   hash: "5fc80848"
-  status: todo
-  why: "no scenario of Gratiano for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.genevieveCastsVotesAndBallotsOneWay, SabbatTest.gratianoHasTwoBallots]
 - ruling_of: 200705  # Jimmy Dunn: Can be influenced out if you already control one. [RTR 20180303]
   ref: RTR 20180303
   hash: "04fc4504"
@@ -5167,8 +5167,8 @@
 - ruling_of: 101996  # Tortured Confession: Not usable by vampires burned in combat, either. [RTR 19950622]
   ref: RTR 19950622
   hash: "56255e7b"
-  status: todo
-  why: "no scenario of Tortured Confession for this yet"
+  status: not-testable
+  why: "a vampire burned by damage has no blood left (Rulebook p. 32), so it can never pay Tortured Confession's blood cost"
 - ruling_of: 102104  # Venenation: Modifiers that are played before block resolution like {100323|Change of Target} can be played after Venenation. [ANK 20190524] [LSJ 20020126]
   ref: ANK 20190524
   hash: "b55f8265"
@@ -5222,8 +5222,8 @@
 - ruling_of: 201095  # Parmenides: He comes back as the unlock phase begins and unlocks as normal. [LSJ 20010622]
   ref: LSJ 20010622
   hash: "ae92ad76"
-  status: todo
-  why: "no scenario of Parmenides for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.parmenidesComesBackAndUnlocks]
 - ruling_of: 201095  # Parmenides: If it enters contest when it enters play, control does not change and it stays contested on his owner's board. (reversal of LSJ 20010623-2) [LSJ 20030304]
   ref: LSJ 20030304
   hash: "e5175e64"
@@ -5232,8 +5232,8 @@
 - ruling_of: 201095  # Parmenides: If the owner is ousted before Parmenides comes back, the predator keeps control of him indefinitely. [LSJ 20021111]
   ref: LSJ 20021111
   hash: "104a1cb5"
-  status: todo
-  why: "no scenario of Parmenides for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.parmenidesKeptWhenItsOwnerIsOusted]
 - ruling_of: 201127  # Pochtli: When using his ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "0f587af8"

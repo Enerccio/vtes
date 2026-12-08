@@ -3062,7 +3062,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   resolves (LSJ 20090115-2, RTR 20010711), where it had been burned at the tally; Ethan Locke's stolen Master: Discipline card becomes his
   controller's (LSJ 19990709; a master card had stayed its player's); and the hand rule checks every Methuselah whose hand
   it can change: a Methuselah with a short hand and an empty library had kept the others' hands from being checked, so
-  Infernal Pursuit [CEL]'s extra card was never discarded.
+  Infernal Pursuit [CEL]'s extra card was never discarded. An action card directed at a Methuselah it names is
+  undirected when that Methuselah is its own player, blocked by prey and predator (Temptation on your own vampire,
+  LSJ 20010828; its player had been asked to block it), and a vampire moved to its crypt (Memory's Fading Glimpse)
+  has the cards on it burned (SFC 19960919).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
