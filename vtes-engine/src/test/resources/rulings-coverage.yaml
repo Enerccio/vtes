@@ -5167,8 +5167,8 @@
 - ruling_of: 101996  # Tortured Confession: Not usable by vampires burned in combat, either. [RTR 19950622]
   ref: RTR 19950622
   hash: "56255e7b"
-  status: not-testable
-  why: "a vampire burned by damage has no blood left (Rulebook p. 32), so it can never pay Tortured Confession's blood cost"
+  status: tested
+  scenarios: [LibraryRulingsTest.torturedConfessionNotByABurningVampire]
 - ruling_of: 102104  # Venenation: Modifiers that are played before block resolution like {100323|Change of Target} can be played after Venenation. [ANK 20190524] [LSJ 20020126]
   ref: ANK 20190524
   hash: "b55f8265"

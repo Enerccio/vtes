@@ -3065,7 +3065,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Infernal Pursuit [CEL]'s extra card was never discarded. An action card directed at a Methuselah it names is
   undirected when that Methuselah is its own player, blocked by prey and predator (Temptation on your own vampire,
   LSJ 20010828; its player had been asked to block it), and a vampire moved to its crypt (Memory's Fading Glimpse)
-  has the cards on it burned (SFC 19960919).
+  has the cards on it burned (SFC 19960919). A combat card is offered when a cost reduction pays what the vampire
+  lacks (Inner Essence for Tortured Confession, as The Shard already did for other cards); combat cards had been
+  checked against the vampire's blood alone.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

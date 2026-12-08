@@ -1415,4 +1415,37 @@ class LibraryRulingsTest {
         assertEquals(Zone.CRYPT, s.c(kathy).zone(), log(s) + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(jacket).zone(), "the card on it is burned: " + log(s));
     }
+
+    /**
+     * Tortured Confession is not usable by a vampire being burned in combat (RTR 19950622). Inner Essence makes it
+     * cost nothing, so only that keeps Caliban, burned by the Flamethrower, from playing it; with 1 blood against a
+     * hand strike he mends and stays ready, and may.
+     */
+    @Test
+    void torturedConfessionNotByABurningVampire() {
+        for (boolean burning : new boolean[] {true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int caliban = s.ready("Anna", "Caliban", burning ? 0 : 1);
+            s.on("Anna", ".44 Magnum", caliban);
+            int ayelech = s.ready("Bob", "Ayelech", 1);
+            s.on("Bob", "Flamethrower", ayelech);
+            s.hand("Anna", "Inner Essence", "Tortured Confession");
+            s.turn("Bob", Phase.MINION).run("Bob: Ayelech bleeds Anna", "Anna: Caliban blocks", "Anna: play Inner Essence [vic]",
+                    "Anna: pass",
+                    "Bob: " + (burning ? "Flamethrower: 2R aggravated damage" : "hand strike"), "Anna: .44 Magnum: 2R");
+            assertEquals(!burning, offered(s, "Anna", "Tortured Confession"), "burning " + burning + ": " + log(s) + asked(s));
+        }
+        // Inner Essence pays the 1 blood Caliban no longer has after mending (a reduction counts for legality)
+        Scenario s = Scenario.table("Anna", "Bob");
+        int caliban = s.ready("Anna", "Caliban", 1);
+        s.on("Anna", ".44 Magnum", caliban);
+        int ayelech = s.ready("Bob", "Ayelech", 1);
+        s.on("Bob", "Flamethrower", ayelech);
+        s.hand("Anna", "Inner Essence", "Tortured Confession");
+        s.turn("Bob", Phase.MINION).run("Bob: Ayelech bleeds Anna", "Anna: Caliban blocks", "Anna: play Inner Essence [vic]",
+                "Anna: pass", "Bob: hand strike", "Anna: .44 Magnum: 2R", "Anna: play Tortured Confession");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("play Tortured Confession")), log(s) + asked(s));
+        assertEquals(0, s.c(caliban).counters, log(s));
+        assertEquals(Zone.READY, s.c(caliban).zone(), log(s));
+    }
 }

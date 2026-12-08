@@ -1297,9 +1297,10 @@ final class CombatTask extends Task {
             return false;
         }
         CardPlays.checkRunnable(program, play);
+        // affordable, if need be with a cost reduction (Inner Essence)
         if (!CardPlays.meetsRequirements(g, seat, program, mode, p.minion())
-                || CardPlays.bloodCost(g, program, p.mode(), p.minion(), p.x()) > g.card(p.minion()).counters
-                || CardPlays.poolCost(program) > g.player(seat).pool) {
+                || !g.canPay(seat, p.card(), p.minion(), CardPlays.bloodCost(g, program, p.mode(), p.minion(), p.x()),
+                        CardPlays.poolCost(program))) {
             return false;
         }
         Map<String, Object> env = CardPlays.env(g, seat, p);
