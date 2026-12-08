@@ -925,6 +925,11 @@ final class Eval {
             case "bleed_successful" -> a.bleedSuccessful;
             case "hunt_successful" -> a.huntSuccessful;
             case "hunt_gain" -> a.huntGain;
+            case "block_count" -> a.blocks.size();
+            // the blood the basic hunt would gain now (a card's hunt gains what its effect says: counted as 1)
+            case "hunt_would_gain" -> !"hunt".equals(a.kind) ? 0 : a.card >= 0 ? 1
+                    : Statics.has(g, "no_hunt_blood", a.acting) ? 0
+                    : Math.max(0, 1 + Statics.minionTotal(g, "hunt_bonus", a.acting));
             case "successful" -> a.resolved && !a.blocked && !a.ended;
             case "ended" -> a.ended;
             case "fizzled" -> a.fizzled;
@@ -1003,6 +1008,11 @@ final class Eval {
                 yield a.targetsMinionOf(g, seat, except, sect);
             }
             // no card targets yet: a directed action is directed at its target Methuselah only
+            case "blocked_by" -> {
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                int since = args.size() > 1 && args.get(1) != null ? ((Number) expr(g, args.get(1), env)).intValue() : 0;
+                yield a.blocks.subList(Math.min(since, a.blocks.size()), a.blocks.size()).contains(m);
+            }
             case "attempted_block_by" -> {
                 int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.blocker == m || a.attempted.contains(m);

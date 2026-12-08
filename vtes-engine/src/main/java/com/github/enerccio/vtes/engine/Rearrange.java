@@ -45,6 +45,10 @@ final class Rearrange extends Task {
     /** The minion may hold the card: not a second copy of a unique card, and no more than the card's holding limit. */
     static boolean mayHold(Game g, int card, int minion) {
         var program = g.program(card);
+        if (CardRegistry.is(program, CardType.EQUIPMENT) && !program.tags().contains("not_equipment_in_play")
+                && Statics.has(g, "cannot_have_equipment", minion)) {
+            return false; // Beast, The Leatherface of Detroit: "He cannot have or use equipment"
+        }
         for (Statics.Effect e : Statics.of(g, "cannot_have_tagged")) {
             if (e.minion() == minion && program.tags().contains(String.valueOf(e.value()))) {
                 return false; // "contracts cannot be placed on Iliana"

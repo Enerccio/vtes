@@ -546,6 +546,9 @@ PROP	action	basic	bool	-	The rulebook's own action (Rulebook pp. 20-23), not one
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
 PROP	action	targets_minion	bool	minion:minion:r	The action names the minion among its targets (Chanjelin Ward: any one of its targets is enough, LSJ 20080809-2).
 PROP	action	targets_minion_of	bool	player:methuselah:r,except:minion:o,sect:sect:o	The action names a minion the Methuselah controls among its targets (Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect (Communal Haven: Temple).
+PROP	action	blocked_by	bool	minion:minion:r,since:int:o	The minion's block of this action succeeded, counting only blocks after the first `since` (an action continued as if unblocked may be blocked again: Forced Awakening, ANK 20230319).
+PROP	action	hunt_would_gain	int	-	The blood the hunt would gain if it resolved now: the basic hunt's 1 with its bonuses (Foul Blood's -1), 0 for a vampire that can't gain blood by hunting; 1 for a card's hunt. A hunt that gains none is not about to succeed (Succulent Vitae, LSJ 20050720-2).
+PROP	action	block_count	int	-	How many successful blocks this action has had so far (Forced Awakening).
 PROP	action	attempted_block_by	bool	minion:minion:r	The minion is the blocker or has attempted to block this action, whether the attempt failed or not (Blessing of Chaos, LSJ 20080818).
 PROP	action	card	card	-	The action card (the ally of a recruit action: Lobotomy); none for a basic action.
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.

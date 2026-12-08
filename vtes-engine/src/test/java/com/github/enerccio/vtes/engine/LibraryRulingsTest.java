@@ -1685,4 +1685,138 @@ class LibraryRulingsTest {
         }
         return Integer.MAX_VALUE;
     }
+
+    /** Guard Dogs [ANI]: the maneuver is for the block's combat, not a combat queued after it (LSJ 20010813). */
+    @Test
+    void guardDogsNotInAQueuedCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anneke", 6);
+        int angus = s.ready("Bob", "Angus the Unruled", 6);
+        s.c(angus).locked = true;
+        s.hand("Anna", "Psyche!");
+        s.hand("Bob", "Guard Dogs");
+        s.turn("Anna", Phase.MINION).run();
+        JyhadLibraryTest.until(s, "Anna: Anneke bleeds Bob");
+        JyhadLibraryTest.until(s, "Bob: Guard Dogs [ANI]");
+        JyhadLibraryTest.until(s, "Bob: Angus the Unruled blocks");
+        JyhadLibraryTest.until(s, "Anna: Psyche! [CEL]");
+        assertFalse(JyhadLibraryTest.offeredBetween(s, "Bob", "optional maneuver", "the queued combat begins", null), log(s));
+        assertTrue(s.g.log().contains("the queued combat begins"), log(s));
+    }
+
+    /** Forced Awakening: a vampire that blocked burns no blood, even when the action goes on as if unblocked (LSJ 20070417). */
+    @Test
+    void forcedAwakeningNoBloodAfterABlockContinued() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angus the Unruled", 6);
+        s.hand("Anna", "Form of Mist");
+        int corine = s.ready("Bob", "Corine Marcón", 4);
+        s.c(corine).locked = true;
+        s.hand("Bob", "Forced Awakening");
+        s.turn("Anna", Phase.MINION).run();
+        JyhadLibraryTest.until(s, "Anna: Angus the Unruled bleeds Bob");
+        JyhadLibraryTest.until(s, "Bob: play Forced Awakening with Corine Marcón");
+        JyhadLibraryTest.until(s, "Bob: Corine Marcón blocks");
+        JyhadLibraryTest.until(s, "Anna: Form of Mist [PRO]");
+        JyhadLibraryTest.until(s, "Anna: yes");
+        s.run();
+        assertTrue(s.g.log().contains("Angus the Unruled's action continues as if unblocked"), log(s));
+        assertFalse(log(s).contains("Corine Marcón burns 1 blood"), log(s));
+    }
+
+    /** Forced Awakening played after a block the action went on from: that block doesn't count (ANK 20230319). */
+    @Test
+    void forcedAwakeningIgnoresAnEarlierBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angus the Unruled", 6);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Bob", "Corine Marcón", 4);
+        s.hand("Bob", "Forced Awakening");
+        s.turn("Anna", Phase.MINION).run();
+        JyhadLibraryTest.until(s, "Anna: Angus the Unruled bleeds Bob");
+        JyhadLibraryTest.until(s, "Bob: Corine Marcón blocks");
+        JyhadLibraryTest.until(s, "Anna: Form of Mist [PRO]");
+        JyhadLibraryTest.until(s, "Anna: yes");
+        JyhadLibraryTest.until(s, "Bob: play Forced Awakening with Corine Marcón");
+        s.run();
+        assertTrue(log(s).contains("Corine Marcón burns 1 blood"), log(s));
+    }
+
+    /** Goth Band: the counter moved becomes the kind of counter the new card uses, here blood on Wasserschloss Anif (RTR 19970306). */
+    @Test
+    void gothBandMovesACounterAsTheNewCardsKind() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Goth Band", 2);
+        int anif = s.card("Anna", "Wasserschloss Anif, Austria", Zone.IN_PLAY);
+        s.c(anif).counters = 1;
+        int carnival = s.card("Bob", "Ravnos Carnival", Zone.IN_PLAY);
+        s.c(carnival).counters = 2;
+        s.turn("Anna", Phase.MINION).run();
+        JyhadLibraryTest.until(s, "Anna: Goth Band action: move counter");
+        s.run("Anna: Bob", "Anna: Ravnos Carnival", "Anna: Wasserschloss Anif, Austria");
+        assertEquals(1, s.c(carnival).counters, log(s) + asked(s));
+        assertEquals(2, s.c(anif).counters, "a blood more on the location: " + log(s));
+    }
+
+    /** Goth Band can't move a counter from a card its Methuselah controls (RTR 19980707). */
+    @Test
+    void gothBandNotFromYourOwnCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Goth Band", 2);
+        int anif = s.card("Anna", "Wasserschloss Anif, Austria", Zone.IN_PLAY);
+        s.c(anif).counters = 1;
+        int carnival = s.card("Anna", "Ravnos Carnival", Zone.IN_PLAY);
+        s.c(carnival).counters = 2;
+        s.turn("Anna", Phase.MINION).run();
+        assertFalse(offered(s, "Anna", "move counter"), asked(s));
+    }
+
+    /** Wooden Stake moved to a vampire that can't have equipment is burned, and the vampire still doesn't unlock (LSJ 19980831). */
+    @Test
+    void woodenStakeOnAVampireWithoutEquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int beast = s.ready("Anna", "Beast, The Leatherface of Detroit", 5);
+        int bianca = s.ready("Bob", "Bianca", 4);
+        int stake = s.on("Bob", "Wooden Stake", bianca);
+        s.turn("Anna", Phase.MINION).run("Anna: Beast, The Leatherface of Detroit bleeds Bob", "Bob: Bianca blocks",
+                "Bob: Wooden Stake: strength damage");
+        assertEquals(Zone.TORPOR, s.c(beast).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(stake).zone(), log(s));
+        assertTrue(Statics.has(s.g, "does_not_unlock", beast), log(s));
+    }
+
+    /** Rowan Ring moved to a vampire that can't have equipment is burned, and the vampire still doesn't unlock (LSJ 19980831). */
+    @Test
+    void rowanRingOnAVampireWithoutEquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int beast = s.ready("Anna", "Beast, The Leatherface of Detroit", 5);
+        int hector = s.ready("Bob", "Hector Sosa", 4);
+        int ring = s.on("Bob", "Rowan Ring", hector);
+        s.turn("Anna", Phase.MINION).run("Anna: Beast, The Leatherface of Detroit bleeds Bob", "Bob: Hector Sosa blocks",
+                "Bob: Rowan Ring", "Bob: Beast, The Leatherface of Detroit");
+        assertEquals(Zone.TORPOR, s.c(beast).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(ring).zone(), log(s));
+        assertTrue(Statics.has(s.g, "does_not_unlock", beast), log(s));
+    }
+
+    /** Succulent Vitae needs a hunt about to succeed: after Foul Blood's -1 the hunt gains nothing, so it is no use (LSJ 20050720-2). */
+    @Test
+    void succulentVitaeNotAfterFoulBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Harika Guljan", 1);
+        s.hand("Anna", "Succulent Vitae");
+        s.ready("Bob", "Kamau Jafari", 6);
+        s.hand("Bob", "Foul Blood");
+        s.turn("Anna", Phase.MINION).run();
+        JyhadLibraryTest.until(s, "Anna: Harika Guljan hunts");
+        JyhadLibraryTest.until(s, "Bob: Foul Blood [QUI]");
+        assertFalse(JyhadLibraryTest.offeredBetween(s, "Anna", "play Succulent Vitae", "Foul Blood", null), asked(s) + log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Harika Guljan", 1);
+        t.hand("Anna", "Succulent Vitae");
+        t.ready("Bob", "Kamau Jafari", 6);
+        t.turn("Anna", Phase.MINION).run("Anna: Harika Guljan hunts");
+        assertTrue(offered(t, "Anna", "play Succulent Vitae"), asked(t) + log(t));
+    }
 }

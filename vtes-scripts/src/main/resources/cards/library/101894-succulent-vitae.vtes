@@ -7,7 +7,7 @@ card 101894 "Succulent Vitae" {
 [QUI] As above, and this vampire gets +1 hunt this action."""
   }
   // "Only usable if this vampire is about to successfully hunt": as an action modifier of a hunt nobody blocked
-  when blocks_declined if action.kind == hunt and action.acting == this
+  when blocks_declined if action.kind == hunt and action.acting == this and action.hunt_would_gain > 0
   mode [qui] { effect { put_on(self, this) } }
   mode [QUI] {
     effect {

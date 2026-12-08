@@ -67,7 +67,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
-            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "pending_combat", "attempted_block_by", "targets_card", "starting_life",
+            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
             "amount", "from_strike", "initial", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start", "held_locked",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "mummy", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
@@ -641,7 +641,18 @@ final class Prims {
                     g.burn(t);
                 }
             }
-            case "put_on" -> g.putOn(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
+            case "put_on" -> {
+                int card = cardArg(g, a.get(0), env);
+                int host = cardArg(g, a.get(1), env);
+                if (CardRegistry.is(g.program(card), CardType.EQUIPMENT) && g.inPlay(g.card(card).zone)
+                        && g.card(card).host != host && !Rearrange.mayHold(g, card, host)) {
+                    // equipment moved to a minion that may not have it is burned (Wooden Stake, Rowan Ring: LSJ 19980831)
+                    g.log(g.name(card) + " can't go on " + g.name(host) + " and is burned");
+                    g.burn(card);
+                } else {
+                    g.putOn(card, host);
+                }
+            }
             case "put_in_play" -> {
                 // "give this card to another Methuselah" (the Holds): in play under that Methuselah's control
                 int c = cardArg(g, a.get(0), env);

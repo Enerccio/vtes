@@ -7,7 +7,7 @@ card 100778 "Foul Blood" {
 [qui] The acting vampire gets -1 hunt and, after action resolution, takes 1 unpreventable environmental damage. Lock this reacting vampire.
 [QUI] As above, but do not lock this reacting vampire."""
   }
-  when blocks_declined if action.kind == hunt and action.acting.is_vampire
+  when blocks_declined if action.kind == hunt and action.acting.is_vampire and action.hunt_would_gain > 0
   mode [qui] {
     effect {
       let a = action.acting

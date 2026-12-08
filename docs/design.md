@@ -3070,7 +3070,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   checked against the vampire's blood alone. Under Immortal Grapple's "only hand strikes", a strike that is a hand
   strike and a dodge is not usable (Stutter-Step [CEL], LSJ 20010919). When another Methuselah pays your contest and
   can't afford it (Thanks for the Donation), you may still go on: they pay what they have, which ousts them, and the
-  card is yielded all the same (RTR 20010711); only the yield had been offered.
+  card is yielded all the same (RTR 20010711); only the yield had been offered. Forced Awakening's blood counts the blocks by its vampire after it was played,
+  even when the action then goes on as if unblocked (`action.blocked_by(m, since:)`, LSJ 20070417, ANK 20230319);
+  Succulent Vitae and Foul Blood need a hunt that would gain blood (`action.hunt_would_gain`, LSJ 20050720-2); and
+  equipment moved onto a minion that can't have it is burned (Wooden Stake, Rowan Ring on Beast, The Leatherface of
+  Detroit: LSJ 19980831), where it had stayed on him.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

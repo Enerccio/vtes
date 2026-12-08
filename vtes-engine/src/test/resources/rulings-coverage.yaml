@@ -4147,13 +4147,13 @@
 - ruling_of: 100760  # Forced Awakening: The vampire needs not pay a blood if he successfully blocks, even if the action continues as if unblocked after the block (eg. {100771|Form of Mist}). [LSJ 20070417]
   ref: LSJ 20070417
   hash: "c9b24232"
-  status: todo
-  why: "no scenario of Forced Awakening for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.forcedAwakeningNoBloodAfterABlockContinued]
 - ruling_of: 100760  # Forced Awakening: Does not consider blocks made before the card was played (if the action has been continued with eg. {100771|Form of Mist}). [ANK 20230319]
   ref: ANK 20230319
   hash: "0ab4e0b6"
-  status: todo
-  why: "no scenario of Forced Awakening for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.forcedAwakeningIgnoresAnEarlierBlock]
 - ruling_of: 100784  # Fractured Armament: Cannot be used if there is no equipment to destroy. [RTR 19980928]
   ref: RTR 19980928
   hash: "f032e5f6"
@@ -4192,18 +4192,18 @@
 - ruling_of: 100844  # Goth Band: The counter moved to your master card by Goth Band is transformed into the type of counter normally used by the target master card. [RTR 19970306]
   ref: RTR 19970306
   hash: "9934ec6c"
-  status: todo
-  why: "no scenario of Goth Band for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.gothBandMovesACounterAsTheNewCardsKind]
 - ruling_of: 100844  # Goth Band: Your Goth Band cannot move a counter from a card you control. [RTR 19980707]
   ref: RTR 19980707
   hash: "a1d26c08"
-  status: todo
-  why: "no scenario of Goth Band for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.gothBandNotFromYourOwnCard]
 - ruling_of: 100863  # Guard Dogs: [ANI] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "7ddbab63"
-  status: todo
-  why: "no scenario of Guard Dogs for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.guardDogsNotInAQueuedCombat]
 - ruling_of: 100863  # Guard Dogs: [ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "d499f16c"
@@ -4607,8 +4607,8 @@
 - ruling_of: 102192  # Wooden Stake: If placed on a minion that cannot have equipment, the Stake is burned. The "does not unlock as normal" effect still applies. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "b6328dfb"
-  status: todo
-  why: "no scenario of Wooden Stake for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.woodenStakeOnAVampireWithoutEquipment]
 - ruling_of: 102192  # Wooden Stake: The "does not unlock as normal" effect continues to apply if the Stake is burned or moved. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "b85aabde"
@@ -5142,8 +5142,8 @@
 - ruling_of: 101894  # Succulent Vitae: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
-  status: todo
-  why: "no scenario of Succulent Vitae for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.succulentVitaeNotAfterFoulBlood]
 - ruling_of: 101898  # Summon Soul: [NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]
   ref: ANK 20170331
   hash: "26e63484"
@@ -6492,8 +6492,8 @@
 - ruling_of: 101655  # Rowan Ring: If placed on a minion that cannot have equipment, the Ring is burned. The "does not unlock as normal" effect still applies. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "6398e132"
-  status: todo
-  why: "no scenario of Rowan Ring for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.rowanRingOnAVampireWithoutEquipment]
 - ruling_of: 101655  # Rowan Ring: The "does not unlock as normal" effect continues to apply if the Ring is burned or moved. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "17ebcd45"

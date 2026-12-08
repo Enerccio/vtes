@@ -8,7 +8,10 @@ This vampire wakes (they ignore the requirement to be unlocked for playing react
   effect {
     wake(this)
     // "If they do not block this action, they burn 1 blood before action resolution"
+    // a block of this vampire's counts even if the action then goes on as if unblocked (LSJ 20070417), a block made
+    // before the card was played doesn't (ANK 20230319)
     let w = this
-    on action_resolving if not action.blocked or action.blocker != w { burn_blood(w, 1) }
+    let n = action.block_count
+    on action_resolving if not action.blocked_by(w, since: n) { burn_blood(w, 1) }
   }
 }

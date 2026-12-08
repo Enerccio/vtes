@@ -1235,6 +1235,13 @@ public final class Catalog {
                 + "(Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect "
                 + "(Communal Haven: Temple).", req("player", METHUSELAH),
                 opt("except", MINION), opt("sect", SECT));
+        pred(ACTION, "blocked_by", BOOL, "The minion's block of this action succeeded, counting only blocks after the "
+                + "first `since` (an action continued as if unblocked may be blocked again: Forced Awakening, ANK 20230319).",
+                req("minion", MINION), opt("since", INT));
+        prop(ACTION, "hunt_would_gain", INT, "The blood the hunt would gain if it resolved now: the basic hunt's 1 with "
+                + "its bonuses (Foul Blood's -1), 0 for a vampire that can't gain blood by hunting; 1 for a card's hunt. A hunt "
+                + "that gains none is not about to succeed (Succulent Vitae, LSJ 20050720-2).");
+        prop(ACTION, "block_count", INT, "How many successful blocks this action has had so far (Forced Awakening).");
         pred(ACTION, "attempted_block_by", BOOL, "The minion is the blocker or has attempted to block this action, whether "
                 + "the attempt failed or not (Blessing of Chaos, LSJ 20080818).", req("minion", MINION));
         prop(ACTION, "card", CARD, "The action card (the ally of a recruit action: Lobotomy); none for a basic action.");

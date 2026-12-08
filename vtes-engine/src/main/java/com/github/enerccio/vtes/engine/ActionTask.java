@@ -821,6 +821,9 @@ final class ActionTask extends Task {
     private void resolveBlock(Game g, ActionState a, boolean blocked) {
         if (blocked) {
             a.blocked = true;
+            java.util.List<Integer> blocks = new java.util.ArrayList<>(a.blocks);
+            blocks.add(a.blocker);
+            a.blocks = java.util.List.copyOf(blocks);
             g.log(g.name(acting) + " is blocked by " + g.name(a.blocker));
             if (card >= 0 && !ability) {
                 g.burn(card); // a blocked action's card is burned (p. 26)

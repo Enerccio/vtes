@@ -415,7 +415,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   known to that Methuselah (`PlayerView.card`) while they stay in the zone they were seen in. A `bleed` with no minion
   named is always the acting minion's (a reaction's "reduce the bleed by 1").
 - Sabbat, later: `coerce_votes(m, 1, change: true, younger: true)` (Kindred Manipulation),
-  `action.targets_minion_of(you, sect: Sabbat)` (Communal Haven: Temple), `action.targets_minion(m)` (Chanjelin Ward: the action names that minion among its targets), `action.attempted_block_by(m)` (Blessing of
+  `action.targets_minion_of(you, sect: Sabbat)` (Communal Haven: Temple), `action.targets_minion(m)` (Chanjelin Ward: the action names that minion among its targets), `action.hunt_would_gain` (Succulent Vitae, Foul Blood: a hunt about to succeed gains blood), `action.blocked_by(m, since: n)` and `action.block_count` (Forced Awakening: the blocks that succeeded, from the `n`th on), `action.attempted_block_by(m)` (Blessing of
   Chaos), `damage.initial` (Superior Mettle [FOR]), `when would_burn` on a combat card of the opposing combatant (Orgy of
   Blood: `vampire` is the ally being burned).
 - Ancient Hearts, later: `cannot_use_melee_weapons(m)` (Erosion), `aggravated_melee_strikes(m)` (Blood Agony),
