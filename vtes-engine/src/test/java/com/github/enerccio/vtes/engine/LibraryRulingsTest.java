@@ -2402,4 +2402,74 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("Psyche!"), log(s) + asked(s));
         assertEquals(5 - 1, s.g.capacity(felicia), log(s));
     }
+
+    /** Monomancy: the opposing Sabbat vampire may end the combat before range in its first round, and takes the card and -1 bleed. */
+    @Test
+    void monomancyEndedByTheTarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Klaus Konrecht", 8);
+        s.hand("Anna", "Monomancy");
+        int kij = s.ready("Bob", "Kij Dansky", 8);
+        s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht plays Monomancy", "Anna: Bob", "Anna: Kij Dansky", "Bob: no block", "Bob: use Monomancy \"end combat\"");
+        assertTrue(log(s).contains("combat ends"), log(s) + asked(s));
+        int card = s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).stream().filter(c -> s.g.name(c).equals("Monomancy")).findFirst().orElse(-1);
+        assertEquals(-1, card, "the card is on Kij: " + log(s));
+        assertEquals(0, s.g.bleedAmount(kij), log(s));
+    }
+
+    /** Monomancy: combat ended another way, the card is not put on the vampire (RTR 20020501). */
+    @Test
+    void monomancyNotEndedByIt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Klaus Konrecht", 8);
+        s.hand("Anna", "Monomancy");
+        int kij = s.ready("Bob", "Kij Dansky", 8);
+        s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht plays Monomancy", "Anna: Bob", "Anna: Kij Dansky", "Bob: no block", "Bob: pass");
+        assertTrue(log(s).contains("combat: Klaus Konrecht and Kij Dansky"), log(s) + asked(s));
+        assertEquals(1, s.g.bleedAmount(kij), log(s));
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).stream().anyMatch(c -> s.g.name(c).equals("Monomancy")), log(s));
+    }
+
+    /** Consecration Rites, on a location, burned to make an action directed at the location fail. */
+    @Test
+    void consecrationRitesFailsAnActionAtTheLocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Leumeah", 6);
+        s.hand("Anna", "Smash and Grab");
+        s.ready("Bob", "Klaus Konrecht", 8);
+        int ground = s.card("Bob", "Academic Hunting Ground", Zone.IN_PLAY);
+        s.hand("Bob", "Consecration Rites");
+        s.turn("Bob", Phase.MINION).run("Bob: Klaus Konrecht plays Consecration Rites", "Bob: Academic Hunting Ground", "Anna: no block");
+        assertTrue(log(s).contains("Consecration Rites"), log(s) + asked(s));
+        s.turn("Anna", Phase.MINION).run("Anna: Leumeah plays Smash and Grab [pot]", "Anna: Academic Hunting Ground", "Bob: use Consecration Rites \"fail\"");
+        assertEquals(Zone.IN_PLAY, s.g.card(ground).zone, log(s));
+        assertTrue(log(s).contains("the action ends"), log(s));
+    }
+
+    /** Vaulderie: burned as a Sabbat vampire attempts to block the vampire, the attempt fails and it can't block again. */
+    @Test
+    void vaulderieBlockFails() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int klaus = s.ready("Anna", "Klaus Konrecht", 8);
+        s.hand("Anna", "Vaulderie");
+        s.ready("Bob", "Agatha", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht plays Vaulderie", "Bob: no block");
+        s.c(klaus).locked = false;
+        s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht bleeds Bob", "Bob: Agatha blocks", "Anna: use Vaulderie \"block fails\"");
+        assertTrue(log(s).contains("Klaus Konrecht bleeds Bob for"), log(s) + asked(s));
+        assertFalse(log(s).contains("is blocked by"), log(s));
+    }
+
+    /** War Party: any vampire may enter combat with the vampire it is on as a +1 stealth (D) action. */
+    @Test
+    void warPartyEnterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Klaus Konrecht", 8);
+        s.ready("Anna", "Aaron Bathurst", 4);
+        s.hand("Anna", "War Party");
+        s.ready("Bob", "Agatha", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht plays War Party", "Anna: Bob", "Anna: Agatha", "Bob: no block",
+                "Anna: Aaron Bathurst others War Party", "Bob: no block");
+        assertTrue(log(s).contains("combat: Aaron Bathurst and Agatha"), log(s) + asked(s));
+    }
 }

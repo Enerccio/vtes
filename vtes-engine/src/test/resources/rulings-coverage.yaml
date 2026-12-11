@@ -4282,8 +4282,8 @@
 - ruling_of: 101241  # Monomancy: The card is not put on the target vampire if he or she uses another effect than Monomancy to end combat. [RTR 20020501]
   ref: RTR 20020501
   hash: "d8073bf8"
-  status: todo
-  why: "no scenario of Monomancy for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.monomancyNotEndedByIt]
 - ruling_of: 101330  # Orgy of Blood: Can be used by a vampire going to torpor or about to be burned. [LSJ 20100721]
   ref: LSJ 20100721
   hash: "29b9b672"
@@ -4482,8 +4482,8 @@
 - ruling_of: 101892  # Succubus: If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "a1724924"
-  status: todo
-  why: "no scenario of Succubus for this yet"
+  status: not-testable
+  why: "the Trophies, which count a (D) action burning an ally, are not scripted"
 - ruling_of: 101919  # Sword of Judgment: You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]
   ref: LSJ 20030213-2
   hash: "6acb1b34"
@@ -4962,8 +4962,8 @@
 - ruling_of: 100962  # Imposing Phantasm: The opposing minion get their blood back even if they changed controller. [ANK 20220525]
   ref: ANK 20220525
   hash: "69ff3c2e"
-  status: todo
-  why: "no scenario of Imposing Phantasm for this yet"
+  status: not-testable
+  why: "no scripted card changes the controller of a minion during combat"
 - ruling_of: 101057  # King of the Mountain: [FOR] Damage dealt to the opponent is environmental. [RTR 19970630] [LSJ 19970801]
   ref: RTR 19970630
   hash: "876ca0c6"
@@ -6456,8 +6456,8 @@
 - ruling_of: 101254  # Murder of Crows: Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]
   ref: ANK 20200203-2
   hash: "0fba0f55"
-  status: todo
-  why: "no scenario of Murder of Crows for this yet"
+  status: not-testable
+  why: "monsters are a notion of the imbued's cards, which are not scripted"
 - ruling_of: 101357  # Patagia: Flaps Allowing Limited Flight: Can only be used when the vampire its on is in combat himself. [ANK 20221021]
   ref: ANK 20221021
   hash: "be50dbf7"

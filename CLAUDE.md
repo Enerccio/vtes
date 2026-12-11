@@ -93,7 +93,7 @@ Tests read the CSVs and `data/rulings` from the repository root (system property
 (`-f vtes-cards/pom.xml`, the IDE) still finds the data; don't delete it.
 Card scripts are one file per card in `vtes-scripts/src/main/resources/cards/`: `library/<id>-<slug>.vtes` or `crypt/<id>-<slug>.vtes`; deck
 membership lives only in `data/decks/`. A card script that is misplaced, does not compile, disagrees with its own `text` (modes, keyword tags, delayed
-replacement, no rules for a card with rules), cites a ruling that is not the card's, or drifts from the CSV fails the build.
+replacement, no rules for a card with rules, an action card that does nothing), cites a ruling that is not the card's, or drifts from the CSV fails the build.
 
 ## Working rules
 - Ground every rules claim in the rulebook text and cite the page. Don't answer rules questions from memory.

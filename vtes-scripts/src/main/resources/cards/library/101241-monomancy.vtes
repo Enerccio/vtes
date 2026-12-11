@@ -5,4 +5,21 @@ card 101241 "Monomancy" {
 (D) Enter combat with a ready Sabbat vampire controlled by another Methuselah. That vampire may end combat before range is chosen during the first round of combat. If he or she does so, put this card on him or her; that vampire gets -1 bleed."""
   }
   requires this.sect == Sabbat
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  target v: vampire where v.ready and v.sect == Sabbat and v.controller == m
+  effect {
+    // "That vampire may end combat before range is chosen during the first round of combat"
+    lasting first_round {
+      grant "end combat" {
+        when before_range if combat.involves(v)
+        by v.controller
+        effect {
+          end_combat()
+          put_on(self, v)
+        }
+      }
+    }
+    enter_combat(this, v)
+  }
+  static { bleed(bearer, -1) }
 }

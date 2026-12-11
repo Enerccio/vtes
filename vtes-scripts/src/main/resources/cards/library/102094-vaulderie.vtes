@@ -5,4 +5,16 @@ card 102094 "Vaulderie" {
 Put this card on the acting vampire. You may burn this card when a Sabbat vampire attempts to block the vampire with this card. That blocking attempt fails; that minion cannot attempt to block this action again. Continue with the action as normal."""
   }
   requires this.title in {archbishop, priscus, cardinal, regent}
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  ability "block fails" {
+    when block_attempted if action.acting == bearer and blocker.is_vampire and blocker.sect == Sabbat
+    cost { burn(self) }
+    effect {
+      together {
+        block_fails()
+        cannot_block(blocker)
+      }
+    }
+  }
 }

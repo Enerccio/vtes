@@ -80,6 +80,13 @@ public final class ScriptChecks {
         if (!rules && !vanilla(traits) && !text.isBlank()) {
             out.add(Diagnostic.error(decl.pos(), "the script has no rules, but the card text has: \"" + firstLine(text) + "\""));
         }
+        // an action card does something: a script with only its requirements is a skeleton (an action with no act is a
+        // plain undirected one, but one with no effect either does nothing)
+        if (rules && program.nativeId() == null && traits.types().equals(List.of(CardType.ACTION))
+                && program.modes().stream().allMatch(m -> m.play() == null
+                        || m.play().act() == null && empty(m.play().effect()) && m.statics().isEmpty() && m.abilities().isEmpty())) {
+            out.add(Diagnostic.error(decl.pos(), "an action card with no act and no effect: \"" + firstLine(text) + "\""));
+        }
         List<Ast.Mode> modes = new ArrayList<>();
         Set<String> tags = new HashSet<>();
         boolean replace = false;
@@ -259,5 +266,9 @@ public final class ScriptChecks {
                 });
             }
         }
+    }
+
+    private static boolean empty(Ir.Effect e) {
+        return e == null || e instanceof Ir.Seq s && s.steps().stream().allMatch(ScriptChecks::empty);
     }
 }

@@ -5,4 +5,12 @@ card 102145 "War Party" {
 (D) Put this card on a vampire who is not an archbishop, priscus, cardinal or regent. Any vampire may enter combat with that vampire as a +1 stealth (D) action."""
   }
   requires this.title in {archbishop, priscus, cardinal, regent}
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  target v: vampire where v.controller == m and not (v.title in {archbishop, priscus, cardinal, regent})
+  effect { put_on(self, v) }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this.is_vampire and this != bearer
+    effect { enter_combat(this, bearer) }
+  }
 }

@@ -3091,7 +3091,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Mole, Illegalism; LSJ 20050322-2), where the whole card had been refused; Rewind Time [TEM] cancels a master card with no
   action, by a ready unlocked vampire only (PIB 20120808), where it had never been offered; and the triggers of cards in
   play after a successful action (The Damned) are ordered by the acting Methuselah with the action's own effects
-  (ANK 20180206).
+  (ANK 20180206). Four Sabbat action cards had been scripts with only their requirements, so they
+  did nothing (Monomancy, Consecration Rites, Vaulderie, War Party): they are scripted now, and an action card with no
+  `act` and no effect fails the script check.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

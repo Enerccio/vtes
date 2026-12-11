@@ -5,4 +5,17 @@ card 100413 "Consecration Rites" {
 Put this card on a location you control. You may burn this card to cause an action directed at the location to fail."""
   }
   requires this.title in {archbishop, priscus, cardinal, regent}
+  act other undirected { stealth(+1) }
+  target l: card where l.in_play and l.has_tag(#location) and l.controller == you
+  // "on a location": held in play beside it (marked), and burned with it
+  effect {
+    put_in_play(self)
+    mark(self, l)
+  }
+  on state_check if not self.marked_card.in_play { burn(self) }
+  ability "fail" {
+    when during_action if action.directed and action.targets_card(self.marked_card)
+    cost { burn(self) }
+    effect { end_action(fails: true) }
+  }
 }
