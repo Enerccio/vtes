@@ -673,6 +673,12 @@ final class CombatTask extends Task {
                     int byWeapon = Math.max(0, dealt - c.environmental[side]);
                     int taken = dealt > 0 ? c.damageTaken.merge(m, dealt, Integer::sum) : c.damageTaken.getOrDefault(m, 0);
                     int burnOver = Statics.minionTotal(g, "burned_over_combat_damage", m);
+                    // "takes 4 or more damage this combat" counts from the damage resolution after the card was played
+                    // (Kraken's Kiss, LSJ 20010610)
+                    int torporOver = Statics.minionTotal(g, "torpor_over_combat_damage", m);
+                    if (torporOver > 0) {
+                        c.torporBase.putIfAbsent(m, taken - dealt);
+                    }
                     if (dealt > 0 && burnOver > 0 && taken > burnOver && Game.inPlay(g.card(m).zone)) {
                         // "burned (without going into torpor) if he takes more than 3 damage during a single combat"
                         g.log(g.name(m) + " has taken " + taken + " damage this combat and is burned");
@@ -680,10 +686,10 @@ final class CombatTask extends Task {
                     } else if (mendDoubled(g, c, side, m, c.weapon[side])) {
                         w.add(m);
                     } else if (dealt > 0 && g.isVampire(m) && g.card(m).zone == Zone.READY
-                            && Statics.minionTotal(g, "torpor_over_combat_damage", m) > 0
-                            && taken > Statics.minionTotal(g, "torpor_over_combat_damage", m)) {
+                            && torporOver > 0 && taken - c.torporBase.getOrDefault(m, 0) > torporOver) {
                         // "if this striking minion takes 4 or more damage this combat, they go to torpor" (Kraken's Kiss)
-                        g.log(g.name(m) + " has taken " + taken + " damage this combat");
+                        g.log(g.name(m) + " has taken " + (taken - c.torporBase.getOrDefault(m, 0))
+                                + " damage this combat since the card was played");
                         w.add(m);
                     }
                     // "if more than 1 damage is inflicted on an opposing vampire by this weapon in a given combat"

@@ -118,6 +118,11 @@ public final class CombatState {
     java.util.Map<Integer, Integer> weaponDamage = new java.util.HashMap<>();
     /** The damage each minion has taken in this combat, after prevention (Franciscus). */
     java.util.Map<Integer, Integer> damageTaken = new java.util.HashMap<>();
+    /**
+     * The damage a minion had taken in this combat when a "takes N or more damage this combat" effect first applied to
+     * it (Kraken's Kiss): only what comes after counts (LSJ 20010610).
+     */
+    java.util.Map<Integer, Integer> torporBase = new java.util.HashMap<>();
     /** The weapons the strikes of this resolution were made with (Dragon's Breath Rounds burns its gun after it). */
     List<Integer> struckWith = new ArrayList<>();
     /** Damage inflicted on each side this round so far, after prevention (Flesh of Marble). */
@@ -223,6 +228,7 @@ public final class CombatState {
         c.weaponUses = new ArrayList<>(weaponUses);
         c.weaponDamage = new java.util.HashMap<>(weaponDamage);
         c.damageTaken = new java.util.HashMap<>(damageTaken);
+        c.torporBase = new java.util.HashMap<>(torporBase);
         c.struckWith = new ArrayList<>(struckWith);
         c.roundTaken = roundTaken.clone();
         c.lastRoundTaken = lastRoundTaken.clone();

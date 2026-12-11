@@ -930,6 +930,11 @@ final class Prims {
                         c.normal[side] += amount;
                     }
                     c.fromStrike[side] = true;
+                    if (a.size() > 1 && a.get(1) != null) {
+                        // "damage from this strike cannot be prevented by cards requiring Fortitude" (Blood Rage, Bollix
+                        // [tha]): the bonus too, as it inherits the strike's properties (TOM 19960225)
+                        c.noFortitude[side] = true;
+                    }
                 }
             }
             case "steal_blood" -> {

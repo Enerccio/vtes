@@ -193,6 +193,8 @@ public final class Game {
                 case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends" -> true;
                 // Blood Weakens: the end of that action (whose: the action id), or a hand emptied (w: -1)
                 case "end_of_action" -> w < 0 || whose == w;
+                // "Do not replace until after the action" (Arson): only the end of that action
+                case "after_action" -> whose == w;
                 default -> whose == w;
             };
         }
@@ -2122,7 +2124,7 @@ public final class Game {
         String t = until.timing().name();
         if (t.equals("action_resolved") && action != null) {
             // "Do not replace until after the action" (Arson): the end of this action, blocked, ended or cancelled alike
-            delayed.add(new Delayed(seat, "end_of_action", action.id, card, minion));
+            delayed.add(new Delayed(seat, "after_action", action.id, card, minion));
             return;
         }
         Ir.Expr arg = until.args().isEmpty() ? null : until.args().getFirst();
@@ -2627,6 +2629,7 @@ public final class Game {
     void endAction() {
         int id = action.id;
         release("end_of_action", id);
+        release("after_action", id);
         modifiers.removeIf(m -> m.action() == id);
         uses.removeIf(k -> k.startsWith("action:" + id + ":"));
         triggers.removeIf(t -> t.action() == id);

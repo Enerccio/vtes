@@ -1819,4 +1819,217 @@ class LibraryRulingsTest {
         t.turn("Anna", Phase.MINION).run("Anna: Harika Guljan hunts");
         assertTrue(offered(t, "Anna", "play Succulent Vitae"), asked(t) + log(t));
     }
+
+    /** Terror Frenzy [ANI] also raises the cost of a combat card played at the end of a round (ANK 20180910-3). */
+    @Test
+    void terrorFrenzyRaisesTasteOfVitae() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lisé", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Terror Frenzy");
+        s.hand("Bob", "Taste of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Terror Frenzy [ANI] with Lisé", "Bob: play Taste of Vitae");
+        assertTrue(log(s).contains("Taste of Vitae"), log(s) + asked(s));
+        assertEquals(5 - 1 - 1 + 1, s.c(kathy).counters, "the hand strike, Terror Frenzy's +1, Lisé's lost blood: " + log(s));
+    }
+
+    /** Target Vitals cancelled as it is played: its blood cost from Terror Frenzy [ANI] is still paid (PIB 20121031). */
+    @Test
+    void targetVitalsCancelledPaysTerrorFrenzy() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Bob", "Lisé", 6);
+        s.hand("Anna", "Target Vitals");
+        s.hand("Bob", "Terror Frenzy", "Rego Motum", "Hidden Strength");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Lisé blocks",
+                "Bob: play Terror Frenzy [ANI] with Lisé", "Anna: Target Vitals", "Bob: to cancel Target Vitals");
+        assertTrue(log(s).contains("Target Vitals is cancelled"), log(s) + asked(s));
+        assertEquals(5 - 1 - 1, s.c(kathy).counters, "Terror Frenzy's +1 on the cancelled card, Lisé's hand strike: " + log(s));
+    }
+
+    /** Kraken's Kiss counts only the damage taken after it was played (LSJ 20010610). */
+    @Test
+    void krakensKissIgnoresEarlierDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lolita = s.ready("Anna", "Lolita Houston", 8);
+        s.hand("Anna", "Kraken's Kiss");
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", ".44 Magnum", kathy);
+        s.hand("Bob", "Resist Earth's Grasp");
+        s.turn("Anna", Phase.MINION).run("Anna: Lolita Houston bleeds Bob", "Bob: Kathy Glens blocks",
+                "Bob: .44 Magnum: 2R damage", "Bob: play Resist Earth's Grasp [cel] with Kathy Glens", "Bob: press",
+                "Anna: Kraken's Kiss [vic]", "Bob: .44 Magnum: 2R damage");
+        assertTrue(log(s).contains("Kraken's Kiss"), log(s) + asked(s));
+        assertEquals(Zone.READY, s.c(lolita).zone(), "4 damage this combat, 2 since Kraken's Kiss: " + log(s));
+    }
+
+    /** King of the Mountain [FOR]'s reflected damage is environmental: not inflicted by its vampire, so no Disarm (RTR 19970630). */
+    @Test
+    void kingOfTheMountainDamageIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lisé", 6);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "King of the Mountain", "Disarm");
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play King of the Mountain [FOR] with Lisé");
+        assertTrue(log(s).contains("King of the Mountain"), log(s) + asked(s));
+        assertEquals(5 - 2, s.c(kathy).counters, "the hand strike and the reflected point: " + log(s));
+        assertFalse(offered(s, "Anna", "Disarm"), "1 to 1 by the minions: " + log(s) + asked(s));
+    }
+
+    /** Escaped Mental Patient's burn after his strike can't be saved: he isn't burned in combat, so no Left for Dead (LSJ 20070507). */
+    @Test
+    void escapedMentalPatientNotSavedByLeftForDead() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        int patient = s.ready("Bob", "Escaped Mental Patient", 1);
+        s.hand("Bob", "Left for Dead");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Escaped Mental Patient blocks",
+                "Bob: Escaped Mental Patient: hand strike");
+        assertEquals(Zone.ASH_HEAP, s.c(patient).zone(), log(s) + asked(s));
+        assertFalse(log(s).contains("Left for Dead"), log(s));
+    }
+
+    /** FBI Special Affairs Division counts Escaped Mental Patient burning himself after combat with an acting vampire (LSJ 20100527). */
+    @Test
+    void fbiCountsEscapedMentalPatient() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 8);
+        int patient = s.ready("Bob", "Escaped Mental Patient", 1);
+        int fbi = s.card("Bob", "FBI Special Affairs Division", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Escaped Mental Patient blocks",
+                "Bob: Escaped Mental Patient: hand strike");
+        assertEquals(Zone.ASH_HEAP, s.c(patient).zone(), log(s) + asked(s));
+        assertEquals(1, s.c(fbi).counters(), log(s));
+        assertTrue(log(s).indexOf("Kathy Glens takes 2 unpreventable damage") > log(s).indexOf("combat ends"), log(s));
+    }
+
+    /** Dominique: a location costing X blood takes X vandal counters to burn (LSJ 20001118). */
+    @Test
+    void dominiqueCountsABloodCost() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dominique", 7);
+        int trevon = s.ready("Bob", "Trevon Parker", 4);
+        int ankara = s.on("Bob", "Ankara Citadel, Turkey, The", trevon);
+        s.turn("Anna", Phase.MINION).run("Anna: Dominique action: vandalize", "Anna: Bob", "Anna: Ankara Citadel, Turkey, The");
+        assertEquals(1, s.c(ankara).kinds.getOrDefault("vandal", 0), log(s) + asked(s));
+        assertEquals(trevon, s.c(ankara).host(), "2 blood: not burned with 1 counter: " + log(s));
+
+        s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dominique", 7);
+        trevon = s.ready("Bob", "Trevon Parker", 4);
+        ankara = s.on("Bob", "Ankara Citadel, Turkey, The", trevon);
+        s.c(ankara).kinds.put("vandal", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Dominique action: vandalize", "Anna: Bob", "Anna: Ankara Citadel, Turkey, The");
+        assertEquals(Zone.ASH_HEAP, s.c(ankara).zone(), "burned with 2: " + log(s) + asked(s));
+    }
+
+    /** Escaped Mental Patient making a plain hand strike is not burned after combat: only his own strike burns him (LSJ 20001127-2). */
+    @Test
+    void escapedMentalPatientPlainHandStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        int patient = s.ready("Bob", "Escaped Mental Patient", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Escaped Mental Patient blocks", "Bob: hand strike");
+        assertTrue(log(s).contains("combat ends"), log(s) + asked(s));
+        assertEquals(Zone.READY, s.c(patient).zone(), log(s));
+    }
+
+    /** Garrote's burn is not part of its strike: a dodged Garrote still burns a vampire going to torpor from other damage (ANK 20210612). */
+    @Test
+    void garroteAfterADodge() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lise = s.ready("Anna", "Lisé", 6);
+        s.on("Anna", "Garrote", lise);
+        s.hand("Anna", "Carrion Crows");
+        int kathy = s.ready("Bob", "Kathy Glens", 0);
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Carrion Crows [ani] with Lisé", "Anna: Garrote: strength damage", "Bob: strike with Dodge",
+                "Anna: use Garrote \"burn\"");
+        assertEquals(Zone.ASH_HEAP, s.c(kathy).zone(), log(s) + asked(s));
+    }
+
+    /** Spiridonas's bleed is used as an action modifier: after the blocks are declined too (SFC 19960819). */
+    @Test
+    void spiridonasAfterBlocksDeclined() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Spiridonas", 9);
+        s.ready("Bob", "Kathy Glens", 5);
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Spiridonas bleeds Bob", "Bob: no block", "Anna: use Spiridonas \"+1 bleed\"");
+        assertEquals(pool - 2, s.pool("Bob"), log(s) + asked(s));
+    }
+
+    /** Marciana Giovanni: the vampire she chooses may burn 1 blood for +1 intercept for the action (LSJ 20100604-2). */
+    @Test
+    void marcianaGivesInterceptForTheAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lisé", 6);
+        s.ready("Bob", "Marciana Giovanni, Investigator", 2);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé hunts", "Bob: use Marciana Giovanni, Investigator \"intercept\"",
+                "Bob: Kathy Glens", "Bob: yes", "Bob: Kathy Glens blocks");
+        assertTrue(log(s).contains("Lisé is blocked by Kathy Glens"), log(s) + asked(s));
+        assertEquals(5 - 1 - 1, s.c(kathy).counters, "Marciana's blood, Lisé's hand strike: " + log(s));
+    }
+
+    /** Shambling Hordes's damage is set as strike resolution begins, before an opposing steal takes its life (LSJ 20030307). */
+    @Test
+    void shamblingHordesDamageBeforeASteal() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Shambling Hordes", 3);
+        int spiridonas = s.ready("Bob", "Spiridonas", 5);
+        s.hand("Bob", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Shambling Hordes action: enter combat", "Anna: Spiridonas",
+                "Bob: strike with Theft of Vitae [THA]");
+        assertTrue(log(s).contains("Theft of Vitae"), log(s) + asked(s));
+        assertEquals(5 + 2 - 3, s.c(spiridonas).counters, "3 damage from 3 life, the steal after: " + log(s));
+    }
+
+    /** A locked prince's "unlock and attempt to block" against Ambush: the block still happens, and its combat (LSJ 20090514). */
+    @Test
+    void ambushBlockedByAnUnlockedTarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        int spiridonas = s.ready("Bob", "Spiridonas", 9);
+        s.c(spiridonas).locked = true;
+        s.hand("Anna", "Ambush");
+        s.hand("Bob", "Second Tradition: Domain");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Ambush", "Anna: Bob", "Anna: Spiridonas",
+                "Bob: play Second Tradition: Domain \"unlock and block\" with Spiridonas");
+        assertTrue(log(s).contains("Kathy Glens is blocked by Spiridonas"), log(s) + asked(s));
+        assertTrue(log(s).contains("combat: Kathy Glens and Spiridonas"), log(s));
+    }
+
+    /** Arson is not replaced when blocked until the action ends, after its combat (LSJ 20001120). */
+    @Test
+    void arsonReplacedAfterTheCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        int trevon = s.ready("Bob", "Trevon Parker", 4);
+        s.on("Bob", "Ankara Citadel, Turkey, The", trevon);
+        s.hand("Anna", "Arson");
+        s.library("Anna", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Arson", "Anna: Bob", "Anna: Ankara Citadel, Turkey, The",
+                "Bob: Trevon Parker blocks");
+        assertTrue(log(s).contains("combat ends"), log(s) + asked(s));
+        assertFalse(offered(s, "Anna", "Dodge"), "not drawn during the combat: " + asked(s));
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.HAND).stream().anyMatch(c -> s.g.name(c).equals("Dodge")), "drawn after: " + log(s));
+    }
+
+    /** Blood Rage [THA]: the +1 of the hand strike is no more preventable by Fortitude cards than the rest (TOM 19960225). */
+    @Test
+    void bloodRageBonusNotPreventedByFortitude() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Spiridonas", 9);
+        int lise = s.ready("Bob", "Lisé", 6);
+        s.hand("Anna", "Blood Rage");
+        s.hand("Bob", "Hidden Strength");
+        s.turn("Anna", Phase.MINION).run("Anna: Spiridonas bleeds Bob", "Bob: Lisé blocks", "Anna: strike with Blood Rage [THA]");
+        assertTrue(log(s).contains("Blood Rage"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Hidden Strength"), asked(s));
+        assertEquals(6 - 2, s.c(lise).counters, log(s));
+    }
 }

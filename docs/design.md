@@ -3074,7 +3074,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   even when the action then goes on as if unblocked (`action.blocked_by(m, since:)`, LSJ 20070417, ANK 20230319);
   Succulent Vitae and Foul Blood need a hunt that would gain blood (`action.hunt_would_gain`, LSJ 20050720-2); and
   equipment moved onto a minion that can't have it is burned (Wooden Stake, Rowan Ring on Beast, The Leatherface of
-  Detroit: LSJ 19980831), where it had stayed on him.
+  Detroit: LSJ 19980831), where it had stayed on him. Kraken's Kiss counts the damage taken from the damage resolution after it was played
+  (`CombatState.torporBase`, LSJ 20010610), not the whole combat's; Arson's "do not replace until after the action" waits
+  for the end of the action only (`after_action`), where it shared Blood Weakens' release and was replaced at once from a
+  hand it emptied (LSJ 20001120); and a hand strike whose damage "cannot be prevented by cards requiring Fortitude"
+  (`hand_strike(unpreventable_by: [for])`: Blood Rage, Bollix [tha]) keeps Fortitude cards from preventing it, its bonus
+  included (TOM 19960225); the argument had been ignored.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
