@@ -637,9 +637,17 @@ final class ActionTask extends Task {
                 }
                 state = State.AFTER;
                 impulse = 0;
-                afterEffects = List.copyOf(g.due("action_resolved"));
-                // cards in play that answer it (Infernal Servitor: "after it performs a successful action")
+                List<Game.Trigger> after = new ArrayList<>(g.due("action_resolved"));
+                // cards in play that answer it (Infernal Servitor: "after it performs a successful action"), ordered by
+                // the acting Methuselah with the action's own (The Damned, ANK 20180206)
+                int queued = g.queued.size();
                 g.raise("action_resolved", -1, a.acting, Map.of("action", new Eval.ActionRef()));
+                List<Game.Firing> raised = new ArrayList<>(g.queued.subList(queued, g.queued.size()));
+                g.queued.subList(queued, g.queued.size()).clear();
+                for (Game.Firing f : raised) {
+                    after.add(new Game.Trigger("action_resolved", null, f.body(), f.env(), f.seat(), f.card(), a.id));
+                }
+                afterEffects = List.copyOf(after);
                 return AGAIN;
             }
             case BLOCKED -> {

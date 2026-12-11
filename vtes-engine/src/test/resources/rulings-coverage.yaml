@@ -3421,8 +3421,8 @@
 - ruling_of: 201464  # Watenda: When canceling a card, he pays any pool cost in blood. [LSJ 20071015-2]
   ref: LSJ 20071015-2
   hash: "bc86f944"
-  status: todo
-  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+  status: not-testable
+  why: "no scripted combat card has a pool cost"
 - ruling_of: 201464  # Watenda: Can use his ability even if he's going to torpor. [LSJ 20021007]
   ref: LSJ 20021007
   hash: "227b51fd"
@@ -3496,8 +3496,8 @@
 - ruling_of: 100490  # Damned, The: The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
   ref: ANK 20180206
   hash: "65de75f2"
-  status: todo
-  why: "The Damned's blood burn is an after-resolution trigger, ordered with the others; no scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.theDamnedOrderedAfterResolution]
 - ruling_of: 100568  # Dog Pack: If put on a minion after an opponent as declared a "strike: combat ends" (eg. using {101342|Pack Alpha} or {101899|Summon Spirit Beast}), the opponent's strike has no effect. [ANK 20190412]
   ref: ANK 20190412
   hash: "cc1827d2"
@@ -3802,8 +3802,8 @@
 - ruling_of: 200534  # Gratiano: If Gratino looses (eg. {100696|Fall of the Sabbat}) or changes his title, he still gets one ballot to cast in the Prisi Sub-Referendum. [LSJ 20040519]
   ref: LSJ 20040519
   hash: "8fc44175"
-  status: todo
-  why: "no scenario of Gratiano for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.gratianoBallotWithoutHisTitle]
 - ruling_of: 200534  # Gratiano: The vampire's votes (if any) and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]
   ref: RBK gaining-votes
   hash: "5fc80848"
@@ -3842,8 +3842,8 @@
 - ruling_of: 201449  # Violet Tremain: Capacity reduction happens at end of combat even if {101507|Psyche!} Is used [LSJ 20020915]
   ref: LSJ 20020915
   hash: "8b7f5194"
-  status: todo
-  why: "no scenario of Violet Tremain for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.violetTremainAfterPsyche]
 - ruling_of: 201449  # Violet Tremain: Strikes for 2 or more made with a {100267|Bundi} are hand strikes and her capacity reduction special applies. [LSJ 20090902]
   ref: LSJ 20090902
   hash: "dca46c8d"
@@ -4307,8 +4307,8 @@
 - ruling_of: 101416  # Political Seizure: If you yield the Political Seizure, the location it was contesting does not come into play under your control. [LSJ 19980223]
   ref: LSJ 19980223
   hash: "3a02c833"
-  status: todo
-  why: "no scenario of Political Seizure for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.politicalSeizureYielded]
 - ruling_of: 101418  # Political Struggle: The acting vampire gains X votes if the vampire with this card is burned, no matter how that vampire is burned. [LSJ 19990119]
   ref: LSJ 19990119
   hash: "e530249e"
@@ -4382,8 +4382,8 @@
 - ruling_of: 101627  # Revelations: [aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]
   ref: LSJ 20100119
   hash: "c332a1b5"
-  status: todo
-  why: "no scenario of Revelations for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.revelationsDoesNotSeeTheReplacement]
 - ruling_of: 101667  # Sabbat Priest: Burn blood effects are cumulative. [LSJ 19980225]
   ref: LSJ 19980225
   hash: "649225f3"
@@ -4762,13 +4762,13 @@
 - ruling_of: 100916  # Hidden Lurker: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
   ref: LSJ 19980109
   hash: "30d52d0a"
-  status: todo
-  why: "no scenario of Hidden Lurker for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.hiddenLurkerDropsFormOfMist]
 - ruling_of: 100916  # Hidden Lurker: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "8a1299b2"
-  status: todo
-  why: "no scenario of Hidden Lurker for this yet"
+  status: not-testable
+  why: "a queued combat (Psyche!) begins before the after-combat window, so no combat is ever queued when Hidden Lurker can be played"
 - ruling_of: 100916  # Hidden Lurker: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
@@ -5322,8 +5322,8 @@
 - ruling_of: 100190  # Blissful Agony: [VAL] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "fad205aa"
-  status: todo
-  why: "no scenario of Blissful Agony for this yet"
+  status: not-testable
+  why: "the cards that queue a combat (Psyche!, Coordinate Attacks) are played as combat would end, after every strike of the combat"
 - ruling_of: 100190  # Blissful Agony: [VAL] Cannot be used to start a new combat with a vampire on his way to torpor. [LSJ 20100604-1]
   ref: LSJ 20100604-1
   hash: "4a97beef"
@@ -5670,13 +5670,13 @@
 - ruling_of: G00063  # Rewind Time: Can be used if there is no action, but that allowance does not extend to other reactions (eg. wake effects). [PIB 20120808]
   ref: PIB 20120808
   hash: "265e652c"
-  status: todo
-  why: "no scenario of Rewind Time for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.rewindTimeNotByALockedVampire]
 - ruling_of: G00063  # Rewind Time: Cannot be played during combat. [LSJ 20080618]
   ref: LSJ 20080618
   hash: "66bff773"
-  status: todo
-  why: "no scenario of Rewind Time for this yet"
+  status: not-testable
+  why: "the cancels usable with no action cancel non-out-of-turn master cards, which are never played during combat"
 - ruling_of: 101634  # Riddle Phantastique: If put into play with no counters, it burns immediately. [LSJ 20070307]
   ref: LSJ 20070307
   hash: "a03b74cf"
@@ -5695,8 +5695,8 @@
 - ruling_of: 101636  # Rigor Mortis: [THN] Canceling a maneuver that provides a press does cancel the press. [ANK 20230114]
   ref: ANK 20230114
   hash: "6df74dc0"
-  status: todo
-  why: "no scenario of Rigor Mortis for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.rigorMortisCancelsTheManeuversPress]
 - ruling_of: 101720  # Sense Vitality: [val], [VAL] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
   ref: ANK 20181017
   hash: "b1e80b50"
@@ -5800,8 +5800,8 @@
 - ruling_of: G00041  # Krassimir: Can use a multi-discipline card with a potential (unused) Celerity [cel] effect. [LSJ 20050322-2]
   ref: LSJ 20050322-2
   hash: "71e747ff"
-  status: todo
-  why: "no scenario of Krassimir for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.krassimirPlaysIllegalismWithoutCelerity]
 - ruling_of: 200824  # Le Dinh Tho: When using his ability, you do not get to see the card drawn as replacement. [PIB 20121031]
   ref: PIB 20121031
   hash: "dd9c3cb9"
@@ -6261,8 +6261,8 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] Once successfully played, if a subsequent combat card played by this minion gets canceled as it is played, an additional card is drawn for replacement. [ANK 20191211]
   ref: ANK 20191211
   hash: "8301a826"
-  status: todo
-  why: "no scenario of Infernal Pursuit for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.infernalPursuitThenACancelledCard]
 - ruling_of: 100980  # Infernal Pursuit: [CEL] If an effect would force you to replace more than 1 card (e.g. {201057|Nicomedes}, {100217|Blood Weakens}), replace and draw extra cards individually (i.e. one replacement card draw at a time), discarding each time X cards (where X is the number of extra cards you drew). [ANK 20180925-1] [LSJ 20100506]
   ref: ANK 20180925-1
   hash: "c91940da"

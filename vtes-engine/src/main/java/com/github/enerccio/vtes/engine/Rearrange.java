@@ -392,10 +392,15 @@ final class Rearrange extends Task {
     /** "You may cancel a maneuver used by the opposing minion" (Rigor Mortis [THN]): asked once each round. */
     static final class CancelManeuver extends Task {
         private final int side;
+        /** The minion's optional presses before the maneuver's card: a press it came with goes with it (ANK 20230114). */
+        private final int presses;
+        private final int continueOnly;
         private boolean done;
 
-        CancelManeuver(int side) {
+        CancelManeuver(int side, int presses, int continueOnly) {
             this.side = side;
+            this.presses = presses;
+            this.continueOnly = continueOnly;
         }
 
         @Override
@@ -416,6 +421,9 @@ final class Rearrange extends Task {
             done = true;
             if (!chosen.pass()) {
                 c.maneuverCancelRound = c.round;
+                c.cancelledManeuverCard = c.maneuverCard;
+                c.optionalPresses[side] = Math.min(c.optionalPresses[side], presses);
+                c.optionalContinueOnly[side] = Math.min(c.optionalContinueOnly[side], continueOnly);
                 g.log(g.name(c.minions[side]) + "'s maneuver is cancelled");
                 return;
             }

@@ -1040,7 +1040,11 @@ final class CombatTask extends Task {
                 }
                 g.raise("combat_ends", -1, -1, Map.of("combat", new Eval.CombatRef()));
                 if (g.action != null) {
+                    List<Game.Trigger> due = g.due("combat_ends");
                     g.fire("combat_ends", Map.of("combat", new Eval.CombatRef())); // "after the combat ends"
+                    // once: "after combat ends" is that combat's end, not a later combat's of the same action (Form of
+                    // Mist [PRO] after Hidden Lurker's combat)
+                    g.triggers.removeAll(due);
                 }
                 return AGAIN;
             }

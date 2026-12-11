@@ -490,7 +490,7 @@ final class Prims {
         if (c.maneuverCancelRound != c.round && Statics.has(g, "cancel_maneuvers", opposing)) {
             // "once each round this combat, you may cancel a maneuver used by the opposing minion" (Rigor Mortis [THN])
             c.lastManeuver = side;
-            g.push(new Rearrange.CancelManeuver(side));
+            g.push(new Rearrange.CancelManeuver(side, c.optionalPresses[side], c.optionalContinueOnly[side]));
             return;
         }
         c.longRange = !c.longRange;
@@ -982,7 +982,10 @@ final class Prims {
             case "dodge" -> {
                 // resolved by the combat: the opposing strike's effects are not applied
             }
-            case "maneuver" -> maneuver(g, g.combat.side(thisMinion(env)));
+            case "maneuver" -> {
+                g.combat.maneuverCard = env.get("self") instanceof Eval.CardRef r ? r.iid() : -1;
+                maneuver(g, g.combat.side(thisMinion(env)));
+            }
             case "grant_optional_maneuver" -> {
                 int m = cardArg(g, a.get(0), env);
                 int n = intArg(g, a.get(1), env);
@@ -1238,6 +1241,10 @@ final class Prims {
                 }
                 if (c == null || c.side(m) < 0) {
                     break; // the combat it was granted for is over already (it ended as it began): nothing to grant
+                }
+                if (c.cancelledManeuverCard >= 0 && env.get("self") instanceof Eval.CardRef sr2 && sr2.iid() == c.cancelledManeuverCard
+                        && c.maneuverCancelRound == c.round) {
+                    break; // "maneuver with 1 optional press", the maneuver cancelled: no press (Rigor Mortis [THN], ANK 20230114)
                 }
                 c.optionalPresses[c.side(m)] += intArg(g, a.get(1), env);
                 if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {

@@ -306,7 +306,10 @@ final class CardPlays {
                     minions.addAll(g.readyMinions(seat));
                     type = a.actingSeat == seat ? CardType.ACTION_MODIFIER : CardType.REACTION;
                 } else {
-                    type = CardType.COMBAT;
+                    // no action and no combat: a reaction "usable even though there is no action" (Rewind Time [TEM]),
+                    // by a ready unlocked vampire; no wake to play it (PIB 20120808)
+                    minions.addAll(g.mayReact(seat));
+                    type = CardType.REACTION;
                 }
             }
             default -> throw new IllegalStateException(w.toString());
@@ -431,6 +434,10 @@ final class CardPlays {
         if (type == CardType.REACTION && w != Window.WOULD_BURN && p.minion >= 0 && !g.mayReact(seat).contains(p.minion) && !lockedOnly(play.requires())
                 && !(program.tags().contains("usable_locked") && g.readyMinions(seat).contains(p.minion))) {
             return false;
+        }
+        if (type == CardType.REACTION && w == Window.AS_PLAYED && g.action == null && g.combat == null
+                && !mode.tags().contains("no_action")) {
+            return false; // a reaction needs an action, unless it says otherwise (Rewind Time [TEM])
         }
         if (type == CardType.REACTION && g.action != null && p.minion >= 0 && g.card(p.minion).locked
                 && g.action.wakeOnly.containsKey(p.minion) && mode.selector().disciplines().stream()
@@ -1026,8 +1033,12 @@ final class CardPlays {
      * Chaos: Dementation, Chimerstry, Dominate or Presence), of a given card type if the ban says so.
      */
     static boolean disciplineBanned(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
+        // the Disciplines of the mode played, not the card's other modes: a True Brujah plays a card's other
+        // Discipline, its Celerity unused (LSJ 20050322-2)
         List<DisciplineLevel> req = new java.util.ArrayList<>(mode.selector().disciplines());
-        program.traits().disciplines().forEach(req::addAll);
+        if (req.isEmpty()) {
+            program.traits().disciplines().forEach(req::addAll);
+        }
         req.removeIf(d -> d.discipline().kind() != com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE);
         if (req.isEmpty()) {
             return false;

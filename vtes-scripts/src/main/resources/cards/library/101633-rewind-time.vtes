@@ -16,10 +16,9 @@ card 101633 "Rewind Time" {
     when as_played if played.card_type == Action
     effect { cancel(played) }
   }
-  // [TEM] "Usable even though there is no action" (docs/design.md, Cancel effects): reactions are offered in the as-played
-  // window during an action only, so this mode waits for that window outside actions
+  // [TEM] "Usable even though there is no action" (tag no_action): by a ready unlocked vampire, no wake (PIB 20120808)
   mode [TEM] {
-    tags cancel_as_played
+    tags cancel_as_played, no_action
     when as_played if played.card_type == Master and not played.has_tag(#out_of_turn) and played.controller != you
     effect {
       let p = played.controller

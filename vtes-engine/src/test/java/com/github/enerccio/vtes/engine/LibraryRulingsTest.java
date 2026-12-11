@@ -2077,12 +2077,12 @@ class LibraryRulingsTest {
     @Test
     void infernalPursuitCancelledDrawsOne() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Anna", "Felicia Mostrom", 5);
         s.ready("Bob", "Watenda", 3);
         s.hand("Anna", "Infernal Pursuit");
         s.library("Anna", "Dodge", "Majesty", "Theft of Vitae");
-        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Watenda blocks",
-                "Anna: play Infernal Pursuit [CEL] with Kathy Glens", "Bob: use Watenda \"cancel\"");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Watenda blocks",
+                "Anna: play Infernal Pursuit [CEL] with Felicia Mostrom", "Bob: use Watenda \"cancel\"");
         assertTrue(log(s).contains("Infernal Pursuit is cancelled"), log(s) + asked(s));
         assertEquals(1, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), log(s));
     }
@@ -2243,5 +2243,163 @@ class LibraryRulingsTest {
         assertTrue(s.c(ana).locked || s.c(ana).zone() != Zone.READY, log(s));
         assertTrue(s.asked.stream().skip(3).filter(q -> q.kind().equals("minion.action"))
                 .noneMatch(q -> q.options().stream().anyMatch(o -> o.label().startsWith("Kathy Glens plays Intimidation"))), asked(s));
+    }
+
+    /** Rigor Mortis [THN]: cancelling a maneuver that comes with a press cancels the press too (ANK 20230114). */
+    @Test
+    void rigorMortisCancelsTheManeuversPress() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Resist Earth's Grasp");
+        s.ready("Bob", "George Frederick", 6);
+        s.hand("Bob", "Rigor Mortis");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: George Frederick blocks",
+                "Bob: play Rigor Mortis [THN] with George Frederick", "Anna: play Resist Earth's Grasp [cel] with Kathy Glens",
+                "Anna: maneuver", "Bob: cancel the maneuver");
+        assertTrue(log(s).contains("maneuver is cancelled"), log(s) + asked(s));
+        assertFalse(offered(s, "Anna", "use an optional press"), log(s) + asked(s));
+    }
+
+    /** Hidden Lurker's new combat drops Form of Mist's continuation as if unblocked (LSJ 19980109). */
+    @Test
+    void hiddenLurkerDropsFormOfMist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mirembe Kabbada", 5);
+        s.ready("Anna", "Aaron Bathurst", 4);
+        s.hand("Anna", "Form of Mist", "Hidden Lurker");
+        s.ready("Bob", "Trevon Parker", 4);
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Mirembe Kabbada bleeds Bob", "Bob: Trevon Parker blocks",
+                "Anna: strike with Form of Mist [PRO]", "Anna: yes", "Anna: play Hidden Lurker [obf] with Aaron Bathurst");
+        assertTrue(log(s).contains("combat: Aaron Bathurst and Trevon Parker"), log(s) + asked(s));
+        assertEquals(1, s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().equals("yes"))).count(), asked(s));
+        assertTrue(log(s).contains("no longer continue as if unblocked"), log(s));
+        assertEquals(pool, s.pool("Bob"), log(s));
+    }
+
+    /** Political Seizure yielded: the location it contested stays with its controller (LSJ 19980223). */
+    @Test
+    void politicalSeizureYielded() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Aaron Duggan, Cameron's Toady", 2);
+        s.hand("Anna", "Political Seizure");
+        s.ready("Bob", "Trevon Parker", 4);
+        int library = s.card("Bob", "Arcane Library", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Political Seizure", "Anna: Arcane Library");
+        assertTrue(log(s).contains("Political Seizure"), log(s) + asked(s));
+        s.turn("Anna", Phase.UNLOCK).run("Anna: yield");
+        assertTrue(log(s).contains("yield"), log(s) + asked(s));
+        assertEquals(s.seat("Bob"), s.g.controller(library), log(s));
+    }
+
+    /** A True Brujah plays a multi-Discipline card through its other Discipline, unused Celerity aside (LSJ 20050322-2). */
+    @Test
+    void krassimirPlaysIllegalismWithoutCelerity() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int k = s.ready("Anna", "Krassimir", 7);
+        s.c(k).sect = "Anarch";
+        s.hand("Anna", "Illegalism");
+        s.ready("Bob", "Trevon Parker", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Krassimir hunts");
+        assertTrue(offered(s, "Anna", "Krassimir plays Illegalism [pre]"), asked(s));
+        assertFalse(offered(s, "Anna", "Krassimir plays Illegalism [cel]"), asked(s));
+    }
+
+    /** Rewind Time [TEM] with no action: no wake lets a locked vampire play it (PIB 20120808). */
+    @Test
+    void rewindTimeNotByALockedVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Blood Doll");
+        int k = s.ready("Bob", "Krassimir", 7);
+        s.c(k).locked = true;
+        s.hand("Bob", "Rewind Time", "On the Qui Vive");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Blood Doll", "Anna: Kathy Glens");
+        assertTrue(log(s).contains("Blood Doll"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Rewind Time"), asked(s));
+        assertFalse(offered(s, "Bob", "On the Qui Vive"), asked(s));
+
+        s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Blood Doll");
+        s.ready("Bob", "Krassimir", 7);
+        s.hand("Bob", "Rewind Time");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Blood Doll", "Anna: Kathy Glens");
+        assertTrue(offered(s, "Bob", "Rewind Time [TEM]"), "unlocked: " + asked(s));
+    }
+
+    /** The Damned's blood burn after a successful bleed is ordered by the acting Methuselah with the other after-resolution effects (ANK 20180206). */
+    @Test
+    void theDamnedOrderedAfterResolution() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int trevon = s.ready("Anna", "Trevon Parker", 4);
+        s.on("Anna", "Damned, The", trevon);
+        s.ready("Bob", "Cao Nguyen", 3);
+        s.hand("Bob", "Ecstasy");
+        s.turn("Anna", Phase.MINION).run("Anna: Trevon Parker bleeds Bob", "Bob: play Ecstasy [SER] with Cao Nguyen");
+        assertTrue(log(s).contains("Ecstasy"), log(s) + asked(s));
+        assertTrue(log(s).contains("Damned"), log(s));
+        assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Anna")).anyMatch(q -> q.options().stream()
+                .filter(o -> o.label().startsWith("resolve the effect of")).count() == 2), asked(s));
+    }
+
+    /** Infernal Pursuit [CEL]: a later combat card of the minion cancelled as it is played draws the additional card too (ANK 20191211). */
+    @Test
+    void infernalPursuitThenACancelledCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        s.ready("Bob", "Watenda", 3);
+        s.hand("Anna", "Infernal Pursuit", "Infernal Pursuit");
+        s.library("Anna", "Majesty", "Theft of Vitae", "Blood Doll", "Conditioning", "Bonding", "Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Watenda blocks",
+                "Anna: play Infernal Pursuit [CEL] with Felicia Mostrom", "Bob: pass",
+                "Anna: play Infernal Pursuit [cel] with Felicia Mostrom", "Bob: use Watenda \"cancel\"");
+        assertTrue(log(s).contains("Infernal Pursuit is cancelled"), log(s) + asked(s));
+        assertTrue(log(s).indexOf("Infernal Pursuit is cancelled") > log(s).indexOf("presses") || !log(s).contains("presses"), log(s));
+        assertEquals(4, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), log(s));
+    }
+
+    /** Revelations [aus]: the card the prey draws to replace the discarded one is not seen (LSJ 20100119). */
+    @Test
+    void revelationsDoesNotSeeTheReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Revelations");
+        s.ready("Bob", "Trevon Parker", 4);
+        s.hand("Bob", "Dodge", "Majesty");
+        s.library("Bob", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Revelations [aus]", "Anna: Bob", "Anna: Dodge");
+        List<Integer> hand = s.g.player(s.seat("Bob")).zone(Zone.HAND);
+        assertTrue(log(s).contains("Revelations"), log(s) + asked(s));
+        int majesty = hand.stream().filter(c -> s.g.name(c).equals("Majesty")).findFirst().orElseThrow();
+        int theft = hand.stream().filter(c -> s.g.name(c).equals("Theft of Vitae")).findFirst().orElseThrow();
+        assertTrue(s.g.knows(s.seat("Anna"), majesty), log(s));
+        assertFalse(s.g.knows(s.seat("Anna"), theft), log(s));
+    }
+
+    /** Gratiano keeps his ballot from his card in the prisci sub-referendum without his title (LSJ 20040519). */
+    @Test
+    void gratianoBallotWithoutHisTitle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int g = s.ready("Anna", "Gratiano", 8);
+        assertEquals(2, s.g.ballots(g));
+        s.c(g).printedTitleLost = true;
+        assertEquals(1, s.g.ballots(g));
+    }
+
+    /** Violet Tremain's capacity reduction comes at the end of combat even after Psyche! (LSJ 20020915). */
+    @Test
+    void violetTremainAfterPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int felicia = s.ready("Anna", "Felicia Mostrom", 5);
+        s.hand("Anna", "Psyche!", "Psyche!");
+        s.ready("Bob", "Violet Tremain", 6);
+        s.hand("Bob", "Cauldron of Blood");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Violet Tremain blocks",
+                "Anna: play Psyche! [cel] with Felicia Mostrom", "Bob: strike with Cauldron of Blood [tha]",
+                "Anna: play Psyche! [CEL] with Felicia Mostrom");
+        assertTrue(log(s).contains("Cauldron of Blood"), log(s) + asked(s));
+        assertTrue(log(s).contains("Psyche!"), log(s) + asked(s));
+        assertEquals(5 - 1, s.g.capacity(felicia), log(s));
     }
 }

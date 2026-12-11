@@ -2090,7 +2090,7 @@ phase action", "acting minion does not lock" are all text on the cancel card. Pr
 Cases that stretch the model:
 - **Rewind Time** (101633): [tem] a reaction that cancels an action card. [TEM] "Usable even though there is no action":
   a *reaction* in another Methuselah's master phase that cancels a non-out-of-turn master card, cost not paid, +1 master phase action
-  to them. Reactions normally need an action, so this needs a per-card `usable_without_action` flag. And since wakes are
+  to them. Reactions normally need an action, so the mode has the tag `no_action` (built). And since wakes are
   **not** allowed when there is no action (ANK 20210817, PIB 20120808), a locked Temporis vampire can't wake to play it.
 - **Power of All** (101428): anarch reaction. "Lock this anarch and one other … to cancel a library card", usable with
   no action, not on your own turn. This is "Lock X to do Y", so the lock is a cost: woken locked anarchs can't
@@ -3084,7 +3084,14 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   cost; a vampire burned in combat was burned by its opponent, so the window for "after this vampire burns another
   vampire" opens after it as after a diablerie (Draught of the Soul [COMBAT], LSJ 20090922); and an ability that unlocks
   its locked bearer to attempt a block (Guard Duty) is offered to it, when it may block the action (not against Daring
-  the Dawn, LSJ 20010714-2), its intercept counting as needed. It had never been offered.
+  the Dawn, LSJ 20010714-2), its intercept counting as needed. It had never been offered. Rigor Mortis [THN]'s
+  cancelled maneuver takes the press its card gave with it (Resist Earth's Grasp, ANK 20230114); an "after combat ends"
+  effect is that combat's, so Form of Mist [PRO]'s continuation is not offered again after Hidden Lurker's combat; a
+  vampire that may not play cards requiring a Discipline (a True Brujah and Celerity) plays a card's other modes (The
+  Mole, Illegalism; LSJ 20050322-2), where the whole card had been refused; Rewind Time [TEM] cancels a master card with no
+  action, by a ready unlocked vampire only (PIB 20120808), where it had never been offered; and the triggers of cards in
+  play after a successful action (The Damned) are ordered by the acting Methuselah with the action's own effects
+  (ANK 20180206).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
