@@ -590,6 +590,13 @@ final class CardPlays {
                 && (anySeat ? seat != a.actingSeat : ActionTask.eligible(g, a).contains(seat));
     }
 
+    /** Whether the minion may declare a block of the current action now, its own restrictions included. */
+    static boolean mayBlockWith(Game g, int seat, int minion) {
+        ActionState a = g.action;
+        return mayDeclareBlock(g, seat, Window.REACT, false) && !Statics.cannotBlock(g, minion)
+                && !Statics.cannotBeBlocked(g, a.acting, a.kind, minion);
+    }
+
     /** An {@code attempt_block(..., any_seat: true)} in the effect. */
     private static boolean anySeat(Ir.Effect e) {
         return Prims.invokes(e, "attempt_block").stream().anyMatch(inv -> inv.args().size() > 1 && inv.args().get(1) != null

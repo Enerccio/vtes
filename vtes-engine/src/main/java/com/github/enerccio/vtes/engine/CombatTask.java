@@ -68,6 +68,8 @@ final class CombatTask extends Task {
     /** The strikes being chosen are additional strikes (p. 31): only minions with additional strikes left strike. */
     private boolean additionalPair;
     /** The opposing combatant's Methuselah has had the would-burn window for the minion now burning. */
+    /** The window after a vampire burned in this combat (Draught of the Soul) is open: its burner is in g.burnedBy. */
+    private boolean burnedWindow;
     private boolean opposingBurnWindow;
     /** A strike card chosen and in its "as played" window, waiting to be used or cancelled; null if none. */
     private String pendingStrike;
@@ -736,6 +738,10 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case BURNING -> {
+                if (burnedWindow) {
+                    burnedWindow = false;
+                    g.burnedBy = null;
+                }
                 // "only usable if this vampire would be burned" (Reform Body): its controller may save it, then it burns
                 while (!burning.isEmpty()) {
                     int v = burning.getFirst();
@@ -778,7 +784,20 @@ final class CombatTask extends Task {
                             g.sendToTorpor(v);
                         }
                     } else {
+                        boolean vampire = g.isVampire(v);
+                        int opp = c.side(v) >= 0 ? c.opponent(v) : -1;
                         burnedInCombat(g, v);
+                        // "after this acting vampire burns another vampire" (Draught of the Soul): a vampire burned in
+                        // combat was burned by its opponent (LSJ 20090922)
+                        if (vampire && opp >= 0 && g.isVampire(opp) && g.card(opp).zone == Zone.READY && !Game.inPlay(g.card(v).zone)) {
+                            g.burnedBy = new int[]{opp, v};
+                            if (SoloWindow.any(g, g.controller(opp), CardPlays.Window.VAMPIRE_BURNED)) {
+                                burnedWindow = true;
+                                g.push(new SoloWindow(g.controller(opp), CardPlays.Window.VAMPIRE_BURNED));
+                                return AGAIN;
+                            }
+                            g.burnedBy = null;
+                        }
                     }
                 }
                 beginAlternating(State.TORPOR);

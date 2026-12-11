@@ -246,6 +246,9 @@ final class Abilities {
             return false;
         }
         Prims.Shape shape = Prims.shape(g, play.effect(), env);
+        if ((w == Window.REACT || w == Window.REACT_DECLINED) && Prims.contains(play.effect(), "attempt_block")) {
+            return true; // its intercept is for the block it declares (Guard Duty), so it is needed
+        }
         if (play.when().timing().name().equals("block_attempted")) {
             return true; // "as a minion attempts to block": during the attempt, whoever it helps (as cards)
         }
@@ -288,7 +291,11 @@ final class Abilities {
             // an ability that is not a reaction card may be used locked when its card says so (Maris Streck, ANK 20220705;
             // Helena "if locked"): tag usable_locked
             case REACT, REACT_DECLINED -> act.actingSeat != seat && (g.mayReact(seat).contains(minion)
-                    || g.program(card).tags().contains("usable_locked") && g.readyMinions(seat).contains(minion));
+                    || g.program(card).tags().contains("usable_locked") && g.readyMinions(seat).contains(minion)
+                    // "unlock and attempt to block" (Guard Duty): a locked bearer, if it may block the action
+                    // (Daring the Dawn, LSJ 20010714-2)
+                    || Prims.contains(play.effect(), "unlock") && g.readyMinions(seat).contains(minion))
+                    && (!Prims.contains(play.effect(), "attempt_block") || CardPlays.mayBlockWith(g, seat, minion));
             default -> false;
         };
     }

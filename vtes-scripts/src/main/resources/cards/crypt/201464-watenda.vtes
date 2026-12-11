@@ -14,7 +14,8 @@ card 201464 "Watenda" {
     // the other minion in his combat (no combat is bound as a card is played)
     when as_played if self.in_combat and played.card_type == Combat and played.played_by != self and played.played_by.in_combat
     limit 1 per combat
-    cost { burn_blood(self, played.blood_cost + played.pool_cost) }
+    // "an amount of blood equal to the blood or pool cost of the card", as it is for the opposing minion (LSJ 20091124)
+    cost { burn_blood(self, played.paid_blood_cost + played.pool_cost) }
     effect { cancel(played) }
   }
 }

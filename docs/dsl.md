@@ -300,7 +300,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `lasting turn`; `cannot_be_blocked_by_clan(m, c)` (Clan Loyalty), `action.stealth` and `action.intercept` (as they stand
   now: Forest of Shadows, Powerbase: Berlin), `m.vampire_count(not_sect: Camarilla)`, `card.requires_clan(Toreador)`,
   `m.controls_prince_of("Paris")` (The Louvre), `vampire(card)` (a card a condition has shown to be a vampire), and
-  `optional_additional_strike` in a `lasting combat` (Vial of Garou Blood); `m.oldest_capacity(Brujah)`, `card.blood_cost`,
+  `optional_additional_strike` in a `lasting combat` (Vial of Garou Blood); `m.oldest_capacity(Brujah)`, `card.blood_cost` (`card.paid_blood_cost`: as its minion pays it, Watenda),
   `referendum.blood_hunt_on`, `coin_flip()`, `unlock_blood_cost(m, 1)` (Whispers of the Nictuku), the event `action_taken`
   (as an action is announced: Alternate Personality, Triole's Revenge), and `end_action(fails: true)` ("the action fails":
   it reached resolution, G00157); `on enters_play(any: true)` with `entering` bound (Giovanni and Ravnos Acceptance:

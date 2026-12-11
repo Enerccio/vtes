@@ -3320,7 +3320,7 @@
   ref: "RTR 20020501"
   hash: "48293013"
   status: todo
-  why: "the script sends to torpor only if neither vampire is in combat any more; no scenario with Psyche! or Telepathic Tracking yet"
+  why: "an end_combat inside a card's effect does not yet open the combat-would-end window, so Psyche! cannot interrupt Legacy of Power before its torpor"
 - ruling_of: 101385  # Père Lachaise, France: The vampire retrieved need only be in your ash heap. It does not have to b
   ref: "LSJ 20040812"
   hash: "ac337b2b"
@@ -3416,8 +3416,8 @@
 - ruling_of: 201464  # Watenda: The cost he pays takes into account any cost modification that applies for the opposing minion. [LSJ 20091124]
   ref: LSJ 20091124
   hash: "455282cb"
-  status: todo
-  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+  status: tested
+  scenarios: [LibraryRulingsTest.watendaPaysTheModifiedCost]
 - ruling_of: 201464  # Watenda: When canceling a card, he pays any pool cost in blood. [LSJ 20071015-2]
   ref: LSJ 20071015-2
   hash: "bc86f944"
@@ -3431,8 +3431,8 @@
 - ruling_of: 201464  # Watenda: Can only use his ability when he is in combat himself. [ANK 20221021]
   ref: ANK 20221021
   hash: "5537eba3"
-  status: todo
-  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+  status: tested
+  scenarios: [LibraryRulingsTest.watendaOnlyInHisOwnCombat]
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: If burned and shuffled into the library, other effects that apply when it is burned still apply (eg. {101731|Set's Curse} puts an ally into play). [ANK 20200813]
   ref: ANK 20200813
   hash: "b71eafb9"
@@ -3917,13 +3917,13 @@
 - ruling_of: 100195  # Blood Brother Ambush: No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]
   ref: LSJ 20010806-2
   hash: "9dd9fef4"
-  status: todo
-  why: "no scenario of Blood Brother Ambush for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodBrotherAmbushCombatAtOnce]
 - ruling_of: 100195  # Blood Brother Ambush: The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent is. [LSJ 20090922] [ANK 20220916]
   ref: LSJ 20090922
   hash: "57fd16e7"
-  status: todo
-  why: "no scenario of Blood Brother Ambush for this yet"
+  status: not-testable
+  why: "no scripted card a Brujah antitribu can play reads a burn by its vampire (Draught of the Soul needs [qui], Soul Stealing [nec]); a burn in combat is the ally's, never the vampire's"
 - ruling_of: 100199  # Blood Doll: Can be used when the vampire is in torpor. [PIB 20150522]
   ref: PIB 20150522
   hash: "b8442f4c"
@@ -3932,8 +3932,8 @@
 - ruling_of: 100203  # Blood of Acid: Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]
   ref: RTR 19970630
   hash: "e5a78d85"
-  status: todo
-  why: "no scenario of Blood of Acid for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodOfAcidDamageIsEnvironmental]
 - ruling_of: 100203  # Blood of Acid: Environmental damage is not counted by Blood of Acid. [RTR 19970630]
   ref: RTR 19970630
   hash: "e202f007"
@@ -4897,8 +4897,8 @@
 - ruling_of: 100610  # Ecstasy: [SER] The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
   ref: ANK 20180206
   hash: "caab14c0"
-  status: todo
-  why: "no scenario of Ecstasy for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ecstasyOrderedByTheActingMethuselah]
 - ruling_of: 100650  # Enticement: Is directed at your prey. [LSJ 20010807]
   ref: LSJ 20010807
   hash: "c10c4f92"
@@ -4942,8 +4942,8 @@
 - ruling_of: 100864  # Guard Duty: Cannot be used to unlock if the vampire cannot attempt to block the action (eg. {100492|Daring the Dawn}). [LSJ 20010714-2]
   ref: LSJ 20010714-2
   hash: "71cc5ae6"
-  status: todo
-  why: "no scenario of Guard Duty for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.guardDutyNotAgainstDaringTheDawn]
 - ruling_of: 100864  # Guard Duty: When used to block, does not ignore the normal prey, predator or target restrictions. [ANK 20180623]
   ref: ANK 20180623
   hash: "974c39f0"
@@ -4977,8 +4977,8 @@
 - ruling_of: 101159  # Malleable Visage: Does not change the acting minion (for purposes of the "No Repeat Actions" rule, among other things) and may be played by a minion who is not capable of taking the action. [LSJ 20011023] [RTR 20020501]
   ref: LSJ 20011023
   hash: "08042904"
-  status: todo
-  why: "no scenario of Malleable Visage for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.malleableVisageKeepsTheActingMinion]
 - ruling_of: 101159  # Malleable Visage: Requires a ready, unlocked vampire. [RTR 20010711]
   ref: RTR 20010711
   hash: "f1c31686"
@@ -5419,8 +5419,8 @@
 - ruling_of: 100412  # Conscripted Statue: [VIS] The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}, but the opponent is. [LSJ 20090922] [ANK 20220916]
   ref: LSJ 20090922
   hash: "dca96996"
-  status: todo
-  why: "no scenario of Conscripted Statue for this yet"
+  status: not-testable
+  why: "no scripted card a Vicissitude vampire can play reads a burn by its vampire; a burn in combat is the ally's, never the vampire's"
 - ruling_of: 100423  # Coordinate Attacks: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
   ref: RTR 20030519
   hash: "56ac6365"
@@ -5444,8 +5444,8 @@
 - ruling_of: 100571  # Domain of Evernight: [tem] Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314] [PIB 20130319]
   ref: LSJ 20020314
   hash: "f655fb0d"
-  status: todo
-  why: "no scenario of Domain of Evernight for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.domainOfEvernightNotAfterCombat]
 - ruling_of: 100571  # Domain of Evernight: [TEM] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after resolution" can be played before or after it. [LSJ 19981028] [ANK 20190425]
   ref: LSJ 19981028
   hash: "a9b30ee3"
@@ -5454,8 +5454,8 @@
 - ruling_of: 100584  # Draught of the Soul: [COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]
   ref: LSJ 20090922
   hash: "2bc88121"
-  status: todo
-  why: "no scenario of Draught of the Soul for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.draughtOfTheSoulAfterABurnInCombat]
 - ruling_of: 100584  # Draught of the Soul: [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count as the acting minion burning him. (eg. {102144|War Ghoul} when recruited, {100254|Brigitte Gebauer} using her last life, {200749|Kamiri wa Itherero}'s ability). [RTR 19960124] [LSJ 20090922] [ANK 20181022]
   ref: RTR 19960124
   hash: "1375815b"
@@ -5630,8 +5630,8 @@
 - ruling_of: 101426  # Pounce: Minions can (uselessly) gain additional strikes even if they cannot strike. [LSJ 19970814-2]
   ref: LSJ 19970814-2
   hash: "74a22595"
-  status: todo
-  why: "no scenario of Pounce for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.pounceOpponentStillGainsAdditionalStrikes]
 - ruling_of: 101426  # Pounce: If used with First Strike (e.g. Shadow Feint) it prevents the opponents normal non-dodge non-combat ends strike from resolving [LSJ 20011214] [LSJ 20020624]
   ref: LSJ 20011214
   hash: "c5dcabfe"
@@ -5735,8 +5735,8 @@
 - ruling_of: 101794  # Skin of the Chameleon: [tha] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "c3a0ef19"
-  status: todo
-  why: "no scenario of Skin of the Chameleon for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.skinOfTheChameleonBeforeOtherModifiers]
 - ruling_of: 101794  # Skin of the Chameleon: [tha] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "c43bffd2"
@@ -5810,8 +5810,8 @@
 - ruling_of: 201067  # Nu, The Pillar: He can unlock during an action, for instance during the polling step of a {100570|Domain Challenge} so that their controller loses 1 fewer pool. [LSJ 20020309]
   ref: LSJ 20020309
   hash: "16ad30d8"
-  status: todo
-  why: "no scenario of Nu, The Pillar for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.nuUnlocksDuringAnAction]
 - ruling_of: 201136  # Pugfar: His ability to give a press can only be used during the press step. [PIB 20150121]
   ref: PIB 20150121
   hash: "895adeb5"
@@ -6160,8 +6160,8 @@
 - ruling_of: 100785  # Fragment of the Book of Nod: Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]
   ref: RTR 20040501
   hash: "230a8e33"
-  status: todo
-  why: "no scenario of Fragment of the Book of Nod for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.fragmentOfTheBookOfNodNotAsACardIsPlayed]
 - ruling_of: 100791  # Frenzy: Only prevents the use of equipment after it is played - it will not cancel the effects of equipment used before it is played. [TOM 19960326]
   ref: TOM 19960326
   hash: "2459ec11"
@@ -6256,8 +6256,8 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] If canceled as it is played, its effect is not applied and only one card is drawn as a replacement. [LSJ 20021022]
   ref: LSJ 20021022
   hash: "31b33239"
-  status: todo
-  why: "no scenario of Infernal Pursuit for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.infernalPursuitCancelledDrawsOne]
 - ruling_of: 100980  # Infernal Pursuit: [CEL] Once successfully played, if a subsequent combat card played by this minion gets canceled as it is played, an additional card is drawn for replacement. [ANK 20191211]
   ref: ANK 20191211
   hash: "8301a826"

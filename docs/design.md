@@ -3079,7 +3079,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   for the end of the action only (`after_action`), where it shared Blood Weakens' release and was replaced at once from a
   hand it emptied (LSJ 20001120); and a hand strike whose damage "cannot be prevented by cards requiring Fortitude"
   (`hand_strike(unpreventable_by: [for])`: Blood Rage, Bollix [tha]) keeps Fortitude cards from preventing it, its bonus
-  included (TOM 19960225); the argument had been ignored.
+  included (TOM 19960225); the argument had been ignored. Watenda pays the blood cost the card has for the opposing minion
+  (`card.paid_blood_cost`, with cost changes: nothing for a card Dragos plays, LSJ 20091124), where he paid the printed
+  cost; a vampire burned in combat was burned by its opponent, so the window for "after this vampire burns another
+  vampire" opens after it as after a diablerie (Draught of the Soul [COMBAT], LSJ 20090922); and an ability that unlocks
+  its locked bearer to attempt a block (Guard Duty) is offered to it, when it may block the action (not against Daring
+  the Dawn, LSJ 20010714-2), its intercept counting as needed. It had never been offered.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

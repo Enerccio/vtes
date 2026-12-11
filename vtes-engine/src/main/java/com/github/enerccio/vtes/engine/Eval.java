@@ -634,6 +634,17 @@ final class Eval {
                     .anyMatch(m -> m.play() != null && m.play().act() != null && "bleed".equals(m.play().act().kind()));
             case "pool_cost" -> CardPlays.poolCost(g.program(iid));
             case "blood_cost" -> CardPlays.bloodCost(g.program(iid));
+            case "paid_blood_cost" -> {
+                // the blood cost as the minion playing it pays it, with the cost changes of cards in play (Watenda:
+                // LSJ 20091124)
+                int by = c.playedBy;
+                for (Game.AsPlayed f : g.asPlayed) {
+                    if (f.card() == iid && f.minion() >= 0) {
+                        by = f.minion();
+                    }
+                }
+                yield Math.max(0, CardPlays.bloodCost(g, g.program(iid), Math.max(0, c.mode), by));
+            }
             // Ghouled: "considered a ghoul and not a mortal"
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
                     && firstSentence(g, iid).contains("mortal") && !Statics.has(g, "not_mortal", iid);

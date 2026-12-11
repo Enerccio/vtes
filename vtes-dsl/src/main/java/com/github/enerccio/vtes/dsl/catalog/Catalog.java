@@ -1099,6 +1099,8 @@ public final class Catalog {
         prop(CARD, "bleeds", BOOL, "An action card that can be used to bleed: one of its modes is a bleed (Scrying of Secrets [AUS]).");
         prop(CARD, "master_discipline", BOOL, "A Master: Discipline card (\"+1 level of X and +1 capacity\"): its statics give "
                 + "master_discipline.");
+        prop(CARD, "paid_blood_cost", INT, "The blood cost of a card being played as its minion pays it, with the cost "
+                + "changes of cards in play (Dragos: none for combat cards; Watenda pays what the opposing minion would, LSJ 20091124).");
         prop(CARD, "blood_cost", INT, "The card's printed blood cost, 0 if none or X (Tara: \"gains blood equal to the cost of "
                 + "the equipment\").");
         prop(CARD, "pool_cost", INT, "The card's pool cost, after cost changes not limited to cards played (LSJ 20040701).");

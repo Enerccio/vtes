@@ -2032,4 +2032,216 @@ class LibraryRulingsTest {
         assertFalse(offered(s, "Bob", "Hidden Strength"), asked(s));
         assertEquals(6 - 2, s.c(lise).counters, log(s));
     }
+
+    /** Blood of Acid's damage is environmental: Nephandus doesn't reduce it as a damaging effect of the opposing minion (RTR 19970630). */
+    @Test
+    void bloodOfAcidDamageIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int nephandus = s.ready("Anna", "Nephandus", 2);
+        s.ready("Bob", "Lolita Houston", 4);
+        s.hand("Bob", "Blood of Acid");
+        s.turn("Anna", Phase.MINION).run("Anna: Nephandus bleeds Bob", "Bob: Lolita Houston blocks",
+                "Bob: play Blood of Acid [vic] with Lolita Houston", "Anna: Nephandus: 1R damage");
+        assertTrue(log(s).contains("Blood of Acid"), log(s) + asked(s));
+        assertEquals(2 - 1, s.c(nephandus).counters, "the hand strike reduced to 0, the acid's 1 not: " + log(s));
+    }
+
+    /** Watenda cancels only cards played by the minion in combat with him (ANK 20221021). */
+    @Test
+    void watendaOnlyInHisOwnCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Spiridonas", 9);
+        s.ready("Bob", "Watenda", 3);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Spiridonas bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Theft of Vitae [tha]");
+        assertTrue(log(s).contains("Theft of Vitae"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "use Watenda"), asked(s));
+    }
+
+    /** Watenda pays the card's cost as it is for the opposing minion: nothing for a card Dragos plays free (LSJ 20091124). */
+    @Test
+    void watendaPaysTheModifiedCost() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dragos", 7);
+        int watenda = s.ready("Bob", "Watenda", 3);
+        s.hand("Anna", "Terror Frenzy");
+        s.turn("Anna", Phase.MINION).run("Anna: Dragos bleeds Bob", "Bob: Watenda blocks",
+                "Anna: play Terror Frenzy [ani] with Dragos", "Bob: use Watenda \"cancel\"");
+        assertTrue(log(s).contains("Terror Frenzy is cancelled"), log(s) + asked(s));
+        assertEquals(3 - 1, s.c(watenda).counters, "no blood for the cancel, 1 to mend Dragos's hand strike: " + log(s));
+    }
+
+    /** Infernal Pursuit [CEL] cancelled as it is played: no effect, a single replacement (LSJ 20021022). */
+    @Test
+    void infernalPursuitCancelledDrawsOne() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.ready("Bob", "Watenda", 3);
+        s.hand("Anna", "Infernal Pursuit");
+        s.library("Anna", "Dodge", "Majesty", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Watenda blocks",
+                "Anna: play Infernal Pursuit [CEL] with Kathy Glens", "Bob: use Watenda \"cancel\"");
+        assertTrue(log(s).contains("Infernal Pursuit is cancelled"), log(s) + asked(s));
+        assertEquals(1, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), log(s));
+    }
+
+    /** Pounce: the opposing minion, unable to strike, can still (uselessly) gain additional strikes (LSJ 19970814-2). */
+    @Test
+    void pounceOpponentStillGainsAdditionalStrikes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ferox, The Rock Lord", 7);
+        s.hand("Anna", "Pounce");
+        s.ready("Bob", "Desiree Narayan, Anarch Historian", 6);
+        s.hand("Bob", "Hell-for-Leather");
+        s.turn("Anna", Phase.MINION).run("Anna: Ferox, The Rock Lord bleeds Bob", "Bob: Desiree Narayan, Anarch Historian blocks",
+                "Anna: strike with Pounce");
+        assertTrue(log(s).contains("Pounce"), log(s) + asked(s));
+        assertTrue(offered(s, "Bob", "Hell-for-Leather [cel]"), asked(s));
+    }
+
+    /** Domain of Evernight [tem] makes the combat's damage aggravated, not Catatonic Fear [PRE]'s after it (LSJ 20020314). */
+    @Test
+    void domainOfEvernightNotAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int synesios = s.ready("Anna", "Synesios", 8);
+        s.hand("Anna", "Domain of Evernight");
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Bob", "Catatonic Fear");
+        s.turn("Anna", Phase.MINION).run("Anna: Synesios bleeds Bob", "Anna: play Domain of Evernight [tem] with Synesios",
+                "Bob: Kathy Glens blocks", "Bob: strike with Catatonic Fear [PRE]");
+        assertTrue(log(s).contains("Catatonic Fear"), log(s) + asked(s));
+        assertEquals(Zone.READY, s.c(synesios).zone(), "a normal point, mended: " + log(s));
+        assertEquals(8 - 1, s.c(synesios).counters, log(s));
+    }
+
+    /** Draught of the Soul as a combat card: a vampire burned in combat was burned by its opponent (LSJ 20090922). */
+    @Test
+    void draughtOfTheSoulAfterABurnInCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kamau = s.ready("Anna", "Kamau Jafari", 4);
+        s.on("Anna", "Flamethrower", kamau);
+        s.hand("Anna", "Draught of the Soul");
+        int kathy = s.ready("Bob", "Kathy Glens", 0);
+        s.turn("Anna", Phase.MINION).run("Anna: Kamau Jafari bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: Flamethrower: 2R aggravated damage", "Anna: play Draught of the Soul [qui] with Kamau Jafari");
+        assertEquals(Zone.ASH_HEAP, s.c(kathy).zone(), log(s) + asked(s));
+        assertTrue(log(s).contains("Draught of the Soul"), log(s) + asked(s));
+    }
+
+    /** Nu, The Pillar can unlock during an action of his minion phase, in the polling of his own referendum (LSJ 20020309). */
+    @Test
+    void nuUnlocksDuringAnAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int nu = s.ready("Anna", "Nu, The Pillar", 9);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Nu, The Pillar plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna", "Anna: 1 point to Bob", "Anna: use Nu, The Pillar \"unlock\"");
+        assertFalse(s.c(nu).locked, log(s) + asked(s));
+    }
+
+    /** Fragment of the Book of Nod can't be locked to draw in a card's "as played" window, for a cancel (RTR 20040501). */
+    @Test
+    void fragmentOfTheBookOfNodNotAsACardIsPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Blood Doll");
+        s.ready("Bob", "Spiridonas", 9);
+        s.card("Bob", "Fragment of the Book of Nod", Zone.IN_PLAY);
+        s.hand("Bob", "Sudden Reversal");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Blood Doll", "Anna: Kathy Glens");
+        assertTrue(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Sudden Reversal"))), log(s) + asked(s));
+        assertFalse(s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().contains("Sudden Reversal")))
+                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Fragment"))), asked(s));
+    }
+
+    /** Blood Brother Ambush: nothing more is played before block resolution, combat begins at once (LSJ 20010806-2). */
+    @Test
+    void bloodBrotherAmbushCombatAtOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bronwen", 10);
+        s.hand("Anna", "Blood Brother Ambush", "Blood Brother Ambush");
+        s.ready("Bob", "Kathy Glens", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Bronwen bleeds Bob", "Bob: Kathy Glens blocks", "Anna: play Blood Brother Ambush with Bronwen");
+        assertTrue(log(s).contains("combat:"), log(s) + asked(s));
+        assertEquals(1, s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().startsWith("play Blood Brother Ambush"))).count(), asked(s));
+    }
+
+    /** Guard Duty can't unlock its minion to block an action vampires cannot block (Daring the Dawn, LSJ 20010714-2). */
+    @Test
+    void guardDutyNotAgainstDaringTheDawn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lisé", 6);
+        s.hand("Anna", "Arson", "Daring the Dawn");
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.c(kathy).locked = true;
+        int trevon = s.ready("Bob", "Trevon Parker", 4);
+        s.c(trevon).locked = true;
+        int ankara = s.on("Bob", "Ankara Citadel, Turkey, The", trevon);
+        int duty = s.on("Bob", "Guard Duty", kathy);
+        s.c(duty).marked = ankara;
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé plays Arson", "Anna: Bob", "Anna: Ankara Citadel, Turkey, The",
+                "Anna: play Daring the Dawn [for] with Lisé");
+        assertTrue(log(s).contains("Daring the Dawn"), log(s) + asked(s));
+        assertFalse(offered(s, "Bob", "Guard Duty"), asked(s));
+
+        s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lisé", 6);
+        s.hand("Anna", "Arson");
+        kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.c(kathy).locked = true;
+        trevon = s.ready("Bob", "Trevon Parker", 4);
+        s.c(trevon).locked = true;
+        ankara = s.on("Bob", "Ankara Citadel, Turkey, The", trevon);
+        duty = s.on("Bob", "Guard Duty", kathy);
+        s.c(duty).marked = ankara;
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé plays Arson", "Anna: Bob", "Anna: Ankara Citadel, Turkey, The");
+        assertTrue(offered(s, "Bob", "Guard Duty"), "without it: " + asked(s));
+    }
+
+    /** Ecstasy [SER]: the acting Methuselah orders the effects after resolution, Daring the Dawn's damage among them (ANK 20180206). */
+    @Test
+    void ecstasyOrderedByTheActingMethuselah() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lisé", 6);
+        s.hand("Anna", "Daring the Dawn");
+        s.ready("Bob", "Cao Nguyen", 3);
+        s.hand("Bob", "Ecstasy");
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé bleeds Bob", "Anna: play Daring the Dawn [for] with Lisé",
+                "Bob: play Ecstasy [SER] with Cao Nguyen");
+        assertTrue(log(s).contains("Ecstasy"), log(s) + asked(s));
+        assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Anna")).anyMatch(q -> q.options().stream()
+                .filter(o -> o.label().startsWith("resolve the effect of")).count() == 2), asked(s));
+    }
+
+    /** Skin of the Chameleon [tha] is played as the action is announced, before any other action modifier (ANK 20190425). */
+    @Test
+    void skinOfTheChameleonBeforeOtherModifiers() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Spiridonas", 9);
+        s.hand("Anna", "Skin of the Chameleon", "Conditioning");
+        s.turn("Anna", Phase.MINION).run("Anna: Spiridonas bleeds Bob", "Anna: play Conditioning [DOM] with Spiridonas");
+        assertTrue(log(s).contains("Conditioning"), log(s) + asked(s));
+        assertTrue(offered(s, "Anna", "Skin of the Chameleon [tha]"), "as the action is announced: " + asked(s));
+        assertFalse(s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().contains("Conditioning")))
+                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Skin of the Chameleon [tha]"))), asked(s));
+    }
+
+    /** Malleable Visage: played by a vampire that couldn't take the action, and the acting minion stays the same (LSJ 20011023). */
+    @Test
+    void malleableVisageKeepsTheActingMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        int ana = s.ready("Anna", "Ana Rita Montaña", 5);
+        s.hand("Anna", "Intimidation", "Intimidation", "Malleable Visage");
+        s.ready("Bob", "Trevon Parker", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens plays Intimidation [PRE]", "Bob: Trevon Parker blocks",
+                "Anna: play Malleable Visage [VIC] with Ana Rita Montaña");
+        assertTrue(log(s).contains("combat: Ana Rita Montaña and Trevon Parker"), log(s) + asked(s));
+        assertFalse(s.c(kathy).locked, log(s));
+        assertTrue(s.c(ana).locked || s.c(ana).zone() != Zone.READY, log(s));
+        assertTrue(s.asked.stream().skip(3).filter(q -> q.kind().equals("minion.action"))
+                .noneMatch(q -> q.options().stream().anyMatch(o -> o.label().startsWith("Kathy Glens plays Intimidation"))), asked(s));
+    }
 }
