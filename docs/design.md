@@ -601,7 +601,6 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     the rulebook's hunt: PIB 20150820-2), stealing equipment as a strike (Lucian, only what he may hold), a press bought in
     the press step (Marty Lechtansi, PIB 20150121), a vampire defecting to the prey with more pool (Uriah Winter, from
     torpor too: RTR 19941109), the Edge burned for a vote as an event (Melissa Barton).
-  - Not yet: Lucian's stolen equipment unusable until the next round (LSJ 19980206).
 - **For the Jyhad library** (`JyhadLibraryTest`: every scripted Jyhad library card runs, and a scenario for each piece):
   - **Master: Discipline cards say what they give** (`static { master_discipline(bearer, [cel]) }`): half of Jyhad's print
     "Discipline." where the others print "Master: Discipline.", so the kernel no longer reads the text. Each is +1 level and
@@ -3135,7 +3134,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Lure [mel]) counts as a combat waiting (`combat.pending_combat`), so Psyche! [CEL] is not offered in a block's combat
   before it (LSJ 20021121); it had been. With both combatants' Blissful Agony [VAL], only the first to resolve (the
   acting minion's) starts its combat, the other finding one waiting (PIB 20120225); both had. Not yet: the acting
-  Methuselah choosing which resolves first.
+  Methuselah choosing which resolves first. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
+  been usable at once.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

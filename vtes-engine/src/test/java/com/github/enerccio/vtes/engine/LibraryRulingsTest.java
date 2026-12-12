@@ -4250,4 +4250,23 @@ class LibraryRulingsTest {
         assertTrue(q.options().stream().anyMatch(o -> o.label().equals("Timothy Crowley calls a referendum on Archon")), q.toString());
         assertTrue(q.options().stream().noneMatch(o -> o.label().equals("Timothy Crowley others Archon")), q.toString());
     }
+
+    /**
+     * Equipment Lucian steals cannot be used until the next round (LSJ 19980206): the Kevlar Vest he takes doesn't
+     * prevent the hand strike that resolves with his steal.
+     */
+    @Test
+    void lucianStolenEquipmentUnusableThisRound() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lucian = s.ready("Anna", "Lucian", 10);
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        int vest = s.on("Bob", "Kevlar Vest", tamoszius);
+        s.turn("Anna", Phase.MINION).run("Anna: Lucian bleeds Bob", "Bob: Tamoszius blocks", "Anna: steal equipment",
+                "Anna: Kevlar Vest");
+        assertEquals(lucian, s.c(vest).host, log(s));
+        assertTrue(s.asked.stream().filter(q -> q.seat() == 0)
+                .noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Kevlar Vest") && !q.kind().equals("effect.choose"))),
+                asked(s));
+        assertEquals(10 - 1, s.c(lucian).counters(), "the hand strike's damage mended, not prevented: " + log(s));
+    }
 }

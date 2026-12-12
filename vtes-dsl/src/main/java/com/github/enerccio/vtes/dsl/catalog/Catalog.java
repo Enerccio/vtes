@@ -463,7 +463,8 @@ public final class Catalog {
                 + "round's normal strike resolution (Fear of the Void Below [DAI]).", req("minion", MINION));
         modifier("sets_range", "The minion's controller chooses the range of the round, before range is determined (Internal "
                 + "Recursion [tem], in a lasting first_round): a range setter as in G00127.", req("minion", MINION));
-        modifier("unusable_equipment", "The equipment cannot be used (Gift of Bellona [VAL]: its strike is not offered).",
+        modifier("unusable_equipment", "The equipment cannot be used (Gift of Bellona [VAL]: its strike is not offered; Lucian's stolen equipment: nor its "
+                + "abilities).",
                 req("equipment", CARD));
         modifier("damage_on_strike", "The minion takes that much unpreventable damage when it strikes in combat (Putrefaction "
                 + "[THN]), at the strike's resolution.", req("minion", MINION), req("amount", INT));

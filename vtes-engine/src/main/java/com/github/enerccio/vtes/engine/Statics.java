@@ -605,6 +605,9 @@ final class Statics {
         if (of(g, "loses_abilities").stream().anyMatch(e -> e.minion() == card)) {
             return true;
         }
+        if (has(g, "unusable_equipment", card)) {
+            return true; // equipment that cannot be used yet (Gift of Bellona, Lucian's stolen equipment): no abilities
+        }
         return c.zone == Zone.ON_CARD && has(g, "retainers_lose_abilities", c.host) && retainerOf(g, card, java.util.Set.of(c.host));
     }
 

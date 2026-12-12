@@ -12,6 +12,12 @@ card 200870 "Lucian" {
   // the strike's resolution: a dodge stops it, as any strike's effect
   strike "steal equipment" {
     ruling "LSJ 19980206": "not a piece of equipment he is prohibited from having (a second Leather Jacket)"
-    effect { choose e: card where e.bearer == opponent and e.card_type == Equipment and self.may_hold(e) { put_on(e, self) } }
+    ruling "LSJ 19980206": "the stolen equipment cannot be used until the next round"
+    effect {
+      choose e: card where e.bearer == opponent and e.card_type == Equipment and self.may_hold(e) {
+        put_on(e, self)
+        lasting round { unusable_equipment(e) }
+      }
+    }
   }
 }
