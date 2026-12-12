@@ -4438,4 +4438,23 @@ class LibraryRulingsTest {
         assertFalse(s.c(colin).locked, "unlocked: " + l);
         assertEquals(pool, s.g.player(s.seat("Bob")).pool, "no second bleed: " + l);
     }
+
+    /**
+     * A Jimmy Dunn burned because a second one is brought out during an action is burned anyhow, Reform Body in hand
+     * (LSJ 19990719). The engine doesn't offer Reform Body for this burn; the ruling lets him play it and burn after.
+     */
+    @Test
+    void jimmyDunnBurnedDespiteReformBody() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Raphaela Giovanni", 6);
+        int second = s.card("Anna", "Jimmy Dunn", Zone.ASH_HEAP);
+        int first = s.ready("Bob", "Jimmy Dunn", 2);
+        s.on("Bob", "Vicissitude", first); // Master: Discipline, so he may play Reform Body [vic]
+        s.hand("Anna", "Possession");
+        s.hand("Bob", "Reform Body");
+        s.turn("Anna", Phase.MINION).run("Anna: Raphaela Giovanni plays Possession [NEC]", "Anna: Jimmy Dunn");
+        String l = log(s);
+        assertEquals(Zone.READY, s.c(second).zone, l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(first).zone, l + asked(s));
+    }
 }

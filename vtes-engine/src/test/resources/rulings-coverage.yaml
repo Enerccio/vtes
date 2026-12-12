@@ -3822,7 +3822,7 @@
   ref: LSJ 19990719
   hash: "cedd51c7"
   status: todo
-  why: "no scenario of Jimmy Dunn for this yet"
+  why: "he is burned all the same (LibraryRulingsTest.jimmyDunnBurnedDespiteReformBody), but the burn instead of a contest opens no would-burn window, so Reform Body is not offered first"
 - ruling_of: 200705  # Jimmy Dunn: If a second Jimmy Dunn is brought out during an action, the acting vampire is not considered to be "burning" the first Jimmy. [LSJ 19990719] [RTR 19991001]
   ref: LSJ 19990719
   hash: "ba46731b"
