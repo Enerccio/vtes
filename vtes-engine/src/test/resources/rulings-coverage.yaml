@@ -3018,8 +3018,8 @@
 - ruling_of: 101315  # Of Noble Blood: Is a directed action if a vampire controlled by another Methuselah is chosen.
   ref: "ANK 20190606"
   hash: "52d0c351"
-  status: todo
-  why: "an action card's act is directed or undirected as written; directed only for another Methuselah's target is not expressible yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ofNobleBloodDirectedOnlyAtAnother]
 - ruling_of: 101423  # Possession: Any continuous effect having been applied to the vampire before is lost when they go in the ash heap.
   ref: "LSJ 20040726"
   hash: "f7671270"

@@ -5140,4 +5140,31 @@ class LibraryRulingsTest {
         t.turn("Anna", Phase.MASTER).run();
         assertTrue(t.labels().stream().anyMatch(l -> l.contains("play Illegal Search")), t.labels().toString());
     }
+
+    /**
+     * Of Noble Blood is directed only when another Methuselah's vampire is chosen (ANK 20190606): on Carl's Don Cerro,
+     * only Carl may block (Bob, the prey, isn't asked); on Anna's own, her prey and predator may.
+     */
+    @Test
+    void ofNobleBloodDirectedOnlyAtAnother() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dan");
+        s.ready("Anna", "Amadeo", 8);
+        s.ready("Bob", "Badger", 4);
+        s.ready("Carl", "Don Cerro", 7);
+        s.ready("Dan", "Adrianne", 4);
+        s.hand("Anna", "Of Noble Blood");
+        s.turn("Anna", Phase.MINION).run("Anna: Amadeo plays Of Noble Blood", "Anna: Don Cerro");
+        assertTrue(s.asked.stream().anyMatch(q -> q.seat() == 2 && q.kind().equals("action.block")), asked(s));
+        assertTrue(s.asked.stream().noneMatch(q -> q.seat() == 1 && q.kind().equals("action.block")), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob", "Carl", "Dan");
+        t.ready("Anna", "Amadeo", 8);
+        t.ready("Anna", "Don Cerro", 7);
+        t.ready("Bob", "Badger", 4);
+        t.ready("Dan", "Adrianne", 4);
+        t.hand("Anna", "Of Noble Blood");
+        t.turn("Anna", Phase.MINION).run("Anna: Amadeo plays Of Noble Blood", "Anna: Don Cerro");
+        assertTrue(t.asked.stream().anyMatch(q -> q.seat() == 1 && q.kind().equals("action.block")), asked(t));
+        assertTrue(t.asked.stream().anyMatch(q -> q.seat() == 3 && q.kind().equals("action.block")), asked(t));
+    }
 }

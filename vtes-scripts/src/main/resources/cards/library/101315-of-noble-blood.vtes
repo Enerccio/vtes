@@ -7,7 +7,9 @@ Choose a Camarilla vampire with a capacity above 5 who does not have a title. Pu
   }
   requires this.title == primogen
   tags title
-  act other undirected { stealth(+1) }
+  // directed only when the vampire chosen is another Methuselah's (ANK 20190606): at your own, blocked as undirected
+  ruling "ANK 20190606": "directed if a vampire controlled by another Methuselah is chosen"
+  act other directed { stealth(+1) }
   target v: vampire where v.sect == Camarilla and v.capacity > 5 and not v.titled and v.clan != Caitiff
   effect { put_on(self, v) }
   static { title(bearer, primogen) }
