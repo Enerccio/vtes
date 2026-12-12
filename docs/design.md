@@ -3094,7 +3094,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (ANK 20180206). Four Sabbat action cards had been scripts with only their requirements, so they
   did nothing (Monomancy, Consecration Rites, Vaulderie, War Party): they are scripted now, and an action card with no
   `act` and no effect fails the script check. Left for Dead's "combat ends" leaves no room for a new combat with its
-  ally, which is not ready (Psyche! had been offered, LSJ 20020509).
+  ally, which is not ready (Psyche! had been offered, LSJ 20020509). An acting minion that leaves the ready region before its block
+  resolves (Frozen Object [tem]'s damage sending it to torpor) ends the action: no lock and no combat (RBK
+  resolve-the-action); a combat had begun and ended at once.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

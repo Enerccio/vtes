@@ -2774,4 +2774,46 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht plays Creation Rites", "Bob: no block", "Anna: pass", "Anna: 1");
         assertEquals(4, s.c(klaus).counters, "1 blood for the card, 1 moved: " + log(s) + asked(s));
     }
+
+    /** Talaq plays Thaumaturgy cards as a vampire but has no Thaumaturgy: no superior combat cards from Tremere Convocation (LSJ 19980303). */
+    @Test
+    void talaqNotHelpedByTremereConvocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        s.card("Bob", "Talaq, The Immortal", Zone.READY);
+        s.card("Bob", "Tremere Convocation", Zone.IN_PLAY);
+        s.hand("Bob", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Talaq, The Immortal blocks");
+        assertTrue(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().equals("strike with Theft of Vitae [tha]"))),
+                asked(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().equals("strike with Theft of Vitae [THA]"))),
+                asked(s));
+    }
+
+    /** An acting minion sent to torpor before block resolution (Frozen Object [tem]) ends the action; the blocker doesn't lock (RBK resolve-the-action). */
+    @Test
+    void frozenObjectTorporsTheActingMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int felicia = s.ready("Anna", "Felicia Mostrom", 1);
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.on("Bob", "Frozen Object", tamoszius);
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Tamoszius blocks", "Bob: use Frozen Object");
+        assertEquals(Zone.TORPOR, s.c(felicia).zone(), log(s) + asked(s));
+        assertFalse(s.c(tamoszius).locked, log(s));
+        assertFalse(log(s).contains("combat:"), log(s));
+    }
+
+    /** Mask of a Thousand Faces can't take over an action given by an equipment (The Sargon Fragment, LSJ 20020926). */
+    @Test
+    void maskNotOnAnEquipmentAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.on("Anna", "Sargon Fragment, The", kathy);
+        s.ready("Anna", "Arika", 6);
+        s.hand("Anna", "Mask of a Thousand Faces", "Dodge");
+        s.card("Anna", "Dodge", Zone.ASH_HEAP);
+        s.ready("Bob", "Tamoszius", 3);
+        s.turn("Anna", Phase.MINION).answer("Anna: Kathy Glens others Sargon Fragment, The").answer("Anna: Dodge");
+        assertFalse(s.g.next().options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces")), log(s) + asked(s));
+    }
 }

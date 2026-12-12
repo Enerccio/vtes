@@ -2619,6 +2619,7 @@ public final class Game {
 
     ActionState startAction(int acting, String kind, int target) {
         action = new ActionState(nextActionId++, acting, controller(acting), kind, target);
+        action.actingReady = card(acting).zone == Zone.READY;
         if (kind.equals("bleed") && target >= 0) {
             Bargains.breach(this, action.actingSeat, Bargains.NO_BLEED, target);
         }

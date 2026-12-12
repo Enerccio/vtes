@@ -77,6 +77,8 @@ public final class ActionState {
     int bleedPayerCard = -1;
     /** Blocked, no combat: a blocking vampire may diablerise the acting one (torpor_block: Rapid Healing). */
     boolean torporBlock;
+    /** The acting minion was in the ready region as the action began (not an action from torpor). */
+    boolean actingReady;
     /** Blocked with no combat, the blocker still locked (block_without_combat: Ghoul Escort). */
     boolean noCombat;
     /** Minions whose block attempt failed are locked as the action resolves (lock_failed_blockers: Faceless Night [OBF]). */
@@ -139,6 +141,7 @@ public final class ActionState {
         a.fromAbility = fromAbility;
         a.bleedPayerCard = bleedPayerCard;
         a.torporBlock = torporBlock;
+        a.actingReady = actingReady;
         a.noCombat = noCombat;
         a.lockFailedBlockers = lockFailedBlockers;
         a.failedBlockers = new HashSet<>(failedBlockers);

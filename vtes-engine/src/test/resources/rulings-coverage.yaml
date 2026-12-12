@@ -3673,8 +3673,8 @@
 - ruling_of: 101930  # Talaq, The Immortal: While he can play cards that require [qui] or [tha], he does not actually have those Disciplines. He does not benefit from {102020|Tremere Convocation}, for example. [LSJ 19980303]
   ref: LSJ 19980303
   hash: "f724d70d"
-  status: todo
-  why: "play_as_vampire does not give the Discipline (tested for the G00011 allies); no Talaq scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.talaqNotHelpedByTremereConvocation]
 - ruling_of: 101954  # Temptation: If played on one of your own vampires, the action is undirected. Its effect can be used to unlock the vampire. [LSJ 20010828] [ANK 20180917]
   ref: LSJ 20010828
   hash: "36c75cf9"
@@ -5542,8 +5542,8 @@
 - ruling_of: G00116  # Frozen Object: If an acting minion leaves the ready region before block resolution, the action ends immediately and the blocking minion is not locked. [RBK resolve-the-action]
   ref: RBK resolve-the-action
   hash: "a68a0f1d"
-  status: todo
-  why: "no scenario of Frozen Object for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.frozenObjectTorporsTheActingMinion]
 - ruling_of: 100825  # Gift of Bellona: [val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]
   ref: ANK 20170326
   hash: "af4c0160"
@@ -6347,8 +6347,8 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: Cannot be used to take over an action granted by an equipment the masked minion has, even if the masking vampire also has the same equipment. [LSJ 20020926]
   ref: LSJ 20020926
   hash: "bf800508"
-  status: todo
-  why: "no scenario of Mask of a Thousand Faces for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.maskNotOnAnEquipmentAction]
 - ruling_of: 101179  # Mask of a Thousand Faces: The action remains the same. All action modifiers remain in effect, but inherent modifiers (a minion's inherent +1 bleed for example) do not. All other effects carry over to the new masking vampire. [RTR 19951110] [LSJ 19971201] [RTR 20030519] [LSJ 20030521] [ANK 20210309]
   ref: RTR 19951110
   hash: "6c3077db"

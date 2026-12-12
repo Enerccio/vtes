@@ -241,6 +241,13 @@ final class ActionTask extends Task {
             // action happens, so no "after resolution" cards (Voter Captivation, RTR 19951110)
             a.ended = true;
         }
+        if (a != null && !a.ended && a.blocked && a.actingReady && g.card(a.acting).zone != Zone.READY
+                && (state == State.BLOCKED_WINDOW || state == State.BLOCKED)) {
+            // the acting minion left the ready region before block resolution (Frozen Object [tem]'s damage sent it
+            // to torpor): the action ends at once, and the blocker doesn't lock (RBK resolve-the-action)
+            a.ended = true;
+            g.log(g.name(a.acting) + " has left the ready region: the action ends");
+        }
         if (a != null && a.ended && state != State.END) {
             state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
             if (!a.resolved && !a.blocked && !a.failed && a.key != null) {
