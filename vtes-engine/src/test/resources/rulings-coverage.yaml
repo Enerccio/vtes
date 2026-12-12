@@ -4467,8 +4467,8 @@
 - ruling_of: 101829  # Soul Burn: If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]
   ref: LSJ 20040928
   hash: "16f37cb4"
-  status: todo
-  why: "no scenario of Soul Burn for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.soulBurnDodgedLeavesWeapons]
 - ruling_of: 101829  # Soul Burn: A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]
   ref: LSJ 20040928
   hash: "cfbfd266"
@@ -4813,8 +4813,8 @@
 - ruling_of: 101395  # Personal Scourge: If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]
   ref: LSJ 20040928
   hash: "16f37cb4"
-  status: todo
-  why: "no scenario of Personal Scourge for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.personalScourgeDodgedLeavesWeapons]
 - ruling_of: 101395  # Personal Scourge: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
   ref: LSJ 19980216
   hash: "fa8d2e30"
@@ -4860,8 +4860,8 @@
 - ruling_of: 201337  # Talley, The Hound: Gets his +1 intercept if an action has any one target that would be enough to enable his effect. [RTR 20080808] [RTR 20081119]
   ref: RTR 20080808
   hash: "f737b235"
-  status: todo
-  why: "no scenario of Talley, The Hound for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.talleyAgainstAnActionAtAnotherMinion]
 - ruling_of: 100010  # Abomination: Can be played by burning a werewolf that has been recruited the same turn. [RTR 20180303]
   ref: RTR 20180303
   hash: "1792e1ec"
@@ -5137,8 +5137,8 @@
 - ruling_of: 101860  # Starshell Grenade Launcher: Can be used to reduce stealth multiple times in the same action if the bearer manages to unlock. [LSJ 20011023-2]
   ref: LSJ 20011023-2
   hash: "3d4377b5"
-  status: todo
-  why: "no scenario of Starshell Grenade Launcher for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.starshellTwiceAfterAnUnlock]
 - ruling_of: 101889  # Stutter-Step: It is both a hand strike and a dodge. It cannot be used if only hand strikes or only dodges are allowed. [LSJ 20010919]
   ref: LSJ 20010919
   hash: "0c937637"

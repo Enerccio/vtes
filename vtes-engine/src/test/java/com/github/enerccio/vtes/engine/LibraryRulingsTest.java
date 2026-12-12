@@ -2680,4 +2680,65 @@ class LibraryRulingsTest {
         assertEquals(Zone.READY, s.c(garou).zone(), log(s) + asked(s));
         assertEquals(1, s.c(garou).counters, log(s));
     }
+
+    /** Soul Burn dodged: the opponent's weapons are unaffected and inflict their damage this round (LSJ 20040928). */
+    @Test
+    void soulBurnDodgedLeavesWeapons() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Soul Burn");
+        int felicia = s.ready("Bob", "Felicia Mostrom", 5);
+        s.on("Bob", ".44 Magnum", felicia);
+        s.hand("Bob", "Dodge", "Lightning Reflexes");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: strike with Soul Burn [tha]", "Bob: strike with Dodge", "Bob: play Lightning Reflexes [cel]",
+                "Bob: .44 Magnum");
+        assertTrue(log(s).contains("Lightning Reflexes"), log(s) + asked(s));
+        assertEquals(2, s.c(kathy).counters, "1 blood for Soul Burn, 2 to mend the Magnum's damage: " + log(s) + asked(s));
+    }
+
+    /** Talley, The Hound gets his intercept when any one target of the action is another minion of his Methuselah (RTR 20080808). */
+    @Test
+    void talleyAgainstAnActionAtAnotherMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.hand("Anna", "Distraction");
+        int talley = s.ready("Bob", "Talley, The Hound", 6);
+        s.ready("Bob", "Ayelech", 3);
+        int before = s.g.intercept(talley);
+        s.turn("Anna", Phase.MINION).answer("Anna: Tamoszius plays Distraction [CEL]").answer("Anna: Bob").answer("Anna: Ayelech");
+        Question q = s.g.next();
+        assertEquals(s.seat("Bob"), q.seat(), q.toString());
+        assertEquals(before + 1, s.g.intercept(talley), log(s) + asked(s));
+    }
+
+    /** Starshell Grenade Launcher's -1 stealth again in the same action once its bearer unlocks (LSJ 20011023-2). */
+    @Test
+    void starshellTwiceAfterAnUnlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        int barry = s.ready("Bob", "Barry", 5);
+        s.on("Bob", "Starshell Grenade Launcher", barry);
+        s.hand("Bob", "Guard Dogs");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: use Starshell Grenade Launcher",
+                "Bob: play Guard Dogs [ani] with Barry", "Bob: use Starshell Grenade Launcher");
+        assertTrue(s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().contains("use Starshell")))
+                .count() >= 2, asked(s));
+    }
+
+    /** Personal Scourge dodged: the opponent's weapons are unaffected and inflict their damage this round (LSJ 20040928). */
+    @Test
+    void personalScourgeDodgedLeavesWeapons() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int larry = s.ready("Anna", "Larry", 5);
+        s.hand("Anna", "Personal Scourge");
+        int felicia = s.ready("Bob", "Felicia Mostrom", 5);
+        s.on("Bob", ".44 Magnum", felicia);
+        s.hand("Bob", "Dodge", "Lightning Reflexes");
+        s.turn("Anna", Phase.MINION).run("Anna: Larry bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: strike with Personal Scourge [dem]", "Bob: strike with Dodge", "Bob: play Lightning Reflexes [cel]",
+                "Bob: .44 Magnum");
+        assertTrue(log(s).contains("Lightning Reflexes"), log(s) + asked(s));
+        assertEquals(3, s.c(larry).counters, log(s) + asked(s));
+    }
 }
