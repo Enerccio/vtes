@@ -1899,7 +1899,7 @@ class LibraryRulingsTest {
         int patient = s.ready("Bob", "Escaped Mental Patient", 1);
         int fbi = s.card("Bob", "FBI Special Affairs Division", Zone.IN_PLAY);
         s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Escaped Mental Patient blocks",
-                "Bob: Escaped Mental Patient: hand strike");
+                "Bob: Escaped Mental Patient: hand strike", "Anna: resolve FBI Special Affairs Division");
         assertEquals(Zone.ASH_HEAP, s.c(patient).zone(), log(s) + asked(s));
         assertEquals(1, s.c(fbi).counters(), log(s));
         assertTrue(log(s).indexOf("Kathy Glens takes 2 unpreventable damage") > log(s).indexOf("combat ends"), log(s));
@@ -5051,5 +5051,29 @@ class LibraryRulingsTest {
             assertFalse(s.c(kalinda).locked(), log(s));
             assertEquals(monsterFirst ? s.g.capacity(kalinda) : s.g.capacity(kalinda) - 1, s.c(kalinda).counters, log(s));
         }
+    }
+
+    /**
+     * Save Face's blood comes after combat ends, and the acting Methuselah orders it against the other after-combat
+     * effects (LSJ 20071116): Anna takes Save Face's blood before Form of Mist [PRO]'s continuation.
+     */
+    @Test
+    void saveFaceOrderedAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int indira = s.ready("Anna", "Indira", 3);
+        s.ready("Anna", "Bear Paw", 5);
+        s.ready("Bob", "Anton", 6);
+        s.hand("Anna", "Save Face", "Form of Mist");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: Anton blocks",
+                "Anna: play Save Face with Bear Paw", "Anna: Indira", "Anna: Form of Mist [PRO]",
+                "Anna: resolve Save Face", "Anna: yes");
+        String l = log(s);
+        assertTrue(s.asked.stream().anyMatch(q -> q.kind().equals("effect.order")), l + asked(s));
+        assertTrue(s.asked.stream().anyMatch(q -> q.kind().equals("effect.order")
+                && q.options().stream().anyMatch(o -> o.label().contains("Save Face"))
+                && q.options().stream().anyMatch(o -> o.label().contains("Form of Mist"))), l + asked(s));
+        // 3, 1 damage mended in round 1, 1 from Save Face after combat, 1 burned for Form of Mist's continuation
+        assertEquals(2, s.c(indira).counters, l);
+        assertTrue(l.contains("as if unblocked") || l.contains("continues"), l);
     }
 }

@@ -5078,8 +5078,8 @@
 - ruling_of: 101684  # Save Face: The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses the order of after-combat effects. [LSJ 20071116]
   ref: LSJ 20071116
   hash: "e9978593"
-  status: todo
-  why: "after-combat effects are not ordered against each other yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.saveFaceOrderedAfterCombat]
 - ruling_of: 101694  # Scorpion's Touch: If it is declared with first strike and if the opposing minion declared a strike based on strength, that minion’s strength is decreased by Scorpion’s Touch when it resolves. [PIB 20110830]
   ref: PIB 20110830
   hash: "06d17a95"

@@ -1077,7 +1077,8 @@ final class CombatTask extends Task {
                 g.raise("combat_ends", -1, -1, Map.of("combat", new Eval.CombatRef()));
                 if (g.action != null) {
                     List<Game.Trigger> due = g.due("combat_ends");
-                    g.fire("combat_ends", Map.of("combat", new Eval.CombatRef())); // "after the combat ends"
+                    // "after the combat ends": the acting Methuselah orders them (LSJ 20071116: Save Face)
+                    g.push(new OrderTask(g.action.actingSeat, due, Map.of("combat", new Eval.CombatRef())));
                     // once: "after combat ends" is that combat's end, not a later combat's of the same action (Form of
                     // Mist [PRO] after Hidden Lurker's combat)
                     g.triggers.removeAll(due);

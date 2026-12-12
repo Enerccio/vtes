@@ -3161,7 +3161,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Alternate Personality's tails) has reached resolution, so its after-resolution window opens (G00157, ANK 20221205:
   Dabbler); it had ended with none. Cards played at the end of the round can follow Telepathic Tracking
   [AUS] in the combat-would-end window (LSJ 20021113); they had been offered only before it. Legacy of Power's torpor comes once its combat
-  has ended (`on combat_ends`), so Telepathic Tracking or Psyche! drops it (RTR 20020501); it had followed at once.
+  has ended (`on combat_ends`), so Telepathic Tracking or Psyche! drops it (RTR 20020501); it had followed at once. The
+  action's effects waiting for the end of combat (Save Face's blood, Form of Mist [PRO]'s continuation) are ordered by
+  the acting Methuselah when two or more come due (`OrderTask`, LSJ 20071116); they had resolved in the order made.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
