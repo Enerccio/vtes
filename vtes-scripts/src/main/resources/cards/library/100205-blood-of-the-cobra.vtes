@@ -5,8 +5,12 @@ card 100205 "Blood of the Cobra" {
     text: """[qui] Strike: 1R damage.
 [QUI] Strike: ranged. Play a non-ranged strike that requires Quietus [qui] from your hand and use that strike as if it were ranged (if the chosen strike is a hand strike, the hand strike's damage is not ranged and this strike is not a hand strike)."""
   }
-  // [QUI]: "play a non-ranged strike that requires Quietus from your hand and use that strike as if it were ranged" is
-  // not built; approximated as a 1R strike at superior too
   mode [qui] { strike { range ranged effect { damage(opponent, 1) } } }
-  mode [QUI] { strike { range ranged effect { damage(opponent, 1) } } }
+  // the other strike is played as this one is chosen; its hand or melee weapon portion still only effective at close
+  // range (RTR 20010711)
+  mode [QUI] {
+    requires this.can_borrow_strike([qui])
+    cost { choose c: card in hand(you) where c.borrowable_strike(this, [qui]) { borrow_strike(c, this, [qui]) } }
+    strike { range ranged effect { use_borrowed_strike() } }
+  }
 }

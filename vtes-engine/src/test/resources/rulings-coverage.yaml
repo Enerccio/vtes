@@ -4881,8 +4881,8 @@
 - ruling_of: 100205  # Blood of the Cobra: [QUI] If the chosen strike says to make a hand strike or a melee weapon strike, then the strike is ranged, but the hand or melee weapon portion of the strike is still only effective at close range. [RTR 20010711]
   ref: RTR 20010711
   hash: "9c633792"
-  status: todo
-  why: "Blood of the Cobra [QUI] is approximated as a 1R strike: playing another Quietus strike as ranged is not built"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodOfTheCobraPlaysAQuietusStrikeAsRanged]
 - ruling_of: 100355  # Clandestine Contract: The action to put the card in play and the one once the card is in play are different (a vampire can take both in the same turn if they unlock in between). [ANK 20220910]
   ref: ANK 20220910
   hash: "fe31f2c6"

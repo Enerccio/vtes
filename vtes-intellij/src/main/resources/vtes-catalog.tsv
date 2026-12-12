@@ -28,6 +28,8 @@ PRIM	unlock	EFFECT	void	false	card:card:r	Unlock a minion or a card.
 PRIM	wake	EFFECT	void	false	minion:minion:r,reactions:discipline:o	The minion wakes: it ignores the requirement to be unlocked for reactions and blocks until the end of the action. reactions: only reaction cards requiring that Discipline (Helena: "attempt to block and/or play reaction cards that require Auspex as if unlocked").
 PRIM	burn_blood	EFFECT	void	true	minion:minion:r,amount:int:r	Burn blood (or life, for an ally) from a minion.
 PRIM	burn_pool	EFFECT	void	true	player:methuselah:r,amount:int:r	A Methuselah burns pool.
+PRIM	borrow_strike	EFFECT	void	true	card:card:r,minion:minion:r,discipline:discipline:r	Play a strike card from hand as part of this strike card (Blood of the Cobra [QUI]: "play a non-ranged strike that requires Quietus from your hand"): its mode requiring the Discipline that the minion can play (superior first), its blood cost paid, set aside with the round's strike cards and replaced. Its strike is then used by use_borrowed_strike.
+PRIM	use_borrowed_strike	EFFECT	void	false		In a strike: resolve the strike of the card played by borrow_strike as if it were ranged; a hand or melee weapon portion stays close range only (RTR 20010711).
 PRIM	spend_transfers	EFFECT	void	true	amount:int:r	Use transfers of the current influence phase.
 PRIM	gain_blood	EFFECT	void	false	minion:minion:r,amount:int:r	The minion gains blood from the blood bank.
 PRIM	add_blood	EFFECT	void	false	vampire:vampire:r,amount:int:r	Add blood from the bank to a vampire in an uncontrolled region.
@@ -444,6 +446,8 @@ PROP	card	burned_since_turn_of	bool	player:methuselah:r	The card was burned from
 PROP	card	bearer	minion	-	The minion the card is on, if any.
 PROP	card	city	string	-	A city set on the card (set_city), else the city of the title the minion claims (a prince's or baron's, printed or from a card); null if none.
 PROP	card	discarded_this_phase	bool	-	The card was discarded as a discard phase action in this turn's discard phase and is still in the ash heap (Rachel Brandywine).
+PROP	card	can_borrow_strike	bool	discipline:discipline:r	The minion's controller holds a card with a borrowable_strike for it.
+PROP	card	borrowable_strike	bool	minion:minion:r,discipline:discipline:r	The card has a non-ranged strike in a mode requiring the Discipline that the minion can play (Blood of the Cobra [QUI]).
 PROP	card	holds_copy_of	bool	card:card:r	A card stored on this card has the name of that card (the Holds).
 PROP	card	last_bearer	minion	-	The minion the card was last on (Eye of Hazimel: "if this equipment is burned").
 PROP	card	in_uncontrolled	bool	-	The card is in an uncontrolled region.

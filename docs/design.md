@@ -3160,7 +3160,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   chosen as its strike is contested and its strike does nothing (LSJ 19980319); it had been played before range only. Veiled Sight is played as its vampire attempts to block, even when the
   block already succeeds (a 0 stealth left as it is, LSJ 20021211), so [CHI] gives its strike then; it had been offered only
   when intercept was needed. Machine Blitz's weapon damage is set as the strike is
-  announced (LSJ 19970224), so ammo played on the gun afterwards doesn't raise it; it had been read as the strike resolved. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  announced (LSJ 19970224), so ammo played on the gun afterwards doesn't raise it; it had been read as the strike resolved. Blood of the Cobra
+  [QUI] plays a non-ranged Quietus strike card from hand as it is chosen (`borrow_strike`) and uses its strike as ranged,
+  a hand or melee weapon portion still close range only (`use_borrowed_strike`, RTR 20010711); it had been a plain 1R strike. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

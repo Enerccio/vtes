@@ -763,6 +763,12 @@ final class Eval {
                 }
                 yield new CardRef(c.lastHost);
             }
+            case "can_borrow_strike" -> {
+                DisciplineLevel d = (DisciplineLevel) expr(g, args.getFirst(), env);
+                yield g.player(g.controller(iid)).zone(Zone.HAND).stream().anyMatch(x -> Prims.borrowMode(g, x, iid, d) >= 0);
+            }
+            case "borrowable_strike" -> Prims.borrowMode(g, iid, ((CardRef) expr(g, args.get(0), env)).iid(),
+                    (DisciplineLevel) expr(g, args.get(1), env)) >= 0;
             case "holds_copy_of" -> {
                 String n = g.name(((CardRef) expr(g, args.getFirst(), env)).iid());
                 yield c.stored.stream().anyMatch(x -> g.name(x).equals(n));

@@ -146,6 +146,12 @@ public final class Catalog {
                 + "require Auspex as if unlocked\").", req("minion", MINION), opt("reactions", DISCIPLINE));
         cost("burn_blood", "Burn blood (or life, for an ally) from a minion.", req("minion", MINION), req("amount", INT));
         cost("burn_pool", "A Methuselah burns pool.", req("player", METHUSELAH), req("amount", INT));
+        cost("borrow_strike", "Play a strike card from hand as part of this strike card (Blood of the Cobra [QUI]: \"play a "
+                + "non-ranged strike that requires Quietus from your hand\"): its mode requiring the Discipline that the minion "
+                + "can play (superior first), its blood cost paid, set aside with the round's strike cards and replaced. Its "
+                + "strike is then used by use_borrowed_strike.", req("card", CARD), req("minion", MINION), req("discipline", DISCIPLINE));
+        effect("use_borrowed_strike", "In a strike: resolve the strike of the card played by borrow_strike as if it were "
+                + "ranged; a hand or melee weapon portion stays close range only (RTR 20010711).");
         cost("spend_transfers", "Use transfers of the current influence phase.", req("amount", INT));
         effect("gain_blood", "The minion gains blood from the blood bank.", req("minion", MINION), req("amount", INT));
         effect("add_blood", "Add blood from the bank to a vampire in an uncontrolled region.", req("vampire", VAMPIRE), req("amount", INT));
@@ -1397,6 +1403,10 @@ public final class Catalog {
                 + "applies.");
         pred(ACTION, "targets_location_of", BOOL, "The action targets a location the Methuselah controls (General Perfidio D\u00edos).",
                 req("player", METHUSELAH));
+        pred(CARD, "can_borrow_strike", BOOL, "The minion's controller holds a card with a borrowable_strike for it.",
+                req("discipline", DISCIPLINE));
+        pred(CARD, "borrowable_strike", BOOL, "The card has a non-ranged strike in a mode requiring the Discipline that the "
+                + "minion can play (Blood of the Cobra [QUI]).", req("minion", MINION), req("discipline", DISCIPLINE));
         pred(CARD, "holds_copy_of", BOOL, "A card stored on this card has the name of that card (the Holds).", req("card", CARD));
         prop(CARD, "last_bearer", MINION, "The minion the card was last on (Eye of Hazimel: \"if this equipment is burned\").");
         pred(MINION, "has_equipment_tagged", BOOL, "The minion has an equipment card with the tag (Car Bomb: a vehicle).",

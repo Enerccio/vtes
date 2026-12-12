@@ -5513,4 +5513,24 @@ class LibraryRulingsTest {
         assertTrue(l.contains("Manstopper Rounds"), l + asked(s));
         assertEquals(6 - 2, s.c(hector).counters, "the Blitz's 2, not the gun's 3: " + l);
     }
+
+    /**
+     * Blood of the Cobra [QUI] plays a non-ranged Quietus strike from hand as if ranged, but a hand or melee weapon portion
+     * stays close range only (RTR 20010711): at long range, Kamau Jafari's Scorpion's Touch through the Cobra inflicts no
+     * hand damage, and still goes on Kathy Glens.
+     */
+    @Test
+    void bloodOfTheCobraPlaysAQuietusStrikeAsRanged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kamau Jafari", 4);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        int touch = s.card("Anna", "Scorpion's Touch", Zone.HAND);
+        s.hand("Anna", "Fake Out", "Blood of the Cobra");
+        s.turn("Anna", Phase.MINION).run("Anna: Kamau Jafari bleeds Bob", "Bob: Kathy Glens blocks", "Anna: play Fake Out",
+                "Anna: strike with Blood of the Cobra [QUI]", "Anna: Scorpion's Touch");
+        String l = log(s);
+        assertTrue(l.contains("plays Scorpion's Touch with Blood of the Cobra"), l + asked(s));
+        assertEquals(kathy, s.c(touch).host(), l);
+        assertEquals(4, s.c(kathy).counters, "no hand damage at long range: " + l);
+    }
 }

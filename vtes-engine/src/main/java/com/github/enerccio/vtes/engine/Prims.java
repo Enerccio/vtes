@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.engine;
 
 import com.github.enerccio.vtes.cards.CardType;
 import com.github.enerccio.vtes.dsl.catalog.Type;
+import com.github.enerccio.vtes.cards.DisciplineLevel;
 import com.github.enerccio.vtes.dsl.ir.Ir;
 
 import java.util.List;
@@ -17,7 +18,7 @@ final class Prims {
     static final Set<String> EFFECTS = Set.of("lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "shuffle_top", "not_burned", "lift_blood_curse", "swap_blocker", "return_action_card", "equip", "change_target", "move_blood_to_card",
-            "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "steal_blood", "end_combat", "dodge", "hand_strike",
+            "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "borrow_strike", "use_borrowed_strike", "steal_blood", "end_combat", "dodge", "hand_strike",
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
             "close_range_next_round", "weapon_strike", "spend_master_phase_action", "spend_discard_phase_action", "store",
             "become_ally",
@@ -80,7 +81,7 @@ final class Prims {
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
             "range_set", "hand", "failed_bleed_since_turn_of",
-            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "in_uncontrolled", "crypt_capacity", "targetable");
+            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "in_uncontrolled", "crypt_capacity", "targetable");
 
     private Prims() {
     }
@@ -618,6 +619,29 @@ final class Prims {
         }
     }
 
+    /**
+     * The mode of a card in hand whose strike the minion may play through another strike card (Blood of the Cobra [QUI]):
+     * one requiring that Discipline, with a strike that is not ranged, whose requirements the minion meets, the superior
+     * mode first; -1 if none.
+     */
+    static int borrowMode(Game g, int card, int minion, DisciplineLevel d) {
+        Ir.CardProgram p = g.find(card).orElse(null);
+        if (p == null) {
+            return -1;
+        }
+        for (int i = p.modes().size() - 1; i >= 0; i--) {
+            Ir.ModeProgram mode = p.modes().get(i);
+            if (mode.strikes().isEmpty() || mode.strikes().stream().anyMatch(st -> "ranged".equals(st.range()))
+                    || mode.selector().disciplines().stream().noneMatch(x -> x.discipline() == d.discipline())
+                    || !CardPlays.meetsRequirements(g, g.controller(minion), p, mode, minion)
+                    || CardPlays.bloodCost(g, p, i, minion) > g.card(minion).counters) {
+                continue;
+            }
+            return i;
+        }
+        return -1;
+    }
+
     /** Runs one primitive. {@code env} binds you, self, this and the script's names. */
     static void exec(Game g, Ir.Invoke inv, Map<String, Object> env, int source) {
         List<Ir.Expr> a = inv.args();
@@ -924,6 +948,37 @@ final class Prims {
                 boolean aggravated = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
                 damageRetainer(g, cardArg(g, a.get(0), env), intArg(g, a.get(1), env), aggravated,
                         env.get("this") instanceof Eval.CardRef t ? t.iid() : -1);
+            }
+            case "borrow_strike" -> {
+                int card = cardArg(g, a.get(0), env);
+                int m = cardArg(g, a.get(1), env);
+                int mode = borrowMode(g, card, m, (DisciplineLevel) Eval.expr(g, a.get(2), env));
+                if (mode < 0 || g.card(card).zone != Zone.HAND || g.combat == null) {
+                    return;
+                }
+                int seat = g.controller(m);
+                CardInstance bc = g.card(card);
+                bc.mode = mode;
+                int blood = CardPlays.bloodCost(g, g.program(card), mode, m);
+                g.card(m).counters -= Math.min(g.card(m).counters, blood);
+                g.log(g.name(m) + " plays " + g.name(card) + " with " + g.name(source));
+                g.move(card, Zone.SET_ASIDE, seat);
+                g.combat.strikeCards.add(card);
+                Map<String, Object> nb = new java.util.HashMap<>(g.card(source).bindings);
+                nb.put("$borrowed", new Eval.CardRef(card));
+                g.card(source).bindings = Map.copyOf(nb);
+                g.replacePlayed(seat, card, m, g.program(card).modes().get(mode).play().replaceUntil(), Map.of());
+            }
+            case "use_borrowed_strike" -> {
+                if (!(g.card(source).bindings.get("$borrowed") instanceof Eval.CardRef b) || g.card(b.iid()).zone != Zone.SET_ASIDE) {
+                    return;
+                }
+                CardInstance bc = g.card(b.iid());
+                Ir.Strike st = g.program(b.iid()).modes().get(bc.mode).strikes().getFirst();
+                Map<String, Object> e = new java.util.HashMap<>(env);
+                e.put("self", new Eval.CardRef(b.iid()));
+                e.put("$ranged", true);
+                g.push(new EffectTask(st.play().effect(), e, you, b.iid()));
             }
             case "hand_strike" -> {
                 CombatState c = g.combat;
