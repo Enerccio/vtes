@@ -1253,6 +1253,8 @@ public final class Catalog {
         prop(ACTION, "basic", BOOL, "The rulebook's own action (Rulebook pp. 20-23), not one an action card or a card in play "
                 + "gives (Igo the Hungry: \"the default rulebook hunt action\", PIB 20150820-2).");
         prop(ACTION, "first_in_phase", BOOL, "The first action of the current minion phase (Channel 10).");
+        pred(ACTION, "woken", BOOL, "The minion was woken this action: it blocks and plays reactions as though unlocked "
+                + "(glossary; Touch of Clarity after Eyes of Argus).", req("minion", MINION));
         pred(ACTION, "targets_minion", BOOL, "The action names the minion among its targets (Chanjelin Ward: any one of "
                 + "its targets is enough, LSJ 20080809-2).", req("minion", MINION));
         pred(ACTION, "targets_minion_of", BOOL, "The action names a minion the Methuselah controls among its targets "

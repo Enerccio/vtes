@@ -1059,6 +1059,7 @@ final class Eval {
                 int t = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.aims().stream().anyMatch(x -> x.card() == t);
             }
+            case "woken" -> a.woken.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
             case "targets_minion" -> {
                 int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.aims.stream().anyMatch(x -> x.card() == m);

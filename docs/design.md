@@ -146,7 +146,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   hasn't declined to (p. 26), and the action goes to state B. Card limits per unlock cycle ("one On the Qui Vive between
   their unlock phases") count the minion's controller's unlock phases (`PlayerState.unlocks`, counted as the unlocking is
   done), and so does `lasting next_unlock` (an ally under On the Qui Vive doesn't unlock in its next unlock phase).
-  Wakes in another card's as-played window wait for cancels.
+  Wakes are offered in another card's as-played window during an action, outside combat.
 - **Smaller rules from the rulings** (Milestone 1 coverage, `RulingsTest`): a card is offered only if its pool cost,
   changed for the targets chosen (Villein's +1 on a vampire that has one), is payable; a political action only if each
   `choose` of its terms has a candidate now (G00158); a vampire that must hunt but may not (Change of Target) is stuck
@@ -197,7 +197,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     out-of-turn master still takes a master phase action), its cost is paid unless the cancel says otherwise, and it is
     replaced at once, its "do not replace until" lost; nothing is drawn while the window is open. A cancelled action
     card: the minion doesn't lock and may play it again (its action record is undone); a cancelled strike card: another
-    strike is chosen. Not yet: wakes in the window (no deck needs them; none in combat anyway, ANK 20210817).
+    strike is chosen. Wakes go into the window too, during an action and not in combat (ANK 20210817).
   - **The paying_cost window** (`CostWindow`): before a card's cost is paid (a card played, or an action card's cost
     as the action succeeds), its player may use cost reductions (The Shard: 2 pool or blood, its player choosing which
     when the card costs both; minion cards too, ANK 20221102). Not yet for strike cards.
@@ -512,8 +512,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     LSJ 20070707; back to its own once the card goes, RTR 20201130); scarce (Rulebook glossary: 3 pool for each vampire of
     its clan already controlled, read with the clans they have now, LSJ 20011015); card triggers on `diablerie` and
     `successful_hunt`.
-  - Not yet: wakes in the as-played window (Touch of Clarity against an "unlock and attempt to block", LSJ 20021011).
-- **For the Milestone 10 deck** ("unnamed": The unnamed and The Horde with Maleficia; `MaleficiaTest`, 
+  - - **For the Milestone 10 deck** ("unnamed": The unnamed and The Horde with Maleficia; `MaleficiaTest`, 
   `RunnableCardsTest.milestoneTenDeckRunsCompletely`):
   - **Maleficia [mal] is not a Discipline** (its text; Later: Maleficia and Striga). Its level is the number of Maleficia
     trifles on the vampire (one basic, two superior), given by the trifle's statics, and cards requiring it are played
@@ -1244,7 +1243,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       Cocktail is played as its throw strike (tag `strike_from_hand`), so a combat-ends strike stops it (ANK
       20200203-1), and Improvised Tactics [pot] before range gives its 2R strike (`CombatTask.givesStrike`).
   - Not yet: Brinksmanship (withdrawing from the game).
-- Not yet: diablerie's Discipline and trophies, the end of combat's stages (below), wakes in the as-played window,
+- Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
 
@@ -3162,7 +3161,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   when intercept was needed. Machine Blitz's weapon damage is set as the strike is
   announced (LSJ 19970224), so ammo played on the gun afterwards doesn't raise it; it had been read as the strike resolved. Blood of the Cobra
   [QUI] plays a non-ranged Quietus strike card from hand as it is chosen (`borrow_strike`) and uses its strike as ranged,
-  a hand or melee weapon portion still close range only (`use_borrowed_strike`, RTR 20010711); it had been a plain 1R strike. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  a hand or melee weapon portion still close range only (`use_borrowed_strike`, RTR 20010711); it had been a plain 1R strike. Wakes
+  are offered in a card's "as played" window during an action, outside combat (ANK 20210817), so a locked vampire may
+  wake and then cancel the card (Touch of Clarity, `action.woken(m)`: LSJ 20021011) or wake before the card applies (Psalm
+  of the Damned, ANK 20231028); they had not been. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

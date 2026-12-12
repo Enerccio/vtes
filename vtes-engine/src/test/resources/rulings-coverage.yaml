@@ -2314,8 +2314,8 @@
 - ruling_of: G00062  # Touch of Clarity: Cancelation must be immediate: a wake can be used in the "as played" window, but a reaction to "unlock and attempt to block" cannot. [LSJ 20021011]
   ref: "LSJ 20021011"
   hash: "224816ac"
-  status: todo
-  why: "wakes in the as-played window are not built"
+  status: tested
+  scenarios: [LibraryRulingsTest.wakeInTheAsPlayedWindowThenTouchOfClarity]
 - ruling_of: 100163  # Bitter and Sweet Story, The: When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]
   ref: "ANK 20230527-2"
   hash: "29459df4"
@@ -2630,8 +2630,8 @@
 - ruling_of: 101505  # Psalm of the Damned: [mal], [MAL] An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]
   ref: ANK 20231028
   hash: "e178c19c"
-  status: todo
-  why: "wakes in the as-played window are not built (Touch of Clarity, LSJ 20021011)"
+  status: tested
+  scenarios: [LibraryRulingsTest.wakeAsPsalmOfTheDamnedIsPlayed]
 - ruling_of: 101511  # Psychomachia: The blocker is not locked. [LSJ 20030902-1]
   ref: LSJ 20030902-1
   hash: "caa06314"

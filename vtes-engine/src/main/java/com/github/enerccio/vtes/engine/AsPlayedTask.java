@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.engine;
 
+import com.github.enerccio.vtes.dsl.ir.Ir;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,8 +10,8 @@ import java.util.List;
  * Methuselah first (the turn player when there is no action), then in impulse order, the impulse going back to the
  * first after any card; it closes when all pass in a row, or at once when the card is cancelled. A cancel played into
  * it opens its own window, so they stack ({@link Game#asPlayed}). The task that opened it reads
- * {@link Game#lastAsPlayed} once it is done. Not yet: wakes in the window (no deck needs them: ANK 20210817 leaves
- * none in combat, and the Milestone 2 and 3 cancels are a combat card and a master card).
+ * {@link Game#lastAsPlayed} once it is done. Wakes are offered too, during an action
+ * outside combat (ANK 20210817).
  */
 final class AsPlayedTask extends Task {
 
@@ -74,6 +75,7 @@ final class AsPlayedTask extends Task {
             // abilities of cards in play that cancel as the card is played (Bleeding the Vine)
             options.addAll(Abilities.options(g, Abilities.legal(g, s, Abilities.Window.AS_PLAYED)));
             options.addAll(discardTwo(g, s));
+            options.addAll(wakes(g, s));
             if (!options.isEmpty()) {
                 options.add(Question.Option.pass("pass"));
                 return ask(new Question(s, "card.as_played", g.name(card) + " is played", options, false));
@@ -85,6 +87,25 @@ final class AsPlayedTask extends Task {
         g.asPlayed.remove(f);
         g.lastAsPlayed = f;
         return DONE;
+    }
+
+    /**
+     * Wakes may be played in the window, so that a locked minion can then cancel the card (LSJ 20021011), during an
+     * action and not in combat (ANK 20210817; PIB 20120808: a cancel usable with no action brings no wake with it). Only
+     * a wake: a reaction to "unlock and attempt to block" is not one.
+     */
+    private List<Question.Option> wakes(Game g, int s) {
+        if (g.action == null || g.combat != null) {
+            return List.of();
+        }
+        List<CardPlays.Play> plays = new ArrayList<>();
+        for (CardPlays.Play p : CardPlays.legal(g, s, CardPlays.Window.REACT)) {
+            Ir.CardProgram program = g.program(p.card());
+            if (p.card() != card && (program.tags().contains("wake") || program.modes().get(p.mode()).tags().contains("wake"))) {
+                plays.add(p);
+            }
+        }
+        return CardPlays.options(g, plays);
     }
 
     /**

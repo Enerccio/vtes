@@ -5533,4 +5533,47 @@ class LibraryRulingsTest {
         assertEquals(kathy, s.c(touch).host(), l);
         assertEquals(4, s.c(kathy).counters, "no hand damage at long range: " + l);
     }
+
+    /**
+     * A wake can be used in a card's "as played" window, so that a locked vampire may then cancel it (LSJ 20021011):
+     * Arthur Denholm, locked, wakes with Eyes of Argus [AUS] as Conditioning is played and cancels it with Touch of
+     * Clarity [DEM].
+     */
+    @Test
+    void wakeInTheAsPlayedWindowThenTouchOfClarity() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Accorri Giovanni", 6);
+        int arthur = s.ready("Bob", "Arthur Denholm", 5);
+        s.c(arthur).locked = true;
+        s.hand("Anna", "Conditioning");
+        s.hand("Bob", "Eyes of Argus", "Touch of Clarity");
+        int bob = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Accorri Giovanni bleeds Bob", "Anna: play Conditioning [DOM]",
+                "Bob: play Eyes of Argus [AUS]", "Bob: play Touch of Clarity [DEM]");
+        String l = log(s);
+        assertTrue(l.contains("Conditioning is cancelled") || l.contains("cancels Conditioning"), l + asked(s));
+        assertEquals(bob - 1, s.pool("Bob"), "the basic bleed only: " + l);
+    }
+
+    /**
+     * An opponent can play a reaction to wake as Psalm of the Damned is played, before its effects apply (ANK 20231028):
+     * Arthur Denholm, locked and chosen by the Psalm, wakes with Eyes of Argus [AUS] in its "as played" window.
+     */
+    @Test
+    void wakeAsPsalmOfTheDamnedIsPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int unnamed = s.ready("Anna", "unnamed, The", 6);
+        s.on("Anna", "Maleficia", unnamed);
+        int arthur = s.ready("Bob", "Arthur Denholm", 5);
+        s.c(arthur).locked = true;
+        s.hand("Anna", "Psalm of the Damned");
+        s.hand("Bob", "Eyes of Argus");
+        s.turn("Anna", Phase.MINION).run("Anna: unnamed, The bleeds Bob", "Anna: play Psalm of the Damned [mal]",
+                "Anna: Arthur Denholm", "Bob: play Eyes of Argus [AUS]");
+        String l = log(s);
+        int eyes = indexOf(s.g.log, "Eyes of Argus");
+        assertTrue(eyes >= 0, l + asked(s));
+        assertTrue(indexOf(s.g.log, "Arthur Denholm wakes") > indexOf(s.g.log, "play Psalm of the Damned"), l);
+        assertTrue(indexOf(s.g.log, "Arthur Denholm wakes") < indexOf(s.g.log, "bleeds Bob for"), l);
+    }
 }

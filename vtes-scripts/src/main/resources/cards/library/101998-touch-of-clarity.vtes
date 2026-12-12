@@ -12,7 +12,8 @@ card 101998 "Touch of Clarity" {
   // other vampires too (LSJ 20090425)
   when as_played if not played.card_type == Combat and played.played_by != this
     and (played.requires_discipline([dem]) or played.requires_discipline([dom]) or played.requires_discipline([pre]))
-  requires this.ready and not this.locked
+  // a woken vampire counts as unlocked (glossary), so one woken in this card's window may cancel it (LSJ 20021011)
+  requires this.ready and (not this.locked or action.woken(this))
   mode [dem] {
     effect {
       cancel(played, cost_paid: false)
