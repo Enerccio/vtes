@@ -4839,8 +4839,8 @@
 - ruling_of: 102087  # Vagabond Mystic: His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]
   ref: LSJ 20001111
   hash: "a193d756"
-  status: todo
-  why: "no scenario of Vagabond Mystic for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.vagabondMysticBeforeTheDamage]
 - ruling_of: 102153  # Waste Management Operation: If the library is empty and the hand not full, you draw immediately after using it. [ANK 20211201]
   ref: ANK 20211201
   hash: "919bbb43"
@@ -4881,7 +4881,7 @@
   ref: RTR 20010711
   hash: "9c633792"
   status: todo
-  why: "no scenario of Blood of the Cobra for this yet"
+  why: "Blood of the Cobra [QUI] is approximated as a 1R strike: playing another Quietus strike as ranged is not built"
 - ruling_of: 100355  # Clandestine Contract: The action to put the card in play and the one once the card is in play are different (a vampire can take both in the same turn if they unlock in between). [ANK 20220910]
   ref: ANK 20220910
   hash: "fe31f2c6"
@@ -5442,8 +5442,8 @@
 - ruling_of: 100423  # Coordinate Attacks: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
   ref: RTR 20030519
   hash: "56ac6365"
-  status: todo
-  why: "no scenario of Coordinate Attacks for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.coordinateAttacksAfterAnEarlyEnd]
 - ruling_of: 100440  # Create Gargoyle: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "7df17024"

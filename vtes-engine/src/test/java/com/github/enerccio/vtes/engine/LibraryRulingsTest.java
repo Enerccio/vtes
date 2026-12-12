@@ -2651,4 +2651,33 @@ class LibraryRulingsTest {
         s.run("Anna: no block");
         assertEquals(4, s.c(kathy).counters, log(s) + asked(s));
     }
+
+    /** Coordinate Attacks can be played when the round ended early, a strike having ended combat (RTR 20030519). */
+    @Test
+    void coordinateAttacksAfterAnEarlyEnd() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Jack", 6);
+        s.ready("Anna", "Ilse", 6);
+        s.hand("Anna", "Mercy for the Weak", "Coordinate Attacks");
+        s.ready("Bob", "Trevon Parker", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Jack bleeds Bob", "Bob: Trevon Parker blocks", "Anna: strike with Mercy for the Weak",
+                "Anna: play Coordinate Attacks [SAN] with Ilse");
+        assertTrue(log(s).contains("combat: Ilse and Trevon Parker"), log(s) + asked(s));
+    }
+
+    /**
+     * Vagabond Mystic can't add life in the middle of a damage resolution step (LSJ 20001111): his life comes before the
+     * damage is applied, in the step where prevention is played (as The Coven, PIB 20121031), and then all of it at once.
+     */
+    @Test
+    void vagabondMysticBeforeTheDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        int garou = s.ready("Bob", "Renegade Garou", 1);
+        s.card("Bob", "Vagabond Mystic", Zone.READY);
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Renegade Garou blocks", "Bob: pass",
+                "Bob: use Vagabond Mystic \"life\"", "Bob: Renegade Garou");
+        assertEquals(Zone.READY, s.c(garou).zone(), log(s) + asked(s));
+        assertEquals(1, s.c(garou).counters, log(s));
+    }
 }
