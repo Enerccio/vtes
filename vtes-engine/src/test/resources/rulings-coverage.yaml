@@ -1620,8 +1620,8 @@
 - ruling_of: G00108  # Puppet Master: If used to steal a vampire in combat, combat ends. Any damage yet to resolve still resolves before the change of control. [LSJ 20020618]
   ref: "LSJ 20020618"
   hash: "4a27dc9e"
-  status: todo
-  why: "the take-control ability is offered only between actions, not in combat"
+  status: tested
+  scenarios: [LibraryRulingsTest.puppetMasterStealsACombatant]
 - ruling_of: G00108  # Puppet Master: If used to steal a minion attempting to block, if the block attempt becomes illegal, the block attempt fails. [LSJ 20080326]
   ref: "LSJ 20080326"
   hash: "78174b07"

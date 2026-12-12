@@ -386,7 +386,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     in the same region (torpor too, LSJ 20010119), or is removed from the game when that Methuselah or the one who took
     it has been ousted (ANK 20181110). A card tagged `still_controlled` stays its player's while on another's minion
     (Puppet Master's card, like a master card, p. 9). Taking control during an action is offered in the
-    acting Methuselah's windows of their own minion phase (G00108, LSJ 20020725); in combat it is not yet.
+    acting Methuselah's windows of their own minion phase (G00108, LSJ 20020725), and in combat, which then ends
+    (LSJ 20020618).
   - **`minion_burned`**, raised for a minion burned from the ready region or torpor (`was_ready`, `former_controller`):
     Tension in the Ranks. Several at once are one batch, in the engine's order (LSJ 20090208-2 lets the acting
     Methuselah order them; not built).
@@ -3148,7 +3149,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   is offered in the acting window of an action in that phase too: Puppet Master takes the target of the action under way,
   which goes on with that target and fizzles if it no longer fits (G00108, LSJ 20020725); it had been offered only between
   actions. Taken from a minion attempting to block, in the acting Methuselah's window of the attempt,
-  the attempt fails (LSJ 20080326). Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  the attempt fails (LSJ 20080326). Taken from a combatant by the opposing combatant's Methuselah, the combat ends (LSJ 20020618). Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
@@ -3176,7 +3177,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   the acting Methuselah when two or more come due (`OrderTask`, LSJ 20071116); they had resolved in the order made. An
   equipment's `pool_cost` is its cost for the minion it is on or would go on (Black Cat's 1 less pool: Illegal Search and
   Seizure, ANK 20181215); it had been the printed cost.
-- **Still uncovered after these:** temporary control in combat or in another Methuselah's window of an action, "at the end of combat" effects.
+- **Still uncovered after these:** temporary control in another Methuselah's window of an action, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
@@ -3404,5 +3405,5 @@ Rules items waiting for a source or decision:
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
-- Still uncovered by any deck: temporary control in combat or in another Methuselah's window of an action, "at the end of combat" effects. The user may add more VDB decks.
+- Still uncovered by any deck: temporary control in another Methuselah's window of an action, "at the end of combat" effects. The user may add more VDB decks.
 - Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), Soul Gem of Etrius chains and Possession (crypt turbo), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).

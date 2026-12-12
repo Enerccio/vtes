@@ -5286,4 +5286,25 @@ class LibraryRulingsTest {
         assertTrue(indexOf(s.g.log, "fails to block") > indexOf(s.g.log, "takes control of Christanius"), l);
         assertTrue(s.pool("Bob") < 20, l);
     }
+
+    /**
+     * Puppet Master used on a vampire in combat (G00108, LSJ 20020618): Christanius blocked Anna's bleed, and Anna takes
+     * him before range; combat ends, and no strike is made.
+     */
+    @Test
+    void puppetMasterStealsACombatant() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Accorri Giovanni", 6);
+        int c = s.ready("Bob", "Christanius Lionel, The Mad Chronicler", 3);
+        int pm = s.on("Anna", "Puppet Master", c);
+        s.c(pm).mode = 1;
+        s.ready("Bob", "Calebos", 4);
+        s.c(s.ready("Anna", "Amber", 1)).locked = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Accorri Giovanni bleeds Bob", "Bob: Christanius Lionel, The Mad Chronicler blocks",
+                "Anna: pass", "Anna: use Puppet Master");
+        String l = log(s);
+        assertTrue(indexOf(s.g.log, "combat ends") > indexOf(s.g.log, "takes control of Christanius"), l + asked(s));
+        assertTrue(indexOf(s.g.log, "takes control of Christanius") > indexOf(s.g.log, "is blocked by"), l);
+        assertTrue(s.g.log.stream().noneMatch(x -> x.contains("strikes") || x.contains("damage")), l);
+    }
 }

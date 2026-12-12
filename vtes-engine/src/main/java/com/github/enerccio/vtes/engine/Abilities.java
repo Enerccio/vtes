@@ -333,7 +333,9 @@ final class Abilities {
             case PREVENT -> (t.equals("damage_prevention") || t.equals("any_time")) && g.combat != null && g.combat.preventing >= 0;
             case PAYING -> t.equals("paying_cost") && g.paying >= 0;
             // "you can lock this location before range is determined to end a combat" (Garibaldi-Meucci Museum)
-            case COMBAT -> g.combat != null && (t.equals(g.combat.step) || t.equals("combat")); // "when combat": any step
+            case COMBAT -> g.combat != null && (t.equals(g.combat.step) || t.equals("combat") // "when combat": any step
+                    // "during your minion phase" (Puppet Master): in combat too (G00108, LSJ 20020618)
+                    || t.equals("minion_phase") && g.phase == Phase.MINION && ownMinionPhase(g, when, env));
             case AS_PLAYED -> t.equals("as_played") && !g.asPlayed.isEmpty() && !g.asPlayed.getLast().cancelled();
             // an ability with no timing is usable whenever its controller has the impulse, during an action too (War
             // Ghoul against Entrancement, PIB 20121031; Alexandra, TOM 19960214): in the acting and reacting windows

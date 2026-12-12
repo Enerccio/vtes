@@ -1667,8 +1667,15 @@ final class Prims {
                 boolean moves = ci.zone == Zone.ON_CARD && until < 0 && g.controller(c) != p
                         && !g.registry().find(ci.cardId).map(q -> CardRegistry.is(q, CardType.MASTER)).orElse(false)
                         && !g.program(c).tags().contains("still_controlled");
+                // a combatant taken by the opposing combatant's Methuselah: combat ends (G00108, LSJ 20020618)
+                boolean endsCombat = g.combat != null && g.combat.side(c) >= 0
+                        && g.controller(g.combat.opponent(c)) == p;
                 ci.zoneSeat = p;
                 g.log(g.seatName(p) + " takes control of " + g.name(c));
+                if (endsCombat && !g.combat.ended) {
+                    g.combat.ended = true;
+                    g.log("combat ends: " + g.name(c) + " changed sides");
+                }
                 if (moves) {
                     // equipment, a retainer or a location on another Methuselah's minion: its new controller puts it on
                     // a minion of theirs (RTR 19960112); taken by its own controller it stays where it is (LSJ 19971002)
