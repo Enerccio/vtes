@@ -82,6 +82,8 @@ public final class CombatState {
     int[] aim = new int[2];
     /** The environmental damage each side takes at this strike resolution (Carrion Crows), not inflicted by a minion. */
     int[] environmental = new int[2];
+    /** Of the damage waiting to be resolved, how much no card can prevent (Weather Control's, before range). */
+    int[] unpreventable = new int[2];
     /** The minion cannot press this round (Target Vitals: "they cannot press this round"). */
     boolean[] noPress = new boolean[2];
     /** "This damage cannot be prevented by cards requiring Fortitude" (Soul Burn), this round. */
@@ -217,6 +219,7 @@ public final class CombatState {
         c.closeNextRound = closeNextRound;
         c.aim = aim.clone();
         c.environmental = environmental.clone();
+        c.unpreventable = unpreventable.clone();
         c.noPress = noPress.clone();
         c.noFortitude = noFortitude.clone();
         c.noEquipmentPrevention = noEquipmentPrevention.clone();

@@ -5823,4 +5823,63 @@ class LibraryRulingsTest {
         assertEquals(Zone.ASH_HEAP, s.c(conquer).zone(), log(s));
         assertEquals(2L, l.stream().filter(x -> x.startsWith("combat: ")).count(), log(s));
     }
+
+    /**
+     * Primal Instincts [AUS] cancels the strike with the rest of its card's effect (RTR 20040501): Homa's Thrown Sewer
+     * Lid [POT], cancelled, deals no damage and gives no optional press.
+     */
+    @Test
+    void primalInstinctsCancelsTheWholeStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Homa", 6);
+        int felicia = s.ready("Bob", "Felicia Mostrom", 6);
+        s.hand("Anna", "Fake Out", "Thrown Sewer Lid", "Primal Instincts");
+        s.turn("Anna", Phase.MINION).run("Anna: Homa bleeds Bob", "Bob: Felicia Mostrom blocks", "Anna: play Fake Out",
+                "Anna: strike with Thrown Sewer Lid [POT]", "Anna: play Primal Instincts [AUS]");
+        String l = log(s);
+        assertTrue(l.contains("Primal Instincts"), l + asked(s));
+        assertEquals(6, s.c(felicia).counters, l);
+        assertFalse(offered(s, "Anna", "optional press"), asked(s));
+    }
+
+    /**
+     * Weather Control's damage waits while both minions play their pre-range effects, and other damage dealt before range
+     * is prevented and mended with it (ANK 20170930): Krassimir's Outside the Hourglass [TEM] adds 2 to Claus Wegener's 1,
+     * who prevents the 2 with Elemental Stoicism but not Weather Control's unpreventable 1.
+     */
+    @Test
+    void weatherControlMendedWithOtherPreRangeDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int claus = s.ready("Anna", "Claus Wegener", 6);
+        int krassimir = s.ready("Bob", "Krassimir", 6);
+        s.hand("Anna", "Weather Control", "Elemental Stoicism", "Elemental Stoicism", "Elemental Stoicism");
+        s.hand("Bob", "Outside the Hourglass");
+        s.turn("Bob", Phase.MINION).run("Bob: Krassimir bleeds Anna", "Anna: Claus Wegener blocks", "Bob: pass",
+                "Anna: play Weather Control [tha]", "Bob: play Outside the Hourglass [TEM]",
+                "Anna: play Elemental Stoicism [for]", "Anna: play Elemental Stoicism [for]");
+        String l = log(s);
+        assertTrue(s.asked.stream().anyMatch(q -> q.prompt().contains("Claus Wegener takes 3 damage")), l + asked(s));
+        assertEquals(4, s.c(claus).counters, "Weather Control's 1 and the hand strike's 1: " + l);
+        assertEquals(1, s.g.player(s.seat("Anna")).zone(Zone.HAND).stream().filter(c -> s.g.name(c).equals("Elemental Stoicism")).count(), l);
+        assertTrue(indexOf(s.g.log, "prevents") < indexOf(s.g.log, "range: "), l);
+    }
+
+    /**
+     * Outside the Hourglass [TEM]'s damage at a range already set to long sets off Improvised Flamethrower (LSJ 20100709):
+     * Krassimir's Sniper Rifle sets the range, and his 2 damage before range burns Kathy Glens's Flamethrower.
+     */
+    @Test
+    void outsideTheHourglassAtLongRangeSetsOffImprovisedFlamethrower() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 6);
+        int fl = s.on("Anna", "Improvised Flamethrower", kathy);
+        int krassimir = s.ready("Bob", "Krassimir", 6);
+        s.on("Bob", "Sniper Rifle", krassimir);
+        s.hand("Bob", "Outside the Hourglass");
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens bleeds Bob", "Bob: Krassimir blocks", "Bob: use Sniper Rifle",
+                "Bob: play Outside the Hourglass [TEM]");
+        String l = log(s);
+        assertTrue(l.contains("long"), l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(fl).zone(), l + asked(s));
+    }
 }

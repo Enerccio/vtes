@@ -1,0 +1,25 @@
+card 101338 "Outside the Hourglass" {
+  traits {
+    type: [COMBAT]
+    disciplines: [tem], [obf]
+    text: """[obf] Strike: dodge.
+[tem] Maneuver, or strike: dodge, with 1 optional maneuver.
+[TEM] Only usable before range is determined. This vampire inflicts 2 damage on the opposing minion. A vampire can play only one Outside the Hourglass at superior each round."""
+  }
+  mode [obf] { strike { effect { dodge() } } }
+  // "maneuver, or strike: dodge, with 1 optional maneuver": played as a maneuver, or chosen as the strike
+  mode [tem] {
+    when maneuver
+    effect { maneuver() }
+    strike {
+      effect { dodge() }
+      ability "optional maneuver" { when maneuver effect { maneuver() } }
+    }
+  }
+  // "only one Outside the Hourglass at superior each round"
+  mode [TEM] {
+    when before_range
+    limit 1 per round per minion
+    effect { damage(opponent, 2) }
+  }
+}

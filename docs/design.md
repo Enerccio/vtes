@@ -676,7 +676,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     actions are now action kinds for conditions). Not yet: a vampire going to torpor outside combat.
   - **Damage each round from a lasting effect** (`damage_before_range`, `press_step_damage`): Weather Control's before
     range ([THA]: 1 more each round after the first), Drawing Out the Beast [ANI]'s in the press step, unpreventable and
-    environmental, resolved at once (mend and torpor; RTR 19970630). Weather Control damages the combatants' retainers the same. `cannot_maneuver_to_long` (no maneuver at close range: Drawing Out the Beast).
+    environmental (RTR 19970630). Drawing Out the Beast's is resolved at once (mend and torpor); Weather Control's waits
+    while both minions play their pre-range effects, and all the damage dealt before range (Outside the Hourglass [TEM]'s
+    too) is then prevented and mended together (ANK 20170930), even if the combat was ended before range. Weather Control damages the combatants' retainers the same. `cannot_maneuver_to_long` (no maneuver at close range: Drawing Out the Beast).
   - **Dawn Operation**: `aggravated_combat_damage` turns all damage on vampires in the resulting combat aggravated,
     environmental too, read at the mend (`CombatTask.wounds`), never after combat (LSJ 20020314); [for]'s "they can cancel
     their block attempt" is `may by action.blocker.controller { block_fails() }` when `action.attempting`.
@@ -774,7 +776,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Charnas put on another minion of your own. **The Spawning Pool**: blood stored from a ready Nosferatu in your unlock
     phase; locked before range in round 2 of the combat of your minion's block of a bleed against you
     (`combat.from_bleed_against(you)`, `combat.from_block_by`) for unpreventable damage equal to its blood, resolved at
-    once as Weather Control's.
+    once.
   - **Batch 17: the last eight.** **Vast Wealth**: an equip action given by the card (`ability { act equip ... }`), the
     library's first equipment (`first_of_type(library(you), Equipment)`) equipped with its cost (RTR 19941109) as the
     action succeeds (TOM 19951107), then a shuffle; an equip action from a card in play no longer equips the card itself.
@@ -3173,7 +3175,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   play" (ANK 20240724); with the combat going on (Telepathic Tracking) it does nothing (RTR 20020501). "At the end of
   combat" effects (tag `end_of_combat`: Conquer the Beast, Trap, Molotov Cocktail, Horrid Reality, Escaped Mental
   Patient) may be resolved by their controller in the "combat would end" window, so Telepathic Tracking and Psyche! can come
-  before or after them (G00142, LSJ 20021113); they had always resolved after. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  before or after them (G00142, LSJ 20021113); they had always resolved after. Weather Control's damage before range is
+  prevented and mended with the other damage dealt before range, once both minions are done with their pre-range effects
+  (ANK 20170930), and damage a minion deals before range at a range already set to long sets off Improvised Flamethrower
+  (LSJ 20100709, Outside the Hourglass now scripted); it had been resolved at once, and other pre-range damage dropped at
+  the strikes. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

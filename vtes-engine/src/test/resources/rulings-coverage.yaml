@@ -4353,8 +4353,8 @@
 - ruling_of: 101485  # Primal Instincts: If the strike is canceled, the rest of the effect is also canceled. [RTR 20040501]
   ref: RTR 20040501
   hash: "0b168083"
-  status: todo
-  why: "no scenario of Primal Instincts for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.primalInstinctsCancelsTheWholeStrike]
 - ruling_of: 101532  # Quickness: [CEL] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]
   ref: LSJ 20001206
   hash: "60499781"
@@ -5576,9 +5576,8 @@
 - ruling_of: 100964  # Improvised Flamethrower: When range was set to long (e.g. {101276|Neutral Guard}, {101816|Sniper Rifle}), or the range default is long (e.g. [dai]{100711|Fear of the Void Below}), [TEM]{101338|Outside the Hourglass} triggers the Flamethrower [LSJ 20100709]
   ref: LSJ 20100709
   hash: "be30fb90"
-  status: not-testable
-  why: "Outside the Hourglass is not scripted"
-  needs: [101338]
+  status: tested
+  scenarios: [LibraryRulingsTest.outsideTheHourglassAtLongRangeSetsOffImprovisedFlamethrower]
 - ruling_of: 100977  # Infection: [THA] Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
   ref: RTR 20030519
   hash: "1fc40de6"
@@ -6598,13 +6597,13 @@
 - ruling_of: 102164  # Weather Control: Both minions have the opportunity to play prevention and non-prevention pre-range effects before mending the damage. If another pre-range damaging effect is played then, all damages are prevented and mended together. [ANK 20170930]
   ref: ANK 20170930
   hash: "80f1e772"
-  status: todo
-  why: "no scenario of Weather Control for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.weatherControlMendedWithOtherPreRangeDamage]
 - ruling_of: G00164  # Weather Control: Both minions can play prevention and non-prevention pre-range effects before mending the damage. If another pre-range damaging effect is played then, all damages are prevented and mended together. [ANK 20170930]
   ref: ANK 20170930
   hash: "19d64ebd"
-  status: todo
-  why: "no scenario of Weather Control for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.weatherControlMendedWithOtherPreRangeDamage]
 - ruling_of: 102169  # Weighted Walking Stick: If the damage is reduced (eg. {101272|Nephandus}) or not inflicted (eg. {100201|Blood Fury}), the corresponding token is not burned (contrary to prevented damage). [LSJ 20100519]
   ref: LSJ 20100519
   hash: "013d84c9"

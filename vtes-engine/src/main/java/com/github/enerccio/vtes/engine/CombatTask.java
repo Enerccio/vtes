@@ -57,6 +57,8 @@ final class CombatTask extends Task {
     private int pendingGhoul = -1;
     private int resolveFirst = -1;
     private boolean lateDamage;
+    /** The damage being resolved was dealt before range (Weather Control): range comes after it. */
+    private boolean preRange;
     /** The vampires wounded at this mend step, each still to go to torpor after the torpor_replacement window. */
     private List<Integer> wounded = List.of();
 
@@ -176,6 +178,11 @@ final class CombatTask extends Task {
         }
         CombatState c = g.combat;
         boolean over = c.ended || !ready(g, first) || !ready(g, second);
+        if (over && !lateDamage && state == State.BEFORE_RANGE && !c.aborted && preRangePending(c)) {
+            // the damage dealt before range still resolves when the combat is ended then (Weather Control and
+            // Elysium: The Arboretum, LSJ 19971110)
+            return resolvePreRange(g, c);
+        }
         if (over && !lateDamage && state != State.END && state != State.ROUND_ENDS && state != State.TORPOR
                 && state != State.WOULD_END) {
             // a round that ends early still has its end: Taste of Vitae and Disarm "can be played if the round ends
@@ -238,14 +245,17 @@ final class CombatTask extends Task {
                 }
                 c.step = "before_range";
                 // "both combatants take 1 unpreventable environmental damage before range is determined each round"
-                // (Weather Control), resolved at once (RTR 19970630)
+                // (Weather Control, RTR 19970630): it waits while both minions play their pre-range effects, then is
+                // prevented and mended with any other damage dealt before range (ANK 20170930)
                 for (Statics.Effect e : Statics.of(g, "damage_before_range")) {
                     if (!c.roundDamageDone.contains(e.source()) && ready(g, first) && ready(g, second)) {
                         c.roundDamageDone.add(e.source());
                         int amount = e.amount() + ("increasing".equals(e.by()) ? c.round - 1 : 0);
-                        for (int m : List.of(first, second)) {
-                            g.log(g.name(m) + " takes " + amount + " unpreventable environmental damage (" + g.name(e.source()) + ")");
-                            g.damage(m, amount, 0);
+                        for (int side = 0; side < 2; side++) {
+                            g.log(g.name(minion(side)) + " takes " + amount + " unpreventable environmental damage (" + g.name(e.source()) + ")");
+                            c.normal[side] += amount;
+                            c.environmental[side] += amount;
+                            c.unpreventable[side] += amount;
                         }
                         // "and each retainer on them"
                         for (int m : List.of(first, second)) {
@@ -257,12 +267,12 @@ final class CombatTask extends Task {
                         }
                     }
                 }
-                if (!ready(g, first) || !ready(g, second)) {
-                    return AGAIN; // the damage ended the combat
-                }
                 Step s = alternate(g, c, "combat.before_range");
                 if (s != null) {
                     return s;
+                }
+                if (preRangePending(c)) {
+                    return resolvePreRange(g, c);
                 }
                 if (!ready(g, first) || !ready(g, second)) {
                     return AGAIN; // an ability's damage ended the combat (The Spawning Pool)
@@ -649,7 +659,7 @@ final class CombatTask extends Task {
                 c.step = "damage_prevention";
                 while (preventSide < 2) {
                     int m = minion(preventSide);
-                    if (c.normal[preventSide] + c.aggravated[preventSide] > 0 && ready(g, m)) {
+                    if (c.normal[preventSide] + c.aggravated[preventSide] - c.unpreventable[preventSide] > 0 && ready(g, m)) {
                         c.preventing = preventSide;
                         int seat = g.controller(m);
                         List<Abilities.Use> uses = Abilities.legal(g, seat, Abilities.Window.PREVENT);
@@ -813,6 +823,7 @@ final class CombatTask extends Task {
                 c.normal = new int[2];
                 c.aggravated = new int[2];
                 c.environmental = new int[2];
+                c.unpreventable = new int[2];
                 for (int v : c.forcedTorpor) {
                     if (g.card(v).zone == Zone.READY && !w.contains(v) && !c.deferBurns.contains(v)) {
                         g.log(g.name(v) + " is to go to torpor");
@@ -947,6 +958,16 @@ final class CombatTask extends Task {
                 c.struckWith = new ArrayList<>();
                 if (lateDamage) {
                     lateDamage = false;
+                    if (preRange) {
+                        preRange = false;
+                        if (ready(g, first) && ready(g, second) && !c.ended) {
+                            beginAlternating(State.RANGE);
+                            c.step = "maneuver";
+                        } else {
+                            state = State.BEFORE_RANGE; // the combat is over: its end comes next
+                        }
+                        return AGAIN;
+                    }
                     endRound(g);
                     return AGAIN;
                 }
@@ -1233,6 +1254,34 @@ final class CombatTask extends Task {
      * can come before or after them (G00142, LSJ 20021113): each is offered to its controller, a card's trigger and a
      * delayed trigger alike. Left there, they resolve as the combat ends.
      */
+    private static boolean preRangePending(CombatState c) {
+        return c.normal[0] + c.aggravated[0] + c.normal[1] + c.aggravated[1] > 0;
+    }
+
+    /**
+     * The damage dealt before range (Weather Control's, Outside the Hourglass [TEM]'s) is prevented and mended together
+     * once both minions are done with their pre-range effects (ANK 20170930), then range is determined. Damage a minion
+     * dealt is "inflicted" for cards that count it, at long range when the range is set to long already (Improvised
+     * Flamethrower, LSJ 20100709).
+     */
+    private Step resolvePreRange(Game g, CombatState c) {
+        for (int side = 0; side < 2; side++) {
+            int dealt = Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
+            if (dealt > 0) {
+                g.raise("damage_dealt", -1, minion(side), Map.of("minion", new Eval.CardRef(minion(side)),
+                        "amount", dealt, "long_range", c.rangeSet && c.longRange, "combat", new Eval.CombatRef()));
+            }
+        }
+        lateDamage = true;
+        preRange = true;
+        preventSide = 0;
+        c.forPrevented = new int[2];
+        c.otherPrevented = new int[2];
+        c.mendCredit = new int[2];
+        state = State.PREVENT;
+        return AGAIN;
+    }
+
     private static List<Question.Option> endOfCombat(Game g, int seat) {
         List<Question.Option> out = new ArrayList<>();
         Map<String, Object> bound = Map.of("combat", new Eval.CombatRef());

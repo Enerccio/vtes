@@ -1339,7 +1339,9 @@ final class Prims {
             case "prevent" -> {
                 CombatState c = g.combat;
                 int side = ((Eval.DamageRef) Eval.expr(g, a.get(0), env)).side();
-                int amount = intArg(g, a.get(1), env);
+                // what no card can prevent stays (Weather Control's)
+                int amount = Math.min(intArg(g, a.get(1), env),
+                        Math.max(0, c.normal[side] + c.aggravated[side] - c.unpreventable[side]));
                 // prevention may take the aggravated damage before the normal (p. 32)
                 int agg = Math.min(c.aggravated[side], amount);
                 c.aggravated[side] -= agg;
