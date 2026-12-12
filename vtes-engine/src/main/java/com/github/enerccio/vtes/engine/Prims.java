@@ -1832,14 +1832,18 @@ final class Prims {
                         g.payPool(you, pool, g.name(c));
                     }
                 }
+                int chooser = a.size() >= 4 && a.get(3) != null ? seatArg(g, a.get(3), env) : -1;
+                g.card(c).entryChooser = chooser;
                 if (a.size() >= 3 && a.get(2) != null && program.traits().types().contains(CardType.RETAINER)) {
                     int m = cardArg(g, a.get(2), env);
                     g.putOn(c, m);
+                    g.card(c).entryChooser = -1;
                     g.card(c).counters = Rearrange.startingLife(g, c);
                     g.log(g.name(c) + " is put on " + g.name(m));
                     return;
                 }
                 g.enterReady(c, you);
+                g.card(c).entryChooser = -1;
                 Integer life = program.traits().life();
                 g.card(c).counters = life == null ? 1 : life;
                 g.log(g.name(c) + " is put into play");

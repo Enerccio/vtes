@@ -3152,7 +3152,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   drain is ordered against the strikes' steals by the acting minion's controller when the drained minion can't give both
   (`combat.drain_order`, LSJ 20020301); it had always come first. A justicar of another clan by Clan
   Impersonation or Derange has no title votes and yields the title at once when contested (RTR 20201130); a justicar's
-  title had followed whatever clan the vampire had.
+  title had followed whatever clan the vampire had. The choices of an ally Set's Call steals
+  as it enters play (Shambling Hordes' remove or burn) are the acting vampire's controller's (`put_ally_in_play(...,
+  chooser:)`, LSJ 20030701-2); they had been asked of its new controller.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

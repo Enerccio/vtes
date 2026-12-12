@@ -4701,4 +4701,28 @@ class LibraryRulingsTest {
         s.c(d).imprintSect = null;
         assertEquals(3, s.g.votes(angus));
     }
+
+    /**
+     * Set's Call [SER] on a Shambling Hordes: the acting vampire's controller makes its entry choice (LSJ 20030701-2), and
+     * may decline to remove a minion from their ash heap, so the Hordes are burned.
+     */
+    @Test
+    void setsCallEntryChoiceIsTheActingMethuselahs() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Raphaela Giovanni", 6);
+        s.card("Anna", "Kathy Glens", Zone.ASH_HEAP);
+        int cao = s.ready("Bob", "Cao Nguyen", 5);
+        s.on("Bob", "Mr. Winthrop", cao); // +1 intercept
+        int hordes = s.card("Anna", "Shambling Hordes", Zone.HAND);
+        s.hand("Bob", "Set's Call");
+        s.turn("Anna", Phase.MINION).answer("Anna: Raphaela Giovanni recruits Shambling Hordes [nec]");
+        s.run("Bob: Cao Nguyen blocks", "Bob: Set's Call");
+        Question q = s.pending();
+        assertNotNull(q, log(s));
+        assertEquals(s.seat("Anna"), q.seat(), "Anna chooses: " + q + log(s));
+        Question.Option burn = q.options().stream().filter(o -> o.label().contains("burn")).findFirst().orElseThrow(() -> new AssertionError(q.toString()));
+        s.g.answer(burn.id());
+        s.g.next();
+        assertEquals(Zone.ASH_HEAP, s.c(hordes).zone, log(s));
+    }
 }

@@ -141,6 +141,11 @@ public final class CardInstance {
      */
     boolean printedTitleLost;
     /**
+     * The Methuselah who makes the choices of the card's "after it enters play" trigger, when not its controller: the
+     * acting vampire's controller for an ally or retainer Set's Call steals (LSJ 20030701-2); -1 otherwise.
+     */
+    int entryChooser = -1;
+    /**
      * The unique title (its key, see {@code Game.uniqueKey}) the vampire won a contest for by the others yielding: it is
      * still treated as having no title until its controller's next unlock phase (Rulebook p. 18); null if none.
      */
@@ -230,6 +235,7 @@ public final class CardInstance {
         c.city = city;
         c.imprintSect = imprintSect;
         c.printedTitleLost = printedTitleLost;
+        c.entryChooser = entryChooser;
         c.titleWaits = titleWaits;
         c.contestFrom = contestFrom;
         c.contestHost = contestHost;

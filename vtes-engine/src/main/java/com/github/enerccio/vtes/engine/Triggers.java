@@ -68,7 +68,12 @@ final class Triggers {
                         continue;
                     }
                     Prims.check(t.body());
-                    out.add(new Game.Firing(card, t.body(), Map.copyOf(env), g.controller(card)));
+                    int seat = g.controller(card);
+                    if (timing.equals("enters_play") && g.card(card).entryChooser >= 0) {
+                        seat = g.card(card).entryChooser; // Set's Call: the acting vampire's controller chooses
+                        env.put("you", new Eval.Meth(seat));
+                    }
+                    out.add(new Game.Firing(card, t.body(), Map.copyOf(env), seat));
                 } catch (Unbound e) {
                     // a condition naming something that doesn't exist does not hold (High Museum marking no Methuselah)
                 } catch (Unsupported e) {

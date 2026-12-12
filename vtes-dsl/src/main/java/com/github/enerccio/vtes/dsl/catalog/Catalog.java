@@ -249,8 +249,10 @@ public final class Catalog {
                 + "to burn this card\").", req("player", METHUSELAH));
         effect("put_ally_in_play", "Put an ally (or retainer) card into play with life equal to its starting life, under "
                         + "the controller of the effect; its cost is paid as normal unless pay_cost is false. minion: a "
-                        + "retainer goes on that minion (Compel the Spirit [NEC]).",
-                req("card", CARD), opt("pay_cost", BOOL), opt("minion", MINION));
+                        + "retainer goes on that minion (Compel the Spirit [NEC]). chooser: the Methuselah who makes the "
+                        + "choices of its \"after it enters play\" trigger (Set's Call: the acting vampire's controller, "
+                        + "LSJ 20030701-2).",
+                req("card", CARD), opt("pay_cost", BOOL), opt("minion", MINION), opt("chooser", METHUSELAH));
         effect("set_sect", "The vampire's sect becomes the sect (a set-layer effect, docs/design.md, Events and global rule "
                 + "changes): permanent, unless in a lasting block.", req("vampire", MINION), req("sect", SECT));
         effect("become_vampire", "The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its "
