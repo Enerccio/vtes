@@ -8,11 +8,24 @@ card 201127 "Pochtli" {
     group: 2
     text: """Independent: Pochtli can move up to two library cards from your ash heap to your library as a +1 stealth action (shuffle afterward)."""
   }
-  ability "recycle" {
+  // "up to two": the cards are named as the action is announced (LSJ 20010627), one ability for one card, one for two
+  ability "recycle one" {
     act other undirected { stealth(+1) }
     requires this == self
+    target a: card in ash_heap(you) where a.library_card
     effect {
-      for each c: card in select(ash_heap(you), 2, library_only: true) { move_to_library(c) }
+      move_to_library(a)
+      shuffle(library(you))
+    }
+  }
+  ability "recycle two" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target a: card in ash_heap(you) where a.library_card
+    target b: card in ash_heap(you) where b.library_card and b != a
+    effect {
+      move_to_library(a)
+      move_to_library(b)
       shuffle(library(you))
     }
   }

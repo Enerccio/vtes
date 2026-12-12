@@ -3121,7 +3121,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   20080808); it had damaged them. Wave of Insanity [DEM] is directed at every other Methuselah controlling an ally
   (tag `directed_ally_controllers`, LSJ 20080809-1): those may block, clockwise; it had been undirected. Parmenides
   entering a contest stays his owner's (LSJ 20030304); his trigger had given him to the predator first, who then burned
-  him as a copy of their own.
+  him as a copy of their own. Pochtli names the cards he takes back as the action is announced (LSJ 20010627),
+  where he had chosen them as it resolved.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

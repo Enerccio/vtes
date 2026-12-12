@@ -3480,4 +3480,21 @@ class LibraryRulingsTest {
         assertTrue(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Inevitability"))),
                 "a vampire with both is offered it: " + asked(s));
     }
+
+    /** Pochtli names the cards he takes back as the action is announced, before any block (LSJ 20010627). */
+    @Test
+    void pochtliNamesHisCardsAsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Pochtli", 4);
+        int defl = s.card("Anna", "Deflection", Zone.ASH_HEAP);
+        int bond = s.card("Anna", "Bonding", Zone.ASH_HEAP);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Pochtli action: recycle two", "Anna: Deflection", "Anna: Bonding");
+        List<String> kinds = s.asked.stream().map(Question::kind).toList();
+        int target = kinds.indexOf("action.target");
+        int block = kinds.indexOf("action.block");
+        assertTrue(target >= 0 && block > target, asked(s));
+        assertEquals(Zone.LIBRARY, s.c(defl).zone, log(s));
+        assertEquals(Zone.LIBRARY, s.c(bond).zone, log(s));
+    }
 }

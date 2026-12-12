@@ -5256,8 +5256,8 @@
 - ruling_of: 201127  # Pochtli: When using his ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "0f587af8"
-  status: todo
-  why: "no scenario of Pochtli for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.pochtliNamesHisCardsAsAnnounced]
 - ruling_of: 201344  # Tariq, The Silent: His capacity is reduced immediately when he get controlled, before it can be merged with the advanced version. [ANK 20190522]
   ref: ANK 20190522
   hash: "6b8505f2"
