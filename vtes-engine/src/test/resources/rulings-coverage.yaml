@@ -3953,8 +3953,8 @@
 - ruling_of: 100203  # Blood of Acid: Proceed with strikes damage prevention (acting player first), then the target can prevent Blood of Acid damage, if any. All the damage is applied (and the blood lost) at once, after all preventions.[ANK 20170427] [LSJ 20040805]
   ref: ANK 20170427
   hash: "a5bf5f5c"
-  status: todo
-  why: "no scenario of Blood of Acid for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodOfAcidNeedsItsOwnPrevention]
 - ruling_of: 100203  # Blood of Acid: The damage is done after the strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) cannot prevent both, although lingering damage prevention (eg. {100076|Apparition}) could. [ANK 20200517-2]
   ref: ANK 20200517-2
   hash: "dc91dd56"
@@ -4427,13 +4427,13 @@
 - ruling_of: 101737  # Shadow Court Satyr: Can choose to use any single discipline effect of a split discipline card, each time he uses it. [LSJ 20021210-2]
   ref: LSJ 20021210-2
   hash: "a258aabc"
-  status: todo
-  why: "no scenario of Shadow Court Satyr for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.satyrUsesAnyModeOnlyInCombat]
 - ruling_of: 101737  # Shadow Court Satyr: Can only use the combat card when he is in combat. [LSJ 20060502]
   ref: LSJ 20060502
   hash: "5c4172ae"
-  status: todo
-  why: "no scenario of Shadow Court Satyr for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.satyrUsesAnyModeOnlyInCombat]
 - ruling_of: 101737  # Shadow Court Satyr: If the card combat card is moved, the Satyr cannot use it as if played from your hand anymore, even if it was moved on him (eg. {102169|Weighted Walking Stick}) [LSJ 20010716]
   ref: LSJ 20010716
   hash: "cc8836a0"
@@ -4452,8 +4452,8 @@
 - ruling_of: 101737  # Shadow Court Satyr: He can play any card "as a vampire" even if it does not require a discipline (eg. {101945|Taste of Vitae}). REVERSAL of previous rulings. Note this is specific to the Satyr and his card text: this does not apply to other allies playing cards as a vampire. [LSJ 20080717]
   ref: LSJ 20080717
   hash: "a19efef4"
-  status: todo
-  why: "no scenario of Shadow Court Satyr for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.satyrUsesACardWithNoDiscipline]
 - ruling_of: "G00150"  # Shadow Court Satyr: The enter play effect happens regardless of how it comes into play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
   ref: ANK 20170309-2
   hash: "184b72ed"

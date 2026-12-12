@@ -4105,4 +4105,42 @@ class LibraryRulingsTest {
                 asked(c));
         assertTrue(log(c).contains("Timothy Crowley is blocked by Kathy Glens"), log(c));
     }
+
+    /**
+     * Shadow Court Satyr may use any one Discipline effect of a split card on him (LSJ 20021210-2), and only in
+     * combat (LSJ 20060502).
+     */
+    @Test
+    void satyrUsesAnyModeOnlyInCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int satyr = s.ready("Bob", "Shadow Court Satyr", 3);
+        int card = s.card("Bob", "Compress", Zone.HAND);
+        s.g.store(card, satyr);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Shadow Court Satyr blocks",
+                "Bob: strike with Compress [thn]");
+        String l = log(s);
+        assertTrue(l.contains("Compress"), l + asked(s));
+        boolean both = false;
+        for (Question q : s.asked) {
+            boolean pot = q.options().stream().anyMatch(o -> o.label().contains("Compress [pot]"));
+            boolean thn = q.options().stream().anyMatch(o -> o.label().contains("Compress [thn]"));
+            both |= pot && thn;
+            assertTrue(!(pot || thn) || q.kind().startsWith("combat"), q.kind() + ": " + asked(s));
+        }
+        assertTrue(both, asked(s));
+    }
+
+    /** Shadow Court Satyr plays the card on him as a vampire even when it requires no Discipline: Boxed In's press (LSJ 20010716). */
+    @Test
+    void satyrUsesACardWithNoDiscipline() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        int satyr = s.ready("Bob", "Shadow Court Satyr", 3);
+        int card = s.card("Bob", "Boxed In", Zone.HAND);
+        s.g.store(card, satyr);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Shadow Court Satyr blocks", "Bob: play Boxed In");
+        assertTrue(log(s).contains("round 2"), log(s) + asked(s));
+        assertEquals(Zone.STORED, s.c(card).zone(), log(s));
+    }
 }
