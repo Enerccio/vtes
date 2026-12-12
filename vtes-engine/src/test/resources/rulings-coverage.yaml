@@ -3164,8 +3164,8 @@
 - ruling_of: 101733  # Shackles of Enkidu: harm the minion they are on, after diablerie or theft too
   ref: "LSJ 19990602"
   hash: "32ece6f1"
-  status: todo
-  why: "the counter marking them as used moves with them, but no scenario takes them by diablerie yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.shacklesTakenByDiablerieHoldTheDiablerist]
 - ruling_of: 101733  # Shackles of Enkidu: An ally does not suffer the "burn 2 blood" effect
   ref: "RTR 19971201"
   hash: "35c38954"

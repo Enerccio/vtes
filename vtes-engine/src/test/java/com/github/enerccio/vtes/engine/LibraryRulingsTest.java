@@ -4003,4 +4003,18 @@ class LibraryRulingsTest {
         assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Psyche! [CEL]"))), asked(s));
         assertTrue(l.contains("combat: Delilah Monroe and Kathy Glens") || l.contains("combat: Kathy Glens and Delilah Monroe"), l);
     }
+
+    /** Shackles of Enkidu taken by diablerie still hold the minion they are on: it doesn't unlock (LSJ 19990602). */
+    @Test
+    void shacklesTakenByDiablerieHoldTheDiablerist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int rodrigo = s.ready("Anna", "Rodrigo", 4);
+        int kathy = s.torpor("Bob", "Kathy Glens", 2);
+        int shackles = s.on("Anna", "Shackles of Enkidu", kathy);
+        s.c(shackles).kinds.put("shackled", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Rodrigo diablerises Kathy Glens", "Anna: Rodrigo takes Shackles of Enkidu");
+        assertEquals(rodrigo, s.c(shackles).host(), log(s) + asked(s));
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertTrue(s.c(rodrigo).locked, log(s));
+    }
 }
