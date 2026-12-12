@@ -420,7 +420,8 @@ final class Statics {
                             Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
                     case "damage_at_strike_resolution" -> out.add(new Effect("damage_at_strike_resolution",
                             Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1,
-                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "close" : null, null));
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "close" : null, null,
+                            env.get("self") instanceof Eval.CardRef self ? self.iid() : -1));
                     case "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "only_hand_strikes" -> out.add(new Effect("only_hand_strikes", -1, 0, null, -1, -1));

@@ -5812,8 +5812,8 @@
 - ruling_of: 200607  # Howler: A {100819|Ghoul Retainer} on her can use a weapon she is holding [LSJ 20040607]
   ref: LSJ 20040607
   hash: "f891af31"
-  status: todo
-  why: "no scenario of Howler for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ghoulRetainerUsesHowlersWeapon]
 - ruling_of: 200793  # Krassimir: When he cancels an action, it has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20011202-2]
   ref: LSJ 20011202-2
   hash: "4f192132"
@@ -6203,13 +6203,13 @@
 - ruling_of: 100819  # Ghoul Retainer: The Ghoul is not the bearer of the weapon, the employer is (eg. using {100810|Garrote} does not allow the bearer to burn the opponent, {102208|Zip Gun}'s damage go to the employer). [TOM 19951114] [LSJ 20080210]
   ref: TOM 19951114
   hash: "2d1774f1"
-  status: todo
-  why: "no scenario of Ghoul Retainer for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ghoulRetainerUsesTheEmployersZipGun]
 - ruling_of: 100819  # Ghoul Retainer: The Ghoul uses weapon as if making the strike, including all side-effects (eg. {102208|Zip Gun}'s damage, {102169|Weighted Walking Stick} tokens), and is not limited to damage dealing strikes (eg. {101655|Rowan Ring} sends to torpor, {100745|Flash Grenade} ends combat). It is not a strike and cannot provide a maneuver, press or additional strike to the employer (eg. {101191|Meat Hook}). [LSJ 20080210]
   ref: LSJ 20080210
   hash: "8557e3e5"
   status: todo
-  why: "no scenario of Ghoul Retainer for this yet"
+  why: "the weapon is used as if making the strike, its side effects included (LibraryRulingsTest.ghoulRetainerUsesTheEmployersZipGun); no scenario yet of Rowan Ring or Flash Grenade used this way, nor of a weapon's maneuver withheld"
 - ruling_of: 100819  # Ghoul Retainer: The Ghoul cannot play ammo cards (not even with a {101142|Magazine}), although it can benefit from ammo cards played by the employer in an earlier round (eg. {101689|Scattershot}). [LSJ 20080210]
   ref: LSJ 20080210
   hash: "32543d6b"

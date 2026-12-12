@@ -50,6 +50,11 @@ final class CombatTask extends Task {
     private boolean roundEnded;
     /** Resolving damage dealt in the end-of-round window (Pulled Fangs), then back to that window. */
     /** The side whose strike resolves first, chosen by the acting Methuselah (-1: the usual order). */
+    /** The Ghoul Retainers' weapons chosen for this round's initial strike resolution ("ghoul=desc;..."), null before asking. */
+    private String ghoulChoices;
+    private String ghoulAsked;
+    private String ghoulChosen;
+    private int pendingGhoul = -1;
     private int resolveFirst = -1;
     private boolean lateDamage;
     /** The vampires wounded at this mend step, each still to go to torpor after the torpor_replacement window. */
@@ -436,6 +441,15 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case GROUP -> {
+                // a Ghoul Retainer may use a weapon of its employer's not used by it this round instead of its 1 damage
+                // (LSJ 20080210): its employer's controller chooses before the initial strike resolution
+                if (group == 1 && ghoulChoices == null) {
+                    Question q = ghoulQuestion(g);
+                    if (q != null) {
+                        return ask(q);
+                    }
+                    ghoulChoices = "";
+                }
                 c.normal = new int[2];
                 c.aggravated = new int[2];
                 c.fromStrike = new boolean[2];
@@ -464,10 +478,33 @@ final class CombatTask extends Task {
                     }
                 }
                 if (group == 1) {
+                    // the Ghoul Retainer's weapon: used as if making the strike, its side effects on its bearer, the
+                    // employer (LSJ 20080210, TOM 19951114); not a strike
+                    String chosen = ghoulChoices == null ? "" : ghoulChoices;
+                    ghoulChoices = null;
+                    java.util.Set<Integer> usedWeapon = new java.util.HashSet<>();
+                    for (String part : chosen.split(";")) {
+                        if (part.isEmpty()) {
+                            continue;
+                        }
+                        String[] f = part.split("=");
+                        int ghoul = Integer.parseInt(f[0]);
+                        String desc = f[1];
+                        int employer = g.card(ghoul).host;
+                        int side = c.side(employer);
+                        if (side >= 0 && ready(g, employer) && Game.inPlay(g.card(sourceCard(desc)).zone)) {
+                            usedWeapon.add(ghoul);
+                            g.log(g.name(ghoul) + " uses " + g.name(sourceCard(desc)));
+                            g.push(strikeTask(g, side, desc));
+                        }
+                    }
                     // "takes 1 damage at strike resolution": environmental, at the normal strike resolution, even
                     // against a dodge (Thoughts Betrayed [dom], RTR 19970630)
                     for (Statics.Effect e : Statics.of(g, "damage_at_strike_resolution")) {
                         int side = c.side(e.minion());
+                        if (usedWeapon.contains(e.source())) {
+                            continue;
+                        }
                         if (side >= 0 && ready(g, e.minion()) && (e.except() == null || !c.longRange)) {
                             c.normal[side] += e.amount();
                             c.environmental[side] += e.amount();
@@ -1786,6 +1823,45 @@ final class CombatTask extends Task {
         return desc != null && !desc.equals("hand") && Prims.contains(strikeOf(g, desc).play().effect(), "dodge");
     }
 
+    /**
+     * The Ghoul Retainers on a combatant whose employer holds a weapon it did not strike with this round, usable at the
+     * range: their employer's controller chooses its 1 damage or that weapon (LSJ 20080210). One question at a time,
+     * the answers kept in {@link #ghoulChoices}.
+     */
+    private Question ghoulQuestion(Game g) {
+        CombatState c = g.combat;
+        String done = ghoulAsked == null ? "" : ghoulAsked;
+        for (int side = 0; side < 2; side++) {
+            int employer = minion(side);
+            if (!ready(g, employer)) {
+                continue;
+            }
+            for (int ghoul : g.card(employer).attached()) {
+                if (!g.program(ghoul).tags().contains("ghoul_weapon") || (";" + done).contains(";" + ghoul + ";")) {
+                    continue;
+                }
+                List<Question.Option> options = new ArrayList<>();
+                for (int w : g.card(employer).attached()) {
+                    if (!g.program(w).tags().contains("weapon") || strikes(g, w).isEmpty()) {
+                        continue;
+                    }
+                    String desc = "on:" + w + ":0";
+                    String own = strike(side);
+                    if (own != null && own.startsWith("on:" + w + ":") || !rangeOk(g, c, desc)) {
+                        continue;
+                    }
+                    options.add(Question.Option.of("ghoul:" + ghoul + ":" + desc, g.name(ghoul) + " uses " + g.name(w)));
+                }
+                if (!options.isEmpty()) {
+                    pendingGhoul = ghoul;
+                    options.add(Question.Option.pass(g.name(ghoul) + " inflicts 1 damage"));
+                    return new Question(g.controller(employer), "combat.ghoul", g.name(ghoul) + " at strike resolution", options, false);
+                }
+            }
+        }
+        return null;
+    }
+
     /** The side's strike begins a new combat (Blissful Agony [VAL]). */
     private boolean startsCombat(Game g, int side) {
         String s = strike(side);
@@ -2136,6 +2212,20 @@ final class CombatTask extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         CombatState c = g.combat;
         String id = chosen.id();
+        if (q.kind().equals("combat.ghoul")) {
+            ghoulAsked = (ghoulAsked == null ? "" : ghoulAsked) + pendingGhoul + ";";
+            if (!chosen.pass()) {
+                String desc = id.substring(id.indexOf(':', "ghoul:".length()) + 1);
+                ghoulChosen = (ghoulChosen == null ? "" : ghoulChosen) + pendingGhoul + "=" + desc + ";";
+            }
+            Question next = ghoulQuestion(g);
+            if (next == null) {
+                ghoulChoices = ghoulChosen == null ? "" : ghoulChosen;
+                ghoulAsked = null;
+                ghoulChosen = null;
+            }
+            return;
+        }
         if (q.kind().equals("combat.resolve_order")) {
             resolveFirst = id.equals("first:1") ? 1 : 0;
             return;

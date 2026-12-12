@@ -767,8 +767,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Batch 16: retainers.** **Damage to retainers** (`damage_retainer`: Body of Sun's same damage on every retainer of
     both combatants, [pro]'s on the striker environmental, LSJ 19970801): life lost at once, aggravated as normal, burned at
     0; nothing prevents it yet. Ghoul Retainer's 1 damage at the initial strike resolution, close range only
-    (ANK 20210929), environmental as a retainer's (glossary); not yet its use of a weapon instead (a strike source made by
-    no minion). **Ghoul Escort**: as its vampire is blocked, `on blocked` may burn it, unlock the vampire and
+    (ANK 20210929), environmental as a retainer's (glossary); or a weapon of its employer's not used that round, chosen by
+    its employer's controller and run as if making the strike, the employer its bearer (tag `ghoul_weapon`, LSJ 20080210). **Ghoul Escort**: as its vampire is blocked, `on blocked` may burn it, unlock the vampire and
     `block_without_combat()` (the blocker still locks, no combat); not when the vampire leaves torpor (ANK 20181122-1).
     **Charnas the Imp**: a retainer with an `act` of its own is offered as that action too (a +1 stealth (D) action putting
     it on another Methuselah's minion; its option id ends in `:own`, and the minion phase now matches the action by its
@@ -3150,7 +3150,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   which goes on with that target and fizzles if it no longer fits (G00108, LSJ 20020725); it had been offered only between
   actions. Taken from a minion attempting to block, in the acting Methuselah's window of the attempt,
   the attempt fails (LSJ 20080326). Taken from a combatant by the opposing combatant's Methuselah, the combat ends (LSJ 20020618). Mask of a Thousand Faces is not offered once the acting minion has played
-  an action modifier the masking vampire could not have played (RTR 19980623); it had been. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  an action modifier the masking vampire could not have played (RTR 19980623); it had been. A Ghoul Retainer may use a weapon of its
+  employer's instead of its 1 damage, as if making the strike, its side effects on the employer (LSJ 20080210, TOM
+  19951114), one Howler holds too (LSJ 20040607); it had only had its 1 damage. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

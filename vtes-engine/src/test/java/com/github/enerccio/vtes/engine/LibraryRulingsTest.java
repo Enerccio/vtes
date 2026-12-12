@@ -5325,4 +5325,44 @@ class LibraryRulingsTest {
         q = s.g.next();
         assertFalse(q.options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces")), q.toString());
     }
+
+    /**
+     * A Ghoul Retainer may use a weapon of its employer's instead of its 1 damage, as if making the strike, side effects
+     * included, its employer the bearer (LSJ 20080210, TOM 19951114): it fires Kathy Glens's Zip Gun, so Tamoszius takes
+     * Kathy's hand strike and the gun's 1, and the gun's kick goes to Kathy.
+     */
+    @Test
+    void ghoulRetainerUsesTheEmployersZipGun() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.c(s.on("Bob", "Ghoul Retainer", kathy)).counters = 2;
+        s.on("Bob", "Zip Gun", kathy);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks", "Bob: hand strike",
+                "Bob: Ghoul Retainer uses Zip Gun");
+        String l = log(s);
+        assertTrue(l.contains("Ghoul Retainer uses Zip Gun"), l + asked(s));
+        assertEquals(5 - 1 - 1, s.c(tamoszius).counters, "Kathy's hand strike and the gun's 1: " + l);
+        assertEquals(4 - 1 - 1, s.c(kathy).counters, "Tamoszius's hand strike and the gun's kick: " + l);
+    }
+
+    /**
+     * Howler cannot use weapons, but a Ghoul Retainer on her can use a weapon she holds (LSJ 20040607): her .44 Magnum
+     * is not offered as her strike, and the Ghoul fires it.
+     */
+    @Test
+    void ghoulRetainerUsesHowlersWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 8);
+        int howler = s.ready("Bob", "Howler", 6);
+        s.c(s.on("Bob", "Ghoul Retainer", howler)).counters = 2;
+        s.on("Bob", ".44 Magnum", howler);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Howler blocks",
+                "Bob: Ghoul Retainer uses .44 Magnum");
+        String l = log(s);
+        assertTrue(s.asked.stream().noneMatch(q -> q.kind().equals("combat.strike") && q.seat() == 1
+                && q.options().stream().anyMatch(o -> o.label().contains(".44 Magnum"))), asked(s));
+        assertTrue(l.contains("Ghoul Retainer uses .44 Magnum"), l + asked(s));
+        assertEquals(8 - 2 - 2, s.c(tamoszius).counters, "Howler's hand strike at 2 strength and the Magnum's 2: " + l);
+    }
 }
