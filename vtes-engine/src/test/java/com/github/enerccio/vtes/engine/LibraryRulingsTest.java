@@ -3053,4 +3053,33 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("Dirty Little Secrets"), log(s) + asked(s));
         assertEquals(2, s.g.player(s.seat("Bob")).zone(Zone.LIBRARY).size(), log(s));
     }
+
+    /** Echo of Harmonies [MEL] is not offered when the political action card went back to hand (Delaying Tactics, LSJ 20050804). */
+    @Test
+    void echoOfHarmoniesAfterDelayingTactics() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Angela Preston", 5);
+        s.ready("Bob", "Lauren", 4);
+        s.hand("Anna", "Kine Resources Contested", "Echo of Harmonies");
+        s.hand("Bob", "Delaying Tactics");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Anna: Kine Resources Contested: 1 vote for", "Bob: play Delaying Tactics");
+        assertTrue(s.g.log().contains("the referendum is cancelled"), log(s) + asked(s));
+        assertFalse(offered(s, "Anna", "Echo of Harmonies [MEL]"), asked(s));
+    }
+
+    /** Starshell Grenade Launcher's -1 stealth doesn't commit its bearer to strike with it if he then blocks (LSJ 19971215). */
+    @Test
+    void starshellDoesNotCommitTheStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        int barry = s.ready("Bob", "Barry", 5);
+        s.on("Bob", "Starshell Grenade Launcher", barry);
+        s.hand("Bob", "Guard Dogs");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: use Starshell Grenade Launcher",
+                "Bob: play Guard Dogs [ani] with Barry", "Bob: Barry blocks");
+        assertTrue(log(s).contains("Barry strikes: hand strike"), log(s) + asked(s));
+    }
 }

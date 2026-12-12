@@ -5133,8 +5133,8 @@
 - ruling_of: 101860  # Starshell Grenade Launcher: Using the Launcher to reduce stealth does not force the minion to strike with it if he blocks. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "a08b53b5"
-  status: todo
-  why: "no scenario of Starshell Grenade Launcher for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.starshellDoesNotCommitTheStrike]
 - ruling_of: 101860  # Starshell Grenade Launcher: Can be used to reduce stealth multiple times in the same action if the bearer manages to unlock. [LSJ 20011023-2]
   ref: LSJ 20011023-2
   hash: "3d4377b5"
@@ -5508,8 +5508,8 @@
 - ruling_of: 100608  # Echo of Harmonies: [MEL] The effect is lost if the political action card is not in the ash heap when it resolves (eg. if {100519|Delaying Tactics} is used}). [LSJ 20050804]
   ref: LSJ 20050804
   hash: "fd4c84a4"
-  status: todo
-  why: "no scenario of Echo of Harmonies for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.echoOfHarmoniesAfterDelayingTactics]
 - ruling_of: 100608  # Echo of Harmonies: [MEL] When the retained political action is played, requirements must be met, it provides 1 vote and can be canceled as it is played. [LSJ 20100426] [LSJ 20091128] [LSJ 20011205]
   ref: LSJ 20100426
   hash: "d963dd20"
