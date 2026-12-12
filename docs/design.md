@@ -872,8 +872,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     vampires first, then takes the others'. Giovanni and Ravnos Acceptance: once it passes, each Methuselah may make each
     of their vampires of the clan Camarilla (`set_sect`), and again as one enters play (`on enters_play(any: true)`,
     `entering`).
-  - Not yet: a combat card usable at any time in combat (Apparition, LSJ 20010315: played after strikes are chosen), an
-    action directed at a set of Methuselahs (Shepherd's Innocence [ANI]).
+  - Not yet: a combat card usable at any time in combat (Apparition, LSJ 20010315: played after strikes are chosen).
   - **The last eleven** (`DarkSovereignsTest`, from `vialOfElderVitae` on): **"since your last turn"** for bleeds and burns
     (`m.bled_since_turn_of(you)`, `card.burned_since_turn_of(you)`: The Treatment's prince who bled you, Compel the Spirit's
     ally or retainer burned and still in the ash heap; [NEC] puts a retainer back on the acting minion, `put_ally_in_play(...,
@@ -3141,7 +3140,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   second one may first play Reform Body as he would be burned, and is burned all the same (LSJ 19990719); it had not been
   offered. Of Noble Blood is directed when
   the vampire chosen is another Methuselah's, and blocked as undirected on your own (ANK 20190606); it had always been
-  undirected. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  undirected. Shepherd's Innocence
+  [ANI] is directed at every other Methuselah controlling a card requiring Animalism (tag
+  `directed_discipline_controllers`, RBK who-may-attempt-to-block); it had been undirected. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

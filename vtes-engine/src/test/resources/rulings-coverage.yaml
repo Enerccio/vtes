@@ -3219,8 +3219,8 @@
 - ruling_of: 101765  # Shepherd's Innocence: [ANI] is directed at all Methuselahs controlling a card requiring Animalism
   ref: "RBK who-may-attempt-to-block"
   hash: "da0b8af3"
-  status: todo
-  why: "an action directed at a set of Methuselahs is not built: [ANI] is undirected for now"
+  status: tested
+  scenarios: [LibraryRulingsTest.shepherdsInnocenceDirectedAtAnimalismControllers]
 - ruling_of: 101765  # Shepherd's Innocence: [ANI] your own equipment and retainers move onto your vampires too
   ref: "LSJ 20080803-2"
   hash: "3686125f"

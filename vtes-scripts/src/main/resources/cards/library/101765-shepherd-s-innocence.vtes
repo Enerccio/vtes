@@ -7,6 +7,8 @@ card 101765 "Shepherd's Innocence" {
 [ani] (D) Take control of a card in play that requires Animalism. If it is an equipment or retainer card, place it on any vampire you control.
 [ANI] Take control of all cards in play that require Animalism. Place the equipment and retainer cards on any vampires you control."""
   }
+  // [ANI]: directed at every other Methuselah controlling a card requiring Animalism (RBK who-may-attempt-to-block)
+  tags directed_discipline_controllers
   mode [ani] {
     act other directed at m: methuselah where m != you { stealth(+1) }
     target c: card where c.controller == m and c.in_play and c.requires_discipline([ani])

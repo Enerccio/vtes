@@ -933,6 +933,23 @@ final class ActionTask extends Task {
             }
             return out;
         }
+        if (a.card >= 0 && g.program(a.card).tags().contains("directed_discipline_controllers")) {
+            // "directed at all Methuselahs controlling a card requiring Animalism" (Shepherd's Innocence [ANI],
+            // RBK who-may-attempt-to-block): the Discipline of the mode played; each may block, clockwise
+            java.util.Set<String> want = new java.util.HashSet<>();
+            for (com.github.enerccio.vtes.cards.DisciplineLevel l : g.program(a.card).modes().get(a.cardMode).selector().disciplines()) {
+                want.add(l.discipline().name());
+            }
+            for (int i = 1; i < g.players.size(); i++) {
+                int s = g.around(a.actingSeat, i);
+                if (!g.players.get(s).ousted && g.cards.stream().anyMatch(c -> Game.inPlay(c.zone) && g.controller(c.iid) == s
+                        && g.program(c.iid).modes().stream().anyMatch(m -> m.selector().disciplines().stream()
+                        .anyMatch(l -> want.contains(l.discipline().name()))))) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
         int prey = g.prey(a.actingSeat);
         int predator = g.predator(a.actingSeat);
         if (prey >= 0) {

@@ -5167,4 +5167,24 @@ class LibraryRulingsTest {
         assertTrue(t.asked.stream().anyMatch(q -> q.seat() == 1 && q.kind().equals("action.block")), asked(t));
         assertTrue(t.asked.stream().anyMatch(q -> q.seat() == 3 && q.kind().equals("action.block")), asked(t));
     }
+
+    /**
+     * Shepherd's Innocence [ANI] is directed at every Methuselah controlling a card requiring Animalism (RBK
+     * who-may-attempt-to-block): Carl, across the table, with a Jackal, may block it; Bob, the prey, with none, may not.
+     */
+    @Test
+    void shepherdsInnocenceDirectedAtAnimalismControllers() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dan");
+        s.ready("Anna", "Bear Paw", 8);
+        s.ready("Bob", "Badger", 4);
+        int don = s.ready("Carl", "Don Cerro", 7);
+        int jackal = s.on("Carl", "Jackal", don);
+        s.ready("Dan", "Adrianne", 4);
+        s.hand("Anna", "Shepherd's Innocence");
+        s.turn("Anna", Phase.MINION).run("Anna: Bear Paw plays Shepherd's Innocence [ANI]");
+        assertTrue(s.asked.stream().anyMatch(q -> q.seat() == 2 && q.kind().equals("action.block")), asked(s));
+        assertTrue(s.asked.stream().noneMatch(q -> (q.seat() == 1 || q.seat() == 3) && q.kind().equals("action.block")), asked(s));
+        s.run("Anna: Bear Paw");
+        assertEquals(0, s.g.controller(jackal), log(s) + asked(s));
+    }
 }
