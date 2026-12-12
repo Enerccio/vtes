@@ -4479,4 +4479,30 @@ class LibraryRulingsTest {
         assertEquals(10 - 2 - 3, s.g.player(s.seat("Bob")).zone(Zone.LIBRARY).size(), "2 drawn for the first, 3 for the second: " + log(s));
         assertEquals(7, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), log(s));
     }
+
+    /**
+     * Millicent Smith's burn comes as the vampire is blocked, before any other card or effect (ANK 20220116): Change of
+     * Target is not offered to save the bleeding vampire.
+     */
+    @Test
+    void millicentSmithBurnsBeforeChangeOfTarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 4);
+        int millicent = s.card("Anna", "Millicent Smith, Puritan Vampire Hunter", Zone.IN_PLAY);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Change of Target");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks");
+        String l = log(s);
+        assertEquals(Zone.ASH_HEAP, s.c(tamoszius).zone, l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(millicent).zone, l);
+        assertFalse(offered(s, "Anna", "Change of Target"), asked(s));
+        assertFalse(l.contains("combat:"), l);
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Tamoszius", 4);
+        t.ready("Bob", "Kathy Glens", 4);
+        t.hand("Anna", "Change of Target");
+        t.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks");
+        assertTrue(offered(t, "Anna", "Change of Target"), "offered without Millicent: " + asked(t));
+    }
 }
