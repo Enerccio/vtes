@@ -3748,4 +3748,40 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni plays Compel the Spirit [NEC]", "Anna: Charnas the Imp");
         assertEquals(rudolfo, s.c(charnas).host(), log(s) + asked(s));
     }
+
+    /** A minion attempting to block before Mask of a Thousand Faces is still attempting to block after it (LSJ 19990106). */
+    @Test
+    void maskKeepsTheBlockAttempt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Anna", "Agrippina", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.on("Bob", "Mr. Winthrop", kathy); // +1 intercept against [OBF]'s +1 stealth
+        s.hand("Anna", "Mask of a Thousand Faces");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Mask of a Thousand Faces [OBF] with Agrippina");
+        String l = log(s);
+        assertTrue(l.contains("Agrippina takes over the action"), l + asked(s));
+        assertTrue(l.contains("Agrippina is blocked by Kathy Glens"), l + asked(s));
+    }
+
+    /** The political action card's requirements don't make Charming Lobby an action requiring an Anarch: no CrimethInc. (LSJ 20100725). */
+    @Test
+    void charmingLobbyDoesNotRequireTheCardsSect() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Crystal Lynn", 6);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Anarch Salon", "Charming Lobby", "CrimethInc.");
+        s.turn("Anna", Phase.MINION).run("Anna: Crystal Lynn plays Charming Lobby [pre]", "Anna: Anarch Salon",
+                "Anna: Anarch Salon: 1 vote for");
+        assertTrue(log(s).contains("referendum passes"), log(s) + asked(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("CrimethInc."))), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Crystal Lynn", 6);
+        t.ready("Bob", "Kathy Glens", 4);
+        t.hand("Anna", "Anarch Salon", "CrimethInc.");
+        t.turn("Anna", Phase.MINION).run("Anna: Crystal Lynn plays Anarch Salon", "Anna: Anarch Salon: 1 vote for");
+        assertTrue(t.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("CrimethInc."))), log(t) + asked(t));
+    }
 }

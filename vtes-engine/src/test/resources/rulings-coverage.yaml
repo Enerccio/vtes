@@ -6071,8 +6071,8 @@
 - ruling_of: G00140  # Charming Lobby: Requirements apply but do not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the chosen card requires an Anarch). [LSJ 20100725] [LSJ 20100303] [ANK 20180817]
   ref: LSJ 20100725
   hash: "0fb84f3f"
-  status: todo
-  why: "no scenario of Charming Lobby for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.charmingLobbyDoesNotRequireTheCardsSect]
 - ruling_of: 100335  # Charnas the Imp: Cannot be damaged by host, but does not stop host from using effects which would normally damage it. [RTR 19941109]
   ref: RTR 19941109
   hash: "d3b2559e"
@@ -6388,8 +6388,8 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: A minion attempting to block before is still attempting to block after. [LSJ 19990106]
   ref: LSJ 19990106
   hash: "1f6fca3f"
-  status: todo
-  why: "no scenario of Mask of a Thousand Faces for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.maskKeepsTheBlockAttempt]
 - ruling_of: 101179  # Mask of a Thousand Faces: The masking vampire can play a modifier already played by the masked minion. He cannot use a limited effect (ie. bleed enhancer) if a limited effect has already been used on the action. [ANK 20190117-1]
   ref: ANK 20190117-1
   hash: "d5016e66"
