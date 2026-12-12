@@ -3402,8 +3402,8 @@
 - ruling_of: 201017  # Muaziz, Archon of Ulugh Beg: Her ability does not apply to the {100202|Blood Hunt} card. [TOM 19960604]
   ref: TOM 19960604
   hash: "8c965a95"
-  status: todo
-  why: "Muaziz's no_blood_hunt is the diablerie's; the Blood Hunt card is not built"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodHuntCardOnMuaziz]
 - ruling_of: 201098  # Patrizia Giovanni, Collector of Secrets: When using her ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "368b04e7"

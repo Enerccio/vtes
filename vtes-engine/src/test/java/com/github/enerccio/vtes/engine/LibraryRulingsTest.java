@@ -4526,4 +4526,15 @@ class LibraryRulingsTest {
         assertTrue(s.asked.stream().noneMatch(q -> q.kind().equals("combat.strike")
                 && q.options().stream().anyMatch(o -> o.label().contains("Sengir Dagger"))), asked(s));
     }
+
+    /** "Blood hunts cannot be called on Muaziz" doesn't stop the Blood Hunt card (TOM 19960604): it goes on her. */
+    @Test
+    void bloodHuntCardOnMuaziz() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Cardano", 6);
+        int muaziz = s.ready("Bob", "Muaziz, Archon of Ulugh Beg", 4);
+        int hunt = s.card("Anna", "Blood Hunt", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Cardano plays Blood Hunt", "Anna: Bob", "Anna: Muaziz");
+        assertEquals(muaziz, s.c(hunt).host(), log(s) + asked(s));
+    }
 }
