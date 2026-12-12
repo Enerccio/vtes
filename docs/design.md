@@ -3131,7 +3131,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   had gone back to the prey. A strike card chosen from hand is owed its replacement while its "as played"
   window is open, so the hand rule draws nothing for it then; it had drawn one, and a "do not replace" card (Dodge under
   The Meddling of Semsith) then left a card to discard. Brother's Blood is played by a Blood Brother outside the combat
-  (tag `bystander`, LSJ 20100527); it had never been offered.
+  (tag `bystander`, LSJ 20100527); it had never been offered. A combat the action's own "after resolution" trigger will start (Siren's
+  Lure [mel]) counts as a combat waiting (`combat.pending_combat`), so Psyche! [CEL] is not offered in a block's combat
+  before it (LSJ 20021121); it had been.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

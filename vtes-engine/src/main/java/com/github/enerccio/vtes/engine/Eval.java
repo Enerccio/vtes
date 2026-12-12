@@ -434,7 +434,7 @@ final class Eval {
                     case "round" -> c.round;
                     case "range_set" -> c.rangeSet;
                     case "queued" -> c.queued;
-                    case "pending_combat" -> !g.combatsAfter.isEmpty();
+                    case "pending_combat" -> !g.combatsAfter.isEmpty() || g.combatAfterAction();
                     case "from_block_by" -> c.blockedBy >= 0 && c.blockedBy == ((CardRef) expr(g, args.getFirst(), env)).iid();
                     case "from_bleed_against" -> g.action != null && g.action.kind().equals("bleed")
                             && g.action.target() == ((Meth) expr(g, args.getFirst(), env)).seat();

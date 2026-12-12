@@ -449,6 +449,16 @@ public final class Game {
     }
 
     /**
+     * Whether the current action's own "after resolution" trigger will start a combat (Siren's Lure [mel]): a combat
+     * waiting, so no other effect may queue one until it begins (LSJ 20021121).
+     */
+    boolean combatAfterAction() {
+        return action != null && triggers.stream().anyMatch(t -> t.action() == action.id
+                && t.timing().equals("action_resolved") && invokes(t.body(), "enter_combat"));
+    }
+
+
+    /**
      * A lasting effect. Its body holds modifiers read like statics ({@code cannot_repeat_action}) or a {@code grant}ed
      * ability. Scopes: {@code turn} (key: the turn number), {@code action} (the action id), {@code combat} and
      * {@code first_round} (the combat id: the current combat, or the action's resulting combat while none has started),

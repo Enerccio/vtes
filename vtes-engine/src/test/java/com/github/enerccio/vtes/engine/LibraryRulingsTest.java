@@ -3986,4 +3986,21 @@ class LibraryRulingsTest {
         }
         assertTrue(seen, "offered between actions: " + asked(s));
     }
+
+    /** While Siren's Lure's combat waits, no other effect may queue a combat: Psyche! [CEL] is not offered in a block's combat before it (LSJ 20021121). */
+    @Test
+    void sirensLureKeepsOutPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Anna", "Delilah Monroe", 5);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Siren's Lure", "Psyche!");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Siren's Lure [mel] with Delilah Monroe", "Bob: Ayelech blocks");
+        String l = log(s);
+        assertTrue(l.contains("combat: Tamoszius and Ayelech"), l + asked(s));
+        assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Psyche! [CEL]"))), asked(s));
+        assertTrue(l.contains("combat: Delilah Monroe and Kathy Glens") || l.contains("combat: Kathy Glens and Delilah Monroe"), l);
+    }
 }

@@ -5735,8 +5735,8 @@
 - ruling_of: 101786  # Siren's Lure: [mel]/[MEL] Other effects that queue a combat cannot be used until the new combat begins. [LSJ 20021121]
   ref: LSJ 20021121
   hash: "cee7a554"
-  status: todo
-  why: "no scenario of Siren's Lure for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.sirensLureKeepsOutPsyche]
 - ruling_of: 101786  # Siren's Lure: [mel]/[MEL] Combat does not occur if the action ends prematurely. [LSJ 20090826]
   ref: LSJ 20090826
   hash: "41d988a4"
