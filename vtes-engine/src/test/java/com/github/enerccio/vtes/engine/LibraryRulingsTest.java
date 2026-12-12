@@ -4553,4 +4553,29 @@ class LibraryRulingsTest {
         assertTrue(l.contains("burns 1 blood for Protect Thine Own"), l + asked(s));
         assertEquals(8 - 1, s.c(arika).counters(), l);
     }
+
+    /**
+     * Enticement with the Edge lost during the action: the prey burns nothing, but your minions still cannot bleed
+     * this turn (LSJ 20100527).
+     */
+    @Test
+    void enticementWithTheEdgeLostStillBansBleeds() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Cao Nguyen", 3);
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.edge("Anna");
+        s.hand("Anna", "Enticement");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).answer("Anna: Cao Nguyen plays Enticement [SER]").answer("Anna: Bob");
+        s.g.next();
+        s.g.edge = -1; // lost meanwhile (High Priest Angra Mainyu)
+        s.run();
+        String l = log(s);
+        assertTrue(l.contains("Enticement"), l + asked(s));
+        assertEquals(pool, s.pool("Bob"), "no pool burned: " + l);
+        List<String> now = s.pending().options().stream().map(Question.Option::label).toList();
+        assertFalse(now.contains("Tamoszius bleeds Bob"), "no bleed after it: " + now + l);
+        assertTrue(now.contains("Tamoszius hunts"), now.toString());
+    }
 }

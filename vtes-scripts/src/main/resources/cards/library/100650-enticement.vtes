@@ -5,20 +5,24 @@ card 100650 "Enticement" {
     text: """[ser] (D) Burn the Edge to burn 2 pool from your prey. Minions you control cannot bleed until the end of the turn.
 [SER] As above, but your prey burns 3 pool."""
   }
-  act other directed at m: methuselah where m == you.prey
+  // "minions you control cannot bleed until the end of the turn" holds once the action succeeds, even if it fizzles
+  // because the Edge was lost meanwhile (LSJ 20100527): a trigger of the action itself
+  act other directed at m: methuselah where m == you.prey {
+    on action_resolved if action.successful {
+      for each v: minion where v.controller == you { lasting turn { cannot_bleed(v, m) } }
+    }
+  }
   requires you.has_edge
   mode [ser] {
     cost { burn_edge(you) }
     effect {
       burn_pool(m, 2)
-      for each v: minion where v.controller == you { lasting turn { cannot_bleed(v, m) } }
     }
   }
   mode [SER] {
     cost { burn_edge(you) }
     effect {
       burn_pool(m, 3)
-      for each v: minion where v.controller == you { lasting turn { cannot_bleed(v, m) } }
     }
   }
 }

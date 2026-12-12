@@ -4922,8 +4922,8 @@
 - ruling_of: 100650  # Enticement: If the edge is lost during the action (eg. {200597|High Priest Angra Mainyu}), the prey takes no damage but you still cannot bleed anymore this turn. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "a56cd6d6"
-  status: todo
-  why: "the Edge lost during the action leaves the cost unpaid, so the action fizzles (ENGINE-CONV-025), where the ruling keeps the ban on bleeding: a choice to make"
+  status: tested
+  scenarios: [LibraryRulingsTest.enticementWithTheEdgeLostStillBansBleeds]
 - ruling_of: 100669  # Ex Nihilo: During the master phase, the controller chooses between paying the blood or burning the vampire. Reversal of previous rulings. [ANK 20220503]
   ref: ANK 20220503
   hash: "0d6bbeb3"

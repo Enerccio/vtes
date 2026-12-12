@@ -798,8 +798,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     its inherent vote (ANK 20220704) and replaced; [PRE]'s +2 votes are terms of the action card, run with the
     referendum's (`ReferendumTask.lobby`; the compiler now allows terms on an action whose `act` is political). If it
     passes, the next referendum called by any vampire passes automatically (`pass_next_referendum_any`, `Game.autoPassNext`;
-    not a blood hunt, TOM 19950921). Not yet: the political action card's cost, a referendum "allowed by an effect in
-    play". **Betrayer** (`controls_named`): the named Methuselah burns 1 pool in each of their unlock phases and may burn
+    not a blood hunt, TOM 19950921). The political action card's own cost is paid as it is played, not as a cost of the
+    action, so Ravnos Carnival can't pay it (LSJ 20091021). Not yet: a referendum "allowed by an effect in play".
+    **Betrayer** (`controls_named`): the named Methuselah burns 1 pool in each of their unlock phases and may burn
     1 more to name one of their vampires; the right name burns it. Not yet: the chosen vampire kept out of the table's
     views, its contest and burn, a change of control moving the loss. **Succubus Club** (`trade`, `TradeTask`): its player
     names a partner and builds an offer item by item (pool, cards from hand, cards in play they control; pool, cards from
@@ -3142,7 +3143,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
   bleed's "would be successful" window (LSJ 20090205); they had been. Black Spiral Buddy's additional strike is mandatory (PIB
   20121028), given as each combat begins; it had been an ability its controller could leave unused. Charming Lobby pays its
-  political action card's own cost (LSJ 20091021); it had been played free.
+  political action card's own cost (LSJ 20091021); it had been played free. Enticement's ban on bleeding
+  holds once the action succeeds, even when it fizzles because the Edge was lost meanwhile (LSJ 20100527); it had been
+  part of the effect, lost with the fizzle.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
