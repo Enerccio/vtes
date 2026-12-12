@@ -903,6 +903,16 @@ final class ActionTask extends Task {
             }
             return out;
         }
+        if (a.card >= 0 && g.program(a.card).tags().contains("directed_ally_controllers")) {
+            // "directed at all Methuselahs controlling an ally" (Wave of Insanity [DEM], LSJ 20080809-1, RTR 20081119)
+            for (int i = 1; i < g.players.size(); i++) {
+                int s = g.around(a.actingSeat, i);
+                if (!g.players.get(s).ousted && g.player(s).zone(Zone.READY).stream().anyMatch(g::isAlly)) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
         int prey = g.prey(a.actingSeat);
         int predator = g.predator(a.actingSeat);
         if (prey >= 0) {

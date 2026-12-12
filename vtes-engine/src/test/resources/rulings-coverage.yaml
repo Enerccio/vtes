@@ -4554,8 +4554,8 @@
 - ruling_of: 102160  # Wave of Insanity: [DEM] Is directed at all Methuselah controlling an ally. [LSJ 20080809-1] [RTR 20081119]
   ref: LSJ 20080809-1
   hash: "6e6e5cc5"
-  status: todo
-  why: "no scenario of Wave of Insanity for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.waveOfInsanityDirectedAtAllyControllers]
 - ruling_of: 102179  # White Phosphorus Grenade: Damage done to the bearer is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "93894e07"
@@ -4719,8 +4719,8 @@
 - ruling_of: 101543  # Rapid Healing: Is a "leave torpor" action. [LSJ 19980126]
   ref: LSJ 19980126
   hash: "5f1823ab"
-  status: todo
-  why: "no scenario of Rapid Healing for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.rapidHealingIsALeaveTorporAction]
 - ruling_of: 102208  # Zip Gun: Damage done to the bearer is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "93894e07"

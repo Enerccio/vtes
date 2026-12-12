@@ -473,7 +473,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   with such counters is of the sect, over its underlying sect: Tegyrius, Vizier's allegiance counters, in a `lasting game`),
   `pick_methuselahs(..., not_marked_by:)`, `set_counters(..., kind:)`, `vampires_with(..., sect:)`,
   `play_as_vampire(..., once_each_combat:)`; the tags `hold`, `haven` (one per minion), `unmovable_while_ready`,
-  `double_mend`, `play_stored_magazine`, `directed_all` (an action directed at every other Methuselah, each of whom may
+  `double_mend`, `play_stored_magazine`, `directed_ally_controllers` (an action directed at every other Methuselah controlling an ally: Wave of
+  Insanity [DEM]), `directed_all` (an action directed at every other Methuselah, each of whom may
   block: Petra Resonance). An action card with `directed` and no `at` whose target is a card is directed at that card's
   controller (blocked as undirected when it is your own).
 

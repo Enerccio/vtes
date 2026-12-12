@@ -3363,4 +3363,40 @@ class LibraryRulingsTest {
         assertFalse(s.asked.subList(block + 1, s.asked.size()).stream().anyMatch(rites2), "not once the block is attempted: " + asked(s));
         assertEquals(Zone.IN_PLAY, s.c(rites).zone(), log(s));
     }
+
+    /** Rapid Healing is a leave torpor action (LSJ 19980126): a vampire under Mummify [ser], which "cannot attempt a leave torpor action", can't take it. */
+    @Test
+    void rapidHealingIsALeaveTorporAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int abu = s.torpor("Anna", "Abu Nuwasi", 4);
+        s.hand("Anna", "Rapid Healing");
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.g.next().options().stream().anyMatch(o -> o.label().contains("Rapid Healing")), s.labels().toString());
+        s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        abu = s.torpor("Anna", "Abu Nuwasi", 4);
+        s.on("Bob", "Mummify", abu);
+        s.hand("Anna", "Rapid Healing");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.g.next().options().stream().anyMatch(o -> o.label().contains("Rapid Healing") || o.label().contains("leaves torpor")),
+                s.labels().toString());
+    }
+
+    /** Wave of Insanity [DEM] is directed at every Methuselah controlling an ally: those may block, the others not (LSJ 20080809-1, RTR 20081119). */
+    @Test
+    void waveOfInsanityDirectedAtAllyControllers() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl", "Dan");
+        s.ready("Anna", "Apache Jones", 4);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.ready("Dan", "Tamoszius", 4);
+        int carlV = s.ready("Carl", "Ayelech", 4);
+        int cat = s.ready("Carl", "Rock Cat", 3);
+        s.hand("Anna", "Wave of Insanity");
+        s.turn("Anna", Phase.MINION).run("Anna: Apache Jones plays Wave of Insanity [DEM]");
+        assertTrue(log(s).contains("Wave of Insanity"), log(s) + asked(s));
+        List<Integer> blockers = s.asked.stream().filter(q -> q.kind().equals("action.block")).map(Question::seat).distinct().toList();
+        assertEquals(List.of(s.seat("Carl")), blockers, asked(s));
+        assertTrue(s.c(cat).locked, log(s));
+    }
 }
