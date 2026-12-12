@@ -1013,8 +1013,19 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case WOULD_END -> {
-                c.step = "combat_would_end";
-                if (!c.newRound && ready(g, first) && ready(g, second) && !c.aborted) {
+                // damage dealt by an end-of-round card played here (Pulled Fangs after Telepathic Tracking) is resolved
+                // at once, as in the round's end
+                if (c.damageAtRoundEnd) {
+                    c.damageAtRoundEnd = false;
+                    lateDamage = true;
+                    preventSide = 0;
+                    state = State.PREVENT;
+                    return AGAIN;
+                }
+                // once a new round is to start instead (Telepathic Tracking), the combat no longer would end, but the
+                // round's end cards may still follow it (LSJ 20021113)
+                c.step = c.newRound ? "round_ends" : "combat_would_end";
+                if (ready(g, first) && ready(g, second) && !c.aborted) {
                     Step s = alternate(g, c, "combat.would_end");
                     if (s != null) {
                         return s;
@@ -1373,6 +1384,9 @@ final class CombatTask extends Task {
             // "damage from this vampire's hand strikes is aggravated this round"): before range, the round's first step
             case "before_range" -> step.equals(when) || when == null && untimed(play.effect());
             case "after_strikes" -> step.equals(when) || when == null && untimed(play.effect());
+            // cards played at the end of the round may come before or after those played "when the combat would end"
+            // (LSJ 20021113: Disarm, Taste of Vitae, Pulled Fangs after Telepathic Tracking)
+            case "combat_would_end" -> step.equals(when) || "round_ends".equals(when);
             default -> step.equals(when);
         };
         return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))

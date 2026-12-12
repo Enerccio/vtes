@@ -4933,4 +4933,52 @@ class LibraryRulingsTest {
         assertTrue(s.asked.stream().anyMatch(q -> q.seat() == s.seat("Anna")
                 && q.options().stream().anyMatch(o -> o.label().contains("Dabbler"))), l + asked(s));
     }
+
+    /**
+     * Cards played at the end of the round can come after Telepathic Tracking [AUS] ("when the combat would end",
+     * LSJ 20021113): Bob plays Taste of Vitae once Tracking has started a new round.
+     */
+    @Test
+    void tasteOfVitaeAfterTelepathicTracking() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 6);
+        int ian = s.ready("Bob", "Ian Forestal", 6);
+        s.hand("Anna", "Compress");
+        s.hand("Bob", "Telepathic Tracking", "Taste of Vitae");
+        int tt = ArikaTurboTest.find(s, "Telepathic Tracking");
+        s.turn("Anna", Phase.MINION).run("Anna: Badger bleeds Bob", "Bob: Ian Forestal blocks",
+                "Anna: strike with Compress [pot]", "Bob: play:" + tt + ":1:" + ian, "Bob: play Taste of Vitae");
+        List<String> l = s.g.log();
+        int tracking = indexOf(l, "Telepathic Tracking");
+        int taste = indexOf(l, "Taste of Vitae");
+        assertTrue(tracking >= 0 && taste > tracking && taste < indexOf(l, "round 2"), "in round 1, after Tracking: " + log(s) + asked(s));
+        assertTrue(l.stream().anyMatch(x -> x.contains("round 2 instead of the end of combat")), log(s));
+    }
+
+    /** Pulled Fangs after Telepathic Tracking [AUS] (LSJ 20021113): played as the combat would end, it goes on the vampire. */
+    @Test
+    void pulledFangsAfterTelepathicTracking() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 6);
+        int ian = s.ready("Bob", "Ian Forestal", 6);
+        s.hand("Anna", "Compress", "Pulled Fangs");
+        s.hand("Bob", "Telepathic Tracking");
+        int tt = ArikaTurboTest.find(s, "Telepathic Tracking");
+        s.turn("Anna", Phase.MINION).run("Anna: Badger bleeds Bob", "Bob: Ian Forestal blocks",
+                "Anna: strike with Compress [pot]", "Bob: play:" + tt + ":1:" + ian,
+                "Anna: play Pulled Fangs with Badger", "Anna: Ian Forestal");
+        List<String> l = s.g.log();
+        assertTrue(indexOf(l, "Pulled Fangs") > indexOf(l, "Telepathic Tracking")
+                && indexOf(l, "Pulled Fangs") < indexOf(l, "round 2"), log(s) + asked(s));
+        assertEquals(ian, s.c(ArikaTurboTest.find(s, "Pulled Fangs")).host(), log(s) + asked(s));
+    }
+
+    private static int indexOf(List<String> log, String text) {
+        for (int i = 0; i < log.size(); i++) {
+            if (log.get(i).contains(text)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 }

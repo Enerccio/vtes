@@ -555,8 +555,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     minions are ready, a window alternating from the acting minion, also when the round ended early (a strike or card ended
     combat, RTR 20030519), never after an abort (Rötschreck). `new_round` starts the next round instead, and the effects
     waiting for the end of combat are lost, unlocks excepted (RTR 20020501): Form of Mist [PRO]'s continuation goes, Earth
-    Meld [PRO]'s unlock (made as the strike resolves) stays. Not yet: Disarm and Taste of Vitae after Telepathic Tracking
-    (the round's end comes first), "at the end of combat" effects.
+    Meld [PRO]'s unlock (made as the strike resolves) stays. The round's end cards (Disarm, Taste of Vitae, Pulled Fangs)
+    are offered in this window too, before or after Telepathic Tracking (LSJ 20021113). Not yet: "at the end of combat"
+    effects.
   - **Undead Persistence [for]**: the vampire that should go to torpor stays ready, wounded (damage treated as in torpor),
     gets an optional press, and goes to torpor when combat ends; three rounds with no card played end the combat. Once it is
     played the vampire is no longer going to torpor, so the torpor window closes: no Decapitate [POT] (RTR 20010711), no
@@ -3158,7 +3159,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   the controller of the vampire who used them, following it when it changes hands (tag `controlled_by_user`, RTR
   19960708); they had stayed with the Methuselah who played them. An action that fails (Chanjelin Ward,
   Alternate Personality's tails) has reached resolution, so its after-resolution window opens (G00157, ANK 20221205:
-  Dabbler); it had ended with none.
+  Dabbler); it had ended with none. Cards played at the end of the round can follow Telepathic Tracking
+  [AUS] in the combat-would-end window (LSJ 20021113); they had been offered only before it.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

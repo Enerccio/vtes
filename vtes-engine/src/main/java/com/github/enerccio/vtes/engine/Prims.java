@@ -883,7 +883,7 @@ final class Prims {
                         c.aggravated[side] += ammoAggravated; // Dragon's Breath Rounds
                     }
                     c.fromStrike[side] = Boolean.TRUE.equals(env.get("$strike"));
-                    if ("round_ends".equals(c.step)) {
+                    if ("round_ends".equals(c.step) || "combat_would_end".equals(c.step)) {
                         c.damageAtRoundEnd = true;
                     }
                     c.weapon[side] = env.get("$weapon") instanceof Integer w ? w : -1;

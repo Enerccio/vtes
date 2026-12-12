@@ -1839,8 +1839,8 @@
 - ruling_of: 100549  # Disarm: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played before or after [CEL] {101507|Psyche!}. [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: "LSJ 20021113"
   hash: "6abfe330"
-  status: todo
-  why: "the round end window comes before the combat-would-end window, so Disarm can be played before Telepathic Tracking [AUS] but not after it"
+  status: tested
+  scenarios: [LibraryRulingsTest.pulledFangsAfterTelepathicTracking]
 - ruling_of: G00129  # Disarm: If the round ends before range is determined (e.g. {100040|Alpha Glint}) Range is assumed to be at default (usually close, unless e.g. [dai]{100711|Fear of the Void Below} was played), unless range was set by another effect (e.g. {101816|Sniper Rifle}, [obe]{101276|Neutral Guard}) [LSJ 20100709]
   ref: "LSJ 20100709"
   hash: "9faad887"
@@ -1881,8 +1881,8 @@
 - ruling_of: 101945  # Taste of Vitae: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played after [CEL] {101507|Psyche!} [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: "LSJ 20021113"
   hash: "a1045112"
-  status: todo
-  why: "the round end window comes before the combat-would-end window, so Taste of Vitae can be played before Telepathic Tracking [AUS] but not after it"
+  status: tested
+  scenarios: [LibraryRulingsTest.tasteOfVitaeAfterTelepathicTracking]
 - ruling_of: 101945  # Taste of Vitae: Can be played if the opponent was burned. [LSJ 20031201-2]
   ref: "LSJ 20031201-2"
   hash: "4c241df0"
@@ -4579,8 +4579,8 @@
 - ruling_of: 101515  # Pulled Fangs: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played before or after [CEL] {101507|Psyche!} [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: LSJ 20021113
   hash: "53dded7e"
-  status: todo
-  why: "the round end window comes before the combat-would-end window, so Pulled Fangs can be played before Telepathic Tracking [AUS] but not after it"
+  status: tested
+  scenarios: [LibraryRulingsTest.pulledFangsAfterTelepathicTracking]
 - ruling_of: 101515  # Pulled Fangs: A total of two actions must be performed (by whomever) to remove it. Vampires A and B can both take the action, then it is removed. [ANK 20170202-2] 
   ref: ANK 20170202-2
   hash: "01e072d4"
