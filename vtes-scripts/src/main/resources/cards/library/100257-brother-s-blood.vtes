@@ -7,6 +7,8 @@ card 100257 "Brother's Blood" {
 [san] This vampire can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat.
 [SAN] Put this card on this vampire. The vampire with this card can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat. A vampire may have only one Brother's Blood."""
   }
+  // played by a Blood Brother outside the combat, of the circle of one in it, even before any damage (LSJ 20100527)
+  tags bystander
   requires this.clan == Blood_Brother and in_combat()
     and (combat.acting != this and combat.acting.same_circle(this)
       or combat.opponent_of(combat.acting) != this and combat.opponent_of(combat.acting).same_circle(this))

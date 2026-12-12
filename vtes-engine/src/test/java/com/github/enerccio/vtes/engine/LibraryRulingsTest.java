@@ -3889,4 +3889,34 @@ class LibraryRulingsTest {
         assertTrue(l.contains("Blood of Acid") && l.contains("Indomitability"), l + asked(s));
         assertEquals(4 - 1, s.c(v).counters, "the strike's point prevented, the acid's mended: " + l + asked(s));
     }
+
+    /** Jalal Sayad can't start a new combat while one is queued (Psyche!, RTR 20020501): only once the queued one is over. */
+    @Test
+    void jalalSayadNotWithAQueuedCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 3);
+        s.ready("Bob", "Jalal Sayad", 6);
+        s.hand("Bob", "Psyche!");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: Jalal Sayad blocks", "Bob: pass",
+                "Bob: play Psyche! [CEL]", "Bob: use Jalal Sayad");
+        String l = log(s);
+        assertTrue(l.contains("a combat is queued"), l + asked(s));
+        assertTrue(l.indexOf("Jalal Sayad burns 1 blood") > l.indexOf("the queued combat begins"), l + asked(s));
+    }
+
+    /**
+     * Brother's Blood is played by a Blood Brother outside the combat, of the circle of one in it, even before any damage
+     * (LSJ 20100527): [SAN] goes on the vampire after strikes are chosen.
+     */
+    @Test
+    void brothersBloodBeforeAnyDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Karl", 6);
+        int ilse = s.ready("Anna", "Ilse", 6);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Brother's Blood");
+        s.turn("Anna", Phase.MINION).run("Anna: Karl bleeds Bob", "Bob: Kathy Glens blocks", "Anna: play Brother's Blood [SAN] with Ilse");
+        int bb = ArikaTurboTest.find(s, "Brother's Blood");
+        assertEquals(ilse, s.c(bb).host(), log(s) + asked(s));
+    }
 }

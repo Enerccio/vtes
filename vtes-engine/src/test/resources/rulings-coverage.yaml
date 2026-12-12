@@ -5220,8 +5220,8 @@
 - ruling_of: 200666  # Jalal Sayad: His ability cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "3bbbdbb2"
-  status: todo
-  why: "no scenario of Jalal Sayad for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.jalalSayadNotWithAQueuedCombat]
 - ruling_of: 200780  # Khay'tall, Snake of Eden: If a minion gains a corruption counter after they cast their votes (eg. [ser] {102100|Velvet Tongue}), their votes are cancelled and they're forced to abstain instead. [PIB 20141026-2]
   ref: PIB 20141026-2
   hash: "b46a381a"
@@ -5381,8 +5381,8 @@
 - ruling_of: 100257  # Brother's Blood: Can be played even if there is no damage yet, can be used to heal and prevent destruction at the same time. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "36e7ab4e"
-  status: todo
-  why: "no scenario of Brother's Blood for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.brothersBloodBeforeAnyDamage]
 - ruling_of: G00003  # Brother's Blood: A vampire with no circle designation is in his own unique circle. Vampires with the same name (eg. {100633|The Embrace}, non-unique vampires) do not share a circle by default, each has his own circle of one by default. [LSJ 20020609]
   ref: LSJ 20020609
   hash: "ea866601"
