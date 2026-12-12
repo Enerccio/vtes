@@ -1212,6 +1212,21 @@ final class ActionTask extends Task {
                 g.card(hunter).counters = before;
                 g.log(g.name(hunter) + " cannot gain blood by hunting: not a successful hunt");
             } else if (g.card(hunter).counters > before && a != null) {
+                // "+1 hunt" (Amadeo) applies to a hunt from a card too, the blood from the hunt's target (RTR 20030519)
+                int bonus = Statics.minionTotal(g, "hunt_bonus", hunter);
+                if (bonus > 0) {
+                    for (ActionState.Aim x : a.aims) {
+                        if (x.card() >= 0 && x.card() != hunter && g.isVampire(x.card())) {
+                            int amount = Math.min(bonus, g.card(x.card()).counters);
+                            if (amount > 0) {
+                                g.card(x.card()).counters -= amount;
+                                g.gainBlood(hunter, amount);
+                                g.log(g.name(hunter) + " takes " + amount + " more from " + g.name(x.card()) + " (+" + bonus + " hunt)");
+                            }
+                            break;
+                        }
+                    }
+                }
                 a.huntGain = g.card(hunter).counters - before;
                 a.huntSuccessful = true;
                 g.raise("successful_hunt", -1, hunter, Map.of("action", new Eval.ActionRef()));

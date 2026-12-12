@@ -2937,8 +2937,8 @@
 - ruling_of: "G00004"  # Amadeo: The hunt bonus applies to non-standard hunt actions, blood comes from the target of the hunt
   ref: "RTR 20030519"
   hash: "a9795cea"
-  status: todo
-  why: "hunt_bonus adds to the basic hunt only; a hunt from a card gains only what its effect gives"
+  status: tested
+  scenarios: [LibraryRulingsTest.amadeoHuntBonusOnACardHunt]
 - ruling_of: 200320  # Darius Styx: If the equipment cannot be legally placed on the vampire (e.g. a second vehicle), it is
   ref: "TOM 19950407"
   hash: "f6af3625"

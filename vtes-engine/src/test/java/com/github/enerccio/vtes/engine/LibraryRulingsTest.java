@@ -4305,4 +4305,16 @@ class LibraryRulingsTest {
         assertEquals(Zone.ASH_HEAP, s.c(agaitas).zone, log(s) + asked(s));
         assertFalse(offered(s, "Anna", "Draught of the Soul"), asked(s));
     }
+
+    /** Amadeo's +1 hunt applies to a hunt from a card, the blood from the hunt's target (RTR 20030519): Legacy of Caine's steal takes 2. */
+    @Test
+    void amadeoHuntBonusOnACardHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int amadeo = s.ready("Anna", "Amadeo", 2);
+        s.on("Bob", "Legacy of Caine", amadeo);
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Amadeo hunts Legacy of Caine", "Anna: Tamoszius");
+        assertEquals(2 + 2, s.c(amadeo).counters(), log(s) + asked(s));
+        assertEquals(3 - 2, s.c(tamoszius).counters(), log(s));
+    }
 }

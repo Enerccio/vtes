@@ -761,7 +761,8 @@ public final class Catalog {
                 + "strike\"), hand strikes too (Rulebook p. 33). hand_melee: only hand strikes and melee weapon strikes (Veil "
                 + "of Silence); gun_only: only strikes with a gun (Ruth McGinley).", req("minion", MINION), opt("hand_melee", BOOL),
                 opt("gun_only", BOOL));
-        modifier("hunt_bonus", "\"+1 hunt\": the minion's basic hunt gains that much more blood (Aaron's Feeding Razor).",
+        modifier("hunt_bonus", "\"+1 hunt\": the minion's basic hunt gains that much more blood (Aaron's Feeding Razor), and a hunt "
+                + "from a card that gains blood takes that much more from its target (Amadeo).",
                 req("minion", MINION), req("amount", INT));
         modifier("weapon_damage", "Each strike made with the weapon inflicts that much more damage (aggravated: as aggravated "
                 + "damage), in a lasting block for the rest of the combat: ammo (Manstopper Rounds, Dragon's Breath Rounds).",

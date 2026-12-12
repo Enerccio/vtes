@@ -627,7 +627,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Ammo** (Manstopper Rounds, tag `ammo`): played after both strikes are chosen (the declared strikes are now recorded as
     that window opens), on a strike with a gun (`combat.strike_of(this).weapon`), `weapon_damage(gun, +1)` for the rest
     of the combat. "No more than one ammo card on a gun each combat" is counted per minion, which holds the gun.
-  - **"+1 hunt"** (`hunt_bonus`: Aaron's Feeding Razor): the basic hunt gains that much more blood. **A strike that hurts
+  - **"+1 hunt"** (`hunt_bonus`: Aaron's Feeding Razor): the basic hunt gains that much more blood, and a hunt from a
+    card that gains blood takes that much more from its target vampire (Amadeo, RTR 20030519). **A strike that hurts
     its own minion** (`damage(this, ...)` in the strike: Burst of Sunlight, Grenade at close range, burned after use).
     **Political Backlash** reads the referendum in the after-resolution window (`not referendum.passed`).
   - **"A Methuselah can burn the Edge to ..."** (Tragic Love Affair): an ability `by edge_holder()`, offered to whoever has
@@ -824,7 +825,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     strike: true)`, Antoinette DuChamp, Magdalena Schaefer), an increase applying to a card costing nothing too;
     "allies and retainers cost Regina 1 fewer" (`kind_cost` now matches the card type as well as its kind).
   - Not yet: Alexandra's lock or unlock during an action (abilities with no timing are offered between actions only,
-    TOM 19960214), Amadeo's +1 hunt on a hunt from a card (G00004: `hunt_bonus` is the basic hunt's).
+    TOM 19960214).
 - **For the Dark Sovereigns library** (`DarkSovereignsTest`, card by card; the cards not yet scripted are waiting, and
   `everyScriptedDsLibraryCardRuns` checks the rest):
   - **Losing a title** (`lose_title`, Command of the Harpies, Wrath of the Inner Circle): as a yield, the title card burned,
@@ -3136,7 +3137,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   acting minion's) starts its combat, the other finding one waiting (PIB 20120225); both had. Not yet: the acting
   Methuselah choosing which resolves first. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
-  been usable at once.
+  been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
+  target (RTR 20030519); it had added to the basic hunt only.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
