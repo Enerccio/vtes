@@ -3082,8 +3082,8 @@
 - ruling_of: 101637  # Riposte: If the strike is dodged, no damage is done.
   ref: "LSJ 19980526"
   hash: "67a4bd46"
-  status: todo
-  why: "a scenario with a dodge against Riposte is still to write"
+  status: tested
+  scenarios: [LibraryRulingsTest.riposteDodged]
 - ruling_of: 101637  # Riposte: Is a damage dealing strike and can be modified by Target Vitals or Dam the Heart's River, even after combat.
   ref: "ANK 20170111"
   hash: "37f40822"
@@ -3436,8 +3436,9 @@
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: If burned and shuffled into the library, other effects that apply when it is burned still apply (eg. {101731|Set's Curse} puts an ally into play). [ANK 20200813]
   ref: ANK 20200813
   hash: "b71eafb9"
-  status: todo
-  why: "no scenario of an Akhenaten discarded, or of Set's Curse"
+  status: not-testable
+  why: "Set's Curse is not scripted"
+  needs: [101731]
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: Is not shuffled into the library when it is discarded. [RTR 20010711]
   ref: RTR 20010711
   hash: "8f6729cb"
@@ -3576,8 +3577,8 @@
 - ruling_of: 101013  # Island of Yiaros: Provides no additional strength to a Priscus for his ballots. [RTR 19970630]
   ref: RTR 19970630
   hash: "20e02de4"
-  status: todo
-  why: "no priscus ballots are run"
+  status: tested
+  scenarios: [LibraryRulingsTest.islandOfYiarosNotForBallots]
 - ruling_of: 101044  # Khabar: Honor, The: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
@@ -3621,23 +3622,23 @@
 - ruling_of: 101204  # Mercy for the Weak: The blood gain takes place after the end of combat. [RTR 19970630]
   ref: RTR 19970630
   hash: "5b0a84b5"
-  status: todo
-  why: "the blood comes on combat_ends, as Riposte's damage; no Mercy for the Weak scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.mercyForTheWeakAfterCombat]
 - ruling_of: 101204  # Mercy for the Weak: The blood is not gained if an effect continues the combat or begins a new combat. [RTR 20020501]
   ref: RTR 20020501
   hash: "2b5eb622"
-  status: todo
-  why: "the blood comes on combat_ends, as Riposte's damage; no Mercy for the Weak scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.mercyForTheWeakLostToPsyche]
 - ruling_of: 101251  # Mummify: The unlock effect takes place before the end of combat. The rest of the effect takes place after the end of combat. [RTR 19970630]
   ref: RTR 19970630
   hash: "4f1ef2f2"
-  status: todo
-  why: "the torpor comes on combat_ends, after the unlock; no Mummify scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.mummifyAfterCombat]
 - ruling_of: 101251  # Mummify: If combat continues or a new combat begins, the vampire unlocks but does not go to torpor. [RTR 20020501] [LSJ 20020505]
   ref: RTR 20020501
   hash: "db2323ec"
-  status: todo
-  why: "the torpor comes on combat_ends, after the unlock; no Mummify scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.mummifyLostToPsyche]
 - ruling_of: 101422  # Portrait, The: If the revealed vampire is between 7 and 10 capacity and the acting vampire has bled this turn already, he simply unlocks and the remainder of the effect is lost. [LSJ 20021118]
   ref: LSJ 20021118
   hash: "18b68a9a"
@@ -3847,8 +3848,9 @@
 - ruling_of: 201449  # Violet Tremain: Strikes for 2 or more made with a {100267|Bundi} are hand strikes and her capacity reduction special applies. [LSJ 20090902]
   ref: LSJ 20090902
   hash: "dca46c8d"
-  status: todo
-  why: "no scenario of Violet Tremain for this yet"
+  status: not-testable
+  why: "Bundi is not scripted"
+  needs: [100267]
 - ruling_of: 100008  # Ablative Skin: Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]
   ref: LSJ 19990216
   hash: "f5d5551e"

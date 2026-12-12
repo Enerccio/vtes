@@ -2472,4 +2472,85 @@ class LibraryRulingsTest {
                 "Anna: Aaron Bathurst others War Party", "Bob: no block");
         assertTrue(log(s).contains("combat: Aaron Bathurst and Agatha"), log(s) + asked(s));
     }
+
+    /** Riposte dodged: no damage after combat (LSJ 19980526). */
+    @Test
+    void riposteDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        s.hand("Anna", "Psyche!", "Riposte");
+        int trevon = s.ready("Bob", "Trevon Parker", 4);
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Trevon Parker blocks",
+                "Bob: hand strike", "Anna: play Psyche! [cel] with Felicia Mostrom", "Anna: strike with Riposte [cel]",
+                "Bob: strike with Dodge");
+        assertTrue(log(s).contains("Riposte") && log(s).contains("combat ends"), log(s) + asked(s));
+        assertEquals(3, s.c(trevon).counters, log(s));
+    }
+
+    /** Mercy for the Weak: the opposing vampire gains its blood after combat (RTR 19970630). */
+    @Test
+    void mercyForTheWeakAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        s.hand("Anna", "Mercy for the Weak");
+        int trevon = s.ready("Bob", "Trevon Parker", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Trevon Parker blocks",
+                "Anna: strike with Mercy for the Weak");
+        assertTrue(log(s).contains("combat ends"), log(s) + asked(s));
+        assertEquals(3, s.c(trevon).counters, log(s));
+    }
+
+    /** Mercy for the Weak: no blood when a new combat begins (Psyche!, RTR 20020501). */
+    @Test
+    void mercyForTheWeakLostToPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 7);
+        s.hand("Anna", "Mercy for the Weak", "Psyche!");
+        int trevon = s.ready("Bob", "Trevon Parker", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Trevon Parker blocks",
+                "Anna: strike with Mercy for the Weak", "Anna: play Psyche! [CEL] with Felicia Mostrom");
+        assertTrue(log(s).contains("Psyche!"), log(s) + asked(s));
+        assertTrue(s.c(trevon).counters < 3, log(s));
+    }
+
+    /** Mummify: the vampire unlocks, and goes to torpor once combat ends (RTR 19970630). */
+    @Test
+    void mummifyAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        int cao = s.ready("Bob", "Cao Nguyen", 4);
+        s.hand("Bob", "Mummify");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Cao Nguyen blocks",
+                "Bob: strike with Mummify [SER]");
+        assertEquals(Zone.TORPOR, s.c(cao).zone(), log(s) + asked(s));
+        assertFalse(s.c(cao).locked, log(s));
+    }
+
+    /** Mummify: a new combat (Psyche!), the vampire unlocks but does not go to torpor (RTR 20020501). */
+    @Test
+    void mummifyLostToPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        s.hand("Anna", "Psyche!");
+        int cao = s.ready("Bob", "Cao Nguyen", 6);
+        s.hand("Bob", "Mummify");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Cao Nguyen blocks",
+                "Bob: strike with Mummify [SER]", "Anna: play Psyche! [CEL] with Felicia Mostrom");
+        assertTrue(log(s).contains("Psyche!"), log(s) + asked(s));
+        assertEquals(Zone.READY, s.c(cao).zone(), log(s));
+        assertFalse(s.c(cao).locked, log(s));
+    }
+
+    /** Island of Yiaros gives no strength for a priscus's ballots (RTR 19970630). */
+    @Test
+    void islandOfYiarosNotForBallots() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kij Dansky", 8);
+        s.card("Anna", "Island of Yiaros", Zone.IN_PLAY);
+        s.ready("Bob", "Trevon Parker", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Kij Dansky bleeds Bob", "Bob: Trevon Parker blocks");
+        assertTrue(log(s).contains("combat: Kij Dansky"), log(s) + asked(s));
+        assertFalse(offered(s, "Anna", "use Island of Yiaros"), asked(s));
+    }
 }
