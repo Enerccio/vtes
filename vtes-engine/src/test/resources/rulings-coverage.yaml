@@ -3073,8 +3073,8 @@
 - ruling_of: "G00035"  # Powerbase: Rome: The two actions provided are not cross-restrictive.
   ref: "LSJ 20100909"
   hash: "86e2a105"
-  status: todo
-  why: "the same action is keyed by the card in play, not by its ability; two abilities' actions of one card aren't told apart yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.archonsTwoActionsAreNotTheSame]
 - ruling_of: 101637  # Riposte: The damage is only dealt if the strike was resolved at close range.
   ref: "LSJ 19970915"
   hash: "d6a0540f"

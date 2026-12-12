@@ -4231,4 +4231,23 @@ class LibraryRulingsTest {
         int combats = l.split("combat: ", -1).length - 1;
         assertEquals(2, combats, "the block's and one more: " + l + asked(s));
     }
+
+    /**
+     * A card that gives two actions gives two different actions (G00035, LSJ 20100909): Archon's bearer, unlocked by
+     * Freak Drive after entering combat, may still call the referendum to burn it, but not enter combat again.
+     */
+    @Test
+    void archonsTwoActionsAreNotTheSame() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int timothy = s.ready("Anna", "Timothy Crowley", 6);
+        s.on("Anna", "Archon", timothy);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.hand("Anna", "Freak Drive");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley others Archon", "Anna: Bob", "Anna: Kathy Glens",
+                "Anna: play Freak Drive [for]");
+        assertFalse(s.c(timothy).locked, log(s) + asked(s));
+        Question q = s.g.next();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().equals("Timothy Crowley calls a referendum on Archon")), q.toString());
+        assertTrue(q.options().stream().noneMatch(o -> o.label().equals("Timothy Crowley others Archon")), q.toString());
+    }
 }
