@@ -5417,4 +5417,26 @@ class LibraryRulingsTest {
         assertTrue(s.g.log.subList(played, s.g.log.size()).stream().anyMatch(x -> x.contains("Cohn Rose strikes")), l);
         assertEquals(0, s.c(kathy).counters, l);
     }
+
+    /**
+     * A Ghoul Retainer cannot play ammo, but benefits from ammo its employer played in an earlier round (LSJ 20080210):
+     * Tamoszius fires his .44 Magnum with Manstopper Rounds in the first round; in the second, he strikes by hand and the
+     * Ghoul fires the gun, for 3.
+     */
+    @Test
+    void ghoulRetainerBenefitsFromEarlierAmmo() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 8);
+        s.c(s.on("Anna", "Ghoul Retainer", tamoszius)).counters = 2;
+        s.on("Anna", ".44 Magnum", tamoszius);
+        int alexandra = s.ready("Bob", "Alexandra", 10);
+        s.hand("Anna", "Manstopper Rounds", "Boxed In");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Alexandra blocks",
+                "Anna: .44 Magnum: 2R damage", "Anna: play Manstopper Rounds", "Anna: play Boxed In", "Anna: hand strike",
+                "Anna: Ghoul Retainer uses .44 Magnum");
+        String l = log(s);
+        assertTrue(l.contains("Ghoul Retainer uses .44 Magnum"), l + asked(s));
+        // round 1: the Magnum's 3 and the Ghoul's 1; round 2: the hand strike's 1 and the Ghoul's Magnum, 3
+        assertEquals(10 - 4 - 4, s.c(alexandra).counters, l);
+    }
 }

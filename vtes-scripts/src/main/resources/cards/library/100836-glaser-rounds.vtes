@@ -9,5 +9,9 @@ Only usable before resolution of a gun's strike. This gun inflicts +2 damage eac
   requires combat.strike_of(this).weapon.has_tag(#gun) and not combat.strike_of(this).weapon.has_tag(#no_ammo) and combat.strike_of(this).weapon.combat_uses >= 2
   ruling "RTR 19941109": "only from the second time the gun is used in the combat"
   ruling "TOM 19960225": "the additional damage has the base damage's properties"
-  effect { lasting combat { weapon_damage(combat.strike_of(this).weapon, 2) } }
+  // the gun as the card is played: the bonus stays on it when its bearer later strikes otherwise
+  effect {
+    let gun = combat.strike_of(this).weapon
+    lasting combat { weapon_damage(gun, 2) }
+  }
 }

@@ -8,5 +8,9 @@ Only usable before resolution of a gun's strike. The gun inflicts +1 damage each
   // "No more than one ammo card can be used on a gun each combat": counted per minion, which holds the gun
   limit 1 per combat per minion shared ammo
   requires combat.strike_of(this).weapon.has_tag(#gun) and not combat.strike_of(this).weapon.has_tag(#no_ammo)
-  effect { lasting combat { weapon_damage(combat.strike_of(this).weapon, 1) } }
+  // the gun as the card is played: the bonus stays on it when its bearer later strikes otherwise
+  effect {
+    let gun = combat.strike_of(this).weapon
+    lasting combat { weapon_damage(gun, 1) }
+  }
 }

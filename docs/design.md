@@ -3154,7 +3154,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   employer's instead of its 1 damage, as if making the strike, its side effects on the employer (LSJ 20080210, TOM
   19951114), one Howler holds too (LSJ 20040607); it had only had its 1 damage. It is not a strike: a
   weapon's maneuver, press or additional strike is not given (Meat Hook, LSJ 20080210). Blood to Water is offered after range is
-  chosen, before strikes are chosen too (tag `also_before_strikes`, ANK 20200703); it had been offered only after. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  chosen, before strikes are chosen too (tag `also_before_strikes`, ANK 20200703); it had been offered only after. Manstopper
+  and Glaser Rounds keep their bonus on the gun for the rest of the combat, so a later strike with it, a Ghoul
+  Retainer's use included (LSJ 20080210), gets it; the bonus had followed whatever the bearer struck with. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

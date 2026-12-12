@@ -6213,8 +6213,8 @@
 - ruling_of: 100819  # Ghoul Retainer: The Ghoul cannot play ammo cards (not even with a {101142|Magazine}), although it can benefit from ammo cards played by the employer in an earlier round (eg. {101689|Scattershot}). [LSJ 20080210]
   ref: LSJ 20080210
   hash: "32543d6b"
-  status: todo
-  why: "no scenario of Ghoul Retainer for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ghoulRetainerBenefitsFromEarlierAmmo]
 - ruling_of: 100836  # Glaser Rounds: Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]
   ref: RTR 19941109
   hash: "23dc334b"
