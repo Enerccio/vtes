@@ -2721,9 +2721,8 @@
 - ruling_of: "G00142"  # Telepathic Tracking: Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: "LSJ 20021113"
   hash: "7aec5e9a"
-  status: not-testable
-  why: "no scripted card acts at the end of combat (Illusions of the Kindred)"
-  needs: [100954]
+  status: todo
+  why: "Telepathic Tracking after an 'at the end of combat' effect has resolved is not built: it is offered only as combat would end"
 - ruling_of: "G00145"  # Telepathic Tracking: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [RTR 20020501] [LSJ 19980109]
   ref: "RTR 20020501"
   hash: "6b9b6cb7"
@@ -3519,53 +3518,53 @@
 - ruling_of: 100954  # Illusions of the Kindred: If the combat continues nonetheless (eg. {101950|Telepathic Tracking}), the card has no effect (no crypt card is drawn, no new combat occurs afterwards). [RTR 20020501]
   ref: RTR 20020501
   hash: "06daf530"
-  status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionsOfTheKindredNotWhenCombatGoesOn]
 - ruling_of: 100954  # Illusions of the Kindred: Queues a combat. No other combat can be queued afterwards (eg. {101507|Psyche!} cannot be used). [LSJ 19971003]
   ref: LSJ 19971003
   hash: "69e7aa1b"
-  status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  status: tested
+  scenarios: [LibraryRulingsTest.noPsycheAfterIllusionsOfTheKindred]
 - ruling_of: 100954  # Illusions of the Kindred: Cannot be used if there is already another combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "a6ca3a7b"
   status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  why: "its requires (no combat queued or waiting) is written; no scenario yet with a combat queued before range (Siren's Lure's waits)"
 - ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire does not enter combat, then they are removed from the game at the end of the current action. [LSJ 19991110]
   ref: LSJ 19991110
   hash: "308728f8"
   status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  why: "its removal at the end of the action is written; no scenario yet in which the opposing minion is gone as combat ends"
 - ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire is burned in combat (aggravated damage or blood hunt referendum after an {100043|Amaranth}), they go to the ash heap and cannot be removed from the game. [PIB 20110810]
   ref: PIB 20110810
   hash: "8327fbcf"
   status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  why: "an illusion burned in combat stays in the ash heap (its removal checks in_play); no scenario yet"
 - ruling_of: 100954  # Illusions of the Kindred: Even if they have the same name as a vampire in play, the illusionary vampire is considered different for all purposes (eg. {200705|Jimmy Dunn}'s ability does not trigger). [LSJ 20100213] [LSJ 19991110]
   ref: LSJ 20100213
   hash: "321f295c"
-  status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionsOfTheKindred, LibraryRulingsTest.illusionsOfTheKindredJimmyDunn]
 - ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire has a title, they can use the votes (eg. in a Blood Hunt referendum) even if there is another instance of the title in play. [LSJ 20030419]
   ref: LSJ 20030419
   hash: "b8d4e238"
   status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  why: "title rivals ignore a non-contesting vampire; no scenario of its votes in a blood hunt yet"
 - ruling_of: 100954  # Illusions of the Kindred: If the card drawn is an imbued, the imbued would briefly come into play, become incapacitated, and then be removed from the game. [LSJ 20060323]
   ref: LSJ 20060323
   hash: "4ee97f7c"
-  status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  status: not-testable
+  why: "imbued are not built"
 - ruling_of: 100954  # Illusions of the Kindred: If the vampire playing it goes to torpor (eg. {101338|Outside the Hourglass}), the new combat still occurs. [ANK 20180104]
   ref: ANK 20180104
   hash: "fc00f411"
   status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  why: "no scenario yet with the vampire who played it sent to torpor before the queued combat"
 - ruling_of: 100954  # Illusions of the Kindred: The effect is resolved fully (including the blood gain) before resolving other effects tied to the illusionary vampire entering play (eg. {200434|Erlik}'s ability). [ANK 20240724]
   ref: ANK 20240724
   hash: "530bf154"
-  status: todo
-  why: "Illusions of the Kindred is not run yet: a crypt card brought into a queued combat, with no contest"
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionsOfTheKindredErlik]
 - ruling_of: 100957  # Immaculate Vitae: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
@@ -3831,9 +3830,8 @@
 - ruling_of: 200705  # Jimmy Dunn: If a non-contesting second copy of Jimmy enters play (via {100954|Illusions of the Kindred}, for example), the first Jimmy won't burn himself. [LSJ 19991110]
   ref: LSJ 19991110
   hash: "df23e713"
-  status: not-testable
-  why: "Illusions of the Kindred is not run"
-  needs: [100954]
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionsOfTheKindredJimmyDunn]
 - ruling_of: 200960  # Matteus, Flesh Sculptor: Can use his ability to get intercept multiple times during the same action. [ANK 20180307-2]
   ref: ANK 20180307-2
   hash: "96b72710"

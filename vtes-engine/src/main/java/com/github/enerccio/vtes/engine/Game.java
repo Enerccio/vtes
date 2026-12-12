@@ -459,7 +459,7 @@ public final class Game {
      */
     boolean combatAfterAction() {
         return action != null && triggers.stream().anyMatch(t -> t.action() == action.id
-                && t.timing().equals("action_resolved") && invokes(t.body(), "enter_combat"));
+                && (t.timing().equals("action_resolved") || t.timing().equals("combat_ends")) && invokes(t.body(), "enter_combat"));
     }
 
 
@@ -1662,7 +1662,7 @@ public final class Game {
         for (PlayerState p : players) {
             for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
                 for (int v : p.zone(z)) {
-                    if (v != minion && isVampire(v)) {
+                    if (v != minion && isVampire(v) && !card(v).noContest && !card(minion).noContest) {
                         Held o = held(all, v);
                         if (o != null && key.equals(uniqueKey(o, v))) {
                             out.add(v);

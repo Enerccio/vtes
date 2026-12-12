@@ -5599,4 +5599,93 @@ class LibraryRulingsTest {
         assertEquals(Zone.ASH_HEAP, s.c(fury).zone(), l);
         assertEquals(Zone.TORPOR, s.c(dolphin).zone(), "the Fury's aggravated damage: " + l);
     }
+
+    /** Felicia Mostrom bleeds Anna and Andrei Puxon blocks; Anna holds Illusions of the Kindred. */
+    private static Scenario illusions() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 5);
+        s.ready("Bob", "Felicia Mostrom", 5);
+        s.hand("Anna", "Illusions of the Kindred");
+        return s;
+    }
+
+    /**
+     * Illusions of the Kindred [chi]: combat ends, the bottom card of the crypt comes into play with half its capacity in
+     * blood, contesting nothing even with the same name as a vampire in play (LSJ 19991110), enters combat with the
+     * opposing minion, and is removed from the game at the end of that combat.
+     */
+    @Test
+    void illusionsOfTheKindred() {
+        Scenario s = illusions();
+        int andrei = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        int copy = s.card("Anna", "Andrei Puxon", Zone.CRYPT);
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: play Illusions of the Kindred [chi]");
+        String l = log(s);
+        assertEquals(Zone.READY, s.c(andrei).zone(), "no contest: " + l);
+        assertEquals(2L, s.g.log.stream().filter(x -> x.startsWith("combat: ")).count(), l);
+        assertEquals(Zone.REMOVED, s.c(copy).zone(), l);
+    }
+
+    /** If the combat goes on (Telepathic Tracking), Illusions of the Kindred does nothing (RTR 20020501). */
+    @Test
+    void illusionsOfTheKindredNotWhenCombatGoesOn() {
+        Scenario s = illusions();
+        int copy = s.card("Anna", "Andrei Puxon", Zone.CRYPT);
+        s.hand("Bob", "Telepathic Tracking");
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: play Illusions of the Kindred [chi]", "Bob: play Telepathic Tracking [AUS] with Felicia Mostrom");
+        String l = log(s);
+        assertTrue(l.contains("round 2 instead of the end of combat"), l + asked(s));
+        assertEquals(Zone.CRYPT, s.c(copy).zone(), l);
+        assertEquals(1L, s.g.log.stream().filter(x -> x.startsWith("combat: ")).count(), l);
+    }
+
+    /** Illusions of the Kindred queues a combat: Psyche! can't queue another after it (LSJ 19971003). */
+    @Test
+    void noPsycheAfterIllusionsOfTheKindred() {
+        Scenario s = illusions();
+        s.card("Anna", "Andrei Puxon", Zone.CRYPT);
+        s.hand("Bob", "Psyche!");
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: play Illusions of the Kindred [chi]");
+        // the first combat ends before range, so the [cel] press is the illusion's combat's: [CEL] is not offered before it
+        List<String> psyche = s.asked.stream().flatMap(q -> q.options().stream()).map(o -> o.label())
+                .filter(x -> x.contains("Psyche!")).toList();
+        assertTrue(psyche.isEmpty() || psyche.getFirst().contains("[cel]"), asked(s));
+        // without the Illusions it is offered as that combat would end
+        s = illusions();
+        s.hand("Bob", "Psyche!");
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks");
+        assertTrue(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Psyche!"))), asked(s));
+    }
+
+    /** A second Jimmy Dunn brought in by Illusions of the Kindred doesn't contest, so the first doesn't burn (LSJ 19991110). */
+    @Test
+    void illusionsOfTheKindredJimmyDunn() {
+        Scenario s = illusions();
+        int jimmy = s.ready("Anna", "Jimmy Dunn", 2);
+        int copy = s.card("Anna", "Jimmy Dunn", Zone.CRYPT);
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: play Illusions of the Kindred [chi]");
+        String l = log(s);
+        assertEquals(Zone.READY, s.c(jimmy).zone(), l);
+        assertEquals(2L, s.g.log.stream().filter(x -> x.startsWith("combat: ")).count(), l);
+        assertTrue(s.c(copy).zone() != Zone.CRYPT, l);
+    }
+
+    /**
+     * The card's effect, its blood included, resolves before what the vampire's entering play sets off (ANK 20240724):
+     * Erlik comes in with 5 blood and may hand it out as he enters play.
+     */
+    @Test
+    void illusionsOfTheKindredErlik() {
+        Scenario s = illusions();
+        int egothha = s.uncontrolled("Anna", "Egothha", 0);
+        s.card("Anna", "Erlik", Zone.CRYPT);
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: play Illusions of the Kindred [chi]", "Anna: 1 blood to Egothha", "Anna: 1 blood to Egothha",
+                "Anna: stop");
+        assertEquals(2, s.c(egothha).counters(), "Erlik's blood, gained before his ability: " + log(s) + asked(s));
+    }
 }

@@ -44,7 +44,7 @@ PRIM	burn	EFFECT	void	true	card:card:r	Burn a card (to its owner's ash heap). A 
 PRIM	put_on	EFFECT	void	false	card:card:r,minion:minion:r	Put a card on a minion.
 PRIM	put_in_play	EFFECT	void	false	card:card:r,controller:methuselah:o	Put a card in play in its controller's area. controller: under the control of that Methuselah (the Holds of Anarchs: "give this card to").
 PRIM	remove_from_game	EFFECT	void	true	card:card:r	Remove a card from the game. A cost in "remove X from the game to do Y" (Anarch Convert, Emerald Legionnaire).
-PRIM	move_to_ready	EFFECT	void	false	minion:minion:r	Move a minion to its controller's ready region: from torpor, or from an ash heap (Emerald Legionnaire), through the entering-play pipeline when it was not in play.
+PRIM	move_to_ready	EFFECT	void	false	minion:minion:r,no_contest:bool:o	Move a minion to its controller's ready region: from torpor, or from an ash heap (Emerald Legionnaire), through the entering-play pipeline when it was not in play. no_contest: it contests no minion or title in play and is a vampire of its own, whatever its name (Illusions of the Kindred).
 PRIM	send_to_torpor	EFFECT	void	false	vampire:vampire:r	Send a vampire to torpor.
 PRIM	equip	EFFECT	void	false	minion:minion:r,equipment:card:r,ignore_requirements:bool:o,half_cost:bool:o,free:bool:o,no_contest:bool:o,cost_change:int:o	Equip the minion with the equipment card (requirements and cost apply as normal). ignore_requirements: its requirements don't apply; half_cost: its pool cost is halved, rounded down (Alastor). free: no cost is paid; no_contest: it does not contest any card in play (Horrid Reality).
 PRIM	shuffle	EFFECT	void	false	zone:zone:r	Shuffle a library or crypt.
@@ -368,6 +368,7 @@ PRIM	crypt	QUERY	zone	false	player:methuselah:r	A Methuselah's crypt (hidden; it
 PRIM	ash_heap	QUERY	zone	false	player:methuselah:r	A Methuselah's ash heap.
 PRIM	ash_heaps	QUERY	zone	false		Every Methuselah's ash heap, for a target there (Grasp the Ghostly: "from another Methuselah's ash heap"; a target is otherwise chosen among cards in play).
 PRIM	top	QUERY	card	false	zone:zone:r	The top card of a zone (a library).
+PRIM	bottom	QUERY	card	false	zone:zone:r	The bottom card of a zone (a crypt: Illusions of the Kindred).
 PRIM	random_card	QUERY	card	false	zone:zone:r	A card of the zone at random (Darius Styx: "1 random card from another Methuselah's hand"); none if the zone is empty.
 PRIM	first_of_type	QUERY	card	false	zone:zone:r,card_type:card_type:r,tag:tag:o	The first card of that type in a zone, working down from the top (Vast Wealth: "the first equipment you find in your library"); none if there is no such card. tag: only cards with the tag (Horrid Reality: "the first weapon").
 PRIM	top_cards	QUERY	zone	false	zone:zone:r,amount:int:r	The top cards of a zone (as many as there are, up to the amount).

@@ -1,0 +1,51 @@
+card 100954 "Illusions of the Kindred" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """Only usable before range is determined.
+[chi] Combat ends. Move the bottom card from your crypt to your ready region. That minion does not contest any other minions or titles in play. That vampire gains blood equal to half their capacity rounded down. That vampire and the opposing minion enter combat. Remove that minion from the game at the end of combat (if they are still in play).
+[CHI] As above, but that vampire gains blood equal to their capacity."""
+  }
+  // "combat ends", then the rest once it has: if the combat goes on (Telepathic Tracking), nothing (RTR 20020501). The
+  // new combat is queued, so no other can be (LSJ 19971003), and it can't be played with one queued (RTR 20020501). The
+  // vampire is a vampire of its own (LSJ 19991110), contesting nothing (its title votes count, LSJ 20030419); it is
+  // removed at the end of its combat, or of the action if it never enters one (LSJ 19991110), unless it is no longer in
+  // play (burned, PIB 20110810). The new combat happens even if the vampire who played it is gone (ANK 20180104).
+  when before_range
+  requires not combat.queued and not combat.pending_combat
+  mode [chi] {
+    effect {
+      let o = combat.opponent_of(this)
+      end_combat()
+      on combat_ends {
+        let v = vampire(bottom(crypt(you)))
+        move_to_ready(v, no_contest: true)
+        gain_blood(v, v.capacity / 2)
+        if o.ready {
+          on combat_ends if v.in_play { remove_from_game(v) }
+          enter_combat(v, o)
+        } else {
+          on action_resolved if v.in_play { remove_from_game(v) }
+        }
+      }
+    }
+  }
+  mode [CHI] {
+    effect {
+      let o = combat.opponent_of(this)
+      end_combat()
+      on combat_ends {
+        let v = vampire(bottom(crypt(you)))
+        move_to_ready(v, no_contest: true)
+        gain_blood(v, v.capacity)
+        if o.ready {
+          on combat_ends if v.in_play { remove_from_game(v) }
+          enter_combat(v, o)
+        } else {
+          on action_resolved if v.in_play { remove_from_game(v) }
+        }
+      }
+    }
+  }
+}

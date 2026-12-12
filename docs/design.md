@@ -900,7 +900,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   against you, a redirected one too (RTR 19960530), replaced after the action. Shadow of the Beast: an optional maneuver
   each combat, and with [PRO] an optional press. Not yet: Elder Intervention's "not both with Pack Tactics" (Pack Tactics
   is not scripted).
-- **For Ancient Hearts** (`AncientHeartsTest`: every AH vampire and library card runs but Illusions of the Kindred, a
+- **For Ancient Hearts** (`AncientHeartsTest`: every AH vampire and library card runs, a
   scenario for each piece):
   - **Contracts** (tag `contract`): Contract marks the Assamite chosen for it (`mark`) and gives it a (D) action to enter
     combat with the bearer. A burned minion remembers the tags of the cards it had (`CardInstance.burnedWithTags`, read as
@@ -925,7 +925,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Glimpse** (`move_to_crypt(..., bottom: true)`), **Mind Numb**'s stun (ENGINE-CONV-036), **Temptation** (counters,
     then control until the end of the turn), **Mummify** and **Mercy for the Weak** (their after-combat part on
     `combat_ends`, lost if combat goes on), Tomb of Rameses III (its transfers as an ability paid in transfers).
-  - Not yet: Illusions of the Kindred (a crypt card brought into a queued combat, with no contest: see Later).
+  - **Illusions of the Kindred**: `bottom(crypt(you))` moved in with `move_to_ready(v, no_contest: true)` (a vampire of
+    its own, contesting no minion or title), its blood, then `enter_combat` from an `on combat_ends`, which counts as a
+    combat waiting (`combat.pending_combat`: no Psyche!), and its removal at the end of that combat.
   - **The cards approximated at first, now built** (2026-12-01): Erosion's "cannot use melee weapons"
     (`cannot_use_melee_weapons`: their strikes are not offered); Blood Agony's melee weapon strikes aggravated too
     (`aggravated_melee_strikes`), [qui] for the round's initial strike only (an `if` in a `lasting` block, read live);
@@ -1027,7 +1029,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     bleed is now always the acting minion's); a card looked at (Courier, Patterns in the Chaos, a hand looked at) is known
     to that Methuselah while it stays where it was seen (`Game.known`, read by `PlayerView.card`; a sampled game forgets
     it). A trigger condition naming something that doesn't exist does not hold (no log line).
-- **For Final Nights** (`FinalNightsTest`: every Final Nights card runs but Illusions of the Kindred, a scenario for each
+- **For Final Nights** (`FinalNightsTest`: every Final Nights card runs, a scenario for each
   piece; 385 cards with the reprints):
   - **Directed actions and their costs**: a minion that cannot take directed actions (`cannot_take_directed_actions`:
     Aabbt Kindred, unless a vampire named Nefertiti is ready, `ready_named`) is offered no bleed and no directed card or
@@ -2983,7 +2985,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (with the 20 Jyhad reprints), Madness of the Bard (a rhyme the table enforces) and Playing for Keeps (ante) not ported.
 - **Ancient Hearts** (1996, 2026-11-30): the crypt, all 55 vampires (the Assamites, the Followers of Set, the Camarilla of
   the Middle East, the 1996 promos with them), and the library, 123 of its 124 cards, scripted and run (`AncientHeartsTest`,
-  Engine kernel "For Ancient Hearts"); Illusions of the Kindred waits. Their rulings are annotated (`RulingCoverageTest`
+  Engine kernel "For Ancient Hearts"), Illusions of the Kindred since. Their rulings are annotated (`RulingCoverageTest`
   reads the set). 300 five-seat fuzzer games from its cards (`-Dfuzz.set=AH`) run without a failure, all to an oust, once
   two kernel bugs they found were fixed: a property read on the prey of the last Methuselah left, and an action ended as
   it resolved (its acting Methuselah ousted).
@@ -3014,7 +3016,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   failure, all to an oust.
 - **Final Nights** (2001, 2026-11-30): the crypt (106 vampires: the Assamites, the Followers of Set, the Giovanni and the
   Ravnos again, the Mummies) and the library, scripted and run (`FinalNightsTest`, Engine kernel "For Final Nights"), so all
-  385 of its cards run but Illusions of the Kindred, which still waits. Their 81 new rulings are annotated (`RulingCoverageTest` reads the set):
+  all 385 of its cards run (Illusions of the Kindred since). Their 81 new rulings are annotated (`RulingCoverageTest` reads the set):
   36 tested since (`FinalNightsRulingsTest`), 1 not testable. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=FN`) run without a
   failure, 298 to an oust, once a loop they found was fixed: Canopic Jar and Baleful Doll equipped themselves again in their
   own equip effect. The engine now also fails a game whose task stack passes 10,000 tasks (`Game.next`), which such a loop
@@ -3166,7 +3168,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   wake and then cancel the card (Touch of Clarity, `action.woken(m)`: LSJ 20021011) or wake before the card applies (Psalm
   of the Damned, ANK 20231028); they had not been. A card attempting to block as a vampire (Unleash Hell's Fury) is a
   minion and a vampire for the cards that target one during that attempt, so KRCG News Radio gives it +1 intercept
-  (ANK 20211112-2); it had been no candidate. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  (ANK 20211112-2); it had been no candidate. Illusions of the Kindred runs: its vampire
+  contests nothing, so a Jimmy Dunn in play stays (LSJ 19991110), and its blood comes before Erlik's "as he enters
+  play" (ANK 20240724); with the combat going on (Telepathic Tracking) it does nothing (RTR 20020501). Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

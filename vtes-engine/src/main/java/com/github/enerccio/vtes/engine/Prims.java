@@ -59,7 +59,7 @@ final class Prims {
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "ready_region", "in_combat", "allocate", "limit_allocation",
-            "hand", "ash_heap", "ash_heaps", "top", "first_of_type", "random_card", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
+            "hand", "ash_heap", "ash_heaps", "top", "bottom", "first_of_type", "random_card", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
             "contested", "pick_seating", "pick_yields", "empty_crypts", "acting_minion");
     /** Properties {@link Eval} evaluates, of any owner type. */
@@ -726,7 +726,11 @@ final class Prims {
                 int m = cardArg(g, a.get(0), env);
                 CardInstance c = g.card(m);
                 int seat = g.controller(m);
-                if (Game.inPlay(c.zone)) {
+                boolean noContest = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
+                if (noContest && !Game.inPlay(c.zone)) {
+                    c.noContest = true; // "that minion does not contest any other minions or titles" (Illusions of the Kindred)
+                    g.enterReady(m, seat);
+                } else if (Game.inPlay(c.zone)) {
                     g.move(m, Zone.READY, seat); // from torpor
                 } else if (g.unique(m) && g.controlsCopy(seat, m)) {
                     // you cannot contest your own card: an effect that would make you burns the incoming copy (p. 17)

@@ -87,6 +87,13 @@ final class Eval {
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
                 case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);
                 case "ash_heaps" -> new Choices.ZoneRef(-1, Zone.ASH_HEAP);
+                case "bottom" -> {
+                    List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
+                    if (z.isEmpty()) {
+                        throw new Unbound("the bottom card of an empty zone");
+                    }
+                    yield new CardRef(z.getLast());
+                }
                 case "top" -> {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
                     if (z.isEmpty()) {

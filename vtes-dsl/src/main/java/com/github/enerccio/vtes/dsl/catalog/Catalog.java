@@ -173,7 +173,9 @@ public final class Catalog {
                 + "(the Holds of Anarchs: \"give this card to\").", req("card", CARD), opt("controller", METHUSELAH));
         cost("remove_from_game", "Remove a card from the game. A cost in \"remove X from the game to do Y\" (Anarch Convert, Emerald Legionnaire).", req("card", CARD));
         effect("move_to_ready", "Move a minion to its controller's ready region: from torpor, or from an ash heap (Emerald Legionnaire), "
-                + "through the entering-play pipeline when it was not in play.", req("minion", MINION));
+                + "through the entering-play pipeline when it was not in play. no_contest: it contests no minion or title "
+                + "in play and is a vampire of its own, whatever its name (Illusions of the Kindred).", req("minion", MINION),
+                opt("no_contest", BOOL));
         effect("send_to_torpor", "Send a vampire to torpor.", req("vampire", VAMPIRE));
         effect("equip", "Equip the minion with the equipment card (requirements and cost apply as normal). "
                 + "ignore_requirements: its requirements don't apply; half_cost: its pool cost is halved, rounded down "
@@ -1017,6 +1019,7 @@ public final class Catalog {
         query("ash_heaps", ZONE, "Every Methuselah's ash heap, for a target there (Grasp the Ghostly: \"from another "
                 + "Methuselah's ash heap\"; a target is otherwise chosen among cards in play).");
         query("top", CARD, "The top card of a zone (a library).", req("zone", ZONE));
+        query("bottom", CARD, "The bottom card of a zone (a crypt: Illusions of the Kindred).", req("zone", ZONE));
         query("random_card", CARD, "A card of the zone at random (Darius Styx: \"1 random card from another Methuselah's "
                 + "hand\"); none if the zone is empty.", req("zone", ZONE));
         query("first_of_type", CARD, "The first card of that type in a zone, working down from the top (Vast Wealth: \"the "

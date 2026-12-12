@@ -135,7 +135,7 @@ Properties: `v.blood`, `v.clan`, `action.acting.controller`, and predicates with
 Phases of every Methuselah: `on unlock_phase(any: true) { … turn_player … }` ("During each Methuselah's unlock phase,
 that Methuselah ..."). Zones: `hand(m)`, `ash_heap(m)` (`ash_heaps()` for every one: a target there, Grasp the Ghostly's
 `target e: card in ash_heaps() where ...`, a target being otherwise chosen among cards in play), `library(m)`, `uncontrolled(m)`, `torpor()`, the top of one
-(`top(library(m))`, `top_cards(zone, n)`), a selection from one (`select(hand(m), 5, by: m, exact: true)`: "discards 5 cards
+(`top(library(m))`, `bottom(crypt(m))`, `top_cards(zone, n)`), a selection from one (`select(hand(m), 5, by: m, exact: true)`: "discards 5 cards
 of their choice"; `library_only: true` leaves out crypt cards, as Ashur Tablets' ash heap choice does), its size (`count(zone)`). `limit 1 per turn per name` counts every copy of the card ("Only one Ashur
 Tablets can be played each turn"). A trigger on a "would" event replaces it with `instead()` (Visit from the Capuchin's
 `on replacing(you)`).
@@ -254,7 +254,8 @@ Added for the Milestone 11 decks ("Carna with Guns" and "fakir matador"):
   end the combat: Undead Persistence [for]), `set_counters(card, n)` (also
   in a cost, to record a value as the card is played: Machine Blitz's weapon damage), `mandatory_press(m)`, `borrow_strike(card,
   minion, discipline)` in a strike card's cost and `use_borrowed_strike()` in its strike, with the predicates
-  `card.borrowable_strike(m, d)` and `m.can_borrow_strike(d)` (Blood of the Cobra [QUI]).
+  `card.borrowable_strike(m, d)` and `m.can_borrow_strike(d)` (Blood of the Cobra [QUI]). `move_to_ready(v, no_contest: true)` brings a crypt card in
+  as a vampire of its own, contesting no minion or title (Illusions of the Kindred).
 - Modifiers: `open_hand(player)` (Owl Companion: that Methuselah plays with the hand face up), `rescue_cost(..., rescuer:)`
   (Frondator's rescue costs 1 blood).
 - Properties: `played.targets(card)` (a card being played that targets the card: frenzy cards against Devil-Channel).
