@@ -3473,8 +3473,8 @@
 - ruling_of: 100353  # Clan Impersonation: Does not remove any slave status. [LSJ 20030511]
   ref: LSJ 20030511
   hash: "173702f2"
-  status: todo
-  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+  status: tested
+  scenarios: [LibraryRulingsTest.clanImpersonationKeepsSlaveStatus]
 - ruling_of: 100353  # Clan Impersonation: Does not changes the sect. [RTR 20201130]
   ref: RTR 20201130
   hash: "a7c3e86e"
@@ -3903,8 +3903,8 @@
 - ruling_of: 100142  # Bauble: Still cannot be burned if the target equipment was burned and somehow returned to play. [LSJ 20040726] [ANK 20191031]
   ref: LSJ 20040726
   hash: "73a12ef8"
-  status: todo
-  why: "no scenario of Bauble for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.baubleNotAfterItsEquipmentReturned]
 - ruling_of: "G00134"  # Black Spiral Buddy: The additional strike is mandatory. [PIB 20121028]
   ref: PIB 20121028
   hash: "0f492136"

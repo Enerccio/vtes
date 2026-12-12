@@ -3218,4 +3218,38 @@ class LibraryRulingsTest {
         assertEquals(List.of(base, lazarus), crypt.subList(crypt.size() - 2, crypt.size()), log(s) + asked(s));
         assertEquals(-1, s.c(lazarus).merged, log(s));
     }
+
+    /** Bauble: its equipment burned and returned to play is not the one chosen, so Bauble can't burn it (LSJ 20040726, ANK 20191031). */
+    @Test
+    void baubleNotAfterItsEquipmentReturned() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 4);
+        int ariel = s.ready("Anna", "Ariel", 4);
+        int bauble = s.on("Anna", "Bauble", kathy);
+        int magnum = s.on("Anna", ".44 Magnum", ariel);
+        s.c(bauble).marked = magnum;
+        s.turn("Bob", Phase.DISCARD, 3);
+        s.g.burn(magnum); // burned in Bob's turn
+        s.run();
+        s.g.putOn(magnum, ariel); // and back in play
+        assertEquals(Zone.ON_CARD, s.c(magnum).zone(), log(s));
+        s.turn("Anna", Phase.UNLOCK);
+        assertEquals(1, s.c(bauble).kinds.getOrDefault("gone", 0), log(s));
+        assertFalse(FinalNightsRulingsTest.pending(s, "Bauble"), FinalNightsRulingsTest.pendingLabels(s) + log(s));
+    }
+
+    /** Clan Impersonation does not free a slave: Fidus made Brujah still can't bleed without a ready Tremere (LSJ 20030511). */
+    @Test
+    void clanImpersonationKeepsSlaveStatus() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int fidus = s.ready("Anna", "Fidus, The Shrunken Beast", 4);
+        s.hand("Anna", "Clan Impersonation");
+        s.turn("Anna", Phase.MINION).run("Anna: Fidus, The Shrunken Beast plays Clan Impersonation", "Anna: Brujah");
+        assertEquals(List.of("Brujah"), s.g.clans(fidus), log(s) + asked(s));
+        s.c(fidus).locked = false;
+        s.turn("Anna", Phase.MINION, 6);
+        Question q = s.g.next();
+        assertFalse(q.options().stream().anyMatch(o -> o.label().startsWith("Fidus, The Shrunken Beast bleeds")), q.toString());
+        assertTrue(q.options().stream().anyMatch(o -> o.label().startsWith("Fidus, The Shrunken Beast hunts")), q.toString());
+    }
 }

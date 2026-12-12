@@ -21,8 +21,8 @@ card 100142 "Bauble" {
     }
     ability "burn" {
       when unlock_phase(you)
-      // not once the chosen equipment has left play (RTR 20080808)
-      requires self.marked_card.in_play
+      // not once the chosen equipment has left play (RTR 20080808), even if it came back (LSJ 20040726)
+      requires self.marked_card.in_play and self.counters_of("gone") == 0
       limit 1 per turn
       effect {
         burn(self.marked_card)
@@ -43,7 +43,7 @@ card 100142 "Bauble" {
     }
     ability "burn" {
       when any_time
-      requires self.marked_card.in_play
+      requires self.marked_card.in_play and self.counters_of("gone") == 0
       limit 1 per turn
       effect {
         burn(self.marked_card)
@@ -56,6 +56,8 @@ card 100142 "Bauble" {
     cannot_block(bearer)
     cannot_vote(bearer)
   }
+  // the chosen equipment burned and back in play is not the one chosen (LSJ 20040726, ANK 20191031)
+  on leaves_play(card: self.marked_card) { add_counters(self, 1, kind: "gone") }
   // "or after the minion with the chosen equipment leaves the controlled region"
   on leaves_play(card: self.marked_card.bearer) { burn(self) }
 }
