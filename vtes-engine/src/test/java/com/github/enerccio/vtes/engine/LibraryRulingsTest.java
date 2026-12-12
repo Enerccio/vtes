@@ -3784,4 +3784,37 @@ class LibraryRulingsTest {
         t.turn("Anna", Phase.MINION).run("Anna: Crystal Lynn plays Anarch Salon", "Anna: Anarch Salon: 1 vote for");
         assertTrue(t.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("CrimethInc."))), log(t) + asked(t));
     }
+
+    /** Siren's Lure's combat does not occur if the action ends before it resolves (The Kiss of Ra, LSJ 20090826). */
+    @Test
+    void sirensLureNotWhenTheActionEnds() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Erlik", 4);
+        s.ready("Anna", "Delilah Monroe", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Siren's Lure", "Kiss of Ra, The");
+        s.turn("Anna", Phase.MINION).run("Anna: Erlik bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Siren's Lure [mel] with Delilah Monroe", "Bob: Ayelech blocks", "Anna: play Kiss of Ra, The [for]");
+        String l = log(s);
+        assertTrue(l.contains("Siren's Lure"), l + asked(s));
+        assertTrue(l.contains("Kiss of Ra"), l + asked(s));
+        assertFalse(l.contains("combat: Delilah Monroe") || l.contains("combat: Kathy Glens and Delilah"), l);
+    }
+
+    /** An ally taken with The Art of Love is used in the discard phase before it goes back; lost before then, it doesn't go back (ANK 20210313). */
+    @Test
+    void artOfLoveAllyLostIsNotReturned() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amber", 6);
+        int garou = s.ready("Bob", "Gargoyle Slave", 3);
+        s.hand("Anna", "Art of Love, The");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Art of Love, The", "Anna: Gargoyle Slave");
+        assertEquals(s.seat("Anna"), s.g.controller(garou), log(s) + asked(s));
+        s.g.burn(garou);
+        s.run("Anna: end the minion phase");
+        assertEquals(Zone.ASH_HEAP, s.c(garou).zone, log(s));
+        assertEquals(s.seat("Bob"), s.c(garou).owner, log(s));
+        assertTrue(s.g.player(s.seat("Bob")).zone(Zone.ASH_HEAP).contains(garou), log(s));
+    }
 }

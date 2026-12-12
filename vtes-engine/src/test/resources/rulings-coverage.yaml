@@ -3888,8 +3888,8 @@
 - ruling_of: 100096  # Art of Love, The: Effects applied during the discard phase are applied before you return the ally. If you lose control of the ally before that, you do not return it. [ANK 20210313]
   ref: ANK 20210313
   hash: "41c51920"
-  status: todo
-  why: "no scenario of Art of Love, The for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.artOfLoveAllyLostIsNotReturned]
 - ruling_of: 100142  # Bauble: If it is burned by another mean than its effect, the weapon is not burned. [LSJ 20090113-1]
   ref: LSJ 20090113-1
   hash: "87841b6e"
@@ -5740,8 +5740,8 @@
 - ruling_of: 101786  # Siren's Lure: [mel]/[MEL] Combat does not occur if the action ends prematurely. [LSJ 20090826]
   ref: LSJ 20090826
   hash: "41d988a4"
-  status: todo
-  why: "no scenario of Siren's Lure for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.sirensLureNotWhenTheActionEnds]
 - ruling_of: 101786  # Siren's Lure: [mel]/[MEL] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between combats). [ANK 20170918-2]
   ref: ANK 20170918-2
   hash: "9e6c4ddb"
