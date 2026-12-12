@@ -3119,7 +3119,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   20070320-1); it had been replaced at once. The Terrorists' special is an equip action (TOM 19960130). An action that acts
   on several minions leaves out the ones it may not target (`v.targetable`: Jaroslav Pascek against a Secure Haven, RTR
   20080808); it had damaged them. Wave of Insanity [DEM] is directed at every other Methuselah controlling an ally
-  (tag `directed_ally_controllers`, LSJ 20080809-1): those may block, clockwise; it had been undirected.
+  (tag `directed_ally_controllers`, LSJ 20080809-1): those may block, clockwise; it had been undirected. Parmenides
+  entering a contest stays his owner's (LSJ 20030304); his trigger had given him to the predator first, who then burned
+  him as a copy of their own.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

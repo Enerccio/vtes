@@ -3399,4 +3399,17 @@ class LibraryRulingsTest {
         assertEquals(List.of(s.seat("Carl")), blockers, asked(s));
         assertTrue(s.c(cat).locked, log(s));
     }
+
+    /** Parmenides entering a contest stays contested on his owner's side: control doesn't change (LSJ 20030304). */
+    @Test
+    void parmenidesContestedKeepsHisController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Carl", "Parmenides", 4);
+        int parmenides = s.card("Anna", "Parmenides", Zone.UNCONTROLLED);
+        s.c(parmenides).counters = 4;
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Parmenides to the ready region");
+        assertEquals(Zone.CONTESTED, s.c(parmenides).zone(), log(s) + asked(s));
+        assertEquals(s.seat("Anna"), s.g.controller(parmenides), log(s));
+    }
 }

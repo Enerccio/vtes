@@ -8,8 +8,9 @@ card 201095 "Parmenides" {
     group: 2
     text: """Independent: As Parmenides enters play, your predator takes control of him until your next unlock phase. Blood cursed. +1 strength."""
   }
-  // "your predator takes control of him until your next unlock phase"
-  on enters_play {
+  // "your predator takes control of him until your next unlock phase"; entering a contest, control does not change
+  // (LSJ 20030304)
+  on enters_play if self.copies_in_play == 1 {
     take_control(self, you.predator, until_unlock_of: you)
   }
   static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)

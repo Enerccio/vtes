@@ -5246,8 +5246,8 @@
 - ruling_of: 201095  # Parmenides: If it enters contest when it enters play, control does not change and it stays contested on his owner's board. (reversal of LSJ 20010623-2) [LSJ 20030304]
   ref: LSJ 20030304
   hash: "e5175e64"
-  status: todo
-  why: "no scenario of Parmenides for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.parmenidesContestedKeepsHisController]
 - ruling_of: 201095  # Parmenides: If the owner is ousted before Parmenides comes back, the predator keeps control of him indefinitely. [LSJ 20021111]
   ref: LSJ 20021111
   hash: "104a1cb5"
