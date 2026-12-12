@@ -29,7 +29,7 @@ final class Prims {
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
-            "persist_until_combat_ends", "prevent_torpor", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
+            "persist_until_combat_ends", "prevent_torpor", "torpor_at_mend", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
             "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for",
             "change_votes", "lose_victory_point", "merge_from_crypt", "crypt_showdown");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
@@ -1080,6 +1080,11 @@ final class Prims {
                 if (g.referendum != null) {
                     g.referendum.lockVoters = true;
                     g.referendum.lockExcept = a.size() > 0 && a.get(0) != null ? seatArg(g, a.get(0), env) : -1;
+                }
+            }
+            case "torpor_at_mend" -> {
+                if (g.combat != null) {
+                    g.combat.forcedTorpor.add(cardArg(g, a.get(0), env));
                 }
             }
             case "prevent_torpor" -> {

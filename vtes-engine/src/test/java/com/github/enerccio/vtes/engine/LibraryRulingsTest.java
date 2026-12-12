@@ -4578,4 +4578,40 @@ class LibraryRulingsTest {
         assertFalse(now.contains("Tamoszius bleeds Bob"), "no bleed after it: " + now + l);
         assertTrue(now.contains("Tamoszius hunts"), now.toString());
     }
+
+    /**
+     * Ashes to Ashes [thn] sends its vampire to torpor as combat's mend step does, so a card played as a vampire goes to
+     * torpor can be played before combat ends: Decapitate [POT] burns him (LSJ 20011214-4).
+     */
+    @Test
+    void ashesToAshesLetsDecapitateIn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Calebos", 8);
+        s.hand("Anna", "Decapitate");
+        int abebe = s.ready("Bob", "Abebe", 4);
+        s.hand("Bob", "Ashes to Ashes");
+        s.turn("Anna", Phase.MINION).run("Anna: Calebos bleeds Bob", "Bob: Abebe blocks",
+                "Bob: play Ashes to Ashes [thn]", "Anna: Decapitate [POT]");
+        String l = log(s);
+        assertTrue(l.contains("Ashes to Ashes"), l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(abebe).zone, l + asked(s));
+    }
+
+    /**
+     * Ashes to Ashes [THN] interrupted by Undead Persistence: the vampire doesn't go to torpor, but he still unlocks and
+     * gains the blood (LSJ 20021122).
+     */
+    @Test
+    void ashesToAshesThenUndeadPersistence() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Calebos", 8);
+        int abebe = s.ready("Bob", "Abebe", 4);
+        s.on("Bob", "Fortitude", abebe); // Master: Discipline, so he may play Undead Persistence [for]
+        s.hand("Bob", "Ashes to Ashes", "Undead Persistence");
+        s.turn("Anna", Phase.MINION).run("Anna: Calebos bleeds Bob", "Bob: Abebe blocks",
+                "Bob: play Ashes to Ashes [THN]", "Bob: Undead Persistence");
+        String l = log(s);
+        assertTrue(l.contains("doesn't go to torpor until combat ends"), l + asked(s));
+        assertTrue(l.contains("Ashes to Ashes"), l);
+    }
 }

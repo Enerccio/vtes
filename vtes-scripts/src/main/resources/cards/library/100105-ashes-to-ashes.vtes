@@ -10,13 +10,15 @@ card 100105 "Ashes to Ashes" {
     when would_burn if vampire == this
     effect { torpor_instead_of_burn() }
   }
+  // "goes to torpor (ending combat)": at the mend step, so cards played as a vampire goes to torpor come first
+  // (Decapitate, Amaranth: LSJ 20011214-4; Undead Persistence: LSJ 20021122, the unlock and blood staying)
+  ruling "LSJ 20011214-4": "end-of-combat cards can be played before combat ends"
   mode [thn] {
     when damage_prevention if damage.target == this
     effect {
       prevent(damage, damage.amount)
       unlock(this)
-      end_combat()
-      send_to_torpor(vampire(this))
+      torpor_at_mend(this)
     }
   }
   mode [THN] {
@@ -24,8 +26,7 @@ card 100105 "Ashes to Ashes" {
     effect {
       prevent(damage, damage.amount)
       unlock(this)
-      end_combat()
-      send_to_torpor(vampire(this))
+      torpor_at_mend(this)
       add_blood(vampire(this), 2)
     }
   }

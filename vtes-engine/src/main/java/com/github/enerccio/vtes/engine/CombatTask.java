@@ -732,6 +732,13 @@ final class CombatTask extends Task {
                 c.normal = new int[2];
                 c.aggravated = new int[2];
                 c.environmental = new int[2];
+                for (int v : c.forcedTorpor) {
+                    if (g.card(v).zone == Zone.READY && !w.contains(v) && !c.deferBurns.contains(v)) {
+                        g.log(g.name(v) + " is to go to torpor");
+                        w.add(v);
+                    }
+                }
+                c.forcedTorpor = new ArrayList<>();
                 w.removeAll(c.deferBurns);
                 wounded = List.copyOf(w);
                 burning = List.copyOf(c.deferBurns);

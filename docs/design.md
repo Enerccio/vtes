@@ -3145,7 +3145,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   20121028), given as each combat begins; it had been an ability its controller could leave unused. Charming Lobby pays its
   political action card's own cost (LSJ 20091021); it had been played free. Enticement's ban on bleeding
   holds once the action succeeds, even when it fizzles because the Edge was lost meanwhile (LSJ 20100527); it had been
-  part of the effect, lost with the fizzle.
+  part of the effect, lost with the fizzle. Ashes to Ashes [thn] sends its
+  vampire to torpor at the mend step (`torpor_at_mend`), so Decapitate, Amaranth and Undead Persistence can be played as
+  it goes (LSJ 20011214-4, LSJ 20021122); it had ended combat and sent him to torpor itself, with no window.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

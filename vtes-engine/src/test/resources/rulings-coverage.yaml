@@ -5291,13 +5291,13 @@
 - ruling_of: 100105  # Ashes to Ashes: [thn], [THN] The end of combat is triggered by the vampire going to torpor - this can be interrupted by cards such as {102068|Undying Tenacity} or {102060|Undead Persistence}, but the vampire would still unlock, gain blood and be wounded. [LSJ 20020211] [LSJ 20021122]
   ref: LSJ 20020211
   hash: "95c64fb6"
-  status: todo
-  why: "no scenario of Ashes to Ashes for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ashesToAshesThenUndeadPersistence]
 - ruling_of: 100105  # Ashes to Ashes: [thn], [THN] Cards that can be played at the end of combat (eg. {100043|Amaranth}, {100511|Decapitate}) can be played before combat ends. [LSJ 20011214-4]
   ref: LSJ 20011214-4
   hash: "8488a8cc"
-  status: todo
-  why: "[thn] ends combat and then sends to torpor from its effect, which opens no torpor window, so Decapitate [POT] or Amaranth can't be played before combat ends"
+  status: tested
+  scenarios: [LibraryRulingsTest.ashesToAshesLetsDecapitateIn]
 - ruling_of: 100105  # Ashes to Ashes: [for] If played on a diablerie attempt (eg. {100043|Amaranth}), the diablerie is unsuccessful. Another {100043|Amaranth} can be played. [LSJ 19970224] [LSJ 20011214-4]
   ref: LSJ 19970224
   hash: "1bb11b36"

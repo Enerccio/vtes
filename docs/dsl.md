@@ -324,6 +324,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `press_step_damage(m, n)`; `aggravated_combat_damage()` (Dawn Operation). `action.attempting` (a block attempt under
   way), and the torpor actions as kinds: `action.kind == rescue` (also `leave_torpor`, `diablerise`).
   `lock_voters([except: you])` (Disarming Presence).
+- `torpor_at_mend(v)` (Ashes to Ashes [thn]): the vampire goes to torpor at this round's mend step, the
+  `torpor_replacement` window first (Decapitate, Amaranth, Undead Persistence), and combat ends with it.
 - `actions_stealth(you, 1[, vampires_only: true])` in a `lasting turn` (Psychic Veil), `close_range_each_round(m)` (Storm
   Sewers), `aggravated_as_normal(m)` (Skin of Night), `weapon.combat_uses` (Glaser Rounds), `gain_votes(you, n)` (Ventrue
   Headquarters).

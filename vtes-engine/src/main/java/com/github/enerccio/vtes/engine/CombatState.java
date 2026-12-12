@@ -102,6 +102,8 @@ public final class CombatState {
     List<Integer> persisting = new ArrayList<>();
     /** Vampires kept from going to torpor at this mend step, staying ready (Minor Boon); combat ends. */
     List<Integer> spared = new ArrayList<>();
+    /** Vampires an effect sends to torpor at this round's mend step (Ashes to Ashes [thn]). */
+    List<Integer> forcedTorpor = new ArrayList<>();
     /** The round has a press to continue made by no minion (Frenzy), applied as its press step begins. */
     boolean autoPress;
     /** A combat with the opposing minion is queued, to begin after this one ends (Psyche! [CEL]); only one (RTR 20020501). */
@@ -225,6 +227,7 @@ public final class CombatState {
         c.newRound = newRound;
         c.persisting = new ArrayList<>(persisting);
         c.spared = new ArrayList<>(spared);
+        c.forcedTorpor = new ArrayList<>(forcedTorpor);
         c.autoPress = autoPress;
         c.lastBlood = lastBlood.clone();
         c.queued = queued;

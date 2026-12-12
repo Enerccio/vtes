@@ -902,6 +902,9 @@ public final class Catalog {
         effect("lock_voters", "In the current referendum, each vampire is locked as it casts its votes (Disarming Presence; "
                 + "locking is not a cost, so a locked vampire still votes: RTR 19941109, RTR 19970425); except: not that "
                 + "Methuselah's vampires ([PRE]).", opt("except", METHUSELAH));
+        effect("torpor_at_mend", "Ashes to Ashes [thn]: the vampire goes to torpor at this round's mend step, as a wounded "
+                + "vampire does, so the torpor_replacement window opens first (Decapitate [POT], Amaranth, Undead Persistence: "
+                + "LSJ 20011214-4, LSJ 20021122), and combat ends with it. Only in combat.", req("vampire", MINION));
         effect("prevent_torpor", "Minor Boon: the vampire, about to go to torpor, doesn't, and stays ready (wounded); combat "
                 + "still ends (RTR 19950509-2: played as the combat ends). Only in the torpor_replacement window.",
                 req("vampire", MINION));
