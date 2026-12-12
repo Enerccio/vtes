@@ -4889,4 +4889,23 @@ class LibraryRulingsTest {
         l = log(s);
         assertTrue(l.contains("Kathy Glens is blocked by Aisha"), l + asked(s));
     }
+
+    /**
+     * Spirit Marionette [OBE]: if the forced bleed is cancelled, the vampire still goes back to its controller
+     * (RTR 20020501). Bob cancels Tamoszius's Intimidation with Rewind Time.
+     */
+    @Test
+    void spiritMarionetteCancelledBleedReturnsTheVampire() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Saulot, The Wanderer", 6);
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        s.ready("Bob", "Krassimir", 6);
+        s.hand("Anna", "Spirit Marionette", "Intimidation");
+        s.hand("Bob", "Rewind Time");
+        s.turn("Anna", Phase.MINION).run("Anna: Saulot, The Wanderer plays Spirit Marionette [OBE]", "Anna: Bob", "Anna: Tamoszius",
+                "Anna: Tamoszius plays Intimidation [PRE]", "Bob: play Rewind Time [tem] with Krassimir");
+        String l = log(s);
+        assertTrue(l.contains("Intimidation is cancelled"), l + asked(s));
+        assertEquals(s.seat("Bob"), s.g.controller(tamoszius), "back after the cancelled bleed: " + l + asked(s));
+    }
 }

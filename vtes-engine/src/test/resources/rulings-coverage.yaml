@@ -2464,8 +2464,8 @@
 - ruling_of: 101848  # Spirit Marionette: [OBE] If the bleed is canceled, the vampire still returns to its original controller. [RTR 20020501]
   ref: "RTR 20020501"
   hash: "44b730a3"
-  status: todo
-  why: "a cancelled forced bleed: control ends with the next action, which a cancel as played undoes; not checked"
+  status: tested
+  scenarios: [LibraryRulingsTest.spiritMarionetteCancelledBleedReturnsTheVampire]
 - ruling_of: 101848  # Spirit Marionette: [OBE] "After resolution" effects are applied before the target vampire is returned to his or her previous controller. [LSJ 20030219]
   ref: "LSJ 20030219"
   hash: "78ee4fc0"
