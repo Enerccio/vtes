@@ -3146,7 +3146,7 @@ class LibraryRulingsTest {
     void maskKeepsModifiersNotInherentBleed() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Bryan Van Duesen", 5);
-        s.ready("Anna", "Aaron Bathurst", 4);
+        s.ready("Anna", "Black Lotus", 4); // with Dominate: she could have played Conditioning (RTR 19980623)
         s.hand("Anna", "Conditioning", "Mask of a Thousand Faces");
         int bob = s.pool("Bob");
         s.turn("Anna", Phase.MINION).answer("Anna: Bryan Van Duesen bleeds Bob");
@@ -5306,5 +5306,23 @@ class LibraryRulingsTest {
         assertTrue(indexOf(s.g.log, "combat ends") > indexOf(s.g.log, "takes control of Christanius"), l + asked(s));
         assertTrue(indexOf(s.g.log, "takes control of Christanius") > indexOf(s.g.log, "is blocked by"), l);
         assertTrue(s.g.log.stream().noneMatch(x -> x.contains("strikes") || x.contains("damage")), l);
+    }
+
+    /**
+     * Mask of a Thousand Faces can't be used once an action modifier was played that the masking vampire could not have
+     * played (RTR 19980623): after Bryan Van Duesen's Conditioning, Aaron Bathurst, with no Dominate, is not offered it.
+     */
+    @Test
+    void maskNotAfterAModifierTheMaskerCouldNotPlay() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bryan Van Duesen", 5);
+        s.ready("Anna", "Aaron Bathurst", 4);
+        s.hand("Anna", "Conditioning", "Mask of a Thousand Faces");
+        s.turn("Anna", Phase.MINION).answer("Anna: Bryan Van Duesen bleeds Bob");
+        Question q = s.g.next();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces")), q.toString());
+        s.answer("Anna: " + q.options().stream().filter(o -> o.label().contains("Conditioning [dom]")).findFirst().orElseThrow().label());
+        q = s.g.next();
+        assertFalse(q.options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces")), q.toString());
     }
 }

@@ -6360,7 +6360,7 @@
   ref: RTR 19980623
   hash: "8f262581"
   status: todo
-  why: "the first half is a scenario (LibraryRulingsTest.maskNeedsAVampireThatCanTakeTheAction); refusing it after an effect the masker couldn't have used is not built"
+  why: "the masker must be able to take the action (LibraryRulingsTest.maskNeedsAVampireThatCanTakeTheAction) and to have played the action modifiers (LibraryRulingsTest.maskNotAfterAModifierTheMaskerCouldNotPlay); refusing it after other effects (inherent stealth, Aching Beauty) is not built"
 - ruling_of: 101179  # Mask of a Thousand Faces: Can be used after the action is blocked and before the block resolution (eg. {102104|Venenation} can be played both before and after). [LSJ 20010803]
   ref: LSJ 20010803
   hash: "f856831d"

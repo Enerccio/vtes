@@ -994,6 +994,16 @@ final class Eval {
                         .noneMatch(e -> g.clans(m).contains(e.cardName()))) {
                     yield false; // an action on another Methuselah's turn only a Malkavian may take (Madness Network, LSJ 19981007)
                 }
+                // nor if an action modifier played by the acting minion could not have been played by it (RTR 19980623)
+                for (ActionState.Played pl : a.stack()) {
+                    if (pl.minion() == a.acting && pl.role().equals("modifier") && pl.card() != a.card) {
+                        Ir.CardProgram q = g.program(pl.card());
+                        if (!q.modes().isEmpty() && !CardPlays.meetsRequirements(g, g.controller(m), q,
+                                q.modes().get(Math.min(g.card(pl.card()).mode, q.modes().size() - 1)), m)) {
+                            yield false;
+                        }
+                    }
+                }
                 if (a.card >= 0 && g.program(a.card).modes().isEmpty()) {
                     yield true;
                 }
@@ -1001,7 +1011,10 @@ final class Eval {
                     yield g.isVampire(m) || !List.of("political", "rescue", "diablerise", "hunt", "leave_torpor").contains(a.kind);
                 }
                 Ir.CardProgram p = g.program(a.card);
-                yield CardPlays.meetsRequirements(g, g.controller(m), p, p.modes().get(Math.min(a.cardMode, p.modes().size() - 1)), m);
+                if (!CardPlays.meetsRequirements(g, g.controller(m), p, p.modes().get(Math.min(a.cardMode, p.modes().size() - 1)), m)) {
+                    yield false;
+                }
+                yield true;
             }
             case "basic" -> a.card < 0; // the rulebook's action: no action card, no card in play giving it
             case "pool_lost" -> a.poolLost;

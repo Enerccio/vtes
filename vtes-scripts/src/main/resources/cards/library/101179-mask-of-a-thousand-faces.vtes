@@ -7,7 +7,7 @@ card 101179 "Mask of a Thousand Faces" {
   }
   // "only usable by a ready, unlocked vampire other than the acting minion": the acting minion's controller's
   // (LSJ 19990425), one able to take the action (RTR 19980623); not in a referendum or combat (LSJ 19980825), so in the
-  // action's own windows. Not yet: the check that no effect used on the action needs the acting minion.
+  // action's own windows; not after an action modifier the masking vampire could not have played (RTR 19980623).
   mode [obf] {
     requires this != action.acting and this.controller == action.acting.controller and this.is_vampire and this.ready
       and not this.locked and action.can_take(this)

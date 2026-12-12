@@ -793,8 +793,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     a Thousand Faces** (`take_over_action`, `action.can_take(m)`): another ready unlocked vampire of the acting Methuselah
     that could take the action (a vampire for vampires' actions, the action card's requirements, never an action from a
     card in play: LSJ 20020926) takes it over, the first unlocked; the acting minion of a running action may now change
-    (`ActionState.acting`, read back by `ActionTask`). Not yet: refusing it after an effect the masker couldn't have used
-    (RTR 20030519). **Charming Lobby**: an action card that is a political action names a political action card in hand as
+    (`ActionState.acting`, read back by `ActionTask`). It is refused after an action modifier the masker couldn't
+    have played (RTR 19980623); not yet after other effects (inherent stealth, Aching Beauty). **Charming Lobby**: an action card that is a political action names a political action card in hand as
     it is announced (`target pa: card in hand(you)`), and as it succeeds that card is played, its referendum called with
     its inherent vote (ANK 20220704) and replaced; [PRE]'s +2 votes are terms of the action card, run with the
     referendum's (`ReferendumTask.lobby`; the compiler now allows terms on an action whose `act` is political). If it
@@ -3149,7 +3149,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   is offered in the acting window of an action in that phase too: Puppet Master takes the target of the action under way,
   which goes on with that target and fizzles if it no longer fits (G00108, LSJ 20020725); it had been offered only between
   actions. Taken from a minion attempting to block, in the acting Methuselah's window of the attempt,
-  the attempt fails (LSJ 20080326). Taken from a combatant by the opposing combatant's Methuselah, the combat ends (LSJ 20020618). Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  the attempt fails (LSJ 20080326). Taken from a combatant by the opposing combatant's Methuselah, the combat ends (LSJ 20020618). Mask of a Thousand Faces is not offered once the acting minion has played
+  an action modifier the masking vampire could not have played (RTR 19980623); it had been. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
