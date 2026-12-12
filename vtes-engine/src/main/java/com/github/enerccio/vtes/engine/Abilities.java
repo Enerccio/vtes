@@ -337,9 +337,22 @@ final class Abilities {
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined") || t.equals("any_time");
             case STEALTH, INTERCEPT -> t.equals("during_action") || t.equals("block_attempted") && g.action != null
                     && g.action.blocker >= 0;
-            case ACTING, REACT -> t.equals("during_action") || t.equals("any_time");
+            case ACTING, REACT -> t.equals("during_action") || t.equals("any_time")
+                    // "during your next minion phase" (Puppet Master): at any point of it, during an action too (G00108,
+                    // LSJ 20001201), on the acting Methuselah's side
+                    || w == Window.ACTING && t.equals("minion_phase") && g.phase == Phase.MINION && ownMinionPhase(g, when, env);
             default -> t.equals("during_action");
         };
+    }
+
+    /** "During your minion phase": the user's own (a timing for any Methuselah's phase, Enkil Cog's, is not this one). */
+    private static boolean ownMinionPhase(Game g, Ir.TimingUse when, Map<String, Object> env) {
+        if (when.args().size() > 1 && when.args().get(1) != null) {
+            return false;
+        }
+        Ir.Expr player = when.args().isEmpty() ? null : when.args().getFirst();
+        int whose = player == null ? ((Eval.Meth) env.get("you")).seat() : Prims.seatArg(g, player, env);
+        return whose == g.turnPlayer;
     }
 
     static void checkRunnable(Ir.Play play) {

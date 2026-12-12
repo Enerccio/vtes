@@ -1635,14 +1635,14 @@
 - ruling_of: G00108  # Puppet Master: If used to steal a minion targeted by an action, the action continues with the same target. Methuselahs who declined to block do not get another opportunity. If the target is not legal anymore (eg. [DOM] {101801|Slaughtering the Herd}), the action fizzles (ends successfully with no effect). [LSJ 20020725]
   ref: "LSJ 20020725"
   hash: "82bfb936"
-  status: todo
-  why: "the take-control ability is offered only between actions, not during one"
+  status: tested
+  scenarios: [LibraryRulingsTest.puppetMasterStealsTheTargetDuringAnAction]
 - ruling_of: G00108  # Puppet Master: Can be used to take control of the target at any point during the appropriate minion phase. It does not have to be done before non-mandatory actions. [LSJ 20001201]
   ref: "LSJ 20001201"
   hash: "a963db64"
   status: tested
   scenarios: [MagebabesRulingsTest.puppetMasterTakesControlForTheTurn]
-  note: "taken between two actions of the minion phase; during an action is still to do (G00108)"
+  note: "taken between two actions of the minion phase; during an action: LibraryRulingsTest.puppetMasterStealsTheTargetDuringAnAction"
 - ruling_of: 100038  # Alastor: If the weapon retrieved costs blood, that cost is paid by the vampire chosen by the terms. [LSJ 20040518]
   ref: "LSJ 20040518"
   hash: "07555702"

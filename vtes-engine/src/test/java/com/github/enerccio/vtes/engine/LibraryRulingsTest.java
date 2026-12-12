@@ -5245,4 +5245,25 @@ class LibraryRulingsTest {
         assertTrue(s.c(other).locked, l + asked(s));
         assertTrue(indexOf(s.g.log, "Colin Flynn") < indexOf(s.g.log, "referendum") || indexOf(s.g.log, "referendum") < 0, l);
     }
+
+    /**
+     * Puppet Master used on the minion an action targets (G00108, LSJ 20020725): the action continues with the same
+     * target, and Slaughtering the Herd [DOM], which needs a vampire of the predator's, fizzles once Anna has taken
+     * Christanius.
+     */
+    @Test
+    void puppetMasterStealsTheTargetDuringAnAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Accorri Giovanni", 6);
+        int c = s.ready("Bob", "Christanius Lionel, The Mad Chronicler", 3);
+        s.c(c).locked = true;
+        int pm = s.on("Anna", "Puppet Master", c);
+        s.c(pm).mode = 1;
+        s.hand("Anna", "Slaughtering the Herd");
+        s.turn("Anna", Phase.MINION).run("Anna: Accorri Giovanni plays Slaughtering the Herd [DOM]", "Anna: Bob",
+                "Anna: Christanius", "Anna: use Puppet Master");
+        String l = log(s);
+        assertTrue(indexOf(s.g.log, "takes control of Christanius") < indexOf(s.g.log, "fizzles"), l);
+        assertTrue(indexOf(s.g.log, "takes an action") < indexOf(s.g.log, "takes control of Christanius"), l);
+    }
 }
