@@ -2042,8 +2042,8 @@
 - ruling_of: 102076  # Unleash Hell's Fury: Once it is attempting to block, its intercept can be affected by other cards normally (e.g. {101067|KRCG News Radio}). [ANK 20211112-2]
   ref: ANK 20211112-2
   hash: "5c33e2bf"
-  status: todo
-  why: "KRCG News Radio gives intercept to a minion you control, and Unleash Hell's Fury is no minion in the engine (a vampire only for its own attempt), so it is never a candidate"
+  status: tested
+  scenarios: [LibraryRulingsTest.krcgNewsRadioOnUnleashHellsFury]
 - ruling_of: 102076  # Unleash Hell's Fury: Is not a minion when it burns (e.g. does not trigger {101958|Tension in the Ranks}). [ANK 20230317]
   ref: ANK 20230317
   hash: "3201446f"

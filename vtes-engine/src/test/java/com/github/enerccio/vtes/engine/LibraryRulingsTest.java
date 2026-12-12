@@ -5576,4 +5576,27 @@ class LibraryRulingsTest {
         assertTrue(indexOf(s.g.log, "Arthur Denholm wakes") > indexOf(s.g.log, "play Psalm of the Damned"), l);
         assertTrue(indexOf(s.g.log, "Arthur Denholm wakes") < indexOf(s.g.log, "bleeds Bob for"), l);
     }
+
+    /**
+     * Once Unleash Hell's Fury attempts to block, other cards affect its intercept as they would a minion's
+     * (ANK 20211112-2): Anna's KRCG News Radio gives it +1 intercept against Dolphin Black's 3 stealth, and it blocks.
+     */
+    @Test
+    void krcgNewsRadioOnUnleashHellsFury() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int fury = s.card("Anna", "Unleash Hell's Fury", Zone.IN_PLAY);
+        s.card("Anna", "KRCG News Radio", Zone.IN_PLAY);
+        s.ready("Anna", "unnamed, The", 4);
+        int dolphin = s.ready("Bob", "Dolphin Black", 6);
+        s.hand("Bob", "Lost in Crowds", "Swallowed by the Night");
+        s.pool("Anna", 20);
+        s.turn("Bob", Phase.MINION).run("Bob: Dolphin Black bleeds Anna", "Anna: Unleash Hell's Fury blocks",
+                "Bob: play Lost in Crowds [OBF]", "Bob: play Swallowed by the Night [obf]",
+                "Anna: use KRCG News Radio \"intercept\"", "Anna: Unleash Hell's Fury");
+        String l = log(s);
+        assertTrue(l.contains("Dolphin Black is blocked by Unleash Hell's Fury"), l + asked(s));
+        assertEquals(20, s.pool("Anna"), l);
+        assertEquals(Zone.ASH_HEAP, s.c(fury).zone(), l);
+        assertEquals(Zone.TORPOR, s.c(dolphin).zone(), "the Fury's aggravated damage: " + l);
+    }
 }

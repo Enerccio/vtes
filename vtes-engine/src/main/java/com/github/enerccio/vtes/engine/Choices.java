@@ -38,7 +38,10 @@ final class Choices {
             }
             case CARD, MINION, VAMPIRE -> {
                 for (int iid : cards(g, zone, env)) {
-                    if (type == Type.VAMPIRE && !g.isVampire(iid) || type == Type.MINION && !g.isMinion(iid)) {
+                    // a card attempting to block as a vampire (Unleash Hell's Fury) is a minion for the cards that
+                    // affect its attempt (KRCG News Radio's intercept, ANK 20211112-2)
+                    boolean blocking = g.action != null && g.action.blocker == iid && g.blocksAsVampire(iid) >= 0;
+                    if (type == Type.VAMPIRE && !g.isVampire(iid) && !blocking || type == Type.MINION && !g.isMinion(iid) && !blocking) {
                         continue;
                     }
                     all.add(new Eval.CardRef(iid));
