@@ -254,7 +254,10 @@ final class Abilities {
         }
         return switch (w) {
             case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED -> true;
-            case STEALTH -> shape.stealth() > 0;
+            // stealth when it is needed; or taking the blocker away (Puppet Master, LSJ 20080326)
+            case STEALTH -> shape.stealth() > 0 || Prims.contains(play.effect(), "take_control")
+                    && g.action != null && g.action.blocker >= 0
+                    && env.get("self") instanceof Eval.CardRef self && g.card(self.iid()).host == g.action.blocker;
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.anyTime();
         };
@@ -336,7 +339,9 @@ final class Abilities {
             // Ghoul against Entrancement, PIB 20121031; Alexandra, TOM 19960214): in the acting and reacting windows
             case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined") || t.equals("any_time");
             case STEALTH, INTERCEPT -> t.equals("during_action") || t.equals("block_attempted") && g.action != null
-                    && g.action.blocker >= 0;
+                    && g.action.blocker >= 0
+                    // Puppet Master on the minion attempting to block (G00108, LSJ 20080326)
+                    || w == Window.STEALTH && t.equals("minion_phase") && g.phase == Phase.MINION && ownMinionPhase(g, when, env);
             case ACTING, REACT -> t.equals("during_action") || t.equals("any_time")
                     // "during your next minion phase" (Puppet Master): at any point of it, during an action too (G00108,
                     // LSJ 20001201), on the acting Methuselah's side

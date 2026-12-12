@@ -1625,8 +1625,8 @@
 - ruling_of: G00108  # Puppet Master: If used to steal a minion attempting to block, if the block attempt becomes illegal, the block attempt fails. [LSJ 20080326]
   ref: "LSJ 20080326"
   hash: "78174b07"
-  status: todo
-  why: "the take-control ability is offered only between actions, not during a block attempt"
+  status: tested
+  scenarios: [LibraryRulingsTest.puppetMasterStealsTheBlocker]
 - ruling_of: G00108  # Puppet Master: If used to steal a minion during an action, Methuselahs who declined to block are still declining to block. The new controller, if he is eligible and has not declined to block yet, can block with the stolen minion even if the previous controller has declined to block. [PIB 20150501]
   ref: "PIB 20150501"
   hash: "e95648e3"

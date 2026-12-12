@@ -557,6 +557,12 @@ final class ActionTask extends Task {
                 return AGAIN;
             }
             case B -> {
+                if (g.controller(a.blocker) == a.actingSeat) {
+                    // the blocker taken by the acting Methuselah (Puppet Master): the attempt is no longer legal and
+                    // fails (G00108, LSJ 20080326)
+                    resolveBlock(g, a, false);
+                    return AGAIN;
+                }
                 boolean wouldBlock = g.intercept(a.blocker) >= g.stealth(acting);
                 if (!attemptPassed) {
                     // cards "only usable when a minion attempts to block" (The Kiss of Ra) for the side the attempt

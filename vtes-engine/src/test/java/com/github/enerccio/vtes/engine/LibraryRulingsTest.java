@@ -5266,4 +5266,24 @@ class LibraryRulingsTest {
         assertTrue(indexOf(s.g.log, "takes control of Christanius") < indexOf(s.g.log, "fizzles"), l);
         assertTrue(indexOf(s.g.log, "takes an action") < indexOf(s.g.log, "takes control of Christanius"), l);
     }
+
+    /**
+     * Puppet Master used on the minion attempting to block (G00108, LSJ 20080326): Anna takes Christanius as he
+     * blocks her bleed, the attempt is no longer legal and fails, and the bleed goes through.
+     */
+    @Test
+    void puppetMasterStealsTheBlocker() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Accorri Giovanni", 6);
+        int c = s.ready("Bob", "Christanius Lionel, The Mad Chronicler", 3);
+        int pm = s.on("Anna", "Puppet Master", c);
+        s.c(pm).mode = 1;
+        s.pool("Bob", 20);
+        s.turn("Anna", Phase.MINION).run("Anna: Accorri Giovanni bleeds Bob", "Bob: Christanius Lionel, The Mad Chronicler blocks",
+                "Anna: use Puppet Master");
+        String l = log(s);
+        assertTrue(indexOf(s.g.log, "takes control of Christanius") >= 0, l + asked(s));
+        assertTrue(indexOf(s.g.log, "fails to block") > indexOf(s.g.log, "takes control of Christanius"), l);
+        assertTrue(s.pool("Bob") < 20, l);
+    }
 }

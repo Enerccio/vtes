@@ -3147,7 +3147,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   only between actions. An ability "during your minion phase"
   is offered in the acting window of an action in that phase too: Puppet Master takes the target of the action under way,
   which goes on with that target and fizzles if it no longer fits (G00108, LSJ 20020725); it had been offered only between
-  actions. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  actions. Taken from a minion attempting to block, in the acting Methuselah's window of the attempt,
+  the attempt fails (LSJ 20080326). Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
