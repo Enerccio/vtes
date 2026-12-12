@@ -6353,8 +6353,8 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: The action remains the same. All action modifiers remain in effect, but inherent modifiers (a minion's inherent +1 bleed for example) do not. All other effects carry over to the new masking vampire. [RTR 19951110] [LSJ 19971201] [RTR 20030519] [LSJ 20030521] [ANK 20210309]
   ref: RTR 19951110
   hash: "6c3077db"
-  status: todo
-  why: "no scenario of Mask of a Thousand Faces for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.maskKeepsModifiersNotInherentBleed]
 - ruling_of: 101179  # Mask of a Thousand Faces: Cannot be used to mask an action if the masking vampire is not capable of taking that action, nor if any effect (modifier, reaction, {100018|Aching Beauty}, inherent stealth), has been played on this action that could not have been played if the masking minion were the acting minion (not counting blood spent). [RTR 19980623] [RTR 20030519] [LSJ 20030520] [RTR 20041202]
   ref: RTR 19980623
   hash: "8f262581"

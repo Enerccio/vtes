@@ -3107,7 +3107,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   as it isn't in the hand (ANK 20201029). A dodged strike still deals its environmental damage to its own striker
   (Breath of the Dragon at close range, LSJ 19970801); the rest of it does nothing. It had all been dodged. A Blood
   Brother in the uncontrolled region keeps its printed circle, so Unwholesome Bond [SAN] adds blood to it; no
-  uncontrolled vampire had been in any circle.
+  uncontrolled vampire had been in any circle. The action modifiers played on an action go to the vampire that takes it
+  over with Mask of a Thousand Faces, the masked vampire's own bonuses staying behind (RTR 19951110); they had stayed
+  with the masked vampire, so a masked bleed lost its Conditioning.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

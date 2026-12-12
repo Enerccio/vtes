@@ -1175,6 +1175,11 @@ final class Prims {
                     g.unlock(old);
                     g.lock(m);
                     g.action.acting = m;
+                    // the modifiers played on the action go with it, the masked vampire's own bonuses don't (they are
+                    // its statics)
+                    int id = g.action.id;
+                    g.modifiers.replaceAll(x -> x.action() == id && x.minion() == old
+                            ? new Modifier(x.stat(), m, x.amount(), x.action(), x.source(), x.limited(), x.maxTargetPool()) : x);
                     g.log(g.name(m) + " takes over the action from " + g.name(old));
                 }
             }

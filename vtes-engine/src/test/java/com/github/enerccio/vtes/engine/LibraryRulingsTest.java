@@ -3140,4 +3140,22 @@ class LibraryRulingsTest {
                 && q.options().stream().anyMatch(o -> o.label().contains("Direct Intervention"))).count(),
                 "only as Charming Lobby is played: " + asked(s));
     }
+
+    /** Mask of a Thousand Faces: the action modifiers stay, the masked vampire's own +1 bleed doesn't (RTR 19951110). */
+    @Test
+    void maskKeepsModifiersNotInherentBleed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bryan Van Duesen", 5);
+        s.ready("Anna", "Aaron Bathurst", 4);
+        s.hand("Anna", "Conditioning", "Mask of a Thousand Faces");
+        int bob = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).answer("Anna: Bryan Van Duesen bleeds Bob");
+        Question q = s.g.next();
+        s.answer("Anna: " + q.options().stream().filter(o -> o.label().contains("Conditioning [dom]")).findFirst().orElseThrow().label());
+        q = s.g.next();
+        s.answer("Anna: " + q.options().stream().filter(o -> o.label().contains("Mask of a Thousand Faces [obf]")).findFirst().orElseThrow().label());
+        s.run();
+        assertTrue(log(s).contains("Mask of a Thousand Faces"), log(s));
+        assertEquals(bob - 3, s.pool("Bob"), "1 + Conditioning's 2, without Bryan's +1: " + log(s));
+    }
 }
