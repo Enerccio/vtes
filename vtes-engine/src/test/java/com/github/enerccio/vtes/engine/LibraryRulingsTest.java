@@ -3603,4 +3603,20 @@ class LibraryRulingsTest {
         assertEquals(Zone.HAND, s.c(prey).zone, log(s) + asked(s));
         assertTrue(s.g.player(s.seat("Anna")).zone(Zone.HAND).contains(prey), "in Anna's hand, not its owner's: " + log(s));
     }
+
+    /** A brainwashed advanced vampire can still merge with its base version in play (LSJ 20030422). */
+    @Test
+    void brainwashedVampireStillMerges() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.pool("Anna", 10);
+        int base = s.g.newCard(200874, s.seat("Anna"), Zone.READY);
+        s.c(base).counters = 4;
+        int adv = s.g.newCard(200875, s.seat("Anna"), Zone.UNCONTROLLED);
+        s.c(adv).counters = 2;
+        s.on("Bob", "Brainwash", adv);
+        s.turn("Anna", Phase.INFLUENCE);
+        s.g.player(s.seat("Anna")).transfers = 4;
+        s.run("Anna: merge Lucita with Lucita");
+        assertEquals(adv, s.c(base).merged, log(s) + asked(s));
+    }
 }

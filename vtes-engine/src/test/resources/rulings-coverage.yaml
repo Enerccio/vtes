@@ -5981,8 +5981,8 @@
 - ruling_of: 100245  # Brainwash: A brainwashed advanced vampire can still merge with their base version in play. [LSJ 20030422]
   ref: LSJ 20030422
   hash: "07eb9c06"
-  status: todo
-  why: "no scenario of Brainwash for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.brainwashedVampireStillMerges]
 - ruling_of: 100273  # Burst of Sunlight: Damage done to the striking minion is environmental, it is inflicted regardless of the range. [LSJ 19970801] [ANK 20221212]
   ref: LSJ 19970801
   hash: "3ae9feb4"
