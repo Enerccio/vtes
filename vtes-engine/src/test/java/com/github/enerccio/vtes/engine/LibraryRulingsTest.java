@@ -3948,4 +3948,18 @@ class LibraryRulingsTest {
         int hunt = l.indexOf("blood hunt");
         assertTrue(draught >= 0 && hunt > draught, l + asked(s));
     }
+
+    /** Shackles of Enkidu put on a minion that cannot have equipment are burned (LSJ 19980831). */
+    @Test
+    void shacklesBurnedOnAMinionWithoutEquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int beast = s.ready("Anna", "Beast, The Leatherface of Detroit", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        int shackles = s.on("Bob", "Shackles of Enkidu", kathy);
+        s.turn("Anna", Phase.MINION).run("Anna: Beast, The Leatherface of Detroit bleeds Bob", "Bob: Kathy Glens blocks",
+                "Bob: use Shackles of Enkidu");
+        String l = log(s);
+        assertTrue(l.contains("Shackles"), l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(shackles).zone, l + asked(s));
+    }
 }

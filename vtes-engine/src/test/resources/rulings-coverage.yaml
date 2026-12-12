@@ -3154,8 +3154,8 @@
 - ruling_of: 101733  # Shackles of Enkidu: burned on a minion that cannot have equipment
   ref: "LSJ 19980831"
   hash: "9b9dfcfb"
-  status: todo
-  why: "put_on doesn't check whether the minion may have equipment"
+  status: tested
+  scenarios: [LibraryRulingsTest.shacklesBurnedOnAMinionWithoutEquipment]
 - ruling_of: 101733  # Shackles of Enkidu: the shackled minion is the one it is put on
   ref: "TOM 19951212-2"
   hash: "abba6d56"
@@ -5297,7 +5297,7 @@
   ref: LSJ 20011214-4
   hash: "8488a8cc"
   status: todo
-  why: "no scenario of Ashes to Ashes for this yet"
+  why: "[thn] ends combat and then sends to torpor from its effect, which opens no torpor window, so Decapitate [POT] or Amaranth can't be played before combat ends"
 - ruling_of: 100105  # Ashes to Ashes: [for] If played on a diablerie attempt (eg. {100043|Amaranth}), the diablerie is unsuccessful. Another {100043|Amaranth} can be played. [LSJ 19970224] [LSJ 20011214-4]
   ref: LSJ 19970224
   hash: "1bb11b36"
@@ -6061,8 +6061,8 @@
 - ruling_of: 100334  # Charming Lobby: If played by an ally "as a vampire", they can call a referendum listed on a political action card in hand. [RTR 20020501]
   ref: RTR 20020501
   hash: "2864868e"
-  status: todo
-  why: "no scenario of Charming Lobby for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.heraldOfTophethCallsAReferendumWithCharmingLobby]
 - ruling_of: 100334  # Charming Lobby: Is a political action but not a "political action card" [POLITICAL ACTION] (eg. {200885|Luna Giovanni}'s ability cannot target it, it cannot be discarded for a vote). [ANK 20220704][LSJ 20070927] [LSJ 20050407]
   ref: ANK 20220704
   hash: "a85e389b"
