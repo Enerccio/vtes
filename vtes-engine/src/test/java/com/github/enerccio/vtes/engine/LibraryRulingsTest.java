@@ -3649,4 +3649,36 @@ class LibraryRulingsTest {
         // not in the window where Psyche! queued its combat: only as the queued combat would end
         assertTrue(l.indexOf("Akram burns 1 blood") > l.indexOf("the queued combat begins"), l);
     }
+
+    /** Spiritual Protector restricts only a combat a block began: Deep Song's combat leaves its opponent's equipment usable (TOM 19951208-2). */
+    @Test
+    void spiritualProtectorNotWithoutABlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int stan = s.ready("Anna", "Stanislava", 11);
+        s.on("Anna", "Chainsaw", stan);
+        int kamile = s.ready("Bob", "Kamile Paukstys", 5);
+        int sp = s.on("Bob", "Spiritual Protector", kamile);
+        s.c(sp).counters = 1;
+        s.hand("Anna", "Deep Song");
+        s.turn("Anna", Phase.MINION).run("Anna: Stanislava plays Deep Song [ANI]", "Anna: Bob", "Anna: Kamile Paukstys");
+        assertTrue(log(s).contains("combat: Kamile Paukstys and Stanislava"), log(s));
+        assertTrue(s.asked.stream().anyMatch(q -> q.seat() == s.seat("Anna")
+                && q.options().stream().anyMatch(o -> o.label().contains("Chainsaw"))), asked(s));
+    }
+
+    /** Incriminating Videotape put on a vampire by Alastor chooses no minion, so nobody is kept from blocking (LSJ 20090506). */
+    @Test
+    void incriminatingVideotapePutOnChoosesNobody() {
+        Scenario t = Scenario.table("Anna", "Bob", "Carol");
+        int fanchon = t.ready("Anna", "Mistress Fanchon", 6);
+        t.ready("Bob", "Kathy Glens", 4);
+        t.hand("Anna", "Alastor");
+        t.library("Anna", "Deflection");
+        int tape = t.card("Anna", "Incriminating Videotape", Zone.LIBRARY);
+        t.pool("Anna", 20);
+        t.turn("Anna", Phase.MINION).run("Anna: Mistress Fanchon plays Alastor", "Anna: Mistress Fanchon",
+                "Anna: Mistress Fanchon: 4 votes for", "Anna: yes", "Anna: Incriminating Videotape");
+        assertEquals(fanchon, t.c(tape).host(), log(t) + asked(t));
+        assertEquals(-1, t.c(tape).marked, "no minion chosen: " + log(t));
+    }
 }

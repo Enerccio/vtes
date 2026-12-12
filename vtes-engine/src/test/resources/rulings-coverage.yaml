@@ -3058,13 +3058,13 @@
 - ruling_of: 100972  # Incriminating Videotape: If it is not equipped but merely put into play, no minion is chosen.
   ref: "LSJ 20090506"
   hash: "fa5bcce5"
-  status: todo
-  why: "the choice is the equipment's effect, which put_on (Alastor) doesn't run; a scenario with Alastor is still to write"
+  status: tested
+  scenarios: [LibraryRulingsTest.incriminatingVideotapePutOnChoosesNobody]
 - ruling_of: 101853  # Spiritual Protector: Does not restrict the opposing minion if no block occurred.
   ref: "TOM 19951208-2"
   hash: "eca2f927"
-  status: todo
-  why: "read through combat.from_block_by; a scenario with a combat that no block began (Deep Song) is still to write"
+  status: tested
+  scenarios: [LibraryRulingsTest.spiritualProtectorNotWithoutABlock]
 - ruling_of: 101853  # Spiritual Protector: Does not restrict the ability of retainers to use equipment.
   ref: "RTR 19960112"
   hash: "b4e4bc24"
