@@ -4760,4 +4760,27 @@ class LibraryRulingsTest {
         // round 1: Allison's hand strike (1); after combat: Riposte's 1 + the aim's 2, unpreventable
         assertEquals(6 - 1 - 3, s.c(kathy).counters(), l);
     }
+
+    /**
+     * The Shackles of Enkidu are controlled by the controller of the vampire who used them (RTR 19960708): when that
+     * vampire changes controller, so do the Shackles on the opposing minion.
+     */
+    @Test
+    void shacklesFollowTheirUsersController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        int shackles = s.on("Bob", "Shackles of Enkidu", kathy);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks",
+                "Bob: use Shackles of Enkidu");
+        String l = log(s);
+        assertEquals(tamoszius, s.c(shackles).host(), l + asked(s));
+        assertEquals(s.seat("Bob"), s.g.controller(shackles), l);
+        // Kathy changes controller for good (Dominate Kine, a won auction)
+        CardInstance k = s.g.card(kathy);
+        s.g.player(k.zoneSeat).zone(k.zone).remove(Integer.valueOf(kathy));
+        k.zoneSeat = s.seat("Cid");
+        s.g.player(k.zoneSeat).zone(k.zone).add(kathy);
+        assertEquals(s.seat("Cid"), s.g.controller(shackles), "the user's controller: " + l);
+    }
 }

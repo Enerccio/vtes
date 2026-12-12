@@ -3174,8 +3174,8 @@
 - ruling_of: 101733  # Shackles of Enkidu: controlled by the controller of the vampire who used it
   ref: "RTR 19960708"
   hash: "4d5d8096"
-  status: todo
-  why: "the card stays its player's (still_controlled); a change of control of the user doesn't move it yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.shacklesFollowTheirUsersController]
 - ruling_of: 101733  # Shackles of Enkidu: still equipment once activated
   ref: "LSJ 20100527"
   hash: "15698089"

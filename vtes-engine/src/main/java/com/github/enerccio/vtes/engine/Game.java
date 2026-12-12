@@ -1069,6 +1069,12 @@ public final class Game {
         CardInstance c = card(iid);
         // a master card in play is controlled by the Methuselah who played it, even on another's card (Rulebook p. 9)
         // and a card that says "you still control this card" (Puppet Master [DOM], tag still_controlled)
+        // "controlled by the controller of the vampire who used it" (Shackles of Enkidu, RTR 19960708, tag
+        // controlled_by_user): the vampire the card marked as it was used, while it is in play
+        if (c.zone == Zone.ON_CARD && c.marked >= 0 && c.marked != iid && inPlay(card(c.marked).zone)
+                && registry.find(c.cardId).map(p -> p.tags().contains("controlled_by_user")).orElse(false)) {
+            return controller(c.marked);
+        }
         if (c.zone == Zone.ON_CARD && registry.find(c.cardId).map(p -> CardRegistry.is(p, CardType.MASTER)
                 || p.tags().contains("still_controlled")).orElse(false)) {
             return c.zoneSeat;
