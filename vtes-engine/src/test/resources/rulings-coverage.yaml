@@ -3918,8 +3918,8 @@
 - ruling_of: 100195  # Blood Brother Ambush: Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity to commit diablerie. [RTR 20010711]
   ref: RTR 20010711
   hash: "4360e957"
-  status: todo
-  why: "no scenario of Blood Brother Ambush for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodBrotherAmbushFromTorpor]
 - ruling_of: 100195  # Blood Brother Ambush: No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]
   ref: LSJ 20010806-2
   hash: "9dd9fef4"

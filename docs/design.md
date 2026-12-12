@@ -3122,7 +3122,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (tag `directed_ally_controllers`, LSJ 20080809-1): those may block, clockwise; it had been undirected. Parmenides
   entering a contest stays his owner's (LSJ 20030304); his trigger had given him to the predator first, who then burned
   him as a copy of their own. Pochtli names the cards he takes back as the action is announced (LSJ 20010627),
-  where he had chosen them as it resolved.
+  where he had chosen them as it resolved. A block of a vampire leaving torpor that resolves with no combat (Blood Brother
+  Ambush) gives the blocker no chance of diablerie (RTR 20010711); it had still been offered after the ally's combat.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

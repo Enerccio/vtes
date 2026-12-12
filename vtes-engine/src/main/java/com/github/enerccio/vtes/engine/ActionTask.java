@@ -670,7 +670,11 @@ final class ActionTask extends Task {
                 if (!Statics.has(g, "no_block_lock", a.blocker)) {
                     g.lock(a.blocker);
                 }
-                if (kind.equals("leave_torpor") || a.torporBlock) {
+                if (a.noCombat && (kind.equals("leave_torpor") || a.torporBlock)) {
+                    // the block resolved instead (Blood Brother Ambush by a vampire leaving torpor): no diablerie
+                    // chance for the blocker (RTR 20010711)
+                    g.log(g.name(acting) + "'s action is blocked, with no diablerie");
+                } else if (kind.equals("leave_torpor") || a.torporBlock) {
                     // no combat with a vampire in torpor; a blocking vampire may diablerise it instead, else the
                     // action fails and no cost is paid (p. 23). The lock stays (ENGINE-CONV-021).
                     if (g.isVampire(a.blocker) && !Statics.has(g, "cannot_diablerise", a.blocker)) {

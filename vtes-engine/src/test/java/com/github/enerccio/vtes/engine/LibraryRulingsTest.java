@@ -3497,4 +3497,20 @@ class LibraryRulingsTest {
         assertEquals(Zone.LIBRARY, s.c(defl).zone, log(s));
         assertEquals(Zone.LIBRARY, s.c(bond).zone, log(s));
     }
+
+    /** Blood Brother Ambush by a Brujah antitribu leaving torpor: the blocker loses its chance of diablerie (RTR 20010711). */
+    @Test
+    void bloodBrotherAmbushFromTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int axel = s.torpor("Anna", "Axel Von Anders", 4);
+        s.hand("Anna", "Blood Brother Ambush");
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.on("Bob", "Mr. Winthrop", kathy); // +1 intercept
+        s.turn("Anna", Phase.MINION).run("Anna: Axel Von Anders leaves torpor", "Bob: Kathy Glens blocks",
+                "Anna: play Blood Brother Ambush");
+        assertTrue(log(s).contains("Blood Brother Ambush"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(axel).zone, log(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.id().startsWith("diablerie:"))), asked(s));
+        assertTrue(log(s).contains("combat:"), "the ally and the blocker fight: " + log(s));
+    }
 }
