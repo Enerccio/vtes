@@ -5076,4 +5076,22 @@ class LibraryRulingsTest {
         assertEquals(2, s.c(indira).counters, l);
         assertTrue(l.contains("as if unblocked") || l.contains("continues"), l);
     }
+
+    /**
+     * Manstopper Rounds' +1 damage takes the properties of the gun's damage (TOM 19960225): it is ranged, so it counts at
+     * long range too.
+     */
+    @Test
+    void manstopperRoundsAtLongRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        s.on("Anna", ".44 Magnum", tamoszius);
+        int gerald = s.ready("Bob", "Gerald Windham", 9);
+        s.hand("Anna", "Manstopper Rounds");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Gerald Windham blocks",
+                "Anna: maneuver", "Anna: .44 Magnum: 2R damage", "Anna: play Manstopper Rounds");
+        String l = log(s);
+        assertTrue(l.contains("range: long"), l + asked(s));
+        assertEquals(9 - 3, s.c(gerald).counters, l + asked(s));
+    }
 }

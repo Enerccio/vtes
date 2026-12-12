@@ -4255,8 +4255,8 @@
 - ruling_of: 101160  # Manstopper Rounds: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "no scenario of Manstopper Rounds for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.manstopperRoundsAtLongRange]
 - ruling_of: "G00050"  # Manstopper Rounds: "Before resolution" means after strikes have been declared but before they resolve. [RTR 19990105]
   ref: RTR 19990105
   hash: "bcc0e303"
