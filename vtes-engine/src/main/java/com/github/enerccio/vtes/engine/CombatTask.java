@@ -336,6 +336,17 @@ final class CombatTask extends Task {
                     }
                     int sd = chooser(g, turn);
                     List<Question.Option> options = strikeOptions(g, c, sd);
+                    if (!additionalPair && !rechoosing && !options.isEmpty() && c.committed[sd] == null) {
+                        c.step = "choosing_strike";
+                        List<Question.Option> cards = CardPlays.options(g, plays(g, sd, "choosing_strike"));
+                        c.step = "strike";
+                        if (!cards.isEmpty()) {
+                            options = new ArrayList<>(options);
+                            options.addAll(0, cards);
+                            return ask(new Question(g.controller(minion(sd)), "combat.strike",
+                                    g.name(minion(sd)) + ": choose a strike", options, false));
+                        }
+                    }
                     if (options.size() == 1 && options.getFirst().pass()) {
                         answer(g, new Question(g.controller(minion(sd)), "combat.strike", "", options, false), options.getFirst());
                         return AGAIN; // an aim may come "as this minion chooses a strike"
@@ -1447,6 +1458,9 @@ final class CombatTask extends Task {
             // "after range is chosen, before or after strikes are chosen" (Blood to Water, ANK 20200703): tag
             // also_before_strikes
             case "before_strikes" -> step.equals(when) || "after_strikes".equals(when) && program.tags().contains("also_before_strikes");
+            // "usable when choosing a strike" (Disguised Weapon [OBF]): offered with the minion's strikes, mode tag
+            // when_choosing_strike
+            case "choosing_strike" -> mode.tags().contains("when_choosing_strike");
             default -> step.equals(when);
         };
         // "can be played at any time in combat" (Apparition, LSJ 20010315): in every step where cards are played but
@@ -2353,6 +2367,11 @@ final class CombatTask extends Task {
                     if (!chosen.pass()) {
                         g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
                     }
+                    return;
+                }
+                if (id.startsWith("play:")) {
+                    // a card played as the strike is chosen (Disguised Weapon [OBF]); the strike is chosen after it
+                    g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
                     return;
                 }
                 if (id.equals("nostrike")) {

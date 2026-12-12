@@ -5454,4 +5454,25 @@ class LibraryRulingsTest {
         String l = log(s);
         assertTrue(l.contains("Ghoul Retainer takes 1 damage, 1 life left"), l + asked(s));
     }
+
+    /**
+     * Disguised Weapon [OBF] is usable as the vampire chooses its strike, and a unique weapon the opposing minion already
+     * chose as its strike, contested by it, has no effect (LSJ 19980319): Tamoszius strikes with his Sengir Dagger,
+     * Lucretia equips her own copy as she chooses her strike, and the dagger's strike does nothing.
+     */
+    @Test
+    void disguisedWeaponWhenChoosingAStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int dagger = s.on("Anna", "Sengir Dagger", tamoszius);
+        int lucretia = s.ready("Bob", "Lucretia, Cess Queen", 5);
+        s.card("Bob", "Sengir Dagger", Zone.HAND);
+        s.hand("Bob", "Disguised Weapon");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Lucretia, Cess Queen blocks",
+                "Anna: Sengir Dagger: strength aggravated damage", "Bob: Disguised Weapon [OBF]", "Bob: Sengir Dagger");
+        String l = log(s);
+        assertEquals(Zone.CONTESTED, s.c(dagger).zone, l + asked(s));
+        assertEquals(5 - 1, s.c(tamoszius).counters, "Lucretia's hand strike: " + l);
+        assertEquals(5, s.c(lucretia).counters, "the dagger's strike does nothing: " + l);
+    }
 }

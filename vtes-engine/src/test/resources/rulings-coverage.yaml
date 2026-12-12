@@ -4070,8 +4070,8 @@
 - ruling_of: 100555  # Disguised Weapon: If used to equip and contest a unique weapon already in play, neither weapon is available for use during the combat. If the opposing minion had already chosen that weapon as his strike, then the strike has no effect. [LSJ 19980319]
   ref: LSJ 19980319
   hash: "b0231508"
-  status: todo
-  why: "the contest is a scenario (LibraryRulingsTest.disguisedWeaponContestsAUniqueWeapon); a strike already chosen with the weapon needs [OBF] usable when choosing a strike, not built"
+  status: tested
+  scenarios: [LibraryRulingsTest.disguisedWeaponContestsAUniqueWeapon, LibraryRulingsTest.disguisedWeaponWhenChoosingAStrike]
 - ruling_of: 100557  # Disputed Territory: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"

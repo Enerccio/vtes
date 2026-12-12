@@ -12,6 +12,8 @@ card 100555 "Disguised Weapon" {
     effect { equip(this, w) }
   }
   mode [OBF] {
+    // before range, or as this vampire chooses its strike
+    tags when_choosing_strike
     when before_range
     target w: card in hand(you) where w.has_tag(#weapon)
     effect { equip(this, w) }

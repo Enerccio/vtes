@@ -762,7 +762,6 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     block's lasting effects, Form of Mist's continuation, the rifle). With Undead Persistence the vampire goes to torpor
     as the first combat ends, so the queued combat doesn't begin, where LSJ 20030214 has it begin and end at once with
     the vampire not ready: the same outcome, unless a second Undead Persistence is played in it (not offered).
-  - Not yet: Disguised Weapon [OBF]'s "usable when choosing a strike" (played before range, as [obf]).
   - **Batch 16: retainers.** **Damage to retainers** (`damage_retainer`: Body of Sun's same damage on every retainer of
     both combatants, [pro]'s on the striker environmental, LSJ 19970801): life lost at once, aggravated as normal, burned at
     0; nothing prevents it yet. Ghoul Retainer's 1 damage at the initial strike resolution, close range only
@@ -3156,7 +3155,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   chosen, before strikes are chosen too (tag `also_before_strikes`, ANK 20200703); it had been offered only after. Manstopper
   and Glaser Rounds keep their bonus on the gun for the rest of the combat, so a later strike with it, a Ghoul
   Retainer's use included (LSJ 20080210), gets it; the bonus had followed whatever the bearer struck with. Weather Control's damage goes to the combatants'
-  retainers too (its text); they had been left out. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  retainers too (its text); they had been left out. Disguised Weapon [OBF] is offered with the
+  vampire's strikes as it chooses one (mode tag `when_choosing_strike`), so a unique weapon the opposing minion has
+  chosen as its strike is contested and its strike does nothing (LSJ 19980319); it had been played before range only. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
