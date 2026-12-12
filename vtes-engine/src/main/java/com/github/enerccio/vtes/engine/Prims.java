@@ -1626,8 +1626,16 @@ final class Prims {
                     ci.controlActionFrom = unlockOf >= 0 ? unlockOf : nextTurn ? g.turnNumber : g.nextActionId;
                     ci.mustBleedPrey = a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env);
                 }
+                boolean moves = ci.zone == Zone.ON_CARD && until < 0 && g.controller(c) != p
+                        && !g.registry().find(ci.cardId).map(q -> CardRegistry.is(q, CardType.MASTER)).orElse(false)
+                        && !g.program(c).tags().contains("still_controlled");
                 ci.zoneSeat = p;
                 g.log(g.seatName(p) + " takes control of " + g.name(c));
+                if (moves) {
+                    // equipment, a retainer or a location on another Methuselah's minion: its new controller puts it on
+                    // a minion of theirs (RTR 19960112); taken by its own controller it stays where it is (LSJ 19971002)
+                    g.push(new PlaceTask(c, p));
+                }
             }
             case "auction" -> {
                 // an auction for control of the card (ENGINE-CONV-003), bidders from the first, clockwise

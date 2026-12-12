@@ -4079,18 +4079,18 @@
 - ruling_of: 100557  # Disputed Territory: If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller. [RTR 19960112]
   ref: RTR 19960112
   hash: "5d95c50d"
-  status: todo
-  why: "no scenario of Disputed Territory for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.disputedTerritoryMovesLivingManse]
 - ruling_of: 100557  # Disputed Territory: If used to "change" the control of a location or equipment representing a location to the same Methuselah, the location cannot be moved to another minion controlled by the same Methuselah. [LSJ 19971002]
   ref: LSJ 19971002
   hash: "51cbab30"
-  status: todo
-  why: "no scenario of Disputed Territory for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.disputedTerritoryToTheSameMethuselah]
 - ruling_of: "G00066"  # Disputed Territory: Changing the controller of a location has no other effect, unless specified by card text. Exception: A location "on" another controlled card is moved onto an appropriate card controlled by the new controller of the location. [RTR 19980623]
   ref: RTR 19980623
   hash: "3524d3d8"
-  status: todo
-  why: "no scenario of Disputed Territory for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.disputedTerritoryMovesLivingManse]
 - ruling_of: 100641  # Enchanted Marionette: The effect is not optional. [RTR 19980707] [LSJ 19980722]
   ref: RTR 19980707
   hash: "85de1662"
@@ -6130,8 +6130,8 @@
 - ruling_of: 100573  # Dominate Kine: [DOM] If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller. [RTR 19960112]
   ref: RTR 19960112
   hash: "15d458a0"
-  status: todo
-  why: "no scenario of Dominate Kine for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.dominateKineStealsLivingManse]
 - ruling_of: 100580  # Dragon's Breath Rounds: Does not burn the gun if combat ends before the strike resolves (eg. {101654|Rötschreck} or if the opponent uses a "strike: combat ends"). [LSJ 19981006] [LSJ 20001127-2]
   ref: LSJ 19981006
   hash: "4da037fe"

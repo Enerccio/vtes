@@ -2849,4 +2849,50 @@ class LibraryRulingsTest {
                 + log(s));
         assertEquals(3, s.c(tam).counters, log(s));
     }
+
+    /** Disputed Territory on an equipment that is a location: the new controller puts it on any minion of theirs (RTR 19960112). */
+    @Test
+    void disputedTerritoryMovesLivingManse() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 6);
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Disputed Territory");
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        int manse = s.on("Bob", "Living Manse", tamoszius);
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Disputed Territory", "Bob: no block", "Anna: Living Manse", "Anna: Anna",
+                "Anna: Arika: 4 votes for", "Anna: Disputed Territory: 1 vote for", "Anna: put Living Manse on Kathy Glens");
+        assertEquals(s.seat("Anna"), s.g.controller(manse), log(s) + asked(s));
+        assertEquals(kathy, s.c(manse).host(), log(s) + asked(s));
+    }
+
+    /** Disputed Territory giving a location on a minion to its own controller: it stays on that minion (LSJ 19971002). */
+    @Test
+    void disputedTerritoryToTheSameMethuselah() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 6);
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Disputed Territory");
+        int manse = s.on("Anna", "Living Manse", arika);
+        s.ready("Bob", "Tamoszius", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Disputed Territory", "Bob: no block", "Anna: Living Manse", "Anna: Anna",
+                "Anna: Arika: 4 votes for", "Anna: Disputed Territory: 1 vote for");
+        assertTrue(log(s).contains("the referendum passes"), log(s) + asked(s));
+        assertEquals(arika, s.c(manse).host(), log(s) + asked(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.kind().equals("effect.place")), asked(s));
+    }
+
+    /** Dominate Kine [DOM] stealing an equipment that is a location: it goes on a minion of the thief's choice (RTR 19960112). */
+    @Test
+    void dominateKineStealsLivingManse() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 6);
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Dominate Kine");
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        int manse = s.on("Bob", "Living Manse", tamoszius);
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Dominate Kine [DOM]", "Anna: Bob", "Anna: Living Manse", "Bob: no block",
+                "Anna: put Living Manse on Kathy Glens");
+        assertEquals(kathy, s.c(manse).host(), log(s) + asked(s));
+        assertEquals(s.seat("Anna"), s.g.controller(manse), log(s));
+    }
 }
