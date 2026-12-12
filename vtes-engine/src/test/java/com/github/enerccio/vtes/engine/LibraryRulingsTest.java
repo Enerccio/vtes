@@ -4077,4 +4077,32 @@ class LibraryRulingsTest {
         assertTrue(l.contains("Scrying of Secrets"), l + asked(s));
         assertEquals(s.seat("Bob"), s.g.controller(tamoszius), "back after the action: " + l);
     }
+
+    /**
+     * Mask of a Thousand Faces needs a vampire capable of the action: Agrippina, with no Dominate, can't take over a
+     * Govern the Unaligned; Tamoszius's bleed she can (RTR 19980623).
+     */
+    @Test
+    void maskNeedsAVampireThatCanTakeTheAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 5);
+        s.ready("Anna", "Agrippina", 5);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Govern the Unaligned", "Mask of a Thousand Faces");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley plays Govern the Unaligned [dom]", "Bob: Kathy Glens blocks");
+        String l = log(s);
+        assertTrue(l.contains("Timothy Crowley is blocked by Kathy Glens"), l + asked(s));
+        assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces"))),
+                asked(s));
+        // the control: the same table with a basic bleed, which Agrippina can take
+        Scenario c = Scenario.table("Anna", "Bob");
+        c.ready("Anna", "Timothy Crowley", 5);
+        c.ready("Anna", "Agrippina", 5);
+        c.ready("Bob", "Kathy Glens", 4);
+        c.hand("Anna", "Mask of a Thousand Faces");
+        c.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Kathy Glens blocks");
+        assertTrue(c.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces"))),
+                asked(c));
+        assertTrue(log(c).contains("Timothy Crowley is blocked by Kathy Glens"), log(c));
+    }
 }
