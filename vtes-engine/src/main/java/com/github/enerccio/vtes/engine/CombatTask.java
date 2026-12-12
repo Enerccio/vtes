@@ -495,7 +495,7 @@ final class CombatTask extends Task {
                         if (side >= 0 && ready(g, employer) && Game.inPlay(g.card(sourceCard(desc)).zone)) {
                             usedWeapon.add(ghoul);
                             g.log(g.name(ghoul) + " uses " + g.name(sourceCard(desc)));
-                            g.push(strikeTask(g, side, desc));
+                            g.push(strikeTask(g, side, desc, strikeOf(g, desc).play().effect(), false, true));
                         }
                     }
                     // "takes 1 damage at strike resolution": environmental, at the normal strike resolution, even
@@ -1939,6 +1939,10 @@ final class CombatTask extends Task {
     }
 
     private EffectTask strikeTask(Game g, int side, String s, Ir.Effect effect, boolean dodged) {
+        return strikeTask(g, side, s, effect, dodged, false);
+    }
+
+    private EffectTask strikeTask(Game g, int side, String s, Ir.Effect effect, boolean dodged, boolean ghoul) {
         int m = minion(side);
         int src = sourceCard(s);
         Map<String, Object> env = strikeEnv(g, m, src);
@@ -1948,6 +1952,9 @@ final class CombatTask extends Task {
         env.put("$ranged", "ranged".equals(strikeOf(g, s).range()));
         if (dodged) {
             env.put("$dodged", true);
+        }
+        if (ghoul) {
+            env.put("$ghoul", true); // a Ghoul Retainer's use of the weapon: no strike (LSJ 20080210)
         }
         return new EffectTask(effect, env, g.controller(m), src);
     }

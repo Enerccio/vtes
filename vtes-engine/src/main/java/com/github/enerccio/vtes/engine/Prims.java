@@ -599,6 +599,10 @@ final class Prims {
                 && Eval.bool(g, a.get(4), env) && env.get("this") instanceof Eval.CardRef by && by.iid() == cardArg(g, a.get(0), env))) {
             return; // a dodged strike: only its environmental damage to its own striker (Breath of the Dragon)
         }
+        if (Boolean.TRUE.equals(env.get("$ghoul")) && List.of("maneuver", "grant_optional_maneuver", "press", "grant_optional_press",
+                "additional_strike").contains(inv.primitive().name())) {
+            return; // a Ghoul Retainer's use of a weapon is no strike: no maneuver, press or additional strike (LSJ 20080210)
+        }
         switch (inv.primitive().name()) {
             case "lock" -> g.lock(cardArg(g, a.get(0), env));
             case "unlock" -> g.unlock(cardArg(g, a.get(0), env));

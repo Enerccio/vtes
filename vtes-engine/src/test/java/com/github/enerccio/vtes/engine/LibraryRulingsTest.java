@@ -5365,4 +5365,35 @@ class LibraryRulingsTest {
         assertTrue(l.contains("Ghoul Retainer uses .44 Magnum"), l + asked(s));
         assertEquals(8 - 2 - 2, s.c(tamoszius).counters, "Howler's hand strike at 2 strength and the Magnum's 2: " + l);
     }
+
+    /**
+     * A Ghoul Retainer uses a weapon as if making the strike, not only for damage, and gives no maneuver or press
+     * (LSJ 20080210): it uses Kathy Glens's Rowan Ring, sending Tamoszius to torpor with the ring on him; with her Meat
+     * Hook at close range, Kathy gets no optional press.
+     */
+    @Test
+    void ghoulRetainerUsesRowanRingNotMeatHooksPress() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.c(s.on("Bob", "Ghoul Retainer", kathy)).counters = 2;
+        int ring = s.on("Bob", "Rowan Ring", kathy);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks", "Bob: hand strike",
+                "Bob: Ghoul Retainer uses Rowan Ring", "Bob: Tamoszius");
+        String l = log(s);
+        assertEquals(Zone.TORPOR, s.c(tamoszius).zone, l + asked(s));
+        assertEquals(tamoszius, s.c(ring).host(), l);
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Tamoszius", 5);
+        int k = t.ready("Bob", "Kathy Glens", 4);
+        t.c(t.on("Bob", "Ghoul Retainer", k)).counters = 2;
+        t.on("Bob", "Meat Hook", k);
+        t.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks", "Bob: hand strike",
+                "Bob: Ghoul Retainer uses Meat Hook");
+        String m = log(t);
+        assertTrue(m.contains("Ghoul Retainer uses Meat Hook"), m + asked(t));
+        assertTrue(t.asked.stream().noneMatch(q -> q.seat() == 1 && q.kind().contains("press")
+                && q.options().stream().anyMatch(o -> !o.pass())), m + asked(t));
+    }
 }
