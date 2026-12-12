@@ -3528,18 +3528,18 @@
 - ruling_of: 100954  # Illusions of the Kindred: Cannot be used if there is already another combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "a6ca3a7b"
-  status: todo
-  why: "its requires (no combat queued or waiting) is written; no scenario yet with a combat queued before range (Siren's Lure's waits)"
+  status: tested
+  scenarios: [LibraryRulingsTest.noIllusionsWithACombatWaiting]
 - ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire does not enter combat, then they are removed from the game at the end of the current action. [LSJ 19991110]
   ref: LSJ 19991110
   hash: "308728f8"
-  status: todo
-  why: "its removal at the end of the action is written; no scenario yet in which the opposing minion is gone as combat ends"
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionWithNoOpponentRemovedAfterTheAction]
 - ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire is burned in combat (aggravated damage or blood hunt referendum after an {100043|Amaranth}), they go to the ash heap and cannot be removed from the game. [PIB 20110810]
   ref: PIB 20110810
   hash: "8327fbcf"
-  status: todo
-  why: "an illusion burned in combat stays in the ash heap (its removal checks in_play); no scenario yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionBurnedInCombatStaysInTheAshHeap]
 - ruling_of: 100954  # Illusions of the Kindred: Even if they have the same name as a vampire in play, the illusionary vampire is considered different for all purposes (eg. {200705|Jimmy Dunn}'s ability does not trigger). [LSJ 20100213] [LSJ 19991110]
   ref: LSJ 20100213
   hash: "321f295c"
@@ -3548,8 +3548,8 @@
 - ruling_of: 100954  # Illusions of the Kindred: If the illusionary vampire has a title, they can use the votes (eg. in a Blood Hunt referendum) even if there is another instance of the title in play. [LSJ 20030419]
   ref: LSJ 20030419
   hash: "b8d4e238"
-  status: todo
-  why: "title rivals ignore a non-contesting vampire; no scenario of its votes in a blood hunt yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionVotesWithItsTitle]
 - ruling_of: 100954  # Illusions of the Kindred: If the card drawn is an imbued, the imbued would briefly come into play, become incapacitated, and then be removed from the game. [LSJ 20060323]
   ref: LSJ 20060323
   hash: "4ee97f7c"
@@ -3558,8 +3558,8 @@
 - ruling_of: 100954  # Illusions of the Kindred: If the vampire playing it goes to torpor (eg. {101338|Outside the Hourglass}), the new combat still occurs. [ANK 20180104]
   ref: ANK 20180104
   hash: "fc00f411"
-  status: todo
-  why: "no scenario yet with the vampire who played it sent to torpor before the queued combat"
+  status: tested
+  scenarios: [LibraryRulingsTest.illusionFightsThoughItsPlayerGoesToTorpor]
 - ruling_of: 100954  # Illusions of the Kindred: The effect is resolved fully (including the blood gain) before resolving other effects tied to the illusionary vampire entering play (eg. {200434|Erlik}'s ability). [ANK 20240724]
   ref: ANK 20240724
   hash: "530bf154"

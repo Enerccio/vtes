@@ -5688,4 +5688,97 @@ class LibraryRulingsTest {
                 "Anna: stop");
         assertEquals(2, s.c(egothha).counters(), "Erlik's blood, gained before his ability: " + log(s) + asked(s));
     }
+
+    /** Illusions of the Kindred can't be played while another combat waits (Siren's Lure's: RTR 20020501). */
+    @Test
+    void noIllusionsWithACombatWaiting() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Anna", "Delilah Monroe", 5);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.ready("Bob", "Andrei Puxon", 5);
+        s.card("Bob", "Andrei Puxon", Zone.CRYPT);
+        s.hand("Anna", "Siren's Lure");
+        s.hand("Bob", "Illusions of the Kindred");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Siren's Lure [mel] with Delilah Monroe", "Bob: Andrei Puxon blocks");
+        String l = log(s);
+        assertTrue(l.contains("combat: Tamoszius and Andrei Puxon"), l + asked(s));
+        assertFalse(offered(s, "Bob", "Illusions of the Kindred"), asked(s));
+    }
+
+    /**
+     * An illusion that doesn't enter combat is removed at the end of the action (LSJ 19991110): Nestor Kaba, kept ready by
+     * Undead Persistence, goes to torpor as the combat Illusions of the Kindred ends ends, so the illusion has no opponent.
+     */
+    @Test
+    void illusionWithNoOpponentRemovedAfterTheAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Andrei Puxon", 6);
+        int copy = s.card("Anna", "Andrei Puxon", Zone.CRYPT);
+        int nestor = s.ready("Bob", "Nestor Kaba", 0);
+        s.hand("Anna", "Illusions of the Kindred");
+        s.hand("Bob", "Undead Persistence");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob", "Bob: Nestor Kaba blocks", "Anna: pass",
+                "Bob: Undead Persistence [for]", "Bob: press", "Anna: play Illusions of the Kindred [chi]");
+        String l = log(s);
+        assertEquals(Zone.TORPOR, s.c(nestor).zone(), l);
+        assertEquals(1L, s.g.log.stream().filter(x -> x.startsWith("combat: ")).count(), "no combat for the illusion: " + l);
+        assertEquals(Zone.REMOVED, s.c(copy).zone(), l);
+    }
+
+    /** An illusion burned in combat goes to the ash heap and stays there (PIB 20110810). */
+    @Test
+    void illusionBurnedInCombatStaysInTheAshHeap() {
+        Scenario s = illusions();
+        int felicia = s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst();
+        s.on("Bob", "Flamethrower", felicia);
+        int copy = s.card("Anna", "Eddie Gaines", Zone.CRYPT);
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: play Illusions of the Kindred [chi]", "Bob: Flamethrower: 2R aggravated damage");
+        String l = log(s);
+        assertTrue(l.contains("Eddie Gaines is burned by aggravated damage"), l);
+        assertEquals(Zone.ASH_HEAP, s.c(copy).zone(), l);
+    }
+
+    /**
+     * An illusion with a title casts its votes even with another copy of the title in play (LSJ 20030419): Cardano's
+     * illusion diablerises Felicia Mostrom with Amaranth, and votes in the blood hunt beside Anna's own Cardano.
+     */
+    @Test
+    void illusionVotesWithItsTitle() {
+        Scenario s = illusions();
+        s.ready("Anna", "Cardano", 9);
+        int felicia = s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst();
+        s.c(felicia).counters = 0;
+        int copy = s.card("Anna", "Cardano", Zone.CRYPT);
+        s.hand("Anna", "Amaranth");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: play Illusions of the Kindred [chi]", "Anna: play Amaranth",
+                "Anna: Cardano: 2 votes against", "Anna: Cardano: 2 votes against");
+        String l = log(s);
+        assertTrue(l.contains("the referendum fails, 0 to 4"), "both Cardanos vote: " + l + asked(s));
+    }
+
+    /**
+     * The new combat of Illusions of the Kindred happens even if the vampire who played it goes to torpor (ANK 20180104):
+     * Andrei Puxon, wounded and kept ready by Undead Persistence, plays it (The Shard paying its blood) and goes to torpor
+     * as that combat ends; the illusion still fights Felicia Mostrom.
+     */
+    @Test
+    void illusionFightsThoughItsPlayerGoesToTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob").edge("Anna");
+        int andrei = s.ready("Anna", "Andrei Puxon", 0);
+        s.card("Anna", "Shard, London, The", Zone.IN_PLAY);
+        int copy = s.card("Anna", "Eddie Gaines", Zone.CRYPT);
+        s.ready("Bob", "Felicia Mostrom", 5);
+        s.hand("Anna", "Illusions of the Kindred", "Undead Persistence");
+        s.turn("Bob", Phase.MINION).run("Bob: Felicia Mostrom bleeds Anna", "Anna: Andrei Puxon blocks",
+                "Anna: Undead Persistence [for]", "Anna: press", "Anna: play Illusions of the Kindred [chi]",
+                "Anna: use Shard, London, The");
+        String l = log(s);
+        assertEquals(Zone.TORPOR, s.c(andrei).zone(), l + asked(s));
+        assertTrue(l.contains("combat: Eddie Gaines and Felicia Mostrom"), l + asked(s));
+        assertEquals(Zone.REMOVED, s.c(copy).zone(), l);
+    }
 }
