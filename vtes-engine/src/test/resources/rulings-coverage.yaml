@@ -4540,7 +4540,7 @@
   ref: PIB 20121031
   hash: "fa625149"
   status: todo
-  why: "no scenario of War Ghoul for this yet"
+  why: "an any_time ability is not offered to another Methuselah during an action (Entrancement [PRE] on War Ghoul: Bob is asked only to block), so it can't burn itself before the steal"
 - ruling_of: "G00151"  # War Ghoul: An ally or retainer must be burned when it comes into play, regardless of how it enters play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
   ref: ANK 20170309-2
   hash: "7fcf677c"
@@ -5387,7 +5387,7 @@
   ref: LSJ 20020609
   hash: "ea866601"
   status: todo
-  why: "no scenario of Brother's Blood for this yet"
+  why: "every Blood Brother printed has a circle and a vampire made by The Embrace has no Sanguinus, so no scripted vampire of the same name can try Brother's Blood on another"
 - ruling_of: 100280  # Call the Great Beast: The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg. {100198|Blood Cult Awareness Network} gives it -1 stealth). [LSJ 20060815] [LSJ 20011212]
   ref: LSJ 20060815
   hash: "809c4b79"
