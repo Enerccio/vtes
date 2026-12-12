@@ -877,8 +877,9 @@
 - ruling_of: "G00131"  # Concealed Weapon: This is not an action, so cost reductions referring to an action do not apply. (e.
   ref: "LSJ 20090115-1"
   hash: "47b195f3"
-  status: todo
-  why: "a scenario with Charisma or Erichtho and Concealed Weapon (Camarilla Edition)"
+  status: not-testable
+  why: "Charisma and Erichtho reduce recruit actions; the cards of the group that recruit an ally outside an action (Pack Alpha, Piper) are not scripted"
+  needs: [101342, 101401]
 - ruling_of: "G00131"  # Concealed Weapon: The card is not "played" by the minion (e.g. {200860|Louhi}'s ability cannot cance
   ref: "ANK 20201229"
   hash: "eb91f4fc"
@@ -949,13 +950,13 @@
 - ruling_of: 201052  # New Blood: A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609]
   ref: "LSJ 20020609"
   hash: "db4f9dc6"
-  status: todo
-  why: "Bloodlines: circles are read now (same_circle); no scenario for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.newBloodJoinsACircleOfOne]
 - ruling_of: 201052  # New Blood: New Blood can be in the "unique circle of one" of any vampire, including another copy of 
   ref: "ANK 20211113"
   hash: "5f73ea7c"
-  status: todo
-  why: "Bloodlines: Unwholesome Bond is scripted; no scenario for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.unwholesomeBondSkipsAnUncontrolledNewBlood]
 - ruling_of: 201052  # New Blood: Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title 
   ref: "ANK 20190117-2"
   hash: "fec4c768"
@@ -2700,8 +2701,8 @@
 - ruling_of: "101816"  # Sniper Rifle: If a Slave locks to enter combat instead of a blocked minion, the opponent cannot use the Rifle to set the range [ANK 20200115]
   ref: "ANK 20200115"
   hash: "12215c4f"
-  status: todo
-  why: "Bloodlines: the slaves are scripted; no scenario for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.sniperRifleNotAgainstASlave]
 - ruling_of: "101816"  # Sniper Rifle: The ability to set the range can only be used if the weapon was equipped when blocking (eg. not when using {100555|Disguised Weapon} after the block). [LSJ 20021028]
   ref: "LSJ 20021028"
   hash: "3eb2b256"

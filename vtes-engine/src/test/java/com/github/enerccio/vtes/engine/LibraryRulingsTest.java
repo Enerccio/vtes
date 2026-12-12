@@ -2953,4 +2953,45 @@ class LibraryRulingsTest {
                 "Anna: Kine Resources Contested: 1 vote for");
         assertTrue(log(s).contains("Anna casts Kine Resources Contested: 1 vote for"), log(s));
     }
+
+    /** New Blood may join the circle of one of a vampire with no circle (LSJ 20020609, ANK 20211113). */
+    @Test
+    void newBloodJoinsACircleOfOne() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 3);
+        int nb = s.card("Anna", "New Blood", Zone.UNCONTROLLED);
+        s.c(nb).counters = 2;
+        s.library("Anna", "Dodge");
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move New Blood to the ready region", "Anna: Ayelech's circle of one");
+        assertNotNull(Statics.circle(s.g, nb), log(s) + asked(s));
+        assertEquals(Statics.circle(s.g, ayelech), Statics.circle(s.g, nb), log(s));
+    }
+
+    /** An uncontrolled New Blood is in no circle but its own, so Unwholesome Bond [SAN] gives it no blood (ANK 20211113). */
+    @Test
+    void unwholesomeBondSkipsAnUncontrolledNewBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Karl", 4);
+        int nb = s.card("Anna", "New Blood", Zone.UNCONTROLLED);
+        int mark = s.card("Anna", "Mark", Zone.UNCONTROLLED);
+        s.hand("Anna", "Unwholesome Bond");
+        s.turn("Anna", Phase.MINION).run("Anna: Karl plays Unwholesome Bond [SAN]");
+        assertTrue(log(s).contains("Unwholesome Bond"), log(s) + asked(s));
+        assertEquals(0, s.c(nb).counters, log(s));
+        assertEquals(1, s.c(mark).counters, log(s));
+    }
+
+    /** A slave that takes its master's combat makes a new combat, so the blocker's Sniper Rifle can't set the range (ANK 20200115). */
+    @Test
+    void sniperRifleNotAgainstASlave() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Saxum, Master of Slaves", 4);
+        s.ready("Anna", "Ayelech", 3);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", "Sniper Rifle", kathy);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Kathy Glens blocks", "Anna: slave");
+        assertTrue(log(s).contains("combat: Saxum, Master of Slaves and Kathy Glens")
+                || log(s).contains("combat: Kathy Glens and Saxum, Master of Slaves"), log(s) + asked(s));
+        assertFalse(asked(s).contains("set long range"), asked(s));
+    }
 }
