@@ -347,9 +347,14 @@ public final class Game {
         }
         if (Statics.has(this, "burned_instead_of_contest", iid)) {
             // "Jimmy Dunn cannot be contested; if a second Jimmy would enter play, burn the first Jimmy in play instead"
+            // its controller may first play a card "usable if this vampire would be burned" (Reform Body, LSJ 19990719)
             for (int r : rivals) {
-                log(name(r) + " is burned instead of contesting the new copy");
-                burn(r);
+                if (ContestBurnTask.mayAvert(this, r)) {
+                    push(new ContestBurnTask(r));
+                } else {
+                    log(name(r) + " is burned instead of contesting the new copy");
+                    burn(r);
+                }
             }
             return;
         }

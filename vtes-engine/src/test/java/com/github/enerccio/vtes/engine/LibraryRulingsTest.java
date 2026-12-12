@@ -4464,7 +4464,7 @@ class LibraryRulingsTest {
 
     /**
      * A Jimmy Dunn burned because a second one is brought out during an action is burned anyhow, Reform Body in hand
-     * (LSJ 19990719). The engine doesn't offer Reform Body for this burn; the ruling lets him play it and burn after.
+     * (LSJ 19990719): he may play Reform Body as he would be burned, goes to torpor, and is burned all the same.
      */
     @Test
     void jimmyDunnBurnedDespiteReformBody() {
@@ -4475,9 +4475,11 @@ class LibraryRulingsTest {
         s.on("Bob", "Vicissitude", first); // Master: Discipline, so he may play Reform Body [vic]
         s.hand("Anna", "Possession");
         s.hand("Bob", "Reform Body");
-        s.turn("Anna", Phase.MINION).run("Anna: Raphaela Giovanni plays Possession [NEC]", "Anna: Jimmy Dunn");
+        s.turn("Anna", Phase.MINION).run("Anna: Raphaela Giovanni plays Possession [NEC]", "Anna: Jimmy Dunn",
+                "Bob: play Reform Body [vic]");
         String l = log(s);
         assertEquals(Zone.READY, s.c(second).zone, l + asked(s));
+        assertTrue(l.contains("Reform Body"), l + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(first).zone, l + asked(s));
     }
 

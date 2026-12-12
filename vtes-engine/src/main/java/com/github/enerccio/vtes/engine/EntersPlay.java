@@ -45,6 +45,7 @@ final class EntersPlay extends Task {
         if (!checked) {
             checked = true;
             g.checkContest(card);
+            return AGAIN; // a burn instead of a contest may have pushed its would-burn window (Jimmy Dunn)
         }
         return DONE;
     }
