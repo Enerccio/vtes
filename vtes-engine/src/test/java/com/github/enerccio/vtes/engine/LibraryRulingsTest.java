@@ -4505,4 +4505,25 @@ class LibraryRulingsTest {
         t.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks");
         assertTrue(offered(t, "Anna", "Change of Target"), "offered without Millicent: " + asked(t));
     }
+
+    /**
+     * Disguised Weapon equipping a unique weapon already in play contests it: neither copy can be used in the combat
+     * (LSJ 19980319). Tamoszius's Sengir Dagger is not offered as his strike.
+     */
+    @Test
+    void disguisedWeaponContestsAUniqueWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 5);
+        int dagger = s.on("Anna", "Sengir Dagger", tamoszius);
+        s.ready("Bob", "Lucretia, Cess Queen", 5);
+        int other = s.card("Bob", "Sengir Dagger", Zone.HAND);
+        s.hand("Bob", "Disguised Weapon");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Lucretia, Cess Queen blocks",
+                "Bob: Disguised Weapon [obf]", "Bob: Sengir Dagger");
+        String l = log(s);
+        assertEquals(Zone.CONTESTED, s.c(dagger).zone, l + asked(s));
+        assertEquals(Zone.CONTESTED, s.c(other).zone, l);
+        assertTrue(s.asked.stream().noneMatch(q -> q.kind().equals("combat.strike")
+                && q.options().stream().anyMatch(o -> o.label().contains("Sengir Dagger"))), asked(s));
+    }
 }
