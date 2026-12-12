@@ -17,15 +17,16 @@ Only usable when another vampire you control enters combat. Lock this reacting v
   effect {
     let x = combat.acting
     let y = combat.opponent_of(combat.acting)
+    // the torpor comes as the combat has ended, so a new round (Telepathic Tracking) or a queued combat (Psyche!) drops it
+    on combat_ends {
+      together {
+        if x.is_vampire and x.ready { send_to_torpor(vampire(x)) }
+        if y.is_vampire and y.ready { send_to_torpor(vampire(y)) }
+      }
+    }
     together {
       lock(this)
       end_combat()
-    }
-    if not x.in_combat and not y.in_combat {
-      together {
-        if x.is_vampire { send_to_torpor(vampire(x)) }
-        if y.is_vampire { send_to_torpor(vampire(y)) }
-      }
     }
   }
 }

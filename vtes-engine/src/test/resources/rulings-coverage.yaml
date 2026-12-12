@@ -3320,8 +3320,8 @@
 - ruling_of: 101088  # Legacy of Power: If the combat continues or a new combat begins (eg. {101507|Psyche!}), the vampi
   ref: "RTR 20020501"
   hash: "48293013"
-  status: todo
-  why: "an end_combat inside a card's effect does not yet open the combat-would-end window, so Psyche! cannot interrupt Legacy of Power before its torpor"
+  status: tested
+  scenarios: [LibraryRulingsTest.legacyOfPowerAndTelepathicTracking]
 - ruling_of: 101385  # Père Lachaise, France: The vampire retrieved need only be in your ash heap. It does not have to b
   ref: "LSJ 20040812"
   hash: "ac337b2b"

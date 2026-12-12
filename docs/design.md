@@ -3160,7 +3160,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   19960708); they had stayed with the Methuselah who played them. An action that fails (Chanjelin Ward,
   Alternate Personality's tails) has reached resolution, so its after-resolution window opens (G00157, ANK 20221205:
   Dabbler); it had ended with none. Cards played at the end of the round can follow Telepathic Tracking
-  [AUS] in the combat-would-end window (LSJ 20021113); they had been offered only before it.
+  [AUS] in the combat-would-end window (LSJ 20021113); they had been offered only before it. Legacy of Power's torpor comes once its combat
+  has ended (`on combat_ends`), so Telepathic Tracking or Psyche! drops it (RTR 20020501); it had followed at once.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

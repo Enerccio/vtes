@@ -5001,4 +5001,27 @@ class LibraryRulingsTest {
         assertEquals(Zone.TORPOR, s.c(ian).zone(), log(s));
         assertEquals(-1, indexOf(l, "round 2"), log(s));
     }
+
+    /**
+     * Legacy of Power: if the combat goes on, the vampires don't go to torpor (RTR 20020501). Bob answers its end of
+     * combat with Telepathic Tracking [AUS], and a new round begins with both still ready.
+     */
+    @Test
+    void legacyOfPowerAndTelepathicTracking() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Sir Walter Nash", 4);
+        int timothy = s.ready("Anna", "Timothy Crowley", 3);
+        int ian = s.ready("Bob", "Ian Forestal", 6);
+        s.hand("Anna", "Legacy of Power");
+        s.hand("Bob", "Telepathic Tracking");
+        int tt = ArikaTurboTest.find(s, "Telepathic Tracking");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Ian Forestal blocks",
+                "Anna: play Legacy of Power with Sir Walter Nash", "Bob: play:" + tt + ":1:" + ian);
+        String l = log(s);
+        assertTrue(l.contains("round 2 instead of the end of combat"), l + asked(s));
+        assertEquals(Zone.READY, s.c(ian).zone(), l);
+        int torpor = indexOf(s.g.log(), "torpor");
+        assertTrue(torpor < 0 || torpor > indexOf(s.g.log(), "round 2"), "no torpor from Legacy of Power: " + l);
+        assertEquals(Zone.READY, s.c(timothy).zone(), l);
+    }
 }
