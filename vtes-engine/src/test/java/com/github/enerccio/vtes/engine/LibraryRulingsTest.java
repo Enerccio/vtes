@@ -4537,4 +4537,20 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Cardano plays Blood Hunt", "Anna: Bob", "Anna: Muaziz");
         assertEquals(muaziz, s.c(hunt).host(), log(s) + asked(s));
     }
+
+    /**
+     * Charming Lobby: the political action card's own cost is paid as its referendum is called, not as a cost of the
+     * action (LSJ 20091021): Arika burns Protect Thine Own's blood.
+     */
+    @Test
+    void charmingLobbyPaysThePoliticalActionsCost() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int arika = s.ready("Anna", "Arika", 8);
+        s.ready("Bob", "Jimmy Dunn", 2);
+        s.hand("Anna", "Protect Thine Own", "Charming Lobby");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Charming Lobby [pre]", "Anna: Protect Thine Own");
+        String l = log(s);
+        assertTrue(l.contains("burns 1 blood for Protect Thine Own"), l + asked(s));
+        assertEquals(8 - 1, s.c(arika).counters(), l);
+    }
 }

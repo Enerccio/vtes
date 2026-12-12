@@ -9,15 +9,19 @@ card 100334 "Charming Lobby" {
   mode [pre] {
     act political undirected { stealth(+1) }
     // the political action card is announced with the action and stays in hand until it succeeds (ANK 20220704); its
-    // requirements apply (LSJ 20100819). Not yet: its cost, and "allowed by an effect in play"
+    // requirements apply (LSJ 20100819), and its cost is paid as it is played, not as the action's (LSJ 20091021). Not yet:
+    // "allowed by an effect in play"
     target pa: card in hand(you) where pa.card_type == Political_Action and this.meets_requirements(pa)
+      and pa.blood_cost <= this.blood and pa.pool_cost < you.pool
     effect { on referendum_resolved if referendum.passed { pass_next_referendum_any() } }
   }
   mode [PRE] {
     act political undirected { stealth(+1) }
     // the political action card is announced with the action and stays in hand until it succeeds (ANK 20220704); its
-    // requirements apply (LSJ 20100819). Not yet: its cost, and "allowed by an effect in play"
+    // requirements apply (LSJ 20100819), and its cost is paid as it is played, not as the action's (LSJ 20091021). Not yet:
+    // "allowed by an effect in play"
     target pa: card in hand(you) where pa.card_type == Political_Action and this.meets_requirements(pa)
+      and pa.blood_cost <= this.blood and pa.pool_cost < you.pool
     effect { on referendum_resolved if referendum.passed { pass_next_referendum_any() } }
     terms { lasting referendum { votes(this, +2) } }
   }

@@ -6052,8 +6052,8 @@
 - ruling_of: 100334  # Charming Lobby: The cost of the political action card (if any) is not a cost of the action (eg. {101553|Ravnos Carnival} cannot be used to pay it). [LSJ 20091021]
   ref: LSJ 20091021
   hash: "0a95298a"
-  status: todo
-  why: "no scenario of Charming Lobby for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.charmingLobbyPaysThePoliticalActionsCost]
 - ruling_of: 100334  # Charming Lobby: A bloodhunt referendum following a diablerie is not a referendum called by a vampire. [TOM 19950921]
   ref: TOM 19950921
   hash: "9e8f3072"

@@ -3141,7 +3141,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
   bleed's "would be successful" window (LSJ 20090205); they had been. Black Spiral Buddy's additional strike is mandatory (PIB
-  20121028), given as each combat begins; it had been an ability its controller could leave unused.
+  20121028), given as each combat begins; it had been an ability its controller could leave unused. Charming Lobby pays its
+  political action card's own cost (LSJ 20091021); it had been played free.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

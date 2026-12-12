@@ -1096,6 +1096,17 @@ final class ActionTask extends Task {
                     // card is played now, as the action succeeds (ANK 20220704), and replaced
                     g.move(lobbied, Zone.ASH_HEAP, g.card(lobbied).owner);
                     g.log(g.name(acting) + " calls the referendum of " + g.name(lobbied));
+                    // its own cost is paid by the acting vampire and its Methuselah, but it is not a cost of the
+                    // action: no paying_cost window, so Ravnos Carnival can't pay it (LSJ 20091021)
+                    int blood = Math.min(CardPlays.bloodCost(g.program(lobbied)), g.card(acting).counters);
+                    if (blood > 0) {
+                        g.card(acting).counters -= blood;
+                        g.log(g.name(acting) + " burns " + blood + " blood for " + g.name(lobbied));
+                    }
+                    int pool = CardPlays.poolCost(g.program(lobbied));
+                    if (pool > 0) {
+                        g.payPool(seat, pool, g.name(lobbied));
+                    }
                     g.replace(seat, lobbied, acting, null, env);
                     g.push(ReferendumTask.lobby(lobbied, env, play(g).terms()));
                 } else {
