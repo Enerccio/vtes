@@ -4039,8 +4039,8 @@
 - ruling_of: "G00156"  # Consecration Rites: Cannot be used while a block is being attempted, or has already been successful. [ANK 20260316] [LSJ 20041022]
   ref: ANK 20260316
   hash: "e9c35790"
-  status: todo
-  why: "no scenario of Consecration Rites for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.consecrationRitesNotDuringABlock]
 - ruling_of: 100441  # Creation Rites: The decision to move blood on the Creation Rites or not is taken upon resolution. [PIB 20150418]
   ref: PIB 20150418
   hash: "4688db58"
@@ -4215,8 +4215,8 @@
 - ruling_of: 100863  # Guard Dogs: [ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "d499f16c"
-  status: todo
-  why: "no scenario of Guard Dogs for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.guardDogsSecondBlock]
 - ruling_of: 100978  # Infernal Familiar: No counter is added if the vampire uses another game effect (eg. {200616|Ian Forestal}, another {100978|Infernal Familiar}) to play a card that requires a Discipline they do not have. [RTR 20020501] [LSJ 20100517]
   ref: RTR 20020501
   hash: "6775535f"

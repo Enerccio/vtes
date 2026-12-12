@@ -3319,4 +3319,48 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("Aaron Bathurst takes over the action"), log(s) + asked(s));
         assertTrue(s.pool("Bob") < bob, log(s));
     }
+
+    /** Guard Dogs [ANI]: the optional maneuver comes again on a second block of the same action, after Form of Mist (LSJ 20010814-2). */
+    @Test
+    void guardDogsSecondBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 3);
+        s.hand("Anna", "Form of Mist");
+        int anton = s.ready("Bob", "Anton", 6);
+        s.c(anton).locked = true;
+        s.hand("Bob", "Guard Dogs", "Eyes of Argus");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: play Guard Dogs [ANI]", "Bob: Anton blocks",
+                "Bob: use an optional maneuver",
+                "Anna: Form of Mist [PRO]", "Anna: yes",
+                "Bob: play Eyes of Argus [AUS]", "Bob: Anton blocks", "Bob: use an optional maneuver");
+        assertTrue(s.g.log().stream().filter(l -> l.startsWith("Indira is blocked by Anton")).count() == 2, log(s) + asked(s));
+        assertEquals(2, s.g.log().stream().filter(l -> l.startsWith("Anton maneuvers")).count(), log(s));
+    }
+
+    /** Consecration Rites can't make the action fail while a block is attempted, nor once the block has succeeded (G00156: ANK 20260316, LSJ 20041022). */
+    @Test
+    void consecrationRitesNotDuringABlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 4);
+        s.on("Anna", "Bomb", kathy);
+        s.ready("Bob", "Anton", 6);
+        int ground = s.card("Bob", "Academic Hunting Ground", Zone.IN_PLAY);
+        int rites = s.card("Bob", "Consecration Rites", Zone.IN_PLAY);
+        s.c(rites).marked = ground;
+        s.turn("Anna", Phase.MINION).run("Anna: Kathy Glens burns Bomb", "Anna: Bob", "Anna: Academic Hunting Ground",
+                "Bob: Anton blocks");
+        assertTrue(log(s).contains("Kathy Glens is blocked by Anton"), log(s) + asked(s));
+        int block = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).options().stream().anyMatch(o -> o.label().equals("Anton blocks"))) {
+                block = i;
+                break;
+            }
+        }
+        assertTrue(block > 0, asked(s));
+        java.util.function.Predicate<Question> rites2 = x -> x.options().stream().anyMatch(o -> o.label().contains("Consecration Rites"));
+        assertTrue(s.asked.subList(0, block + 1).stream().anyMatch(rites2), "offered before the block: " + asked(s));
+        assertFalse(s.asked.subList(block + 1, s.asked.size()).stream().anyMatch(rites2), "not once the block is attempted: " + asked(s));
+        assertEquals(Zone.IN_PLAY, s.c(rites).zone(), log(s));
+    }
 }

@@ -14,7 +14,9 @@ Put this card on a location you control. You may burn this card to cause an acti
   }
   on state_check if not self.marked_card.in_play { burn(self) }
   ability "fail" {
-    when during_action if action.directed and action.targets_card(self.marked_card)
+    // not while a block is attempted, nor once it has succeeded (G00156: ANK 20260316, LSJ 20041022)
+    when during_action if action.directed and action.targets_card(self.marked_card) and not action.attempting
+      and not action.blocked
     cost { burn(self) }
     effect { end_action(fails: true) }
   }
