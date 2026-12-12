@@ -2741,4 +2741,37 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("Lightning Reflexes"), log(s) + asked(s));
         assertEquals(3, s.c(larry).counters, log(s) + asked(s));
     }
+
+    /** Arson is replaced after the "after resolution" cards (Freak Drive), as the action ends (LSJ 20101021). */
+    @Test
+    void arsonReplacedAfterFreakDrive() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 6);
+        s.hand("Anna", "Arson", "Freak Drive");
+        s.library("Anna", "Dodge", "Dodge", "Dodge");
+        s.card("Bob", "Academic Hunting Ground", Zone.IN_PLAY);
+        s.ready("Bob", "Tamoszius", 3);
+        s.turn("Anna", Phase.MINION).answer("Anna: Arika plays Arson").answer("Anna: Bob").answer("Anna: Academic Hunting Ground")
+                .answer("Bob: no block");
+        Question q = s.g.next();
+        while (q.seat() != s.seat("Anna") || q.options().stream().noneMatch(o -> o.label().contains("Freak Drive"))) {
+            s.answer(q.seat() == s.seat("Anna") ? "Anna: pass" : "Bob: pass");
+            q = s.g.next();
+        }
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Freak Drive")), log(s) + asked(s) + q);
+        assertEquals(1, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), "Arson not replaced yet: " + log(s) + s.g.player(s.seat("Anna")).zone(Zone.HAND).stream().map(s.g::name).toList() + s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).stream().map(s.g::name).toList());
+        s.run("Anna: play Freak Drive [for] with Arika");
+        assertEquals(2, s.g.player(s.seat("Anna")).zone(Zone.HAND).size(), log(s) + asked(s));
+    }
+
+    /** Creation Rites: whether to move the blood is decided as the action resolves (PIB 20150418). */
+    @Test
+    void creationRitesBloodAtResolution() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int klaus = s.ready("Anna", "Klaus Konrecht", 6);
+        s.hand("Anna", "Creation Rites");
+        s.ready("Bob", "Tamoszius", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Klaus Konrecht plays Creation Rites", "Bob: no block", "Anna: pass", "Anna: 1");
+        assertEquals(4, s.c(klaus).counters, "1 blood for the card, 1 moved: " + log(s) + asked(s));
+    }
 }

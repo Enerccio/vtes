@@ -3877,8 +3877,8 @@
 - ruling_of: "G00020"  # Arson: The card is replaced after all "after resolution" cards and effects (e.g. {100788|Freak Drive}). No more cards can be played on that action; the action has ended. [LSJ 20101021]
   ref: LSJ 20101021
   hash: "70434af4"
-  status: todo
-  why: "no scenario of Arson for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.arsonReplacedAfterFreakDrive]
 - ruling_of: 100096  # Art of Love, The: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
@@ -3908,7 +3908,7 @@
   ref: PIB 20121028
   hash: "0f492136"
   status: todo
-  why: "no scenario of Black Spiral Buddy for this yet"
+  why: "Black Spiral Buddy's additional strike is an ability its controller may decline; a mandatory additional strike is not built"
 - ruling_of: 100182  # Blessing of Chaos: The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action, even if he fails to block. [LSJ 20080818]
   ref: LSJ 20080818
   hash: "2bb9d500"
@@ -4043,8 +4043,8 @@
 - ruling_of: 100441  # Creation Rites: The decision to move blood on the Creation Rites or not is taken upon resolution. [PIB 20150418]
   ref: PIB 20150418
   hash: "4688db58"
-  status: todo
-  why: "no scenario of Creation Rites for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.creationRitesBloodAtResolution]
 - ruling_of: 100477  # Cryptic Mission: If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "492427ff"
