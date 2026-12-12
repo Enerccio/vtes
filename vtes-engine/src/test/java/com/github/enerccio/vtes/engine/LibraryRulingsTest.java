@@ -5024,4 +5024,32 @@ class LibraryRulingsTest {
         assertTrue(torpor < 0 || torpor > indexOf(s.g.log(), "round 2"), "no torpor from Legacy of Power: " + l);
         assertEquals(Zone.READY, s.c(timothy).zone(), l);
     }
+
+    /**
+     * Monster and Provision of the Silsila are both used after combat and may be ordered either way (ANK 20230314):
+     * Kalinda unlocks with Monster and then fills up with Silsila, or the other way round.
+     */
+    @Test
+    void monsterAndSilsilaInEitherOrder() {
+        for (boolean monsterFirst : new boolean[] {true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int kalinda = s.ready("Anna", "Kalinda", 2);
+            s.on("Anna", "Monster", kalinda);
+            int brachah = s.ready("Bob", "Brachah", 0);
+            int contract = s.on("Anna", "Contract", brachah);
+            s.c(contract).marked = kalinda;
+            s.hand("Anna", "Provision of the Silsila");
+            String[] after = monsterFirst
+                    ? new String[] {"Anna: use Monster", "Anna: play Provision of the Silsila"}
+                    : new String[] {"Anna: play Provision of the Silsila", "Anna: use Monster"};
+            s.turn("Anna", Phase.MINION).run("Anna: Kalinda bleeds Bob", "Bob: Brachah blocks", after[0], after[1]);
+            List<String> l = s.g.log();
+            assertEquals(Zone.TORPOR, s.c(brachah).zone(), log(s));
+            int monster = indexOf(l, "Monster");
+            int silsila = indexOf(l, "Provision of the Silsila");
+            assertTrue(monster >= 0 && silsila >= 0 && (monster < silsila) == monsterFirst, log(s) + asked(s));
+            assertFalse(s.c(kalinda).locked(), log(s));
+            assertEquals(monsterFirst ? s.g.capacity(kalinda) : s.g.capacity(kalinda) - 1, s.c(kalinda).counters, log(s));
+        }
+    }
 }

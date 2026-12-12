@@ -2747,8 +2747,8 @@
 - ruling_of: "101242"  # Monster: Is used after combat effectively ends and can be order against other cards and effects played after combat (eg. {101503|Provision of the Silsila}). [ANK 20230314]
   ref: "ANK 20230314"
   hash: "3270a9f1"
-  status: todo
-  why: "after-combat effects are not ordered against each other yet (Provision of the Silsila)"
+  status: tested
+  scenarios: [LibraryRulingsTest.monsterAndSilsilaInEitherOrder]
 - ruling_of: "G00019"  # Owl Companion: Is neither a mortal nor a monster. [ANK 20200203-2] [LSJ 20060515]
   ref: "ANK 20200203-2"
   hash: "cc870440"
@@ -5013,8 +5013,8 @@
 - ruling_of: 101503  # Provision of the Silsila: Is used after combat effectively ends and can be order before or after other cards and effects played after combat (eg. {101242|Monster}). [ANK 20230314]
   ref: ANK 20230314
   hash: "9872c9b0"
-  status: todo
-  why: "after-combat effects are not ordered against each other yet (Monster)"
+  status: tested
+  scenarios: [LibraryRulingsTest.monsterAndSilsilaInEitherOrder]
 - ruling_of: 101507  # Psyche!: [CEL] Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
   ref: LSJ 19980109
   hash: "0460fc36"
