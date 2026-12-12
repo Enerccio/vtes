@@ -1750,6 +1750,12 @@ final class CombatTask extends Task {
                 c.optionalPresses[1 - side] += 1;
                 g.log(g.name(m) + " takes 1 damage, its strike dodged");
             }
+            // the strike's environmental damage to its own striker still comes (Breath of the Dragon at close range,
+            // LSJ 19970801): the dodge protects the dodging minion only; the rest of the strike does nothing
+            if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "damage").stream()
+                    .anyMatch(i -> i.args().size() > 4 && i.args().get(4) != null)) {
+                g.push(strikeTask(g, side, s, strikeOf(g, s).play().effect(), true));
+            }
             return;
         }
         if (s.equals("hand")) {
@@ -1772,6 +1778,10 @@ final class CombatTask extends Task {
     }
 
     private EffectTask strikeTask(Game g, int side, String s, Ir.Effect effect) {
+        return strikeTask(g, side, s, effect, false);
+    }
+
+    private EffectTask strikeTask(Game g, int side, String s, Ir.Effect effect, boolean dodged) {
         int m = minion(side);
         int src = sourceCard(s);
         Map<String, Object> env = strikeEnv(g, m, src);
@@ -1779,6 +1789,9 @@ final class CombatTask extends Task {
         env.put("$weapon", s.startsWith("on:") && p.tags().contains("weapon") ? src : -1);
         env.put("$strike", true);
         env.put("$ranged", "ranged".equals(strikeOf(g, s).range()));
+        if (dodged) {
+            env.put("$dodged", true);
+        }
         return new EffectTask(effect, env, g.controller(m), src);
     }
 

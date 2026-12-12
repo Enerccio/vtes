@@ -2971,11 +2971,11 @@ class LibraryRulingsTest {
     @Test
     void unwholesomeBondSkipsAnUncontrolledNewBlood() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Karl", 4);
+        s.ready("Anna", "Ilse", 4);
         int nb = s.card("Anna", "New Blood", Zone.UNCONTROLLED);
         int mark = s.card("Anna", "Mark", Zone.UNCONTROLLED);
         s.hand("Anna", "Unwholesome Bond");
-        s.turn("Anna", Phase.MINION).run("Anna: Karl plays Unwholesome Bond [SAN]");
+        s.turn("Anna", Phase.MINION).run("Anna: Ilse plays Unwholesome Bond [SAN]");
         assertTrue(log(s).contains("Unwholesome Bond"), log(s) + asked(s));
         assertEquals(0, s.c(nb).counters, log(s));
         assertEquals(1, s.c(mark).counters, log(s));
@@ -2993,5 +2993,35 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("combat: Saxum, Master of Slaves and Kathy Glens")
                 || log(s).contains("combat: Kathy Glens and Saxum, Master of Slaves"), log(s) + asked(s));
         assertFalse(asked(s).contains("set long range"), asked(s));
+    }
+
+    /** Ambush whose target is unlocked when it resolves unblocked fizzles: successful, its cost paid, no combat (ANK 20210124). */
+    @Test
+    void ambushFizzlesOnAnUnlockedTarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kathy = s.ready("Anna", "Kathy Glens", 5);
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        s.c(tamoszius).locked = true;
+        s.hand("Anna", "Ambush");
+        s.turn("Anna", Phase.MINION).answer("Anna: Kathy Glens plays Ambush").answer("Anna: Bob").answer("Anna: Tamoszius");
+        s.c(tamoszius).locked = false; // unlocked during the action
+        s.run("Bob: no block");
+        assertTrue(log(s).contains("fizzles"), log(s) + asked(s));
+        assertFalse(log(s).contains("combat: Kathy Glens"), log(s));
+        assertTrue(s.c(kathy).locked, log(s));
+    }
+
+    /** Breath of the Dragon at close range: the striker's own damage is environmental, so the opponent's dodge leaves it (LSJ 19970801). */
+    @Test
+    void breathOfTheDragonDodged() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ana = s.ready("Anna", "Ana Rita Montaña", 5);
+        int tamoszius = s.ready("Bob", "Tamoszius", 4);
+        s.hand("Anna", "Breath of the Dragon");
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Ana Rita Montaña bleeds Bob", "Bob: Tamoszius blocks",
+                "Anna: strike with Breath of the Dragon [VIC]", "Bob: strike with Dodge");
+        assertEquals(4, s.c(tamoszius).counters, log(s));
+        assertEquals(5 - 2, s.c(ana).counters, "2 aggravated: 2 blood: " + log(s));
     }
 }

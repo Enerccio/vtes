@@ -626,6 +626,19 @@ final class Statics {
                 return e.cardName();
             }
         }
+        if (c.zone == Zone.UNCONTROLLED) {
+            // a Blood Brother in the uncontrolled region is still of its printed circle (Unwholesome Bond [SAN])
+            Ir.CardProgram p = g.find(minion).orElse(null);
+            if (p != null && !p.modes().isEmpty()) {
+                for (Ir.StaticEffect st : p.modes().getFirst().statics()) {
+                    for (Ir.Invoke inv : Prims.invokes(st.body(), "circle")) {
+                        if (inv.args().size() > 1 && inv.args().get(1) instanceof Ir.Const k && k.value() instanceof String name) {
+                            return name;
+                        }
+                    }
+                }
+            }
+        }
         return null;
     }
 

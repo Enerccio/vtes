@@ -3868,8 +3868,8 @@
 - ruling_of: "G00078"  # Ambush: If the action is unblocked when it resolves and the target is unlocked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20210124] [LSJ 20070411] [LSJ 20090514]
   ref: ANK 20210124
   hash: "f49837e1"
-  status: todo
-  why: "no scenario of Ambush for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.ambushFizzlesOnAnUnlockedTarget]
 - ruling_of: "G00020"  # Arson: Is not replaced if the action is blocked; it is replaced when the action ends, after all combats. [LSJ 20001120]
   ref: LSJ 20001120
   hash: "22c995f8"
@@ -3983,8 +3983,8 @@
 - ruling_of: 100250  # Breath of the Dragon: Damage done to the striking minion is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "8c7f6ed7"
-  status: todo
-  why: "no scenario of Breath of the Dragon for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.breathOfTheDragonDodged]
 - ruling_of: 100281  # Call the Lamprey: [OBT] Can be played against a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "dc857580"

@@ -595,6 +595,10 @@ final class Prims {
     static void exec(Game g, Ir.Invoke inv, Map<String, Object> env, int source) {
         List<Ir.Expr> a = inv.args();
         int you = ((Eval.Meth) env.get("you")).seat();
+        if (Boolean.TRUE.equals(env.get("$dodged")) && !(inv.primitive().name().equals("damage") && a.size() > 4 && a.get(4) != null
+                && Eval.bool(g, a.get(4), env) && env.get("this") instanceof Eval.CardRef by && by.iid() == cardArg(g, a.get(0), env))) {
+            return; // a dodged strike: only its environmental damage to its own striker (Breath of the Dragon)
+        }
         switch (inv.primitive().name()) {
             case "lock" -> g.lock(cardArg(g, a.get(0), env));
             case "unlock" -> g.unlock(cardArg(g, a.get(0), env));

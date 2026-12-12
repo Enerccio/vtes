@@ -3104,7 +3104,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   drawn up again for a new combat (Psyche!, LSJ 20030530). Echo of Harmonies [MEL]'s political action card, stored on its vampire,
   had never been offered: `store(card, holder, playable_by: v)` lets that vampire alone play it as if from hand, with
   its requirements, cost and 1 vote, not replaced and then to the ash heap (LSJ 20100426); Charming Lobby can't name it,
-  as it isn't in the hand (ANK 20201029).
+  as it isn't in the hand (ANK 20201029). A dodged strike still deals its environmental damage to its own striker
+  (Breath of the Dragon at close range, LSJ 19970801); the rest of it does nothing. It had all been dodged. A Blood
+  Brother in the uncontrolled region keeps its printed circle, so Unwholesome Bond [SAN] adds blood to it; no
+  uncontrolled vampire had been in any circle.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
