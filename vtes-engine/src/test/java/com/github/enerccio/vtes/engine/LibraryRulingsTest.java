@@ -5396,4 +5396,25 @@ class LibraryRulingsTest {
         assertTrue(t.asked.stream().noneMatch(q -> q.seat() == 1 && q.kind().contains("press")
                 && q.options().stream().anyMatch(o -> !o.pass())), m + asked(t));
     }
+
+    /**
+     * Blood to Water is played after range is chosen, before or after strikes are chosen (ANK 20200703, LSJ 20031008):
+     * in the second round, Cohn Rose plays it before strikes are chosen.
+     */
+    @Test
+    void bloodToWaterBeforeStrikes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Cohn Rose", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Boxed In", "Blood to Water");
+        s.turn("Anna", Phase.MINION).run("Anna: Cohn Rose bleeds Bob", "Bob: Kathy Glens blocks", "Anna: play Boxed In",
+                "Anna: play Blood to Water [THA]");
+        String l = log(s);
+        assertTrue(s.asked.stream().anyMatch(q -> q.kind().equals("combat.before_strikes")
+                && q.options().stream().anyMatch(o -> o.label().contains("Blood to Water"))), l + asked(s));
+        int played = indexOf(s.g.log, "Blood to Water");
+        assertTrue(played >= 0, l);
+        assertTrue(s.g.log.subList(played, s.g.log.size()).stream().anyMatch(x -> x.contains("Cohn Rose strikes")), l);
+        assertEquals(0, s.c(kathy).counters, l);
+    }
 }

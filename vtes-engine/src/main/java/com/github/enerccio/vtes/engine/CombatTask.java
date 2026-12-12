@@ -1436,6 +1436,9 @@ final class CombatTask extends Task {
             // cards played at the end of the round may come before or after those played "when the combat would end"
             // (LSJ 20021113: Disarm, Taste of Vitae, Pulled Fangs after Telepathic Tracking)
             case "combat_would_end" -> step.equals(when) || "round_ends".equals(when);
+            // "after range is chosen, before or after strikes are chosen" (Blood to Water, ANK 20200703): tag
+            // also_before_strikes
+            case "before_strikes" -> step.equals(when) || "after_strikes".equals(when) && program.tags().contains("also_before_strikes");
             default -> step.equals(when);
         };
         // "can be played at any time in combat" (Apparition, LSJ 20010315): in every step where cards are played but

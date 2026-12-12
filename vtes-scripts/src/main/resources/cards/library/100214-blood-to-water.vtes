@@ -7,7 +7,9 @@ card 100214 "Blood to Water" {
 [tha] If the opposing minion is an ally, he or she is burned. Otherwise, the opposing vampire burns 3 blood.
 [THA] Opposing vampire burns 5 blood."""
   }
+  // after range is chosen, before or after strikes are chosen (ANK 20200703, LSJ 20031008)
   when after_strikes
+  tags also_before_strikes
   mode [tha] {
     requires combat.range == close_range and combat.round > 1
     effect {

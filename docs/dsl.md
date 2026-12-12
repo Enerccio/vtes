@@ -480,7 +480,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `double_mend`, `play_stored_magazine`, `directed_ally_controllers` (an action directed at every other Methuselah controlling an ally: Wave of
   Insanity [DEM]), `directed_all` (an action directed at every other Methuselah, each of whom may
   block: Petra Resonance), `directed_discipline_controllers` (an undirected mode directed at every other Methuselah
-  controlling a card in play that requires its Discipline: Shepherd's Innocence [ANI]). An action card with `directed` and no `at` whose target is a card is directed at that card's
+  controlling a card in play that requires its Discipline: Shepherd's Innocence [ANI]), `ghoul_weapon` (a retainer that may use its employer's weapon instead of its damage: Ghoul
+  Retainer), `also_before_strikes` (an `after_strikes` card offered before strikes are chosen too: Blood to Water). An action card with `directed` and no `at` whose target is a card is directed at that card's
   controller (blocked as undirected when it is your own).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
