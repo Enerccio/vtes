@@ -3958,8 +3958,8 @@
 - ruling_of: 100203  # Blood of Acid: The damage is done after the strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) cannot prevent both, although lingering damage prevention (eg. {100076|Apparition}) could. [ANK 20200517-2]
   ref: ANK 20200517-2
   hash: "dc91dd56"
-  status: todo
-  why: "no scenario of Blood of Acid for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.bloodOfAcidNeedsItsOwnPrevention]
 - ruling_of: 100218  # Bloodbath: The target does not get an extra vote if it already has or subsequently gains a title. If the target loses his title, then he again gets his extra vote. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "b394a8a1"

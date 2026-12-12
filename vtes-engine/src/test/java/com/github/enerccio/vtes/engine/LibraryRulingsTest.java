@@ -3871,4 +3871,22 @@ class LibraryRulingsTest {
         s.run("Anna: end the minion phase");
         assertEquals(hand, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), log(s));
     }
+
+    /**
+     * Blood of Acid's damage comes after the strike damage, with a prevention pass of its own: one Indomitability [for]
+     * prevents the strike's point, not the acid's too (ANK 20200517-2, ANK 20170427).
+     */
+    @Test
+    void bloodOfAcidNeedsItsOwnPrevention() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Aaron Bathurst", 4);
+        s.hand("Anna", "Indomitability");
+        s.ready("Bob", "Lolita Houston", 6);
+        s.hand("Bob", "Blood of Acid");
+        s.turn("Anna", Phase.MINION).run("Anna: Aaron Bathurst bleeds Bob", "Bob: Lolita Houston blocks",
+                "Bob: play Blood of Acid [vic]", "Anna: play Indomitability [for]");
+        String l = log(s);
+        assertTrue(l.contains("Blood of Acid") && l.contains("Indomitability"), l + asked(s));
+        assertEquals(4 - 1, s.c(v).counters, "the strike's point prevented, the acid's mended: " + l + asked(s));
+    }
 }
