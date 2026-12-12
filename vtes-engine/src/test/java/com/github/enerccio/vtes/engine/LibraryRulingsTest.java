@@ -4457,4 +4457,26 @@ class LibraryRulingsTest {
         assertEquals(Zone.READY, s.c(second).zone, l + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(first).zone, l + asked(s));
     }
+
+    /**
+     * Two Infernal Pursuits [CEL] add up: replacing the second draws it and both additional cards at once, then the hand
+     * is discarded down to its size (TOM 19950921-2).
+     */
+    @Test
+    void infernalPursuitTwiceAddsUp() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Bob", "Felicia Mostrom", 8);
+        s.g.handRule = true;
+        s.hand("Bob", "Infernal Pursuit", "Infernal Pursuit", "Kine Resources Contested", "Kine Resources Contested",
+                "Kine Resources Contested", "Kine Resources Contested", "Kine Resources Contested");
+        s.library("Bob", "Open Grate", "Open Grate", "Open Grate", "Open Grate", "Open Grate", "Open Grate", "Open Grate",
+                "Open Grate", "Open Grate", "Open Grate");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Bob: play Infernal Pursuit [CEL]", "Bob: discard Open Grate", "Bob: play Infernal Pursuit [CEL]",
+                "Bob: discard Open Grate", "Bob: discard Open Grate");
+        assertTrue(log(s).split("Infernal Pursuit", -1).length > 2, log(s) + asked(s));
+        assertEquals(10 - 2 - 3, s.g.player(s.seat("Bob")).zone(Zone.LIBRARY).size(), "2 drawn for the first, 3 for the second: " + log(s));
+        assertEquals(7, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), log(s));
+    }
 }

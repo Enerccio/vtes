@@ -6299,8 +6299,8 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] When played multiple times, each time you replace a card, draw all additional cards at once then discard down to hand size. [TOM 19950921-2]
   ref: TOM 19950921-2
   hash: "6008c02b"
-  status: todo
-  why: "no scenario of Infernal Pursuit for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.infernalPursuitTwiceAddsUp]
 - ruling_of: 101053  # Kindred Segregation: Only requires the pool cost to be paid in order to keep the ally. Allies with blood costs can be kept by paying 0 pool. [RTR 20010711]
   ref: RTR 20010711
   hash: "464c416f"
