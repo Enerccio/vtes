@@ -4866,4 +4866,27 @@ class LibraryRulingsTest {
         String l = log(s);
         assertTrue(l.contains("the prisci block casts 3 votes for"), l + asked(s));
     }
+
+    /**
+     * "Once each turn" is once in each Methuselah's turn (ANK 20180719-4, group G00014): Aisha's +1 intercept is used
+     * in Anna's turn and again in Bob's.
+     */
+    @Test
+    void onceEachTurnIsEachMethuselahsTurn() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Bob", "Kathy Glens", 5);
+        int aisha = s.ready("Cid", "Aisha", 6);
+        s.hand("Anna", "Kine Resources Contested");
+        s.hand("Bob", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested", "Cid: Aisha blocks",
+                "Cid: use Aisha");
+        String l = log(s);
+        assertTrue(l.contains("is blocked by Aisha"), l + asked(s));
+        s.c(aisha).locked = false;
+        s.turn("Bob", Phase.MINION, 5).run("Bob: Kathy Glens plays Kine Resources Contested", "Cid: Aisha blocks",
+                "Cid: use Aisha");
+        l = log(s);
+        assertTrue(l.contains("Kathy Glens is blocked by Aisha"), l + asked(s));
+    }
 }

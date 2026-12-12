@@ -1990,8 +1990,8 @@
 - ruling_of: G00014  # Dabbler: "Once each turn" means once during each player's turn. [ANK 20180719-4]
   ref: ANK 20180719-4
   hash: "01489065"
-  status: todo
-  why: "needs a scenario with the Enkil Cog's action in another Methuselah's turn; `limit 1 per turn` counts each turn"
+  status: tested
+  scenarios: [LibraryRulingsTest.onceEachTurnIsEachMethuselahsTurn]
 - ruling_of: 101100  # Libertas: The additional cost does not apply once the minion has failed to block, so it does not apply to the cost of the action card. [LSJ 20080818]
   ref: LSJ 20080818
   hash: "b2e077ff"
