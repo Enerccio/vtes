@@ -3719,4 +3719,33 @@ class LibraryRulingsTest {
         assertEquals(Zone.READY, s.c(garou).zone, log(s) + asked(s));
         assertTrue(offered(s, "Anna", "Renegade Garou plays Bum's Rush"), asked(s));
     }
+
+    /** Frenzy stops only later uses of equipment: a Sniper Rifle that set long range before it keeps the range (TOM 19960326). */
+    @Test
+    void frenzyKeepsEquipmentUsedBefore() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Tamoszius", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", "Sniper Rifle", kathy);
+        s.hand("Carl", "Frenzy");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks", "Bob: set long range",
+                "Carl: play Frenzy", "Carl: Kathy Glens");
+        String l = log(s);
+        assertTrue(l.contains("Frenzy"), l + asked(s));
+        assertTrue(l.indexOf("range: long") > 0, l);
+        assertFalse(l.contains("Kathy Glens strikes: Sniper Rifle"), "the rifle can't be used after Frenzy: " + l);
+    }
+
+    /** Charnas the Imp put into play another way (Compel the Spirit [NEC]) goes on the acting minion, never another's (LSJ 20090824). */
+    @Test
+    void charnasPutInPlayGoesOnTheActingMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 4);
+        s.ready("Bob", "Kathy Glens", 4);
+        int charnas = s.on("Anna", "Charnas the Imp", rudolfo);
+        s.g.burn(charnas);
+        s.hand("Anna", "Compel the Spirit");
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni plays Compel the Spirit [NEC]", "Anna: Charnas the Imp");
+        assertEquals(rudolfo, s.c(charnas).host(), log(s) + asked(s));
+    }
 }

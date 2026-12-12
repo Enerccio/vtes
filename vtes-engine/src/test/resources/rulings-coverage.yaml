@@ -6086,8 +6086,8 @@
 - ruling_of: G00094  # Charnas the Imp: The option to place the card on another minion can only be used when playing the card normally; for any other action or put into play effect, the card is placed on the playing minion. [LSJ 20090824] [LSJ 20051121]
   ref: LSJ 20090824
   hash: "e6f43743"
-  status: todo
-  why: "no scenario of Charnas the Imp for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.charnasPutInPlayGoesOnTheActingMinion]
 - ruling_of: G00094  # Charnas the Imp: The type of the action (equip/employ) does not change regardless of the target. [ANK 20230408] [LSJ 20050313]
   ref: ANK 20230408
   hash: "573aa933"
@@ -6186,8 +6186,8 @@
 - ruling_of: 100791  # Frenzy: Only prevents the use of equipment after it is played - it will not cancel the effects of equipment used before it is played. [TOM 19960326]
   ref: TOM 19960326
   hash: "2459ec11"
-  status: todo
-  why: "no scenario of Frenzy for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.frenzyKeepsEquipmentUsedBefore]
 - ruling_of: 100791  # Frenzy: Can be played on a minion that cannot play or use presses (eg. Mukhtar Bey) and does provide the presses, the minion is not the one pressing. [LSJ 20040521]
   ref: LSJ 20040521
   hash: "2a16c29c"
