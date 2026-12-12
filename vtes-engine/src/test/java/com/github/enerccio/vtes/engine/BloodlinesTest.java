@@ -17,11 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Bloodlines (2001) and its promos: every card runs, and a scenario for each kernel piece it brought. */
 class BloodlinesTest {
 
-    /**
-     * Not yet: Call the Great Beast (three chosen Disciplines on the vampire it becomes), and The Grandest Trick, a reprint
-     * whose action properties (costs blood, requires a vampire) are not built.
-     */
-    static final List<String> WAITING = List.of("Call the Great Beast", "Grandest Trick, The");
+    /** Not yet: Call the Great Beast (three chosen Disciplines on the vampire it becomes). */
+    static final List<String> WAITING = List.of("Call the Great Beast");
 
     static List<Card> bl() {
         CardDatabase db = CardDatabase.load(Path.of(System.getProperty("vtes.root", "..")));
@@ -31,7 +28,7 @@ class BloodlinesTest {
     @Test
     void everyBloodlinesCardRuns() {
         List<Card> cards = bl().stream().filter(c -> !WAITING.contains(c.name())).toList();
-        assertEquals(194, cards.size());
+        assertEquals(195, cards.size());
         assertEquals(List.of(), problems(cards));
     }
 

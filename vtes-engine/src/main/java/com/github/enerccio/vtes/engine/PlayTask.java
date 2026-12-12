@@ -61,7 +61,7 @@ final class PlayTask extends Task {
                     Map<String, Object> e = new HashMap<>(env);
                     e.put(t.name(), o);
                     if (Abilities.exists(g, p.targets(), targetIndex + 1, e, x -> CardPlays.affordable(g, program, seat, x))) {
-                        options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
+                        options.add(Question.Option.of(Choices.id(o), Choices.label(g, o, seat)));
                     }
                 }
                 return ask(new Question(seat, "play.target", program.name() + ": choose " + t.name(), options, false));

@@ -47,7 +47,7 @@ final class AbilityTask extends Task {
                     e.put(t.name(), o);
                     if (Abilities.exists(g, p.targets(), targetIndex + 1, e,
                             x -> Abilities.limitsOk(g, p.limits(), x, use.card(), use.index(), seat))) {
-                        options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
+                        options.add(Question.Option.of(Choices.id(o), Choices.label(g, o, seat)));
                     }
                 }
                 return ask(new Question(seat, "ability.target", g.name(use.card()) + ": choose " + t.name(), options, false));

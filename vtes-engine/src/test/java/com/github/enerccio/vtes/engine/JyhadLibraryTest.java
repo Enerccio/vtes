@@ -1276,7 +1276,7 @@ class JyhadLibraryTest {
         s.uncontrolled("Bob", "Kathy Glens", 1);
         s.uncontrolled("Bob", "Lauren", 1);
         s.hand("Anna", "Brainwash", "Brainwash");
-        s.turn("Anna", Phase.MASTER).run("Anna: play Brainwash", "Anna: Kathy Glens");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Brainwash", "Anna: card 1 of Bob's uncontrolled region");
         s.turn("Bob", Phase.INFLUENCE, 4).run();
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("move 1 pool to Lauren")), s.labels().toString());
         assertFalse(s.labels().stream().anyMatch(l -> l.contains("Kathy Glens")), s.labels().toString());

@@ -528,7 +528,7 @@ class DarkSovereignsTest {
         s.ready("Anna", "Andrei Puxon", 4);
         int kathy = s.uncontrolled("Bob", "Kathy Glens", 3);
         s.hand("Anna", "Trick of the Danya, The");
-        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon plays Trick of the Danya, The [chi]", "Anna: Kathy Glens", "Anna: gain_pool");
+        s.turn("Anna", Phase.MINION).run("Anna: Andrei Puxon plays Trick of the Danya, The [chi]", "Anna: card 1 of Bob's uncontrolled region", "Anna: gain_pool");
         assertEquals(2, s.c(kathy).counters, log(s));
         assertEquals(31, s.pool("Anna"), log(s));
     }
@@ -748,7 +748,7 @@ class DarkSovereignsTest {
         Scenario s = Scenario.table("Anna", "Bob");
         s.uncontrolled("Bob", "Dorian Strack", 0);
         s.card("Anna", "Nosferatu Hosting", Zone.IN_PLAY);
-        s.turn("Anna", Phase.MASTER).run("Anna: use Nosferatu Hosting", "Anna: Bob", "Anna: Dorian Strack");
+        s.turn("Anna", Phase.MASTER).run("Anna: use Nosferatu Hosting", "Anna: Bob", "Anna: card 1 of Bob's uncontrolled region");
         assertTrue(s.g.log().contains("Anna looks at a card (Dorian Strack)"), log(s));
     }
 

@@ -21,7 +21,7 @@ final class Prims {
             "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "borrow_strike", "use_borrowed_strike", "steal_blood", "end_combat", "dodge", "hand_strike",
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
             "close_range_next_round", "weapon_strike", "spend_master_phase_action", "spend_discard_phase_action", "store",
-            "become_ally",
+            "become_ally", "treated_as_ally",
             "wake", "attempt_block", "arrange_top", "free_slave",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
@@ -68,7 +68,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
-            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "directed_at_marked", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
+            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "directed_at_marked", "costs_blood", "requires_vampire", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
             "amount", "from_strike", "initial", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start", "held_locked",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "mummy", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
@@ -1253,6 +1253,14 @@ final class Prims {
                     g.modifiers.replaceAll(x -> x.action() == id && x.minion() == old
                             ? new Modifier(x.stat(), m, x.amount(), x.action(), x.source(), x.limited(), x.maxTargetPool()) : x);
                     g.log(g.name(m) + " takes over the action from " + g.name(old));
+                }
+            }
+            case "treated_as_ally" -> {
+                // "treated as a mortal ally for the duration of the action": its blood is its life (ENGINE-CONV-010)
+                if (g.action != null) {
+                    int m = cardArg(g, a.get(0), env);
+                    g.card(m).asAllyAction = g.action.id;
+                    g.log(g.name(m) + " is treated as a mortal ally for the action");
                 }
             }
             case "mark_player" -> g.card(cardArg(g, a.get(0), env)).markedSeat = seatArg(g, a.get(1), env);

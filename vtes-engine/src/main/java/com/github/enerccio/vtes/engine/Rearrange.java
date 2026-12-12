@@ -29,6 +29,9 @@ final class Rearrange extends Task {
      * (Homunculus [PRO]: 2).
      */
     static int startingLife(Game g, int card) {
+        if (g.asAlly(card)) {
+            return 0; // a vampire treated as an ally has no starting life (The Grandest Trick, LSJ 20011214-1)
+        }
         for (Statics.Effect e : Statics.of(g, "starting_life")) {
             if (e.minion() == card) {
                 return e.amount();

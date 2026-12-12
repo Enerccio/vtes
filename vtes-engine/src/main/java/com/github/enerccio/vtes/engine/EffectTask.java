@@ -305,7 +305,7 @@ final class EffectTask extends Task {
                 int by = c.by() == null ? seat : Prims.seatArg(g, c.by(), env);
                 List<Question.Option> options = new ArrayList<>();
                 for (Object o : found) {
-                    options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
+                    options.add(Question.Option.of(Choices.id(o), Choices.label(g, o, by)));
                 }
                 if (!cost && mayUntouched && work.stream().anyMatch(x -> x instanceof MayEnd)) {
                     options.add(Question.Option.pass("never mind")); // inside an optional effect already accepted: back out

@@ -1411,7 +1411,7 @@ class LibraryRulingsTest {
         int jacket = s.on("Bob", "Leather Jacket", kathy);
         s.hand("Anna", "Memory's Fading Glimpse");
         s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis plays Memory's Fading Glimpse [obf]", "Anna: Bob",
-                "Anna: Kathy Glens");
+                "Anna: card 1 of Bob's uncontrolled region");
         assertEquals(Zone.CRYPT, s.c(kathy).zone(), log(s) + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(jacket).zone(), "the card on it is burned: " + log(s));
     }
@@ -2645,7 +2645,7 @@ class LibraryRulingsTest {
         s.ready("Bob", "Arika", 6);
         int kathy = s.uncontrolled("Bob", "Kathy Glens", 1);
         s.hand("Bob", "Govern the Unaligned");
-        s.turn("Anna", Phase.MASTER).run("Anna: play Brainwash", "Anna: Kathy Glens");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Brainwash", "Anna: card 1 of Bob's uncontrolled region");
         assertTrue(s.c(kathy).attached.stream().anyMatch(c -> s.g.name(c).equals("Brainwash")), log(s));
         s.turn("Bob", Phase.MINION).answer("Bob: Arika plays Govern the Unaligned [DOM]").answer("Bob: Kathy Glens");
         s.run("Anna: no block");
@@ -3196,7 +3196,7 @@ class LibraryRulingsTest {
         s.c(embrace).counters = 1;
         s.hand("Anna", "Memory's Fading Glimpse");
         s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis plays Memory's Fading Glimpse [obf]", "Anna: Bob",
-                "Anna: Childe of the Revolution");
+                "Anna: card 1 of Bob's uncontrolled region");
         assertEquals(Zone.ASH_HEAP, s.c(embrace).zone(), log(s) + asked(s));
         assertFalse(s.g.player(s.seat("Bob")).zone(Zone.CRYPT).contains(embrace), log(s));
     }
@@ -3213,7 +3213,7 @@ class LibraryRulingsTest {
         s.g.move(lazarus, Zone.UNCONTROLLED, s.seat("Bob")); // banished, still merged
         s.hand("Anna", "Memory's Fading Glimpse");
         s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis plays Memory's Fading Glimpse [obf]", "Anna: Bob",
-                "Anna: Lazarus");
+                "Anna: card 1 of Bob's uncontrolled region");
         List<Integer> crypt = s.g.player(s.seat("Bob")).zone(Zone.CRYPT);
         assertEquals(List.of(base, lazarus), crypt.subList(crypt.size() - 2, crypt.size()), log(s) + asked(s));
         assertEquals(-1, s.c(lazarus).merged, log(s));
@@ -5986,5 +5986,92 @@ class LibraryRulingsTest {
         int prev = lines.subList(0, last).lastIndexOf("Bob draws an additional card");
         assertTrue(lines.subList(prev, last).stream().anyMatch(x -> x.contains("down to hand size")),
                 "the discard comes between the two replacements: " + log(s));
+    }
+
+    /**
+     * Brainwash targets a vampire in the prey's uncontrolled region by position, its player not knowing which it is
+     * (LSJ 20040728): the choice names the cards' places, never the vampires.
+     */
+    @Test
+    void brainwashTargetsByPosition() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.hand("Anna", "Brainwash");
+        s.ready("Bob", "Arika", 6);
+        s.uncontrolled("Bob", "Kathy Glens", 1);
+        int felicia = s.uncontrolled("Bob", "Felicia Mostrom", 0);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Brainwash", "Anna: card 2 of Bob's uncontrolled region");
+        assertTrue(s.c(felicia).attached.stream().anyMatch(c -> s.g.name(c).equals("Brainwash")), log(s) + asked(s));
+        assertTrue(s.asked.stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Kathy") || o.label().contains("Felicia")), asked(s));
+    }
+
+    /**
+     * Pounce's +2 takes the properties of the hand strike's damage (TOM 19960225): Ebanezer Roush's hand strikes are
+     * aggravated (Claws of the Dead [pro]), flying with Patagia, so all 3 of Pounce's damage is aggravated, and Daliyah's
+     * Mythic Form, which prevents only non-aggravated damage, is not offered; without Claws it is.
+     */
+    @Test
+    void pouncesBonusIsAggravatedWithTheHandStrike() {
+        assertFalse(offered(pounce(true), "Bob", "prevent 1"));
+        assertTrue(offered(pounce(false), "Bob", "prevent 1"));
+    }
+
+    private static Scenario pounce(boolean claws) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int eb = s.ready("Anna", "Ebanezer Roush", 6);
+        s.on("Anna", "Patagia: Flaps Allowing Limited Flight", eb);
+        s.hand("Anna", "Claws of the Dead", "Pounce");
+        s.ready("Bob", "Daliyah", 4);
+        s.hand("Bob", "Mythic Form");
+        List<String> steps = new java.util.ArrayList<>(List.of("Anna: Ebanezer Roush bleeds Bob", "Bob: Daliyah blocks"));
+        if (claws) {
+            steps.add("Anna: play Claws of the Dead [pro]");
+        }
+        steps.addAll(List.of("Anna: use Patagia", "Bob: play Mythic Form [pro]", "Anna: strike with Pounce"));
+        s.turn("Anna", Phase.MINION).run(steps.toArray(String[]::new));
+        assertTrue(log(s).contains("strikes: strike with Pounce"), log(s) + asked(s));
+        return s;
+    }
+
+    /**
+     * The Grandest Trick: the acting Kiasyd is a mortal ally for the action, with no starting life, so Vagabond Mystic
+     * cannot add life to him (LSJ 20011214-1); vampires cannot block him.
+     */
+    @Test
+    void grandestTrickNoStartingLife() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int greer = s.ready("Anna", "Greer Worder", 3);
+        s.ready("Anna", "Vagabond Mystic", 2);
+        s.hand("Anna", "Grandest Trick, The", "Leverage");
+        s.edge("Anna");
+        s.ready("Bob", "Kathy Glens", 4);
+        s.turn("Anna", Phase.MINION).answer("Anna: Greer Worder bleeds Bob").answer("Anna: play Grandest Trick, The");
+        Question q = s.g.next();
+        assertTrue(s.g.isAlly(greer) && !s.g.isVampire(greer), log(s) + q);
+        assertEquals(1, s.c(greer).counters, "2 blood paid: " + log(s));
+        assertFalse(q.options().stream().anyMatch(o -> o.label().contains("Vagabond Mystic")), q.toString());
+        s.run();
+        assertFalse(offered(s, "Bob", "Kathy Glens blocks"), asked(s));
+        assertTrue(s.g.isVampire(greer), "a vampire again after the action: " + log(s));
+    }
+
+    /**
+     * Left for Dead can be used on a vampire treated as an ally by The Grandest Trick (LSJ 20100527): Bob's Greer
+     * Worder, down to 0 life against Anna's Renegade Garou, is not burned.
+     */
+    @Test
+    void grandestTrickLeftForDead() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Renegade Garou", 3);
+        s.hand("Anna", "Left for Dead");
+        int greer = s.ready("Bob", "Greer Worder", 3);
+        s.hand("Bob", "Grandest Trick, The");
+        s.turn("Bob", Phase.MINION).run("Bob: Greer Worder bleeds Anna", "Bob: play Grandest Trick, The", "Anna: Renegade Garou blocks",
+                "Anna: play Left for Dead");
+        String l = log(s);
+        assertTrue(l.contains("Left for Dead"), l + asked(s));
+        assertEquals(Zone.READY, s.c(greer).zone(), l + asked(s));
+        assertTrue(s.c(greer).attached.stream().anyMatch(c -> s.g.name(c).equals("Left for Dead")), l);
     }
 }

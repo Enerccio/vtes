@@ -966,6 +966,18 @@ final class Eval {
                 yield new CardRef(a.card);
             }
             case "acting" -> new CardRef(a.acting);
+            // what the action needs (The Grandest Trick: "only usable on an action that doesn't cost blood or require a
+            // vampire, clan or Discipline"); the basic hunt, political action, rescue, diablerie and leave torpor need a
+            // vampire (Rulebook pp. 20-23), rescue and leave torpor cost blood
+            case "costs_blood" -> a.card >= 0
+                    ? CardPlays.bloodCost(g, g.program(a.card), Math.min(a.cardMode, Math.max(0, g.program(a.card).modes().size() - 1)), a.acting) > 0
+                    : List.of("rescue", "leave_torpor").contains(a.kind);
+            case "requires_vampire" -> a.card >= 0
+                    ? g.program(a.card).modes().stream().anyMatch(md -> String.valueOf(md.play()).contains("is_vampire"))
+                    : List.of("political", "rescue", "diablerise", "hunt", "leave_torpor").contains(a.kind);
+            case "requires_clan" -> a.card >= 0 && g.program(a.card).traits().clans() != null && !g.program(a.card).traits().clans().isEmpty();
+            case "requires_discipline" -> a.card >= 0 && g.program(a.card).modes().stream().anyMatch(md -> md.selector().disciplines()
+                    .stream().anyMatch(l -> l.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE));
             case "target" -> new Meth(a.target);
             // an action directed at a set of Methuselahs is directed too (G00165)
             case "directed" -> a.directed() || ActionTask.setDirected(g, a);

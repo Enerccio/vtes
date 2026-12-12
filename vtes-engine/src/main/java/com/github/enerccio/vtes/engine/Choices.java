@@ -107,6 +107,23 @@ final class Choices {
         };
     }
 
+    /**
+     * The label as the choosing Methuselah sees it: a card hidden from them in another Methuselah's uncontrolled region
+     * or crypt is named by its position there, so the choice reveals nothing (Brainwash, LSJ 20040728).
+     */
+    static String label(Game g, Object o, int viewer) {
+        if (o instanceof Eval.CardRef c && c.iid() >= 0) {
+            CardInstance ci = g.card(c.iid());
+            int area = g.areaSeat(ci);
+            if ((ci.zone == Zone.UNCONTROLLED || ci.zone == Zone.CRYPT) && area != viewer && !g.knows(viewer, c.iid())) {
+                List<Integer> z = g.player(area).zone(ci.zone);
+                return "card " + (z.indexOf(c.iid()) + 1) + " of " + g.seatName(area) + "'s "
+                        + (ci.zone == Zone.CRYPT ? "crypt" : "uncontrolled region");
+            }
+        }
+        return label(g, o);
+    }
+
     static String id(Object o) {
         return switch (o) {
             case Eval.Meth m -> "methuselah:" + m.seat();

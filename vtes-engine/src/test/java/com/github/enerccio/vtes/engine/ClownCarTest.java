@@ -428,7 +428,7 @@ class ClownCarTest {
         s.ready("Anna", "Lázár Dobrescu", 3);
         int mine = s.uncontrolled("Anna", "Zip", 0);
         int theirs = s.uncontrolled("Bob", "Sasha Miklos", 2);
-        s.turn("Anna", Phase.MINION).run("Anna: Lázár Dobrescu action: move blood", "Anna: Bob", "Anna: Sasha Miklos", "Anna: Zip");
+        s.turn("Anna", Phase.MINION).run("Anna: Lázár Dobrescu action: move blood", "Anna: Bob", "Anna: card 1 of Bob's uncontrolled region", "Anna: Zip");
         assertEquals(1, s.c(theirs).counters, log(s));
         assertEquals(1, s.c(mine).counters, log(s));
     }

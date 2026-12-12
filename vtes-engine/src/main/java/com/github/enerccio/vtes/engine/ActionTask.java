@@ -286,7 +286,7 @@ final class ActionTask extends Task {
                     Map<String, Object> e = new HashMap<>(env);
                     e.put(t.name(), o);
                     if (Choices.targetsExist(g, ts, targetIndex + 1, e, seat)) {
-                        options.add(Question.Option.of(Choices.id(o), Choices.label(g, o)));
+                        options.add(Question.Option.of(Choices.id(o), Choices.label(g, o, g.controller(acting))));
                     }
                 }
                 return ask(new Question(g.controller(acting), "action.target", g.name(card) + ": choose " + t.name(),

@@ -728,8 +728,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     (Vampiric Disease): the card stays in play to hold them, one copy for all (ENGINE-CONV-033). **Contests ended by a
     referendum** (Praxis Solomon): `contested()`, and `pick_yields()` in the terms, one copy of each contested name.
     **Brainwash**: a master card on a card in an uncontrolled region that "remains in play" (tag `stays_in_play`), and no
-    transfers to or from that card (tag `no_transfers`, LSJ 20010211). Not yet: the target is chosen by name, where at a
-    table it is chosen by position in a hidden region (LSJ 20040728). **Combat cards played from outside the combat**
+    transfers to or from that card (tag `no_transfers`, LSJ 20010211). A card hidden from the chooser in another
+    Methuselah's uncontrolled region or crypt is offered by its position there ("card 2 of Bob's uncontrolled region"),
+    as at a table (LSJ 20040728). **Combat cards played from outside the combat**
     (Nosferatu Putrescence, tag `outsider`): offered to Methuselahs with no minion in the combat, after strikes are chosen,
     a vampire in torpor's Methuselah too (LSJ 20020416, ANK 20181101). Kindred Society Games: a `choose` with no
     candidate skips the rest of its block, so "burned if there is no younger locked vampire" is checked as the unlock phase
@@ -1139,7 +1140,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       excepted (LSJ 20011214). An ability `when combat` is offered in every combat step (Patagia's flight had never
       been offered).
     - Left to do: about fifty, each waiting for a scenario (Pounce, Siren's Lure, Draught of the Soul, Domain of
-      Evernight), a kernel piece (a Ghoul Retainer using a weapon, an unlock during an action), or The Grandest Trick.
+      Evernight), or a kernel piece (a Ghoul Retainer using a weapon, an unlock during an action).
 - **For Camarilla Edition** (`CamarillaEditionTest`: every Camarilla Edition card and its 2002 promos runs but Will of
   the Council and Monocle of Clarity; 547 cards, most of them reprints):
   - **Strike bonuses by weapon or range** (`strike_damage(m, n, ranged_only: true | gun_only: true)`: Casino Reeds' +1 on
@@ -1601,7 +1602,9 @@ mortal ally for the duration of the action… Only usable on an action that does
 as it is played, while it is still a vampire. Script: `when action_announced`, `requires` on the action's cost and requirements (`costs_blood`,
 `requires_vampire`, `requires_clan`, `requires_discipline`; basic hunt, political action, rescue and diablerie need a vampire, Rulebook pp. 20–23),
 then two steps: `cannot_be_blocked(this, by: vampires)` and `treated_as_ally(this)` (lasting the action). So only allies may block it.
-- **Card type is a layered attribute** (see Events and global rule changes): a set-layer effect scoped to the action. `is_vampire`/`is_ally` read the layer.
+- **Built** (`CardInstance.asAllyAction`, `Game.asAlly`): for the action it was played in, `is_vampire` is false and `is_ally` true, the vampire
+  has no Disciplines of its own (`Game.has`; an "as if" grant still applies) and no starting life. The action's `costs_blood`, `requires_vampire`,
+  `requires_clan` and `requires_discipline` are read from its card, or for a basic action from its kind.
 - Rulings: as an ally he has **no starting life** (Vagabond Mystic can't restore any, LSJ 20011214-1); an **"as if" grant** (Ian Forestal, Mata Hari)
   still lets him play Discipline cards, as an ally playing as a vampire would, paying blood costs in life (LSJ 20070301); **Left for Dead** works on him (LSJ 20100527).
 - Combat: he takes damage as an ally (aggravated counts as normal, 1 life per point) and is **burned at 0 life**, never sent to torpor, so no diablerie.
@@ -3029,7 +3032,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Bloodlines** (2001, 2026-12-01): the crypt (58 vampires: the Gargoyles and their slaves, the Blood Brothers and their
   circles, the Kiasyd, the Salubri, the Harbingers of Skulls, the Daughters of Cacophony, the True Brujah, the Samedi) and
   the library (121 cards), with the December 2001 promos, scripted and run (`BloodlinesTest`, Engine kernel "For
-  Bloodlines"), so 194 of its cards run; Call the Great Beast (see Later) and The Grandest Trick wait. Their 117 rulings
+  Bloodlines"), so 195 of its cards run; Call the Great Beast (see Later) waits. Their 117 rulings
   are annotated, with four earlier annotations whose cards are now scripted (Poker, Unwholesome Bond, the slaves, the
   circles): 70 tested since (`BloodlinesRulingsTest`), 7 not testable with the cards scripted. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BL`) run without a failure, 295 to an oust, once
   what they found was fixed: a combat count read for a minion not in the combat (now 0), and a location's stealth ability
@@ -3215,7 +3218,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   not usable once the acting vampire's own stealth beat a block attempt or a card on it (Aching Beauty) was set off,
   and the masking vampire has not as much (RTR 19980623); it had been. Infernal Pursuit [CEL]'s additional card comes with each card
   the hand rule draws up too (a weapon equipped from hand by Disguised Weapon), one replacement at a time, the discard
-  down before the next (ANK 20180925-1); a card drawn up had brought no additional card.
+  down before the next (ANK 20180925-1); a card drawn up had brought no additional card. A card in another Methuselah's uncontrolled region or crypt that the chooser
+  can't see is offered by its position there, never by name (Brainwash, LSJ 20040728); its name had been in the option. The Grandest Trick runs: the acting Kiasyd is an ally for the action, with no starting life
+  (Vagabond Mystic, LSJ 20011214-1), and Left for Dead can keep him (LSJ 20100527); it had never been offered.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.

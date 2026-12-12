@@ -1141,7 +1141,16 @@ public final class Game {
         return -1;
     }
 
+    /** A vampire treated as a mortal ally for the current action (The Grandest Trick, ENGINE-CONV-010). */
+    boolean asAlly(int iid) {
+        int a = card(iid).asAllyAction;
+        return a >= 0 && action != null && action.id == a;
+    }
+
     boolean isVampire(int iid) {
+        if (asAlly(iid)) {
+            return false;
+        }
         return card(iid).minted != null || CardRegistry.is(program(iid), CardType.VAMPIRE);
     }
 
@@ -1241,7 +1250,7 @@ public final class Game {
     }
 
     boolean isAlly(int iid) {
-        return card(iid).mintedAlly != null || CardRegistry.is(program(iid), CardType.ALLY);
+        return asAlly(iid) || card(iid).mintedAlly != null || CardRegistry.is(program(iid), CardType.ALLY);
     }
 
     boolean isMinion(int iid) {
@@ -1418,8 +1427,8 @@ public final class Game {
 
     /** Has the discipline at that level ([aus]: any level, [AUS]: superior). */
     boolean has(int iid, DisciplineLevel level) {
-        if (!isMinion(iid)) {
-            return false;
+        if (!isMinion(iid) || asAlly(iid)) {
+            return false; // treated as an ally: no Disciplines of its own (ENGINE-CONV-010); "as if" grants still apply
         }
         // printed levels (none for a card that became a vampire), then +1 level for each Master: Discipline card on it
         int levels = 0;

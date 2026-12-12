@@ -5551,18 +5551,19 @@
 - ruling_of: 100849  # Grandest Trick, The: The vampire as an ally has no "starting life" trait so {102087|Vagabond Mystic} cannot give him life. [LSJ 20011214-1]
   ref: LSJ 20011214-1
   hash: "fde3b337"
-  status: todo
-  why: "The Grandest Trick's script is not run by the kernel (a vampire treated as an ally, its action properties, ENGINE-CONV-010)"
+  status: tested
+  scenarios: [LibraryRulingsTest.grandestTrickNoStartingLife]
 - ruling_of: 100849  # Grandest Trick, The: If the vampire has an ability to play Discipline-requiring cards "as if" he has that Discipline ({200616|Ian Forestal}, for example), then the vampire may use that ability even while he is treated as an ally. In that case, he is treated just as an ally with that ability would be treated (spends life for blood costs, for example). Similarly for {200955|Mata Hari}'s ability. [LSJ 20070301]
   ref: LSJ 20070301
   hash: "8cdfd539"
-  status: todo
-  why: "The Grandest Trick's script is not run by the kernel (a vampire treated as an ally, its action properties, ENGINE-CONV-010)"
+  status: not-testable
+  why: "only a Kiasyd may play The Grandest Trick, and no scripted Kiasyd has an 'as if' Discipline grant; Mata Hari, who may play it as if she met its clan, is not scripted"
+  needs: [200955]
 - ruling_of: 100849  # Grandest Trick, The: {101084|Left for Dead} can be used on the vampire. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "17a4aac3"
-  status: todo
-  why: "The Grandest Trick's script is not run by the kernel (a vampire treated as an ally, its action properties, ENGINE-CONV-010)"
+  status: tested
+  scenarios: [LibraryRulingsTest.grandestTrickLeftForDead]
 - ruling_of: 100912  # Herald of Topheth: Can use {100334|Charming Lobby} to call a referendum "as a vampire". [RTR 20020501]
   ref: RTR 20020501
   hash: "502fbb10"
@@ -5637,8 +5638,8 @@
 - ruling_of: 101426  # Pounce: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "no scripted vampire with flight can make its hand strikes aggravated (Body Arsenal, Bone Spur, Claws of the Dead need Vicissitude or Protean), so no scenario shows Pounce's +2 taking the hand strike's properties"
+  status: tested
+  scenarios: [LibraryRulingsTest.pouncesBonusIsAggravatedWithTheHandStrike]
 - ruling_of: 101426  # Pounce: Damage done to the striking minion is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "8c7f6ed7"
@@ -5974,8 +5975,8 @@
 - ruling_of: 100245  # Brainwash: You can only target a vampire by position, the target Methuselah can shuffle their crypt. If you have no clue (tokens, cards) about a previously revealed vampire's position, you have to take a bet. In case multiple copies of the same vampire are subject to different effects, the controller must track them, but they can do it secretly (eg. {100131|Banishment} was used on one that would benefit from {101536|The Rack} if controlled again). [LSJ 20040728]
   ref: LSJ 20040728
   hash: "216a9af0"
-  status: todo
-  why: "no scenario of Brainwash for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.brainwashTargetsByPosition]
 - ruling_of: 100245  # Brainwash: A brainwashed advanced vampire can still merge with their base version in play. [LSJ 20030422]
   ref: LSJ 20030422
   hash: "07eb9c06"
