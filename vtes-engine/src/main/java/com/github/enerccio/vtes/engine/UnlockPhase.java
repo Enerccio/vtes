@@ -178,6 +178,13 @@ final class UnlockPhase extends Task {
                 g.yieldTitle(v); // only ready vampires can contest titles; no blood, no contest (p. 18)
                 continue;
             }
+            if (!Game.titleFitsSect(h.title(), g.sect(v)) || !g.titleFitsClan(v)) {
+                // a title inappropriate for the vampire's clan or sect is yielded at once when contested (RTR 20201130,
+                // LSJ 20060904)
+                g.log(g.name(v) + "'s title doesn't fit its clan or sect");
+                g.yieldTitle(v);
+                continue;
+            }
             return new Question(seat, "unlock.contest", g.name(v) + "'s title is contested", List.of(
                     Question.Option.of("contest:pay:" + v, g.name(v) + " pays " + cost + " blood to contest the title"),
                     Question.Option.of("contest:yield:" + v, g.name(v) + " yields the title")), false);

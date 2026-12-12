@@ -4650,4 +4650,55 @@ class LibraryRulingsTest {
         String l = log(s);
         assertTrue(l.contains("1 blood moves from Kathy Glens to Darkness Within"), l + asked(s));
     }
+
+    /**
+     * Clan Impersonation making a justicar of another clan: he keeps the title but has none of its votes until his clan
+     * fits again (RTR 20201130).
+     */
+    @Test
+    void clanImpersonationTakesAJusticarsVotes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int angus = s.ready("Anna", "Angus the Unruled", 6);
+        assertEquals(3, s.g.votes(angus));
+        int ci = s.on("Anna", "Clan Impersonation", angus);
+        s.c(ci).imprintClan = "Brujah";
+        assertEquals("justicar", s.g.title(angus));
+        assertEquals(0, s.g.votes(angus), "a Brujah is no Gangrel justicar");
+        s.c(ci).imprintClan = "Gangrel";
+        assertEquals(3, s.g.votes(angus), "the clan fits again");
+    }
+
+    /**
+     * A justicar made Brujah by Clan Impersonation yields his title at once when it is contested, with no blood offered
+     * (RTR 20201130): Angus against a Gangrel Justicar title card on another Gangrel.
+     */
+    @Test
+    void clanImpersonatedJusticarYieldsAtOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int angus = s.ready("Anna", "Angus the Unruled", 6);
+        int ci = s.on("Anna", "Clan Impersonation", angus);
+        s.c(ci).imprintClan = "Brujah";
+        int rival = s.ready("Bob", "Gitane St. Claire", 6);
+        s.on("Bob", "Gangrel Justicar", rival);
+        assertEquals(null, s.g.title(rival), "contested");
+        s.turn("Anna", Phase.UNLOCK).run();
+        String l = log(s);
+        assertTrue(l.contains("doesn't fit"), l + asked(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.kind().equals("unlock.contest")), asked(s));
+        assertEquals(null, s.g.title(angus), l);
+    }
+
+    /** Derange making a justicar Sabbat and of another clan: no title votes until it fits again (RTR 20201130). */
+    @Test
+    void derangedJusticarHasNoVotes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int angus = s.ready("Anna", "Angus the Unruled", 6);
+        int d = s.on("Bob", "Derange", angus);
+        s.c(d).imprintClan = "Malkavian antitribu";
+        s.c(d).imprintSect = "Sabbat";
+        assertEquals(0, s.g.votes(angus));
+        s.c(d).imprintClan = null;
+        s.c(d).imprintSect = null;
+        assertEquals(3, s.g.votes(angus));
+    }
 }

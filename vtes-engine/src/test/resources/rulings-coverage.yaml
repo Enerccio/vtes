@@ -2369,8 +2369,8 @@
 - ruling_of: 100527  # Derange: If the target changes clan or sect to a clan or sect inappropriate for their title, they lose its benefit until their clan or sect is appropriate. They immediately yield the title if it is contested or they receives a new one. [RTR 20201130] [LSJ 20060904]
   ref: "RTR 20201130"
   hash: "7e627b40"
-  status: todo
-  why: "title benefits are not checked against the clan or sect yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.derangedJusticarHasNoVotes, LibraryRulingsTest.clanImpersonatedJusticarYieldsAtOnce]
 - ruling_of: 100527  # Derange: When removed, the vampire goes back to its underlying clan and sect. [RTR 20201130] [ANK 20200415]
   ref: "RTR 20201130"
   hash: "b3c98953"
@@ -3488,8 +3488,8 @@
 - ruling_of: 100353  # Clan Impersonation: If the vampire changes clan to a clan inappropriate for his title, he loses its benefit until his clan is appropriate. He immediately yields the title if it is contested or he receives a new one. [RTR 20201130] [LSJ 20060904]
   ref: RTR 20201130
   hash: "588a6d06"
-  status: todo
-  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+  status: tested
+  scenarios: [LibraryRulingsTest.clanImpersonationTakesAJusticarsVotes, LibraryRulingsTest.clanImpersonatedJusticarYieldsAtOnce]
 - ruling_of: 100353  # Clan Impersonation: If another effect also changes the clan (eg. {100527|Derange}), the most recent one takes precedenced. [LSJ 20021209]
   ref: LSJ 20021209
   hash: "2e989f08"

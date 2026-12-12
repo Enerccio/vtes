@@ -1630,7 +1630,7 @@ public final class Game {
             return "city:" + h.city();
         }
         return switch (h.title()) {
-            case "justicar", "inner_circle" -> h.title() + ":" + String.join("/", clans(minion));
+            case "justicar", "inner_circle" -> h.title() + ":" + String.join("/", titleClans(h, minion));
             case "regent" -> "regent"; // "the title of regent is unique" (p. 40)
             default -> null;
         };
@@ -1769,8 +1769,10 @@ public final class Game {
             return 0; // a minion's votes can be used only when it is ready (p. 28)
         }
         String t = title(minion);
-        if (t != null && !titleFitsSect(t, sect(minion))) {
-            t = null; // a title inappropriate for the vampire's sect gives no benefit until it fits again (LSJ 20060904)
+        if (t != null && (!titleFitsSect(t, sect(minion)) || !titleFitsClan(minion))) {
+            // a title inappropriate for the vampire's sect or clan gives no benefit until it fits again (LSJ 20060904,
+            // RTR 20201130: Clan Impersonation)
+            t = null;
         }
         int base = t == null ? 0 : switch (t) {
             case "primogen", "bishop", "one_vote" -> 1;
@@ -1799,6 +1801,41 @@ public final class Game {
      * bishop, archbishop, priscus, cardinal and regent; the Anarch baron; the Laibon magaji and kholo. Others (an
      * Independent's votes) fit any sect.
      */
+    /**
+     * A clan's title (justicar, Inner Circle, primogen) fits only a vampire of that clan: the printed clan for a printed
+     * title, the clan a title card requires for one from a card. A vampire whose clan changed (Clan Impersonation,
+     * Derange) keeps the title but has none of its benefit until its clan fits again (RTR 20201130).
+     */
+    boolean titleFitsClan(int minion) {
+        Held h = held(Statics.all(this), minion);
+        if (h == null || !List.of("justicar", "inner_circle", "primogen").contains(h.title())) {
+            return true;
+        }
+        List<String> of = h.source() < 0 ? program(minion).traits().clans() : program(h.source()).traits().clans();
+        if (of == null || of.isEmpty()) {
+            return true;
+        }
+        if (h.source() < 0 && card(minion).minted != null) {
+            return true;
+        }
+        List<String> now = clans(minion);
+        return of.stream().anyMatch(now::contains);
+    }
+
+    /**
+     * The clan a clan's title belongs to: the printed clan for a printed title, the clan a title card requires; the
+     * vampire's own clan when neither says.
+     */
+    List<String> titleClans(Held h, int minion) {
+        if (card(minion).minted == null) {
+            List<String> of = h.source() < 0 ? program(minion).traits().clans() : program(h.source()).traits().clans();
+            if (of != null && !of.isEmpty()) {
+                return of;
+            }
+        }
+        return clans(minion);
+    }
+
     static boolean titleFitsSect(String title, String sect) {
         String needs = switch (title) {
             case "primogen", "prince", "justicar", "inner_circle" -> "Camarilla";

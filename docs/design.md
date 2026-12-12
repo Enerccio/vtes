@@ -511,8 +511,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     LSJ 20070707; back to its own once the card goes, RTR 20201130); scarce (Rulebook glossary: 3 pool for each vampire of
     its clan already controlled, read with the clans they have now, LSJ 20011015); card triggers on `diablerie` and
     `successful_hunt`.
-  - Not yet: title benefits checked against the clan or sect (Derange on a titled vampire, RTR 20201130), wakes in the
-    as-played window (Touch of Clarity against an "unlock and attempt to block", LSJ 20021011).
+  - Not yet: wakes in the as-played window (Touch of Clarity against an "unlock and attempt to block", LSJ 20021011).
 - **For the Milestone 10 deck** ("unnamed": The unnamed and The Horde with Maleficia; `MaleficiaTest`, 
   `RunnableCardsTest.milestoneTenDeckRunsCompletely`):
   - **Maleficia [mal] is not a Discipline** (its text; Later: Maleficia and Striga). Its level is the number of Maleficia
@@ -1237,7 +1236,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       made Camarilla by Out of the Frying Pan, a Camarilla vampire under Fall of the Camarilla keep the title but cast no
       title votes (and a priscus no ballot) until the sect fits again (`Game.titleFitsSect`: Camarilla primogen, prince,
       justicar, Inner Circle; Sabbat bishop, archbishop, priscus, cardinal, regent; the Anarch baron; the Laibon magaji
-      and kholo). Not yet: yielding such a title at once when it is contested or another comes.
+      and kholo). A clan's title (justicar, Inner Circle, primogen) likewise needs its clan: the printed one, or the one
+      its title card names (`Game.titleFitsClan`: Clan Impersonation, Derange, RTR 20201130). Such a title is yielded at
+      once when it is contested; a new title yields it as any other.
     - Galaric's Legacy and Go Anarch now make the vampire Anarch (`set_sect`; they had only put themselves on it), a
       change of the actual sect that a Writ of Acceptance overrides, burning them (LSJ 20100811).
     - **An action directed at every other Methuselah** (tag `directed_all`, Petra Resonance, G00165): each of them may
@@ -3149,7 +3150,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   vampire to torpor at the mend step (`torpor_at_mend`), so Decapitate, Amaranth and Undead Persistence can be played as
   it goes (LSJ 20011214-4, LSJ 20021122); it had ended combat and sent him to torpor itself, with no window. Darkness Within's
   drain is ordered against the strikes' steals by the acting minion's controller when the drained minion can't give both
-  (`combat.drain_order`, LSJ 20020301); it had always come first.
+  (`combat.drain_order`, LSJ 20020301); it had always come first. A justicar of another clan by Clan
+  Impersonation or Derange has no title votes and yields the title at once when contested (RTR 20201130); a justicar's
+  title had followed whatever clan the vampire had.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
