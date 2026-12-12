@@ -3412,4 +3412,19 @@ class LibraryRulingsTest {
         assertEquals(Zone.CONTESTED, s.c(parmenides).zone(), log(s) + asked(s));
         assertEquals(s.seat("Anna"), s.g.controller(parmenides), log(s));
     }
+
+    /** Domain of Evernight [TEM] is played after resolution, still in the action: Marked Path can follow it (LSJ 19981028, ANK 20190425). */
+    @Test
+    void domainOfEvernightThenMarkedPath() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int synesios = s.ready("Anna", "Synesios", 8);
+        s.ready("Anna", "Ayelech", 3);
+        s.hand("Anna", "Domain of Evernight", "Marked Path");
+        s.turn("Anna", Phase.MINION).run("Anna: Synesios bleeds Bob", "Anna: pass", "Anna: pass",
+                "Anna: play Domain of Evernight [TEM] with Synesios", "Anna: play Marked Path [obf] with Synesios");
+        assertTrue(log(s).contains("Domain of Evernight"), log(s) + asked(s));
+        assertTrue(log(s).contains("Marked Path"), log(s) + asked(s));
+        assertFalse(s.c(synesios).locked, log(s));
+        assertTrue(s.g.find(synesios).isPresent() && s.c(synesios).zone() == Zone.READY, log(s));
+    }
 }

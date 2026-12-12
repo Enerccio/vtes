@@ -5468,8 +5468,8 @@
 - ruling_of: 100571  # Domain of Evernight: [TEM] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after resolution" can be played before or after it. [LSJ 19981028] [ANK 20190425]
   ref: LSJ 19981028
   hash: "a9b30ee3"
-  status: todo
-  why: "no scenario of Domain of Evernight for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.domainOfEvernightThenMarkedPath]
 - ruling_of: 100584  # Draught of the Soul: [COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]
   ref: LSJ 20090922
   hash: "2bc88121"
