@@ -796,9 +796,18 @@ public final class Game {
             released.clear();
             for (int i = draws.size() - 1; i >= 0; i--) {
                 Delayed d = draws.get(i);
-                if (!players.get(d.seat()).ousted) {
-                    push(new ReplaceTask(d.seat(), -1, d.minion(), false));
+                if (players.get(d.seat()).ousted) {
+                    continue;
                 }
+                if (phase == Phase.MINION && !d.timing().equals("minion_phase_ends")
+                        && Statics.playerTotal(this, "no_replacement_in_minion_phase", d.seat()) > 0) {
+                    // released in a minion phase under The Meddling of Semsith: the longer delay wins (LSJ 20070320-1)
+                    delayed.add(new Delayed(d.seat(), "minion_phase_ends", turnPlayer, d.card(), d.minion()));
+                    log(d.card() >= 0 ? name(d.card()) + " is not replaced until the minion phase ends"
+                            : seatName(d.seat()) + " does not replace until the minion phase ends");
+                    continue;
+                }
+                push(new ReplaceTask(d.seat(), -1, d.minion(), false));
             }
             return true;
         }

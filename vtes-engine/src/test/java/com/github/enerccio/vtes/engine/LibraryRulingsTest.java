@@ -3252,4 +3252,40 @@ class LibraryRulingsTest {
         assertFalse(q.options().stream().anyMatch(o -> o.label().startsWith("Fidus, The Shrunken Beast bleeds")), q.toString());
         assertTrue(q.options().stream().anyMatch(o -> o.label().startsWith("Fidus, The Shrunken Beast hunts")), q.toString());
     }
+
+    /** Terrorists: their special is an equip action (TOM 19960130); unlocked, they may still equip a Bomb from hand that turn, not the same action (ANK 20180817). */
+    @Test
+    void terroristsEquipAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        int terrorists = s.ready("Anna", "Terrorists", 1);
+        int bomb = s.card("Anna", "Bomb", Zone.LIBRARY);
+        s.hand("Anna", "Bomb");
+        s.turn("Anna", Phase.MINION).run("Anna: Terrorists action: find a bomb", "Anna: Bomb");
+        assertEquals(terrorists, s.c(bomb).host(), log(s) + asked(s));
+        s.c(terrorists).locked = false;
+        s.turn("Anna", Phase.MINION); // the same turn, Terrorists unlocked
+        Question q = s.g.next();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().equals("Terrorists equips with Bomb")), q.toString());
+    }
+
+    /** The Meddling of Semsith with a card's own "do not replace until after combat": the longer wins, so Dodge is replaced as the minion phase ends (LSJ 20070320-1). */
+    @Test
+    void meddlingOfSemsithLongestDelayWins() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Ayelech", 3); // the minion phase goes on
+        s.ready("Bob", "Kathy Glens", 4);
+        int meddling = s.card("Anna", "Meddling of Semsith, The", Zone.IN_PLAY);
+        s.c(meddling).markedSeat = s.seat("Bob");
+        s.hand("Bob", "Dodge", "Deflection");
+        s.library("Bob", "Bonding", "Bonding", "Bonding");
+        int hand = s.g.player(s.seat("Bob")).zone(Zone.HAND).size();
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks", "Bob: Dodge");
+        assertTrue(log(s).contains("Dodge"), log(s) + asked(s));
+        assertTrue(s.g.combat == null, log(s));
+        assertEquals(hand - 1, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), "not replaced after combat in the minion phase: " + log(s));
+        s.run("Anna: end the minion phase");
+        assertEquals(hand, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), "replaced as the minion phase ends: " + log(s));
+    }
 }

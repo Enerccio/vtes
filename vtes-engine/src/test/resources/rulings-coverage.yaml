@@ -3700,18 +3700,18 @@
 - ruling_of: G00133  # Terrorists: Does not prevent the acting ally from playing the equipment directly this turn if he unlocks (not the same action). [ANK 20180817]
   ref: ANK 20180817
   hash: "aa7b81d3"
-  status: todo
-  why: "no scenario of the Terrorists' equip action"
+  status: tested
+  scenarios: [LibraryRulingsTest.terroristsEquipAction]
 - ruling_of: G00133  # Terrorists: Their special is an equip action. [TOM 19960130]
   ref: TOM 19960130
   hash: "d7330d7d"
-  status: todo
-  why: "no scenario of the Terrorists' equip action"
+  status: tested
+  scenarios: [LibraryRulingsTest.terroristsEquipAction]
 - ruling_of: G00133  # Terrorists: Requirements apply. [ANK 20180817] [LSJ 20100303] [LSJ 20100725]
   ref: ANK 20180817
   hash: "174302f3"
-  status: todo
-  why: "no scenario of the Terrorists' equip action"
+  status: not-testable
+  why: "the Bomb has no requirements; equip runs the equipment's requirements and cost as for any equip action"
 - ruling_of: 101988  # Tongue of the Serpent: Can target a minion with less blood than the amount stolen. [RTR 20010711]
   ref: RTR 20010711
   hash: "8730d3bf"
@@ -6428,8 +6428,8 @@
 - ruling_of: 101192  # Meddling of Semsith, The: The "do not replace" effect stacks with whatever "do not replace" clause the card itself has, so that the longest one wins out. [LSJ 20070320-1]
   ref: LSJ 20070320-1
   hash: "c34719cd"
-  status: todo
-  why: "no scenario of Meddling of Semsith, The for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.meddlingOfSemsithLongestDelayWins]
 - ruling_of: 101192  # Meddling of Semsith, The: Cards that are not replaced count against the hand size (eg. successive combats against {101545|Raptor} stack the non-replaced cards). [ANK 20180318] [ANK 20231229]
   ref: ANK 20180318
   hash: "59f9e05f"

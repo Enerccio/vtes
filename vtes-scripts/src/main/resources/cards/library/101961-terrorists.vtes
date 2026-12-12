@@ -6,8 +6,9 @@ card 101961 "Terrorists" {
     text: """Mortal with 1 life. 2 strength, 1 bleed.
 Terrorists may take a +1 stealth action to go through your library, find a Bomb, and equip them with it. Pay the cost to equip as normal. Reshuffle your library afterwards."""
   }
+  // an equip action (TOM 19960130), with the Bomb's requirements and cost (ANK 20180817)
   ability "find a bomb" {
-    act other undirected { stealth(+1) }
+    act equip undirected { stealth(+1) }
     requires this == self
     effect {
       choose b: card in library(you) where b.name == "Bomb" { equip(self, b) }

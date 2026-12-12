@@ -3114,7 +3114,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   set once, so a later change won. A card moved to a crypt (Memory's Fading Glimpse) that is a library card become a
   vampire is burned instead (LSJ 20041201), and a merged vampire goes as its two cards, separate again, the advanced one
   nearer the bottom (LSJ 20030422); a library card had gone into the crypt, and a merged vampire's base card stayed
-  stored on it.
+  stored on it. A card whose own "do not replace until" is released during a minion phase (Dodge after
+  combat) is still held by The Meddling of Semsith until that minion phase ends, the longer delay winning (LSJ
+  20070320-1); it had been replaced at once. The Terrorists' special is an equip action (TOM 19960130).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
