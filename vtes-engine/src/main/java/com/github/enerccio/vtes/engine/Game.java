@@ -1370,7 +1370,7 @@ public final class Game {
             // a replacement to draw, or a card played from hand that is replaced once its "as played" window (and, for
             // a card that isn't an action card, its cost) is over (G00058): the hand rule must not draw for it too
             if (t instanceof ReplaceTask r && r.owes(seat) || t instanceof ActionTask a && a.replacementOwed(seat)
-                    || t instanceof PlayTask p && p.replacementOwed(seat)) {
+                    || t instanceof PlayTask p && p.replacementOwed(seat) || t instanceof CombatTask c && c.replacementOwed(this, seat)) {
                 n++;
             }
         }

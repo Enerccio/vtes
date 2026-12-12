@@ -6433,8 +6433,8 @@
 - ruling_of: 101192  # Meddling of Semsith, The: Cards that are not replaced count against the hand size (eg. successive combats against {101545|Raptor} stack the non-replaced cards). [ANK 20180318] [ANK 20231229]
   ref: ANK 20180318
   hash: "59f9e05f"
-  status: todo
-  why: "no scenario of Meddling of Semsith, The for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.meddlingOfSemsithUnreplacedCountAgainstHandSize]
 - ruling_of: G00105  # Millicent Smith, Puritan Vampire Hunter: When blocked, the burn must be applied, ordered by the acting Methuselah against other "if blocked" effects, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
   ref: ANK 20220116
   hash: "e387d228"

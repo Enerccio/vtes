@@ -3850,4 +3850,25 @@ class LibraryRulingsTest {
         assertTrue(s.g.log().stream().anyMatch(x -> x.contains("Decapitate") && x.contains("cancel")), l + asked(s));
         assertEquals(Zone.TORPOR, s.c(watenda).zone, l + asked(s));
     }
+
+    /** Cards the Meddling of Semsith keeps from being replaced count against the hand size: the hand rule draws nothing for them (ANK 20180318). */
+    @Test
+    void meddlingOfSemsithUnreplacedCountAgainstHandSize() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Ayelech", 3); // the minion phase goes on
+        s.ready("Bob", "Kathy Glens", 4);
+        int meddling = s.card("Anna", "Meddling of Semsith, The", Zone.IN_PLAY);
+        s.c(meddling).markedSeat = s.seat("Bob");
+        s.hand("Bob", "Dodge", "Deflection", "Deflection", "Deflection", "Deflection", "Deflection", "Deflection");
+        s.library("Bob", "Bonding", "Bonding", "Bonding", "Bonding");
+        s.g.handRule = true;
+        int hand = s.g.player(s.seat("Bob")).zone(Zone.HAND).size();
+        assertEquals(s.g.handSize(s.seat("Bob")), hand);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks", "Bob: Dodge");
+        assertTrue(log(s).contains("Dodge"), log(s) + asked(s));
+        assertEquals(hand - 1, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), "no draw up in the minion phase: " + log(s) + asked(s));
+        s.run("Anna: end the minion phase");
+        assertEquals(hand, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), log(s));
+    }
 }

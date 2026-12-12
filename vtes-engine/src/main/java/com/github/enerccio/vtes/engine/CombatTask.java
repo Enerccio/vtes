@@ -78,6 +78,8 @@ final class CombatTask extends Task {
      * then its strike ("card:id:mode:strike") and the ability's index; null if none.
      */
     private String pendingManeuver;
+    /** The Methuselah who played the strike card waiting on its "as played" window (pendingStrike, pendingManeuver). */
+    private int pendingSeat = -1;
     /** How many Methuselahs have been asked in the strike-declared window since the last card played there. */
     private int outOfTurn;
     /** The strike-declared window after the first strike only has been run this round (Rötschreck "before or after the
@@ -1442,6 +1444,19 @@ final class CombatTask extends Task {
         return strikes(g, Integer.parseInt(f[1])).get(Integer.parseInt(f[2]));
     }
 
+    /**
+     * A strike card played from hand that is still in its "as played" window: it is replaced (or held by its "do not
+     * replace until") once the window is over, so the hand rule must not draw for it meanwhile.
+     */
+    boolean replacementOwed(Game g, int seat) {
+        String desc = pendingStrike != null ? pendingStrike : pendingManeuver;
+        if (desc == null || pendingSeat != seat) {
+            return false;
+        }
+        int card = pendingStrike != null ? sourceCard(desc) : Integer.parseInt(desc.split(":")[1]);
+        return !g.card(card).fromStore;
+    }
+
     private static int sourceCard(String desc) {
         return Integer.parseInt(desc.split(":")[1]);
     }
@@ -2096,6 +2111,7 @@ final class CombatTask extends Task {
                         g.log(g.name(m) + " plays " + g.name(card) + " for its maneuver");
                         g.move(card, Zone.SET_ASIDE, q.seat());
                         pendingManeuver = turn + ":" + card + ":" + f[2] + ":" + f[3] + ":" + f[4];
+                        pendingSeat = q.seat();
                         g.push(new AsPlayedTask(card, m, q.seat()));
                     } else if (id.equals("optional_maneuver")) {
                         if (c.roundManeuvers[turn] > 0) {
@@ -2159,6 +2175,7 @@ final class CombatTask extends Task {
                     g.log(g.name(m) + " strikes: " + chosen.label());
                     g.move(card, Zone.SET_ASIDE, q.seat());
                     pendingStrike = desc;
+                    pendingSeat = q.seat();
                     g.push(new AsPlayedTask(card, m, q.seat()));
                     return;
                 }

@@ -3128,7 +3128,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   strength+N weapon had counted as 0. Charnas the Imp put on another Methuselah's minion is an employ action
   (ANK 20230408), so Set's Call [ser] can steal it; it had been an action of another kind. Storage Annex's card goes to
   its controller's hand (`move_to_hand(..., to:)`, PIB 20150224), where a card drawn from the prey's library (Agaitas)
-  had gone back to the prey.
+  had gone back to the prey. A strike card chosen from hand is owed its replacement while its "as played"
+  window is open, so the hand rule draws nothing for it then; it had drawn one, and a "do not replace" card (Dodge under
+  The Meddling of Semsith) then left a card to discard.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
