@@ -3194,8 +3194,8 @@
 - ruling_of: G00157  # Malkavian Derangement: Alternate Personality: after-resolution cards still usable after a failed action
   ref: "ANK 20221205"
   hash: "38956165"
-  status: todo
-  why: "an action ended by an effect skips its after-resolution window; a failed action should still open it"
+  status: tested
+  scenarios: [LibraryRulingsTest.afterResolutionCardsAfterAFailedAction]
 - ruling_of: G00157  # Malkavian Derangement: Alternate Personality: a failed action reached resolution (not repeatable)
   ref: "ANK 20211015"
   hash: "0ff831d0"

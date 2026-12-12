@@ -4908,4 +4908,29 @@ class LibraryRulingsTest {
         assertTrue(l.contains("Intimidation is cancelled"), l + asked(s));
         assertEquals(s.seat("Bob"), s.g.controller(tamoszius), "back after the cancelled bleed: " + l + asked(s));
     }
+
+    /**
+     * An action that fails has reached resolution, so cards usable after an action can still be used (G00157,
+     * ANK 20221205): Bum's Rush fails to Chanjelin Ward, and Ariel's Dabbler ("after an action, successful or not")
+     * is offered.
+     */
+    @Test
+    void afterResolutionCardsAfterAFailedAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ariel = s.ready("Anna", "Ariel", 5);
+        s.on("Anna", "Dabbler", ariel);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.on("Bob", "Chanjelin Ward", kathy);
+        s.hand("Anna", "Bum's Rush");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariel plays Bum's Rush", "Anna: Bob").answer("Anna: Kathy Glens");
+        s.pending();
+        assertNotNull(s.g.action, log(s));
+        s.g.action.disciplines.addAll(List.of(ariel + ":ani", ariel + ":aus", ariel + ":pre")); // three Disciplines used
+        s.run("Bob: use Chanjelin Ward", "Anna: use Dabbler");
+        String l = log(s);
+        assertTrue(l.contains("the action ends"), l + asked(s));
+        assertFalse(l.contains("combat: Ariel"), l);
+        assertTrue(s.asked.stream().anyMatch(q -> q.seat() == s.seat("Anna")
+                && q.options().stream().anyMatch(o -> o.label().contains("Dabbler"))), l + asked(s));
+    }
 }

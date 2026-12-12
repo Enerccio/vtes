@@ -42,6 +42,8 @@ final class ActionTask extends Task {
     private final boolean ability;
     /** The vampire in torpor of a rescue or diablerise action, -1 for none. */
     private final int victim;
+    /** An action ended as failed goes on to its after-resolution window (G00157). */
+    private boolean failedOpen;
     private State state;
     private Map<String, Object> env = Map.of();
     /** The cost reduction settled as the action was announced (a card affordable only with it), for the payment. */
@@ -248,7 +250,14 @@ final class ActionTask extends Task {
             a.ended = true;
             g.log(g.name(a.acting) + " has left the ready region: the action ends");
         }
-        if (a != null && a.ended && state != State.END) {
+        if (a != null && a.ended && a.failed && !a.resolved && !failedOpen && state != State.END && !g.over
+                && !g.players.get(a.actingSeat).ousted) {
+            // an action that fails reached resolution: its after-resolution window still opens (G00157,
+            // ANK 20221205: Malkavian Derangement: Alternate Personality)
+            failedOpen = true;
+            state = State.RESOLVED;
+        }
+        if (a != null && a.ended && state != State.END && !(failedOpen && (state == State.RESOLVED || state == State.AFTER))) {
             state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
             if (!a.resolved && !a.blocked && !a.failed && a.key != null) {
                 // ended before resolution without a successful block (The Kiss of Ra): effectively cancelled, so the

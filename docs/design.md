@@ -873,7 +873,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     `entering`).
   - Not yet: a combat card usable at any time in combat (Apparition, LSJ 20010315: played after strikes are chosen), an
     action directed only for another Methuselah's target (Of Noble Blood, ANK 20190606), an action directed at a set of
-    Methuselahs (Shepherd's Innocence [ANI]), the after-resolution window of a failed action (G00157).
+    Methuselahs (Shepherd's Innocence [ANI]).
   - **The last eleven** (`DarkSovereignsTest`, from `vialOfElderVitae` on): **"since your last turn"** for bleeds and burns
     (`m.bled_since_turn_of(you)`, `card.burned_since_turn_of(you)`: The Treatment's prince who bled you, Compel the Spirit's
     ally or retainer burned and still in the ash heap; [NEC] puts a retainer back on the acting minion, `put_ally_in_play(...,
@@ -3156,7 +3156,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   chooser:)`, LSJ 20030701-2); they had been asked of its new controller. Riposte's damage after combat takes an aim's
   +2 (`combat.aim_of(m)`, ANK 20170111); it had been left out. The Shackles of Enkidu are controlled by
   the controller of the vampire who used them, following it when it changes hands (tag `controlled_by_user`, RTR
-  19960708); they had stayed with the Methuselah who played them.
+  19960708); they had stayed with the Methuselah who played them. An action that fails (Chanjelin Ward,
+  Alternate Personality's tails) has reached resolution, so its after-resolution window opens (G00157, ANK 20221205:
+  Dabbler); it had ended with none.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
