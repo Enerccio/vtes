@@ -3528,4 +3528,26 @@ class LibraryRulingsTest {
         assertFalse(l.contains("continues as if unblocked"), l);
         assertEquals(30, s.pool("Bob"), l);
     }
+
+    /** Shroud Mastery [NEC] is played as the recruit is announced, not with the action modifiers after it (ANK 20190425). */
+    @Test
+    void shroudMasteryOnlyAsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int raphaela = s.ready("Anna", "Raphaela Giovanni", 6);
+        s.ready("Anna", "Ayelech", 3);
+        s.card("Anna", "Felix \"Fix\" Hessian", Zone.HAND);
+        s.hand("Anna", "Shroud Mastery");
+        s.turn("Anna", Phase.MINION).run("Anna: Raphaela Giovanni recruits Felix", "Anna: play Shroud Mastery [NEC]");
+        assertTrue(log(s).contains("Shroud Mastery"), log(s) + asked(s));
+        assertFalse(s.c(raphaela).locked, "unlocked after the successful recruit: " + log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Raphaela Giovanni", 6);
+        t.ready("Anna", "Ayelech", 3);
+        t.card("Anna", "Felix \"Fix\" Hessian", Zone.HAND);
+        t.hand("Anna", "Shroud Mastery");
+        t.turn("Anna", Phase.MINION).run("Anna: Raphaela Giovanni recruits Felix", "Anna: pass");
+        long offers = t.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().contains("Shroud Mastery [NEC]"))).count();
+        assertEquals(1, offers, "only in the announcement's round: " + asked(t));
+    }
 }

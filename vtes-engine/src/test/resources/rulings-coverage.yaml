@@ -5113,8 +5113,8 @@
 - ruling_of: 101773  # Shroud Mastery: [NEC] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "8cd6c3d0"
-  status: todo
-  why: "no scenario of Shroud Mastery for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.shroudMasteryOnlyAsAnnounced]
 - ruling_of: 101773  # Shroud Mastery: [NEC] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "09e9c058"
