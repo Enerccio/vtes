@@ -1124,6 +1124,11 @@ final class ActionTask extends Task {
                 g.log(g.name(acting) + " recruits " + g.name(card));
             }
             case "employ" -> {
+                if (directedEmploy(g)) {
+                    // a retainer put on another Methuselah's minion as a (D) employ action (Charnas the Imp): its own
+                    // effect places it, below; still an employ action (ANK 20230408)
+                    break;
+                }
                 // on the acting minion, with its life as counters from the blood bank (p. 22)
                 g.putOn(card, acting);
                 CardInstance r = g.card(card);
@@ -1159,12 +1164,19 @@ final class ActionTask extends Task {
                 g.push(new EffectTask(p.cost(), env, seat, card, true));
             }
         } else if (card >= 0 && !g.over && !CardRegistry.is(g.program(card), CardType.EQUIPMENT)
-                && !kind.equals("recruit") && !kind.equals("employ")) {
+                && !kind.equals("recruit") && (!kind.equals("employ") || directedEmploy(g))) {
             Ir.Play p = play(g);
             if (p != null && !CardPlays.empty(p.effect())) {
                 g.push(new EffectTask(p.effect(), env, seat, card));
             }
         }
+    }
+
+    /** An employ action directed at another Methuselah, whose retainer's own effect places it (Charnas the Imp). */
+    private boolean directedEmploy(Game g) {
+        ActionState a = g.action;
+        Ir.Play p = card >= 0 && !ability ? play(g) : null;
+        return a != null && a.directed() && p != null && !CardPlays.empty(p.effect());
     }
 
     /** The political action card in hand an action card names as its referendum (Charming Lobby), -1 if none. */

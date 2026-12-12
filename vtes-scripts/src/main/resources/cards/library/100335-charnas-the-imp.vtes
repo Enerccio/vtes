@@ -8,8 +8,8 @@ Put Charnas on a minion (this is a +1 stealth (D) action if the target minion is
   }
   tags unique
   // "Put Charnas on a minion": employed by the acting minion as any retainer, or on another Methuselah's minion as a
-  // +1 stealth (D) action. Not yet: on another minion of your own.
-  act other directed at p: methuselah where p != you { stealth(+1) }
+  // +1 stealth (D) action, still an employ action (ANK 20230408, LSJ 20050313). Not yet: on another minion of your own.
+  act employ directed at p: methuselah where p != you { stealth(+1) }
   target t: minion where t.ready and t.controller == p
   effect { put_on(self, t); set_counters(self, 1) }
   static { immune_to_damage_from(self, bearer) }

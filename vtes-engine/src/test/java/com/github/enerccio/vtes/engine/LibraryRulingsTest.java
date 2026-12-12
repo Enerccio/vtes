@@ -3571,4 +3571,21 @@ class LibraryRulingsTest {
         t.turn("Anna", Phase.MASTER);
         assertFalse(t.g.next().options().stream().anyMatch(o -> o.label().contains("Illegal Search")), t.labels().toString());
     }
+
+    /** Charnas the Imp put on another Methuselah's minion is still an employ action (ANK 20230408): Set's Call [ser] steals it. */
+    @Test
+    void charnasOnAnotherMinionIsAnEmploy() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 5);
+        int cao = s.ready("Bob", "Cao Nguyen", 5);
+        s.on("Bob", "Mr. Winthrop", cao); // +1 intercept
+        s.on("Bob", "Abbot", cao); // +1 intercept against actions directed at Bob
+        int charnas = s.card("Anna", "Charnas the Imp", Zone.HAND);
+        s.hand("Bob", "Set's Call");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Charnas the Imp", "Anna: Bob", "Anna: Cao Nguyen",
+                "Bob: Cao Nguyen blocks", "Bob: play Set's Call [ser]");
+        assertTrue(log(s).contains("Set's Call"), log(s) + asked(s));
+        assertEquals(cao, s.c(charnas).host(), log(s));
+        assertEquals(s.seat("Bob"), s.g.controller(charnas), log(s));
+    }
 }

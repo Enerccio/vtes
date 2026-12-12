@@ -6091,8 +6091,8 @@
 - ruling_of: G00094  # Charnas the Imp: The type of the action (equip/employ) does not change regardless of the target. [ANK 20230408] [LSJ 20050313]
   ref: ANK 20230408
   hash: "573aa933"
-  status: todo
-  why: "no scenario of Charnas the Imp for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.charnasOnAnotherMinionIsAnEmploy]
 - ruling_of: 100501  # Dawn Operation: Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314] [PIB 20130319]
   ref: LSJ 20020314
   hash: "cec371e8"
