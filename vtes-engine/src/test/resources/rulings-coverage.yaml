@@ -5512,13 +5512,13 @@
 - ruling_of: 100608  # Echo of Harmonies: [MEL] When the retained political action is played, requirements must be met, it provides 1 vote and can be canceled as it is played. [LSJ 20100426] [LSJ 20091128] [LSJ 20011205]
   ref: LSJ 20100426
   hash: "d963dd20"
-  status: todo
-  why: "no scenario of Echo of Harmonies for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.echoOfHarmoniesStoredCardPlayed]
 - ruling_of: 100608  # Echo of Harmonies: [MEL] The retained political action cannot be played with {100334|Charming Lobby}. [ANK 20201029]
   ref: ANK 20201029
   hash: "2712e354"
-  status: todo
-  why: "no scenario of Echo of Harmonies for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.echoOfHarmoniesStoredCardPlayed]
 - ruling_of: 100694  # Falcon's Eye: [SPI] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements to block. In particular, {100194|Blood Bond}, {100502|Day Operation}, {101712|Seduction} and prior decision not to block are not circumvented. [RTR 19950413] [LSJ 20020112] [RTR 20020501]
   ref: RTR 19950413
   hash: "0e5f5758"
@@ -6020,8 +6020,8 @@
 - ruling_of: 100334  # Charming Lobby: Cannot be used on effects that allow to play a political action card "as if from hand" (eg. {100608|Echo of Harmonies}) [ANK 20201029]
   ref: ANK 20201029
   hash: "4ac227c9"
-  status: todo
-  why: "no scenario of Charming Lobby for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.echoOfHarmoniesStoredCardPlayed]
 - ruling_of: 100334  # Charming Lobby: If used on a political action card in hand, that card must be announced and in hand when Charming Lobby is played, before it is replaced, but need not to be shown: it can be kept apart face down. If the action is canceled or failed, the political action card stays in hand. [ANK 20220704] [ANK 20180925-2] [LSJ 20101210] [LSJ 20100130]
   ref: ANK 20220704
   hash: "753673a3"

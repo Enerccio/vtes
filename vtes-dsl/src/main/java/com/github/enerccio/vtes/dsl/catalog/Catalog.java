@@ -220,7 +220,9 @@ public final class Catalog {
         cost("remove_counters", "Burn counters from a card (of the kind, and the owner, if given).", req("card", CARD),
                 req("amount", INT), opt("kind", STRING), opt("owner", METHUSELAH));
         effect("store", "Move the card face down and out of play onto the holder (group G00028: Shilmulo Tarot); its "
-                + "controller can look at it. Burned with the holder.", req("card", CARD), req("holder", CARD));
+                + "controller can look at it. Burned with the holder. With playable_by, that minion can play it as if from your "
+                + "hand, not replaced (Echo of Harmonies [MEL]).", req("card", CARD), req("holder", CARD),
+                opt("playable_by", CARD));
         effect("become_ally", "The card becomes a mortal ally (Jake Washington) with that life, strength and bleed, in the "
                 + "ready region; unique if unique is true. Not an ally outside play (LSJ 20071014).", req("card", CARD),
                 req("life", INT), req("strength", INT), req("bleed", INT), opt("unique", BOOL));

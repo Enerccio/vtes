@@ -650,6 +650,9 @@ final class CardPlays {
             }
             for (int i = 0; i < Math.max(1, program.modes().size()); i++) {
                 for (int m : minions) {
+                    if (g.card(c).playableBy >= 0 && g.card(c).playableBy != m) {
+                        continue; // only the vampire it is stored on plays it (Echo of Harmonies [MEL])
+                    }
                     if (!seen.add(program.id() + ":" + i + ":" + m)) {
                         continue;
                     }

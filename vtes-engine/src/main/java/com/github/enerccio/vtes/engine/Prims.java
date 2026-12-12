@@ -1492,6 +1492,9 @@ final class Prims {
                 int c = cardArg(g, a.get(0), env);
                 int holder = cardArg(g, a.get(1), env);
                 g.store(c, holder);
+                if (a.size() > 2 && a.get(2) != null) {
+                    g.card(c).playableBy = cardArg(g, a.get(2), env); // "this vampire can play it as if from your hand"
+                }
                 g.log(g.seatName(g.areaSeat(g.card(holder))) + " stores a card face down on " + g.name(holder));
             }
             case "spend_discard_phase_action" -> g.spendDiscardAction();

@@ -1849,6 +1849,14 @@ public final class Game {
         if (!inPlay(to)) {
             c.noContest = false; // out of play, it is a card like any other again
         }
+        if (from == Zone.STORED && to == Zone.SET_ASIDE && c.playableBy >= 0) {
+            // played by the vampire it is stored on (Echo of Harmonies [MEL]): not replaced, then to the ash heap
+            c.fromStore = true;
+            c.mirrored = true;
+        }
+        if (from == Zone.STORED && to != Zone.STORED) {
+            c.playableBy = -1;
+        }
         if (from == Zone.STORED && to == Zone.SET_ASIDE && program(c.host).tags().contains("play_stored")) {
             c.fromStore = true; // played from The Erciyes Fragments "as if playing it from your hand"
         }
@@ -2018,6 +2026,17 @@ public final class Game {
                     out = new ArrayList<>(hand);
                 }
                 out.addAll(hc.stored);
+            }
+        }
+        // a card stored on a minion that it may play as if from hand (Echo of Harmonies [MEL])
+        for (int h : players.get(seat).zone(Zone.READY)) {
+            for (int s : card(h).stored) {
+                if (card(s).playableBy == h) {
+                    if (out == null) {
+                        out = new ArrayList<>(hand);
+                    }
+                    out.add(s);
+                }
             }
         }
         // Shadow Court Satyr: "once each combat, the Satyr can use the ability of that card as if played from your hand"

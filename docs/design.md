@@ -3101,7 +3101,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   with none that may hold it (RTR 19960112, ENGINE-CONV-032); given to its own controller it stays (LSJ 19971002). It
   had stayed on the old minion, and so with its old controller. The hand rule is checked again when a combat begins or ends and when a
   lasting effect starts or expires, so a hand size that holds only in combat (Raptor [ANI]) is discarded down to, and
-  drawn up again for a new combat (Psyche!, LSJ 20030530).
+  drawn up again for a new combat (Psyche!, LSJ 20030530). Echo of Harmonies [MEL]'s political action card, stored on its vampire,
+  had never been offered: `store(card, holder, playable_by: v)` lets that vampire alone play it as if from hand, with
+  its requirements, cost and 1 vote, not replaced and then to the ash heap (LSJ 20100426); Charming Lobby can't name it,
+  as it isn't in the hand (ANK 20201029).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

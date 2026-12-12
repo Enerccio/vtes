@@ -2928,4 +2928,29 @@ class LibraryRulingsTest {
         assertEquals(2, s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).stream().filter(c -> s.g.name(c).equals("Dodge")).count(),
                 log(s) + asked(s));
     }
+
+    /**
+     * Echo of Harmonies [MEL]: the political action card kept on the vampire is played as a political action, with its 1
+     * vote (LSJ 20100426), and not through Charming Lobby, which names a card in hand (ANK 20201029).
+     */
+    @Test
+    void echoOfHarmoniesStoredCardPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tam = s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Angela Preston", 5);
+        s.hand("Anna", "Kine Resources Contested", "Echo of Harmonies", "Charming Lobby");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Anna: Kine Resources Contested: 1 vote for", "Anna: done voting",
+                "Anna: play Echo of Harmonies [MEL] with Angela Preston");
+        s.c(tam).locked = false;
+        s.turn("Anna", Phase.MINION, 6);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Charming Lobby")), s.labels().toString());
+        assertTrue(s.labels().contains("Angela Preston plays Kine Resources Contested"), s.labels().toString() + log(s)
+                + s.g.player(s.seat("Anna")).zone(Zone.HAND).stream().map(s.g::name).toList());
+        s.run("Anna: Angela Preston plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Anna: Kine Resources Contested: 1 vote for");
+        assertTrue(log(s).contains("Anna casts Kine Resources Contested: 1 vote for"), log(s));
+    }
 }

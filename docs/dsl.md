@@ -256,7 +256,8 @@ Added for the Milestone 11 decks ("Carna with Guns" and "fakir matador"):
   (Frondator's rescue costs 1 blood).
 - Properties: `played.targets(card)` (a card being played that targets the card: frenzy cards against Devil-Channel).
 - Tags: `play_stored` (the cards stored on it are played as from the hand, seen by all, never replaced, removed from the game
-  when they would be burned: The Erciyes Fragments), `discard_two_combat_to_cancel` (Target Vitals: the opposing Methuselah
+  when they would be burned: The Erciyes Fragments; one card's own player only, by one minion, with
+  `store(card, holder, playable_by: m)`: Echo of Harmonies [MEL]), `discard_two_combat_to_cancel` (Target Vitals: the opposing Methuselah
   may discard two combat cards to cancel it as it is played).
 - A `[REFLEX]` marker in a mode selector is no Discipline: the mode is labelled `reflex` (Devil-Channel: Hands [abo]).
 

@@ -43,6 +43,8 @@ public final class CardInstance {
     boolean fromStore;
     /** Played from an ash heap through Reality Mirror: not replaced, back to the ash heap after. */
     boolean mirrored;
+    /** A card stored on a minion that minion may play as if from hand (Echo of Harmonies [MEL]); -1 for none. */
+    int playableBy = -1;
     /** Played from Shadow Court Satyr's store: the card goes back onto him instead of the ash heap (-1: none). */
     int keepOn = -1;
     /** The last combat (its id) in which the stored card of this card was used (Shadow Court Satyr: once each combat). */
@@ -189,6 +191,7 @@ public final class CardInstance {
         c.faceUp = faceUp;
         c.fromStore = fromStore;
         c.mirrored = mirrored;
+        c.playableBy = playableBy;
         c.keepOn = keepOn;
         c.storeUsedCombat = storeUsedCombat;
         c.asVampireCombat = asVampireCombat;

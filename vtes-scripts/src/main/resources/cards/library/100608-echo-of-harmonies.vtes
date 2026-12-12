@@ -25,7 +25,7 @@ card 100608 "Echo of Harmonies" {
       and action.card.card_type == Political_Action and action.card.in_ash_heap
     requires this != action.acting
     effect {
-      if action.card.in_ash_heap { store(action.card, this) }
+      if action.card.in_ash_heap { store(action.card, this, playable_by: this) }
     }
   }
 }
