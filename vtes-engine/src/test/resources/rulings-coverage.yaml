@@ -3589,8 +3589,8 @@
 - ruling_of: G00084  # Kherebutu: Can be used to meet one (but not more than one) of the normal Discipline requirements of a multi-Discipline card. [LSJ 20011217] [LSJ 20090508]
   ref: LSJ 20011217
   hash: "91a41cfc"
-  status: todo
-  why: "no scenario of Kherebutu with a multi-Discipline card"
+  status: tested
+  scenarios: [LibraryRulingsTest.kherebutuMeetsOneDisciplineOnly]
 - ruling_of: 101134  # Lure of the Serpent: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"

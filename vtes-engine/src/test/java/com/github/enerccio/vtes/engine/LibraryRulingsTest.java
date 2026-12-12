@@ -3465,4 +3465,19 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.DISCARD).run("Anna: discard Akhenaten");
         assertEquals(Zone.ASH_HEAP, s.c(akh).zone, log(s) + asked(s));
     }
+
+    /** Kherebutu meets only the [nec] of a card requiring [aus][nec]: Inevitability of the Void is not his (LSJ 20011217, LSJ 20090508). */
+    @Test
+    void kherebutuMeetsOneDisciplineOnly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kherebutu", 3);
+        s.ready("Anna", "Valois Sang, The Watcher", 4);
+        s.hand("Anna", "Inevitability of the Void");
+        s.turn("Anna", Phase.MINION).run("Anna: Kherebutu bleeds Bob");
+        assertTrue(log(s).contains("Kherebutu bleeds Bob"), log(s) + asked(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Inevitability"))), asked(s));
+        s.turn("Anna", Phase.MINION, s.g.turnNumber + 2).run("Anna: Valois Sang, The Watcher bleeds Bob");
+        assertTrue(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Inevitability"))),
+                "a vampire with both is offered it: " + asked(s));
+    }
 }
