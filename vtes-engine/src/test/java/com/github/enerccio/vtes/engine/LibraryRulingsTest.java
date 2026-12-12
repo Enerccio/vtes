@@ -3082,4 +3082,34 @@ class LibraryRulingsTest {
                 "Bob: play Guard Dogs [ani] with Barry", "Bob: Barry blocks");
         assertTrue(log(s).contains("Barry strikes: hand strike"), log(s) + asked(s));
     }
+
+    /** Lucian can't steal an equipment he may not have: a second vehicle (LSJ 19980206). */
+    @Test
+    void lucianNotASecondVehicle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lucian = s.ready("Anna", "Lucian", 10);
+        s.on("Anna", "Hawg", lucian);
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        int heli = s.on("Bob", "Helicopter", tamoszius);
+        int magnum = s.on("Bob", ".44 Magnum", tamoszius);
+        s.turn("Anna", Phase.MINION).run("Anna: Lucian bleeds Bob", "Bob: Tamoszius blocks", "Anna: steal equipment");
+        assertTrue(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains(".44 Magnum"))
+                && q.options().stream().noneMatch(o -> o.label().contains("Helicopter"))), asked(s));
+        assertEquals(tamoszius, s.c(heli).host(), log(s));
+    }
+
+    /** Anathema: Riposte's damage after combat ends takes the last blood, but not in combat, so it doesn't burn the vampire (LSJ 19980225). */
+    @Test
+    void anathemaNotAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 5);
+        s.hand("Anna", "Psyche!", "Riposte");
+        int trevon = s.ready("Bob", "Trevon Parker", 2);
+        s.on("Anna", "Anathema", trevon);
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Trevon Parker blocks",
+                "Anna: play Psyche! [cel] with Felicia Mostrom", "Anna: strike with Riposte [cel]");
+        assertTrue(log(s).contains("Riposte") && log(s).contains("combat ends"), log(s) + asked(s));
+        assertEquals(0, s.c(trevon).counters, log(s));
+        assertEquals(Zone.READY, s.c(trevon).zone, log(s));
+    }
 }

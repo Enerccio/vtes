@@ -2855,8 +2855,8 @@
 - ruling_of: 200870  # Lucian: Cannot attempt to steal a piece of equipment that he is prohibited from having.
   ref: "LSJ 19980206"
   hash: "986d3274"
-  status: todo
-  why: "the card it waited for is scripted (Sabbat), no scenario yet: the steal offers only what he may hold (may_hold); no scripted equipment has a holding limit"
+  status: tested
+  scenarios: [LibraryRulingsTest.lucianNotASecondVehicle]
 - ruling_of: 200870  # Lucian: The stolen equipment cannot be used until the next round.
   ref: "LSJ 19980206"
   hash: "40b2a167"
@@ -3254,8 +3254,8 @@
 - ruling_of: 100060  # Anathema: Damage done by combat effects after combat ends do not trigger Anathema. [LSJ 19980225]
   ref: "LSJ 19980225"
   hash: "886ef6e9"
-  status: todo
-  why: "only a loss in combat raises blood_reduced_to_zero, so damage after combat (Riposte) cannot set it off; no scenario yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.anathemaNotAfterCombat]
 - ruling_of: 100060  # Anathema: Multiple Anathemas don't multiply the pool gain. Once one Anathema resolves it burns th
   ref: "LSJ 20021117"
   hash: "dac96322"
@@ -4967,8 +4967,8 @@
 - ruling_of: 100864  # Guard Duty: If used to unlock, the block attempt and subsequent combat still happen if the action lacks a suitable target because of the unlock (eg. {100046|Ambush}). [LSJ 20090514]
   ref: LSJ 20090514
   hash: "a47ee5e4"
-  status: todo
-  why: "no scenario of Guard Duty for this yet"
+  status: not-testable
+  why: "Guard Duty unlocks only for an action that targets its chosen location, and no scripted action both targets a location and needs a locked minion as Ambush does"
 - ruling_of: 100893  # Haunt: [NEC] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block] [LSJ 20090324]
   ref: RBK who-may-attempt-to-block
   hash: "683c9193"
