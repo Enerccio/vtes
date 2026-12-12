@@ -787,7 +787,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     give and take, one pool at a time). **Major Boon** (`bleed_payer`, `action.bleed_payer`, `mark_player`,
     `card.marked_player`): you burn the pool for another's bleed, which is still successful, and the card stays; bled
     yourself, you burn it to have that Methuselah pay; a second Boon can't Boon the first (RTR 19970630), and only one
-    may be burned on a bleed (LSJ 19990218). Not yet: only "would be successful" cards after it (LSJ 20090205). **Mask of
+    may be burned on a bleed (LSJ 19990218); after it is played or burned, only the cards usable "when the bleed
+    would be successful" may follow: no other action modifier or reaction (LSJ 20090205). **Mask of
     a Thousand Faces** (`take_over_action`, `action.can_take(m)`): another ready unlocked vampire of the acting Methuselah
     that could take the action (a vampire for vampires' actions, the action card's requirements, never an action from a
     card in play: LSJ 20020926) takes it over, the first unlocked; the acting minion of a running action may now change
@@ -3138,7 +3139,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Methuselah choosing which resolves first. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
-  target (RTR 20030519); it had added to the basic hunt only.
+  target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
+  bleed's "would be successful" window (LSJ 20090205); they had been.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

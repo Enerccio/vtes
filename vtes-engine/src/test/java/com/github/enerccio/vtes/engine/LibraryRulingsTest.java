@@ -4363,4 +4363,44 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.DISCARD).run("Anna: discard Deflection");
         assertTrue(s.g.player(s.seat("Bob")).zone(Zone.ASH_HEAP).contains(deflection), "its owner's ash heap: " + log(s));
     }
+
+    /**
+     * After a Major Boon is played, only cards usable "when the bleed would be successful" may follow (LSJ 20090205): the
+     * bled Methuselah's Deflection, offered before it, is not offered after.
+     */
+    @Test
+    void majorBoonOnlyWouldSucceedCardsAfter() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Bob", "Bianca", 4);
+        s.ready("Carl", "Neighbor John", 3);
+        s.hand("Anna", "Major Boon");
+        s.hand("Carl", "Deflection");
+        s.turn("Bob", Phase.MINION).answer("Bob: Bianca bleeds Carl");
+        boolean before = false;
+        boolean after = false;
+        boolean boon = false;
+        for (int i = 0; i < 30; i++) {
+            Question q = s.g.next();
+            if (q == null || s.g.action == null) {
+                break;
+            }
+            boolean deflection = q.options().stream().anyMatch(o -> o.label().contains("Deflection"));
+            if (boon) {
+                after |= deflection;
+            } else {
+                before |= deflection;
+            }
+            var play = q.options().stream().filter(o -> o.label().equals("play Major Boon")).findFirst();
+            if (play.isPresent()) {
+                s.g.answer(play.get().id());
+                boon = true;
+            } else {
+                s.g.answer(q.options().stream().filter(o -> o.id().startsWith("pass") || o.label().equals("no block"))
+                        .findFirst().orElse(q.options().getLast()).id());
+            }
+        }
+        assertTrue(boon, log(s));
+        assertTrue(before, "offered before the Boon: " + log(s));
+        assertFalse(after, "not after it: " + log(s));
+    }
 }

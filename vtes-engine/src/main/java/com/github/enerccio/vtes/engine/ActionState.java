@@ -75,6 +75,8 @@ public final class ActionState {
     /** Who burns pool for this bleed instead of its target (Major Boon), -1 for the target; the card that did it. */
     int bleedPayer = -1;
     int bleedPayerCard = -1;
+    /** A Major Boon was played or burned on this bleed: only "would be successful" cards may follow (LSJ 20090205). */
+    boolean boon;
     /** Blocked, no combat: a blocking vampire may diablerise the acting one (torpor_block: Rapid Healing). */
     boolean torporBlock;
     /** The acting minion was in the ready region as the action began (not an action from torpor). */
@@ -140,6 +142,7 @@ public final class ActionState {
         a.cardMode = cardMode;
         a.fromAbility = fromAbility;
         a.bleedPayerCard = bleedPayerCard;
+        a.boon = boon;
         a.torporBlock = torporBlock;
         a.actingReady = actingReady;
         a.noCombat = noCombat;

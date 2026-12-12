@@ -735,7 +735,14 @@ final class ActionTask extends Task {
 
     /** The cards and abilities {@code seat} may use in window {@code w}. */
     private static List<Question.Option> options(Game g, int seat, CardPlays.Window w) {
-        List<Question.Option> out = new ArrayList<>(CardPlays.options(g, CardPlays.legal(g, seat, w)));
+        List<CardPlays.Play> plays = CardPlays.legal(g, seat, w);
+        if ((w == CardPlays.Window.BLOCKS_DECLINED || w == CardPlays.Window.REACT_DECLINED) && g.action != null && g.action.boon) {
+            // after a Major Boon only the cards usable "when the bleed would be successful" (LSJ 20090205): no other
+            // action modifier or reaction
+            plays = plays.stream().filter(p -> !CardRegistry.is(g.program(p.card()), CardType.ACTION_MODIFIER)
+                    && !CardRegistry.is(g.program(p.card()), CardType.REACTION)).toList();
+        }
+        List<Question.Option> out = new ArrayList<>(CardPlays.options(g, plays));
         Abilities.Window aw = switch (w) {
             case ANNOUNCED, ANNOUNCED_REACT -> Abilities.Window.ANNOUNCED;
             case ACTING -> Abilities.Window.ACTING;

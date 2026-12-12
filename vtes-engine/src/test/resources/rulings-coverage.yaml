@@ -6329,8 +6329,8 @@
 - ruling_of: 101145  # Major Boon: Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after Major Boon is played or burned. [LSJ 20090205]
   ref: LSJ 20090205
   hash: "4cd3397a"
-  status: todo
-  why: "no scenario of Major Boon for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.majorBoonOnlyWouldSucceedCardsAfter]
 - ruling_of: 101145  # Major Boon: Cannot be played in succession. The loss from the play of a Major Boon is due to a card effect, not a bleed. So a second cannot be played to Boon the first. [RTR 19970630]
   ref: RTR 19970630
   hash: "f09f2918"

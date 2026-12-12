@@ -1188,6 +1188,7 @@ final class Prims {
                 if (g.action != null) {
                     g.action.bleedPayer = seatArg(g, a.get(0), env);
                     g.action.bleedPayerCard = a.size() > 1 && a.get(1) != null ? cardArg(g, a.get(1), env) : -1;
+                    g.action.boon = true;
                 }
             }
             case "mark" -> g.card(cardArg(g, a.get(0), env)).marked = cardArg(g, a.get(1), env);
