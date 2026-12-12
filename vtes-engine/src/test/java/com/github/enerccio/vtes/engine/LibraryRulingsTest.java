@@ -4289,4 +4289,20 @@ class LibraryRulingsTest {
         assertEquals(Zone.TORPOR, s.c(apache).zone(), log(s));
         assertFalse(offered(s, "Bob", "Ablative Skin"), "nothing normal to prevent: " + asked(s) + log(s));
     }
+
+    /**
+     * Draught of the Soul [ACTION MODIFIER]: a vampire burned by the action's referendum is not burned by the acting
+     * vampire (RTR 19960124): not offered after Sacrifice burns one (after a diablerie it is: draughtOfTheSoulBeforeTheBloodHunt).
+     */
+    @Test
+    void draughtOfTheSoulNotAfterAReferendumBurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anisa Marianna Lopez", 8);
+        int agaitas = s.ready("Bob", "Agaitas, The Scholar of Antiquities", 3);
+        s.hand("Anna", "Sacrifice", "Draught of the Soul");
+        s.turn("Anna", Phase.MINION).run("Anna: Anisa Marianna Lopez plays Sacrifice", "Anna: Agaitas",
+                "Anna: Sacrifice: 1 vote for");
+        assertEquals(Zone.ASH_HEAP, s.c(agaitas).zone, log(s) + asked(s));
+        assertFalse(offered(s, "Anna", "Draught of the Soul"), asked(s));
+    }
 }

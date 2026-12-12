@@ -4580,7 +4580,7 @@
   ref: LSJ 20021113
   hash: "53dded7e"
   status: todo
-  why: "no scenario of Pulled Fangs for this yet"
+  why: "the round end window comes before the combat-would-end window, so Pulled Fangs can be played before Telepathic Tracking [AUS] but not after it"
 - ruling_of: 101515  # Pulled Fangs: A total of two actions must be performed (by whomever) to remove it. Vampires A and B can both take the action, then it is removed. [ANK 20170202-2] 
   ref: ANK 20170202-2
   hash: "01e072d4"
@@ -5478,8 +5478,8 @@
 - ruling_of: 100584  # Draught of the Soul: [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count as the acting minion burning him. (eg. {102144|War Ghoul} when recruited, {100254|Brigitte Gebauer} using her last life, {200749|Kamiri wa Itherero}'s ability). [RTR 19960124] [LSJ 20090922] [ANK 20181022]
   ref: RTR 19960124
   hash: "1375815b"
-  status: todo
-  why: "no scenario of Draught of the Soul for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.draughtOfTheSoulNotAfterAReferendumBurn]
 - ruling_of: 100584  # Draught of the Soul: [ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must be played before the Blood Hunt. [RTR 19991206]
   ref: RTR 19991206
   hash: "1e8e4763"
