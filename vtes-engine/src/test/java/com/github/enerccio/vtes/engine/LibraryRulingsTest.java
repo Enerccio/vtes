@@ -2594,4 +2594,45 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("combat"), log(s) + asked(s));
         assertEquals(5, s.c(kathy).counters, log(s));
     }
+
+    /** Darkling Trickery [MYT]: its damage is inflicted even though its vampire dodges (RTR 19941109). */
+    @Test
+    void darklingTrickeryThroughADodge() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Greer Worder", 4);
+        s.hand("Anna", "Darkling Trickery", "Dodge");
+        int trevon = s.ready("Bob", "Trevon Parker", 4);
+        s.on("Bob", ".44 Magnum", trevon);
+        s.turn("Anna", Phase.MINION).run("Anna: Greer Worder bleeds Bob", "Bob: Trevon Parker blocks", "Anna: strike with Dodge",
+                "Bob: .44 Magnum", "Anna: play Darkling Trickery [MYT] with Greer Worder");
+        assertTrue(log(s).contains("Darkling Trickery"), log(s) + asked(s));
+        assertEquals(3, s.c(trevon).counters, log(s));
+    }
+
+    /** Festivo dello Estinto fills a Sabbat vampire after a hunt from a card, from the bank, not from the target (RTR 20030519, RTR 20180511). */
+    @Test
+    void festivoAfterRestrictedVitae() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lauren = s.ready("Anna", "Lauren", 0);
+        s.c(lauren).sect = "Sabbat";
+        s.card("Anna", "Festivo dello Estinto", Zone.IN_PLAY);
+        s.card("Bob", "Restricted Vitae", Zone.IN_PLAY);
+        int rosalina = s.ready("Bob", "Rosalina Cortez", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Lauren hunts Restricted Vitae", "Anna: Rosalina Cortez");
+        assertEquals(2, s.c(rosalina).counters(), log(s) + asked(s));
+        assertEquals(4, s.c(lauren).counters(), log(s));
+    }
+
+    /** Inbase Discotek's blood after a hunt from a card comes from the bank (RTR 20030519). */
+    @Test
+    void inbaseDiscotekAfterRestrictedVitae() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lauren = s.ready("Anna", "Lauren", 0);
+        s.card("Anna", "Inbase Discotek, Frankfurt", Zone.IN_PLAY);
+        s.card("Bob", "Restricted Vitae", Zone.IN_PLAY);
+        int rosalina = s.ready("Bob", "Rosalina Cortez", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Lauren hunts Restricted Vitae", "Anna: Rosalina Cortez", "Anna: use Inbase Discotek");
+        assertEquals(2, s.c(rosalina).counters(), log(s) + asked(s));
+        assertEquals(2, s.c(lauren).counters(), log(s));
+    }
 }

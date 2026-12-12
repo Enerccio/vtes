@@ -933,8 +933,8 @@
 - ruling_of: "G00121"  # Restricted Vitae: Is affected by Hunt value. All blood that is gained from the Hunt is taken from th
   ref: "RTR 20180511"
   hash: "0b3f66da"
-  status: todo
-  why: "the card it waited for is scripted (Sabbat), no scenario yet: it needs a card changing the hunt value (Festivo dello Estinto)"
+  status: tested
+  scenarios: [LibraryRulingsTest.festivoAfterRestrictedVitae]
 - ruling_of: 101807  # Slow Withering, The: The additional cost is paid at the same time the normal cost is paid. [ANK 2019
   ref: "ANK 20190625"
   hash: "1914ff2e"
@@ -3042,8 +3042,8 @@
 - ruling_of: 100968  # Inbase Discotek, Frankfurt: The hunt bonus applies to non-standard hunt actions, from the blood bank.
   ref: "RTR 20030519"
   hash: "f3f42595"
-  status: todo
-  why: "the bank's blood is tested (inbaseDiscotekAddsToAHunt); a scenario with a hunt from a card is still to write"
+  status: tested
+  scenarios: [LibraryRulingsTest.inbaseDiscotekAfterRestrictedVitae]
 - ruling_of: 100968  # Inbase Discotek, Frankfurt: A hunt is not successful if no blood is gained.
   ref: "LSJ 20050720-2"
   hash: "35d5b8b2"
@@ -3502,8 +3502,9 @@
 - ruling_of: 100568  # Dog Pack: If put on a minion after an opponent as declared a "strike: combat ends" (eg. using {101342|Pack Alpha} or {101899|Summon Spirit Beast}), the opponent's strike has no effect. [ANK 20190412]
   ref: ANK 20190412
   hash: "cc1827d2"
-  status: todo
-  why: "Dog Pack's restriction is read as strikes are chosen; no scenario of one put on after a strike was declared"
+  status: not-testable
+  why: "Pack Alpha and Summon Spirit Beast are not scripted"
+  needs: [101342, 101899]
 - ruling_of: 100658  # Erosion: Erosion resets a minion's base strength. Any modifiers, including inherent modifiers, are applied to the new base. If another effect like {101993|Torn Signpost} later resets the base damage again, then the new amount wins out. [LSJ 19971211-2]
   ref: LSJ 19971211-2
   hash: "14a383a6"
@@ -4119,8 +4120,8 @@
 - ruling_of: 100723  # Festivo dello Estinto: The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR 20030519]
   ref: RTR 20030519
   hash: "f3f42595"
-  status: todo
-  why: "no scenario of Festivo dello Estinto for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.festivoAfterRestrictedVitae]
 - ruling_of: 100723  # Festivo dello Estinto: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
@@ -4404,8 +4405,9 @@
 - ruling_of: 101671  # Sacrifice: Does not require a specific clan: vampires that can play cards as if they were of a required clan (eg. {200955|Mata Hari}) cannot use their ability to match a target's clan. [LSJ 20100526]
   ref: LSJ 20100526
   hash: "5b5148bf"
-  status: todo
-  why: "no scenario of Sacrifice for this yet"
+  status: not-testable
+  why: "Mata Hari is not scripted"
+  needs: [200955]
 - ruling_of: 101702  # Scrying of Secrets: Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425] [ANK 20190113]
   ref: ANK 20190425
   hash: "359ae4e4"
@@ -4509,8 +4511,9 @@
 - ruling_of: 102012  # Trap: A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion is not the one pressing. [LSJ 20040521]
   ref: LSJ 20040521
   hash: "c608186d"
-  status: todo
-  why: "no scenario of Trap for this yet"
+  status: not-testable
+  why: "Mukhtar Bey is not scripted"
+  needs: [201021]
 - ruling_of: "G00101"  # Trap: The provided press is applied before any other press. Another press cannot be used to continue (eg. {100244|Boxed In}, {101931|Talbot's Chainsaw}) if there's already a press to continue. [ANK 20200525-1]
   ref: ANK 20200525-1
   hash: "01a20089"
@@ -4845,8 +4848,9 @@
 - ruling_of: 200844  # Little Tailor of Prague: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "0fabd33c"
-  status: todo
-  why: "no scenario of Little Tailor of Prague for this yet"
+  status: not-testable
+  why: "Piper is not scripted"
+  needs: [101401]
 - ruling_of: 201337  # Talley, The Hound: Gets his +1 intercept if an action has any one target that would be enough to enable his effect. [RTR 20080808] [RTR 20081119]
   ref: RTR 20080808
   hash: "f737b235"
@@ -4890,8 +4894,9 @@
 - ruling_of: 100488  # Dagon's Call: Both the strike and the environmental damage would get boosted by {100489|Dam the Heart's River}. [PIB 20150520]
   ref: PIB 20150520
   hash: "ffbaa677"
-  status: todo
-  why: "no scenario of Dagon's Call for this yet"
+  status: not-testable
+  why: "Dam the Heart's River is not scripted"
+  needs: [100489]
 - ruling_of: 100488  # Dagon's Call: [QUI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "b9346403"
@@ -4995,8 +5000,9 @@
 - ruling_of: 101503  # Provision of the Silsila: Can be used even if the target is burned of if the contract is burned when the target leaves the ready region (eg. {101487|Priority Contract}). [PIB 20150512]
   ref: PIB 20150512
   hash: "50180fdf"
-  status: todo
-  why: "no scenario of Provision of the Silsila for this yet"
+  status: not-testable
+  why: "Priority Contract is not scripted"
+  needs: [101487]
 - ruling_of: 101503  # Provision of the Silsila: Is used after combat effectively ends and can be order before or after other cards and effects played after combat (eg. {101242|Monster}). [ANK 20230314]
   ref: ANK 20230314
   hash: "9872c9b0"
@@ -5150,8 +5156,9 @@
 - ruling_of: 101898  # Summon Soul: [NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]
   ref: ANK 20170331
   hash: "26e63484"
-  status: todo
-  why: "no scenario of Summon Soul for this yet"
+  status: not-testable
+  why: "Shroudsight is not scripted"
+  needs: [101776]
 - ruling_of: 101902  # Summoning, The: [PRE] The ally cannot act this turn. [RBK recruit-ally]
   ref: RBK recruit-ally
   hash: "e061e49f"
@@ -5160,8 +5167,9 @@
 - ruling_of: 101902  # Summoning, The: [PRE] The ally card itself cannot be cancelled (eg. {200860|Louhi}'s ability cannot cancel it). [ANK 20201229]
   ref: ANK 20201229
   hash: "b6139585"
-  status: todo
-  why: "no scenario of Summoning, The for this yet"
+  status: not-testable
+  why: "Louhi is not scripted"
+  needs: [200860]
 - ruling_of: 101902  # Summoning, The: [PRE] Is not an action to recruit a specific type of ally (i.e. {102300|Paths in Two Worlds} or {101773|Shroud Mastery} cannot be played) [ANK 20250526]
   ref: ANK 20250526
   hash: "b5ed1fb9"
@@ -5210,8 +5218,9 @@
 - ruling_of: 200780  # Khay'tall, Snake of Eden: If a minion gains a corruption counter after they cast their votes (eg. [ser] {102100|Velvet Tongue}), their votes are cancelled and they're forced to abstain instead. [PIB 20141026-2]
   ref: PIB 20141026-2
   hash: "b46a381a"
-  status: todo
-  why: "no scenario of Khay'tall, Snake of Eden for this yet"
+  status: not-testable
+  why: "Velvet Tongue is not scripted"
+  needs: [102100]
 - ruling_of: 200913  # Marciana Giovanni, Investigator: The beneficiary of her ability can choose to burn a blood for intercept for the duration of the action. [LSJ 20100604-2] [LSJ 20100611]
   ref: LSJ 20100604-2
   hash: "10735a74"
@@ -5437,8 +5446,8 @@
 - ruling_of: 100496  # Darkling Trickery: [MYT] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combatant going to torpor during first strike. [RTR 19941109] [TOM 19951216] [PIB 20140324] [ANK 20200422]
   ref: RTR 19941109
   hash: "8615fcda"
-  status: todo
-  why: "no scenario of Darkling Trickery for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.darklingTrickeryThroughADodge]
 - ruling_of: 100517  # Defender of the Haven: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "7df17024"
@@ -5753,8 +5762,9 @@
 - ruling_of: 101833  # Soul of the Earth: Reduction applies to allies or retainers recruited in a non-normal way (eg. {101401|Piper}). [ANK 20210928]
   ref: ANK 20210928
   hash: "93b59829"
-  status: todo
-  why: "no scenario of Soul of the Earth for this yet"
+  status: not-testable
+  why: "Piper is not scripted"
+  needs: [101401]
 - ruling_of: 101881  # Stranger Among Us, The: Shuffle your crypt afterwards. [LSJ 20020304-1]
   ref: LSJ 20020304-1
   hash: "eb132a3e"
