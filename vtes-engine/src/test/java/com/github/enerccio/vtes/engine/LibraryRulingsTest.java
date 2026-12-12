@@ -3962,4 +3962,28 @@ class LibraryRulingsTest {
         assertTrue(l.contains("Shackles"), l + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(shackles).zone, l + asked(s));
     }
+
+    /**
+     * Siren's Lure's combat after resolution is still part of the action (ANK 20170918-2): Heidelberg Castle, which
+     * can't be used during an action, is offered only between actions.
+     */
+    @Test
+    void sirensLureCombatIsPartOfTheAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Angela Preston", 5);
+        s.card("Anna", "Heidelberg Castle, Germany", Zone.IN_PLAY);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Siren's Lure");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Siren's Lure [mel] with Angela Preston");
+        assertTrue(log(s).contains("combat: Angela Preston and Kathy Glens"), log(s) + asked(s));
+        boolean seen = false;
+        for (Question q : s.asked) {
+            boolean heidelberg = q.options().stream().anyMatch(o -> o.label().contains("Heidelberg"));
+            seen |= heidelberg;
+            assertTrue(!heidelberg || q.kind().startsWith("minion") || q.kind().startsWith("phase"), q.kind() + ": " + log(s));
+        }
+        assertTrue(seen, "offered between actions: " + asked(s));
+    }
 }

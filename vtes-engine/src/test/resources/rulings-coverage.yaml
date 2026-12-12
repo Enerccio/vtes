@@ -5745,8 +5745,8 @@
 - ruling_of: 101786  # Siren's Lure: [mel]/[MEL] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between combats). [ANK 20170918-2]
   ref: ANK 20170918-2
   hash: "9e6c4ddb"
-  status: todo
-  why: "no scenario of Siren's Lure for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.sirensLureCombatIsPartOfTheAction]
 - ruling_of: 101786  # Siren's Lure: [mel]/[MEL] The new combat starts after action resolution, by card text. This takes precedence over the rulebook rules on queued combat. [ANK 20250614] [RBK resolve-the-action]
   ref: ANK 20250614
   hash: "b5db77a4"
@@ -5786,8 +5786,9 @@
 - ruling_of: 102082  # Unwholesome Bond: Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another {200094|Angelo} or {201052|New Blood}. Multiple uncontrolled Angelos or New Bloods are in distinct "circle of one" though, so you have to choose one. [LSJ 20050927] [ANK 20211113]
   ref: LSJ 20050927
   hash: "bb9bc1d7"
-  status: todo
-  why: "no scenario of Unwholesome Bond for this yet"
+  status: not-testable
+  why: "the ruling is Angelo's playing Unwholesome Bond on an uncontrolled vampire's circle of one; Angelo is not scripted"
+  needs: [200094]
 - ruling_of: 102188  # Withering: Does not apply to the current strike of the opponent. [LSJ 20020211]
   ref: LSJ 20020211
   hash: "bb379eb2"
