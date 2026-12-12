@@ -3140,7 +3140,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
-  bleed's "would be successful" window (LSJ 20090205); they had been.
+  bleed's "would be successful" window (LSJ 20090205); they had been. Black Spiral Buddy's additional strike is mandatory (PIB
+  20121028), given as each combat begins; it had been an ability its controller could leave unused.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

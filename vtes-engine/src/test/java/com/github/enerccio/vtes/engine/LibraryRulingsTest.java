@@ -4403,4 +4403,18 @@ class LibraryRulingsTest {
         assertTrue(before, "offered before the Boon: " + log(s));
         assertFalse(after, "not after it: " + log(s));
     }
+
+    /** Black Spiral Buddy's additional strike is mandatory (PIB 20121028): it strikes twice in the first round, unasked. */
+    @Test
+    void blackSpiralBuddyAdditionalStrikeIsMandatory() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 6);
+        s.on("Anna", "Kevlar Vest", tamoszius); // its aggravated hand strike would send him to torpor at once
+        s.ready("Bob", "Black Spiral Buddy", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Black Spiral Buddy blocks",
+                "Anna: use Kevlar Vest \"prevent\"");
+        String l = log(s);
+        assertEquals(2, l.split("Black Spiral Buddy strikes", -1).length - 1, l + asked(s));
+        assertTrue(l.contains("Black Spiral Buddy gets 1 additional strike"), l);
+    }
 }

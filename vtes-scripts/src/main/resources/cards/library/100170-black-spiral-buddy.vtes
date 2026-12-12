@@ -8,10 +8,8 @@ Damage from Black Spiral Buddy's hand strikes is aggravated. Once each combat, B
   }
   tags limited
   static { aggravated_hand_strikes(self) }
-  ability "additional strike" {
-    when combat if combat.involves(self)
-    limit 1 per combat
-    effect { additional_strike(self, 1, limited: true) }
-  }
+  // the additional strike is mandatory (PIB 20121028): given as each combat begins, used in its first round
+  ruling "PIB 20121028": "the additional strike is mandatory"
+  on combat_begins if combat.involves(self) { additional_strike(self, 1, limited: true) }
   on unlock_phase(you) if self.blood < 3 { gain_blood(self, 1) }
 }

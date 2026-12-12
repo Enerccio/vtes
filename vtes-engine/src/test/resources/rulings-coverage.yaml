@@ -3908,8 +3908,8 @@
 - ruling_of: "G00134"  # Black Spiral Buddy: The additional strike is mandatory. [PIB 20121028]
   ref: PIB 20121028
   hash: "0f492136"
-  status: todo
-  why: "Black Spiral Buddy's additional strike is an ability its controller may decline; a mandatory additional strike is not built"
+  status: tested
+  scenarios: [LibraryRulingsTest.blackSpiralBuddyAdditionalStrikeIsMandatory]
 - ruling_of: 100182  # Blessing of Chaos: The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action, even if he fails to block. [LSJ 20080818]
   ref: LSJ 20080818
   hash: "2bb9d500"
