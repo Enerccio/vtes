@@ -247,6 +247,14 @@ final class CombatTask extends Task {
                             g.log(g.name(m) + " takes " + amount + " unpreventable environmental damage (" + g.name(e.source()) + ")");
                             g.damage(m, amount, 0);
                         }
+                        // "and each retainer on them"
+                        for (int m : List.of(first, second)) {
+                            for (int r : g.card(m).attached()) {
+                                if (CardRegistry.is(g.program(r), com.github.enerccio.vtes.cards.CardType.RETAINER)) {
+                                    Prims.damageRetainer(g, r, amount, false, -1);
+                                }
+                            }
+                        }
                     }
                 }
                 if (!ready(g, first) || !ready(g, second)) {

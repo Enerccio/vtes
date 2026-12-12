@@ -677,8 +677,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     actions are now action kinds for conditions). Not yet: a vampire going to torpor outside combat.
   - **Damage each round from a lasting effect** (`damage_before_range`, `press_step_damage`): Weather Control's before
     range ([THA]: 1 more each round after the first), Drawing Out the Beast [ANI]'s in the press step, unpreventable and
-    environmental, resolved at once (mend and torpor; RTR 19970630). Weather Control's damage to the combatants' retainers
-    waits for retainers to take damage. `cannot_maneuver_to_long` (no maneuver at close range: Drawing Out the Beast).
+    environmental, resolved at once (mend and torpor; RTR 19970630). Weather Control damages the combatants' retainers the same. `cannot_maneuver_to_long` (no maneuver at close range: Drawing Out the Beast).
   - **Dawn Operation**: `aggravated_combat_damage` turns all damage on vampires in the resulting combat aggravated,
     environmental too, read at the mend (`CombatTask.wounds`), never after combat (LSJ 20020314); [for]'s "they can cancel
     their block attempt" is `may by action.blocker.controller { block_fails() }` when `action.attempting`.
@@ -3156,7 +3155,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   weapon's maneuver, press or additional strike is not given (Meat Hook, LSJ 20080210). Blood to Water is offered after range is
   chosen, before strikes are chosen too (tag `also_before_strikes`, ANK 20200703); it had been offered only after. Manstopper
   and Glaser Rounds keep their bonus on the gun for the rest of the combat, so a later strike with it, a Ghoul
-  Retainer's use included (LSJ 20080210), gets it; the bonus had followed whatever the bearer struck with. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  Retainer's use included (LSJ 20080210), gets it; the bonus had followed whatever the bearer struck with. Weather Control's damage goes to the combatants'
+  retainers too (its text); they had been left out. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

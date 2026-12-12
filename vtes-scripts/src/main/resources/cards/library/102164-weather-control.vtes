@@ -9,7 +9,7 @@ card 102164 "Weather Control" {
   when before_range if combat.round == 1
   limit 1 per combat per minion
   ruling "RTR 19970630": "the damage is environmental"
-  // the combatants' retainers are not damaged yet: the kernel doesn't strike retainers
+  // the combatants' retainers take the same damage, with the combatants'
   mode [tha] {
     effect { lasting combat { damage_before_range(1) } }
   }

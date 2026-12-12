@@ -5439,4 +5439,19 @@ class LibraryRulingsTest {
         // round 1: the Magnum's 3 and the Ghoul's 1; round 2: the hand strike's 1 and the Ghoul's Magnum, 3
         assertEquals(10 - 4 - 4, s.c(alexandra).counters, l);
     }
+
+    /** Weather Control: each retainer on the combatants takes the same damage before range (its text). */
+    @Test
+    void weatherControlDamagesTheRetainers() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 7);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        int ghoul = s.on("Bob", "Ghoul Retainer", kathy);
+        s.c(ghoul).counters = 2;
+        s.hand("Anna", "Weather Control");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Weather Control [tha] with Ayelech");
+        String l = log(s);
+        assertTrue(l.contains("Ghoul Retainer takes 1 damage, 1 life left"), l + asked(s));
+    }
 }

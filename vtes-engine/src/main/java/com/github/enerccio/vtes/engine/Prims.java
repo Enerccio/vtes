@@ -591,6 +591,33 @@ final class Prims {
         return source >= 0 ? g.name(source) : null;
     }
 
+    /**
+     * Damage to a retainer: its life is its counters; aggravated damage is normal to it (glossary), and no card prevents
+     * damage to a retainer yet, so it is resolved at once. {@code from} is the minion dealing it, or -1.
+     */
+    static void damageRetainer(Game g, int r, int amount, boolean aggravated, int from) {
+        CardInstance rc = g.card(r);
+        if (!Game.inPlay(rc.zone) || amount <= 0) {
+            return;
+        }
+        for (Statics.Effect e : Statics.of(g, "immune_to_damage_from")) {
+            if (e.minion() == r && e.target() == from) {
+                g.log(g.name(r) + " is immune to damage from " + g.name(from));
+                return;
+            }
+        }
+        // "immune to non-aggravated damage" (Spiritual Protector)
+        if (!aggravated && Statics.has(g, "immune_to_normal_damage", r)) {
+            g.log(g.name(r) + " is immune to non-aggravated damage");
+            return;
+        }
+        rc.counters = Math.max(0, rc.counters - amount);
+        g.log(g.name(r) + " takes " + amount + " damage, " + rc.counters + " life left");
+        if (rc.counters == 0) {
+            g.burn(r);
+        }
+    }
+
     /** Runs one primitive. {@code env} binds you, self, this and the script's names. */
     static void exec(Game g, Ir.Invoke inv, Map<String, Object> env, int source) {
         List<Ir.Expr> a = inv.args();
@@ -894,32 +921,9 @@ final class Prims {
                 }
             }
             case "damage_retainer" -> {
-                // a retainer's life is its counters; aggravated damage is normal to it (glossary), and no card prevents
-                // damage to a retainer yet, so it is resolved at once
-                int r = cardArg(g, a.get(0), env);
-                int amount = intArg(g, a.get(1), env);
-                CardInstance rc = g.card(r);
-                if (!Game.inPlay(rc.zone) || amount <= 0) {
-                    return;
-                }
-                int from = env.get("this") instanceof Eval.CardRef t ? t.iid() : -1;
-                for (Statics.Effect e : Statics.of(g, "immune_to_damage_from")) {
-                    if (e.minion() == r && e.target() == from) {
-                        g.log(g.name(r) + " is immune to damage from " + g.name(from));
-                        return;
-                    }
-                }
-                // "immune to non-aggravated damage" (Spiritual Protector)
                 boolean aggravated = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
-                if (!aggravated && Statics.has(g, "immune_to_normal_damage", r)) {
-                    g.log(g.name(r) + " is immune to non-aggravated damage");
-                    return;
-                }
-                rc.counters = Math.max(0, rc.counters - amount);
-                g.log(g.name(r) + " takes " + amount + " damage, " + rc.counters + " life left");
-                if (rc.counters == 0) {
-                    g.burn(r);
-                }
+                damageRetainer(g, cardArg(g, a.get(0), env), intArg(g, a.get(1), env), aggravated,
+                        env.get("this") instanceof Eval.CardRef t ? t.iid() : -1);
             }
             case "hand_strike" -> {
                 CombatState c = g.combat;
