@@ -4417,4 +4417,25 @@ class LibraryRulingsTest {
         assertEquals(2, l.split("Black Spiral Buddy strikes", -1).length - 1, l + asked(s));
         assertTrue(l.contains("Black Spiral Buddy gets 1 additional strike"), l);
     }
+
+    /**
+     * The Portrait revealing a vampire of capacity 7 to 10 when the acting vampire has bled this turn already: it only
+     * unlocks, and the rest of the effect is lost (LSJ 20021118).
+     */
+    @Test
+    void portraitOnlyUnlocksAfterABleed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int colin = s.ready("Anna", "Colin Flynn", 4);
+        s.ready("Bob", "Tamoszius", 3);
+        s.card("Bob", "Amadeo", Zone.CRYPT);
+        s.hand("Anna", "Portrait, The");
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn bleeds Bob");
+        int pool = s.g.player(s.seat("Bob")).pool;
+        s.c(colin).locked = false;
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn plays Portrait, The", "Anna: Bob");
+        String l = log(s);
+        assertTrue(l.contains("Portrait"), l + asked(s));
+        assertFalse(s.c(colin).locked, "unlocked: " + l);
+        assertEquals(pool, s.g.player(s.seat("Bob")).pool, "no second bleed: " + l);
+    }
 }

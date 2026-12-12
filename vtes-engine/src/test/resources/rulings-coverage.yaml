@@ -3644,8 +3644,8 @@
 - ruling_of: 101422  # Portrait, The: If the revealed vampire is between 7 and 10 capacity and the acting vampire has bled this turn already, he simply unlocks and the remainder of the effect is lost. [LSJ 20021118]
   ref: LSJ 20021118
   hash: "18b68a9a"
-  status: todo
-  why: "The Portrait's 7 to 10 is an unlock and take_action, which offers no second bleed to a vampire that bled; no scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.portraitOnlyUnlocksAfterABleed]
 - ruling_of: 101693  # Scorpion Sting: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
