@@ -3157,7 +3157,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Retainer's use included (LSJ 20080210), gets it; the bonus had followed whatever the bearer struck with. Weather Control's damage goes to the combatants'
   retainers too (its text); they had been left out. Disguised Weapon [OBF] is offered with the
   vampire's strikes as it chooses one (mode tag `when_choosing_strike`), so a unique weapon the opposing minion has
-  chosen as its strike is contested and its strike does nothing (LSJ 19980319); it had been played before range only. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  chosen as its strike is contested and its strike does nothing (LSJ 19980319); it had been played before range only. Veiled Sight is played as its vampire attempts to block, even when the
+  block already succeeds (a 0 stealth left as it is, LSJ 20021211), so [CHI] gives its strike then; it had been offered only
+  when intercept was needed. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

@@ -10,7 +10,8 @@ card 102098 "Veiled Sight" {
   // "reduce the acting minion's stealth to 0": -X stealth for the X it had, nothing at 0 or below (G00162)
   ruling "LSJ 20021211": "on a minion with 0 or less stealth it leaves the stealth unchanged"
   ruling "RTR 20030519": "effectively -X stealth for the stealth reduced"
-  when during_action if action.attempting
+  // "only usable by a blocking vampire": as it attempts to block, even with the block already favoured (the [CHI] strike)
+  when block_attempted
   requires this == action.blocker
   mode [chi] {
     effect { if action.stealth > 0 { stealth(action.acting, 0 - action.stealth) } }

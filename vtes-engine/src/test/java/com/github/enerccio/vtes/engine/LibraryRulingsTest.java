@@ -5475,4 +5475,22 @@ class LibraryRulingsTest {
         assertEquals(5 - 1, s.c(tamoszius).counters, "Lucretia's hand strike: " + l);
         assertEquals(5, s.c(lucretia).counters, "the dagger's strike does nothing: " + l);
     }
+
+    /**
+     * Veiled Sight can be played on a minion with 0 stealth, leaving the stealth unchanged (LSJ 20021211): against a
+     * basic bleed at 0 stealth, Salbatore plays [CHI] for its strike.
+     */
+    @Test
+    void veiledSightAtZeroStealth() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int walter = s.ready("Anna", "Sir Walter Nash", 3);
+        s.ready("Bob", "Salbatore Bokkengro", 3);
+        s.hand("Bob", "Veiled Sight");
+        s.turn("Anna", Phase.MINION).run("Anna: Sir Walter Nash bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Bob: play Veiled Sight [CHI] with Salbatore Bokkengro", "Bob: Veiled Sight: steal");
+        String l = log(s);
+        assertTrue(l.contains("Sir Walter Nash is blocked by Salbatore Bokkengro"), l + asked(s));
+        assertTrue(s.g.log().stream().anyMatch(x -> x.startsWith("Salbatore Bokkengro strikes: Veiled Sight: steal")), l + asked(s));
+        assertEquals(3 - 1, s.c(walter).counters, "1 stolen: " + l);
+    }
 }

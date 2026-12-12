@@ -3370,8 +3370,8 @@
 - ruling_of: G00162  # Veiled Sight: Can be played on a minion with zero or negative stealth, leaving the stealth unchan
   ref: "LSJ 20021211"
   hash: "1cb270df"
-  status: todo
-  why: "the stealth taken is 0 then, but the blocker is offered cards in state B only when intercept is needed, and a card that adds none is not offered there; needs the blocker's window to offer cards that add nothing"
+  status: tested
+  scenarios: [LibraryRulingsTest.veiledSightAtZeroStealth]
 - ruling_of: G00162  # Veiled Sight: Effectively gives a -X stealth modifier to the action, where X is the amount of ste
   ref: "RTR 20030519"
   hash: "15629502"
