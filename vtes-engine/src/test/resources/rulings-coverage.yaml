@@ -5099,7 +5099,7 @@
   ref: LSJ 20030701-2
   hash: "1ce403ce"
   status: todo
-  why: "no scenario of Set's Call for this yet"
+  why: "the ally's entry choices (Shambling Hordes' remove or burn) are asked of its new controller, the Set's Call player; the ruling gives them to the acting vampire's controller, which needs an entry trigger's `you` read as another Methuselah"
 - ruling_of: 101751  # Shambling Hordes: The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Shambling Hordes. [LSJ 20030701-2]
   ref: LSJ 20030701-2
   hash: "a21ea7d0"

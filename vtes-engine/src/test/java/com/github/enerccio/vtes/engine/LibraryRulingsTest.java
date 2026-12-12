@@ -3441,4 +3441,5 @@ class LibraryRulingsTest {
         assertTrue(l.indexOf("Scrying of Secrets") >= 0 && l.indexOf("Marked Path") > l.indexOf("Scrying of Secrets"), l + asked(s));
         assertTrue(s.c(adelaide).attached().stream().anyMatch(c -> s.g.name(c).equals("Marked Path")), l);
     }
+
 }
