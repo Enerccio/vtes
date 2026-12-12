@@ -173,3 +173,4 @@ wrote it. The rows before `4608828` were converted from the old one-commit-behin
 | `18fbf93` |  | `claude-opus-5-5` | yes (auto) |
 | `5e9df8d` |  | `claude-opus-5-5` | yes (auto) |
 | `e0f2c79` |  | `claude-opus-5-5` | yes (auto) |
+| `287b22b` |  | `claude-opus-5-5` | yes (auto) |

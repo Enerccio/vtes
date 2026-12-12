@@ -9,13 +9,14 @@ card 201352 "Tegyrius, Vizier" {
     text: """Camarilla: If Tegyrius is ready, any Assamite can put 1 allegiance counter on themselves as a +1 stealth action. Any Assamite with any allegiance counters is considered Camarilla. Blood cursed. +1 strength."""
   }
   // "any Assamite can put 1 allegiance counter on themselves as a +1 stealth action. Any Assamite with any allegiance
-  // counters is considered Camarilla": the sect set as the counter goes on (counters are never removed)
+  // counters is considered Camarilla": for the rest of the game, even once Tegyrius is gone (LSJ 20010616), whatever the
+  // Assamite's underlying sect becomes (ANK 20180626-2)
   ability "allegiance" {
     act other undirected { stealth(+1) }
     requires this.is_vampire and this.clan == Assamite and self.ready
     effect {
       add_counters(this, 1, kind: "allegiance")
-      set_sect(this, Camarilla)
+      lasting game { counter_sect("allegiance", Assamite, Camarilla) }
     }
   }
   static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)

@@ -3109,7 +3109,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Brother in the uncontrolled region keeps its printed circle, so Unwholesome Bond [SAN] adds blood to it; no
   uncontrolled vampire had been in any circle. The action modifiers played on an action go to the vampire that takes it
   over with Mask of a Thousand Faces, the masked vampire's own bonuses staying behind (RTR 19951110); they had stayed
-  with the masked vampire, so a masked bleed lost its Conditioning.
+  with the masked vampire, so a masked bleed lost its Conditioning. Tegyrius's allegiance counters make an Assamite Camarilla
+  over any later change of its underlying sect (`counter_sect` in a `lasting game`, ANK 20180626-2); the sect had been
+  set once, so a later change won.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

@@ -469,7 +469,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `self.merged`, the `[MERGED]` marker is not a mode), `action.targets_location_of(p)`, `card.holds_copy_of(c)`,
   `card.last_bearer`, `m.has_equipment_tagged(t)`, `card.in_uncontrolled`, `card.crypt_capacity`; new options
   `put_in_play(..., controller:)`, `equip(..., cost_change:)`, `additional_strike(..., dodge_only:)`,
-  `directed_action_cost(..., blood:)`, `votes_for_blood(clan:, sect:, min_capacity:, double_above:)`,
+  `directed_action_cost(..., blood:)`, `votes_for_blood(clan:, sect:, min_capacity:, double_above:)`, `counter_sect(kind, clan, sect)` (a vampire of the clan
+  with such counters is of the sect, over its underlying sect: Tegyrius, Vizier's allegiance counters, in a `lasting game`),
   `pick_methuselahs(..., not_marked_by:)`, `set_counters(..., kind:)`, `vampires_with(..., sect:)`,
   `play_as_vampire(..., once_each_combat:)`; the tags `hold`, `haven` (one per minion), `unmovable_while_ready`,
   `double_mend`, `play_stored_magazine`, `directed_all` (an action directed at every other Methuselah, each of whom may

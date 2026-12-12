@@ -43,7 +43,7 @@ final class Statics {
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
     static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
-            "sect_rewrite", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
+            "sect_rewrite", "counter_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
@@ -355,6 +355,8 @@ final class Statics {
                             null, -1, -1));
                     case "circle" -> out.add(new Effect("circle", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    case "counter_sect" -> out.add(new Effect("counter_sect", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)),
+                            -1, -1, String.valueOf(Eval.expr(g, a.get(2), env)), String.valueOf(Eval.expr(g, a.get(1), env))));
                     case "capacity_cap" -> out.add(new Effect("capacity_cap", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
                     case "sect_rewrite" -> out.add(new Effect("sect_rewrite", -1, 0, (String) Eval.expr(g, a.get(0), env),
                             -1, -1, (String) Eval.expr(g, a.get(1), env), null));

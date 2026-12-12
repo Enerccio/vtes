@@ -5271,8 +5271,8 @@
 - ruling_of: 201352  # Tegyrius, Vizier: The allegiance counter is a continuous effect: an Assamite with it stays Camarilla even if he changes his underlying sect (eg. rulebook action to become anarch). [ANK 20180626-2]
   ref: ANK 20180626-2
   hash: "c03e4e5c"
-  status: todo
-  why: "no scenario of Tegyrius, Vizier for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.tegyriusAllegianceOverASectChange]
 - ruling_of: 100013  # Absorb the Mind: Can be played against a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "7a4ebac0"

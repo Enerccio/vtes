@@ -3158,4 +3158,16 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("Mask of a Thousand Faces"), log(s));
         assertEquals(bob - 3, s.pool("Bob"), "1 + Conditioning's 2, without Bryan's +1: " + log(s));
     }
+
+    /** Tegyrius: an Assamite with an allegiance counter stays Camarilla when its underlying sect changes (ANK 20180626-2). */
+    @Test
+    void tegyriusAllegianceOverASectChange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int abd = s.ready("Anna", "Abd al-Rashid", 5);
+        s.ready("Bob", "Tegyrius, Vizier", 8);
+        s.turn("Anna", Phase.MINION).run("Anna: Abd al-Rashid others Tegyrius");
+        assertEquals("Camarilla", s.g.sect(abd), log(s) + asked(s));
+        s.c(abd).sect = "Anarch"; // the underlying sect changed by another effect
+        assertEquals("Camarilla", s.g.sect(abd), log(s));
+    }
 }

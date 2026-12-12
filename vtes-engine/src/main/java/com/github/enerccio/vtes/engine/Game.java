@@ -1273,6 +1273,15 @@ public final class Game {
         if (imprintedSect != null) {
             s = imprintedSect;
         }
+        // "any Assamite with any allegiance counters is considered Camarilla" (Tegyrius), over an underlying sect changed
+        // since (ANK 20180626-2)
+        for (Statics.Effect e : Statics.of(this, "counter_sect")) {
+            String kind = e.cardName();
+            if (c.kinds.entrySet().stream().anyMatch(k -> (k.getKey().equals(kind) || k.getKey().startsWith(kind + "@")) && k.getValue() > 0)
+                    && clans(iid).contains(e.by())) {
+                s = e.except();
+            }
+        }
         for (Statics.Effect e : Statics.all(this)) {
             if (e.primitive().equals("sect_rewrite") && e.cardName().equals(s)) {
                 s = e.except();

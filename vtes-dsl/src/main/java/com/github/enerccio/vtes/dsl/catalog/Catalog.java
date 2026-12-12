@@ -588,6 +588,9 @@ public final class Catalog {
         modifier("sect_rewrite", "A global rewrite of the sect layer (docs/design.md, Fall of the Camarilla): vampires whose "
                 + "sect is from are considered to be of sect to, applied after the set-sect effects whatever their time, and "
                 + "title benefits need the sect to match.", req("from", SECT), req("to", SECT));
+        modifier("counter_sect", "A vampire of the clan with any counters of that kind is considered of the sect, whatever "
+                + "its underlying sect becomes (Tegyrius, Vizier's allegiance counters, ANK 20180626-2).", req("kind", STRING),
+                req("clan", CLAN), req("sect", SECT));
         modifier("capacity_cap", "Vampires with capacity greater than the amount (minimum 1) are considered to have that "
                 + "capacity, including changes from other effects (Wormwood, LSJ 20051205); excess blood drains.",
                 req("amount", INT));
