@@ -467,7 +467,7 @@ class AnarchsRulingsTest {
         s.hand("Anna", "Ghouled");
         s.pool("Anna", 10);
         s.turn("Anna", Phase.MINION).run("Anna: Laura Goldman recruits Carlton Van Wyk", "Anna: play Ghouled",
-                "Anna: Sunset Strip");
+                "Anna: use Sunset Strip, Hollywood \"reduce cost\"");
         assertTrue(s.c(strip).locked(), log(s));
         assertEquals(10 - 1, s.pool("Anna"), log(s));
         assertEquals(Zone.READY, s.c(carlton).zone(), log(s));

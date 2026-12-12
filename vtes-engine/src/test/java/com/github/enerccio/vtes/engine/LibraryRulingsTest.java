@@ -5208,4 +5208,41 @@ class LibraryRulingsTest {
                 && q.options().stream().anyMatch(o -> o.label().contains("Apparition"))),
                 s.asked.stream().map(q -> q.kind() + " " + q.prompt()).toList().toString());
     }
+
+    /**
+     * War Ghoul can lock and burn itself to burn a location during an action that would steal it (PIB 20121031): Bob
+     * burns it against Entrancement [PRE], burning Anna's Alamut; the action fizzles: successful, with no effect.
+     */
+    @Test
+    void warGhoulBurnsItselfBeforeEntrancement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amber", 5);
+        int alamut = s.card("Anna", "Alamut", Zone.IN_PLAY);
+        int war = s.ready("Bob", "War Ghoul", 5);
+        s.hand("Anna", "Entrancement");
+        s.turn("Anna", Phase.MINION).run("Anna: Amber plays Entrancement [PRE]", "Anna: Bob", "Anna: War Ghoul",
+                "Bob: no block", "Bob: use War Ghoul \"burn location\"", "Bob: Alamut");
+        String l = log(s);
+        assertEquals(Zone.ASH_HEAP, s.c(war).zone, l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(alamut).zone, l + asked(s));
+        assertTrue(l.contains("fizzles"), l); // successful, with no effect (G00078)
+    }
+
+    /**
+     * Alexandra can use her lock-or-unlock ability at any point during the turn, during a political action too
+     * (TOM 19960214): while her Kine Resources Contested is under way, she locks another Toreador.
+     */
+    @Test
+    void alexandraDuringAPoliticalAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Alexandra", 11);
+        int other = s.ready("Anna", "Colin Flynn", 3);
+        s.ready("Bob", "Badger", 4);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Alexandra plays Kine Resources Contested",
+                "Anna: use Alexandra \"lock or unlock\"", "Anna: Colin Flynn", "Anna: lock");
+        String l = log(s);
+        assertTrue(s.c(other).locked, l + asked(s));
+        assertTrue(indexOf(s.g.log, "Colin Flynn") < indexOf(s.g.log, "referendum") || indexOf(s.g.log, "referendum") < 0, l);
+    }
 }

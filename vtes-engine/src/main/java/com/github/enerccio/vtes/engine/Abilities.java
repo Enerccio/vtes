@@ -332,9 +332,12 @@ final class Abilities {
             // "you can lock this location before range is determined to end a combat" (Garibaldi-Meucci Museum)
             case COMBAT -> g.combat != null && (t.equals(g.combat.step) || t.equals("combat")); // "when combat": any step
             case AS_PLAYED -> t.equals("as_played") && !g.asPlayed.isEmpty() && !g.asPlayed.getLast().cancelled();
-            case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined");
+            // an ability with no timing is usable whenever its controller has the impulse, during an action too (War
+            // Ghoul against Entrancement, PIB 20121031; Alexandra, TOM 19960214): in the acting and reacting windows
+            case BLOCKS_DECLINED, REACT_DECLINED -> t.equals("during_action") || t.equals("blocks_declined") || t.equals("any_time");
             case STEALTH, INTERCEPT -> t.equals("during_action") || t.equals("block_attempted") && g.action != null
                     && g.action.blocker >= 0;
+            case ACTING, REACT -> t.equals("during_action") || t.equals("any_time");
             default -> t.equals("during_action");
         };
     }

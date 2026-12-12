@@ -2932,8 +2932,8 @@
 - ruling_of: 200049  # Alexandra: Can use her unlock ability at any point during the turn, including during a political act
   ref: "TOM 19960214"
   hash: "a1bb2231"
-  status: todo
-  why: "abilities with no timing are offered between actions and in the phases, not yet inside an action (docs/design.md, Effects with no timing)"
+  status: tested
+  scenarios: [LibraryRulingsTest.alexandraDuringAPoliticalAction]
 - ruling_of: "G00004"  # Amadeo: The hunt bonus applies to non-standard hunt actions, blood comes from the target of the hunt
   ref: "RTR 20030519"
   hash: "a9795cea"
@@ -4539,8 +4539,8 @@
 - ruling_of: 102144  # War Ghoul: Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement}). The action will have no effect but is still successful if unblocked and must then be paid. [PIB 20121031]
   ref: PIB 20121031
   hash: "fa625149"
-  status: todo
-  why: "an any_time ability is not offered to another Methuselah during an action (Entrancement [PRE] on War Ghoul: Bob is asked only to block), so it can't burn itself before the steal"
+  status: tested
+  scenarios: [LibraryRulingsTest.warGhoulBurnsItselfBeforeEntrancement]
 - ruling_of: "G00151"  # War Ghoul: An ally or retainer must be burned when it comes into play, regardless of how it enters play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
   ref: ANK 20170309-2
   hash: "7fcf677c"

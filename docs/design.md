@@ -826,8 +826,6 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - Cost changes: "action cards and strike cards that require Celerity cost an additional blood" (`blood_cost_change(...,
     strike: true)`, Antoinette DuChamp, Magdalena Schaefer), an increase applying to a card costing nothing too;
     "allies and retainers cost Regina 1 fewer" (`kind_cost` now matches the card type as well as its kind).
-  - Not yet: Alexandra's lock or unlock during an action (abilities with no timing are offered between actions only,
-    TOM 19960214).
 - **For the Dark Sovereigns library** (`DarkSovereignsTest`, card by card; the cards not yet scripted are waiting, and
   `everyScriptedDsLibraryCardRuns` checks the rest):
   - **Losing a title** (`lose_title`, Command of the Harpies, Wrath of the Inner Circle): as a yield, the title card burned,
@@ -3143,7 +3141,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   [ANI] is directed at every other Methuselah controlling a card requiring Animalism (tag
   `directed_discipline_controllers`, RBK who-may-attempt-to-block); it had been undirected. A combat card `when combat`
   is offered in every step of combat but those for maneuvers, presses and additional strikes (Apparition, LSJ 20010315);
-  Apparition had been offered only after strikes were chosen. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  Apparition had been offered only after strikes were chosen. An ability with no timing
+  (`any_time`) is offered in an action's acting and reaction windows too, to whoever may use an ability there (War Ghoul's
+  burn against Entrancement [PRE], PIB 20121031; Alexandra during her political action, TOM 19960214); it had been offered
+  only between actions. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
@@ -3395,7 +3396,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-024: a title contest ends at once when a rival stops claiming it other than by yielding (burned, its card gone).
 - Abandoning the Flesh: whether a cancelled diablerie still calls a blood hunt (read as no), and the acting Methuselah playing it, a reaction, for their own vampire leaving torpor; no rulings.
 - Allies playing as a vampire not yet expressible: Bima ("that Discipline"), Ananasi Vampirephile (once each turn), Shadow Court Satyr.
-- Phase-level impulse windows for every Methuselah outside the minion phase (Heidelberg Castle), off-turn actions for a whole clan (Madness Network), and `any_time` abilities inside actions and combat (Warsaw Station's burn).
+- Phase-level impulse windows for every Methuselah outside the minion phase (Heidelberg Castle), off-turn actions for a whole clan (Madness Network), and `any_time` abilities in combat (Warsaw Station's burn).
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
