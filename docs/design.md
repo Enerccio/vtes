@@ -3099,7 +3099,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   resolve-the-action); a combat had begun and ended at once. A location or other card on a minion that changes control for good
   (Disputed Territory, Dominate Kine [DOM] on a Living Manse) goes on a minion its new controller chooses, or is burned
   with none that may hold it (RTR 19960112, ENGINE-CONV-032); given to its own controller it stays (LSJ 19971002). It
-  had stayed on the old minion, and so with its old controller.
+  had stayed on the old minion, and so with its old controller. The hand rule is checked again when a combat begins or ends and when a
+  lasting effect starts or expires, so a hand size that holds only in combat (Raptor [ANI]) is discarded down to, and
+  drawn up again for a new combat (Psyche!, LSJ 20030530).
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

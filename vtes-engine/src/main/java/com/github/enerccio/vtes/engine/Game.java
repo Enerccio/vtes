@@ -2637,7 +2637,9 @@ public final class Game {
         pendingManeuvers.removeIf(m -> m[2] == id);
         action = null;
         referendum = null;
-        lasting.removeIf(l -> !l.alive(this));
+        if (lasting.removeIf(l -> !l.alive(this))) {
+            handsDirty = true;
+        }
         endTemporaryControl(CardInstance.END_OF_NEXT_ACTION, id); // "until the end of the next action" (Spirit Marionette)
     }
 }

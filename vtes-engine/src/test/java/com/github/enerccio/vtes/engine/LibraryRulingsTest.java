@@ -2895,4 +2895,37 @@ class LibraryRulingsTest {
         assertEquals(kathy, s.c(manse).host(), log(s) + asked(s));
         assertEquals(s.seat("Anna"), s.g.controller(manse), log(s));
     }
+
+    /** Skin of the Chameleon [tha], as the action is announced: the action card is replaced before it is played (ANK 20181208). */
+    @Test
+    void skinOfTheChameleonAfterTheReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kathy Glens", 5);
+        s.hand("Anna", "Ambush", "Skin of the Chameleon");
+        s.library("Anna", "Dodge");
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        s.c(tamoszius).locked = true;
+        s.turn("Anna", Phase.MINION).answer("Anna: Kathy Glens plays Ambush").answer("Anna: Bob").answer("Anna: Tamoszius");
+        Question q = s.g.next();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Skin of the Chameleon")), log(s) + q);
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.HAND).stream().anyMatch(c -> s.g.name(c).equals("Dodge")), log(s));
+    }
+
+    /** Raptor [ANI]: after a new combat (Psyche! [CEL]), the opposing Methuselah draws up and discards again (LSJ 20030530). */
+    @Test
+    void raptorAgainAfterPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 6);
+        s.hand("Anna", "Psyche!", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge", "Dodge");
+        s.library("Anna", "Dodge", "Dodge", "Dodge", "Dodge");
+        int barry = s.ready("Bob", "Barry", 5);
+        int raptor = s.on("Bob", "Raptor", barry);
+        s.c(raptor).mode = 1;
+        s.g.handRule = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Barry blocks", "Anna: discard Dodge",
+                "Anna: hand strike", "Anna: pass", "Anna: play Psyche! [CEL] with Felicia Mostrom", "Anna: discard Dodge");
+        assertTrue(log(s).contains("a combat is queued"), log(s) + asked(s));
+        assertEquals(2, s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).stream().filter(c -> s.g.name(c).equals("Dodge")).count(),
+                log(s) + asked(s));
+    }
 }

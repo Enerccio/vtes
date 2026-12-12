@@ -121,6 +121,7 @@ final class CombatTask extends Task {
         if (!started) {
             started = true;
             g.combat = new CombatState(g.nextCombatId++, first, second);
+            g.handsDirty = true; // a hand size during combat (Raptor [ANI]) starts to apply
             if (fromBlock) {
                 g.combat.blockedBy = second;
                 g.combat.blockerCards = List.copyOf(g.card(second).attached);
@@ -1028,6 +1029,7 @@ final class CombatTask extends Task {
                 g.checkBloodZero(); // a loss in the combat's last step still counts (Anathema)
                 g.lastCombat = c;
                 g.combat = null;
+                g.handsDirty = true; // and stops
                 g.log("combat ends");
                 state = State.AFTER_END;
                 // "this vampire is sent into torpor after combat" (Undead Persistence)

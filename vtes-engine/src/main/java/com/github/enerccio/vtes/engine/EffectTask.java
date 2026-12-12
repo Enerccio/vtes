@@ -263,6 +263,7 @@ final class EffectTask extends Task {
                     default -> g.combat != null ? g.combat.id : g.nextCombatId; // combat, first_round: the resulting one
                 };
                 g.stateDirty = true; // a lasting effect may change what a state check reads
+                g.handsDirty = true; // a lasting hand size (Relentless Pursuit [POT])
                 g.lasting.add(new Game.LastingEffect(g.nextLastingId++, l.scope(), key, g.action == null ? -1 : g.action.id,
                         l.body(), Map.copyOf(frozen), seat, source));
             }

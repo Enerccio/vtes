@@ -91,7 +91,9 @@ final class TurnTask extends Task {
         g.player(nextSeat).outOfTurnPlayed = false;
         g.uses.removeIf(k -> k.startsWith("turn:" + g.turnNumber + ":"));
         g.turnNumber++;
-        g.lasting.removeIf(l -> !l.alive(g));
+        if (g.lasting.removeIf(l -> !l.alive(g))) {
+            g.handsDirty = true;
+        }
         g.player(nextSeat).previousTurn = g.player(nextSeat).lastTurn;
         g.player(nextSeat).lastTurn = g.turnNumber;
         g.log("turn " + g.turnNumber + ": " + g.seatName(nextSeat));

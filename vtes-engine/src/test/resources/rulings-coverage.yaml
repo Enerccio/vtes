@@ -3785,8 +3785,8 @@
 - ruling_of: 200386  # Dragos: A "burn blood" effect on a combat card (eg. {100344|Chiropteran Marauder}) is not a card cost, but an effect cost, and is thus unaffected by his ability. [LSJ 20090107] [LSJ 20070829-3]
   ref: LSJ 20090107
   hash: "5b6f71ce"
-  status: todo
-  why: "no scenario of Dragos for this yet"
+  status: not-testable
+  why: "Dragos has only basic Vicissitude, so he can't play Chiropteran Marauder [VIC], the card with such an effect cost"
 - ruling_of: 200438  # Ethan Locke: Ethan's action is directed at the controller of the skill card, not the controller of the vampire. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "b8781f07"
@@ -4364,8 +4364,8 @@
 - ruling_of: 101545  # Raptor: If combat ends and a new combat start (eg. [CEL] {101507|Psyche!}), the opponent redraws and discard again. [LSJ 20030530]
   ref: LSJ 20030530
   hash: "2a5f2337"
-  status: todo
-  why: "no scenario of Raptor for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.raptorAgainAfterPsyche]
 - ruling_of: 101581  # Reform Body: If the vampire saves himself from diablerie, the diablerie is considered unsuccessful. The diablerist gets nothing from the victim, and no Blood Hunt is called. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "ac1fa7aa"
@@ -5759,8 +5759,8 @@
 - ruling_of: 101794  # Skin of the Chameleon: [tha] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "c43bffd2"
-  status: todo
-  why: "no scenario of Skin of the Chameleon for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.skinOfTheChameleonAfterTheReplacement]
 - ruling_of: 101833  # Soul of the Earth: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "7df17024"
