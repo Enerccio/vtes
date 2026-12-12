@@ -4317,4 +4317,27 @@ class LibraryRulingsTest {
         assertEquals(2 + 2, s.c(amadeo).counters(), log(s) + asked(s));
         assertEquals(3 - 2, s.c(tamoszius).counters(), log(s));
     }
+
+    /**
+     * Shadow Court Satyr loses the card on him once it is moved, even onto him (LSJ 20010716): Weighted Walking Stick
+     * played from him becomes equipment on him, and in the next combat it is a weapon, not a card to play again.
+     */
+    @Test
+    void satyrLosesAMovedCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 6);
+        s.ready("Anna", "Ayelech", 6);
+        int satyr = s.ready("Bob", "Shadow Court Satyr", 3);
+        int stick = s.card("Bob", "Weighted Walking Stick", Zone.HAND);
+        s.g.store(stick, satyr);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Shadow Court Satyr blocks",
+                "Bob: play Weighted Walking Stick");
+        assertEquals(Zone.ON_CARD, s.c(stick).zone, log(s) + asked(s));
+        assertEquals(satyr, s.c(stick).host(), log(s));
+        int before = s.asked.size();
+        s.c(satyr).locked = false;
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Shadow Court Satyr blocks");
+        assertTrue(s.asked.subList(before, s.asked.size()).stream()
+                .noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("play Weighted Walking Stick"))), asked(s));
+    }
 }
