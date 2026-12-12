@@ -6368,8 +6368,8 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: Can be used after blocks are declined if the masked minion was benefiting from an effect that made him unblockable, even if the masking minion does not benefit from the same effect (eg. {101989|Toreador Grand Ball}, {201033|Nakhthorheb}). [PIB 20150924-1] [PIB 20150930]
   ref: PIB 20150924-1
   hash: "f12cc30d"
-  status: todo
-  why: "no scenario of Mask of a Thousand Faces for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.maskAfterAnUnblockableBleed]
 - ruling_of: 101179  # Mask of a Thousand Faces: Cannot be used to take over an action requiring a locked minion like {100759|Force of Will}, since Mask requires an unlocked vampire. [LSJ 20020927]
   ref: LSJ 20020927
   hash: "25be0798"
@@ -6680,8 +6680,8 @@
 - ruling_of: 200678  # Jaroslav Pascek: When using the action provided by his ability, if some minions cannot be targeted because of another effect, the action will simply have no effect on the things it cannot target. [RTR 20080808]
   ref: RTR 20080808
   hash: "506c3fc5"
-  status: todo
-  why: "no scenario of Jaroslav Pascek for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.jaroslavSkipsAnUntargetableVampire]
 - ruling_of: 200736  # Julio Martinez: His special can be used multiple times each action [LSJ 20040617]
   ref: LSJ 20040617
   hash: "18fae79e"

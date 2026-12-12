@@ -3116,7 +3116,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   nearer the bottom (LSJ 20030422); a library card had gone into the crypt, and a merged vampire's base card stayed
   stored on it. A card whose own "do not replace until" is released during a minion phase (Dodge after
   combat) is still held by The Meddling of Semsith until that minion phase ends, the longer delay winning (LSJ
-  20070320-1); it had been replaced at once. The Terrorists' special is an equip action (TOM 19960130).
+  20070320-1); it had been replaced at once. The Terrorists' special is an equip action (TOM 19960130). An action that acts
+  on several minions leaves out the ones it may not target (`v.targetable`: Jaroslav Pascek against a Secure Haven, RTR
+  20080808); it had damaged them.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

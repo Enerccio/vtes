@@ -446,6 +446,7 @@ PROP	card	discarded_this_phase	bool	-	The card was discarded as a discard phase 
 PROP	card	holds_copy_of	bool	card:card:r	A card stored on this card has the name of that card (the Holds).
 PROP	card	last_bearer	minion	-	The minion the card was last on (Eye of Hazimel: "if this equipment is burned").
 PROP	card	in_uncontrolled	bool	-	The card is in an uncontrolled region.
+PROP	card	targetable	bool	-	The current action may target the minion (Secure Haven, Veneficti): an action that acts on several has no effect on the ones it cannot target (Jaroslav Pascek, RTR 20080808).
 PROP	card	crypt_capacity	int	-	A crypt card's capacity, wherever it is (its printed one; Bear-Baiting: "compare the costs of the top cards of your crypt").
 PROP	card	linked	methuselah	-	The Methuselah the card refers to (link).
 PROP	card	marked_player	methuselah	-	The Methuselah the card refers to (mark_player).

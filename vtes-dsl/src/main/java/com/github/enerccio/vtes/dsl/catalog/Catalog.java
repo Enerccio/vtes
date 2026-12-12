@@ -1389,6 +1389,8 @@ public final class Catalog {
         pred(MINION, "has_equipment_tagged", BOOL, "The minion has an equipment card with the tag (Car Bomb: a vehicle).",
                 req("tag", TAG));
         prop(CARD, "in_uncontrolled", BOOL, "The card is in an uncontrolled region.");
+        prop(CARD, "targetable", BOOL, "The current action may target the minion (Secure Haven, Veneficti): an action that "
+                + "acts on several has no effect on the ones it cannot target (Jaroslav Pascek, RTR 20080808).");
         prop(CARD, "crypt_capacity", INT, "A crypt card's capacity, wherever it is (its printed one; Bear-Baiting: \"compare the "
                 + "costs of the top cards of your crypt\").");
         prop(MINION, "was_contested", BOOL, "The minion has been contested since it entered play (Toy Chest Test).");

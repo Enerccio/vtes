@@ -15,6 +15,6 @@ card 200678 "Jaroslav Pascek" {
   ability "damage" {
     act other directed at m: methuselah where m == you.prey
     requires this == self
-    effect { for each v: vampire where v.controller == you.prey and v.ready and v.sect == Sabbat { damage(v, 1) } }
+    effect { for each v: vampire where v.controller == you.prey and v.ready and v.sect == Sabbat and v.targetable { damage(v, 1) } }
   }
 }

@@ -743,6 +743,8 @@ final class Eval {
             case "freed" -> c.freed;
             case "merged" -> c.merged >= 0;
             case "in_uncontrolled" -> c.zone == Zone.UNCONTROLLED;
+            case "targetable" -> g.action == null || !g.isMinion(iid)
+                    || !Statics.untargetable(g, iid, g.action.actingSeat, g.action.acting, g.action.card);
             case "crypt_capacity" -> g.program(iid).traits().capacity() == null ? 0 : g.program(iid).traits().capacity();
             case "last_bearer" -> {
                 if (c.lastHost < 0) {

@@ -80,7 +80,7 @@ final class Prims {
             "controls_tagged", "ousted", "can_diablerise", "infernal", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
             "range_set", "hand", "failed_bleed_since_turn_of",
-            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "in_uncontrolled", "crypt_capacity");
+            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "in_uncontrolled", "crypt_capacity", "targetable");
 
     private Prims() {
     }

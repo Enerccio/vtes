@@ -3288,4 +3288,35 @@ class LibraryRulingsTest {
         s.run("Anna: end the minion phase");
         assertEquals(hand, s.g.player(s.seat("Bob")).zone(Zone.HAND).size(), "replaced as the minion phase ends: " + log(s));
     }
+
+    /** Jaroslav Pascek's action has no effect on a vampire it may not target, a Secure Haven's (RTR 20080808). */
+    @Test
+    void jaroslavSkipsAnUntargetableVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Jaroslav Pascek", 6);
+        int bryan = s.ready("Bob", "Bryan Van Duesen", 5);
+        int alvaro = s.ready("Bob", "Alvaro, The Scion of Angelica", 5);
+        s.on("Bob", "Secure Haven", alvaro);
+        s.turn("Anna", Phase.MINION).run("Anna: Jaroslav Pascek action: damage", "Anna: Bob");
+        assertTrue(log(s).contains("Jaroslav"), log(s) + asked(s));
+        assertEquals(4, s.c(bryan).counters, log(s));
+        assertEquals(5, s.c(alvaro).counters, "untargetable, untouched: " + log(s));
+    }
+
+    /** Mask of a Thousand Faces after blocks are declined, on a bleed made unblockable for the masked vampire only (PIB 20150924-1). */
+    @Test
+    void maskAfterAnUnblockableBleed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 6);
+        int aaron = s.ready("Anna", "Aaron Bathurst", 4);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Daring the Dawn", "Mask of a Thousand Faces");
+        int bob = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).answer("Anna: Arika bleeds Bob");
+        Question q = s.g.next();
+        s.answer("Anna: " + q.options().stream().filter(o -> o.label().contains("Daring the Dawn")).findFirst().orElseThrow().label());
+        s.run("Anna: " + "play Mask of a Thousand Faces [obf] with Aaron Bathurst");
+        assertTrue(log(s).contains("Aaron Bathurst takes over the action"), log(s) + asked(s));
+        assertTrue(s.pool("Bob") < bob, log(s));
+    }
 }

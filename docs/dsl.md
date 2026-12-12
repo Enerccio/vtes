@@ -467,7 +467,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   (in a `lasting` block too), `change_votes(v)`, `lose_victory_point(p)`, `merge_from_crypt(v)`, `crypt_showdown(n)`,
   `empty_crypts()`, `acting_minion()`, the properties `m.merged` (an advanced vampire's [MERGED] text: members guarded by
   `self.merged`, the `[MERGED]` marker is not a mode), `action.targets_location_of(p)`, `card.holds_copy_of(c)`,
-  `card.last_bearer`, `m.has_equipment_tagged(t)`, `card.in_uncontrolled`, `card.crypt_capacity`; new options
+  `card.last_bearer`, `m.has_equipment_tagged(t)`, `card.in_uncontrolled`, `v.targetable` (the current action may target the minion), `card.crypt_capacity`; new options
   `put_in_play(..., controller:)`, `equip(..., cost_change:)`, `additional_strike(..., dodge_only:)`,
   `directed_action_cost(..., blood:)`, `votes_for_blood(clan:, sect:, min_capacity:, double_above:)`, `counter_sect(kind, clan, sect)` (a vampire of the clan
   with such counters is of the sect, over its underlying sect: Tegyrius, Vizier's allegiance counters, in a `lasting game`),
