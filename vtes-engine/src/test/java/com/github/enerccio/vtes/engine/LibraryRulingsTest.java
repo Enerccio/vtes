@@ -4725,4 +4725,21 @@ class LibraryRulingsTest {
         s.g.next();
         assertEquals(Zone.ASH_HEAP, s.c(hordes).zone, log(s));
     }
+
+    /**
+     * Mariel's damage is blood lost after combat (LSJ 20031123): a vampire under Anathema whose last blood goes to it is
+     * not burned, as the blood is not reduced to 0 in combat.
+     */
+    @Test
+    void marielsDamageIsAfterCombatForAnathema() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid");
+        s.ready("Anna", "Tamoszius", 3);
+        int ayelech = s.ready("Bob", "Ayelech", 1);
+        s.on("Anna", "Anathema", ayelech);
+        s.ready("Cid", "Mariel, Lady Thunder", 7);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Ayelech blocks", "Cid: use Mariel");
+        String l = log(s);
+        assertEquals(0, s.c(ayelech).counters(), l + asked(s));
+        assertEquals(Zone.READY, s.c(ayelech).zone, "not burned by Anathema: " + l);
+    }
 }
