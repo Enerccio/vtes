@@ -3835,4 +3835,19 @@ class LibraryRulingsTest {
         // p. 32); with the +2 normal she would mend 1, be wounded by the rest and only go to torpor
         assertEquals(Zone.ASH_HEAP, s.c(kathy).zone, l);
     }
+
+    /** Watenda can use his ability while he is going to torpor: he cancels Decapitate [POT] (LSJ 20021007). */
+    @Test
+    void watendaCancelsWhileGoingToTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int calebos = s.ready("Anna", "Calebos", 8);
+        s.on("Anna", "Flamethrower", calebos);
+        s.hand("Anna", "Decapitate");
+        int watenda = s.ready("Bob", "Watenda", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Calebos bleeds Bob", "Bob: Watenda blocks",
+                "Anna: Flamethrower: 2R aggravated damage", "Anna: Decapitate [POT]", "Bob: use Watenda \"cancel\"");
+        String l = log(s);
+        assertTrue(s.g.log().stream().anyMatch(x -> x.contains("Decapitate") && x.contains("cancel")), l + asked(s));
+        assertEquals(Zone.TORPOR, s.c(watenda).zone, l + asked(s));
+    }
 }

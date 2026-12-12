@@ -3427,8 +3427,8 @@
 - ruling_of: 201464  # Watenda: Can use his ability even if he's going to torpor. [LSJ 20021007]
   ref: LSJ 20021007
   hash: "227b51fd"
-  status: todo
-  why: "no scenario of Watenda's cost changes, pool costs or use while going to torpor; his being in combat is his condition"
+  status: tested
+  scenarios: [LibraryRulingsTest.watendaCancelsWhileGoingToTorpor]
 - ruling_of: 201464  # Watenda: Can only use his ability when he is in combat himself. [ANK 20221021]
   ref: ANK 20221021
   hash: "5537eba3"
