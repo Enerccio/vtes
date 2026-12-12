@@ -5094,4 +5094,25 @@ class LibraryRulingsTest {
         assertTrue(l.contains("range: long"), l + asked(s));
         assertEquals(9 - 3, s.c(gerald).counters, l + asked(s));
     }
+
+    /**
+     * Illegal Search and Seizure reads a weapon's cost with the cost changes not limited to cards played (ANK 20181215):
+     * Combat Shotgun costs Black Cat 2 pool, so it is no target on her; on Kathy Glens it costs 3.
+     */
+    @Test
+    void illegalSearchReadsBlackCatsCost() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cat = s.ready("Bob", "Black Cat", 4);
+        s.on("Bob", "Combat Shotgun", cat);
+        s.hand("Anna", "Illegal Search and Seizure");
+        s.turn("Anna", Phase.MASTER).run();
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("play Illegal Search")), s.labels().toString());
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int kathy = t.ready("Bob", "Kathy Glens", 4);
+        t.on("Bob", "Combat Shotgun", kathy);
+        t.hand("Anna", "Illegal Search and Seizure");
+        t.turn("Anna", Phase.MASTER).run();
+        assertTrue(t.labels().stream().anyMatch(l -> l.contains("play Illegal Search")), t.labels().toString());
+    }
 }

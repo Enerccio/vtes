@@ -3163,7 +3163,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   [AUS] in the combat-would-end window (LSJ 20021113); they had been offered only before it. Legacy of Power's torpor comes once its combat
   has ended (`on combat_ends`), so Telepathic Tracking or Psyche! drops it (RTR 20020501); it had followed at once. The
   action's effects waiting for the end of combat (Save Face's blood, Form of Mist [PRO]'s continuation) are ordered by
-  the acting Methuselah when two or more come due (`OrderTask`, LSJ 20071116); they had resolved in the order made.
+  the acting Methuselah when two or more come due (`OrderTask`, LSJ 20071116); they had resolved in the order made. An
+  equipment's `pool_cost` is its cost for the minion it is on or would go on (Black Cat's 1 less pool: Illegal Search and
+  Seizure, ANK 20181215); it had been the printed cost.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

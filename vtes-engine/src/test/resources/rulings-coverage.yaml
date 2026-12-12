@@ -5641,7 +5641,7 @@
   ref: TOM 19960225
   hash: "c8dabea5"
   status: todo
-  why: "no scenario of Pounce for this yet"
+  why: "no scripted vampire with flight can make its hand strikes aggravated (Body Arsenal, Bone Spur, Claws of the Dead need Vicissitude or Protean), so no scenario shows Pounce's +2 taking the hand strike's properties"
 - ruling_of: 101426  # Pounce: Damage done to the striking minion is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "8c7f6ed7"
@@ -6268,8 +6268,8 @@
 - ruling_of: 100951  # Illegal Search and Seizure: Cost modifications that are not limited to cards "played" are considered before checking for card cost. [ANK 20181215] [LSJ 20080125] [LSJ 20040701]
   ref: ANK 20181215
   hash: "7bbe5513"
-  status: todo
-  why: "no scenario of Illegal Search and Seizure for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.illegalSearchReadsBlackCatsCost]
 - ruling_of: 100980  # Infernal Pursuit: [CEL] The card you discard need not be one of the cards that you just drew. [TOM 19950924]
   ref: TOM 19950924
   hash: "70bda4fc"

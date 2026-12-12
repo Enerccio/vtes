@@ -636,7 +636,14 @@ final class Eval {
             case "first_round_strikes" -> Statics.has(g, "first_round_strikes", iid);
             case "bleeds" -> g.program(iid) != null && g.program(iid).modes().stream()
                     .anyMatch(m -> m.play() != null && m.play().act() != null && "bleed".equals(m.play().act().kind()));
-            case "pool_cost" -> CardPlays.poolCost(g.program(iid));
+            case "pool_cost" -> {
+                // equipment's cost for the minion it is on or would go on, with the cost changes that are not limited to
+                // cards played (Black Cat's 1 less pool: Concealed Weapon, Illegal Search and Seizure; LSJ 20040701,
+                // ANK 20181215)
+                Ir.CardProgram p = g.program(iid);
+                int minion = c.zone == Zone.ON_CARD ? c.host : env.get("this") instanceof CardRef t && g.isMinion(t.iid()) ? t.iid() : -1;
+                yield minion >= 0 && CardRegistry.is(p, CardType.EQUIPMENT) ? CardPlays.equipCost(g, p, minion)[1] : CardPlays.poolCost(p);
+            }
             case "blood_cost" -> CardPlays.bloodCost(g.program(iid));
             case "paid_blood_cost" -> {
                 // the blood cost as the minion playing it pays it, with the cost changes of cards in play (Watenda:
