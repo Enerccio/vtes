@@ -858,11 +858,30 @@ final class Eval {
             for (Ir.Strike s : m.strikes()) {
                 for (Ir.Invoke inv : Prims.invokes(s.play().effect(), "damage")) {
                     boolean agg = inv.args().size() > 2 && inv.args().get(2) instanceof Ir.Const k && Boolean.TRUE.equals(k.value());
-                    if (inv.args().get(1) instanceof Ir.Const k && k.value() instanceof Number n && (!aggravatedOnly || agg)) {
+                    if (aggravatedOnly && !agg) {
+                        continue;
+                    }
+                    if (inv.args().get(1) instanceof Ir.Const k && k.value() instanceof Number n) {
                         most = Math.max(most, n.intValue());
+                    } else if (g.card(iid).zone == Zone.ON_CARD) {
+                        // "current damage": what it would inflict struck by its bearer (RTR 19980623), strength+N included
+                        Map<String, Object> env = new java.util.HashMap<>(g.card(iid).bindings);
+                        env.put("self", new CardRef(iid));
+                        env.put("bearer", new CardRef(g.card(iid).host));
+                        env.put("you", new Meth(g.controller(iid)));
+                        try {
+                            if (expr(g, inv.args().get(1), env) instanceof Number n) {
+                                most = Math.max(most, n.intValue());
+                            }
+                        } catch (Unsupported e) {
+                            // depends on the opponent or the combat: not a current damage
+                        }
                     }
                 }
             }
+        }
+        if (most > 0 && !aggravatedOnly && g.combat != null) {
+            most += g.combat.weaponDamage.getOrDefault(iid, 0);
         }
         return most;
     }

@@ -3550,4 +3550,25 @@ class LibraryRulingsTest {
         long offers = t.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().contains("Shroud Mastery [NEC]"))).count();
         assertEquals(1, offers, "only in the announcement's round: " + asked(t));
     }
+
+    /** Illegal Search and Seizure reads a weapon's current damage, struck by its bearer (RTR 19980623): Bang Nakh on a
+     *  2-strength vampire inflicts 4 and may be burned, on a 1-strength one 3 and may not. */
+    @Test
+    void illegalSearchReadsTheCurrentDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int parm = s.ready("Bob", "Parmenides", 4);
+        int claws = s.on("Bob", "Bang Nakh — Tiger's Claws", parm);
+        s.hand("Anna", "Illegal Search and Seizure");
+        s.turn("Anna", Phase.MASTER).run("Anna: Illegal Search and Seizure", "Anna: Bang Nakh");
+        assertEquals(Zone.ASH_HEAP, s.c(claws).zone, log(s) + asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Ayelech", 3);
+        int kathy = t.ready("Bob", "Kathy Glens", 4);
+        t.on("Bob", "Bang Nakh — Tiger's Claws", kathy);
+        t.hand("Anna", "Illegal Search and Seizure");
+        t.turn("Anna", Phase.MASTER);
+        assertFalse(t.g.next().options().stream().anyMatch(o -> o.label().contains("Illegal Search")), t.labels().toString());
+    }
 }

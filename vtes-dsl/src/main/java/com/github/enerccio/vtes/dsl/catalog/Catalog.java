@@ -1109,8 +1109,10 @@ public final class Catalog {
         prop(CARD, "blood_cost", INT, "The card's printed blood cost, 0 if none or X (Tara: \"gains blood equal to the cost of "
                 + "the equipment\").");
         prop(CARD, "pool_cost", INT, "The card's pool cost, after cost changes not limited to cards played (LSJ 20040701).");
-        prop(CARD, "strike_damage", INT, "A weapon's damage with a regular strike against a generic opponent, without "
-                + "strength or other bonuses (Concealed Weapon, RTR 19980623, LSJ 20020821).");
+        prop(CARD, "strike_damage", INT, "A weapon's damage with a regular strike against a generic opponent: for a weapon "
+                + "on a minion, as its bearer would strike with it (strength+N, the weapon's bonuses in this combat: Illegal "
+                + "Search and Seizure, RTR 19980623); for one not in play, without strength or other bonuses (Concealed "
+                + "Weapon, LSJ 20020821).");
         prop(CARD, "strike_aggravated", BOOL, "A weapon's regular strike inflicts aggravated damage, unconditional effects only "
                 + "(LSJ 20020729).");
         prop(CARD, "played_by", MINION, "The minion playing the card, as it is played.");

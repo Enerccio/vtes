@@ -431,7 +431,7 @@ PROP	card	master_discipline	bool	-	A Master: Discipline card ("+1 level of X and
 PROP	card	paid_blood_cost	int	-	The blood cost of a card being played as its minion pays it, with the cost changes of cards in play (Dragos: none for combat cards; Watenda pays what the opposing minion would, LSJ 20091124).
 PROP	card	blood_cost	int	-	The card's printed blood cost, 0 if none or X (Tara: "gains blood equal to the cost of the equipment").
 PROP	card	pool_cost	int	-	The card's pool cost, after cost changes not limited to cards played (LSJ 20040701).
-PROP	card	strike_damage	int	-	A weapon's damage with a regular strike against a generic opponent, without strength or other bonuses (Concealed Weapon, RTR 19980623, LSJ 20020821).
+PROP	card	strike_damage	int	-	A weapon's damage with a regular strike against a generic opponent: for a weapon on a minion, as its bearer would strike with it (strength+N, the weapon's bonuses in this combat: Illegal Search and Seizure, RTR 19980623); for one not in play, without strength or other bonuses (Concealed Weapon, LSJ 20020821).
 PROP	card	strike_aggravated	bool	-	A weapon's regular strike inflicts aggravated damage, unconditional effects only (LSJ 20020729).
 PROP	card	played_by	minion	-	The minion playing the card, as it is played.
 PROP	card	of_kind	bool	kind:string:r	An ally or retainer of that kind ("mage", "wraith", "mortal"): the first words of its text.

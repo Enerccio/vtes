@@ -6262,8 +6262,8 @@
 - ruling_of: 100951  # Illegal Search and Seizure: A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a generic opponent. [RTR 19980623]
   ref: RTR 19980623
   hash: "598bc1f0"
-  status: todo
-  why: "no scenario of Illegal Search and Seizure for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.illegalSearchReadsTheCurrentDamage]
 - ruling_of: 100951  # Illegal Search and Seizure: Cost modifications that are not limited to cards "played" are considered before checking for card cost. [ANK 20181215] [LSJ 20080125] [LSJ 20040701]
   ref: ANK 20181215
   hash: "7bbe5513"

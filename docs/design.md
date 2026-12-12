@@ -3123,7 +3123,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   entering a contest stays his owner's (LSJ 20030304); his trigger had given him to the predator first, who then burned
   him as a copy of their own. Pochtli names the cards he takes back as the action is announced (LSJ 20010627),
   where he had chosen them as it resolved. A block of a vampire leaving torpor that resolves with no combat (Blood Brother
-  Ambush) gives the blocker no chance of diablerie (RTR 20010711); it had still been offered after the ally's combat.
+  Ambush) gives the blocker no chance of diablerie (RTR 20010711); it had still been offered after the ally's combat. A weapon's
+  damage on a minion (`strike_damage`) is what its bearer would strike for (Illegal Search and Seizure, RTR 19980623): a
+  strength+N weapon had counted as 0.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
