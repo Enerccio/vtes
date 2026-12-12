@@ -1389,7 +1389,8 @@ final class Prims {
             }
             case "move_to_hand" -> {
                 int c = cardArg(g, a.get(0), env);
-                g.move(c, Zone.HAND, g.card(c).owner);
+                int to = a.size() > 1 && a.get(1) != null ? ((Eval.Meth) Eval.expr(g, a.get(1), env)).seat() : g.card(c).owner;
+                g.move(c, Zone.HAND, to);
             }
             case "move_to_library" -> {
                 // the owner's library (RTR 19970425, LSJ 20060921): on top, or at the bottom

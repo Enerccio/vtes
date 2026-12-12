@@ -4599,8 +4599,8 @@
 - ruling_of: 101877  # Storage Annex: The card on it goes to the controller's hand, regardless of where the new card comes from (eg. {200019|Agaitas, The Scholar of Antiquities} face-up cards). [PIB 20150224]
   ref: PIB 20150224
   hash: "c8f78803"
-  status: todo
-  why: "no scenario of Storage Annex for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.storageAnnexToTheControllersHand]
 - ruling_of: 101952  # Templar: Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform the action more than once (once per copy). [RTR 20030519]
   ref: RTR 20030519
   hash: "bf281ed6"

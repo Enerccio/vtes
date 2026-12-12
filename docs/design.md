@@ -3126,7 +3126,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Ambush) gives the blocker no chance of diablerie (RTR 20010711); it had still been offered after the ally's combat. A weapon's
   damage on a minion (`strike_damage`) is what its bearer would strike for (Illegal Search and Seizure, RTR 19980623): a
   strength+N weapon had counted as 0. Charnas the Imp put on another Methuselah's minion is an employ action
-  (ANK 20230408), so Set's Call [ser] can steal it; it had been an action of another kind.
+  (ANK 20230408), so Set's Call [ser] can steal it; it had been an action of another kind. Storage Annex's card goes to
+  its controller's hand (`move_to_hand(..., to:)`, PIB 20150224), where a card drawn from the prey's library (Agaitas)
+  had gone back to the prey.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

@@ -3588,4 +3588,19 @@ class LibraryRulingsTest {
         assertEquals(cao, s.c(charnas).host(), log(s));
         assertEquals(s.seat("Bob"), s.g.controller(charnas), log(s));
     }
+
+    /** Storage Annex gives the stored card to its controller's hand, whoever owns it (Agaitas's cards from the prey, PIB 20150224). */
+    @Test
+    void storageAnnexToTheControllersHand() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guido Lucciano", 5);
+        s.hand("Anna", "Storage Annex", "Bum's Rush");
+        int prey = s.card("Bob", "Deflection", Zone.HAND);
+        s.g.move(prey, Zone.HAND, s.seat("Anna")); // drawn from the prey's library (Agaitas)
+        s.turn("Anna", Phase.MASTER).run("Anna: Storage Annex", "Anna: Deflection");
+        assertEquals(Zone.STORED, s.c(prey).zone, log(s) + asked(s));
+        s.turn("Anna", Phase.MASTER, s.g.turnNumber + 2).run("Anna: Storage Annex", "Anna: Bum's Rush", "Anna: Deflection");
+        assertEquals(Zone.HAND, s.c(prey).zone, log(s) + asked(s));
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.HAND).contains(prey), "in Anna's hand, not its owner's: " + log(s));
+    }
 }

@@ -200,8 +200,9 @@ public final class Catalog {
                         + "upon Nightmares).",
                 req("card", CARD), opt("replace", BOOL), opt("replace_later", BOOL));
         effect("burn_random", "Burn cards at random from a zone (a hand).", req("zone", ZONE), req("amount", INT));
-        effect("move_to_hand", "Move a card to its owner's hand (from a library or an ash heap; returning a played card).",
-                req("card", CARD));
+        effect("move_to_hand", "Move a card to its owner's hand (from a library or an ash heap; returning a played card); "
+                + "to: another Methuselah's hand (Storage Annex's card to its controller, PIB 20150224).",
+                req("card", CARD), opt("to", METHUSELAH));
         effect("move_to_library", "Move a card into its owner's library: on top, or at the bottom when bottom is true; "
                 + "shuffle afterwards with shuffle() when the card says so.", req("card", CARD), opt("bottom", BOOL));
         effect("lose_title", "The vampire loses its title (Command of the Harpies, Wrath of the Inner Circle): as a yield, a "

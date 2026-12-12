@@ -59,7 +59,7 @@ PRIM	draw_up	EFFECT	void	false	player:methuselah:r	A Methuselah draws up to thei
 PRIM	discard_down	EFFECT	void	false	player:methuselah:r	A Methuselah discards (not replaced) down to their hand size, choosing the cards.
 PRIM	discard	EFFECT	void	true	card:card:r,replace:bool:o,replace_later:bool:o	Discard a card from hand to its owner's ash heap. It is replaced (Rulebook p. 16) unless replace is false; replace_later: not replaced until the discarding Methuselah's next master phase (Nightmares upon Nightmares).
 PRIM	burn_random	EFFECT	void	false	zone:zone:r,amount:int:r	Burn cards at random from a zone (a hand).
-PRIM	move_to_hand	EFFECT	void	false	card:card:r	Move a card to its owner's hand (from a library or an ash heap; returning a played card).
+PRIM	move_to_hand	EFFECT	void	false	card:card:r,to:methuselah:o	Move a card to its owner's hand (from a library or an ash heap; returning a played card); to: another Methuselah's hand (Storage Annex's card to its controller, PIB 20150224).
 PRIM	move_to_library	EFFECT	void	false	card:card:r,bottom:bool:o	Move a card into its owner's library: on top, or at the bottom when bottom is true; shuffle afterwards with shuffle() when the card says so.
 PRIM	lose_title	EFFECT	void	false	minion:minion:r	The vampire loses its title (Command of the Harpies, Wrath of the Inner Circle): as a yield, a title card burned, a printed title lost for the rest of the game.
 PRIM	move_to_crypt	EFFECT	void	false	card:card:r,bottom:bool:o	Move a crypt card to the top of its owner's crypt (Gaspare Giovanni); bottom: to the bottom (Memory's Fading Glimpse).

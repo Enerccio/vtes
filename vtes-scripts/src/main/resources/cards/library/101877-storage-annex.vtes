@@ -18,7 +18,8 @@ Put a card from your hand face down (out of play) on this card when you play it.
     effect {
       choose s: card in stored(self) {
         together {
-          move_to_hand(s)
+          // to its controller's hand, whoever owns it (PIB 20150224) or controlled the Annex before (LSJ 20001031)
+          move_to_hand(s, to: you)
           store(h, self)
         }
       }
