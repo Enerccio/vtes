@@ -4825,4 +4825,28 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.MASTER, 6).run();
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("Legendary Vampire")), "influenced in: " + s.labels());
     }
+
+    /**
+     * Rutor's Hand comes in locked, so a vampire stolen before its controller's next turn gets no unlock from it until a
+     * Methuselah begins a turn with it (LSJ 20031106): Bob, who took it in his turn, is not offered the Hand.
+     */
+    @Test
+    void rutorsHandOnAStolenVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Anastasz di Zagreb", 6);
+        s.hand("Anna", "Rutor's Hand");
+        s.turn("Anna", Phase.MINION).run("Anna: Anastasz di Zagreb plays Rutor's Hand [tha]");
+        int hand = s.g.card(v).attached.stream().filter(c -> s.g.name(c).equals("Rutor's Hand")).findFirst().orElseThrow();
+        assertTrue(s.c(hand).locked(), log(s));
+        CardInstance k = s.g.card(v);
+        s.g.player(k.zoneSeat).zone(k.zone).remove(Integer.valueOf(v));
+        k.zoneSeat = s.seat("Bob");
+        s.g.player(k.zoneSeat).zone(k.zone).add(v);
+        s.turn("Bob", Phase.MINION).run();
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Rutor's Hand")), s.labels().toString());
+        s.c(hand).locked = false; // Bob begins a turn with it: the Hand unlocks in his unlock phase
+        s.c(v).locked = true;
+        s.turn("Bob", Phase.MINION).run();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Rutor's Hand")), s.labels().toString());
+    }
 }

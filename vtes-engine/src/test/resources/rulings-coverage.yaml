@@ -1307,8 +1307,8 @@
 - ruling_of: 101664  # Rutor's Hand: If the vampire is stolen before "your next turn", the Hand will not allow the vampire an extra unlock until a Methuselah begins a turn with the vampire with the Hand under her control. [LSJ 20031106]
   ref: LSJ 20031106
   hash: "3dedb334"
-  status: todo
-  why: "temporary control (stealing a minion) is not built; no scripted card steals one"
+  status: tested
+  scenarios: [LibraryRulingsTest.rutorsHandOnAStolenVampire]
 - ruling_of: 100064  # Ancient Influence: Applies a pool gain then a pool loss. {101406|Poison Pill} register a 5 pool loss in all cases, a Methuselah cannot withdraw even if the total was positive. [ANK 20180813]
   ref: ANK 20180813
   hash: "89af372e"
