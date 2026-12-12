@@ -4340,4 +4340,27 @@ class LibraryRulingsTest {
         assertTrue(s.asked.subList(before, s.asked.size()).stream()
                 .noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("play Weighted Walking Stick"))), asked(s));
     }
+
+    /**
+     * A stolen Storage Annex keeps its card, and its new controller may take it; the card still goes to its owner's ash
+     * heap (LSJ 20001031).
+     */
+    @Test
+    void stolenStorageAnnexKeepsItsCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 11);
+        s.ready("Bob", "Ayelech", 4);
+        int annex = s.card("Bob", "Storage Annex", Zone.IN_PLAY);
+        int deflection = s.card("Bob", "Deflection", Zone.HAND);
+        s.g.store(deflection, annex);
+        s.hand("Anna", "Disputed Territory", "Bum's Rush");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Disputed Territory", "Anna: Storage Annex", "Anna: Anna",
+                "Anna: Arika: 4 votes for");
+        assertEquals(s.seat("Anna"), s.g.controller(annex), log(s) + asked(s));
+        assertEquals(Zone.STORED, s.c(deflection).zone, log(s));
+        s.turn("Anna", Phase.MASTER, s.g.turnNumber + 2).run("Anna: Storage Annex", "Anna: Bum's Rush", "Anna: Deflection");
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.HAND).contains(deflection), log(s) + asked(s));
+        s.turn("Anna", Phase.DISCARD).run("Anna: discard Deflection");
+        assertTrue(s.g.player(s.seat("Bob")).zone(Zone.ASH_HEAP).contains(deflection), "its owner's ash heap: " + log(s));
+    }
 }

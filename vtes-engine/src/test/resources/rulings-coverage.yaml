@@ -4589,8 +4589,8 @@
 - ruling_of: 101877  # Storage Annex: If it is stolen, the card on it goes with it and the new controller will be able to take it in hand. The card is returned to the owner's ash heap or library if it would be moved to an ash heap or library. [LSJ 20001031] [PIB 20121220]
   ref: LSJ 20001031
   hash: "1c04105f"
-  status: todo
-  why: "no scenario of Storage Annex for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.stolenStorageAnnexKeepsItsCard]
 - ruling_of: 101877  # Storage Annex: Cannot be played if it is the only card in your hand. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "91585efd"
