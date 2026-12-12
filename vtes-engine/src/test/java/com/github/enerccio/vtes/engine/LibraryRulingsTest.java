@@ -4214,4 +4214,21 @@ class LibraryRulingsTest {
         assertEquals(Zone.ASH_HEAP, s.c(first).zone, l + asked(s));
         assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Soul Stealing"))), asked(s));
     }
+
+    /** Both combatants playing Blissful Agony [VAL]: one resolves, here the acting minion's, and the other is lost (PIB 20120225). */
+    @Test
+    void blissfulAgonyTwiceOnlyOneResolves() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Ariel", 6);
+        s.ready("Bob", "Lailah", 6);
+        s.ready("Carl", "Kathy Glens", 4);
+        s.ready("Carl", "Ayelech", 4);
+        s.hand("Anna", "Blissful Agony");
+        s.hand("Bob", "Blissful Agony");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariel bleeds Bob", "Bob: Lailah blocks",
+                "Anna: strike with Blissful Agony [VAL]", "Bob: strike with Blissful Agony [VAL]", "Anna: Kathy Glens");
+        String l = log(s);
+        int combats = l.split("combat: ", -1).length - 1;
+        assertEquals(2, combats, "the block's and one more: " + l + asked(s));
+    }
 }

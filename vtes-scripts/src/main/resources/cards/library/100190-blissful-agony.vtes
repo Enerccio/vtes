@@ -21,10 +21,13 @@ card 100190 "Blissful Agony" {
     ruling "RTR 20020501": "not if a combat is already queued"
     strike {
       requires opponent.is_vampire and not combat.queued and not combat.pending_combat
+      // with both combatants' [VAL], only one resolves: the other finds a combat waiting and is lost (PIB 20120225)
       effect {
-        let o = opponent
-        end_combat()
-        choose m: minion where m.ready and m.controller != o.controller and m != this and m != o { enter_combat(o, m) }
+        if not combat.pending_combat {
+          let o = opponent
+          end_combat()
+          choose m: minion where m.ready and m.controller != o.controller and m != this and m != o { enter_combat(o, m) }
+        }
       }
     }
   }

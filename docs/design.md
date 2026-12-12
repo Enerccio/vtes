@@ -3133,7 +3133,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   The Meddling of Semsith) then left a card to discard. Brother's Blood is played by a Blood Brother outside the combat
   (tag `bystander`, LSJ 20100527); it had never been offered. A combat the action's own "after resolution" trigger will start (Siren's
   Lure [mel]) counts as a combat waiting (`combat.pending_combat`), so Psyche! [CEL] is not offered in a block's combat
-  before it (LSJ 20021121); it had been.
+  before it (LSJ 20021121); it had been. With both combatants' Blissful Agony [VAL], only the first to resolve (the
+  acting minion's) starts its combat, the other finding one waiting (PIB 20120225); both had. Not yet: the acting
+  Methuselah choosing which resolves first.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
