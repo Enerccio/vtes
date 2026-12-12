@@ -3170,4 +3170,52 @@ class LibraryRulingsTest {
         s.c(abd).sect = "Anarch"; // the underlying sect changed by another effect
         assertEquals("Camarilla", s.g.sect(abd), log(s));
     }
+
+    /** Clan Impersonation and Derange on one vampire: the most recent one's clan wins (LSJ 20021209). */
+    @Test
+    void clanImpersonationThenDerange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Apache Jones", 4);
+        int eddie = s.ready("Bob", "Eddie Gaines", 3);
+        s.hand("Bob", "Clan Impersonation");
+        s.hand("Anna", "Derange");
+        s.turn("Bob", Phase.MINION).run("Bob: Eddie Gaines plays Clan Impersonation", "Bob: Tremere");
+        assertEquals(List.of("Tremere"), s.g.clans(eddie), log(s) + asked(s));
+        s.turn("Anna", Phase.MINION, 6).run("Anna: Apache Jones plays Derange", "Anna: Bob", "Anna: Eddie Gaines");
+        assertEquals(List.of("Malkavian antitribu"), s.g.clans(eddie), log(s) + asked(s));
+    }
+
+    /** A library card that became a vampire can't go into a crypt: Memory's Fading Glimpse burns it instead (LSJ 20041201, LSJ 20041201-2). */
+    @Test
+    void memorysFadingGlimpseOnAnEmbrace() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adelaide Davis", 4);
+        s.ready("Bob", "Ayelech", 3);
+        int embrace = s.card("Bob", "Childe of the Revolution", Zone.UNCONTROLLED);
+        s.c(embrace).minted = new CardInstance.Minted(1, "Ravnos", false);
+        s.c(embrace).counters = 1;
+        s.hand("Anna", "Memory's Fading Glimpse");
+        s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis plays Memory's Fading Glimpse [obf]", "Anna: Bob",
+                "Anna: Childe of the Revolution");
+        assertEquals(Zone.ASH_HEAP, s.c(embrace).zone(), log(s) + asked(s));
+        assertFalse(s.g.player(s.seat("Bob")).zone(Zone.CRYPT).contains(embrace), log(s));
+    }
+
+    /** Memory's Fading Glimpse on a merged vampire in the uncontrolled region: both cards to the bottom of the crypt, the advanced one last, separate again (LSJ 20030422). */
+    @Test
+    void memorysFadingGlimpseOnAMergedVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adelaide Davis", 4);
+        s.ready("Bob", "Ayelech", 3);
+        int lazarus = s.g.newCard(200821, s.seat("Bob"), Zone.READY);
+        int base = s.g.newCard(200820, s.seat("Bob"), Zone.UNCONTROLLED);
+        s.g.merge(lazarus, base);
+        s.g.move(lazarus, Zone.UNCONTROLLED, s.seat("Bob")); // banished, still merged
+        s.hand("Anna", "Memory's Fading Glimpse");
+        s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis plays Memory's Fading Glimpse [obf]", "Anna: Bob",
+                "Anna: Lazarus");
+        List<Integer> crypt = s.g.player(s.seat("Bob")).zone(Zone.CRYPT);
+        assertEquals(List.of(base, lazarus), crypt.subList(crypt.size() - 2, crypt.size()), log(s) + asked(s));
+        assertEquals(-1, s.c(lazarus).merged, log(s));
+    }
 }

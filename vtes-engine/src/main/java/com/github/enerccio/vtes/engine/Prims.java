@@ -1448,20 +1448,39 @@ final class Prims {
                 // the top of its owner's crypt (Gaspare Giovanni: a vampire from the ash heap)
                 int c = cardArg(g, a.get(0), env);
                 int owner = g.card(c).owner;
+                if (!g.program(c).traits().crypt()) {
+                    // a library card that became a vampire is burned instead (G00054, LSJ 20041201-2; G00002)
+                    g.log(g.name(c) + " is a library card: it is burned instead of going to the crypt");
+                    g.burn(c);
+                    break;
+                }
                 // the cards on it are burned (Memory's Fading Glimpse, SFC 19960919)
+                int other = g.card(c).merged;
                 for (int on : List.copyOf(g.card(c).attached)) {
-                    g.burn(on);
+                    if (on != other) {
+                        g.burn(on);
+                    }
                 }
-                g.move(c, Zone.CRYPT, owner);
-                List<Integer> crypt = g.player(owner).zone(Zone.CRYPT);
-                crypt.remove(Integer.valueOf(c));
+                // a merged vampire: both cards go, separate vampire cards again, the advanced one nearer the bottom
+                // (LSJ 20030422)
+                List<Integer> cards = new java.util.ArrayList<>(List.of(c));
+                if (other >= 0) {
+                    cards.add(other);
+                    cards.sort(java.util.Comparator.comparing(x -> g.registry.get(g.card(x).cardId).traits().advanced()));
+                }
                 boolean bottom = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
-                if (bottom) {
-                    crypt.addLast(c); // Memory's Fading Glimpse: "to the bottom of his or her crypt"
-                } else {
-                    crypt.addFirst(c);
+                for (int x : bottom ? cards : cards.reversed()) {
+                    int o = g.card(x).owner;
+                    g.move(x, Zone.CRYPT, o);
+                    List<Integer> crypt = g.player(o).zone(Zone.CRYPT);
+                    crypt.remove(Integer.valueOf(x));
+                    if (bottom) {
+                        crypt.addLast(x); // Memory's Fading Glimpse: "to the bottom of his or her crypt"
+                    } else {
+                        crypt.addFirst(x);
+                    }
+                    g.log(g.name(x) + " goes to the " + (bottom ? "bottom" : "top") + " of " + g.seatName(o) + "'s crypt");
                 }
-                g.log(g.name(c) + " goes to the " + (bottom ? "bottom" : "top") + " of " + g.seatName(owner) + "'s crypt");
             }
             case "move_to_ash_heap" -> {
                 int c = cardArg(g, a.get(0), env);

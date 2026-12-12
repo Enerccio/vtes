@@ -3493,8 +3493,8 @@
 - ruling_of: 100353  # Clan Impersonation: If another effect also changes the clan (eg. {100527|Derange}), the most recent one takes precedenced. [LSJ 20021209]
   ref: LSJ 20021209
   hash: "2e989f08"
-  status: todo
-  why: "no scenario of slaves, titles or Derange with Clan Impersonation"
+  status: tested
+  scenarios: [LibraryRulingsTest.clanImpersonationThenDerange]
 - ruling_of: 100490  # Damned, The: The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
   ref: ANK 20180206
   hash: "65de75f2"
@@ -3614,13 +3614,13 @@
 - ruling_of: 101200  # Memory's Fading Glimpse: When played on a merged vamprie that was banished (see {100131|Banishment}), move both copies to the bottom of your crypt (advanced copy on the bottom). They are then treated as separate vampire cards once again. [LSJ 20030422]
   ref: LSJ 20030422
   hash: "e06d7f5d"
-  status: todo
-  why: "no scenario of Memory's Fading Glimpse"
+  status: tested
+  scenarios: [LibraryRulingsTest.memorysFadingGlimpseOnAMergedVampire]
 - ruling_of: G00002  # Memory's Fading Glimpse: Crypt cards cannot be put in the library and library cards cannot be put in the crypt. [LSJ 20041201]
   ref: LSJ 20041201
   hash: "25de04d4"
-  status: todo
-  why: "no scenario of Memory's Fading Glimpse"
+  status: tested
+  scenarios: [LibraryRulingsTest.memorysFadingGlimpseOnAnEmbrace]
 - ruling_of: 101204  # Mercy for the Weak: The blood gain takes place after the end of combat. [RTR 19970630]
   ref: RTR 19970630
   hash: "5b0a84b5"
