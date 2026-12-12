@@ -4981,4 +4981,24 @@ class LibraryRulingsTest {
         }
         return -1;
     }
+
+    /**
+     * Disarm after Telepathic Tracking [AUS] (LSJ 20021113): played once the new round is set, it sends the opposing
+     * vampire to torpor, and the new round doesn't begin.
+     */
+    @Test
+    void disarmAfterTelepathicTracking() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Badger", 6);
+        int ian = s.ready("Bob", "Ian Forestal", 6);
+        s.hand("Anna", "Compress", "Disarm");
+        s.hand("Bob", "Telepathic Tracking");
+        int tt = ArikaTurboTest.find(s, "Telepathic Tracking");
+        s.turn("Anna", Phase.MINION).run("Anna: Badger bleeds Bob", "Bob: Ian Forestal blocks",
+                "Anna: strike with Compress [pot]", "Bob: play:" + tt + ":1:" + ian, "Anna: play Disarm [pot] with Badger", "Anna: Ian Forestal");
+        List<String> l = s.g.log();
+        assertTrue(indexOf(l, "Disarm") > indexOf(l, "Telepathic Tracking"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(ian).zone(), log(s));
+        assertEquals(-1, indexOf(l, "round 2"), log(s));
+    }
 }

@@ -1840,7 +1840,7 @@
   ref: "LSJ 20021113"
   hash: "6abfe330"
   status: tested
-  scenarios: [LibraryRulingsTest.pulledFangsAfterTelepathicTracking]
+  scenarios: [LibraryRulingsTest.disarmAfterTelepathicTracking]
 - ruling_of: G00129  # Disarm: If the round ends before range is determined (e.g. {100040|Alpha Glint}) Range is assumed to be at default (usually close, unless e.g. [dai]{100711|Fear of the Void Below} was played), unless range was set by another effect (e.g. {101816|Sniper Rifle}, [obe]{101276|Neutral Guard}) [LSJ 20100709]
   ref: "LSJ 20100709"
   hash: "9faad887"
