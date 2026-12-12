@@ -3507,8 +3507,8 @@
 - ruling_of: 100658  # Erosion: Erosion resets a minion's base strength. Any modifiers, including inherent modifiers, are applied to the new base. If another effect like {101993|Torn Signpost} later resets the base damage again, then the new amount wins out. [LSJ 19971211-2]
   ref: LSJ 19971211-2
   hash: "14a383a6"
-  status: todo
-  why: "Erosion's strength is set_strength (Torn Signpost's rulings are tested); no Erosion scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.erosionThenTornSignpost, LibraryRulingsTest.erosionStrengthZero]
 - ruling_of: 100778  # Foul Blood: A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "35d5b8b2"
@@ -4369,8 +4369,8 @@
 - ruling_of: 101581  # Reform Body: Cannot be played by vampires who aren't controlled. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "a06c7e44"
-  status: todo
-  why: "no scenario of Reform Body for this yet"
+  status: not-testable
+  why: "cards are played by minions in play; a vampire in an uncontrolled region is never offered one"
 - ruling_of: 101581  # Reform Body: Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20010814-4] [LSJ 20070417]
   ref: LSJ 20010814-4
   hash: "9c360107"
@@ -4524,8 +4524,8 @@
 - ruling_of: 102055  # Unacceptable Appearance: The action to enter combat with this vampire is considered to be an action requiring Nosferatu antitribu. [LSJ 20080604]
   ref: LSJ 20080604
   hash: "77433539"
-  status: todo
-  why: "no scenario of Unacceptable Appearance for this yet"
+  status: not-testable
+  why: "no scripted card reads the clan an action requires"
 - ruling_of: 102144  # War Ghoul: Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement}). The action will have no effect but is still successful if unblocked and must then be paid. [PIB 20121031]
   ref: PIB 20121031
   hash: "fa625149"
@@ -4824,8 +4824,9 @@
 - ruling_of: G00113  # Shock Troops: If an {100025|Agent of Power} is choosen its card text is not appled. The created vampire has no dsiciplines, is still non-unique and does not burn in your discard phase. [LSJ 20071001-1]
   ref: LSJ 20071001-1
   hash: "66c3aeab"
-  status: todo
-  why: "no scenario of Shock Troops for this yet"
+  status: not-testable
+  why: "Agent of Power is not scripted"
+  needs: [100025]
 - ruling_of: 102087  # Vagabond Mystic: His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]
   ref: LSJ 20001111
   hash: "a193d756"
@@ -4949,8 +4950,8 @@
 - ruling_of: 100864  # Guard Duty: When used to block, does not ignore the normal prey, predator or target restrictions. [ANK 20180623]
   ref: ANK 20180623
   hash: "974c39f0"
-  status: todo
-  why: "no scenario of Guard Duty for this yet"
+  status: not-testable
+  why: "Guard Duty answers only actions directed at its controller's location, whose controller is always the action's target and may block it"
 - ruling_of: 100864  # Guard Duty: If used to unlock, the block attempt and subsequent combat still happen if the action lacks a suitable target because of the unlock (eg. {100046|Ambush}). [LSJ 20090514]
   ref: LSJ 20090514
   hash: "a47ee5e4"
@@ -4974,8 +4975,8 @@
 - ruling_of: 101084  # Left for Dead: Effects to begin a new combat cannot be used on the Left for Dead ally as he is not ready. [LSJ 20020509]
   ref: LSJ 20020509
   hash: "1541baa5"
-  status: todo
-  why: "no scenario of Left for Dead for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.leftForDeadNoNewCombat]
 - ruling_of: 101159  # Malleable Visage: Does not change the acting minion (for purposes of the "No Repeat Actions" rule, among other things) and may be played by a minion who is not capable of taking the action. [LSJ 20011023] [RTR 20020501]
   ref: LSJ 20011023
   hash: "08042904"
@@ -5289,8 +5290,8 @@
 - ruling_of: 100105  # Ashes to Ashes: [for] If played by an ally, the ally is burned instead of going to torpor. [ANK 20170412] [RBK allies]
   ref: ANK 20170412
   hash: "89b34244"
-  status: todo
-  why: "no scenario of Ashes to Ashes for this yet"
+  status: not-testable
+  why: "no scripted ally plays Fortitude cards as a vampire"
 - ruling_of: 100105  # Ashes to Ashes: [for] Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]
   ref: LSJ 20070417
   hash: "7bbb5e31"
@@ -5762,8 +5763,8 @@
 - ruling_of: 102003  # Tracker's Mark: The action to enter combat is considered to be an action requiring Salubri antitribu. [LSJ 20080604]
   ref: LSJ 20080604
   hash: "01806986"
-  status: todo
-  why: "no scenario of Tracker's Mark for this yet"
+  status: not-testable
+  why: "no scripted card reads the clan an action requires"
 - ruling_of: 102082  # Unwholesome Bond: Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another {200094|Angelo} or {201052|New Blood}. Multiple uncontrolled Angelos or New Bloods are in distinct "circle of one" though, so you have to choose one. [LSJ 20050927] [ANK 20211113]
   ref: LSJ 20050927
   hash: "bb9bc1d7"

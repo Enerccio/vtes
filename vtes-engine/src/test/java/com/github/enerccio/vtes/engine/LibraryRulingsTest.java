@@ -2553,4 +2553,45 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("combat: Kij Dansky"), log(s) + asked(s));
         assertFalse(offered(s, "Anna", "use Island of Yiaros"), asked(s));
     }
+
+    /** Left for Dead: no new combat with its ally, which is not ready (LSJ 20020509). */
+    @Test
+    void leftForDeadNoNewCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Felicia Mostrom", 7);
+        s.hand("Anna", "Psyche!");
+        int garou = s.ready("Bob", "Renegade Garou", 1);
+        s.hand("Bob", "Left for Dead");
+        s.turn("Anna", Phase.MINION).run("Anna: Felicia Mostrom bleeds Bob", "Bob: Renegade Garou blocks",
+                "Bob: play Left for Dead");
+        assertTrue(log(s).contains("Left for Dead"), log(s) + asked(s));
+        assertEquals(Zone.READY, s.c(garou).zone(), log(s));
+        assertFalse(offered(s, "Anna", "play Psyche! [CEL]"), asked(s));
+    }
+
+    /** Erosion sets the strength to 0; a later base strength (Torn Signpost) wins over it (LSJ 19971211-2). */
+    @Test
+    void erosionThenTornSignpost() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cat = s.ready("Anna", "Rock Cat", 4);
+        s.on("Bob", "Erosion", cat);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Torn Signpost");
+        s.turn("Anna", Phase.MINION).run("Anna: Rock Cat action: enter combat", "Anna: Kathy Glens", "Bob: no block",
+                "Anna: play Torn Signpost [pot]");
+        assertTrue(log(s).contains("Torn Signpost"), log(s) + asked(s));
+        assertEquals(3, s.c(kathy).counters, log(s));
+    }
+
+    /** Erosion alone: the hand strike does no damage. */
+    @Test
+    void erosionStrengthZero() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cat = s.ready("Anna", "Rock Cat", 4);
+        s.on("Bob", "Erosion", cat);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Rock Cat action: enter combat", "Anna: Kathy Glens", "Bob: no block");
+        assertTrue(log(s).contains("combat"), log(s) + asked(s));
+        assertEquals(5, s.c(kathy).counters, log(s));
+    }
 }

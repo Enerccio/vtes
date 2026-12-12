@@ -6,10 +6,12 @@ Only usable when an ally would be burned in combat. Combat ends. Put this card o
   }
   tags out_of_turn
   when would_burn if vampire.is_ally and vampire.in_combat
+  ruling "LSJ 20020509": "no effect begins a new combat with the ally"
   effect {
     let a = vampire
     not_burned()
-    end_combat()
+    // the ally is not ready for what comes after: no new combat with it (LSJ 20020509)
+    end_combat(abort: true)
     put_on(self, a)
     lock(a)
   }
