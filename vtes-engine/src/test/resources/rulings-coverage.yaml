@@ -3688,8 +3688,9 @@
 - ruling_of: 101954  # Temptation: There is no stack in VTES; no effect can be used in response to the decision to burn the counters (e.g. {201274|Shalmath} cannot unlock). [PIB 20121028]
   ref: PIB 20121028
   hash: "754d777b"
-  status: todo
-  why: "no scenario of Temptation on your own vampire, two Temptations or none of its counters"
+  status: not-testable
+  why: "Shalmath is not scripted"
+  needs: [201274]
 - ruling_of: 101954  # Temptation: If Temptation has 0 counters, you may still burn all counters to unlock and take control of a vampire with 0 blood. [LSJ 20010828-2]
   ref: LSJ 20010828-2
   hash: "cbe842a5"
@@ -3829,8 +3830,9 @@
 - ruling_of: 200705  # Jimmy Dunn: If a non-contesting second copy of Jimmy enters play (via {100954|Illusions of the Kindred}, for example), the first Jimmy won't burn himself. [LSJ 19991110]
   ref: LSJ 19991110
   hash: "df23e713"
-  status: todo
-  why: "no scenario of Jimmy Dunn for this yet"
+  status: not-testable
+  why: "Illusions of the Kindred is not run"
+  needs: [100954]
 - ruling_of: 200960  # Matteus, Flesh Sculptor: Can use his ability to get intercept multiple times during the same action. [ANK 20180307-2]
   ref: ANK 20180307-2
   hash: "96b72710"
@@ -4015,8 +4017,9 @@
 - ruling_of: 100378  # Coma: The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "977a9188"
-  status: todo
-  why: "no scenario of Coma for this yet"
+  status: not-testable
+  why: "Undying Tenacity is not scripted"
+  needs: [102068]
 - ruling_of: "G00046"  # Combat Shotgun: A second copy allows a second use in the same round. [ANK 20230316]
   ref: ANK 20230316
   hash: "43278e9c"
@@ -4045,8 +4048,9 @@
 - ruling_of: 100477  # Cryptic Mission: If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "492427ff"
-  status: todo
-  why: "no scenario of Cryptic Mission for this yet"
+  status: not-testable
+  why: "the Trophies and Predator's Transformation are not scripted"
+  needs: [101479]
 - ruling_of: 100478  # Cryptic Rider: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
   ref: LSJ 19980107
   hash: "73aa9553"
@@ -4380,8 +4384,9 @@
 - ruling_of: "G00079"  # Regeneration: When the acting vampire leaves torpor before the action resolves (e.g. {102149|Warsaw Station}) the action immediately "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20220218]
   ref: ANK 20220218
   hash: "7b82fccc"
-  status: todo
-  why: "no scenario of Regeneration for this yet"
+  status: not-testable
+  why: "Warsaw Station is not scripted, and nothing else moves a vampire out of torpor during its own action"
+  needs: [102149]
 - ruling_of: 101627  # Revelations: [aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]
   ref: LSJ 20100119
   hash: "c332a1b5"
@@ -4451,8 +4456,9 @@
 - ruling_of: "G00150"  # Shadow Court Satyr: The enter play effect happens regardless of how it comes into play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]
   ref: ANK 20170309-2
   hash: "184b72ed"
-  status: todo
-  why: "no scenario of Shadow Court Satyr for this yet"
+  status: not-testable
+  why: "Pressing Flesh is not scripted"
+  needs: [101481]
 - ruling_of: 101805  # Sleeping Mind, The: [DOM] Does not prevent wake effects to be played (eg. {102137|Wake with Evening's Freshness}), but does prevent unlock after action resolution (eg. {100788|Freak Drive} or [ani] {100308|Cats' Guidance}). [PIB 20150703]
   ref: PIB 20150703
   hash: "40f53fdc"
@@ -5571,8 +5577,9 @@
 - ruling_of: 100964  # Improvised Flamethrower: When range was set to long (e.g. {101276|Neutral Guard}, {101816|Sniper Rifle}), or the range default is long (e.g. [dai]{100711|Fear of the Void Below}), [TEM]{101338|Outside the Hourglass} triggers the Flamethrower [LSJ 20100709]
   ref: LSJ 20100709
   hash: "be30fb90"
-  status: todo
-  why: "no scenario of Improvised Flamethrower for this yet"
+  status: not-testable
+  why: "Outside the Hourglass is not scripted"
+  needs: [101338]
 - ruling_of: 100977  # Infection: [THA] Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
   ref: RTR 20030519
   hash: "1fc40de6"
@@ -5963,8 +5970,8 @@
 - ruling_of: 100245  # Brainwash: Only transfers are forbidden, other movements are not affected (eg. {100845|Govern the Unaligned} at superior [DOM]). The vampire can become controlled if it reaches capacity, Brainwash stays on it (if {100131|Banishment} is used, the effect resumes). [LSJ 20010211]
   ref: LSJ 20010211
   hash: "2ff86757"
-  status: todo
-  why: "no scenario of Brainwash for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.brainwashLetsGovernThrough]
 - ruling_of: 100245  # Brainwash: You can only target a vampire by position, the target Methuselah can shuffle their crypt. If you have no clue (tokens, cards) about a previously revealed vampire's position, you have to take a bet. In case multiple copies of the same vampire are subject to different effects, the controller must track them, but they can do it secretly (eg. {100131|Banishment} was used on one that would benefit from {101536|The Rack} if controlled again). [LSJ 20040728]
   ref: LSJ 20040728
   hash: "216a9af0"
@@ -6284,8 +6291,9 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] Effects that make you discard (eg. {201057|Nicomedes}) are subject to Infernal Pursuit. [ANK 20180925-1]
   ref: ANK 20180925-1
   hash: "b7aa1d49"
-  status: todo
-  why: "no scenario of Infernal Pursuit for this yet"
+  status: not-testable
+  why: "Nicomedes is not scripted"
+  needs: [201057]
 - ruling_of: 100980  # Infernal Pursuit: [CEL] When played multiple times, each time you replace a card, draw all additional cards at once then discard down to hand size. [TOM 19950921-2]
   ref: TOM 19950921-2
   hash: "6008c02b"

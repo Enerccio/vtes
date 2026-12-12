@@ -2635,4 +2635,20 @@ class LibraryRulingsTest {
         assertEquals(2, s.c(rosalina).counters(), log(s) + asked(s));
         assertEquals(2, s.c(lauren).counters(), log(s));
     }
+
+    /** Brainwash forbids only transfers: Govern the Unaligned [DOM] still adds blood to the vampire (LSJ 20010211). */
+    @Test
+    void brainwashLetsGovernThrough() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.hand("Anna", "Brainwash");
+        s.ready("Bob", "Arika", 6);
+        int kathy = s.uncontrolled("Bob", "Kathy Glens", 1);
+        s.hand("Bob", "Govern the Unaligned");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Brainwash", "Anna: Kathy Glens");
+        assertTrue(s.c(kathy).attached.stream().anyMatch(c -> s.g.name(c).equals("Brainwash")), log(s));
+        s.turn("Bob", Phase.MINION).answer("Bob: Arika plays Govern the Unaligned [DOM]").answer("Bob: Kathy Glens");
+        s.run("Anna: no block");
+        assertEquals(4, s.c(kathy).counters, log(s) + asked(s));
+    }
 }
