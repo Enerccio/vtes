@@ -3206,8 +3206,16 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   action's effects waiting for the end of combat (Save Face's blood, Form of Mist [PRO]'s continuation) are ordered by
   the acting Methuselah when two or more come due (`OrderTask`, LSJ 20071116); they had resolved in the order made. An
   equipment's `pool_cost` is its cost for the minion it is on or would go on (Black Cat's 1 less pool: Illegal Search and
-  Seizure, ANK 20181215); it had been the printed cost.
-- **Still uncovered after these:** temporary control in another Methuselah's window of an action.
+  Seizure, ANK 20181215); it had been the printed cost. Puppet Master's "during your minion phase" is offered to the turn
+  player in the reacting windows of another Methuselah's action in that phase (Madness Network), so the new controller
+  may block with the minion taken, its previous controller still declining (PIB 20150501); it had been offered only on
+  the acting side. An action directed at a set of Methuselahs (Wave of Insanity [DEM], Petra Resonance) is directed for
+  `action.directed`, and Marked Path marks that set, the controller of its vampire left out (`mark_targets`,
+  LSJ 20100527); it had marked one Methuselah, and was never offered after such an action. Mask of a Thousand Faces is
+  not usable once the acting vampire's own stealth beat a block attempt or a card on it (Aching Beauty) was set off,
+  and the masking vampire has not as much (RTR 19980623); it had been. Infernal Pursuit [CEL]'s additional card comes with each card
+  the hand rule draws up too (a weapon equipped from hand by Disguised Weapon), one replacement at a time, the discard
+  down before the next (ANK 20180925-1); a card drawn up had brought no additional card.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
@@ -3435,5 +3443,5 @@ Rules items waiting for a source or decision:
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
-- Still uncovered by any deck: temporary control in another Methuselah's window of an action. The user may add more VDB decks.
+- The user may add more VDB decks.
 - Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), Soul Gem of Etrius chains and Possession (crypt turbo), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).

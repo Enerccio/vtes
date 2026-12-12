@@ -20,6 +20,12 @@ public final class ActionState {
     /** The action card's mode; whether a card in play gives the action (an ability), not an action card. */
     int cardMode;
     boolean fromAbility;
+    /**
+     * The acting minion's own effects used on this action (Mask of a Thousand Faces, RTR 19980623): the inherent stealth
+     * that made a block attempt fail, and the names of the cards on it whose trigger fired (Aching Beauty).
+     */
+    int inherentStealthUsed;
+    java.util.List<String> ownCardsUsed = java.util.List.of();
     int blocker = -1;
     boolean blocked;
     /** The minions whose block succeeded in this action, in order (a continued action may be blocked again). */
@@ -141,6 +147,8 @@ public final class ActionState {
         a.bleedPayer = bleedPayer;
         a.cardMode = cardMode;
         a.fromAbility = fromAbility;
+        a.inherentStealthUsed = inherentStealthUsed;
+        a.ownCardsUsed = ownCardsUsed;
         a.bleedPayerCard = bleedPayerCard;
         a.boon = boon;
         a.torporBlock = torporBlock;

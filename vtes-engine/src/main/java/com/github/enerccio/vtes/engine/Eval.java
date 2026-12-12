@@ -967,8 +967,9 @@ final class Eval {
             }
             case "acting" -> new CardRef(a.acting);
             case "target" -> new Meth(a.target);
-            case "directed" -> a.directed();
-            case "undirected" -> !a.directed();
+            // an action directed at a set of Methuselahs is directed too (G00165)
+            case "directed" -> a.directed() || ActionTask.setDirected(g, a);
+            case "undirected" -> !a.directed() && !ActionTask.setDirected(g, a);
             case "blocked" -> a.blocked;
             case "blocker" -> {
                 if (a.blocker < 0) {
@@ -1006,6 +1007,16 @@ final class Eval {
                 if (a.actingSeat != g.turnPlayer && Statics.of(g, "off_turn_actions").stream()
                         .noneMatch(e -> g.clans(m).contains(e.cardName()))) {
                     yield false; // an action on another Methuselah's turn only a Malkavian may take (Madness Network, LSJ 19981007)
+                }
+                // nor if the acting minion's own effects were used that it has not: its inherent stealth, a card on it
+                // (Aching Beauty) (RTR 19980623)
+                if (a.inherentStealthUsed > ActionTask.inherentStealth(g, m)) {
+                    yield false;
+                }
+                for (String used : a.ownCardsUsed) {
+                    if (g.card(m).attached().stream().noneMatch(x -> g.name(x).equals(used))) {
+                        yield false;
+                    }
                 }
                 // nor if an action modifier played by the acting minion could not have been played by it (RTR 19980623)
                 for (ActionState.Played pl : a.stack()) {
@@ -1086,6 +1097,17 @@ final class Eval {
             case "attempted_block_by" -> {
                 int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.blocker == m || a.attempted.contains(m);
+            }
+            case "directed_at_marked" -> {
+                int card = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                // "the same Methuselah (or same set of Methuselahs)"; the controller of the vampire the card is on is
+                // not part of the marked set (Marked Path, LSJ 20100527)
+                int bearer = g.card(card).host();
+                int owner = bearer >= 0 ? g.controller(bearer) : g.controller(card);
+                java.util.Set<Integer> marked = new java.util.HashSet<>(g.card(card).markedSeats);
+                marked.remove(owner);
+                java.util.Set<Integer> now = new java.util.HashSet<>(ActionTask.directedSeats(g, a));
+                yield !marked.isEmpty() && marked.equals(now);
             }
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);

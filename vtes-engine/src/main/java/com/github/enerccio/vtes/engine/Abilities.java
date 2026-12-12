@@ -346,8 +346,9 @@ final class Abilities {
                     || w == Window.STEALTH && t.equals("minion_phase") && g.phase == Phase.MINION && ownMinionPhase(g, when, env);
             case ACTING, REACT -> t.equals("during_action") || t.equals("any_time")
                     // "during your next minion phase" (Puppet Master): at any point of it, during an action too (G00108,
-                    // LSJ 20001201), on the acting Methuselah's side
-                    || w == Window.ACTING && t.equals("minion_phase") && g.phase == Phase.MINION && ownMinionPhase(g, when, env);
+                    // LSJ 20001201), on the acting Methuselah's side, or on the reacting side when another Methuselah
+                    // acts in the turn player's minion phase (Madness Network; PIB 20150501)
+                    || t.equals("minion_phase") && g.phase == Phase.MINION && ownMinionPhase(g, when, env);
             default -> t.equals("during_action");
         };
     }

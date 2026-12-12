@@ -8,21 +8,21 @@ card 101169 "Marked Path" {
   }
   when after_resolution if action.acting == this and action.directed and action.successful
   ability "stealth" {
-    when during_action if action.acting == bearer and action.directed_at(self.marked_player)
+    when during_action if action.acting == bearer and action.directed_at_marked(self)
     cost { burn(self) }
     effect { stealth(bearer, self.counters_of("stealth")) }
   }
   mode [obf] {
     effect {
       put_on(self, this)
-      mark_player(self, action.target)
+      mark_targets(self)
       add_counters(self, 1, kind: "stealth")
     }
   }
   mode [OBF] {
     effect {
       put_on(self, this)
-      mark_player(self, action.target)
+      mark_targets(self)
       add_counters(self, 2, kind: "stealth")
     }
   }

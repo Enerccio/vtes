@@ -360,7 +360,7 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `combat.from_bleed_against(p)` (The Spawning Pool). `damage(m, n, unpreventable: true)` from an effect in combat is
   resolved at once, mend and torpor; outside combat any damage is resolved at once with no prevention (ENGINE-CONV-035).
 - `first_of_type(zone, Equipment)` (Vast Wealth); `pool_for_votes(per, you_per)` (Business Pressure); `bleed_payer(p[, card])`,
-  `action.bleed_payer`, `mark_player(card, p)` and `card.marked_player` (Major Boon); `take_over_action(m)` and
+  `action.bleed_payer`, `mark_player(card, p)` and `card.marked_player` (Major Boon); `mark_targets(card)` and `action.directed_at_marked(card)` (Marked Path: the Methuselah or set of Methuselahs an action was directed at, less the controller of the card's bearer, LSJ 20100527); `take_over_action(m)` and
   `action.can_take(m)` (Mask of a Thousand Faces); `pass_next_referendum_any()` and `terms` on an action card whose `act`
   is political, naming a political action card in hand as a target (Charming Lobby); `p.controls_named(name)` (Betrayer);
   `trade()` (Succubus Club).

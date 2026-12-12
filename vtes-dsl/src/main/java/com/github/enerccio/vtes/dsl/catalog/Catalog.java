@@ -816,6 +816,9 @@ public final class Catalog {
                 + "only where it may be held, excess blood to the bank (Heidelberg Castle).", req("a", MINION), req("b", MINION));
         effect("take_over_action", "The acting minion unlocks and the minion locks and becomes the acting minion; the action "
                 + "goes on, the same action with its modifiers (Mask of a Thousand Faces, RTR 19951110).", req("minion", MINION));
+        effect("mark_targets", "The card refers to the Methuselahs the current action is directed at from now on: its "
+                + "target, or each of the set it is directed at (Wave of Insanity [DEM]); read by "
+                + "action.directed_at_marked (Marked Path).", req("card", CARD));
         effect("mark_player", "The card refers to the Methuselah from now on (Major Boon's \"that Methuselah\"); read as "
                 + "card.marked_player.", req("card", CARD), req("player", METHUSELAH));
         effect("bleed_payer", "The player burns the pool for the current bleed instead of its target, and the bleed is still "
@@ -1274,6 +1277,9 @@ public final class Catalog {
         pred(ACTION, "attempted_block_by", BOOL, "The minion is the blocker or has attempted to block this action, whether "
                 + "the attempt failed or not (Blessing of Chaos, LSJ 20080818).", req("minion", MINION));
         prop(ACTION, "card", CARD, "The action card (the ally of a recruit action: Lobotomy); none for a basic action.");
+        pred(ACTION, "directed_at_marked", BOOL, "Directed at the same Methuselah, or the same set of Methuselahs, as the "
+                + "action the card marked with mark_targets; the controller of the card's bearer is not part of the marked set "
+                + "(Marked Path, LSJ 20100527).", req("card", CARD));
         pred(ACTION, "directed_at", BOOL, "Directed at the Methuselah or a card they control.", req("player", METHUSELAH));
 
         prop(REFERENDUM, "passed", BOOL, "");

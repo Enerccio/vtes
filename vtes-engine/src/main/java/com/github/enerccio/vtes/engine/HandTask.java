@@ -21,8 +21,19 @@ final class HandTask extends Task {
         PlayerState p = g.player(seat);
         List<Integer> hand = p.zone(Zone.HAND);
         int want = Math.max(0, g.handWanted(seat));
+        // "each time you replace a card, draw an additional card and discard down" (Infernal Pursuit [CEL]): each card
+        // drawn up replaces one, so it is followed by the additional cards and the discard down before the next is
+        // drawn, one replacement at a time (ANK 20180925-1)
+        int extra = (int) Statics.of(g, "draw_extra_on_replace").stream().filter(e -> e.player() == seat).count();
         while (!p.ousted && hand.size() < want && !p.zone(Zone.LIBRARY).isEmpty()) {
             g.draw(seat);
+            if (extra > 0) {
+                for (int i = 0; i < extra && !p.zone(Zone.LIBRARY).isEmpty(); i++) {
+                    g.draw(seat);
+                    g.log(g.seatName(seat) + " draws an additional card");
+                }
+                break;
+            }
         }
         if (p.ousted || hand.size() <= want) {
             return DONE;

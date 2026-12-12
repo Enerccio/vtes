@@ -285,6 +285,7 @@ PRIM	move_to_uncontrolled	EFFECT	void	false	card:card:r	Move a vampire to its la
 PRIM	continue_as_unblocked	EFFECT	void	false	minion:minion:r,stealth:int:r	After combat, the action continues as if unblocked, the minion with +stealth even if not yet needed (Form of Mist [PRO]); a combat queued after it (Psyche!) cancels it.
 PRIM	rearrange	EFFECT	void	false	a:minion:r,b:minion:r	Move blood, equipment and retainers between two minions, the controller choosing each; a card only where it may be held, excess blood to the bank (Heidelberg Castle).
 PRIM	take_over_action	EFFECT	void	false	minion:minion:r	The acting minion unlocks and the minion locks and becomes the acting minion; the action goes on, the same action with its modifiers (Mask of a Thousand Faces, RTR 19951110).
+PRIM	mark_targets	EFFECT	void	false	card:card:r	The card refers to the Methuselahs the current action is directed at from now on: its target, or each of the set it is directed at (Wave of Insanity [DEM]); read by action.directed_at_marked (Marked Path).
 PRIM	mark_player	EFFECT	void	false	card:card:r,player:methuselah:r	The card refers to the Methuselah from now on (Major Boon's "that Methuselah"); read as card.marked_player.
 PRIM	bleed_payer	EFFECT	void	false	player:methuselah:r,card:card:o	The player burns the pool for the current bleed instead of its target, and the bleed is still successful (Major Boon); with card: that card is burned if the bleed burns no pool.
 PRIM	mark	EFFECT	void	false	card:card:r,minion:card:r	The card refers to the minion (or card) from now on (The Rack's chosen vampire); read as card.marked (card.marked_card for a card that is not a minion: Klaus van der Veken's hunting ground).
@@ -561,6 +562,7 @@ PROP	action	hunt_would_gain	int	-	The blood the hunt would gain if it resolved n
 PROP	action	block_count	int	-	How many successful blocks this action has had so far (Forced Awakening).
 PROP	action	attempted_block_by	bool	minion:minion:r	The minion is the blocker or has attempted to block this action, whether the attempt failed or not (Blessing of Chaos, LSJ 20080818).
 PROP	action	card	card	-	The action card (the ally of a recruit action: Lobotomy); none for a basic action.
+PROP	action	directed_at_marked	bool	card:card:r	Directed at the same Methuselah, or the same set of Methuselahs, as the action the card marked with mark_targets; the controller of the card's bearer is not part of the marked set (Marked Path, LSJ 20100527).
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
 PROP	action	pool_lost	int	-	The pool the bleed's target lost (Alamut).
 PROP	action	requires_sect	bool	sect:sect:r	The action requires a minion of the sect: its card does, or the card in play that provides it (G00138); a baron's counts as an Anarch's (LSJ 20080603).

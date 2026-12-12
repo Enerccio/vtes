@@ -1630,8 +1630,8 @@
 - ruling_of: G00108  # Puppet Master: If used to steal a minion during an action, Methuselahs who declined to block are still declining to block. The new controller, if he is eligible and has not declined to block yet, can block with the stolen minion even if the previous controller has declined to block. [PIB 20150501]
   ref: "PIB 20150501"
   hash: "e95648e3"
-  status: todo
-  why: "the take-control ability is offered only between actions, not during one"
+  status: tested
+  scenarios: [LibraryRulingsTest.puppetMasterStealsAMinionBlockerDeclined]
 - ruling_of: G00108  # Puppet Master: If used to steal a minion targeted by an action, the action continues with the same target. Methuselahs who declined to block do not get another opportunity. If the target is not legal anymore (eg. [DOM] {101801|Slaughtering the Herd}), the action fizzles (ends successfully with no effect). [LSJ 20020725]
   ref: "LSJ 20020725"
   hash: "82bfb936"
@@ -4268,8 +4268,8 @@
 - ruling_of: 101169  # Marked Path: If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not considered as part of that set of Methuselahs. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "91b92454"
-  status: todo
-  why: "no scenario of Marked Path for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.markedPathSetLeavesOutItsController]
 - ruling_of: 101180  # Masochism: [FOR] The additional counter is added after the presses are handled. It is added if the round ends prematurely and conditions are met. [RTR 20030519]
   ref: RTR 20030519
   hash: "53c3f4da"
@@ -5384,8 +5384,8 @@
 - ruling_of: G00003  # Brother's Blood: A vampire with no circle designation is in his own unique circle. Vampires with the same name (eg. {100633|The Embrace}, non-unique vampires) do not share a circle by default, each has his own circle of one by default. [LSJ 20020609]
   ref: LSJ 20020609
   hash: "ea866601"
-  status: todo
-  why: "every Blood Brother printed has a circle and a vampire made by The Embrace has no Sanguinus, so no scripted vampire of the same name can try Brother's Blood on another"
+  status: not-testable
+  why: "every Blood Brother printed has a circle and Blood Brothers are sterile (no Embrace), and no non-unique Blood Brother exists, so no two vampires of one name can be Blood Brothers without a circle"
 - ruling_of: 100280  # Call the Great Beast: The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg. {100198|Blood Cult Awareness Network} gives it -1 stealth). [LSJ 20060815] [LSJ 20011212]
   ref: LSJ 20060815
   hash: "809c4b79"
@@ -6285,8 +6285,8 @@
 - ruling_of: 100980  # Infernal Pursuit: [CEL] If an effect would force you to replace more than 1 card (e.g. {201057|Nicomedes}, {100217|Blood Weakens}), replace and draw extra cards individually (i.e. one replacement card draw at a time), discarding each time X cards (where X is the number of extra cards you drew). [ANK 20180925-1] [LSJ 20100506]
   ref: ANK 20180925-1
   hash: "c91940da"
-  status: todo
-  why: "no scenario of Infernal Pursuit for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.infernalPursuitReplacesOneCardAtATime]
 - ruling_of: 100980  # Infernal Pursuit: [CEL] Effects that make you discard (eg. {201057|Nicomedes}) are subject to Infernal Pursuit. [ANK 20180925-1]
   ref: ANK 20180925-1
   hash: "b7aa1d49"
@@ -6356,8 +6356,8 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: Cannot be used to mask an action if the masking vampire is not capable of taking that action, nor if any effect (modifier, reaction, {100018|Aching Beauty}, inherent stealth), has been played on this action that could not have been played if the masking minion were the acting minion (not counting blood spent). [RTR 19980623] [RTR 20030519] [LSJ 20030520] [RTR 20041202]
   ref: RTR 19980623
   hash: "8f262581"
-  status: todo
-  why: "the masker must be able to take the action (LibraryRulingsTest.maskNeedsAVampireThatCanTakeTheAction) and to have played the action modifiers (LibraryRulingsTest.maskNotAfterAModifierTheMaskerCouldNotPlay); refusing it after other effects (inherent stealth, Aching Beauty) is not built"
+  status: tested
+  scenarios: [LibraryRulingsTest.maskNeedsAVampireThatCanTakeTheAction, LibraryRulingsTest.maskNotAfterAModifierTheMaskerCouldNotPlay, LibraryRulingsTest.maskNotAfterInherentStealthUsed]
 - ruling_of: 101179  # Mask of a Thousand Faces: Can be used after the action is blocked and before the block resolution (eg. {102104|Venenation} can be played both before and after). [LSJ 20010803]
   ref: LSJ 20010803
   hash: "f856831d"

@@ -5882,4 +5882,109 @@ class LibraryRulingsTest {
         assertTrue(l.contains("long"), l + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(fl).zone(), l + asked(s));
     }
+
+    /**
+     * Puppet Master used during another Methuselah's action in your minion phase (G00108, PIB 20150501): Bob's Persia
+     * hunts through Madness Network in Anna's minion phase; Carl declines to block, Ayelech's attempt fails, then Anna
+     * takes Carl's Christanius. Carl still may not block, and Anna, who has not declined, may block with Christanius.
+     */
+    @Test
+    void puppetMasterStealsAMinionBlockerDeclined() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Ayelech", 4);
+        s.card("Bob", "Madness Network", Zone.IN_PLAY);
+        s.ready("Bob", "Persia, The Beautiful Statue", 3);
+        int c = s.ready("Carl", "Christanius Lionel, The Mad Chronicler", 3);
+        int pm = s.on("Anna", "Puppet Master", c);
+        s.c(pm).mode = 1;
+        s.turn("Anna", Phase.MINION).run("Anna: end the minion phase", "Bob: Persia, The Beautiful Statue hunts",
+                "Carl: no block", "Anna: Ayelech blocks", "Anna: use Puppet Master");
+        String l = log(s);
+        assertTrue(l.contains("takes control of Christanius"), l + asked(s));
+        assertTrue(offered(s, "Anna", "Christanius Lionel, The Mad Chronicler blocks"), l + asked(s));
+    }
+
+    /**
+     * Marked Path after an action directed at a set of Methuselahs: the controller of its vampire is not part of the set
+     * (LSJ 20100527). Arthur Denholm's Path marks Bob and Carl (his Wave of Insanity [DEM] against both); taken by Bob with
+     * Puppet Master, his Wave against Carl alone is against the same set, and the Path's stealth is offered against Luma.
+     */
+    @Test
+    void markedPathSetLeavesOutItsController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        int arthur = s.ready("Anna", "Arthur Denholm", 6);
+        int pm = s.on("Bob", "Puppet Master", arthur);
+        s.c(pm).mode = 1;
+        int path = s.on("Anna", "Marked Path", arthur);
+        s.c(path).markedSeats = List.of(s.seat("Bob"), s.seat("Carl"));
+        s.c(path).kinds.put("stealth", 1);
+        s.hand("Bob", "Wave of Insanity");
+        s.ready("Carl", "Political Ally", 1);
+        int luma = s.ready("Carl", "Luma, Stone Beauty", 6);
+        s.on("Carl", "Defender of the Haven", luma);
+        s.turn("Bob", Phase.MINION).run("Bob: use Puppet Master", "Bob: Arthur Denholm plays Wave of Insanity [DEM]",
+                "Carl: Luma, Stone Beauty blocks");
+        String l = log(s);
+        assertTrue(l.contains("takes control of Arthur"), l + asked(s));
+        assertTrue(offered(s, "Bob", "Marked Path"), l + asked(s));
+    }
+
+    /**
+     * Mask of a Thousand Faces is not usable once the acting vampire's inherent stealth has been used on the action and
+     * the masking vampire has none (RTR 19980623): Gerald Windham's +1 stealth beats Kathy Glens's attempt, and Aaron
+     * Bathurst may no longer take the bleed over.
+     */
+    @Test
+    void maskNotAfterInherentStealthUsed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Gerald Windham", 5);
+        s.ready("Anna", "Aaron Bathurst", 4);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Mask of a Thousand Faces", "Conditioning");
+        s.turn("Anna", Phase.MINION).answer("Anna: Gerald Windham bleeds Bob");
+        Question q = s.g.next();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces")), q.toString());
+        s.answer("Anna: pass");
+        s.run("Bob: Kathy Glens blocks");
+        String l = log(s);
+        assertTrue(l.contains("Kathy Glens fails to block"), l + asked(s));
+        assertTrue(s.asked.stream().skip(3).anyMatch(x -> x.seat() == s.seat("Anna") && x.options().size() > 1), asked(s));
+        assertFalse(s.asked.stream().skip(3).anyMatch(x -> x.options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces"))),
+                l + asked(s));
+    }
+
+    /**
+     * Infernal Pursuit [CEL] with two cards to replace at once (Disguised Weapon and the weapon it equips from hand): each
+     * is replaced on its own, its additional card drawn and the hand discarded down before the next (ANK 20180925-1).
+     */
+    @Test
+    void infernalPursuitReplacesOneCardAtATime() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.ready("Bob", "Darrell Boyce, Consul", 6);
+        s.g.handRule = true;
+        s.hand("Bob", "Infernal Pursuit", "Disguised Weapon", ".44 Magnum", "Kine Resources Contested",
+                "Kine Resources Contested", "Kine Resources Contested", "Kine Resources Contested");
+        s.library("Bob", "Open Grate", "Open Grate", "Open Grate", "Open Grate", "Open Grate", "Open Grate", "Open Grate",
+                "Open Grate", "Open Grate", "Open Grate");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Darrell Boyce, Consul blocks",
+                "Bob: play Infernal Pursuit [CEL]", "Bob: discard Kine Resources Contested",
+                "Bob: play Disguised Weapon [OBF]", "Bob: .44 Magnum", "Bob: discard Kine Resources Contested",
+                "Bob: discard Kine Resources Contested");
+        List<String> lines = s.g.log();
+        int eq = indexOf(lines, "is equipped with .44 Magnum");
+        // the weapon's replacement: drawn, its additional card, then the discard down, after the card's own
+        int extras = 0;
+        for (String x : lines) {
+            if (x.equals("Bob draws an additional card")) {
+                extras++;
+            }
+        }
+        assertEquals(2, extras, "one for Disguised Weapon, one for the weapon: " + log(s));
+        int last = lines.lastIndexOf("Bob draws an additional card");
+        assertTrue(last > eq && lines.subList(last, lines.size()).stream().anyMatch(x -> x.contains("down to hand size")), log(s));
+        int prev = lines.subList(0, last).lastIndexOf("Bob draws an additional card");
+        assertTrue(lines.subList(prev, last).stream().anyMatch(x -> x.contains("down to hand size")),
+                "the discard comes between the two replacements: " + log(s));
+    }
 }

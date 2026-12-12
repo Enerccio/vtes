@@ -858,6 +858,17 @@ final class ActionTask extends Task {
         }
     }
 
+    /** The stealth a minion has of its own: from its card and the cards on it. */
+    static int inherentStealth(Game g, int minion) {
+        int n = 0;
+        for (Statics.Effect e : Statics.of(g, "stealth")) {
+            if (e.minion() == minion && (e.source() == minion || g.card(minion).attached().contains(e.source()))) {
+                n += e.amount();
+            }
+        }
+        return n;
+    }
+
     /** Everyone passed in state B: blocked if the blocker's intercept is at least the stealth (p. 26). */
     private void resolveBlock(Game g, ActionState a, boolean blocked) {
         if (blocked) {
@@ -866,12 +877,22 @@ final class ActionTask extends Task {
             blocks.add(a.blocker);
             a.blocks = java.util.List.copyOf(blocks);
             g.log(g.name(acting) + " is blocked by " + g.name(a.blocker));
+            // a card on the acting minion with an effect on its being blocked (Aching Beauty) is used on the action
+            for (int on : g.card(acting).attached()) {
+                if (Triggers.has(g, on, "blocked")) {
+                    java.util.List<String> used = new java.util.ArrayList<>(a.ownCardsUsed);
+                    used.add(g.name(on));
+                    a.ownCardsUsed = java.util.List.copyOf(used);
+                }
+            }
             if (card >= 0 && !ability) {
                 g.burn(card); // a blocked action's card is burned (p. 26)
             }
             state = State.BLOCKED_TRIGGERS;
         } else {
             g.log(g.name(a.blocker) + " fails to block");
+            // the acting minion's inherent stealth, if any, was used (Mask of a Thousand Faces, RTR 19980623)
+            a.inherentStealthUsed = Math.max(a.inherentStealthUsed, inherentStealth(g, acting));
             blockFailed(g, a);
             a.blocker = -1;
             impulse = 0;
@@ -984,6 +1005,24 @@ final class ActionTask extends Task {
     }
 
     /** The action card is directed at every other Methuselah (tag {@code directed_all}: Petra Resonance, G00165). */
+    /** An action directed at a set of Methuselahs (Petra Resonance, Wave of Insanity [DEM]): (D), though no one target. */
+    static boolean setDirected(Game g, ActionState a) {
+        if (a.card < 0) {
+            return false;
+        }
+        List<String> tags = g.program(a.card).tags();
+        return tags.contains("directed_all") || tags.contains("directed_ally_controllers")
+                || tags.contains("directed_discipline_controllers");
+    }
+
+    /** The Methuselahs a directed action is directed at, in seating order: its target, or the set (none if undirected). */
+    static List<Integer> directedSeats(Game g, ActionState a) {
+        if (a.directed()) {
+            return List.of(a.target);
+        }
+        return setDirected(g, a) ? List.copyOf(eligible(g, a)) : List.of();
+    }
+
     static boolean directedAtAll(Game g, ActionState a) {
         return a.card >= 0 && g.program(a.card).tags().contains("directed_all");
     }
