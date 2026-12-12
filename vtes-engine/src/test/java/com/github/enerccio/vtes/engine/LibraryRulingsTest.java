@@ -3919,4 +3919,33 @@ class LibraryRulingsTest {
         int bb = ArikaTurboTest.find(s, "Brother's Blood");
         assertEquals(ilse, s.c(bb).host(), log(s) + asked(s));
     }
+
+    /** Herald of Topheth plays Charming Lobby [pre] as a vampire and calls the referendum of a political action card in hand (RTR 20020501). */
+    @Test
+    void heraldOfTophethCallsAReferendumWithCharmingLobby() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Herald of Topheth", 5);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Kine Resources Contested", "Charming Lobby");
+        s.turn("Anna", Phase.MINION).run("Anna: Herald of Topheth plays Charming Lobby [pre]", "Anna: Kine Resources Contested");
+        for (int i = 0; i < 10 && s.pending() != null && s.pending().kind().equals("effect.allocate"); i++) {
+            s.g.answer(s.pending().options().getFirst().id());
+        }
+        s.run("Anna: Kine Resources Contested: 1 vote for");
+        assertTrue(log(s).contains("referendum passes"), log(s) + asked(s));
+    }
+
+    /** Draught of the Soul on a diablerie is played before the blood hunt (RTR 19991206). */
+    @Test
+    void draughtOfTheSoulBeforeTheBloodHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Rodrigo", 4);
+        s.hand("Anna", "Draught of the Soul");
+        s.torpor("Bob", "Kathy Glens", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Rodrigo diablerises Kathy Glens", "Anna: play Draught of the Soul [qui] with Rodrigo");
+        String l = log(s);
+        int draught = l.indexOf("Draught of the Soul");
+        int hunt = l.indexOf("blood hunt");
+        assertTrue(draught >= 0 && hunt > draught, l + asked(s));
+    }
 }

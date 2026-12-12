@@ -5483,8 +5483,8 @@
 - ruling_of: 100584  # Draught of the Soul: [ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must be played before the Blood Hunt. [RTR 19991206]
   ref: RTR 19991206
   hash: "1e8e4763"
-  status: todo
-  why: "no scenario of Draught of the Soul for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.draughtOfTheSoulBeforeTheBloodHunt]
 - ruling_of: 100608  # Echo of Harmonies: [mel] [MEL] Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "9193c2a1"
@@ -5568,8 +5568,8 @@
 - ruling_of: 100912  # Herald of Topheth: Can use {100334|Charming Lobby} to call a referendum "as a vampire". [RTR 20020501]
   ref: RTR 20020501
   hash: "502fbb10"
-  status: todo
-  why: "no scenario of Herald of Topheth for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.heraldOfTophethCallsAReferendumWithCharmingLobby]
 - ruling_of: 100964  # Improvised Flamethrower: If any ranged damage is inflicted at long range, even if it is prevented or ignored, the Flamethrower will burn and inflict damage. [LSJ 20040802]
   ref: LSJ 20040802
   hash: "b4bc3bd7"
