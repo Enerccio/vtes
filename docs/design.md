@@ -556,8 +556,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     combat, RTR 20030519), never after an abort (Rötschreck). `new_round` starts the next round instead, and the effects
     waiting for the end of combat are lost, unlocks excepted (RTR 20020501): Form of Mist [PRO]'s continuation goes, Earth
     Meld [PRO]'s unlock (made as the strike resolves) stays. The round's end cards (Disarm, Taste of Vitae, Pulled Fangs)
-    are offered in this window too, before or after Telepathic Tracking (LSJ 20021113). Not yet: "at the end of combat"
-    effects.
+    are offered in this window too, before or after Telepathic Tracking (LSJ 20021113), and so are the "at the end of
+    combat" effects (tag `end_of_combat`), resolved there by their controller or else as the combat ends.
   - **Undead Persistence [for]**: the vampire that should go to torpor stays ready, wounded (damage treated as in torpor),
     gets an optional press, and goes to torpor when combat ends; three rounds with no card played end the combat. Once it is
     played the vampire is no longer going to torpor, so the torpor window closes: no Decapitate [POT] (RTR 20010711), no
@@ -3170,7 +3170,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   minion and a vampire for the cards that target one during that attempt, so KRCG News Radio gives it +1 intercept
   (ANK 20211112-2); it had been no candidate. Illusions of the Kindred runs: its vampire
   contests nothing, so a Jimmy Dunn in play stays (LSJ 19991110), and its blood comes before Erlik's "as he enters
-  play" (ANK 20240724); with the combat going on (Telepathic Tracking) it does nothing (RTR 20020501). Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  play" (ANK 20240724); with the combat going on (Telepathic Tracking) it does nothing (RTR 20020501). "At the end of
+  combat" effects (tag `end_of_combat`: Conquer the Beast, Trap, Molotov Cocktail, Horrid Reality, Escaped Mental
+  Patient) may be resolved by their controller in the "combat would end" window, so Telepathic Tracking and Psyche! can come
+  before or after them (G00142, LSJ 20021113); they had always resolved after. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the
@@ -3198,7 +3201,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   the acting Methuselah when two or more come due (`OrderTask`, LSJ 20071116); they had resolved in the order made. An
   equipment's `pool_cost` is its cost for the minion it is on or would go on (Black Cat's 1 less pool: Illegal Search and
   Seizure, ANK 20181215); it had been the printed cost.
-- **Still uncovered after these:** temporary control in another Methuselah's window of an action, "at the end of combat" effects.
+- **Still uncovered after these:** temporary control in another Methuselah's window of an action.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
@@ -3426,5 +3429,5 @@ Rules items waiting for a source or decision:
 - Prey-owned cards in your hand (Agaitas) when the prey is ousted: no ruling → `RulingNeeded`.
 - Merging under temporary control: derived from the rulebook, no ruling.
 - VEKN handling of forgotten optional effects (e.g. the Edge pool): check the judges' guide.
-- Still uncovered by any deck: temporary control in another Methuselah's window of an action, "at the end of combat" effects. The user may add more VDB decks.
+- Still uncovered by any deck: temporary control in another Methuselah's window of an action. The user may add more VDB decks.
 - Later, recorded so the kernel leaves room: Maleficia/Striga (not a Discipline), cards that become vampires (Call the Great Beast, The Embrace, Legion and Master: Discipline placeholders, Dual Form), a vampire for one combat (Illusions of the Kindred: queued combat, no contest, delayed removal), Soul Gem of Etrius chains and Possession (crypt turbo), hunters (imbued, conviction, powers, incapacitation; the open points listed in their section).

@@ -6,6 +6,8 @@ card 100408 "Conquer the Beast" {
 [ani] Put this card in play with 3 counters. This vampire cannot use equipment this combat. Each time a card is played this combat, reset the number of counters on this card to 3. During the press step of each round this combat, this card automatically burns 1 of those counters to give this vampire 1 mandatory press to continue combat. Burn this card at the end of combat.
 [ANI] As above, but the presses are optional."""
   }
+  // "at the end of combat": Telepathic Tracking and Psyche! may come before or after it (G00142)
+  tags end_of_combat
   when before_range if combat.round == 1
   mode [ani] {
     effect {

@@ -4,6 +4,8 @@ card 102012 "Trap" {
     text: """Only usable before range is determined during the first round of combat.
 Put this card in play with 3 counters. Each time a card is played this combat, reset the number of counters on this card to 3. During the press step of each round this combat, this Trap automatically burns 1 counter from itself to provide 1 press to continue combat (either combatant can press to end combat). Burn this card at the end of combat."""
   }
+  // "at the end of combat": Telepathic Tracking and Psyche! may come before or after it (G00142)
+  tags end_of_combat
   when before_range if combat.round == 1
   ruling "LSJ 20040521": "the presses are the Trap's, not a minion's: a minion that cannot press still plays it"
   effect {

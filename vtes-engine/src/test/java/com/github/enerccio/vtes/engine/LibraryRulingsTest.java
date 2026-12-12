@@ -5781,4 +5781,46 @@ class LibraryRulingsTest {
         assertTrue(l.contains("combat: Eddie Gaines and Felicia Mostrom"), l + asked(s));
         assertEquals(Zone.REMOVED, s.c(copy).zone(), l);
     }
+
+    /**
+     * Telepathic Tracking and Psyche! can be played before or after "at the end of combat" effects (G00142, LSJ
+     * 20021113): Anna resolves Conquer the Beast's burn as the combat would end, then Bob's Telepathic Tracking starts a
+     * new round, with no more presses from it.
+     */
+    @Test
+    void telepathicTrackingAfterAnEndOfCombatEffect() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amavi", 8);
+        s.ready("Bob", "Felicia Mostrom", 6);
+        s.hand("Anna", "Conquer the Beast");
+        s.hand("Bob", "Telepathic Tracking");
+        int conquer = ArikaTurboTest.find(s, "Conquer the Beast");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: Conquer the Beast [ani]", "Anna: resolve Conquer the Beast's end of combat now",
+                "Bob: play Telepathic Tracking [AUS] with Felicia Mostrom");
+        List<String> l = s.g.log();
+        int burn = indexOf(l, "Conquer the Beast's end of combat resolves now");
+        assertTrue(burn >= 0 && burn < indexOf(l, "instead of the end of combat"), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(conquer).zone(), log(s));
+    }
+
+    /** Psyche! [CEL] after an "at the end of combat" effect (LSJ 20021113): Conquer the Beast burned first, then the combat queued. */
+    @Test
+    void psycheAfterAnEndOfCombatEffect() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amavi", 8);
+        s.ready("Bob", "Felicia Mostrom", 6);
+        s.hand("Anna", "Conquer the Beast");
+        s.hand("Bob", "Psyche!");
+        int conquer = ArikaTurboTest.find(s, "Conquer the Beast");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: Conquer the Beast [ani]", "Anna: resolve Conquer the Beast's end of combat now",
+                "Bob: play Psyche! [CEL] with Felicia Mostrom");
+        List<String> l = s.g.log();
+        int burn = indexOf(l, "Conquer the Beast's end of combat resolves now");
+        int psyche = indexOf(l, "play Psyche! [CEL]");
+        assertTrue(burn >= 0 && psyche > burn, log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(conquer).zone(), log(s));
+        assertEquals(2L, l.stream().filter(x -> x.startsWith("combat: ")).count(), log(s));
+    }
 }

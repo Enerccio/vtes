@@ -7,6 +7,8 @@ card 100935 "Horrid Reality" {
 [chi] Equip this vampire with the first weapon you find in your library (working down from the top; shuffle afterward; if the requirements are not met, it is burned). This weapon does not contest any card in play. Do not pay the cost for this weapon. At the end of this combat, burn the weapon if it is still in play.
 [CHI] As above, but shuffle the equipment into your library at the end of combat if it is still in play."""
   }
+  // "at the end of combat": Telepathic Tracking and Psyche! may come before or after it (G00142)
+  tags end_of_combat
   ruling "TOM 19951212-1": "if no weapon is found, the cost is still paid"
   ruling "RTR 20010711": "a weapon whose requirements the vampire does not meet is burned"
   ruling "LSJ 20001019": "burned or returned at the end of combat even if no longer on the minion"

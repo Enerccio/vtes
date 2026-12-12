@@ -486,7 +486,9 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   block: Petra Resonance), `directed_discipline_controllers` (an undirected mode directed at every other Methuselah
   controlling a card in play that requires its Discipline: Shepherd's Innocence [ANI]), `ghoul_weapon` (a retainer that may use its employer's weapon instead of its damage: Ghoul
   Retainer), `also_before_strikes` (an `after_strikes` card offered before strikes are chosen too: Blood to Water), `when_choosing_strike`
-  (a mode offered with the minion's strikes as it chooses one: Disguised Weapon [OBF]). An action card with `directed` and no `at` whose target is a card is directed at that card's
+  (a mode offered with the minion's strikes as it chooses one: Disguised Weapon [OBF]), `end_of_combat` (its `on combat_ends` is an "at the end of
+  combat" effect, which its controller may resolve in the "combat would end" window, before or after Telepathic Tracking or
+  Psyche!: Conquer the Beast, Trap, Molotov Cocktail, Horrid Reality, Escaped Mental Patient). An action card with `directed` and no `at` whose target is a card is directed at that card's
   controller (blocked as undirected when it is your own).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`

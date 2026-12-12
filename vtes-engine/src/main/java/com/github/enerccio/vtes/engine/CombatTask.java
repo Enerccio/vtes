@@ -1227,12 +1227,60 @@ final class CombatTask extends Task {
         return null;
     }
 
+    /**
+     * "At the end of combat" effects (tag end_of_combat: Conquer the Beast, Trap, Molotov Cocktail, Horrid Reality,
+     * Escaped Mental Patient) may be resolved in the "combat would end" window, so that Telepathic Tracking or Psyche!
+     * can come before or after them (G00142, LSJ 20021113): each is offered to its controller, a card's trigger and a
+     * delayed trigger alike. Left there, they resolve as the combat ends.
+     */
+    private static List<Question.Option> endOfCombat(Game g, int seat) {
+        List<Question.Option> out = new ArrayList<>();
+        Map<String, Object> bound = Map.of("combat", new Eval.CombatRef());
+        for (Game.Firing f : Triggers.matching(g, "combat_ends", -1, -1, bound)) {
+            if (f.seat() == seat && f.card() >= 0 && g.program(f.card()).tags().contains("end_of_combat")) {
+                out.add(Question.Option.of("eoc:card:" + f.card(), "resolve " + g.name(f.card()) + "'s end of combat now"));
+            }
+        }
+        List<Game.Trigger> due = g.due("combat_ends");
+        for (int i = 0; i < due.size(); i++) {
+            Game.Trigger t = due.get(i);
+            if (t.seat() == seat && t.source() >= 0 && g.program(t.source()).tags().contains("end_of_combat")) {
+                out.add(Question.Option.of("eoc:delayed:" + i, "resolve " + g.name(t.source()) + "'s end of combat now"));
+            }
+        }
+        return out;
+    }
+
+    private static void resolveEndOfCombat(Game g, String id) {
+        Map<String, Object> bound = Map.of("combat", new Eval.CombatRef());
+        String[] f = id.split(":");
+        int n = Integer.parseInt(f[2]);
+        if (f[1].equals("card")) {
+            for (Game.Firing x : Triggers.matching(g, "combat_ends", -1, -1, bound)) {
+                if (x.card() == n) {
+                    g.log(g.name(n) + "'s end of combat resolves now");
+                    Map<String, Object> env = new java.util.HashMap<>(x.env());
+                    g.push(new EffectTask(x.body(), env, x.seat(), x.card()));
+                    return;
+                }
+            }
+        } else {
+            Game.Trigger t = g.due("combat_ends").get(n);
+            g.triggers.remove(t);
+            g.log(g.name(t.source()) + "'s end of combat resolves now");
+            g.run(t, bound);
+        }
+    }
+
     private List<Question.Option> alternatingOptions(Game g, CombatState c, int side) {
         if (!ready(g, minion(side))) {
             return new ArrayList<>(); // sent to torpor or burned this round: out of the combat's last steps
         }
         List<Question.Option> out = new ArrayList<>(CardPlays.options(g, plays(g, side, c.step)));
         int m = minion(side);
+        if (c.step.equals("combat_would_end")) {
+            out.addAll(endOfCombat(g, g.controller(m)));
+        }
         out.addAll(Abilities.options(g, Abilities.legal(g, g.controller(m), Abilities.Window.COMBAT)));
         if (side == 0 || g.controller(m) != g.controller(minion(0))) {
             out.addAll(CardPlays.options(g, CardPlays.legal(g, g.controller(m), CardPlays.Window.COMBAT_STEP)));
@@ -2302,7 +2350,9 @@ final class CombatTask extends Task {
                 } else {
                     passes = 0;
                     others = 0;
-                    if (id.startsWith("play:")) {
+                    if (id.startsWith("eoc:")) {
+                        resolveEndOfCombat(g, id);
+                    } else if (id.startsWith("play:")) {
                         g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(id)));
                     } else if (id.startsWith("use:")) {
                         g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(id)));

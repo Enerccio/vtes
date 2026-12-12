@@ -2721,8 +2721,8 @@
 - ruling_of: "G00142"  # Telepathic Tracking: Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: "LSJ 20021113"
   hash: "7aec5e9a"
-  status: todo
-  why: "Telepathic Tracking after an 'at the end of combat' effect has resolved is not built: it is offered only as combat would end"
+  status: tested
+  scenarios: [LibraryRulingsTest.telepathicTrackingAfterAnEndOfCombatEffect]
 - ruling_of: "G00145"  # Telepathic Tracking: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [RTR 20020501] [LSJ 19980109]
   ref: "RTR 20020501"
   hash: "6b9b6cb7"
@@ -5031,8 +5031,8 @@
 - ruling_of: 101507  # Psyche!: [CEL] Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: LSJ 20021113
   hash: "bd6d2928"
-  status: todo
-  why: "\"at the end of combat\" effects are not built (ENGINE-CONV-015)"
+  status: tested
+  scenarios: [LibraryRulingsTest.psycheAfterAnEndOfCombatEffect]
 - ruling_of: 101507  # Psyche!: [CEL] Cards that are only replaced after combat (eg. {101131|Lucky Blow}) are replaced before the new combat. [LSJ 20001122]
   ref: LSJ 20001122
   hash: "f441fc32"

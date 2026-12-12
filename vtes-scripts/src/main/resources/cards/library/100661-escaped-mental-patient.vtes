@@ -6,6 +6,8 @@ card 100661 "Escaped Mental Patient" {
     text: """Mortal with 1 life. 1 strength, 0 bleed.
 This ally can strike: hand strike at +1 damage, aggravated; burn him at the end of combat if this strike has resolved. This ally can enter combat with a minion as a (D) action."""
   }
+  // "at the end of combat": Telepathic Tracking and Psyche! may come before or after it (G00142)
+  tags end_of_combat
   strike "hand strike" {
     effect {
       hand_strike(bonus: 1, aggravated: true)
