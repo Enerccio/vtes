@@ -3274,8 +3274,8 @@
 - ruling_of: 100388  # Compel the Spirit: The ally or retainer retrieved is considered a new ally or retainer for all ga
   ref: "LSJ 20010627"
   hash: "20747fce"
-  status: todo
-  why: "put_ally_in_play brings a new minion, but no scenario acts with the ally before and after"
+  status: tested
+  scenarios: [LibraryRulingsTest.compelledAllyIsNew]
 - ruling_of: 100388  # Compel the Spirit: Cannot be used if the ally in the ash heap was representing something else whi
   ref: "LSJ 20071014"
   hash: "c2e8a268"
@@ -3355,8 +3355,8 @@
 - ruling_of: 102017  # Treatment, The: Will cease functioning if the vampire it is on loses his Prince title. It will re
   ref: "LSJ 19980209"
   hash: "eb199ab1"
-  status: todo
-  why: "the trigger reads the title as the vampire unlocks; no scenario with a title lost and regained"
+  status: tested
+  scenarios: [LibraryRulingsTest.treatmentFollowsThePrinceTitle]
 - ruling_of: 102098  # Veiled Sight: [CHI] The strike can be used on a minion with no blood. [RTR 20010711]
   ref: "RTR 20010711"
   hash: "69976f99"

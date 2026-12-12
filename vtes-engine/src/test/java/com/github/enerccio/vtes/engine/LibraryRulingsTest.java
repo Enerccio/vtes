@@ -3681,4 +3681,42 @@ class LibraryRulingsTest {
         assertEquals(fanchon, t.c(tape).host(), log(t) + asked(t));
         assertEquals(-1, t.c(tape).marked, "no minion chosen: " + log(t));
     }
+
+    /** The Treatment works only while its vampire is a prince: not once the title is lost, again once it is regained (LSJ 19980209). */
+    @Test
+    void treatmentFollowsThePrinceTitle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ay = s.ready("Anna", "Ayelech", 4);
+        int praxis = s.on("Anna", "Praxis Seizure: Berlin", ay);
+        s.on("Bob", "Treatment, The", ay);
+        assertEquals("prince", s.g.title(ay));
+        s.c(ay).locked = true;
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertEquals(4 - 1, s.c(ay).counters, "a prince unlocking: " + log(s));
+        s.g.burn(praxis);
+        assertFalse("prince".equals(s.g.title(ay)), s.g.title(ay));
+        s.c(ay).locked = true;
+        s.turn("Anna", Phase.UNLOCK, s.g.turnNumber + 2).run();
+        assertFalse(s.c(ay).locked, log(s));
+        assertEquals(3, s.c(ay).counters, "no longer a prince: " + log(s));
+        s.on("Anna", "Praxis Seizure: Cairo", ay);
+        s.c(ay).locked = true;
+        s.turn("Anna", Phase.UNLOCK, s.g.turnNumber + 2).run();
+        assertEquals(3 - 1, s.c(ay).counters, "a prince again: " + log(s));
+    }
+
+    /** An ally brought back by Compel the Spirit [NEC] is a new ally: it may take an action its previous incarnation took this turn (LSJ 20010627). */
+    @Test
+    void compelledAllyIsNew() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 4);
+        int garou = s.ready("Anna", "Renegade Garou", 1); // burned by Kathy's hand strike
+        s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Bum's Rush", "Bum's Rush", "Compel the Spirit");
+        s.turn("Anna", Phase.MINION).run("Anna: Renegade Garou plays Bum's Rush", "Anna: Bob", "Anna: Kathy Glens");
+        assertEquals(Zone.ASH_HEAP, s.c(garou).zone, log(s) + asked(s));
+        s.run("Anna: Rudolfo Giovanni plays Compel the Spirit [NEC]", "Anna: Renegade Garou");
+        assertEquals(Zone.READY, s.c(garou).zone, log(s) + asked(s));
+        assertTrue(offered(s, "Anna", "Renegade Garou plays Bum's Rush"), asked(s));
+    }
 }
