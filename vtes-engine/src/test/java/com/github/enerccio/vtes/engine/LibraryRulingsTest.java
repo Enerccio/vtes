@@ -4614,4 +4614,40 @@ class LibraryRulingsTest {
         assertTrue(l.contains("doesn't go to torpor until combat ends"), l + asked(s));
         assertTrue(l.contains("Ashes to Ashes"), l);
     }
+
+    /**
+     * Darkness Within's drain is ordered against a steal by the acting minion's controller (LSJ 20020301): against a
+     * blocker with 1 blood, Anna takes the steal first, and the drain finds nothing left.
+     */
+    @Test
+    void darknessWithinOrderedAgainstASteal() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Black Wallace", 4);
+        int within = s.card("Anna", "Darkness Within", Zone.HAND);
+        s.hand("Anna", "Theft of Vitae");
+        int kathy = s.ready("Bob", "Kathy Glens", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Black Wallace bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Darkness Within [obt] with Black Wallace", "Anna: strike with Theft of Vitae [tha]",
+                "Anna: the steal first");
+        String l = log(s);
+        assertTrue(l.contains("Black Wallace steals 1 from Kathy Glens"), l + asked(s));
+        assertFalse(l.contains("blood moves from Kathy Glens"), "nothing left to drain: " + l);
+        assertEquals(0, s.c(within).counters(), l);
+        assertEquals(0, s.c(kathy).counters(), l);
+    }
+
+    /** Darkness Within ordered first: the drain takes Kathy Glens's last blood, and the steal finds none (LSJ 20020301). */
+    @Test
+    void darknessWithinDrainFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Black Wallace", 4);
+        int within = s.card("Anna", "Darkness Within", Zone.HAND);
+        s.hand("Anna", "Theft of Vitae");
+        s.ready("Bob", "Kathy Glens", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Black Wallace bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Darkness Within [obt] with Black Wallace", "Anna: strike with Theft of Vitae [tha]",
+                "Anna: Darkness Within's drain first");
+        String l = log(s);
+        assertTrue(l.contains("1 blood moves from Kathy Glens to Darkness Within"), l + asked(s));
+    }
 }

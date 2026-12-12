@@ -478,22 +478,32 @@ final class CombatTask extends Task {
                         }
                     }
                     // "move 1 blood or life from the opposing minion to this card even at long range each round ...
-                    // during normal strike resolution" (Darkness Within): before the mend (LSJ 20051123)
-                    for (Statics.Effect e : Statics.of(g, "drain_at_strike_resolution")) {
-                        int side = c.side(e.minion());
-                        if (side >= 0 && ready(g, e.minion()) && g.inPlayNow(e.target())) {
-                            int n = Math.min(e.amount(), g.card(e.minion()).counters);
-                            if (n > 0) {
-                                g.card(e.minion()).counters -= n;
-                                g.card(e.target()).counters += n;
-                                g.log(n + " blood moves from " + g.name(e.minion()) + " to " + g.name(e.target()));
-                            }
-                        }
-                    }
+                    // during normal strike resolution" (Darkness Within): before the mend (LSJ 20051123), moved with the
+                    // steals below
+                    drainPending = !Statics.of(g, "drain_at_strike_resolution").isEmpty();
                 }
                 return AGAIN;
             }
             case STOLEN -> {
+                // Darkness Within's drain is ordered against the strikes' steals by the acting minion's controller
+                // (LSJ 20020301), asked only when the order matters: the drained minion can't give both
+                if (drainPending && drainOrder == 0) {
+                    boolean conflict = false;
+                    for (Statics.Effect e : Statics.of(g, "drain_at_strike_resolution")) {
+                        int side = c.side(e.minion());
+                        if (side >= 0 && c.stolen[side] < 0 && g.card(e.minion()).counters < e.amount() - c.stolen[side]) {
+                            conflict = true;
+                        }
+                    }
+                    if (conflict) {
+                        return ask(new Question(g.controller(minion(0)), "combat.drain_order", "order the drain and the steal",
+                                List.of(Question.Option.of("drain:first", "Darkness Within's drain first"),
+                                        Question.Option.of("drain:after", "the steal first")), false));
+                    }
+                }
+                if (drainPending && drainOrder != 2) {
+                    drain(g, c);
+                }
                 // an aim: "if any damage from this strike is successfully inflicted ..., they take +2 damage from this
                 // strike" (Target Vitals): added to the strike's damage as it resolves, before prevention (Design,
                 // Damage pipeline: per-strike bonuses come before prevention)
@@ -523,6 +533,10 @@ final class CombatTask extends Task {
                         }
                     }
                 }
+                if (drainPending) {
+                    drain(g, c);
+                }
+                drainOrder = 0;
                 // "as damage from a hand or melee weapon strike is resolved" (Twisting the Knife)
                 beginAlternating(State.STRIKE_DAMAGE);
                 return AGAIN;
@@ -2043,6 +2057,25 @@ final class CombatTask extends Task {
     /** The vampires burned at this mend step, each after its would_burn window (Reform Body). */
     private List<Integer> burning = List.of();
     private boolean burnWindow;
+    /** Darkness Within's drain still to move this strike resolution, and its order against the steals (1 first, 2 after). */
+    private boolean drainPending;
+    private int drainOrder;
+
+    /** "Move 1 blood or life from the opposing minion to this card" (Darkness Within). */
+    private void drain(Game g, CombatState c) {
+        drainPending = false;
+        for (Statics.Effect e : Statics.of(g, "drain_at_strike_resolution")) {
+            int side = c.side(e.minion());
+            if (side >= 0 && ready(g, e.minion()) && g.inPlayNow(e.target())) {
+                int n = Math.min(e.amount(), g.card(e.minion()).counters);
+                if (n > 0) {
+                    g.card(e.minion()).counters -= n;
+                    g.card(e.target()).counters += n;
+                    g.log(n + " blood moves from " + g.name(e.minion()) + " to " + g.name(e.target()));
+                }
+            }
+        }
+    }
 
     /** Blood of Acid's pass of prevention has been run for this resolution. */
     private boolean acid;
@@ -2058,6 +2091,10 @@ final class CombatTask extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         CombatState c = g.combat;
         String id = chosen.id();
+        if (q.kind().equals("combat.drain_order")) {
+            drainOrder = id.equals("drain:after") ? 2 : 1;
+            return;
+        }
         if (q.kind().equals("combat.set_range")) {
             c.longRange = id.equals("range:long");
             c.rangeSet = true;

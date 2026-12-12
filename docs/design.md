@@ -3147,7 +3147,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   holds once the action succeeds, even when it fizzles because the Edge was lost meanwhile (LSJ 20100527); it had been
   part of the effect, lost with the fizzle. Ashes to Ashes [thn] sends its
   vampire to torpor at the mend step (`torpor_at_mend`), so Decapitate, Amaranth and Undead Persistence can be played as
-  it goes (LSJ 20011214-4, LSJ 20021122); it had ended combat and sent him to torpor itself, with no window.
+  it goes (LSJ 20011214-4, LSJ 20021122); it had ended combat and sent him to torpor itself, with no window. Darkness Within's
+  drain is ordered against the strikes' steals by the acting minion's controller when the drained minion can't give both
+  (`combat.drain_order`, LSJ 20020301); it had always come first.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
