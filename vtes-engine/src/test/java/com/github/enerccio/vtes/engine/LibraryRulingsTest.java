@@ -3427,4 +3427,18 @@ class LibraryRulingsTest {
         assertFalse(s.c(synesios).locked, log(s));
         assertTrue(s.g.find(synesios).isPresent() && s.c(synesios).zone() == Zone.READY, log(s));
     }
+
+    /** Scrying of Secrets is played after resolution, and after-resolution cards can follow it (Marked Path; ANK 20190425). */
+    @Test
+    void scryingOfSecretsThenMarkedPath() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int adelaide = s.ready("Anna", "Adelaide Davis", 6);
+        s.ready("Anna", "Ayelech", 3);
+        s.hand("Anna", "Scrying of Secrets", "Marked Path");
+        s.turn("Anna", Phase.MINION).run("Anna: Adelaide Davis bleeds Bob", "Anna: play Scrying of Secrets [aus] with Adelaide Davis",
+                "Anna: play Marked Path [obf] with Adelaide Davis");
+        String l = log(s);
+        assertTrue(l.indexOf("Scrying of Secrets") >= 0 && l.indexOf("Marked Path") > l.indexOf("Scrying of Secrets"), l + asked(s));
+        assertTrue(s.c(adelaide).attached().stream().anyMatch(c -> s.g.name(c).equals("Marked Path")), l);
+    }
 }

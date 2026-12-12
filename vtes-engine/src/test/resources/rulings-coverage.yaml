@@ -4417,8 +4417,8 @@
 - ruling_of: 101702  # Scrying of Secrets: Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425] [ANK 20190113]
   ref: ANK 20190425
   hash: "359ae4e4"
-  status: todo
-  why: "no scenario of Scrying of Secrets for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.scryingOfSecretsThenMarkedPath]
 - ruling_of: 101707  # Secret Horde: If put into play with no counters (X=0), it burns immediately. [LSJ 20070308]
   ref: LSJ 20070308
   hash: "d29229b1"
