@@ -3817,4 +3817,22 @@ class LibraryRulingsTest {
         assertEquals(s.seat("Bob"), s.c(garou).owner, log(s));
         assertTrue(s.g.player(s.seat("Bob")).zone(Zone.ASH_HEAP).contains(garou), log(s));
     }
+
+    /** A strike's additional damage has the base damage's properties: Cauldron of Blood's +2 is aggravated with Claws of the Dead (TOM 19960225). */
+    @Test
+    void cauldronBonusIsAggravatedToo() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Crow", 4);
+        int kathy = s.ready("Bob", "Kathy Glens", 2); // 1 left after round 1
+        s.hand("Anna", "Cauldron of Blood", "Claws of the Dead");
+        s.hand("Carl", "Frenzy");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow bleeds Bob", "Bob: Kathy Glens blocks", "Carl: play Frenzy", "Carl: Kathy Glens",
+                "Anna: Cauldron of Blood [tha]", "Anna: play Claws of the Dead [pro]");
+        String l = log(s);
+        assertTrue(l.contains("round 2"), l + asked(s));
+        assertTrue(l.contains("Cauldron of Blood"), l + asked(s));
+        // all 3 points aggravated: the first wounds her, the next two need 2 blood she lacks, so she burns (Rulebook
+        // p. 32); with the +2 normal she would mend 1, be wounded by the rest and only go to torpor
+        assertEquals(Zone.ASH_HEAP, s.c(kathy).zone, l);
+    }
 }

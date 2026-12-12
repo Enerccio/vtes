@@ -4003,8 +4003,8 @@
 - ruling_of: 100309  # Cauldron of Blood: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "no scenario of Cauldron of Blood for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.cauldronBonusIsAggravatedToo]
 - ruling_of: 100325  # Changeling Skin Mask: The superior Obfuscate is not optional. [RTR 19980707] [LSJ 19980722]
   ref: RTR 19980707
   hash: "133d18e5"
