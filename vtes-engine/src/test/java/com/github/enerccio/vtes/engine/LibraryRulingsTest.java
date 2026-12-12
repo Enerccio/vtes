@@ -3112,4 +3112,32 @@ class LibraryRulingsTest {
         assertEquals(0, s.c(trevon).counters, log(s));
         assertEquals(Zone.READY, s.c(trevon).zone, log(s));
     }
+
+    /** After Charming Lobby, the blood hunt after a diablerie is not "the next referendum called by a vampire" (TOM 19950921). */
+    @Test
+    void charmingLobbyNotABloodHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 3);
+        int trevon = s.torpor("Bob", "Trevon Parker", 4);
+        s.g.autoPassNext = true; // a Charming Lobby that passed earlier this turn
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius diablerises Trevon Parker");
+        assertEquals(Zone.ASH_HEAP, s.c(trevon).zone(), log(s));
+        assertEquals(Zone.READY, s.c(tamoszius).zone(), "the blood hunt fails 0 to 0: " + log(s));
+        assertTrue(s.g.autoPassNext, "still waiting for a referendum called by a vampire: " + log(s));
+    }
+
+    /** Charming Lobby: the political action card it plays can't be cancelled as it is played (Direct Intervention, LSJ 20090113-3). */
+    @Test
+    void charmingLobbyCardNotCancelled() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anneke", 6);
+        s.hand("Anna", "Kine Resources Contested", "Charming Lobby");
+        s.hand("Bob", "Direct Intervention");
+        s.turn("Anna", Phase.MINION).run("Anna: Anneke plays Charming Lobby [PRE]", "Anna: Kine Resources Contested",
+                "Anna: Bob", "Anna: Bob", "Anna: Bob", "Anna: Anna", "Anna: Kine Resources Contested: 1 vote for", "Anna: Anneke: 5 votes for");
+        assertTrue(s.g.log().contains("Anneke calls the referendum of Kine Resources Contested"), log(s) + asked(s));
+        assertEquals(1, s.asked.stream().filter(q -> q.seat() == s.seat("Bob")
+                && q.options().stream().anyMatch(o -> o.label().contains("Direct Intervention"))).count(),
+                "only as Charming Lobby is played: " + asked(s));
+    }
 }

@@ -6036,8 +6036,8 @@
 - ruling_of: 100334  # Charming Lobby: If used on a political action card in hand, that card cannot be canceled as it is played (eg. by {100545|Direct Intervention}). [LSJ 20090113-3]
   ref: LSJ 20090113-3
   hash: "502cbbe5"
-  status: todo
-  why: "no scenario of Charming Lobby for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.charmingLobbyCardNotCancelled]
 - ruling_of: 100334  # Charming Lobby: If {100519|Delaying Tactics} is used, the chosen political action card (if any) goes back into its owner's hand, and other minions are forbidden to perform Charming Lobby. [ANK 20201029-2] [LSJ 20030426]
   ref: ANK 20201029-2
   hash: "a88f597f"
@@ -6056,8 +6056,8 @@
 - ruling_of: 100334  # Charming Lobby: A bloodhunt referendum following a diablerie is not a referendum called by a vampire. [TOM 19950921]
   ref: TOM 19950921
   hash: "9e8f3072"
-  status: todo
-  why: "no scenario of Charming Lobby for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.charmingLobbyNotABloodHunt]
 - ruling_of: 100334  # Charming Lobby: If played by an ally "as a vampire", they can call a referendum listed on a political action card in hand. [RTR 20020501]
   ref: RTR 20020501
   hash: "2864868e"
