@@ -4017,4 +4017,24 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.UNLOCK).run();
         assertTrue(s.c(rodrigo).locked, log(s));
     }
+
+    /**
+     * Horrid Reality's weapon is burned at the end of combat even when it is no longer on the minion: a Wooden Stake
+     * that moved onto the staked vampire (LSJ 20001019).
+     */
+    @Test
+    void horridRealityBurnsAMovedWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int timothy = s.ready("Anna", "Timothy Crowley", 6);
+        s.ready("Bob", "Salbatore Bokkengro", 6);
+        s.library("Bob", "Kevlar Vest", "Wooden Stake", "Kevlar Vest");
+        s.hand("Bob", "Horrid Reality", "Boxed In");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley bleeds Bob", "Bob: Salbatore Bokkengro blocks",
+                "Bob: play Horrid Reality [chi] with Salbatore Bokkengro", "Bob: Wooden Stake", "Bob: Boxed In", "Bob: Wooden Stake");
+        int stake = ArikaTurboTest.find(s, "Wooden Stake");
+        String l = log(s);
+        assertTrue(l.contains("Wooden Stake"), l + asked(s));
+        assertEquals(Zone.TORPOR, s.c(timothy).zone, l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(stake).zone, l + asked(s));
+    }
 }

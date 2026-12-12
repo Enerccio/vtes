@@ -3295,8 +3295,8 @@
 - ruling_of: 100935  # Horrid Reality: The weapon is burned or returned to the library if it is still in play, even if i
   ref: "LSJ 20001019"
   hash: "cd4dd673"
-  status: todo
-  why: "the end-of-combat trigger reads the weapon wherever it is in play; no scenario moves it first (Wooden Stake)"
+  status: tested
+  scenarios: [LibraryRulingsTest.horridRealityBurnsAMovedWeapon]
 - ruling_of: 101049  # Kindred Coercion: [dom] Can force a vampire who has not voted yet to keep abstaining. [RTR 199910
   ref: "RTR 19991001"
   hash: "0fd55749"
