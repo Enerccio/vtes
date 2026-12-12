@@ -2816,4 +2816,37 @@ class LibraryRulingsTest {
         s.turn("Anna", Phase.MINION).answer("Anna: Kathy Glens others Sargon Fragment, The").answer("Anna: Dodge");
         assertFalse(s.g.next().options().stream().anyMatch(o -> o.label().contains("Mask of a Thousand Faces")), log(s) + asked(s));
     }
+
+    /** Mask of a Thousand Faces: the masking vampire can't add a limited bleed once one is used on the action (ANK 20190117-1). */
+    @Test
+    void maskKeepsTheBleedLimit() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Alejandro Aguirre", 5);
+        s.ready("Anna", "Arika", 6);
+        s.hand("Anna", "Conditioning", "Conditioning", "Mask of a Thousand Faces");
+        s.turn("Anna", Phase.MINION).answer("Anna: Alejandro Aguirre bleeds Bob");
+        Question q = s.g.next();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Conditioning")), q.toString());
+        s.answer("Anna: " + q.options().stream().filter(o -> o.label().contains("Conditioning [dom]")).findFirst().orElseThrow().label());
+        q = s.g.next();
+        s.answer("Anna: " + q.options().stream().filter(o -> o.label().contains("Mask of a Thousand Faces [obf]")).findFirst().orElseThrow().label());
+        q = s.g.next();
+        assertTrue(log(s).contains("Mask of a Thousand Faces"), log(s) + q);
+        assertFalse(q.options().stream().anyMatch(o -> o.label().contains("Conditioning")), log(s) + q);
+    }
+
+    /** Scorpion's Touch with first strike: its -1 strength applies to the opposing hand strike when that resolves (PIB 20110830). */
+    @Test
+    void scorpionsTouchWithFirstStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tam = s.ready("Anna", "Tamoszius", 4);
+        int kamau = s.ready("Bob", "Kamau Jafari", 5);
+        s.hand("Bob", "Veil of Silence", "Scorpion's Touch");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Kamau Jafari blocks", "Bob: play Veil of Silence [qui]",
+                "Bob: strike with Scorpion's Touch [qui]");
+        assertTrue(log(s).contains("Scorpion's Touch"), log(s) + asked(s));
+        assertEquals(3, s.c(kamau).counters, "1 blood each for Veil of Silence and the strike, no damage from a 0-strength hand strike: "
+                + log(s));
+        assertEquals(3, s.c(tam).counters, log(s));
+    }
 }

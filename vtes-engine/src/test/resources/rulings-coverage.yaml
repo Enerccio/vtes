@@ -5082,13 +5082,13 @@
 - ruling_of: 101694  # Scorpion's Touch: If it is declared with first strike and if the opposing minion declared a strike based on strength, that minion’s strength is decreased by Scorpion’s Touch when it resolves. [PIB 20110830]
   ref: PIB 20110830
   hash: "06d17a95"
-  status: todo
-  why: "no scenario of Scorpion's Touch for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.scorpionsTouchWithFirstStrike]
 - ruling_of: 101694  # Scorpion's Touch: You cannot play another strike card to serve as the hand strike for Scorpion's Touch. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "a7dcc176"
-  status: todo
-  why: "no scenario of Scorpion's Touch for this yet"
+  status: not-testable
+  why: "the engine has no way to play one strike card as another's hand strike: Scorpion's Touch's hand strike is its own"
 - ruling_of: 101730  # Set's Call: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
@@ -6392,8 +6392,8 @@
 - ruling_of: 101179  # Mask of a Thousand Faces: The masking vampire can play a modifier already played by the masked minion. He cannot use a limited effect (ie. bleed enhancer) if a limited effect has already been used on the action. [ANK 20190117-1]
   ref: ANK 20190117-1
   hash: "d5016e66"
-  status: todo
-  why: "no scenario of Mask of a Thousand Faces for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.maskKeepsTheBleedLimit]
 - ruling_of: 101179  # Mask of a Thousand Faces: Multiple copies can be played by different vampires on the same action. [ANK 20200515]
   ref: ANK 20200515
   hash: "d2443c8c"
