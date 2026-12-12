@@ -1187,8 +1187,8 @@
 - ruling_of: 201478  # Xaviar: [MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "936135df"
-  status: todo
-  why: "merging advanced vampires is not built; no scripted deck holds both versions of a vampire (only Xaviar (ADV))"
+  status: tested
+  scenarios: [LibraryRulingsTest.xaviarBecomesCamarillaAsHeMerges]
 - ruling_of: 200634  # Ingrid Rossler: When she is influenced out, her bonus transfers do not apply for the ongoing influence phase. [RTR 20180303]
   ref: RTR 20180303
   hash: "20e985ea"
@@ -1277,8 +1277,8 @@
 - ruling_of: 101091  # Legendary Vampire: Cannot be used on a vampire who merged last turn: merging is not entering play. [LSJ 20030519-2]
   ref: LSJ 20030519-2
   hash: "3afe09f8"
-  status: todo
-  why: "merging advanced vampires is not built; no scripted deck holds both versions of a vampire (only Xaviar (ADV))"
+  status: tested
+  scenarios: [LibraryRulingsTest.legendaryVampireNotOnAMergedVampire]
 - ruling_of: 101103  # Life Boon: If a player is saved more than once by Life Boon, the various Boons reserve a series of victory points, rather than competing with each other for a single victory point. [RTR 19951017]
   ref: RTR 19951017
   hash: "f201ab28"

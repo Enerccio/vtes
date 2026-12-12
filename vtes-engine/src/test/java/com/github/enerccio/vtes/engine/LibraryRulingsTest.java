@@ -4783,4 +4783,46 @@ class LibraryRulingsTest {
         s.g.player(k.zoneSeat).zone(k.zone).add(kathy);
         assertEquals(s.seat("Cid"), s.g.controller(shackles), "the user's controller: " + l);
     }
+
+    /** Xaviar: the merged vampire is Camarilla, the advanced card's sect, the base's set sect gone (ANK 20180524). */
+    @Test
+    void xaviarBecomesCamarillaAsHeMerges() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.pool("Anna", 10);
+        int base = s.g.newCard(201477, s.seat("Anna"), Zone.READY);
+        s.c(base).counters = 5;
+        s.c(base).sect = "Anarch";
+        s.g.newCard(201478, s.seat("Anna"), Zone.UNCONTROLLED);
+        s.turn("Anna", Phase.INFLUENCE);
+        s.g.player(s.seat("Anna")).transfers = 4;
+        s.run("Anna: merge Xaviar with Xaviar");
+        assertEquals("Camarilla", s.g.sect(base), log(s));
+        assertEquals("justicar", s.g.title(base), log(s));
+    }
+
+    /**
+     * Legendary Vampire can't go on a vampire that merged in the last influence phase: merging is not entering play
+     * (LSJ 20030519-2). A vampire influenced in then can have it.
+     */
+    @Test
+    void legendaryVampireNotOnAMergedVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.pool("Anna", 10);
+        int base = s.g.newCard(200874, s.seat("Anna"), Zone.READY);
+        s.c(base).counters = 4;
+        s.g.newCard(200875, s.seat("Anna"), Zone.UNCONTROLLED);
+        s.turn("Anna", Phase.INFLUENCE);
+        s.g.player(s.seat("Anna")).transfers = 4;
+        s.run("Anna: merge Lucita with Lucita");
+        assertEquals(8, s.g.capacity(base), log(s));
+        s.hand("Anna", "Legendary Vampire");
+        s.g.player(s.seat("Anna")).previousTurn = 4;
+        s.turn("Anna", Phase.MASTER, 6).run();
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Legendary Vampire")), s.labels().toString());
+
+        int other = s.ready("Anna", "Arika", 11);
+        s.c(other).influencedTurn = 4;
+        s.turn("Anna", Phase.MASTER, 6).run();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Legendary Vampire")), "influenced in: " + s.labels());
+    }
 }
