@@ -4196,4 +4196,22 @@ class LibraryRulingsTest {
         assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Shroud Mastery [NEC]")), q.toString());
         assertEquals(Zone.HAND, s.c(top).zone, "drawn for Felix before Shroud Mastery: " + log(s));
     }
+
+    /**
+     * A second Jimmy Dunn brought out during an action burns the first, but the acting vampire is not burning him
+     * (LSJ 19990719): Soul Stealing [nec] is not offered after Possession [NEC] brings one back.
+     */
+    @Test
+    void jimmyDunnBurnedByPossessionIsNotTheActorsBurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Raphaela Giovanni", 6);
+        int first = s.ready("Bob", "Jimmy Dunn", 2);
+        int second = s.card("Anna", "Jimmy Dunn", Zone.ASH_HEAP);
+        s.hand("Anna", "Possession", "Soul Stealing");
+        s.turn("Anna", Phase.MINION).run("Anna: Raphaela Giovanni plays Possession [NEC]", "Anna: Jimmy Dunn");
+        String l = log(s);
+        assertEquals(Zone.READY, s.c(second).zone, l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(first).zone, l + asked(s));
+        assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Soul Stealing"))), asked(s));
+    }
 }

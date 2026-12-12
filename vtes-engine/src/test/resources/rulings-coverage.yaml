@@ -3340,8 +3340,8 @@
 - ruling_of: 101836  # Soul Stealing: [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-eff
   ref: "RTR 19960124"
   hash: "1375815b"
-  status: todo
-  why: "the [nec] window opens only after a diablerie by the acting vampire, so other burns never offer it; no scenario"
+  status: tested
+  scenarios: [LibraryRulingsTest.jimmyDunnBurnedByPossessionIsNotTheActorsBurn]
 - ruling_of: 101836  # Soul Stealing: [ACTION MODIFIER] If played on a diablerie, can be played before or after getting 
   ref: "RTR 19991206"
   hash: "1e8e4763"
@@ -3826,8 +3826,8 @@
 - ruling_of: 200705  # Jimmy Dunn: If a second Jimmy Dunn is brought out during an action, the acting vampire is not considered to be "burning" the first Jimmy. [LSJ 19990719] [RTR 19991001]
   ref: LSJ 19990719
   hash: "ba46731b"
-  status: todo
-  why: "no scenario of Jimmy Dunn for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.jimmyDunnBurnedByPossessionIsNotTheActorsBurn]
 - ruling_of: 200705  # Jimmy Dunn: If a non-contesting second copy of Jimmy enters play (via {100954|Illusions of the Kindred}, for example), the first Jimmy won't burn himself. [LSJ 19991110]
   ref: LSJ 19991110
   hash: "df23e713"
