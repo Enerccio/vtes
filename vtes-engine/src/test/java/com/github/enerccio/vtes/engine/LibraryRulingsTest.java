@@ -4037,4 +4037,25 @@ class LibraryRulingsTest {
         assertEquals(Zone.TORPOR, s.c(timothy).zone, l + asked(s));
         assertEquals(Zone.ASH_HEAP, s.c(stake).zone, l + asked(s));
     }
+
+    /**
+     * Reality Mirror gives only the Discipline: a card's other requirements stand, so a Sabbat vampire can't play
+     * Hell-for-Leather, which requires an Anarch, from the opposing ash heap (LSJ 20020426).
+     */
+    @Test
+    void realityMirrorKeepsOtherRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ellen Fence, the Tracker", 8);
+        int dolphin = s.ready("Bob", "Dolphin Black", 6);
+        s.c(dolphin).locked = true;
+        s.card("Anna", "Hell-for-Leather", Zone.ASH_HEAP);
+        s.card("Anna", "Claws of the Dead", Zone.ASH_HEAP);
+        s.hand("Bob", "Reality Mirror");
+        s.turn("Anna", Phase.MINION).run("Anna: Ellen Fence, the Tracker action: enter combat", "Anna: Bob", "Anna: Dolphin",
+                "Bob: play Reality Mirror", "Bob: Hell-for-Leather");
+        String l = log(s);
+        assertTrue(l.contains("Dolphin Black may play Hell-for-Leather"), l + asked(s));
+        assertTrue(s.asked.stream().noneMatch(q -> q.seat() == 1
+                && q.options().stream().anyMatch(o -> o.label().startsWith("play Hell-for-Leather"))), asked(s));
+    }
 }
