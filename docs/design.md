@@ -3052,8 +3052,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   remembered once the card is through its "as played" window, so Infernal Familiar's investment counter is placed (it
   never had been), a cancelled card counting (LSJ 20000424) and a card another effect lets the vampire play not
   (Ian Forestal, a second Familiar: RTR 20020501); Machine Blitz's weapon, a `target` inside its strike that the engine
-  never binds, is chosen as the strike resolves (it had done nothing); Melange [AUS] and Darksight [OBT] go on the acting
-  minion only from the ash heap (ANK 20220805), and Melange stays its player's (`still_controlled`), its +1 bleed
+  never binds, is chosen as the strike is announced (it had done nothing); Melange [AUS] and Darksight [OBT] go
+  on the acting minion only from the ash heap (ANK 20220805), and Melange stays its player's (`still_controlled`), its +1 bleed
   offered to them though it is on another Methuselah's minion (an ability of a card on another's minion is used from
   its user's side of the action); Treachery [pre]'s pool is burned after the referendum's effects, once the action
   resolves (LSJ 20090115-2, RTR 20010711), where it had been burned at the tally; Ethan Locke's stolen Master: Discipline card becomes his
@@ -3159,7 +3159,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   vampire's strikes as it chooses one (mode tag `when_choosing_strike`), so a unique weapon the opposing minion has
   chosen as its strike is contested and its strike does nothing (LSJ 19980319); it had been played before range only. Veiled Sight is played as its vampire attempts to block, even when the
   block already succeeds (a 0 stealth left as it is, LSJ 20021211), so [CHI] gives its strike then; it had been offered only
-  when intercept was needed. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  when intercept was needed. Machine Blitz's weapon damage is set as the strike is
+  announced (LSJ 19970224), so ammo played on the gun afterwards doesn't raise it; it had been read as the strike resolved. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

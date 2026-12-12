@@ -6,19 +6,21 @@ card 101137 "Machine Blitz" {
 [THA] As above, with +1R damage."""
   }
   mode [tha] {
+    // the weapon is chosen, and its damage set, as the strike is announced (LSJ 19970224): kept on the card
+    cost { choose w: card where w.bearer == opponent and w.has_tag(#weapon) { set_counters(self, w.strike_damage, kind: "blitz") } }
     strike {
       range ranged
       requires opponent.equipped
-      // the weapon is chosen as the strike resolves (a strike's own targets are not bound as it is chosen)
-      effect { choose w: card where w.bearer == opponent and w.has_tag(#weapon) { damage(opponent, w.strike_damage) } }
+      effect { damage(opponent, self.counters_of("blitz")) }
     }
   }
   mode [THA] {
+    // the weapon is chosen, and its damage set, as the strike is announced (LSJ 19970224): kept on the card
+    cost { choose w: card where w.bearer == opponent and w.has_tag(#weapon) { set_counters(self, w.strike_damage + 1, kind: "blitz") } }
     strike {
       range ranged
       requires opponent.equipped
-      // the weapon is chosen as the strike resolves (a strike's own targets are not bound as it is chosen)
-      effect { choose w: card where w.bearer == opponent and w.has_tag(#weapon) { damage(opponent, w.strike_damage + 1) } }
+      effect { damage(opponent, self.counters_of("blitz")) }
     }
   }
 }

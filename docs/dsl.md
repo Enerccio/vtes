@@ -251,7 +251,8 @@ Added for the Milestone 11 decks ("Carna with Guns" and "fakir matador"):
   own type if the strike inflicts any, and the opponent cannot press this round), `new_round()` (instead of the end of
   combat; the effects waiting for that end are lost, unlocks excepted, RTR 20020501), `persist_until_combat_ends(v)` (the
   vampire that should go to torpor goes only once combat ends, wounded as one in torpor meanwhile; three rounds with no card
-  end the combat: Undead Persistence [for]), `set_counters(card, n)`, `mandatory_press(m)`.
+  end the combat: Undead Persistence [for]), `set_counters(card, n)` (also
+  in a cost, to record a value as the card is played: Machine Blitz's weapon damage), `mandatory_press(m)`.
 - Modifiers: `open_hand(player)` (Owl Companion: that Methuselah plays with the hand face up), `rescue_cost(..., rescuer:)`
   (Frondator's rescue costs 1 blood).
 - Properties: `played.targets(card)` (a card being played that targets the card: frenzy cards against Devil-Channel).

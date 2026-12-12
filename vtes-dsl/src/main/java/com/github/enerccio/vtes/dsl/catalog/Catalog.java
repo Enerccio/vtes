@@ -962,8 +962,9 @@ public final class Catalog {
         effect("yield_contests", "Each of the cards still contested is yielded: burned (Praxis Solomon).", req("cards", ZONE));
         modifier("no_hunt_blood", "The minion cannot gain blood by hunting (Vampiric Disease): a hunt gains none, so it is not "
                 + "a successful hunt, though the action succeeds.", req("minion", MINION));
-        effect("set_counters", "The card has exactly that many of its own counters (Conquer the Beast: \"reset the number "
-                + "of counters on this card to 3\"). kind: counters of that kind.", req("card", CARD), req("count", INT), opt("kind", STRING));
+        cost("set_counters", "The card has exactly that many of its own counters (Conquer the Beast: \"reset the number "
+                + "of counters on this card to 3\"). kind: counters of that kind. Allowed in a cost to record a value as the "
+                + "card is played (Machine Blitz: the chosen weapon's damage, set as the strike is announced).", req("card", CARD), req("count", INT), opt("kind", STRING));
         effect("mandatory_press", "The minion gets 1 press it must use to continue combat this round, if combat would not "
                 + "go on otherwise (Conquer the Beast [ani]).", req("minion", MINION));
         modifier("votes_with", "When the results are tallied, every ready vampire of the clan that cast votes casts them "

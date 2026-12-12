@@ -646,7 +646,7 @@ class LibraryRulingsTest {
         s.c(skin).counters = 3;
         s.hand("Anna", "Machine Blitz");
         s.turn("Anna", Phase.MINION).run("Anna: Ian Forestal bleeds Bob", "Bob: Apache Jones blocks",
-                "Anna: strike with Machine Blitz [tha]", "Bob: hand strike", "Anna: Flamethrower", "Bob: use Ablative Skin \"prevent\"",
+                "Anna: strike with Machine Blitz [tha]", "Anna: Flamethrower", "Bob: hand strike", "Bob: use Ablative Skin \"prevent\"",
                 "Bob: use Ablative Skin \"prevent\"");
         assertEquals(1, s.c(skin).counters, "2 normal damage prevented: " + log(s) + asked(s));
         assertEquals(5, s.c(apache).counters, log(s));
@@ -661,7 +661,7 @@ class LibraryRulingsTest {
         int bomb = s.on("Bob", "Bomb", kathy);
         s.hand("Anna", "Machine Blitz");
         s.turn("Anna", Phase.MINION).run("Anna: Ian Forestal bleeds Bob", "Bob: Kathy Glens blocks",
-                "Anna: strike with Machine Blitz [tha]", "Bob: hand strike", "Anna: Bomb");
+                "Anna: strike with Machine Blitz [tha]", "Anna: Bomb", "Bob: hand strike");
         assertEquals(1, s.c(kathy).counters(), "5 damage mended: " + log(s) + asked(s));
         assertEquals(Zone.ON_CARD, s.c(bomb).zone(), log(s));
     }
@@ -5492,5 +5492,25 @@ class LibraryRulingsTest {
         assertTrue(l.contains("Sir Walter Nash is blocked by Salbatore Bokkengro"), l + asked(s));
         assertTrue(s.g.log().stream().anyMatch(x -> x.startsWith("Salbatore Bokkengro strikes: Veiled Sight: steal")), l + asked(s));
         assertEquals(3 - 1, s.c(walter).counters, "1 stolen: " + l);
+    }
+
+    /**
+     * Machine Blitz's damage is set as it is announced (LSJ 19970224): Ian Forestal's Blitz copies Hector Sosa's .44
+     * Magnum at 2, and the Manstopper Rounds Hector plays on the gun afterwards don't raise it.
+     */
+    @Test
+    void machineBlitzDamageSetAsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ian Forestal", 8);
+        int hector = s.ready("Bob", "Hector Sosa", 6);
+        s.on("Bob", ".44 Magnum", hector);
+        s.hand("Anna", "Machine Blitz");
+        s.hand("Bob", "Manstopper Rounds");
+        s.turn("Anna", Phase.MINION).run("Anna: Ian Forestal bleeds Bob", "Bob: Hector Sosa blocks",
+                "Anna: strike with Machine Blitz [tha]", "Anna: .44 Magnum", "Bob: .44 Magnum: 2R damage",
+                "Bob: play Manstopper Rounds");
+        String l = log(s);
+        assertTrue(l.contains("Manstopper Rounds"), l + asked(s));
+        assertEquals(6 - 2, s.c(hector).counters, "the Blitz's 2, not the gun's 3: " + l);
     }
 }

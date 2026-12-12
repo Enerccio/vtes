@@ -4240,8 +4240,8 @@
 - ruling_of: 101137  # Machine Blitz: The "current damage" amount is set when Machine Blitz is announced. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "b4bf9f2e"
-  status: todo
-  why: "a strike's own targets are not bound as it is chosen: Machine Blitz chooses its weapon as the strike resolves"
+  status: tested
+  scenarios: [LibraryRulingsTest.machineBlitzDamageSetAsAnnounced]
 - ruling_of: 101137  # Machine Blitz: Does not count as using the weapon: no restriction nor side-effect apply (eg. {100233|Bomb} is not burned, {101685|Sawed-Off Shotgun} can be used multiple times). [LSJ 20010806-1]
   ref: LSJ 20010806-1
   hash: "5258469c"
