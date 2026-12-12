@@ -4442,8 +4442,8 @@
 - ruling_of: 101737  # Shadow Court Satyr: The card on him cannot be canceled as it is played when he plays it as if from your hand (eg. {100545|Direct Intervention}), except if it is part of the card effect (eg. {101942|Target Vitals}). [LSJ 20010716] [ANK 20221011]
   ref: LSJ 20010716
   hash: "92c9dcae"
-  status: todo
-  why: "no scenario of Shadow Court Satyr for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.satyrsCardIsNotCancelledAsPlayed]
 - ruling_of: 101737  # Shadow Court Satyr: The card put on him is not into play. [ANK 20190629]
   ref: ANK 20190629
   hash: "b92413df"
@@ -6625,8 +6625,8 @@
 - ruling_of: 200044  # Alejandro Aguirre: If a card transforms the damage he inflicts to aggravated (eg. {102040|True Faith}), this includes the damage from his ability. [ANK 20210620]
   ref: ANK 20210620
   hash: "ea8c3334"
-  status: todo
-  why: "no scenario of Alejandro Aguirre for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.alejandroAguirreAggravatedByDawnOperation]
 - ruling_of: 200072  # Amelia, The Blood Red Tears: Her ability triggers after combat if she's still in play, even in torpor. If she is burned during combat, it does not trigger. [ANK 20200420-1]
   ref: ANK 20200420-1
   hash: "de27e175"

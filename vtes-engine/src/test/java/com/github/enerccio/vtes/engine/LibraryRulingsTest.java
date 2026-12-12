@@ -4143,4 +4143,37 @@ class LibraryRulingsTest {
         assertTrue(log(s).contains("round 2"), log(s) + asked(s));
         assertEquals(Zone.STORED, s.c(card).zone(), log(s));
     }
+
+    /** The card Shadow Court Satyr uses is not played from hand, so it can't be cancelled as it is played: no Bollix [pre] against his grapple (LSJ 20010716). */
+    @Test
+    void satyrsCardIsNotCancelledAsPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Leumeah", 4);
+        int satyr = s.ready("Bob", "Shadow Court Satyr", 3);
+        int grapple = s.card("Bob", "Test Grapple", Zone.HAND);
+        s.g.store(grapple, satyr);
+        s.hand("Anna", "Bollix");
+        s.turn("Anna", Phase.MINION).run("Anna: Leumeah bleeds Bob", "Bob: Shadow Court Satyr blocks",
+                "Bob: strike with Test Grapple");
+        String l = log(s);
+        assertTrue(l.contains("Test Grapple"), l + asked(s));
+        assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Bollix [pre]"))), asked(s));
+        assertEquals(Zone.STORED, s.c(grapple).zone(), l);
+    }
+
+    /** A card that turns damage aggravated turns Alejandro Aguirre's too: under Dawn Operation his 1 damage before range sends a vampire to torpor (ANK 20210620). */
+    @Test
+    void alejandroAguirreAggravatedByDawnOperation() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Amavi", 8);
+        int kathy = s.ready("Bob", "Kathy Glens", 1);
+        s.ready("Carl", "Alejandro Aguirre", 4);
+        s.hand("Anna", "Dawn Operation");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi bleeds Bob", "Anna: play Dawn Operation [FOR] with Amavi",
+                "Bob: Kathy Glens blocks", "Carl: use Alejandro Aguirre");
+        String l = log(s);
+        assertTrue(l.contains("Alejandro"), l + asked(s));
+        assertEquals(Zone.TORPOR, s.c(kathy).zone, l);
+        assertFalse(l.contains("range:"), "torpor before range, so no round: " + l);
+    }
 }
