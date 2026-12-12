@@ -3443,8 +3443,8 @@
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: Is not shuffled into the library when it is discarded. [RTR 20010711]
   ref: RTR 20010711
   hash: "8f6729cb"
-  status: todo
-  why: "no scenario of an Akhenaten discarded, or of Set's Curse"
+  status: tested
+  scenarios: [LibraryRulingsTest.akhenatenDiscardedIsNotShuffled]
 - ruling_of: 100050  # Anachronism: All weapons that provide ranged strikes are considered "ranged weapons" (eg. {101039|Kerrie}). [LSJ 20060825]
   ref: LSJ 20060825
   hash: "f0131651"
@@ -4654,8 +4654,8 @@
 - ruling_of: 100585  # Drawing Out the Beast: [ANI] The additional damage done during the press step is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "c7d070fd"
-  status: todo
-  why: "no scenario of Drawing Out the Beast for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.drawingOutTheBeastThroughADodge]
 - ruling_of: 100585  # Drawing Out the Beast: Cannot be played against an ally. [PIB 20121028]
   ref: PIB 20121028
   hash: "7ae80aed"

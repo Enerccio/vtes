@@ -3442,4 +3442,27 @@ class LibraryRulingsTest {
         assertTrue(s.c(adelaide).attached().stream().anyMatch(c -> s.g.name(c).equals("Marked Path")), l);
     }
 
+    /** Drawing Out the Beast [ANI]'s damage in the press step is environmental: a dodge doesn't stop it (RTR 19970630). */
+    @Test
+    void drawingOutTheBeastThroughADodge() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amavi", 8);
+        int kathy = s.ready("Bob", "Kathy Glens", 4);
+        s.hand("Anna", "Drawing Out the Beast");
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Drawing Out the Beast [ANI] with Amavi", "Bob: strike with Dodge");
+        assertTrue(log(s).contains("Dodge"), log(s) + asked(s));
+        assertEquals(4 - 1, s.c(kathy).counters, "only the press step's point: " + log(s));
+    }
+
+    /** A "shuffle when burned" card discarded from hand stays in the ash heap (Akhenaten, RTR 20010711). */
+    @Test
+    void akhenatenDiscardedIsNotShuffled() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int akh = s.card("Anna", "Akhenaten, The Sun Pharaoh", Zone.HAND);
+        s.turn("Anna", Phase.DISCARD).run("Anna: discard Akhenaten");
+        assertEquals(Zone.ASH_HEAP, s.c(akh).zone, log(s) + asked(s));
+    }
 }
