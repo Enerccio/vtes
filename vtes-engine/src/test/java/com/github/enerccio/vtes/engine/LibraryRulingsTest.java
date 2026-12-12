@@ -4176,4 +4176,24 @@ class LibraryRulingsTest {
         assertEquals(Zone.TORPOR, s.c(kathy).zone, l);
         assertFalse(l.contains("range:"), "torpor before range, so no round: " + l);
     }
+
+    /** Shroud Mastery [NEC]: the recruit's ally card is replaced as the action is announced, before Shroud Mastery is played (ANK 20181208). */
+    @Test
+    void shroudMasteryAfterTheReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Raphaela Giovanni", 6);
+        s.ready("Anna", "Ayelech", 3);
+        s.card("Anna", "Felix \"Fix\" Hessian", Zone.HAND);
+        s.hand("Anna", "Shroud Mastery");
+        int top = s.card("Anna", "Kevlar Vest", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).answer("Anna: Raphaela Giovanni recruits Felix");
+        Question q = s.g.next();
+        for (int i = 0; i < 20 && q.options().stream().noneMatch(o -> o.label().contains("Shroud Mastery [NEC]")); i++) {
+            s.g.answer(q.options().stream().filter(o -> o.id().startsWith("pass")).findFirst().orElseThrow().id());
+            q = s.g.next();
+        }
+        assertNotNull(q, log(s));
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Shroud Mastery [NEC]")), q.toString());
+        assertEquals(Zone.HAND, s.c(top).zone, "drawn for Felix before Shroud Mastery: " + log(s));
+    }
 }

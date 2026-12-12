@@ -5118,8 +5118,8 @@
 - ruling_of: 101773  # Shroud Mastery: [NEC] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "09e9c058"
-  status: todo
-  why: "no scenario of Shroud Mastery for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.shroudMasteryAfterTheReplacement]
 - ruling_of: 101814  # Smoke Grenade: Still burns when used if the opponent uses a "strike: combat ends" too. It does not burn if combat ends before strike resolution (eg. {101654|Rötschreck}). [LSJ 20001127-2] [LSJ 20010806-1]
   ref: LSJ 20001127-2
   hash: "81628288"
