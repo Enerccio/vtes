@@ -3088,8 +3088,8 @@
 - ruling_of: 101637  # Riposte: Is a damage dealing strike and can be modified by Target Vitals or Dam the Heart's River, even after combat.
   ref: "ANK 20170111"
   hash: "37f40822"
-  status: todo
-  why: "its damage after combat is not the strike's damage, so an aim's +2 doesn't reach it yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.riposteWithTargetVitals]
 - ruling_of: 101879  # Strained Vitae Supply: The effect only applies to the default hunt action provided by the rulebook.
   ref: "PIB 20120204"
   hash: "2d2cedf3"

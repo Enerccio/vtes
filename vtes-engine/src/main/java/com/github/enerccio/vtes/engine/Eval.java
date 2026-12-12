@@ -438,6 +438,10 @@ final class Eval {
                     case "from_block_by" -> c.blockedBy >= 0 && c.blockedBy == ((CardRef) expr(g, args.getFirst(), env)).iid();
                     case "from_bleed_against" -> g.action != null && g.action.kind().equals("bleed")
                             && g.action.target() == ((Meth) expr(g, args.getFirst(), env)).seat();
+                    case "aim_of" -> {
+                        int side = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield side < 0 ? 0 : c.aim[side];
+                    }
                     case "inflicting" -> {
                         int side = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield side < 0 || !c.fromStrike[1 - side] ? 0 : Math.max(0, c.normal[1 - side] + c.aggravated[1 - side]

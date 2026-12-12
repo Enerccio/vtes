@@ -7,13 +7,16 @@ card 101637 "Riposte" {
 [cel] Strike: combat ends, and inflict 1 damage to the opposing minion once combat ends if the range is close (damage not preventable).
 [CEL] As above, but inflict 2 damage."""
   }
+  // a damage dealing strike: an aim (Target Vitals) adds to its damage after combat (ANK 20170111)
+  ruling "ANK 20170111": "an aim's damage is added, even after combat"
   mode [cel] {
     strike {
       requires combat.round > 1
       // a combat-ends strike; the damage comes once combat has ended, at close range only, unpreventable
       effect {
         let o = opponent
-        if combat.range == close_range { on combat_ends { damage(o, 1, unpreventable: true) } }
+        let aim = combat.aim_of(this)
+        if combat.range == close_range { on combat_ends { damage(o, 1 + aim, unpreventable: true) } }
         end_combat()
       }
     }
@@ -24,7 +27,8 @@ card 101637 "Riposte" {
       // a combat-ends strike; the damage comes once combat has ended, at close range only, unpreventable
       effect {
         let o = opponent
-        if combat.range == close_range { on combat_ends { damage(o, 2, unpreventable: true) } }
+        let aim = combat.aim_of(this)
+        if combat.range == close_range { on combat_ends { damage(o, 2 + aim, unpreventable: true) } }
         end_combat()
       }
     }

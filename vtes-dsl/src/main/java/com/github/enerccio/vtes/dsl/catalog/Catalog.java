@@ -1299,6 +1299,8 @@ public final class Catalog {
                 + "Pool: \"if a minion you control blocks a bleed against you\").", req("player", METHUSELAH));
         pred(COMBAT, "inflicting", INT, "The damage the minion's strike is inflicting on its opponent, as it resolves, before "
                 + "prevention (Twisting the Knife: \"if this vampire inflicts 3 or more damage\").", req("minion", MINION));
+        pred(COMBAT, "aim_of", INT, "The damage an aim played on the minion's strike adds (Target Vitals: 2), 0 with none: a "
+                + "strike whose damage comes after combat adds it there (Riposte, ANK 20170111).", req("minion", MINION));
         pred(COMBAT, "from_action", BOOL, "The combat is part of an action of that kind (Shadow Body [OBT]: \"blocked while "
                 + "performing a non-bleed non-political action\").", req("kind", ACTION_KIND));
         pred(COMBAT, "blocker_had", BOOL, "The card was on the blocker when it blocked (not equipped afterwards, LSJ 20021028).",

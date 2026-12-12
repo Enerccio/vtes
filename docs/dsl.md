@@ -389,7 +389,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   aggravated: true])` in a `lasting round` (Blood of Acid: the striker takes the damage it inflicts, environmental, after
   a second prevention pass), `no_fortitude_prevention(m)` (Soul Burn), `first_round_strikes(m)` and `m.first_round_strikes`
   (Shotgun Ritual, Eldritch Glimmer), `swap_strike_order()` (Rapid Thought [CEL]), `rechoose_strike(m)` (Primal Instincts
-  [AUS]), `strike.melee`, `combat.inflicting(m)`, `combat.from_action(kind)`, and the timings `strike_damage` (a window
+  [AUS]), `strike.melee`, `combat.inflicting(m)`, `combat.aim_of(m)` (an aim's damage on the minion's strike: Riposte),
+  `combat.from_action(kind)`, and the timings `strike_damage` (a window
   after the strikes' damage is set, before prevention: Twisting the Knife, Machine Blitz), `damage_inflicted` (binds
   `minion`, `amount`: Disarm, Masochism, Pulled Fangs) and `would_burn` (binds `vampire`; a window of its controller as a
   vampire would be burned by diablerie or in combat: Reform Body's `torpor_instead_of_burn()`). Elsewhere:

@@ -591,6 +591,7 @@ PROP	combat	range_set	bool	-	An effect has set the current round's range (G00127
 PROP	combat	from_block_by	bool	minion:minion:r	The combat began because the minion blocked: the combat of that block only, not a later one (Psyche!, LSJ 20010814), and not when another minion entered combat in its place (Slave, ANK 20200115).
 PROP	combat	from_bleed_against	bool	player:methuselah:r	The combat is part of a bleed action directed at that Methuselah (The Spawning Pool: "if a minion you control blocks a bleed against you").
 PROP	combat	inflicting	int	minion:minion:r	The damage the minion's strike is inflicting on its opponent, as it resolves, before prevention (Twisting the Knife: "if this vampire inflicts 3 or more damage").
+PROP	combat	aim_of	int	minion:minion:r	The damage an aim played on the minion's strike adds (Target Vitals: 2), 0 with none: a strike whose damage comes after combat adds it there (Riposte, ANK 20170111).
 PROP	combat	from_action	bool	kind:action_kind:r	The combat is part of an action of that kind (Shadow Body [OBT]: "blocked while performing a non-bleed non-political action").
 PROP	combat	blocker_had	bool	card:card:r	The card was on the blocker when it blocked (not equipped afterwards, LSJ 20021028).
 PROP	combat	additional	bool	-	The strikes being chosen are additional strikes (Stutter-Step [CEL]: "not usable as an additional strike").

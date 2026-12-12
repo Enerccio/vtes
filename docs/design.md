@@ -3154,7 +3154,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Impersonation or Derange has no title votes and yields the title at once when contested (RTR 20201130); a justicar's
   title had followed whatever clan the vampire had. The choices of an ally Set's Call steals
   as it enters play (Shambling Hordes' remove or burn) are the acting vampire's controller's (`put_ally_in_play(...,
-  chooser:)`, LSJ 20030701-2); they had been asked of its new controller.
+  chooser:)`, LSJ 20030701-2); they had been asked of its new controller. Riposte's damage after combat takes an aim's
+  +2 (`combat.aim_of(m)`, ANK 20170111); it had been left out.
 - **Still uncovered after these:** temporary control during an action or combat, "at the end of combat" effects.
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)

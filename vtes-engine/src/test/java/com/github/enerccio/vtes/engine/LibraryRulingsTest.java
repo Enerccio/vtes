@@ -4742,4 +4742,22 @@ class LibraryRulingsTest {
         assertEquals(0, s.c(ayelech).counters(), l + asked(s));
         assertEquals(Zone.READY, s.c(ayelech).zone, "not burned by Anathema: " + l);
     }
+
+    /**
+     * Riposte is a damage dealing strike: an aim (Target Vitals) adds its +2 to the damage that comes once combat ends
+     * (ANK 20170111).
+     */
+    @Test
+    void riposteWithTargetVitals() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Allison Maller", 6);
+        s.hand("Anna", "Infernal Pursuit", "Riposte", "Target Vitals");
+        int kathy = s.ready("Bob", "Kathy Glens", 6);
+        s.turn("Anna", Phase.MINION).run("Anna: Allison Maller bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Infernal Pursuit [cel]", "Anna: strike with Riposte [cel]", "Anna: Target Vitals");
+        String l = log(s);
+        assertTrue(l.contains("Riposte") && l.contains("Target Vitals"), l + asked(s));
+        // round 1: Allison's hand strike (1); after combat: Riposte's 1 + the aim's 2, unpreventable
+        assertEquals(6 - 1 - 3, s.c(kathy).counters(), l);
+    }
 }
