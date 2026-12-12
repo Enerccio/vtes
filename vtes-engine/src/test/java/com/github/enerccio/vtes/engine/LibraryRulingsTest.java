@@ -4058,4 +4058,23 @@ class LibraryRulingsTest {
         assertTrue(s.asked.stream().noneMatch(q -> q.seat() == 1
                 && q.options().stream().anyMatch(o -> o.label().startsWith("play Hell-for-Leather"))), asked(s));
     }
+
+    /**
+     * Spirit Marionette [OBE]: the "after resolution" cards of the forced bleed come before the vampire goes back, so
+     * its taker plays Scrying of Secrets with it (LSJ 20030219).
+     */
+    @Test
+    void spiritMarionetteAfterResolutionBeforeReturning() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Saulot, The Wanderer", 6);
+        s.ready("Anna", "Neighbor John", 4);
+        int tamoszius = s.ready("Bob", "Tamoszius", 3);
+        s.library("Bob", "Kevlar Vest", "Kevlar Vest");
+        s.hand("Anna", "Spirit Marionette", "Scrying of Secrets");
+        s.turn("Anna", Phase.MINION).run("Anna: Saulot, The Wanderer plays Spirit Marionette [OBE]", "Anna: Bob", "Anna: Tamoszius",
+                "Anna: Tamoszius bleeds Bob", "Anna: play Scrying of Secrets [aus] with Tamoszius");
+        String l = log(s);
+        assertTrue(l.contains("Scrying of Secrets"), l + asked(s));
+        assertEquals(s.seat("Bob"), s.g.controller(tamoszius), "back after the action: " + l);
+    }
 }

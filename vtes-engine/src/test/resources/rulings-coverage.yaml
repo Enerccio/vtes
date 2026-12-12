@@ -2469,8 +2469,8 @@
 - ruling_of: 101848  # Spirit Marionette: [OBE] "After resolution" effects are applied before the target vampire is returned to his or her previous controller. [LSJ 20030219]
   ref: "LSJ 20030219"
   hash: "78ee4fc0"
-  status: todo
-  why: "the order of after-resolution effects and the end of temporary control is not checked"
+  status: tested
+  scenarios: [LibraryRulingsTest.spiritMarionetteAfterResolutionBeforeReturning]
 - ruling_of: G00081  # Spirit Marionette: If the action is unblocked when it resolves and the target is locked, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20210124] [LSJ 20070411] [LSJ 20090514]
   ref: "ANK 20210124"
   hash: "b0397e61"
