@@ -5351,8 +5351,8 @@
 - ruling_of: 100190  # Blissful Agony: [VAL] If both vampires play it, the acting Methuselah decides which resolves first. The other is lost. [PIB 20120225] [LSJ 20011215]
   ref: PIB 20120225
   hash: "7e9619ba"
-  status: todo
-  why: "only one resolves (LibraryRulingsTest.blissfulAgonyTwiceOnlyOneResolves), the acting minion's; the acting Methuselah choosing which is not asked"
+  status: tested
+  scenarios: [LibraryRulingsTest.blissfulAgonyTwiceActingMethuselahChooses]
 - ruling_of: 100190  # Blissful Agony: [ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "d86bd72c"

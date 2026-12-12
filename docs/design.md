@@ -3136,9 +3136,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   The Meddling of Semsith) then left a card to discard. Brother's Blood is played by a Blood Brother outside the combat
   (tag `bystander`, LSJ 20100527); it had never been offered. A combat the action's own "after resolution" trigger will start (Siren's
   Lure [mel]) counts as a combat waiting (`combat.pending_combat`), so Psyche! [CEL] is not offered in a block's combat
-  before it (LSJ 20021121); it had been. With both combatants' Blissful Agony [VAL], only the first to resolve (the
-  acting minion's) starts its combat, the other finding one waiting (PIB 20120225); both had. Not yet: the acting
-  Methuselah choosing which resolves first. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
+  before it (LSJ 20021121); it had been. With both combatants' Blissful Agony [VAL], only the first to resolve starts
+  its combat, the other finding one waiting (PIB 20120225); both had. The acting Methuselah chooses which resolves
+  first (`combat.resolve_order`); the acting minion's had always gone first. Equipment Lucian steals can't be used until the next round (LSJ 19980206):
   neither its strike nor its abilities (a Kevlar Vest's prevention) are offered, as for Gift of Bellona's weapon; it had
   been usable at once. A "+1 hunt" now adds to a hunt from a card (Legacy of Caine's steal), from its
   target (RTR 20030519); it had added to the basic hunt only. After a Major Boon no action modifier or reaction is offered but in the

@@ -49,6 +49,8 @@ final class CombatTask extends Task {
     /** The round's end window (Taste of Vitae, Disarm) has been run: after the presses, or as the combat ended early. */
     private boolean roundEnded;
     /** Resolving damage dealt in the end-of-round window (Pulled Fangs), then back to that window. */
+    /** The side whose strike resolves first, chosen by the acting Methuselah (-1: the usual order). */
+    private int resolveFirst = -1;
     private boolean lateDamage;
     /** The vampires wounded at this mend step, each still to go to torpor after the torpor_replacement window. */
     private List<Integer> wounded = List.of();
@@ -399,9 +401,18 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case COMBAT_ENDS -> {
-                // combat-ends strikes resolve before all others (p. 33)
+                // two strikes that would each begin a combat (both combatants' Blissful Agony [VAL]): only one can, and
+                // the acting Methuselah decides which resolves first (PIB 20120225, LSJ 20011215)
+                if (resolveFirst < 0 && startsCombat(g, 0) && startsCombat(g, 1)) {
+                    return ask(new Question(g.controller(minion(0)), "combat.resolve_order", "which strike resolves first?",
+                            List.of(Question.Option.of("first:0", g.name(minion(0)) + "'s strike first"),
+                                    Question.Option.of("first:1", g.name(minion(1)) + "'s strike first")), false));
+                }
+                // combat-ends strikes resolve before all others (p. 33), the acting minion's first (pushed last)
                 state = State.CHECK_COMBAT_ENDS;
-                for (int side = 1; side >= 0; side--) {
+                int[] order = resolveFirst == 1 ? new int[]{0, 1} : new int[]{1, 0};
+                resolveFirst = -1;
+                for (int side : order) {
                     String s = strike(side);
                     if (s != null && !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
                         EffectTask t = strikeTask(g, side, s);
@@ -1770,6 +1781,20 @@ final class CombatTask extends Task {
         return desc != null && !desc.equals("hand") && Prims.contains(strikeOf(g, desc).play().effect(), "dodge");
     }
 
+    /** The side's strike begins a new combat (Blissful Agony [VAL]). */
+    private boolean startsCombat(Game g, int side) {
+        String s = strike(side);
+        if (s == null || s.equals("hand")) {
+            return false;
+        }
+        try {
+            Ir.Effect e = strikeOf(g, s).play().effect();
+            return combatEnds(e) && Prims.contains(e, "enter_combat");
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     private boolean nullifiesWeapons(Game g, int side) {
         String s = strike(side);
         if (s == null || s.equals("hand") || !s.startsWith("card:")) {
@@ -2106,6 +2131,10 @@ final class CombatTask extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         CombatState c = g.combat;
         String id = chosen.id();
+        if (q.kind().equals("combat.resolve_order")) {
+            resolveFirst = id.equals("first:1") ? 1 : 0;
+            return;
+        }
         if (q.kind().equals("combat.drain_order")) {
             drainOrder = id.equals("drain:after") ? 2 : 1;
             return;

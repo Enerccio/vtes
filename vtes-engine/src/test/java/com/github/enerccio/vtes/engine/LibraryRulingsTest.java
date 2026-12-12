@@ -4226,10 +4226,33 @@ class LibraryRulingsTest {
         s.hand("Anna", "Blissful Agony");
         s.hand("Bob", "Blissful Agony");
         s.turn("Anna", Phase.MINION).run("Anna: Ariel bleeds Bob", "Bob: Lailah blocks",
-                "Anna: strike with Blissful Agony [VAL]", "Bob: strike with Blissful Agony [VAL]", "Anna: Kathy Glens");
+                "Anna: strike with Blissful Agony [VAL]", "Bob: strike with Blissful Agony [VAL]",
+                "Anna: Ariel's strike first", "Anna: Kathy Glens");
         String l = log(s);
         int combats = l.split("combat: ", -1).length - 1;
         assertEquals(2, combats, "the block's and one more: " + l + asked(s));
+    }
+
+    /**
+     * Both combatants' Blissful Agony [VAL]: the acting Methuselah decides which resolves first, and the other is lost
+     * (PIB 20120225): Anna lets Lailah's resolve, so Bob moves Ariel into a combat with Ayelech.
+     */
+    @Test
+    void blissfulAgonyTwiceActingMethuselahChooses() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Ariel", 6);
+        s.ready("Bob", "Lailah", 6);
+        s.ready("Carl", "Kathy Glens", 4);
+        s.ready("Carl", "Ayelech", 4);
+        s.hand("Anna", "Blissful Agony");
+        s.hand("Bob", "Blissful Agony");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariel bleeds Bob", "Bob: Lailah blocks",
+                "Anna: strike with Blissful Agony [VAL]", "Bob: strike with Blissful Agony [VAL]",
+                "Anna: Lailah's strike first", "Bob: Ayelech");
+        String l = log(s);
+        assertTrue(s.asked.stream().anyMatch(q -> q.kind().equals("combat.resolve_order")), l + asked(s));
+        assertEquals(2, l.split("combat: ", -1).length - 1, l + asked(s));
+        assertTrue(l.contains("combat: Ariel and Ayelech") || l.contains("combat: Ayelech and Ariel"), l);
     }
 
     /**
