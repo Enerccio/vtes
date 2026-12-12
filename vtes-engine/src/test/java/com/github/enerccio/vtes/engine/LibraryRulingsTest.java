@@ -3513,4 +3513,19 @@ class LibraryRulingsTest {
         assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.id().startsWith("diablerie:"))), asked(s));
         assertTrue(log(s).contains("combat:"), "the ally and the blocker fight: " + log(s));
     }
+
+    /** Jalal Sayad's new combat drops Form of Mist's continuation (LSJ 19980109, RTR 20020501). */
+    @Test
+    void jalalSayadDropsFormOfMist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 3);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Bob", "Jalal Sayad", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: Jalal Sayad blocks",
+                "Anna: Form of Mist [PRO]", "Anna: yes", "Bob: use Jalal Sayad");
+        String l = log(s);
+        assertTrue(l.indexOf("combat:") != l.lastIndexOf("combat:"), "a second combat: " + l + asked(s));
+        assertFalse(l.contains("continues as if unblocked"), l);
+        assertEquals(30, s.pool("Bob"), l);
+    }
 }
