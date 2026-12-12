@@ -4269,4 +4269,24 @@ class LibraryRulingsTest {
                 asked(s));
         assertEquals(10 - 1, s.c(lucian).counters(), "the hand strike's damage mended, not prevented: " + log(s));
     }
+
+    /**
+     * The Khabar: Honor's +3 inherits the hand strike's properties (TOM 19960225): with Thetmes's aggravated hand strikes
+     * all of it is aggravated, so Ablative Skin, which prevents only normal damage, is not offered.
+     */
+    @Test
+    void khabarHonorBonusIsAggravated() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Thetmes, Caliph of Alamut", 8);
+        int apache = s.ready("Bob", "Apache Jones", 5);
+        int skin = s.on("Bob", "Ablative Skin", apache);
+        s.c(skin).counters = 3;
+        s.hand("Anna", "Contract", "Khabar: Honor, The");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Contract", "Anna: Thetmes, Caliph of Alamut", "Anna: Apache Jones");
+        s.turn("Anna", Phase.MINION).run("Anna: Thetmes, Caliph of Alamut bleeds Bob", "Bob: Apache Jones blocks",
+                "Anna: strike with Khabar: Honor, The");
+        assertTrue(log(s).contains("Khabar"), log(s) + asked(s));
+        assertEquals(Zone.TORPOR, s.c(apache).zone(), log(s));
+        assertFalse(offered(s, "Bob", "Ablative Skin"), "nothing normal to prevent: " + asked(s) + log(s));
+    }
 }
