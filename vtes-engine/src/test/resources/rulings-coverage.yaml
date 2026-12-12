@@ -4065,8 +4065,8 @@
 - ruling_of: 100547  # Dirty Little Secrets: If the Methuselah you are bleeding does not burn any pool due to another effect, then she does not burn any cards from her library either. [LSJ 19970224]
   ref: LSJ 19970224
   hash: "7feaa015"
-  status: todo
-  why: "no scenario of Dirty Little Secrets for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.dirtyLittleSecretsCountsThePoolBurned]
 - ruling_of: 100555  # Disguised Weapon: If used to equip and contest a unique weapon already in play, neither weapon is available for use during the combat. If the opposing minion had already chosen that weapon as his strike, then the strike has no effect. [LSJ 19980319]
   ref: LSJ 19980319
   hash: "b0231508"
@@ -4473,8 +4473,8 @@
 - ruling_of: 101829  # Soul Burn: A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]
   ref: LSJ 20040928
   hash: "cfbfd266"
-  status: todo
-  why: "no scenario of Soul Burn for this yet"
+  status: tested
+  scenarios: [LibraryRulingsTest.soulBurnAfterAFirstStrikeWeapon]
 - ruling_of: 101829  # Soul Burn: Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]
   ref: LSJ 19980216
   hash: "fa8d2e30"

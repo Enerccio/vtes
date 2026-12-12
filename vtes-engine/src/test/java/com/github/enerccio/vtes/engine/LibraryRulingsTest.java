@@ -3024,4 +3024,33 @@ class LibraryRulingsTest {
         assertEquals(4, s.c(tamoszius).counters, log(s));
         assertEquals(5 - 2, s.c(ana).counters, "2 aggravated: 2 blood: " + log(s));
     }
+
+    /** Soul Burn doesn't stop a weapon strike with first strike, which resolves before it (LSJ 20040928). */
+    @Test
+    void soulBurnAfterAFirstStrikeWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ruth = s.ready("Anna", "Ruth McGinley", 6);
+        s.on("Anna", ".44 Magnum", ruth);
+        int gerald = s.ready("Bob", "Gerald Windham", 5);
+        s.hand("Bob", "Soul Burn");
+        s.turn("Anna", Phase.MINION).run("Anna: Ruth McGinley bleeds Bob", "Bob: Gerald Windham blocks",
+                "Anna: .44 Magnum: 2R damage", "Bob: strike with Soul Burn [tha]");
+        assertTrue(log(s).contains("Soul Burn"), log(s) + asked(s));
+        assertEquals(5 - 1 - 2, s.c(gerald).counters, "the Magnum's 2 before Soul Burn: " + log(s));
+    }
+
+    /** Dirty Little Secrets burns a card for each pool the target actually burned, so Protected Resources' cap counts (LSJ 19970224). */
+    @Test
+    void dirtyLittleSecretsCountsThePoolBurned() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int aaron = s.ready("Anna", "Aaron Bathurst", 4);
+        int pulse = s.on("Anna", "Pulse of the Canaille", aaron);
+        s.c(pulse).mode = 1;
+        s.hand("Anna", "Dirty Little Secrets");
+        s.card("Bob", "Protected Resources", Zone.IN_PLAY);
+        s.library("Bob", "Dodge", "Dodge", "Dodge", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Aaron Bathurst bleeds Bob", "Anna: play Dirty Little Secrets with Aaron Bathurst");
+        assertTrue(log(s).contains("Dirty Little Secrets"), log(s) + asked(s));
+        assertEquals(2, s.g.player(s.seat("Bob")).zone(Zone.LIBRARY).size(), log(s));
+    }
 }
