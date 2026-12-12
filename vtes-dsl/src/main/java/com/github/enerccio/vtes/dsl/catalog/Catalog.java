@@ -1505,7 +1505,7 @@ public final class Catalog {
                 ordered("action", ACTION, "blocker", MINION));
         timing("polling", Timing.Kind.WINDOW, "The polling step of a referendum.", ordered("action", ACTION, "referendum", REFERENDUM));
         timing("after_resolution", Timing.Kind.WINDOW, "After resolution of the action.", ordered("action", ACTION, "referendum", REFERENDUM));
-        timing("combat", Timing.Kind.WINDOW, "During combat.", ordered("combat", COMBAT, "opponent", MINION));
+        timing("combat", Timing.Kind.WINDOW, "During combat: a combat card with it is usable at any time in combat, in every step but those for maneuvers, presses and additional strikes (Apparition, LSJ 20010315).", ordered("combat", COMBAT, "opponent", MINION));
         timing("strike_declared", Timing.Kind.WINDOW, "After a strike is declared, before strike resolution.", Map.of("combat", COMBAT));
         timing("before_range", Timing.Kind.WINDOW, "Before range is determined (Rulebook p. 29, step 1): sequencing as in "
                 + "combat, the acting minion first. It opens after the range-setting effects that hold for the round already "

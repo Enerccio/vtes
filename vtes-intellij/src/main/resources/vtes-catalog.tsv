@@ -642,7 +642,7 @@ TIM	blocks_declined	WINDOW		action:action	State C of the action: blocks declined
 TIM	blocked_before_resolution	WINDOW_AND_EVENT		action:action,blocker:minion	The action is blocked, before block resolution.
 TIM	polling	WINDOW		action:action,referendum:referendum	The polling step of a referendum.
 TIM	after_resolution	WINDOW		action:action,referendum:referendum	After resolution of the action.
-TIM	combat	WINDOW		combat:combat,opponent:minion	During combat.
+TIM	combat	WINDOW		combat:combat,opponent:minion	During combat: a combat card with it is usable at any time in combat, in every step but those for maneuvers, presses and additional strikes (Apparition, LSJ 20010315).
 TIM	strike_declared	WINDOW		combat:combat	After a strike is declared, before strike resolution.
 TIM	before_range	WINDOW		combat:combat	Before range is determined (Rulebook p. 29, step 1): sequencing as in combat, the acting minion first. It opens after the range-setting effects that hold for the round already applied (docs/design.md, Setting the range).
 TIM	press	WINDOW		combat:combat	The press step of a round (Rulebook p. 32), for abilities: Marty Lechtansi's press "can only be used during the press step" (PIB 20150121).

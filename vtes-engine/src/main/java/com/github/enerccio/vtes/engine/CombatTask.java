@@ -1401,6 +1401,11 @@ final class CombatTask extends Task {
             case "combat_would_end" -> step.equals(when) || "round_ends".equals(when);
             default -> step.equals(when);
         };
+        // "can be played at any time in combat" (Apparition, LSJ 20010315): in every step where cards are played but
+        // the maneuver, press and additional strike steps, which are for those cards alone
+        if ("combat".equals(when) && !List.of("maneuver", "press", "additional").contains(step)) {
+            timing = true;
+        }
         return timing && (play.condition() == null || Eval.bool(g, play.condition(), env))
                 && (play.requires() == null || Eval.bool(g, play.requires(), env))
                 && Choices.targetsExist(g, play.targets(), 0, env);

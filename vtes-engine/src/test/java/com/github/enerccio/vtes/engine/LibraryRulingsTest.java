@@ -5187,4 +5187,25 @@ class LibraryRulingsTest {
         s.run("Anna: Bear Paw");
         assertEquals(0, s.g.controller(jackal), log(s) + asked(s));
     }
+
+    /**
+     * Apparition can be played at any time in combat, even with no damage to prevent yet (LSJ 20010315): Andrei Puxon,
+     * blocking, plays it before range in the first round.
+     */
+    @Test
+    void apparitionBeforeRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Bob", "Andrei Puxon", 3);
+        s.hand("Bob", "Apparition");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Andrei Puxon blocks", "Bob: play Apparition");
+        String l = log(s);
+        int played = indexOf(s.g.log, "Apparition");
+        int range = indexOf(s.g.log, "range");
+        assertTrue(played >= 0, l + asked(s));
+        assertTrue(range < 0 || played < range, l);
+        assertTrue(s.asked.stream().anyMatch(q -> (q.kind() + q.prompt()).contains("before")
+                && q.options().stream().anyMatch(o -> o.label().contains("Apparition"))),
+                s.asked.stream().map(q -> q.kind() + " " + q.prompt()).toList().toString());
+    }
 }

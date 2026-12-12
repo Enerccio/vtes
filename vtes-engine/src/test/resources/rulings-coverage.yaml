@@ -2982,8 +2982,8 @@
 - ruling_of: 100076  # Apparition: Can be played at any time in combat, even if there is no damage to prevent yet.
   ref: "LSJ 20010315"
   hash: "49b83961"
-  status: todo
-  why: "a combat card with no timing of its own is played after strikes are chosen, not in every step of the round"
+  status: tested
+  scenarios: [LibraryRulingsTest.apparitionBeforeRange]
 - ruling_of: 100183  # Blessing of Durga Syn: Cannot be used if there is no equipment to steal.
   ref: "RTR 19980928"
   hash: "e0efc160"

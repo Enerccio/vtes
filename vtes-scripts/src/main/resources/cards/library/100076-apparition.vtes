@@ -8,6 +8,9 @@ card 100076 "Apparition" {
 [CHI] This vampire can prevent 2 damage each round this combat."""
   }
   replace until combat_ends
+  // usable at any time in combat, even with no damage to prevent yet (LSJ 20010315)
+  when combat
+  ruling "LSJ 20010315": "can be played at any time in combat, even if there is no damage to prevent yet"
   mode [chi] {
     effect {
       lasting combat {
