@@ -1555,8 +1555,8 @@
 - ruling_of: G00021  # Fee Stake: Perth: The votes provided by the Priscii sub-referendum are not affected. [ANK 20180307-1]
   ref: ANK 20180307-1
   hash: "b6c5d1e5"
-  status: todo
-  why: "the prisci sub-referendum is not built; no scripted vampire is a priscus"
+  status: tested
+  scenarios: [LibraryRulingsTest.feeStakeLeavesThePrisciBlock]
 - ruling_of: G00042  # Fee Stake: Perth: If the title is contested, the card is turned face down out of play and the provided action cannot be used. [LSJ 20070808-2]
   ref: LSJ 20070808-2
   hash: "e336f555"

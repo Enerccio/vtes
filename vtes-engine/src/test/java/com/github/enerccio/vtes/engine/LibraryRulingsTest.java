@@ -4849,4 +4849,21 @@ class LibraryRulingsTest {
         s.turn("Bob", Phase.MINION).run();
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("Rutor's Hand")), s.labels().toString());
     }
+
+    /**
+     * Fee Stake: Perth's "non-Anarch titles are worth 1 vote less" doesn't touch the prisci block (ANK 20180307-1):
+     * Kendrick's ballot still brings the block's 3 votes.
+     */
+    @Test
+    void feeStakeLeavesThePrisciBlock() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int baron = s.ready("Anna", "Tamoszius", 6);
+        s.c(baron).sect = "Anarch";
+        s.on("Anna", "Fee Stake: Perth", baron);
+        s.ready("Bob", "Kendrick", 3);
+        s.turn("Bob", Phase.MINION).run("Bob: Kendrick calls a referendum on Fee Stake: Perth",
+                "Bob: Kendrick: 1 ballot for");
+        String l = log(s);
+        assertTrue(l.contains("the prisci block casts 3 votes for"), l + asked(s));
+    }
 }
