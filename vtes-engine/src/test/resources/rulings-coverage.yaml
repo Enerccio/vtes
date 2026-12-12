@@ -3382,13 +3382,13 @@
 - ruling_of: 200033  # Akram: If his ability is used to start a new combat, effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
   ref: LSJ 19980109
   hash: "416c67a0"
-  status: todo
-  why: "Akram's new combat is queue_combat, Psyche!'s (its losses and the one queued combat are Psyche!'s scenarios); no Akram scenario of them"
+  status: tested
+  scenarios: [LibraryRulingsTest.akramDropsFormOfMist]
 - ruling_of: 200033  # Akram: His ability cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "3bbbdbb2"
-  status: todo
-  why: "Akram's new combat is queue_combat, Psyche!'s (its losses and the one queued combat are Psyche!'s scenarios); no Akram scenario of them"
+  status: tested
+  scenarios: [LibraryRulingsTest.akramNotWithAQueuedCombat]
 - ruling_of: 200199  # Bindusara, Historian of the Kindred: He cannot perform his special action twice in the same turn, even to fetch different cards. [ANK 20200810]
   ref: ANK 20200810
   hash: "93d7abfe"

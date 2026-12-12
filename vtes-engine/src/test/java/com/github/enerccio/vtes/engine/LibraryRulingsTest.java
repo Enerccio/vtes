@@ -3619,4 +3619,34 @@ class LibraryRulingsTest {
         s.run("Anna: merge Lucita with Lucita");
         assertEquals(adv, s.c(base).merged, log(s) + asked(s));
     }
+
+    /** Akram's new combat drops Form of Mist's continuation (LSJ 19980109, RTR 20020501). */
+    @Test
+    void akramDropsFormOfMist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 3);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Bob", "Akram", 6);
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: Akram blocks",
+                "Anna: Form of Mist [PRO]", "Bob: use Akram");
+        String l = log(s);
+        assertTrue(l.indexOf("combat:") != l.lastIndexOf("combat:"), "a second combat: " + l + asked(s));
+        assertFalse(l.contains("continues as if unblocked"), l);
+        assertEquals(30, s.pool("Bob"), l);
+    }
+
+    /** Akram can't begin another combat while one is queued already (Psyche!, RTR 20020501). */
+    @Test
+    void akramNotWithAQueuedCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Indira", 3);
+        s.ready("Bob", "Akram", 6);
+        s.hand("Bob", "Psyche!");
+        s.turn("Anna", Phase.MINION).run("Anna: Indira bleeds Bob", "Bob: Akram blocks", "Bob: pass",
+                "Bob: play Psyche! [CEL]", "Bob: use Akram");
+        String l = log(s);
+        assertTrue(l.contains("a combat is queued"), l + asked(s));
+        // not in the window where Psyche! queued its combat: only as the queued combat would end
+        assertTrue(l.indexOf("Akram burns 1 blood") > l.indexOf("the queued combat begins"), l);
+    }
 }
