@@ -1,0 +1,12 @@
+card 200351 "Doctor Streck" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 8
+    disciplines: [aus] [CEL] [OBF] [pot] [PRE]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: After Doctor Streck successfully bleeds, the target Methuselah discards 1 card at random."""
+  }
+  on successful_bleed if action.acting == self { discard_random(hand(action.target), 1) }
+}

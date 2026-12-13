@@ -1,0 +1,17 @@
+card 101867 "Stealth Ritus" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    text: """Requires a ready Sabbat vampire. Only usable when the action is announced.
+Choose another ready Sabbat vampire you control. The chosen vampire burns 1 blood, or this card has no effect. This action gets +1 stealth, even if stealth is not yet needed."""
+  }
+  requires this.sect == Sabbat
+  requires this.sect == Sabbat
+  when action_announced if action.acting == this
+  effect {
+    choose v: vampire where v.ready and v.controller == you and v.sect == Sabbat and v != this and v.blood >= 1 {
+      burn_blood(v, 1)
+      stealth(+1, even_if_not_needed: true)
+    }
+  }
+}

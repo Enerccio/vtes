@@ -1,0 +1,13 @@
+card 201343 "Tarbaby Jack" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 8
+    disciplines: [ANI] [dom] [OBF] [POT] [ser]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: If Tarbaby is ready {at the start of your influence phase, you get {+1} transfer}. Black Hand."""
+  }
+  tags black_hand
+  static if self.ready { transfers(you, 1) }
+}

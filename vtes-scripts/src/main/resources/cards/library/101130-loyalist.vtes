@@ -1,0 +1,20 @@
+card 101130 "Loyalist" {
+  traits {
+    type: [REACTION]
+    clan: Ventrue_antitribu
+    text: """Only usable during a referendum. Usable by a locked vampire.
+This vampire gains 3 votes against the referendum. If the acting vampire is Sabbat and the referendum fails, move up to 2 blood from the acting vampire to this vampire."""
+  }
+  tags usable_locked
+  when polling
+  effect {
+    gain_votes(you, 3, against: true)
+    let a = action.acting
+    if a.sect == Sabbat {
+      let me = this
+      on referendum_resolved if not referendum.passed {
+        may { either { move_blood(a, me, 1) } or { move_blood(a, me, 2) } }
+      }
+    }
+  }
+}

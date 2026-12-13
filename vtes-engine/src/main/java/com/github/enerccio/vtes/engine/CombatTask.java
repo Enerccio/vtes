@@ -653,7 +653,8 @@ final class CombatTask extends Task {
                             // "if the opposing minion inflicts any damage on this minion at long range (even if it is
                             // prevented)" (Improvised Flamethrower): before prevention
                             g.raise("damage_dealt", -1, minion(side), Map.of("minion", new Eval.CardRef(minion(side)),
-                                    "amount", c.dealtBefore[side], "long_range", c.longRange, "combat", new Eval.CombatRef()));
+                                    "amount", c.dealtBefore[side], "long_range", c.longRange, "aggravated", c.aggravated[side] > 0,
+                                    "combat", new Eval.CombatRef()));
                         }
                     }
                 }
@@ -1273,7 +1274,8 @@ final class CombatTask extends Task {
             int dealt = Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
             if (dealt > 0) {
                 g.raise("damage_dealt", -1, minion(side), Map.of("minion", new Eval.CardRef(minion(side)),
-                        "amount", dealt, "long_range", c.rangeSet && c.longRange, "combat", new Eval.CombatRef()));
+                        "amount", dealt, "long_range", c.rangeSet && c.longRange, "aggravated", c.aggravated[side] > 0,
+                        "combat", new Eval.CombatRef()));
             }
         }
         lateDamage = true;

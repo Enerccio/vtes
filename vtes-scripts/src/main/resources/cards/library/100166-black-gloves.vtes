@@ -1,0 +1,19 @@
+card 100166 "Black Gloves" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 3
+    text: """Unique melee weapon.
+Strength+1 aggravated damage each strike. Bearer takes 1 damage during strike resolution when this weapon is used, but only once each combat."""
+  }
+  tags unique, weapon, melee
+  strike "black gloves" {
+    effect {
+      damage(opponent, bearer.strength + 1, aggravated: true)
+      if bearer.counters_of("gloves") == 0 {
+        add_counters(bearer, 1, kind: "gloves")
+        damage(bearer, 1, environmental: true)
+      }
+    }
+  }
+  on combat_ends if bearer.counters_of("gloves") >= 1 { remove_counters(bearer, bearer.counters_of("gloves"), kind: "gloves") }
+}

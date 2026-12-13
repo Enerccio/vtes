@@ -1,0 +1,13 @@
+card 201485 "Yazid Tamari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [ani] [CEL] [dom] [obf] [QUI]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Black Hand. Seraph. +1 bleed."""
+  }
+  tags black_hand, seraph
+  static { bleed(self, +1) }
+}

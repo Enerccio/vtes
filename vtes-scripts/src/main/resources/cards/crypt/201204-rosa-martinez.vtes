@@ -1,0 +1,16 @@
+card 201204 "Rosa Martínez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 9
+    disciplines: [AUS] [CEL] [FOR] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    text: """Sabbat bishop: During your unlock phase, if another ready vampire you control is a Regent, Rosa gains 1 blood. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on unlock_phase(you) {
+    choose r: vampire where r != self and r.ready and r.controller == you and r.title == regent { gain_blood(self, 1) }
+  }
+}

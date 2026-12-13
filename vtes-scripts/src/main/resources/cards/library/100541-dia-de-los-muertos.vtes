@@ -1,0 +1,10 @@
+card 100541 "Día de los Muertos" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Only one Día de los Muertos can be played in a game.
+The first referendum a Sabbat vampire you control calls on this turn passes automatically (skip the polling step)."""
+  }
+  limit 1 per game per name
+  effect { pass_next_referendum(you, sect: Sabbat) }
+}

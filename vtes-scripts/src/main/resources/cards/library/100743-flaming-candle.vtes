@@ -1,0 +1,17 @@
+card 100743 "Flaming Candle" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Only one Flaming Candle can be played or equipped in a game.
+This vampire can burn 1 blood and the Flaming Candle as they announce an action to make that action unblockable by vampires."""
+  }
+  limit 1 per game per name
+  ability "unblockable" {
+    when action_announced if action.acting == bearer
+    by bearer.controller
+    cost {
+      burn_blood(bearer, 1)
+      burn(self)
+    }
+    effect { cannot_be_blocked(bearer, by: vampires) }
+  }
+}

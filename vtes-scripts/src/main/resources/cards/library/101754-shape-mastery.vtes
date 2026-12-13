@@ -1,0 +1,18 @@
+card 101754 "Shape Mastery" {
+  traits {
+    type: [COMBAT] [REACTION]
+    disciplines: [pro]
+    text: """[pro] [COMBAT] Cancel a combat card requiring Obtenebration [obt], Protean [pro] or Vicissitude [vic] as it is played, and its cost is not paid. The opposing minion cannot play that card again this action.
+[PRO] [REACTION] As above, but cancel an action modifier card requiring any of those Disciplines."""
+  }
+  mode [pro] [COMBAT] {
+    when as_played if played.played_by == combat.opponent_of(this) and played.card_type == Combat and (played.requires_discipline([obt]) or played.requires_discipline([pro]) or played.requires_discipline([vic]))
+    // "cannot play that card again this action": the cancelled card is in the ash heap
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [PRO] [REACTION] {
+    when as_played if played.played_by == action.acting and played.card_type == Action_Modifier and (played.requires_discipline([obt]) or played.requires_discipline([pro]) or played.requires_discipline([vic]))
+    // "cannot play that card again this action": the cancelled card is in the ash heap
+    effect { cancel(played, cost_paid: false) }
+  }
+}

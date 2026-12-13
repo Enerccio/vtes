@@ -1,0 +1,16 @@
+card 200700 "Jessica" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 8
+    disciplines: [AUS] [CEL] [OBT] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 2
+    advanced: true
+    text: """Advanced, Sabbat bishop: Jessica gets +1 stealth on political actions.
+[MERGED] Archbishop of Brussels."""
+  }
+  static during during_action if action.acting == self and action.kind == political { stealth(self, +1) }
+  static if self.merged { title(self, archbishop, city: "Brussels") }
+}

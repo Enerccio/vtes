@@ -1,0 +1,11 @@
+card 100606 "Ebony Fox Hunt" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: out-of-turn.
+Cancel a blood hunt called on a Black Hand vampire you control. You may play this card during your turn."""
+  }
+  tags out_of_turn, own_minion_phase
+  when polling if referendum.blood_hunt_on.black_hand and referendum.blood_hunt_on.controller == you
+  effect { cancel_blood_hunt() }
+}

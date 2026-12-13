@@ -1,0 +1,14 @@
+card 100225 "Bloodwork" {
+  traits {
+    type: [ACTION]
+    requirement: "black hand"
+    text: """Requires a ready Black Hand vampire.
+(D) Bleed at +1 bleed. If more than 2 pool is bled with this action, ignore the excess. If the Methuselah you are bleeding controls a ready Sabbat vampire, this action is at +1 stealth."""
+  }
+  requires this.black_hand
+  act bleed directed {
+    bleed(+1)
+    bleed_cap(2)
+    if action.target.ready_vampires(sect: Sabbat) >= 1 { stealth(+1) }
+  }
+}

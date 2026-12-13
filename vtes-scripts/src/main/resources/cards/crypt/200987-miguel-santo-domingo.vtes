@@ -1,0 +1,19 @@
+card 200987 "Miguel Santo Domingo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 7
+    disciplines: [cel] [for] [POT] [PRE]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: During a bleed action, Miguel can burn 1 blood to give another acting Sabbat vampire you control +1 bleed."""
+  }
+  ability {
+    when during_action if action.kind == bleed and action.acting.controller == you and action.acting.sect == Sabbat
+        and action.acting.is_vampire
+    requires self != action.acting
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+}

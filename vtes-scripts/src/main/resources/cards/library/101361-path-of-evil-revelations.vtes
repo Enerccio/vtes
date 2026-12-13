@@ -1,0 +1,22 @@
+card 101361 "Path of Evil Revelations" {
+  traits {
+    type: [MASTER]
+    text: """Unique.
+Put this card in play. During your master phase, you can burn 1 pool to unlock all infernal minions you control. Minions can burn this card as a (D) action that inflicts 1 unpreventable environmental damage on acting vampires."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "unlock" {
+    when master_phase(you)
+    limit 1 per turn
+    cost { burn_pool(you, 1) }
+    effect { for each m: minion where m.controller == you and m.infernal { unlock(m) } }
+  }
+  ability "burn" {
+    act burn directed
+    effect {
+      burn(self)
+      if this.is_vampire { damage(this, 1, unpreventable: true, environmental: true) }
+    }
+  }
+}

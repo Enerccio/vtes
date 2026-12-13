@@ -1,0 +1,21 @@
+card 101165 "Marijava Thuggee" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    requirement: "black hand"
+    text: """Ghoul with 3 life. 1 strength, 1 bleed. Requires a ready Black Hand vampire.
+The thuggee can play cards requiring basic Obfuscate [obf] as a vampire. He can inflict 1 damage on a ready vampire as a (D) action. During your unlock phase, if the number of thuggees you control is greater than the number of Black Hand vampires you control, lock all the thuggees you control."""
+  }
+  tags ghoul
+  requires you.ready_vampires(black_hand: true) >= 1
+  static { play_as_vampire(self, [obf]) }
+  ability "damage" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m
+    effect { damage(t, 1) }
+  }
+  on unlock_phase(you) if self.first_copy and you.copies_controlled(self) > you.ready_vampires(black_hand: true) {
+    for each t: minion where t.in_play and t.controller == you and t.name == "Marijava Thuggee" { lock(t) }
+  }
+}

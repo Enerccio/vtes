@@ -1,0 +1,17 @@
+card 100313 "Celestial Harmony" {
+  traits {
+    type: [ACTION]
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] (D) Choose a Methuselah. That Methuselah selects all but one of the cards in his or her hand and shows them to you.
+[AUS] As above, but all Methuselahs are chosen."""
+  }
+  mode [aus] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    effect { look_at_hand(you, m) }
+  }
+  mode [AUS] {
+    act other undirected { stealth(+1) }
+    effect { for each m: methuselah where m != you { look_at_hand(you, m) } }
+  }
+}

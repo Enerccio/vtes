@@ -1,0 +1,25 @@
+card 200529 "Goratrix" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [ANI] [AUS] [DOM] [THA] [vic]
+    sect: Camarilla
+    group: 2
+    advanced: true
+    text: """Advanced, Camarilla: Goratrix can burn a Tremere antitribu as a (D) action.
+[MERGED] Once each action, Goratrix may burn 1 blood to get an additional +1 bleed."""
+  }
+  ability "burn a Tremere antitribu" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.controller == m and t.clan == Tremere_antitribu and t.in_play
+    effect { burn(t) }
+  }
+  ability "+1 bleed" {
+    when during_action if self.merged and action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(self, +1) }
+  }
+}

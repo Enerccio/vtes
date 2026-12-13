@@ -1,0 +1,18 @@
+card 100014 "Abyssal Hunter" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    clan: Lasombra
+    text: """Demon with 4 life. 3 strength, 0 bleed.
+Abyssal Hunter can inflict 1 damage on any minion as a (D) action. During your unlock phase, Abyssal Hunter inflicts 1 damage on a ready vampire you control. Burn Abyssal Hunter if any ranged aggravated damage is inflicted on it (even if prevented)."""
+  }
+  tags demon
+  ability "damage" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.in_play and t.ready and t.controller == m
+    effect { damage(t, 1) }
+  }
+  on unlock_phase(you) { choose v: vampire where v.ready and v.controller == you { damage(v, 1) } }
+  on damage_dealt if minion == self and aggravated and combat.strike_of(combat.opponent_of(self)).ranged { burn(self) }
+}

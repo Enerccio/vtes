@@ -1,0 +1,21 @@
+card 200204 "Blackhorse Tanner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 7
+    disciplines: [AUS] [DOM] [FOR]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand: Once each turn, when you draw a card from your library, you may place that card on the bottom of your library and draw a new card."""
+  }
+  tags black_hand
+  // "once each turn": marked by a counter, removed as the turn ends
+  on card_drawn if drawer == you and self.counters_of("tanner") == 0 {
+    may {
+      add_counters(self, 1, kind: "tanner")
+      move_to_library(drawn, bottom: true)
+      draw(you, 1)
+    }
+  }
+  on turn_ends if self.counters_of("tanner") >= 1 { remove_counters(self, self.counters_of("tanner"), kind: "tanner") }
+}

@@ -1,0 +1,11 @@
+card 101621 "Reunion Kamut" {
+  traits {
+    type: [ACTION]
+    requirement: "black hand"
+    text: """+1 stealth action. Requires a Black Hand vampire.
+Move 2 blood from the blood bank to a Black Hand vampire in your uncontrolled region."""
+  }
+  requires this.black_hand
+  act other undirected { stealth(+1) }
+  effect { choose v: vampire in uncontrolled(you) where v.black_hand { add_blood(v, 2) } }
+}

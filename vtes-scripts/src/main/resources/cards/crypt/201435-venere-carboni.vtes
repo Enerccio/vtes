@@ -1,0 +1,18 @@
+card 201435 "Venere Carboni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 8
+    disciplines: [ani] [AUS] [CEL] [PRE]
+    sect: Sabbat
+    title: priscus
+    group: 3
+    text: """Sabbat priscus: If Venere is in torpor during your unlock phase, he may burn 1 blood to move to your ready region."""
+  }
+  ability "leave torpor" {
+    when unlock_phase(you) if self.in_torpor
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { move_to_ready(self) }
+  }
+}

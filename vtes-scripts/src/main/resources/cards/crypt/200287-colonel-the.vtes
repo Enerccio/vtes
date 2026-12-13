@@ -1,0 +1,12 @@
+card 200287 "Colonel, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 5
+    disciplines: [AUS] [cel] [dem] [obf]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Black Hand."""
+  }
+  tags black_hand
+}

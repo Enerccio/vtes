@@ -1,0 +1,17 @@
+card 100779 "Foundation Exhibit" {
+  traits {
+    type: [MASTER]
+    clan: Toreador_antitribu
+    text: """Unique location.
+Each non-titled Toreador antitribu you control gets +1 vote. Any vampire can burn this card as a (D) action that costs 1 blood."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.controller == you and v.clan == Toreador_antitribu and not v.titled { standing_votes(v, 1) } }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    cost { burn_blood(this, 1) }
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,19 @@
+card 100097 "Art of Memory, The" {
+  traits {
+    type: [ACTION MODIFIER]
+    requirement: "black hand"
+    text: """Requires a Black Hand vampire. Only usable when the action is announced.
+Remove this card from the game when it is played. If the action is successful, move one card played by this vampire during this action from your ash heap to your hand. Discard down to your hand size."""
+  }
+  requires this.black_hand
+  when action_announced if action.acting == this
+  tags removed_after_play
+  effect {
+    on action_resolved if action.successful {
+      may {
+        choose c: card in ash_heap(you) where c.played_in_action_by(this) { move_to_hand(c) }
+      }
+      discard_down(you)
+    }
+  }
+}

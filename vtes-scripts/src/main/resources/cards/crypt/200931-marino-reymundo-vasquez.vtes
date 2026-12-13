@@ -1,0 +1,14 @@
+card 200931 "Marino Reymundo Vásquez" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 9
+    disciplines: [ani] [AUS] [DOM] [NEC] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Barcelona"
+    group: 3
+    text: """Sabbat Archbishop of Barcelona: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

@@ -1,0 +1,20 @@
+card 100040 "Alpha Glint" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [ani] [for]
+    text: """Not usable in combat with an ally or an older vampire.
+[ani][for] Strike: combat ends.
+[ANI][FOR] Only usable before range is determined. Combat ends."""
+  }
+  requires combat.opponent_of(this).is_vampire and not this.younger_than(combat.opponent_of(this))
+  mode [ani][for] {
+    strike "combat ends" {
+      effect { end_combat() }
+    }
+  }
+  mode [ANI][FOR] {
+    when before_range
+    effect { end_combat() }
+  }
+}

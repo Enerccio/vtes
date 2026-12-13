@@ -1,0 +1,23 @@
+card 100253 "Brick Laying" {
+  traits {
+    type: [ACTION]
+    disciplines: [pot]
+    text: """[pot] (D) Burn a haven on an ally or younger vampire, or lock an ally or younger vampire.
+[POT] As above, and inflict 1 damage on that minion."""
+  }
+  mode [pot] {
+    act other directed at m: methuselah where m != you
+    target t: minion where t.in_play and t.controller == m and (t.is_ally or t.younger_than(this))
+    effect {
+      either { choose h: card where h.in_play and h.has_tag(#haven) and h.bearer == t { burn(h) } } or { lock(t) }
+    }
+  }
+  mode [POT] {
+    act other directed at m: methuselah where m != you
+    target t: minion where t.in_play and t.controller == m and (t.is_ally or t.younger_than(this))
+    effect {
+      either { choose h: card where h.in_play and h.has_tag(#haven) and h.bearer == t { burn(h) } } or { lock(t) }
+      damage(t, 1)
+    }
+  }
+}

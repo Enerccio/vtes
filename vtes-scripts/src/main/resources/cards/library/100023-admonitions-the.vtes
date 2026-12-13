@@ -1,0 +1,21 @@
+card 100023 "Admonitions, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. Lock to discard one card if you control a ready Sabbat vampire. Lock to draw two cards if you control a ready Black Hand vampire. During your discard phase, control of The Admonitions passes counter-clockwise until it is controlled by a Methuselah who controls a ready Sabbat vampire (or is burned if there are none)."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "discard" {
+    when any_time if you.ready_vampires(sect: Sabbat) >= 1
+    cost { lock(self) }
+    effect { choose c: card in hand(you) { discard(c) } }
+  }
+  ability "draw" {
+    when any_time if you.ready_vampires(black_hand: true) >= 1
+    cost { lock(self) }
+    effect { draw(you, 2) }
+  }
+  // "control passes counter-clockwise until it is controlled by a Methuselah who controls a ready Sabbat vampire"
+  on discard_phase(you) { pass_control_counterclockwise(self, sect: Sabbat) }
+}

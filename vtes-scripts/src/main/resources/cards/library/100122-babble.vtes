@@ -1,0 +1,19 @@
+card 100122 "Babble" {
+  traits {
+    type: [REACTION]
+    disciplines: [dem]
+    text: """[dem] Give another ready minion +1 intercept.
+[DEM] Not usable by a blocking minion. Lock this vampire to unlock another ready minion."""
+  }
+  mode [dem] {
+    when during_action if action.attempting or not action.blocked
+    target t: minion where t.ready and t != this and t.controller == you
+    effect { intercept(t, +1) }
+  }
+  mode [DEM] {
+    requires not action.attempting or action.blocker != this
+    target t: minion where t.ready and t != this and t.locked
+    cost { lock(this) }
+    effect { unlock(t) }
+  }
+}

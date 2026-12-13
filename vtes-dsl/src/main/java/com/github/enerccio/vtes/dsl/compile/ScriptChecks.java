@@ -59,7 +59,7 @@ public final class ScriptChecks {
     public static boolean vanilla(Ir.Traits traits) {
         String text = traits.text().trim();
         // "Sabbat: Black Hand." (Piotr Andreikov): a sect keyword after the colon, nothing to run (G00012)
-        if (traits.crypt() && text.matches("[A-Za-z ]+: Black Hand\\.")) {
+        if (traits.crypt() && text.matches("[A-Za-z ]+[:.] Black Hand( Seraph)?\\.( Seraph\\.)?")) {
             return true;
         }
         // an ally whose text is only its data: "Unique mortal with 2 life. 2 strength, 0 bleed." (The Knights)
@@ -115,6 +115,13 @@ public final class ScriptChecks {
             if (k.getKey().matcher(first).find() && !tags.contains(k.getValue())) {
                 out.add(Diagnostic.error(decl.pos(), "the card text says \"" + first + "\": add tag " + k.getValue()));
             }
+        }
+        // the Black Hand traits of a vampire (Rulebook p. 41), not "Black Hand vampires can ..." (Olga Triminov)
+        if (traits.crypt() && Pattern.compile("(^|[:.] )Black Hand( Seraph)?[.:]").matcher(text).find() && !tags.contains("black_hand")) {
+            out.add(Diagnostic.error(decl.pos(), "the card text says Black Hand: add tag black_hand"));
+        }
+        if (traits.crypt() && Pattern.compile("\\bSeraph[.:]").matcher(text).find() && !tags.contains("seraph")) {
+            out.add(Diagnostic.error(decl.pos(), "the card text says Seraph: add tag seraph"));
         }
         if (text.contains("(limited)") && !tags.contains("limited")) {
             out.add(Diagnostic.error(decl.pos(), "the card text says (limited): add tag limited"));

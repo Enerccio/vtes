@@ -1,0 +1,12 @@
+card 201296 "Skryta Zyleta" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 5
+    disciplines: [CEL] [obf] [pot] [pro]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand."""
+  }
+  tags black_hand
+}

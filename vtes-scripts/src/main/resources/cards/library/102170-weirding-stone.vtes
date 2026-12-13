@@ -1,0 +1,19 @@
+card 102170 "Weirding Stone" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 1
+    clan: Tzimisce
+    text: """During any Methuselah's unlock phase, you can look at the top card of that Methuselah's library; if it is a master card, this vampire can burn 1 blood to burn it."""
+  }
+  ability "look" {
+    when unlock_phase(any: true)
+    by bearer.controller
+    limit 1 per turn
+    effect {
+      for each c: card in top_cards(library(turn_player), 1) {
+        look_at(you, c)
+        if c.card_type == Master { may { burn_blood(bearer, 1); burn(c) } }
+      }
+    }
+  }
+}

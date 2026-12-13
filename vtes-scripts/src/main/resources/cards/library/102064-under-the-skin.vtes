@@ -1,0 +1,21 @@
+card 102064 "Under the Skin" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [aus] [pre]
+    text: """Only usable during a referendum before votes and ballots are cast.
+[aus][pre] Choose a younger vampire. That vampire abstains.
+[AUS][PRE] As above, and lock that vampire at the end of the action if the referendum passes."""
+  }
+  when before_votes_cast
+  mode [aus][pre] {
+    target v: vampire where v.younger_than(this) and v.ready
+    effect { lasting referendum { cannot_vote(v) } }
+  }
+  mode [AUS][PRE] {
+    target v: vampire where v.younger_than(this) and v.ready
+    effect {
+      lasting referendum { cannot_vote(v) }
+      on referendum_resolved if referendum.passed { on action_resolved { lock(v) } }
+    }
+  }
+}

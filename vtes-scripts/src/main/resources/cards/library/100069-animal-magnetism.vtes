@@ -1,0 +1,17 @@
+card 100069 "Animal Magnetism" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [ani] [obf]
+    text: """Only usable during a referendum.
+[ani][obf] This vampire gains 1 vote.
+[ANI][OBF] This vampire gains 3 votes."""
+  }
+  mode [ani][obf] {
+    when polling
+    effect { votes(this, 1) }
+  }
+  mode [ANI][OBF] {
+    when polling
+    effect { votes(this, 3) }
+  }
+}

@@ -1258,6 +1258,34 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     last seen, so a loss made up later still counts). Withdrawn is out of the game (`PlayerState.withdrawn`). Under
     Brinksmanship (`forces_withdrawal`) the attempt is forced, a failed one ousts, and a successful one ousts its
     player; Gambit Accepted's predator gets its point from a withdrawal too (RTR 20040501). The rule bot never withdraws.
+- **For Black Hand** (`BlackHandTest`: every Black Hand card and its November 2003 promo runs but six that wait; 280
+  cards):
+  - **The Black Hand and Seraphs** (Rulebook p. 40): a crypt card says it (tags `black_hand`, `seraph`), and a card can
+    make a vampire one (`gains_black_hand`, Blooding: only while it is Sabbat, LSJ 20070322, G00012; `gains_seraph`,
+    the Seraph referendum). `v.black_hand` and `v.seraph` read them, `you.ready_vampires(black_hand: true)` and
+    `(seraph: true)` count them.
+  - **A card drawn** (`card_drawn`, raised by every draw with the drawer and the card): Blackhorse Tanner sends one to the
+    bottom of the library and draws another, once each turn. **The cards a minion played in the action**
+    (`card.played_in_action_by(m)`: Henry Taylor takes a combat card of his back from the ash heap).
+  - **Votes**: a source cast against at once (`gain_votes(you, 3, against: true)`, Loyalist), a vote for every
+    Methuselah in each referendum (`every_methuselah_votes`, Vox Senis), the first referendum a vampire of a sect calls
+    passing automatically (`pass_next_referendum(you, sect: Sabbat)`, Día de los Muertos), and `referendum.auto_pass`
+    (Vox Domini can't fail such a referendum).
+  - **Costs**: directed actions costing more blood (`action_cost(m, 1, directed: true)`: Talons of the Dead, Kaymakli
+    Barrier), twice the blood for a vampire's cards, multiplication before additions (`double_blood_costs`, Thin-Blooded
+    Seer, PIB 20150917), a block cost that minions with a Discipline don't pay and allies without it can't
+    (`block_cost(..., without: [obt])`, Tenebrous Form [OBT]).
+  - **Other pieces**: control passing counter-clockwise to a Methuselah with a ready Sabbat vampire, or the card burned
+    (`pass_control_counterclockwise`, The Admonitions), a card immune to the cards of a tag (`immune_to_tag(bearer,
+    #frenzy)`, Sire's Index Finger: they can't choose it), a card that does not unlock (Corporal Reservoir), the minion's
+    `intercept` now (Legwork), `combat.from_directed_action` (Corpse Balloon), the declared strike's kind
+    (`strike.dodge`, `strike.ends_combat`, `strike.ranged`: Creep Show, Abyssal Hunter, which `damage_dealt` now tells
+    of aggravated damage), a master card played from hand this master phase (`you.played_master_from_hand`, Winchester
+    Mansion), and `you.marked_by_named("Hand Intervention")`.
+  - Waiting for a kernel piece of their own: Extremis Boon (its auction keeping a Methuselah in the game), Gemini's
+    Mirror (a coin flip for each strike), Inscription (a card stored on equipment and used from it), Last Stand (the
+    turn ending at an oust, the ousted Methuselah's predator taking the next one), Lessons in the Steel (a window after
+    damage is inflicted) and Resilient Mind (a card having no effect on one vampire).
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3060,6 +3088,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   vampires is built with it. Their 52 new rulings and Derange's last are annotated: 46 tested
   (`AnarchsRulingsTest`), 7 not testable with the cards scripted. 300 five-seat fuzzer games from its cards
   (`-Dfuzz.set=Anarchs`) run without a failure, 266 to an oust.
+- **Black Hand** (2003, 2026-12-13): the crypt (40 new vampires: the Black Hand, its Seraphs, the merged Goratrix and
+  Sela) and 89 new library cards, with the November 2003 promo, scripted and run (`BlackHandTest`, Engine kernel "For
+  Black Hand"), so 280 of its 286 cards run; six wait for kernel pieces of their own. Their 54 rulings are annotated, a
+  scenario owed for most. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BH`) run without a failure; 115 end
+  with an oust and the rest reach the turn limit.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

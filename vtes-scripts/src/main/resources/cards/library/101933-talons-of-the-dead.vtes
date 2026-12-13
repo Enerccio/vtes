@@ -1,0 +1,20 @@
+card 101933 "Talons of the Dead" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Gangrel_antitribu
+    text: """Unique master.
+Put this card on a Gangrel antitribu you control. Damage from this vampire's hand strikes is aggravated. {Directed} actions cost this vampire an additional blood. This vampire's controller may use a master phase action to burn this card."""
+  }
+  tags unique
+  target v: vampire where v.controller == you and v.clan == Gangrel_antitribu
+  effect { put_on(self, v) }
+  static { aggravated_hand_strikes(bearer) }
+  static { action_cost(bearer, 1, directed: true) }
+  ability "burn" {
+    when master_phase(bearer.controller)
+    by bearer.controller
+    cost { spend_master_phase_action(bearer.controller) }
+    effect { burn(self) }
+  }
+}

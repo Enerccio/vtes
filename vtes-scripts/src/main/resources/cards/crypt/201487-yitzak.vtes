@@ -1,0 +1,20 @@
+card 201487 "Yitzak" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 7
+    disciplines: [AUS] [CEL] [pre] [THA]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Yitzak may lock a younger vampire as a (D) action. If successful, that vampire does not unlock as normal during his or her next unlock phase."""
+  }
+  ability "lock" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.younger_than(self)
+    effect {
+      lock(t)
+      lasting next_unlock { does_not_unlock(t) }
+    }
+  }
+}

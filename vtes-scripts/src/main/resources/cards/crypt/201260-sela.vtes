@@ -1,0 +1,15 @@
+card 201260 "Sela" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 7
+    disciplines: [cel] [obt] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Rome"
+    group: 2
+    advanced: true
+    text: """Sabbat Archbishop of Rome: Sela gets +1 stealth during actions directed at a Methuselah (or a card they control) controlling a ready bishop."""
+  }
+  static during during_action if action.acting == self and action.directed and action.target.ready_vampires(title: bishop) >= 1 { stealth(self, +1) }
+}

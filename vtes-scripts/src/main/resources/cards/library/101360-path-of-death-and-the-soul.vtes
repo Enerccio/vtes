@@ -1,0 +1,26 @@
+card 101360 "Path of Death and the Soul" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. When a minion controlled by another Methuselah is burned, you may lock this card to search your library (shuffle afterward), ash heap or hand for a Master: Discipline card. Move 1 blood from the blood bank and that card to a ready vampire you control."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on minion_burned if former_controller != you and not self.locked {
+    may {
+      lock(self)
+      // the blood comes even if no Discipline card is found (LSJ 20031209)
+      choose v: vampire where v.ready and v.controller == you {
+        gain_blood(v, 1)
+        either {
+          choose c: card in library(you) where c.master_discipline and v.may_hold(c) { put_on(c, v) }
+        } or {
+          choose c: card in ash_heap(you) where c.master_discipline and v.may_hold(c) { put_on(c, v) }
+        } or {
+          choose c: card in hand(you) where c.master_discipline and v.may_hold(c) { put_on(c, v) }
+        }
+      }
+      shuffle(library(you))
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 102189 "WMRH Talk Radio" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
+You can lock this card to give a minion +1 intercept. {If that minion does not block the action, burn 1 pool after action resolution.}"""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action
+    cost { lock(self) }
+    effect {
+      choose m: minion where m.ready and m.controller == you {
+        intercept(m, +1)
+        on action_resolved if not action.blocked_by(m) { burn_pool(you, 1) }
+      }
+    }
+  }
+}

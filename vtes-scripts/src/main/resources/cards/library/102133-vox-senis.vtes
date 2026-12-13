@@ -1,0 +1,17 @@
+card 102133 "Vox Senis" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. Each Methuselah gets an additional vote during each referendum. Alternatively, during a referendum, you may play this card from your hand to your ash heap as an out-of-turn master to gain 3 votes in that referendum."""
+  }
+  tags unique
+  mode "in play" {
+    effect { put_in_play(self) }
+  }
+  mode "votes" {
+    tags out_of_turn
+    when polling
+    effect { gain_votes(you, 3) }
+  }
+  static { every_methuselah_votes(1) }
+}

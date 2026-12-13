@@ -1,0 +1,12 @@
+card 201483 "Yasmin the Black" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 6
+    disciplines: [AUS] [dom] [pre] [THA]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand."""
+  }
+  tags black_hand
+}

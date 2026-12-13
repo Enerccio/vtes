@@ -1,0 +1,21 @@
+card 102157 "Watchtower: Greatest Fall" {
+  traits {
+    type: [POLITICAL ACTION]
+    pool_cost: 1
+    requirement: "seraph"
+    text: """Requires a Seraph. Watchtower.
+In this referendum, each ready Seraph gets 2 additional votes. If this referendum is successful, put this card in play. Lock this card to move 1 blood from the blood bank to a Sabbat vampire in your ready region or your uncontrolled region (not usable during combat). Burn this card if another watchtower enters play."""
+  }
+  tags watchtower
+  requires this.seraph
+  terms { lasting referendum { for each s: vampire where s.ready and s.seraph { votes(s, 2) } } }
+  passes { put_in_play(self) }
+  ability "blood" {
+    when any_time if not in_combat()
+    cost { lock(self) }
+    effect {
+      choose v: vampire where v.sect == Sabbat and v.controller == you and (v.ready or v.in_uncontrolled) { add_blood(v, 1) }
+    }
+  }
+  on enters_play(any: true) if entering != self and entering.has_tag(#watchtower) { burn(self) }
+}

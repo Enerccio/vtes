@@ -96,6 +96,9 @@ final class PlayTask extends Task {
                     g.player(seat).outOfTurnPlayed = true;
                     g.player(seat).masterDebt++;
                 }
+                if (master(g) && g.card(play.card()).zone == Zone.HAND && g.phase == Phase.MASTER && seat == g.turnPlayer) {
+                    g.player(seat).masterFromHandTurn = g.turnNumber; // Winchester Mansion
+                }
                 g.card(play.card()).mode = play.mode();
                 g.move(play.card(), Zone.SET_ASIDE, seat);
                 state = State.WINDOW;

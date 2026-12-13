@@ -1,0 +1,11 @@
+card 101093 "Legwork" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Do not replace until your next unlock phase.
++1 intercept. Not usable by a vampire with more than 0 intercept."""
+  }
+  replace until unlock_phase(you)
+  requires this.intercept <= 0
+  effect { intercept(this, +1) }
+}

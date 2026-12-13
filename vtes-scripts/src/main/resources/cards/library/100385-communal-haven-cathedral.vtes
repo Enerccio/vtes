@@ -1,0 +1,18 @@
+card 100385 "Communal Haven: Cathedral" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: location.
+You may lock this card during your master phase to transfer equipment and/or move blood between any two ready Sabbat vampires you control."""
+  }
+  tags location
+  ability "rearrange" {
+    when master_phase(you)
+    cost { lock(self) }
+    effect {
+      choose a: vampire where a.ready and a.controller == you and a.sect == Sabbat {
+        choose b: vampire where b.ready and b.controller == you and b.sect == Sabbat and b != a { rearrange(a, b) }
+      }
+    }
+  }
+}

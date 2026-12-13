@@ -1,0 +1,19 @@
+card 101205 "Mesmerize" {
+  traits {
+    type: [ACTION]
+    disciplines: [dom]
+    text: """+1 stealth action.
+[dom] (D) Steal equipment from an ally.
+[DOM] (D) Steal equipment from a younger vampire."""
+  }
+  mode [dom] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target e: card where e.in_play and e.card_type == Equipment and e.bearer.is_ally and e.controller == m
+    effect { if this.may_hold(e) { put_on(e, this) } }
+  }
+  mode [DOM] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target e: card where e.in_play and e.card_type == Equipment and e.bearer.is_vampire and e.bearer.younger_than(this) and e.controller == m
+    effect { if this.may_hold(e) { put_on(e, this) } }
+  }
+}

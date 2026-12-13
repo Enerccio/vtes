@@ -1,0 +1,15 @@
+card 100350 "Circumspect Revelation" {
+  traits {
+    type: [ACTION MODIFIER]
+    requirement: "black hand"
+    text: """Requires a Black Hand vampire. Only usable when a Sabbat vampire attempts to block.
+The block attempt fails, and that Sabbat vampire cannot attempt to block this action again."""
+  }
+  requires this.black_hand
+  when during_action if action.attempting and action.blocker.sect == Sabbat and action.blocker.is_vampire
+  effect {
+    let b = action.blocker
+    block_fails()
+    lasting action { cannot_block(b) }
+  }
+}

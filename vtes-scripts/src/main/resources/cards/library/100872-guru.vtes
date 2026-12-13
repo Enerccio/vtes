@@ -1,0 +1,16 @@
+card 100872 "Guru" {
+  traits {
+    type: [MASTER]
+    text: """Master: archetype.
+Put this card on a Sabbat vampire you control. Once per turn, when this vampire calls a referendum and it passes, he or she gains 1 blood from the blood bank. A vampire can have only one archetype."""
+  }
+  tags archetype
+  holding_limit 1 tag archetype
+  target v: vampire where v.controller == you and v.sect == Sabbat
+  effect { put_on(self, v) }
+  on referendum_resolved if referendum.caller == bearer and referendum.passed and self.counters_of("guru") == 0 {
+    add_counters(self, 1, kind: "guru")
+    gain_blood(bearer, 1)
+  }
+  on turn_ends if self.counters_of("guru") >= 1 { remove_counters(self, self.counters_of("guru"), kind: "guru") }
+}

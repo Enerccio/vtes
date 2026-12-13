@@ -1,0 +1,11 @@
+card 100574 "Dominion" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Black Hand vampire. Vampires must burn 1 blood to attempt to block this Black Hand vampire. A vampire can have only one Dominion."""
+  }
+  target v: vampire where v.black_hand and v.controller == you
+  holding_limit 1
+  effect { put_on(self, v) }
+  static { block_cost(bearer, 1) }
+}

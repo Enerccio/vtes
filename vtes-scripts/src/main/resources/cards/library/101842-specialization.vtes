@@ -1,0 +1,23 @@
+card 101842 "Specialization" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. During your unlock phase, you may lock this card and discard two copies of the same card from your hand to gain 1 pool (draw afterward)."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "specialize" {
+    when unlock_phase(you)
+    limit 1 per turn
+    cost { lock(self) }
+    effect {
+      choose a: card in hand(you) {
+        choose b: card in hand(you) where b != a and b.name == a.name {
+          discard(a)
+          discard(b)
+          gain_pool(you, 1)
+        }
+      }
+    }
+  }
+}

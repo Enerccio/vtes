@@ -155,6 +155,15 @@ final class Choices {
      */
     static List<Object> targetCandidates(Game g, Ir.Target t, Map<String, Object> env, int seat) {
         List<Object> out = new ArrayList<>(candidates(g, t.name(), t.type(), t.zone(), t.where(), env));
+        // "immune to frenzy cards" (Sire's Index Finger): a card with the tag can't choose the minion
+        if (env.get("self") instanceof Eval.CardRef sc && sc.iid() >= 0 && !g.isMinion(sc.iid())) {
+            List<String> tags = g.program(sc.iid()).tags();
+            for (Statics.Effect e : Statics.of(g, "immune_to_tag")) {
+                if (tags.contains(String.valueOf(e.value()))) {
+                    out.removeIf(o -> o instanceof Eval.CardRef c && c.iid() == e.minion());
+                }
+            }
+        }
         if (seat >= 0) {
             int actor = env.get("this") instanceof Eval.CardRef a ? a.iid() : -1;
             int played = env.get("self") instanceof Eval.CardRef p && p.iid() >= 0 && !g.isMinion(p.iid()) ? p.iid() : -1;

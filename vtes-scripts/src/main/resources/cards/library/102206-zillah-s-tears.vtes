@@ -1,0 +1,22 @@
+card 102206 "Zillah's Tears" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready Sabbat vampire.
+Put this card on this acting vampire and move 1 blood from the blood bank to this vampire. This Sabbat vampire can burn this card any time after this turn ends to unlock. A vampire can have only one Zillah's Tears."""
+  }
+  requires this.sect == Sabbat
+  holding_limit 1
+  requires this.sect == Sabbat
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    gain_blood(this, 1)
+  }
+  on turn_ends if self.counters_of("after") == 0 { add_counters(self, 1, kind: "after") }
+  ability "unlock" {
+    when any_time if self.counters_of("after") >= 1
+    by bearer.controller
+    cost { burn(self) }
+    effect { unlock(bearer) }
+  }
+}

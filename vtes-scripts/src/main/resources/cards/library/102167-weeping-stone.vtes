@@ -1,0 +1,22 @@
+card 102167 "Weeping Stone" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Unique location.
++1 hand size. During your unlock phase, a ready Black Hand vampire you control can gain 1 blood. Any Assamite can burn this card as a (D) action that costs 1 pool."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static { hand_size(you, +1) }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { choose v: vampire where v.ready and v.controller == you and v.black_hand { gain_blood(v, 1) } }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.clan == Assamite
+    cost { burn_pool(this.controller, 1) }
+    effect { burn(self) }
+  }
+}

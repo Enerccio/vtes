@@ -631,7 +631,7 @@ final class ActionTask extends Task {
                     g.log(g.name(a.acting) + " pays " + paid + " blood: the action is directed at a minion that costs more");
                 }
                 // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
-                int extra = Torpor.kindCost(g, a.acting, a.kind);
+                int extra = Torpor.kindCost(g, a.acting, a.kind) + (a.directed() ? Torpor.kindCost(g, a.acting, "directed") : 0);
                 if (extra > 0) {
                     CardInstance m = g.card(a.acting);
                     int paid = Math.min(extra, m.counters);

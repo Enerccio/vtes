@@ -1,0 +1,17 @@
+card 100292 "Capitalist" {
+  traits {
+    type: [MASTER]
+    text: """Master: archetype.
+Put this card on a Sabbat vampire you control. Once per turn, when this vampire successfully bleeds his or her prey, he or she gains 1 blood from the bank. A vampire can have only one archetype."""
+  }
+  tags archetype
+  holding_limit 1 tag archetype
+  target v: vampire where v.controller == you and v.sect == Sabbat
+  effect { put_on(self, v) }
+  ability "blood" {
+    when after_resolution if action.acting == bearer and action.kind == bleed and action.bleed_successful and action.target == bearer.controller.prey
+    by bearer.controller
+    limit 1 per turn
+    effect { gain_blood(bearer, 1) }
+  }
+}

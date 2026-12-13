@@ -339,9 +339,11 @@ final class Eval {
                     boolean unique = args.size() > 3 && args.get(3) != null && bool(g, args.get(3), env);
                     boolean titled = args.size() > 4 && args.get(4) != null && bool(g, args.get(4), env);
                     int older = args.size() > 5 && args.get(5) != null ? ((CardRef) expr(g, args.get(5), env)).iid() : -1;
+                    boolean bh = args.size() > 6 && args.get(6) != null && bool(g, args.get(6), env);
+                    boolean seraph = args.size() > 7 && args.get(7) != null && bool(g, args.get(7), env);
                     int n = 0;
                     for (int iid : g.player(m.seat()).zone(Zone.READY)) {
-                        if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan))
+                        if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan)) && (!bh || g.blackHand(iid)) && (!seraph || g.seraph(iid))
                                 && (sect == null || sect.equals(g.sect(iid)))
                                 && (title == null || title.equals(g.title(iid)))
                                 && (!titled || g.title(iid) != null)
@@ -421,6 +423,15 @@ final class Eval {
                     yield n;
                 }
                 case "ousted" -> g.player(m.seat()).ousted;
+                case "played_master_from_hand" -> g.player(m.seat()).masterFromHandTurn == g.turnNumber;
+                case "marked_by_named" -> {
+                    String named = String.valueOf(expr(g, args.getFirst(), env));
+                    boolean found = false;
+                    for (int other : Abilities.inPlay(g)) {
+                        found |= g.name(other).equals(named) && g.card(other).markedSeat == m.seat();
+                    }
+                    yield found;
+                }
                 default -> throw new Unsupported("methuselah." + name);
             };
             case CardRef c -> card(g, c.iid(), name, args, env);
@@ -454,6 +465,7 @@ final class Eval {
                         yield side < 0 || !c.fromStrike[1 - side] ? 0 : Math.max(0, c.normal[1 - side] + c.aggravated[1 - side]
                                 - c.environmental[1 - side]);
                     }
+                    case "from_directed_action" -> g.action != null && g.action.directed();
                     case "from_action" -> g.action != null && g.action.kind().equals(String.valueOf(expr(g, args.getFirst(), env)));
                     case "blocker_had" -> c.blockerCards.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                     case "strike_of" -> {
@@ -494,6 +506,12 @@ final class Eval {
                     case "declared_aggravated" -> CombatTask.declaredAggravated(g, c, s.side());
                     case "effective_at_range" -> CombatTask.rangeOk(g, c, c.declared[s.side()]);
                     case "hand" -> CombatTask.handStrike(g, c, s.side());
+                    case "ranged" -> c.declared[s.side()] != null && !c.declared[s.side()].equals("hand")
+                            && "ranged".equals(CombatTask.strikeOf(g, c.declared[s.side()]).range());
+                    case "dodge" -> c.declared[s.side()] != null && !c.declared[s.side()].equals("hand")
+                            && Prims.contains(CombatTask.strikeOf(g, c.declared[s.side()]).play().effect(), "dodge");
+                    case "ends_combat" -> c.declared[s.side()] != null && !c.declared[s.side()].equals("hand")
+                            && CombatTask.combatEnds(CombatTask.strikeOf(g, c.declared[s.side()]).play().effect());
                     case "melee" -> {
                         int w = CombatTask.strikeWeapon(g, c, s.side());
                         yield w >= 0 && g.program(w).tags().contains("melee");
@@ -633,6 +651,9 @@ final class Eval {
             // a vampire that may commit diablerie (Amaranth): not under "cannot commit diablerie", not an ally (G00011)
             case "can_diablerise" -> g.isVampire(iid) && !Statics.has(g, "cannot_diablerise", iid);
             case "infernal" -> g.infernal(iid);
+            case "intercept" -> g.intercept(iid);
+            case "black_hand" -> g.blackHand(iid);
+            case "seraph" -> g.seraph(iid);
             case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
             case "copies_in_play" -> {
@@ -703,6 +724,10 @@ final class Eval {
                 yield found;
             }
             case "must_hunt" -> g.isVampire(iid) && (c.counters == 0 || Statics.has(g, "must_hunt", iid) && c.huntedTurn != g.turnNumber);
+            case "played_in_action_by" -> {
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                yield g.action != null && g.action.stack.stream().anyMatch(p -> p.card() == iid && p.minion() == m);
+            }
             case "played_by" -> {
                 // the minion playing it, as it is played (its "as played" window)
                 for (Game.AsPlayed f : g.asPlayed) {
@@ -947,6 +972,7 @@ final class Eval {
                 }
                 yield new CardRef(r.huntOn);
             }
+            case "auto_pass" -> r.autoPass;
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
             case "voted_for" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), true);
             case "voted_against" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), false);

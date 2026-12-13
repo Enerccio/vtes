@@ -1,0 +1,21 @@
+card 201030 "Nahir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 10
+    disciplines: [ANI] [DOM] [OBT] [POT] [tha]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: If Nahir is ready, you can use a master phase action and burn 1 pool to put 1 research counter on her. You get +1 hand size for each research counter on her. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "research" {
+    when master_phase(you) if self.ready
+    cost {
+      spend_master_phase_action(you)
+      burn_pool(you, 1)
+    }
+    effect { add_counters(self, 1, kind: "research") }
+  }
+  static { hand_size(you, self.counters_of("research")) }
+}

@@ -1,0 +1,15 @@
+card 100456 "Crusade: Brussels" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire. Title.
+If this referendum passes, put this card on the acting vampire to represent the unique Sabbat title of Archbishop of Brussels. This could lead to a contested title. If this vampire is Toreador antitribu, he or she unlocks during your next discard phase."""
+  }
+  requires this.sect == Sabbat
+  tags title
+  requires this.sect == Sabbat
+  passes {
+    put_on(self, this)
+    if this.clan == Toreador_antitribu { let a = this; on discard_phase(you) { unlock(a) } }
+  }
+  static { title(bearer, archbishop, city: "Brussels") }
+}

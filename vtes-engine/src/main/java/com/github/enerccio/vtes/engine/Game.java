@@ -1358,6 +1358,22 @@ public final class Game {
     /**
      * An infernal minion (Rulebook p. 41): its card's tag, unless an effect says it is not ({@code not_infernal}).
      */
+    /**
+     * Black Hand (Rulebook p. 41, a trait): printed (the tag black_hand), kept whatever its sect (G00012); given by a card
+     * (Blooding, Cadet) only while the vampire is Sabbat (LSJ 20070322).
+     */
+    boolean blackHand(int iid) {
+        if (!isMinion(iid)) {
+            return false;
+        }
+        return program(iid).tags().contains("black_hand") || "Sabbat".equals(sect(iid)) && Statics.has(this, "gains_black_hand", iid);
+    }
+
+    /** A Seraph (a Black Hand trait): printed (the tag seraph) or given by a card (Seraph). */
+    boolean seraph(int iid) {
+        return isMinion(iid) && (program(iid).tags().contains("seraph") || Statics.has(this, "gains_seraph", iid));
+    }
+
     boolean infernal(int iid) {
         return isMinion(iid) && program(iid).tags().contains("infernal") && !Statics.has(this, "not_infernal", iid);
     }
@@ -2328,6 +2344,7 @@ public final class Game {
         if (!lib.isEmpty()) {
             int top = lib.getFirst();
             move(top, Zone.HAND, seat);
+            raise("card_drawn", -1, top, Map.of("drawer", new Eval.Meth(seat), "drawn", new Eval.CardRef(top))); // Blackhorse Tanner
         }
     }
 

@@ -1,0 +1,9 @@
+card 101785 "Sire's Index Finger" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique equipment.
+The vampire with this equipment is immune to frenzy cards (including Brujah Frenzy, Drawing Out the Beast, Frenzy, Rötschreck and Terror Frenzy)."""
+  }
+  tags unique
+  static { immune_to_tag(bearer, #frenzy) }
+}

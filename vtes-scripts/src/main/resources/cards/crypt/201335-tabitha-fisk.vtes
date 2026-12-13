@@ -1,0 +1,18 @@
+card 201335 "Tabitha Fisk" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 4
+    disciplines: [obt] [pot] [pro]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: During your unlock phase, an archbishop you control can move 1 blood from themselves to Tabitha."""
+  }
+  ability "blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect {
+      choose a: vampire where a.ready and a.controller == you and a.title == archbishop and a.blood >= 1 { move_blood(a, self, 1) }
+    }
+  }
+}

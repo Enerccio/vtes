@@ -1,0 +1,28 @@
+card 100415 "Consignment to Duat" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """+1 stealth action.
+[ser] (D) Steal 1 blood or life (becoming blood) from a ready minion.
+[SER] (D) Put this card on a ready minion. During the attached minion's unlock phase, they burn 1 blood or life. If they cannot, they go to torpor. Burn this card after this acting minion enters combat or leaves the ready region. A minion can have only one Consignment to Duat."""
+  }
+  holding_limit 1
+  mode [ser] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.ready and t.controller == m
+    effect { steal_blood(t, this, 1) }
+  }
+  mode [SER] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target t: minion where t.ready and t.controller == m
+    effect {
+      put_on(self, t)
+      mark(self, this)
+    }
+  }
+  on unlock_phase(bearer.controller) {
+    if bearer.blood >= 1 { burn_blood(bearer, 1) } else { if bearer.is_vampire { send_to_torpor(vampire(bearer)) } }
+  }
+  on state_check if (not self.marked.ready or self.marked.in_combat) { burn(self) }
+}

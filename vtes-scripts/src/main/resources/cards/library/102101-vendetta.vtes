@@ -1,0 +1,17 @@
+card 102101 "Vendetta" {
+  traits {
+    type: [REACTION]
+    clan: Brujah_antitribu
+    text: """Only usable after a minion successfully bleeds you for 3 or more.
+Put this card on the acting minion. Brujah antitribu get +1 strength in combat with the attached minion. Brujah antitribu can enter combat with the attached minion as a (D) action. If the attached minion is in torpor, burn this card."""
+  }
+  when after_resolution if action.kind == bleed and action.bleed_successful and action.target == you and action.pool_lost >= 3
+  effect { put_on(self, action.acting) }
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).clan == Brujah_antitribu { strength(combat.opponent_of(bearer), +1) }
+  ability "enter combat" {
+    act other directed
+    requires this.clan == Brujah_antitribu and this.controller != bearer.controller
+    effect { enter_combat(this, bearer) }
+  }
+  on state_check if bearer.in_torpor { burn(self) }
+}

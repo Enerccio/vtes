@@ -1,0 +1,23 @@
+card 200764 "Katherine Stoddard" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 4
+    disciplines: [dom] [for]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand: Once during your turn, if Katherine is ready, you may discard a card that requires Auspex [aus] from your hand. Draw back up to your hand size afterward."""
+  }
+  tags black_hand
+  ability "discard" {
+    when any_time if self.ready and (in_phase("unlock", you) or in_phase("master", you) or in_phase("minion", you)
+      or in_phase("influence", you) or in_phase("discard", you))
+    limit 1 per turn
+    effect {
+      choose c: card in hand(you) where c.requires_discipline([aus]) {
+        discard(c)
+        draw_up(you)
+      }
+    }
+  }
+}

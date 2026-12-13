@@ -1,0 +1,17 @@
+card 101117 "Local 1111" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    text: """Requires a ready Sabbat vampire. This equipment card represents a location and does not count as equipment while in play. Unique.
+The Sabbat vampire with this location may move 2 blood from the blood bank to any other ready Sabbat vampire as a +1 stealth action."""
+  }
+  requires this.sect == Sabbat
+  tags unique, not_equipment_in_play
+  requires this.sect == Sabbat
+  ability "blood" {
+    act other undirected { stealth(+1) }
+    requires this == bearer and bearer.sect == Sabbat
+    target v: vampire where v.ready and v.sect == Sabbat and v != bearer
+    effect { gain_blood(v, 2) }
+  }
+}

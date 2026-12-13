@@ -125,6 +125,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : AnarchsTest.an()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Black Hand and its promo, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : BlackHandTest.bh()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

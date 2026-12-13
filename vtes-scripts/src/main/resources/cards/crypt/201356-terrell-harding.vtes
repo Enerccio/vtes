@@ -1,0 +1,17 @@
+card 201356 "Terrell Harding" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 7
+    disciplines: [AUS] [cel] [dom] [obf] [THA]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Terrell can steal 1 blood from a younger vampire as a +1 stealth (D) action."""
+  }
+  ability "steal 1 blood" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: vampire where t.in_play and t.controller == m and t.younger_than(self)
+    effect { steal_blood(t, self, 1) }
+  }
+}

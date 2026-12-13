@@ -1,0 +1,19 @@
+card 102156 "Watchtower: Four Ride Forth" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    burn_option: true
+    requirement: "seraph"
+    text: """Master: watchtower. Requires a ready Seraph.
+Put this card in play. During your discard phase, you may lock this card to unlock any ready Black Hand vampire. Burn this card if another watchtower enters play."""
+  }
+  tags watchtower
+  requires you.ready_vampires(seraph: true) >= 1
+  effect { put_in_play(self) }
+  ability "unlock" {
+    when discard_phase(you)
+    cost { lock(self) }
+    effect { choose v: vampire where v.ready and v.black_hand and v.locked { unlock(v) } }
+  }
+  on enters_play(any: true) if entering != self and entering.has_tag(#watchtower) { burn(self) }
+}

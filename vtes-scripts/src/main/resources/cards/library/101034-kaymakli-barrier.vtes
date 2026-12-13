@@ -1,0 +1,14 @@
+card 101034 "Kaymakli Barrier" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    text: """Requires a ready vampire. Unique.
+(D) Put this card on a younger ready vampire. You still control this card. This vampire cannot block undirected actions. {Directed} actions cost this vampire an additional blood."""
+  }
+  tags unique, still_controlled
+  act other directed at m: methuselah where m != you
+  target t: vampire where t.ready and t.controller == m and t.younger_than(this)
+  effect { put_on(self, t) }
+  static during during_action if action.undirected { cannot_block(bearer) }
+  static { action_cost(bearer, 1, directed: true) }
+}

@@ -1,0 +1,40 @@
+card 102054 "Typhonic Beast" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot] [ser]
+    text: """Only usable before range is determined.
+[ser] This vampire gets +1 strength this combat.
+[pot][ser] As [ser] above, and this vampire can prevent 1 damage each round.
+[POT][SER] As [pot][ser] above, with 1 optional press this round."""
+  }
+  when before_range
+  mode [ser] {
+    effect { lasting combat { strength(this, +1) } }
+  }
+  mode [pot][ser] {
+    effect {
+      lasting combat { strength(this, +1) }
+      lasting combat {
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+  mode [POT][SER] {
+    effect {
+      lasting combat { strength(this, +1) }
+      lasting combat {
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+      grant_optional_press(this, 1)
+    }
+  }
+}

@@ -1,0 +1,16 @@
+card 201087 "Owain Evans, The Wanderer" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 8
+    disciplines: [AUS] [cel] [DOM] [FOR] [pre]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: During any Methuselah's unlock phase, if Owain is ready, you may move a blood from the blood bank to a vampire that Methuselah controls."""
+  }
+  ability "blood" {
+    when unlock_phase(any: true) if self.ready
+    limit 1 per turn
+    effect { choose v: vampire where v.in_play and v.controller == turn_player { gain_blood(v, 1) } }
+  }
+}

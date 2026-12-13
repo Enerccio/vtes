@@ -1,0 +1,17 @@
+card 101218 "Ministry" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    requirement: "black hand"
+    text: """Requires a ready Black Hand vampire. Do not replace until after this action.
+This vampire gets +2 intercept. If the acting vampire is Sabbat, this vampire gets an additional +1 intercept. If this vampire does not successfully block this action, he or she is locked after action resolution."""
+  }
+  replace until action_resolved
+  requires you.ready_vampires(black_hand: true) >= 1
+  effect {
+    intercept(this, +2)
+    if action.acting.sect == Sabbat { intercept(this, +1) }
+    let b = this
+    on action_resolved if not action.blocked_by(b) { lock(b) }
+  }
+}

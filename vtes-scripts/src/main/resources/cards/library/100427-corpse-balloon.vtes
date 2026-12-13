@@ -1,0 +1,17 @@
+card 100427 "Corpse Balloon" {
+  traits {
+    type: [RETAINER]
+    disciplines: [vic]
+    text: """Ghoul with 1 life.
+[vic] If the employer blocks a directed action, they get 1 optional maneuver during the first round of the resulting combat.
+[VIC] As above, and the employer gets +1 intercept during directed actions."""
+  }
+  tags ghoul
+  mode [vic] {
+    on combat_begins if combat.from_block_by(bearer) and combat.from_directed_action { grant_optional_maneuver(bearer, 1) }
+  }
+  mode [VIC] {
+    on combat_begins if combat.from_block_by(bearer) and combat.from_directed_action { grant_optional_maneuver(bearer, 1) }
+    static during during_action if action.directed { intercept(bearer, +1) }
+  }
+}

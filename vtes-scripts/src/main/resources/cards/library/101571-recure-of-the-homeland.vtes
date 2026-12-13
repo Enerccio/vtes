@@ -1,0 +1,12 @@
+card 101571 "Recure of the Homeland" {
+  traits {
+    type: [ACTION]
+    clan: Tremere_antitribu
+    text: """+1 stealth action. Only usable by a vampire in torpor. Usable by a locked vampire.
+The acting vampire leaves torpor. If this action is blocked, there is no combat. If the blocking minion is a vampire who can commit diablerie, that vampire may diablerize the acting vampire."""
+  }
+  requires this.in_torpor
+  tags usable_locked
+  act other undirected { stealth(+1); torpor_block() }
+  effect { move_to_ready(this) }
+}

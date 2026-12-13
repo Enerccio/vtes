@@ -1,0 +1,18 @@
+card 201304 "Soldat" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [cel] [dom] [obf] [POT] [PRO]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand: You may burn the Edge to give any Black Hand vampire an optional manuever."""
+  }
+  tags black_hand
+  ability "maneuver" {
+    when combat
+    by you
+    cost { burn_edge(you) }
+    effect { choose m: minion where m.black_hand and combat.involves(m) { grant_optional_maneuver(m, 1) } }
+  }
+}

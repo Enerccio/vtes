@@ -1,0 +1,19 @@
+card 101178 "Mask Empathy" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pre]
+    text: """[pre] Strike: ranged. Burn a retainer employed by the opposing minion (usable at close range).
+[PRE] Play before range is determined. This vampire burns 1 blood to burn a retainer employed by the opposing minion."""
+  }
+  mode [pre] {
+    strike "burn a retainer" {
+      range ranged
+      effect { choose r: card where r.in_play and r.card_type == Retainer and r.bearer == opponent { burn(r) } }
+    }
+  }
+  mode [PRE] {
+    when before_range
+    cost { burn_blood(this, 1) }
+    effect { choose r: card where r.in_play and r.card_type == Retainer and r.bearer == combat.opponent_of(this) { burn(r) } }
+  }
+}

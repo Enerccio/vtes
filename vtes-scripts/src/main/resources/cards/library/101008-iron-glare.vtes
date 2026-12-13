@@ -1,0 +1,17 @@
+card 101008 "Iron Glare" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pot] [pre]
+    text: """[pot][pre] Only usable during the polling step of a political action. This vampire gets +2 votes.
+[POT][PRE] Only usable during a bleed action. +2 bleed (limited)."""
+  }
+  mode [pot][pre] {
+    when polling if referendum.political and action.acting == this
+    effect { votes(this, 2) }
+  }
+  mode [POT][PRE] {
+    when during_action if action.kind == bleed and action.acting == this
+    effect { bleed(+2) }
+  }
+  tags limited
+}

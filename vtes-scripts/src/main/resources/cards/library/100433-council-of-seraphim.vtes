@@ -1,0 +1,20 @@
+card 100433 "Council of Seraphim" {
+  traits {
+    type: [ACTION MODIFIER]
+    burn_option: true
+    requirement: "seraph"
+    text: """Requires a Seraph.
+Only usable when a minion is attempting to block. If a Sabbat vampire is attempting to block, that block attempt fails (do not lock that vampire). That vampire cannot block this action. Otherwise, the blocking minion gets -1 intercept."""
+  }
+  requires this.seraph
+  when during_action if action.attempting and action.acting == this
+  effect {
+    if action.blocker.sect == Sabbat and action.blocker.is_vampire {
+      let b = action.blocker
+      block_fails()
+      lasting action { cannot_block(b) }
+    } else {
+      intercept(action.blocker, -1)
+    }
+  }
+}

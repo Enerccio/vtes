@@ -1,0 +1,12 @@
+card 102132 "Vox Domini" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: out-of-turn.
+Only usable during the referendum of a political action. Not usable on a referendum that is automatically passing. The referendum fails. Each Methuselah may play only one Vox Domini each game."""
+  }
+  tags out_of_turn
+  limit 1 per game per player
+  when polling if referendum.political and not referendum.auto_pass
+  effect { fail_referendum() }
+}

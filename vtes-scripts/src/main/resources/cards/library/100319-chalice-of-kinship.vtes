@@ -1,0 +1,16 @@
+card 100319 "Chalice of Kinship" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique equipment. Requires a ready priscus, cardinal or regent.
+The priscus, cardinal or regent with this equipment can give each other ready Sabbat vampire you control 1 blood from the blood bank as a +1 stealth action."""
+  }
+  requires this.title in {priscus, cardinal, regent}
+  tags unique
+  requires this.title in {priscus, cardinal, regent}
+  ability "blood" {
+    act other undirected { stealth(+1) }
+    requires this == bearer and bearer.title in {priscus, cardinal, regent}
+    effect { for each v: vampire where v.ready and v.controller == you and v.sect == Sabbat and v != bearer { gain_blood(v, 1) } }
+  }
+}

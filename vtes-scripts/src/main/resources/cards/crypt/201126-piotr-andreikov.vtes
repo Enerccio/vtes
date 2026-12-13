@@ -8,4 +8,5 @@ card 201126 "Piotr Andreikov" {
     group: 3
     text: """Sabbat: Black Hand."""
   }
+  tags black_hand
 }

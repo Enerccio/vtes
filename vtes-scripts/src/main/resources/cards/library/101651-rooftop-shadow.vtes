@@ -1,0 +1,17 @@
+card 101651 "Rooftop Shadow" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """[cel] +1 intercept. Not usable if the acting minion has Celerity [cel].
+[CEL] +1 intercept. Not usable if the acting minion has superior Celerity [CEL]."""
+  }
+  mode [cel] {
+    requires not action.acting.has([cel])
+    effect { intercept(+1) }
+  }
+  mode [CEL] {
+    requires not action.acting.has([CEL])
+    effect { intercept(+1) }
+  }
+}

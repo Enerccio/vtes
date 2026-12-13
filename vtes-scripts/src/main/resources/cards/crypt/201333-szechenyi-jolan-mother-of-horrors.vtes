@@ -1,0 +1,24 @@
+card 201333 "Szechenyi Jolán, Mother of Horrors" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 9
+    disciplines: [ANI] [AUS] [cel] [for] [pro] [VIC]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    text: """Sabbat bishop: If Jolán performs a successful recruit or employ action, she can unlock during the next discard phase."""
+  }
+  on action_resolved if action.acting == self and (action.kind == recruit or action.kind == employ) and action.successful {
+    add_counters(self, 1, kind: "jolan")
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.counters_of("jolan") >= 1
+    limit 1 per turn
+    effect {
+      remove_counters(self, self.counters_of("jolan"), kind: "jolan")
+      unlock(self)
+    }
+  }
+  on turn_ends if self.counters_of("jolan") >= 1 { remove_counters(self, self.counters_of("jolan"), kind: "jolan") }
+}

@@ -1,0 +1,20 @@
+card 102007 "Trainer" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani]
+    text: """+1 stealth action.
+[ani] (D) Steal an animal retainer controlled by another Methuselah.
+[ANI] Put this card on this acting vampire. When this vampire is acting or in combat, cards that require Animalism cost other vampires an additional blood, and animal retainers employed by other minions lose their abilities. A vampire can have only one Trainer."""
+  }
+  holding_limit 1
+  mode [ani] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    target r: card where r.in_play and r.card_type == Retainer and r.of_kind("animal") and r.controller == m
+    effect { take_control(r, you) }
+  }
+  mode [ANI] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  static { opposing_discipline_cost(bearer, 1, [ani]) }
+}

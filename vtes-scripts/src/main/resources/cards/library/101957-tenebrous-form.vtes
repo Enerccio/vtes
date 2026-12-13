@@ -1,0 +1,18 @@
+card 101957 "Tenebrous Form" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """[obt] +1 stealth.
+[OBT] As above, and minions without Obtenebration [obt] must burn 1 blood to attempt to block (allies cannot burn blood)."""
+  }
+  mode [obt] {
+    effect { stealth(+1) }
+  }
+  mode [OBT] {
+    effect {
+      stealth(+1)
+      lasting action { block_cost(action.acting, 1, without: [obt]) }
+    }
+  }
+}

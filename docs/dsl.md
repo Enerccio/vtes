@@ -212,6 +212,19 @@ Added for the Milestone 9 decks ("Bedlam Asylum", "Deranged & Unchained", "Saulo
   Madness's "no more than two"), `card.marked`.
 - Tags: `scarce` (Rulebook glossary: influencing it out costs 3 pool for each vampire of its clan already controlled, by
   the clans they have now), `black_hand`.
+
+Added for Black Hand:
+- Modifiers: `gains_black_hand(bearer)` (a Sabbat vampire is Black Hand: Blooding), `gains_seraph(bearer)` (Seraph),
+  `every_methuselah_votes(1)` (Vox Senis), `double_blood_costs(m)` (Thin-Blooded Seer), `immune_to_tag(bearer, #frenzy)`
+  (Sire's Index Finger), `does_not_unlock(self)` on a card (Corporal Reservoir), `action_cost(m, 1, directed: true)`,
+  `block_cost(m, 1, without: [obt])`.
+- Effects: `pass_control_counterclockwise(self, sect: Sabbat)` (The Admonitions), `pass_next_referendum(you, sect:
+  Sabbat)`, `gain_votes(you, 3, against: true)` (Loyalist).
+- Properties: `v.black_hand`, `v.seraph`, `m.intercept`, `you.ready_vampires(black_hand: true)` and `(seraph: true)`,
+  `you.marked_by_named(name)`, `you.played_master_from_hand`, `card.played_in_action_by(m)`, `combat.from_directed_action`,
+  `strike.dodge`, `strike.ends_combat`, `strike.ranged`, `referendum.auto_pass`.
+- Timings: `card_drawn` (drawer, drawn: every draw), and `damage_dealt` binds `aggravated` and `combat`.
+- Tags: `seraph`, `watchtower`.
 - A requirement `this != action.acting` on an action modifier (Cloak the Gathering [OBF]) lets the acting Methuselah's other
   ready vampires play it, locked ones too. A cancel `when as_played` during an action is offered to every ready minion, an
   action modifier for the acting Methuselah's (Touch of Clarity), a reaction for the others'. A stealth or intercept

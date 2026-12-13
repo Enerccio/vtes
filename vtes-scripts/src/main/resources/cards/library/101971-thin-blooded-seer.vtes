@@ -1,0 +1,25 @@
+card 101971 "Thin-Blooded Seer" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    requirement: "non-sterile,capacity 2 or less"
+    text: """Requires a ready non-sterile vampire of capacity less than 3.
+Put this card into play; it becomes a 1-capacity vampire. This vampire is clanless and sterile. This vampire is not considered unique, must hunt this turn and is the same sect as the acting vampire. Cards that cost blood cost this vampire twice as much blood to play. During your unlock phase, you may lock this vampire to look at the top two cards of any Methuselah's library."""
+  }
+  requires this.capacity < 3 and not this.sterile
+  act other undirected
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 1, this.sect, unique: false)
+      lasting turn { must_hunt(minion(self)) }
+    }
+  }
+  static if self.became_vampire { sterile(minion(self)); double_blood_costs(minion(self)) }
+  ability "look" {
+    when unlock_phase(you) if self.became_vampire and not minion(self).locked
+    limit 1 per turn
+    cost { lock(minion(self)) }
+    effect { choose m: methuselah { for each c: card in top_cards(library(m), 2) { look_at(you, c) } } }
+  }
+}

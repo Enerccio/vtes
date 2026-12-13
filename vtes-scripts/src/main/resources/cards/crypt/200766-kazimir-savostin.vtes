@@ -1,0 +1,13 @@
+card 200766 "Kazimir Savostin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ani] [AUS] [pot] [VIC]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: If Kazimir blocks, he gets 1 optional press during the resulting combat. Black Hand. Seraph."""
+  }
+  tags black_hand, seraph
+  on combat_begins if combat.involves(self) and combat.from_block_by(self) { grant_optional_press(self, 1) }
+}

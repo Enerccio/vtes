@@ -1157,6 +1157,12 @@ final class CardPlays {
                 cost /= 2;
             }
         }
+        // "cards that cost blood cost this vampire twice as much blood" (Thin-Blooded Seer)
+        for (Statics.Effect e : Statics.of(g, "double_blood_costs")) {
+            if (e.minion() == minion) {
+                cost *= 2;
+            }
+        }
         List<DisciplineLevel> sel = program.modes().get(Math.min(mode, program.modes().size() - 1)).selector().disciplines();
         if (sel.isEmpty() && program.modes().size() == 1 && !program.traits().disciplines().isEmpty()) {
             sel = program.traits().disciplines().getFirst();

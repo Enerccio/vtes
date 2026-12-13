@@ -1,0 +1,18 @@
+card 101723 "Seraph" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "black hand"
+    text: """Requires a Black Hand vampire.
+Choose a non-Seraph Black Hand vampire with a capacity above 5. If this referendum is successful, put this card on the chosen vampire. That Black Hand vampire gains 2 blood and is a Seraph. Non-Sabbat vampires cannot cast votes or ballots in this referendum."""
+  }
+  requires this.black_hand
+  terms {
+    choose v: vampire where v.black_hand and not v.seraph and v.capacity > 5
+    lasting referendum { for each n: vampire where n.sect != Sabbat { cannot_vote(n) } }
+  }
+  passes {
+    put_on(self, v)
+    gain_blood(v, 2)
+  }
+  static { gains_seraph(bearer) }
+}

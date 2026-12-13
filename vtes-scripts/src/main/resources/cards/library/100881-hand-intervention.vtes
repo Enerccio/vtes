@@ -1,0 +1,21 @@
+card 100881 "Hand Intervention" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "sabbat,titled"
+    text: """Requires a titled Sabbat vampire.
+Choose a Methuselah. If this referendum is successful, put this card in play. The chosen Methuselah has -1 hand size. That Methuselah may burn this card by burning the Edge. A Methuselah may be chosen for only one Hand Intervention at a time."""
+  }
+  requires this.titled and this.sect == Sabbat
+  terms { choose m: methuselah where not m.marked_by_named("Hand Intervention") }
+  passes {
+    put_in_play(self)
+    mark_player(self, m)
+  }
+  static { hand_size(self.marked_player, -1) }
+  ability "burn" {
+    when any_time
+    by self.marked_player
+    cost { burn_edge(self.marked_player) }
+    effect { burn(self) }
+  }
+}

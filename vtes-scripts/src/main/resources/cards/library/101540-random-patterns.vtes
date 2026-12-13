@@ -1,0 +1,15 @@
+card 101540 "Random Patterns" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [aus] [dem]
+    text: """[aus][dem] [REACTION] +1 intercept.
+[AUS][DEM] [ACTION MODIFIER] Only usable if a minion attempts to block. The blocking minion gets -1 intercept."""
+  }
+  mode [aus][dem] [REACTION] {
+    effect { intercept(+1) }
+  }
+  mode [AUS][DEM] [ACTION MODIFIER] {
+    when during_action if action.attempting and action.acting == this
+    effect { intercept(action.blocker, -1) }
+  }
+}

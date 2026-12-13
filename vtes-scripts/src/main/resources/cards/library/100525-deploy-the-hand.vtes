@@ -1,0 +1,8 @@
+card 100525 "Deploy the Hand" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a ready archbishop, cardinal or regent.
+Choose one or more Methuselahs who do not have a target counter. Successful referendum means each chosen Methuselah gets a target counter. During his or her unlock phase, a Methuselah with a target counter chooses one of his or her ready minions, who takes 2 unpreventable damage. A Methuselah may burn the Edge to burn his or her target counter."""
+  }
+  requires this.title in {archbishop, cardinal, regent}
+}

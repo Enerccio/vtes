@@ -1,0 +1,24 @@
+card 100514 "Deep Cover Agent" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    requirement: "seraph"
+    text: """+1 stealth action. Requires a ready Seraph. Unique.
+(D) Put this card on a younger ready vampire. You still control this card. During your unlock phase, you may look at this vampire's controller's hand. This vampire can burn this card as a (D) action."""
+  }
+  tags unique, still_controlled
+  requires this.seraph
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  target t: vampire where t.ready and t.controller == m and t.younger_than(this)
+  effect { put_on(self, t) }
+  ability "look" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { may { look_at_hand(you, bearer.controller) } }
+  }
+  ability "burn" {
+    act other directed
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

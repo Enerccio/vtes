@@ -44,12 +44,12 @@ final class Statics {
     static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
-            "cannot_hunt", "sterile", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
+            "cannot_hunt", "sterile", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
-            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
+            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
@@ -378,7 +378,11 @@ final class Statics {
                             out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "extra_replacement_draw" -> out.add(new Effect("extra_replacement_draw", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
-                    case "sterile", "must_hunt", "cannot_hunt", "damage_reduction",
+                    case "every_methuselah_votes" -> out.add(new Effect("every_methuselah_votes", -1, Prims.intArg(g, a.get(0), env),
+                            null, -1, -1));
+                    case "immune_to_tag" -> out.add(new Effect("immune_to_tag", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                            .with(String.valueOf(Eval.expr(g, a.get(1), env))));
+                    case "sterile", "double_blood_costs", "must_hunt", "cannot_hunt", "damage_reduction",
                          "delayed_discipline_replacement" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null
                             && List.of("damage_reduction").contains(inv.primitive().name())
@@ -394,7 +398,8 @@ final class Statics {
                             a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null));
                     case "action_cost" -> out.add(new Effect("action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
-                            a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null));
+                            a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "directed"
+                                    : a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null));
                     case "rescue_cost" -> out.add(new Effect("rescue_cost",
                             a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1,
                             Prims.intArg(g, a.get(0), env), null, -1,
@@ -431,7 +436,8 @@ final class Statics {
                     case "block_cost", "blocker_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age"
-                                    : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "partial" : null, null));
+                                    : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "partial" : null, null)
+                            .with(a.size() > 4 && a.get(4) != null ? Eval.expr(g, a.get(4), env) : null));
                     case "open_hand" -> out.add(new Effect("open_hand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "votes_with" -> out.add(new Effect("votes_with", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
@@ -542,7 +548,7 @@ final class Statics {
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
-                         "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "cannot_recruit", "cannot_employ",
+                         "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long",
                          "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to", "cannot_take_directed_actions", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior",
@@ -721,6 +727,10 @@ final class Statics {
                 // "Mylan cannot block vampires"
                 || e.primitive().equals("cannot_block_vampires") && e.minion() == blocker && g.isVampire(minion)
                 // "vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]): one who can't pay can't
+                // "minions without Obtenebration must burn 1 blood to attempt to block (allies cannot burn blood)" (Tenebrous
+                // Form [OBT]): an ally without it can't attempt
+                || e.primitive().equals("block_cost") && e.minion() == minion && !g.isVampire(blocker)
+                && e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel l && !g.has(blocker, l)
                 || e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
                 && strictBlockCost(g, minion, blocker) > 0 && g.card(blocker).counters < strictBlockCost(g, minion, blocker)
                 // "any Giovanni burns 1 additional blood when attempting to block" (Giovanni Discrimination)
@@ -746,6 +756,9 @@ final class Statics {
         for (Effect e : all(g)) {
             if (strict && "partial".equals(e.except())) {
                 continue;
+            }
+            if (e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel l && g.has(blocker, l)) {
+                continue; // Tenebrous Form [OBT]: not for a blocker with Obtenebration
             }
             // younger_only (Ferox): only a blocker younger than the minion; older_only (Angela Preston): only against an
             // acting vampire older than the blocker

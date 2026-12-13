@@ -1,0 +1,21 @@
+card 101820 "Social Ladder" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a ready vampire you control. During your influence phase, remove this vampire from the game and move all the blood counters from that vampire to an older vampire in your uncontrolled region."""
+  }
+  target v: vampire where v.ready and v.controller == you
+  effect { put_on(self, v) }
+  ability "climb" {
+    when influence_phase(you)
+    limit 1 per turn
+    effect {
+      // with no older vampire in the uncontrolled region the vampire is still removed, its blood lost (LSJ 20041015)
+      let b = bearer
+      let n = b.blood
+      let cap = b.capacity
+      remove_from_game(b)
+      choose o: vampire in uncontrolled(you) where o.crypt_capacity > cap { add_blood(o, n) }
+    }
+  }
+}

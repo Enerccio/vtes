@@ -39,6 +39,10 @@ public final class PlayerState {
     int failedBleedTurn = -1;
     /** The turn in which the next referendum a vampire of this Methuselah calls passes automatically (Cryptic Rider). */
     int autoPassTurn = -1;
+    /** The turn this Methuselah last played a master card from hand in their master phase (Winchester Mansion). */
+    int masterFromHandTurn = -1;
+    /** Only a referendum called by a vampire of this sect passes (Día de los Muertos); null: any. */
+    String autoPassSect;
     /** The turn whose unlock phase this Methuselah used a burn option in (one each unlock phase, p. 17), -1 if none. */
     int burnOptionTurn = -1;
     /**
@@ -85,6 +89,8 @@ public final class PlayerState {
         p.vpTurn = vpTurn;
         p.failedBleedTurn = failedBleedTurn;
         p.autoPassTurn = autoPassTurn;
+        p.masterFromHandTurn = masterFromHandTurn;
+        p.autoPassSect = autoPassSect;
         p.burnOptionTurn = burnOptionTurn;
         p.withdrawing = withdrawing;
         p.withdrawFailed = withdrawFailed;

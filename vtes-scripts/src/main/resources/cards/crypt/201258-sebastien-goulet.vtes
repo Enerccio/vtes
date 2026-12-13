@@ -1,0 +1,20 @@
+card 201258 "Sébastien Goulet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 8
+    disciplines: [cel] [DOM] [OBF] [pre] [pro]
+    sect: Sabbat
+    group: 3
+    advanced: true
+    text: """Sabbat: Sébasti{e}n gets +1 stealth {on recruit and employ actions}.
+[MERGED] He can steal a{n ally or retainer} as a +1 stealth (D) action."""
+  }
+  static during during_action if action.acting == self and (action.kind == recruit or action.kind == employ) { stealth(self, +1) }
+  ability "steal an ally or retainer" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self and self.merged
+    target t: card where t.in_play and t.controller == m and (t.card_type == Ally or t.card_type == Retainer)
+    effect { take_control(t, you) }
+  }
+}

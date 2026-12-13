@@ -1,0 +1,31 @@
+card 100341 "Chill of Oblivion" {
+  traits {
+    type: [ACTION]
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] Put this card on a ready vampire. The attached vampire can burn this card in combat to treat aggravated damage as normal damage until the end of combat. A vampire can have only one Chill of Oblivion.
+[NEC] As above, and this acting vampire unlocks during your next discard phase."""
+  }
+  holding_limit 1
+  mode [nec] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.ready
+    effect { put_on(self, v) }
+  }
+  mode [NEC] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.ready
+    effect {
+      put_on(self, v)
+      let a = this
+      on discard_phase(you) { unlock(a) }
+    }
+  }
+  ability "aggravated as normal" {
+    when combat if combat.involves(bearer)
+    by bearer.controller
+    limit 1 per combat
+    cost { burn(self) }
+    effect { lasting combat { aggravated_as_normal(bearer) } }
+  }
+}

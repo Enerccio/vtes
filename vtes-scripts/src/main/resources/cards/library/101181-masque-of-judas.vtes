@@ -1,0 +1,31 @@
+card 101181 "Masque of Judas" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [aus] [obf]
+    text: """A vampire may play only one Masque of Judas each combat. Only usable against an ally or a younger vampire.
+[aus][obf] Maneuver with an optional press.
+[AUS][OBF] Only usable before range is determined. The opposing minion's controller discards 2 cards at random. Those cards are not replaced until after combat."""
+  }
+  limit 1 per combat per name
+  requires combat.opponent_of(this).is_ally or combat.opponent_of(this).younger_than(this)
+  mode [aus][obf] {
+    when maneuver
+    effect {
+      maneuver()
+      grant_optional_press(this, 1)
+    }
+  }
+  mode [AUS][OBF] {
+    when before_range
+    effect {
+      let p = combat.opponent_of(this).controller
+      let c1 = random_card(hand(p))
+      burn(c1)
+      replace_after_combat(c1)
+      let c2 = random_card(hand(p))
+      burn(c2)
+      replace_after_combat(c2)
+    }
+  }
+}

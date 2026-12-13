@@ -1,0 +1,16 @@
+card 100220 "Blooding" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready Sabbat vampire.
+Put this card on the acting vampire and move one blood from the blood bank to this vampire. This Sabbat vampire is Black Hand. A vampire can have only one Blooding."""
+  }
+  requires this.sect == Sabbat
+  holding_limit 1
+  requires this.sect == Sabbat
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    gain_blood(this, 1)
+  }
+  static { gains_black_hand(bearer) }
+}

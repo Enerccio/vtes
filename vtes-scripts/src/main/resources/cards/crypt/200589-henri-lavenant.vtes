@@ -1,0 +1,13 @@
+card 200589 "Henri Lavenant" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 7
+    disciplines: [DOM] [OBT] [pot] [qui]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: While Henri is in combat, you get +1 hand size. Black Hand."""
+  }
+  tags black_hand
+  static if self.in_combat { hand_size(you, +1) }
+}

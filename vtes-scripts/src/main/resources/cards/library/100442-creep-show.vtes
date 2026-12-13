@@ -1,0 +1,16 @@
+card 100442 "Creep Show" {
+  traits {
+    type: [MASTER]
+    text: """Master: archetype. Trifle.
+Put this card on a Sabbat vampire you control. Once per turn, when a minion opposing this vampire in combat dodges or ends combat as a strike, this vampire gains 1 blood from the blood bank. A vampire can have only one archetype."""
+  }
+  tags archetype, trifle
+  holding_limit 1 tag archetype
+  target v: vampire where v.controller == you and v.sect == Sabbat
+  effect { put_on(self, v) }
+  on round_ends if combat.involves(bearer) and (combat.strike_of(combat.opponent_of(bearer)).dodge or combat.strike_of(combat.opponent_of(bearer)).ends_combat) and self.counters_of("creep") == 0 {
+    add_counters(self, 1, kind: "creep")
+    gain_blood(bearer, 1)
+  }
+  on turn_ends if self.counters_of("creep") >= 1 { remove_counters(self, self.counters_of("creep"), kind: "creep") }
+}

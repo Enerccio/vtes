@@ -1,0 +1,30 @@
+card 100425 "Corporal Reservoir" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+Put this card on any Black Hand vampire. This vampire may lock this card to prevent 1 point of damage in combat or to gain a blood. This card doesn't unlock as normal. This vampire may burn a blood to unlock this card during his or her unlock phase."""
+  }
+  tags trifle
+  target v: vampire where v.black_hand
+  effect { put_on(self, v) }
+  static { does_not_unlock(self) }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer
+    by bearer.controller
+    cost { lock(self) }
+    effect { prevent(damage, 1) }
+  }
+  ability "blood" {
+    when any_time
+    by bearer.controller
+    cost { lock(self) }
+    effect { gain_blood(bearer, 1) }
+  }
+  ability "unlock" {
+    when unlock_phase(bearer.controller) if self.locked
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    effect { unlock(self) }
+  }
+}

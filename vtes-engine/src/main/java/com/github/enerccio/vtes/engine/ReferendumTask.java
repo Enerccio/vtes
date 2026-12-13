@@ -125,6 +125,14 @@ final class ReferendumTask extends Task {
             case TERMS -> {
                 g.referendum = bloodHunt() ? new ReferendumState(-1, false) : new ReferendumState(a.id, true);
                 g.referendum.id = g.nextReferendumId++;
+                // "each Methuselah gets an additional vote during each referendum" (Vox Senis): a source of each one's
+                for (Statics.Effect e : Statics.of(g, "every_methuselah_votes")) {
+                    for (int seat = 0; seat < g.players().size(); seat++) {
+                        if (!g.player(seat).ousted && e.source() >= 0) {
+                            g.referendum.extra.merge("extra:" + seat + ":" + e.source(), e.amount(), Integer::sum);
+                        }
+                    }
+                }
                 if (bloodHunt()) {
                     g.referendum.huntOn = diablerist;
                 }
@@ -135,7 +143,8 @@ final class ReferendumTask extends Task {
                     g.referendum.caller = a.acting;
                     // "the next referendum a vampire you control calls this turn passes automatically" (Cryptic Rider)
                     PlayerState caller = g.player(a.actingSeat);
-                    if (caller.autoPassTurn == g.turnNumber || caller.autoPassTurn == Prims.ANY_TURN) {
+                    if ((caller.autoPassTurn == g.turnNumber || caller.autoPassTurn == Prims.ANY_TURN)
+                            && (caller.autoPassSect == null || caller.autoPassSect.equals(g.sect(a.acting)))) {
                         caller.autoPassTurn = -1;
                         g.referendum.autoPass = true;
                     } else if (g.autoPassNext) {

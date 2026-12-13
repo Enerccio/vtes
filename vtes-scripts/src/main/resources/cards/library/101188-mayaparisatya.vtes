@@ -1,0 +1,19 @@
+card 101188 "Mayaparisatya" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """[chi] The opposing minion's weapons inflict no damage on this vampire this combat.
+[CHI] Only usable at long range. Strike: 1R unpreventable aggravated damage."""
+  }
+  mode [chi] {
+    effect { lasting combat { weapon_strikes_no_damage(combat.opponent_of(this)) } }
+  }
+  mode [CHI] {
+    strike "1R unpreventable aggravated" {
+      range ranged
+      requires combat.range == long_range
+      effect { damage(opponent, 1, aggravated: true, unpreventable: true) }
+    }
+  }
+}

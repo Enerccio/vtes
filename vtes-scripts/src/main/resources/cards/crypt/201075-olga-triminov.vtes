@@ -1,0 +1,17 @@
+card 201075 "Olga Triminov" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [vic]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Black Hand vampires can steal Olga as a (D) action that costs 1 pool."""
+  }
+  ability "steal" {
+    act other directed
+    requires this.black_hand and this.controller != self.controller
+    cost { burn_pool(this.controller, 1) }
+    effect { take_control(self, this.controller) }
+  }
+}

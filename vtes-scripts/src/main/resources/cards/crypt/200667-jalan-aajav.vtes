@@ -1,0 +1,19 @@
+card 200667 "Jalan-Aajav" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 9
+    disciplines: [ani] [CEL] [FOR] [POT] [PRO]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand Seraph: Once each round, Jalan may burn 1 blood to treat aggravated damage as normal. He gets 1 optional press each combat."""
+  }
+  tags black_hand, seraph
+  ability "aggravated as normal" {
+    when damage_prevention if damage.target == self and damage.aggravated >= 1
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_as_normal(self) } }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

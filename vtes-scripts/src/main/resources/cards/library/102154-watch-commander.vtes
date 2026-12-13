@@ -1,0 +1,11 @@
+card 102154 "Watch Commander" {
+  traits {
+    type: [REACTION]
+    requirement: "black hand"
+    text: """Requires a Black Hand vampire. Only usable when attempting to block a {directed} action.
++1 intercept."""
+  }
+  requires this.black_hand
+  when during_action if action.directed and action.attempting and action.blocker == this
+  effect { intercept(+1) }
+}

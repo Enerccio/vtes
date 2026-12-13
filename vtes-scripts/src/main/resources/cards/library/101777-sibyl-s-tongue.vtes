@@ -1,0 +1,18 @@
+card 101777 "Sibyl's Tongue" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    clan: Malkavian_antitribu
+    text: """+1 stealth action.
+X is the number of Sibyl's Tongues in your ash heap. Choose a card by name. Search your library for a copy of the chosen card, reveal it and move it to your hand (shuffle and discard down afterward)."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    choose c: card in library(you) {
+      reveal(c)
+      move_to_hand(c)
+    }
+    shuffle(library(you))
+    discard_down(you)
+  }
+}

@@ -1,0 +1,14 @@
+card 201261 "Selena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 6
+    disciplines: [AUS] [DOM] [THA]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand: Damage inflicted on Selena by a werewolf is aggravated."""
+  }
+  tags black_hand
+  // all damage on vampires in a combat with a werewolf is aggravated: Selena is the only vampire in it
+  static during combat if combat.involves(self) and combat.opponent_of(self).of_kind("werewolf") { aggravated_combat_damage() }
+}

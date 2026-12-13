@@ -1,0 +1,22 @@
+card 102155 "Watchtower: Chosen are Called" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    burn_option: true
+    requirement: "seraph"
+    text: """Master: watchtower. Requires a ready Seraph.
+Put this card in play. You may use a master phase action to draw three cards (discard down to your hand size afterward). Burn this card if another watchtower enters play."""
+  }
+  tags watchtower
+  requires you.ready_vampires(seraph: true) >= 1
+  effect { put_in_play(self) }
+  ability "draw" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect {
+      draw(you, 3)
+      discard_down(you)
+    }
+  }
+  on enters_play(any: true) if entering != self and entering.has_tag(#watchtower) { burn(self) }
+}

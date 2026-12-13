@@ -1,0 +1,16 @@
+card 101601 "Remover" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Black Hand vampire. This vampire can lock any card (including a minion) as a +1 stealth (D) action. A vampire can have only one Remover."""
+  }
+  holding_limit 1
+  target v: vampire where v.black_hand and v.controller == you
+  effect { put_on(self, v) }
+  ability "lock" {
+    act other directed { stealth(+1) }
+    requires this == bearer
+    target c: card where c.in_play and not c.locked
+    effect { lock(c) }
+  }
+}

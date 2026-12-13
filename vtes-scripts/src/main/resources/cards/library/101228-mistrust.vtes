@@ -1,0 +1,15 @@
+card 101228 "Mistrust" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Burn a scarce vampire in torpor or move a ready scarce vampire to his or her controller's uncontrolled region, with all cards and counters on him or her (which are out of play as long as the vampire remains out of play)."""
+  }
+  effect {
+    either {
+      choose v: vampire where v.in_torpor and v.has_tag(#scarce) { burn(v) }
+    } or {
+      choose v: vampire where v.ready and v.has_tag(#scarce) { move_to_uncontrolled(v) }
+    }
+  }
+}

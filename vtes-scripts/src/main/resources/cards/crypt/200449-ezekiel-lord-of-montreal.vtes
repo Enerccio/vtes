@@ -1,0 +1,12 @@
+card 200449 "Ezekiel, Lord of Montreal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 6
+    disciplines: [obf] [pot] [PRE] [SER]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Black Hand."""
+  }
+  tags black_hand
+}

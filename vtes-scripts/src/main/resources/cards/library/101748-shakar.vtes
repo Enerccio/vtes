@@ -1,0 +1,17 @@
+card 101748 "Shakar" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Put this card on a Black Hand vampire. This Black Hand vampire can enter combat with any younger non-Black Hand vampire as a (D) action. A vampire can have only one Shakar."""
+  }
+  holding_limit 1
+  target v: vampire where v.black_hand and v.controller == you
+  effect { put_on(self, v) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == bearer and bearer.black_hand
+    target t: vampire where t.ready and t.controller == m and t.younger_than(bearer) and not t.black_hand
+    effect { enter_combat(bearer, t) }
+  }
+}

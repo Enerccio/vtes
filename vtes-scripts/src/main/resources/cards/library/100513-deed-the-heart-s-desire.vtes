@@ -1,0 +1,19 @@
+card 100513 "Deed the Heart's Desire" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable as the action is announced.
+[qui] Choose a younger vampire. The chosen vampire cannot block this action.
+[QUI] As above, and the chosen vampire cannot play reaction cards during this action."""
+  }
+  when action_announced if action.acting == this
+  mode [qui] {
+    target v: vampire where v.younger_than(this) and v.ready
+    effect { lasting action { cannot_block(v) } }
+  }
+  mode [QUI] {
+    target v: vampire where v.younger_than(this) and v.ready
+    effect { lasting action { cannot_block(v); cannot_play_reactions(v) } }
+  }
+}

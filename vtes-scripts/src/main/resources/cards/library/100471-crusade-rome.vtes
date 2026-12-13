@@ -1,0 +1,15 @@
+card 100471 "Crusade: Rome" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title. Requires a Sabbat vampire.
+Successful referendum means this card is put on this vampire to represent the unique Sabbat title of Archbishop of Rome. If this vampire is Brujah antitribu, they can unlock during your next discard phase."""
+  }
+  requires this.sect == Sabbat
+  tags title
+  requires this.sect == Sabbat
+  passes {
+    put_on(self, this)
+    if this.clan == Brujah_antitribu { let a = this; on discard_phase(you) { may { unlock(a) } } }
+  }
+  static { title(bearer, archbishop, city: "Rome") }
+}

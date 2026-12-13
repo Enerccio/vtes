@@ -1,0 +1,18 @@
+card 100346 "Chronicle of the Lost Tribe" {
+  traits {
+    type: [ACTION]
+    requirement: "black hand"
+    text: """+1 stealth action. Requires a ready Black Hand vampire. Unique.
+Put this card in play. You get +1 hand size. Any vampire with a capacity above 4 may steal this card for his or her controller as a (D) action."""
+  }
+  tags unique
+  requires this.black_hand
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  static { hand_size(you, +1) }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.capacity > 4
+    effect { take_control(self, this.controller) }
+  }
+}

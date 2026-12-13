@@ -1,0 +1,18 @@
+card 101173 "Martial Ritus" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a ready Sabbat vampire.
+Put this card on a younger Sabbat vampire and unlock this acting vampire. The Sabbat vampire with this card gets +1 strength. During your next unlock phase, burn this card."""
+  }
+  requires this.sect == Sabbat
+  requires this.sect == Sabbat
+  act other undirected { stealth(+1) }
+  target v: vampire where v.ready and v.sect == Sabbat and v.younger_than(this)
+  effect {
+    put_on(self, v)
+    unlock(this)
+  }
+  static { strength(bearer, +1) }
+  on unlock_phase(you) { burn(self) }
+}
