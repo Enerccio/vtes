@@ -1,0 +1,14 @@
+card 200108 "Antara" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [aus] [CEL] [FOR] [obf] [pre] [QUI]
+    sect: Independent
+    group: 4
+    text: """Independent: Antara gets +1 intercept against Sabbat vampires. He burns 1 blood after any Methuselah plays a Gehenna event. Blood cursed."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.sect == Sabbat { intercept(self, +1) }
+  on card_played if played.card_type == Event and played.has_tag(#gehenna) { burn_blood(self, 1) }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

@@ -1,0 +1,18 @@
+card 200292 "Count Germaine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [FOR] [obf] [POT] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Minions opposing Germaine in combat cannot use weapons. Germaine can enter combat with any Toreador controlled by another Methuselah as a (D) action."""
+  }
+  static during combat if combat.involves(self) { cannot_use_weapons(combat.opponent_of(self)) }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.controller != you and t.clan == Toreador
+    effect { enter_combat(self, t) }
+  }
+}

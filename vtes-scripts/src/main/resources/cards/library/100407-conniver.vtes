@@ -1,0 +1,13 @@
+card 100407 "Conniver" {
+  traits {
+    type: [MASTER]
+    text: """Master: archetype.
+Put this card on a vampire you control. If your prey loses pool when it is neither your turn nor your prey's turn, you may lock this card to move 1 blood from the blood bank to this vampire. A vampire can have only one archetype."""
+  }
+  tags archetype
+  target v: vampire where v.controller == you and v.ready and not v.has_tagged(#archetype)
+  effect { put_on(self, v) }
+  on pool_lost if loser == you.prey and turn_player != you and turn_player != you.prey and not self.locked {
+    may { lock(self); gain_blood(bearer, 1) }
+  }
+}

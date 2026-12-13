@@ -1,0 +1,21 @@
+card 101861 "Starvation of Marena" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [vic]
+    text: """[vic] Strike: 2R damage, with 1 optional press.
+[VIC] As above, but for 3R damage."""
+  }
+  mode [vic] {
+    strike "2R damage" {
+      range ranged
+      effect { damage(opponent, 2); grant_optional_press(this, 1) }
+    }
+  }
+  mode [VIC] {
+    strike "3R damage" {
+      range ranged
+      effect { damage(opponent, 3); grant_optional_press(this, 1) }
+    }
+  }
+}

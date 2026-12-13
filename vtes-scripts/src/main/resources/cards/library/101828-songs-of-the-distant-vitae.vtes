@@ -1,0 +1,19 @@
+card 101828 "Songs of the Distant Vitae" {
+  traits {
+    type: [ACTION]
+    disciplines: [qui]
+    text: """+1 stealth action.
+[qui] (D) Send a vampire who has committed diablerie since your last turn to torpor, and burn 2 blood from them.
+[QUI] (D) Bleed. This action gets +1 bleed against the controller of any vampire who has successfully hunted since your last turn."""
+  }
+  mode [qui] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready and v.diablerized_since_turn_of(you)
+    effect { send_to_torpor(v); burn_blood(v, 2) }
+  }
+  mode [QUI] {
+    act bleed directed { stealth(+1) }
+  }
+  static during during_action if action.card == self and action.kind == bleed
+    and action.target.hunted_since_turn_of(you) { bleed(action.acting, +1) }
+}

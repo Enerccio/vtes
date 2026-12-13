@@ -1,0 +1,22 @@
+card 200054 "Alicia Barrows" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 9
+    disciplines: [AUS] [DEM] [OBF] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Mexico City"
+    group: 4
+    text: """Sabbat Archbishop of Mexico City: During your unlock phase, if you have the Edge, you can look at another Methuselah's hand and discard up to 2 Gehenna event cards from it."""
+  }
+  ability "look" {
+    when unlock_phase(you) if you.has_edge and self.ready
+    limit 1 per turn
+    target m: methuselah where m != you
+    effect {
+      look_at_hand(you, m)
+      for each c: card in select(hand(m), 2) where c.card_type == Event and c.has_tag(#gehenna) { discard(c) }
+    }
+  }
+}

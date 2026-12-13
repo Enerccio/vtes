@@ -1,0 +1,25 @@
+card 200661 "Jacob, The Glitch" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 2
+    disciplines: [THA]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Jacob's capacity is increased by 4 while he is controlled. Your predator can use a master phase action to discard a master card to force you to discard your hand. Draw back up to your hand size afterward."""
+  }
+  static { capacity(self, 4) }
+  ability "force" {
+    when master_phase(any: true) if turn_player == you.predator
+    by you.predator
+    limit 1 per turn
+    cost {
+      spend_master_phase_action(you.predator)
+      choose c: card in hand(you.predator) where c.card_type == Master { discard(c) }
+    }
+    effect {
+      for each c: card in hand(you) { discard(c, replace: false) }
+      draw_up(you)
+    }
+  }
+}

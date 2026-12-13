@@ -1,0 +1,15 @@
+card 100461 "Crusade: Geneva" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title. Requires a Sabbat vampire.
+Successful referendum means this card is put on this vampire to represent the unique Sabbat title of Archbishop of Geneva. If this vampire is Malkavian antitribu, they unlock during your next discard phase."""
+  }
+  requires this.sect == Sabbat
+  requires this.sect == Sabbat
+  tags title
+  passes {
+    put_on(self, this)
+    if this.clan == Malkavian_antitribu { let a = this; on discard_phase(you) { unlock(a) } }
+  }
+  static { title(bearer, archbishop, city: "Geneva") }
+}

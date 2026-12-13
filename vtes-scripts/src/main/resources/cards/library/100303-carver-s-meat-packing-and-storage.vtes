@@ -1,0 +1,28 @@
+card 100303 "Carver's Meat Packing and Storage" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
+After a vampire with capacity 3 or less goes to torpor, put 1 hostage counter on them. Vampires with any hostage counters cannot be moved to the ready region or be diablerized. Lock during your master phase to add X blood to a ready vampire you control, where X is the number of vampires with any hostage counters. During any unlock phase, any ready vampire can burn 2 blood to burn any vampire's hostage counters. After this card leaves play, burn all the hostage counters."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  on goes_to_torpor if vampire.capacity <= 3 { add_counters(vampire, 1, kind: "hostage") }
+  static { for each v: vampire where v.counters_of("hostage") >= 1 { held_in_torpor(v) } }
+  ability "blood" {
+    when master_phase(you)
+    limit 1 per turn
+    cost { lock(self) }
+    target v: vampire where v.controller == you and v.ready
+    effect { add_blood(v, count_with_counters("hostage")) }
+  }
+  ability "free" {
+    when unlock_phase(any: true)
+    by anyone()
+    limit 1 per turn
+    cost { choose r: vampire where r.controller == user and r.ready and r.blood >= 2 by user { burn_blood(r, 2) } }
+    target h: vampire where h.counters_of("hostage") >= 1
+    effect { set_counters(h, 0, kind: "hostage") }
+  }
+  on leaves_play { for each h: vampire where h.counters_of("hostage") >= 1 { set_counters(h, 0, kind: "hostage") } }
+}

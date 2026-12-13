@@ -1,0 +1,15 @@
+card 200909 "Marcel de Breau" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 9
+    disciplines: [ani] [CEL] [POT] [PRE] [pro]
+    sect: Sabbat
+    title: archbishop
+    city: "Paris"
+    group: 3
+    text: """Sabbat Archbishop of Paris: After a Gehenna event is played, if you have the Edge, you can gain 1 pool. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on card_played if played.card_type == Event and played.has_tag(#gehenna) and you.has_edge { may { gain_pool(you, 1) } }
+}

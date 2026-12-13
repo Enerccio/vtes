@@ -15,6 +15,8 @@ public final class CombatState {
     /** The step of the round, for what may be played now: before_range, maneuver, before_strikes, strike, damage_prevention, press, end_of_round. */
     String step = "before_range";
     boolean longRange;
+    /** The previous round's range (Seren Sukardi). */
+    boolean prevLongRange;
     /** The side that made the last maneuver (no two in a row, p. 29), -1 for none this round. */
     int lastManeuver = -1;
     /** An uncancelled press to continue is pending (p. 32). */
@@ -60,6 +62,9 @@ public final class CombatState {
     boolean[] limitedAdditional = new boolean[2];
     /** The additional strikes may only be dodges (Wind Dance [THA]: "1 additional strike: dodge"). */
     boolean[] dodgeOnly = new boolean[2];
+    /** The gun the minion's next additional strike must use (Caseless Rounds), -1 for none; used once each round. */
+    int[] gunOnly = {-1, -1};
+    boolean[] gunAdditionalUsed = new boolean[2];
     /** An optional additional strike from a card in play was taken this round, by side (Black Metamorphosis: 1 each round). */
     boolean[] optionalAdditionalUsed = new boolean[2];
     /** Strike cards played this round, to the ash heap once the round is over. */
@@ -174,6 +179,7 @@ public final class CombatState {
         c.step = step;
         c.damageAtRoundEnd = damageAtRoundEnd;
         c.longRange = longRange;
+        c.prevLongRange = prevLongRange;
         c.lastManeuver = lastManeuver;
         c.pressContinue = pressContinue;
         c.lastPress = lastPress;
@@ -210,6 +216,8 @@ public final class CombatState {
         c.additional = additional.clone();
         c.limitedAdditional = limitedAdditional.clone();
         c.dodgeOnly = dodgeOnly.clone();
+        c.gunOnly = gunOnly.clone();
+        c.gunAdditionalUsed = gunAdditionalUsed.clone();
         c.optionalAdditionalUsed = optionalAdditionalUsed.clone();
         c.inflicted = inflicted.clone();
         c.bloodLost = bloodLost.clone();
@@ -264,6 +272,7 @@ public final class CombatState {
     /** Starts the next round: close range again, no maneuvers, presses or commitments (p. 29). */
     void nextRound() {
         round++;
+        prevLongRange = longRange;
         step = "before_range";
         longRange = false;
         lastManeuver = -1;
@@ -279,6 +288,8 @@ public final class CombatState {
         additional = new int[2];
         limitedAdditional = new boolean[2];
         dodgeOnly = new boolean[2];
+        gunOnly = new int[]{-1, -1};
+        gunAdditionalUsed = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
         inflicted = new int[2];
         handInflicted = new int[2];

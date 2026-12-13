@@ -1,0 +1,18 @@
+card 102123 "Virolax Facility" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location.
+When a vampire you control with capacity above 7 is burned, burn this card and search your crypt for a vampire with capacity below 5. Place that vampire in your ready region with 1 blood. That vampire cannot act this turn."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  on minion_burned if former_controller == you and minion.is_vampire and minion.capacity > 7 {
+    burn(self)
+    choose v: card in crypt(you) where v.crypt_capacity < 5 {
+      move_to_ready(minion(v))
+      add_blood(vampire(v), 1)
+      lasting turn { cannot_act(minion(v)) }
+    }
+    shuffle(crypt(you))
+  }
+}

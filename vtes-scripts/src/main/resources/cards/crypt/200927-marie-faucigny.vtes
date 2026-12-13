@@ -1,0 +1,19 @@
+card 200927 "Marie Faucigny" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 7
+    disciplines: [AUS] [dem] [OBF] [tha]
+    sect: Sabbat
+    title: archbishop
+    city: "Geneva"
+    group: 3
+    text: """Sabbat Archbishop of Geneva: Once each combat, Marie can burn 1 blood to strike: dodge. Non-weapon equipment cost her -1 blood or pool to equip."""
+  }
+  strike "dodge" {
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { dodge() }
+  }
+  static { kind_cost(self, "equipment", -1, except_tag: #weapon) }
+}

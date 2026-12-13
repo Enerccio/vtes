@@ -1,0 +1,21 @@
+card 100011 "Absimiliard's Army" {
+  traits {
+    type: [EVENT]
+    requirement: "1 Gehenna"
+    text: """Gehenna. Requires 1 or more other Gehenna events in play. Do not replace until a Methuselah is ousted.
+During each Methuselah's unlock phase, that Methuselah can put the top card of their library in play (face up); it becomes a nameless, textless ghoul ally with 2 life, 2 strength and 1 bleed. After that ally is burned or this event leaves play, remove that ally from the game. After a Methuselah is ousted, burn this card."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 1
+  replace until methuselah_ousted
+  effect { put_in_play(self) }
+  on unlock_phase(any: true) {
+    may by turn_player {
+      let c = top(library(turn_player))
+      become_ally(c, 2, 2, 1, placeholder: true)
+      mark(c, self)
+    }
+  }
+  on leaves_play { for each a: minion where a.marked_card == self { remove_from_game(a) } }
+  on methuselah_ousted { burn(self) }
+}

@@ -1,0 +1,13 @@
+card 200702 "Jezebelle" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 4
+    disciplines: [ani] [for] [pro]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: If you don't control a ready prince, Jezebelle gets an additional vote in any referendum to declare a prince called by another vampire."""
+  }
+  static during polling if referendum.declares_title(prince) and referendum.caller != self
+    and you.ready_vampires(title: prince) == 0 { standing_votes(self, 1) }
+}

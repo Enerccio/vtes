@@ -1,0 +1,24 @@
+card 101703 "Seal of Veddartha" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique equipment.
+Only usable by a vampire with capacity above 5. This vampire can bleed at +1 bleed as a (D) action. During each of your unlock phases, put a counter on this card if it has 3 or fewer counters. The first 2 counters each grant this vampire one level of Dominate [dom]. The next 2 each grant this vampire one level of Fortitude [for]. Remove all counters from this card if another minion gains control of it."""
+  }
+  tags unique
+  requires this.capacity > 5
+  effect { mark_player(self, you) }
+  ability "bleed" {
+    act bleed directed { bleed(+1) }
+    requires this == self.bearer
+  }
+  on unlock_phase(you) if self.counters <= 3 { add_counters(self, 1) }
+  static if self.counters >= 2 { discipline(bearer, [DOM]) }
+  static if self.counters == 1 { discipline(bearer, [dom]) }
+  static if self.counters >= 4 { discipline(bearer, [FOR]) }
+  static if self.counters == 3 { discipline(bearer, [for]) }
+  on state_check if self.marked_player != you {
+    set_counters(self, 0)
+    mark_player(self, you)
+  }
+}

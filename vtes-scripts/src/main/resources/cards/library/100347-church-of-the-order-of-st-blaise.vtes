@@ -1,0 +1,17 @@
+card 100347 "Church of the Order of St. Blaise" {
+  traits {
+    type: [MASTER]
+    requirement: "sabbat"
+    text: """Master: unique location. Requires a ready Sabbat vampire.
+Lock this card to add one counter to a location you control that uses counters."""
+  }
+  tags unique, location
+  requires you.ready_vampires(sect: Sabbat) >= 1
+  effect { put_in_play(self) }
+  ability "counter" {
+    when any_time
+    cost { lock(self) }
+    target c: card where c.controller == you and c.has_tag(#location) and c.in_play and c.counters >= 1
+    effect { add_counters(c, 1) }
+  }
+}

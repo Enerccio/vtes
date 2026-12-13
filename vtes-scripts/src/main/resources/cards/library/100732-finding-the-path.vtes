@@ -1,0 +1,12 @@
+card 100732 "Finding the Path" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose at least half of the Methuselahs in the game. Successful referendum means each chosen Methuselah burns 1 pool and each of the other Methuselahs gains 1 pool."""
+  }
+  terms { let chosen = pick_methuselahs((methuselah_count() + 1) / 2) }
+  passes {
+    for each m: methuselah {
+      if chosen.of(m) >= 1 { burn_pool(m, 1) } else { gain_pool(m, 1) }
+    }
+  }
+}

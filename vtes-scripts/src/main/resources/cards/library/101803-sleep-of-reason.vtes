@@ -1,0 +1,19 @@
+card 101803 "Sleep of Reason" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [dem]
+    text: """[dem] (D) Send a younger vampire with 0 or 1 blood to torpor.
+[DEM] As above, but the vampire can be the same age or older."""
+  }
+  mode [dem] {
+    act other directed
+    target v: vampire where v.ready and v.blood <= 1 and v.younger_than(this)
+    effect { send_to_torpor(v) }
+  }
+  mode [DEM] {
+    act other directed
+    target v: vampire where v.ready and v.blood <= 1
+    effect { send_to_torpor(v) }
+  }
+}

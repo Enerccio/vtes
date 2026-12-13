@@ -1,0 +1,39 @@
+card 100528 "Descent into Darkness" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """+1 stealth action.
+[obt] Put {this card on this vampire, then put} this vampire and any {other} cards and counters on them out of play (breaking any temporary control effects{; this card remains in play}){}. During your influence phase, this vampire can gain 2 blood and you can choose to burn this card to return the vampire to play (in the same region as they were before), locked.
+[OBT] As above, but the vampire is unlocked as they return to play."""
+  }
+  mode [obt] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_in_play(self)
+      store(this, self)
+    }
+  }
+  mode [OBT] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_in_play(self)
+      store(this, self)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  ability "return" {
+    when influence_phase(you)
+    limit 1 per turn
+    requires count(stored(self)) >= 1
+    effect {
+      for each v: card in stored(self) {
+        add_blood(vampire(v), 2)
+        may {
+          return_from_storage(v, locked: self.counters_of("superior") == 0)
+          burn(self)
+        }
+      }
+    }
+  }
+}

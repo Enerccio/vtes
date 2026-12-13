@@ -1,0 +1,22 @@
+card 101817 "Soak" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """A vampire can play only one Soak each round.
+[for] Prevent 2 non-aggravated damage.
+[FOR] Prevent 4 non-aggravated damage."""
+  }
+  limit 1 per round per minion
+  mode [for] {
+    when damage_prevention if damage.target == this and damage.amount > damage.aggravated
+    effect {
+      if damage.amount - damage.aggravated >= 2 { prevent(damage, 2) } else { prevent(damage, damage.amount - damage.aggravated) }
+    }
+  }
+  mode [FOR] {
+    when damage_prevention if damage.target == this and damage.amount > damage.aggravated
+    effect {
+      if damage.amount - damage.aggravated >= 4 { prevent(damage, 4) } else { prevent(damage, damage.amount - damage.aggravated) }
+    }
+  }
+}

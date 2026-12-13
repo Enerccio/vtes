@@ -156,6 +156,7 @@ final class Eval {
                     boolean ready = q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env);
                     boolean titled = q.args().size() > 2 && q.args().get(2) != null && bool(g, q.args().get(2), env);
                     Object title = q.args().size() > 3 && q.args().get(3) != null ? expr(g, q.args().get(3), env) : null;
+                    boolean blackHand = q.args().size() > 4 && q.args().get(4) != null && bool(g, q.args().get(4), env);
                     int n = 0;
                     for (int seat : g.alive()) {
                         if (other instanceof Meth m && m.seat() == seat) {
@@ -163,7 +164,7 @@ final class Eval {
                         }
                         for (Zone z : ready ? List.of(Zone.READY) : List.of(Zone.READY, Zone.TORPOR)) {
                             for (int v : g.player(seat).zone(z)) {
-                                if (g.isVampire(v) && (!titled || g.title(v) != null)
+                                if (g.isVampire(v) && (!titled || g.title(v) != null) && (!blackHand || g.blackHand(v))
                                         && (title == null || title.toString().equalsIgnoreCase(String.valueOf(g.title(v))))) {
                                     n++;
                                 }
@@ -173,6 +174,27 @@ final class Eval {
                     yield n;
                 }
                 case "gehenna_events" -> g.gehennaEvents();
+                case "anyone" -> new Meth(Abilities.ANYONE);
+                case "actions_this_turn" -> g.actionsThisTurn();
+                case "gehenna_cards" -> {
+                    int of = q.args().size() > 0 && q.args().get(0) != null ? ((Meth) expr(g, q.args().get(0), env)).seat() : -1;
+                    int other = q.args().size() > 1 && q.args().get(1) != null ? ((Meth) expr(g, q.args().get(1), env)).seat() : -1;
+                    int n = 0;
+                    for (CardInstance c : g.cards) {
+                        if (Game.inPlay(c.zone) && g.program(c.iid).tags().contains("gehenna")) {
+                            int ctl = g.controller(c.iid);
+                            if ((of < 0 || ctl == of) && (other < 0 || ctl != other)) {
+                                n++;
+                            }
+                        }
+                    }
+                    yield n;
+                }
+                case "count_with_counters" -> {
+                    String kind = String.valueOf(expr(g, q.args().getFirst(), env));
+                    yield (int) g.cards.stream().filter(c -> g.isVampire(c.iid) && Game.inPlay(c.zone)
+                            && c.kinds.getOrDefault(kind, 0) > 0).count();
+                }
                 case "events" -> {
                     List<Integer> ev = new java.util.ArrayList<>(g.events());
                     if (!q.args().isEmpty() && q.args().getFirst() != null) {
@@ -328,6 +350,21 @@ final class Eval {
                 case "torpor_vampires" -> (int) g.player(m.seat()).zone(Zone.TORPOR).stream().filter(g::isVampire).count();
                 case "has_edge" -> g.edge == m.seat();
                 case "victory_points" -> g.player(m.seat()).vp.whole();
+                case "ready_minions" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isMinion).count();
+                case "ready_clans" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isVampire)
+                        .flatMap(v -> g.clans(v).stream()).distinct().count();
+                case "actions_this_turn" -> g.cards.stream().filter(c -> c.actionsTurn == g.turnNumber && g.controller(c.iid) == m.seat())
+                        .mapToInt(c -> c.actionsCount).sum();
+                case "hunted_since_turn_of" -> {
+                    int previous = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
+                    yield g.cards.stream().anyMatch(c -> c.huntSuccessTurn > previous && c.huntSuccessTurn >= 0
+                            && Game.inPlay(c.zone) && g.controller(c.iid) == m.seat());
+                }
+                case "vampires_with_counters" -> {
+                    String kind = String.valueOf(expr(g, args.getFirst(), env));
+                    yield (int) java.util.stream.Stream.of(Zone.READY, Zone.TORPOR).flatMap(z -> g.player(m.seat()).zone(z).stream())
+                            .filter(v -> g.isVampire(v) && g.card(v).kinds.getOrDefault(kind, 0) > 0).count();
+                }
                 case "hand_size" -> g.handSize(m.seat());
                 case "infernal_vampires" -> (int) java.util.stream.Stream.of(Zone.READY, Zone.TORPOR)
                         .flatMap(z -> g.player(m.seat()).zone(z).stream())
@@ -341,6 +378,7 @@ final class Eval {
                     int older = args.size() > 5 && args.get(5) != null ? ((CardRef) expr(g, args.get(5), env)).iid() : -1;
                     boolean bh = args.size() > 6 && args.get(6) != null && bool(g, args.get(6), env);
                     boolean seraph = args.size() > 7 && args.get(7) != null && bool(g, args.get(7), env);
+                    int minCap = args.size() > 8 && args.get(8) != null ? integer(g, args.get(8), env) : 0;
                     int n = 0;
                     for (int iid : g.player(m.seat()).zone(Zone.READY)) {
                         if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan)) && (!bh || g.blackHand(iid)) && (!seraph || g.seraph(iid))
@@ -348,6 +386,7 @@ final class Eval {
                                 && (title == null || title.equals(g.title(iid)))
                                 && (!titled || g.title(iid) != null)
                                 && (older < 0 || g.capacity(iid) < g.capacity(older))
+                                && g.capacity(iid) >= minCap
                                 && (!unique || g.unique(iid))) {
                             n++;
                         }
@@ -452,6 +491,16 @@ final class Eval {
                     case "round" -> c.round;
                     case "range_set" -> c.rangeSet;
                     case "queued" -> c.queued;
+                    case "previous_range" -> c.prevLongRange ? "long" : "close";
+                    case "minion_of" -> {
+                        int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                        for (int mm : c.minions) {
+                            if (g.controller(mm) == seat) {
+                                yield new CardRef(mm);
+                            }
+                        }
+                        throw new Unbound("no combatant of that Methuselah");
+                    }
                     case "pending_combat" -> !g.combatsAfter.isEmpty() || g.combatAfterAction();
                     case "from_block_by" -> c.blockedBy >= 0 && c.blockedBy == ((CardRef) expr(g, args.getFirst(), env)).iid();
                     case "from_bleed_against" -> g.action != null && g.action.kind().equals("bleed")
@@ -779,7 +828,7 @@ final class Eval {
                 yield new Meth(c.linked);
             }
             case "strength" -> g.strength(iid);
-            case "votes" -> g.votes(iid);
+            case "votes" -> iid == g.titledLeaving ? g.titledLeavingVotes : g.votes(iid);
             case "bleed" -> g.bleedAmount(iid);
             // the earliest copy of the card its controller has in play ("only 1 pool each turn with Army of Rats cards")
             case "first_copy" -> {
@@ -820,6 +869,23 @@ final class Eval {
                 String n = g.name(((CardRef) expr(g, args.getFirst(), env)).iid());
                 yield c.stored.stream().anyMatch(x -> g.name(x).equals(n));
             }
+            case "has_named" -> {
+                String n = String.valueOf(expr(g, args.getFirst(), env));
+                yield c.attached.stream().anyMatch(x -> g.name(x).equals(n));
+            }
+            case "has_tagged" -> {
+                String tag = String.valueOf(expr(g, args.getFirst(), env)).replace("#", "");
+                yield c.attached.stream().anyMatch(x -> g.program(x).tags().contains(tag));
+            }
+            case "succeeded_this_turn" -> c.successTurn == g.turnNumber;
+            case "actions_this_turn" -> c.actionsTurn == g.turnNumber ? c.actionsCount : 0;
+            case "combat_opponent" -> {
+                if (g.combat == null || g.combat.side(iid) < 0) {
+                    throw new Unbound("not in combat");
+                }
+                yield new CardRef(g.combat.opponent(iid));
+            }
+            case "requires_any_discipline" -> g.requiresDiscipline(iid);
             case "has_equipment_tagged" -> {
                 String tag = String.valueOf(expr(g, args.getFirst(), env)).replace("#", "");
                 yield c.attached.stream().anyMatch(x -> g.program(x).tags().contains(tag));
@@ -973,6 +1039,7 @@ final class Eval {
                 yield new CardRef(r.huntOn);
             }
             case "auto_pass" -> r.autoPass;
+            case "declares_title" -> r.card >= 0 && g.declaresTitle(r.card, String.valueOf(expr(g, args.getFirst(), env)));
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
             case "voted_for" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), true);
             case "voted_against" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), false);

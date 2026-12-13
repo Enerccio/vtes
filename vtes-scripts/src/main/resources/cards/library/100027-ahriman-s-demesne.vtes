@@ -1,0 +1,26 @@
+card 100027 "Ahriman's Demesne" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [obt]
+    text: """Only usable at long range. Not usable during the first round of combat.
+[obt] Strike: 1R aggravated damage.
+[OBT] As above, and if the opposing vampire would go to torpor during the resolution of this strike, instead they are burned."""
+  }
+  requires combat.range == long_range and combat.round >= 2
+  mode [obt] {
+    strike "1R aggravated damage" {
+      range ranged
+      effect { damage(opponent, 1, aggravated: true) }
+    }
+  }
+  mode [OBT] {
+    strike "1R aggravated damage" {
+      range ranged
+      effect {
+        lasting round { burn_instead_of_torpor(opponent) }
+        damage(opponent, 1, aggravated: true)
+      }
+    }
+  }
+}

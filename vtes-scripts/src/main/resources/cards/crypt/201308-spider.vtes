@@ -1,0 +1,23 @@
+card 201308 "Spider" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [ani] [CEL] [for] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Spider can steal a weapon as a strike. If Spider is blocked and the blocking minion is still ready at the end of the action, Spider burns 1 blood."""
+  }
+  strike "steal weapon" {
+    effect {
+      choose e: card where e.bearer == opponent and e.has_tag(#weapon) and self.may_hold(e) {
+        put_on(e, self)
+        lasting round { unusable_equipment(e) }
+      }
+    }
+  }
+  on blocked if action.acting == self {
+    let b = blocker
+    on action_resolved { if b.ready { burn_blood(self, 1) } }
+  }
+}

@@ -1,0 +1,40 @@
+card 101122 "Loose Cannon" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [dem], [tha], [vic]
+    text: """Requires an Anarch. Only usable as the action is announced. If this action is blocked, apply the following effect before block resolution:
+[dem] Lock a younger non-blocking vampire controlled by the blocking minion's controller.
+[tha] Move 2 blood from a non-blocking vampire controlled by the blocking minion's controller to this vampire.
+[vic] Damage from this vampire's hand strikes is aggravated during the resulting combat."""
+  }
+  requires this.sect == Anarch
+  requires this.sect == Anarch
+  when action_announced
+  mode [dem] {
+    effect {
+      let me = this
+      on blocked {
+        choose v: vampire where v.controller == blocker.controller and v != blocker and v.younger_than(me) and not v.locked and v.ready {
+          lock(v)
+        }
+      }
+    }
+  }
+  mode [tha] {
+    effect {
+      let me = this
+      on blocked {
+        choose v: vampire where v.controller == blocker.controller and v != blocker and v.ready and v.blood >= 1 {
+          move_blood(v, me, 2)
+        }
+      }
+    }
+  }
+  mode [vic] {
+    effect {
+      let me = this
+      on blocked { lasting combat { aggravated_hand_strikes(me) } }
+    }
+  }
+}

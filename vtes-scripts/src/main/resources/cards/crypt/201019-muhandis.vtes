@@ -1,0 +1,13 @@
+card 201019 "Muhandis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [CEL] [for] [PRE] [qui]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Muhandis must burn 1 blood to attempt to block a vampire. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static { blocker_cost(self, 1, vampires_only: true) }
+}

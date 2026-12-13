@@ -1300,6 +1300,41 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     nothing, every other requirement standing (LSJ 20031116), and the Inscription burns once the card is through. The
     waiver is read by card name for the bearer, so a copy of the same card in hand would get it too; a pool cost is not
     paid as the card is inscribed.
+- **For Gehenna** (`GehennaTest`: every Gehenna card and the promos of early 2004 run; 156 cards):
+  - **The title of liaison** (Rise of the Nephtali, `make_liaison`): a unique Independent title with 4 votes, held as a
+    title is (`CardInstance.liaison`), contested by title; "if this title would be contested with a younger vampire, the
+    younger vampire immediately yields instead", so a younger one gains nothing and an older one takes it from a younger
+    holder at once. Gaining it yields the title the vampire had (p. 39). `becomes_liaison` is raised and releases the
+    Gehenna events' replacements waiting for it.
+  - **A titled vampire leaving the ready region** (Leadership Vacuum): a window of every other Methuselah, clockwise from
+    the turn player, as another Methuselah's ready titled vampire goes to torpor, the ash heap or out of the game
+    (`TitledLeft`, `titled_leaves_ready`), with its votes as it had them in the ready region; the card is an out-of-turn
+    master its player may use on their own turn too (tag `any_turn`). `titled_to_torpor` is raised for the replacements.
+  - **Keeping control** (The Diamond Thunderbolt, tag `keeps_control`): as a `take_control` of a vampire would move it to
+    another Methuselah, its controller is offered the card first (`KeepControl`); played, the change doesn't happen and
+    the vampire gains 1 blood. **A card any Methuselah may cancel for 2 pool** (tag `cancelable_for_pool`: Personal
+    Involvement), in its "as played" window, its cost not paid.
+  - **A cost of X on an action card** (Chain of Command): each X the acting minion can pay is an action of its own, X
+    bound in the effect and paid as the action succeeds. Its vampires come in with 1 blood and must bleed (`must_bleed`, a
+    bleed above any other action), and go to the bottom of the crypt once one of them bleeds successfully or the minion
+    phase ends: turn-scoped delayed triggers (`pool_lost`, `minion_phase_ends`) now fire once, when their condition holds.
+  - **A textless placeholder ally** (Absimiliard's Army: `become_ally(..., placeholder: true)`): the top card of the library
+    is a 2-life ghoul with none of its own text (`Game.program` gives an empty program, G00113) and is removed from the game
+    whenever it would leave play.
+  - **Hostages** (Carver's Meat Packing and Storage): `held_in_torpor` keeps the vampire from leaving torpor, being rescued,
+    diablerised or moved to the ready region. **Stored vampires** (Descent into Darkness): the vampire goes out of play onto
+    the card and comes back, locked, to the region it left (`return_from_storage`, `CardInstance.storedFrom`).
+  - **Rearranging equipment** (Nod, `Rearrange.Equipment`): each Methuselah moves equipment between their ready minions,
+    what each may hold.
+  - **Combat**: no weapons for the opponent (`cannot_use_weapons`, Count Germaine), burned instead of going to torpor
+    (`burn_instead_of_torpor`, Hector Trelane, his opponent's controller gaining 4 pool), a press to continue that costs
+    blood, a gun's own additional strike (`gun_additional_strike`, Caseless Rounds), a gun's damage by range,
+    `combat.previous_range` (the range of the round before), `combat.minion_of(p)`.
+  - **Smaller pieces**: abilities usable by anyone (`by anyone()`, bound as `user`), the actions of the turn
+    (`actions_this_turn`, per minion and in all), a minion that succeeded this turn, "hunted since your last turn",
+    `gehenna_cards()` (Gehenna events in play), counters by kind counted across the table, cost changes that leave out a
+    tag, a clan or allies, the Gehenna events' release points (`methuselah_ousted`, `titled_to_torpor`, `becomes_liaison`),
+    and `pool_lost` (raised whenever a Methuselah burns or pays pool: Poison Pill).
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3107,6 +3142,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Black Hand"), so all 286 of its cards run. Their 54 rulings are annotated, a
   scenario owed for most. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BH`) run without a failure; 112 end
   with an oust and the rest reach the turn limit.
+- **Gehenna** (2004, 2026-12-13): the crypt (43 new vampires) and 80 new library cards, with the promos of early 2004
+  (Hannibal, Anthelios, The Red Star, Prophecies of Gehenna), scripted and run (`GehennaTest`, Engine kernel "For Gehenna"),
+  so all 156 of its cards run. Their 81 rulings are annotated, a scenario owed for most, with 5 earlier ones that waited for
+  its cards. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=Gehenna`) run without a failure,
+  269 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

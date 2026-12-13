@@ -1,0 +1,13 @@
+card 100696 "Fall of the Sabbat" {
+  traits {
+    type: [EVENT]
+    requirement: "3 Gehenna"
+    text: """Gehenna. Requires 3 or more other Gehenna events in play. Not usable if a ready vampire is Black Hand. Do not replace as long as this card is in play.
+There is no Sabbat. Instead, Sabbat vampires are considered Independent."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 3 and count_vampires(ready: true, black_hand: true) == 0
+  replace until leaves_play
+  effect { put_in_play(self) }
+  static { sect_rewrite(Sabbat, Independent) }
+}

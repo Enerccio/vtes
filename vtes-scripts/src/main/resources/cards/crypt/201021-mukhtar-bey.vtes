@@ -1,0 +1,15 @@
+card 201021 "Mukhtar Bey" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 7
+    disciplines: [FOR] [obf] [pot] [PRE] [QUI]
+    sect: Camarilla
+    title: prince
+    city: "Cairo"
+    group: 4
+    text: """Camarilla Prince of Cairo: Mukhtar cannot use presses to continue combat. If there are five Gehenna cards in play during your unlock phase, burn Mukhtar."""
+  }
+  static { cannot_press_to_continue(self) }
+  on unlock_phase(you) if gehenna_events() >= 5 { burn(self) }
+}

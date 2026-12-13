@@ -1,0 +1,23 @@
+card 100074 "Anthelios, The Red Star" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna.
+Once each master phase, a Methuselah can use a master phase action to exchange a master card in his or her hand for one in his or her ash heap."""
+  }
+  tags gehenna
+  effect { put_in_play(self) }
+  ability "exchange" {
+    when master_phase(any: true)
+    by turn_player
+    limit 1 per turn
+    cost {
+      spend_master_phase_action(turn_player)
+    }
+    target h: card in hand(turn_player) where h.card_type == Master
+    target a: card in ash_heap(turn_player) where a.card_type == Master
+    effect {
+      move_to_ash_heap(h)
+      move_to_hand(a)
+    }
+  }
+}

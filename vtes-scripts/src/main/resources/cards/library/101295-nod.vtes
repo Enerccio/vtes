@@ -1,0 +1,9 @@
+card 101295 "Nod" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+Beginning with you and going clockwise once around the table, each Methuselah can rearrange the equipment on his or her ready minions."""
+  }
+  tags trifle
+  effect { rearrange_equipment(you) }
+}

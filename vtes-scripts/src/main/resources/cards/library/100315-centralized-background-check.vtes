@@ -1,0 +1,10 @@
+card 100315 "Centralized Background Check" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location.
+Weapons cost an additional pool."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static { weapon_cost(1) }
+}

@@ -1,0 +1,7 @@
+card 100564 "Diversity" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each Methuselah gains X pool, where X is the number of clans to which his or her ready vampires belong."""
+  }
+  passes { for each m: methuselah { gain_pool(m, m.ready_clans) } }
+}

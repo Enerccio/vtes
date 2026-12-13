@@ -1,0 +1,17 @@
+card 201245 "Sascha Vykos, The Angel of Caine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ani] [AUS] [dom] [THA] [VIC]
+    sect: Sabbat
+    title: archbishop
+    city: "Washington, D"
+    group: 2
+    advanced: true
+    text: """Sabbat Archbishop of Washington, D.C.: If Sascha is ready, you can draw 1 card after another Methuselah plays a master card.
+[MERGED] Sabbat cardinal."""
+  }
+  on card_played if played.card_type == Master and played.controller != you and self.ready { may { draw(you, 1) } }
+  static if self.merged { title(self, cardinal) }
+}

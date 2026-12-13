@@ -1,0 +1,19 @@
+card 101784 "Siphon" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a vampire. Only one Siphon can be played each turn.
+Choose one or more vampires in torpor, who must be younger if there are no Gehenna events in play. Steal 1 blood from each chosen vampire. If this acting vampire is Giovanni, you can also move one card from your ash heap to your hand for each blood stolen (discard down afterward)."""
+  }
+  act other undirected { stealth(+1) }
+  requires this.is_vampire
+  limit 1 per turn per name
+  effect {
+    for each v: minion in select(torpor(), 99) where v.is_vampire and v.blood >= 1 and (gehenna_events() >= 1 or v.younger_than(this)) {
+      steal_blood(v, this, 1)
+      if this.clan == Giovanni {
+        may { choose c: card in ash_heap(you) { move_to_hand(c) } }
+      }
+    }
+    if this.clan == Giovanni { discard_down(you) }
+  }
+}

@@ -1,0 +1,20 @@
+card 200017 "Aeron" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 9
+    disciplines: [ANI] [aus] [OBF] [POT] [pro]
+    sect: Sabbat
+    title: archbishop
+    city: "London"
+    group: 3
+    text: """Sabbat Archbishop of London: Minions opposing Aeron in combat take an additional point of damage during strike resolution if the range is close. Once each combat, Aeron may burn a blood for a press."""
+  }
+  static during combat if combat.involves(self) { damage_at_strike_resolution(combat.opponent_of(self), 1, close_only: true) }
+  ability "press" {
+    when press if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { press() }
+  }
+}

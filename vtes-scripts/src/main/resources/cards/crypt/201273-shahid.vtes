@@ -1,0 +1,16 @@
+card 201273 "Shahid" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ani] [for] [OBF] [POT] [pro]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: You may lock Shahid during any other Methuselah's unlock phase to increase your hand size by X for the remainder of the turn, where X is the number of ready minions that Methuselah controls."""
+  }
+  ability "hand size" {
+    when unlock_phase(any: true) if turn_player != you and self.ready and not self.locked
+    cost { lock(self) }
+    effect { lasting turn { hand_size(you, turn_player.ready_minions) } }
+  }
+}

@@ -1,0 +1,20 @@
+card 200465 "Ferox, The Rock Lord" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 7
+    disciplines: [ani] [FOR] [POT] [VIS]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Advanced, Independent: Minions opposing Ferox in combat cannot play cards that require Necromancy [nec] or Thaumaturgy [tha]. He cannot commit diablerie. Flight [FLIGHT].
+[MERGED] Ferox gets +1 intercept when attempting to block {directed} actions."""
+  }
+  static { discipline(self, [fli]) }
+  static { cannot_diablerise(self) }
+  static during combat if combat.involves(self) {
+    cannot_play_discipline_cards(combat.opponent_of(self), discipline: [nec])
+    cannot_play_discipline_cards(combat.opponent_of(self), discipline: [tha])
+  }
+  static during during_action if self.merged and action.directed and action.acting.controller != you { intercept(self, +1) }
+}

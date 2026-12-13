@@ -1,0 +1,19 @@
+card 200670 "Jan Pieterzoon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [DOM] [FOR] [pot] [pre]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Independent: Jan {can} burn 3 blood to cancel a Gehenna card as it is played.
+[MERGED] {While} Jan is Independent {or Anarch} and there are any Gehenna cards in play, {he} gets {+3} votes{}."""
+  }
+  ability "cancel" {
+    when as_played if played.has_tag(#gehenna) and self.ready
+    cost { burn_blood(self, 3) }
+    effect { cancel(played) }
+  }
+  static if self.merged and (self.sect == Independent or self.sect == Anarch) and gehenna_events() >= 1 { standing_votes(self, 3) }
+}

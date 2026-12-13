@@ -1,0 +1,16 @@
+card 100662 "Esgrima" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique trifle.
+Put this card in play. Lock during the referendum of a political action to give 3 additional votes to a vampire with a capacity above 6. During your discard phase, your predator takes control of Esgrima."""
+  }
+  tags unique, trifle
+  effect { put_in_play(self) }
+  ability "votes" {
+    when polling if referendum.political
+    cost { lock(self) }
+    target v: vampire where v.ready and v.capacity > 6
+    effect { votes(v, 3) }
+  }
+  on discard_phase(you) { take_control(self, you.predator) }
+}

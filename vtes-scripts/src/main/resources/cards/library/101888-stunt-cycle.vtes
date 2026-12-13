@@ -1,0 +1,30 @@
+card 101888 "Stunt Cycle" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Only usable at long range.
+[pot] Strike: 3R damage, and prevent 1 damage from the opposing minion's strike during this strike resolution. If the opposing minion has Celerity [cel], he or she can burn 1 blood to prevent all damage from this strike.
+[POT] As above, but for 4R damage and prevent 2 damage from the opposing minion's strike."""
+  }
+  requires combat.range == long_range
+  mode [pot] {
+    strike "3R damage" {
+      range ranged
+      effect {
+        lasting round { damage_reduction(this, 1) }
+        let o = opponent
+        if o.has([cel]) and o.blood >= 1 { either by o.controller { burn_blood(o, 1) } or { damage(o, 3) } } else { damage(o, 3) }
+      }
+    }
+  }
+  mode [POT] {
+    strike "4R damage" {
+      range ranged
+      effect {
+        lasting round { damage_reduction(this, 2) }
+        let o = opponent
+        if o.has([cel]) and o.blood >= 1 { either by o.controller { burn_blood(o, 1) } or { damage(o, 4) } } else { damage(o, 4) }
+      }
+    }
+  }
+}

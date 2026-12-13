@@ -233,6 +233,34 @@ Added for Black Hand:
   action modifier for the acting Methuselah's (Touch of Clarity), a reaction for the others'. A stealth or intercept
   below 0 adds none, so it is usable at any time before resolution (Aranthebes, Perfect Paragon, LSJ 20020612).
 
+Added for Gehenna:
+- Modifiers: `cannot_use_weapons(m)` (Count Germaine's opponent), `press_to_continue_cost(m, 1)` (a press to continue costs
+  1 blood), `no_replacement_while_acting(m)`, `burn_instead_of_torpor(m)` (Hector Trelane), `held_in_torpor(v)` (Carver's
+  hostages: no leave torpor, rescue or diablerie), `gun_additional_strike(gun)` (Caseless Rounds: an optional additional
+  strike, limited, once each round when the bearer strikes with the gun, only with it), `weapon_cost(m, -1)`,
+  `must_bleed(m)` (Chain of Command's vampires, in a `lasting turn`), `untargetable_without(m, [obt])`,
+  `weapon_damage_by_range(gun, close, long)`; `kind_cost(..., except_tag:)`, `blocker_cost(..., vampires_only: true)`,
+  `directed_action_cost(..., except_clan:)`, `cost_change(..., blood:)`, `become_ally(..., placeholder: true)` (Absimiliard's
+  Army: the card is a textless ally, removed from the game when it would leave play), `ready_vampires(min_capacity:)`.
+- Effects: `release_replacement(card)` (a "do not replace until" released now: Black Hand Ritual), `decline_block(m)`,
+  `return_from_storage(card[, locked: true])` (Descent into Darkness: the vampire back to the region it left),
+  `rearrange_equipment(p)` (Nod: each equipment to a ready minion of theirs), `make_liaison(v)` (Rise of the Nephtali: the
+  unique Independent title of liaison, 4 votes; a younger rival yields at once).
+- Queries and properties: `anyone()` (an ability `by anyone()`, bound as `user`), `actions_this_turn()`,
+  `gehenna_cards(of:, other_than:)`, `count_with_counters(kind)`, `m.ready_minions`, `m.ready_clans`, `m.actions_this_turn`,
+  `m.hunted_since_turn_of(p)`, `m.vampires_with_counters(kind)`, `v.has_named(name)`, `v.has_tagged(tag)`,
+  `v.succeeded_this_turn`, `v.actions_this_turn`, `v.combat_opponent`, `combat.previous_range`, `combat.minion_of(p)`,
+  `referendum.declares_title(prince)`, `card.requires_any_discipline`.
+- Timings: `methuselah_ousted` (ousted), `titled_to_torpor` (vampire), `becomes_liaison` (vampire), `pool_lost` (loser,
+  amount, turn_player), and the window `titled_leaves_ready` (leaving: Leadership Vacuum, as another Methuselah's ready
+  titled vampire leaves the ready region). `minion_phase_ends` and `pool_lost` inside an effect last the turn, and fire once,
+  when their condition holds.
+- Tags: `cancelable_for_pool` (any other Methuselah may cancel the card as it is played by burning 2 pool, its cost not
+  paid), `keeps_control` (The Diamond Thunderbolt: offered as control of a vampire of its holder's is about to change),
+  `any_turn` (an out-of-turn master usable on its player's own turn too). The title `liaison`.
+- A cost of X on an action card (Chain of Command): each X the acting minion can pay is an action of its own, `X` bound in
+  its effect, the cost paid as the action succeeds.
+
 Added for the Milestone 10 deck ("unnamed", Baali with Maleficia):
 - Maleficia [mal] and Striga [str] are "not a Discipline" (`Discipline.Kind.NOT_A_DISCIPLINE`): `discipline(bearer, [mal])`
   in a static gives the level (Maleficia: one trifle basic, `static if bearer.copies_on(self) >= 2` superior), cards

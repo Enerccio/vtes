@@ -1,0 +1,17 @@
+card 101639 "Rise of the Nephtali" {
+  traits {
+    type: [EVENT]
+    requirement: "1 Gehenna"
+    text: """Gehenna. Requires 1 or more other Gehenna events in play. Do not replace until a vampire becomes a liaison.
+Independent vampires can receive the unique Independent title of Liaison (worth 4 votes) as an action. If this title would be contested with a younger vampire, the younger vampire immediately yields instead of contesting."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 1
+  replace until becomes_liaison
+  effect { put_in_play(self) }
+  ability "liaison" {
+    act other undirected
+    requires this.is_vampire and this.sect == Independent
+    effect { make_liaison(this) }
+  }
+}

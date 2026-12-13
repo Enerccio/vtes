@@ -1,0 +1,12 @@
+card 100460 "Crusade: Frankfurt" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire. Title.
+If this referendum passes, put this card on the acting vampire to represent the unique Sabbat title of Archbishop of Frankfurt. This could lead to a contested title."""
+  }
+  requires this.sect == Sabbat
+  requires this.sect == Sabbat
+  tags title
+  passes { put_on(self, this) }
+  static { title(bearer, archbishop, city: "Frankfurt") }
+}

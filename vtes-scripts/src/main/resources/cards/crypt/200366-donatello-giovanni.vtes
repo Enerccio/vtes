@@ -1,0 +1,21 @@
+card 200366 "Donatello Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 5
+    disciplines: [aus] [DOM] [pot] [pre]
+    sect: Independent
+    group: 4
+    text: """Independent: During your prey's unlock phase, you can choose a vampire controlled by a Methuselah other than your predator. If the chosen vampire attempts to bleed before your next unlock phase, they move 1 blood to Donatello."""
+  }
+  ability "choose" {
+    when unlock_phase(you.prey)
+    limit 1 per turn
+    target v: vampire where v.controller != you.predator
+    effect { mark(self, v) }
+  }
+  on unlock_phase(you) { mark(self, self) }
+  on action_taken if action.kind == bleed and action.acting == self.marked and action.acting != self {
+    move_blood(action.acting, self, 1)
+  }
+}

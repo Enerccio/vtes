@@ -493,4 +493,56 @@ final class Rearrange extends Task {
             done = true;
         }
     }
+
+    /**
+     * "Each Methuselah can rearrange the equipment on his or her ready minions" (Nod): one card at a time, to another of
+     * their ready minions that may hold it, until done.
+     */
+    static final class Equipment extends Task {
+        private final int seat;
+        private boolean done;
+
+        Equipment(int seat) {
+            this.seat = seat;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (done || g.player(seat).ousted) {
+                return DONE;
+            }
+            List<Integer> ready = g.player(seat).zone(Zone.READY).stream().filter(g::isMinion).toList();
+            List<Question.Option> options = new ArrayList<>();
+            for (int from : ready) {
+                for (int on : g.card(from).attached) {
+                    if (!CardRegistry.is(g.program(on), CardType.EQUIPMENT) || g.unmovable(on)) {
+                        continue;
+                    }
+                    for (int to : ready) {
+                        if (to != from && mayHold(g, on, to)) {
+                            options.add(Question.Option.of("card:" + on + ":" + to, "move " + g.name(on) + " to " + g.name(to)));
+                        }
+                    }
+                }
+            }
+            if (options.isEmpty()) {
+                return DONE;
+            }
+            options.add(Question.Option.pass("done"));
+            return ask(new Question(seat, "effect.rearrange", "rearrange the equipment on your ready minions", options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            if (chosen.pass()) {
+                done = true;
+                return;
+            }
+            String[] p = chosen.id().split(":");
+            int card = Integer.parseInt(p[1]);
+            int to = Integer.parseInt(p[2]);
+            g.putOn(card, to);
+            g.log(g.name(card) + " moves to " + g.name(to));
+        }
+    }
 }

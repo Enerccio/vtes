@@ -1,0 +1,14 @@
+card 200582 "Hector Trelane" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 5
+    disciplines: [AUS] [dom] [nec] [THA]
+    sect: Independent
+    group: 4
+    text: """Independent: On the first round of combat, Hector can use strikes that require Thaumaturgy [tha] that are not usable on the first round. If Hector is sent to torpor or burned in combat, he is burned, and the controller of the opposing minion gains 4 pool."""
+  }
+  static { first_round_strikes(self) }
+  static during combat if combat.involves(self) { burn_instead_of_torpor(self) }
+  on burned_in_combat if minion == self { gain_pool(combat.opponent_of(self).controller, 4) }
+}

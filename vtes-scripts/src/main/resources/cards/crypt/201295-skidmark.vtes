@@ -1,0 +1,12 @@
+card 201295 "Skidmark" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 5
+    disciplines: [aus] [FOR] [OBF] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: When Skidmark is acting, you do not replace any cards you play until the end of the action."""
+  }
+  static { no_replacement_while_acting(self) }
+}

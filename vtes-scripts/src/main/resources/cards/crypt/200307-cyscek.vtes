@@ -1,0 +1,16 @@
+card 200307 "Cyscek" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 10
+    disciplines: [ANI] [AUS] [dem] [OBF] [VIC]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: If Cyscek is ready after any Methuselah plays a Gehenna event, you gain the Edge and that Methuselah burns 1 pool. +1 stealth."""
+  }
+  static { stealth(self, +1) }
+  on card_played if played.card_type == Event and played.has_tag(#gehenna) and self.ready {
+    gain_edge(you)
+    burn_pool(played.controller, 1)
+  }
+}

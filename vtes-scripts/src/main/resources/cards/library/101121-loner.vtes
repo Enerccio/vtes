@@ -1,0 +1,13 @@
+card 101121 "Loner" {
+  traits {
+    type: [MASTER]
+    text: """Master: archetype.
+Put this card on a vampire you control. During your influence phase, if this vampire successfully performed an action this turn and none of your other minions attempted any actions this turn, he or she gains 1 blood from the blood bank, if he or she is ready. A vampire can have only one archetype."""
+  }
+  tags archetype
+  target v: vampire where v.controller == you and v.ready and not v.has_tagged(#archetype)
+  effect { put_on(self, v) }
+  on influence_phase(you) if bearer.ready and bearer.succeeded_this_turn and you.actions_this_turn == bearer.actions_this_turn {
+    gain_blood(bearer, 1)
+  }
+}

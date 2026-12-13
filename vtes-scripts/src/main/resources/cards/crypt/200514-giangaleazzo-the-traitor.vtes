@@ -1,0 +1,21 @@
+card 200514 "Giangaleazzo, The Traitor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [dom] [OBT] [POT] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Milan"
+    group: 4
+    text: """Camarilla Prince of Milan: Any Lasombra can enter combat with Giangaleazzo as a (D) action. If there are any Gehenna events in play during your discard phase, he can burn 1 blood to unlock."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this.clan == Lasombra and this != self
+    effect { enter_combat(this, self) }
+  }
+  on discard_phase(you) if gehenna_events() >= 1 and self.locked and self.ready {
+    may { burn_blood(self, 1); unlock(self) }
+  }
+}

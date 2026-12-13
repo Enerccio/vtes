@@ -1,0 +1,24 @@
+card 100792 "Friend of Mine" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [for], [nec], [obt]
+    text: """Requires an Anarch.
+[for] Reduce a bleed against you by 2.
+[nec] +1 intercept.
+[obt] Only usable after a vampire successfully bleeds you. The acting vampire burns 2 blood."""
+  }
+  requires this.sect == Anarch
+  requires this.sect == Anarch
+  mode [for] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-2) }
+  }
+  mode [nec] {
+    effect { intercept(this, +1) }
+  }
+  mode [obt] {
+    when after_resolution if action.kind == bleed and action.bleed_successful and action.target == you
+    effect { burn_blood(action.acting, 2) }
+  }
+}

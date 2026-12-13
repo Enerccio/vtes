@@ -1,0 +1,22 @@
+card 102095 "Veil of Darkness" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna. Do not replace as long as this card is in play.
+Each turn, when a vampire plays his or her first card that turn that requires any Disciplines, that vampire's controller reveals the top card of his or her library (before drawing to replace). If it is a master card, the original card has no effect (no cost is paid), and in addition, if the original card required Obtenebration [obt], the vampire burns 2 blood."""
+  }
+  tags gehenna
+  replace until leaves_play
+  effect { put_in_play(self) }
+  on card_being_played if played.played_by.is_vampire and played.requires_any_discipline
+    and played.played_by.counters_of("veil") == 0 {
+    let v = played.played_by
+    add_counters(v, 1, kind: "veil")
+    let t = top(library(v.controller))
+    reveal(t)
+    if t.card_type == Master {
+      cancel(played, cost_paid: false)
+      if played.requires_discipline([obt]) { burn_blood(v, 2) }
+    }
+  }
+  on turn_begins { for each v: vampire where v.counters_of("veil") >= 1 { set_counters(v, 0, kind: "veil") } }
+}

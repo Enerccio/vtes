@@ -1,0 +1,15 @@
+card 100630 "Elysium: Sforzesco Castle" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+When a vampire you control blocks a Camarilla vampire, you may lock this card instead of locking the blocking vampire."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "lock instead" {
+    when blocked_before_resolution if blocker.controller == you and action.acting.is_vampire and action.acting.sect == Camarilla
+    cost { lock(self) }
+    effect { lasting action { no_block_lock(blocker) } }
+  }
+}

@@ -65,6 +65,14 @@ final class ActionTask extends Task {
     private boolean attemptPassed;
     /** The acting Methuselah passed in the "bleed would be successful" window. */
     private boolean wouldPassed;
+    /** The X of an action card with a cost of X (Chain of Command), chosen as it is announced; -1 for none. */
+    private int x = -1;
+
+    /** The same action, with its X chosen. */
+    ActionTask withX(int x) {
+        this.x = x;
+        return this;
+    }
 
     /** A basic action: bleed (target: the prey), hunt or leave torpor. */
     ActionTask(int acting, String kind, int target) {
@@ -342,6 +350,13 @@ final class ActionTask extends Task {
                     payAnnounced(g, a);
                 }
                 // "each time the Malkavian takes an action" (Alternate Personality): before anything is played in it
+                CardInstance actor = g.card(acting);
+                if (actor.actionsTurn != g.turnNumber) {
+                    actor.actionsTurn = g.turnNumber;
+                    actor.actionsCount = 0;
+                }
+                actor.actionsCount++;
+                g.actionsThisTurn(g.actionsThisTurn() + 1);
                 g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
                 if (ability) {
                     g.log(g.name(acting) + " takes an action: " + kind + " " + g.name(card) + (at >= 0 ? " (" + g.seatName(at) + ")" : ""));
@@ -618,6 +633,9 @@ final class ActionTask extends Task {
                 int bloodSurcharge = 0; // in blood, paid by the acting minion (Étienne Fauberge)
                 if (a.directed()) {
                     for (Statics.Effect e : Statics.of(g, "directed_action_cost")) {
+                        if (e.value() != null && g.isVampire(a.acting) && g.clans(a.acting).contains(String.valueOf(e.value()))) {
+                            continue; // "unless the acting vampire is a Nosferatu" (except_clan)
+                        }
                         if (g.controller(e.minion()) != a.actingSeat && a.targetsMinionOf(g, g.controller(e.minion()), -1)
                                 && a.aims().stream().anyMatch(x -> x.card() == e.minion())) {
                             if ("blood".equals(e.by())) {
@@ -659,6 +677,9 @@ final class ActionTask extends Task {
                 // Methuselah may resolve them before or after the cards (LSJ 20010715), and in any order
                 // (LSJ 20040120-2); whatever is left resolves as the window closes.
                 a.resolved = true;
+                if (!a.blocked && !a.ended) {
+                    g.card(a.acting).successTurn = g.turnNumber;
+                }
                 // the action card is set aside "until the action resolves" (Rulebook p. 25): in the ash heap for the
                 // window after resolution (Echo of Harmonies [MEL] takes it from there, LSJ 20050804)
                 if (card >= 0 && !ability && g.card(card).zone == Zone.SET_ASIDE) {
@@ -778,7 +799,7 @@ final class ActionTask extends Task {
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case BLOCKED, BLOCKED_REACT -> Abilities.Window.BLOCKED;
             case MASTER, DISCARD, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, VAMPIRE_BURNED, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, VAMPIRE_BURNED, TITLED_LEFT, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -797,6 +818,9 @@ final class ActionTask extends Task {
         e.put("this", new Eval.CardRef(acting));
         e.put("you", new Eval.Meth(g.controller(acting)));
         e.put("self", new Eval.CardRef(card));
+        if (x >= 0) {
+            e.put("X", x);
+        }
         return e;
     }
 
@@ -1154,6 +1178,7 @@ final class ActionTask extends Task {
                     if (gain > 0) {
                         g.log(g.name(acting) + " hunts");
                         a.huntSuccessful = true;
+                        g.card(acting).huntSuccessTurn = g.turnNumber;
                         g.raise("successful_hunt", -1, acting, Map.of("action", new Eval.ActionRef()));
                     } else {
                         // "-1 hunt" (Foul Blood): no blood gained, so not a successful hunt, though the action succeeds
@@ -1325,6 +1350,7 @@ final class ActionTask extends Task {
                 }
                 a.huntGain = g.card(hunter).counters - before;
                 a.huntSuccessful = true;
+                g.card(hunter).huntSuccessTurn = g.turnNumber;
                 g.raise("successful_hunt", -1, hunter, Map.of("action", new Eval.ActionRef()));
             } else {
                 g.log(g.name(hunter) + "'s hunt gains no blood: not a successful hunt");
@@ -1449,7 +1475,7 @@ final class ActionTask extends Task {
     private int[] cost(Game g) {
         Ir.CardProgram program = g.program(card);
         return kind.equals("recruit") || kind.equals("employ") ? CardPlays.allyCost(g, program, acting)
-                : kind.equals("equip") ? CardPlays.equipCost(g, program, acting) : new int[]{CardPlays.bloodCost(g, program, mode, acting), CardPlays.poolCost(program)};
+                : kind.equals("equip") ? CardPlays.equipCost(g, program, acting) : new int[]{CardPlays.bloodCost(g, program, mode, acting, x), CardPlays.poolCost(program, x)};
     }
 
     private static List<Integer> append(List<Integer> list, int x) {

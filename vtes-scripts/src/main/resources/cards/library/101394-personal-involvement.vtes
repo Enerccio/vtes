@@ -1,0 +1,10 @@
+card 101394 "Personal Involvement" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Master.
+If your prey has more pool than you (after paying the cost of this card), your prey burns 3 pool. Any Methuselah can cancel this card as it is played by burning 2 pool (the cost of this card is not paid in that case)."""
+  }
+  tags cancelable_for_pool
+  effect { if you.prey.pool > you.pool { burn_pool(you.prey, 3) } }
+}

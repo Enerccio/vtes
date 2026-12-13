@@ -41,7 +41,7 @@ final class Statics {
     }
 
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
-    static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
+    static final java.util.Set<String> APPLIED = java.util.Set.of("cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
@@ -308,7 +308,8 @@ final class Statics {
                     // blood rides in "by"
                     case "directed_action_cost" -> out.add(new Effect("directed_action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
-                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "blood" : null));
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "blood" : null)
+                            .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // the card type rides in except
                     case "half_blood_cost" -> out.add(new Effect("half_blood_cost", Prims.cardArg(g, a.get(0), env), 0, null,
                             -1, -1, a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : null, null));
@@ -410,7 +411,8 @@ final class Statics {
                     case "no_blood_hunt" -> out.add(new Effect("no_blood_hunt", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1,
                             null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "younger_victim_only" : null));
                     case "kind_cost" -> out.add(new Effect("kind_cost", Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(2), env),
-                            (String) Eval.expr(g, a.get(1), env), -1, -1, null, null, -1,
+                            (String) Eval.expr(g, a.get(1), env), -1, -1, null,
+                            a.size() > 4 && a.get(4) != null ? String.valueOf(Eval.expr(g, a.get(4), env)).replace("#", "") : null, -1,
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
                     case "targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
@@ -434,7 +436,12 @@ final class Statics {
                     case "cannot_block_vampires", "cannot_be_blocked_by_younger", "long_range_each_round" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     // the age restriction rides in except
-                    case "block_cost", "blocker_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
+                    // vampires_only rides in value
+                    case "blocker_cost" -> out.add(new Effect("blocker_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age" : null, null)
+                            .with(a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "vampires" : null));
+                    case "block_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age"
                                     : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "partial" : null, null)
@@ -547,6 +554,18 @@ final class Statics {
                             Prims.seatArg(g, a.get(0), env), -1));
                     case "strike_cost" -> out.add(new Effect("strike_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "cannot_use_weapons", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor",
+                         "gun_additional_strike", "must_bleed" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "press_to_continue_cost" -> out.add(new Effect("press_to_continue_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "weapon_cost" -> out.add(new Effect("weapon_cost", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
+                    // the Discipline rides in value
+                    case "untargetable_without" -> out.add(new Effect("untargetable_without", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1).with(Eval.expr(g, a.get(1), env)));
+                    // close in amount, long in target
+                    case "weapon_damage_by_range" -> out.add(new Effect("weapon_damage_by_range", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
@@ -584,7 +603,8 @@ final class Statics {
                     case "cost_change" -> out.add(new Effect("cost_change", -1, Prims.intArg(g, a.get(1), env),
                             (String) Eval.expr(g, a.get(0), env),
                             a.get(2) == null ? -1 : Prims.seatArg(g, a.get(2), env),
-                            a.get(3) == null ? -1 : Prims.cardArg(g, a.get(3), env)));
+                            a.get(3) == null ? -1 : Prims.cardArg(g, a.get(3), env))
+                            .with(a.size() > 4 && a.get(4) != null ? Prims.intArg(g, a.get(4), env) : null));
                     default -> {
                     }
                 }
@@ -758,7 +778,8 @@ final class Statics {
             if (strict && "partial".equals(e.except())) {
                 continue;
             }
-            if (e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel l && g.has(blocker, l)) {
+            if (e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel l && g.has(blocker, l)
+                    && e.primitive().equals("block_cost")) {
                 continue; // Tenebrous Form [OBT]: not for a blocker with Obtenebration
             }
             // younger_only (Ferox): only a blocker younger than the minion; older_only (Angela Preston): only against an
@@ -767,6 +788,7 @@ final class Statics {
                     && (e.except() == null || "partial".equals(e.except())
                     || g.isVampire(minion) && g.capacity(blocker) < g.capacity(minion))
                     || e.primitive().equals("blocker_cost") && e.minion() == blocker
+                    && (!"vampires".equals(e.value()) || g.isVampire(minion))
                     && (e.except() == null || g.isVampire(minion) && g.capacity(minion) > g.capacity(blocker))) {
                 total += e.amount();
             }
@@ -816,6 +838,9 @@ final class Statics {
     static boolean untargetable(Game g, int minion, int seat, int actor, int card) {
         if (g.controller(minion) == seat) {
             return false;
+        }
+        if (untargetableWithout(g, minion, actor)) {
+            return true;
         }
         for (Effect e : of(g, "untargetable")) {
             if (e.minion() != minion) {
@@ -868,6 +893,31 @@ final class Statics {
             }
         }
         return total;
+    }
+
+    /** Extra blood to play a card named {@code name} (Black Sunrise: Earth Meld costs 2 more blood). */
+    static int bloodCostChange(Game g, String name, int minion) {
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals("cost_change") && e.cardName().equals(name) && e.value() instanceof Integer b
+                    && (e.player() < 0 || minion >= 0 && e.player() == g.controller(minion))) {
+                total += b;
+            }
+        }
+        return total;
+    }
+
+    /** Minions without the Discipline at that level cannot take directed actions at the minion (Sleep Unseen). */
+    static boolean untargetableWithout(Game g, int minion, int actor) {
+        if (actor < 0 || g.controller(minion) == g.controller(actor)) {
+            return false;
+        }
+        for (Effect e : of(g, "untargetable_without")) {
+            if (e.minion() == minion && e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel l && !g.has(actor, l)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The card, in the mode it is played (or any mode before one is chosen), requires the Discipline. */

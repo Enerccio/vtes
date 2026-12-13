@@ -1,0 +1,15 @@
+card 100635 "Emergency Powers" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    requirement: "seraph"
+    text: """+1 stealth action. Requires a ready Seraph. Unique.
+Put this card on the acting Seraph. During each political action, this Seraph gets X additional votes, where X is the number of Gehenna cards in play. If there are no Gehenna cards in play, burn this card."""
+  }
+  act other undirected { stealth(+1) }
+  tags unique
+  requires this.seraph
+  effect { put_on(self, this) }
+  static during polling if referendum.political { standing_votes(bearer, gehenna_cards()) }
+  on state_check if gehenna_events() == 0 { burn(self) }
+}

@@ -1,0 +1,13 @@
+card 101644 "Robert Carter" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    text: """Unique ghoul with 1 life.
+During your unlock phase, Carter's employer burns 1 blood, or Carter is burned. The vampire with this retainer gets +2 bleed."""
+  }
+  tags unique
+  static { bleed(bearer, +2) }
+  on unlock_phase(you) {
+    either { burn_blood(bearer, 1) } or { burn(self) }
+  }
+}

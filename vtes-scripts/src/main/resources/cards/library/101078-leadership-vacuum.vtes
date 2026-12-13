@@ -1,0 +1,21 @@
+card 101078 "Leadership Vacuum" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Unique.
+Only usable when a ready titled vampire controlled by another Methuselah is burned or sent to torpor. Usable during your turn. Put this card in play and put X counters on this card where X is the number of votes that vampire has. That Methuselah burns X pool during each of his or her unlock phases. During his or her unlock phase, if he or she controls a ready vampire with a capacity of 8 or more or with a title, burn this card."""
+  }
+  tags unique, out_of_turn, any_turn
+  when titled_leaves_ready if leaving.controller != you
+  effect {
+    put_in_play(self)
+    mark_player(self, leaving.controller)
+    set_counters(self, leaving.votes)
+  }
+  on unlock_phase(any: true) if turn_player == self.marked_player {
+    burn_pool(self.marked_player, self.counters)
+  }
+  on unlock_phase_ends(any: true) if turn_player == self.marked_player
+    and self.marked_player.ready_vampires(titled: true) + self.marked_player.ready_vampires(min_capacity: 8) >= 1 {
+    burn(self)
+  }
+}

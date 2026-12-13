@@ -1,0 +1,16 @@
+card 101237 "Momentum's Edge" {
+  traits {
+    type: [MASTER]
+    text: """Unique master. Only usable if you have one or more victory points.
+Put this card in play. You may lock this card during your unlock phase to gain 1 pool."""
+  }
+  tags unique
+  requires you.victory_points >= 1
+  effect { put_in_play(self) }
+  ability "pool" {
+    when unlock_phase(you)
+    limit 1 per turn
+    cost { lock(self) }
+    effect { gain_pool(you, 1) }
+  }
+}

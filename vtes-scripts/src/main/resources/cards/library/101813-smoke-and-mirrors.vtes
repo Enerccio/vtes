@@ -1,0 +1,27 @@
+card 101813 "Smoke and Mirrors" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [chi], [obf], [obt]
+    text: """Requires an Anarch.
+[chi] +1 stealth, with 1 optional maneuver during the resulting combat if this action is blocked.
+[obf] +2 stealth. Not usable during a bleed or political action.
+[obt] The blocking vampire gets -1 intercept."""
+  }
+  requires this.sect == Anarch
+  requires this.sect == Anarch
+  mode [chi] {
+    effect {
+      stealth(+1)
+      let me = this
+      on blocked { grant_optional_maneuver(me, 1) }
+    }
+  }
+  mode [obf] {
+    requires action.kind != bleed and action.kind != political
+    effect { stealth(+2) }
+  }
+  mode [obt] {
+    when block_attempted
+    effect { intercept(action.blocker, -1) }
+  }
+}

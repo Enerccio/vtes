@@ -1,0 +1,13 @@
+card 101725 "Serenading the Kami" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [tha]
+    text: """Only usable as the action is announced.
+[tha] The acting vampire gets +1 strength this action.
+[THA] As above, but with +2 strength."""
+  }
+  when action_announced
+  mode [tha] { effect { lasting action { strength(this, +1) } } }
+  mode [THA] { effect { lasting action { strength(this, +2) } } }
+}

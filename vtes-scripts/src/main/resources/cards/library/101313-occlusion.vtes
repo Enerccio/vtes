@@ -1,0 +1,14 @@
+card 101313 "Occlusion" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [chi]
+    text: """[chi] [COMBAT] Strike: dodge.
+[CHI] [ACTION MODIFIER] +1 stealth."""
+  }
+  mode [chi] [COMBAT] {
+    strike "dodge" { effect { dodge() } }
+  }
+  mode [CHI] [ACTION MODIFIER] {
+    effect { stealth(+1) }
+  }
+}

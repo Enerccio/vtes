@@ -120,7 +120,9 @@ final class MinionPhase extends Task {
         int prey = g.prey(seat);
         // "that minion must bleed your prey unless they must hunt" (Spirit Marionette [OBE]), before any action that is
         // not mandatory (LSJ 20011216-2), with a card too (LSJ 20021121-2)
-        List<Integer> bleeders = free.stream().filter(m -> g.card(m).mustBleedPrey && g.card(m).bledTurn != g.turnNumber).toList();
+        // "each of these vampires must bleed this turn" (Chain of Command): the same, as a lasting modifier
+        List<Integer> bleeders = free.stream().filter(m -> (g.card(m).mustBleedPrey || Statics.has(g, "must_bleed", m))
+                && g.card(m).bledTurn != g.turnNumber).toList();
         for (int m : bleeders) {
             if (prey >= 0 && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)) {
                 options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
@@ -169,7 +171,7 @@ final class MinionPhase extends Task {
         }
         // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
         for (int m : torpor) {
-            if (g.isVampire(m) && !g.card(m).locked && g.card(m).counters >= 2 + Torpor.actionCost(g, m)
+            if (g.isVampire(m) && !g.card(m).locked && !Statics.has(g, "held_in_torpor", m) && g.card(m).counters >= 2 + Torpor.actionCost(g, m)
                     && g.mayTake(m, ActionTask.basicKey("leave_torpor", -1, -1))) {
                 options.add(Question.Option.of("leave_torpor:" + m, g.name(m) + " leaves torpor"));
             }
@@ -311,7 +313,8 @@ final class MinionPhase extends Task {
             CardPlays.ActionPlay a = CardPlays.actions(g, seat, List.of(minion)).stream()
                     .filter(x -> x.id().equals(id)).findFirst().orElseThrow();
             CardPlays.useTitleGrant(g, seat, new CardPlays.Play(card, mode, minion));
-            g.push(new ActionTask(minion, a.kind(), a.target(), card, mode));
+            int x = parts.length > 4 && parts[4].startsWith("x") ? Integer.parseInt(parts[4].substring(1)) : -1;
+            g.push(new ActionTask(minion, a.kind(), a.target(), card, mode).withX(x));
             return;
         }
         if (parts[0].equals("useact")) {
@@ -369,8 +372,8 @@ final class MinionPhase extends Task {
     private static void torporActions(Game g, int m, List<Question.Option> options) {
         for (int seat : g.alive()) {
             for (int v : g.player(seat).zone(Zone.TORPOR)) {
-                if (v == m || !g.isVampire(v)) {
-                    continue;
+                if (v == m || !g.isVampire(v) || Statics.has(g, "held_in_torpor", v)) {
+                    continue; // a hostage cannot be moved to the ready region or diablerised (Carver's Meat Packing)
                 }
                 int at = ActionTask.victimTarget(g, m, v);
                 if (!Torpor.rescueSplits(g, m, v).isEmpty() && g.mayTake(m, ActionTask.basicKey("rescue", at, v))

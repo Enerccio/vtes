@@ -1,0 +1,15 @@
+card 100304 "Caseless Rounds" {
+  traits {
+    type: [COMBAT]
+    pool_cost: 1
+    text: """Ammo.
+Only usable before resolution of a gun's strike. For the remainder of combat, once each round when the bearer strikes with this gun, the bearer gets an optional additional strike {(limited)}, only usable to strike with this gun. No more than one ammo card can be used on a gun each combat."""
+  }
+  tags ammo, limited
+  limit 1 per combat per minion shared ammo
+  requires combat.strike_of(this).weapon.has_tag(#gun) and not combat.strike_of(this).weapon.has_tag(#no_ammo)
+  effect {
+    let gun = combat.strike_of(this).weapon
+    lasting combat { gun_additional_strike(gun) }
+  }
+}

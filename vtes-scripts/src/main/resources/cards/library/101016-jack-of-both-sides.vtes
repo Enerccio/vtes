@@ -1,0 +1,15 @@
+card 101016 "Jack of Both Sides" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+2 stealth action. Requires a ready vampire.
+This vampire equips or employs an equipment or retainer from your hand. The cost of that card is reduced by 1 pool or by up to 2 blood."""
+  }
+  act other undirected { stealth(+2) }
+  requires this.is_vampire and this.ready
+  effect {
+    choose e: card in hand(you) where e.card_type == Equipment or e.card_type == Retainer {
+      equip(this, e, cost_change: -1)
+    }
+  }
+}

@@ -1,0 +1,14 @@
+card 101270 "Neighborhood Watch Commander" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    text: """Mortal with 1 life. 1 strength, 0 bleed.
+Lock {after resolution} of {an unsuccessful action} to inflict 1 damage on the acting vampire. Only one Neighborhood Watch Commander {can} lock to inflict damage each action."""
+  }
+  ability "damage" {
+    when after_resolution if not action.successful and action.acting.is_vampire
+    limit 1 per action per name
+    cost { lock(self) }
+    effect { damage(action.acting, 1) }
+  }
+}

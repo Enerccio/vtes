@@ -1,0 +1,29 @@
+card 100450 "Crocodile's Tongue" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [aus]
+    text: """Only usable if an ally or younger vampire attempts to block.
+[aus] That attempt fails and the blocking minion's controller cannot attempt to block this action again. The blocking minion can burn 1 blood or life to cancel this card as it is played.
+[AUS] As above, but canceling this card requires 1 additional blood or life."""
+  }
+  mode [aus] {
+    when block_attempted if action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)
+    effect {
+      let b = action.blocker
+      either by b.controller { burn_blood(b, 1) } or {
+        block_fails()
+        decline_block(b.controller)
+      }
+    }
+  }
+  mode [AUS] {
+    when block_attempted if action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)
+    effect {
+      let b = action.blocker
+      either by b.controller { burn_blood(b, 2) } or {
+        block_fails()
+        decline_block(b.controller)
+      }
+    }
+  }
+}

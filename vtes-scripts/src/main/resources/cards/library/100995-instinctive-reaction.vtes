@@ -1,0 +1,18 @@
+card 100995 "Instinctive Reaction" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani]
+    text: """Only usable if a minion controlled by your predator is acting.
+[ani] +1 intercept.
+[ANI] As above, with 1 optional maneuver during the resulting combat if this vampire blocks."""
+  }
+  requires action.acting.controller == you.predator
+  mode [ani] { effect { intercept(this, +1) } }
+  mode [ANI] {
+    effect {
+      intercept(this, +1)
+      let me = this
+      on blocked { if blocker == me { grant_optional_maneuver(me, 1) } }
+    }
+  }
+}

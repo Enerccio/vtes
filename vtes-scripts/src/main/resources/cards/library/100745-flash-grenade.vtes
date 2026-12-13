@@ -1,0 +1,19 @@
+card 100745 "Flash Grenade" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Weapon.
+Strike: combat ends. Ranged: if the opposing minion is a vampire, he or she is locked and does not unlock as normal on his or her next unlock phase. If the bearer is a vampire and the grenade is used at close range, the bearer is also locked and does not unlock as normal on his or her next unlock phase. Burn this weapon after use."""
+  }
+  tags weapon
+  strike "combat ends" {
+    effect {
+      let o = opponent
+      let b = self.bearer
+      let r = combat.range
+      end_combat()
+      if r == long_range and o.is_vampire { lock(o); lasting next_unlock { does_not_unlock(o) } }
+      if r == close_range and b.is_vampire { lock(b); lasting next_unlock { does_not_unlock(b) } }
+      burn(self)
+    }
+  }
+}

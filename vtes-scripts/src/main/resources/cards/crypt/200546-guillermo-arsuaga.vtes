@@ -1,0 +1,15 @@
+card 200546 "Guillermo Arsuaga" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 6
+    disciplines: [aus] [CEL] [for] [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: A haven played on or by Guillermo costs 1 less blood or pool."""
+  }
+  ability "reduce" {
+    when paying_cost if played.has_tag(#haven) and played.played_by == self and played.pool_cost + played.blood_cost >= 1
+    effect { reduce_cost(played, 1) }
+  }
+}

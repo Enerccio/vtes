@@ -1,0 +1,19 @@
+card 100409 "Conquest of Humanity" {
+  traits {
+    type: [EVENT]
+    requirement: "2 Gehenna"
+    text: """Gehenna. Requires 2 or more other Gehenna events in play. Do not replace until your next discard phase.
+During each Methuselah's unlock phase, that Methuselah can choose a location controlled by their prey. The chosen location is burned unless its controller burns 2 pool."""
+  }
+  tags gehenna
+  requires gehenna_events() >= 2
+  replace until discard_phase(you)
+  effect { put_in_play(self) }
+  on unlock_phase(any: true) {
+    may by turn_player {
+      choose c: card where c.in_play and c.has_tag(#location) and c.controller == turn_player.prey by turn_player {
+        either by c.controller { burn_pool(c.controller, 2) } or { burn(c) }
+      }
+    }
+  }
+}

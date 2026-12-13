@@ -1,0 +1,17 @@
+card 201215 "Ryder" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ani] [FOR] [pot] [PRO]
+    sect: Independent
+    group: 4
+    text: """Independent: When Ryder is in combat, before range is chosen on the first round, you may look at the opposing minion's controller's hand. Ryder gets +1 intercept when blocking {directed} actions."""
+  }
+  ability "look" {
+    when before_range if combat.involves(self) and combat.round == 1
+    limit 1 per combat
+    effect { look_at_hand(you, combat.opponent_of(self).controller) }
+  }
+  static during during_action if action.directed and action.acting.controller != you { intercept(self, +1) }
+}

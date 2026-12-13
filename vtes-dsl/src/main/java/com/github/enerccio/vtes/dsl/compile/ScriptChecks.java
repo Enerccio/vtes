@@ -127,7 +127,9 @@ public final class ScriptChecks {
             out.add(Diagnostic.error(decl.pos(), "the card text says (limited): add tag limited"));
         }
         // "Do not replace as long as this card is in play" (the Falls, Recalled to the Founder) is a delay too
-        boolean textDelays = text.contains("Do not replace until") || text.contains("Do not replace as long as");
+        // a quoted "Do not replace until" names another card's directive (Black Hand Ritual), not this card's
+        boolean textDelays = text.replace("\"Do not replace until\"", "").contains("Do not replace until")
+                || text.contains("Do not replace as long as");
         if (textDelays != replace) {
             out.add(Diagnostic.error(decl.pos(), textDelays ? "the card text delays replacement: add 'replace until ...'"
                     : "'replace until' but the card text has no \"Do not replace until\""));
@@ -240,7 +242,9 @@ public final class ScriptChecks {
                 // a mode with a label only: a way to play the card that the text gives with "Alternatively"
                 // (Emergency Preparations), or a second timing it names ("play before range is determined to set the
                 // range": High Ground), not a line marker
-                if (!text.contains("Alternatively") && !text.contains("play before range is determined to")) {
+                // or one of two effects joined by "or (D)", the second directed (Black Hand Ritual)
+                if (!text.contains("Alternatively") && !text.contains("play before range is determined to")
+                        && !text.contains(" or (D) ")) {
                     out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
                 }
                 continue;

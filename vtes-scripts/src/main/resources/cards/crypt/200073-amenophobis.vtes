@@ -1,0 +1,16 @@
+card 200073 "Amenophobis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [dom] [OBF] [pre] [SER]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: You can draw 1 card (discard down afterward) after resolution of any successful action requiring Serpentis [ser]. Amenophobis gets +1 bleed against the Methuselah who has the Edge."""
+  }
+  on action_resolved if action.successful and action.card_requires([ser]) {
+    may { draw(you, 1); discard_down(you) }
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.has_edge { bleed(self, +1) }
+}

@@ -1,0 +1,18 @@
+card 200164 "Baldesar Rossellini" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 8
+    disciplines: [aus] [DOM] [for] [nec] [POT]
+    sect: Independent
+    group: 4
+    text: """Independent: Once each turn, if Baldesar is ready, he can reduce the cost of a location or of an equipment you play by 1 blood or pool. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "reduce" {
+    when paying_cost if played.controller == you and self.ready
+      and (played.card_type == Equipment or played.has_tag(#location)) and played.pool_cost + played.blood_cost >= 1
+    limit 1 per turn
+    effect { reduce_cost(played, 1) }
+  }
+}

@@ -1,0 +1,12 @@
+card 200511 "Gharston Roland" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [ani] [CHI] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Gharston cannot perform an action if any minion has already performed an action (successful or not) this turn."""
+  }
+  static if actions_this_turn() >= 1 { cannot_act(self) }
+}

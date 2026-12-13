@@ -1,0 +1,22 @@
+card 100168 "Black Hand Ritual" {
+  traits {
+    type: [ACTION]
+    requirement: "black hand"
+    text: """+1 stealth action. Requires a ready Black Hand vampire.
+Unlock a younger Black Hand vampire or (D) burn any Gehenna card in play. Any "Do not replace until" directive on that card is ended (and the controller draws to replace it, if it hadn't been replaced yet)."""
+  }
+  requires this.black_hand and this.ready
+  mode "unlock" {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.black_hand and v.younger_than(this) and v.locked and v.ready
+    effect { unlock(v) }
+  }
+  mode "burn" {
+    act other directed { stealth(+1) }
+    target c: card where c.in_play and c.has_tag(#gehenna)
+    effect {
+      release_replacement(c)
+      burn(c)
+    }
+  }
+}

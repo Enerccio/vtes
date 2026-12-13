@@ -1,0 +1,10 @@
+card 100543 "Diamond Thunderbolt, The" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Only usable when control of a vampire you control is about to change or when a vampire you control is about to enter combat. Control of that vampire does not change, and that vampire gains 1 blood."""
+  }
+  tags out_of_turn, keeps_control
+  when before_range if combat.round == 1 and combat.minion_of(you).is_vampire
+  effect { gain_blood(combat.minion_of(you), 1) }
+}

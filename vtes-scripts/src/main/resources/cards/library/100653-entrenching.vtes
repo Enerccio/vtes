@@ -1,0 +1,9 @@
+card 100653 "Entrenching" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action.
+If this vampire has 4 or more blood, he or she gains 4 blood."""
+  }
+  act other undirected { stealth(+1) }
+  effect { if this.blood >= 4 { gain_blood(this, 4) } }
+}

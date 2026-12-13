@@ -1,0 +1,12 @@
+card 101729 "Servitor of Irad" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a ready vampire you control. After any Methuselah plays a Gehenna card, you may draw two additional cards from your library if this vampire is ready. Discard down to your hand size afterward. A vampire can have only one Servitor of Irad."""
+  }
+  target v: vampire where v.controller == you and v.ready and not v.has_named("Servitor of Irad")
+  effect { put_on(self, v) }
+  on card_played if played.has_tag(#gehenna) and bearer.ready {
+    may { draw(you, 2); discard_down(you) }
+  }
+}

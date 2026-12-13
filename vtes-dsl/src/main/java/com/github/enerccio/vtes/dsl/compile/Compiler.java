@@ -245,6 +245,9 @@ public final class Compiler {
             }
         }
         Scope play = base.child();
+        if (where == Where.ABILITY) {
+            play.bind("user", Type.METHUSELAH); // who uses it: by anyone() lets any Methuselah
+        }
 
         // the window, and what it binds
         Ast.When when = single(members, Ast.When.class, "when");

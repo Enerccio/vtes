@@ -1,0 +1,13 @@
+card 101406 "Poison Pill" {
+  traits {
+    type: [REACTION]
+    text: """Only usable during a referendum, before votes and ballots are cast.
+If the referendum passes and the effect of the referendum causes you to lose pool, the controller of the acting vampire loses the same amount of pool (in addition to the effects of the referendum)."""
+  }
+  when before_votes_cast
+  effect {
+    let p = you
+    let a = action.acting.controller
+    on pool_lost if loser == p and referendum.passed { burn_pool(a, amount) }
+  }
+}

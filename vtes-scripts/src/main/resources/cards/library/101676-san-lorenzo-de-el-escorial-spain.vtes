@@ -1,0 +1,17 @@
+card 101676 "San Lorenzo de El Escorial, Spain" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 1
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+The vampire with this location may steal up to 2 blood from an uncontrolled minion in your predator's uncontrolled region as a +1 stealth (D) action."""
+  }
+  tags location, not_equipment_in_play, unique
+  ability "steal" {
+    act other directed at m: methuselah where m == you.predator { stealth(+1) }
+    requires this == self.bearer
+    target v: vampire in uncontrolled(m) where v.blood >= 1
+    effect {
+      either { steal_blood(v, this, 1) } or { steal_blood(v, this, 2) }
+    }
+  }
+}

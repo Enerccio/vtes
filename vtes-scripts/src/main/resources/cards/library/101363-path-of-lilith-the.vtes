@@ -1,0 +1,21 @@
+card 101363 "Path of Lilith, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. When a non-Camarilla vampire you control sends an opposing vampire to torpor in combat, you may lock this card to put a torture counter on the opposing vampire. During your unlock phase, each Methuselah who controls any vampires with torture counters burns 1 pool. Any minion may burn this card as a (D) action. Burn all torture counters when this card leaves play."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  on goes_to_torpor if vampire.combat_opponent.controller == you
+    and vampire.combat_opponent.is_vampire and vampire.combat_opponent.sect != Camarilla and not self.locked {
+    may { lock(self); add_counters(vampire, 1, kind: "torture") }
+  }
+  on unlock_phase(you) {
+    for each m: methuselah where m.vampires_with_counters("torture") >= 1 { burn_pool(m, 1) }
+  }
+  ability "burn" {
+    act other directed
+    effect { burn(self) }
+  }
+  on leaves_play { for each v: vampire where v.counters_of("torture") >= 1 { set_counters(v, 0, kind: "torture") } }
+}

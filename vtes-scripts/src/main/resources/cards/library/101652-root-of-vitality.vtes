@@ -1,0 +1,19 @@
+card 101652 "Root of Vitality" {
+  traits {
+    type: [ACTION]
+    disciplines: [vic]
+    text: """+1 stealth action.
+[vic] Rescue a vampire from torpor.
+[VIC] Add 1 life to an ally who has fewer life than their starting life."""
+  }
+  mode [vic] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.in_torpor
+    effect { move_to_ready(v) }
+  }
+  mode [VIC] {
+    act other undirected { stealth(+1) }
+    target a: minion where a.is_ally and a.blood < a.starting_life
+    effect { gain_blood(a, 1) }
+  }
+}

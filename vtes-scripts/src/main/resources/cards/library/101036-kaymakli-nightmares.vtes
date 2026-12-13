@@ -1,0 +1,19 @@
+card 101036 "Kaymakli Nightmares" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+All Methuselahs move any crypt cards in their uncontrolled regions to their crypts. Any blood counters on them are moved to the Methuselah's pool, and any cards on them are burned. Each Methuselah shuffles his or her crypt and then moves as many cards from his or her crypt to his or her uncontrolled region as he or she shuffled in. Only one Kaymakli Nightmares may be played per game."""
+  }
+  limit 1 per game per name
+  effect {
+    for each m: methuselah {
+      let n = count(uncontrolled(m))
+      for each v: card in uncontrolled(m) {
+        blood_to_pool(minion(v), v.counters, to: m)
+        move_to_crypt(v)
+      }
+      shuffle(crypt(m))
+      draw_crypt(m, n)
+    }
+  }
+}

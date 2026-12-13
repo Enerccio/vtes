@@ -1,0 +1,32 @@
+card 100813 "Gear Up" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [nec], [pre], [vic]
+    text: """+1 stealth action. Requires an Anarch.
+[nec] This Anarch unlocks. Move a card from your ash heap to your hand.
+[pre] This Anarch unlocks and gets +1 stealth until the end of the turn.
+[vic] This Anarch unlocks and gets +1 strength until your unlock phase."""
+  }
+  requires this.sect == Anarch
+  act other undirected { stealth(+1) }
+  requires this.sect == Anarch
+  mode [nec] {
+    effect {
+      unlock(this)
+      choose c: card in ash_heap(you) { move_to_hand(c) }
+    }
+  }
+  mode [pre] {
+    effect {
+      unlock(this)
+      lasting turn { stealth(this, +1) }
+    }
+  }
+  mode [vic] {
+    effect {
+      unlock(this)
+      lasting next_unlock { strength(this, +1) }
+    }
+  }
+}

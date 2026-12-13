@@ -1,0 +1,21 @@
+card 200942 "Marthe Dizier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 10
+    disciplines: [AUS] [CEL] [OBF] [PRE] [pro]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Black Hand: When a combat involving Marthe ends, she can burn a blood to move a card she played during that combat from your ash heap to your hand. +1 bleed."""
+  }
+  tags black_hand
+  static { bleed(self, +1) }
+  on combat_ends if combat.involves(self) and self.blood >= 1 {
+    may {
+      choose c: card in ash_heap(you) where c.played_in_action_by(self) and c.card_type == Combat {
+        burn_blood(self, 1)
+        move_to_hand(c)
+      }
+    }
+  }
+}

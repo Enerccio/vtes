@@ -1,0 +1,23 @@
+card 101936 "Tapestry of Blood" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 1
+    text: """Unique equipment.
+This vampire can look at the top three cards of any Methuselah's library and burn up to one of those as a +1 stealth action that costs 1 blood. If that action is successful, this vampire unlocks at the end of the turn. This vampire gains 1 blood when a Gehenna event is played."""
+  }
+  tags unique
+  ability "look" {
+    act other undirected { stealth(+1) }
+    requires this == self.bearer
+    target m: methuselah
+    cost { burn_blood(this, 1) }
+    effect {
+      let top3 = top_cards(library(m), 3)
+      for each c: card in top3 { look_at(you, c) }
+      may { choose c: card in top3 { burn(c) } }
+      let b = this
+      on turn_ends { unlock(b) }
+    }
+  }
+  on card_played if played.card_type == Event and played.has_tag(#gehenna) { gain_blood(bearer, 1) }
+}

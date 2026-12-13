@@ -49,6 +49,7 @@ final class CardPlays {
         WOULD_BURN,
         /** A vampire has burned another by diablerie, before the blood hunt: the burner's cards (Soul Stealing). */
         VAMPIRE_BURNED,
+        TITLED_LEFT,
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
         BLEED_WOULD_SUCCEED,
         /** A combat's strikes are declared, before they resolve: out-of-turn master cards (Rötschreck, LSJ 19990217). */
@@ -275,6 +276,12 @@ final class CardPlays {
                 minions.add(g.diablerieDone[0]);
                 type = g.combat != null ? CardType.COMBAT : CardType.ACTION_MODIFIER;
             }
+            case TITLED_LEFT -> {
+                if (g.titledLeaving < 0 || g.titledLeavingSeat == seat) {
+                    return out;
+                }
+                type = CardType.MASTER;
+            }
             case VAMPIRE_BURNED -> {
                 if (g.burnedBy == null || g.controller(g.burnedBy[0]) != seat) {
                     return out;
@@ -360,12 +367,15 @@ final class CardPlays {
         // "This card is playable during your minion phase" (Absolution of the Diabolist, tag own_minion_phase): the turn
         // player too, in their minion phase, as Emergency Preparations' second mode (ENGINE-CONV-030)
         boolean ownMinionPhase = seat == g.turnPlayer && g.phase == Phase.MINION;
-        if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase)
+        // "usable during your turn" (Leadership Vacuum, tag any_turn)
+        boolean anyTurn = w == Window.TITLED_LEFT;
+        if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase || anyTurn)
                 && !g.player(seat).outOfTurnPlayed) {
             for (int c : g.playable(seat)) {
                 Ir.CardProgram program = g.find(c).orElse(null);
                 if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")
-                        || seat == g.turnPlayer && !program.tags().contains("own_minion_phase")) {
+                        || seat == g.turnPlayer && !program.tags().contains("own_minion_phase")
+                        && !(anyTurn && program.tags().contains("any_turn"))) {
                     continue;
                 }
                 for (int i = 0; i < program.modes().size(); i++) {
@@ -488,6 +498,7 @@ final class CardPlays {
             case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
             case WOULD_BURN -> Set.of("would_burn");
             case VAMPIRE_BURNED -> Set.of("vampire_burned");
+            case TITLED_LEFT -> Set.of("titled_leaves_ready");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
             case ATTEMPT -> Set.of("block_attempted");
@@ -501,7 +512,7 @@ final class CardPlays {
         boolean lateWake = play.when() == null && (w == Window.AFTER || w == Window.AFTER_COMBAT)
                 && (mode.tags().contains("wake") || program.tags().contains("wake"));
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.WOULD_BURN, Window.VAMPIRE_BURNED, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.WOULD_BURN, Window.VAMPIRE_BURNED, Window.TITLED_LEFT, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT, Window.COMBAT_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -669,7 +680,18 @@ final class CardPlays {
                     try {
                         ActionPlay a = ally ? recruit(g, seat, program, c, i, m) : retainer ? employ(g, seat, program, c, i, m)
                                 : equipment ? equip(g, seat, program, c, m)
-                                : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m);
+                                : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m, xCost(program) ? 0 : -1);
+                        // a cost of X (Chain of Command): each X the acting minion can pay is an action of its own
+                        if (a != null && xCost(program) && !ally && !retainer && !equipment && !political) {
+                            for (int x = 0; x <= g.card(m).counters + g.player(seat).pool; x++) {
+                                ActionPlay ax = action(g, seat, program, c, i, m, x);
+                                if (ax != null && g.mayTake(m, "card:" + program.id())) {
+                                    out.add(new ActionPlay(ax.card(), ax.mode(), ax.minion(), ax.kind(), ax.target(),
+                                            ax.label() + " (X = " + x + ")", ":x" + x));
+                                }
+                            }
+                            continue;
+                        }
                         if (a != null && g.mayTake(m, "card:" + program.id())
                                 && !(a.kind().equals("bleed") && a.target() >= 0 && Statics.cannotBleed(g, m, a.target()))
                                 && !(directed(program, i) && Statics.has(g, "cannot_take_directed_actions", m))) {
@@ -679,7 +701,7 @@ final class CardPlays {
                         // minion is controlled by another Methuselah") is offered as that action too
                         if (retainer && !program.modes().isEmpty() && program.modes().get(i).play() != null
                                 && program.modes().get(i).play().act() != null) {
-                            ActionPlay b = action(g, seat, program, c, i, m);
+                            ActionPlay b = action(g, seat, program, c, i, m, -1);
                             if (b != null && g.mayTake(m, "card:" + program.id())) {
                                 // an id of its own beside the employ's
                                 out.add(new ActionPlay(b.card(), b.mode(), b.minion(), b.kind(), b.target(), b.label(), ":own"));
@@ -753,7 +775,8 @@ final class CardPlays {
                 + (CardRegistry.is(program, com.github.enerccio.vtes.cards.CardType.ALLY) ? " ally" : "")
                 + (CardRegistry.is(program, com.github.enerccio.vtes.cards.CardType.RETAINER) ? " retainer" : "");
         for (Statics.Effect e : Statics.of(g, "kind_cost")) {
-            if (e.minion() == minion && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))) {
+            if (e.minion() == minion && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))
+                    && (e.by() == null || !program.tags().contains(e.by()))) {
                 int change = e.amount();
                 Object of = e.value();
                 if ("blood".equals(of)) {
@@ -856,7 +879,7 @@ final class CardPlays {
         Prims.check(play.passes());
     }
 
-    private static ActionPlay action(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
+    private static ActionPlay action(Game g, int seat, Ir.CardProgram program, int c, int i, int m, int x) {
         Ir.ModeProgram mode = program.modes().get(i);
         Ir.Play play = mode.play();
         if (play == null || play.act() == null) {
@@ -867,11 +890,11 @@ final class CardPlays {
                 || !meetsRequirements(g, seat, program, mode, m)) {
             return null;
         }
-        Map<String, Object> env = env(g, seat, new Play(c, i, m));
+        Map<String, Object> env = env(g, seat, new Play(c, i, m, xCost(program) ? Math.max(0, x) : -1));
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || !requiresMet(g, play, env, m)
-                || !g.canPay(seat, c, m, bloodCost(g, program, i, m), poolCost(program))) {
+                || !g.canPay(seat, c, m, bloodCost(g, program, i, m, x), poolCost(program, x))) {
             return null;
         }
         List<Ir.Target> targets = new ArrayList<>();
@@ -930,7 +953,8 @@ final class CardPlays {
     static final Set<String> SCOPES = Set.of("turn", "action", "combat", "round", "game", "unlock_cycle", "referendum");
     /** Release points of "do not replace until" the kernel raises. */
     static final Set<String> RELEASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
-            "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved", "minion_phase_ends");
+            "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved", "minion_phase_ends",
+            "methuselah_ousted", "titled_to_torpor", "becomes_liaison");
 
     /**
      * What the card does once in play must be runnable too: its statics applied ({@link Statics#APPLIED}) and its
@@ -1221,6 +1245,7 @@ final class CardPlays {
                 cost = Math.max(0, cost + e.amount());
             }
         }
+        cost += Statics.bloodCostChange(g, program.name(), minion);
         // "cards requiring Necromancy cost Giovanni 1 fewer blood" (The Path of Bone)
         for (Statics.Effect e : Statics.of(g, "clan_blood_cost_change")) {
             if (minion >= 0 && g.isVampire(minion) && g.clans(minion).contains(e.cardName()) && (cost > 0 || e.amount() > 0)
@@ -1284,9 +1309,16 @@ final class CardPlays {
                 }
             }
         }
+        // "weapons cost an additional pool" (Centralized Background Check)
+        if (program.tags().contains("weapon")) {
+            for (Statics.Effect e : Statics.of(g, "weapon_cost")) {
+                pool = Math.max(0, pool + e.amount());
+            }
+        }
         // "Equipment costs Black Cat 1 less pool (but never less than 0 pool)": kind "equipment"
         for (Statics.Effect e : Statics.of(g, "kind_cost")) {
-            if (e.minion() == minion && "equipment".equalsIgnoreCase(e.cardName())) {
+            if (e.minion() == minion && "equipment".equalsIgnoreCase(e.cardName())
+                    && (e.by() == null || !program.tags().contains(e.by()))) {
                 if (!"blood".equals(e.value())) {
                     pool = Math.max(0, pool + e.amount());
                 }
@@ -1464,6 +1496,9 @@ final class CardPlays {
         }
         if (g.wouldBurn >= 0) {
             env.put("vampire", new Eval.CardRef(g.wouldBurn)); // would_burn
+        }
+        if (g.titledLeaving >= 0) {
+            env.put("leaving", new Eval.CardRef(g.titledLeaving)); // titled_leaves_ready
         }
         if (g.burnedBy != null) {
             env.put("burner", new Eval.CardRef(g.burnedBy[0])); // vampire_burned

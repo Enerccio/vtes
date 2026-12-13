@@ -1,0 +1,45 @@
+card 100316 "Chain of Command" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    disciplines: [dom]
+    text: """+1 stealth action.
+[dom] Put X younger vampires from your uncontrolled region in play with 1 blood from the blood bank each (and with any blood they already have). You cannot choose any unique vampires already in play. Those vampires must bleed. When one of them bleeds successfully, or when all that can bleed have, move them all to the bottom of your crypt.
+[DOM] As above, but move X+1 younger vampires."""
+  }
+  act other undirected { stealth(+1) }
+  mode [dom] {
+    effect {
+      for each v: card in select(uncontrolled(you), X, exact: true) where v.crypt_capacity >= 1 and v.crypt_capacity < this.capacity
+        and not (v.unique and named_in_play(v.name)) {
+        move_to_ready(minion(v))
+        add_blood(vampire(v), 1)
+        add_counters(v, 1, kind: "chain")
+        lasting turn { must_bleed(minion(v)) }
+      }
+      on pool_lost if in_action() and action.kind == bleed and action.acting.counters_of("chain") >= 1 {
+        for each m: minion where m.counters_of("chain") >= 1 { set_counters(m, 0, kind: "chain"); move_to_crypt(m, bottom: true) }
+      }
+      on minion_phase_ends(you) {
+        for each m: minion where m.counters_of("chain") >= 1 { set_counters(m, 0, kind: "chain"); move_to_crypt(m, bottom: true) }
+      }
+    }
+  }
+  mode [DOM] {
+    effect {
+      for each v: card in select(uncontrolled(you), X + 1, exact: true) where v.crypt_capacity >= 1 and v.crypt_capacity < this.capacity
+        and not (v.unique and named_in_play(v.name)) {
+        move_to_ready(minion(v))
+        add_blood(vampire(v), 1)
+        add_counters(v, 1, kind: "chain")
+        lasting turn { must_bleed(minion(v)) }
+      }
+      on pool_lost if in_action() and action.kind == bleed and action.acting.counters_of("chain") >= 1 {
+        for each m: minion where m.counters_of("chain") >= 1 { set_counters(m, 0, kind: "chain"); move_to_crypt(m, bottom: true) }
+      }
+      on minion_phase_ends(you) {
+        for each m: minion where m.counters_of("chain") >= 1 { set_counters(m, 0, kind: "chain"); move_to_crypt(m, bottom: true) }
+      }
+    }
+  }
+}

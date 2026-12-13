@@ -1,0 +1,13 @@
+card 200803 "Ladislas Toth, The Torch" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 7
+    disciplines: [AUS] [DOM] [for] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Frankfurt"
+    group: 3
+    text: """Sabbat Archbishop of Frankfurt."""
+  }
+}

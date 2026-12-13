@@ -943,6 +943,10 @@ final class CombatTask extends Task {
                         g.log(g.name(v) + " is wounded, but doesn't go to torpor; combat ends");
                     } else if (g.card(v).zone == Zone.READY && c.persisting.contains(v)) {
                         g.log(g.name(v) + " is wounded, but doesn't go to torpor until combat ends");
+                    } else if (g.card(v).zone == Zone.READY && Statics.has(g, "burn_instead_of_torpor", v)) {
+                        // "if Hector is sent to torpor in combat, he is burned" (Hector Trelane, Ahriman's Demesne [OBT])
+                        g.log(g.name(v) + " is wounded and is burned instead of going to torpor");
+                        burnedInCombat(g, v);
                     } else if (g.card(v).zone == Zone.READY) {
                         g.log(g.name(v) + " is wounded and goes to torpor");
                         c.toTorpor.add(v);
@@ -1401,6 +1405,18 @@ final class CombatTask extends Task {
         if (c.step.equals("additional")) {
             List<Question.Option> add = new ArrayList<>(CardPlays.options(g, plays(g, side, "additional")));
             // "gets 1 optional additional strike (limited) each round" (Black Metamorphosis): a source like a card's
+            // "once each round when the bearer strikes with this gun, the bearer gets an optional additional strike
+            // (limited), only usable to strike with this gun" (Caseless Rounds)
+            if (!c.gunAdditionalUsed[side] && !c.limitedAdditional[side]) {
+                for (Statics.Effect e : Statics.of(g, "gun_additional_strike")) {
+                    int w = e.minion();
+                    if (g.card(w).zone == Zone.ON_CARD && g.card(w).host == m && c.declared[side] != null
+                            && c.declared[side].startsWith("on:" + w + ":")) {
+                        add.add(Question.Option.of("gun_additional:" + w, "use the additional strike with " + g.name(w)));
+                        break;
+                    }
+                }
+            }
             if (!c.optionalAdditionalUsed[side]) {
                 for (Statics.Effect e : Statics.of(g, "optional_additional_strike")) {
                     if (e.minion() == m && !(e.by() != null && c.limitedAdditional[side])) {
@@ -1628,8 +1644,10 @@ final class CombatTask extends Task {
         out.add(m);
         boolean noEquipment = Statics.has(g, "cannot_use_equipment", m); // Form of the Bat
         boolean noMelee = Statics.has(g, "cannot_use_melee_weapons", m); // Erosion
+        boolean noWeapons = Statics.has(g, "cannot_use_weapons", m); // Count Germaine
         for (int on : g.card(m).attached) {
-            if (Statics.has(g, "unusable_equipment", on) || noMelee && g.program(on).tags().contains("melee")) {
+            if (Statics.has(g, "unusable_equipment", on) || noMelee && g.program(on).tags().contains("melee")
+                    || noWeapons && g.program(on).tags().contains("weapon")) {
                 continue; // "during the first round of this combat, that weapon cannot be used" (Gift of Bellona [VAL])
             }
             if (!noEquipment || !CardRegistry.is(g.program(on), CardType.EQUIPMENT)
@@ -1737,6 +1755,10 @@ final class CombatTask extends Task {
                     out.removeIf(o -> !o.id().startsWith("strike:" + w));
                 }
             }
+        }
+        if (additionalPair && c.gunOnly[side] >= 0) {
+            String w = "strike:on:" + c.gunOnly[side] + ":";
+            out.removeIf(o -> !o.id().startsWith(w)); // only usable to strike with this gun (Caseless Rounds)
         }
         if (additionalPair && c.dodgeOnly[side]) {
             // "1 additional strike: dodge" (Wind Dance [THA]): only a dodge
@@ -2473,6 +2495,13 @@ final class CombatTask extends Task {
                             c.optionalEndOnly[turn]--; // and a press to end an end-only one
                         }
                         Prims.press(g, turn);
+                    } else if (id.startsWith("gun_additional:")) {
+                        int w = Integer.parseInt(id.substring("gun_additional:".length()));
+                        c.gunAdditionalUsed[turn] = true;
+                        c.limitedAdditional[turn] = true;
+                        c.additional[turn]++;
+                        c.gunOnly[turn] = w;
+                        g.log(g.name(minion(turn)) + " gets an additional strike with " + g.name(w));
                     } else if (id.equals("optional_additional")) {
                         int m = minion(turn);
                         for (Statics.Effect e : Statics.of(g, "optional_additional_strike")) {

@@ -1,0 +1,13 @@
+card 100529 "Desert Eagle" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Weapon, gun.
+Strike: 2R damage."""
+  }
+  tags weapon, gun
+  strike "2R damage" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+}

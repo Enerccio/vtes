@@ -1,0 +1,26 @@
+card 101486 "Principia Discordia" {
+  traits {
+    type: [ACTION]
+    disciplines: [aus], [qui], [ser]
+    text: """+1 stealth action. Requires an Anarch.
+[aus] (D) Burn an equipment.
+[qui] (D) Burn 1 blood from an unlocked vampire and lock them.
+[ser] (D) Steal 1 blood from a ready vampire."""
+  }
+  requires this.sect == Anarch
+  mode [aus] {
+    act other directed { stealth(+1) }
+    target e: card where e.in_play and e.card_type == Equipment
+    effect { burn(e) }
+  }
+  mode [qui] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready and not v.locked
+    effect { burn_blood(v, 1); lock(v) }
+  }
+  mode [ser] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready and v.blood >= 1
+    effect { steal_blood(v, this, 1) }
+  }
+}

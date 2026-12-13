@@ -1,0 +1,11 @@
+card 101564 "Rebel" {
+  traits {
+    type: [MASTER]
+    text: """Archetype. Trifle.
+Put this card on a vampire you control. Once each turn, if they block a titled vampire or a political action, this vampire gains 1 blood before block resolution. A vampire can have only one archetype."""
+  }
+  tags archetype, trifle
+  target v: vampire where v.controller == you and v.ready and not v.has_tagged(#archetype)
+  effect { put_on(self, v) }
+  on blocked if blocker == bearer and (action.acting.titled or action.kind == political) { gain_blood(bearer, 1) }
+}

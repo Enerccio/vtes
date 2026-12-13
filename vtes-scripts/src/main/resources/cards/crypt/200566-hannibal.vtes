@@ -1,0 +1,19 @@
+card 200566 "Hannibal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 10
+    disciplines: [AUS] [cel] [DEM] [dom] [OBF]
+    sect: Sabbat
+    title: cardinal
+    group: 2
+    advanced: true
+    text: """Sabbat cardinal: During each Methuselah's minion phase, Hannibal can burn 2 blood to unlock."""
+  }
+  ability "unlock" {
+    when minion_phase(any: true) if self.ready and self.locked
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    effect { unlock(self) }
+  }
+}

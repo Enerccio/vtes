@@ -1,0 +1,25 @@
+card 100078 "Approximation of Loyalty" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [pre]
+    requirement: "capacity 7 or more"
+    text: """Requires a vampire with capacity 7 or more.
+[pre] Only usable as the action is announced. Choose a vampire with capacity 6 or less or an ally. That minion cannot block this action.
+[PRE] Cancel a reaction card played by a vampire with capacity 6 or less or an ally as it is played (no cost is paid). No more action modifiers can be played on this action."""
+  }
+  requires this.capacity >= 7
+  mode [pre] {
+    when action_announced
+    target m: minion where m.ready and (m.is_ally or m.is_vampire and m.capacity <= 6)
+    effect { cannot_block(m) }
+  }
+  mode [PRE] {
+    when as_played if played.card_type == Reaction
+      and (played.played_by.is_ally or played.played_by.is_vampire and played.played_by.capacity <= 6)
+    effect {
+      cancel(played, cost_paid: false)
+      no_action_modifiers()
+    }
+  }
+}

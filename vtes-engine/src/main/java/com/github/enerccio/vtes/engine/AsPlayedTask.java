@@ -75,6 +75,11 @@ final class AsPlayedTask extends Task {
             // abilities of cards in play that cancel as the card is played (Bleeding the Vine)
             options.addAll(Abilities.options(g, Abilities.legal(g, s, Abilities.Window.AS_PLAYED)));
             options.addAll(discardTwo(g, s));
+            // "any Methuselah can cancel this card as it is played by burning 2 pool (the cost of this card is not paid
+            // in that case)" (Poison Pill's like, tag cancelable_for_pool)
+            if (g.program(card).tags().contains("cancelable_for_pool") && s != frame(g).seat() && g.player(s).pool >= 2) {
+                options.add(Question.Option.of("poolcancel", "burn 2 pool to cancel " + g.name(card)));
+            }
             options.addAll(wakes(g, s));
             if (!options.isEmpty()) {
                 options.add(Question.Option.pass("pass"));
@@ -143,6 +148,11 @@ final class AsPlayedTask extends Task {
 
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
+        if (!chosen.pass() && chosen.id().equals("poolcancel")) {
+            g.burnPool(q.seat(), 2, "to cancel " + g.name(card));
+            Prims.cancelPlayed(g, card, false);
+            return;
+        }
         if (!chosen.pass() && chosen.id().startsWith("discard2:")) {
             String[] p = chosen.id().split(":");
             for (int k = 1; k <= 2; k++) {

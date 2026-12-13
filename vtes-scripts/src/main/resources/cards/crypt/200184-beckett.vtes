@@ -1,0 +1,15 @@
+card 200184 "Beckett" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [cel] [FOR] [PRO] [tha]
+    sect: Independent
+    group: 3
+    advanced: true
+    text: """Advanced, Independent: While Beckett is ready, you have +X hand size, where X is the number of Gehenna cards in play. If Beckett leaves the ready region, discard your hand."""
+  }
+  static if self.ready { hand_size(you, gehenna_events()) }
+  on goes_to_torpor if vampire == self { for each c: card in hand(you) { discard(c, replace: false) } }
+  on leaves_play { for each c: card in hand(you) { discard(c, replace: false) } }
+}

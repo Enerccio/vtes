@@ -1,0 +1,24 @@
+card 101804 "Sleep Unseen" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """[obf] Only usable at the end of a successful action (after resolving the action). Put this card on this acting vampire. Minions without Auspex [aus] cannot {perform actions directed at} the vampire with this card. Burn this card during your next unlock phase.
+[OBF] As above, but minions without superior Auspex [AUS] cannot {perform actions directed} at this vampire."""
+  }
+  when after_resolution if action.successful and action.acting == this
+  mode [obf] {
+    effect {
+      put_on(self, this)
+      untargetable_without(this, [aus])
+    }
+  }
+  mode [OBF] {
+    effect {
+      put_on(self, this)
+      untargetable_without(this, [AUS])
+    }
+  }
+  on unlock_phase(you) if self.counters_of("placed") >= 1 { burn(self) }
+  on turn_ends { add_counters(self, 1, kind: "placed") }
+}

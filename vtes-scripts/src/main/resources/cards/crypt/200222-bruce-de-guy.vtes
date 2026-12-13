@@ -1,0 +1,19 @@
+card 200222 "Bruce de Guy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 10
+    disciplines: [AUS] [DOM] [FOR] [OBT]
+    sect: Sabbat
+    title: cardinal
+    group: 4
+    text: """Sabbat cardinal: Bruce may burn a blood when he announces a political action to prevent Camarilla vampires from casting votes or ballots in the resulting referendum. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "no votes" {
+    when action_announced if action.acting == self and action.kind == political
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { lasting action { for each v: vampire where v.sect == Camarilla { cannot_vote(v) } } }
+  }
+}

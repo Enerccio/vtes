@@ -1,0 +1,37 @@
+card 101582 "Reformation" {
+  traits {
+    type: [ACTION]
+    disciplines: [chi], [dom], [ser]
+    text: """+1 stealth action. Requires an Anarch.
+[chi] (D) Steal an equipment from your predator or prey.
+[dom] (D) Burn 1 blood to steal a hunting ground.
+[ser] (D) Put 1 corruption counter on any vampire. If the number of your corruption counters on the vampire equals or exceeds their capacity, you can burn those counters to steal the target vampire."""
+  }
+  requires this.sect == Anarch
+  mode [chi] {
+    act other directed { stealth(+1) }
+    target e: card where e.in_play and e.card_type == Equipment and (e.controller == you.prey or e.controller == you.predator)
+    effect { put_on(e, this) }
+  }
+  mode [dom] {
+    act other directed { stealth(+1) }
+    target h: card where h.in_play and h.has_tag(#hunting_ground) and h.controller != you
+    effect {
+      burn_blood(this, 1)
+      take_control(h, you)
+    }
+  }
+  mode [ser] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready
+    effect {
+      add_counters(v, 1, kind: "corruption", owner: you)
+      if v.counters_of("corruption", owner: you) >= v.capacity {
+        may {
+          remove_counters(v, v.counters_of("corruption", owner: you), kind: "corruption", owner: you)
+          take_control(v, you)
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 100482 "Curmudgeon" {
+  traits {
+    type: [MASTER]
+    text: """Master: archetype. Trifle.
+Put this card on a vampire you control. During your prey's unlock phase, you may choose a minion controlled by your prey. If that minion is blocked this turn, you may lock this card to move 1 blood from the blood bank to this vampire. A vampire can have only one archetype."""
+  }
+  tags archetype, trifle
+  target v: vampire where v.controller == you and v.ready and not v.has_tagged(#archetype)
+  effect { put_on(self, v) }
+  ability "choose" {
+    when unlock_phase(you.prey)
+    limit 1 per turn
+    target m: minion where m.controller == you.prey
+    effect { mark(self, m) }
+  }
+  on blocked if action.acting == self.marked and not self.locked {
+    may { lock(self); gain_blood(bearer, 1) }
+  }
+  on turn_ends { mark(self, bearer) }
+}

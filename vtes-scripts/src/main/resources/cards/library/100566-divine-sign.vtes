@@ -1,0 +1,37 @@
+card 100566 "Divine Sign" {
+  traits {
+    type: [ACTION]
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] (D) Choose any minion, put this card on this acting minion, and unlock this acting minion. This minion gets +2 intercept against the chosen minion. The chosen minion can burn this card as a (D) action. A minion can have only one Divine Sign.
+[NEC] As above, and if this minion blocks the chosen minion, their controller plays with an open hand during the resulting combat."""
+  }
+  target m: minion where m != this
+  requires not this.has_named("Divine Sign")
+  mode [nec] {
+    act other directed { stealth(+1) }
+    effect {
+      put_on(self, this)
+      mark(self, m)
+      unlock(this)
+    }
+  }
+  mode [NEC] {
+    act other directed { stealth(+1) }
+    effect {
+      put_on(self, this)
+      mark(self, m)
+      unlock(this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static during during_action if action.acting == self.marked { intercept(bearer, +2) }
+  on blocked if blocker == bearer and action.acting == self.marked and self.counters_of("superior") >= 1 {
+    lasting combat { open_hand(action.acting.controller) }
+  }
+  ability "burn" {
+    act other directed
+    requires this == self.marked
+    effect { burn(self) }
+  }
+}

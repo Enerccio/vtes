@@ -32,9 +32,10 @@ final class Prims {
             "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
             "persist_until_combat_ends", "prevent_torpor", "torpor_at_mend", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "mark_targets", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
             "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for",
-            "change_votes", "lose_victory_point", "merge_from_crypt", "crypt_showdown");
+            "change_votes", "lose_victory_point", "merge_from_crypt", "crypt_showdown",
+            "release_replacement", "decline_block", "return_from_storage", "rearrange_equipment", "make_liaison");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
-    static final Set<String> LASTING_MODIFIERS = Set.of("title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
+    static final Set<String> LASTING_MODIFIERS = Set.of("burn_instead_of_torpor", "gun_additional_strike", "must_bleed", "weapon_damage_by_range", "untargetable_without", "title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
             "cannot_use_equipment", "cannot_vote", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
@@ -51,7 +52,7 @@ final class Prims {
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolving", "action_resolved", "state_check", "combat_ends",
-            "successful_bleed", "referendum_resolved", "discard_phase", "turn_ends");
+            "successful_bleed", "referendum_resolved", "discard_phase", "turn_ends", "minion_phase_ends", "pool_lost");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round", "game", "torpor");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
@@ -61,9 +62,12 @@ final class Prims {
     static final Set<String> QUERIES = Set.of("uncontrolled", "library", "crypt", "torpor", "ready_region", "in_combat", "allocate", "limit_allocation",
             "hand", "ash_heap", "ash_heaps", "top", "bottom", "first_of_type", "random_card", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
-            "contested", "pick_seating", "pick_yields", "empty_crypts", "acting_minion");
+            "contested", "pick_seating", "pick_yields", "empty_crypts", "acting_minion",
+            "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
+            "ready_minions", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
+            "succeeded_this_turn", "actions_this_turn", "combat_opponent", "previous_range", "minion_of", "declares_title", "requires_any_discipline",
             "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "first_round_strikes", "lacks_discipline_for",
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
@@ -535,6 +539,17 @@ final class Prims {
         c.pressContinue = !c.pressContinue;
         c.lastPress = side;
         g.log(g.name(c.minions[side]) + (c.pressContinue ? " presses to continue" : " presses to end combat"));
+        // "a vampire burns 1 blood after using a press to continue combat with her" (Petra)
+        int presser = c.minions[side];
+        if (c.pressContinue && g.isVampire(presser)) {
+            for (Statics.Effect e : Statics.of(g, "press_to_continue_cost")) {
+                if (e.minion() == c.minions[1 - side] && g.card(presser).counters > 0) {
+                    int n = Math.min(e.amount(), g.card(presser).counters);
+                    g.card(presser).counters -= n;
+                    g.log(g.name(presser) + " burns " + n + " blood (" + g.name(e.minion()) + "), " + g.card(presser).counters + " left");
+                }
+            }
+        }
     }
 
     /** The minion a press is for: its {@code minion} argument (a location's press: Police Department), else {@code this}. */
@@ -740,6 +755,10 @@ final class Prims {
             case "move_to_ready" -> {
                 int m = cardArg(g, a.get(0), env);
                 CardInstance c = g.card(m);
+                if (c.zone == Zone.TORPOR && Statics.has(g, "held_in_torpor", m)) {
+                    g.log(g.name(m) + " is held in torpor (a hostage) and stays there");
+                    return;
+                }
                 int seat = g.controller(m);
                 boolean noContest = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
                 if (noContest && !Game.inPlay(c.zone)) {
@@ -916,6 +935,12 @@ final class Prims {
                     int ammoAggravated = 0;
                     if (Boolean.TRUE.equals(env.get("$strike")) && env.get("$weapon") instanceof Integer w && w >= 0) {
                         // ammo: "this gun inflicts +1 damage each strike for the remainder of this combat"
+                        // "+2 damage at close range, -2 at long range" (Scattershot)
+                        for (Statics.Effect e : Statics.of(g, "weapon_damage_by_range")) {
+                            if (e.minion() == w) {
+                                ammo += c.longRange ? e.target() : e.amount();
+                            }
+                        }
                         for (Statics.Effect e : Statics.of(g, "weapon_damage")) {
                             if (e.minion() == w) {
                                 if (e.by() != null) {
@@ -1626,6 +1651,9 @@ final class Prims {
             case "store" -> {
                 int c = cardArg(g, a.get(0), env);
                 int holder = cardArg(g, a.get(1), env);
+                if (g.isMinion(c) && (g.card(c).zone == Zone.READY || g.card(c).zone == Zone.TORPOR)) {
+                    g.card(c).storedFrom = g.card(c).zone; // a minion put out of play on a card (Descent into Darkness)
+                }
                 g.store(c, holder);
                 if (a.size() > 2 && a.get(2) != null) {
                     g.card(c).playableBy = cardArg(g, a.get(2), env); // "this vampire can play it as if from your hand"
@@ -1633,6 +1661,57 @@ final class Prims {
                 g.log(g.seatName(g.areaSeat(g.card(holder))) + " stores a card face down on " + g.name(holder));
             }
             case "spend_discard_phase_action" -> g.spendDiscardAction();
+            case "release_replacement" -> {
+                // "any 'Do not replace until' directive on that card is ended" (Black Hand Ritual)
+                int c = cardArg(g, a.get(0), env);
+                for (Game.Delayed d : List.copyOf(g.delayed)) {
+                    if (d.card() == c) {
+                        g.delayed.remove(d);
+                        g.released.add(d);
+                        g.log(g.name(c) + "'s delayed replacement is released");
+                    }
+                }
+            }
+            case "decline_block" -> {
+                // "cannot attempt to block this action again" (Crocodile's Tongue)
+                int p = seatArg(g, a.get(0), env);
+                if (g.action != null && !g.action.passed.contains(p)) {
+                    List<Integer> passed = new java.util.ArrayList<>(g.action.passed);
+                    passed.add(p);
+                    g.action.passed = List.copyOf(passed);
+                }
+            }
+            case "return_from_storage" -> {
+                int c = cardArg(g, a.get(0), env);
+                CardInstance ci = g.card(c);
+                if (ci.zone != Zone.STORED || ci.host < 0) {
+                    break;
+                }
+                int holder = ci.host;
+                int seat = g.controller(holder);
+                ci.faceUp = true;
+                Zone to = ci.storedFrom == null ? Zone.READY : ci.storedFrom;
+                ci.storedFrom = null;
+                if (to == Zone.READY) {
+                    g.enterReady(c, seat);
+                } else {
+                    g.move(c, to, seat);
+                }
+                ci.locked = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
+                g.log(g.name(c) + " returns to play" + (ci.locked ? ", locked" : ""));
+            }
+            case "rearrange_equipment" -> {
+                // "beginning with you and going clockwise once around the table" (Nod): pushed in reverse
+                int p = seatArg(g, a.get(0), env);
+                int n = g.players.size();
+                for (int i = n - 1; i >= 0; i--) {
+                    int s = g.around(p, i);
+                    if (!g.player(s).ousted()) {
+                        g.push(new Rearrange.Equipment(s));
+                    }
+                }
+            }
+            case "make_liaison" -> g.makeLiaison(cardArg(g, a.get(0), env));
             case "gain_discard_phase_action" -> {
                 // more discard phase actions this discard phase (Powerbase: Los Angeles), only in the Methuselah's own
                 int n = intArg(g, a.get(1), env);
@@ -1689,6 +1768,8 @@ final class Prims {
                 CardInstance ci = g.card(c);
                 boolean unique = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
                 ci.mintedAlly = new CardInstance.MintedAlly(intArg(g, a.get(2), env), intArg(g, a.get(3), env), unique);
+                // "a nameless, textless ghoul ally" (Absimiliard's Army): the card's own text doesn't apply
+                ci.placeholder = a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env);
                 ci.counters = intArg(g, a.get(1), env);
                 if (ci.zone != Zone.READY) {
                     g.enterReady(c, g.controller(c));
@@ -1761,6 +1842,14 @@ final class Prims {
                 int c = cardArg(g, a.get(0), env);
                 int p = seatArg(g, a.get(1), env);
                 CardInstance ci = g.card(c);
+                // "only usable when control of a vampire you control is about to change" (The Diamond Thunderbolt)
+                int keeper = g.controller(c);
+                if (!env.containsKey("$keep_asked") && keeper != p && g.isVampire(c) && KeepControl.card(g, keeper) >= 0) {
+                    java.util.Map<String, Object> again = new java.util.HashMap<>(env);
+                    again.put("$keep_asked", Boolean.TRUE);
+                    g.push(new KeepControl(keeper, c, inv, java.util.Map.copyOf(again), source));
+                    break;
+                }
                 // control of a card in play changes: it moves to that Methuselah's area, still in play
                 if (ci.zone != Zone.ON_CARD) {
                     g.player(ci.zoneSeat).zone(ci.zone).remove(Integer.valueOf(c));

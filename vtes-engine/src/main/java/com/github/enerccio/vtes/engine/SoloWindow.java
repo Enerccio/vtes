@@ -37,7 +37,8 @@ final class SoloWindow extends Task {
         options.add(Question.Option.pass("pass"));
         return ask(new Question(seat, "card." + window.name().toLowerCase(java.util.Locale.ROOT),
                 window == CardPlays.Window.BLOOD_HUNT_BURNS ? "The blood hunt would burn a vampire"
-                        : window == CardPlays.Window.WOULD_BURN ? g.name(g.wouldBurn) + " would be burned" : "After the diablerie",
+                        : window == CardPlays.Window.WOULD_BURN ? g.name(g.wouldBurn) + " would be burned"
+                        : window == CardPlays.Window.TITLED_LEFT ? g.name(g.titledLeaving) + " has left the ready region" : "After the diablerie",
                 options, false));
     }
 

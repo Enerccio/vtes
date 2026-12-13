@@ -1,0 +1,27 @@
+card 101431 "Powerbase: Barranquilla" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+Put X blood on this card when it is played, where X is the capacity of a ready Sabbat vampire you control. During your unlock phase, you may move 1 blood from this card to your pool. Any vampire may burn this location as a (D) action. Titled vampires get +1 stealth on that action. Burn this card if it has no counters."""
+  }
+  tags unique, location
+  requires you.ready_vampires(sect: Sabbat) >= 1
+  effect {
+    put_in_play(self)
+    choose v: vampire where v.controller == you and v.ready and v.sect == Sabbat { add_counters(self, v.capacity) }
+  }
+  ability "pool" {
+    when unlock_phase(you)
+    limit 1 per turn
+    requires self.counters >= 1
+    effect { remove_counters(self, 1); gain_pool(you, 1) }
+  }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+  static during during_action if action.acting.titled and action.card == self { stealth(action.acting, +1) }
+  on state_check if self.counters == 0 { burn(self) }
+}

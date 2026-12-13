@@ -1,0 +1,24 @@
+card 201026 "Mustafa, The Heir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [cel] [dom] [FOR] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Istanbul"
+    group: 4
+    text: """Camarilla Prince of Istanbul: During the polling step of a political action, each older Toreador controlled by another Methuselah can move 1 blood from themselves to Mustafa to force him to cast his votes and ballots as that Toreador's controller chooses."""
+  }
+  ability "force votes" {
+    when polling if referendum.political and self.ready
+    by anyone()
+    limit 1 per referendum per player
+    target t: vampire where t.controller == user and t.controller != you and t.clan == Toreador and t.ready
+      and t.blood >= 1 and self.younger_than(t)
+    effect {
+      move_blood(t, self, 1)
+      coerce_votes(self, 1, change: true)
+    }
+  }
+}

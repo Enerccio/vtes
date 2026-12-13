@@ -1,0 +1,19 @@
+card 200716 "John Paleologus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 9
+    disciplines: [ANI] [AUS] [CEL] [pot] [VIC]
+    sect: Sabbat
+    title: archbishop
+    city: "Istanbul"
+    group: 3
+    text: """Sabbat Archbishop of Istanbul: If John is ready during your unlock phase, he can burn 2 blood to burn 1 pool from your prey."""
+  }
+  ability "burn pool" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    effect { burn_pool(you.prey, 1) }
+  }
+}

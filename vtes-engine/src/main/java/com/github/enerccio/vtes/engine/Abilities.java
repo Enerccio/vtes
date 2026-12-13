@@ -44,6 +44,8 @@ final class Abilities {
 
     /** The index of an ability granted by a lasting effect ({@code grant}): GRANT + the lasting effect's id. */
     static final int GRANT = 1_000_000;
+    /** An ability any Methuselah may use ({@code by anyone()}), bound as user. */
+    static final int ANYONE = -7;
 
     static Ir.Ability ability(Game g, int card, int index) {
         if (index >= GRANT) {
@@ -226,7 +228,9 @@ final class Abilities {
         }
         checkRunnable(play);
         Map<String, Object> env = env(g, new Use(card, index, -1));
-        if (user(g, a, env, card, index) != seat || !inWindow(g, w, play.when(), env)) {
+        env.put("user", new Eval.Meth(seat));
+        int u = user(g, a, env, card, index);
+        if (u != seat && u != ANYONE || !inWindow(g, w, play.when(), env)) {
             return false;
         }
         Object bearer = env.get("bearer");
@@ -418,6 +422,7 @@ final class Abilities {
                         Map<String, Object> env = env(g, card, m);
                         env.remove("action");
                         env.put("you", new Eval.Meth(seat));
+                        env.put("user", new Eval.Meth(seat));
                         // a political action: a ready vampire, one each turn (Rulebook p. 22)
                         if (play.act().kind().equals("political")
                                 && (!g.isVampire(m) || g.card(m).politicalTurn == g.turnNumber
@@ -427,7 +432,7 @@ final class Abilities {
                         // "any minion can ...": the ability belongs to whoever acts, unless it names who may use it
                         if (!g.mayTake(m, "ability:" + card + ":" + i)
                                 || play.act().directed() && Statics.has(g, "cannot_take_directed_actions", m)
-                                || a.by() != null && Prims.seatArg(g, a.by(), env) != seat
+                                || a.by() != null && Prims.seatArg(g, a.by(), env) != seat && Prims.seatArg(g, a.by(), env) != ANYONE
                                 || play.condition() != null && !Eval.bool(g, play.condition(), env)
                                 || play.requires() != null && !Eval.bool(g, play.requires(), env)
                                 || !payable(g, play.cost(), env)

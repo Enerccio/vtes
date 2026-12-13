@@ -1,0 +1,17 @@
+card 200259 "Céleste Lamontagne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 5
+    disciplines: [ANI] [for] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Cél{e}ste can strike{: combat ends in combat with} a werewolf{}. She gets +1 intercept {against}{} Camarilla vampire{s} whose controller {controls}{} {any} Gehenna card{s}{}."""
+  }
+  strike "combat ends" {
+    requires opponent.of_kind("werewolf")
+    effect { end_combat() }
+  }
+  static during during_action if action.acting.is_vampire and action.acting.sect == Camarilla
+    and gehenna_cards(of: action.acting.controller) >= 1 { intercept(self, +1) }
+}

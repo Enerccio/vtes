@@ -1,0 +1,18 @@
+card 100801 "Games of Instinct" {
+  traits {
+    type: [ACTION]
+    text: """Requires a ready Sabbat vampire.
+(D) Enter combat with an older vampire controlled by another Methuselah. At the end of that combat, if only one combatant is ready, that ready vampire gains blood equal to the opposing vampire's capacity from the blood bank."""
+  }
+  act other directed
+  requires this.sect == Sabbat and this.ready
+  target t: minion where t.is_vampire and t.ready and t.controller != you and this.younger_than(t)
+  effect {
+    let a = this
+    enter_combat(a, t)
+    on combat_ends {
+      if a.ready and not t.ready { gain_blood(a, t.capacity) }
+      if t.ready and not a.ready { gain_blood(t, a.capacity) }
+    }
+  }
+}

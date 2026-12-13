@@ -28,6 +28,24 @@ public final class Game {
     int turnPlayer;
     /** 1 for the first turn of the game; the first three turns get fewer transfers (Rulebook p. 35). */
     int turnNumber = 1;
+    /** Ready titled vampires that have just been burned or sent to torpor: vampire, controller, votes, to torpor. */
+    ArrayList<int[]> titledLeft = new ArrayList<>();
+    /** The vampire of an open Leadership Vacuum window, its controller and votes as it left (-1: none). */
+    int titledLeaving = -1;
+    int titledLeavingSeat = -1;
+    int titledLeavingVotes;
+    /** Actions announced in actionsTurn (Gharston Roland). */
+    private int actionsTurn = -1;
+    private int actionsCount;
+
+    int actionsThisTurn() {
+        return actionsTurn == turnNumber ? actionsCount : 0;
+    }
+
+    void actionsThisTurn(int n) {
+        actionsTurn = turnNumber;
+        actionsCount = n;
+    }
     Phase phase = Phase.UNLOCK;
     /** The seat that has the Edge, -1 while it is uncontrolled (Rulebook p. 14). */
     int edge = -1;
@@ -203,7 +221,8 @@ public final class Game {
             }
             return switch (t) {
                 case "leaves_play" -> card == subject;
-                case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends" -> true;
+                case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "methuselah_ousted", "titled_to_torpor",
+                     "becomes_liaison" -> true;
                 // Blood Weakens: the end of that action (whose: the action id), or a hand emptied (w: -1)
                 case "end_of_action" -> w < 0 || whose == w;
                 // "Do not replace until after the action" (Arson): only the end of that action
@@ -259,10 +278,17 @@ public final class Game {
                 if (-1 - t.action() != turnNumber) {
                     triggers.remove(t);
                 } else if (t.timing().equals(timing)) {
-                    triggers.remove(t);
+                    // once, when its condition holds (Chain of Command: when one of them bleeds successfully)
                     Map<String, Object> env = new HashMap<>(t.env());
                     env.putAll(bound);
-                    if (t.condition() == null || Eval.bool(this, t.condition(), env)) {
+                    boolean holds;
+                    try {
+                        holds = t.condition() == null || Eval.bool(this, t.condition(), env);
+                    } catch (Unbound e) {
+                        holds = false; // a condition naming something that doesn't exist does not hold
+                    }
+                    if (holds) {
+                        triggers.remove(t);
                         queued.add(new Firing(t.source(), t.body(), env, t.seat()));
                     }
                 }
@@ -271,7 +297,8 @@ public final class Game {
     }
 
     /** Delayed triggers that belong to the turn they were made in, not to an action. */
-    static final java.util.Set<String> TURN_TRIGGERS = java.util.Set.of("discard_phase", "turn_ends");
+    static final java.util.Set<String> TURN_TRIGGERS = java.util.Set.of("discard_phase", "turn_ends", "minion_phase_ends",
+            "pool_lost");
 
     /**
      * A unique card that contests by its name as it enters play (Rulebook p. 17). A title card is not: its title is
@@ -601,6 +628,14 @@ public final class Game {
         }
         g.turnPlayer = turnPlayer;
         g.turnNumber = turnNumber;
+        g.actionsTurn = actionsTurn;
+        for (int[] t : titledLeft) {
+            g.titledLeft.add(t.clone());
+        }
+        g.titledLeaving = titledLeaving;
+        g.titledLeavingSeat = titledLeavingSeat;
+        g.titledLeavingVotes = titledLeavingVotes;
+        g.actionsCount = actionsCount;
         g.phase = phase;
         g.edge = edge;
         g.reversed = reversed;
@@ -853,6 +888,13 @@ public final class Game {
             }
             return true;
         }
+        // "only usable when a ready titled vampire controlled by another Methuselah is burned or sent to torpor"
+        // (Leadership Vacuum): a window of the other Methuselahs' out-of-turn master cards
+        if (!titledLeft.isEmpty()) {
+            int[] t = titledLeft.removeFirst();
+            push(new TitledLeft(t[0], t[1], t[2]));
+            return true;
+        }
         if (handRule && handsDirty && !(top instanceof HandTask)) {
             handsDirty = false;
             // every Methuselah whose hand rule has something to do: a short hand with an empty library has nothing, and
@@ -977,6 +1019,10 @@ public final class Game {
     Ir.CardProgram program(int iid) {
         CardInstance c = card(iid);
         Ir.CardProgram p = registry.get(c.cardId);
+        if (c.placeholder) {
+            return PLACEHOLDERS.computeIfAbsent(p.id(), k -> new Ir.CardProgram(p.id(), p.name(), p.file(), p.version(),
+                    p.traits(), List.of(), List.of(), null, List.of()));
+        }
         if (c.merged < 0) {
             return p;
         }
@@ -988,11 +1034,13 @@ public final class Game {
 
     /** The card's program, the merged one for a merged vampire; empty for a card with no script. */
     java.util.Optional<Ir.CardProgram> find(int iid) {
-        return registry.find(card(iid).cardId).map(p -> card(iid).merged < 0 ? p : program(iid));
+        return registry.find(card(iid).cardId).map(p -> card(iid).merged < 0 && !card(iid).placeholder ? p : program(iid));
     }
 
     /** The programs of merged vampires, by "advanced id:base id". */
     private static final Map<String, Ir.CardProgram> MERGED = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Textless programs of placeholder allies, by card id. */
+    private static final Map<Integer, Ir.CardProgram> PLACEHOLDERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * A merged vampire (Rulebook p. 36): the advanced card applies in full, its [MERGED] text with it (members guarded by
@@ -1369,6 +1417,49 @@ public final class Game {
      * Black Hand (Rulebook p. 41, a trait): printed (the tag black_hand), kept whatever its sect (G00012); given by a card
      * (Blooding, Cadet) only while the vampire is Sabbat (LSJ 20070322).
      */
+    /**
+     * The vampire receives the unique Independent title of Liaison (Rise of the Nephtali), losing the title it had (p. 39);
+     * "if this title would be contested with a younger vampire, the younger vampire immediately yields instead".
+     */
+    void makeLiaison(int v) {
+        if (!isVampire(v) || !inPlay(card(v).zone)) {
+            return;
+        }
+        for (CardInstance o : cards) {
+            if (o.iid == v || !o.liaison || !inPlay(o.zone) || !isVampire(o.iid)) {
+                continue;
+            }
+            if (capacity(v) < capacity(o.iid)) {
+                log(name(v) + " is younger than the liaison " + name(o.iid) + " and yields the title at once");
+                return;
+            }
+            if (capacity(o.iid) < capacity(v)) {
+                o.liaison = false;
+                log(name(o.iid) + " is younger and yields the title of liaison at once");
+            }
+        }
+        if (title(v) != null) {
+            yieldTitle(v);
+        }
+        card(v).liaison = true;
+        log(name(v) + " becomes a liaison");
+        raise("becomes_liaison", -1, v, Map.of("vampire", new Eval.CardRef(v)));
+    }
+
+    /** The card gives that title if its referendum passes (a Praxis Seizure, a prince: Jezebelle). */
+    boolean declaresTitle(int card, String title) {
+        for (Ir.ModeProgram md : program(card).modes()) {
+            for (Ir.StaticEffect st : md.statics()) {
+                for (Ir.Invoke inv : Prims.invokes(st.body(), "title")) {
+                    if (inv.args().size() > 1 && inv.args().get(1) instanceof Ir.Const k && title.equals(String.valueOf(k.value()))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     boolean blackHand(int iid) {
         if (!isMinion(iid)) {
             return false;
@@ -1675,6 +1766,9 @@ public final class Game {
                 h = new Held(e.cardName(), e.by(), e.source());
             }
         }
+        if (h == null && card(minion).liaison) {
+            h = new Held("liaison", null, -1); // Rise of the Nephtali
+        }
         if (h == null && program(minion).traits().title() != null && !card(minion).printedTitleLost) {
             h = new Held(program(minion).traits().title(), program(minion).traits().city(), -1);
         }
@@ -1692,6 +1786,7 @@ public final class Game {
         return switch (h.title()) {
             case "justicar", "inner_circle" -> h.title() + ":" + String.join("/", titleClans(h, minion));
             case "regent" -> "regent"; // "the title of regent is unique" (p. 40)
+            case "liaison" -> "liaison"; // "the unique Independent title of Liaison"
             default -> null;
         };
     }
@@ -1838,7 +1933,7 @@ public final class Game {
             case "primogen", "bishop", "one_vote" -> 1;
             case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes" -> 2;
             case "justicar", "cardinal" -> 3;
-            case "inner_circle", "regent" -> 4;
+            case "inner_circle", "regent", "liaison" -> 4;
             default -> 0;
         };
         // votes a card in play gives it in every referendum (Legendary Vampire), counted like a title's
@@ -1902,6 +1997,7 @@ public final class Game {
             case "bishop", "archbishop", "priscus", "cardinal", "regent" -> "Sabbat";
             case "baron" -> "Anarch";
             case "magaji", "kholo" -> "Laibon";
+            case "liaison" -> "Independent";
             default -> null;
         };
         return needs == null || needs.equals(sect);
@@ -2031,6 +2127,10 @@ public final class Game {
             }
             to = Zone.ASH_HEAP; // the Satyr is gone: the card goes to the ash heap
         }
+        if (c.placeholder && (to == Zone.ASH_HEAP || !inPlay(to) && to != Zone.CONTESTED)) {
+            to = Zone.REMOVED; // "after that ally is burned, remove it from the game" (Absimiliard's Army)
+            log(name(iid) + " is removed from the game");
+        }
         if (c.fromStore && to == Zone.ASH_HEAP) {
             to = Zone.REMOVED; // "when that card is burned, remove it from the game instead"
             log(name(iid) + " is removed from the game");
@@ -2038,12 +2138,19 @@ public final class Game {
         if (to == Zone.REMOVED || to == Zone.LIBRARY || to == Zone.HAND || to == Zone.CRYPT) {
             c.fromStore = false;
         }
+        // a ready titled vampire burned or sent to torpor (Leadership Vacuum, The New Inquisition): its title and votes
+        // as it leaves
+        if (from == Zone.READY && (to == Zone.TORPOR || to == Zone.ASH_HEAP || to == Zone.REMOVED) && isVampire(iid)
+                && title(iid) != null) {
+            titledLeft.add(new int[]{iid, controller(iid), votes(iid), to == Zone.TORPOR ? 1 : 0});
+        }
         detach(c);
         if (c.minted != null && to != Zone.READY && to != Zone.TORPOR && to != Zone.UNCONTROLLED && to != Zone.IN_PLAY) {
             c.minted = null; // a card that became a vampire is not one outside play (G00054, LSJ 20020115)
         }
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED) {
             c.mintedAlly = null; // not an ally outside play (LSJ 20071014)
+            c.placeholder = false;
         }
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED && to != Zone.IN_PLAY) {
             c.kinds.clear(); // counters stay with a card only in play (set aside in play as its bearer burns: Political Struggle)
@@ -2095,6 +2202,9 @@ public final class Game {
         }
         if (c.zone == Zone.TORPOR && from != Zone.TORPOR && isVampire(iid)) {
             raise("goes_to_torpor", -1, iid, Map.of("vampire", new Eval.CardRef(iid)));
+            if (!titledLeft.isEmpty() && titledLeft.getLast()[0] == iid) {
+                raise("titled_to_torpor", -1, iid, Map.of("vampire", new Eval.CardRef(iid)));
+            }
         } else if (from == Zone.TORPOR && c.zone != Zone.TORPOR) {
             lasting.removeIf(l -> l.scope().equals("torpor") && l.key() == iid);
         }
@@ -2489,6 +2599,9 @@ public final class Game {
             players.get(e.getKey()).pool -= e.getValue();
             if (e.getValue() > 0) {
                 failWithdrawal(e.getKey(), "lost pool"); // even if it is made up later (Rulebook p. 38)
+                // "each time your prey loses pool" (Conniver), "each pool you lose" (Poison Pill)
+                raise("pool_lost", e.getKey(), -1, Map.of("loser", new Eval.Meth(e.getKey()), "amount", e.getValue(),
+                        "turn_player", new Eval.Meth(turnPlayer)));
             }
         }
         if (batch == 0) {
@@ -2720,6 +2833,7 @@ public final class Game {
             // Banishment) remembers what was done to it, its lost or gained titles too (RTR 20000501; ENGINE-CONV-007)
             c.printedTitleLost = false;
             c.titleWaits = null;
+            c.liaison = false;
         }
         move(iid, Zone.READY, seat);
         c.locked = false;
@@ -2798,6 +2912,7 @@ public final class Game {
                 edge = -1;
             }
             log(p.name + " is ousted");
+            raise("methuselah_ousted", s, -1, Map.of("ousted", new Eval.Meth(s)));
         }
         // "when any other Methuselah is ousted, the current turn ends (after the current action is concluded, if any),
         // and this card is burned. The predator of the ousted Methuselah (if more than one was ousted, go clockwise from

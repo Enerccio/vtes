@@ -1,0 +1,16 @@
+card 100148 "Becoming of Ennoia" {
+  traits {
+    type: [EVENT]
+    requirement: "2 Gehenna"
+    text: """Gehenna. Do not replace until your next discard phase.
+Requires at least two other Gehenna cards controlled by other Methuselahs in play. During each Methuselah's unlock phase, he or she chooses a ready vampire he or she controls. The chosen vampire takes 1 unpreventable damage. Earth Meld cards cost 2 additional blood."""
+  }
+  tags gehenna
+  requires gehenna_cards(other_than: you) >= 2
+  replace until discard_phase(you)
+  effect { put_in_play(self) }
+  static { cost_change("Earth Meld", 0, blood: 2) }
+  on unlock_phase(any: true) {
+    choose v: vampire where v.controller == turn_player and v.ready by turn_player { damage(v, 1, unpreventable: true) }
+  }
+}

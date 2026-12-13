@@ -1,0 +1,23 @@
+card 200018 "Afifa, The Herald" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [dom]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: When you put a Gehenna card in play, your prey burns 1 pool. If you do not put a Gehenna card in play during your discard phase, a ready vampire you control other than Afifa burns 1 blood, or you burn 1 pool."""
+  }
+  on card_played if played.has_tag(#gehenna) and played.controller == you {
+    burn_pool(you.prey, 1)
+    add_counters(self, 1, kind: "gehenna")
+  }
+  on discard_phase_ends(you) {
+    if self.counters_of("gehenna") == 0 {
+      either {
+        choose v: vampire where v.controller == you and v.ready and v != self and v.blood >= 1 { burn_blood(v, 1) }
+      } or { burn_pool(you, 1) }
+    }
+    set_counters(self, 0, kind: "gehenna")
+  }
+}

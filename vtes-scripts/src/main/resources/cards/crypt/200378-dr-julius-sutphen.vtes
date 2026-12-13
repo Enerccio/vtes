@@ -1,0 +1,13 @@
+card 200378 "Dr. Julius Sutphen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [dom] [obt] [POT]
+    sect: Sabbat
+    title: bishop
+    group: 3
+    text: """Sabbat bishop: Younger vampires must burn 1 blood to attempt to block Julius."""
+  }
+  static { block_cost(self, 1, younger_only: true) }
+}

@@ -1,0 +1,26 @@
+card 100112 "Aura of Invincibility" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    text: """Only usable during a referendum, before any votes and ballots are cast.
+If this referendum passes, put this card on the acting vampire and put a counter on this card. This vampire gets an additional vote for each counter on this card in referendums he or she calls. Add a counter to this card when a referendum called by this vampire passes. If a referendum called by this vampire fails, burn this card and send this vampire to torpor. A vampire can have only one Aura of Invincibility."""
+  }
+  when before_votes_cast
+  requires not this.has_named("Aura of Invincibility")
+  effect {
+    let v = this
+    on referendum_resolved {
+      if referendum.passed {
+        put_on(self, v)
+        set_counters(self, 1)
+      }
+    }
+  }
+  static during polling if referendum.caller == bearer { standing_votes(bearer, self.counters) }
+  on referendum_resolved if referendum.caller == bearer {
+    if referendum.passed { add_counters(self, 1) } else {
+      burn(self)
+      send_to_torpor(vampire(bearer))
+    }
+  }
+}

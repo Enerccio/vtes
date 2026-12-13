@@ -34,6 +34,12 @@ public final class CardInstance {
     java.util.TreeMap<String, Integer> kinds = new java.util.TreeMap<>();
     /** A card that became a mortal ally ({@code become_ally}: Jake Washington), while in play. */
     MintedAlly mintedAlly;
+    /** A card in play as a nameless, textless ally (Absimiliard's Army): its own text doesn't apply. */
+    boolean placeholder;
+    /** Holds the Independent title of Liaison (Rise of the Nephtali). */
+    boolean liaison;
+    /** The region a minion stored on a card left (Descent into Darkness), to return to. */
+    Zone storedFrom;
     /** The mode it was played in, and its play's bindings (targets): its statics read them (Toreador Grand Ball). */
     int mode;
     java.util.Map<String, Object> bindings = java.util.Map.of();
@@ -63,6 +69,12 @@ public final class CardInstance {
     String path;
     /** The turn number this vampire last hunted in its controller's minion phase (Thirst). */
     int huntedTurn = -1;
+    /** The turn of the minion's last successful action, of its last successful hunt (Loner, Songs of the Distant Vitae). */
+    int successTurn = -1;
+    int huntSuccessTurn = -1;
+    /** Actions the minion announced in actionsTurn (Loner). */
+    int actionsTurn = -1;
+    int actionsCount;
     /** The turn it was moved from the uncontrolled region to the ready region by influence, -1 if never (Legendary Vampire). */
     int influencedTurn = -1;
     /** The turn it last entered the ready region from outside play, and whether it was contested since (Toy Chest Test). */
@@ -201,6 +213,9 @@ public final class CardInstance {
         c.stored = new ArrayList<>(stored);
         c.kinds = new java.util.TreeMap<>(kinds);
         c.mintedAlly = mintedAlly;
+        c.placeholder = placeholder;
+        c.liaison = liaison;
+        c.storedFrom = storedFrom;
         c.mode = mode;
         c.bindings = bindings;
         c.faceUp = faceUp;
@@ -216,6 +231,10 @@ public final class CardInstance {
         c.sect = sect;
         c.path = path;
         c.huntedTurn = huntedTurn;
+        c.successTurn = successTurn;
+        c.huntSuccessTurn = huntSuccessTurn;
+        c.actionsTurn = actionsTurn;
+        c.actionsCount = actionsCount;
         c.influencedTurn = influencedTurn;
         c.enteredTurn = enteredTurn;
         c.freed = freed;

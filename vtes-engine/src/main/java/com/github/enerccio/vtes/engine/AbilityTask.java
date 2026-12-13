@@ -24,7 +24,9 @@ final class AbilityTask extends Task {
     AbilityTask(Game g, int seat, Abilities.Use use) {
         this.seat = seat;
         this.use = use;
-        this.env = Map.copyOf(Abilities.env(g, use));
+        Map<String, Object> e = new java.util.HashMap<>(Abilities.env(g, use));
+        e.put("user", new Eval.Meth(seat));
+        this.env = Map.copyOf(e);
     }
 
     private Ir.Play play(Game g) {

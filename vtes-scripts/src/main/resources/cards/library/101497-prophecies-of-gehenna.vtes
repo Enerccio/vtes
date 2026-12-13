@@ -1,0 +1,27 @@
+card 101497 "Prophecies of Gehenna" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. During your master phase, you may lock this card to look at your prey's hand. If you do so, your prey takes control of the Prophecies of Gehenna. Any Methuselah may burn this card during his or her unlock phase by revealing his or her hand to all players."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "look" {
+    when master_phase(you)
+    limit 1 per turn
+    cost { lock(self) }
+    effect {
+      look_at_hand(you, you.prey)
+      take_control(self, you.prey)
+    }
+  }
+  ability "burn" {
+    when unlock_phase(any: true)
+    by turn_player
+    limit 1 per turn
+    effect {
+      for each c: card in hand(turn_player) { reveal(c) }
+      burn(self)
+    }
+  }
+}

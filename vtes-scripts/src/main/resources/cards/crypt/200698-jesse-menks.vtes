@@ -1,0 +1,14 @@
+card 200698 "Jesse Menks" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 8
+    disciplines: [ani] [AUS] [DOM] [FOR]
+    sect: Sabbat
+    title: archbishop
+    city: "Amsterdam"
+    group: 3
+    text: """Sabbat Archbishop of Amsterdam: If you play a Gehenna card and Jesse is ready, he unlocks."""
+  }
+  on card_played if played.has_tag(#gehenna) and played.controller == you and self.ready { unlock(self) }
+}

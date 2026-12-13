@@ -1,0 +1,16 @@
+card 201265 "Seren Sukardi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [OBF] [pre] [SER] [THA]
+    sect: Independent
+    group: 4
+    text: """Independent: If in the previous round the range was long and no damage was successfully inflicted on Seren, he can strike: send the opposing vampire to torpor."""
+  }
+  strike "torpor" {
+    requires combat.round >= 2 and combat.previous_range == long_range and combat.damage_last_round(self) == 0
+      and opponent.is_vampire
+    effect { send_to_torpor(vampire(opponent)) }
+  }
+}

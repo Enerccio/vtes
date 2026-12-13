@@ -1,0 +1,21 @@
+card 100039 "Alia, God's Messenger" {
+  traits {
+    type: [ALLY]
+    requirement: "2 Gehenna"
+    text: """Unique dhampir with 2 life. 1 strength, 0 bleed. Requires 2 or more Gehenna events in play.
+Alia can play cards requiring basic Auspex [aus] and/or basic Obeah [obe] as a vampire. She can move a vampire from your torpor region to your ready region as a +1 stealth action. Actions directed at her cost +1 pool."""
+  }
+  tags unique
+  requires gehenna_events() >= 2
+  static {
+    play_as_vampire(self, [aus])
+    play_as_vampire(self, [obe])
+    directed_action_cost(self, 1)
+  }
+  ability "rescue" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: vampire where v.in_torpor and v.controller == you
+    effect { move_to_ready(v) }
+  }
+}
