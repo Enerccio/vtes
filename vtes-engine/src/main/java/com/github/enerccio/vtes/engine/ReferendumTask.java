@@ -160,7 +160,9 @@ final class ReferendumTask extends Task {
                 g.log("referendum: " + title(g));
                 Ir.Effect terms = bloodHunt() ? null : play(g).terms();
                 if (CardPlays.empty(terms)) {
-                    state = State.POLLING;
+                    // no terms to choose: the "before votes and ballots are cast" sub-step still comes (p. 27)
+                    state = bloodHunt() ? State.POLLING : State.BEFORE_VOTES;
+                    impulse = 0;
                 } else {
                     state = State.TERMS_READ;
                     g.effectEnv = Map.of();

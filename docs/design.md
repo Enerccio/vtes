@@ -1335,6 +1335,27 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     `gehenna_cards()` (Gehenna events in play), counters by kind counted across the table, cost changes that leave out a
     tag, a clan or allies, the Gehenna events' release points (`methuselah_ousted`, `titled_to_torpor`, `becomes_liaison`),
     and `pool_lost` (raised whenever a Methuselah burns or pays pool: Poison Pill).
+  - **Found by its rulings** (`GehennaRulingsTest`, 2026-12-13):
+    - **A referendum with no terms** goes straight to its "before votes" sub-step (Poison Pill had never been offered).
+    - **Nod** takes every Methuselah's plan for each equipment first and moves them all at once, so two vehicles can swap
+      (ANK 20190617-1); a minion may hold what it will hold once the moves are done.
+    - **A dodged strike still burns its own weapon** (Flash Grenade: only its lock is dodged, RTR 20041202), a
+      combat-ends one too; the lock comes after combat even when Majesty unlocked the opponent (LSJ 20040601).
+    - **Descent into Darkness** gives a temporarily controlled vampire to its permanent controller (LSJ 20040526), brings
+      it back to the region it left remembering what was applied to it, with the cards on it unlocked, and no damage after
+      the action's resolution reaches it while stored (Daring the Dawn, LSJ 20040616).
+    - **A vampire burned instead of going to torpor** (Ahriman's Demesne [OBT], Hector Trelane) gets no window for Undead
+      Persistence (LSJ 20040608).
+    - **An action's "after combat ends" effect is made before the combat** it starts (Games of Instinct, Pillars Fall,
+      Blood Brother Ambush, Conscripted Statue): written after `enter_combat`, it had been made once that combat was over,
+      so it never applied.
+    - Leadership Vacuum's X is fixed as it is played (counters of its own, Goth Band changing nothing, ANK 20221024);
+      Loner counts only the minions still controlled (LSJ 20040830); Aura of Invincibility goes on the vampire only from
+      the ash heap; Principia Discordia [ser] and Siphon may choose a vampire with no blood (RTR 20010711); Gear Up [nec]
+      names its card as the action is announced (LSJ 20010627); Seal of Veddartha may be equipped by a younger vampire,
+      for its Disciplines only (LSJ 20030607); a vampire that must bleed but can't take a directed action (Aabbt Kindred)
+      doesn't hold the minion phase open; an out-of-turn master card found both as a combat play and as a step play
+      (Frenzy) is offered once; a delayed replacement is logged as it is drawn.
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3145,8 +3166,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Gehenna** (2004, 2026-12-13): the crypt (43 new vampires) and 80 new library cards, with the promos of early 2004
   (Hannibal, Anthelios, The Red Star, Prophecies of Gehenna), scripted and run (`GehennaTest`, Engine kernel "For Gehenna"),
   so all 156 of its cards run. Their 81 rulings are annotated, a scenario owed for most, with 5 earlier ones that waited for
-  its cards. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=Gehenna`) run without a failure,
-  269 to an oust.
+  its cards: 78 of the 86 owed are tested since (`GehennaRulingsTest`), 4 not testable with the cards scripted, 4 to do. 300
+  five-seat fuzzer games from its cards (`-Dfuzz.set=Gehenna`) run without a failure, 269 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

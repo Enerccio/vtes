@@ -20,7 +20,8 @@ card 101486 "Principia Discordia" {
   }
   mode [ser] {
     act other directed { stealth(+1) }
-    target v: vampire where v.ready and v.blood >= 1
-    effect { steal_blood(v, this, 1) }
+    // a vampire with no blood may be chosen (RTR 20010711): nothing is stolen
+    target v: vampire where v.ready
+    effect { if v.blood >= 1 { steal_blood(v, this, 1) } }
   }
 }

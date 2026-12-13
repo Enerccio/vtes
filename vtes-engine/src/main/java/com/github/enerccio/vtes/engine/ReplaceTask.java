@@ -42,6 +42,9 @@ final class ReplaceTask extends Task {
         this(seat, card, minion, immediate, -1);
     }
 
+    /** The card a delayed replacement is for, for the log ("do not replace until ..."); -1 otherwise. */
+    int delayedCard = -1;
+
     ReplaceTask(int seat, int card, int minion, boolean immediate, int playedBy) {
         this.playedBy = playedBy;
         this.seat = seat;
@@ -164,6 +167,9 @@ final class ReplaceTask extends Task {
             g.log(g.seatName(seat) + " replaces from " + g.seatName(from) + "'s library: " + g.name(top));
         } else {
             g.draw(seat);
+            if (delayedCard >= 0) {
+                g.log(g.seatName(seat) + " replaces " + g.name(delayedCard)); // a delayed replacement, now released
+            }
         }
         // "each time you replace a card, draw an additional card and discard down to your hand size" (Infernal Pursuit
         // [CEL]): one card for each copy in effect, all at once (TOM 19950921-2); the discard is the hand rule's

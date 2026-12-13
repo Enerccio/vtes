@@ -501,6 +501,12 @@ final class Rearrange extends Task {
     static final class Equipment extends Task {
         private final int seat;
         private boolean done;
+        /**
+         * "Choose for each equipment which minion will receive it, then transfer all the equipment accordingly"
+         * (ANK 20190617-1): the destinations chosen so far, the moves made together once done, so a holding limit is
+         * checked against the result (two vehicles swapped).
+         */
+        private java.util.LinkedHashMap<Integer, Integer> plan = new java.util.LinkedHashMap<>();
 
         Equipment(int seat) {
             this.seat = seat;
@@ -509,27 +515,64 @@ final class Rearrange extends Task {
         @Override
         protected Step step(Game g) {
             if (done || g.player(seat).ousted) {
+                if (!plan.isEmpty()) {
+                    // all at once: each lands where it was sent if that minion may hold it with the rest moved
+                    java.util.Map<Integer, Integer> from = new java.util.HashMap<>();
+                    for (int on : plan.keySet()) {
+                        from.put(on, g.card(on).host);
+                        g.card(g.card(on).host).attached.remove(Integer.valueOf(on));
+                    }
+                    for (var e : plan.entrySet()) {
+                        int on = e.getKey();
+                        g.card(from.get(on)).attached.add(on); // back in place for the move
+                        if (mayHold(g, on, e.getValue())) {
+                            g.putOn(on, e.getValue());
+                            g.log(g.name(on) + " moves to " + g.name(e.getValue()));
+                        }
+                    }
+                    plan = new java.util.LinkedHashMap<>();
+                }
                 return DONE;
             }
             List<Integer> ready = g.player(seat).zone(Zone.READY).stream().filter(g::isMinion).toList();
             List<Question.Option> options = new ArrayList<>();
             for (int from : ready) {
                 for (int on : g.card(from).attached) {
-                    if (!CardRegistry.is(g.program(on), CardType.EQUIPMENT) || g.unmovable(on)) {
+                    if (!CardRegistry.is(g.program(on), CardType.EQUIPMENT) || g.unmovable(on) || plan.containsKey(on)) {
                         continue;
                     }
                     for (int to : ready) {
-                        if (to != from && mayHold(g, on, to)) {
+                        if (to != from && mayHoldPlanned(g, on, to)) {
                             options.add(Question.Option.of("card:" + on + ":" + to, "move " + g.name(on) + " to " + g.name(to)));
                         }
                     }
                 }
             }
             if (options.isEmpty()) {
-                return DONE;
+                done = true;
+                return AGAIN;
             }
             options.add(Question.Option.pass("done"));
             return ask(new Question(seat, "effect.rearrange", "rearrange the equipment on your ready minions", options, false));
+        }
+
+        /** May the minion hold the card once the moves planned so far are made? */
+        private boolean mayHoldPlanned(Game g, int card, int minion) {
+            List<Integer> attached = g.card(minion).attached;
+            List<Integer> saved = new ArrayList<>(attached);
+            // the equipment already there may still be sent elsewhere: only what is planned to arrive counts
+            attached.removeIf(on -> CardRegistry.is(g.program(on), CardType.EQUIPMENT) && !g.unmovable(on));
+            for (var e : plan.entrySet()) {
+                if (e.getValue() == minion) {
+                    attached.add(e.getKey());
+                }
+            }
+            try {
+                return mayHold(g, card, minion);
+            } finally {
+                attached.clear();
+                attached.addAll(saved);
+            }
         }
 
         @Override
@@ -539,10 +582,9 @@ final class Rearrange extends Task {
                 return;
             }
             String[] p = chosen.id().split(":");
-            int card = Integer.parseInt(p[1]);
-            int to = Integer.parseInt(p[2]);
-            g.putOn(card, to);
-            g.log(g.name(card) + " moves to " + g.name(to));
+            var next = new java.util.LinkedHashMap<>(plan); // a task's values are replaced, never changed (shallow copies)
+            next.put(Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+            plan = next;
         }
     }
 }

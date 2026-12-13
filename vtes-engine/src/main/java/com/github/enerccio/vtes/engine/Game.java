@@ -875,7 +875,9 @@ public final class Game {
                             : seatName(d.seat()) + " does not replace until the minion phase ends");
                     continue;
                 }
-                push(new ReplaceTask(d.seat(), -1, d.minion(), false));
+                ReplaceTask r = new ReplaceTask(d.seat(), -1, d.minion(), false);
+                r.delayedCard = d.card();
+                push(r);
             }
             return true;
         }

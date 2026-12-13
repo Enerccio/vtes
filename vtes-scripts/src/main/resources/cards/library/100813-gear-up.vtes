@@ -12,9 +12,11 @@ card 100813 "Gear Up" {
   act other undirected { stealth(+1) }
   requires this.sect == Anarch
   mode [nec] {
+    // the card is named as the action is announced (LSJ 20010627)
+    target c: card in ash_heap(you)
     effect {
       unlock(this)
-      choose c: card in ash_heap(you) { move_to_hand(c) }
+      move_to_hand(c)
     }
   }
   mode [pre] {

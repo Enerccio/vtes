@@ -10,9 +10,11 @@ Only usable when a ready titled vampire controlled by another Methuselah is burn
     put_in_play(self)
     mark_player(self, leaving.controller)
     set_counters(self, leaving.votes)
+    // X is fixed as the card is played: counters moved later (Goth Band) don't change it (ANK 20221024)
+    add_counters(self, leaving.votes, kind: "x")
   }
   on unlock_phase(any: true) if turn_player == self.marked_player {
-    burn_pool(self.marked_player, self.counters)
+    burn_pool(self.marked_player, self.counters_of("x"))
   }
   on unlock_phase_ends(any: true) if turn_player == self.marked_player
     and self.marked_player.ready_vampires(titled: true) + self.marked_player.ready_vampires(min_capacity: 8) >= 1 {

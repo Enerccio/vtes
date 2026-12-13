@@ -459,7 +459,12 @@ final class CombatTask extends Task {
                             // a dodge doesn't stop combat from ending (p. 33), but the strike's other effects are
                             // dodged: Catatonic Fear [PRE]'s damage after combat (LSJ 19980526)
                             Ir.Effect end = Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").getFirst();
-                            t = strikeTask(g, side, s, end);
+                            // a weapon "burned after use" still burns (Flash Grenade, RTR 20041202, LSJ 20060808)
+                            List<Ir.Effect> steps = new ArrayList<>(List.of(end));
+                            Prims.invokes(strikeOf(g, s).play().effect(), "burn").stream()
+                                    .filter(i -> i.args().getFirst() instanceof Ir.Var v && v.name().equals("self"))
+                                    .forEach(steps::add);
+                            t = strikeTask(g, side, s, new Ir.Seq(steps));
                         }
                         g.push(t);
                     }
@@ -923,7 +928,10 @@ final class CombatTask extends Task {
                     c.step = "torpor_replacement";
                     // once Undead Persistence has stopped it, the vampire no longer goes to torpor, so nothing that
                     // needs that can follow (Decapitate [POT], RTR 20010711; a second Undead Persistence, LSJ 20030214)
-                    Step s = c.persisting.contains(v) || c.spared.contains(v) ? null : alternate(g, c, "combat.torpor_replacement");
+                    // nor for a vampire burned instead of going to torpor (Ahriman's Demesne [OBT], Hector Trelane: no
+                    // Undead Persistence, LSJ 20040608)
+                    Step s = c.persisting.contains(v) || c.spared.contains(v) || Statics.has(g, "burn_instead_of_torpor", v)
+                            ? null : alternate(g, c, "combat.torpor_replacement");
                     if (s != null) {
                         return s;
                     }
@@ -1435,6 +1443,10 @@ final class CombatTask extends Task {
                 && Prims.pressUsable(g, side, false)) {
             out.add(Question.Option.of("optional_press", "use an optional press"));
         }
+        // an out-of-turn master card is found both as a combat step play and as a play of the step's window (Frenzy):
+        // offered once
+        java.util.Set<String> ids = new HashSet<>();
+        out.removeIf(o -> !o.pass() && !ids.add(o.id()));
         return out;
     }
 
@@ -2084,8 +2096,9 @@ final class CombatTask extends Task {
             }
             // the strike's environmental damage to its own striker still comes (Breath of the Dragon at close range,
             // LSJ 19970801): the dodge protects the dodging minion only; the rest of the strike does nothing
-            if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "damage").stream()
-                    .anyMatch(i -> i.args().size() > 4 && i.args().get(4) != null)) {
+            if (!s.equals("hand") && (Prims.invokes(strikeOf(g, s).play().effect(), "damage").stream()
+                    .anyMatch(i -> i.args().size() > 4 && i.args().get(4) != null)
+                    || !Prims.invokes(strikeOf(g, s).play().effect(), "burn").isEmpty())) {
                 g.push(strikeTask(g, side, s, strikeOf(g, s).play().effect(), true));
             }
             return;

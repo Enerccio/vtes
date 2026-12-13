@@ -12,8 +12,8 @@ Instead of resolving the block, put this card in play (the action is still block
     block_without_combat()
     put_in_play(self)
     become_ally(self, 3, 2, 0)
-    enter_combat(minion(self), b)
     on combat_ends { burn(self) }
+    enter_combat(minion(self), b)
   }
   static { play_as_vampire(minion(self), [pot], capacity: 3) }
   strike "2R damage" {

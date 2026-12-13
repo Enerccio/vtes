@@ -8,10 +8,13 @@ Choose one or more vampires in torpor, who must be younger if there are no Gehen
   requires this.is_vampire
   limit 1 per turn per name
   effect {
-    for each v: minion in select(torpor(), 99) where v.is_vampire and v.blood >= 1 and (gehenna_events() >= 1 or v.younger_than(this)) {
-      steal_blood(v, this, 1)
-      if this.clan == Giovanni {
-        may { choose c: card in ash_heap(you) { move_to_hand(c) } }
+    // a vampire with no blood can be chosen (RTR 20010711, PIB 20110725), and gives no card
+    for each v: minion in select(torpor(), 99) where v.is_vampire and (gehenna_events() >= 1 or v.younger_than(this)) {
+      if v.blood >= 1 {
+        steal_blood(v, this, 1)
+        if this.clan == Giovanni {
+          may { choose c: card in ash_heap(you) where c != self { move_to_hand(c) } }
+        }
       }
     }
     if this.clan == Giovanni { discard_down(you) }

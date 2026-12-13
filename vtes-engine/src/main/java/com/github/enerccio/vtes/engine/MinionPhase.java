@@ -124,7 +124,8 @@ final class MinionPhase extends Task {
         List<Integer> bleeders = free.stream().filter(m -> (g.card(m).mustBleedPrey || Statics.has(g, "must_bleed", m))
                 && g.card(m).bledTurn != g.turnNumber).toList();
         for (int m : bleeders) {
-            if (prey >= 0 && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)) {
+            if (prey >= 0 && !Statics.cannotBleed(g, m, prey) && g.mayTake(m, "basic:bleed:" + prey)
+                    && !Statics.has(g, "cannot_take_directed_actions", m)) {
                 options.add(Question.Option.of("bleed:" + m, g.name(m) + " bleeds " + g.seatName(prey)));
             }
         }

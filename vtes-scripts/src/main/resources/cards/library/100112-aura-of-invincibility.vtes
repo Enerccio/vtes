@@ -10,7 +10,8 @@ If this referendum passes, put this card on the acting vampire and put a counter
   effect {
     let v = this
     on referendum_resolved {
-      if referendum.passed {
+      // it went to the ash heap as it was played; removed from there, it does nothing (ANK 20220805)
+      if referendum.passed and self.in_ash_heap {
         put_on(self, v)
         set_counters(self, 1)
       }

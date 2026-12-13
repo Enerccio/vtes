@@ -663,7 +663,12 @@ final class Prims {
         int you = ((Eval.Meth) env.get("you")).seat();
         if (Boolean.TRUE.equals(env.get("$dodged")) && !(inv.primitive().name().equals("damage") && a.size() > 4 && a.get(4) != null
                 && Eval.bool(g, a.get(4), env) && env.get("this") instanceof Eval.CardRef by && by.iid() == cardArg(g, a.get(0), env))) {
-            return; // a dodged strike: only its environmental damage to its own striker (Breath of the Dragon)
+            // a dodged strike: only its environmental damage to its own striker (Breath of the Dragon), and a weapon
+            // "burned after use" still burns (Flash Grenade, RTR 20041202)
+            if (!(inv.primitive().name().equals("burn") && env.get("self") instanceof Eval.CardRef w
+                    && w.iid() == cardArg(g, a.get(0), env))) {
+                return;
+            }
         }
         if (Boolean.TRUE.equals(env.get("$ghoul")) && List.of("maneuver", "grant_optional_maneuver", "press", "grant_optional_press",
                 "additional_strike").contains(inv.primitive().name())) {
@@ -881,6 +886,9 @@ final class Prims {
                     // damage outside combat (ENGINE-CONV-035; Charnas the Imp's 1 damage in the unlock phase)
                     boolean unpreventable = a.size() >= 4 && a.get(3) != null && Eval.bool(g, a.get(3), env);
                     int target = cardArg(g, a.get(0), env);
+                    if (g.card(target).zone != Zone.READY && g.card(target).zone != Zone.TORPOR) {
+                        break; // a minion out of play takes none (Descent into Darkness after Daring the Dawn, LSJ 20040616)
+                    }
                     int amount = intArg(g, a.get(1), env);
                     boolean agg = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
                     if (Boolean.TRUE.equals(env.get("$strike")) && env.get("this") instanceof Eval.CardRef by && by.iid() != target) {
@@ -1653,6 +1661,23 @@ final class Prims {
                 int holder = cardArg(g, a.get(1), env);
                 if (g.isMinion(c) && (g.card(c).zone == Zone.READY || g.card(c).zone == Zone.TORPOR)) {
                     g.card(c).storedFrom = g.card(c).zone; // a minion put out of play on a card (Descent into Darkness)
+                    // "breaking any temporary control effects": the vampire and the card go to its permanent controller
+                    // (LSJ 20040526)
+                    CardInstance ci = g.card(c);
+                    if (ci.controlReturnsTo >= 0) {
+                        int perm = ci.controlReturnsTo;
+                        ci.controlReturnsTo = -1;
+                        CardInstance h = g.card(holder);
+                        if (h.zone == Zone.IN_PLAY && h.zoneSeat != perm) {
+                            g.player(h.zoneSeat).zone(Zone.IN_PLAY).remove(Integer.valueOf(holder));
+                            g.player(perm).zone(Zone.IN_PLAY).add(holder);
+                            h.zoneSeat = perm;
+                        }
+                        g.player(ci.zoneSeat).zone(ci.zone).remove(Integer.valueOf(c));
+                        g.player(perm).zone(ci.zone).add(c);
+                        ci.zoneSeat = perm;
+                        g.log("temporary control of " + g.name(c) + " ends");
+                    }
                 }
                 g.store(c, holder);
                 if (a.size() > 2 && a.get(2) != null) {
@@ -1692,12 +1717,12 @@ final class Prims {
                 ci.faceUp = true;
                 Zone to = ci.storedFrom == null ? Zone.READY : ci.storedFrom;
                 ci.storedFrom = null;
-                if (to == Zone.READY) {
-                    g.enterReady(c, seat);
-                } else {
-                    g.move(c, to, seat);
-                }
+                // the same vampire, remembering what was applied to it, as a contested one (RTR 20000501, LSJ 20060908)
+                g.move(c, to, seat);
                 ci.locked = a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env);
+                for (int on : ci.attached) {
+                    g.card(on).locked = false; // "all cards on the vampire come back unlocked" (LSJ 20060908)
+                }
                 g.log(g.name(c) + " returns to play" + (ci.locked ? ", locked" : ""));
             }
             case "rearrange_equipment" -> {

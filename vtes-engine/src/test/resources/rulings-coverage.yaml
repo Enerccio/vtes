@@ -840,8 +840,8 @@
 - ruling_of: 100392  # Concealed Weapon: Cost modifications that are not limited to cards "played" are considered before ch
   ref: "LSJ 20040701"
   hash: "9053c51b"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.concealedWeaponCostChanges]
 - ruling_of: 100392  # Concealed Weapon: Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the
   ref: "LSJ 20080125"
   hash: "8a5306e1"
@@ -1311,8 +1311,8 @@
 - ruling_of: 100064  # Ancient Influence: Applies a pool gain then a pool loss. {101406|Poison Pill} register a 5 pool loss in all cases, a Methuselah cannot withdraw even if the total was positive. [ANK 20180813]
   ref: ANK 20180813
   hash: "89af372e"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.poisonPillCountsTheLossNotTheNet]
 - ruling_of: G00030  # Ancient Influence: Burning the card for a vote is not considered playing it. [ANK 20210309-2]
   ref: ANK 20210309-2
   hash: "17416c9c"
@@ -1349,8 +1349,8 @@
 - ruling_of: 101591  # Reins of Power: Applies a pool gain then a pool loss. {101406|Poison Pill} ignores the gain and only takes the loss into account, a Methuselah cannot withdraw even if the total was positive. [ANK 20180813]
   ref: ANK 20180813
   hash: "1344a82b"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.poisonPillWithReinsOfPower]
 - ruling_of: 100071  # Ankara Citadel, Turkey, The: Concerning the cost of the cards, multiplications and divisions are applied first, followed by additions and subtractions. [RTR 20070707]
   ref: RTR 20070707
   hash: "617b8512"
@@ -4510,8 +4510,8 @@
 - ruling_of: 102012  # Trap: A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion is not the one pressing. [LSJ 20040521]
   ref: LSJ 20040521
   hash: "c608186d"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.mukhtarBeyWithTrap]
 - ruling_of: "G00101"  # Trap: The provided press is applied before any other press. Another press cannot be used to continue (eg. {100244|Boxed In}, {101931|Talbot's Chainsaw}) if there's already a press to continue. [ANK 20200525-1]
   ref: ANK 20200525-1
   hash: "01a20089"
@@ -6181,8 +6181,8 @@
 - ruling_of: 100791  # Frenzy: Can be played on a minion that cannot play or use presses (eg. Mukhtar Bey) and does provide the presses, the minion is not the one pressing. [LSJ 20040521]
   ref: LSJ 20040521
   hash: "2a16c29c"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.mukhtarBeyWithFrenzy]
 - ruling_of: 100819  # Ghoul Retainer: The 1 Damage is not inflicted at long range. [ANK 20210929]
   ref: ANK 20210929
   hash: "20961abf"
@@ -7238,405 +7238,407 @@
 - ruling_of: 100011  # Absimiliard's Army: Putting the top card of your library in play as a ghoul does not count as playing the card. [LSJ 20040531]
   ref: LSJ 20040531
   hash: "ef54bcb0"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.absimiliardsGhoulIsNotPlayed]
 - ruling_of: 100011  # Absimiliard's Army: The card used to represent the ally is face up, but the name on that card is ignored if something goes looking for a card by name. They do not contest. [LSJ 20040623] [LSJ 20071003]
   ref: LSJ 20040623
   hash: "764266ac"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.absimiliardsGhoulHasNoName]
 - ruling_of: 100011  # Absimiliard's Army: A burned ghoul is removed from the game, but it is still burned (e.g. it triggers {101958|Tension in the Ranks}). However, when Absimillard's Army is removed from the game, the ghouls are removed without burning (will not trigger {101958|Tension in the Ranks}). [LSJ 20090920]
   ref: LSJ 20090920
   hash: "060e5fd6"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.absimiliardsGhoulBurnedOrRemoved]
 - ruling_of: 100027  # Ahriman's Demesne: [OBT] The opponent does not go to torpor, {102060|Undead Persistence} cannot be played. [LSJ 20040608] 
   ref: LSJ 20040608
   hash: "abdfa6a3"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.ahrimansDemesneNoUndeadPersistence]
 - ruling_of: 100078  # Approximation of Loyalty: [pre] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "22292740"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.approximationOfLoyaltyAsAnnounced]
 - ruling_of: 100078  # Approximation of Loyalty: [pre] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "69595a1e"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.approximationOfLoyaltyAfterReplacing]
 - ruling_of: 100112  # Aura of Invincibility: If the initial referendum does not pass, then the card is not put into play and the vampire playing it is not sent to torpor. [LSJ 20040730]
   ref: LSJ 20040730
   hash: "0214488d"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.auraOfInvincibilityFailedFirst]
 - ruling_of: 100112  # Aura of Invincibility: Goes to the ash heap when played, if it has been removed when the referendum passes, it has no effect. [ANK 20220805]
   ref: ANK 20220805
   hash: "a17ae2a8"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.auraOfInvincibilityRemoved]
 - ruling_of: 100112  # Aura of Invincibility: Can't be played for cycling if the minion already has one Aura of Invincibility [LSJ 20040730-2]
   ref: LSJ 20040730-2
   hash: "8cafd737"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.auraOfInvincibilityOnlyOne]
 - ruling_of: 100303  # Carver's Meat Packing and Storage: The effect to burn a hostage counter can be done only once per turn. [ANK 20200729] [RBK wording-templates]
   ref: ANK 20200729
   hash: "6c2bc561"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.carversFreeOnceEachTurn]
 - ruling_of: 100316  # Chain of Command: Cannot bring more than one copy of a unique vampire out, by the rule prohibiting self-contesting. [LSJ 20040722]
   ref: LSJ 20040722
   hash: "f7385eec"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.chainOfCommandOneCopyOfAUniqueVampire]
 - ruling_of: 100316  # Chain of Command: If a commanded vampire is burned (eg. {100492|Daring the Dawn}), he is not brought back to the crypt. [LSJ 20040616]
   ref: LSJ 20040616
   hash: "04601ded"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.chainOfCommandBurnedVampireStaysBurned]
 - ruling_of: 100316  # Chain of Command: If none of the vampires can bleed (eg. {200001|Aabbt Kindred}), they all go to the bottom of the crypt. [LSJ 20040518-2]
   ref: LSJ 20040518-2
   hash: "ee3ad9ce"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.chainOfCommandNoneCanBleed]
 - ruling_of: 100347  # Church of the Order of St. Blaise: Can put counters on locations that use "blood" or "pool" counters. [PIB 20110712-1] [LSJ 20040518-2]
   ref: PIB 20110712-1
   hash: "09428010"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.churchOnBloodCounters]
 - ruling_of: 100528  # Descent into Darkness: Breaks any temporary control effects, so the vampire is given, face down and out of play, to his current permanent controller, with the Descent into Darkness card which, as a minion card, is then controlled by that permanent controller. [LSJ 20040526]
   ref: LSJ 20040526
   hash: "405227d8"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.descentBreaksTemporaryControl]
 - ruling_of: 100528  # Descent into Darkness: Damage inflicted after the action resolution (eg. {100492|Daring the Dawn}) are not applied. [LSJ 20040616]
   ref: LSJ 20040616
   hash: "1f04924e"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.descentNoDamageAfterResolution]
 - ruling_of: 100528  # Descent into Darkness: If played by an ally, the ally can never come back. [LSJ 20060124]
   ref: LSJ 20060124
   hash: "a7f0ac05"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: not-testable
+  why: "no scripted ally plays Obtenebration cards as a vampire"
 - ruling_of: 100528  # Descent into Darkness: All cards on the vampire come back unlocked. [LSJ 20060908]
   ref: LSJ 20060908
   hash: "e277b4a1"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.descentComesBackRemembering]
 - ruling_of: 100528  # Descent into Darkness: The vampire will remember all effects that had been applied to him, just as contested vampires do. This includes gained or lost titles. [RTR 20000501] [LSJ 20060908]
   ref: RTR 20000501
   hash: "df4a78a8"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.descentComesBackRemembering]
 - ruling_of: 100528  # Descent into Darkness: Cards and effects targeting the vampire (eg. {101536|The Rack}) will resume if and when the vampire comes back into play. [TOM 19960211] [LSJ 20010809-2] [LSJ 20010809-3] [LSJ 20060908]
   ref: TOM 19960211
   hash: "25326a2f"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.descentTheRackResumes]
 - ruling_of: 100528  # Descent into Darkness: If any card on the vampire was contested, it goes out of the contest until the vampire comes back. [LSJ 20080816]
   ref: LSJ 20080816
   hash: "9bd19bec"
   status: todo
-  why: "a Gehenna scenario is owed"
+  why: "a contested card on a vampire stored by Descent into Darkness: leaving the contest while stored is not built"
 - ruling_of: 100543  # Diamond Thunderbolt, The: If used to cancel a card that has a "Do Not Replace Until" clause on it, that clause is canceled as well and the card is replaced normally. [LSJ 20011023]
   ref: LSJ 20011023
   hash: "943f6b4b"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: not-testable
+  why: "no scripted card that changes control has a 'do not replace until'"
 - ruling_of: 100543  # Diamond Thunderbolt, The: If used to cancel the change of control of a {100430|Corruption} action, only the control change is prevented: the corruption counters are burned. [LSJ 20070222-2]
   ref: LSJ 20070222-2
   hash: "7e598e78"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.thunderboltAgainstCorruption]
 - ruling_of: 100543  # Diamond Thunderbolt, The: The cost of the change of control effect is still paid. Any bids made are paid. Any counters burned are still burned. [LSJ 20040518] [LSJ 20040518-2]
   ref: LSJ 20040518
   hash: "04cc4dff"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.thunderboltAgainstCorruption]
 - ruling_of: 100543  # Diamond Thunderbolt, The: Will not extend temporary change of control effects when they expire. [LSJ 20040518] [LSJ 20040518-2]
   ref: LSJ 20040518
   hash: "5346427a"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.thunderboltNotOnExpiry]
 - ruling_of: 100635  # Emergency Powers: The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]
   ref: LSJ 20091203
   hash: "e3cbade4"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.emergencyPowersBurnOption]
 - ruling_of: 100696  # Fall of the Sabbat: Cards that change a vampire's sect to Sabbat can still be played, but he becomes Independent until the Fall is removed from play. [LSJ 20040519]
   ref: LSJ 20040519
   hash: "0cc10928"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.fallOfTheSabbat]
 - ruling_of: 100696  # Fall of the Sabbat: Is a temporary effect that overrides the underlying sect. The most recent override takes precedence, but if a more recent would set the sect to Sabbat, it sets it to Independent instead while the Fall is in play. If the Fall leaves play, the vampire retrieves his underlying sect. [LSJ 20080510] [LSJ 20100811] [ANK 20190619]
   ref: LSJ 20080510
   hash: "a04ca3ec"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.fallOfTheSabbat]
 - ruling_of: 100696  # Fall of the Sabbat: Vampires with a Sabbat title lose the benefit from it until they becomre Sabbat again. They immediately yield the title if it is contested or if they receives a new one. [LSJ 20060904]
   ref: LSJ 20060904
   hash: "3d8c160c"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.fallOfTheSabbat]
 - ruling_of: 100696  # Fall of the Sabbat: An "impersonator" (eg. {201456|Vlad Tepes}) can still play cards requiring Sabbat or a Sabbat title. [LSJ 20050124] [ANK 20230503]
   ref: LSJ 20050124
   hash: "72056960"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: not-testable
+  why: "needs an impersonator of the Sabbat (Vlad Tepes)"
+  needs: [201456]
 - ruling_of: 100745  # Flash Grenade: If the opponent dodges, the "is locked and does not unlock as normal" effect do not apply, but it still burns. [RTR 20041202] [LSJ 20060808]
   ref: RTR 20041202
   hash: "c011c529"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.flashGrenadeDodged]
 - ruling_of: 100745  # Flash Grenade: Still burns when used if the opponent uses a "strike: combat ends" too. It does not if combat ends before strike resolution (eg. {101654|Rötschreck}). [LSJ 20001127-2] [LSJ 20010806-1]
   ref: LSJ 20001127-2
   hash: "8e689638"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.flashGrenadeAgainstMajesty]
 - ruling_of: G00143  # Flash Grenade: If the opponent unlocks before combat ends (eg. {101144|Majesty}), the effect locks them again after it ends. [LSJ 20040601]
   ref: LSJ 20040601
   hash: "d796149a"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.flashGrenadeLocksAfterMajestyUnlock]
 - ruling_of: 100801  # Games of Instinct: The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses the order of after-combat effects. [LSJ 20100324]
   ref: LSJ 20100324
   hash: "96c7f524"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.gamesOfInstinctAfterCombat]
 - ruling_of: 100813  # Gear Up: [nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]
   ref: LSJ 20010627
   hash: "353bcd30"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.gearUpNamesTheCardFirst]
 - ruling_of: 100995  # Instinctive Reaction: [ANI] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "7ddbab63"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.instinctiveReactionNotInTheQueuedCombat]
 - ruling_of: 100995  # Instinctive Reaction: [ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "d499f16c"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.instinctiveReactionSecondBlock]
 - ruling_of: 101036  # Kaymakli Nightmares: "Any crypt cards" means all of them. [LSJ 20080229]
   ref: LSJ 20080229
   hash: "9e3c3754"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.kaymakliNightmaresAll]
 - ruling_of: 101078  # Leadership Vacuum: The votes include bonus votes from cards or ability (eg. {200448|Eze, The Demon Prince}, {101091|Legendary Vampire}) but not conditional votes (eg. {201325|Sundown}, {100112|Aura of Invincibility}). [ANK 20211009] [LSJ 20040518-2]
   ref: ANK 20211009
   hash: "f3729766"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.leadershipVacuumVotes]
 - ruling_of: 101078  # Leadership Vacuum: Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]
   ref: ANK 20211009
   hash: "345004b1"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.leadershipVacuumNoBallots]
 - ruling_of: 101078  # Leadership Vacuum: Changing the numbers on counters on the card does not change the X value (eg. {100844|Goth Band}). [ANK 20221024]
   ref: ANK 20221024
   hash: "461ecea9"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.leadershipVacuumVotes]
 - ruling_of: 101121  # Loner: Only considers the minions controlled during the influence phase. It does not care if minions you no longer control acted this turn. [LSJ 20060616-1]
   ref: LSJ 20060616-1
   hash: "016ebe1a"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.lonerOnlyMinionsStillControlled]
 - ruling_of: G00105  # Loose Cannon: If blocked, the effect must be applied, ordered by the acting Methuselah, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
   ref: ANK 20220116
   hash: "1dee1f72"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.looseCannonBeforeBlockResolution]
 - ruling_of: 101279  # New Inquisition, The: When a vampire goes to torpor, the card is replaced before any other effect (eg. before losing pool to {100698|Fame}). [LSJ 20100527]
   ref: LSJ 20100527
   hash: "67a79a22"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.newInquisitionReplacedFirst]
 - ruling_of: 101295  # Nod: Choose for each equipment which minion will receive it, then transfer all the equipment accordingly. [ANK 20190617-1]
   ref: ANK 20190617-1
   hash: "b665082f"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.nodSwapsVehicles, GehennaTest.nodRearrangesEquipment]
 - ruling_of: 101406  # Poison Pill: Any decrease in pool (burning, paying, ...) is considered "losing pool". [ANK 20180719-2]
   ref: ANK 20180719-2
   hash: "a63d4a23"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.poisonPillCountsTheLossNotTheNet]
 - ruling_of: 101406  # Poison Pill: Gaining pool does not count as a negative loss. If the effects of the referendum results in both gain and loss (eg. {100064|Ancient Influence}), only the loss is counted, not the difference. [ANK 20180813] [LSJ 20041025]
   ref: ANK 20180813
   hash: "befb03df"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.poisonPillCountsTheLossNotTheNet, GehennaRulingsTest.poisonPillWithReinsOfPower]
 - ruling_of: 101431  # Powerbase: Barranquilla: {100347|Church of the Order of St. Blaise} may be used to add a counter to it before it burns if it has zero counters. [LSJ 20050105-1]
   ref: LSJ 20050105-1
   hash: "d335d1f0"
   status: todo
-  why: "a Gehenna scenario is owed"
+  why: "the state check burns it at the next step boundary, with no window to use Church of the Order of St. Blaise first"
 - ruling_of: 101486  # Principia Discordia: [qui] can target a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "87df1b59"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.principiaDiscordiaNoBlood]
 - ruling_of: 101486  # Principia Discordia: [ser] can target a vampire with no blood.[RTR 20010711]
   ref: RTR 20010711
   hash: "42b6e960"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.principiaDiscordiaNoBlood]
 - ruling_of: 101486  # Principia Discordia: [aus] is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "1c0ef8c8"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.principiaDiscordiaEquipment]
 - ruling_of: 101582  # Reformation: [chi] Cannot be used if there is no equipment to destroy. [RTR 19980928]
   ref: RTR 19980928
   hash: "c98c056b"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.reformationNeedsEquipment]
 - ruling_of: 101639  # Rise of the Nephtali: The title stays in play when the event is removed (eg {102057|The Uncoiling}) but can't be claimed any more with the action. [LSJ 20070125]
   ref: LSJ 20070125
   hash: "29585632"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.riseOfTheNephtaliGone]
 - ruling_of: 101652  # Root of Vitality: [vic] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
   ref: ANK 20181017
   hash: "06507aba"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.rootOfVitalityNoRescueBlood]
 - ruling_of: 101689  # Scattershot: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.scattershotIsTheStrikesDamage]
 - ruling_of: 101703  # Seal of Veddartha: Accumulates the four counters regardless of the owner's disciplines. The first two provide Dominate levels, the last two Fortitude levels. [LSJ 20070320-2]
   ref: LSJ 20070320-2
   hash: "6432b64e"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.sealOfVeddarthaYoungVampire]
 - ruling_of: 101703  # Seal of Veddartha: Can be equipped by a vampire with capacity less than 6: he cannot use it to bleed but the disciplines bonus applies. [LSJ 20030607] [ANK 20180801]
   ref: LSJ 20030607
   hash: "2554bd26"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.sealOfVeddarthaYoungVampire]
 - ruling_of: 101784  # Siphon: Vampires with no blood can be chosen [RTR 20010711] [PIB 20110725]
   ref: RTR 20010711
   hash: "45620260"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.siphonChoosesAtResolution]
 - ruling_of: 101784  # Siphon: The cards are chosen when the action is successful, not as part of the terms of the action. [PIB 20110725]
   ref: PIB 20110725
   hash: "2e203524"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.siphonChoosesAtResolution]
 - ruling_of: 101784  # Siphon: The Siphon card of the current action cannot be moved back in hand: it is in limbo (not in the ash heap) when resolving. [PIB 20110725]
   ref: PIB 20110725
   hash: "93a478c8"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.siphonChoosesAtResolution]
 - ruling_of: 101803  # Sleep of Reason: If the action is not blocked and the target has 2 or more blood, the action "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [LSJ 20090514] [LSJ 20070411]
   ref: LSJ 20090514
   hash: "90b161bb"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.sleepOfReasonFizzles]
 - ruling_of: 101813  # Smoke and Mirrors: [chi] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "2ee6344b"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.smokeAndMirrorsManeuver]
 - ruling_of: 101813  # Smoke and Mirrors: [chi] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "c898f141"
   status: todo
-  why: "a Gehenna scenario is owed"
+  why: "a scenario of a second block after Form of Mist is owed (Instinctive Reaction's, the same kernel piece, is tested)"
 - ruling_of: 101828  # Songs of the Distant Vitae: [QUI] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "0f735be6"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.songsOfTheDistantVitaeUnsuccessfulHunt]
 - ruling_of: 102095  # Veil of Darkness: The card that has no effect still counts as played, if it was an action, the vampire is not locked and can perform another (or the same) action. [LSJ 20090323]
   ref: LSJ 20090323
   hash: "e7b020ed"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.veilOfDarkness]
 - ruling_of: 102095  # Veil of Darkness: Does not affect allies who play cards requiring a Discipline "as a vampire". [LSJ 20050606]
   ref: LSJ 20050606
   hash: "3ca4c788"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.veilOfDarknessNotForAllies]
 - ruling_of: 102095  # Veil of Darkness: The effect needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct Intervention}). [LSJ 20100728] [LSJ 20090213]
   ref: LSJ 20100728
   hash: "b8d8ac69"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.veilOfDarkness]
 - ruling_of: 200017  # Aeron: The damage inflicted by his ability is environmental. [RTR 19970630] [LSJ 20070328]
   ref: RTR 19970630
   hash: "48612bfa"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.aeronDamageIsEnvironmental]
 - ruling_of: 200017  # Aeron: His ability to get a press can only be used during the press step. [PIB 20150121]
   ref: PIB 20150121
   hash: "dc399c2c"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.aeronPressInThePressStep]
 - ruling_of: 200582  # Hector Trelane: The opponent gains pool if he's burned because of a bloodhunt during combat (eg. after {100043|Amaranth}). [LSJ 20091210]
   ref: LSJ 20091210
   hash: "d761e386"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.hectorTrelaneBloodHuntInCombat]
 - ruling_of: 200670  # Jan Pieterzoon: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "753a265d"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.mergedJanIsIndependent]
 - ruling_of: 200927  # Marie Faucigny: The reduction applies to equipments that are locations (eg. {101345|Palatial Estate}). [LSJ 20080109]
   ref: LSJ 20080109
   hash: "a1b4912d"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.marieFaucignyLocationEquipment]
 - ruling_of: 200942  # Marthe Dizier: Her ability can only move cards from the ash heap that were played in the normal manner. If the card was put in play in some other way, it cannot be retrieved by her special. [LSJ 20041119]
   ref: LSJ 20041119
   hash: "c51431d6"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.martheOnlyCardsSheplayed]
 - ruling_of: 200942  # Marthe Dizier: A card canceled as it is played is still considered played, she can retrieve it. [LSJ 19980212] [ANK 20190701]
   ref: LSJ 19980212
   hash: "c4519ba5"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.martheCancelledCard]
 - ruling_of: 200942  # Marthe Dizier: If another combat is queued after a combat she is part of, she can use her ability between combats to retrieve a card from the previous combat (e.g. she can retrieve a {101507|Psyche!} she plays) [PIB 20111208]
   ref: PIB 20111208
   hash: "fd9c2959"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.martheBetweenCombats]
 - ruling_of: 200942  # Marthe Dizier: Her special can only be used once each combat [LSJ 20040617]
   ref: LSJ 20040617
   hash: "0eb2ff9d"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.martheCancelledCard, GehennaRulingsTest.martheBetweenCombats]
 - ruling_of: 201021  # Mukhtar Bey: He can play {102012|Trap} and it provides presses. [LSJ 20040521]
   ref: LSJ 20040521
   hash: "bc5a2172"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.mukhtarBeyWithTrap]
 - ruling_of: 201026  # Mustafa, The Heir: If two Methuselahs want to use abilities to alter Mustafa's votes at the same time, whoever uses the ability first has priority. Whoever uses it last has the final say on his votes. [LSJ 20090304-2]
   ref: LSJ 20090304-2
   hash: "110e0f30"
   status: todo
-  why: "a Gehenna scenario is owed"
+  why: "a three-seat scenario of two Methuselahs using his ability in one referendum is owed: which change holds is not checked"
 - ruling_of: 201245  # Sascha Vykos, The Angel of Caine: When using his ability to draw, discard afterwards. [ANK 20190606-2]
   ref: ANK 20190606-2
   hash: "5110c8bf"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.saschaVykosDiscardsAfterward]
 - ruling_of: 201265  # Seren Sukardi: If he strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "f098f857"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: not-testable
+  why: "needs Undying Tenacity"
+  needs: [102068]
 - ruling_of: 201363  # Theo Bell: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "753a265d"
-  status: todo
-  why: "a Gehenna scenario is owed"
+  status: tested
+  scenarios: [GehennaRulingsTest.mergedJanIsIndependent]

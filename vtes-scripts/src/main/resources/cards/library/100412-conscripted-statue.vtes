@@ -21,8 +21,8 @@ card 100412 "Conscripted Statue" {
       put_in_play(self)
       become_ally(self, 2, 2, 0)
       grant_optional_press(minion(self), 1)
-      enter_combat(minion(self), b)
       on combat_ends { burn(self) }
+      enter_combat(minion(self), b)
     }
   }
 }

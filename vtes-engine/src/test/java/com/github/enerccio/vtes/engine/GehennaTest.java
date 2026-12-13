@@ -49,7 +49,7 @@ class GehennaTest {
         int angel = s.ready("Anna", "Angel", 2);
         int gun = s.on("Anna", ".44 Magnum", hector);
         s.hand("Anna", "Nod");
-        s.turn("Anna", Phase.MASTER).run("Anna: play Nod", "Anna: move .44 Magnum to Angel", "Anna: done");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Nod", "Anna: move .44 Magnum to Angel");
         assertEquals(angel, s.c(gun).host, log(s));
     }
 

@@ -8,8 +8,8 @@ card 102333 "Pillars Fall" {
   act other directed at m: methuselah where m != you
   target t: vampire where t.ready and t.controller == m
   effect {
-    enter_combat(this, t)
     on combat_ends if not t.ready { may { put_on(self, this) } }
+    enter_combat(this, t)
   }
   static { bleed(bearer, +1) }
 }

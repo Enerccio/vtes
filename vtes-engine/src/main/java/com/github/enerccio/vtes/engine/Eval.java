@@ -353,7 +353,9 @@ final class Eval {
                 case "ready_minions" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isMinion).count();
                 case "ready_clans" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isVampire)
                         .flatMap(v -> g.clans(v).stream()).distinct().count();
-                case "actions_this_turn" -> g.cards.stream().filter(c -> c.actionsTurn == g.turnNumber && g.controller(c.iid) == m.seat())
+                // only the minions controlled now: one burned or stolen since doesn't count (Loner, LSJ 20060616-1)
+                case "actions_this_turn" -> g.cards.stream().filter(c -> c.actionsTurn == g.turnNumber && Game.inPlay(c.zone)
+                                && g.controller(c.iid) == m.seat())
                         .mapToInt(c -> c.actionsCount).sum();
                 case "hunted_since_turn_of" -> {
                     int previous = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
