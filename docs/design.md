@@ -1081,8 +1081,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       (`m.held_locked`, LSJ 20020109); Free States Rant only when its points can all be allocated (LSJ 20010810).
     - Left to do: about 45, each waiting for a scenario, after-combat effects ordered against each other (Monster,
       Provision of the Silsila), or "at the end of combat" effects (Psyche!).
-- **For Bloodlines** (`BloodlinesTest`: every Bloodlines card and promo runs but Call the Great Beast and The Grandest
-  Trick, a reprint whose action properties are not built; a scenario for each piece; 194 cards):
+- **For Bloodlines** (`BloodlinesTest`: every Bloodlines card and promo runs, a scenario for each piece; 196 cards):
   - **Circles** (Rulebook p. 41: each Blood Brother has a circle, one without a designation is its own circle of one):
     `circle(self, "Chicago")` as a static, `CardInstance.circle` set by `choose_circle` (New Blood picks a circle in play or
     its own), read by `Statics.circle` and `m.same_circle(other)` (Jerry moves blood only within his circle). Cards played
@@ -1161,7 +1160,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     each turn).
   - A label-only mode passes the script check when the text says "Alternatively" or "play before range is determined to"
     (High Ground's two uses).
-  - Not yet: Will of the Council ("as if he or she were a prince": requirement grants). Not ported: Monocle of Clarity.
+  - **"As if he or she were a prince"** (Will of the Council, `play_as_title`): a card's requirements that fail for the
+    primogen are checked again as if it held the title (`Game.titleProbe`); when the card is played that way, Will of the
+    Council is burned and the card is recorded (`Game.titleGrants`), so its own requirements, its fizzle check too, keep
+    seeing the title, and nothing else does. **Mata Hari** (`as_any_clan_and_sect`) the same way for any clan and sect
+    (`Game.clanSectProbe`), even while The Grandest Trick treats her as an ally (LSJ 20070301), but a card's terms still
+    read her own clan (Sacrifice, LSJ 20100526). Not ported: Monocle of Clarity.
   - **Found by its rulings** (`CamarillaEditionRulingsTest`, 2026-12-01):
     - **A strike's damage to its own striker is environmental** (Bomb, Grenade, Burst of Sunlight): Blood Fury's "weapon
       strikes do no damage" leaves it (LSJ 19980216).
@@ -1247,7 +1251,13 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       (ANK 20240118). The Unlicensed Taxicab's stealth on equipping it from another minion (LSJ 20060222). Molotov
       Cocktail is played as its throw strike (tag `strike_from_hand`), so a combat-ends strike stops it (ANK
       20200203-1), and Improvised Tactics [pot] before range gives its 2R strike (`CombatTask.givesStrike`).
-  - Not yet: Brinksmanship (withdrawing from the game).
+  - **Withdrawing from the game** (Rulebook p. 38, `Game.startWithdrawal`, `resolveWithdrawal`): a Methuselah who begins
+    the turn with an exhausted library and less than a full hand may announce the intent in the unlock phase; as their
+    next unlock phase starts, they leave the game with 1 victory point, their predator gaining nothing, unless one of
+    their minions entered combat or they lost blood or pool meanwhile (checked at every step boundary against the amounts
+    last seen, so a loss made up later still counts). Withdrawn is out of the game (`PlayerState.withdrawn`). Under
+    Brinksmanship (`forces_withdrawal`) the attempt is forced, a failed one ousts, and a successful one ousts its
+    player; Gambit Accepted's predator gets its point from a withdrawal too (RTR 20040501). The rule bot never withdraws.
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3032,7 +3042,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Bloodlines** (2001, 2026-12-01): the crypt (58 vampires: the Gargoyles and their slaves, the Blood Brothers and their
   circles, the Kiasyd, the Salubri, the Harbingers of Skulls, the Daughters of Cacophony, the True Brujah, the Samedi) and
   the library (121 cards), with the December 2001 promos, scripted and run (`BloodlinesTest`, Engine kernel "For
-  Bloodlines"), so 195 of its cards run; Call the Great Beast (see Later) waits. Their 117 rulings
+  Bloodlines"), so all 196 of its cards run. Their 117 rulings
   are annotated, with four earlier annotations whose cards are now scripted (Poker, Unwholesome Bond, the slaves, the
   circles): 70 tested since (`BloodlinesRulingsTest`), 7 not testable with the cards scripted. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BL`) run without a failure, 295 to an oust, once
   what they found was fixed: a combat count read for a minion not in the combat (now 0), and a location's stealth ability
@@ -3046,7 +3056,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   decks are slow: Blood Dolls and low bleeds).
 - **Anarchs** (2003, 2026-12-01): the crypt (42 new vampires: the anarch barons and gangs, the advanced vampires that
   merge) and 66 new library cards, with the promos of November 2002 to March 2003, scripted and run (`AnarchsTest`,
-  Engine kernel "For Anarchs"), so 261 of its cards run; Brinksmanship waits (withdrawing is not built). Merging advanced
+  Engine kernel "For Anarchs"), so 262 of its cards run. Merging advanced
   vampires is built with it. Their 52 new rulings and Derange's last are annotated: 46 tested
   (`AnarchsRulingsTest`), 7 not testable with the cards scripted. 300 five-seat fuzzer games from its cards
   (`-Dfuzz.set=Anarchs`) run without a failure, 266 to an oust.
@@ -3220,14 +3230,16 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   the hand rule draws up too (a weapon equipped from hand by Disguised Weapon), one replacement at a time, the discard
   down before the next (ANK 20180925-1); a card drawn up had brought no additional card. A card in another Methuselah's uncontrolled region or crypt that the chooser
   can't see is offered by its position there, never by name (Brainwash, LSJ 20040728); its name had been in the option. The Grandest Trick runs: the acting Kiasyd is an ally for the action, with no starting life
-  (Vagabond Mystic, LSJ 20011214-1), and Left for Dead can keep him (LSJ 20100527); it had never been offered.
+  (Vagabond Mystic, LSJ 20011214-1), and Left for Dead can keep him (LSJ 20100527); it had never been offered. Call the Great Beast runs: its ritual counters, the Baali's +1 stealth action
+  adding one, and at 11 the card becomes a 9-capacity Independent infernal vampire with three chosen Disciplines at the
+  superior level, the Baali burned; not with a Baali of capacity 11 or more while you control a Great Beast (LSJ 20101130).
 
 ## Later: Maleficia and Striga, Call the Great Beast, hunters (Design)
 No deck needs these yet. They are recorded so the kernel doesn't close the doors they need.
 
 ### Maleficia [mal] and Striga [str]: "not a Discipline"
 **Built for Maleficia** (Milestone 10, see Engine kernel), its "burn if not infernal" too (a state check, tested with a
-card made for the test); Striga and Call the Great Beast are not.
+card made for the test), and Call the Great Beast (`LibraryRulingsTest.callTheGreatBeast`); Striga is not.
 **Maleficia** (101149) and **Striga** (101884) are master trifles: "Put this card on an infernal vampire. This vampire may play cards that require
 Maleficia [mal] (not a Discipline). With two of these cards, he or she may play cards that require superior Maleficia [MAL]. Burn this card if this vampire
 is not infernal." There are 5 cards for each; some are two-symbol cards: Fractura [str]/[cel], Greater Curse [mal]/[dai].
@@ -3244,6 +3256,8 @@ is not infernal." There are 5 cards for each; some are two-symbol cards: Fractur
   unlock-phase effect.
 
 ### Call the Great Beast (100280): a library card that becomes a vampire
+**Built** (`choose_discipline(self, count: 3)`, `chosen_disciplines_superior`, `card.became_vampire`; its strength, bleed,
+action and prevention are statics and abilities guarded by it).
 "+1 stealth action. Put this card with X ritual counters on this Baali, where X is this Baali's capacity. This Baali can put 1 ritual counter on this
 card as a +1 stealth action. If this card has 11 or more ritual counters, move this card to your ready region, burn this Baali and choose three Disciplines;
 this card becomes a 9-capacity unique clanless Independent infernal vampire with 4 strength, 3 bleed, the chosen three Disciplines at the superior level

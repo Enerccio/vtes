@@ -68,7 +68,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast",
-            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "directed_at_marked", "costs_blood", "requires_vampire", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
+            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "directed_at_marked", "became_vampire", "costs_blood", "requires_vampire", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
             "amount", "from_strike", "initial", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start", "held_locked",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "mummy", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
@@ -1830,7 +1830,8 @@ final class Prims {
                 }
             }
             case "seize" -> g.seize(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
-            case "choose_discipline" -> g.push(new Rearrange.ChooseDiscipline(cardArg(g, a.get(0), env)));
+            case "choose_discipline" -> g.push(new Rearrange.ChooseDiscipline(cardArg(g, a.get(0), env),
+                    a.size() > 1 && a.get(1) != null ? intArg(g, a.get(1), env) : 1));
             case "guess_numbers" -> g.push(new NumbersTask(g, NumbersTask.Kind.PRANK, you, source, 0, intArg(g, a.get(0), env)));
             case "skip_turn" -> g.skipTurn = true;
             case "swap_seats" -> {

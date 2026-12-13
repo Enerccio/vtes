@@ -138,6 +138,10 @@ final class CombatTask extends Task {
                 g.combat.blockerCards = List.copyOf(g.card(second).attached);
             }
             g.log("combat: " + g.name(first) + " and " + g.name(second));
+            // "none of your minions enter combat until your next unlock phase" (withdrawing, Rulebook p. 38)
+            for (int m : List.of(first, second)) {
+                g.failWithdrawal(g.controller(m), g.name(m) + " enters combat");
+            }
             g.combat.lastBlood = new int[]{g.card(first).counters, g.card(second).counters};
             g.raise("combat_begins", -1, -1, java.util.Map.of("combat", new Eval.CombatRef()));
             // optional maneuvers granted for the action's resulting combat; not carried to a later combat (LSJ 20010819-2)

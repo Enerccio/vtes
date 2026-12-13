@@ -21,11 +21,26 @@ final class UnlockPhase extends Task {
     private List<Game.Firing> triggers = List.of();
     private boolean edgeDone;
     private boolean finished;
+    /** Began the turn with an exhausted library and less than a full hand: may withdraw (Rulebook p. 38). */
+    private boolean mayWithdraw;
 
     @Override
     protected Step step(Game g) {
         int seat = g.turnPlayer;
         if (!unlocked) {
+            // a withdrawal announced in the last unlock phase succeeds or fails as this one starts (Rulebook p. 38)
+            if (g.resolveWithdrawal(seat) || g.player(seat).ousted) {
+                return DONE;
+            }
+            PlayerState me = g.player(seat);
+            // a short hand counts only where hands follow the hand size (a scenario table's hand is as written)
+            mayWithdraw = g.handRule && me.zone(Zone.LIBRARY).isEmpty() && me.zone(Zone.HAND).size() < g.handSize(seat);
+            // "any Methuselah who has exhausted his or her library and begins his or her unlock phase with less than a
+            // full hand must attempt to withdraw" (Brinksmanship)
+            if (mayWithdraw && !Statics.of(g, "forces_withdrawal").isEmpty()) {
+                g.startWithdrawal(seat, true);
+                mayWithdraw = false;
+            }
             unlocked = true;
             // "until your next unlock phase" ends before unlocking or contests (Malkavian Dementia, ANK 20200629-2)
             g.endTemporaryControl(CardInstance.NEXT_UNLOCK, seat);
@@ -121,6 +136,9 @@ final class UnlockPhase extends Task {
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         options.addAll(BurnOption.options(g, seat));
+        if (mayWithdraw && !g.player(seat).withdrawing) {
+            options.add(Question.Option.of("withdraw", "announce the intent to withdraw from the game"));
+        }
         if (options.isEmpty()) {
             if (!triggers.isEmpty()) {
                 fire(g, triggers); // nothing to order them against: in the order raised
@@ -317,6 +335,8 @@ final class UnlockPhase extends Task {
             g.unlock(m);
         } else if (chosen.id().startsWith(BurnOption.PREFIX)) {
             BurnOption.answer(g, q.seat(), chosen.id());
+        } else if (chosen.id().equals("withdraw")) {
+            g.startWithdrawal(g.turnPlayer, false);
         } else if (chosen.id().equals("edge")) {
             edgeDone = true;
             g.gainPool(q.seat(), 1, "the Edge");

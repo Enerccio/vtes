@@ -41,6 +41,21 @@ public final class PlayerState {
     int autoPassTurn = -1;
     /** The turn whose unlock phase this Methuselah used a burn option in (one each unlock phase, p. 17), -1 if none. */
     int burnOptionTurn = -1;
+    /**
+     * Withdrawing from the game (Rulebook p. 38): announced in an unlock phase, it succeeds as the next one starts if
+     * no minion of theirs entered combat and no blood or pool was lost (or spent) meanwhile. The pool and each vampire's
+     * blood as last seen, so a loss shows even when it is made up again later.
+     */
+    boolean withdrawing;
+    boolean withdrawFailed;
+    /** Made to attempt it (Brinksmanship): a failed withdrawal ousts. */
+    boolean withdrawForced;
+    /** Has withdrawn from the game (also {@link #ousted}: out of the game, but not ousted for victory points). */
+    boolean withdrawn;
+    /** Ousted at the next check, whatever the pool (Brinksmanship). */
+    boolean mustOust;
+    int withdrawPool;
+    java.util.Map<Integer, Integer> withdrawBlood = java.util.Map.of();
     final EnumMap<Zone, ArrayList<Integer>> zones = new EnumMap<>(Zone.class);
 
     PlayerState(int seat, String name) {
@@ -71,6 +86,13 @@ public final class PlayerState {
         p.failedBleedTurn = failedBleedTurn;
         p.autoPassTurn = autoPassTurn;
         p.burnOptionTurn = burnOptionTurn;
+        p.withdrawing = withdrawing;
+        p.withdrawFailed = withdrawFailed;
+        p.withdrawForced = withdrawForced;
+        p.withdrawn = withdrawn;
+        p.mustOust = mustOust;
+        p.withdrawPool = withdrawPool;
+        p.withdrawBlood = withdrawBlood;
         for (Map.Entry<Zone, ArrayList<Integer>> e : zones.entrySet()) {
             p.zones.put(e.getKey(), new ArrayList<>(e.getValue()));
         }

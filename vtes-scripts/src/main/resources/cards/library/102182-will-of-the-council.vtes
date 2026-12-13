@@ -1,0 +1,28 @@
+card 102182 "Will of the Council" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready primogen.
+Put this card on the acting primogen. During the referendum of a political action, this primogen can burn 1 blood to gain 1 vote. This primogen can burn this card to play a card that requires a prince as if he or she were a prince. This primogen can burn this card when a prince enters torpor to receive (and contest) the same title as that prince. A vampire can have only 1 Will of the Council."""
+  }
+  requires this.title == primogen
+  holding_limit 1
+  requires this.title == primogen and this.ready
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  ability "+1 vote" {
+    when polling if referendum.political and bearer.ready
+    limit 1 per referendum
+    cost { burn_blood(bearer, 1) }
+    effect { votes(bearer, 1) }
+  }
+  // "burn this card to play a card that requires a prince as if he or she were a prince": burned as that card is played
+  static { play_as_title(bearer, prince, self) }
+  on goes_to_torpor if vampire.title == prince and vampire != bearer {
+    may {
+      let b = bearer
+      let c = vampire.city
+      burn(self)
+      lasting game { title(b, prince, city: c) }
+    }
+  }
+}

@@ -536,6 +536,7 @@ final class Eval {
             case "locked" -> c.locked;
             case "blood" -> c.counters;
             case "starting_life" -> Rearrange.startingLife(g, iid);
+            case "became_vampire" -> c.minted != null;
             case "ready" -> c.zone == Zone.READY;
             case "unlocked_at_turn_start" -> g.unlockedAtTurnStart.contains(iid);
             case "held_locked" -> Statics.doesNotUnlock(g, iid);
@@ -554,10 +555,13 @@ final class Eval {
             case "is_ally" -> g.isAlly(iid);
             case "capacity" -> g.capacity(iid);
             case "clan" -> {
+                if (g.clanSectProbe != null && g.clanSectProbe.startsWith(iid + "|")) {
+                    yield g.clanSectProbe.split("\\|")[2]; // as if of the required clan (Mata Hari)
+                }
                 List<String> clans = g.clans(iid);
                 yield clans.isEmpty() ? "" : clans.getFirst();
             }
-            case "sect" -> g.sect(iid);
+            case "sect" -> g.clanSectProbe != null && g.clanSectProbe.startsWith(iid + "|") ? g.clanSectProbe.split("\\|")[1] : g.sect(iid);
             case "has" -> g.has(iid, (DisciplineLevel) expr(g, args.getFirst(), env));
             case "may_hold" -> Rearrange.mayHold(g, ((CardRef) expr(g, args.getFirst(), env)).iid(), iid);
             case "younger_than" -> {
@@ -603,7 +607,18 @@ final class Eval {
                 yield found;
             }
             case "titled" -> g.title(iid) != null;
-            case "title" -> Objects.requireNonNullElse(g.title(iid), "");
+            case "title" -> {
+                // "play a card that requires a prince as if he or she were a prince" (Will of the Council): that card's
+                // requirements see the title, nothing else does
+                String granted = null;
+                if (g.titleProbe != null && g.titleProbe.startsWith(iid + ":")) {
+                    granted = g.titleProbe.substring((iid + ":").length());
+                } else if (env.get("self") instanceof CardRef self && g.titleGrants.containsKey(self.iid())
+                        && g.titleGrants.get(self.iid()).startsWith(iid + ":")) {
+                    granted = g.titleGrants.get(self.iid()).substring((iid + ":").length());
+                }
+                yield granted != null ? granted : Objects.requireNonNullElse(g.title(iid), "");
+            }
             case "counters" -> c.counters;
             // "your corruption counters": the kind and its owner (The Platinum Protocol)
             case "counters_of" -> {

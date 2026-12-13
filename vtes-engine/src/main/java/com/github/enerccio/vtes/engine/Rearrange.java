@@ -330,20 +330,23 @@ final class Rearrange extends Task {
     /** "Choose a Discipline" (Infernal Pact): any Discipline (not Maleficia or Striga, "not a Discipline"). */
     static final class ChooseDiscipline extends Task {
         private final int card;
-        private boolean done;
+        private final int count;
+        private int chosen;
 
-        ChooseDiscipline(int card) {
+        ChooseDiscipline(int card, int count) {
             this.card = card;
+            this.count = count;
         }
 
         @Override
         protected Step step(Game g) {
-            if (done || !Game.inPlay(g.card(card).zone) && g.card(card).zone != Zone.ON_CARD) {
+            if (chosen >= count || !Game.inPlay(g.card(card).zone) && g.card(card).zone != Zone.ON_CARD) {
                 return DONE;
             }
             List<Question.Option> options = new ArrayList<>();
             for (com.github.enerccio.vtes.cards.Discipline d : com.github.enerccio.vtes.cards.Discipline.values()) {
-                if (d.kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE) {
+                if (d.kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
+                        && (chosen == 0 || !g.card(card).chosenDisciplines.contains(d.name()))) {
                     options.add(Question.Option.of("discipline:" + d.name(), d.toString()));
                 }
             }
@@ -352,9 +355,14 @@ final class Rearrange extends Task {
 
         @Override
         protected void answer(Game g, Question q, Question.Option chosen) {
-            g.card(card).chosenDiscipline = chosen.id().substring("discipline:".length());
+            String d = chosen.id().substring("discipline:".length());
+            CardInstance c = g.card(card);
+            c.chosenDiscipline = d;
+            List<String> all = new ArrayList<>(this.chosen == 0 ? List.of() : c.chosenDisciplines);
+            all.add(d);
+            c.chosenDisciplines = List.copyOf(all);
             g.log(g.name(card) + ": " + chosen.label() + " is chosen");
-            done = true;
+            this.chosen++;
         }
     }
 

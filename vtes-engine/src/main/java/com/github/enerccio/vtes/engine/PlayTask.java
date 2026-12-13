@@ -36,6 +36,7 @@ final class PlayTask extends Task {
     private Map<String, Object> env;
 
     PlayTask(Game g, int seat, CardPlays.Play play) {
+        CardPlays.useTitleGrant(g, seat, play);
         this.seat = seat;
         this.play = play;
         this.env = Map.copyOf(CardPlays.env(g, seat, play));

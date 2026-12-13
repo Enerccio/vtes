@@ -79,6 +79,15 @@ public final class Game {
      * card stays known to them while it stays in that zone. Records of strings, so a copy is shallow.
      */
     java.util.Map<String, Zone> known = java.util.Map.of();
+    /**
+     * Cards played through "as if he or she were a prince" (Will of the Council): card iid to "minion:title". That
+     * card's own requirements see the minion with the title, its fizzle check too; nothing else does.
+     */
+    java.util.Map<Integer, String> titleGrants = java.util.Map.of();
+    /** "minion:title" while a play's requirements are checked through such a grant; null otherwise. */
+    String titleProbe;
+    /** "minion|sect|clan" while a play's requirements are checked as if of that sect and clan (Mata Hari); null otherwise. */
+    String clanSectProbe;
 
     /** Records that the Methuselah has looked at a hidden card. */
     void look(int seat, int iid) {
@@ -618,6 +627,7 @@ public final class Game {
         g.bargains = bargains;
         g.promises = promises;
         g.known = known;
+        g.titleGrants = titleGrants;
         g.unlockedAtTurnStart = new java.util.HashSet<>(unlockedAtTurnStart);
         g.effectEnv = effectEnv;
         g.combat = combat == null ? null : combat.copy();
@@ -795,6 +805,7 @@ public final class Game {
             release("end_of_action", -1);
         }
         checkBloodZero();
+        checkWithdrawals();
         if (stateDirty) {
             // "burn this card if ..." (Maleficia): checked once anything has happened, at a step boundary
             stateDirty = false;
@@ -1453,6 +1464,12 @@ public final class Game {
             if (r.discipline() == level.discipline()
                     && (r.byUnlocks() ? player(controller(iid)).unlocks : player(controller(iid)).masters) < r.until()) {
                 levels++;
+            }
+        }
+        // the Disciplines chosen for the card, at the superior level (Call the Great Beast)
+        for (Statics.Effect e : Statics.of(this, "chosen_disciplines_superior")) {
+            if (e.minion() == iid && e.target() >= 0 && card(e.target()).chosenDisciplines.contains(level.discipline().name())) {
+                levels = 2;
             }
         }
         // a Discipline a card in play gives (Hand of Conrad: superior Potence)
@@ -2387,10 +2404,130 @@ public final class Game {
     public void burnPool(Map<Integer, Integer> amounts) {
         for (Map.Entry<Integer, Integer> e : amounts.entrySet()) {
             players.get(e.getKey()).pool -= e.getValue();
+            if (e.getValue() > 0) {
+                failWithdrawal(e.getKey(), "lost pool"); // even if it is made up later (Rulebook p. 38)
+            }
         }
         if (batch == 0) {
             checkOusts();
         }
+    }
+
+    /**
+     * A withdrawal fails as soon as one of the Methuselah's vampires loses blood or the Methuselah loses pool, even if
+     * it is made up later (Rulebook p. 38): checked at every step boundary against the amounts last seen.
+     */
+    void checkWithdrawals() {
+        for (PlayerState p : players) {
+            if (p.ousted || !p.withdrawing || p.withdrawFailed) {
+                continue;
+            }
+            boolean lost = p.pool < p.withdrawPool;
+            Map<Integer, Integer> blood = new LinkedHashMap<>();
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                for (int iid : p.zone(z)) {
+                    if (isVampire(iid)) {
+                        int b = card(iid).counters;
+                        lost |= b < p.withdrawBlood.getOrDefault(iid, b);
+                        blood.put(iid, b);
+                    }
+                }
+            }
+            if (lost) {
+                failWithdrawal(p.seat, "lost blood or pool");
+            } else {
+                p.withdrawPool = p.pool;
+                p.withdrawBlood = Map.copyOf(blood);
+            }
+        }
+    }
+
+    void failWithdrawal(int seat, String why) {
+        PlayerState p = players.get(seat);
+        if (p.withdrawing && !p.withdrawFailed) {
+            p.withdrawFailed = true;
+            log(p.name + "'s withdrawal fails (" + why + ")");
+        }
+    }
+
+    /** Announces the intent to withdraw (Rulebook p. 38), in the Methuselah's unlock phase. */
+    void startWithdrawal(int seat, boolean forced) {
+        PlayerState p = players.get(seat);
+        p.withdrawing = true;
+        p.withdrawFailed = false;
+        p.withdrawForced = forced;
+        p.withdrawPool = p.pool;
+        p.withdrawBlood = Map.of();
+        checkWithdrawals();
+        log(p.name + " announces the intent to withdraw" + (forced ? " (Brinksmanship)" : ""));
+    }
+
+    /**
+     * As the withdrawing Methuselah's unlock phase starts: a withdrawal still good succeeds, 1 victory point and out of
+     * the game, their predator gaining nothing (Rulebook p. 38); then each Brinksmanship's player is ousted. A failed one
+     * made by Brinksmanship ousts the Methuselah. Returns whether they left the game.
+     */
+    boolean resolveWithdrawal(int seat) {
+        PlayerState p = players.get(seat);
+        if (!p.withdrawing) {
+            return false;
+        }
+        checkWithdrawals();
+        p.withdrawing = false;
+        if (p.withdrawFailed) {
+            if (p.withdrawForced) {
+                log(p.name + " failed to withdraw and is ousted (Brinksmanship)");
+                p.mustOust = true;
+                checkOusts();
+            }
+            return p.ousted;
+        }
+        awardVp(seat, List.of());
+        log(p.name + " withdraws from the game with 1 victory point");
+        // "if you are ousted, your predator gains an additional victory point" (Gambit Accepted): its controller
+        // withdrawing gives it too (RTR 20040501)
+        int pred = predator(seat);
+        for (Statics.Effect e : Statics.of(this, "gambit")) {
+            if (e.player() == seat && pred >= 0) {
+                awardVp(pred, List.of());
+                log(players.get(pred).name + " gains an additional victory point (Gambit Accepted)");
+            }
+        }
+        List<Integer> brinks = new ArrayList<>();
+        for (Statics.Effect e : Statics.of(this, "forces_withdrawal")) {
+            if (e.player() >= 0 && e.player() != seat && !brinks.contains(e.player())) {
+                brinks.add(e.player());
+            }
+        }
+        p.withdrawn = true;
+        p.ousted = true;
+        for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.CONTESTED)) {
+            for (int iid : List.copyOf(p.zone(z))) {
+                for (int on : List.copyOf(card(iid).attached)) {
+                    removeFromGame(on);
+                }
+                removeFromGame(iid);
+            }
+        }
+        if (edge == seat) {
+            edge = -1;
+        }
+        for (int b : brinks) {
+            if (!players.get(b).ousted) {
+                log(players.get(b).name + " is ousted: a Methuselah withdrew (Brinksmanship)");
+                players.get(b).mustOust = true;
+            }
+        }
+        checkOusts();
+        List<Integer> alive = alive();
+        if (!over && alive.size() <= 1) {
+            if (alive.size() == 1) {
+                awardVp(alive.getFirst(), List.of());
+            }
+            over = true;
+            log("the game is over");
+        }
+        return true;
     }
 
     void endBatch() {
@@ -2516,7 +2653,7 @@ public final class Game {
     void checkOusts() {
         List<Integer> out = new ArrayList<>();
         for (PlayerState p : players) {
-            if (!p.ousted && p.pool <= 0) {
+            if (!p.ousted && (p.pool <= 0 || p.mustOust)) {
                 out.add(p.seat);
             }
         }

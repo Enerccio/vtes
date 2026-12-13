@@ -4409,9 +4409,8 @@
 - ruling_of: 101671  # Sacrifice: Does not require a specific clan: vampires that can play cards as if they were of a required clan (eg. {200955|Mata Hari}) cannot use their ability to match a target's clan. [LSJ 20100526]
   ref: LSJ 20100526
   hash: "5b5148bf"
-  status: not-testable
-  why: "Mata Hari is not scripted"
-  needs: [200955]
+  status: tested
+  scenarios: [LibraryRulingsTest.sacrificeMatchesMataHarisOwnClan]
 - ruling_of: 101702  # Scrying of Secrets: Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425] [ANK 20190113]
   ref: ANK 20190425
   hash: "359ae4e4"
@@ -5390,14 +5389,13 @@
   ref: LSJ 20060815
   hash: "809c4b79"
   status: not-testable
-  why: "Call the Great Beast is not scripted (a library card that becomes a vampire with chosen Disciplines)"
-  needs: [100280]
+  why: "no scripted Baali is sterile, and Blood Cult Awareness Network is not scripted"
+  needs: [100198]
 - ruling_of: 100280  # Call the Great Beast: You cannot play Call the Great Beast with an 11-capacity vampire if you already control a Call the Great Beast vampire. [LSJ 20101130]
   ref: LSJ 20101130
   hash: "56298cfd"
-  status: not-testable
-  why: "Call the Great Beast is not scripted (a library card that becomes a vampire with chosen Disciplines)"
-  needs: [100280]
+  status: tested
+  scenarios: [LibraryRulingsTest.callTheGreatBeastNotWithASecondBeast]
 - ruling_of: 100326  # Chanjelin Ward: Applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR 20081119]
   ref: LSJ 20080809-2
   hash: "eb52fdad"
@@ -5556,9 +5554,8 @@
 - ruling_of: 100849  # Grandest Trick, The: If the vampire has an ability to play Discipline-requiring cards "as if" he has that Discipline ({200616|Ian Forestal}, for example), then the vampire may use that ability even while he is treated as an ally. In that case, he is treated just as an ally with that ability would be treated (spends life for blood costs, for example). Similarly for {200955|Mata Hari}'s ability. [LSJ 20070301]
   ref: LSJ 20070301
   hash: "8cdfd539"
-  status: not-testable
-  why: "only a Kiasyd may play The Grandest Trick, and no scripted Kiasyd has an 'as if' Discipline grant; Mata Hari, who may play it as if she met its clan, is not scripted"
-  needs: [200955]
+  status: tested
+  scenarios: [LibraryRulingsTest.mataHariGrantWhileAnAlly]
 - ruling_of: 100849  # Grandest Trick, The: {101084|Left for Dead} can be used on the vampire. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "17a4aac3"
@@ -6806,9 +6803,8 @@
 - ruling_of: 100799  # Gambit Accepted: If the controller of a Gambit in play withdraws, his or her predator gets a VP from the Gambit (the Methuselah who withdraws still gets a VP for withdrawing, of course). [RTR 20040501]
   ref: RTR 20040501
   hash: "fa3c6db5"
-  status: not-testable
-  why: "withdrawing from the game is not built (Brinksmanship)"
-  needs: [100255]
+  status: tested
+  scenarios: [LibraryRulingsTest.gambitAcceptedOnWithdrawal]
 - ruling_of: 100812  # Gather: Only usable to move the target vampire from your uncontrolled region to your ready region. It cannot rescue a vampire from torpor. [LSJ 20030520-1]
   ref: LSJ 20030520-1
   hash: "49ab02d3"

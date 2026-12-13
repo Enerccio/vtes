@@ -51,7 +51,7 @@ public final class Catalog {
     public static final Set<String> TAGS = Set.of("contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost",
-            "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand",
+            "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "red_list",
             "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
             "play_stored_magazine");
 
@@ -732,6 +732,18 @@ public final class Catalog {
                 opt("discipline", DISCIPLINE), opt("card_type", CARD_TYPE));
         modifier("discipline_as_superior", "The minion plays cards requiring the Discipline as though it had the superior "
                 + "level (Infernal Pact), whether it has the Discipline or not.", req("minion", MINION), req("discipline", DISCIPLINE));
+        modifier("as_any_clan_and_sect", "The vampire, and its controller, play cards requiring a sect and/or clan as if it were "
+                + "of that sect and clan (Mata Hari): only the requirements of the card being played see it so.",
+                req("minion", MINION));
+        modifier("play_as_title", "The minion may play a card that requires the title as if it had it, burning the card named "
+                + "to do so (Will of the Council: \"burn this card to play a card that requires a prince as if he or she were a "
+                + "prince\"). Only that card's requirements see the title.", req("minion", MINION), req("title", TITLE),
+                req("card", CARD));
+        modifier("forces_withdrawal", "Brinksmanship: any Methuselah who has exhausted their library and begins their unlock "
+                + "phase with less than a full hand must attempt to withdraw (Rulebook p. 38); a failed withdrawal ousts them "
+                + "at their next unlock phase, and a successful one ousts the player named.", req("player", METHUSELAH));
+        modifier("chosen_disciplines_superior", "The minion has the superior level of each Discipline chosen for the card "
+                + "(choose_discipline with count: Call the Great Beast).", req("minion", MINION), req("card", CARD));
         modifier("contest_paid_by", "The cost of going on contesting the card is paid by that Methuselah, its controller still "
                 + "deciding whether to yield (Thanks for the Donation).", req("card", CARD), req("player", METHUSELAH));
         modifier("first_round_strikes", "The minion may play strikes that are not usable in the first round of combat during it "
@@ -959,8 +971,9 @@ public final class Catalog {
                 + "controller's (LSJ 19980223).", req("card", CARD), req("location", CARD));
         effect("torpor_instead_of_burn", "The vampire that would be burned goes to torpor instead (Reform Body); a diablerie "
                 + "is then unsuccessful: nothing is taken and no blood hunt is called (LSJ 19970224).");
-        effect("choose_discipline", "The card's controller chooses a Discipline (Infernal Pact), read as card.chosen_discipline.",
-                req("card", CARD));
+        effect("choose_discipline", "The card's controller chooses a Discipline (Infernal Pact), read as card.chosen_discipline; "
+                + "with count, that many different ones (Call the Great Beast's three), read by chosen_disciplines_superior.",
+                req("card", CARD), opt("count", INT));
         effect("guess_numbers", "Each other Methuselah holds 1 to max counters in secret; you guess each number. Right: you "
                 + "take that much pool from them; wrong: they gain that much from the blood bank (Malkavian Prank).",
                 req("max", INT));
@@ -1104,6 +1117,7 @@ public final class Catalog {
         pred(CARD, "requires_discipline", BOOL, "The card requires the Discipline, at any level (Dr. John Dee: \"a card "
                 + "requiring Thaumaturgy\").", req("discipline", DISCIPLINE));
         prop(CARD, "counters", INT, "The card's own counters (not blood on a minion).");
+        prop(CARD, "became_vampire", BOOL, "The library card has become a vampire (become_vampire: Call the Great Beast).");
         prop(CARD, "in_play", BOOL, "In play (a ready, torpor or uncontrolled region excluded for crypt cards: see minions).");
         prop(CARD, "in_ash_heap", BOOL, "In its owner's ash heap: an ability of such a card is offered only if its condition "
                 + "checks this (Emerald Legionnaire).");

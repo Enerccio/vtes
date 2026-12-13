@@ -6074,4 +6074,216 @@ class LibraryRulingsTest {
         assertEquals(Zone.READY, s.c(greer).zone(), l + asked(s));
         assertTrue(s.c(greer).attached.stream().anyMatch(c -> s.g.name(c).equals("Left for Dead")), l);
     }
+
+    /**
+     * Call the Great Beast: Cybele puts it on herself with 10 ritual counters; her +1 stealth action adds the 11th, so
+     * the card becomes a 9-capacity Independent infernal vampire with 9 blood, 4 strength, 3 bleed and the three
+     * Disciplines chosen at the superior level, and Cybele burns.
+     */
+    @Test
+    void callTheGreatBeast() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cybele = s.ready("Anna", "Cybele", 4);
+        s.hand("Anna", "Call the Great Beast");
+        s.ready("Bob", "Kathy Glens", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Cybele plays Call the Great Beast", "Bob: no block");
+        int beast = ArikaTurboTest.find(s, "Call the Great Beast");
+        assertEquals(10, s.c(beast).kinds.getOrDefault("ritual", 0), log(s) + asked(s));
+        s.c(cybele).locked = false;
+        s.turn("Anna", Phase.MINION).run("Anna: Cybele others Call the Great Beast", "Bob: no block", "Anna: Potence", "Anna: Celerity", "Anna: Fortitude");
+        String l = log(s);
+        assertEquals(Zone.READY, s.c(beast).zone(), l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(cybele).zone(), l);
+        assertTrue(s.g.isVampire(beast) && s.g.capacity(beast) == 9 && s.c(beast).counters == 9, l);
+        assertTrue(s.g.has(beast, com.github.enerccio.vtes.cards.DisciplineLevel.parse("[POT]").orElseThrow()) && s.g.has(beast, com.github.enerccio.vtes.cards.DisciplineLevel.parse("[CEL]").orElseThrow())
+                && s.g.has(beast, com.github.enerccio.vtes.cards.DisciplineLevel.parse("[FOR]").orElseThrow()) && !s.g.has(beast, com.github.enerccio.vtes.cards.DisciplineLevel.parse("[ani]").orElseThrow()), l);
+        assertEquals(4, s.g.strength(beast), l);
+        assertTrue(s.g.infernal(beast), l);
+    }
+
+    /**
+     * Call the Great Beast with an 11-capacity Baali becomes a vampire at once, so it cannot be played while you control
+     * a Great Beast vampire already (LSJ 20101130): Cybele with a Celerity master card is capacity 11.
+     */
+    @Test
+    void callTheGreatBeastNotWithASecondBeast() {
+        Scenario s = beastScenario(false);
+        assertTrue(log(s).contains("becomes a 9-capacity"), log(s) + asked(s));
+        assertFalse(offered(beastScenario(true), "Anna", "Cybele plays Call the Great Beast"));
+    }
+
+    private static Scenario beastScenario(boolean beastInPlay) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cybele = s.ready("Anna", "Cybele", 4);
+        s.on("Anna", "Celerity", cybele);
+        if (beastInPlay) {
+            int b = s.card("Anna", "Call the Great Beast", Zone.READY);
+            s.c(b).minted = new CardInstance.Minted(9, null, true);
+            s.c(b).counters = 9;
+        }
+        s.hand("Anna", "Call the Great Beast");
+        s.ready("Bob", "Kathy Glens", 4);
+        s.turn("Anna", Phase.MINION);
+        if (!beastInPlay) {
+            s.run("Anna: Cybele plays Call the Great Beast", "Bob: no block", "Anna: Potence", "Anna: Celerity", "Anna: Fortitude");
+        } else {
+            s.run();
+        }
+        return s;
+    }
+
+    /**
+     * Withdrawing (Rulebook p. 38): Bob, his library exhausted and his hand short, announces the intent in his unlock
+     * phase; with nothing lost by his next one, he leaves the game with 1 victory point, Anna, his predator, gaining
+     * nothing. Under Anna's Brinksmanship he must attempt it, and his success ousts her.
+     */
+    @Test
+    void withdrawalSucceeds() {
+        Scenario s = withdrawal(false);
+        assertTrue(s.g.player(s.seat("Bob")).ousted(), log(s));
+        assertEquals(Vp.ONE, s.g.player(s.seat("Bob")).vp(), log(s));
+        assertEquals(30, s.pool("Anna"), log(s));
+        assertEquals(Vp.ZERO, s.g.player(s.seat("Anna")).vp(), log(s));
+    }
+
+    /** A withdrawal fails if the Methuselah loses pool before the next unlock phase, even if gained back (p. 38). */
+    @Test
+    void withdrawalFailsOnALoss() {
+        Scenario s = withdrawal(true);
+        assertFalse(s.g.player(s.seat("Bob")).ousted(), log(s));
+        assertTrue(log(s).contains("withdrawal fails"), log(s));
+    }
+
+    private static Scenario withdrawal(boolean loss) {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.ready("Carl", "Ayelech", 3);
+        s.hand("Bob", "Deflection");
+        s.g.handRule = true;
+        s.turn("Bob", Phase.UNLOCK).run("Bob: announce the intent to withdraw");
+        assertTrue(log(s).contains("announces the intent to withdraw"), log(s) + asked(s));
+        if (loss) {
+            s.g.burnPool(s.seat("Bob"), 1);
+            s.g.gainPool(s.seat("Bob"), 1, "test");
+        }
+        s.turn("Bob", Phase.UNLOCK).run();
+        return s;
+    }
+
+    /** Brinksmanship: Bob must attempt to withdraw; when he does, its player Anna is ousted. */
+    @Test
+    void brinksmanshipOustsItsPlayer() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Tamoszius", 3);
+        s.card("Anna", "Brinksmanship", Zone.IN_PLAY);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.ready("Carl", "Ayelech", 3);
+        s.hand("Bob", "Deflection");
+        s.g.handRule = true;
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertTrue(log(s).contains("announces the intent to withdraw (Brinksmanship)"), log(s) + asked(s));
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertTrue(s.g.player(s.seat("Bob")).ousted() && s.g.player(s.seat("Anna")).ousted(), log(s));
+    }
+
+    /**
+     * Will of the Council: Akram, a primogen, burns it to play Parity Shift, which requires a prince, as if he were one;
+     * without it he is not offered the card.
+     */
+    @Test
+    void willOfTheCouncilPlaysAsAPrince() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int akram = s.ready("Anna", "Akram", 4);
+        s.hand("Anna", "Parity Shift");
+        s.ready("Bob", "Kathy Glens", 3);
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.MINION);
+        assertFalse(labels(s.g.next()).contains("Akram plays Parity Shift"), labels(s.g.next()));
+        int will = s.on("Anna", "Will of the Council", akram);
+        s.turn("Anna", Phase.MINION).run("Anna: Akram plays Parity Shift", "Bob: no block");
+        String l = log(s);
+        assertTrue(l.contains("as if prince"), l + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(will).zone(), l);
+    }
+
+    /**
+     * Mata Hari plays cards requiring a clan or a sect as if she were of it: The Grandest Trick (Kiasyd) as her action is
+     * announced, still usable while she is then treated as an ally (LSJ 20070301), and Command of the Harpies, which
+     * requires a Camarilla vampire; Kathy Glens, a Toreador, is offered neither.
+     */
+    @Test
+    void mataHariPlaysAsAnyClanAndSect() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mata Hari", 4);
+        s.ready("Anna", "Akram", 4);
+        s.hand("Anna", "Grandest Trick, The", "Command of the Harpies");
+        s.ready("Bob", "Kathy Glens", 3);
+        s.ready("Bob", "Anson", 3);
+        s.turn("Anna", Phase.MINION);
+        assertTrue(labels(s.g.next()).contains("Mata Hari plays Command of the Harpies"), labels(s.g.next()));
+        s.answer("Anna: Mata Hari bleeds Bob");
+        assertTrue(labels(s.g.next()).contains("play Grandest Trick, The"), labels(s.g.next()));
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Cybele", 4);
+        t.hand("Anna", "Grandest Trick, The", "Command of the Harpies");
+        t.ready("Bob", "Anson", 3);
+        t.turn("Anna", Phase.MINION);
+        assertFalse(labels(t.g.next()).contains("Command of the Harpies"), labels(t.g.next()));
+        t.answer("Anna: Cybele bleeds Bob");
+        assertFalse(labels(t.g.next()).contains("Grandest Trick"), labels(t.g.next()));
+    }
+
+    private static String labels(Question q) {
+        return q.options().stream().map(Question.Option::label).toList().toString();
+    }
+
+    /**
+     * Mata Hari's ability still works while The Grandest Trick treats her as an ally (LSJ 20070301): she plays Gang
+     * Tactics (Nosferatu antitribu) after it.
+     */
+    @Test
+    void mataHariGrantWhileAnAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mata = s.ready("Anna", "Mata Hari", 4);
+        s.hand("Anna", "Grandest Trick, The", "Gang Tactics");
+        s.ready("Bob", "Kathy Glens", 3);
+        s.turn("Anna", Phase.MINION).answer("Anna: Mata Hari bleeds Bob").answer("Anna: play Grandest Trick, The");
+        Question q = s.g.next();
+        assertTrue(s.g.isAlly(mata), log(s));
+        assertTrue(labels(q).contains("play Gang Tactics"), labels(q));
+    }
+
+    /**
+     * Sacrifice: Mata Hari, made capacity 8 with a Master: Discipline card, calls it as if Sabbat, but its target must
+     * share her real clan (LSJ 20100526): Sasha Miklos (Ravnos) may be chosen, Kathy Glens (Toreador) may not.
+     */
+    @Test
+    void sacrificeMatchesMataHarisOwnClan() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mata = s.ready("Anna", "Mata Hari", 4);
+        s.on("Anna", "Potence", mata);
+        s.hand("Anna", "Sacrifice");
+        s.ready("Bob", "Kathy Glens", 3);
+        s.ready("Bob", "Sasha Miklos", 3);
+        s.turn("Anna", Phase.MINION).answer("Anna: Mata Hari plays Sacrifice").answer("Bob: no block");
+        Question q = s.g.next();
+        assertTrue(labels(q).contains("Sasha Miklos") && !labels(q).contains("Kathy Glens"), log(s) + labels(q));
+    }
+
+    /** The predator of a Methuselah who withdraws with Gambit Accepted in play gains its victory point (RTR 20040501). */
+    @Test
+    void gambitAcceptedOnWithdrawal() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Kathy Glens", 3);
+        s.card("Bob", "Gambit Accepted", Zone.IN_PLAY);
+        s.ready("Carl", "Ayelech", 3);
+        s.hand("Bob", "Deflection");
+        s.g.handRule = true;
+        s.turn("Bob", Phase.UNLOCK).run("Bob: announce the intent to withdraw");
+        s.turn("Bob", Phase.UNLOCK).run();
+        assertEquals(Vp.ONE, s.g.player(s.seat("Bob")).vp(), log(s));
+        assertEquals(Vp.ONE, s.g.player(s.seat("Anna")).vp(), log(s));
+    }
 }

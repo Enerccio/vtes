@@ -1,0 +1,16 @@
+card 200955 "Mata Hari" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 7
+    disciplines: [aus] [CHI] [for] [OBF] [qui]
+    sect: Independent
+    title: two_votes
+    group: 4
+    text: """Independent. 2 votes (titled): You and Mata Hari can play cards requiring a sect and/or clan as if she were of that required sect and/or clan. Red List."""
+  }
+  // Red List (Rulebook p. 41): marking, its action and trophies are not built yet
+  tags red_list
+  static { as_any_clan_and_sect(self) }
+  ruling "LSJ 20050526": "playing a card requiring a sect, her title makes her a titled vampire of that sect"
+}

@@ -1,0 +1,9 @@
+card 100255 "Brinksmanship" {
+  traits {
+    type: [POLITICAL ACTION]
+    pool_cost: 1
+    text: """If this referendum is successful, put this card in play. Any Methuselah who has exhausted his or her library and begins his or her unlock phase with less than a full hand must attempt to withdraw. On that Methuselah's next unlock phase, if the withdrawal fails, that Methuselah is ousted. If any Methuselah successfully withdraws, you are ousted."""
+  }
+  passes { put_in_play(self) }
+  static { forces_withdrawal(you) }
+}

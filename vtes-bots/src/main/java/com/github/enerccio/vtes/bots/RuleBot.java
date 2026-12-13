@@ -219,7 +219,7 @@ public final class RuleBot implements Agent {
             case "minion.action" -> minionAction(v, o);
             case "master" -> master(v, o);
             case "influence" -> influence(v, o);
-            case "unlock" -> o.pass() ? 0 : o.id().startsWith("trigger:") ? 30 : 40; // its own effects first
+            case "unlock" -> o.pass() ? 0 : o.id().equals("withdraw") ? -1 : o.id().startsWith("trigger:") ? 30 : 40; // its own effects first; never withdraws
             case "unlock.contest" -> o.id().startsWith("contest:pay") ? 10 : 0; // keep a title while blood lasts
             // a contested card: 1 pool each turn while the pool is well clear of the reserve's half
             case "unlock.contest_card" -> o.id().startsWith("contestcard:pay") == v.pool(v.seat()) > params.reserve() / 2 + 1 ? 10 : 0;

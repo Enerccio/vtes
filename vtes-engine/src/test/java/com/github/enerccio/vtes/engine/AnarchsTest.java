@@ -17,8 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Anarchs (2003) and its promos: every card runs, and a scenario for each kernel piece it brought. */
 class AnarchsTest {
 
-    /** Not yet: Brinksmanship (withdrawing from the game is not built). */
-    static final Set<String> LEFT_OUT = Set.of("Brinksmanship");
+    static final Set<String> LEFT_OUT = Set.of();
 
     static List<Card> an() {
         CardDatabase db = CardDatabase.load(Path.of(System.getProperty("vtes.root", "..")));
@@ -29,7 +28,7 @@ class AnarchsTest {
     @Test
     void everyAnarchsCardRuns() {
         List<Card> cards = an().stream().filter(c -> !LEFT_OUT.contains(c.name())).toList();
-        assertEquals(261, cards.size());
+        assertEquals(262, cards.size());
         assertEquals(List.of(), problems(cards));
     }
 

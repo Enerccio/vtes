@@ -1408,7 +1408,7 @@ final class ActionTask extends Task {
             return g.name(acting) + " no longer meets the card's requirements";
         }
         Ir.Play p = play(g);
-        if (p != null && p.requires() != null && !Eval.bool(g, p.requires(), env)) {
+        if (p != null && !CardPlays.requiresMet(g, p, env, acting)) {
             return g.name(acting) + " no longer meets the card's requirements";
         }
         List<Ir.Target> ts = targets(g);

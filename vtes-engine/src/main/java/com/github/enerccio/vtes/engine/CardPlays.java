@@ -507,7 +507,7 @@ final class CardPlays {
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)) {
             return false;
         }
-        if (play.requires() != null && !Eval.bool(g, play.requires(), env)) {
+        if (!requiresMet(g, play, env, p.minion)) {
             return false;
         }
         // the same minion cannot play the same card more than once each action (Rulebook p. 25)
@@ -809,7 +809,7 @@ final class CardPlays {
         Map<String, Object> env = env(g, seat, new Play(c, i, m));
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
-                || play.requires() != null && !Eval.bool(g, play.requires(), env)
+                || !requiresMet(g, play, env, m)
                 || !g.canPay(seat, c, m, bloodCost(g, program, i, m), poolCost(program))
                 || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)
                 || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
@@ -867,7 +867,7 @@ final class CardPlays {
         Map<String, Object> env = env(g, seat, new Play(c, i, m));
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
-                || play.requires() != null && !Eval.bool(g, play.requires(), env)
+                || !requiresMet(g, play, env, m)
                 || !g.canPay(seat, c, m, bloodCost(g, program, i, m), poolCost(program))) {
             return null;
         }
@@ -1118,6 +1118,9 @@ final class CardPlays {
         if (clans.isEmpty()) {
             return true;
         }
+        if (Statics.has(g, "as_any_clan_and_sect", minion)) {
+            return true; // as if of the required clan (Mata Hari), even while treated as an ally (LSJ 20070301)
+        }
         if (!g.isVampire(minion)) {
             return false; // an ally has no clan: Nephandus (an ally) can't recruit a second one (Tremere antitribu required)
         }
@@ -1308,6 +1311,93 @@ final class CardPlays {
     }
 
     /** you, self, this (the minion playing it), action. */
+    /** The play's requirements hold for the minion, or would with a title it may play as (Will of the Council). */
+    static boolean requiresMet(Game g, Ir.Play play, Map<String, Object> env, int minion) {
+        if (play.requires() == null || Eval.bool(g, play.requires(), env)) {
+            return true;
+        }
+        return titleGrant(g, play, env, minion) != null || asAnyClanAndSect(g, play, env, minion);
+    }
+
+    private static final List<String> SECTS = List.of("Camarilla", "Sabbat", "Anarch", "Independent", "Laibon");
+
+    /**
+     * "You and Mata Hari can play cards requiring a sect and/or clan as if she were of that required sect and/or clan":
+     * the requirements hold for some sect and clan she could be taken to have.
+     */
+    private static boolean asAnyClanAndSect(Game g, Ir.Play play, Map<String, Object> env, int minion) {
+        if (minion < 0 || play.requires() == null || !Statics.has(g, "as_any_clan_and_sect", minion)) {
+            return false;
+        }
+        List<String> clans = new java.util.ArrayList<>(g.clans(minion));
+        clans.addAll(com.github.enerccio.vtes.cards.Clans.ALL);
+        String saved = g.clanSectProbe;
+        try {
+            for (String sect : SECTS) {
+                for (String clan : clans) {
+                    g.clanSectProbe = minion + "|" + sect + "|" + clan;
+                    if (Eval.bool(g, play.requires(), env)) {
+                        return true;
+                    }
+                }
+            }
+        } finally {
+            g.clanSectProbe = saved;
+        }
+        return false;
+    }
+
+    /** The "play as if a title" effect that lets the minion meet the requirements, or null. */
+    private static Statics.Effect titleGrant(Game g, Ir.Play play, Map<String, Object> env, int minion) {
+        if (minion < 0 || play.requires() == null) {
+            return null;
+        }
+        for (Statics.Effect e : Statics.of(g, "play_as_title")) {
+            if (e.minion() != minion) {
+                continue;
+            }
+            String saved = g.titleProbe;
+            g.titleProbe = minion + ":" + e.value();
+            try {
+                if (Eval.bool(g, play.requires(), env)) {
+                    return e;
+                }
+            } finally {
+                g.titleProbe = saved;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * As a card is played: if the minion meets its requirements only through "as if he or she were a prince" (Will of
+     * the Council), the card giving it is burned, and the card's own requirements see the title from now on.
+     */
+    static void useTitleGrant(Game g, int seat, Play p) {
+        if (p.minion < 0) {
+            return;
+        }
+        Ir.Play play = g.program(p.card).modes().get(p.mode).play();
+        if (play == null) {
+            return;
+        }
+        Map<String, Object> env = env(g, seat, p);
+        if (play.requires() == null || Eval.bool(g, play.requires(), env)) {
+            return;
+        }
+        Statics.Effect e = titleGrant(g, play, env, p.minion);
+        if (e == null) {
+            return;
+        }
+        Map<Integer, String> grants = new HashMap<>(g.titleGrants);
+        grants.put(p.card, p.minion + ":" + e.value());
+        g.titleGrants = Map.copyOf(grants);
+        g.log(g.name(p.minion) + " plays " + g.name(p.card) + " as if " + e.value() + " (" + g.name(e.target()) + ")");
+        if (e.target() >= 0) {
+            g.burn(e.target());
+        }
+    }
+
     static Map<String, Object> env(Game g, int seat, Play p) {
         Map<String, Object> env = new HashMap<>();
         if (p.minion >= 0) {

@@ -400,7 +400,14 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   vampire would be burned by diablerie or in combat: Reform Body's `torpor_instead_of_burn()`). Elsewhere:
   `cannot_unlock(m)` (The Sleeping Mind), `cannot_play_discipline_cards(m[, discipline][, card_type])` (Mind of a Child,
   Blessing of Chaos), `discipline_as_superior(m, d)` with `choose_discipline(card)` and `card.chosen_discipline` (Infernal
-  Pact), `contest_paid_by(card, p)` (Thanks for the Donation), `seize(card, location)` (Political Seizure: the card
+  Pact), `choose_discipline(card, count: 3)` with `chosen_disciplines_superior(m, card)` (Call the Great Beast's three
+  Disciplines at the superior level, all different) and `card.became_vampire` (a library card that has become a vampire),
+  `forces_withdrawal(p)` (Brinksmanship: an exhausted library and a short hand at the start of the unlock phase mean an
+  attempt to withdraw, a failed one ousts, a successful one ousts `p`), `play_as_title(m, title, card)` (Will of the
+  Council: the minion may play a card requiring the title as if it had it, burning the card named; only that card's
+  requirements see it), `as_any_clan_and_sect(m)` (Mata Hari: cards requiring a clan or a sect are played as if she were of
+  it, by her and, for master cards, by her controller; only the requirements of the card being played see it), the tag
+  `red_list` (Rulebook p. 41: marking, its action and trophies are not built), `contest_paid_by(card, p)` (Thanks for the Donation), `seize(card, location)` (Political Seizure: the card
   contests a location as its copy, and takes it when the last copy would yield), `guards_locations(m)` (Guardian Ghoul: a
   location of yours another Methuselah's card would burn, you may burn the ghoul instead), `discard_action_cost(p, n)`
   (Camarilla Threat), `rock_paper_scissors(p, stakes)` (Malkavian Game: chosen in secret, a tie played again for 1 more),

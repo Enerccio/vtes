@@ -134,6 +134,8 @@ public final class CardInstance {
     String imprintClan;
     /** The Discipline chosen for the card (Infernal Pact), an enum name. */
     String chosenDiscipline;
+    /** Every Discipline chosen for the card, in order (Call the Great Beast's three). */
+    List<String> chosenDisciplines = List.of();
     /** A Blood Brother circle chosen by an effect (New Blood), over the printed one. */
     String circle;
     /** A city set by an effect (Blood Siege: the archbishop's city, the prince's it was taken from). */
@@ -237,6 +239,7 @@ public final class CardInstance {
         c.playedBy = playedBy;
         c.imprintClan = imprintClan;
         c.chosenDiscipline = chosenDiscipline;
+        c.chosenDisciplines = chosenDisciplines;
         c.circle = circle;
         c.city = city;
         c.imprintSect = imprintSect;

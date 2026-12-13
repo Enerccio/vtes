@@ -1,0 +1,49 @@
+card 100280 "Call the Great Beast" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Baali
+    text: """+1 stealth action.
+Put this card with X ritual counters on this Baali, where X is this Baali's capacity. This Baali can put 1 ritual counter on this card as a +1 stealth action. If this card has 11 or more ritual counters, move this card to your ready region, burn this Baali and choose three Disciplines; this card becomes a 9-capacity unique clanless Independent infernal vampire with 4 strength, 3 bleed, the chosen three Disciplines at the superior level and 9 blood who can enter combat with a minion as a (D) action and can prevent 1 damage each combat."""
+  }
+  tags infernal
+  // the play puts a vampire into play at once with a Baali of capacity 11 or more: not by a sterile one (LSJ 20060815),
+  // nor while you control a Great Beast already (LSJ 20101130)
+  requires this.capacity < 11 or (not this.sterile and not you.controls_named("Call the Great Beast"))
+  ruling "LSJ 20101130": "not with an 11-capacity Baali while you control a Call the Great Beast vampire"
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    add_counters(self, this.capacity, kind: "ritual")
+  }
+  ability "ritual" {
+    act other undirected { stealth(+1) }
+    // the action that puts the 11th counter puts a vampire into play, so a sterile vampire cannot take it (LSJ 20060815)
+    requires this == bearer and not self.became_vampire and (self.counters_of("ritual") < 10 or not this.sterile)
+    ruling "LSJ 20060815": "the action putting the 11th counter puts a vampire into play: not by a sterile vampire"
+    effect { add_counters(self, 1, kind: "ritual") }
+  }
+  on state_check if not self.became_vampire and self.counters_of("ritual") >= 11 {
+    let b = bearer
+    become_vampire(self, 9, Independent, unique: true)
+    burn(b)
+    choose_discipline(self, count: 3)
+    gain_blood(minion(self), 9)
+  }
+  static if self.became_vampire {
+    chosen_disciplines_superior(minion(self), self)
+    set_strength(minion(self), 4)
+    bleed(minion(self), +2)
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == minion(self)
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  ability "prevent" {
+    when damage_prevention if self.became_vampire and damage.target == minion(self)
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

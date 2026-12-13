@@ -17,11 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Camarilla Edition (2002) and its 2002 promos: every card runs, and a scenario for each kernel piece it brought. */
 class CamarillaEditionTest {
 
-    /**
-     * Not ported: Monocle of Clarity (a free question between players, see docs/design.md). Not yet: Will of the Council
-     * (its "play a card that requires a prince as if he or she were a prince" needs requirement grants).
-     */
-    static final Set<String> LEFT_OUT = Set.of("Monocle of Clarity", "Will of the Council");
+    /** Not ported: Monocle of Clarity (a free question between players, see docs/design.md). */
+    static final Set<String> LEFT_OUT = Set.of("Monocle of Clarity");
 
     static List<Card> ce() {
         CardDatabase db = CardDatabase.load(Path.of(System.getProperty("vtes.root", "..")));
@@ -32,7 +29,7 @@ class CamarillaEditionTest {
     @Test
     void everyCamarillaEditionCardRuns() {
         List<Card> cards = ce().stream().filter(c -> !LEFT_OUT.contains(c.name())).toList();
-        assertEquals(547, cards.size());
+        assertEquals(548, cards.size());
         assertEquals(List.of(), problems(cards));
     }
 
