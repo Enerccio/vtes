@@ -6968,88 +6968,91 @@
 - ruling_of: 100014  # Abyssal Hunter: Burns if ranged aggravated damage is inflicted on it at close range. [PIB 20110818]
   ref: PIB 20110818
   hash: "a934dccf"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.abyssalHunterRangedAggravatedAtCloseRange]
 - ruling_of: 100014  # Abyssal Hunter: If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "4961df5b"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: not-testable
+  why: "Trophies come with Predator's Transformation, not scripted"
+  needs: [101479]
 - ruling_of: 100023  # Admonitions, The: Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]
   ref: RTR 20040501
   hash: "32ea98f2"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.admonitionsNotAsACardIsPlayed]
 - ruling_of: 100023  # Admonitions, The: If you are the only Methuselah to control a Sabbat vampire, you keep control of The Admonitions each turn. [LSJ 20031121]
   ref: LSJ 20031121
   hash: "48f803be"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.admonitionsStayWithTheOnlySabbat]
 - ruling_of: 100040  # Alpha Glint: Cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae}, {100549|Disarm}). [RTR 20001020] [LSJ 20001024]
   ref: RTR 20001020
   hash: "431817d2"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.alphaGlintThenTasteOfVitae]
 - ruling_of: 100097  # Art of Memory, The: The effect is applied after resolving the action, including after all combats. [LSJ 20031112]
   ref: LSJ 20031112
   hash: "7dc96c49"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.artOfMemoryTakesTheActionCard]
 - ruling_of: 100097  # Art of Memory, The: Can be used to retrieve the action card itself (if any). [LSJ 20041115]
   ref: LSJ 20041115
   hash: "733a7370"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.artOfMemoryTakesTheActionCard]
 - ruling_of: 100166  # Black Gloves: Damage done to the bearer is environmental. [LSJ 19970801]
   ref: LSJ 19970801
   hash: "93894e07"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.blackGlovesAgainstADodge]
 - ruling_of: 100253  # Brick Laying: [POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "b60e96cf"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: not-testable
+  why: "Trophies come with Predator's Transformation, not scripted"
+  needs: [101479]
 - ruling_of: 100292  # Capitalist: Cards and effects that can be played "after resolution" (and only them) can be played after the gain blood effect. [ANK 20190113]
   ref: ANK 20190113
   hash: "a6a2181f"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.capitalistThenFreakDrive]
 - ruling_of: 100415  # Consignment to Duat: [ser] Can target a vampire with no blood. [RTR 20010711]
   ref: RTR 20010711
   hash: "39091a5b"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.consignmentToDuatNoBlood]
 - ruling_of: 100415  # Consignment to Duat: [ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "207b919f"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: not-testable
+  why: "Trophies come with Predator's Transformation, not scripted"
+  needs: [101479]
 - ruling_of: 100433  # Council of Seraphim: The burn option cannot be used if all your Seraph are in torpor. [LSJ 20091204]
   ref: LSJ 20091204
   hash: "ad352ba6"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.councilOfSeraphimBurnOption]
 - ruling_of: 100513  # Deed the Heart's Desire: [QUI] An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]
   ref: ANK 20231028
   hash: "f6776d3d"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.deedTheHeartsDesireWake]
 - ruling_of: 100514  # Deep Cover Agent: The burn option can be used if all your Seraphs are in torpor. [LSJ 20091203]
   ref: LSJ 20091203
   hash: "6c8fb81b"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.deepCoverAgentBurnOption]
 - ruling_of: 100514  # Deep Cover Agent: The burn option can only be used if you do not control a ready Seraph (no matter the presence or absence of a valid target). [ANK 20240610]
   ref: ANK 20240610
   hash: "cc738541"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.deepCoverAgentBurnOption]
 - ruling_of: 100541  # Día de los Muertos: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
   ref: LSJ 19980107
   hash: "73aa9553"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.diaDeLosMuertosNoPolling]
 - ruling_of: 100676  # Extremis Boon: The pool of the highest bidder goes to the target Methuselah. The loosers do not lose pool. [LSJ 20031121-1]
   ref: LSJ 20031121-1
   hash: "f04f2deb"
@@ -7063,28 +7066,28 @@
 - ruling_of: 100743  # Flaming Candle: Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]
   ref: RTR 20020501
   hash: "bf043dca"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.flamingCandleNotBurnedByOtherBlood]
 - ruling_of: 100743  # Flaming Candle: If it has been equipped or played already, an effect can still "put it into play" provided it is not an "equip" action (eg. {101061|Kiss of Lachesis}, {100851|Grasp the Ghostly}). [LSJ 20060209]
   ref: LSJ 20060209
   hash: "3f460048"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.flamingCandleGraspedFromTheAshHeap]
 - ruling_of: 100743  # Flaming Candle: Once in play, it can be moved (eg. {100908|Heidelberg Castle, Germany}), or equipped by another minion from the minion who has it. [ANK 20221103]
   ref: ANK 20221103
   hash: "a63d1eea"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.flamingCandleTakenByAnotherMinion]
 - ruling_of: 100814  # Gemini's Mirror: Does not protect the minion's equipment, retainers, or any other cards on him. Just him and his blood. [LSJ 20031118]
   ref: LSJ 20031118
   hash: "7e8e28b8"
-  status: todo
-  why: "a scenario is owed: a strike against Gemini's Mirror's equipment"
+  status: tested
+  scenarios: [BlackHandRulingsTest.geminisMirrorNotForEquipment]
 - ruling_of: 100872  # Guru: The blood is gained after the referendum effects are applied. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "deab192a"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.guruAfterTheReferendum]
 - ruling_of: 100989  # Inscription: The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription, but must meet all of the requirements, other than the [tha]Blood Sorcery requirement to use its effects. [ANK 20230822] [LSJ 20031116] [ANK 20230816-2]
   ref: ANK 20230822
   hash: "67276e51"
@@ -7093,8 +7096,8 @@
 - ruling_of: 100989  # Inscription: If the card put on it has any "Do not replace" effect, it is ignored both when Inscription is played and when it is burned to use the card. [ANK 20180627-1]
   ref: ANK 20180627-1
   hash: "0ffbcb62"
-  status: todo
-  why: "a 'do not replace' card on an Inscription: a scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.inscriptionIgnoresDoNotReplace]
 - ruling_of: 100989  # Inscription: When burned, the card put on it is not considered to be played normally (if it is an action modifier or reaction the vampire can still play the same card themselves, if it is an action the same action card can still be played normally if they unlock). [ANK 20180627-1]
   ref: ANK 20180627-1
   hash: "ae52e9bf"
@@ -7103,23 +7106,24 @@
 - ruling_of: 100989  # Inscription: The card inscribed with Inscription can only be used when the card could be played (an inscribed {101664|Rutor's Hand} requires an action, a {101223|Mirror Walk} must be used by an acting vampire, etc). [PIB 20121014]
   ref: PIB 20121014
   hash: "b2997ee1"
-  status: todo
-  why: "a scenario is owed: an inscribed card outside its window"
+  status: tested
+  scenarios: [BlackHandRulingsTest.inscriptionOnlyInTheCardsWindow]
 - ruling_of: 100989  # Inscription: The vampire playing Inscription need not meet any of the requirements, other than the [tha]Blood Sorcery needed to play Inscription in the first place. [LSJ 20031116]
   ref: LSJ 20031116
   hash: "3d9f04e8"
-  status: todo
-  why: "a scenario is owed: an Inscription played by a vampire without the card's other requirements"
+  status: tested
+  scenarios: [BlackHandRulingsTest.inscriptionOtherRequirements]
 - ruling_of: 101074  # Last Stand: When an oust occurs, effects (eg. {101388|Perfectionist}) and Action Modifiers (eg. {100788|Freak Drive}) can be played after action resolution, before it ends and the new turn begins. [LSJ 20090731]
   ref: LSJ 20090731
   hash: "749453f0"
-  status: todo
-  why: "a scenario is owed: Freak Drive after the ousting action under Last Stand"
+  status: tested
+  scenarios: [BlackHandRulingsTest.lastStandFreakDriveAfterTheOust]
 - ruling_of: 101074  # Last Stand: When an oust occurs, the current minion phase ends (eg. {201393|Tupdog} burns). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "0c534b45"
-  status: todo
-  why: "a scenario is owed: Tupdog burns as Last Stand ends the minion phase"
+  status: not-testable
+  why: "Tupdog is not scripted"
+  needs: [201393]
 - ruling_of: 101074  # Last Stand: When an oust occurs, there is no discard phase: the new turns begins immediately (eg. {102079|The Unmasking} is not replaced). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "dce55691"
@@ -7128,43 +7132,43 @@
 - ruling_of: G00159  # Loyalist: If a minion who has gained the votes provided against the referendum, is subsequently forced to vote in favor, the provided votes are not counted when votes are tallied until that minion is again forced to vote against the referendum. [LSJ 20031115]
   ref: LSJ 20031115
   hash: "02558d6a"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.loyalistForcesAgainst]
 - ruling_of: G00159  # Loyalist: Cannot be used by a minion who is voting in favor of the referendum. [LSJ 20031115]
   ref: LSJ 20031115
   hash: "8cba441b"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.loyalistNotByAVampireVotingFor]
 - ruling_of: G00159  # Loyalist: Gaining the provided votes immediately forces the minion to vote against the referendum, if they are not already doing so. [LSJ 20031119]
   ref: LSJ 20031119
   hash: "5d430761"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.loyalistForcesAgainst]
 - ruling_of: 101205  # Mesmerize: Cannot be used if there is no equipment to steal. [RTR 19980928]
   ref: RTR 19980928
   hash: "e0efc160"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.mesmerizeNeedsEquipment]
 - ruling_of: 101218  # Ministry: The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The Red Question} or {101179|Mask of a Thousand Faces}). [ANK 20190416]
   ref: ANK 20190416
   hash: "15d0e2f6"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.ministryFollowsTheActingVampire]
 - ruling_of: 101360  # Path of Death and the Soul: You cannot choose a Discipline card that all your vampires already have at superior. [LSJ 20031209]
   ref: LSJ 20031209
   hash: "8e808965"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.pathOfDeathAndTheSoul]
 - ruling_of: 101360  # Path of Death and the Soul: If you fail to find a Discipline card, you still get the blood. [LSJ 20031209]
   ref: LSJ 20031209
   hash: "30e7e5d0"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.pathOfDeathAndTheSoul]
 - ruling_of: 101571  # Recure of the Homeland: Is not the default action, no blood is paid to leave torpor. [ANK 20181017]
   ref: ANK 20181017
   hash: "ded16ae0"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.recureOfTheHomelandNoBlood]
 - ruling_of: 101609  # Resilient Mind: Can be used when a {100770|Form of Corruption} is put into play to protect that vampire from that {100770|Form of Corruption}. [LSJ 20031223]
   ref: LSJ 20031223
   hash: "e28c89ab"
@@ -7173,13 +7177,13 @@
 - ruling_of: 101785  # Sire's Index Finger: Losing the use of the Finger won't make the vampire vulnerable to a previously-played Frenzy card, and gaining it won't render him immune to a previously-played Frenzy card. [LSJ 20040210]
   ref: LSJ 20040210
   hash: "e4c0ff1d"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.siresIndexFingerNotRetroactive]
 - ruling_of: 101820  # Social Ladder: Can be played with no older vampire in the uncontrolled region, though the ready vampire would be removed and his blood lost. [LSJ 20041015]
   ref: LSJ 20041015
   hash: "a87e1920"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.socialLadderWithNoOlderVampire]
 - ruling_of: G00088  # Tenebrous Form: A minion previously attempting to block can resign his attempt and pay no blood. [LSJ 20031121-2]
   ref: LSJ 20031121-2
   hash: "951a6b1e"
@@ -7188,13 +7192,13 @@
 - ruling_of: 101971  # Thin-Blooded Seer: When computing the cost of a card, multiplications and divisions are applied first, followed by additions and subtractions. [PIB 20150917] [RTR 20070707]
   ref: PIB 20150917
   hash: "ca046180"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.thinBloodedSeerMultipliesFirst]
 - ruling_of: 102133  # Vox Senis: May still be "canceled as it is played" when used as an out-of-turn master. [LSJ 20031201]
   ref: LSJ 20031201
   hash: "ffc8627a"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.voxSenisCancelledAsPlayed]
 - ruling_of: 102189  # WMRH Talk Radio: Does not consider blocks made before the effect was used (if the action has been continued with eg. {100771|Form of Mist}). [ANK 20230319]
   ref: ANK 20230319
   hash: "39e12f16"
@@ -7203,8 +7207,8 @@
 - ruling_of: 200529  # Goratrix: [MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "936135df"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.goratrixBecomesCamarillaAsHeMerges]
 - ruling_of: 200590  # Henry Taylor: A card with multiple types (eg. {101913|Swallowed by the Night}) needs to have been played as a combat card to be eligible. [LSJ 20031221]
   ref: LSJ 20031221
   hash: "c5ad314c"
@@ -7213,13 +7217,13 @@
 - ruling_of: 201030  # Nahir: The hand size is still +X if Nahir is in torpor. [ANK 20191218]
   ref: ANK 20191218
   hash: "72610a4d"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.nahirHandSizeFromTorpor]
 - ruling_of: 201030  # Nahir: Can use her ability multiple times during the same master phase if there are multiple master phase actions. [ANK 20191218]
   ref: ANK 20191218
   hash: "6c4b75c2"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.nahirResearchTwice]
 - ruling_of: 201087  # Owain Evans, The Wanderer: His ability can only be used once each unlock, even if control of Owain changes during that unlock phase. [LSJ 20040127]
   ref: LSJ 20040127
   hash: "f40a7ee2"
@@ -7228,13 +7232,13 @@
 - ruling_of: 201087  # Owain Evans, The Wanderer: His ability can only be used when his controller has the opportunity to play effects. The acting player has to apply all mandatory effects (eg. lose pool to {100055|Anarch Revolt}) before passing the opportunity to play effects to another player. [LSJ 20100723]
   ref: LSJ 20100723
   hash: "0b92495a"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.owainAfterTheMandatoryEffects]
 - ruling_of: 201260  # Sela: [MERGED] Is Sabbat Archbishop of Rome. [ANK 20180524]
   ref: ANK 20180524
   hash: "b3fb728a"
-  status: todo
-  why: "a Black Hand scenario is owed"
+  status: tested
+  scenarios: [BlackHandRulingsTest.selaIsArchbishopMerged]
 - ruling_of: 100011  # Absimiliard's Army: Putting the top card of your library in play as a ghoul does not count as playing the card. [LSJ 20040531]
   ref: LSJ 20040531
   hash: "ef54bcb0"

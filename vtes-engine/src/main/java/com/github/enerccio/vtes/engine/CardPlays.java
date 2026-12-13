@@ -374,6 +374,7 @@ final class CardPlays {
             for (int c : g.playable(seat)) {
                 Ir.CardProgram program = g.find(c).orElse(null);
                 if (program == null || !CardRegistry.is(program, CardType.MASTER) || !program.tags().contains("out_of_turn")
+                        && program.modes().stream().noneMatch(m -> m.tags().contains("out_of_turn"))
                         || seat == g.turnPlayer && !program.tags().contains("own_minion_phase")
                         && !(anyTurn && program.tags().contains("any_turn"))) {
                     continue;
@@ -425,7 +426,8 @@ final class CardPlays {
         if (mode.selector().type() != null && mode.selector().type() != type) {
             return false;
         }
-        if (type == CardType.MASTER && program.tags().contains("out_of_turn") == (w == Window.MASTER)) {
+        // out-of-turn as a card, or in one mode only ("alternatively ... as an out-of-turn master": Vox Senis)
+        if (type == CardType.MASTER && (program.tags().contains("out_of_turn") || mode.tags().contains("out_of_turn")) == (w == Window.MASTER)) {
             return false;
         }
         if (type == CardType.MASTER && g.contestable(p.card) && g.controlsCopy(seat, p.card)) {

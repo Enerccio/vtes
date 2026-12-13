@@ -219,7 +219,7 @@ Added for Black Hand:
   (Sire's Index Finger), `does_not_unlock(self)` on a card (Corporal Reservoir), `action_cost(m, 1, directed: true)`,
   `block_cost(m, 1, without: [obt])`.
 - Effects: `pass_control_counterclockwise(self, sect: Sabbat)` (The Admonitions), `pass_next_referendum(you, sect:
-  Sabbat)`, `gain_votes(you, 3, against: true)` (Loyalist).
+  Sabbat)`, `loyal_votes(this, 3)` (Loyalist: the vampire's own votes against, counted only while it does not vote for).
 - Properties: `v.black_hand`, `v.seraph`, `m.intercept`, `you.ready_vampires(black_hand: true)` and `(seraph: true)`,
   `you.marked_by_named(name)`, `you.played_master_from_hand`, `card.played_in_action_by(m)`, `combat.from_directed_action`,
   `strike.dodge`, `strike.ends_combat`, `strike.ranged`, `referendum.auto_pass`.

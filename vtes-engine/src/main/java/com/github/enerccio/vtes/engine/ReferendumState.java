@@ -38,6 +38,8 @@ public final class ReferendumState {
     Map<String, Integer> extra = new LinkedHashMap<>();
     /** Votes a vampire bought with blood in this referendum (Blood Siege), counted with its own. */
     Map<Integer, Integer> bloodVotes = new LinkedHashMap<>();
+    /** Votes against a vampire gained (Loyalist), counted only while its votes are not cast for (LSJ 20031115). */
+    Map<Integer, Integer> loyal = new LinkedHashMap<>();
     int lockExcept = -1;
     /** Source → true for, false against, in casting order. */
     LinkedHashMap<String, Boolean> cast = new LinkedHashMap<>();
@@ -76,6 +78,7 @@ public final class ReferendumState {
         r.lockVoters = lockVoters;
         r.extra = new LinkedHashMap<>(extra);
         r.bloodVotes = new LinkedHashMap<>(bloodVotes);
+        r.loyal = new LinkedHashMap<>(loyal);
         r.lockExcept = lockExcept;
         r.cast = new LinkedHashMap<>(cast);
         r.abstained = new HashSet<>(abstained);

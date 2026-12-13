@@ -33,7 +33,7 @@ final class Prims {
             "persist_until_combat_ends", "prevent_torpor", "torpor_at_mend", "round_press", "lock_voters", "gain_votes", "set_counters", "mandatory_press", "auction", "trade", "pass_next_referendum_any", "pool_for_votes", "bleed_payer", "take_over_action", "mark_player", "mark_targets", "numbers_game", "guess_numbers", "rock_paper_scissors", "seize", "torpor_instead_of_burn", "swap_strike_order", "rechoose_strike", "no_fortitude_prevention", "choose_discipline",
             "skip_turn", "move_blood_from_card", "mirror", "swap_seats", "set_seating", "yield_contests", "look_at", "move_to_crypt", "lose_title", "mend_for",
             "change_votes", "lose_victory_point", "merge_from_crypt", "crypt_showdown",
-            "release_replacement", "decline_block", "return_from_storage", "rearrange_equipment", "make_liaison");
+            "release_replacement", "decline_block", "return_from_storage", "rearrange_equipment", "make_liaison", "loyal_votes");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("burn_instead_of_torpor", "gun_additional_strike", "must_bleed", "weapon_damage_by_range", "untargetable_without", "title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
@@ -1180,6 +1180,20 @@ final class Prims {
                     if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
                         g.referendum.cast.put("extra:" + seat + ":" + source, false); // "3 votes against" (Loyalist)
                     }
+                }
+            }
+            case "loyal_votes" -> {
+                // "this vampire gains 3 votes against the referendum" (Loyalist): its own votes, which it must now cast
+                // against, at once if it hasn't cast them (LSJ 20031119)
+                ReferendumState r = g.referendum;
+                if (r != null) {
+                    int v = cardArg(g, a.get(0), env);
+                    r.loyal.merge(v, intArg(g, a.get(1), env), Integer::sum);
+                    r.forced.put(v, false);
+                    if (!r.abstained.contains(v)) {
+                        r.cast.put("minion:" + v, false);
+                    }
+                    g.log(g.name(v) + " gains " + intArg(g, a.get(1), env) + " votes against, cast against");
                 }
             }
             case "round_press" -> {

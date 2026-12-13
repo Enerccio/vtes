@@ -10,8 +10,9 @@ This vampire gets +2 intercept. If the acting vampire is Sabbat, this vampire ge
   requires you.ready_vampires(black_hand: true) >= 1
   effect {
     intercept(this, +2)
-    if action.acting.sect == Sabbat { intercept(this, +1) }
     let b = this
+    // read live: gained or lost as the acting vampire changes (Mask of a Thousand Faces, ANK 20190416)
+    lasting action { if action.acting.sect == Sabbat { intercept(b, +1) } }
     on action_resolved if not action.blocked_by(b) { lock(b) }
   }
 }

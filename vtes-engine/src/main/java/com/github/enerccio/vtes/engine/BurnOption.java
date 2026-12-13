@@ -10,8 +10,9 @@ import java.util.Map;
  * and who does not control a minion who meets the requirements of this card or who is a legal target for it, may discard
  * it during ANY Methuselah's unlock phase and replace it. Each Methuselah is limited to one such discard each unlock
  * phase." Offered with the unlock phase's effects: to the turn player in {@link UnlockPhase}, to the others in
- * {@link OthersInPhase}. Only ready minions count: a vampire in torpor can't play the card, and the burn option is usable
- * when all your infernal vampires are in torpor (LSJ 20091203). Being unique has no bearing on it (LSJ 20100203-2).
+ * {@link OthersInPhase}. Ready minions count, and for an action modifier those in torpor too (a vampire in torpor plays
+ * them in its own action, p. 34); otherwise the burn option is usable when all your infernal vampires are in torpor
+ * (LSJ 20091203). Being unique has no bearing on it (LSJ 20100203-2).
  */
 final class BurnOption {
 
@@ -51,7 +52,13 @@ final class BurnOption {
      * its `requires` (Unleash Hell's Fury: an infernal vampire). Costs and timing are not requirements.
      */
     private static boolean anyMeets(Game g, int seat, int c, Ir.CardProgram p) {
-        for (int m : g.player(seat).zone(Zone.READY)) {
+        // a vampire in torpor plays action modifiers during its own action (Rulebook p. 34), so it counts for those:
+        // Council of Seraphim with all your Seraphs in torpor (LSJ 20091204), not Deep Cover Agent (LSJ 20091203)
+        List<Integer> minions = new ArrayList<>(g.player(seat).zone(Zone.READY));
+        if (CardRegistry.is(p, com.github.enerccio.vtes.cards.CardType.ACTION_MODIFIER)) {
+            minions.addAll(g.player(seat).zone(Zone.TORPOR));
+        }
+        for (int m : minions) {
             if (!g.isMinion(m)) {
                 continue;
             }

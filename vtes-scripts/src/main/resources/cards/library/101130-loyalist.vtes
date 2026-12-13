@@ -7,8 +7,10 @@ This vampire gains 3 votes against the referendum. If the acting vampire is Sabb
   }
   tags usable_locked
   when polling
+  // not by a vampire voting for (LSJ 20031115); its own votes, forced against (LSJ 20031119)
+  requires not referendum.cast_for(this)
   effect {
-    gain_votes(you, 3, against: true)
+    loyal_votes(this, 3)
     let a = action.acting
     if a.sect == Sabbat {
       let me = this

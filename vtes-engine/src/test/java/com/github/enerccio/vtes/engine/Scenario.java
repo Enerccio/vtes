@@ -306,6 +306,32 @@ final class Scenario {
         return this;
     }
 
+    /** Passes every question until one matches the step, answers it, and stops there (its effect not yet run). */
+    Scenario until(String step) {
+        int colon = step.indexOf(':');
+        int seat = seat(step.substring(0, colon).trim());
+        String text = step.substring(colon + 1).trim();
+        for (int guard = 0; guard < 2000; guard++) {
+            Question q = g.next();
+            if (q == null) {
+                fail("the game stopped before \"" + step + "\"\nlog:\n" + String.join("\n", g.log));
+            }
+            Question.Option o = q.seat() == seat ? match(q, text) : null;
+            asked.add(q);
+            if (o != null) {
+                g.answer(o.id());
+                return this;
+            }
+            Question.Option pass = q.options().stream().filter(Question.Option::pass).findFirst().orElse(null);
+            if (pass == null) {
+                fail("no option matches \"" + step + "\", and this has no pass:\n" + q);
+            }
+            g.answer(pass.id());
+        }
+        fail("\"" + step + "\" never came");
+        return this;
+    }
+
     /** Answers the pending question with one step, nothing automatic before or after. */
     Scenario answer(String step) {
         int colon = step.indexOf(':');

@@ -362,10 +362,11 @@ final class UnlockPhase extends Task {
         if (!others) {
             others = true;
             g.push(new OthersInPhase());
+            // "by the end of the unlock phase" (Anarch Revolt, LSJ 20080106): the turn player's mandatory effects are
+            // applied before the others get to use theirs (Owain Evans, LSJ 20100723)
+            g.raise("unlock_phase_ends", g.turnPlayer, -1, java.util.Map.of());
             return AGAIN;
         }
-        // "by the end of the unlock phase" (Anarch Revolt, LSJ 20080106)
-        g.raise("unlock_phase_ends", g.turnPlayer, -1, java.util.Map.of());
         return DONE;
     }
 

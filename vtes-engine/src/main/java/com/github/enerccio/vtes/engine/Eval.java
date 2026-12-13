@@ -26,7 +26,7 @@ final class Eval {
     }
 
     /** An action as a lasting effect remembers it ("cannot perform the same action again"): its identity, see ActionState#key. */
-    record ActionKey(String key, int acting) {
+    record ActionKey(String key, int acting, int id) {
     }
 
     /** Damage waiting for damage resolution in combat, on the minion of that side. */
@@ -476,7 +476,9 @@ final class Eval {
                 default -> throw new Unsupported("methuselah." + name);
             };
             case CardRef c -> card(g, c.iid(), name, args, env);
-            case ActionKey k when name.equals("acting") -> new CardRef(k.acting());
+            // while that action runs, its acting minion as it is now (Mask of a Thousand Faces: Ministry, ANK 20190416)
+            case ActionKey k when name.equals("acting") -> new CardRef(g.action != null && g.action.id == k.id() ? g.action.acting
+                    : k.acting());
             case ActionRef a -> action(g, name, args, env);
             case ReferendumRef r -> referendum(g, name, args, env);
             case CombatRef r -> {

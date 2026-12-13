@@ -249,7 +249,7 @@ final class EffectTask extends Task {
                 // the action is remembered as it is now, not read again later (cannot_repeat_action)
                 Map<String, Object> frozen = new HashMap<>(env);
                 if (g.action != null) {
-                    frozen.put("action", new Eval.ActionKey(g.action.key, g.action.acting));
+                    frozen.put("action", new Eval.ActionKey(g.action.key, g.action.acting, g.action.id));
                 }
                 int key = switch (l.scope()) {
                     case "turn" -> g.turnNumber;

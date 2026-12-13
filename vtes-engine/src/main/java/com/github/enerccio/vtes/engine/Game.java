@@ -1950,6 +1950,10 @@ public final class Game {
         }
         // votes bought with blood in this referendum (Blood Siege)
         int bought = referendum == null ? 0 : referendum.bloodVotes.getOrDefault(minion, 0);
+        // votes against gained (Loyalist): not counted while the vampire is made to vote for (LSJ 20031115)
+        if (referendum != null && !Boolean.TRUE.equals(referendum.cast.get("minion:" + minion))) {
+            bought += referendum.loyal.getOrDefault(minion, 0);
+        }
         return base + extra + bought + sum(Modifier.Stat.VOTES, minion) + Statics.minionTotal(this, "standing_votes", minion);
     }
 

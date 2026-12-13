@@ -978,6 +978,10 @@ public final class Catalog {
         effect("gain_votes", "The Methuselah gets that many votes in the current referendum, a source of their own (this "
                 + "card's), cast like the Edge's (Ventrue Headquarters). against: cast against the referendum at once (Loyalist).",
                 req("player", METHUSELAH), req("amount", INT), opt("against", BOOL));
+        effect("loyal_votes", "The vampire gains that many votes against the current referendum (Loyalist): its votes are "
+                + "now cast against, and must stay so (LSJ 20031119); the votes gained count only while its votes are not "
+                + "cast for, so a later change of its votes to for leaves them out (LSJ 20031115).",
+                req("vampire", MINION), req("amount", INT));
         effect("round_press", "\"This round has a press, only usable to continue combat\" (Frenzy): a press to continue made "
                 + "by no minion, applied before any other press (G00101, ANK 20200525-1); either combatant may press to end "
                 + "combat against it, and no other press to continue can be used while it stands.");

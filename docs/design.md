@@ -1300,6 +1300,18 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     nothing, every other requirement standing (LSJ 20031116), and the Inscription burns once the card is through. The
     waiver is read by card name for the bearer, so a copy of the same card in hand would get it too; a pool cost is not
     paid as the card is inscribed.
+  - **Found by its rulings** (`BlackHandRulingsTest`, 2026-12-13):
+    - **Loyalist's votes are the vampire's own** (`loyal_votes`, G00159): not playable by a vampire voting for
+      (LSJ 20031115); its votes are then cast against at once (LSJ 20031119), and the 3 count only while it does not
+      vote for (LSJ 20031115).
+    - **The acting minion in a lasting effect of the action is read live** (Ministry's +1 intercept against a Sabbat
+      acting vampire follows Mask of a Thousand Faces, ANK 20190416).
+    - **An out-of-turn master mode of a card** ("alternatively ... as an out-of-turn master": Vox Senis's 3 votes) is
+      offered in its window, and cancelled as it is played (LSJ 20031201); it had never been offered.
+    - **The turn player's "end of the unlock phase" effects come before the others' phase abilities** (Anarch Revolt's
+      burn before Owain Evans's blood, LSJ 20100723).
+    - **A burn option's requirement counts an action modifier's vampire in torpor** (Council of Seraphim, Deep Cover
+      Agent: a Seraph in torpor may still play them).
 - **For Gehenna** (`GehennaTest`: every Gehenna card and the promos of early 2004 run; 156 cards):
   - **The title of liaison** (Rise of the Nephtali, `make_liaison`): a unique Independent title with 4 votes, held as a
     title is (`CardInstance.liaison`), contested by title; "if this title would be contested with a younger vampire, the
@@ -3160,8 +3172,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (`-Dfuzz.set=Anarchs`) run without a failure, 266 to an oust.
 - **Black Hand** (2003, 2026-12-13): the crypt (40 new vampires: the Black Hand, its Seraphs, the merged Goratrix and
   Sela) and 89 new library cards, with the November 2003 promo, scripted and run (`BlackHandTest`, Engine kernel "For
-  Black Hand"), so all 286 of its cards run. Their 54 rulings are annotated, a
-  scenario owed for most. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BH`) run without a failure; 112 end
+  Black Hand"), so all 286 of its cards run. Their 54 rulings are annotated: 40 tested since
+  (`BlackHandRulingsTest`), 4 not testable with the cards scripted, the rest to do. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BH`) run without a failure; 112 end
   with an oust and the rest reach the turn limit.
 - **Gehenna** (2004, 2026-12-13): the crypt (43 new vampires) and 80 new library cards, with the promos of early 2004
   (Hannibal, Anthelios, The Red Star, Prophecies of Gehenna), scripted and run (`GehennaTest`, Engine kernel "For Gehenna"),
