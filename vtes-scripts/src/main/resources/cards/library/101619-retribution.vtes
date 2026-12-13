@@ -1,0 +1,10 @@
+card 101619 "Retribution" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Choose a minion who successfully bled you for more than 1 pool since your last turn. The chosen minion takes 3 unpreventable damage. A Methuselah can play only 1 Retribution in a game."""
+  }
+  limit 1 per game per player
+  target m: minion where m.in_play and m.bled_since_turn_of(you, more_than: 1)
+  effect { damage(m, 3, unpreventable: true) }
+}

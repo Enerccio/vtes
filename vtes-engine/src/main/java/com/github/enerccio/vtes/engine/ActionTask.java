@@ -1140,6 +1140,9 @@ final class ActionTask extends Task {
                     java.util.Map<Integer, Integer> bled = new java.util.HashMap<>(g.card(acting).bledTurns);
                     bled.put(a.target, g.turnNumber);
                     g.card(acting).bledTurns = java.util.Map.copyOf(bled);
+                    java.util.Map<String, Integer> amounts = new java.util.HashMap<>(g.card(acting).bledAmounts);
+                    amounts.merge(a.target + ":" + g.turnNumber, amount, Math::max);
+                    g.card(acting).bledAmounts = java.util.Map.copyOf(amounts);
                     // "If your predator would get the Edge for successfully bleeding you, instead you get the Edge" (Edge
                     // Vitiation [SER])
                     int edgeTo = seat;

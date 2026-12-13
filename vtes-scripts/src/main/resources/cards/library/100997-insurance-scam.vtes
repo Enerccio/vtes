@@ -1,0 +1,17 @@
+card 100997 "Insurance Scam" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card in play. During your turn, you may lock this card and burn X locations you control to gain X pool."""
+  }
+  effect { put_in_play(self) }
+  ability "burn locations" {
+    when any_time if whose_turn() == you
+    cost { lock(self) }
+    effect {
+      for each l: card where l.has_tag(#location) and l.controller == you and l.in_play {
+        may { burn(l); gain_pool(you, 1) }
+      }
+    }
+  }
+}

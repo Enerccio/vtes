@@ -1475,7 +1475,9 @@ public final class Game {
     }
 
     boolean infernal(int iid) {
-        return isMinion(iid) && program(iid).tags().contains("infernal") && !Statics.has(this, "not_infernal", iid);
+        // "the minion becomes infernal" (Barbaro Lucchese's taint counters)
+        return isMinion(iid) && (program(iid).tags().contains("infernal") || Statics.has(this, "gains_infernal", iid))
+                && !Statics.has(this, "not_infernal", iid);
     }
 
     /** Unique: crypt cards (unless "Non-unique"), library cards tagged unique (Rulebook p. 17). */

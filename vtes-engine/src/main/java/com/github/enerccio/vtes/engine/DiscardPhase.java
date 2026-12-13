@@ -70,6 +70,12 @@ final class DiscardPhase extends Task {
         g.move(c, Zone.ASH_HEAP, g.card(c).owner);
         g.card(c).discardedTurn = g.turnNumber; // Rachel Brandywine
         g.log(g.seatName(q.seat()) + " discards " + g.name(c));
+        if (!Statics.of(g, "discard_action_replaced_at_unlock").isEmpty()) {
+            // "doesn't draw to replace that card until his or her next unlock phase" (Port Authority)
+            g.delayed.add(new Game.Delayed(q.seat(), "unlock_begins", q.seat(), c, -1));
+            g.log(g.name(c) + " is not replaced until " + g.seatName(q.seat()) + "'s next unlock phase");
+            return;
+        }
         g.replace(q.seat(), c, -1, null, java.util.Map.of());
     }
 

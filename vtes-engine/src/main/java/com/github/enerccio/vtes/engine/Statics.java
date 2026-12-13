@@ -49,7 +49,7 @@ final class Statics {
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
-            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
+            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "acting_reaction_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
@@ -380,6 +380,7 @@ final class Statics {
                     case "extra_replacement_draw" -> out.add(new Effect("extra_replacement_draw", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
                     case "last_stand" -> out.add(new Effect("last_stand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "discard_action_replaced_at_unlock" -> out.add(new Effect("discard_action_replaced_at_unlock", -1, 0, null, -1, -1));
                     case "every_methuselah_votes" -> out.add(new Effect("every_methuselah_votes", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
                     case "immune_to_tag" -> out.add(new Effect("immune_to_tag", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
@@ -532,8 +533,11 @@ final class Statics {
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "cannot_block_minion" -> out.add(new Effect("cannot_block_minion", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, Prims.cardArg(g, a.get(1), env)));
+                    // no Methuselah named: it cannot bleed at all (Caiaphas Smith)
                     case "cannot_bleed" -> out.add(new Effect("cannot_bleed", Prims.cardArg(g, a.get(0), env), 0, null,
-                            Prims.seatArg(g, a.get(1), env), -1));
+                            a.size() > 1 && a.get(1) != null ? Prims.seatArg(g, a.get(1), env) : ANY_SEAT, -1));
+                    case "acting_reaction_cost" -> out.add(new Effect("acting_reaction_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1).with(Eval.expr(g, a.get(2), env)));
                     // the Discipline in value, the card type in except
                     case "cannot_play_discipline_cards" -> out.add(new Effect("cannot_play_discipline_cards", Prims.cardArg(g, a.get(0), env),
                             0, null, -1, -1, a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null, -1,
@@ -568,7 +572,7 @@ final class Statics {
                             Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
-                         "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
+                         "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long",
                          "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to", "cannot_take_directed_actions", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior",
@@ -687,8 +691,11 @@ final class Statics {
     }
 
     /** "This vampire cannot bleed you" (Minor Boon): no bleed of that Methuselah, nor one redirected to them (PIB 20130711). */
+    /** A cannot_bleed with no Methuselah named: every Methuselah. */
+    static final int ANY_SEAT = -2;
+
     static boolean cannotBleed(Game g, int minion, int seat) {
-        return of(g, "cannot_bleed").stream().anyMatch(e -> e.minion() == minion && e.player() == seat);
+        return of(g, "cannot_bleed").stream().anyMatch(e -> e.minion() == minion && (e.player() == seat || e.player() == ANY_SEAT));
     }
 
     static boolean cannotBlock(Game g, int minion) {

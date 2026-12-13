@@ -1,0 +1,12 @@
+card 200399 "Echo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [aus] [CEL] [dom] [OBF] [POT]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Echo gets +1 strength in combat with a Red List minion."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).red_list { strength(self, +1) }
+}

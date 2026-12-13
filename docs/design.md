@@ -1368,6 +1368,19 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       for its Disciplines only (LSJ 20030607); a vampire that must bleed but can't take a directed action (Aabbt Kindred)
       doesn't hold the minion phase open; an out-of-turn master card found both as a combat play and as a step play
       (Frenzy) is offered once; a delayed replacement is logged as it is drawn.
+- **For Tenth Anniversary** (`TenthAnniversaryTest`: every card of the set and its promos of late 2004 and January 2005
+  runs, a scenario for each new card; 194 cards, all but nine reprints):
+  - **Port Authority**: a card discarded as the discard phase action is replaced as its Methuselah's next unlock phase
+    begins (`unlock_begins`, raised before the unlocking), so no other unlock effect can be ordered before it
+    (ANK 20200629-2, LSJ 20091208).
+  - **Barbaro Lucchese** makes a minion infernal (`gains_infernal`) once it has two taint counters, and changes his own
+    clan; **Echo** gets +1 strength against a Red List minion (`m.red_list`); **Orb of Ulain** makes the reactions of
+    five Disciplines cost 1 more blood while its ally acts (`acting_reaction_cost`); **Caiaphas Smith** cannot bleed, burns
+    a vampire that blocks him after the combat, and goes to his controller's predator when his controller's turn begins
+    with him unlocked; **Polaris Coach**'s vampire can't block or react to actions not directed at it; **Rastacourere**
+    lowers a titled vampire's title votes and capacity; **Retribution** answers a bleed of more than 1 pool since your
+    last turn (`bled_since_turn_of(..., more_than:)`); **Insurance Scam** burns your locations for 1 pool each, during
+    your turn (`whose_turn()`).
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3180,6 +3193,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   so all 156 of its cards run. Their 81 rulings are annotated, a scenario owed for most, with 5 earlier ones that waited for
   its cards: 78 of the 86 owed are tested since (`GehennaRulingsTest`), 4 not testable with the cards scripted, 4 to do. 300
   five-seat fuzzer games from its cards (`-Dfuzz.set=Gehenna`) run without a failure, 269 to an oust.
+- **Tenth Anniversary** (2004, 2026-12-13): reprints but for nine cards (Barbaro Lucchese, Echo and seven library cards),
+  counting the promos of late 2004 and January 2005, scripted and run (`TenthAnniversaryTest`,
+  Engine kernel "For Tenth Anniversary"), so all 194 of its cards run. Its 15 rulings not annotated before are: 4 tested,
+  11 to do. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=Tenth`) run without a failure, 271 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

@@ -209,6 +209,9 @@ final class Eval {
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
                         && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
                 case "minion", "vampire" -> expr(g, q.args().getFirst(), env);
+                case "whose_turn" -> {
+                    yield new Meth(g.turnPlayer);
+                }
                 case "acting_minion" -> {
                     if (g.action == null) {
                         throw new Unbound("no action is under way");
@@ -707,6 +710,7 @@ final class Eval {
             case "intercept" -> g.intercept(iid);
             case "black_hand" -> g.blackHand(iid);
             case "seraph" -> g.seraph(iid);
+            case "red_list" -> g.isMinion(iid) && g.program(iid).tags().contains("red_list");
             case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
             case "copies_in_play" -> {
@@ -970,6 +974,13 @@ final class Eval {
             case "bled_since_turn_of" -> {
                 // "who has successfully bled you since your last turn" (The Treatment; G00010, LSJ 20020429)
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                if (args.size() > 1 && args.get(1) != null) {
+                    // "who successfully bled you for more than 1 pool since your last turn" (Retribution)
+                    int more = ((Number) expr(g, args.get(1), env)).intValue();
+                    yield c.bledAmounts.entrySet().stream().anyMatch(e -> e.getKey().startsWith(seat + ":")
+                            && Integer.parseInt(e.getKey().substring(e.getKey().indexOf(':') + 1)) > g.player(seat).previousTurn
+                            && e.getValue() > more);
+                }
                 Integer t = c.bledTurns.get(seat);
                 yield t != null && t > g.player(seat).previousTurn;
             }

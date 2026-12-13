@@ -1213,6 +1213,17 @@ final class CardPlays {
             sel = program.traits().disciplines().getFirst();
         }
         List<DisciplineLevel> required = sel;
+        // "reaction cards requiring any of those Disciplines cost 1 additional blood while this ally is acting" (Orb of Ulain)
+        // (one surcharge for each card, however many of its Disciplines the reaction requires)
+        if (g.action != null && CardRegistry.is(program, CardType.REACTION)) {
+            java.util.Set<Integer> charged = new java.util.HashSet<>();
+            for (Statics.Effect e : Statics.of(g, "acting_reaction_cost")) {
+                if (e.minion() == g.action.acting && e.minion() != minion && e.value() instanceof DisciplineLevel l
+                        && required.stream().anyMatch(d -> l.discipline() == d.discipline()) && charged.add(e.source())) {
+                    cost += e.amount();
+                }
+            }
+        }
         // "cards requiring Dominate or Presence cost other minions +1 blood while this Anarch is acting, attempting to
         // block or in combat" (Libertas); not once its block attempt has failed (LSJ 20080818)
         for (Statics.Effect e : Statics.of(g, "opposing_discipline_cost")) {

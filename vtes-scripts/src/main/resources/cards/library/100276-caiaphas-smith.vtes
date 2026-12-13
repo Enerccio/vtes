@@ -1,0 +1,21 @@
+card 100276 "Caiaphas Smith" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    text: """Unique mortal with 2 life. 1 strength, 0 bleed.
+Caiaphas may strike for 1R damage. Caiaphas gets an optional maneuver each combat. Any vampire blocking Caiaphas is burned after the combat (if any). Caiaphas cannot bleed. If he is unlocked at the start of your turn, your predator takes control of him."""
+  }
+  tags unique
+  strike "1R damage" {
+    range ranged
+    effect { damage(opponent, 1) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  // "any vampire blocking Caiaphas is burned after the combat (if any)"
+  on blocked if action.acting == self and blocker.is_vampire {
+    let b = blocker
+    on combat_ends { burn(b) }
+  }
+  static { cannot_bleed(self) }
+  on turn_begins if not self.locked { take_control(self, you.predator) }
+}

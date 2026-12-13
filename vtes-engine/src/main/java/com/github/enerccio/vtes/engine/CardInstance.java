@@ -104,6 +104,8 @@ public final class CardInstance {
     int diablerieTurn = -1;
     /** The turn this minion last bled each Methuselah successfully, by seat (The Treatment). */
     java.util.Map<Integer, Integer> bledTurns = java.util.Map.of();
+    /** The biggest successful bleed amount, keyed "seat:turn" (Retribution: "for more than 1 pool"). */
+    java.util.Map<String, Integer> bledAmounts = java.util.Map.of();
     /** The turn this card was last burned from play, -1 if never (Compel the Spirit). */
     int burnedTurn = -1;
     /** The tags of the cards that were on it as it was last burned (Husamettin: "a vampire with a contract on them"). */
@@ -247,6 +249,7 @@ public final class CardInstance {
         c.raised = raised;
         c.diablerieTurn = diablerieTurn;
         c.bledTurns = bledTurns;
+        c.bledAmounts = bledAmounts;
         c.burnedTurn = burnedTurn;
         c.burnedWithTags = burnedWithTags;
         c.noContest = noContest;

@@ -50,7 +50,7 @@ public final class Catalog {
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
     public static final Set<String> TAGS = Set.of("cancelable_for_pool", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
-            "gehenna", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost",
+            "gehenna", "government", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
             "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
             "play_stored_magazine");
@@ -490,6 +490,13 @@ public final class Catalog {
                 + "named after the card (Vox Senis).", req("amount", INT));
         modifier("double_blood_costs", "Cards that cost blood cost the minion twice as much, before additions and "
                 + "subtractions (Thin-Blooded Seer, PIB 20150917).", req("minion", MINION));
+        modifier("acting_reaction_cost", "Reaction cards requiring the discipline cost more blood while the minion is acting "
+                + "(Orb of Ulain); several of one card add it once.", req("minion", MINION), req("blood", INT),
+                req("discipline", DISCIPLINE));
+        modifier("gains_infernal", "The minion is infernal (Barbaro Lucchese's taint counters: \"the minion becomes "
+                + "infernal\"), in a lasting block.", req("minion", MINION));
+        modifier("discard_action_replaced_at_unlock", "A card discarded as a discard phase action is replaced only as its "
+                + "Methuselah's next unlock phase begins, before anything unlocks (Port Authority, ANK 20200629-2).");
         modifier("immune_to_reactions", "Reaction cards requiring the Discipline do not affect the minion (Perfect Clarity "
                 + "[tha]): during its action they are not played, but for those that only give intercept to a blocker; a "
                 + "bleed redirection is stopped too (LSJ 20010621).", req("minion", MINION), req("discipline", DISCIPLINE));
@@ -824,7 +831,8 @@ public final class Catalog {
         modifier("aggravated_combat_damage", "All damage inflicted on vampires in the combat is aggravated, environmental and "
                 + "retainer damage too (Dawn Operation, PIB 20150603-1); not damage after combat (LSJ 20020314).");
         modifier("cannot_bleed", "The minion cannot bleed the Methuselah, nor have a bleed redirected to them (Minor Boon: "
-                + "\"this vampire cannot bleed you\", PIB 20130711).", req("minion", MINION), req("player", METHUSELAH));
+                + "\"this vampire cannot bleed you\", PIB 20130711); with no Methuselah, it cannot bleed at all (Caiaphas Smith).",
+                req("minion", MINION), opt("player", METHUSELAH));
         modifier("cannot_diablerise", "The vampire cannot commit diablerie: no diablerise action, no diablerie as the blocker "
                 + "of a leave torpor action (Alastor).", req("minion", MINION));
         modifier("cannot_use_combat_ends", "The minion cannot choose a strike: combat ends (Dr. John Dee: \"Ventrue in combat "
@@ -1266,7 +1274,8 @@ public final class Catalog {
         pred(MINION, "diablerized_since_turn_of", BOOL, "The vampire committed diablerie since the Methuselah's last turn.",
                 req("player", METHUSELAH));
         pred(MINION, "bled_since_turn_of", BOOL, "The minion has successfully bled the Methuselah since that Methuselah's "
-                + "last turn (The Treatment; G00010).", req("player", METHUSELAH));
+                + "last turn (The Treatment; G00010). more_than: for more than that many pool (Retribution).",
+                req("player", METHUSELAH), opt("more_than", INT));
         pred(CARD, "burned_since_turn_of", BOOL, "The card was burned from play since the Methuselah's last turn and is in an "
                 + "ash heap (Compel the Spirit; G00010, RTR 19980928).", req("player", METHUSELAH));
         pred(MINION, "meets_requirements", BOOL, "The minion could play the card (its requirements and costs).",
@@ -1470,6 +1479,7 @@ public final class Catalog {
         prop(MINION, "black_hand", BOOL, "A Black Hand minion (Rulebook p. 41, a trait: the tag black_hand, or a card's "
                 + "gains_black_hand while the vampire is Sabbat, LSJ 20070322).");
         prop(MINION, "seraph", BOOL, "A Seraph (the tag seraph, or a card's gains_seraph).");
+        prop(MINION, "red_list", BOOL, "A Red List minion (the tag red_list on its card).");
         prop(MINION, "infernal", BOOL, "An infernal minion (Rulebook p. 41: the tag infernal on its card).");
         prop(MINION, "has_retainer", BOOL, "The minion has a retainer.");
         pred(ACTION, "requires_sect", BOOL, "The action requires a minion of the sect: its card does, or the card in play "
@@ -1512,6 +1522,7 @@ public final class Catalog {
                 + "and every Methuselah burns 1 pool, else the highest steals that much pool from the lowest; every crypt is "
                 + "shuffled afterward (Petra Resonance).", req("amount", INT));
         query("empty_crypts", INT, "How many Methuselahs still in the game have an empty crypt (Petra Resonance).");
+        query("whose_turn", METHUSELAH, "The Methuselah whose turn it is (Insurance Scam: \"during your turn\").");
         query("acting_minion", MINION, "The acting minion of the action under way (bound only during an action).");
         prop(MINION, "merged", BOOL, "The advanced vampire is merged with its base version (Rulebook p. 36): its [MERGED] text "
                 + "applies.");

@@ -246,6 +246,16 @@ Added for Gehenna:
   `return_from_storage(card[, locked: true])` (Descent into Darkness: the vampire back to the region it left),
   `rearrange_equipment(p)` (Nod: each equipment to a ready minion of theirs), `make_liaison(v)` (Rise of the Nephtali: the
   unique Independent title of liaison, 4 votes; a younger rival yields at once).
+
+Added for Tenth Anniversary and its promos:
+- Modifiers: `gains_infernal(m)` (Barbaro Lucchese's taint counters, in a `lasting game`), `cannot_bleed(m)` with no
+  Methuselah (Caiaphas Smith cannot bleed at all), `acting_reaction_cost(m, 1, [dom])` (Orb of Ulain: reactions requiring
+  the Discipline cost 1 more blood while the minion acts, once for each card), `discard_action_replaced_at_unlock()` (Port
+  Authority: a discard phase discard is replaced only as its Methuselah's next unlock phase begins, before anything
+  unlocks).
+- Properties: `m.red_list` (the tag `red_list`), `m.bled_since_turn_of(p, more_than: 1)` (Retribution: a bleed of more
+  than that many pool).
+- Queries: `whose_turn()` (the Methuselah whose turn it is: Insurance Scam's "during your turn").
 - Queries and properties: `anyone()` (an ability `by anyone()`, bound as `user`), `actions_this_turn()`,
   `gehenna_cards(of:, other_than:)`, `count_with_counters(kind)`, `m.ready_minions`, `m.ready_clans`, `m.actions_this_turn`,
   `m.hunted_since_turn_of(p)`, `m.vampires_with_counters(kind)`, `v.has_named(name)`, `v.has_tagged(tag)`,

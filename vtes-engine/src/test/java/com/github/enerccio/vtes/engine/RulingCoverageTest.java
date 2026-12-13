@@ -133,6 +133,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : GehennaTest.gehenna()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Tenth Anniversary and the promos of late 2004 and January 2005, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : TenthAnniversaryTest.tenth()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

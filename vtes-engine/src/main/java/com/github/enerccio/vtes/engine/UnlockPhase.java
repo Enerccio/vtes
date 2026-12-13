@@ -23,10 +23,18 @@ final class UnlockPhase extends Task {
     private boolean finished;
     /** Began the turn with an exhausted library and less than a full hand: may withdraw (Rulebook p. 38). */
     private boolean mayWithdraw;
+    private boolean replaced;
 
     @Override
     protected Step step(Game g) {
         int seat = g.turnPlayer;
+        if (!replaced) {
+            // cards held back until this unlock phase (Port Authority) are replaced before anything unlocks, and no other
+            // unlock effect can be ordered before them (ANK 20200629-2, LSJ 20091208)
+            replaced = true;
+            g.raise("unlock_begins", seat, -1, java.util.Map.of());
+            return AGAIN;
+        }
         if (!unlocked) {
             // a withdrawal announced in the last unlock phase succeeds or fails as this one starts (Rulebook p. 38)
             if (g.resolveWithdrawal(seat) || g.player(seat).ousted) {

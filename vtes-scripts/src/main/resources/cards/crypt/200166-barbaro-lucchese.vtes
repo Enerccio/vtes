@@ -1,0 +1,30 @@
+card 200166 "Barbaro Lucchese" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 5
+    disciplines: [dai] [obf] [pre] [tha]
+    sect: Independent
+    group: 3
+    text: """Independent: Barbaro can change his clan to Tremere antitribu as +1 stealth action. He can put 1 taint counter on a minion as a +1 stealth (D) action; if the minion has 2 taint counters, burn them and the minion becomes infernal. Infernal."""
+  }
+  tags infernal
+  ability "change clan" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect { choose_clan(self, clan: Tremere_antitribu) }
+  }
+  // "if the minion has 2 taint counters, burn them and the minion becomes infernal": for good
+  ability "taint" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target t: minion where t.in_play
+    effect {
+      add_counters(t, 1, kind: "taint")
+      if t.counters_of("taint") >= 2 {
+        remove_counters(t, 2, kind: "taint")
+        lasting game { gains_infernal(t) }
+      }
+    }
+  }
+}

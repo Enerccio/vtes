@@ -158,6 +158,9 @@ PRIM	last_stand	MODIFIER	void	false	player:methuselah:r	When any Methuselah othe
 PRIM	coin_dodge	MODIFIER	void	false	minion:minion:r	For each strike made against the minion a coin is flipped: tails, the strike has no effect on it (as a dodge would); once heads comes up, no more (Gemini's Mirror [OBF], LSJ 20031118).
 PRIM	every_methuselah_votes	MODIFIER	void	false	amount:int:r	Each Methuselah gets that many votes in each referendum, a source of their own named after the card (Vox Senis).
 PRIM	double_blood_costs	MODIFIER	void	false	minion:minion:r	Cards that cost blood cost the minion twice as much, before additions and subtractions (Thin-Blooded Seer, PIB 20150917).
+PRIM	acting_reaction_cost	MODIFIER	void	false	minion:minion:r,blood:int:r,discipline:discipline:r	Reaction cards requiring the discipline cost more blood while the minion is acting (Orb of Ulain); several of one card add it once.
+PRIM	gains_infernal	MODIFIER	void	false	minion:minion:r	The minion is infernal (Barbaro Lucchese's taint counters: "the minion becomes infernal"), in a lasting block.
+PRIM	discard_action_replaced_at_unlock	MODIFIER	void	false		A card discarded as a discard phase action is replaced only as its Methuselah's next unlock phase begins, before anything unlocks (Port Authority, ANK 20200629-2).
 PRIM	immune_to_reactions	MODIFIER	void	false	minion:minion:r,discipline:discipline:r	Reaction cards requiring the Discipline do not affect the minion (Perfect Clarity [tha]): during its action they are not played, but for those that only give intercept to a blocker; a bleed redirection is stopped too (LSJ 20010621).
 PRIM	reflect_hand_damage	MODIFIER	void	false	minion:minion:r	If the opposing minion's hand strike deals damage this round, even if it is prevented, the opposing minion takes as much environmental damage at the same strike resolution (King of the Mountain [FOR], RTR 19970630).
 PRIM	torpor_on_hand_damage	MODIFIER	void	false	minion:minion:r,blood:int:r	If any damage from the minion's hand strikes is successfully inflicted this round, the opposing vampire burns that much blood and goes to torpor, or the opposing ally is burned (Basilisk's Touch), at the mend step.
@@ -290,7 +293,7 @@ PRIM	cannot_maneuver_to_long	MODIFIER	void	false	minion:minion:r	The minion cann
 PRIM	damage_before_range	MODIFIER	void	false	amount:int:r,increasing:bool:o	Both combatants take that much unpreventable environmental damage before range is determined each round of the combat, the round it is made in too (Weather Control); increasing: 1 more each round after the first ([THA]). Resolved at once, mend and torpor (RTR 19970630: environmental).
 PRIM	press_step_damage	MODIFIER	void	false	minion:minion:r,amount:int:r	The minion takes that much unpreventable environmental damage during the press step of each round (Drawing Out the Beast [ANI], RTR 19970630); none if combat ended before it (G00114).
 PRIM	aggravated_combat_damage	MODIFIER	void	false		All damage inflicted on vampires in the combat is aggravated, environmental and retainer damage too (Dawn Operation, PIB 20150603-1); not damage after combat (LSJ 20020314).
-PRIM	cannot_bleed	MODIFIER	void	false	minion:minion:r,player:methuselah:r	The minion cannot bleed the Methuselah, nor have a bleed redirected to them (Minor Boon: "this vampire cannot bleed you", PIB 20130711).
+PRIM	cannot_bleed	MODIFIER	void	false	minion:minion:r,player:methuselah:o	The minion cannot bleed the Methuselah, nor have a bleed redirected to them (Minor Boon: "this vampire cannot bleed you", PIB 20130711); with no Methuselah, it cannot bleed at all (Caiaphas Smith).
 PRIM	cannot_diablerise	MODIFIER	void	false	minion:minion:r	The vampire cannot commit diablerie: no diablerise action, no diablerie as the blocker of a leave torpor action (Alastor).
 PRIM	cannot_use_combat_ends	MODIFIER	void	false	minion:minion:r	The minion cannot choose a strike: combat ends (Dr. John Dee: "Ventrue in combat with John cannot strike: combat ends").
 PRIM	set_strength	MODIFIER	void	false	minion:minion:r,amount:int:r	The minion's base strength is this ("gets a strength of 2"), lower too; +X strength adds to it (Torn Signpost: PIB 20130303, LSJ 20100813).
@@ -440,6 +443,7 @@ PRIM	lose_victory_point	EFFECT	void	false	player:methuselah:r	The Methuselah los
 PRIM	merge_from_crypt	EFFECT	void	false	vampire:minion:r	Search the controller's crypt for the other version of the vampire (advanced or base) and merge it with the vampire (Gift of Experience; Rulebook p. 36).
 PRIM	crypt_showdown	EFFECT	void	false	amount:int:r	Each Methuselah reveals the top card of their crypt: a tie for the highest or the lowest cost and every Methuselah burns 1 pool, else the highest steals that much pool from the lowest; every crypt is shuffled afterward (Petra Resonance).
 PRIM	empty_crypts	QUERY	int	false		How many Methuselahs still in the game have an empty crypt (Petra Resonance).
+PRIM	whose_turn	QUERY	methuselah	false		The Methuselah whose turn it is (Insurance Scam: "during your turn").
 PRIM	acting_minion	QUERY	minion	false		The acting minion of the action under way (bound only during an action).
 PROP	card	name	string	-	The card's name.
 PROP	card	controller	methuselah	-	Derived on read (docs/design.md, Ownership vs control).
@@ -522,7 +526,7 @@ PROP	minion	must_hunt	bool	-	The vampire must hunt this turn (Rulebook p. 20: a 
 PROP	minion	hunted_this_phase	bool	-	The vampire took a hunt action during the current (or just ended) minion phase.
 PROP	minion	diablerist_since_gehenna	bool	-	The vampire committed diablerie since the last Gehenna event was played (Blood Weakens, The Slow Withering: such vampires ignore the card).
 PROP	minion	diablerized_since_turn_of	bool	player:methuselah:r	The vampire committed diablerie since the Methuselah's last turn.
-PROP	minion	bled_since_turn_of	bool	player:methuselah:r	The minion has successfully bled the Methuselah since that Methuselah's last turn (The Treatment; G00010).
+PROP	minion	bled_since_turn_of	bool	player:methuselah:r,more_than:int:o	The minion has successfully bled the Methuselah since that Methuselah's last turn (The Treatment; G00010). more_than: for more than that many pool (Retribution).
 PROP	minion	meets_requirements	bool	card:card:r	The minion could play the card (its requirements and costs).
 PROP	minion	same_circle	bool	other:minion:r	Both minions belong to the same Blood Brother circle (Rulebook p. 41: a vampire with no circle is its own circle, so it shares one with nobody but itself).
 PROP	minion	strength	int	-	The minion's strength, with every modifier.
@@ -534,6 +538,7 @@ PROP	minion	can_diablerise	bool	-	The vampire can commit diablerie: a vampire no
 PROP	minion	intercept	int	-	The minion's intercept now, its cards and effects counted (Legwork: "not usable by a vampire with more than 0 intercept").
 PROP	minion	black_hand	bool	-	A Black Hand minion (Rulebook p. 41, a trait: the tag black_hand, or a card's gains_black_hand while the vampire is Sabbat, LSJ 20070322).
 PROP	minion	seraph	bool	-	A Seraph (the tag seraph, or a card's gains_seraph).
+PROP	minion	red_list	bool	-	A Red List minion (the tag red_list on its card).
 PROP	minion	infernal	bool	-	An infernal minion (Rulebook p. 41: the tag infernal on its card).
 PROP	minion	has_retainer	bool	-	The minion has a retainer.
 PROP	minion	put_in_play_since_turn_of	bool	methuselah:methuselah:r	The minion entered the ready region from outside play since that Methuselah's last turn (Toy Chest Test).
@@ -861,4 +866,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,infernal,vampires
-WORDS	tags	acts_when_recruited,aim,also_before_strikes,ammo,announced_cost,any_turn,archetype,black_hand,bleed_or_vote,boon,bystander,cancel_as_played,cancelable_for_pool,combine_modes,condemnation,contract,controlled_by_user,demon,directed_all,directed_ally_controllers,directed_discipline_controllers,discard_two_combat_to_cancel,dodged_backlash,double_mend,electronic,end_of_combat,first_strike,forced_action,fortitude_burns,frenzy,from_torpor,gehenna,ghoul,ghoul_weapon,grapple,gun,haven,hold,hunting_ground,inconnu,infernal,inscription,investment,keeps_control,limited,location,mage,melee,no_action,no_ammo,no_transfers,not_additional,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,play_stored_magazine,red_list,removed_after_play,represents_equipment,scarce,seraph,slave,stays_in_play,still_controlled,strike_from_hand,title,trifle,undodgeable,unique,unmovable_while_ready,usable_locked,vehicle,wake,watchtower,weapon,when_choosing_strike
+WORDS	tags	acts_when_recruited,aim,also_before_strikes,ammo,announced_cost,any_turn,archetype,black_hand,bleed_or_vote,boon,bystander,cancel_as_played,cancelable_for_pool,combine_modes,condemnation,contract,controlled_by_user,demon,directed_all,directed_ally_controllers,directed_discipline_controllers,discard_two_combat_to_cancel,dodged_backlash,double_mend,electronic,end_of_combat,first_strike,forced_action,fortitude_burns,frenzy,from_torpor,gehenna,ghoul,ghoul_weapon,government,grapple,gun,haven,hold,hunting_ground,inconnu,infernal,inscription,investment,keeps_control,limited,location,mage,melee,no_action,no_ammo,no_transfers,not_additional,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,play_stored_magazine,red_list,removed_after_play,represents_equipment,scarce,seraph,slave,stays_in_play,still_controlled,strike_from_hand,title,trifle,undodgeable,unique,unmovable_while_ready,usable_locked,vehicle,wake,watchtower,weapon,when_choosing_strike

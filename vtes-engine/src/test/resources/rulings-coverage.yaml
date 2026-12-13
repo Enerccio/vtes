@@ -7646,3 +7646,78 @@
   hash: "753a265d"
   status: tested
   scenarios: [GehennaRulingsTest.mergedJanIsIndependent]
+- ruling_of: 100156  # Betrayer: The affected Methuselah is named when the card is played. [RTR 19980928]
+  ref: RTR 19980928
+  hash: "2b414a18"
+  status: tested
+  scenarios: [JyhadLibraryTest.betrayerCostsPoolUntilGuessed]
+- ruling_of: 100156  # Betrayer: Each of their turns, the person subjected to Betrayer can name a vampire. If the guess is correct, Betrayer is burned. [RTR 19941109]
+  ref: RTR 19941109
+  hash: "aeb42145"
+  status: tested
+  scenarios: [JyhadLibraryTest.betrayerCostsPoolUntilGuessed]
+- ruling_of: 100156  # Betrayer: Is cumulative: a player can be damaged by multiple Betrayers each turn. A Methuselah targeted by more than one Betrayer would have to pay 1 pool for each Betrayer in order to burn them, even if the same vampire is the betrayer in each case. [RTR 19941109]
+  ref: RTR 19941109
+  hash: "8214a98d"
+  status: todo
+  why: "a scenario with two Betrayers on one Methuselah"
+- ruling_of: 100156  # Betrayer: If the vampire chosen for Betrayer is burned, so is Betrayer. If the vampire chosen for Betrayer becomes contested, Betrayer is nullified until the contest is resolved, at which time the Betrayer is reactivated. If a player takes control of the vampire that is the target of the betrayer, that player takes the pool loss. [RTR 19941109]
+  ref: RTR 19941109
+  hash: "f809a7e3"
+  status: todo
+  why: "the chosen vampire burned, contested or stolen: not built (Betrayer's open points)"
+- ruling_of: 100156  # Betrayer: You select an uncontrolled vampire when you play the card. If you have a choice (more than one of your uncontrolled vampires is controlled by the other Methuselah), you still have to choose just one of them to be the Betrayer. [LSJ 19990419]
+  ref: LSJ 19990419
+  hash: "fe770913"
+  status: todo
+  why: "a scenario with two uncontrolled vampires controlled by the named Methuselah"
+- ruling_of: 100274  # Business Pressure: Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability for the rest of the political action. However, there can be some give and take during the resolution of the effect. For example, each Methuselah can choose to burn one pool at a time as pool is burned for votes. [RTR 19960530]
+  ref: RTR 19960530
+  hash: "0beb215c"
+  status: todo
+  why: "each Methuselah is asked once; the one-pool-at-a-time give and take is not built"
+- ruling_of: 100274  # Business Pressure: Cannot be used before the terms are set. [RTR 20040501]
+  ref: RTR 20040501
+  hash: "c429ec0f"
+  status: todo
+  why: "a scenario that it is offered only with the terms"
+- ruling_of: 100483  # Curse of Nitocris: Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]
+  ref: LSJ 19971006
+  hash: "2ab5083c"
+  status: todo
+  why: "a scenario of the Edge gained by its holder"
+- ruling_of: 100817  # Ghoul Escort: Cannot be used if blocked when leaving torpor, as no combat would happen. [ANK 20181122-1]
+  ref: ANK 20181122-1
+  hash: "2d1ca65d"
+  status: tested
+  scenarios: [JyhadLibraryTest.ghoulEscortNotLeavingTorpor]
+- ruling_of: 101420  # Port Authority: The cards are replaced before unlocking cards: other unlock effects cannot be ordered before. [ANK 20200629-2] [LSJ 20091208]
+  ref: ANK 20200629-2
+  hash: "276fcdd4"
+  status: tested
+  scenarios: [TenthAnniversaryTest.portAuthority]
+- ruling_of: 101546  # Rastacourere: Does not affect the Prisci sub-referendum. [LSJ 20041202]
+  ref: LSJ 20041202
+  hash: "64b587dd"
+  status: todo
+  why: "a scenario of a prisci sub-referendum with Rastacourere on a priscus"
+- ruling_of: 102088  # Vampiric Disease: At the beginning of the unlock phase, an afflicted vampires unlocks and burns a blood before effects that are applied "during" the unlock phase. [ANK 20180702]
+  ref: ANK 20180702
+  hash: "55f1cd21"
+  status: todo
+  why: "a scenario ordering it against the unlock phase's other effects"
+- ruling_of: 102088  # Vampiric Disease: Unlocking an already unlocked vampire does not trigger the effect. [ANK 20170227] [LSJ 20020408]
+  ref: ANK 20170227
+  hash: "4de127f6"
+  status: todo
+  why: "a scenario of an unlock effect on an unlocked vampire"
+- ruling_of: 102088  # Vampiric Disease: Any unlock, even one costing blood already, triggers the burning blood effect (eg. {100788|Freak Drive}, {100527|Derange}). [ANK 20221210-2]
+  ref: ANK 20221210-2
+  hash: "a9b36cfc"
+  status: todo
+  why: "a scenario with Freak Drive"
+- ruling_of: 102088  # Vampiric Disease: The counter is placed before strikes are chosen (i.e. after range is determined, in the same step as {100959|Immortal Grapple}). The second vampire does not get a counter if this step is skipped but will get a counter even if they play defensive strikes like dodge or combat ends. [ANK 20210422] [LSJ 20040830]
+  ref: ANK 20210422
+  hash: "008a11da"
+  status: todo
+  why: "a scenario with a dodge and with a skipped range step"

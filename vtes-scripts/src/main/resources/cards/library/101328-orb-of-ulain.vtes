@@ -1,0 +1,21 @@
+card 101328 "Orb of Ulain" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique.
+This ally cannot be the target of directed actions requiring Auspex [aus], Chimerstry [chi], Dominate [dom], Presence [pre] or Serpentis [ser]. Reaction cards requiring any of those Disciplines cost 1 additional blood while this ally is acting."""
+  }
+  tags unique
+  requires this.is_ally
+  static {
+    untargetable(bearer, requiring: [aus])
+    untargetable(bearer, requiring: [chi])
+    untargetable(bearer, requiring: [dom])
+    untargetable(bearer, requiring: [pre])
+    untargetable(bearer, requiring: [ser])
+    acting_reaction_cost(bearer, 1, [aus])
+    acting_reaction_cost(bearer, 1, [chi])
+    acting_reaction_cost(bearer, 1, [dom])
+    acting_reaction_cost(bearer, 1, [pre])
+    acting_reaction_cost(bearer, 1, [ser])
+  }
+}

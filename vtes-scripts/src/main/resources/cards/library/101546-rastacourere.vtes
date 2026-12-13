@@ -1,0 +1,17 @@
+card 101546 "Rastacourere" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    text: """+1 stealth action.
+(D) Put this card on a titled vampire. The vampire's title is worth 1 less vote during referendums, and he or she gets -1 stealth when attempting political actions. This vampire's capacity is reduced by 1. (A vampire's capacity cannot go below 1.) A vampire may have only one Rastacourere."""
+  }
+  holding_limit 1
+  act other directed { stealth(+1) }
+  target v: vampire where v.ready and v.titled
+  effect { put_on(self, v) }
+  static {
+    standing_votes(bearer, -1) // "the vampire's title is worth 1 less vote"
+    capacity(bearer, -1)
+  }
+  static during during_action if action.acting == bearer and action.kind == political { stealth(bearer, -1) }
+}

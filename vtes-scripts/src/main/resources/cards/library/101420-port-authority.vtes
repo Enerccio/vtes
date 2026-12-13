@@ -1,0 +1,10 @@
+card 101420 "Port Authority" {
+  traits {
+    type: [EVENT]
+    text: """Government.
+When a Methuselah uses a discard phase action to discard a card, he or she doesn't draw to replace that card until his or her next unlock phase."""
+  }
+  tags government
+  effect { put_in_play(self) }
+  static { discard_action_replaced_at_unlock() }
+}
