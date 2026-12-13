@@ -455,7 +455,7 @@ final class CombatTask extends Task {
                     if (s != null && !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
                         EffectTask t = strikeTask(g, side, s);
                         if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable")
-                                && !Statics.has(g, "undodgeable_strikes", minion(side))) {
+                                && !Statics.has(g, "undodgeable_strikes", minion(side)) || mirrorTails(g, g.combat, minion(1 - side))) {
                             // a dodge doesn't stop combat from ending (p. 33), but the strike's other effects are
                             // dodged: Catatonic Fear [PRE]'s damage after combat (LSJ 19980526)
                             Ir.Effect end = Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").getFirst();
@@ -1549,7 +1549,8 @@ final class CombatTask extends Task {
         String when = play.when() == null ? null : play.when().timing().name();
         boolean timing = switch (step) {
             case "maneuver" -> (when == null || when.equals("maneuver")) && Prims.can(g, play.effect(), "maneuver", env);
-            case "press" -> when == null && Prims.can(g, play.effect(), "press", env);
+            // a card timed for the press step itself (Lessons in the Steel: "this vampire gets an optional press this round")
+            case "press" -> when == null && Prims.can(g, play.effect(), "press", env) || step.equals(when);
             case "additional" -> when == null && Prims.contains(play.effect(), "additional_strike") && additionalOk(g, play.effect(), p.minion());
             // a combat card that is no maneuver, press, strike or prevention and names no step (Claws of the Dead [pro]:
             // "damage from this vampire's hand strikes is aggravated this round"): before range, the round's first step
@@ -2016,9 +2017,33 @@ final class CombatTask extends Task {
         }
     }
 
+    /**
+     * "For each strike made against this vampire, flip a coin. If it's tails, the strike has no effect on this vampire.
+     * This lasts until heads is flipped or combat ends" (Gemini's Mirror [OBF]): a tails protects as a dodge would, the
+     * vampire only (LSJ 20031118). Flipped once for each strike against it.
+     */
+    private static boolean mirrorTails(Game g, CombatState c, int target) {
+        if (c.mirrorOff.contains(target) || !Statics.has(g, "coin_dodge", target)) {
+            return false;
+        }
+        boolean heads = g.rng.nextInt(2) == 0;
+        g.log("Gemini's Mirror: the coin comes up " + (heads ? "heads" : "tails"));
+        if (heads) {
+            c.mirrorOff.add(target);
+        }
+        return !heads;
+    }
+
     private void resolveStrike(Game g, CombatState c, int side) {
         String s = strike(side);
         int m = minion(side);
+        if (s != null && mirrorTails(g, c, minion(1 - side))) {
+            if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream().anyMatch(CombatTask::afterResolution)) {
+                c.endAfterResolution = true;
+            }
+            g.log(g.name(m) + "'s strike has no effect on " + g.name(minion(1 - side)));
+            return;
+        }
         // a dodge protects from the effects of the opposing strike, but combat still ends after its resolution (LSJ 20011210-2)
         // "this strike cannot be dodged" (Scorpion Sting [ANI])
         // "this vampire's strikes cannot be dodged this round" (Shadow Feint [CEL][OBF])

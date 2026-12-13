@@ -1,0 +1,29 @@
+card 101609 "Resilient Mind" {
+  traits {
+    type: [ACTION]
+    disciplines: [for]
+    text: """+1 stealth action.
+[for] Put this card on this vampire. As another minion plays an action or combat card requiring Dementation [dem], Dominate [dom], Obeah [obe] or Serpentis [ser], this vampire can burn 1 blood. If they do so, that card has no effect on them.
+[FOR] As above, and unlock this vampire after putting this card in play."""
+  }
+  holding_limit 1
+  mode [for] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  mode [FOR] {
+    act other undirected { stealth(+1) }
+    effect {
+      put_on(self, this)
+      unlock(this)
+    }
+  }
+  ability "no effect" {
+    when as_played if played.played_by != bearer and (played.card_type == Action or played.card_type == Combat)
+      and (played.requires_discipline([dem]) or played.requires_discipline([dom]) or played.requires_discipline([obe]) or played.requires_discipline([ser]))
+      and (played.targets(bearer) or played.card_type == Combat and bearer.in_combat)
+    by bearer.controller
+    cost { burn_blood(bearer, 1) }
+    effect { no_effect_on(played, bearer) }
+  }
+}

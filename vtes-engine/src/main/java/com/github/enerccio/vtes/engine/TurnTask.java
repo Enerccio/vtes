@@ -14,6 +14,14 @@ final class TurnTask extends Task {
 
     @Override
     protected Step step(Game g) {
+        if (g.lastStandNext >= 0 && !ended) {
+            // Last Stand: the turn ends now, with no discard phase; a minion phase under way ends (LSJ 20090731)
+            ended = true;
+            if (g.phase == Phase.MINION) {
+                g.raise("minion_phase_ends", g.turnPlayer, -1, java.util.Map.of());
+                return AGAIN;
+            }
+        }
         if (g.player(g.turnPlayer).ousted || ended) {
             return endTurn(g);
         }
@@ -84,6 +92,10 @@ final class TurnTask extends Task {
         g.endTemporaryControl(); // "until the end of your turn" (Puppet Master)
         // the direction of play (Reversal of Fortunes, ENGINE-CONV-006): only the next turn follows it
         int nextSeat = g.reversed ? g.predator(g.turnPlayer) : g.prey(g.turnPlayer);
+        if (g.lastStandNext >= 0) {
+            nextSeat = g.player(g.lastStandNext).ousted ? nextSeat : g.lastStandNext; // Last Stand
+            g.lastStandNext = -1;
+        }
         if (nextSeat < 0 || (g.turnLimit > 0 && g.turnNumber >= g.turnLimit)) {
             return DONE;
         }

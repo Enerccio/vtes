@@ -361,7 +361,14 @@ final class ActionTask extends Task {
                     g.move(card, Zone.SET_ASIDE, seat);
                     owedSeat = seat;
                     state = State.AS_PLAYED;
-                    g.push(new AsPlayedTask(card, acting, seat));
+                    // the card's targets, so a card can ask what it is played on (Resilient Mind: played.targets)
+                    List<Integer> named = new ArrayList<>();
+                    for (Ir.Target t : play(g).targets()) {
+                        if (env.get(t.name()) instanceof Eval.CardRef r && r.iid() != acting) {
+                            named.add(r.iid());
+                        }
+                    }
+                    g.push(new AsPlayedTask(card, acting, seat, named));
                 } else {
                     g.log(g.name(acting) + switch (kind) {
                         case "bleed" -> " bleeds " + g.seatName(at);

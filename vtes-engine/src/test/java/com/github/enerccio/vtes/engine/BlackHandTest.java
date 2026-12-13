@@ -18,8 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BlackHandTest {
 
     /** Waiting for a kernel piece of their own. */
-    static final Set<String> LEFT_OUT = Set.of("Extremis Boon", "Gemini's Mirror", "Inscription", "Last Stand",
-            "Lessons in the Steel", "Resilient Mind");
+    static final Set<String> LEFT_OUT = Set.of();
 
     static List<Card> bh() {
         CardDatabase db = CardDatabase.load(Path.of(System.getProperty("vtes.root", "..")));
@@ -145,5 +144,107 @@ class BlackHandTest {
         int adm = s.card("Anna", "Admonitions, The", Zone.IN_PLAY);
         s.turn("Anna", Phase.DISCARD).run();
         assertEquals(s.seat("Bob"), s.g.controller(adm), log(s));
+    }
+
+    /** Gemini's Mirror [OBF]: a coin for each strike against the vampire; tails, the strike has no effect on it. */
+    @Test
+    void geminisMirrorFlipsForEachStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ariel", 4);
+        int jeffrey = s.ready("Bob", "Jeffrey Mullins", 3);
+        s.hand("Bob", "Gemini's Mirror");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariel bleeds Bob", "Bob: Jeffrey Mullins blocks",
+                "Bob: play Gemini's Mirror [OBF] with Jeffrey Mullins");
+        String log = log(s);
+        assertTrue(log.contains("Gemini's Mirror: the coin comes up"), log); // the Mirror's 1 blood, and the strike or not
+        boolean tails = log.contains("the coin comes up tails");
+        assertEquals(tails ? 2 : 1, s.c(jeffrey).counters(), log);
+    }
+
+    /** Lessons in the Steel [AUS][FOR]: once damage got through, an optional press and a card of the opponent's hand discarded. */
+    @Test
+    void lessonsInTheSteelAfterDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Malachi", 4);
+        s.ready("Bob", "Ariel", 4);
+        s.hand("Anna", "Dodge");
+        int dodge = s.g.player(s.seat("Anna")).zone(Zone.HAND).getFirst();
+        s.hand("Bob", "Lessons in the Steel");
+        s.turn("Anna", Phase.MINION).run("Anna: Malachi bleeds Bob", "Bob: Ariel blocks",
+                "Bob: play Lessons in the Steel [AUS][FOR] with Ariel", "Bob: Dodge");
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).contains(dodge), log(s));
+    }
+
+    /** Resilient Mind: a Dominate action card played on the vampire has no effect on it, for 1 blood. */
+    @Test
+    void resilientMindShrugsOffDominate() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Malachi", 4);
+        int ariel = s.ready("Bob", "Ariel", 4);
+        s.on("Bob", "Resilient Mind", ariel);
+        s.hand("Anna", "Steal the Mind");
+        s.turn("Anna", Phase.MINION).run("Anna: Malachi plays Steal the Mind [dom]", "Anna: Ariel", "Bob: use Resilient Mind \"no effect\"");
+        assertFalse(s.c(ariel).locked, log(s));
+        assertEquals(3, s.c(ariel).counters(), log(s));
+    }
+
+    /** Last Stand: another Methuselah ousted ends the turn after the action, with no discard phase; their predator goes next. */
+    @Test
+    void lastStandEndsTheTurn() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid");
+        s.ready("Anna", "Malachi", 4);
+        s.ready("Anna", "Ariel", 4);
+        s.ready("Cid", "Tamoszius", 3);
+        int stand = s.card("Anna", "Last Stand", Zone.IN_PLAY);
+        s.pool("Bob", 1);
+        int turn = s.g.turnNumber;
+        s.turn("Anna", Phase.MINION, turn);
+        s.g.turnLimit(turn + 2);
+        s.run("Anna: Malachi bleeds Bob");
+        assertTrue(s.g.player(s.seat("Bob")).ousted, log(s));
+        assertEquals(s.seat("Anna"), s.g.turnPlayer, log(s) + "\n" + s.asked.stream().map(q -> q.kind() + q.options()).toList());
+        assertEquals(turn + 1, s.g.turnNumber, log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(stand).zone, log(s));
+        assertFalse(log(s).contains("discard phase"), log(s));
+    }
+
+    /** Extremis Boon: the Methuselah being ousted auctions the boon; the high bidder's pool keeps them in, the losers pay nothing. */
+    @Test
+    void extremisBoonKeepsItsPlayerIn() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cid");
+        s.ready("Anna", "Malachi", 4);
+        s.ready("Cid", "Tamoszius", 3);
+        s.hand("Bob", "Extremis Boon");
+        s.pool("Bob", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Malachi bleeds Bob", "Bob: play Extremis Boon", "Cid: bid 2 pool",
+                "Anna: bid 3 pool", "Cid: pass");
+        assertFalse(s.g.player(s.seat("Bob")).ousted, log(s));
+        assertEquals(3, s.pool("Bob"), log(s));
+        assertEquals(27, s.pool("Anna"), log(s));
+        assertEquals(30, s.pool("Cid"), log(s));
+        int boon = s.g.player(s.seat("Bob")).zone(Zone.IN_PLAY).getFirst();
+        assertEquals(s.seat("Anna"), s.c(boon).markedSeat, log(s));
+    }
+
+    /** Inscription [tha]: a Thaumaturgy card stored on it, paid as it is inscribed, used by its bearer, burning it. */
+    @Test
+    void inscriptionStoresAThaumaturgyCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tremere = s.ready("Anna", "Lauren", 4);
+        int other = s.ready("Anna", "Malachi", 4);
+        s.hand("Anna", "Inscription", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Lauren equips with Inscription", "Anna: Malachi",
+                "Anna: Theft of Vitae");
+        int ins = s.c(other).attached.stream().filter(c -> s.g.name(c).equals("Inscription")).findFirst().orElseThrow();
+        assertEquals(1, s.c(ins).stored.size(), log(s));
+        assertTrue(s.g.player(s.seat("Anna")).zone(Zone.HAND).stream().noneMatch(c -> s.g.name(c).equals("Theft of Vitae")), log(s));
+        assertTrue(s.g.playable(s.seat("Anna")).contains(s.c(ins).stored.getFirst()), log(s));
+        // Malachi, with no Thaumaturgy, uses it as its strike, paying nothing; the Inscription burns
+        s.ready("Bob", "Tamoszius", 3);
+        s.c(other).locked = false;
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds Anna", "Anna: Malachi blocks",
+                "Anna: strike with Theft of Vitae [tha]");
+        assertEquals(Zone.ASH_HEAP, s.c(ins).zone, log(s));
+        assertTrue(log(s).contains("Malachi strikes: strike with Theft of Vitae"), log(s));
     }
 }

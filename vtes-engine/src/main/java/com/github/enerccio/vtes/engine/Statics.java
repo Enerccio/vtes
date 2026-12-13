@@ -44,7 +44,7 @@ final class Statics {
     static final java.util.Set<String> APPLIED = java.util.Set.of("stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
-            "cannot_hunt", "sterile", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
+            "cannot_hunt", "sterile", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
@@ -378,11 +378,12 @@ final class Statics {
                             out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "extra_replacement_draw" -> out.add(new Effect("extra_replacement_draw", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
+                    case "last_stand" -> out.add(new Effect("last_stand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "every_methuselah_votes" -> out.add(new Effect("every_methuselah_votes", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
                     case "immune_to_tag" -> out.add(new Effect("immune_to_tag", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(String.valueOf(Eval.expr(g, a.get(1), env))));
-                    case "sterile", "double_blood_costs", "must_hunt", "cannot_hunt", "damage_reduction",
+                    case "sterile", "double_blood_costs", "coin_dodge", "must_hunt", "cannot_hunt", "damage_reduction",
                          "delayed_discipline_replacement" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null
                             && List.of("damage_reduction").contains(inv.primitive().name())

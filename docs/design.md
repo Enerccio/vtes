@@ -1258,8 +1258,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     last seen, so a loss made up later still counts). Withdrawn is out of the game (`PlayerState.withdrawn`). Under
     Brinksmanship (`forces_withdrawal`) the attempt is forced, a failed one ousts, and a successful one ousts its
     player; Gambit Accepted's predator gets its point from a withdrawal too (RTR 20040501). The rule bot never withdraws.
-- **For Black Hand** (`BlackHandTest`: every Black Hand card and its November 2003 promo runs but six that wait; 280
-  cards):
+- **For Black Hand** (`BlackHandTest`: every Black Hand card and its November 2003 promo runs; 286 cards):
   - **The Black Hand and Seraphs** (Rulebook p. 40): a crypt card says it (tags `black_hand`, `seraph`), and a card can
     make a vampire one (`gains_black_hand`, Blooding: only while it is Sabbat, LSJ 20070322, G00012; `gains_seraph`,
     the Seraph referendum). `v.black_hand` and `v.seraph` read them, `you.ready_vampires(black_hand: true)` and
@@ -1282,10 +1281,25 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     (`strike.dodge`, `strike.ends_combat`, `strike.ranged`: Creep Show, Abyssal Hunter, which `damage_dealt` now tells
     of aggravated damage), a master card played from hand this master phase (`you.played_master_from_hand`, Winchester
     Mansion), and `you.marked_by_named("Hand Intervention")`.
-  - Waiting for a kernel piece of their own: Extremis Boon (its auction keeping a Methuselah in the game), Gemini's
-    Mirror (a coin flip for each strike), Inscription (a card stored on equipment and used from it), Last Stand (the
-    turn ending at an oust, the ousted Methuselah's predator taking the next one), Lessons in the Steel (a window after
-    damage is inflicted) and Resilient Mind (a card having no effect on one vampire).
+  - **Extremis Boon**: the "being ousted" window is offered to the Methuselah being ousted too, and the boon's auction
+    (`auction(..., extremis: true)`) keeps them in: the lowest bid must (ANK 20190827), the high bidder's pool goes to
+    them and the losers pay nothing (LSJ 20031121), and the card goes into play under its player's control, marking the
+    high bidder, who may steal up to 2 pool as a master phase action until it is bought off for 6. Only one "being
+    ousted" window is open at a time, so the oust waits for the auction.
+  - **Gemini's Mirror [OBF]** (`coin_dodge`): a coin for each strike against the vampire, tails having no effect on it
+    as a dodge would, until heads comes up (the vampire only, LSJ 20031118).
+  - **Lessons in the Steel**: "when damage is successfully inflicted on this vampire" is played in the press step of a
+    round in which some got through (`combat.damage_this_round`); a card timed for the press step is offered there.
+  - **Resilient Mind** (`no_effect_on(played, bearer)`): in the "as played" window of a Dementation, Dominate, Obeah or
+    Serpentis action or combat card that names the vampire, 1 blood makes each step of the card naming it do nothing.
+    An action card's "as played" window now knows its targets (`played.targets`).
+  - **Last Stand** (`last_stand`): when another Methuselah is ousted, the turn ends once the action is over, with no
+    discard phase, the card burns, and the ousted Methuselah's predator takes the next turn (LSJ 20090731).
+  - **Inscription** (tag `inscription`): a Thaumaturgy card from hand is stored on it, its blood cost paid by the acting
+    vampire; the bearer may use it as if from hand, as though it had Thaumaturgy at the Inscription's level, paying
+    nothing, every other requirement standing (LSJ 20031116), and the Inscription burns once the card is through. The
+    waiver is read by card name for the bearer, so a copy of the same card in hand would get it too; a pool cost is not
+    paid as the card is inscribed.
 - Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3090,8 +3104,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   (`-Dfuzz.set=Anarchs`) run without a failure, 266 to an oust.
 - **Black Hand** (2003, 2026-12-13): the crypt (40 new vampires: the Black Hand, its Seraphs, the merged Goratrix and
   Sela) and 89 new library cards, with the November 2003 promo, scripted and run (`BlackHandTest`, Engine kernel "For
-  Black Hand"), so 280 of its 286 cards run; six wait for kernel pieces of their own. Their 54 rulings are annotated, a
-  scenario owed for most. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BH`) run without a failure; 115 end
+  Black Hand"), so all 286 of its cards run. Their 54 rulings are annotated, a
+  scenario owed for most. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=BH`) run without a failure; 112 end
   with an oust and the rest reach the turn limit.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always

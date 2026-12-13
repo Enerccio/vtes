@@ -210,6 +210,9 @@ final class MinionPhase extends Task {
     @Override
     protected Step step(Game g) {
         int seat = g.turnPlayer;
+        if (g.lastStandNext >= 0) {
+            return DONE; // Last Stand: the turn ends once the action is over
+        }
         if (!passed) {
             List<Integer> minions = new ArrayList<>(g.readyMinions(seat));
             minions.addAll(g.player(seat).zone(Zone.TORPOR));

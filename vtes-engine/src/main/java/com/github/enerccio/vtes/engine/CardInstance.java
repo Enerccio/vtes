@@ -45,6 +45,10 @@ public final class CardInstance {
     boolean mirrored;
     /** A card stored on a minion that minion may play as if from hand (Echo of Harmonies [MEL]); -1 for none. */
     int playableBy = -1;
+    /** Played from this Inscription (its iid): the Inscription burns once the card is through (-1: none). */
+    int inscribedBy = -1;
+    /** An Inscription: the card stored on it now being used (-1: none). */
+    int inscriptionUsed = -1;
     /** Played from Shadow Court Satyr's store: the card goes back onto him instead of the ash heap (-1: none). */
     int keepOn = -1;
     /** The last combat (its id) in which the stored card of this card was used (Shadow Court Satyr: once each combat). */
@@ -203,6 +207,8 @@ public final class CardInstance {
         c.fromStore = fromStore;
         c.mirrored = mirrored;
         c.playableBy = playableBy;
+        c.inscribedBy = inscribedBy;
+        c.inscriptionUsed = inscriptionUsed;
         c.keepOn = keepOn;
         c.storeUsedCombat = storeUsedCombat;
         c.asVampireCombat = asVampireCombat;

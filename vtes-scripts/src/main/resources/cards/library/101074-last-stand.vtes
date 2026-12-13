@@ -1,0 +1,11 @@
+card 101074 "Last Stand" {
+  traits {
+    type: [MASTER]
+    pool_cost: 6
+    text: """Unique master.
+Put this card in play. When any other Methuselah is ousted, the current turn ends (after the current action is concluded, if any), and this card is burned. The predator of the ousted Methuselah (if more than one was ousted, go clockwise from the left of the Methuselah whose turn just ended) takes the next turn."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { last_stand(you) }
+}

@@ -37,10 +37,22 @@ final class AuctionTask extends Task {
     private int next;
     private int passes;
     private boolean closed;
+    /**
+     * Extremis Boon: the bids keep the Methuselah who collects them in the game. The lowest bid must do so
+     * (ANK 20190827), the losers pay nothing (LSJ 20031121), and the winner gets no control: the card goes into play
+     * under its player's control, marking the high bidder.
+     */
+    private final boolean extremis;
     /** Waiting for the winner to choose a minion for a card that was on another's minion (LSJ 20030606). */
     private boolean placing;
 
     AuctionTask(int card, int source, List<Integer> bidders, int payTo, boolean topTwo, int credit, boolean halfToBank) {
+        this(card, source, bidders, payTo, topTwo, credit, halfToBank, false);
+    }
+
+    AuctionTask(int card, int source, List<Integer> bidders, int payTo, boolean topTwo, int credit, boolean halfToBank,
+                boolean extremis) {
+        this.extremis = extremis;
         this.card = card;
         this.source = source;
         this.bidders = List.copyOf(bidders);
@@ -59,6 +71,11 @@ final class AuctionTask extends Task {
         return pool + credit;
     }
 
+    /** The lowest bid allowed now: above the high bid, and for Extremis Boon enough to keep its player in the game. */
+    private int lowest(Game g) {
+        return extremis && highBidder < 0 ? Math.max(high + 1, 1 - g.player(payTo).pool) : high + 1;
+    }
+
     @Override
     protected Step step(Game g) {
         if (placing) {
@@ -71,7 +88,7 @@ final class AuctionTask extends Task {
         int asked = 0;
         while (asked < bidders.size()) {
             int seat = bidders.get(next % bidders.size());
-            if (seat != highBidder && !g.player(seat).ousted && max(g, seat) > high) {
+            if (seat != highBidder && !g.player(seat).ousted && max(g, seat) >= lowest(g)) {
                 break;
             }
             if (seat != highBidder) {
@@ -88,7 +105,7 @@ final class AuctionTask extends Task {
         }
         int seat = bidders.get(next % bidders.size());
         List<Question.Option> options = new ArrayList<>();
-        for (int b = high + 1; b <= max(g, seat); b++) {
+        for (int b = lowest(g); b <= max(g, seat); b++) {
             options.add(Question.Option.of("bid:" + b, "bid " + b + " pool"));
         }
         options.add(Question.Option.pass("pass"));
@@ -166,6 +183,13 @@ final class AuctionTask extends Task {
             }
         }
         g.endBatch();
+        if (extremis) {
+            // "if one does, put this card in play": its player's, marking the high bidder
+            g.move(card, Zone.IN_PLAY, payTo);
+            g.card(card).markedSeat = w;
+            g.log(g.name(card) + " is put in play: " + g.seatName(w) + " is the high bidder");
+            return DONE;
+        }
         if (!inPlay || g.player(w).ousted || before == w || !Game.inPlay(g.card(card).zone)) {
             return DONE;
         }

@@ -1,0 +1,26 @@
+card 101096 "Lessons in the Steel" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus] [for]
+    text: """[aus][for] Only usable when damage is successfully inflicted on this vampire. Look at the opposing minion's controller's hand, and this vampire gets an optional press this round. A vampire can play only one Lessons in the Steel each round.
+[AUS][FOR] As above, and that Methuselah discards a card of your choice."""
+  }
+  // "only usable when damage is successfully inflicted on this vampire": in the press step of a round in which some got
+  // through, before the presses it gives are used
+  limit 1 per round per minion
+  mode [aus][for] {
+    when press if combat.damage_this_round(this) >= 1
+    effect {
+      look_at_hand(you, combat.opponent_of(this).controller)
+      grant_optional_press(this, 1)
+    }
+  }
+  mode [AUS][FOR] {
+    when press if combat.damage_this_round(this) >= 1
+    effect {
+      look_at_hand(you, combat.opponent_of(this).controller)
+      grant_optional_press(this, 1)
+      choose c: card in hand(combat.opponent_of(this).controller) { discard(c) }
+    }
+  }
+}

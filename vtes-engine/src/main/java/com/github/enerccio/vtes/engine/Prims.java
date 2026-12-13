@@ -25,7 +25,7 @@ final class Prims {
             "wake", "attempt_block", "arrange_top", "free_slave",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
-            "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "set_city", "gain_master_phase_action", "reverse_turn_order", "set_oust_reward", "pass_next_referendum", "pass_control_counterclockwise",
+            "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "set_city", "gain_master_phase_action", "reverse_turn_order", "no_effect_on", "set_oust_reward", "pass_next_referendum", "pass_control_counterclockwise",
             "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
@@ -36,7 +36,7 @@ final class Prims {
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
-            "cannot_use_equipment", "cannot_vote", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
+            "cannot_use_equipment", "cannot_vote", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
@@ -654,7 +654,22 @@ final class Prims {
                 "additional_strike").contains(inv.primitive().name())) {
             return; // a Ghoul Retainer's use of a weapon is no strike: no maneuver, press or additional strike (LSJ 20080210)
         }
+        // "that card has no effect on them" (Resilient Mind): a step of the card that names the vampire does nothing
+        if (!g.noEffect.isEmpty() && env.get("self") instanceof Eval.CardRef sc && g.noEffect.containsKey(sc.iid())) {
+            int shielded = g.noEffect.get(sc.iid());
+            for (Ir.Expr e : a) {
+                if (e instanceof Ir.Var && Eval.expr(g, e, env) instanceof Eval.CardRef r && r.iid() == shielded) {
+                    g.log(g.name(sc.iid()) + " has no effect on " + g.name(shielded));
+                    return;
+                }
+            }
+        }
         switch (inv.primitive().name()) {
+            case "no_effect_on" -> {
+                java.util.Map<Integer, Integer> m = new java.util.HashMap<>(g.noEffect);
+                m.put(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env));
+                g.noEffect = java.util.Map.copyOf(m);
+            }
             case "lock" -> g.lock(cardArg(g, a.get(0), env));
             case "unlock" -> g.unlock(cardArg(g, a.get(0), env));
             case "burn_blood" -> {
@@ -1801,8 +1816,9 @@ final class Prims {
                 boolean topTwo = a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env);
                 int credit = a.size() > 5 && a.get(5) != null ? intArg(g, a.get(5), env) : 0;
                 boolean half = a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env);
+                boolean extremis = a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env);
                 g.push(new AuctionTask(c, source, AuctionTask.clockwise(g, seatArg(g, a.get(1), env), seller), payTo, topTwo,
-                        credit, half));
+                        credit, half, extremis));
             }
             case "trade" -> g.push(new TradeTask(you, source));
             case "pool_for_votes" -> g.push(new PoolForVotesTask(g, you, source, intArg(g, a.get(0), env), intArg(g, a.get(1), env)));

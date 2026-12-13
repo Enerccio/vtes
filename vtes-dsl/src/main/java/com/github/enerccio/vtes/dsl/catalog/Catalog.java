@@ -51,7 +51,7 @@ public final class Catalog {
     public static final Set<String> TAGS = Set.of("contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost",
-            "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower",
+            "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
             "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
             "play_stored_magazine");
 
@@ -283,6 +283,9 @@ public final class Catalog {
                 + "simultaneous ousts (Political Flux, LSJ 20100116).", req("amount", INT));
         effect("pass_next_referendum_any", "The next referendum called by any vampire passes automatically, with no polling "
                 + "(Charming Lobby; PIB 20110719: another Methuselah's vampire too; not a blood hunt, TOM 19950921).");
+        effect("no_effect_on", "The card being played has no effect on the minion: each step of it that names the minion does "
+                + "nothing (Resilient Mind; a Form of Corruption is not put on it, LSJ 20031223).", req("card", CARD),
+                req("minion", MINION));
         effect("pass_control_counterclockwise", "Control of the card passes counter-clockwise, from its controller's predator "
                 + "round, to the first Methuselah who controls a ready vampire of the sect, or the card is burned if none does "
                 + "(The Admonitions).", req("card", CARD), req("sect", SECT));
@@ -465,6 +468,13 @@ public final class Catalog {
                 req("minion", MINION), req("amount", INT), opt("against", MINION), opt("cards_only", BOOL));
         modifier("immune_to_tag", "Cards with the tag cannot choose the minion as a target (Sire's Index Finger: \"immune to "
                 + "frenzy cards\").", req("minion", MINION), req("tag", TAG));
+        modifier("last_stand", "When any Methuselah other than the player is ousted, the current turn ends once the current "
+                + "action is over, with no discard phase, the card is burned, and the ousted Methuselah's predator takes the next "
+                + "turn (if several were ousted, the first clockwise from the turn player's left) (Last Stand, LSJ 20090731).",
+                req("player", METHUSELAH));
+        modifier("coin_dodge", "For each strike made against the minion a coin is flipped: tails, the strike has no effect "
+                + "on it (as a dodge would); once heads comes up, no more (Gemini's Mirror [OBF], LSJ 20031118).",
+                req("minion", MINION));
         modifier("every_methuselah_votes", "Each Methuselah gets that many votes in each referendum, a source of their own "
                 + "named after the card (Vox Senis).", req("amount", INT));
         modifier("double_blood_costs", "Cards that cost blood cost the minion twice as much, before additions and "
@@ -967,8 +977,11 @@ public final class Catalog {
                 + "control. seller: does not bid (LSJ 20030604); pays_to: collects the bids (else the blood bank); "
                 + "top_two_pay: the second highest bidder pays their bid too; credit: up to that much owed, 1 pool paid back "
                 + "each discard phase; half_to_bank: the Methuselah collecting, if they win, burns half the bid rounded up "
-                + "and may bid up to twice their pool.", req("card", CARD), req("first", METHUSELAH), opt("seller", METHUSELAH),
-                opt("pays_to", METHUSELAH), opt("top_two_pay", BOOL), opt("credit", INT), opt("half_to_bank", BOOL));
+                + "and may bid up to twice their pool; extremis: the bids keep pays_to in the game (the lowest bid must, "
+                + "ANK 20190827), the winner gets no control: the card goes into play under pays_to's control, marking the "
+                + "winner (Extremis Boon).", req("card", CARD), req("first", METHUSELAH), opt("seller", METHUSELAH),
+                opt("pays_to", METHUSELAH), opt("top_two_pay", BOOL), opt("credit", INT), opt("half_to_bank", BOOL),
+                opt("extremis", BOOL));
         effect("numbers_game", "Each other Methuselah chooses a number from 1 to others_max in secret, you one from 1 to "
                 + "you_max; revealed at once, each gains that much pool, unless another chose exactly 1 less, and then burns "
                 + "that much instead (Game of Malkav).", req("you_max", INT), req("others_max", INT));
@@ -1604,7 +1617,7 @@ public final class Catalog {
         timing("edge_burned_for_vote", Timing.Kind.EVENT, "A Methuselah burns the Edge for a vote in a referendum (Melissa "
                 + "Barton).", Map.of("player", METHUSELAH));
         timing("card_drawn", Timing.Kind.EVENT, "A Methuselah draws a card from their library (Blackhorse Tanner).",
-                Map.of("drawer", METHUSELAH, "drawn", CARD));
+                ordered("drawer", METHUSELAH, "drawn", CARD));
         timing("pool_gained", Timing.Kind.EVENT, "A Methuselah gains pool, from any effect (The Realm of the Black Sun).",
                 Map.of("gainer", METHUSELAH));
         timing("edge_gained", Timing.Kind.EVENT, "A Methuselah gains the Edge anew (from another or the central area).",

@@ -22,13 +22,13 @@ final class OustWindow extends Task {
         this.seats = seats;
     }
 
-    /** Whether another Methuselah could play a card into the window for this Methuselah. */
+    /** Whether a Methuselah could play a card into the window for this one: another (Life Boon), or they themselves (Extremis Boon). */
     static boolean anyone(Game g, int ousted) {
         int before = g.beingOusted;
         g.beingOusted = ousted;
         try {
             for (int s : g.alive()) {
-                if (s != ousted && !CardPlays.legal(g, s, CardPlays.Window.OUSTING).isEmpty()) {
+                if (!CardPlays.legal(g, s, CardPlays.Window.OUSTING).isEmpty()) {
                     return true;
                 }
             }
@@ -44,7 +44,9 @@ final class OustWindow extends Task {
             int ousted = seats.get(index);
             g.beingOusted = ousted;
             List<Integer> order = new ArrayList<>(ActionTask.order(g, g.turnPlayer, -1));
-            order.remove(Integer.valueOf(ousted));
+            if (!order.contains(ousted)) {
+                order.add(ousted); // "only usable when you are being ousted" (Extremis Boon)
+            }
             while (g.player(ousted).pool <= 0 && passes < order.size()) {
                 int s = order.get(impulse % order.size());
                 List<Question.Option> options = new ArrayList<>(CardPlays.options(g, CardPlays.legal(g, s, CardPlays.Window.OUSTING)));

@@ -1,0 +1,33 @@
+card 100989 "Inscription" {
+  traits {
+    type: [EQUIPMENT]
+    disciplines: [tha]
+    text: """Equipment.
+[tha] Put this equipment on a ready vampire and put a card that requires Thaumaturgy [tha] from your hand on it (face up, out of play; this acting vampire pays the cost of that card). The vampire with this equipment can burn this equipment to use the basic Thaumaturgy ability of that card.
+[THA] As above, but the vampire can use the superior Thaumaturgy [THA] ability of the card."""
+  }
+  tags inscription
+  ruling "LSJ 20031116": "neither vampire needs the card's requirements but Thaumaturgy; the user meets the others"
+  // "put this equipment on a ready vampire and put a card that requires Thaumaturgy from your hand on it (face up, out
+  // of play; this acting vampire pays the cost of that card)"; the vampire with it then uses the card as if from hand,
+  // with the Thaumaturgy of the Inscription's level, burning the Inscription
+  mode [tha] {
+    effect {
+      choose v: vampire where v.ready and v.controller == you { put_on(self, v) }
+      choose c: card in hand(you) where c.requires_discipline([tha]) and c.blood_cost <= this.blood {
+        burn_blood(this, c.blood_cost)
+        store(c, self)
+      }
+    }
+  }
+  mode [THA] {
+    effect {
+      choose v: vampire where v.ready and v.controller == you { put_on(self, v) }
+      add_counters(self, 1, kind: "superior")
+      choose c: card in hand(you) where c.requires_discipline([tha]) and c.blood_cost <= this.blood {
+        burn_blood(this, c.blood_cost)
+        store(c, self)
+      }
+    }
+  }
+}

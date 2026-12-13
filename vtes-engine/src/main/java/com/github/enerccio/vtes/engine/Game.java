@@ -84,6 +84,10 @@ public final class Game {
      * card's own requirements see the minion with the title, its fizzle check too; nothing else does.
      */
     java.util.Map<Integer, String> titleGrants = java.util.Map.of();
+    /** A played card and the minion it has no effect on (Resilient Mind: "that card has no effect on them"). */
+    java.util.Map<Integer, Integer> noEffect = java.util.Map.of();
+    /** Last Stand: the seat that takes the next turn once the current action is over, -1 for none. */
+    int lastStandNext = -1;
     /** "minion:title" while a play's requirements are checked through such a grant; null otherwise. */
     String titleProbe;
     /** "minion|sect|clan" while a play's requirements are checked as if of that sect and clan (Mata Hari); null otherwise. */
@@ -628,6 +632,8 @@ public final class Game {
         g.promises = promises;
         g.known = known;
         g.titleGrants = titleGrants;
+        g.noEffect = noEffect;
+        g.lastStandNext = lastStandNext;
         g.unlockedAtTurnStart = new java.util.HashSet<>(unlockedAtTurnStart);
         g.effectEnv = effectEnv;
         g.combat = combat == null ? null : combat.copy();
@@ -795,7 +801,8 @@ public final class Game {
             // replace comes after it, p. 16): its events wait until it is done
             return false;
         }
-        if (!oustPending.isEmpty() && !(top instanceof OustWindow)) {
+        // one window at a time: a card played into it may still be running (Extremis Boon's auction)
+        if (!oustPending.isEmpty() && stack.stream().noneMatch(t -> t instanceof OustWindow)) {
             push(new OustWindow(List.copyOf(oustPending)));
             return true;
         }
@@ -1967,6 +1974,21 @@ public final class Game {
         if (!inPlay(to)) {
             c.noContest = false; // out of play, it is a card like any other again
         }
+        if (from == Zone.STORED && to == Zone.SET_ASIDE && c.host >= 0 && program(c.host).tags().contains("inscription")) {
+            // "burn this equipment to use the Thaumaturgy ability of that card": the card is used from the Inscription,
+            // which burns once the card is through
+            c.inscribedBy = c.host;
+            card(c.host).inscriptionUsed = iid;
+        }
+        if (from == Zone.SET_ASIDE && to != Zone.SET_ASIDE && c.inscribedBy >= 0) {
+            int ins = c.inscribedBy;
+            c.inscribedBy = -1;
+            card(ins).inscriptionUsed = -1;
+            if (inPlay(card(ins).zone) || card(ins).zone == Zone.ON_CARD) {
+                log(name(ins) + " is burned, " + name(iid) + " used");
+                burn(ins);
+            }
+        }
         if (from == Zone.STORED && to == Zone.SET_ASIDE && c.playableBy >= 0) {
             // played by the vampire it is stored on (Echo of Harmonies [MEL]): not replaced, then to the ash heap
             c.fromStore = true;
@@ -2134,6 +2156,37 @@ public final class Game {
      * The cards the Methuselah may play as from their hand: the hand, and the cards stored on a card they control that
      * lets them be played (The Erciyes Fragments: "as if playing it from your hand").
      */
+    /**
+     * The Inscription on the minion holding (or using) a card of that id, -1 for none: the minion uses it as if it had
+     * the Thaumaturgy of the Inscription's level, and its cost was paid as the card was inscribed (LSJ 20031116).
+     */
+    int inscribedFor(int minion, int cardId) {
+        if (minion < 0) {
+            return -1;
+        }
+        for (int on : card(minion).attached) {
+            if (!program(on).tags().contains("inscription")) {
+                continue;
+            }
+            CardInstance ins = card(on);
+            if (ins.stored.stream().anyMatch(s -> card(s).cardId == cardId)
+                    || ins.inscriptionUsed >= 0 && card(ins.inscriptionUsed).cardId == cardId) {
+                return on;
+            }
+        }
+        return -1;
+    }
+
+    /** The minion holding the Inscription a stored card is on, -1 if the card is on none. */
+    int inscriptionBearer(int card) {
+        CardInstance c = card(card);
+        if (c.zone != Zone.STORED || c.host < 0 || !program(c.host).tags().contains("inscription")) {
+            return -1;
+        }
+        CardInstance h = card(c.host);
+        return h.zone == Zone.ON_CARD ? h.host : -1;
+    }
+
     List<Integer> playable(int seat) {
         List<Integer> hand = players.get(seat).zone(Zone.HAND);
         List<Integer> out = null;
@@ -2144,6 +2197,19 @@ public final class Game {
                     out = new ArrayList<>(hand);
                 }
                 out.addAll(hc.stored);
+            }
+        }
+        // a card stored on an Inscription the vampire has (Black Hand): its bearer uses it
+        for (int h : players.get(seat).zone(Zone.READY)) {
+            for (int on : card(h).attached) {
+                if (program(on).tags().contains("inscription")) {
+                    for (int s : card(on).stored) {
+                        if (out == null) {
+                            out = new ArrayList<>(hand);
+                        }
+                        out.add(s);
+                    }
+                }
             }
         }
         // a card stored on a minion that it may play as if from hand (Echo of Harmonies [MEL])
@@ -2732,6 +2798,26 @@ public final class Game {
                 edge = -1;
             }
             log(p.name + " is ousted");
+        }
+        // "when any other Methuselah is ousted, the current turn ends (after the current action is concluded, if any),
+        // and this card is burned. The predator of the ousted Methuselah (if more than one was ousted, go clockwise from
+        // the left of the Methuselah whose turn just ended) takes the next turn" (Last Stand)
+        for (Statics.Effect e : Statics.of(this, "last_stand")) {
+            if (e.player() < 0 || players.get(e.player()).ousted || e.source() < 0 || card(e.source()).zone != Zone.IN_PLAY
+                    || out.stream().allMatch(s -> s == e.player())) {
+                continue;
+            }
+            for (int i = 1; i <= players.size(); i++) {
+                int s = around(turnPlayer, i);
+                Integer pred = predators.get(s);
+                if (out.contains(s) && pred != null && pred >= 0 && !players.get(pred).ousted) {
+                    lastStandNext = pred;
+                    break;
+                }
+            }
+            log(name(e.source()) + ": the turn ends after the current action, " + seatName(lastStandNext) + " takes the next one");
+            burn(e.source());
+            break;
         }
         List<Integer> alive = alive();
         if (alive.size() <= 1) {

@@ -7058,15 +7058,13 @@
 - ruling_of: 100676  # Extremis Boon: The pool of the highest bidder goes to the target Methuselah. The loosers do not lose pool. [LSJ 20031121-1]
   ref: LSJ 20031121-1
   hash: "f04f2deb"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100676]
+  status: tested
+  scenarios: [BlackHandTest.extremisBoonKeepsItsPlayerIn]
 - ruling_of: 100676  # Extremis Boon: The starting bid must be enough to keep the target into play. [ANK 20190827]
   ref: ANK 20190827
   hash: "e5089673"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100676]
+  status: tested
+  scenarios: [BlackHandTest.extremisBoonKeepsItsPlayerIn]
 - ruling_of: 100743  # Flaming Candle: Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]
   ref: RTR 20020501
   hash: "bf043dca"
@@ -7085,9 +7083,8 @@
 - ruling_of: 100814  # Gemini's Mirror: Does not protect the minion's equipment, retainers, or any other cards on him. Just him and his blood. [LSJ 20031118]
   ref: LSJ 20031118
   hash: "7e8e28b8"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100814]
+  status: todo
+  why: "a scenario is owed: a strike against Gemini's Mirror's equipment"
 - ruling_of: 100872  # Guru: The blood is gained after the referendum effects are applied. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "deab192a"
@@ -7096,51 +7093,43 @@
 - ruling_of: 100989  # Inscription: The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription, but must meet all of the requirements, other than the [tha]Blood Sorcery requirement to use its effects. [ANK 20230822] [LSJ 20031116] [ANK 20230816-2]
   ref: ANK 20230822
   hash: "67276e51"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100989]
+  status: tested
+  scenarios: [BlackHandTest.inscriptionStoresAThaumaturgyCard]
 - ruling_of: 100989  # Inscription: If the card put on it has any "Do not replace" effect, it is ignored both when Inscription is played and when it is burned to use the card. [ANK 20180627-1]
   ref: ANK 20180627-1
   hash: "0ffbcb62"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100989]
+  status: todo
+  why: "a 'do not replace' card on an Inscription: a scenario is owed"
 - ruling_of: 100989  # Inscription: When burned, the card put on it is not considered to be played normally (if it is an action modifier or reaction the vampire can still play the same card themselves, if it is an action the same action card can still be played normally if they unlock). [ANK 20180627-1]
   ref: ANK 20180627-1
   hash: "ae52e9bf"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100989]
+  status: todo
+  why: "the inscribed card counts as played by the engine; the ruling says it is not played normally"
 - ruling_of: 100989  # Inscription: The card inscribed with Inscription can only be used when the card could be played (an inscribed {101664|Rutor's Hand} requires an action, a {101223|Mirror Walk} must be used by an acting vampire, etc). [PIB 20121014]
   ref: PIB 20121014
   hash: "b2997ee1"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100989]
+  status: todo
+  why: "a scenario is owed: an inscribed card outside its window"
 - ruling_of: 100989  # Inscription: The vampire playing Inscription need not meet any of the requirements, other than the [tha]Blood Sorcery needed to play Inscription in the first place. [LSJ 20031116]
   ref: LSJ 20031116
   hash: "3d9f04e8"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [100989]
+  status: todo
+  why: "a scenario is owed: an Inscription played by a vampire without the card's other requirements"
 - ruling_of: 101074  # Last Stand: When an oust occurs, effects (eg. {101388|Perfectionist}) and Action Modifiers (eg. {100788|Freak Drive}) can be played after action resolution, before it ends and the new turn begins. [LSJ 20090731]
   ref: LSJ 20090731
   hash: "749453f0"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [101074]
+  status: todo
+  why: "a scenario is owed: Freak Drive after the ousting action under Last Stand"
 - ruling_of: 101074  # Last Stand: When an oust occurs, the current minion phase ends (eg. {201393|Tupdog} burns). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "0c534b45"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [101074]
+  status: todo
+  why: "a scenario is owed: Tupdog burns as Last Stand ends the minion phase"
 - ruling_of: 101074  # Last Stand: When an oust occurs, there is no discard phase: the new turns begins immediately (eg. {102079|The Unmasking} is not replaced). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "dce55691"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [101074]
+  status: tested
+  scenarios: [BlackHandTest.lastStandEndsTheTurn]
 - ruling_of: G00159  # Loyalist: If a minion who has gained the votes provided against the referendum, is subsequently forced to vote in favor, the provided votes are not counted when votes are tallied until that minion is again forced to vote against the referendum. [LSJ 20031115]
   ref: LSJ 20031115
   hash: "02558d6a"
@@ -7184,9 +7173,8 @@
 - ruling_of: 101609  # Resilient Mind: Can be used when a {100770|Form of Corruption} is put into play to protect that vampire from that {100770|Form of Corruption}. [LSJ 20031223]
   ref: LSJ 20031223
   hash: "e28c89ab"
-  status: not-testable
-  why: "the card waits for a kernel piece of its own"
-  needs: [101609]
+  status: todo
+  why: "a scenario is owed: Resilient Mind against Form of Corruption"
 - ruling_of: 101785  # Sire's Index Finger: Losing the use of the Finger won't make the vampire vulnerable to a previously-played Frenzy card, and gaining it won't render him immune to a previously-played Frenzy card. [LSJ 20040210]
   ref: LSJ 20040210
   hash: "e4c0ff1d"

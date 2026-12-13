@@ -127,6 +127,8 @@ public final class CombatState {
      * it (Kraken's Kiss): only what comes after counts (LSJ 20010610).
      */
     java.util.Map<Integer, Integer> torporBase = new java.util.HashMap<>();
+    /** Minions whose Gemini's Mirror [OBF] came up heads: it no longer protects them this combat. */
+    java.util.Set<Integer> mirrorOff = new java.util.HashSet<>();
     /** The weapons the strikes of this resolution were made with (Dragon's Breath Rounds burns its gun after it). */
     List<Integer> struckWith = new ArrayList<>();
     /** Damage inflicted on each side this round so far, after prevention (Flesh of Marble). */
@@ -241,6 +243,7 @@ public final class CombatState {
         c.weaponDamage = new java.util.HashMap<>(weaponDamage);
         c.damageTaken = new java.util.HashMap<>(damageTaken);
         c.torporBase = new java.util.HashMap<>(torporBase);
+        c.mirrorOff = new java.util.HashSet<>(mirrorOff);
         c.struckWith = new ArrayList<>(struckWith);
         c.roundTaken = roundTaken.clone();
         c.lastRoundTaken = lastRoundTaken.clone();

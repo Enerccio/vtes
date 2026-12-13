@@ -427,6 +427,9 @@ final class CardPlays {
         if (!meetsRequirements(g, seat, program, mode, p.minion)) {
             return false;
         }
+        if (g.card(p.card).zone == Zone.STORED && g.inscriptionBearer(p.card) >= 0 && g.inscriptionBearer(p.card) != p.minion) {
+            return false; // "the vampire with this equipment" uses the inscribed card (Inscription)
+        }
         // a reaction is played by a ready unlocked minion (Rulebook p. 25), a woken one as though unlocked; a locked ready
         // one only plays cards "only usable by a locked minion" and those "usable by a locked" one too (Organized
         // Resistance, tag usable_locked: locked or not). Never one in torpor: the candidates are ready minions (p. 34).
@@ -1011,11 +1014,24 @@ final class CardPlays {
         }
         if (!sel.isEmpty()) {
             return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d)
-                    || anyBasic(g, minion, d) || chosenSuperior(g, minion, d));
+                    || anyBasic(g, minion, d) || chosenSuperior(g, minion, d) || inscribed(g, program, minion, d));
         }
         List<List<DisciplineLevel>> groups = program.traits().disciplines();
         return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)
-                || asSuperior(g, program, minion, d) || anyBasic(g, minion, d) || chosenSuperior(g, minion, d)));
+                || asSuperior(g, program, minion, d) || anyBasic(g, minion, d) || chosenSuperior(g, minion, d)
+                || inscribed(g, program, minion, d)));
+    }
+
+    /**
+     * The card is on the minion's Inscription: its Thaumaturgy requirement is met at the Inscription's level, basic, or
+     * superior with [THA] (a counter "superior"); every other requirement stands (LSJ 20031116).
+     */
+    private static boolean inscribed(Game g, Ir.CardProgram program, int minion, DisciplineLevel d) {
+        if (!d.discipline().name().equals("THAUMATURGY")) {
+            return false;
+        }
+        int ins = g.inscribedFor(minion, program.id());
+        return ins >= 0 && (!d.superior() || g.card(ins).kinds.getOrDefault("superior", 0) > 0);
     }
 
     /** The card is stored on the minion, which may use it as a vampire (Shadow Court Satyr, tag play_stored_combat). */
@@ -1149,6 +1165,9 @@ final class CardPlays {
         int cost = x >= 0 && "X".equals(program.traits().bloodCost()) ? x : bloodCost(program);
         if (minion < 0 || program.modes().isEmpty()) {
             return cost;
+        }
+        if (g.inscribedFor(minion, program.id()) >= 0) {
+            return 0; // paid by the acting vampire as the card was inscribed
         }
         // multiplication and division first, then additions and subtractions (The Ankara Citadel, RTR 20070707)
         for (Statics.Effect e : Statics.of(g, "half_blood_cost")) {

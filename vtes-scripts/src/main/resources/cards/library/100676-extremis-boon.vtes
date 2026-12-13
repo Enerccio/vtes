@@ -1,0 +1,30 @@
+card 100676 "Extremis Boon" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Boon.
+Only usable when you are being ousted. Other Methuselahs may bid pool to keep you in the game. If one does, put this card in play. As a master phase action, the high bidder may steal up to 2 pool from you. You may burn this card by giving that Methuselah 6 pool during your master phase."""
+  }
+  tags out_of_turn, boon
+  when being_ousted if ousted == you
+  ruling "LSJ 20031121-1": "the high bidder's pool goes to its player; the losers pay nothing"
+  ruling "ANK 20190827": "the lowest bid must keep its player in the game"
+  effect { auction(self, you.prey, seller: you, pays_to: you, extremis: true) }
+  ability "steal" {
+    when master_phase(self.marked_player)
+    by self.marked_player
+    cost { spend_master_phase_action(self.marked_player) }
+    effect {
+      either { move_pool(self.controller, self.marked_player, 1) }
+      or { move_pool(self.controller, self.marked_player, 2) }
+    }
+  }
+  ability "buy off" {
+    when master_phase(you)
+    limit 1 per turn
+    requires you.pool >= 6
+    effect {
+      move_pool(you, self.marked_player, 6)
+      burn(self)
+    }
+  }
+}

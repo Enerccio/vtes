@@ -224,7 +224,10 @@ Added for Black Hand:
   `you.marked_by_named(name)`, `you.played_master_from_hand`, `card.played_in_action_by(m)`, `combat.from_directed_action`,
   `strike.dodge`, `strike.ends_combat`, `strike.ranged`, `referendum.auto_pass`.
 - Timings: `card_drawn` (drawer, drawn: every draw), and `damage_dealt` binds `aggravated` and `combat`.
-- Tags: `seraph`, `watchtower`.
+- Tags: `seraph`, `watchtower`, `inscription` (a card stored on it is used by its bearer as if from hand, with the
+  Thaumaturgy of the Inscription's level and its cost already paid).
+- `coin_dodge(m)` (Gemini's Mirror [OBF]), `last_stand(you)`, `no_effect_on(card, minion)` (Resilient Mind), and
+  `auction(..., extremis: true)` (Extremis Boon).
 - A requirement `this != action.acting` on an action modifier (Cloak the Gathering [OBF]) lets the acting Methuselah's other
   ready vampires play it, locked ones too. A cancel `when as_played` during an action is offered to every ready minion, an
   action modifier for the acting Methuselah's (Touch of Clarity), a reaction for the others'. A stealth or intercept
