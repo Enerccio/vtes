@@ -2676,8 +2676,8 @@
 - ruling_of: "101816"  # Sniper Rifle: The bearer is not commited to use it if he or she uses another effect to set the range. [RTR 20020501]
   ref: "RTR 20020501"
   hash: "c0fb5a3b"
-  status: todo
-  why: "its cards (101858) are scripted now (Legacies of Blood): a scenario is owed"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.sniperRifleNotCommittedWhenAnotherSetsTheRange]
 - ruling_of: "101816"  # Sniper Rifle: If a new combat occurs due to an effect like {101507|Psyche!}, the Rifle cannot be used to set the range. [LSJ 20010814]
   ref: "LSJ 20010814"
   hash: "7b60e097"
