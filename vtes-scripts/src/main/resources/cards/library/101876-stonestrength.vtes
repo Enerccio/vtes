@@ -1,0 +1,23 @@
+card 101876 "Stonestrength" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vis], [tha]
+    text: """[tha] Press, only usable to continue combat.
+[vis] Press, or prevent 1 damage.
+[VIS] Prevent 2 damage."""
+  }
+  mode [tha] {
+    effect { press(continue_only: true) }
+  }
+  mode [vis] "press" {
+    effect { press() }
+  }
+  mode [vis] "prevent" {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+  mode [VIS] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 2) }
+  }
+}

@@ -1,0 +1,19 @@
+card 200618 "Ibn Khaldun, Scholar" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 7
+    disciplines: [for] [POT] [PRE] [TEM]
+    sect: Independent
+    group: 4
+    text: """Independent: During your discard phase, Ibn Khaldun can burn 1 blood to unlock. He cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  ability "unlock" {
+    when discard_phase(you) if self.locked
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

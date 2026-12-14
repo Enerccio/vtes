@@ -1,0 +1,30 @@
+card 101716 "Sense Death" {
+  traits {
+    type: [ACTION]
+    disciplines: [val], [ani]
+    text: """+1 stealth action.
+[ani] (D) Enter combat with a younger vampire.
+[val] (D) Enter combat with any minion. This acting vampire gets an optional press during this combat.
+[VAL] As [val] above, and this acting vampire gets an optional maneuver during this combat."""
+  }
+  act other directed { stealth(+1) }
+  mode [ani] {
+    target v: vampire where v.ready and v.younger_than(this)
+    effect { enter_combat(this, v) }
+  }
+  mode [val] {
+    target v: minion where v.ready
+    effect {
+      grant_optional_press(this, 1)
+      enter_combat(this, v)
+    }
+  }
+  mode [VAL] {
+    target v: minion where v.ready
+    effect {
+      grant_optional_press(this, 1)
+      grant_optional_maneuver(this, 1)
+      enter_combat(this, v)
+    }
+  }
+}

@@ -1,0 +1,18 @@
+card 101339 "Overseer" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "laibon,capacity 5 or more"
+    text: """Requires a Laibon with a capacity above 4. Title.
+In this referendum, each Guruhi gets one additional vote. Any votes or ballots any magaji cast in favor of this referendum are ignored. If this referendum passes, put this card on the acting Laibon to represent the Laibon title of magaji (worth 2 votes)."""
+  }
+  tags title
+  requires this.sect == Laibon and this.capacity > 4
+  terms {
+    lasting referendum {
+      for each g: vampire where g.clan == Guruhi { votes(g, +1) }
+      ignore_votes_for_title(magaji)
+    }
+  }
+  passes { put_on(self, this) }
+  static { title(bearer, magaji) }
+}

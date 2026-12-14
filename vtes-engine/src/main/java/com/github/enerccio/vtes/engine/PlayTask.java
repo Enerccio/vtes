@@ -74,6 +74,9 @@ final class PlayTask extends Task {
                 if (play.minion() >= 0 && g.combat != null && !g.isVampire(play.minion())) {
                     g.card(play.minion()).asVampireCombat = g.combat.id; // once each combat (Ghouled)
                 }
+                if (play.minion() >= 0 && !g.isVampire(play.minion()) && !program.traits().disciplines().isEmpty()) {
+                    g.card(play.minion()).asVampireTurn = g.turnNumber; // once each turn (Ananasi Vampirephile)
+                }
                 if (play.minion() >= 0 && g.action != null) {
                     g.action.played.add(play.minion() + ":" + program.id());
                     g.action.useDisciplines(play.minion(), program, play.mode());

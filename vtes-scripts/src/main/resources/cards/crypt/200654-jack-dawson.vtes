@@ -1,0 +1,21 @@
+card 200654 "Jack Dawson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 8
+    disciplines: [cel] [FOR] [nec] [OBF] [qui] [thn]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Independent: {Jack can burn 1 blood to get 1 additional strike (limited), only usable to strike with the a weapon he used this round.} He gets first strike{} in combat with a werewolf."""
+  }
+  // "only usable to strike with a weapon he used this round": the burn is offered once his strike is with a weapon
+  ability "additional strike" {
+    when after_strikes if combat.involves(self) and combat.strike_of(self).weapon.in_play
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { additional_strike(self, 1, limited: true) }
+  }
+  tags limited
+  static during combat if combat.involves(self) and combat.opponent_of(self).of_kind("werewolf") { first_strike(self) }
+}

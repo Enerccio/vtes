@@ -1,0 +1,15 @@
+card 101186 "Massassi's Honor" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Osebo
+    text: """Only usable when this Osebo is blocked (play before combat, if any). Choose a ready unlocked Osebo you control who could take that action, put this card in play, and move any other cards this Osebo played this action from your ash heap to this card. After this action, the chosen Osebo must attempt the same action (with the same target, if any). He or she may play cards from this card as if from your hand. Burn this card at the end of that action or if the action is not possible."""
+  }
+  requires this.clan == Osebo
+  when blocked_before_resolution if action.acting == this
+  target o: vampire where o.ready and not o.locked and o.controller == you and o.clan == Osebo and o != this and action.can_take(o)
+  effect {
+    put_in_play(self)
+    for each c: card in ash_heap(you) where c.played_in_action_by(this) and c != self { store(c, self, playable_by: o) }
+    repeat_action(o, self)
+  }
+}

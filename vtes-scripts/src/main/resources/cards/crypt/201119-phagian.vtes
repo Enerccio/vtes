@@ -1,0 +1,12 @@
+card 201119 "Phagian" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 8
+    disciplines: [AUS] [dom] [for] [NEC] [THA]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Any vampire you control may play cards that require Necromancy [nec] at the basic level, with the cost increased by 1 blood."""
+  }
+  static { discipline_basic_for(you, [nec], 1) }
+}

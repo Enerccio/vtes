@@ -1,0 +1,12 @@
+card 200023 "Agru Kabera" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 6
+    disciplines: [cel] [FOR] [nec] [pre]
+    sect: Laibon
+    group: 4
+    text: """Laibon: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

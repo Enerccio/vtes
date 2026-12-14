@@ -1,0 +1,40 @@
+card 101381 "Peacemaker" {
+  traits {
+    type: [REACTION]
+    disciplines: [obe], [pre]
+    text: """Only usable if this vampire blocks an action directed at you (or a card you control), before block resolution.
+[pre] Lock this blocking vampire. The action continues as if unblocked. This action, all minions get -1 bleed and -1 strength.
+[obe] As [pre] above, and unlock this blocking vampire after action resolution.
+[OBE] As [obe] above, but all minions get -2 bleed and -2 strength and cannot use weapons."""
+  }
+  when blocked_before_resolution if action.blocker == this and (action.target == you or action.targets_card_of(you))
+  mode [pre] {
+    effect {
+      lock(this)
+      block_fails()
+      for each m: minion { lasting action { bleed(m, -1) } }
+      for each m: minion { lasting action { strength(m, -1) } }
+    }
+  }
+  mode [obe] {
+    effect {
+      let b = this
+      lock(this)
+      block_fails()
+      for each m: minion { lasting action { bleed(m, -1) } }
+      for each m: minion { lasting action { strength(m, -1) } }
+      on action_resolved { unlock(b) }
+    }
+  }
+  mode [OBE] {
+    effect {
+      let b = this
+      lock(this)
+      block_fails()
+      for each m: minion { lasting action { bleed(m, -2) } }
+      for each m: minion { lasting action { strength(m, -2) } }
+      for each m: minion { lasting action { cannot_use_weapons(m) } }
+      on action_resolved { unlock(b) }
+    }
+  }
+}

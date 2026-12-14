@@ -1,0 +1,16 @@
+card 100816 "Ghost-Eater" {
+  traits {
+    type: [ACTION]
+    clan: Harbinger_of_Skulls
+    text: """+1 stealth hunt action.
+Choose a minion or retainer in any ash heap who was burned from play since your last turn. Remove the chosen minion or retainer from the game to add X blood to this Harbinger of Skulls, where X is the capacity of the chosen vampire or the starting life of the chosen ally or retainer."""
+  }
+  requires this.clan == Harbinger_of_Skulls
+  act hunt undirected { stealth(+1) }
+  target m: card in ash_heaps() where m.burned_since_turn_of(you)
+    and (m.card_type == Vampire or m.card_type == Ally or m.card_type == Retainer)
+  effect {
+    if m.card_type == Vampire { gain_blood(this, m.crypt_capacity) } else { gain_blood(this, m.printed_life) }
+    remove_from_game(m)
+  }
+}

@@ -1,0 +1,18 @@
+card 201120 "Pherydima" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 8
+    disciplines: [DOM] [MYT] [NEC] [obt] [pot]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: During your discard phase, you may burn a pool to unlock Pherydima.{}"""
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.locked
+    limit 1 per turn
+    cost { burn_pool(you, 1) }
+    effect { unlock(self) }
+  }
+}

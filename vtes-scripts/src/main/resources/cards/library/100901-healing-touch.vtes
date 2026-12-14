@@ -1,0 +1,29 @@
+card 100901 "Healing Touch" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obe], [cel]
+    text: """+1 stealth action.
+[cel] Unlock a younger vampire you control.
+[obe] Add up to 2 life to an ally, not to exceed their starting life.
+[OBE] Rescue a vampire from torpor. The rescued vampire gains 1 blood."""
+  }
+  act other undirected { stealth(+1) }
+  mode [cel] {
+    target v: vampire where v.controller == you and v.younger_than(this) and v.locked and v.ready
+    effect { unlock(v) }
+  }
+  mode [obe] {
+    target a: minion where a.is_ally and a.in_play
+    effect {
+      if a.starting_life - a.counters >= 2 { gain_blood(a, 2) } else { gain_blood(a, a.starting_life - a.counters) }
+    }
+  }
+  mode [OBE] {
+    target v: vampire where v.in_torpor
+    effect {
+      move_to_ready(v)
+      gain_blood(v, 1)
+    }
+  }
+}

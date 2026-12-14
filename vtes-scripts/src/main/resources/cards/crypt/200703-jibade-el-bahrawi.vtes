@@ -1,0 +1,17 @@
+card 200703 "Jibade el-Bahrawi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 9
+    disciplines: [aus] [CEL] [DEM] [FOR] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Jibade gets +1 stealth when recruiting, employing, or taking an action to put a vampire in play. Allies and retainers cost him 1 less blood or pool."""
+  }
+  static during during_action if action.acting == self
+      and (action.kind == recruit or action.kind == employ or action.puts_vampire_in_play) { stealth(self, +1) }
+  static {
+    kind_cost(self, "ally", -1)
+    kind_cost(self, "retainer", -1)
+  }
+}

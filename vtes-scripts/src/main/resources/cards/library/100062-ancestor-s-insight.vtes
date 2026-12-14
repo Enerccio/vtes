@@ -1,0 +1,19 @@
+card 100062 "Ancestor's Insight" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    disciplines: [aus]
+    text: """Requires a ready Laibon.
+[aus] [REACTION] Reduce a bleed against you by 1.
+[AUS] [ACTION MODIFIER] {Only usable during a bleed action. +1 bleed (limited).}"""
+  }
+  requires you.ready_vampires(sect: Laibon) >= 1
+  mode [aus] [REACTION] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [AUS] [ACTION MODIFIER] {
+    tags limited
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+}

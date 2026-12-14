@@ -39,8 +39,13 @@ final class HandTask extends Task {
             return DONE;
         }
         List<Question.Option> options = new ArrayList<>();
+        // "you can put any of the cards you discard on the top of your library instead" (Pandora's Whisper [MYT])
+        boolean toLibrary = Statics.of(g, "discards_to_library").stream().anyMatch(e -> e.player() == seat);
         for (int c : hand) {
             options.add(Question.Option.of("discard:" + c, "discard " + g.name(c)));
+            if (toLibrary) {
+                options.add(Question.Option.of("top:" + c, "put " + g.name(c) + " on top of your library"));
+            }
         }
         return ask(new Question(seat, "hand.discard", "Discard down to your hand size (" + want + ")", options, false));
     }
@@ -48,6 +53,14 @@ final class HandTask extends Task {
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
         int c = Integer.parseInt(chosen.id().split(":")[1]);
+        if (chosen.id().startsWith("top:")) {
+            g.log(g.seatName(seat) + " puts a card on top of their library, down to hand size");
+            g.move(c, Zone.LIBRARY, g.card(c).owner);
+            List<Integer> lib = g.player(g.card(c).owner).zone(Zone.LIBRARY);
+            lib.remove(Integer.valueOf(c));
+            lib.addFirst(c);
+            return;
+        }
         g.log(g.seatName(seat) + " discards " + g.name(c) + " down to hand size");
         g.move(c, Zone.ASH_HEAP, g.card(c).owner);
     }

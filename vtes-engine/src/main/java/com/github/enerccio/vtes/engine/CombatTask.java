@@ -62,8 +62,10 @@ final class CombatTask extends Task {
     /** The vampires wounded at this mend step, each still to go to torpor after the torpor_replacement window. */
     private List<Integer> wounded = List.of();
 
-    private final int first;
-    private final int second;
+    private int first;
+    private int second;
+    /** The combat this task runs, once begun (its combatants may be swapped: Free Fight, Ohoyo Hopoksia). */
+    private int combatId = -1;
     private State state = State.BEFORE_RANGE;
     private boolean started;
     /** Whose turn it is in an alternating step, and how many passed in a row. */
@@ -129,9 +131,14 @@ final class CombatTask extends Task {
 
     @Override
     protected Step step(Game g) {
+        if (started && g.combat != null && g.combat.id == combatId) {
+            first = g.combat.minions[0];
+            second = g.combat.minions[1];
+        }
         if (!started) {
             started = true;
             g.combat = new CombatState(g.nextCombatId++, first, second);
+            combatId = g.combat.id;
             g.handsDirty = true; // a hand size during combat (Raptor [ANI]) starts to apply
             if (fromBlock) {
                 g.combat.blockedBy = second;
@@ -540,6 +547,16 @@ final class CombatTask extends Task {
                         String[] f = part.split("=");
                         int ghoul = Integer.parseInt(f[0]);
                         String desc = f[1];
+                        if (desc.startsWith("burn:")) {
+                            // Duma Rafiki: a weapon of the opposing minion burned instead of its 1 damage
+                            int w = Integer.parseInt(desc.substring(5));
+                            usedWeapon.add(ghoul);
+                            if (Game.inPlay(g.card(w).zone)) {
+                                g.log(g.name(ghoul) + " burns " + g.name(w));
+                                g.burn(w);
+                            }
+                            continue;
+                        }
                         int employer = g.card(ghoul).host;
                         int side = c.side(employer);
                         if (side >= 0 && ready(g, employer) && Game.inPlay(g.card(sourceCard(desc)).zone)) {
@@ -559,6 +576,17 @@ final class CombatTask extends Task {
                             c.normal[side] += e.amount();
                             c.environmental[side] += e.amount();
                             g.log(g.name(e.minion()) + " takes " + e.amount() + " damage at strike resolution");
+                        }
+                    }
+                    // "this minion may make a hand ... strike on the opposing minion during normal strike resolution (as
+                    // if at close range). Dodge will avoid this strike" (Winged Second): a hand strike of its strength
+                    for (Statics.Effect e : Statics.of(g, "extra_striker")) {
+                        int fs = c.side(e.target());
+                        if (fs >= 0 && ready(g, e.target()) && Game.inPlay(g.card(e.minion()).zone) && !dodges(g, strike(fs))) {
+                            int n = g.strength(e.minion());
+                            c.normal[fs] += n;
+                            c.fromStrike[fs] = true;
+                            g.log(g.name(e.minion()) + " strikes " + g.name(e.target()) + " for " + n);
                         }
                     }
                     // "the opposing minion's controller discards 1 card at random each round during normal strike
@@ -696,8 +724,16 @@ final class CombatTask extends Task {
                             uses = uses.stream().filter(u -> g.program(u.card()).traits().crypt() || !requiresFortitude(g.program(u.card()),
                                     Math.min(g.card(u.card()).mode, Math.max(0, g.program(u.card()).modes().size() - 1)))).toList();
                         }
+                        String only = c.onlyPreventableBy[preventSide];
+                        if (only != null) {
+                            uses = uses.stream().filter(u -> !g.program(u.card()).traits().crypt() && requiresAny(g.program(u.card()),
+                                    Math.min(g.card(u.card()).mode, Math.max(0, g.program(u.card()).modes().size() - 1)), only)).toList();
+                        }
                         List<Question.Option> options = new ArrayList<>(Abilities.options(g, uses));
                         List<CardPlays.Play> prevent = plays(g, preventSide, "damage_prevention");
+                        if (only != null) {
+                            prevent = prevent.stream().filter(pl -> requiresAny(g.program(pl.card()), pl.mode(), only)).toList();
+                        }
                         if (c.noFortitude[preventSide]) {
                             // "this damage cannot be prevented by cards requiring Fortitude" (Soul Burn)
                             prevent = prevent.stream().filter(pl -> !requiresFortitude(g.program(pl.card()), pl.mode())).toList();
@@ -1071,6 +1107,15 @@ final class CombatTask extends Task {
                     if (c.side(e.minion()) >= 0 && ready(g, e.minion())) {
                         g.log(g.name(e.minion()) + " takes " + e.amount() + " unpreventable environmental damage (" + g.name(e.source()) + ")");
                         g.damage(e.minion(), e.amount(), 0);
+                    }
+                }
+                // "during the press step each round this combat, that Osebo burns 1 blood" (Battle Frenzy)
+                for (Statics.Effect e : Statics.of(g, "press_step_burn")) {
+                    if (c.side(e.minion()) >= 0 && ready(g, e.minion()) && g.card(e.minion()).counters > 0) {
+                        int n = Math.min(e.amount(), g.card(e.minion()).counters);
+                        g.card(e.minion()).counters -= n;
+                        g.log(g.name(e.minion()) + " burns " + n + " blood (" + g.name(e.source()) + "), "
+                                + g.card(e.minion()).counters + " left");
                     }
                 }
                 // "during the press step of each round" (Conquer the Beast)
@@ -1811,7 +1856,7 @@ final class CombatTask extends Task {
                 for (Question.Option o : out) {
                     String desc = o.id().substring("strike:".length());
                     Ir.Strike s = strikeOf(g, desc);
-                    if (!"ranged".equals(s.range()) || Prims.contains(s.play().effect(), "dodge") || combatEnds(s.play().effect())) {
+                    if (!CombatTask.ranged(s.range()) || Prims.contains(s.play().effect(), "dodge") || combatEnds(s.play().effect())) {
                         continue;
                     }
                     int was = c.strikeAt[c.side(m)];
@@ -1828,8 +1873,15 @@ final class CombatTask extends Task {
             out.addAll(atRetainers);
         }
         // the hand strike is the default (p. 30): the pass option, so with nothing else nothing is asked
-        out.add(Question.Option.pass("hand strike"));
-        if (Statics.has(g, "may_decline_strike", m)) {
+        if (Statics.has(g, "strikes_only_dodge_or_end", m)) {
+            // "cannot strike except to dodge or end combat" (Tangine): no hand strike, and she need not strike
+            if (!out.isEmpty()) {
+                out.add(Question.Option.of("nostrike", "no strike"));
+            }
+        } else {
+            out.add(Question.Option.pass("hand strike"));
+        }
+        if (Statics.has(g, "may_decline_strike", m) && !Statics.has(g, "strikes_only_dodge_or_end", m)) {
             // "may choose not to strike during the Choose Strike step" (Putrefaction [THN]); not for a minion committed
             // to a strike before, which returned above (ENGINE-CONV-012)
             out.add(Question.Option.of("nostrike", "no strike"));
@@ -1854,12 +1906,19 @@ final class CombatTask extends Task {
             // "1 additional strike: dodge" (Wind Dance [THA]): only a dodge
             out.removeIf(o -> !o.id().startsWith("strike:") || !Prims.contains(strikeOf(g, o.id().substring(7)).play().effect(), "dodge"));
         }
+        if (additionalPair && c.handOnly[side]) {
+            // "an additional strike this round, only usable to make a hand strike" (Devil-Channel: Back)
+            out.removeIf(o -> !o.pass() && (!o.id().startsWith("strike:")
+                    || !Prims.contains(strikeOf(g, o.id().substring(7)).play().effect(), "hand_strike")));
+        }
         return out;
     }
 
     private boolean strikeUsable(Game g, CombatState c, int m, String desc) {
+        // "cannot strike except to dodge or end combat" (Tangine against a Salubri)
+        boolean onlyDodgeOrEnd = Statics.has(g, "strikes_only_dodge_or_end", m);
         if (desc.equals("hand")) {
-            return true;
+            return !onlyDodgeOrEnd;
         }
         try {
             Ir.Strike s = strikeOf(g, desc);
@@ -1870,6 +1929,9 @@ final class CombatTask extends Task {
             // "cannot strike: combat ends" (Dr. John Dee); "strikes that are not hand strikes cannot be used" (Immortal
             // Grapple): a strike that is a hand strike (Soulgrinder, Decapitate's hand strike) still can, but not one
             // that is a dodge too (Stutter-Step [CEL], LSJ 20010919)
+            if (onlyDodgeOrEnd && !Prims.contains(s.play().effect(), "dodge") && !combatEnds(s.play().effect())) {
+                return false;
+            }
             if (Prims.contains(s.play().effect(), "dodge") && Statics.has(g, "cannot_dodge", m)) {
                 return false; // "the opposing minion cannot dodge this round" (Skin Trap)
             }
@@ -1921,16 +1983,22 @@ final class CombatTask extends Task {
      * Ranged strikes, dodges and combat-ends strikes work at any range; the rest only at close range (p. 30). A strike
      * that says it is only usable at close range ({@code range close}) is close range only, a dodge too.
      */
+    /** A ranged strike: "R" damage, usable at either range, or a ranged strike only usable at long range. */
+    static boolean ranged(String range) {
+        return "ranged".equals(range) || "long".equals(range);
+    }
+
     static boolean rangeOk(Game g, CombatState c, String desc) {
         if (!c.longRange) {
-            return true;
+            // "only usable at long range" (Death of the Drum, Spike-Thrower: range long)
+            return desc.equals("hand") || !"long".equals(strikeOf(g, desc).range());
         }
         if (desc.equals("hand")) {
             return false;
         }
         Ir.Strike s = strikeOf(g, desc);
         if (s.range() != null) {
-            return s.range().equals("ranged");
+            return ranged(s.range());
         }
         return combatEnds(s.play().effect()) || Prims.contains(s.play().effect(), "dodge");
     }
@@ -2121,6 +2189,25 @@ final class CombatTask extends Task {
                 }
             }
         }
+        // "this retainer burns a weapon controlled by the opposing minion or inflicts 1 damage" (Duma Rafiki): its
+        // employer's controller chooses
+        for (Statics.Effect e : Statics.of(g, "damage_at_strike_resolution")) {
+            if (!"burn_weapon".equals(e.by()) || e.source() < 0 || (";" + done).contains(";" + e.source() + ";")
+                    || c.side(e.minion()) < 0 || !ready(g, e.minion())) {
+                continue;
+            }
+            List<Question.Option> options = new ArrayList<>();
+            for (int w : g.card(e.minion()).attached()) {
+                if (g.program(w).tags().contains("weapon")) {
+                    options.add(Question.Option.of("ghoul:" + e.source() + ":burn:" + w, g.name(e.source()) + " burns " + g.name(w)));
+                }
+            }
+            if (!options.isEmpty()) {
+                pendingGhoul = e.source();
+                options.add(Question.Option.pass(g.name(e.source()) + " inflicts " + e.amount() + " damage"));
+                return new Question(g.controller(e.source()), "combat.ghoul", g.name(e.source()) + " at strike resolution", options, false);
+            }
+        }
         return null;
     }
 
@@ -2237,7 +2324,7 @@ final class CombatTask extends Task {
         Ir.CardProgram p = g.program(src);
         env.put("$weapon", s.startsWith("on:") && p.tags().contains("weapon") ? src : -1);
         env.put("$strike", true);
-        env.put("$ranged", "ranged".equals(strikeOf(g, s).range()));
+        env.put("$ranged", CombatTask.ranged(strikeOf(g, s).range()));
         if (dodged) {
             env.put("$dodged", true);
         }
@@ -2440,6 +2527,9 @@ final class CombatTask extends Task {
         }
         if (!g.isVampire(m) && desc.startsWith("card:")) {
             g.card(m).asVampireCombat = c.id; // an ally's card played as a vampire, once each combat (Ghouled)
+            if (!g.program(card).traits().disciplines().isEmpty()) {
+                g.card(m).asVampireTurn = g.turnNumber; // once each turn (Ananasi Vampirephile)
+            }
         }
         Game.AsPlayed f = g.lastAsPlayed;
         // a mode's own cost ("[CEL] this vampire burns 1 blood to end combat": Preternatural Evasion), paid as the card is
@@ -2720,6 +2810,17 @@ final class CombatTask extends Task {
             }
             default -> throw new IllegalStateException(state.toString());
         }
+    }
+
+    /** The card, in that mode, requires one of the Disciplines named (comma separated). */
+    static boolean requiresAny(Ir.CardProgram p, int mode, String names) {
+        java.util.List<DisciplineLevel> req = new ArrayList<>();
+        if (mode >= 0 && mode < p.modes().size()) {
+            req.addAll(p.modes().get(mode).selector().disciplines());
+        }
+        p.traits().disciplines().forEach(req::addAll);
+        java.util.List<String> n = java.util.List.of(names.split(","));
+        return req.stream().anyMatch(d -> n.contains(d.discipline().name()));
     }
 
     static boolean requiresFortitude(Ir.CardProgram p, int mode) {

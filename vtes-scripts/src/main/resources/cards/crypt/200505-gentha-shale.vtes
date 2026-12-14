@@ -1,0 +1,14 @@
+card 200505 "Gentha Shale" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 6
+    disciplines: [ANI] [pot] [PRE] [spi]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Gentha gets +1 bleed when bleeding a Methuselah who controls a ready Follower of Set. Sterile."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Follower_of_Set) >= 1 { bleed(self, +1) }
+  static { sterile(self) }
+}

@@ -64,6 +64,8 @@ public final class CombatState {
     boolean[] limitedAdditional = new boolean[2];
     /** The additional strikes may only be dodges (Wind Dance [THA]: "1 additional strike: dodge"). */
     boolean[] dodgeOnly = new boolean[2];
+    /** The additional strikes may only be hand strikes (Devil-Channel: Back). */
+    boolean[] handOnly = new boolean[2];
     /** The gun the minion's next additional strike must use (Caseless Rounds), -1 for none; used once each round. */
     int[] gunOnly = {-1, -1};
     boolean[] gunAdditionalUsed = new boolean[2];
@@ -95,6 +97,8 @@ public final class CombatState {
     boolean[] noPress = new boolean[2];
     /** "This damage cannot be prevented by cards requiring Fortitude" (Soul Burn), this round. */
     boolean[] noFortitude = new boolean[2];
+    /** The damage is only preventable by cards requiring these Disciplines (Death of the Drum [mel]), null: any. */
+    String[] onlyPreventableBy = new String[2];
     /** "This damage cannot be prevented by equipment" (Personal Scourge): this round. */
     boolean[] noEquipmentPrevention = new boolean[2];
     /** This round's choose-strike step goes the other way (Rapid Thought [CEL]). */
@@ -224,6 +228,7 @@ public final class CombatState {
         c.additional = additional.clone();
         c.limitedAdditional = limitedAdditional.clone();
         c.dodgeOnly = dodgeOnly.clone();
+        c.handOnly = handOnly.clone();
         c.gunOnly = gunOnly.clone();
         c.gunAdditionalUsed = gunAdditionalUsed.clone();
         c.optionalAdditionalUsed = optionalAdditionalUsed.clone();
@@ -240,6 +245,7 @@ public final class CombatState {
         c.unpreventable = unpreventable.clone();
         c.noPress = noPress.clone();
         c.noFortitude = noFortitude.clone();
+        c.onlyPreventableBy = onlyPreventableBy.clone();
         c.noEquipmentPrevention = noEquipmentPrevention.clone();
         c.strikeOrderSwapped = strikeOrderSwapped;
         c.rechoose = rechoose;
@@ -300,6 +306,7 @@ public final class CombatState {
         additional = new int[2];
         limitedAdditional = new boolean[2];
         dodgeOnly = new boolean[2];
+        handOnly = new boolean[2];
         gunOnly = new int[]{-1, -1};
         gunAdditionalUsed = new boolean[2];
         optionalAdditionalUsed = new boolean[2];
@@ -319,6 +326,7 @@ public final class CombatState {
         aim = new int[2];
         noPress = new boolean[2];
         noFortitude = new boolean[2];
+        onlyPreventableBy = new String[2];
         noEquipmentPrevention = new boolean[2];
         strikeOrderSwapped = false;
         rechoose = -1;

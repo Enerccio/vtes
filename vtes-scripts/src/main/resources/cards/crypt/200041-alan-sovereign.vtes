@@ -1,0 +1,33 @@
+card 200041 "Alan Sovereign" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [AUS] [DOM] [for] [pre]
+    sect: Camarilla
+    group: 3
+    advanced: true
+    text: """Advanced, Camarilla: While Alan is ready, you may pay some or all of the pool cost of equipping from any investment cards you control.
+[MERGED] During your master phase, if Alan is ready, you may move a counter from any investment card to your pool."""
+  }
+  ability "pay from an investment" {
+    when paying_cost if played.card_type == Equipment and played.played_by.controller == you and self.ready
+      and played.pool_cost >= 1
+    // "some or all of the pool cost": a counter at a time
+    limit 5 per action
+    target i: card where i.has_tag(#investment) and i.controller == you and i.counters >= 1
+    effect {
+      remove_counters(i, 1)
+      reduce_cost(played, 1)
+    }
+  }
+  ability "investment to pool" {
+    when master_phase(you) if self.merged and self.ready
+    limit 1 per turn
+    target i: card where i.has_tag(#investment) and i.controller == you and i.counters >= 1
+    effect {
+      remove_counters(i, 1)
+      gain_pool(you, 1)
+    }
+  }
+}

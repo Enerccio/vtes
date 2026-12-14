@@ -1,0 +1,12 @@
+card 200228 "Bupe Kuila" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [OBF] [POT] [pre] [SER]
+    sect: Laibon
+    group: 4
+    text: """Laibon: +1 intercept."""
+  }
+  static { intercept(self, +1) }
+}

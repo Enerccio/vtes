@@ -1,0 +1,15 @@
+card 200013 "Adhiambo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ANI] [pot] [VIC]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Adhiambo gets +1 stealth during actions to equip with a weapon card from your hand and actions to enter combat with a minion."""
+  }
+  static during during_action if action.acting == self
+      and (action.kind == equip and action.card.has_tag(#weapon) and action.card.owner == you or action.enters_combat) {
+    stealth(self, +1)
+  }
+}

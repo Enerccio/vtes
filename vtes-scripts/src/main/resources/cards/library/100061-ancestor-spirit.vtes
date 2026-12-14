@@ -1,0 +1,12 @@
+card 100061 "Ancestor Spirit" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card on a Laibon with capacity above 4. This Laibon has +1 bleed and gets an additional vote in any referendum he or she calls."""
+  }
+  tags unique
+  target v: vampire where v.sect == Laibon and v.capacity > 4
+  effect { put_on(self, v) }
+  static { bleed(bearer, +1) }
+  static during polling if referendum.caller == bearer { standing_votes(bearer, +1) }
+}

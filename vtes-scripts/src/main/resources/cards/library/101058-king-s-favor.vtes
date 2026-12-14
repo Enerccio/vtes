@@ -1,0 +1,29 @@
+card 101058 "King's Favor" {
+  traits {
+    type: [REACTION]
+    clan: Guruhi
+    text: """Only usable during a referendum. Boon.
+This Guruhi gets 3 additional votes. If this Guruhi casts votes in favor, and the referendum passes by the number of votes this Guruhi cast or fewer, put this card in play. While this card is in play, that acting vampire may not block this Guruhi. You may burn this card during any Methuselah's unlock phase to move up to 3 blood from that vampire to this Guruhi."""
+  }
+  tags boon, still_controlled
+  requires this.clan == Guruhi
+  when polling
+  effect {
+    votes(this, +3)
+    let g = this
+    let a = action.acting
+    on referendum_resolved if referendum.cast_for(g) and referendum.passed and referendum.margin <= g.votes {
+      put_on(self, a)
+      mark(self, g)
+    }
+  }
+  static { cannot_block_minion(bearer, self.marked) }
+  ability "blood" {
+    when unlock_phase(any: true) if bearer.ready and self.marked.ready and bearer.blood >= 1
+    limit 1 per turn
+    cost { burn(self) }
+    effect {
+      if bearer.blood >= 3 { move_blood(bearer, self.marked, 3) } else { move_blood(bearer, self.marked, bearer.blood) }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+card 100642 "Enforcer" {
+  traits {
+    type: [ACTION]
+    clan: Osebo
+    text: """+1 stealth action.
+Put this card on the acting Osebo. This Osebo gets +1 strength. A minion can have only one Enforcer."""
+  }
+  requires this.clan == Osebo and this.copies_on(self) == 0
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  static { strength(bearer, +1) }
+}

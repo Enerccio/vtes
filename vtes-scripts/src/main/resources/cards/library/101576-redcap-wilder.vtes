@@ -1,0 +1,18 @@
+card 101576 "Redcap Wilder" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 2
+    disciplines: [myt]
+    text: """Changeling with 2 life.
+[myt] Vampires with capacity less than 7 must burn a blood to attempt to block the minion with this retainer.
+[MYT] As above, but the cost to employ this retainer is reduced by 1 blood."""
+  }
+  mode [myt] {
+    static { block_cost(bearer, 1, below_capacity: 7) }
+  }
+  // "the cost to employ this retainer is reduced by 1 blood"
+  mode [MYT] {
+    tags one_blood_less
+    static { block_cost(bearer, 1, below_capacity: 7) }
+  }
+}

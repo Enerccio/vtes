@@ -1,0 +1,30 @@
+card 100417 "Consume the Dead" {
+  traits {
+    type: [ACTION] [REACTION]
+    burn_option: true
+    clan: Nagaraja
+    text: """[ACTION] +1 stealth action. (D) Enter combat with a wraith ally or burn a wraith retainer.
+[REACTION] Only usable when a minion or retainer is being burned by any means except diablerie. Usable during combat. Usable by a locked Nagaraja. Remove that minion or retainer from the game instead. This Nagaraja gains 1 blood if the minion was a vampire or gains X+1 blood, where X is the blood or pool cost of that ally or retainer."""
+  }
+  mode [ACTION] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    effect {
+      either {
+        choose w: minion where w.is_ally and w.of_kind("wraith") and w.ready and w.controller == m { enter_combat(this, w) }
+      } or {
+        choose r: card where r.card_type == Retainer and r.of_kind("wraith") and r.in_play and r.controller == m { burn(r) }
+      }
+    }
+  }
+  // "being burned by any means except diablerie": as a minion would be burned
+  mode [REACTION] {
+    tags usable_locked
+    when would_burn if not vampire.being_diablerized and this.clan == Nagaraja
+    effect {
+      let v = vampire
+      not_burned()
+      remove_from_game(v)
+      if v.is_vampire { gain_blood(this, 1) } else { gain_blood(this, v.pool_cost + v.blood_cost + 1) }
+    }
+  }
+}

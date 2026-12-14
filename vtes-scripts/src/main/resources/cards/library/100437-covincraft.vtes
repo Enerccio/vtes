@@ -1,0 +1,16 @@
+card 100437 "Covincraft" {
+  traits {
+    type: [REACTION]
+    clan: Kiasyd
+    text: """[REACTION] Reduce a bleed against you by 1.
+[REACTION] Only usable during a referendum. This Kiasyd gains 4 votes."""
+  }
+  mode [REACTION] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [REACTION] {
+    when polling
+    effect { votes(this, +4) }
+  }
+}

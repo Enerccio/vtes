@@ -1,0 +1,21 @@
+card 200456 "Falhu Shibaba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 8
+    disciplines: [ani] [CEL] [CHI] [FOR] [PRE]
+    sect: Laibon
+    title: magaji
+    group: 3
+    text: """Laibon magaji: Any Laibon may take a (D) action that costs 1 blood to lock Falhu and cause him not to unlock as normal on his next unlock phase."""
+  }
+  // "Any Laibon may take a (D) action that costs 1 blood to lock Falhu and cause him not to unlock as normal"
+  ability "lock Falhu" {
+    act other directed at m: methuselah where m == self.controller and m != you
+    requires this.sect == Laibon and this.blood >= 1 and self.ready
+    effect {
+      lock(self)
+      lasting next_unlock { does_not_unlock(self) }
+    }
+  }
+}

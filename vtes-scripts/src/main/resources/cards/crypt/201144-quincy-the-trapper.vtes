@@ -1,0 +1,21 @@
+card 201144 "Quincy, The Trapper" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 4
+    disciplines: [dom] [myt] [obt]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: Quincy may burn an ally controlled by your predator or prey with two +1 stealth (D) actions.{}"""
+  }
+  // "with two +1 stealth (D) actions": a counter of Quincy's on the ally after the first
+  ability "trap an ally" {
+    act other directed at m: methuselah where m == you.predator or m == you.prey { stealth(+1) }
+    requires this == self
+    target a: minion where a.is_ally and a.controller == m and a.in_play
+    effect {
+      add_counters(a, 1, kind: "trap", owner: you)
+      if a.counters_of("trap", owner: you) >= 2 { burn(a) }
+    }
+  }
+}

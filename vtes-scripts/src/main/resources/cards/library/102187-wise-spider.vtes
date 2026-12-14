@@ -1,0 +1,17 @@
+card 102187 "Wise Spider" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Akunanse
+    text: """+1 stealth action.
+Put this card on this acting Akunanse. If this action is successful, unlock the acting vampire at the end of the turn. While this Akunanse is ready, your hand size is one card larger. A vampire may have only one Wise Spider."""
+  }
+  requires this.clan == Akunanse and this.copies_on(self) == 0
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    let a = this
+    on turn_ends { unlock(a) }
+  }
+  static if bearer.ready { hand_size(you, +1) }
+}

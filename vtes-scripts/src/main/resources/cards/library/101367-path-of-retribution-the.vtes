@@ -1,0 +1,20 @@
+card 101367 "Path of Retribution, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Salubri_antitribu
+    text: """Unique master.
+Put this card in play. Cards that require Valeren [val] cost Salubri antitribu 1 less blood. Any minion may burn this card as a (D) action; if that minion is a vampire, he or she takes 1 unpreventable damage when this card is burned."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static { for each v: vampire where v.clan == Salubri_antitribu { blood_cost_change(v, -1, discipline: [val]) } }
+  ability "burn" {
+    act burn directed
+    requires this.ready
+    effect {
+      burn(self)
+      if this.is_vampire { damage(this, 1, unpreventable: true) }
+    }
+  }
+}

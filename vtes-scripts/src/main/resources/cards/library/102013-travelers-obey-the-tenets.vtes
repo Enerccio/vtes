@@ -1,0 +1,19 @@
+card 102013 "Travelers Obey the Tenets" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready magaji.
+Put this card in play. When a vampire successfully takes {an action directed at} you, that vampire takes 1 unpreventable damage (after resolving the action). Any vampire may burn this card (and take no damage from it) as a (D) action. A Methuselah may have only one Travelers Obey the Tenets."""
+  }
+  requires this.title == magaji and you.copies_controlled(self) == 0
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  on action_resolved if action.successful and action.directed and action.target == self.controller and action.acting.is_vampire
+      and not (action.kind == burn and action.targets_card(self)) {
+    damage(action.acting, 1, unpreventable: true)
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

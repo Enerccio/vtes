@@ -1,0 +1,11 @@
+card 100103 "Asanbonsam Ghoul" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    clan: Tzimisce
+    text: """Ghoul with 3 life. 2 strength, 0 bleed.
+Asanbonsam Ghoul gets +1 intercept during directed actions. If Asanbonsam Ghoul blocks a directed action, set the range for the first round of the resulting combat to close."""
+  }
+  static during during_action if action.directed { intercept(self, +1) }
+  on blocked if blocker == self and action.directed { set_range(close_range) }
+}

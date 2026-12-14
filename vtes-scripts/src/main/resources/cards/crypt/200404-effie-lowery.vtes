@@ -1,0 +1,12 @@
+card 200404 "Effie Lowery" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 5
+    disciplines: [ANI] [obf] [SPI]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Sterile."""
+  }
+  static { sterile(self) }
+}

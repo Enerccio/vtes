@@ -1,0 +1,12 @@
+card 200311 "Dame Hollerton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 5
+    disciplines: [DOM] [myt] [OBT]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat.{}"""
+  }
+
+}

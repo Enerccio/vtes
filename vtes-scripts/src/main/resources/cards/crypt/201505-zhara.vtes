@@ -1,0 +1,12 @@
+card 201505 "Zhara" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 4
+    disciplines: [ani] [for] [pre]
+    sect: Laibon
+    group: 3
+    text: """Laibon: The leave torpor action costs Zhara 1 less blood."""
+  }
+  static { action_cost(self, -1, kind: leave_torpor) }
+}

@@ -1,0 +1,32 @@
+card 102011 "Transfusion" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [thn], [nec]
+    text: """[nec] Only usable after resolution of a successful action. Add 1 blood to a ready vampire.
+[thn] As [nec] above, but add 1 life to a ghoul or 1 blood to a ready vampire.
+[THN] Only usable after combat if this vampire is still ready and successfully inflicted any damage on the opposing minion during that combat. Put 1 transfusion counter on the opposing minion. If the opposing minion has 3 of your transfusion counters, burn them to steal the opposing minion. Only one Transfusion can be played at superior each turn."""
+  }
+  mode [nec] {
+    when after_resolution if action.successful
+    target v: vampire where v.ready
+    effect { gain_blood(v, 1) }
+  }
+  mode [thn] {
+    when after_resolution if action.successful
+    target v: minion where v.ready and (v.is_vampire or v.is_ally and v.of_kind("ghoul"))
+    effect { gain_blood(v, 1) }
+  }
+  mode [THN] {
+    when after_combat if this.ready and combat.involves(this) and combat.damage_taken_by(combat.opponent_of(this)) >= 1
+    limit 1 per turn per name
+    effect {
+      let o = minion(combat.opponent_of(this))
+      add_counters(o, 1, kind: "transfusion", owner: you)
+      if o.counters_of("transfusion") >= 3 {
+        set_counters(o, 0, kind: "transfusion")
+        take_control(o, you)
+      }
+    }
+  }
+}

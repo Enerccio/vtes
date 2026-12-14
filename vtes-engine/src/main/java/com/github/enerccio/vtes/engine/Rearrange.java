@@ -614,4 +614,81 @@ final class Rearrange extends Task {
             plan = next;
         }
     }
+
+    /**
+     * "Move any amount of blood and equipment among the Blood Brothers in this circle" (Redistribution): its controller's
+     * ready Blood Brothers of the minion's circle, one blood or one equipment at a time, until done.
+     */
+    static final class Circle extends Task {
+        private final int minion;
+        private boolean done;
+
+        Circle(int minion) {
+            this.minion = minion;
+        }
+
+        private List<Integer> members(Game g) {
+            List<Integer> out = new ArrayList<>();
+            String circle = Statics.circle(g, minion);
+            for (int v : g.player(g.controller(minion)).zone(Zone.READY)) {
+                if (g.isVampire(v) && g.clans(v).contains("Blood Brother")
+                        && (v == minion || circle != null && circle.equals(Statics.circle(g, v)))) {
+                    out.add(v);
+                }
+            }
+            return out;
+        }
+
+        @Override
+        protected Step step(Game g) {
+            if (done || g.card(minion).zone != Zone.READY) {
+                return DONE;
+            }
+            List<Integer> m = members(g);
+            List<Question.Option> options = new ArrayList<>();
+            for (int from : m) {
+                for (int to : m) {
+                    if (from == to) {
+                        continue;
+                    }
+                    if (g.card(from).counters > 0) {
+                        options.add(Question.Option.of("blood:" + from + ":" + to, "move 1 blood from " + g.name(from) + " to " + g.name(to)));
+                    }
+                    for (int on : g.card(from).attached) {
+                        if (CardRegistry.is(g.program(on), CardType.EQUIPMENT) && mayHold(g, on, to)) {
+                            options.add(Question.Option.of("card:" + on + ":" + to, "move " + g.name(on) + " to " + g.name(to)));
+                        }
+                    }
+                }
+            }
+            if (options.isEmpty()) {
+                return DONE;
+            }
+            options.add(Question.Option.pass("done"));
+            return ask(new Question(g.controller(minion), "effect.redistribute", "move blood and equipment among the circle",
+                    options, false));
+        }
+
+        @Override
+        protected void answer(Game g, Question q, Question.Option chosen) {
+            if (chosen.pass()) {
+                done = true;
+                return;
+            }
+            String[] p = chosen.id().split(":");
+            int to = Integer.parseInt(p[2]);
+            if (p[0].equals("blood")) {
+                int from = Integer.parseInt(p[1]);
+                g.card(from).counters--;
+                if (g.card(to).counters < g.capacity(to)) {
+                    g.card(to).counters++;
+                }
+            } else {
+                int card = Integer.parseInt(p[1]);
+                g.putOn(card, to);
+                g.log(g.name(card) + " moves to " + g.name(to));
+            }
+        }
+    }
+
 }

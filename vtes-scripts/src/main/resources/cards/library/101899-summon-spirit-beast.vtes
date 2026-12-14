@@ -1,0 +1,36 @@
+card 101899 "Summon Spirit Beast" {
+  traits {
+    type: [COMBAT] [REACTION]
+    blood_cost: X
+    disciplines: [spi], [ani]
+    text: """[ani] [COMBAT] Discard X cards.
+[spi] [COMBAT][REACTION] Move X animal retainers from your ash heap to this vampire, with life from the blood bank equal to their starting amounts. After this minion phase ends, burn those retainers.
+[SPI] As [spi] above, but the retainers are not burned until after the end of your next minion phase."""
+  }
+  mode [ani] [COMBAT] {
+    effect { for each c: card in select(hand(you), X, exact: true) { discard(c) } }
+  }
+  mode [spi] {
+    effect {
+      let v = this
+      for each r: card in select(ash_heap(you), X, exact: true) where r.card_type == Retainer and r.of_kind("animal") {
+        put_ally_in_play(r, minion: v)
+        mark(r, self)
+      }
+      let s = self
+      on minion_phase_ends {
+        for each r: card where r.in_play and r.marked_card == s { burn(r) }
+      }
+    }
+  }
+  mode [SPI] {
+    effect {
+      let v = this
+      for each r: card in select(ash_heap(you), X, exact: true) where r.card_type == Retainer and r.of_kind("animal") {
+        put_ally_in_play(r, minion: v)
+        mark(r, self)
+        add_counters(r, 1, kind: "summoned")
+      }
+    }
+  }
+}

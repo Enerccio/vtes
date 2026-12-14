@@ -1,0 +1,27 @@
+card 100878 "Hall of Hades' Court" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    blood_cost: 1
+    disciplines: [tem], [dom]
+    text: """Only usable during the polling step of a political action.
+[dom] [ACTION MODIFIER] Requires a vampire with capacity 5 or more. This vampire gets +2 votes.
+[tem] [ACTION MODIFIER][REACTION] Cancel a reaction card as it is played by a younger vampire without Temporis [tem], and its cost is not paid.
+[TEM] [ACTION MODIFIER][REACTION] Multiplier. Only usable by a ready unlocked vampire other than the acting vampire. The acting vampire's votes are doubled when tallying results. Only one multiplier can be played on a vampire each action."""
+  }
+  mode [dom] [ACTION MODIFIER] {
+    when polling if referendum.political
+    requires this.capacity >= 5
+    effect { votes(this, +2) }
+  }
+  mode [tem] {
+    when as_played if played.card_type == Reaction and played.played_by.is_vampire
+      and played.played_by.younger_than(this) and not played.played_by.has([tem]) and in_action() and action.kind == political
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [TEM] {
+    when polling if referendum.political
+    requires this != action.acting and this.ready and not this.locked
+    limit 1 per action per name
+    effect { lasting referendum { double_votes(action.acting) } }
+  }
+}

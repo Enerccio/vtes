@@ -1,0 +1,27 @@
+card 101478 "Predator's Mastery" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] {Only usable during a bleed action. +1 bleed (limited).}
+[ABO] As [abo] above, and non-mortal allies and vampires with capacity less than 5 cannot block this action."""
+  }
+  tags limited
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [ABO] {
+    when during_action if action.kind == bleed
+    effect {
+      bleed(+1)
+      cannot_be_blocked(this, by: non_mortal_allies)
+      lasting action { cannot_be_blocked_by_capacity(this, 5, below: true) }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+card 100950 "Igoli's Loyalty" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    clan: Ishtarri
+    text: """Only usable during a referendum, before votes and ballots are cast.
+Starting with your prey and going clockwise, each Methuselah with any ready titled vampires may elect to cast all of his or her vampires' votes and ballots in favor for 1 pool. Each time a Methuselah declines, this Ishtarri burns 1 blood to add 1 pool to that amount. Continue until a Methuselah accepts or this Ishtarri fails to burn a blood. When results are tallied, each vampire casting votes or ballots against this referendum burns 2 blood."""
+  }
+  requires this.clan == Ishtarri
+  when before_votes_cast
+  effect { igoli(this) }
+}

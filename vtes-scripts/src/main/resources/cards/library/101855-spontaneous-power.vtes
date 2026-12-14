@@ -1,0 +1,15 @@
+card 101855 "Spontaneous Power" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique master.
+Put this card on a vampire and choose a Discipline. This vampire gains 1 level of the chosen Discipline. While in play, this card counts as a master: Discipline card."""
+  }
+  tags unique
+  target v: vampire
+  effect {
+    put_on(self, v)
+    choose_discipline(self, count: 1)
+  }
+  static { chosen_discipline_level(bearer, self) }
+}

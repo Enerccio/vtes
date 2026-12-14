@@ -1,0 +1,13 @@
+card 201016 "Mr. Noir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 3
+    disciplines: [for] [obe]
+    sect: Independent
+    group: 4
+    text: """Independent: After Mr. Noir is burned in combat, you gain 2 pool. Scarce."""
+  }
+  tags scarce
+  on burned_in_combat if minion == self { gain_pool(you, 2) }
+}

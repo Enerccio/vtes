@@ -1,0 +1,18 @@
+card 101090 "Legend of the Leopard" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Osebo
+    text: """+1 stealth action.
+(D) Inflict 1 damage on a vampire controlled by your predator or prey or take control of an ally controlled by your predator or prey."""
+  }
+  requires this.clan == Osebo
+  act other directed at m: methuselah where m == you.predator or m == you.prey { stealth(+1) }
+  effect {
+    either {
+      choose v: vampire where v.ready and v.controller == m { damage(v, 1) }
+    } or {
+      choose a: minion where a.is_ally and a.controller == m { take_control(a, you) }
+    }
+  }
+}

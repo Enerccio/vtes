@@ -53,6 +53,10 @@ final class AsPlayedTask extends Task {
             started = true;
             g.asPlayed.add(new Game.AsPlayed(card, minion, seat, false, true, targets));
             g.card(card).playedBy = minion;
+            g.card(card).playedSeat = seat;
+            if (seat >= 0) {
+                g.player(seat).playedNames.add(g.name(card) + "@" + g.turnNumber);
+            }
             if (g.combat != null) {
                 g.combat.cardsPlayed++; // "if three rounds of combat pass with no cards played" (Undead Persistence)
             }

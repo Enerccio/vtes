@@ -1,0 +1,26 @@
+card 101479 "Predator's Transformation" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] [ACTION MODIFIER] Only usable as the action is announced. +1 stealth, even if stealth is not yet needed.
+[ABO] [ACTION MODIFIER][COMBAT] Only usable when this vampire burns a minion controlled by your prey, either in combat or as a (D) action. Your prey burns two pool. A vampire may play only one Predator's Transformation at superior each action."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] [ACTION MODIFIER] {
+    when action_announced if action.acting == this
+    effect { stealth(+1, even_if_not_needed: true) }
+  }
+  // "when this vampire burns a minion controlled by your prey, either in combat or as a (D) action": in combat as the
+  // round ends with the opponent burned, its card owned by the prey
+  mode [ABO] {
+    limit 1 per action per name
+    when round_ends if combat.involves(this) and combat.burned(combat.opponent_of(this))
+      and combat.opponent_of(this).owner == you.prey
+    effect { burn_pool(you.prey, 2) }
+  }
+}

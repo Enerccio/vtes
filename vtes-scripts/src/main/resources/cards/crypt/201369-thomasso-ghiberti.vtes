@@ -1,0 +1,17 @@
+card 201369 "Thomasso Ghiberti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 4
+    disciplines: [NEC] [pot]
+    sect: Independent
+    group: 4
+    text: """Independent: During your unlock phase, you can move 1 blood from a Laibon you control to Thomasso."""
+  }
+  ability "blood from a Laibon" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target l: vampire where l.ready and l.controller == you and l.sect == Laibon and l.blood >= 1 and l != self
+    effect { move_blood(l, self, 1) }
+  }
+}

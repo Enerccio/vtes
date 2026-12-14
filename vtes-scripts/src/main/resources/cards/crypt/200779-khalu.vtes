@@ -1,0 +1,17 @@
+card 200779 "Khalu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 7
+    disciplines: [ani] [AUS] [CEL] [POT] [pro]
+    sect: Laibon
+    group: 3
+    text: """Laibon: Khalu may burn 5 blood to cancel a minion card played by your predator or prey as it is played (no cost is paid)."""
+  }
+  ability "cancel" {
+    when as_played if played.card_type != Master and (played.played_by.controller == you.predator
+      or played.played_by.controller == you.prey) and self.ready
+    cost { burn_blood(self, 5) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

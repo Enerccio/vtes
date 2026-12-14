@@ -1,0 +1,25 @@
+card 200037 "Al-Muntaquim, The Avenger" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 8
+    disciplines: [FOR] [obf] [POT] [pre] [TEM]
+    sect: Independent
+    group: 4
+    text: """Independent: During your unlock phase, you can burn a Caitiff you control to give Al-Muntaquim +1 bleed until the end of the game. After a Gehenna event is played, he can unlock. He cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  // "+1 bleed until the end of the game": a counter for each Caitiff burned
+  ability "burn a Caitiff" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target c: vampire where c.controller == you and c.clan == Caitiff and c.in_play and c != self
+    effect {
+      burn(c)
+      add_counters(self, 1, kind: "avenger")
+    }
+  }
+  static { bleed(self, self.counters_of("avenger")) }
+  on card_played if played.has_tag(#gehenna) and self.locked { may { unlock(self) } }
+}

@@ -1,0 +1,24 @@
+card 101787 "Sires Command, Childer Inherit" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready Laibon.
+Move 1 blood from the blood bank to any other Laibon. Alternatively, if this Laibon is a magaji, (D) lock two ready Laibon who belong to the same clan (as each other) and are controlled by the same Methuselah (as each other)."""
+  }
+  requires this.sect == Laibon
+  mode "blood" {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.sect == Laibon and v != this and v.in_play
+    effect { gain_blood(v, 1) }
+  }
+  mode "lock" {
+    requires this.title == magaji
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    effect {
+      choose a: vampire where a.ready and a.controller == m and a.sect == Laibon {
+        choose b: vampire where b.ready and b.controller == m and b.sect == Laibon and b != a and b.clan == a.clan {
+          together { lock(a); lock(b) }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+card 101701 "Scry the Hearthstone" {
+  traits {
+    type: [REACTION]
+    disciplines: [vis], [tha]
+    text: """Only usable during an action directed at you (or a card you control).
+[tha] +1 intercept.
+[vis] As [tha] above, with 1 optional maneuver during the resulting combat if this vampire blocks.
+[VIS] Cancel an action card or action modifier card requiring Chimerstry [chi] or Obfuscate [obf] as it is played, and its cost is not paid."""
+  }
+  mode [tha] {
+    when during_action if action.directed and (action.target == you or action.targets_card_of(you))
+    effect { intercept(+1) }
+  }
+  mode [vis] {
+    when during_action if action.directed and (action.target == you or action.targets_card_of(you))
+    effect {
+      intercept(+1)
+      let b = this
+      on blocked if blocker == b { grant_optional_maneuver(b, 1) }
+    }
+  }
+  mode [VIS] {
+    when as_played if in_action() and action.directed and (action.target == you or action.targets_card_of(you))
+      and (played.card_type == Action or played.card_type == Action_Modifier)
+      and (played.requires_discipline([chi]) or played.requires_discipline([obf]))
+    effect { cancel(played, cost_paid: false) }
+  }
+}

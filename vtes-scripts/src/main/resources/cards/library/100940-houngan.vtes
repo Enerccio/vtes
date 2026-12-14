@@ -1,0 +1,24 @@
+card 100940 "Houngan" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Samedi
+    text: """Unique master.
+Put this card on a ready Samedi you control. During your unlock phase, this Samedi gains 1 blood from the bank, and he or she may lock to gain an additional blood. Any other Samedi may move this card to himself or herself as a +1 stealth action."""
+  }
+  tags unique
+  target v: vampire where v.ready and v.controller == you and v.clan == Samedi
+  effect { put_on(self, v) }
+  on unlock_phase(you) if bearer.ready {
+    gain_blood(bearer, 1)
+    may {
+      lock(bearer)
+      gain_blood(bearer, 1)
+    }
+  }
+  ability "move" {
+    act other undirected { stealth(+1) }
+    requires this.clan == Samedi and this != bearer
+    effect { put_on(self, this) }
+  }
+}

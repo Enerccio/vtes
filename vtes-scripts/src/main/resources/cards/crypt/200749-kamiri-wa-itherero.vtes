@@ -1,0 +1,16 @@
+card 200749 "Kamiri wa Itherero" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 10
+    disciplines: [ABO] [ANI] [FOR] [OBF] [pot] [qui]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Younger vampires must burn 1 blood to attempt to block Kamiri. If an ally blocks Kamiri and combat occurs, burn the ally at the end of the action."""
+  }
+  static { block_cost(self, 1, younger_only: true) }
+  on combat_ends if combat.from_block_by(combat.opponent_of(self)) and combat.involves(self) and combat.opponent_of(self).is_ally {
+    let a = combat.opponent_of(self)
+    on action_resolved { burn(a) }
+  }
+}

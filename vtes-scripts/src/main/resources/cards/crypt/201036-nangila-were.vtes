@@ -1,0 +1,18 @@
+card 201036 "Nangila Were" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 9
+    disciplines: [ANI] [obf] [POT] [PRE] [ser]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Nangila may enter combat with a minion controlled by another Methuselah as a (D) action. While Nangila is ready, your hand size is one card larger."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+  static if self.ready { hand_size(you, +1) }
+}

@@ -1,0 +1,20 @@
+card 102045 "Truth of Blood" {
+  traits {
+    type: [ACTION]
+    disciplines: [aus] [qui]
+    text: """[aus][qui] (D) Bleed with +1 bleed. If this action is blocked, the blocking minion's controller discards 2 cards at random before block resolution. Those cards are not replaced until after this action.
+[AUS][QUI] As above, but bleed with +2 bleed."""
+  }
+  mode [aus][qui] {
+    act bleed directed {
+      bleed(+1)
+      on blocked { discard_random(hand(blocker.controller), 2, replace_after_action: true) }
+    }
+  }
+  mode [AUS][QUI] {
+    act bleed directed {
+      bleed(+2)
+      on blocked { discard_random(hand(blocker.controller), 2, replace_after_action: true) }
+    }
+  }
+}

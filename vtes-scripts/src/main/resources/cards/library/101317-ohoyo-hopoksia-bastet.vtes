@@ -1,0 +1,19 @@
+card 101317 "Ohoyo Hopoksia (Bastet)" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Ahrimane
+    text: """Unique werewolf with 3 life. 3 strength, 0 bleed.
+When a minion you control {would} enter combat with an acting minion, you may lock Ohoyo to cancel that combat {and have Ohoyo enter} combat with the acting minion instead. She gets an optional maneuver each combat. If she has less than 3 life during your unlock phase, she gains 1 life from the blood bank."""
+  }
+  tags unique
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+  on combat_begins if self.ready and not self.locked and combat.acting.controller != you
+      and combat.opponent_of(combat.acting).controller == you and combat.opponent_of(combat.acting) != self {
+    may {
+      lock(self)
+      swap_combatant(combat.opponent_of(combat.acting), self)
+    }
+  }
+  on unlock_phase(you) if self.counters < 3 { gain_blood(self, 1) }
+}

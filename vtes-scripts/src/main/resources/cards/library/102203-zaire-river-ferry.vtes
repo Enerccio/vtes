@@ -1,0 +1,20 @@
+card 102203 "Zaire River Ferry" {
+  traits {
+    type: [EQUIPMENT]
+    blood_cost: 2
+    clan: Lasombra
+    text: """While in play, this equipment card represents a location and does not count as equipment. Haven. Unique.
+Lock as an action directed at this Lasombra is announced to have that action fail. Lock to give this Lasombra +1 stealth. A vampire can have only one haven."""
+  }
+  tags unique, location, haven, not_equipment_in_play
+  ability "fail" {
+    when action_announced if action.directed and action.targets_minion(bearer)
+    cost { lock(self) }
+    effect { end_action(fails: true) }
+  }
+  ability "+1 stealth" {
+    when during_action if action.acting == bearer
+    cost { lock(self) }
+    effect { stealth(bearer, +1) }
+  }
+}

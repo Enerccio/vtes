@@ -1,0 +1,14 @@
+card 100992 "Inspire Greatness" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [pot] [pre]
+    text: """Only usable by a ready vampire other than the acting minion.
+[pot][pre] The acting ally or younger vampire gets +1 strength during this action.
+[POT][PRE] The acting ally or younger vampire gets +2 strength during this action."""
+  }
+  requires this != action.acting and this.ready
+  when during_action if action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this)
+  mode [pot][pre] { effect { lasting action { strength(action.acting, +1) } } }
+  mode [POT][PRE] { effect { lasting action { strength(action.acting, +2) } } }
+}

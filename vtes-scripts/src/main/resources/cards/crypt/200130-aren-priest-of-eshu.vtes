@@ -1,0 +1,16 @@
+card 200130 "Aren, Priest of Eshu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 7
+    disciplines: [ani] [obf] [POT] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Aren gets +1 stealth on political actions. Any vampire casting votes or ballots against a referendum called by Aren burns 1 blood when the results are tallied."""
+  }
+  static during during_action if action.acting == self and action.kind == political { stealth(self, +1) }
+  // "when the results are tallied": as the referendum is resolved (Hartmut Stover's wording)
+  on referendum_resolved if referendum.caller == self {
+    for each v: vampire where referendum.cast_against(v) { burn_blood(v, 1) }
+  }
+}

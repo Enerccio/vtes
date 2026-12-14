@@ -1,0 +1,12 @@
+card 201277 "Shasa Abu Badr" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 5
+    disciplines: [cel] [for] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Shasa gets +1 bleed when bleeding with an action card that requires Presence [pre]."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.card_requires([pre]) { bleed(self, +1) }
+}

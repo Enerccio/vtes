@@ -1,0 +1,24 @@
+card 101914 "Swarm" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    text: """Animal with 1 life. Requires a ready Laibon.
+Put the Swarm on any ready minion (employing the Swarm is a +1 stealth (D) action if that minion is controlled by another Methuselah). If this action is blocked, put the Swarm on the acting minion instead (no cost is paid). During this minion's unlock phase, if the Swarm has more than 1 life, it burns a life; otherwise, it steals 1 blood or life from this minion. A minion may have only one Swarm."""
+  }
+  requires you.ready_vampires(sect: Laibon) >= 1
+  holding_limit 1
+  // "employing the Swarm is a +1 stealth (D) action if that minion is controlled by another Methuselah"; blocked, it goes
+  // on the acting minion, no cost paid
+  act employ directed at p: methuselah where p != you {
+    stealth(+1)
+    on blocked { put_on(self, action.acting) }
+  }
+  target t: minion where t.ready and t.controller == p
+  effect { put_on(self, t) }
+  on unlock_phase(bearer.controller) {
+    if self.counters > 1 { remove_counters(self, 1) } else {
+      burn_blood(bearer, 1)
+      add_counters(self, 1)
+    }
+  }
+}

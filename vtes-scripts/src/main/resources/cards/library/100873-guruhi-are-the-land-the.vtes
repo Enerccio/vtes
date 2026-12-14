@@ -1,0 +1,19 @@
+card 100873 "Guruhi Are the Land, The" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Guruhi
+    text: """Only usable during a bleed, hunt, or equip action.
+If this is a bleed action, this Guruhi gets +1 bleed {(limited)}. If this is a hunt action, this Guruhi gains an additional blood if successful. If this is an equip action, this Guruhi unlocks if the action is successful."""
+  }
+  tags limited
+  requires this.clan == Guruhi
+  when during_action if action.acting == this and (action.kind == bleed or action.kind == hunt or action.kind == equip)
+  effect {
+    if action.kind == bleed { bleed(+1) }
+    if action.kind == hunt { lasting action { hunt_bonus(this, 1) } }
+    if action.kind == equip {
+      let a = this
+      on action_resolved if action.successful { unlock(a) }
+    }
+  }
+}

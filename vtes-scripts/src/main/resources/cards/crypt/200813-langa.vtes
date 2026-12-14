@@ -1,0 +1,17 @@
+card 200813 "Langa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 5
+    disciplines: [for] [VAL]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Langa may enter combat with a vampire controlled by another Methuselah as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

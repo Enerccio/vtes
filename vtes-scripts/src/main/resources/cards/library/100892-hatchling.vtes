@@ -1,0 +1,28 @@
+card 100892 "Hatchling" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    clan: Gargoyle
+    requirement: "non-sterile"
+    text: """+1 stealth action. Requires a non-sterile Gargoyle.
+Put this card into play. This card represents a 1-capacity Gargoyle of the same sect with basic Visceratika [vis]. Move 1 blood from the bank to this Gargoyle. This Gargoyle cannot act this turn. Once this game, this Gargoyle can burn 1 blood during your unlock phase to gain flight [FLIGHT]."""
+  }
+  requires this.clan == Gargoyle and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 1, this.sect, unique: false, clan: Gargoyle)
+      lasting turn { cannot_act(minion(self)) }
+    }
+    gain_blood(minion(self), 1)
+  }
+  static if self.became_vampire { discipline(minion(self), [vis]) }
+  static if self.became_vampire and self.counters_of("flight") >= 1 { discipline(minion(self), [fli]) }
+  ability "flight" {
+    when unlock_phase(you) if self.became_vampire and self.counters_of("flight") == 0
+    limit 1 per game
+    cost { burn_blood(minion(self), 1) }
+    effect { add_counters(self, 1, kind: "flight") }
+  }
+}

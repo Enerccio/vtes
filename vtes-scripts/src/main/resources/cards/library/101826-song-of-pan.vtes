@@ -1,0 +1,24 @@
+card 101826 "Song of Pan" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    clan: Kiasyd
+    text: """+1 stealth action. Unique.
+Unlock this acting Kiasyd and put this card in play. All Kiasyd and changeling allies get +1 bleed. During your discard phase, burn this card and inflict 1 unpreventable damage on each Kiasyd or changeling ally you control who did not successfully bleed this turn."""
+  }
+  tags unique
+  requires this.clan == Kiasyd
+  act other undirected { stealth(+1) }
+  effect {
+    unlock(this)
+    put_in_play(self)
+  }
+  static {
+    for each k: minion where k.clan == Kiasyd or k.is_ally and k.of_kind("changeling") { bleed(k, +1) }
+  }
+  on discard_phase(you) {
+    for each k: minion where k.controller == you and (k.clan == Kiasyd or k.is_ally and k.of_kind("changeling"))
+        and not k.bled_this_turn { damage(k, 1, unpreventable: true) }
+    burn(self)
+  }
+}

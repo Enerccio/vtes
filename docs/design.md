@@ -1449,6 +1449,45 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       unlock phase (LSJ 20070829-2).
   - Not yet: Web of Knives Recruit's "no more than
     two each unlock phase".
+- **For Legacies of Blood** (`LegaciesOfBloodTest`: every card of the set and its 2005 promos runs, 468 with the reprints;
+  a scenario for each kernel piece):
+  - **The Laibon titles**: a kholo title card goes only on the oldest ready untitled Laibon of its clan
+    (`oldest_untitled_capacity`), and moves to the next oldest when its bearer no longer is one; Overseer gives each Guruhi
+    a vote in its referendum and ignores the votes and ballots a magaji casts for it (`ignore_votes_for_title`); Hall of
+    Hades' Court doubles a minion's votes (`double_votes`).
+  - **The end of the influence phase** (`influence_phase_ends`, raised as the phase ends): Choir burns then, unless a
+    Hanging Fermata was played in that phase, an out-of-turn master offered to its player during their own influence
+    phase (`CardPlays.Window.INFLUENCE`; ENGINE-CONV-037).
+  - **Igoli's Loyalty** (`IgoliTask`): the offer goes round from the acting Methuselah's prey to the acting Methuselah
+    (LSJ 20051026), each refusal burning the Ishtarri's blood for 1 more pool from the bank, until one accepts and casts
+    all their vampires' votes and ballots for; at the tally each vampire that cast against burns 2 blood.
+  - **The same action again** (Massassi's Honor, `repeat_action`, `RepeatTask`): after the blocked action, another Osebo
+    must attempt the same action with the same target, offered alone and not declined, the cards the first minion played
+    in it stored for it; the card burns after that action, or at once if it can't be taken.
+  - **A combatant swapped** (`swap_combatant`: Free Fight's Blood Brothers before range, Ohoyo Hopoksia locking to take
+    the combat), the combat going on with the new minion.
+  - **Cards stored for any vampire of a Methuselah** (Persistent Echo, `store(..., by_any_of:, as_if:)`): any of their
+    vampires plays the card as if from hand with [mel] (or [MEL]) for it until it resolves, and the Echo burns.
+  - **Smaller pieces**: Redistribution's moves of blood and equipment within the circle (`Rearrange.Circle`), the next
+    action's +1 stealth (Tangle Atropos' Hand [TEM], `next_action_stealth`), cards replaced only after the action (Truth of
+    Blood's random discards), a strike that adds a second minion's strength (Winged Second, `extra_striker`), damage only
+    Fortitude or Visceratika can prevent (Death of the Drum), a burn in each press step (Battle Frenzy), hand strikes only
+    for additional strikes (Skin of the Adder), a Ghoul Retainer's weapon burned instead (Duma Rafiki), no strike but a
+    dodge or a combat-ends one (Tanginé against a Salubri), capacity +2 for other Methuselahs' cards (Orun), a chosen
+    Discipline +1 level (Spontaneous Power), cards played as a vampire with a Master: Discipline card's Discipline (Bima)
+    or once each turn or combat (Ananasi Vampirephile), a basic level for an extra blood (Phagian), contests paid in blood
+    (Olugbenga), discards put on the library (Pandora's Whisper [MYT]), locking other copies of a card as a cost (Aye's
+    "lock three of his or her Aye"), block costs and blocks by capacity (Redcap Wilder, Predator's Mastery [ABO]), and
+    `played_named_last_turn`, `action_modifiers_in_hand`, `bled_this_turn`, `printed_life`, `redirects`,
+    `damage_taken_by`, `chose_minion_of`, `targets_card_on`.
+  - A condition that names something that doesn't exist (`action.card` of a basic action) does not hold when legality
+    reads it, as it doesn't when the effect runs: Tangle Atropos' Hand [tem] and [TEM] had never been offered against a
+    basic bleed.
+  - The opponent of a minion that is not in the combat names nothing (`combat.opponent_of`), so a condition reading it
+    does not hold: Kamiri wa Itherero's trigger reads it before it checks that she is in the combat (found by the
+    fuzzer).
+  - An action whose target is gone by the time it is chosen is not taken: nothing is announced or paid yet (found by the
+    fuzzer).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -1756,6 +1795,12 @@ cannot gain blood by hunting", the spread in combat, the blood at each unlock), 
 ash heap. The engine keeps the card in play as the holder of those rules: one copy for every disease counter, a second copy
 played going to the ash heap once its counter is placed. A rule then depends on that card staying in play (its controller
 ousted removes it). No ruling covers it.
+
+### ENGINE-CONV-037: Choir burns as the influence phase ends (Convention)
+Choir: "Burn this card during your influence phase", and Hanging Fermata: "Only usable during your influence phase ... No
+cards named Choir are burned during this influence phase". Neither says when in the phase, and no ruling does. The
+engine burns Choir as its controller's influence phase ends (`influence_phase_ends`), so a Hanging Fermata played at any
+time in that phase keeps it, its counter cleared for the next phase.
 
 ### ENGINE-CONV-036: what "stun" means (Convention)
 Mind Numb (Ancient Hearts) says "Stun an unlocked vampire", and neither the V5 rulebook nor the rulings define stun. The
@@ -3272,6 +3317,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   testable with the cards scripted. 300 five-seat fuzzer games from its
   cards (`-Dfuzz.set=KMW`) run without a failure, 117 to an oust, once a property read on a card that names none (a
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
+- **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
+  the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated, a scenario owed for most.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
+  was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which
+  had struck with the weapon again from inside its own strike.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage
@@ -3639,6 +3690,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-034: Masquerade Endangered burns the blood the hunt gained, as it is played after the hunt.
 - ENGINE-CONV-035: damage outside combat is resolved at once, with no prevention step.
 - ENGINE-CONV-036: "stun" (Mind Numb) is lock and no unlock in the next unlock phase; no source found.
+- ENGINE-CONV-037: Choir burns as its controller's influence phase ends, so Hanging Fermata may come at any time in it.
 - ENGINE-CONV-032: a card won at an auction that was on another's minion and that the winner has no minion to hold is burned.
 - ENGINE-CONV-004: linked-attribute dependency order (Treaty of Laibach), our choice.
 - ENGINE-CONV-005: turn player ≠ acting Methuselah during off-turn actions (Madness Network, Enkil Cog, Ankou).

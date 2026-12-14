@@ -1,0 +1,24 @@
+card 101579 "Redistribution" {
+  traits {
+    type: [ACTION]
+    disciplines: [san]
+    text: """+1 stealth action.
+[san] This acting vampire gains a blood. Then move any amount of blood and equipment among the Blood Brothers in this circle.
+[SAN] As above, and unlock this acting vampire."""
+  }
+  requires this.clan == Blood_Brother
+  act other undirected { stealth(+1) }
+  mode [san] {
+    effect {
+      gain_blood(this, 1)
+      redistribute_circle(this)
+    }
+  }
+  mode [SAN] {
+    effect {
+      gain_blood(this, 1)
+      redistribute_circle(this)
+      unlock(this)
+    }
+  }
+}

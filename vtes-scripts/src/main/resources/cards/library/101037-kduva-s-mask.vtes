@@ -1,0 +1,15 @@
+card 101037 "Kduva's Mask" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Unique equipment. Requires a ready Laibon.
+This Laibon gets +1 bleed and 2 additional votes. Reaction cards that require Auspex [aus] cost an additional blood while this Laibon is acting."""
+  }
+  tags unique
+  requires this.sect == Laibon
+  static {
+    bleed(bearer, +1)
+    standing_votes(bearer, 2)
+    acting_reaction_cost(bearer, 1, [aus])
+  }
+}

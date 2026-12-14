@@ -1,0 +1,42 @@
+card 101526 "Putrescent Servitude" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [thn]
+    text: """+1 stealth action.
+[thn] Move any mortal or ghoul retainer you control to this vampire, or put this card on a mortal or ghoul ally you control. This ally gains 1 life, and he or she may play cards that require basic Potence [pot] as a vampire.
+[THN] (D) As above, but take any mortal or ghoul retainer or put this card on any mortal or ghoul ally and take control of that ally."""
+  }
+  mode [thn] {
+    act other undirected { stealth(+1) }
+    effect {
+      either {
+        choose r: card where r.card_type == Retainer and r.controller == you and (r.of_kind("mortal") or r.of_kind("ghoul")) and r.in_play {
+          put_on(r, this)
+        }
+      } or {
+        choose a: minion where a.is_ally and a.controller == you and (a.of_kind("mortal") or a.of_kind("ghoul")) {
+          put_on(self, a)
+          gain_blood(a, 1)
+        }
+      }
+    }
+  }
+  mode [THN] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    effect {
+      either {
+        choose r: card where r.card_type == Retainer and r.controller == m and (r.of_kind("mortal") or r.of_kind("ghoul")) and r.in_play {
+          put_on(r, this)
+        }
+      } or {
+        choose a: minion where a.is_ally and a.controller == m and (a.of_kind("mortal") or a.of_kind("ghoul")) {
+          put_on(self, a)
+          gain_blood(a, 1)
+          take_control(a, you)
+        }
+      }
+    }
+  }
+  static { play_as_vampire(bearer, [pot]) }
+}

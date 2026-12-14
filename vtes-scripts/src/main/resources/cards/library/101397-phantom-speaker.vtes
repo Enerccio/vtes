@@ -1,0 +1,26 @@
+card 101397 "Phantom Speaker" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [mel], [chi]
+    text: """Only usable if this vampire is blocked, before block resolution.
+[chi] Cancel the block resolution (the action is still blocked).
+[mel] Not usable if the blocking minion is an older vampire. The block fails, and the action continues. The blocking minion cannot attempt to block this action again.
+[MEL] As [mel] above, and if this action is successful, lock the blocking minion after action resolution."""
+  }
+  when blocked_before_resolution if action.acting == this
+  mode [chi] {
+    effect { block_without_combat() }
+  }
+  mode [mel] {
+    requires not (action.blocker.is_vampire and this.younger_than(action.blocker))
+    effect { block_fails() }
+  }
+  mode [MEL] {
+    requires not (action.blocker.is_vampire and this.younger_than(action.blocker))
+    effect {
+      let b = action.blocker
+      block_fails()
+      on action_resolved if action.successful { lock(b) }
+    }
+  }
+}

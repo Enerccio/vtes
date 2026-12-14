@@ -1,0 +1,26 @@
+card 201023 "Muricia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 7
+    disciplines: [ANI] [PRE] [SPI]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: During your unlock phase, a Gangrel antitribu you control may burn 1 blood to become a sterile Ahrimane and gain 1 level of Spiritus [spi]. +1 strength. Sterile."""
+  }
+  static {
+    sterile(self)
+    strength(self, +1)
+  }
+  ability "become Ahrimane" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready and v.controller == you and v.clan == Gangrel_antitribu
+    cost { burn_blood(v, 1) }
+    effect {
+      choose_clan(v, clan: Ahrimane)
+      lasting game { sterile(v) }
+      if v.has([spi]) { lasting game { discipline(v, [SPI]) } } else { lasting game { discipline(v, [spi]) } }
+    }
+  }
+}

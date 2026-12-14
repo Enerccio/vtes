@@ -1,0 +1,14 @@
+card 100927 "High Orun" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    burn_option: true
+    text: """Requires a Laibon with three or more Orun.
+For the remainder of this action, cards that require any Disciplines cost this Laibon 1 less blood, and your hand size is one card larger."""
+  }
+  requires this.sect == Laibon and this.count_named_on("Orun") >= 3
+  when during_action
+  effect {
+    lasting action { blood_cost_change(this, -1, any_discipline: true) }
+    lasting action { hand_size(you, +1) }
+  }
+}

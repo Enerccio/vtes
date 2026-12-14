@@ -1,0 +1,12 @@
+card 100883 "Hanging Fermata" {
+  traits {
+    type: [MASTER]
+    clan: Daughter_of_Cacophony
+    text: """Out-of-turn. Only usable during your influence phase. Not usable if you played a Hanging Fermata during your last turn.
+No cards named /Choir/ are burned during this influence phase."""
+  }
+  tags out_of_turn, any_turn
+  requires not you.played_named_last_turn("Hanging Fermata")
+  when influence_phase(you)
+  effect { for each c: card where c.name == "Choir" and c.controller == you and c.in_play { add_counters(c, 1, kind: "fermata") } }
+}

@@ -1,0 +1,24 @@
+card 200094 "Angelo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 7
+    disciplines: [CEL] [FOR] [pot] [SAN] [vic]
+    sect: Independent
+    group: 3
+    text: """Independent. Red List: All Blood Brothers may play cards that require Sanguinus [san] as if Angelo were a member of any circle. Angelo can burn a location as a (D) action. He cannot have or use retainers. Sterile."""
+  }
+  tags red_list
+  static {
+    sterile(self)
+    cannot_employ(self)
+  }
+  // "as if Angelo were a member of any circle": a Blood Brother's Sanguinus card counts him in its circle
+  static { any_circle(self) }
+  ability "burn a location" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target l: card where l.has_tag(#location) and l.controller == m and l.in_play
+    effect { burn(l) }
+  }
+}

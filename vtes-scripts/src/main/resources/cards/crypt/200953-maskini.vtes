@@ -1,0 +1,13 @@
+card 200953 "Maskini" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 7
+    disciplines: [abo] [ANI] [POT] [PRE] [SER]
+    sect: Laibon
+    group: 4
+    text: """Laibon: If Maskini attempts an unsuccessful action, or attempts to block but is not successful, he burns 1 blood at the end of that action."""
+  }
+  on action_resolved if action.acting == self and not action.successful { burn_blood(self, 1) }
+  on action_resolved if action.attempted_block_by(self) and action.blocker != self { burn_blood(self, 1) }
+}

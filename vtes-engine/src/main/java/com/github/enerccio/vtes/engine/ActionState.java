@@ -238,9 +238,15 @@ public final class ActionState {
 
     /** The same, of that sect only (Communal Haven: Temple: "actions directed against Sabbat vampires you control"). */
     boolean targetsMinionOf(Game g, int seat, int except, String sect) {
+        return targetsMinionOf(g, seat, except, sect, null);
+    }
+
+    /** The same, of that clan only (Yoruba Shrine: "a ready Assamite you control"). */
+    boolean targetsMinionOf(Game g, int seat, int except, String sect, String clan) {
         for (Aim x : aims) {
             if (x.card() >= 0 && x.card() != except && g.isMinion(x.card()) && g.controller(x.card()) == seat
-                    && (sect == null || g.isVampire(x.card()) && sect.equals(g.sect(x.card())))) {
+                    && (sect == null || g.isVampire(x.card()) && sect.equals(g.sect(x.card())))
+                    && (clan == null || g.clans(x.card()).contains(clan))) {
                 return true;
             }
         }

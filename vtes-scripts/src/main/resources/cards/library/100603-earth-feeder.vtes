@@ -1,0 +1,14 @@
+card 100603 "Earth-Feeder" {
+  traits {
+    type: [ACTION]
+    text: """+2 stealth hunt action. Requires a ready Laibon.
+Hunt. If the hunt is successful, put this card on this acting Laibon. This Laibon gets +1 stealth when hunting. A vampire can have only one Earth-Feeder."""
+  }
+  requires this.sect == Laibon and this.copies_on(self) == 0
+  act hunt undirected { stealth(+2) }
+  effect {
+    gain_blood(this, 1)
+    put_on(self, this)
+  }
+  static during during_action if action.acting == bearer and action.kind == hunt { stealth(bearer, +1) }
+}

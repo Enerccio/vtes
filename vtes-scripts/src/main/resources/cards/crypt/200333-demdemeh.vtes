@@ -1,0 +1,22 @@
+card 200333 "Demdemeh" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 10
+    disciplines: [ANI] [aus] [CEL] [FOR] [pre] [VIC]
+    sect: Laibon
+    group: 4
+    text: """Laibon: If any Gehenna events are in play during your unlock phase, you can move an animal retainer on Demdemeh to your ready region; it becomes an animal ally with 1 strength and 1 bleed, and +1 strength while it has 3 or more life."""
+  }
+  // the ally it becomes is marked by Demdemeh, for its +1 strength while it has 3 or more life
+  ability "animal ally" {
+    when unlock_phase(you) if gehenna_cards() >= 1
+    limit 1 per turn
+    target r: card where r.bearer == self and r.card_type == Retainer and r.of_kind("animal")
+    effect {
+      become_ally(r, r.counters, 1, 1)
+      mark(r, self)
+    }
+  }
+  static { for each a: minion where a.marked_card == self and a.is_ally and a.counters >= 3 { strength(a, +1) } }
+}

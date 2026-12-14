@@ -1,0 +1,22 @@
+card 201463 "Wamukota" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 9
+    disciplines: [ANI] [aus] [CHI] [FOR] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: If another Laibon you control is blocked while equipping, recruiting, or employing, you can lock Wamukota before block resolution to lock the blocking minion and have that Laibon continue the action as if unblocked. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "continue" {
+    when blocked_before_resolution if action.acting != self and action.acting.controller == you
+      and action.acting.sect == Laibon
+      and (action.kind == equip or action.kind == recruit or action.kind == employ) and self.ready and not self.locked
+    cost { lock(self) }
+    effect {
+      lock(action.blocker)
+      block_fails()
+    }
+  }
+}

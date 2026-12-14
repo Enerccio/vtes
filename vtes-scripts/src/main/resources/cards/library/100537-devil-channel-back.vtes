@@ -1,0 +1,25 @@
+card 100537 "Devil-Channel: Back" {
+  traits {
+    type: [COMBAT]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Frenzy. This vampire burns 1 blood to get an additional strike {(limited)} this round, only usable to make a hand strike.
+[ABO] Frenzy. This vampire gets an additional strike {(limited)} this round, only usable to make a hand strike."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    tags frenzy, limited
+    effect {
+      burn_blood(this, 1)
+      additional_strike(this, 1, limited: true, hand_only: true)
+    }
+  }
+  mode [ABO] {
+    tags frenzy, limited
+    effect { additional_strike(this, 1, limited: true, hand_only: true) }
+  }
+}

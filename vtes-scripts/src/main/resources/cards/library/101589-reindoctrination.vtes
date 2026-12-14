@@ -1,0 +1,53 @@
+card 101589 "Reindoctrination" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    clan: Tremere, Tremere_antitribu
+    text: """+1 stealth action.
+Choose a younger Gargoyle. That Gargoyle loses any existing slave status and becomes a slave to this acting vampire's clan. Take control of the Gargoyle if another Methuselah controls him or her, move the Gargoyle to your ready region, and unlock him or her."""
+  }
+  requires this.clan == Tremere or this.clan == Tremere_antitribu
+  act other undirected { stealth(+1) }
+  target g: vampire where g.clan == Gargoyle and g.younger_than(this) and g.in_play
+  effect {
+    free_slave(g)
+    if this.clan == Tremere {
+      lasting game {
+        if g.controller.ready_vampires(clan: Tremere) == 0 { cannot_take_directed_actions(g) }
+        grant "slave" {
+          when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == g.controller
+            and action.acting != g and g.ready and not g.locked
+          by g.controller
+          cost { lock(g) }
+          effect {
+            let a = action.acting
+            let b = action.blocker
+            block_without_combat()
+            unlock(a)
+            enter_combat(g, b)
+          }
+        }
+      }
+    } else {
+      lasting game {
+        if g.controller.ready_vampires(clan: Tremere_antitribu) == 0 { cannot_take_directed_actions(g) }
+        grant "slave" {
+          when blocked_before_resolution if action.acting.clan == Tremere_antitribu and action.acting.controller == g.controller
+            and action.acting != g and g.ready and not g.locked
+          by g.controller
+          cost { lock(g) }
+          effect {
+            let a = action.acting
+            let b = action.blocker
+            block_without_combat()
+            unlock(a)
+            enter_combat(g, b)
+          }
+        }
+      }
+    }
+    if g.controller != you { take_control(g, you) }
+    if g.in_torpor { move_to_ready(g) }
+    unlock(g)
+  }
+}

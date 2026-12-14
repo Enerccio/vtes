@@ -1,0 +1,18 @@
+card 101344 "Palace Hunting Ground" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Guruhi
+    text: """Master: unique location. Hunting ground.
+During your unlock phase, you may move 1 blood from the blood bank to a ready Guruhi you control. Not usable to move a blood to a Guruhi with no blood. A vampire can gain blood from only one hunting ground card each turn."""
+  }
+  tags unique, location, hunting_ground
+  effect { put_in_play(self) }
+  ability {
+    when unlock_phase(you)
+    target v: vampire where v.ready and v.controller == you and v.clan == Guruhi and v.blood >= 1
+    limit 1 per turn
+    limit 1 per turn per minion shared hunting_ground
+    effect { gain_blood(v, 1) }
+  }
+}

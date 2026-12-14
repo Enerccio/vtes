@@ -1,0 +1,16 @@
+card 100983 "Informant" {
+  traits {
+    type: [ALLY]
+    clan: Ishtarri
+    text: """Mortal with 1 life. 0 strength, 0 bleed.
+The Informant cannot act or block. During your unlock phase, any Methuselah who controls a ready Ishtarri may look at your hand. During your discard phase, your predator takes control of the Informant."""
+  }
+  static {
+    cannot_act(self)
+    cannot_block(self)
+  }
+  on unlock_phase(you) {
+    for each m: methuselah where m != you and m.ready_vampires(clan: Ishtarri) >= 1 { may by m { look_at_hand(m, you) } }
+  }
+  on discard_phase(you) { take_control(self, you.predator) }
+}

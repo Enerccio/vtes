@@ -1,0 +1,21 @@
+card 100439 "Crawling Chamber" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vis], [tha]
+    text: """[tha] Maneuver, only usable to go to long range.
+[vis] Maneuver or press.
+[VIS] Only usable before range is determined. Opposing minion takes 1R damage each round of combat during the press step. A vampire can play only one Crawling Chamber at superior each combat."""
+  }
+  mode [tha] {
+    when maneuver
+    effect { maneuver(long_only: true) }
+  }
+  mode [vis] {
+    effect { either { maneuver() } or { press() } }
+  }
+  mode [VIS] {
+    when before_range
+    limit 1 per combat per minion
+    effect { lasting combat { press_step_damage(combat.opponent_of(this), 1) } }
+  }
+}

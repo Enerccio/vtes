@@ -1,0 +1,24 @@
+card 101176 "Masai Blood Milk" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a ready Laibon. Unique.
+Put this card on the acting Laibon. This Laibon may burn this card as a +1 stealth action to get +1 strength for the remainder of the game. Burn this card during the discard phase of your next turn."""
+  }
+  tags unique
+  requires this.sect == Laibon
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  ability "strength" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    effect {
+      let b = bearer
+      burn(self)
+      lasting game { strength(b, +1) }
+    }
+  }
+  // "burn this card during the discard phase of your next turn": a counter as each of your turns ends
+  on turn_ends if whose_turn() == you { add_counters(self, 1, kind: "turn") }
+  on discard_phase(you) if self.counters_of("turn") >= 1 { burn(self) }
+}

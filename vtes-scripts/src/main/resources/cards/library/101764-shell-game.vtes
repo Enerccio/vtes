@@ -1,0 +1,39 @@
+card 101764 "Shell Game" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [san]
+    text: """Only usable when the action is announced.
+[san] Lock X other ready Blood Brothers you control of the same circle as this one to give this Blood Brother +X stealth (even if stealth is not yet needed). If the action is successful, you may unlock one of those Blood Brothers.
+[SAN] As above, but unlock an additional one of those Blood Brothers if the action is successful."""
+  }
+  when action_announced if action.acting == this
+  mode [san] {
+    effect {
+      let s = self
+      for each b: vampire in select(ready_region(you), 99) where b.clan == Blood_Brother and b != this and not b.locked
+          and b.same_circle(this) {
+        lock(b)
+        mark(b, s)
+        stealth(+1, even_if_not_needed: true)
+      }
+      on action_resolved if action.successful {
+        may { choose b: vampire where b.marked_card == s and b.locked { unlock(b) } }
+      }
+    }
+  }
+  mode [SAN] {
+    effect {
+      let s = self
+      for each b: vampire in select(ready_region(you), 99) where b.clan == Blood_Brother and b != this and not b.locked
+          and b.same_circle(this) {
+        lock(b)
+        mark(b, s)
+        stealth(+1, even_if_not_needed: true)
+      }
+      on action_resolved if action.successful {
+        may { choose b: vampire where b.marked_card == s and b.locked { unlock(b) } }
+        may { choose b: vampire where b.marked_card == s and b.locked { unlock(b) } }
+      }
+    }
+  }
+}

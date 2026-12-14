@@ -1,0 +1,17 @@
+card 200493 "Ganhuru" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 7
+    disciplines: [cel] [FOR] [PRE] [pro]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Ganhuru can prevent 1 non-aggravated damage each combat. If Ubende is ready, you gain a pool whenever Ganhuru successfully bleeds your prey."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self and damage.aggravated == 0
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+  on successful_bleed if action.acting == self and action.target == you.prey and ready_named("Ubende") { gain_pool(you, 1) }
+}

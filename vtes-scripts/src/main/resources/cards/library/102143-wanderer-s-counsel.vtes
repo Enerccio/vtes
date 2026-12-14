@@ -1,0 +1,19 @@
+card 102143 "Wanderer's Counsel" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Akunanse
+    text: """[ACTION MODIFIER][REACTION] Only usable during a referendum. Usable by a locked vampire. This Akunanse gets an additional vote in this referendum.
+[ACTION MODIFIER] Only usable when this Akunanse successfully hunts. He or she gains 1 additional blood."""
+  }
+  mode "vote" {
+    tags usable_locked
+    when polling
+    requires this.clan == Akunanse
+    effect { votes(this, +1) }
+  }
+  mode [ACTION MODIFIER] {
+    when after_resolution if action.acting == this and action.kind == hunt and action.hunt_successful
+    requires this.clan == Akunanse
+    effect { gain_blood(this, 1) }
+  }
+}

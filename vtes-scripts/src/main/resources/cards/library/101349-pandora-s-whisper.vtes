@@ -1,0 +1,29 @@
+card 101349 "Pandora's Whisper" {
+  traits {
+    type: [ACTION]
+    disciplines: [myt], [nec]
+    text: """+1 stealth action. Do not replace until your unlock phase.
+[nec] Move one library card from your ash heap to your hand (discard down afterward).
+[myt] Each other Methuselah can draw 2 cards. You draw 5 cards (discard down afterward).
+[MYT] As [myt] above, but you can put any of the cards you discard on the top of your library instead of in your ash heap."""
+  }
+  replace until unlock_phase(you)
+  act other undirected { stealth(+1) }
+  mode [nec] {
+    target c: card in ash_heap(you) where c.library_card
+    effect { move_to_hand(c) }
+  }
+  mode [myt] {
+    effect {
+      for each m: methuselah where m != you { may by m { draw(m, 2) } }
+      draw(you, 5)
+    }
+  }
+  mode [MYT] {
+    effect {
+      for each m: methuselah where m != you { may by m { draw(m, 2) } }
+      lasting action { discards_to_library(you) }
+      draw(you, 5)
+    }
+  }
+}

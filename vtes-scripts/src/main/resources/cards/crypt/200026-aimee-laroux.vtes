@@ -1,0 +1,23 @@
+card 200026 "Aimee Laroux" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 2
+    disciplines: [for] [pre]
+    sect: Independent
+    group: 4
+    text: """Independent: You can burn 1 pool and use 4 transfers to give Aimee +1 level of Melpominee [mel]. She cannot play reaction cards."""
+  }
+  // "+1 level of Melpominee": a counter for each level bought, [mel] with one and [MEL] with two
+  ability "+1 level of Melpominee" {
+    when influence_phase(you) if self.counters_of("melpominee") < 2
+    cost {
+      burn_pool(you, 1)
+      spend_transfers(4)
+    }
+    effect { add_counters(self, 1, kind: "melpominee") }
+  }
+  static if self.counters_of("melpominee") == 1 { discipline(self, [mel]) }
+  static if self.counters_of("melpominee") >= 2 { discipline(self, [MEL]) }
+  static { cannot_play_reactions(self) }
+}

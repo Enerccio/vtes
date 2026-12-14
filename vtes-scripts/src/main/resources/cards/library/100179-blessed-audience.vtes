@@ -1,0 +1,38 @@
+card 100179 "Blessed Audience" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    disciplines: [mel], [aus]
+    text: """[aus] (D) Lock X-1 allies or younger vampires controlled by your predator and/or prey.
+[mel] As [aus] above, with +1 stealth.
+[MEL] As [mel] above, and this vampire can increase their capacity for purposes of choosing the targets of this effect. This action costs +1 blood for each point of capacity gained (chosen as the action is announced)."""
+  }
+  requires X >= 1
+  mode [aus] {
+    act other directed at m: methuselah where m == you.predator or m == you.prey
+    effect { for each v: minion in select(ready_region(m), X - 1) where v.is_ally or v.younger_than(this) { lock(v) } }
+  }
+  mode [mel] {
+    act other directed at m: methuselah where m == you.predator or m == you.prey { stealth(+1) }
+    effect { for each v: minion in select(ready_region(m), X - 1) where v.is_ally or v.younger_than(this) { lock(v) } }
+  }
+  // "increase their capacity for purposes of choosing the targets ... +1 blood for each point gained": the points
+  // chosen and paid as it resolves
+  mode [MEL] {
+    act other directed at m: methuselah where m == you.predator or m == you.prey { stealth(+1) }
+    effect {
+      either {
+        for each v: minion in select(ready_region(m), X - 1) where v.is_ally or v.younger_than(this) { lock(v) }
+      } or {
+        burn_blood(this, 1)
+        for each v: minion in select(ready_region(m), X - 1) where v.is_ally or v.is_vampire and v.capacity < this.capacity + 1 { lock(v) }
+      } or {
+        burn_blood(this, 2)
+        for each v: minion in select(ready_region(m), X - 1) where v.is_ally or v.is_vampire and v.capacity < this.capacity + 2 { lock(v) }
+      } or {
+        burn_blood(this, 3)
+        for each v: minion in select(ready_region(m), X - 1) where v.is_ally or v.is_vampire and v.capacity < this.capacity + 3 { lock(v) }
+      }
+    }
+  }
+}

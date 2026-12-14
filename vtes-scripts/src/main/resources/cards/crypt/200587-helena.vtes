@@ -1,0 +1,25 @@
+card 200587 "Helena" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [dai] [DOM] [obf] [pre] [tha]
+    sect: Independent
+    group: 3
+    advanced: true
+    text: """Independent: Helena pays no blood costs for reaction cards requiring Auspex [aus] or Dominate [dom]. Infernal.
+[MERGED] Helena is immune to damage from demons and gets +1 level of Daimoinon [dai] and Obtenebration [obt]."""
+  }
+  static {
+    blood_cost_change(self, -9, card_type: Reaction, discipline: [aus])
+    blood_cost_change(self, -9, card_type: Reaction, discipline: [dom])
+  }
+  tags infernal
+  static if self.merged {
+    discipline(self, [dai])
+    discipline(self, [obt])
+  }
+  static during combat if self.merged and combat.involves(self) and combat.opponent_of(self).of_kind("demon") {
+    damage_reduction(self, 99)
+  }
+}

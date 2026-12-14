@@ -1,0 +1,22 @@
+card 100402 "Conductor" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Daughter_of_Cacophony
+    text: """Unique.
+Put this card on a Daughter of Cacophony. While this Daughter of Cacophony is unlocked or acting, each unlocked or acting Daughter of Cacophony gets +1 vote."""
+  }
+  tags unique
+  target v: vampire where v.clan == Daughter_of_Cacophony
+  effect { put_on(self, v) }
+  static if not bearer.locked {
+    for each d: vampire where d.clan == Daughter_of_Cacophony and not d.locked { standing_votes(d, +1) }
+  }
+  // "unlocked or acting": the acting Daughter is locked by her action
+  static during during_action if action.acting.clan == Daughter_of_Cacophony and (not bearer.locked or action.acting == bearer) {
+    standing_votes(action.acting, +1)
+  }
+  static during during_action if action.acting == bearer and bearer.locked {
+    for each d: vampire where d.clan == Daughter_of_Cacophony and not d.locked { standing_votes(d, +1) }
+  }
+}

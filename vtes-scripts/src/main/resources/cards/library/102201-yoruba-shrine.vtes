@@ -1,0 +1,27 @@
+card 102201 "Yoruba Shrine" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Assamite
+    text: """Unique location.
+If a ready Assamite you control is the target of a directed action or is chosen by the acting Methuselah in the terms of a referendum, you can lock this location to unlock the acting minion and have the action or referendum fail. Only usable as the directed action is announced or during the polling step of the referendum before votes and ballots are cast."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "fail" {
+    when action_announced if action.directed and action.targets_minion_of(you, clan: Assamite)
+    cost { lock(self) }
+    effect {
+      unlock(action.acting)
+      end_action(fails: true)
+    }
+  }
+  ability "fail referendum" {
+    when before_votes_cast if referendum.chose_minion_of(you, clan: Assamite)
+    cost { lock(self) }
+    effect {
+      unlock(referendum.caller)
+      fail_referendum()
+    }
+  }
+}

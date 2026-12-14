@@ -1,0 +1,28 @@
+card 101533 "Quicksilver Contemplation" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    blood_cost: 1
+    disciplines: [aus] [tem]
+    text: """[aus] [REACTION] +1 intercept.
+[tem] [REACTION] Reduce a bleed against you by 2.
+[aus][tem] [ACTION MODIFIER][REACTION] Only usable during the polling step of a political action. Force a younger vampire to abstain (this can cancel their votes and ballots).
+[AUS][TEM] [ACTION MODIFIER] Only usable during a bleed action. +2 bleed, not counting against the limit."""
+  }
+  mode [aus] [REACTION] {
+    when during_action
+    effect { intercept(+1) }
+  }
+  mode [tem] [REACTION] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-2) }
+  }
+  mode [aus][tem] {
+    when polling if referendum.political
+    target v: vampire where v.younger_than(this) and v.ready
+    effect { abstain(v) }
+  }
+  mode [AUS][TEM] [ACTION MODIFIER] {
+    when during_action if action.kind == bleed
+    effect { bleed(+2) }
+  }
+}

@@ -1,0 +1,41 @@
+card 100679 "Eye of Unforgiving Heaven" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus] [val]
+    text: """[aus][val] Strike: 2R aggravated damage to all vampires, demon allies and demon retainers in combat. If this striking vampire is burned during the resolution of this strike, you gain 2 pool.
+[AUS][VAL] As above, but the damage done to this striking vampire is normal, not aggravated."""
+  }
+  mode [aus][val] {
+    strike "2R aggravated to all" {
+      range ranged
+      effect {
+        let me = this
+        for each v: minion where combat.involves(v) and (v.is_vampire or v.is_ally and v.of_kind("demon")) {
+          damage(v, 2, aggravated: true)
+        }
+        for each r: card where r.card_type == Retainer and r.of_kind("demon") and combat.involves(r.bearer) {
+          damage_retainer(r, 2, aggravated: true)
+        }
+        let p = you
+        on combat_ends if combat.burned(me) { gain_pool(p, 2) }
+      }
+    }
+  }
+  mode [AUS][VAL] {
+    strike "2R aggravated to all" {
+      range ranged
+      effect {
+        let me = this
+        for each v: minion where combat.involves(v) and v != this and (v.is_vampire or v.is_ally and v.of_kind("demon")) {
+          damage(v, 2, aggravated: true)
+        }
+        damage(this, 2)
+        for each r: card where r.card_type == Retainer and r.of_kind("demon") and combat.involves(r.bearer) {
+          damage_retainer(r, 2, aggravated: true)
+        }
+        let p = you
+        on combat_ends if combat.burned(me) { gain_pool(p, 2) }
+      }
+    }
+  }
+}

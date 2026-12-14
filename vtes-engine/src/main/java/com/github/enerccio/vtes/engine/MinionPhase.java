@@ -218,7 +218,7 @@ final class MinionPhase extends Task {
         }
         // a vampire in torpor can take no action but leave torpor (Rulebook p. 34): 2 blood (p. 23)
         for (int m : torpor) {
-            if (g.isVampire(m) && !g.card(m).locked && !Statics.has(g, "held_in_torpor", m) && g.card(m).counters >= 2 + Torpor.actionCost(g, m)
+            if (g.isVampire(m) && !g.card(m).locked && !Statics.has(g, "held_in_torpor", m) && g.card(m).counters >= 2 + Torpor.actionCost(g, m) + Torpor.kindCost(g, m, "leave_torpor")
                     && g.mayTake(m, ActionTask.basicKey("leave_torpor", -1, -1))) {
                 options.add(Question.Option.of("leave_torpor:" + m, g.name(m) + " leaves torpor"));
             }

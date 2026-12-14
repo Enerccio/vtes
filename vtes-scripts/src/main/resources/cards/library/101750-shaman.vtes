@@ -1,0 +1,22 @@
+card 101750 "Shaman" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    text: """Unique mage with 2 life. Requires a ready Laibon.
+This Laibon has +1 intercept. When acting, this Laibon can shuffle this retainer back into his owner's library to get +1 stealth."""
+  }
+  tags unique
+  requires you.ready_vampires(sect: Laibon) >= 1
+  static { intercept(bearer, +1) }
+  ability "stealth" {
+    when during_action if action.acting == bearer
+    by bearer.controller
+    limit 1 per action
+    effect {
+      let o = self.owner
+      stealth(+1)
+      move_to_library(self)
+      shuffle(library(o))
+    }
+  }
+}

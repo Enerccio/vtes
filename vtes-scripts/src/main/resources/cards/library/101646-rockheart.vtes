@@ -1,0 +1,30 @@
+card 101646 "Rockheart" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vis], [tha]
+    text: """[tha] Strike: dodge.
+[vis] Prevent half the damage (round up) done by the opponent's strike. (Doing this twice would prevent all damage from the strike.)
+[VIS] As [vis] above, and prevent half the damage (round up) done by each strike of the opponent for the remainder of combat. A vampire may play only one Rockheart at superior each combat."""
+  }
+  mode [tha] {
+    strike "dodge" { effect { dodge() } }
+  }
+  mode [vis] {
+    when damage_prevention if damage.target == this and damage.from_strike
+    effect { prevent(damage, (damage.amount + 1) / 2) }
+  }
+  mode [VIS] {
+    when damage_prevention if damage.target == this and damage.from_strike
+    limit 1 per combat per minion
+    effect {
+      prevent(damage, (damage.amount + 1) / 2)
+      lasting combat {
+        grant "prevent half" {
+          when damage_prevention if damage.target == this and damage.from_strike
+          limit 1 per round
+          effect { prevent(damage, (damage.amount + 1) / 2) }
+        }
+      }
+    }
+  }
+}

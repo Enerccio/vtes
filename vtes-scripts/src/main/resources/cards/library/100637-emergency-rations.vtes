@@ -1,0 +1,21 @@
+card 100637 "Emergency Rations" {
+  traits {
+    type: [ACTION]
+    clan: Nagaraja
+    text: """+1 stealth action.
+Remove a mortal (ally or retainer) in any Methuselah's ash heap from the game to put this card on the acting Nagaraja. During your unlock phase you may burn this card to restore this ready Nagaraja to full capacity with blood from the blood bank. A vampire may have only one Emergency Rations."""
+  }
+  requires this.clan == Nagaraja and this.copies_on(self) == 0
+  act other undirected { stealth(+1) }
+  target m: card in ash_heaps() where m.of_kind("mortal") and (m.card_type == Ally or m.card_type == Retainer)
+  effect {
+    remove_from_game(m)
+    put_on(self, this)
+  }
+  ability "restore" {
+    when unlock_phase(you) if bearer.ready
+    limit 1 per turn
+    cost { burn(self) }
+    effect { gain_blood(bearer, bearer.capacity - bearer.blood) }
+  }
+}

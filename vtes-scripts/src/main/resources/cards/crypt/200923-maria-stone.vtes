@@ -1,0 +1,16 @@
+card 200923 "Maria Stone" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 5
+    disciplines: [cel] [FOR] [obf] [pre] [pro] [spi]
+    sect: Sabbat
+    group: 3
+    advanced: true
+    text: """Advanced, Sabbat: -1 strength. Sterile.
+[MERGED] Maria doesn't suffer -1 strength from her special text, and she has superior Spiritus [SPI]."""
+  }
+  static if not self.merged { strength(self, -1) }
+  static { sterile(self) }
+  static if self.merged { discipline(self, [SPI]) }
+}

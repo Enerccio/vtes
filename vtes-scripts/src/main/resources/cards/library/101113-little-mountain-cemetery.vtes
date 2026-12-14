@@ -1,0 +1,14 @@
+card 101113 "Little Mountain Cemetery" {
+  traits {
+    type: [ACTION]
+    clan: Samedi
+    text: """+1 stealth action.
+This acting Samedi and all younger Samedi in your uncontrolled region each gain a blood from the bank."""
+  }
+  requires this.clan == Samedi
+  act other undirected { stealth(+1) }
+  effect {
+    gain_blood(this, 1)
+    for each v: vampire in uncontrolled(you) where v.clan == Samedi and v.younger_than(this) { add_blood(v, 1) }
+  }
+}

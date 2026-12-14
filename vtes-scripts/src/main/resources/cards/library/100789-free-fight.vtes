@@ -1,0 +1,43 @@
+card 100789 "Free Fight" {
+  traits {
+    type: [COMBAT]
+    disciplines: [san]
+    text: """Only usable before range is determined.
+[san] Lock this Blood Brother and any number of ready unlocked members you control of this circle. Once each round before range is determined, or whenever your combatant leaves the ready region, you may choose one of these ready Blood Brothers to become the combatant instead (and combat continues).
+[SAN] As above, and each of these Blood Brothers gets an optional press this combat."""
+  }
+  when before_range
+  mode [san] {
+    effect {
+      let c = this
+      for each b: vampire in select(ready_region(you), 99) where b.clan == Blood_Brother and b != this and not b.locked
+          and b.same_circle(this) { lock(b); mark(b, c) }
+      lock(this)
+      lasting combat {
+        grant "swap" {
+          when before_range
+          limit 1 per round
+          target n: vampire where n.ready and n.marked_card == c and not combat.involves(n)
+          effect { swap_combatant(combat.minion_of(you), n) }
+        }
+      }
+    }
+  }
+  mode [SAN] {
+    effect {
+      let c = this
+      for each b: vampire in select(ready_region(you), 99) where b.clan == Blood_Brother and b != this and not b.locked
+          and b.same_circle(this) { lock(b); mark(b, c); grant_optional_press(b, 1) }
+      lock(this)
+      grant_optional_press(this, 1)
+      lasting combat {
+        grant "swap" {
+          when before_range
+          limit 1 per round
+          target n: vampire where n.ready and n.marked_card == c and not combat.involves(n)
+          effect { swap_combatant(combat.minion_of(you), n) }
+        }
+      }
+    }
+  }
+}

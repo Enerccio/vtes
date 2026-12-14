@@ -1,0 +1,40 @@
+card 100087 "Armor of Caine's Fury" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [val], [pre]
+    text: """[pre] Prevent 1 damage.
+[val] Only usable before range is determined. This vampire may prevent 1 damage from the opposing minion's strikes each round. Frenzy cards cannot be played on this vampire; cancel the effects of any Frenzy cards that have already been played on this vampire this combat.
+[VAL] As [val] above, but this vampire may prevent 2 damage from the opposing minion's strikes each round."""
+  }
+  mode [pre] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+  mode [val] {
+    when before_range
+    effect {
+      lasting combat {
+        immune_to_tag(this, #frenzy)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this and damage.from_strike
+          limit 1 per round
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+  mode [VAL] {
+    when before_range
+    effect {
+      lasting combat {
+        immune_to_tag(this, #frenzy)
+        grant "prevent 2" {
+          when damage_prevention if damage.target == this and damage.from_strike
+          limit 1 per round
+          effect { prevent(damage, 2) }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+card 100443 "Creeping Infection" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [thn]
+    text: """[thn] Strike: hand strike, and put this card on the opposing minion. You still control this card. When this striking vampire announces an action, you may burn this card to prevent this minion from blocking. A minion may have only one Creeping Infection.
+[THN] As [thn] above, and this striking vampire gets +1 bleed when bleeding this minion's controller."""
+  }
+  mode [thn] {
+    strike "hand strike" {
+      effect {
+        hand_strike()
+        if combat.opponent_of(this).copies_on(self) == 0 {
+          put_on(self, combat.opponent_of(this))
+          mark(self, this)
+        }
+      }
+    }
+  }
+  mode [THN] {
+    strike "hand strike" {
+      effect {
+        hand_strike()
+        if combat.opponent_of(this).copies_on(self) == 0 {
+          put_on(self, combat.opponent_of(this))
+          mark(self, this)
+          add_counters(self, 1, kind: "superior")
+        }
+      }
+    }
+  }
+  tags still_controlled
+  ability "no block" {
+    when action_announced if action.acting == self.marked
+    cost { burn(self) }
+    effect { lasting action { cannot_block(bearer) } }
+  }
+  static during during_action if self.counters_of("superior") >= 1 and action.acting == self.marked and action.kind == bleed
+      and action.target == bearer.controller { bleed(self.marked, +1) }
+}

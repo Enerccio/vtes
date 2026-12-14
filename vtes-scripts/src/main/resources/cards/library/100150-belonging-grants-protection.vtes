@@ -1,0 +1,16 @@
+card 100150 "Belonging Grants Protection" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready magaji.
+Unlock another ready Laibon or move 2 blood from the blood bank to a younger Laibon in your uncontrolled region."""
+  }
+  requires this.title == magaji
+  act other undirected { stealth(+1) }
+  effect {
+    either {
+      choose l: vampire where l.ready and l.sect == Laibon and l != this and l.locked { unlock(l) }
+    } or {
+      choose v: vampire in uncontrolled(you) where v.sect == Laibon and v.younger_than(this) { add_blood(v, 2) }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+card 201078 "Olugbenga" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [ani] [cel] [OBF] [QUI]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji: If you are contesting a vampire, you can use the blood on that vampire or on Olugbenga as pool to pay for that contest. He gets +1 intercept during bleed actions."""
+  }
+  static during during_action if action.kind == bleed { intercept(self, +1) }
+  static { contest_in_blood(you, self) }
+}

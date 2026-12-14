@@ -1,0 +1,13 @@
+card 201387 "Troglodytia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 10
+    disciplines: [AUS] [FOR] [NEC] [obf] [pot] [THN]
+    sect: Independent
+    group: 4
+    text: """Independent: After any Methuselah plays a master card, you may look at that Methuselah's hand (after the replacement card is drawn). +1 strength."""
+  }
+  static { strength(self, +1) }
+  on card_played if played.card_type == Master and self.in_play { may { look_at_hand(you, played.controller) } }
+}

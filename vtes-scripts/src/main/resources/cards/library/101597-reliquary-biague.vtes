@@ -1,0 +1,21 @@
+card 101597 "Reliquary: Biague" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Equipment.
+During your unlock phase, if the bearer is a ready Laibon, you may look at the top card of any Methuselah's library. If the card does not require a Discipline, show it to all players, and this Laibon may burn a blood to allow you to look at that Methuselah's hand."""
+  }
+  on unlock_phase(you) if bearer.ready and bearer.sect == Laibon {
+    may {
+      choose m: methuselah where count(library(m)) >= 1 {
+        look_at(you, top(library(m)))
+        if not top(library(m)).requires_any_discipline {
+          reveal(top(library(m)))
+          may {
+            burn_blood(bearer, 1)
+            look_at_hand(you, m)
+          }
+        }
+      }
+    }
+  }
+}

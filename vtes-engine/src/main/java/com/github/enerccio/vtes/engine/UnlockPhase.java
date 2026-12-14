@@ -238,6 +238,23 @@ final class UnlockPhase extends Task {
                 options.add(Question.Option.of("contestcard:drain:" + card, g.seatName(payer) + " pays the "
                         + g.player(payer).pool() + " pool they have, and yield " + g.name(card)));
             }
+            // "if you are contesting a vampire, you can use the blood on that vampire or on Olugbenga as pool to pay for
+            // that contest" (Olugbenga)
+            if (payer == seat && g.program(card).traits().crypt()) {
+                for (Statics.Effect e : Statics.of(g, "contest_in_blood")) {
+                    if (e.player() != seat) {
+                        continue;
+                    }
+                    for (int src : new int[]{card, e.minion()}) {
+                        if (g.card(src).counters >= cost && (src == card || g.card(src).zone == Zone.READY)
+                                && options.stream().noneMatch(o -> o.id().equals("contestcard:blood:" + card + ":" + src))) {
+                            options.add(Question.Option.of("contestcard:blood:" + card + ":" + src, "pay " + cost
+                                    + " blood from " + (src == card ? "the contested " + g.name(card) : g.name(src))
+                                    + " to go on contesting " + g.name(card)));
+                        }
+                    }
+                }
+            }
             options.add(Question.Option.of("contestcard:yield:" + card, "yield " + g.name(card) + " (burn it)"));
             return new Question(seat, "unlock.contest_card", g.name(card) + " is contested", options, false);
         }
@@ -297,7 +314,12 @@ final class UnlockPhase extends Task {
                 int all = g.player(payer).pool();
                 g.payPool(payer, all, "the contest of " + g.name(card));
             }
-            if (parts[1].equals("pay")) {
+            if (parts[1].equals("blood")) {
+                int src = Integer.parseInt(parts[3]);
+                int cost = contestCost(g, card);
+                g.card(src).counters -= cost;
+                g.log(g.name(src) + " burns " + cost + " blood for the contest of " + g.name(card) + " (Olugbenga)");
+            } else if (parts[1].equals("pay")) {
                 g.payPool(contestPayer(g, card), contestCost(g, card), "the contest of " + g.name(card));
             } else if (seizedBy(g, card) >= 0) {
                 // "If the last copy of that location would be yielded, instead burn this card and take control of the

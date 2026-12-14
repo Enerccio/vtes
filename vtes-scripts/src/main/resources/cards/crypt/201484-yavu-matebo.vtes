@@ -1,0 +1,21 @@
+card 201484 "Yavu Matebo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 8
+    disciplines: [abo] [AUS] [DOM] [NEC]
+    sect: Independent
+    group: 4
+    text: """Independent: While ready, Yavu may burn 2 blood to cause an ally or younger vampire's action to fail as it is announced. If he does so, Yavu moves to the uncontrolled region (after breaking any temporary control effects on him). Scarce."""
+  }
+  tags scarce
+  ability "fail" {
+    when action_announced if self.ready and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(self))
+    limit 1 per action
+    cost { burn_blood(self, 2) }
+    effect {
+      end_action(fails: true)
+      move_to_uncontrolled(self)
+    }
+  }
+}

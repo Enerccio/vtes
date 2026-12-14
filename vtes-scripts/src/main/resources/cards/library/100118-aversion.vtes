@@ -1,0 +1,41 @@
+card 100118 "Aversion" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [val], [cel]
+    text: """[cel] Reduce a bleed against you by 1.
+[val] Burn X pool to reduce a bleed against you by 2X+1.
+[VAL] Only usable when a minion is bleeding you for 1 or more. Put this card on the acting minion. You still control this card. This minion gets -1 bleed when bleeding you. Any minion may burn this card as a +1 stealth (D) action."""
+  }
+  mode [cel] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  // "burn X pool": X from 1 to 3, the most a bleed needs reduced
+  mode [val] {
+    when during_action if action.kind == bleed and action.target == you
+    effect {
+      either {
+        burn_pool(you, 1)
+        bleed(-3)
+      } or {
+        burn_pool(you, 2)
+        bleed(-5)
+      } or {
+        burn_pool(you, 3)
+        bleed(-7)
+      }
+    }
+  }
+  mode [VAL] {
+    when during_action if action.kind == bleed and action.target == you and action.bleed_amount >= 1
+    effect { put_on(self, action.acting) }
+  }
+  tags still_controlled
+  static during during_action if action.acting == bearer and action.kind == bleed and action.target == self.controller { bleed(bearer, -1) }
+  ability "burn" {
+    act burn directed { stealth(+1) }
+    requires this.ready
+    effect { burn(self) }
+  }
+}

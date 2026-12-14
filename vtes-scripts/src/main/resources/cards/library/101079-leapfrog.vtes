@@ -1,0 +1,20 @@
+card 101079 "Leapfrog" {
+  traits {
+    type: [COMBAT]
+    disciplines: [spi], [obf]
+    text: """[obf] Maneuver, only usable to go to long range.
+[spi] Maneuver.
+[SPI] Strike: combat ends."""
+  }
+  mode [obf] {
+    when maneuver
+    effect { maneuver(long_only: true) }
+  }
+  mode [spi] {
+    when maneuver
+    effect { maneuver() }
+  }
+  mode [SPI] {
+    strike "combat ends" { effect { end_combat() } }
+  }
+}

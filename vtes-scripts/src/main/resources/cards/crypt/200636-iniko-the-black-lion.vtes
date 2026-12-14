@@ -1,0 +1,12 @@
+card 200636 "Iniko, The Black Lion" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 9
+    disciplines: [ANI] [cel] [OBT] [POT] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: +1 stealth."""
+  }
+  static during during_action if action.acting == self { stealth(self, +1) }
+}

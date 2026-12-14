@@ -75,6 +75,8 @@ final class InfluencePhase extends Task {
             options.add(Question.Option.of("crypt", "move a crypt card to your uncontrolled region"));
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
+        // out-of-turn master cards "only usable during your influence phase" (Hanging Fermata)
+        options.addAll(CardPlays.options(g, CardPlays.legal(g, seat, CardPlays.Window.INFLUENCE)));
         if (options.isEmpty()) {
             finished = true;
             return AGAIN;
@@ -108,6 +110,7 @@ final class InfluencePhase extends Task {
                 g.log(g.name(v) + " burns 1 blood to follow the Path of " + path);
             }
             case "use" -> g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
+            case "play" -> g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
             case "transfer" -> {
                 int v = Integer.parseInt(parts[1]);
                 p.transfers -= 1;
@@ -152,6 +155,7 @@ final class InfluencePhase extends Task {
                     if (same > 0) {
                         g.burnPool(q.seat(), 3 * same, g.name(v) + " is scarce");
                     }
+                    g.card(v).scarcePaid = 3 * same;
                 }
                 g.enterReady(v, q.seat());
                 g.card(v).influencedTurn = g.turnNumber;
@@ -179,6 +183,8 @@ final class InfluencePhase extends Task {
             g.push(new OthersInPhase());
             return AGAIN;
         }
+        // "burn this card during your influence phase" (Choir): as the phase ends, after Hanging Fermata (ENGINE-CONV-037)
+        g.raise("influence_phase_ends", g.turnPlayer, -1, java.util.Map.of());
         return DONE;
     }
 

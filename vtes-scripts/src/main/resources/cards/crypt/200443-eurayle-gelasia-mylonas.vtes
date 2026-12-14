@@ -1,0 +1,19 @@
+card 200443 "Eurayle Gelasia Mylonas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri
+    capacity: 6
+    disciplines: [AUS] [for] [OBE] [pre]
+    sect: Independent
+    group: 4
+    text: """Independent: Eurayle can unlock a minion as an action; that action gets +2 stealth if you control the minion. Scarce."""
+  }
+  tags scarce
+  ability "unlock" {
+    act other undirected
+    requires this == self
+    target t: minion where t.locked and t.ready
+    effect { unlock(t) }
+  }
+  static during during_action if action.acting == self and action.kind == other and action.targets_minion_of(you) { stealth(self, +2) }
+}

@@ -1,0 +1,30 @@
+card 100028 "Ahrimane Protectorate" {
+  traits {
+    type: [ACTION]
+    clan: Ahrimane
+    text: """+1 stealth action. Unique.
+Put this card in play, and this Ahrimane may burn 1 blood to unlock at the end of the action. You may burn this card to cause {an} action directed at an ally or location you control to fail. You may burn this card during {an} action against you to give an Ahrimane you control +1 intercept."""
+  }
+  tags unique
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    // "at the end of the action": the unlock is the last thing the action does
+    may {
+      burn_blood(this, 1)
+      unlock(this)
+    }
+  }
+  ability "fail" {
+    when during_action if action.directed and (action.targets_location_of(you) or action.targets_minion_of(you))
+      and action.acting.controller != you
+    cost { burn(self) }
+    effect { end_action(fails: true) }
+  }
+  ability "+1 intercept" {
+    when during_action if action.directed and action.target == you
+    target a: vampire where a.ready and a.controller == you and a.clan == Ahrimane
+    cost { burn(self) }
+    effect { intercept(a, +1) }
+  }
+}

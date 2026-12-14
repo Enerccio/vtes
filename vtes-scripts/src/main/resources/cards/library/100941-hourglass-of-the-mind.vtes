@@ -1,0 +1,34 @@
+card 100941 "Hourglass of the Mind" {
+  traits {
+    type: [ACTION]
+    disciplines: [tem], [pot]
+    text: """+1 stealth action.
+[pot] Draw 3 cards (discard down afterward).
+[tem] Draw 4 cards without discarding, then move four cards from your hand to the top of your library in any order. Unlock this vampire.
+[TEM] Put this card on this vampire. During your unlock phase, this vampire can burn 2 blood to add 1 counter to this card. While this vampire is ready, you get +1 hand size for each counter on this card."""
+  }
+  act other undirected { stealth(+1) }
+  mode [pot] {
+    effect { draw(you, 3) }
+  }
+  // "draw 4 cards without discarding, then move four cards ... to the top of your library": one step
+  mode [tem] {
+    effect {
+      together {
+        draw(you, 4)
+        for each c: card in select(hand(you), 4, exact: true) { move_to_library(c) }
+      }
+      unlock(this)
+    }
+  }
+  mode [TEM] {
+    effect { put_on(self, this) }
+  }
+  ability "counter" {
+    when unlock_phase(you) if bearer.ready
+    limit 1 per turn
+    cost { burn_blood(bearer, 2) }
+    effect { add_counters(self, 1) }
+  }
+  static if bearer.ready { hand_size(you, self.counters) }
+}

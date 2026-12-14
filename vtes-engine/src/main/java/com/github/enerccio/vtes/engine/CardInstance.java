@@ -51,6 +51,9 @@ public final class CardInstance {
     boolean mirrored;
     /** A card stored on a minion that minion may play as if from hand (Echo of Harmonies [MEL]); -1 for none. */
     int playableBy = -1;
+    /** Playable by any vampire of this Methuselah as if from hand, with this Discipline level (Persistent Echo). */
+    int storedForSeat = -1;
+    com.github.enerccio.vtes.cards.DisciplineLevel storedAsIf;
     /** Played from this Inscription (its iid): the Inscription burns once the card is through (-1: none). */
     int inscribedBy = -1;
     /** An Inscription: the card stored on it now being used (-1: none). */
@@ -61,6 +64,13 @@ public final class CardInstance {
     int storeUsedCombat = -1;
     /** The combat in which this ally last played a card as a vampire (Ghouled: "once each combat"). */
     int asVampireCombat = -1;
+    /** The turn it last played a card as a vampire (Ananasi Vampirephile: once each turn). */
+    int asVampireTurn = -1;
+    /** Stealth for its next action this turn (Tangle Atropos' Hand [TEM]): the amount, the turn, made after that action, on that action. */
+    int nextStealth;
+    int nextStealthTurn = -1;
+    int nextStealthAfter = -1;
+    int nextStealthOn = -1;
     /** The turn an ally was recruited: it cannot act that turn (Rulebook p. 22). */
     int recruitedTurn = -1;
     /** A sect set by an effect (Anarch Convert), null for the printed one. */
@@ -152,6 +162,10 @@ public final class CardInstance {
     List<Integer> markedSeats = List.of();
     /** The minion that last played the card, -1 if none (read by "played.played_by" after its "as played" window). */
     int playedBy = -1;
+    /** The Methuselah who last played the card, -1 if none (Shadow of Taint: "a card played by another Methuselah"). */
+    int playedSeat = -1;
+    /** The pool burned for the scarce penalty as the vampire was influenced (The Path of Tears). */
+    int scarcePaid;
     /** The clan and sect imprinted on the card as it was played (Derange, LSJ 20070707); null if none. */
     String imprintClan;
     /** A clan chosen and named on the card, not given to its bearer (Trophy: Clan Respect). */
@@ -232,11 +246,18 @@ public final class CardInstance {
         c.fromStore = fromStore;
         c.mirrored = mirrored;
         c.playableBy = playableBy;
+        c.storedForSeat = storedForSeat;
+        c.storedAsIf = storedAsIf;
         c.inscribedBy = inscribedBy;
         c.inscriptionUsed = inscriptionUsed;
         c.keepOn = keepOn;
         c.storeUsedCombat = storeUsedCombat;
         c.asVampireCombat = asVampireCombat;
+        c.asVampireTurn = asVampireTurn;
+        c.nextStealth = nextStealth;
+        c.nextStealthTurn = nextStealthTurn;
+        c.nextStealthAfter = nextStealthAfter;
+        c.nextStealthOn = nextStealthOn;
         c.recruitedTurn = recruitedTurn;
         c.sect = sect;
         c.path = path;
@@ -275,6 +296,8 @@ public final class CardInstance {
         c.asAllyAction = asAllyAction;
         c.markedSeats = markedSeats;
         c.playedBy = playedBy;
+        c.playedSeat = playedSeat;
+        c.scarcePaid = scarcePaid;
         c.imprintClan = imprintClan;
         c.chosenClan = chosenClan;
         c.chosenDiscipline = chosenDiscipline;

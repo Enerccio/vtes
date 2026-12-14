@@ -1,0 +1,15 @@
+card 102186 "Winged Second" {
+  traits {
+    type: [REACTION]
+    disciplines: [fli]
+    text: """[FLIGHT] Only usable when another minion you control enters combat with a minion without flight. Lock this minion. In that combat, this minion may make a hand or melee weapon strike (with or without a strike card) on the opposing minion during normal strike resolution (as if at close range). Dodge will avoid this strike, and damage prevention effects can treat this as a strike from an opposing minion. This minion may be the target of effects that inflict damage or steal blood as a retainer could be."""
+  }
+  mode [FLIGHT] {
+    when before_range if combat.minion_of(you) != this and not combat.involves(this)
+      and not combat.opponent_of(combat.minion_of(you)).has([fli]) and combat.round == 1
+    effect {
+      lock(this)
+      lasting combat { extra_striker(this, combat.opponent_of(combat.minion_of(you))) }
+    }
+  }
+}

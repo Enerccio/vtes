@@ -1,0 +1,19 @@
+card 101563 "Reanimated Corpse" {
+  traits {
+    type: [ALLY]
+    blood_cost: X
+    disciplines: [thn]
+    text: """Zombie with 2 life. 2 strength, 2 bleed.
+[thn] Put X pathos counters on this corpse when it enters play. During your unlock phase, burn 1 pathos counter. Remove the corpse from the game if it has no pathos counters. The corpse can play combat cards that require basic Fortitude [for] as a vampire.
+[THN] As above, but put 2 additional pathos counters on the corpse."""
+  }
+  mode [thn] {
+    effect { add_counters(self, X, kind: "pathos") }
+  }
+  mode [THN] {
+    effect { add_counters(self, X + 2, kind: "pathos") }
+  }
+  static { play_as_vampire(self, [for], card_type: Combat) }
+  on unlock_phase(you) { remove_counters(self, 1, kind: "pathos") }
+  on state_check if self.in_play and self.counters_of("pathos") == 0 { remove_from_game(self) }
+}

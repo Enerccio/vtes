@@ -1,0 +1,29 @@
+card 100508 "Death of the Drum" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [mel], [cel]
+    text: """Only usable at long range.
+[cel]: Strike: 1R damage.
+[mel]: Strike: 2R damage, only preventable by cards requiring Fortitude [for] or Visceratika [vis].
+[MEL]: As [mel] above, and the damage is aggravated."""
+  }
+  mode [cel] {
+    strike "1R" {
+      range long
+      effect { damage(combat.opponent_of(this), 1) }
+    }
+  }
+  mode [mel] {
+    strike "2R" {
+      range long
+      effect { damage(combat.opponent_of(this), 2, only_preventable_by: [for], or_by: [vis]) }
+    }
+  }
+  mode [MEL] {
+    strike "2R aggravated" {
+      range ranged
+      effect { damage(combat.opponent_of(this), 2, aggravated: true, only_preventable_by: [for], or_by: [vis]) }
+    }
+  }
+}

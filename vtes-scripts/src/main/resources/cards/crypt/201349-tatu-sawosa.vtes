@@ -1,0 +1,12 @@
+card 201349 "Tatu Sawosa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 8
+    disciplines: [ani] [AUS] [cel] [OBF] [POT]
+    sect: Laibon
+    group: 4
+    text: """Laibon: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

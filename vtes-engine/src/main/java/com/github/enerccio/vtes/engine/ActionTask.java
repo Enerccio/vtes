@@ -297,6 +297,12 @@ final class ActionTask extends Task {
                         options.add(Question.Option.of(Choices.id(o), Choices.label(g, o, g.controller(acting))));
                     }
                 }
+                if (options.isEmpty()) {
+                    // the target is gone by the time it is chosen (it was there when the action was offered): the
+                    // action is not taken, nothing announced or paid yet
+                    g.log(g.name(acting) + ": " + g.name(card) + " has no target any more, no action");
+                    return DONE;
+                }
                 return ask(new Question(g.controller(acting), "action.target", g.name(card) + ": choose " + t.name(),
                         options, false));
             }
@@ -356,6 +362,10 @@ final class ActionTask extends Task {
                     actor.actionsCount = 0;
                 }
                 actor.actionsCount++;
+                // "this vampire gets +1 stealth during their next action this turn" (Tangle Atropos' Hand [TEM])
+                if (actor.nextStealthTurn == g.turnNumber && actor.nextStealthOn < 0 && a.id > actor.nextStealthAfter) {
+                    actor.nextStealthOn = a.id;
+                }
                 g.actionsThisTurn(g.actionsThisTurn() + 1);
                 g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
                 if (ability) {
@@ -805,7 +815,7 @@ final class ActionTask extends Task {
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case BLOCKED, BLOCKED_REACT -> Abilities.Window.BLOCKED;
             case MASTER, DISCARD, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, TITLED_LEFT, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, TITLED_LEFT, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT, INFLUENCE -> null;
             case BLEED_WOULD_SUCCEED -> Abilities.Window.WOULD_SUCCEED;
         };
         if (aw != null) {
@@ -1276,7 +1286,7 @@ final class ActionTask extends Task {
             case "leave_torpor" -> {
                 // 2 blood, paid on success; moves to the ready region, no longer wounded (p. 23)
                 CardInstance m = g.card(acting);
-                m.counters -= Math.min(2 + Torpor.actionCost(g, acting), m.counters);
+                m.counters -= Math.min(Math.max(0, 2 + Torpor.actionCost(g, acting) + Torpor.kindCost(g, acting, "leave_torpor")), m.counters);
                 g.move(acting, Zone.READY, m.zoneSeat);
                 g.log(g.name(acting) + " leaves torpor");
             }

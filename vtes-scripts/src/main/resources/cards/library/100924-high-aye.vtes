@@ -1,0 +1,17 @@
+card 100924 "High Aye" {
+  traits {
+    type: [ACTION MODIFIER]
+    burn_option: true
+    text: """Requires a Laibon with three or more Aye.
++1 stealth, +2 stealth if this action is undirected. If the action succeeds, you may discard up to two cards from your hand (draw afterward)."""
+  }
+  requires this.sect == Laibon and this.count_named_on("Aye") >= 3
+  when during_action if action.acting == this
+  effect {
+    if action.directed { stealth(+1) } else { stealth(+2) }
+    let p = you
+    on action_resolved if action.successful {
+      may { for each c: card in select(hand(p), 2) { discard(c) } }
+    }
+  }
+}

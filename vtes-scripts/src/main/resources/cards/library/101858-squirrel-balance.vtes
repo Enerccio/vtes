@@ -1,0 +1,22 @@
+card 101858 "Squirrel Balance" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [spi], [cel]
+    text: """[cel] Only usable when the action is announced. If blocked, range in the first round of the resulting combat is automatically set to long.
+[spi] Minions without flight [FLIGHT] or Spiritus [spi] get -1 intercept when attempting to block this action.
+[SPI] As [spi] above, but those minions get -2 intercept."""
+  }
+  mode [cel] {
+    when action_announced if action.acting == this
+    effect { on blocked { set_range(long_range) } }
+  }
+  mode [spi] {
+    when during_action if action.acting == this
+    effect { lasting action { for each m: minion where not m.has([fli]) and not m.has([spi]) { intercept(m, -1) } } }
+  }
+  mode [SPI] {
+    when during_action if action.acting == this
+    effect { lasting action { for each m: minion where not m.has([fli]) and not m.has([spi]) { intercept(m, -2) } } }
+  }
+}

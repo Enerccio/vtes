@@ -49,6 +49,8 @@ public final class Game {
     Phase phase = Phase.UNLOCK;
     /** The seat that has the Edge, -1 while it is uncontrolled (Rulebook p. 14). */
     int edge = -1;
+    /** The Edge's holder at the last step boundary, to raise edge_lost when it changes (Sennadurek). */
+    int lastEdge = -1;
     /**
      * Methuselahs at 0 pool or less whose oust waits for the "being ousted" window (Life Boon: "a Methuselah with no
      * pool"), opened at the next step boundary ({@link OustWindow}); empty when nobody holds a card for it.
@@ -647,6 +649,7 @@ public final class Game {
         g.actionsCount = actionsCount;
         g.phase = phase;
         g.edge = edge;
+        g.lastEdge = lastEdge;
         g.reversed = reversed;
         g.autoPassNext = autoPassNext;
         g.seating = seating;
@@ -685,6 +688,11 @@ public final class Game {
         g.nextCombatId = nextCombatId;
         g.triggers = new ArrayList<>(triggers);
         g.delayed = new ArrayList<>(delayed);
+        g.repeatDue = new ArrayList<>(repeatDue);
+        g.repeats = new ArrayList<>();
+        for (int[] r : repeats) {
+            g.repeats.add(r.clone());
+        }
         g.queued = new ArrayList<>(queued);
         g.entered = new ArrayList<>(entered);
         g.entering = entering;
@@ -847,6 +855,10 @@ public final class Game {
             // replace comes after it, p. 16): its events wait until it is done
             return false;
         }
+        if (!repeatDue.isEmpty() && action == null) {
+            push(repeatDue.removeFirst()); // Massassi's Honor: the same action again
+            return true;
+        }
         // one window at a time: a card played into it may still be running (Extremis Boon's auction)
         if (!oustPending.isEmpty() && stack.stream().noneMatch(t -> t instanceof OustWindow)) {
             push(new OustWindow(List.copyOf(oustPending)));
@@ -859,6 +871,14 @@ public final class Game {
         }
         checkBloodZero();
         checkWithdrawals();
+        if (edge != lastEdge) {
+            // the Edge changed hands or was burned since the last step boundary: its holder lost it (Sennadurek)
+            int lost = lastEdge;
+            lastEdge = edge;
+            if (lost >= 0) {
+                raise("edge_lost", -1, -1, Map.of("loser", new Eval.Meth(lost)));
+            }
+        }
         if (stateDirty) {
             // "burn this card if ..." (Maleficia): checked once anything has happened, at a step boundary
             stateDirty = false;
@@ -1539,7 +1559,8 @@ public final class Game {
             return card(iid).mintedAlly.unique();
         }
         if (p.traits().crypt()) {
-            return !p.traits().text().contains("Non-unique");
+            // "Non-unique", "Hermanas are not unique" (Hermana Hambrienta), "Tupdogs are not unique"
+            return !p.traits().text().contains("Non-unique") && !p.traits().text().contains("are not unique");
         }
         return p.tags().contains("unique");
     }
@@ -1639,6 +1660,12 @@ public final class Game {
         for (Statics.Effect e : Statics.of(this, "chosen_disciplines_superior")) {
             if (e.minion() == iid && e.target() >= 0 && card(e.target()).chosenDisciplines.contains(level.discipline().name())) {
                 levels = 2;
+            }
+        }
+        // "this vampire gains 1 level of the chosen Discipline" (Spontaneous Power)
+        for (Statics.Effect e : Statics.of(this, "chosen_discipline_level")) {
+            if (e.minion() == iid && e.value() instanceof Integer card && card(card).chosenDisciplines.contains(level.discipline().name())) {
+                levels++;
             }
         }
         // a Discipline a card in play gives (Hand of Conrad: superior Potence)
@@ -1743,6 +1770,10 @@ public final class Game {
         int base = action != null && action.acting == minion
                 && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ", "redlist").contains(action.kind)
                 || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
+        if (action != null && action.acting == minion && card(minion).nextStealthOn == action.id
+                && card(minion).nextStealthTurn == turnNumber) {
+            base += card(minion).nextStealth;
+        }
         // "all of your vampires' actions are at +1 stealth this turn" (Psychic Veil)
         if (action != null && action.acting == minion) {
             for (Statics.Effect e : Statics.of(this, "actions_stealth")) {
@@ -2149,8 +2180,23 @@ public final class Game {
             c.fromStore = true;
             c.mirrored = true;
         }
+        if (from == Zone.STORED && to == Zone.SET_ASIDE && c.storedForSeat >= 0) {
+            // played from a Persistent Echo: not replaced, to the ash heap after; the Echo is burned to play it
+            c.fromStore = true;
+            c.mirrored = true;
+            int echo = c.host;
+            if (echo >= 0 && inPlay(card(echo).zone)) {
+                card(echo).stored.remove(Integer.valueOf(iid)); // not burned with it
+                log(name(echo) + " is burned to play " + name(iid));
+                burn(echo);
+            }
+        }
         if (from == Zone.STORED && to != Zone.STORED) {
             c.playableBy = -1;
+        }
+        if (from == Zone.STORED && to != Zone.STORED && to != Zone.SET_ASIDE || from == Zone.SET_ASIDE && to != Zone.SET_ASIDE) {
+            c.storedForSeat = -1; // the Persistent Echo's [mel] holds while the card is played, to its resolution
+            c.storedAsIf = null;
         }
         if (from == Zone.STORED && to == Zone.SET_ASIDE && program(c.host).tags().contains("play_stored")) {
             c.fromStore = true; // played from The Erciyes Fragments "as if playing it from your hand"
@@ -2383,6 +2429,17 @@ public final class Game {
                         }
                         out.add(s);
                     }
+                }
+            }
+        }
+        // a card stored on a Persistent Echo of the Methuselah's, any vampire of theirs playing it
+        for (int h : players.get(seat).zone(Zone.IN_PLAY)) {
+            for (int s : card(h).stored) {
+                if (card(s).storedForSeat == seat) {
+                    if (out == null) {
+                        out = new ArrayList<>(hand);
+                    }
+                    out.add(s);
                 }
             }
         }
@@ -3147,6 +3204,11 @@ public final class Game {
         return this;
     }
 
+    /** Actions to be repeated by another minion as they end (Massassi's Honor): {action id, minion, card}. */
+    List<int[]> repeats = new ArrayList<>();
+    /** Their tasks, due at the next step boundary. */
+    List<RepeatTask> repeatDue = new ArrayList<>();
+
     ActionState startAction(int acting, String kind, int target) {
         action = new ActionState(nextActionId++, acting, controller(acting), kind, target);
         action.actingReady = card(acting).zone == Zone.READY;
@@ -3159,6 +3221,13 @@ public final class Game {
     /** Modifiers of the action expire with it (Rulebook p. 26). */
     void endAction() {
         int id = action.id;
+        // "after this action, the chosen Osebo must attempt the same action" (Massassi's Honor)
+        for (int[] r : List.copyOf(repeats)) {
+            if (r[0] == id) {
+                repeats.remove(r);
+                repeatDue.add(new RepeatTask(r[1], r[2], action.key)); // pushed at the next step boundary
+            }
+        }
         release("end_of_action", id);
         release("after_action", id);
         modifiers.removeIf(m -> m.action() == id);

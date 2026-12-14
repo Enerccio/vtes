@@ -1,0 +1,16 @@
+card 101278 "New in Town" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card on any vampire with a capacity below 8 who was moved to the ready region in any Methuselah's influence phase since your last turn. This vampire gets -1 stealth. This vampire can burn this card as a (D) action."""
+  }
+  tags unique
+  target v: vampire where v.capacity < 8 and v.put_in_play_since_turn_of(you)
+  effect { put_on(self, v) }
+  static { stealth(bearer, -1) }
+  ability "burn" {
+    act burn directed
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

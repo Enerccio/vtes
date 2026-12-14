@@ -1,0 +1,16 @@
+card 101189 "Mbare Market, Harare" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Master: unique location.
+Lock to add 1 blood from the blood bank to a Laibon in your uncontrolled region."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "blood" {
+    when any_time
+    target v: vampire in uncontrolled(you) where v.sect == Laibon
+    cost { lock(self) }
+    effect { add_blood(v, 1) }
+  }
+}

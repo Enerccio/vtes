@@ -1,0 +1,16 @@
+card 101331 "Orun" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+Put this card on a Laibon. For non-Orun cards played by Methuselahs other than this Laibon's controller, this Laibon is considered to have 2 additional capacity. A Laibon gets an additional vote for every three Orun he or she has. If this Laibon successfully bleeds for more than 2 or successfully performs {an action directed at} a non-mortal minion, he or she burns one Orun. Burn this card if this Laibon has more Orun and Aye than his or her capacity."""
+  }
+  tags trifle
+  target v: vampire where v.sect == Laibon
+  effect { put_on(self, v) }
+  static { capacity_for_others(bearer, +2) }
+  static if self.first_named_on_bearer { standing_votes(bearer, bearer.count_named_on("Orun") / 3) }
+  on successful_bleed if action.acting == bearer and action.bleed_amount > 2 and self.first_named_on_bearer { burn(self) }
+  on action_resolved if action.acting == bearer and action.successful and action.directed
+      and action.targets_non_mortal and self.first_named_on_bearer { burn(self) }
+  on state_check if self.first_named_on_bearer and bearer.count_named_on("Aye") + bearer.count_named_on("Orun") > bearer.capacity { burn(self) }
+}

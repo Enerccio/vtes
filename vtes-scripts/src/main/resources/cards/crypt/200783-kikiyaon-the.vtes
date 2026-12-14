@@ -1,0 +1,18 @@
+card 200783 "Kikiyaon, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 5
+    disciplines: [abo] [ani] [FOR]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Once each combat, The Kikiyaon may burn a blood to get a maneuver. Flight [FLIGHT]."""
+  }
+  static { discipline(self, [fli]) }
+  ability "maneuver" {
+    when maneuver if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { maneuver() }
+  }
+}

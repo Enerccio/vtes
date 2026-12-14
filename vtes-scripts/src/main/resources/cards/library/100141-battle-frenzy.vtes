@@ -1,0 +1,15 @@
+card 100141 "Battle Frenzy" {
+  traits {
+    type: [MASTER]
+    clan: Osebo
+    text: """Master: out-of-turn. Frenzy.
+Choose an Osebo in combat. That Osebo gets an additional strike each round this combat {that does not count against the limit}. During the press step each round this combat, that Osebo burns 1 blood."""
+  }
+  tags out_of_turn, frenzy
+  when before_range
+  target o: vampire where combat.involves(o) and o.clan == Osebo
+  effect {
+    lasting combat { optional_additional_strike(o, 1, limited: false) }
+    lasting combat { press_step_burn(o, 1) }
+  }
+}

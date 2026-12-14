@@ -1,0 +1,19 @@
+card 100874 "Guruhi Kholo" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Guruhi
+    text: """Only usable during a referendum. Usable by a locked vampire. Title.
+Put this card on this Laibon Guruhi to represent the unique Laibon title of Guruhi Kholo (worth 2 votes). Not usable if there are any older ready untitled Laibon Guruhi. Whenever this vampire is not a ready Laibon Guruhi or there is an older ready untitled Laibon Guruhi, move this card to (one of) the oldest ready untitled Laibon Guruhi (if any)."""
+  }
+  tags title, usable_locked
+  requires this.sect == Laibon and this.clan == Guruhi and not this.titled
+    and this.capacity >= oldest_untitled_capacity(Guruhi)
+  when polling
+  effect { put_on(self, this) }
+  static { title(bearer, kholo) }
+  on state_check if not (bearer.ready and bearer.sect == Laibon and bearer.clan == Guruhi)
+      or oldest_untitled_capacity(Guruhi) > bearer.capacity {
+    choose v: vampire where v.ready and v.sect == Laibon and v.clan == Guruhi and not v.titled and v != bearer
+        and v.capacity == oldest_untitled_capacity(Guruhi) { put_on(self, v) }
+  }
+}

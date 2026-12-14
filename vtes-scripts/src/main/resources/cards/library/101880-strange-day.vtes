@@ -1,0 +1,12 @@
+card 101880 "Strange Day" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 2
+    text: """Requires a Laibon. Only usable as the action is announced.
+Vampires cannot block this action. Only one Strange Day can be played in a game."""
+  }
+  requires this.sect == Laibon
+  when action_announced if action.acting == this
+  limit 1 per game per name
+  effect { cannot_be_blocked(this, by: vampires) }
+}

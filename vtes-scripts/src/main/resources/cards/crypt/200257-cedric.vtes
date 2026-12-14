@@ -1,0 +1,34 @@
+card 200257 "Cedric" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 6
+    disciplines: [FOR] [obf] [pot] [vis]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla. Tremere slave: If Cedric successfully blocks a {directed} action, he may burn 1 blood when the action ends (after combat, if any) to unlock. Flight [FLIGHT]."""
+  }
+  tags slave
+  static { discipline(self, [fli]) }
+  // slave to the Tremere (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+  // "when the action ends (after combat, if any)"
+  on action_resolved if action.blocker == self and action.directed and self.locked and self.blood >= 1 {
+    may {
+      burn_blood(self, 1)
+      unlock(self)
+    }
+  }
+}

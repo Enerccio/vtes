@@ -1,0 +1,23 @@
+card 101030 "Jungle Hunting Ground" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Akunanse
+    text: """Master: unique location. Hunting ground.
+Lock during your unlock phase to add 1 blood to this card if it has fewer than 3 blood. Lock during your unlock phase to move all the blood on this card to a ready Laibon you control. A vampire can gain blood from only one hunting ground card each turn."""
+  }
+  tags unique, location, hunting_ground
+  effect { put_in_play(self) }
+  ability "store" {
+    when unlock_phase(you) if self.counters < 3
+    cost { lock(self) }
+    effect { add_counters(self, 1) }
+  }
+  ability "feed" {
+    when unlock_phase(you) if self.counters >= 1
+    target v: vampire where v.ready and v.controller == you and v.sect == Laibon
+    limit 1 per turn per minion shared hunting_ground
+    cost { lock(self) }
+    effect { move_blood_from_card(self, v, self.counters) }
+  }
+}

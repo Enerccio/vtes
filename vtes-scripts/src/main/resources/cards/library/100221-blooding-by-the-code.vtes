@@ -1,0 +1,15 @@
+card 100221 "Blooding by the Code" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Salubri_antitribu
+    text: """Master.
+Put this card on a Salubri antitribu you control. This Salubri antitribu gains one level of Valeren [val] and gets +1 strength. Capacity increases by 1: the Salubri antitribu is one generation older. A vampire can have only one Blooding by the Code."""
+  }
+  target v: vampire where v.controller == you and v.clan == Salubri_antitribu and v.copies_on(self) == 0
+  effect { put_on(self, v) }
+  static {
+    master_discipline(bearer, [val])
+    strength(bearer, +1)
+  }
+}

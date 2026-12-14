@@ -1,0 +1,13 @@
+card 100626 "Elephant Guardian" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    text: """Animal with 3 life. Requires a ready Laibon.
+When this minion is in combat with an acting minion, the acting minion takes 2 damage during strike resolution each round if the range is close. A minion can have only one Elephant Guardian."""
+  }
+  holding_limit 1
+  requires you.ready_vampires(sect: Laibon) >= 1
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer) == combat.acting {
+    damage_at_strike_resolution(combat.acting, 2, close_only: true)
+  }
+}

@@ -1,0 +1,26 @@
+card 102081 "Unseen Hibernation" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Only usable during {an} action directed at this vampire. Not usable if the acting minion is an older vampire. The action {fails}.
+[ABO] As above, but usable by a locked vampire."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    when during_action if action.directed and action.targets_minion(this)
+      and not (action.acting.is_vampire and this.younger_than(action.acting))
+    effect { end_action(fails: true) }
+  }
+  mode [ABO] {
+    tags usable_locked
+    when during_action if action.directed and action.targets_minion(this)
+      and not (action.acting.is_vampire and this.younger_than(action.acting))
+    effect { end_action(fails: true) }
+  }
+}

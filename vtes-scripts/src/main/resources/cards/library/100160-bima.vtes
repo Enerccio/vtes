@@ -1,0 +1,17 @@
+card 100160 "Bima" {
+  traits {
+    type: [ALLY]
+    blood_cost: 1
+    clan: Ministry
+    text: """Ghoul with 2 life. 2 strength, 1 bleed.
+After Bima enters play, put a master Discipline card from your hand on it or burn Bima. Bima can play cards requiring the basic level of that Discipline as a vampire."""
+  }
+  on enters_play {
+    either {
+      choose d: card in hand(you) where d.master_discipline { put_on(d, self) }
+    } or {
+      burn(self)
+    }
+  }
+  static { play_as_vampire_from_card(self) }
+}

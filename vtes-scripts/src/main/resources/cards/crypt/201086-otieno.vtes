@@ -1,0 +1,13 @@
+card 201086 "Otieno" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [ani] [dom] [OBT] [POT]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Otieno gets +1 bleed against a Methuselah who controls a ready Guruhi."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Guruhi) >= 1 { bleed(self, +1) }
+}

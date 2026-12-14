@@ -1,0 +1,21 @@
+card 201401 "Uchenna" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 7
+    disciplines: [ABO] [ANI] [FOR]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji: During your master phase, Uchenna may burn a blood to burn a card from your hand. Draw up to your hand size afterward."""
+  }
+  ability "burn a card" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect {
+      choose c: card in hand(you) { move_to_ash_heap(c) }
+      draw_up(you)
+    }
+  }
+}

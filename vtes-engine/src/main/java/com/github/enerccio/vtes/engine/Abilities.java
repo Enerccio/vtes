@@ -544,6 +544,8 @@ final class Abilities {
                 List<Ir.Expr> a = inv.args();
                 yield switch (inv.primitive().name()) {
                     case "lock" -> !g.card(Prims.cardArg(g, a.get(0), env)).locked;
+                    case "lock_named_on" -> Prims.namedOn(g, Prims.cardArg(g, a.get(0), env), String.valueOf(Eval.expr(g, a.get(1), env)),
+                            env).size() >= Prims.intArg(g, a.get(2), env);
                     case "burn_pool" -> g.player(Prims.seatArg(g, a.get(0), env)).pool >= Prims.intArg(g, a.get(1), env);
                     case "burn_blood" -> g.card(Prims.cardArg(g, a.get(0), env)).counters >= Prims.intArg(g, a.get(1), env);
                     // transfers are the turn player's, in their influence phase (Whispers of the Nictuku: "any Methuselah ... during

@@ -1,0 +1,15 @@
+card 200592 "Hermana Hambrienta Mayor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 4
+    disciplines: [for] [pot] [san]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat. Mexico City Circle: Hermanas are not unique. When moved to the ready region in your influence phase, this vampire burns 2 blood or is burned."""
+  }
+  static { circle(self, "Mexico City") }
+  on enters_play if in_phase("influence", you) {
+    either { burn_blood(self, 2) } or { burn(self) }
+  }
+}

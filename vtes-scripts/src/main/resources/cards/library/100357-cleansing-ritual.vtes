@@ -1,0 +1,30 @@
+card 100357 "Cleansing Ritual" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obe], [dom]
+    text: """+1 stealth action.
+[dom] Add 1 blood to a vampire you control.
+[obe] Burn a card on an ally or younger vampire in your ready region.
+[OBE] As [obe] above, and unlock the target minion during the next discard phase."""
+  }
+  act other undirected { stealth(+1) }
+  mode [dom] {
+    target v: vampire where v.controller == you and v.in_play
+    effect { add_blood(v, 1) }
+  }
+  mode [obe] {
+    target c: card where c.bearer.controller == you and c.bearer.ready
+      and (c.bearer.is_ally or c.bearer.is_vampire and c.bearer.younger_than(this))
+    effect { burn(c) }
+  }
+  mode [OBE] {
+    target c: card where c.bearer.controller == you and c.bearer.ready
+      and (c.bearer.is_ally or c.bearer.is_vampire and c.bearer.younger_than(this))
+    effect {
+      let b = c.bearer
+      burn(c)
+      on discard_phase(any: true) { unlock(b) }
+    }
+  }
+}

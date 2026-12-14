@@ -1,0 +1,30 @@
+card 201506 "Zhenga" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [obf] [pre] [SER]
+    sect: Laibon
+    group: 4
+    text: """Laibon: As Zhenga announces a recruit or employ action, she can burn X blood. If the action is successful, she can recruit and employ up to X additional allies and retainers from your hand (requirements and cost apply as normal)."""
+  }
+  // "burn X blood" as the recruit or employ action is announced: a counter for each, then as many allies and retainers
+  // from hand, cost and requirements applying
+  ability "burn X blood" {
+    when action_announced if action.acting == self and (action.kind == recruit or action.kind == employ) and self.blood >= 1
+    cost { burn_blood(self, 1) }
+    effect { add_counters(self, 1, kind: "zhenga") }
+  }
+  on action_resolved if action.acting == self and (action.kind == recruit or action.kind == employ) {
+    if action.successful {
+      for each i: card in top_cards(hand(you), self.counters_of("zhenga")) {
+        may {
+          choose c: card in hand(you) where c.card_type == Ally or c.card_type == Retainer and self.meets_requirements(c) {
+            if c.card_type == Ally { put_ally_in_play(c) } else { put_ally_in_play(c, minion: self) }
+          }
+        }
+      }
+    }
+    set_counters(self, 0, kind: "zhenga")
+  }
+}

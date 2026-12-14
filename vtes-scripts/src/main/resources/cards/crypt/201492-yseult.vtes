@@ -1,0 +1,13 @@
+card 201492 "Yseult" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 6
+    disciplines: [FOR] [MEL] [PRE]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: After you replace a card requiring Melpominee [mel] Yseult played, you can draw 1 additional card. She cannot block vampires with capacity 5 or more."""
+  }
+  static { extra_replacement_draw(self, discipline: [mel]) }
+  static during during_action if action.acting.is_vampire and action.acting.capacity >= 5 { cannot_block(self) }
+}

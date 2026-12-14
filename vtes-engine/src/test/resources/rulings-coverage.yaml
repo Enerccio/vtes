@@ -845,9 +845,8 @@
 - ruling_of: 100392  # Concealed Weapon: Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the
   ref: "LSJ 20080125"
   hash: "8a5306e1"
-  status: not-testable
-  why: "needs Alan Sovereign (ADV)"
-  needs: [200041]
+  status: todo
+  why: "its cards (200041) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 100392  # Concealed Weapon: Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd
   ref: "LSJ 20020729"
   hash: "731922e4"
@@ -942,9 +941,8 @@
 - ruling_of: 200116  # Antonio d'Erlette: Cost reductions apply (eg. {101443|Powerbase: Tshwane}), except if they require a
   ref: "LSJ 20090920-2"
   hash: "902eea8d"
-  status: not-testable
-  why: "needs Powerbase: Tshwane, Charisma"
-  needs: [101443, 100332]
+  status: todo
+  why: "its cards (101443, 100332) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 201052  # New Blood: A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609]
   ref: "LSJ 20020609"
   hash: "db4f9dc6"
@@ -1170,9 +1168,8 @@
 - ruling_of: 102194  # Wormwood: Ceils the vampire's capacity, including effects that have changed it, to X. {101331|Orun} 
   ref: "LSJ 20051205"
   hash: "7e615897"
-  status: not-testable
-  why: "needs Orun"
-  needs: [101331]
+  status: todo
+  why: "its cards (101331) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 102194  # Wormwood: When a vampire is influenced, the excess blood drains off before entering contest (if any)
   ref: "LSJ 20100902"
   hash: "ff4b119e"
@@ -1654,9 +1651,8 @@
 - ruling_of: G00110  # Alastor: Requirements do not apply. If the cost is X (e.g. {101563|Reanimated Corpse}), X is zero. If the effect puts/moves a minion into the ready region, that minion can act this turn. [LSJ 20100204] [LSJ 20040518-2] [LSJ 20100302-1]
   ref: "LSJ 20100204"
   hash: "39c8ca67"
-  status: not-testable
-  why: "no scripted card with a cost of X or a minion that Alastor can put in play"
-  needs: [101563]
+  status: todo
+  why: "its cards (101563) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 102270  # Camarilla's Iron Fist: Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there is only one opponent left. [ANK 20241106] [LSJ 20100129] [LSJ 20000622]
   ref: "ANK 20241106"
   hash: "b0cd171f"
@@ -2480,9 +2476,8 @@
 - ruling_of: 101276  # Neutral Guard: If another effect also sets the range, the first to resolve has priority (eg. {101858|Squirrel Balance} and {100103|Asanbonsam Ghoul} resolve before). [PIB 20120214]
   ref: "PIB 20120214"
   hash: "970ddf75"
-  status: not-testable
-  why: "needs a range setter played before combat"
-  needs: [101858, 100103]
+  status: todo
+  why: "its cards (101858, 100103) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 101606  # Repulsion: [OBE] Can be used even if the stealth is not currently needed. [LSJ 20011214-2]
   ref: "LSJ 20011214-2"
   hash: "3d41d1f1"
@@ -2681,9 +2676,8 @@
 - ruling_of: "101816"  # Sniper Rifle: The bearer is not commited to use it if he or she uses another effect to set the range. [RTR 20020501]
   ref: "RTR 20020501"
   hash: "c0fb5a3b"
-  status: not-testable
-  why: "no other scripted effect the bearer can use to set the range (Squirrel Balance)"
-  needs: [101858]
+  status: todo
+  why: "its cards (101858) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: "101816"  # Sniper Rifle: If a new combat occurs due to an effect like {101507|Psyche!}, the Rifle cannot be used to set the range. [LSJ 20010814]
   ref: "LSJ 20010814"
   hash: "7b60e097"
@@ -2997,9 +2991,8 @@
 - ruling_of: 101021  # Jar the Soul: [SER] If it burns an ally as a result, this counts as a (D) action burning an ally.
   ref: "ANK 20220507"
   hash: "4c675a0d"
-  status: not-testable
-  why: "no scripted card counts (D) actions that burn an ally (Predator's Transformation, the Trophies)"
-  needs: [101479]
+  status: todo
+  why: "its cards (101479) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: "G00103"  # London Evening Star, Tabloid Newspaper: Sequencing rules apply.
   ref: "ANK 20200607"
   hash: "2f3a8383"
@@ -3493,9 +3486,8 @@
 - ruling_of: 100568  # Dog Pack: If put on a minion after an opponent as declared a "strike: combat ends" (eg. using {101342|Pack Alpha} or {101899|Summon Spirit Beast}), the opponent's strike has no effect. [ANK 20190412]
   ref: ANK 20190412
   hash: "cc1827d2"
-  status: not-testable
-  why: "Pack Alpha and Summon Spirit Beast are not scripted"
-  needs: [101342, 101899]
+  status: todo
+  why: "its cards (101342, 101899) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 100658  # Erosion: Erosion resets a minion's base strength. Any modifiers, including inherent modifiers, are applied to the new base. If another effect like {101993|Torn Signpost} later resets the base damage again, then the new amount wins out. [LSJ 19971211-2]
   ref: LSJ 19971211-2
   hash: "14a383a6"
@@ -4038,9 +4030,8 @@
 - ruling_of: 100477  # Cryptic Mission: If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "492427ff"
-  status: not-testable
-  why: "the Trophies and Predator's Transformation are not scripted"
-  needs: [101479]
+  status: todo
+  why: "its cards (101479) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 100478  # Cryptic Rider: During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be played and effects that operate on the number of votes that the referendum passed by have no effect. [LSJ 19980107]
   ref: LSJ 19980107
   hash: "73aa9553"
@@ -5770,9 +5761,8 @@
 - ruling_of: 102082  # Unwholesome Bond: Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another {200094|Angelo} or {201052|New Blood}. Multiple uncontrolled Angelos or New Bloods are in distinct "circle of one" though, so you have to choose one. [LSJ 20050927] [ANK 20211113]
   ref: LSJ 20050927
   hash: "bb9bc1d7"
-  status: not-testable
-  why: "the ruling is Angelo's playing Unwholesome Bond on an uncontrolled vampire's circle of one; Angelo is not scripted"
-  needs: [200094]
+  status: todo
+  why: "its cards (200094) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 102188  # Withering: Does not apply to the current strike of the opponent. [LSJ 20020211]
   ref: LSJ 20020211
   hash: "bb379eb2"
@@ -6623,9 +6613,8 @@
 - ruling_of: 200072  # Amelia, The Blood Red Tears: In the case of {100789|Free Fight}, the last opposing minion burns the blood. [ANK 20200420-1]
   ref: ANK 20200420-1
   hash: "80d7503d"
-  status: not-testable
-  why: "Free Fight is not scripted"
-  needs: [100789]
+  status: todo
+  why: "its cards (100789) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 200103  # Annabelle Triabell: Her ability applies to all Toreadors, not just the ones in play at the time the action resolved. [LSJ 20030811]
   ref: LSJ 20030811
   hash: "cc9bea34"
@@ -6881,9 +6870,8 @@
 - ruling_of: 101809  # Smash and Grab: [ani] If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "2d0e3756"
-  status: not-testable
-  why: "no scripted card reads a (D) action burning an ally (Predator's Transformation)"
-  needs: [101479]
+  status: todo
+  why: "its cards (101479) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 101920  # Sword of Nuln: If the target has only one blood left, he pays what he can, still fails to heal the damage and goes to torpor empty. [LSJ 20090901] [LSJ 20030522-2]
   ref: LSJ 20090901
   hash: "f85a184a"
@@ -6968,9 +6956,8 @@
 - ruling_of: 100014  # Abyssal Hunter: If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]
   ref: ANK 20220507
   hash: "4961df5b"
-  status: not-testable
-  why: "Trophies come with Predator's Transformation, not scripted"
-  needs: [101479]
+  status: todo
+  why: "its cards (101479) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 100023  # Admonitions, The: Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]
   ref: RTR 20040501
   hash: "32ea98f2"
@@ -7004,9 +6991,8 @@
 - ruling_of: 100253  # Brick Laying: [POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "b60e96cf"
-  status: not-testable
-  why: "Trophies come with Predator's Transformation, not scripted"
-  needs: [101479]
+  status: todo
+  why: "its cards (101479) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 100292  # Capitalist: Cards and effects that can be played "after resolution" (and only them) can be played after the gain blood effect. [ANK 20190113]
   ref: ANK 20190113
   hash: "a6a2181f"
@@ -7020,9 +7006,8 @@
 - ruling_of: 100415  # Consignment to Duat: [ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "207b919f"
-  status: not-testable
-  why: "Trophies come with Predator's Transformation, not scripted"
-  needs: [101479]
+  status: todo
+  why: "its cards (101479) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 100433  # Council of Seraphim: The burn option cannot be used if all your Seraph are in torpor. [LSJ 20091204]
   ref: LSJ 20091204
   hash: "ad352ba6"
@@ -7116,9 +7101,8 @@
 - ruling_of: 101074  # Last Stand: When an oust occurs, the current minion phase ends (eg. {201393|Tupdog} burns). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "0c534b45"
-  status: not-testable
-  why: "Tupdog is not scripted"
-  needs: [201393]
+  status: todo
+  why: "its cards (201393) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 101074  # Last Stand: When an oust occurs, there is no discard phase: the new turns begins immediately (eg. {102079|The Unmasking} is not replaced). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "dce55691"
@@ -8208,9 +8192,8 @@
 - ruling_of: 200955  # Mata Hari: Orun and Aye cards cannot be placed on her as long as she's not a Laibon. [LSJ 20110611]
   ref: LSJ 20110611
   hash: "ffd89e89"
-  status: not-testable
-  why: "Orun and Aye are not scripted"
-  needs: [100120, 101331]
+  status: todo
+  why: "its cards (100120, 101331) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 200955  # Mata Hari: If her capacity is above 10 when playing {100280|Call the Great Beast}, she burns and it is put into play. If her capacity is less, the card is put on her with tokens equal to her capacity, but she will not be able to add counters to it later on. [ANK 20180723]
   ref: ANK 20180723
   hash: "2c02625c"
@@ -8234,9 +8217,8 @@
 - ruling_of: 201094  # Pariah: Can use card-provided undirected hunt actions (eg. {102135|Vulture's Buffet}). [ANK 20180202]
   ref: ANK 20180202
   hash: "abfed14f"
-  status: not-testable
-  why: "needs Vulture's Buffet"
-  needs: [102135]
+  status: todo
+  why: "its cards (102135) are scripted now (Legacies of Blood): a scenario is owed"
 - ruling_of: 201094  # Pariah: His ability still applies when in torpor. [LSJ 20011022] [LSJ 20100902-2]
   ref: LSJ 20011022
   hash: "e74ccc63"
@@ -8324,3 +8306,518 @@
   hash: "269768e2"
   status: tested
   scenarios: [KindredMostWantedRulingsTest.valeriusFromTheAttempt]
+- ruling_of: 100009  # Abombwe: The requirements are ignored if the card is not played in the normal fashion (eg. diablerie or {100160|Bima}). [LSJ 20051116-2]
+  ref: LSJ 20051116-2
+  hash: "dc949109"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100051  # Ananasi Vampirephile: Can use {101342|Pack Alpha} to put a retainer requiring [ani] in play. [LSJ 20060417]
+  ref: LSJ 20060417
+  hash: "8cbdef0b"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100103  # Asanbonsam Ghoul: If another effect also sets the range, the first to resolve has priority (eg. {101858|Squirrel Balance} resolves before, {101276|Neutral Guard} resolves after). [PIB 20120214]
+  ref: PIB 20120214
+  hash: "e5f64c0f"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100120  # Aye: Any frenzy card that targets/selects/chooses/affects the minion when played, is considered being played on the minion. [LSJ 20051113]
+  ref: LSJ 20051113
+  hash: "8f8e9bfe"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100120  # Aye: The cards effects do not apply if the vampire is not Laibon. [ANK 20221208]
+  ref: ANK 20221208
+  hash: "3a036941"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100160  # Bima: The discipline needs not be announced when Bima is played. The replacement card can be used if it is a discipline. [PIB 20150418]
+  ref: PIB 20150418
+  hash: "e96963c2"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100160  # Bima: "that Discipline" refers to the card on Bima. If the card is no longer there, then the effect cannot be used. [LSJ 20071006]
+  ref: LSJ 20071006
+  hash: "4d59b861"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100160  # Bima: When putting {100025|Agent of Power} on Bima, its card text is applied as normal (Choose a discipline and burn it in your discard phase) [LSJ 20071001-1]
+  ref: LSJ 20071001-1
+  hash: "4c2c4cfc"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100161  # Bind the Night-Walker: The action ends immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719]
+  ref: RTR 20180719
+  hash: "2cb503f0"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100161  # Bind the Night-Walker: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [ANK 20211015]
+  ref: ANK 20211015
+  hash: "eee5b504"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100221  # Blooding by the Code: Can be played on a vampire with superior Valeren [VAL]. [LSJ 20051012]
+  ref: LSJ 20051012
+  hash: "226a0e9b"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100417  # Consume the Dead: The burn option can only be used if you do not control a ready Nagaraja (no matter the presence or absence of a valid target). [ANK 20240610]
+  ref: ANK 20240610
+  hash: "beb2617f"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100439  # Crawling Chamber: [VIS] Damage is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "b9584083"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100623  # Eldest Command Undeath, The: If you play {102131|Voter Captivation} on the referendum, you can move up to 2 counters to your pool, and 0 to your vampire. [LSJ 20081002]
+  ref: LSJ 20081002
+  hash: "498a8b65"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100839  # Glutton: Can be used to unlock a ready Ishtarri with no blood. [LSJ 19970707]
+  ref: LSJ 19970707
+  hash: "62999e32"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100841  # Goblinism: [pot] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block] [LSJ 20090324]
+  ref: RBK who-may-attempt-to-block
+  hash: "68cf85a4"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100892  # Hatchling: The created vampire is not unique. [LSJ 20100221]
+  ref: LSJ 20100221
+  hash: "e13e9b04"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100901  # Healing Touch: [OBE] Is not the default action, no blood is paid for the rescue. [ANK 20181017]
+  ref: ANK 20181017
+  hash: "070b3f27"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100907  # Heaven's Gate: [obe], [OBE] Forbids any combat with the ally afterwards. Cards that would start a new combat cannot be played (eg. {101507|Psyche!}, {100266|Bum's Rush}). [ANK 20220429]
+  ref: ANK 20220429
+  hash: "0ba3759e"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100907  # Heaven's Gate: [obe], [OBE] Can be played before another replacement effect triggers (eg. {100331|Charigger, The Axe}), depending on sequencing. [ANK 20230816]
+  ref: ANK 20230816
+  hash: "4cdeaf54"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100924  # High Aye: The discard effect happens after action resolution (and all combats, if any). [LSJ 20060426]
+  ref: LSJ 20060426
+  hash: "94ed1f4e"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100927  # High Orun: Applies to the current action card, if any. [LSJ 20091002]
+  ref: LSJ 20091002
+  hash: "f7f89394"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100927  # High Orun: The burn option cannot be used if control a Laibon with three Orun, even if they are in torpor. [ANK 20240610]
+  ref: ANK 20240610
+  hash: "b2c41c22"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100950  # Igoli's Loyalty: The acting Methuselah participates, and a Methuselah can pass as many times as they want. If only the acting Methuselah has a ready titled vampire, they can use the effect to transfer as much blood as they want to their pool. [LSJ 20051026]
+  ref: LSJ 20051026
+  hash: "e93876be"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100992  # Inspire Greatness: Can only be played by the controller of the acting minion. [LSJ 19990425]
+  ref: LSJ 19990425
+  hash: "838e8d9d"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100992  # Inspire Greatness: Can be played by a locked vampire. [LSJ 19980210]
+  ref: LSJ 19980210
+  hash: "e651fbd8"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100992  # Inspire Greatness: Multiple copies can be played by different minions on the same action. [ANK 20200515]
+  ref: ANK 20200515
+  hash: "f2cf8432"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 100992  # Inspire Greatness: Effects, modifiers and reaction to modify stealth or intercept can be plated afterwards. [ANK 20210926]
+  ref: ANK 20210926
+  hash: "75c97a44"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101039  # Kerrie: The damage done from the ranged strike is damage from the weapon, so it can be modified by effects that modify melee weapon damage. [LSJ 20051220]
+  ref: LSJ 20051220
+  hash: "1ce07cac"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101090  # Legend of the Leopard: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101136  # Maabara: All other players can see which card is selected from the ash heap. [ANK 20200523]
+  ref: ANK 20200523
+  hash: "c800fe3c"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101291  # No Secrets From the Magaji: It still burns if a block is attempted and then an effect prevents the block (eg. {100492|Daring the Dawn}, {101505|Psalm of the Damned}). [LSJ 20090810] [LSJ 20100305]
+  ref: LSJ 20090810
+  hash: "beb095c2"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101291  # No Secrets From the Magaji: It does not provide the ability to play reaction cards while locked (this is not a wake). [LSJ 20070208]
+  ref: LSJ 20070208
+  hash: "bd6b5ca5"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101317  # Ohoyo Hopoksia (Bastet): If her ability is used when a minion blocks an action, the blocking minion still locks for the block. [ANK 20200714]
+  ref: ANK 20200714
+  hash: "ebf7e951"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101331  # Orun: A vampire with multiple Oruns will only burn one if he successfully bleeds for more than 2. [LSJ 20090603]
+  ref: LSJ 20090603
+  hash: "33bae62b"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101331  # Orun: The capacity bonus stacks (2 per Orun), the votes do not (1 per 3 Oruns altogether). [LSJ 20051204] [LSJ 20060407] [LSJ 20090623]
+  ref: LSJ 20051204
+  hash: "2d3fd6d0"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101331  # Orun: The capacity bonus applies to cards played before the Orun was played (eg. {100079|Aranthebes, The Immortal}). [LSJ 20051110]
+  ref: LSJ 20051110
+  hash: "e6d19463"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101331  # Orun: The effects do not apply if the vampire is not Laibon. [ANK 20221208]
+  ref: ANK 20221208
+  hash: "3f55b053"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101331  # Orun: If the Laibon performs a Ⓓ action to enter combat, they burn one Orun only after combat. [ANK 20240809]
+  ref: ANK 20240809
+  hash: "34636aa3"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101349  # Pandora's Whisper: The card to retrieve must be announced when declaring the action. [LSJ 20010627]
+  ref: LSJ 20010627
+  hash: "a1acd2fd"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101392  # Persistent Echo: A vampire can use any effect on the stored card, if they otherwise fulfill its requirements (e.g. [chi] on {101397|Phantom Speaker}, if they have [chi]) [LSJ 20051114]
+  ref: LSJ 20051114
+  hash: "2d02e545"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101443  # Powerbase: Tshwane: The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]
+  ref: ANK 20221102
+  hash: "338cdd49"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101479  # Predator's Transformation: [abo] [ACTION MODIFIER] Any directed action that ends up burning an ally counts as a directed action burning an ally (eg. {100937|Horseshoes}). [ANK 20220507]
+  ref: ANK 20220507
+  hash: "b5036273"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101479  # Predator's Transformation: [abo] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "3c29e30a"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101479  # Predator's Transformation: [abo] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: ANK 20181208
+  hash: "a39abc31"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101526  # Putrescent Servitude: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101533  # Quicksilver Contemplation: [aus][tem] [ACTION MODIFIER][REACTION] Cannot be burned during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]
+  ref: PIB 20150105
+  hash: "1d4fb799"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101533  # Quicksilver Contemplation: [AUS][TEM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
+  ref: LSJ 20100218
+  hash: "7e3d00a4"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101563  # Reanimated Corpse: Looses all its pathos counters if it is burned. If it is brought back with X being zero (eg. {100388|Compel the Spirit}), it has no pathos counter and burns immediately. [LSJ 20071015]
+  ref: LSJ 20071015
+  hash: "e11bcba7"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101579  # Redistribution: Cannot target an uncontrolled Blood Brother. [LSJ 20061109]
+  ref: LSJ 20061109
+  hash: "c5cbc70d"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101589  # Reindoctrination: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
+  ref: ANK 20190203
+  hash: "7df17024"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101646  # Rockheart: [VIS] Superior still prevents only half of the current strike. [PIB 20120116]
+  ref: PIB 20120116
+  hash: "667a44cc"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: G00089  # Roll: The card must be present in the ash heap to be redrawn. [RBK targeting-of-cards]
+  ref: RBK targeting-of-cards
+  hash: "587e95cd"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: G00089  # Roll: If the card is cancelled, the self-replacing clause is also cancelled. [LSJ 20080630]
+  ref: LSJ 20080630
+  hash: "f18966af"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: G00089  # Roll: If an effect delays when the redraw occurs (e.g. {101192|The Meddling of Semsith}), you can still redraw this card from the ash heap when the delay effect allows a redraw. [LSJ 20100527]
+  ref: LSJ 20100527
+  hash: "5a6dc589"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: G00089  # Roll: If an effect prevents replacement ({102126|Visit from the Capuchin}), then there is no opportunity to use the cards replacement text. [LSJ 20080723]
+  ref: LSJ 20080723
+  hash: "167cf878"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101701  # Scry the Hearthstone: [vis] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
+  ref: LSJ 20010813
+  hash: "57b7086d"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101701  # Scry the Hearthstone: [vis] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
+  ref: LSJ 20010814-2
+  hash: "780fd49e"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101858  # Squirrel Balance: [cel] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "6e542f82"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101858  # Squirrel Balance: [cel] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: ANK 20181208
+  hash: "1179cc3f"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101858  # Squirrel Balance: [cel] If another effect also sets the range, the first to resolve has priority (eg. {100103|Asanbonsam Ghoul} and {101276|Neutral Guard} resolve after). [PIB 20120214]
+  ref: PIB 20120214
+  hash: "2ea1a2fb"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101862  # Static Virtue: For a Laibon moved into the ready region in the last influence phase, you must retrieve Aye and Orun in pairs: the same number of Aye as Orun. [LSJ 20051127]
+  ref: LSJ 20051127
+  hash: "f1d09419"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101914  # Swarm: If the action to employ the Swarm is blocked, the Swarm goes on the acting minion immediately, before combat, if any. [LSJ 20090601]
+  ref: LSJ 20090601
+  hash: "dc42f4ce"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101935  # Tangle Atropos' Hand: No reaction or modifier can be played afterwards: the action ends immediately. [RTR 20180719]
+  ref: RTR 20180719
+  hash: "cbe150de"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101935  # Tangle Atropos' Hand: The action has not reached resolution. The same vampire can undertake the same action again, but not if it was blocked then continued before (eg. [PRO] {100771|Form of Mist}). [LSJ 20070709] [LSJ 20090220] [ANK 20210124]
+  ref: LSJ 20070709
+  hash: "47aee635"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 101935  # Tangle Atropos' Hand: The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|Veil the Legions}). [ANK 20210124]
+  ref: ANK 20210124
+  hash: "5c0a4045"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 102011  # Transfusion: [THN] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "15e18b54"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 102011  # Transfusion: [THN] Environmental damage do not qualify, only damage inflicted by the acting vampire. [ANK 20200517]
+  ref: ANK 20200517
+  hash: "20cab026"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 102013  # Travelers Obey the Tenets: The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
+  ref: ANK 20180206
+  hash: "65de75f2"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 102135  # Vulture's Buffet: Is a hunt action. [ANK 20200421]
+  ref: ANK 20200421
+  hash: "7def1b80"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 102143  # Wanderer's Counsel: [ACTION MODIFIER] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
+  ref: LSJ 20050720-2
+  hash: "3f38ee17"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 102143  # Wanderer's Counsel: [ACTION MODIFIER][REACTION] Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]
+  ref: PIB 20150105
+  hash: "5689d0b7"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 102186  # Winged Second: The "Second" is not in combat, none of their or their rertainers combat-related abilities apply (eg. {201076|Oliver Thrace}, {100568|Dog Pack}, {201467|White Lily}). [LSJ 20051126-2] [ANK 20221021]
+  ref: LSJ 20051126-2
+  hash: "a548f260"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200094  # Angelo: A vampire with no circle designation is in his own unique circle of one. [LSJ 20020609] [ANK 20211113]
+  ref: LSJ 20020609
+  hash: "e9fc217f"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200094  # Angelo: Angelo can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled Angelo are in different circles, an active Angelo has to choose (eg. for {102082|Unwholesome Bond}). [ANK 20211113]
+  ref: ANK 20211113
+  hash: "32e4e647"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200094  # Angelo: He cannot attempt an action to employ a retainer, nor strike to steal a retainer. [LSJ 20050315] [LSJ 20010210]
+  ref: LSJ 20050315
+  hash: "f89f3f4e"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200333  # Demdemeh: The animal retainers turned into allies keep their current life counters and remember their original "starting life", for effects that notice "starting life". The retainers' special abilities are lost, as well as any continuous effect affecting them (eg. bonus from {101925|Tainted Spring}). [LSJ 20051116-1] [LSJ 20081213-3]
+  ref: LSJ 20051116-1
+  hash: "fc7f76e2"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200443  # Eurayle Gelasia Mylonas: Her ability is undirect if you control the target, directed to the controller of the target otherwise. [PIB 20121210]
+  ref: PIB 20121210
+  hash: "305a38f3"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200448  # Eze, The Demon Prince: His unlock ability is mandatory, it is applied even if the action unlocks him already. [LSJ 20051211]
+  ref: LSJ 20051211
+  hash: "b81caaf2"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200504  # Genina, The Red Poet: She cannot play {101075|Lay Low}. [ANK 20220810]
+  ref: ANK 20220810
+  hash: "e9651b2b"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200587  # Helena: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
+  ref: ANK 20180524
+  hash: "753a265d"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200587  # Helena: [MERGED] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629] [LSJ 20090304-1]
+  ref: LSJ 20010627
+  hash: "b8d9704f"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200587  # Helena: Can choose any number for X for [aus] and [dom] reaction cards that cost X (e.g. {101049|Kindred Coercion}), and still pay no blood. [LSJ 20051117]
+  ref: LSJ 20051117
+  hash: "7bf10203"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200592  # Hermana Hambrienta Mayor: If influenced with more blood than her capacity, the blood drain off before her ability forces her to burn 2. [LSJ 20051126]
+  ref: LSJ 20051126
+  hash: "9d1e00d8"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200592  # Hermana Hambrienta Mayor: If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual circle of one. [LSJ 20091012] [LSJ 20020609]
+  ref: LSJ 20091012
+  hash: "54f16557"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200593  # Hermana Hambrienta Menor: If influenced with more blood than her capacity, the blood drain off before her ability forces her to burn 2. [LSJ 20051126]
+  ref: LSJ 20051126
+  hash: "9d1e00d8"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200593  # Hermana Hambrienta Menor: If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual circle of one. [LSJ 20091012] [LSJ 20020609]
+  ref: LSJ 20091012
+  hash: "54f16557"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 200703  # Jibade el-Bahrawi: Gets +1 stealth when using {101902|The Summoning} at superior [PRE]. [LSJ 20091207]
+  ref: LSJ 20091207
+  hash: "8906140d"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201048  # Nergal: If he plays a action he can only pay for with his ability, he has to use his ability when the action resolves (even if a {100518|Deflection} was played on a bleed). [LSJ 20091021-2]
+  ref: LSJ 20091021-2
+  hash: "ae46b742"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201048  # Nergal: If he lost a blood during the course of an action that he could have paid for when announced, he can choose whether or not to use his ability to be able to pay for it. [LSJ 20091021-2]
+  ref: LSJ 20091021-2
+  hash: "e7a21ff3"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201048  # Nergal: If he cannot pay for the action even with his ability, his ability is not considered used for the action (even if it was announced). [LSJ 20091021-2]
+  ref: LSJ 20091021-2
+  hash: "b7b1549b"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201048  # Nergal: If a card he plays is cancelled as it played and no cost is paid, his ability is not considered used for the turn. [LSJ 20091021-2]
+  ref: LSJ 20091021-2
+  hash: "551e6692"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201132  # Prejudice: Can only use his ability when he is bleeding. [ANK 20180514]
+  ref: ANK 20180514
+  hash: "e4b59500"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201144  # Quincy, The Trapper: His ability means he must perform the same action twice in two different turns. Tokens can be used to keep track of it if players agree. [ANK 20170202]
+  ref: ANK 20170202
+  hash: "2cb89ac5"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201387  # Troglodytia: If the master card is not replaced immediately (eg. {102151|Wash}), you look at then hand without the replacement card. [ANK 20180512]
+  ref: ANK 20180512
+  hash: "ee6cd718"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201393  # Tupdog: Card with disciplines choices (eg. [vis]/[tha]) are considered of the discipline they are played as. [PIB 20150924-2]
+  ref: PIB 20150924-2
+  hash: "80dfcfc0"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201463  # Wamukota: If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining to a successful block. [RTR 19941109] [ANK 20190116]
+  ref: RTR 19941109
+  hash: "a7f110ae"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201463  # Wamukota: If the action continues "as if unblocked", Methuselah that had declined to block before do not get another opportunity to block. [ANK 20190116]
+  ref: ANK 20190116
+  hash: "d0711400"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201463  # Wamukota: "continue as if unblocked" moves the action card from the ash heap (where it went when the action was blocked) to limbo (where it should be if the action is not blocked). If the action card is not in the ash heap, then the action cannot be continued. [LSJ 20070808-1]
+  ref: LSJ 20070808-1
+  hash: "e10e5c63"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201463  # Wamukota: His ability to end combat can be used when he is in torpor. [LSJ 20011022]
+  ref: LSJ 20011022
+  hash: "1fcbf953"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201506  # Zhenga: She can choose the order in which the allies brought by her ability come into play (e.g. bring a first ally, then {102144|War Ghoul} second burning the first one), but cards are not replaced in between (e.g. {100429|Corrupt Construction}). [LSJ 20070707] [LSJ 20060530-1]
+  ref: LSJ 20070707
+  hash: "55c9ae25"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201506  # Zhenga: The allies brought into play by her ability are not "played in the normal way" (eg. {100545|Direct Intervention} cannot be used to counter them). [LSJ 20060530-2]
+  ref: LSJ 20060530-2
+  hash: "2264d9d6"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"
+- ruling_of: 201506  # Zhenga: Her ability does not work with {101401|Piper} (not an action). [LSJ 20090115-1] [ANK 20170309]
+  ref: LSJ 20090115-1
+  hash: "2c523422"
+  status: todo
+  why: "Legacies of Blood: a scenario is owed"

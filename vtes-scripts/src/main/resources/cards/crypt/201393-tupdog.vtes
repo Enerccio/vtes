@@ -1,0 +1,40 @@
+card 201393 "Tupdog" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 1
+    disciplines: [POT] [VIS]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat. Tremere antitribu slave: Visceratika [vis] cards cost Tupdog 1 less blood. Tupdog may enter combat with any minion as a (D) action. Tupdogs are not unique. After the end of your minion phase, burn Tupdog and move the top card from your crypt to your uncontrolled region. Flight [FLIGHT]."""
+  }
+  tags slave
+  static {
+    discipline(self, [fli])
+    blood_cost_change(self, -1, discipline: [vis])
+  }
+  // slave to the Tremere antitribu (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere_antitribu) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere_antitribu and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+  on minion_phase_ends if self.in_play {
+    burn(self)
+    draw_crypt(you, 1)
+  }
+}

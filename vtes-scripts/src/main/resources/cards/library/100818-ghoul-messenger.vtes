@@ -1,0 +1,24 @@
+card 100818 "Ghoul Messenger" {
+  traits {
+    type: [RETAINER]
+    text: """Ghoul with 1 life. Requires a ready Laibon.
+The vampire with this retainer may move it to another ready vampire as a +1 stealth action. If the action is successful, the new employer gains 1 blood from the blood bank, and the acting vampire unlocks at the end of the turn. If the action is blocked, cancel combat, burn the Messenger, and do not lock the blocking minion."""
+  }
+  requires you.ready_vampires(sect: Laibon) >= 1
+  ability "move" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    target v: vampire where v.ready and v != this
+    effect {
+      put_on(self, v)
+      gain_blood(v, 1)
+      let a = this
+      on turn_ends { unlock(a) }
+    }
+  }
+  on blocked if action.acting == bearer and action.card == self {
+    lasting action { no_block_lock(blocker) }
+    block_without_combat()
+    burn(self)
+  }
+}

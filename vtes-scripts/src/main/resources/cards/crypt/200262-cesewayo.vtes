@@ -1,0 +1,18 @@
+card 200262 "Cesewayo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 10
+    disciplines: [ani] [AUS] [CEL] [DOM] [POT] [THA]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji: Once each action, Cesewayo may burn 1 blood to get +1 intercept."""
+  }
+  ability "+1 intercept" {
+    when during_action if self.ready
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { intercept(self, +1) }
+  }
+}

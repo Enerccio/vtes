@@ -1,0 +1,11 @@
+card 102059 "Uncontrolled Impulse" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    clan: Ishtarri
+    text: """+2 stealth. Not usable if any non-mandatory actions have been performed this turn."""
+  }
+  requires this.clan == Ishtarri and actions_this_turn() == 0
+  when during_action if action.acting == this
+  effect { stealth(+2) }
+}

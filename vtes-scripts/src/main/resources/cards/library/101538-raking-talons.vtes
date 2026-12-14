@@ -1,0 +1,12 @@
+card 101538 "Raking Talons" {
+  traits {
+    type: [COMBAT]
+    clan: Gargoyle
+    text: """Only usable before range is determined.
+For the remainder of combat, damage from this Gargoyle's hand strikes is aggravated. A vampire may play only one Raking Talons each combat."""
+  }
+  requires this.clan == Gargoyle
+  when before_range
+  limit 1 per combat per minion
+  effect { lasting combat { aggravated_hand_strikes(this) } }
+}

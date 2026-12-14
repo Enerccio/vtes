@@ -1,0 +1,13 @@
+card 200176 "Batsheva" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 6
+    disciplines: [ANI] [obt] [pot] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Batsheva gets +1 strength in combat with a Tzimisce."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).is_vampire
+      and combat.opponent_of(self).clan == Tzimisce { strength(self, +1) }
+}

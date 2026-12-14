@@ -1,0 +1,31 @@
+card 102177 "Whistling Up the Beast" {
+  traits {
+    type: [COMBAT]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Frenzy. Only usable before range is determined on the first round. During this combat, the opposing vampire cannot use maneuvers to maneuver to close range and cannot use presses to continue combat.
+[ABO] As above, and this vampire gets an optional maneuver this round."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    tags frenzy
+    when before_range if combat.round == 1
+    effect {
+      lasting combat { cannot_maneuver_to_close(combat.opponent_of(this)) }
+      lasting combat { cannot_press_to_continue(combat.opponent_of(this)) }
+    }
+  }
+  mode [ABO] {
+    tags frenzy
+    when before_range if combat.round == 1
+    effect {
+      lasting combat { cannot_maneuver_to_close(combat.opponent_of(this)) }
+      lasting combat { cannot_press_to_continue(combat.opponent_of(this)) }
+      grant_optional_maneuver(this, 1)
+    }
+  }
+}

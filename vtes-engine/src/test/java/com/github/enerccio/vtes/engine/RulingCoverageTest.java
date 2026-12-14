@@ -141,6 +141,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : KindredMostWantedTest.kmw()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Legacies of Blood and the promos of 2005, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : LegaciesOfBloodTest.lob()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

@@ -1,0 +1,27 @@
+card 101433 "Powerbase: Cape Verde" {
+  traits {
+    type: [MASTER]
+    clan: Giovanni
+    text: """Unique location.
+Lock during any Methuselah's master phase to move 1 blood from a ready Giovanni or Laibon you control to your pool or from your pool to a ready vampire you control. Any Giovanni or Laibon can steal this location as a +1 stealth (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "to pool" {
+    when master_phase(any: true)
+    target v: vampire where v.ready and v.controller == you and (v.clan == Giovanni or v.sect == Laibon) and v.blood >= 1
+    cost { lock(self) }
+    effect { blood_to_pool(v, 1, to: you) }
+  }
+  ability "to blood" {
+    when master_phase(any: true) if you.pool >= 1
+    target v: vampire where v.ready and v.controller == you
+    cost { lock(self) }
+    effect { pool_to_blood(v, 1, you) }
+  }
+  ability "steal" {
+    act other directed { stealth(+1) }
+    requires this.clan == Giovanni or this.sect == Laibon
+    effect { take_control(self, you) }
+  }
+}

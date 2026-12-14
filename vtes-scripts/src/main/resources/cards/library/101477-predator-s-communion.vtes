@@ -1,0 +1,24 @@
+card 101477 "Predator's Communion" {
+  traits {
+    type: [REACTION]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] +1 intercept. Only usable when a vampire is acting.
+[ABO] Only usable by a locked vampire when a vampire is acting. This reacting vampire unlocks."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    when during_action if action.acting.is_vampire
+    effect { intercept(+1) }
+  }
+  mode [ABO] {
+    tags usable_locked
+    requires this.locked
+    when during_action if action.acting.is_vampire
+    effect { unlock(this) }
+  }
+}

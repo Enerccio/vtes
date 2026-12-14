@@ -1,0 +1,16 @@
+card 201064 "Nkule Galadima" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 8
+    disciplines: [ABO] [ani] [aus] [FOR] [pre]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji: Lasombra cannot cast votes or ballots in referendums called by Nkule. While he is ready, if you burn the Edge for a vote, you gain an additional 2 votes."""
+  }
+  on action_taken if action.acting == self and action.kind == political {
+    lasting action { for each v: vampire where v.clan == Lasombra { cannot_vote(v) } }
+  }
+  on edge_burned_for_vote if player == you and self.ready { gain_votes(you, 2) }
+}

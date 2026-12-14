@@ -1,0 +1,12 @@
+card 201195 "Roderick Phillips March" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 7
+    disciplines: [cel] [DOM] [MYT] [obt] [tha]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: While Roderick is ready, your minions get an additional +1 stealth on equip actions.{}"""
+  }
+  static during during_action if self.ready and action.kind == equip and action.acting.controller == you { stealth(action.acting, +1) }
+}

@@ -1,0 +1,30 @@
+card 101392 "Persistent Echo" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [mel], [aus]
+    text: """+1 stealth action.
+[aus] Unlock a vampire with Melpominee [mel].
+[mel] Put this card in play with one card requiring Melpominee from your hand on it, face down and out of play (you can look at the card at any time). A vampire you control can burn this card to play the card on it as if from your hand and as if they had basic Melpominee.
+[MEL] As [mel] above, and the vampire can play the card as if they had superior Melpominee."""
+  }
+  act other undirected { stealth(+1) }
+  mode [aus] {
+    target v: vampire where v.has([mel]) and v.locked
+    effect { unlock(v) }
+  }
+  mode [mel] {
+    target c: card in hand(you) where c.requires_discipline([mel]) and c != self
+    effect {
+      put_in_play(self)
+      store(c, self, by_any_of: you, as_if: [mel])
+    }
+  }
+  mode [MEL] {
+    target c: card in hand(you) where c.requires_discipline([mel]) and c != self
+    effect {
+      put_in_play(self)
+      store(c, self, by_any_of: you, as_if: [MEL])
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 200992 "Mina Grotius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 6
+    disciplines: [cel] [FOR] [NEC]
+    sect: Laibon
+    group: 3
+    text: """Laibon: Whenever a vampire controlled by your predator or prey is burned, Mina gains 3 blood. Once each action, she can burn 1 blood to get +1 bleed."""
+  }
+  on minion_burned if minion.is_vampire and (former_controller == you.predator or former_controller == you.prey) and self.in_play {
+    gain_blood(self, 3)
+  }
+  ability "+1 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(self, +1) }
+  }
+}

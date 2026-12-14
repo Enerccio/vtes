@@ -1,0 +1,21 @@
+card 200504 "Genina, The Red Poet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 8
+    disciplines: [aus] [cel] [CHI] [for] [OBF] [THN]
+    sect: Independent
+    group: 3
+    text: """Independent. Red List: If a blood hunt is successfully called on Genina, she goes to torpor instead of being burned. Genina gets +1 stealth on diablerie actions and on undirected actions."""
+  }
+  tags red_list
+  static during during_action if action.acting == self and (action.kind == diablerise or action.undirected) { stealth(self, +1) }
+  // "goes to torpor instead of being burned"
+  ability "to torpor" {
+    when blood_hunt_burns if self.controller == you
+    effect {
+      cancel_blood_hunt()
+      send_to_torpor(self)
+    }
+  }
+}

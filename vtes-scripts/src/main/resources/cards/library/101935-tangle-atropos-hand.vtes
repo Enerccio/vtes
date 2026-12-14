@@ -1,0 +1,34 @@
+card 101935 "Tangle Atropos' Hand" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [tem], [pot]
+    text: """Only usable if a minion attempts to block.
+[pot] Cancel the action and unlock this vampire. (The action is not blocked. Do not lock the blocking minion.)
+[tem] As [pot] above, and if an action card was played, take it back in your hand (discard down afterward).
+[TEM] As [tem] above, and this vampire gets +1 stealth during their next action this turn."""
+  }
+  when block_attempted if action.acting == this
+  mode [pot] {
+    effect {
+      end_action()
+      unlock(this)
+    }
+  }
+  mode [tem] {
+    effect {
+      end_action()
+      unlock(this)
+      if action.card.in_ash_heap { move_to_hand(action.card) }
+    }
+  }
+  mode [TEM] {
+    effect {
+      let a = this
+      end_action()
+      unlock(this)
+      if action.card.in_ash_heap { move_to_hand(action.card) }
+      next_action_stealth(a, +1)
+    }
+  }
+}

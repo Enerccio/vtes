@@ -1,0 +1,21 @@
+card 101443 "Powerbase: Tshwane" {
+  traits {
+    type: [MASTER]
+    requirement: "laibon"
+    text: """Master: unique location. Requires a ready Laibon.
+Lock this location to reduce the cost of a card you play by 1 pool (this location is not locked if that card is canceled as it is played). Any Laibon may steal this location for his or her controller as a (D) action."""
+  }
+  tags unique, location
+  requires you.ready_vampires(sect: Laibon) >= 1
+  effect { put_in_play(self) }
+  ability "reduce" {
+    when paying_cost if played.pool_cost >= 1
+    cost { lock(self) }
+    effect { reduce_cost(played, 1) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.sect == Laibon
+    effect { take_control(self, you) }
+  }
+}

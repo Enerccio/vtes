@@ -54,6 +54,10 @@ public final class ReferendumState {
     java.util.List<Integer> allocation;
     /** The Methuselahs its terms chose (Parity Shift's "a Methuselah who has more pool than you do"), by seat. */
     java.util.List<Integer> chosen = java.util.List.of();
+    /** The cards its terms chose (Yoruba Shrine: "chosen ... in the terms of a referendum"). */
+    java.util.List<Integer> chosenCards = java.util.List.of();
+    /** Igoli's Loyalty: each vampire casting against burns 2 blood as the results are tallied. */
+    boolean igoli;
     /** Counted from 1 in each game, for "once each referendum" limits (Michael Luther). */
     int id;
     boolean resolved;
@@ -85,6 +89,8 @@ public final class ReferendumState {
         r.forced = new LinkedHashMap<>(forced);
         r.allocation = allocation;
         r.chosen = chosen;
+        r.chosenCards = chosenCards;
+        r.igoli = igoli;
         r.resolved = resolved;
         r.passed = passed;
         r.votesFor = votesFor;

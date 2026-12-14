@@ -1,0 +1,19 @@
+card 201250 "Sayshila" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 7
+    disciplines: [dem] [FOR] [MEL] [PRE]
+    sect: Independent
+    group: 4
+    text: """Independent: If Sayshila is ready during the polling step of any referendum, she can lock to give another titled vampire you control +2 votes. Minions in combat with her cannot press to continue combat."""
+  }
+  ability "+2 votes" {
+    when polling if self.ready and not self.locked
+    limit 1 per referendum
+    cost { lock(self) }
+    target t: vampire where t.ready and t.controller == you and t != self and t.titled
+    effect { votes(t, +2) }
+  }
+  static during combat if combat.involves(self) { cannot_press_to_continue(combat.opponent_of(self)) }
+}

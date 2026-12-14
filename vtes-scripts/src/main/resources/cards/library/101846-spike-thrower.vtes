@@ -1,0 +1,18 @@
+card 101846 "Spike-Thrower" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Weapon.
+1R damage each strike. Only usable at long range. Only usable once each round. If any damage from this strike is successfully inflicted on an opposing vampire, that vampire does not unlock as normal on his or her next unlock phase."""
+  }
+  tags weapon
+  strike "1R" {
+    range long
+    limit 1 per round
+    effect { weapon_strike(bonus: 0, ranged: true) }
+  }
+  on weapon_inflicted if weapon == self and victim.is_vampire {
+    let v = victim
+    lasting next_unlock { does_not_unlock(v) }
+  }
+}

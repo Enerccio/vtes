@@ -1,0 +1,22 @@
+card 200032 "Aiyana, The Wolfcatcher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ahrimane
+    capacity: 3
+    disciplines: [pre] [spi]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Aiyana gets an optional press each combat when opposing a werewolf, and she can burn a blood each round to prevent all damage a werewolf inflicts on her that round. Sterile."""
+  }
+  static { sterile(self) }
+  on combat_begins if combat.involves(self) and combat.opponent_of(self).of_kind("werewolf") { grant_optional_press(self, 1) }
+  ability "prevent all" {
+    when damage_prevention if damage.target == self and combat.opponent_of(self).of_kind("werewolf")
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect {
+      prevent(damage, damage.amount)
+      lasting round { damage_reduction(self, 99) }
+    }
+  }
+}

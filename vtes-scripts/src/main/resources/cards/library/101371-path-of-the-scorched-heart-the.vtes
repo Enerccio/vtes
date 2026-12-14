@@ -1,0 +1,21 @@
+card 101371 "Path of the Scorched Heart, The" {
+  traits {
+    type: [ACTION]
+    clan: True_Brujah
+    text: """+1 stealth action. Path.
+Put this card on this True Brujah and unlock them. Frenzy cards cannot be used on this True Brujah. While this True Brujah is acting or in combat, minions controlled by other Methuselahs cannot play cards requiring Presence [pre]. A vampire can follow only one path."""
+  }
+  requires this.clan == True_Brujah
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    unlock(this)
+  }
+  static { immune_to_tag(bearer, #frenzy) }
+  static during during_action if action.acting == bearer {
+    for each m: minion where m.controller != bearer.controller { cannot_play_discipline_cards(m, discipline: [pre]) }
+  }
+  static during combat if combat.involves(bearer) {
+    for each m: minion where m.controller != bearer.controller { cannot_play_discipline_cards(m, discipline: [pre]) }
+  }
+}

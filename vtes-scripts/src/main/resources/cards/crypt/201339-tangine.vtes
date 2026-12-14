@@ -1,0 +1,24 @@
+card 201339 "Tanginé" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 7
+    disciplines: [ani] [nec] [OBF] [pot] [THN]
+    sect: Independent
+    group: 4
+    text: """Independent: When in combat with a Salubri, Tanginé cannot strike except to dodge or end combat. She may inflict 1 damage on any non-Salubri minion or retainer as a (D) action."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Salubri { strikes_only_dodge_or_end(self) }
+  ability "1 damage" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m and not (t.is_vampire and t.clan == Salubri)
+    effect { damage(t, 1) }
+  }
+  ability "1 damage to a retainer" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target r: card where r.card_type == Retainer and r.controller == m and r.in_play
+    effect { damage_retainer(r, 1) }
+  }
+}

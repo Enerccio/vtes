@@ -1,0 +1,24 @@
+card 101596 "Reliquary: Akunanse Remains" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    clan: Akunanse
+    text: """Unique equipment.
+During your unlock phase, choose Abombwe [abo], Animalism [ani] or Fortitude [for]. Until your next unlock phase, the Akunanse with this equipment has an additional level of the chosen Discipline. The Akunanse with this equipment gets +1 bleed and gains 1 capacity: he or she is one generation older."""
+  }
+  tags unique
+  requires this.clan == Akunanse
+  on unlock_phase(you) if bearer.clan == Akunanse {
+    either {
+      if bearer.has([abo]) { lasting next_unlock { discipline(bearer, [ABO]) } } else { lasting next_unlock { discipline(bearer, [abo]) } }
+    } or {
+      if bearer.has([ani]) { lasting next_unlock { discipline(bearer, [ANI]) } } else { lasting next_unlock { discipline(bearer, [ani]) } }
+    } or {
+      if bearer.has([for]) { lasting next_unlock { discipline(bearer, [FOR]) } } else { lasting next_unlock { discipline(bearer, [for]) } }
+    }
+  }
+  static if bearer.clan == Akunanse {
+    bleed(bearer, +1)
+    capacity(bearer, +1)
+  }
+}

@@ -65,7 +65,9 @@ final class CardPlays {
          * A step of combat: reactions by a Methuselah's ready minions outside the combat, timed for that step (Legacy of
          * Power: "only usable when another vampire you control enters combat", played during combat, ANK 20200109).
          */
-        COMBAT_REACT }
+        COMBAT_REACT,
+        /** The turn player's influence phase: out-of-turn master cards usable then (Hanging Fermata). */
+        INFLUENCE }
 
     /** @param minion the minion playing it, -1 for a master card */
     record Play(int card, int mode, int minion, int x) {
@@ -205,6 +207,12 @@ final class CardPlays {
             case OUSTING, STRIKE_DECLARED -> type = CardType.MASTER; // out-of-turn master cards only, below
             case INFLUENCED -> {
                 if (g.influenced < 0 || seat != g.turnPlayer) {
+                    return out;
+                }
+                type = CardType.MASTER;
+            }
+            case INFLUENCE -> {
+                if (seat != g.turnPlayer || g.action != null || g.phase != Phase.INFLUENCE) {
                     return out;
                 }
                 type = CardType.MASTER;
@@ -376,7 +384,7 @@ final class CardPlays {
         // player too, in their minion phase, as Emergency Preparations' second mode (ENGINE-CONV-030)
         boolean ownMinionPhase = seat == g.turnPlayer && g.phase == Phase.MINION;
         // "usable during your turn" (Leadership Vacuum, tag any_turn)
-        boolean anyTurn = w == Window.TITLED_LEFT || w == Window.INFLUENCED;
+        boolean anyTurn = w == Window.TITLED_LEFT || w == Window.INFLUENCED || w == Window.INFLUENCE;
         if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase || anyTurn)
                 && !g.player(seat).outOfTurnPlayed) {
             for (int c : g.playable(seat)) {
@@ -420,7 +428,7 @@ final class CardPlays {
         return false;
     }
 
-    private static boolean legal(Game g, int seat, Window w, CardType type, Ir.CardProgram program, Play p) {
+    static boolean legal(Game g, int seat, Window w, CardType type, Ir.CardProgram program, Play p) {
         ActionState a = g.action;
         if (banned(g, program)) {
             return false;
@@ -508,6 +516,7 @@ final class CardPlays {
             case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
             case WOULD_BURN -> Set.of("would_burn");
             case INFLUENCED -> Set.of("influenced");
+            case INFLUENCE -> Set.of("influence_phase");
             case VAMPIRE_BURNED -> Set.of("vampire_burned");
             case TITLED_LEFT -> Set.of("titled_leaves_ready");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
@@ -1063,12 +1072,35 @@ final class CardPlays {
         }
         if (!sel.isEmpty()) {
             return sel.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d) || asSuperior(g, program, minion, d)
-                    || anyBasic(g, minion, d) || chosenSuperior(g, minion, d) || inscribed(g, program, minion, d));
+                    || anyBasic(g, minion, d) || chosenSuperior(g, minion, d) || inscribed(g, program, minion, d) || echoed(g, program, minion, d));
         }
         List<List<DisciplineLevel>> groups = program.traits().disciplines();
         return groups.isEmpty() || groups.stream().anyMatch(gr -> gr.stream().allMatch(d -> g.has(minion, d) || asVampire(g, minion, d)
                 || asSuperior(g, program, minion, d) || anyBasic(g, minion, d) || chosenSuperior(g, minion, d)
-                || inscribed(g, program, minion, d)));
+                || inscribed(g, program, minion, d) || echoed(g, program, minion, d)));
+    }
+
+    /**
+     * The card is stored on a Persistent Echo of the vampire's controller: "as if they had basic Melpominee" ([MEL]:
+     * superior), for that Discipline only.
+     */
+    private static boolean echoed(Game g, Ir.CardProgram program, int minion, DisciplineLevel d) {
+        if (minion < 0 || !g.isVampire(minion)) {
+            return false;
+        }
+        int seat = g.controller(minion);
+        List<Integer> cards = new ArrayList<>(g.player(seat).zone(Zone.SET_ASIDE)); // played from it, until it resolves
+        for (int h : g.player(seat).zone(Zone.IN_PLAY)) {
+            cards.addAll(g.card(h).stored);
+        }
+        for (int s : cards) {
+            CardInstance sc = g.card(s);
+            if (sc.cardId == program.id() && sc.storedAsIf != null && sc.storedForSeat == seat
+                    && sc.storedAsIf.discipline() == d.discipline() && (!d.superior() || sc.storedAsIf.superior())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1146,7 +1178,16 @@ final class CardPlays {
      * requirement of a real Discipline (not Maleficia or Striga, "not a Discipline") is met.
      */
     static boolean anyBasic(Game g, int minion, DisciplineLevel d) {
-        return !d.superior() && d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
+        if (d.superior()) {
+            return false;
+        }
+        for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
+            if (e.player() == g.controller(minion) && g.isVampire(minion) && e.value() instanceof DisciplineLevel l
+                    && l.discipline() == d.discipline()) {
+                return true;
+            }
+        }
+        return d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE
                 && Statics.has(g, "any_discipline_basic", minion);
     }
 
@@ -1177,8 +1218,19 @@ final class CardPlays {
             return false;
         }
         for (Statics.Effect e : Statics.of(g, "play_as_vampire")) {
-            if (e.minion() == minion && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()) {
+            if (e.minion() == minion && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()
+                    && !("once_combat".equals(e.by()) && g.combat != null && g.card(minion).asVampireCombat == g.combat.id)
+                    // "once each turn, she may play a card that requires basic Animalism as a vampire" (Ananasi)
+                    && !("once_turn".equals(e.by()) && g.card(minion).asVampireTurn == g.turnNumber)) {
                 return true;
+            }
+        }
+        // "Bima can play cards requiring the basic level of that Discipline as a vampire": the Master: Discipline card on it
+        if (Statics.has(g, "play_as_vampire_from_card", minion)) {
+            for (Statics.Effect e : Statics.of(g, "master_discipline")) {
+                if (e.minion() == minion && e.value() instanceof DisciplineLevel l && l.discipline() == d.discipline()) {
+                    return true;
+                }
             }
         }
         return false;
@@ -1223,6 +1275,10 @@ final class CardPlays {
         }
         if (g.inscribedFor(minion, program.id()) >= 0) {
             return 0; // paid by the acting vampire as the card was inscribed
+        }
+        // "the cost to employ this retainer is reduced by 1 blood" (Redcap Wilder [MYT])
+        if (mode >= 0 && mode < program.modes().size() && program.modes().get(mode).tags().contains("one_blood_less")) {
+            cost = Math.max(0, cost - 1);
         }
         // multiplication and division first, then additions and subtractions (The Ankara Citadel, RTR 20070707)
         for (Statics.Effect e : Statics.of(g, "half_blood_cost")) {
@@ -1294,8 +1350,19 @@ final class CardPlays {
                     && (e.except() == null || playedAs.stream().anyMatch(t -> String.valueOf(t).equals(e.except())))
                     && (!"strike".equals(e.by()) || !program.modes().get(Math.min(mode, program.modes().size() - 1)).strikes().isEmpty())
                     && (!"maneuver_press".equals(e.by()) || maneuverOrPress(program, mode))
-                    && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
+                    && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))
+                    && (e.cardName() == null
+                    || e.cardName().equals("any_discipline") && !required.isEmpty()
+                    || e.cardName().startsWith("without:") && required.stream().noneMatch(d -> d.discipline().name().equals(e.cardName().substring(8))))) {
                 cost = Math.max(0, cost + e.amount());
+            }
+        }
+        // Phagian: a card requiring the Discipline, played by a vampire that lacks it, costs more
+        for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
+            if (e.player() == g.controller(minion) && g.isVampire(minion) && e.value() instanceof DisciplineLevel l
+                    && required.stream().anyMatch(d -> d.discipline() == l.discipline() && !d.superior())
+                    && !g.has(minion, new DisciplineLevel(l.discipline(), false))) {
+                cost += e.amount();
             }
         }
         cost += Statics.bloodCostChange(g, program.name(), minion);
@@ -1555,8 +1622,8 @@ final class CardPlays {
         if (g.beingOusted >= 0) {
             env.put("ousted", new Eval.Meth(g.beingOusted));
         }
-        if (g.combat != null) {
-            env.put("combat", new Eval.CombatRef());
+        if (g.combat != null || g.lastCombat != null && g.action != null) {
+            env.put("combat", new Eval.CombatRef()); // after combat: the combat just ended (Transfusion [THN])
         }
         if (g.combat != null && g.combat.torporCandidate >= 0) {
             env.put("vampire", new Eval.CardRef(g.combat.torporCandidate)); // torpor_replacement

@@ -1,0 +1,20 @@
+card 101039 "Kerrie" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Melee weapon. Requires a Laibon.
+Strength+1 damage each strike. Alternatively, inflict strength ranged damage as a strike and, after strike resolution, turn this weapon face down (out of play) until the end of the action."""
+  }
+  tags weapon, melee
+  requires this.sect == Laibon
+  strike "strength+1" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  strike "strength ranged" {
+    range ranged
+    effect {
+      damage(opponent, bearer.strength)
+      lasting action { unusable_equipment(self) }
+    }
+  }
+}

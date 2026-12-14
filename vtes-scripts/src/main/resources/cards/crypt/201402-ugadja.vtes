@@ -1,0 +1,20 @@
+card 201402 "Ugadja" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 10
+    disciplines: [ABO] [ANI] [dom] [for] [POT] [PRE]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji: Ugadja may move up to 2 blood from himself to a younger Laibon in your uncontrolled region as a +1 stealth action."""
+  }
+  ability "move blood" {
+    act other undirected { stealth(+1) }
+    requires this == self and count(uncontrolled(you)) >= 1
+    target v: vampire in uncontrolled(you) where v.sect == Laibon and v.younger_than(self)
+    effect {
+      either { move_blood(self, v, 1) } or { move_blood(self, v, 2) }
+    }
+  }
+}

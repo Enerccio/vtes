@@ -1,0 +1,15 @@
+card 201194 "Rocia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 8
+    disciplines: [FOR] [obf] [POT] [VIS]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Rocia gets +1 intercept when attempting to block Tremere or Tremere antitribu. She gets an optional press each combat. Flight [FLIGHT]."""
+  }
+  static during during_action if action.acting != self
+      and (action.acting.clan == Tremere or action.acting.clan == Tremere_antitribu) { intercept(self, +1) }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  static { discipline(self, [fli]) }
+}

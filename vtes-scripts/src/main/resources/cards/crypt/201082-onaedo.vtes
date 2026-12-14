@@ -1,0 +1,12 @@
+card 201082 "Onaedo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 6
+    disciplines: [aus] [DOM] [OBT] [pot]
+    sect: Laibon
+    group: 4
+    text: """Laibon: While /Otieno/ is ready, Onaedo gets +1 stealth during diablerie actions."""
+  }
+  static during during_action if action.acting == self and action.kind == diablerise and ready_named("Otieno") { stealth(self, +1) }
+}

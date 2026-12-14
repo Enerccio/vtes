@@ -1,0 +1,31 @@
+card 100540 "Devil-Channel: Throat" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Frenzy (played on this acting vampire). Only usable when a non-werewolf ally or younger vampire attempts to block. That minion's blocking attempt fails (do not lock that minion). That minion cannot attempt to block this action again.
+[ABO] As above, but lock that blocking minion."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    tags frenzy
+    when during_action if action.attempting and (action.blocker.is_ally and not action.blocker.of_kind("werewolf")
+      or action.blocker.is_vampire and action.blocker.younger_than(this))
+    effect { block_fails() }
+  }
+  mode [ABO] {
+    tags frenzy
+    when during_action if action.attempting and (action.blocker.is_ally and not action.blocker.of_kind("werewolf")
+      or action.blocker.is_vampire and action.blocker.younger_than(this))
+    effect {
+      let b = action.blocker
+      block_fails()
+      lock(b)
+    }
+  }
+}

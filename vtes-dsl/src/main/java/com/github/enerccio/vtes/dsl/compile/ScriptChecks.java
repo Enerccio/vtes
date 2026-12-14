@@ -204,6 +204,12 @@ public final class ScriptChecks {
     private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out) {
         Map<String, Integer> expected = new TreeMap<>();
         Set<String> eitherOrBoth = new java.util.HashSet<>();
+        // a line with only type markers ("[ACTION MODIFIER][REACTION]": Wanderer's Counsel) is a use with no Discipline,
+        // written as a mode with a label only
+        boolean typeOnly = false;
+        // a line whose use has two alternatives ("[vis] Press, or prevent 1 damage": Stonestrength), two labelled modes
+        // of that marker
+        Set<String> twoUses = new java.util.HashSet<>();
         for (String line : text.lines().toList()) {
             Matcher alt = ALTERNATIVES.matcher(line.trim());
             if (alt.find()) {
@@ -226,6 +232,13 @@ public final class ScriptChecks {
                     parts.removeIf(TWO_TYPE_MARKERS::contains);
                 }
                 String key = String.join("", parts.stream().map(p -> "[" + p + "]").toList());
+                if (key.isEmpty()) {
+                    typeOnly = true;
+                    continue;
+                }
+                if (line.contains(", or ")) {
+                    twoUses.add(key);
+                }
                 if (key.equals("[MERGED]")) {
                     // an advanced vampire's text once merged (Rulebook p. 36): members guarded by self.merged, not a mode
                     continue;
@@ -245,12 +258,17 @@ public final class ScriptChecks {
                 // or one of two effects joined by "or (D)", the second directed (Black Hand Ritual), or a cancel offered
                 // beside the card's other effect ("maneuver or press or burn 1 blood to cancel": Groundfighting)
                 if (!text.contains("Alternatively") && !text.contains("play before range is determined to")
-                        && !text.contains(" or (D) ") && !text.matches("(?s).* or burn \\d+ blood to cancel .*")) {
+                        && !text.contains(" or (D) ") && !text.matches("(?s).* or burn (\\d+|a) blood to cancel .*") && !typeOnly) {
                     out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
                 }
                 continue;
             }
-            actual.merge(String.join("", mode.selectors().stream().map(p -> "[" + p + "]").toList()), 1, Integer::sum);
+            String key = String.join("", mode.selectors().stream().map(p -> "[" + p + "]").toList());
+            if (mode.label() != null && twoUses.contains(key)) {
+                actual.put(key, 1);
+                continue;
+            }
+            actual.merge(key, 1, Integer::sum);
         }
         for (String key : eitherOrBoth) {
             if (actual.getOrDefault(key, 0) == 2 && expected.get(key) == 1) {

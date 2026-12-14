@@ -1,0 +1,27 @@
+card 100256 "Brother in Arms" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    clan: Salubri_antitribu
+    requirement: "non-sterile,capacity 3 or more"
+    text: """+1 stealth action. Requires a ready, non-sterile Salubri antitribu with capacity above 2.
+Put this card in play; it becomes a 2-capacity, non-unique Salubri antitribu {of the same sect as the acting Salubri antitribu} with basic Valeren [val]. Move 1 blood from the acting vampire to this vampire. This vampire cannot act this turn. During your unlock phase, if you control more ready Brothers in Arms than ready unique Salubri antitribu, burn the excess ready Brothers in Arms."""
+  }
+  requires this.clan == Salubri_antitribu and not this.sterile and this.capacity > 2
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 2, this.sect, unique: false, clan: Salubri_antitribu)
+      lasting turn { cannot_act(minion(self)) }
+    }
+    move_blood(this, minion(self), 1)
+  }
+  static if self.became_vampire { discipline(minion(self), [val]) }
+  // "burn the excess ready Brothers in Arms": each checked in turn, so only the excess burns
+  on unlock_phase(you) if self.became_vampire and minion(self).ready
+      and you.ready_vampires(clan: Salubri_antitribu) - you.ready_vampires(clan: Salubri_antitribu, unique: true)
+        > you.ready_vampires(clan: Salubri_antitribu, unique: true) {
+    burn(self)
+  }
+}

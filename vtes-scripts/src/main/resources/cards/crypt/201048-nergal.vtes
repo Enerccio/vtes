@@ -1,0 +1,18 @@
+card 201048 "Nergal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 10
+    disciplines: [AUS] [DAI] [FOR] [OBF] [PRE] [THA]
+    sect: Independent
+    group: 5
+    text: """Independent: Once each turn, Nergal can reduce the cost of a card he plays by 1 blood. Infernal. +2 bleed."""
+  }
+  tags infernal
+  static { bleed(self, +2) }
+  ability "1 blood less" {
+    when paying_cost if played.played_by == self and played.blood_cost >= 1
+    limit 1 per turn
+    effect { reduce_cost(played, 1) }
+  }
+}

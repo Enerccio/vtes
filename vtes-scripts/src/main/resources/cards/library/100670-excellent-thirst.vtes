@@ -1,0 +1,10 @@
+card 100670 "Excellent Thirst" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Requires a {}Laibon with no blood. Only usable {when this vampire is about to hunt successfully}.
+This Laibon {gets +2 hunt}."""
+  }
+  requires this.sect == Laibon and this.blood == 0
+  when during_action if action.acting == this and action.kind == hunt
+  effect { lasting action { hunt_bonus(this, 2) } }
+}

@@ -1,0 +1,19 @@
+card 201132 "Prejudice" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nagaraja
+    capacity: 4
+    disciplines: [aus] [dom] [nec]
+    sect: Independent
+    group: 4
+    text: """Independent: Once each action, Prejudice may remove an ally or retainer in your prey's ash heap from the game to get +2 bleed for the current action. Scarce."""
+  }
+  tags scarce
+  ability "+2 bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    target a: card in ash_heap(you.prey) where a.card_type == Ally or a.card_type == Retainer
+    cost { remove_from_game(a) }
+    effect { bleed(self, +2) }
+  }
+}

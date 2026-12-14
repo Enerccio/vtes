@@ -1,0 +1,19 @@
+card 100835 "Glare of Lies" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus] [obe]
+    text: """Only usable if a minion is bleeding you.
+[aus][obe] You can look at the acting minion's controller's hand.
+[AUS][OBE] As above, and the bleed amount is reduced by 1 for each action modifier card in their hand."""
+  }
+  when during_action if action.kind == bleed and action.target == you
+  mode [aus][obe] {
+    effect { look_at_hand(you, action.acting.controller) }
+  }
+  mode [AUS][OBE] {
+    effect {
+      look_at_hand(you, action.acting.controller)
+      bleed(0 - action.acting.controller.action_modifiers_in_hand)
+    }
+  }
+}

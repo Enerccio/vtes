@@ -1,0 +1,17 @@
+card 201305 "Solomon Batanea" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 5
+    disciplines: [AUS] [FOR] [nec]
+    sect: Laibon
+    group: 4
+    text: """Laibon: If Solomon is ready, you may spend transfers to move blood from your prey's uncontrolled vampires to your prey's pool at a cost of two transfers for each blood moved."""
+  }
+  ability "drain" {
+    when influence_phase(you) if self.ready and count(uncontrolled(you.prey)) >= 1
+    cost { spend_transfers(2) }
+    target v: vampire in uncontrolled(you.prey) where v.blood >= 1
+    effect { blood_to_pool(v, 1, to: you.prey) }
+  }
+}

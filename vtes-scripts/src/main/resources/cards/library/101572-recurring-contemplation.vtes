@@ -1,0 +1,30 @@
+card 101572 "Recurring Contemplation" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [tem], [pre]
+    text: """Only usable as the action is announced. Only one Recurring Contemplation can be played each turn.
+[pre] Choose an ally. The chosen minion cannot block this action.
+[tem] As [pre] above, but choose an ally or younger vampire.
+[TEM] As [tem] above, and burn 1 blood to lock the chosen minion."""
+  }
+  when action_announced if action.acting == this
+  limit 1 per turn per name
+  mode [pre] {
+    target a: minion where a.is_ally and a.ready
+    effect { lasting action { cannot_block(a) } }
+  }
+  mode [tem] {
+    target a: minion where a.ready and (a.is_ally or a.is_vampire and a.younger_than(this))
+    effect { lasting action { cannot_block(a) } }
+  }
+  mode [TEM] {
+    target a: minion where a.ready and (a.is_ally or a.is_vampire and a.younger_than(this))
+    effect {
+      lasting action { cannot_block(a) }
+      may {
+        burn_blood(this, 1)
+        lock(a)
+      }
+    }
+  }
+}

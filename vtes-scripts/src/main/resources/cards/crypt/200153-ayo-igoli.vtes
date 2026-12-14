@@ -1,0 +1,18 @@
+card 200153 "Ayo Igoli" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 10
+    disciplines: [AUS] [CEL] [FOR] [obf] [PRE] [tha]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Ayo gets an additional vote for each ready titled vampire you control. You may use a discard phase action to move 2 blood from Ayo to a Laibon in your uncontrolled region."""
+  }
+  static { standing_votes(self, you.ready_vampires(titled: true)) }
+  ability "blood to a Laibon" {
+    when discard_phase(you) if self.ready and count(uncontrolled(you)) >= 1
+    cost { spend_discard_phase_action(you) }
+    target v: vampire in uncontrolled(you) where v.sect == Laibon
+    effect { move_blood(self, v, 2) }
+  }
+}

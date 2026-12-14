@@ -143,6 +143,19 @@ final class Eval {
                     }
                     yield found;
                 }
+                // "not usable if there are any older ready untitled Laibon" (the kholo titles): of that clan
+                case "oldest_untitled_capacity" -> {
+                    String clan = String.valueOf(expr(g, q.args().getFirst(), env));
+                    int best = 0;
+                    for (PlayerState p : g.players()) {
+                        for (int iid : p.zone(Zone.READY)) {
+                            if (g.isVampire(iid) && g.title(iid) == null && "Laibon".equals(g.sect(iid)) && g.clans(iid).contains(clan)) {
+                                best = Math.max(best, g.capacity(iid));
+                            }
+                        }
+                    }
+                    yield best;
+                }
                 case "named_in_play" -> {
                     String want = String.valueOf(expr(g, q.args().getFirst(), env));
                     boolean found = false;
@@ -421,6 +434,11 @@ final class Eval {
                         && g.player(m.seat()).failedBleedTurn > g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
                 case "vp_since_turn_of" -> g.player(m.seat()).vpTurn >= 0
                         && g.player(m.seat()).vpTurn > g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
+                case "action_modifiers_in_hand" -> (int) g.player(m.seat()).zone(Zone.HAND).stream()
+                        .filter(x -> CardRegistry.is(g.program(x), CardType.ACTION_MODIFIER)).count();
+                // "if you played a Hanging Fermata during your previous turn"
+                case "played_named_last_turn" -> g.player(m.seat()).previousTurn >= 0 && g.player(m.seat()).playedNames
+                        .contains(expr(g, args.getFirst(), env) + "@" + g.player(m.seat()).previousTurn);
                 case "copies_controlled" -> {
                     String n = g.name(((CardRef) expr(g, args.getFirst(), env)).iid());
                     int count = 0;
@@ -523,7 +541,13 @@ final class Eval {
                 }
                 yield switch (name) {
                     case "involves" -> c.side(((CardRef) expr(g, args.getFirst(), env)).iid()) >= 0;
-                    case "opponent_of" -> new CardRef(c.opponent(((CardRef) expr(g, args.getFirst(), env)).iid()));
+                    case "opponent_of" -> {
+                        int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                        if (c.side(m) < 0) {
+                            throw new Unbound(g.name(m) + " is not in the combat"); // no opponent: names nothing
+                        }
+                        yield new CardRef(c.opponent(m));
+                    }
                     case "acting" -> new CardRef(c.minions[0]);
                     case "range" -> c.longRange ? "long" : "close";
                     case "round" -> c.round;
@@ -589,6 +613,7 @@ final class Eval {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.inflicted[sd];
                     }
+                    case "damage_taken_by" -> c.damageTaken.getOrDefault(((CardRef) expr(g, args.getFirst(), env)).iid(), 0);
                     case "blood_lost_to_damage" -> {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.bloodLost[sd];
@@ -607,7 +632,7 @@ final class Eval {
                     case "effective_at_range" -> CombatTask.rangeOk(g, c, c.declared[s.side()]);
                     case "hand" -> CombatTask.handStrike(g, c, s.side());
                     case "ranged" -> c.declared[s.side()] != null && !c.declared[s.side()].equals("hand")
-                            && "ranged".equals(CombatTask.strikeOf(g, c.declared[s.side()]).range());
+                            && CombatTask.ranged(CombatTask.strikeOf(g, c.declared[s.side()]).range());
                     case "dodge" -> c.declared[s.side()] != null && !c.declared[s.side()].equals("hand")
                             && Prims.contains(CombatTask.strikeOf(g, c.declared[s.side()]).play().effect(), "dodge");
                     case "ends_combat" -> c.declared[s.side()] != null && !c.declared[s.side()].equals("hand")
@@ -688,7 +713,7 @@ final class Eval {
             case "is_vampire" -> g.isVampire(iid)
                     || g.action != null && g.action.blocker == iid && !g.isMinion(iid) && g.blocksAsVampire(iid) >= 0;
             case "is_ally" -> g.isAlly(iid);
-            case "capacity" -> g.capacity(iid);
+            case "capacity" -> capacityFor(g, iid, env);
             case "clan" -> {
                 if (g.clanSectProbe != null && g.clanSectProbe.startsWith(iid + "|")) {
                     yield g.clanSectProbe.split("\\|")[2]; // as if of the required clan (Mata Hari)
@@ -701,7 +726,7 @@ final class Eval {
             case "may_hold" -> Rearrange.mayHold(g, ((CardRef) expr(g, args.getFirst(), env)).iid(), iid);
             case "younger_than" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
-                yield g.isVampire(iid) && g.isVampire(other) && g.capacity(iid) < g.capacity(other);
+                yield g.isVampire(iid) && g.isVampire(other) && capacityFor(g, iid, env) < capacityFor(g, other, env);
             }
             case "card_type" -> {
                 if (Game.inPlay(c.zone) && g.program(iid).tags().contains("not_equipment_in_play")) {
@@ -825,8 +850,7 @@ final class Eval {
                 yield Math.max(0, CardPlays.bloodCost(g, g.program(iid), Math.max(0, c.mode), by));
             }
             // Ghouled: "considered a ghoul and not a mortal"
-            case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
-                    && firstSentence(g, iid).contains("mortal") && !Statics.has(g, "not_mortal", iid);
+            case "mortal" -> mortal(g, iid);
             case "requires_title" -> java.util.regex.Pattern.compile("Requires an? [^.]*\\b(titled|princes?|justicars?|primogen|barons?"
                     + "|bishops?|archbishops?|cardinals?|prisci|priscus|regents?|Inner Circle|magaji|kholo)\\b")
                     .matcher(g.program(iid).traits().text()).find();
@@ -893,7 +917,9 @@ final class Eval {
             case "same_circle" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 String mine = Statics.circle(g, iid);
-                yield other == iid || (mine != null && mine.equals(Statics.circle(g, other)));
+                // Angelo: "as if Angelo were a member of any circle"
+                yield other == iid || (mine != null && mine.equals(Statics.circle(g, other)))
+                        || Statics.has(g, "any_circle", iid) || Statics.has(g, "any_circle", other);
             }
             case "copies_on" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
@@ -926,6 +952,32 @@ final class Eval {
                 yield c.enteredTurn > g.player(seat).previousTurn && c.enteredTurn > 0;
             }
             case "was_contested" -> c.wasContested;
+            case "count_named_on" -> {
+                String n = String.valueOf(expr(g, args.getFirst(), env));
+                boolean unlocked = args.size() > 1 && args.get(1) != null && (boolean) expr(g, args.get(1), env);
+                yield (int) c.attached.stream().filter(x -> g.name(x).equals(n) && !(unlocked && g.card(x).locked)).count();
+            }
+            // the earliest card of its name on its bearer: an effect counted once for all copies (Orun's votes)
+            case "first_named_on_bearer" -> {
+                int host = c.host();
+                if (host < 0) {
+                    yield false;
+                }
+                String n = g.name(iid);
+                yield g.card(host).attached.stream().filter(x -> g.name(x).equals(n)).findFirst().orElse(-1) == iid;
+            }
+            case "scarce_paid" -> c.scarcePaid;
+            case "bled_this_turn" -> c.bledTurns.containsValue(g.turnNumber);
+            case "printed_life" -> Rearrange.startingLife(g, iid);
+            case "played_by_player" -> {
+                if (c.playedSeat < 0) {
+                    throw new Unbound(g.name(iid) + " was not played");
+                }
+                yield new Meth(c.playedSeat);
+            }
+            case "redirects" -> g.program(iid).modes().stream()
+                    .anyMatch(md -> md.play() != null && Prims.contains(md.play().effect(), "change_target"));
+            case "being_diablerized" -> g.wouldBurnBy >= 0 && g.wouldBurn == iid;
             case "freed" -> c.freed;
             case "merged" -> c.merged >= 0;
             case "in_uncontrolled" -> c.zone == Zone.UNCONTROLLED;
@@ -1109,6 +1161,29 @@ final class Eval {
         return (dot < 0 ? t : t.substring(0, dot)).toLowerCase(java.util.Locale.ROOT);
     }
 
+    /**
+     * The capacity a card's script reads: "for non-Orun cards played by Methuselahs other than this Laibon's controller,
+     * this Laibon is considered to have 2 additional capacity" (Orun), read by the card's own script.
+     */
+    static int capacityFor(Game g, int iid, Map<String, Object> env) {
+        int cap = g.capacity(iid);
+        if (env.get("self") instanceof CardRef self && env.get("you") instanceof Meth you && you.seat() != g.controller(iid)
+                && !g.name(self.iid()).equals("Orun")) {
+            for (Statics.Effect e : Statics.of(g, "capacity_for_others")) {
+                if (e.minion() == iid) {
+                    cap += e.amount();
+                }
+            }
+        }
+        return cap;
+    }
+
+    /** A mortal ally or retainer: its text says so, and no effect says otherwise (Ghouled). */
+    static boolean mortal(Game g, int iid) {
+        return (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
+                && firstSentence(g, iid).contains("mortal") && !Statics.has(g, "not_mortal", iid);
+    }
+
     private static Object referendum(Game g, String name, List<Ir.Expr> args, Map<String, Object> env) {
         ReferendumState r = g.referendum;
         if (r == null) {
@@ -1125,6 +1200,13 @@ final class Eval {
                 yield new CardRef(r.huntOn);
             }
             case "auto_pass" -> r.autoPass;
+            // "chosen by the acting Methuselah in the terms of a referendum" (Yoruba Shrine)
+            case "chose_minion_of" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                String clan = args.size() > 1 && args.get(1) != null ? String.valueOf(expr(g, args.get(1), env)) : null;
+                yield r.chosenCards.stream().anyMatch(x -> g.isMinion(x) && g.controller(x) == seat
+                        && (clan == null || g.clans(x).contains(clan)));
+            }
             case "declares_title" -> r.card >= 0 && g.declaresTitle(r.card, String.valueOf(expr(g, args.getFirst(), env)));
             case "has_cast" -> r.hasCast(((CardRef) expr(g, args.getFirst(), env)).iid());
             case "voted_for" -> r.castBy(g, ((Meth) expr(g, args.getFirst(), env)).seat(), true);
@@ -1259,6 +1341,16 @@ final class Eval {
             case "card_requires" -> a.card >= 0 && (boolean) card(g, a.card, "requires_discipline", args, env);
             // "an action to enter combat with another minion" (Lithrac): the action card's effect, or an action of the
             // card in play giving it, enters combat
+            // an action to put a vampire in play (Jibade el-Bahrawi): its card makes or moves in a vampire
+            case "puts_vampire_in_play" -> {
+                if (a.card < 0 || a.fromAbility) {
+                    yield false;
+                }
+                var p = g.program(a.card);
+                var mode = p.modes().get(Math.min(Math.max(a.cardMode, 0), p.modes().size() - 1));
+                yield mode.play() != null && (Prims.contains(mode.play().effect(), "become_vampire")
+                        || Prims.contains(mode.play().effect(), "move_to_ready"));
+            }
             case "enters_combat" -> {
                 if (a.card < 0) {
                     yield false;
@@ -1296,8 +1388,21 @@ final class Eval {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 int except = args.size() > 1 && args.get(1) != null ? ((CardRef) expr(g, args.get(1), env)).iid() : -1;
                 String sect = args.size() > 2 && args.get(2) != null ? String.valueOf(expr(g, args.get(2), env)) : null;
-                yield a.targetsMinionOf(g, seat, except, sect);
+                String clan = args.size() > 3 && args.get(3) != null ? String.valueOf(expr(g, args.get(3), env)) : null;
+                yield a.targetsMinionOf(g, seat, except, sect, clan);
             }
+            // "a card on this minion" (Bind the Night-Walker)
+            case "targets_card_on" -> {
+                int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
+                yield a.aims().stream().anyMatch(x -> x.card() >= 0 && g.card(x.card()).host() == m);
+            }
+            // "directed at you (or a card you control)": a card of the Methuselah's among its targets
+            case "targets_card_of" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                yield a.aims().stream().anyMatch(x -> x.card() >= 0 && g.controller(x.card()) == seat);
+            }
+            case "targets_non_mortal" -> a.aims().stream().anyMatch(x -> x.card() >= 0 && g.isMinion(x.card())
+                    && !mortal(g, x.card()));
             // no card targets yet: a directed action is directed at its target Methuselah only
             case "blocked_by" -> {
                 int m = ((CardRef) expr(g, args.getFirst(), env)).iid();

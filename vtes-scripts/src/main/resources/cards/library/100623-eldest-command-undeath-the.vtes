@@ -1,0 +1,14 @@
+card 100623 "Eldest Command Undeath, The" {
+  traits {
+    type: [POLITICAL ACTION]
+    blood_cost: X
+    text: """Requires a Laibon.
+Choose a vampire controlled by your prey with capacity less than X. Successful referendum means that vampire is burned. This acting vampire cannot gain blood this action. Any blood he or she gains goes to the blood bank instead."""
+  }
+  requires this.sect == Laibon
+  terms {
+    choose v: vampire where v.ready and v.controller == you.prey and v.capacity < X
+    lasting action { cannot_gain_blood(this) }
+  }
+  passes { burn(v) }
+}

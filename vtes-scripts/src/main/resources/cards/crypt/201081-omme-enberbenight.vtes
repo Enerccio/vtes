@@ -1,0 +1,13 @@
+card 201081 "Omme Enberbenight" {
+  traits {
+    type: [VAMPIRE]
+    clan: Kiasyd
+    capacity: 7
+    disciplines: [cel] [dom] [MYT] [OBT]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus: Cards that require Mytherceria [myt] cost Omme 1 less blood.{}"""
+  }
+  static { blood_cost_change(self, -1, discipline: [myt]) }
+}

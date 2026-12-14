@@ -1,0 +1,12 @@
+card 201206 "Rosemarie" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 3
+    disciplines: [FOR] [mel]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Combat cards that do not require Fortitude [for] cost Rosemarie +1 blood."""
+  }
+  static { blood_cost_change(self, +1, card_type: Combat, without: [for]) }
+}

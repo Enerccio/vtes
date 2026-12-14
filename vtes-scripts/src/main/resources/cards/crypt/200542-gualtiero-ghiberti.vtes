@@ -1,0 +1,28 @@
+card 200542 "Gualtiero Ghiberti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 7
+    disciplines: [cel] [DOM] [NEC] [pot] [tha]
+    sect: Independent
+    group: 4
+    text: """Independent: Once each turn as another Giovanni announces an action or strike requiring Necromancy [nec], Gualtiero can burn 1 blood to give that action +1 stealth, even if stealth is not yet needed, or increase the damage inflicted or blood burned by that action or strike by 1."""
+  }
+  // "increase the damage inflicted or blood burned by that action or strike by 1": the strike's damage; an action's
+  // stealth
+  ability "+1 stealth" {
+    when action_announced if action.acting != self and action.acting.clan == Giovanni and action.acting.controller == you
+      and action.card_requires([nec]) and self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { stealth(action.acting, +1, even_if_not_needed: true) }
+  }
+  ability "+1 damage" {
+    when strike_chosen if combat.acting != self and self.ready
+    limit 1 per turn
+    target g: vampire where combat.involves(g) and g != self and g.clan == Giovanni and g.controller == you
+      and combat.strike_of(g).requires_discipline([nec])
+    cost { burn_blood(self, 1) }
+    effect { lasting round { strike_damage(g, +1, discipline: [nec]) } }
+  }
+}

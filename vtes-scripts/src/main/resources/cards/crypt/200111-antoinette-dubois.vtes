@@ -1,0 +1,16 @@
+card 200111 "Antoinette Dubois" {
+  traits {
+    type: [VAMPIRE]
+    clan: Daughter_of_Cacophony
+    capacity: 4
+    disciplines: [for] [mel] [PRE]
+    sect: Independent
+    group: 4
+    text: """Independent: Toreador and Toreador antitribu cannot block Antoinette. -1 intercept."""
+  }
+  static {
+    cannot_be_blocked_by_clan(self, Toreador)
+    cannot_be_blocked_by_clan(self, Toreador_antitribu)
+    intercept(self, -1)
+  }
+}

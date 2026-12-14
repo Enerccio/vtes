@@ -18,5 +18,8 @@ card 100345 "Choir" {
       for each c: card where c.name == "Choir" and c.controller == you and c.in_play { burn(c) }
     }
   }
-  on influence_phase(you) if self.in_play { burn(self) }
+  // "burn this card during your influence phase": as it ends, so Hanging Fermata comes first (ENGINE-CONV-037)
+  on influence_phase_ends if self.in_play {
+    if self.counters_of("fermata") == 0 { burn(self) } else { set_counters(self, 0, kind: "fermata") }
+  }
 }

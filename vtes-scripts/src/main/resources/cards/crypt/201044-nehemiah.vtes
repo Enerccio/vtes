@@ -1,0 +1,23 @@
+card 201044 "Nehemiah" {
+  traits {
+    type: [VAMPIRE]
+    clan: True_Brujah
+    capacity: 9
+    disciplines: [obt] [POT] [PRE] [SER] [TEM]
+    sect: Independent
+    title: two_votes
+    group: 4
+    text: """Independent. 2 votes (titled): During your unlock phase, you can move up to two cards from your hand to the bottom of your library (draw up afterward). Nehemiah cannot use cards requiring Celerity [cel]. Scarce."""
+  }
+  tags scarce
+  static { cannot_play_discipline_cards(self, discipline: [cel]) }
+  ability "to the bottom" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect {
+      choose a: card in hand(you) { move_to_library(a, bottom: true) }
+      may { choose b: card in hand(you) { move_to_library(b, bottom: true) } }
+      draw_up(you)
+    }
+  }
+}

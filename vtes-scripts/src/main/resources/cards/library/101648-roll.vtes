@@ -1,0 +1,19 @@
+card 101648 "Roll" {
+  traits {
+    type: [COMBAT]
+    disciplines: [fli]
+    text: """Do not replace until after combat.
+[FLIGHT] Maneuver. A minion may play only one Roll each round. If this minion is still ready when you would draw to replace this card, you may move this card from your ash heap to your hand instead."""
+  }
+  replace until combat_ends
+  mode [FLIGHT] {
+  when maneuver
+  limit 1 per round per minion
+  effect {
+    maneuver()
+    let m = this
+    let r = self
+    on combat_ends if m.ready { may { move_to_hand(r) } }
+  }
+  }
+}

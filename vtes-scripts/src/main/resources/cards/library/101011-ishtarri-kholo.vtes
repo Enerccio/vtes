@@ -1,0 +1,19 @@
+card 101011 "Ishtarri Kholo" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Ishtarri
+    text: """Only usable during a referendum. Usable by a locked vampire. Title.
+Put this card on this Laibon Ishtarri to represent the unique Laibon title of Ishtarri Kholo (worth 2 votes). Not usable if there are any older ready untitled Laibon Ishtarri. Whenever this vampire is not a ready Laibon Ishtarri or there is an older ready untitled Laibon Ishtarri, move this card to (one of) the oldest ready untitled Laibon Ishtarri (if any)."""
+  }
+  tags title, usable_locked
+  requires this.sect == Laibon and this.clan == Ishtarri and not this.titled
+    and this.capacity >= oldest_untitled_capacity(Ishtarri)
+  when polling
+  effect { put_on(self, this) }
+  static { title(bearer, kholo) }
+  on state_check if not (bearer.ready and bearer.sect == Laibon and bearer.clan == Ishtarri)
+      or oldest_untitled_capacity(Ishtarri) > bearer.capacity {
+    choose v: vampire where v.ready and v.sect == Laibon and v.clan == Ishtarri and not v.titled and v != bearer
+        and v.capacity == oldest_untitled_capacity(Ishtarri) { put_on(self, v) }
+  }
+}

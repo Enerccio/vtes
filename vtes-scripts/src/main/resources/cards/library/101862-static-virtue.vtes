@@ -1,0 +1,34 @@
+card 101862 "Static Virtue" {
+  traits {
+    type: [MASTER]
+    requirement: "laibon"
+    text: """Master. Requires a ready Laibon.
+Choose a Laibon you control. If this Laibon was moved to your ready region during your last influence phase, then for every two capacity above 4 this Laibon has, you may move one Aye and one Orun from your hand or library to this Laibon. Otherwise, you may move one Aye or one Orun from your hand or library to this Laibon. Shuffle afterward."""
+  }
+  requires you.ready_vampires(sect: Laibon) >= 1
+  target v: vampire where v.sect == Laibon and v.controller == you and v.in_play
+  effect {
+    if v.entered_ready_last_influence and v.capacity >= 6 {
+      let n = (v.capacity - 4) / 2
+      let aye = v.count_named_on("Aye")
+      let orun = v.count_named_on("Orun")
+      for each c: card in select(hand(you), n) where c.name == "Aye" { put_on(c, v) }
+      for each c: card in select(library(you), n - (v.count_named_on("Aye") - aye)) where c.name == "Aye" { put_on(c, v) }
+      for each c: card in select(hand(you), n) where c.name == "Orun" { put_on(c, v) }
+      for each c: card in select(library(you), n - (v.count_named_on("Orun") - orun)) where c.name == "Orun" { put_on(c, v) }
+    } else {
+      may {
+        either {
+          choose c: card in hand(you) where c.name == "Aye" { put_on(c, v) }
+        } or {
+          choose c: card in library(you) where c.name == "Aye" { put_on(c, v) }
+        } or {
+          choose c: card in hand(you) where c.name == "Orun" { put_on(c, v) }
+        } or {
+          choose c: card in library(you) where c.name == "Orun" { put_on(c, v) }
+        }
+      }
+    }
+    shuffle(library(you))
+  }
+}

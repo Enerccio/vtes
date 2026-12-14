@@ -1,0 +1,19 @@
+card 101959 "Terra Incognita" {
+  traits {
+    type: [REACTION]
+    text: """Requires a ready Laibon. Not usable if you control any ready non-Laibon vampires.
+Reduce a bleed against you made by a non-Laibon controlled by your predator by 1, or burn a blood to cancel a card that would retarget a bleed to you played by a non-Laibon as it is played (no cost is paid)."""
+  }
+  requires you.ready_vampires(sect: Laibon) >= 1 and you.ready_vampires() == you.ready_vampires(sect: Laibon)
+  mode "reduce" {
+    when during_action if action.kind == bleed and action.target == you and action.acting.controller == you.predator
+      and action.acting.sect != Laibon
+    effect { bleed(-1) }
+  }
+  mode "cancel" {
+    when as_played if in_action() and action.kind == bleed and played.played_by.sect != Laibon
+      and played.redirects and action.target != you
+    cost { burn_blood(this, 1) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

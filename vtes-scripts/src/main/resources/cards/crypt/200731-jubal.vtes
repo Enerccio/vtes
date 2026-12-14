@@ -1,0 +1,12 @@
+card 200731 "Jubal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 6
+    disciplines: [ABO] [ANI] [for] [pot]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Jubal gets +1 intercept when attempting to block a Follower of Set."""
+  }
+  static during during_action if action.acting != self and action.acting.clan == Follower_of_Set { intercept(self, +1) }
+}

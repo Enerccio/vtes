@@ -1,0 +1,17 @@
+card 100780 "Founders of the Ebony Kingdom" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Guruhi
+    text: """+1 stealth action.
+Put this card on a younger Laibon in your uncontrolled region and move 4 blood from the blood bank to that vampire. (This card remains in play.) A vampire may have only one Founders of the Ebony Kingdom. Burn this card if the vampire leaves the uncontrolled region."""
+  }
+  requires this.clan == Guruhi
+  act other undirected { stealth(+1) }
+  target v: vampire in uncontrolled(you) where v.sect == Laibon and v.younger_than(this) and v.copies_on(self) == 0
+  effect {
+    put_on(self, v)
+    add_blood(v, 4)
+  }
+  on state_check if not bearer.in_uncontrolled { burn(self) }
+}

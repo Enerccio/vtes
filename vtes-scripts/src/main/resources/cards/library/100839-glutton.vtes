@@ -1,0 +1,29 @@
+card 100839 "Glutton" {
+  traits {
+    type: [MASTER]
+    pool_cost: X
+    clan: Ishtarri
+    text: """Unique master.
+This card costs X pool, where X is the number of Gluttons in your ash heap. Put this card in play. You may lock this card to unlock a ready Ishtarri you control. That Ishtarri burns 1 blood. Any vampire may burn this card as a (D) action."""
+  }
+  tags unique
+  requires you.pool >= count_named(ash_heap(you), self)
+  effect {
+    burn_pool(you, count_named(ash_heap(you), self))
+    put_in_play(self)
+  }
+  ability "unlock an Ishtarri" {
+    when any_time
+    target v: vampire where v.ready and v.locked and v.controller == you and v.clan == Ishtarri
+    cost { lock(self) }
+    effect {
+      unlock(v)
+      burn_blood(v, 1)
+    }
+  }
+  ability "burn" {
+    act burn directed
+    requires this.is_vampire
+    effect { burn(self) }
+  }
+}

@@ -1,0 +1,18 @@
+card 101975 "Those Who Endure Judge" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    requirement: "laibon,capacity 5 or more"
+    text: """Requires a Laibon with capacity above 4. Only usable when the action is announced.
+The acting vampire gets two additional votes in any referendums conducted during this action (even blood hunt referendums). Any younger vampire successfully blocking this action burns 1 blood (before combat, if any). If he or she cannot, the block fails and the action continues as if unblocked."""
+  }
+  requires this.sect == Laibon and this.capacity > 4
+  when action_announced if action.acting == this
+  effect {
+    lasting action { standing_votes(this, +2) }
+    let a = this
+    on blocked if blocker.is_vampire and blocker.younger_than(a) {
+      if blocker.blood >= 1 { burn_blood(blocker, 1) } else { block_fails() }
+    }
+  }
+}

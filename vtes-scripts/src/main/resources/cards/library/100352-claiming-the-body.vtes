@@ -1,0 +1,28 @@
+card 100352 "Claiming the Body" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [san]
+    requirement: "same circle"
+    text: """Requires a ready unlocked Blood Brother of the same circle as another one who has just been blocked{, before block resolution.}
+[san] {Lock the blocking minion and end the action.}
+[SAN] As above, and unlock the acting Blood Brother."""
+  }
+  requires this.clan == Blood_Brother
+  when blocked_before_resolution if action.acting != this and action.acting.clan == Blood_Brother
+    and action.acting.controller == you and action.acting.same_circle(this) and this.ready and not this.locked
+  mode [san] {
+    effect {
+      lock(action.blocker)
+      end_action()
+    }
+  }
+  mode [SAN] {
+    effect {
+      let a = action.acting
+      lock(action.blocker)
+      end_action()
+      unlock(a)
+    }
+  }
+}

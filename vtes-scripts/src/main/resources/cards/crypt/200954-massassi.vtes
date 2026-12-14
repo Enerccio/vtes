@@ -1,0 +1,20 @@
+card 200954 "Massassi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 9
+    disciplines: [AUS] [CEL] [obf] [POT] [QUI]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Massassi can enter combat with a ready vampire as a (D) action. If that action is successful, she gets an optional maneuver in the first round of the resulting combat."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m
+    effect {
+      grant_optional_maneuver(self, 1)
+      enter_combat(self, t)
+    }
+  }
+}

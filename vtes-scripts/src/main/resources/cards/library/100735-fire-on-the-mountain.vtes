@@ -1,0 +1,14 @@
+card 100735 "Fire on the Mountain" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a ready Laibon.
+(D) Diablerize a locked vampire in torpor. In the resulting blood hunt referendum, this vampire gets 2 additional votes."""
+  }
+  requires this.sect == Laibon
+  act other directed { stealth(+1) }
+  target v: vampire where v.in_torpor and v.locked and v.controller != you
+  effect {
+    lasting action { standing_votes(this, +2) }
+    diablerize(v)
+  }
+}

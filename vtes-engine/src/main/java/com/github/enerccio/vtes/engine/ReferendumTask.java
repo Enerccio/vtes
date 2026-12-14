@@ -191,14 +191,18 @@ final class ReferendumTask extends Task {
                 e.putAll(g.effectEnv);
                 env = Map.copyOf(e);
                 java.util.List<Integer> chosen = new ArrayList<>();
+                java.util.List<Integer> cards = new ArrayList<>();
                 for (Object x : g.effectEnv.values()) {
                     if (x instanceof Eval.Alloc al && g.referendum.allocation == null) {
                         g.referendum.allocation = al.points();
                     } else if (x instanceof Eval.Meth m) {
                         chosen.add(m.seat());
+                    } else if (x instanceof Eval.CardRef cr) {
+                        cards.add(cr.iid());
                     }
                 }
                 g.referendum.chosen = java.util.List.copyOf(chosen);
+                g.referendum.chosenCards = java.util.List.copyOf(cards);
                 state = State.BEFORE_VOTES;
                 impulse = 0;
                 return AGAIN;
@@ -262,6 +266,17 @@ final class ReferendumTask extends Task {
                     // net negative votes don't subtract from the total (G00146: Camarilla Conclave)
                     int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7))))
                             : r.extra.getOrDefault(c.getKey(), 1);
+                    if (c.getKey().startsWith("minion:")) {
+                        int v = Integer.parseInt(c.getKey().substring(7));
+                        // "the acting vampire's votes are doubled when tallying results" (Hall of Hades' Court [TEM])
+                        if (Statics.has(g, "double_votes", v)) {
+                            n *= 2;
+                        }
+                        // "any votes or ballots any magaji cast in favor of this referendum are ignored" (Overseer)
+                        if (c.getValue() && ignoredFor(g, v)) {
+                            n = 0;
+                        }
+                    }
                     if (c.getValue()) {
                         r.votesFor += n;
                     } else {
@@ -275,6 +290,9 @@ final class ReferendumTask extends Task {
                 for (Map.Entry<String, Boolean> c : cast.entrySet()) {
                     if (c.getKey().startsWith("minion:")) {
                         int b = g.ballots(Integer.parseInt(c.getKey().substring(7)));
+                        if (c.getValue() && ignoredFor(g, Integer.parseInt(c.getKey().substring(7)))) {
+                            b = 0;
+                        }
                         if (c.getValue()) {
                             ballotsFor += b;
                         } else {
@@ -289,6 +307,16 @@ final class ReferendumTask extends Task {
                         r.votesFor += 3;
                     } else {
                         r.votesAgainst += 3;
+                    }
+                }
+                if (r.igoli) {
+                    for (Map.Entry<String, Boolean> c : cast.entrySet()) {
+                        if (!c.getValue() && c.getKey().startsWith("minion:")) {
+                            int v = Integer.parseInt(c.getKey().substring(7));
+                            int n = Math.min(2, g.card(v).counters);
+                            g.card(v).counters -= n;
+                            g.log(g.name(v) + " burns " + n + " blood for voting against (Igoli's Loyalty)");
+                        }
                     }
                 }
                 r.resolved = true;
@@ -499,4 +527,11 @@ final class ReferendumTask extends Task {
             }
         }
     }
+
+    /** Votes and ballots cast for by a vampire of that title are ignored (Overseer: magaji). */
+    private static boolean ignoredFor(Game g, int v) {
+        String t = g.title(v);
+        return t != null && Statics.of(g, "ignore_votes_for_title").stream().anyMatch(e -> t.equals(e.cardName()));
+    }
+
 }

@@ -1,0 +1,35 @@
+card 200158 "Babalawo Alafin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 7
+    disciplines: [ani] [AUS] [FOR] [NEC]
+    sect: Laibon
+    group: 4
+    text: """Laibon: During your unlock phase, if Alafin is ready, you may discard two cards (draw afterward). If the two cards are the same, each other Methuselah's hand size is one card smaller until his or her next unlock phase."""
+  }
+  // "until his or her next unlock phase": a counter owned by each other Methuselah, burned as their unlock phase begins
+  ability "discard two" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    effect {
+      choose a: card in hand(you) {
+        choose b: card in hand(you) where b != a {
+          let same = a.name == b.name
+          move_to_ash_heap(a)
+          move_to_ash_heap(b)
+          draw(you, 2)
+          if same {
+            for each m: methuselah where m != you { add_counters(self, 1, kind: "smaller", owner: m) }
+          }
+        }
+      }
+    }
+  }
+  static { for each m: methuselah where self.counters_of("smaller", owner: m) >= 1 { hand_size(m, -1) } }
+  on unlock_phase(any: true) {
+    if self.counters_of("smaller", owner: turn_player) >= 1 {
+      remove_counters(self, self.counters_of("smaller", owner: turn_player), kind: "smaller", owner: turn_player)
+    }
+  }
+}

@@ -1,0 +1,26 @@
+card 100689 "Fae Contortion" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [myt], [obt]
+    text: """[myt] [REFLEX] Cancel a grapple card as it is played, and its cost is not paid.
+[obt] [COMBAT] Maneuver.
+[myt] [COMBAT] Maneuver.
+[MYT] [ACTION MODIFIER] +1 stealth."""
+  }
+  mode [myt] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#grapple)
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [obt] [COMBAT] {
+    when maneuver
+    effect { maneuver() }
+  }
+  mode [myt] [COMBAT] {
+    when maneuver
+    effect { maneuver() }
+  }
+  mode [MYT] [ACTION MODIFIER] {
+    effect { stealth(+1) }
+  }
+}

@@ -1,0 +1,13 @@
+card 100161 "Bind the Night-Walker" {
+  traits {
+    type: [REACTION]
+    text: """Requires a minion with a Kerrie. Usable by a locked minion.
+Play during {an} action directed at this minion or a card on this minion. Only usable when a vampire without Auspex [aus] is acting. The action ends (unsuccessfully), and no cost is paid. A minion may play only one Bind the Night-Walker each turn."""
+  }
+  tags usable_locked
+  requires this.has_named("Kerrie")
+  when during_action if (action.targets_minion(this) or action.targets_card_on(this)) and action.acting.is_vampire
+    and not action.acting.has([aus])
+  limit 1 per turn per minion
+  effect { end_action(fails: true) }
+}
