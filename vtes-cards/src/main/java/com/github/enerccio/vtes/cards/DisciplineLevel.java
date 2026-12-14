@@ -14,6 +14,10 @@ public record DisciplineLevel(Discipline discipline, boolean superior) {
         if (s.startsWith("[") && s.endsWith("]")) {
             s = s.substring(1, s.length() - 1);
         }
+        // "[FLIGHT]" in card text: flight has one level
+        if (s.equals("FLIGHT")) {
+            return Optional.of(new DisciplineLevel(Discipline.FLIGHT, false));
+        }
         boolean lower = s.equals(s.toLowerCase(java.util.Locale.ROOT));
         boolean upper = s.equals(s.toUpperCase(java.util.Locale.ROOT));
         if (lower == upper || s.length() > 4) {
