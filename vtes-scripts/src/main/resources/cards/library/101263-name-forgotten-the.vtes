@@ -19,7 +19,7 @@ card 101263 "Name Forgotten, The" {
   // the same name" in crypts, uncontrolled regions and ash heaps
   // burned, then removed from the ash heap with the others: as removed instead (its burn triggers aside)
   on bearer_burned {
-    let b = bearer
+    let b = minion
     burn(self)
     remove_named_everywhere(b)
   }

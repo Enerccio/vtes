@@ -263,12 +263,9 @@ final class Torpor {
             d.diablerieSinceGehenna = true;
             g.raise("diablerie", -1, diablerist, java.util.Map.of("diablerist", new Eval.CardRef(diablerist),
                     "victim", new Eval.CardRef(victim)));
-            // then the blood hunt (Rulebook p. 35)
-            if (noBloodHunt(g, diablerist, victim)) {
-                g.log("no blood hunt is called");
-            } else {
-                g.push(ReferendumTask.bloodHunt(diablerist));
-            }
+            // then the blood hunt (Rulebook p. 35), decided once the trophies are placed: a Trophy: Diablerie taken for
+            // this victim protects the diablerist in it (LSJ 20050222)
+            g.push(new BloodHuntCall(diablerist, victim));
             // trophies for a Red List victim, before the blood hunt (Rulebook p. 41)
             if (g.card(victim).burnedRedList && g.card(diablerist).zone == Zone.READY) {
                 g.push(new TrophyTask(diablerist));
@@ -304,5 +301,32 @@ final class Torpor {
             }
         }
         return false;
+    }
+
+    /** Calls the blood hunt for a diablerie unless an effect says none may be called (Trophy: Diablerie). */
+    static final class BloodHuntCall extends Task {
+        private final int diablerist;
+        private final int victim;
+
+        BloodHuntCall(int diablerist, int victim) {
+            this.diablerist = diablerist;
+            this.victim = victim;
+        }
+
+        private boolean called;
+
+        @Override
+        protected Step step(Game g) {
+            if (called) {
+                return DONE;
+            }
+            called = true;
+            if (noBloodHunt(g, diablerist, victim)) {
+                g.log("no blood hunt is called");
+                return DONE;
+            }
+            g.push(ReferendumTask.bloodHunt(diablerist));
+            return AGAIN;
+        }
     }
 }

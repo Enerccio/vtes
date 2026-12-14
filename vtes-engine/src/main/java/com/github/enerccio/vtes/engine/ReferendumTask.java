@@ -39,6 +39,8 @@ final class ReferendumTask extends Task {
     private final Ir.Play own;
     /** Terms of the action card that called this political action card's referendum (Charming Lobby [PRE]); null if none. */
     private Ir.Effect lobbyTerms;
+    /** The referendum of a card in an ash heap (Bujo): not played to call it, so no vote from it (LSJ 20080219). */
+    private boolean fromAshHeap;
     private State state = State.TERMS;
     private Map<String, Object> env;
     private int impulse;
@@ -69,6 +71,17 @@ final class ReferendumTask extends Task {
         return t;
     }
 
+    /**
+     * The referendum listed on a political action card in an ash heap (Bujo): the card gives no vote and its caller may
+     * discard another political action card for 1 (LSJ 20080219); it was not played, so Delaying Tactics returns
+     * nothing (LSJ 20100527).
+     */
+    static ReferendumTask fromAshHeap(int card, Map<String, Object> env, Ir.Effect lobbyTerms) {
+        ReferendumTask t = lobby(card, env, lobbyTerms);
+        t.fromAshHeap = true;
+        return t;
+    }
+
     /** The referendum of an ability of the card in play that is a political action. */
     static ReferendumTask ofAbility(int card, Ir.Play play, Map<String, Object> env) {
         return new ReferendumTask(card, -1, env, -1, play);
@@ -76,7 +89,7 @@ final class ReferendumTask extends Task {
 
     /** Called by playing a political action card. */
     private boolean byCard() {
-        return !bloodHunt() && own == null;
+        return !bloodHunt() && own == null && !fromAshHeap;
     }
 
     /**

@@ -2153,6 +2153,21 @@ final class Prims {
                 g.card(c).entryChooser = chooser;
                 if (a.size() >= 3 && a.get(2) != null && program.traits().types().contains(CardType.RETAINER)) {
                     int m = cardArg(g, a.get(2), env);
+                    // employed by that vampire: the mode its Disciplines allow, the highest (LSJ 20080803: Trophy:
+                    // Retainers), and its blood cost paid as normal
+                    for (int k = program.modes().size() - 1; k > 0; k--) {
+                        if (CardPlays.meetsRequirements(g, you, program, program.modes().get(k), m)) {
+                            g.card(c).mode = k;
+                            break;
+                        }
+                    }
+                    if (a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env)) {
+                        int blood = CardPlays.bloodCost(g, program, g.card(c).mode, m);
+                        if (blood > 0 && g.card(m).counters >= blood) {
+                            g.card(m).counters -= blood;
+                            g.log(g.name(m) + " pays " + blood + " blood for " + g.name(c));
+                        }
+                    }
                     g.putOn(c, m);
                     g.card(c).entryChooser = -1;
                     g.card(c).counters = Rearrange.startingLife(g, c);

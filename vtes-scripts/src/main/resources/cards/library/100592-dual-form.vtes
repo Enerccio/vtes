@@ -22,7 +22,7 @@ card 100592 "Dual Form" {
     }
   }
   mode [PRO] {
-    requires this.capacity >= 2 and not this.sterile
+    requires not this.sterile
     effect {
       lasting game { capacity(this, -1) }
       put_in_play(self)
@@ -30,11 +30,15 @@ card 100592 "Dual Form" {
       let v = minion(self)
       copy_disciplines(v, this)
       lock(v)
-      choose n: int where n >= 0 and n <= 2 { move_blood(this, v, n) }
       mark(self, this)
+      choose n: int where n >= 0 and n <= 2 { move_blood(this, v, n) }
     }
   }
   // "if either minion leaves the ready region, the other is burned" (without a chain back, LSJ 20050117)
   on state_check if self.became_vampire and minion(self).ready and not self.marked.ready { burn(minion(self)) }
   on state_check if self.became_vampire and not minion(self).ready and self.marked.ready { burn(self.marked) }
+  // "if more than one go to torpor at the same time, the controller chooses which one they keep" (LSJ 20050805)
+  on state_check if self.became_vampire and minion(self).in_torpor and self.marked.in_torpor {
+    either { burn(minion(self)) } or { burn(self.marked) }
+  }
 }

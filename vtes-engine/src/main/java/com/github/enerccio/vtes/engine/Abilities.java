@@ -25,7 +25,9 @@ final class Abilities {
         /** A step of combat (before range, maneuvers, before strikes, the end of the round): an ability timed for it. */
         COMBAT,
         /** Another card's "as played" window: cancels only (Bleeding the Vine). */
-        AS_PLAYED }
+        AS_PLAYED,
+        /** The bleed would be successful: the acting Methuselah alone (Dis Pater). */
+        WOULD_SUCCEED }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -257,7 +259,7 @@ final class Abilities {
             return true; // "as a minion attempts to block": during the attempt, whoever it helps (as cards)
         }
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED -> true;
+            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED, WOULD_SUCCEED -> true;
             // stealth when it is needed; or taking the blocker away (Puppet Master, LSJ 20080326)
             case STEALTH -> shape.stealth() > 0 || Prims.contains(play.effect(), "take_control")
                     && g.action != null && g.action.blocker >= 0
@@ -286,14 +288,14 @@ final class Abilities {
             // Methuselah's minion and used by its own controller (Melange's +1 bleed for the vampire that blocked): its
             // user's side of the action, the acting Methuselah's in their windows, the others' in theirs
             return switch (w) {
-                case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat;
+                case ACTING, BLOCKS_DECLINED, STEALTH, WOULD_SUCCEED -> act.actingSeat == seat;
                 case INTERCEPT -> act.blocker >= 0 && g.controller(act.blocker) == seat;
                 case REACT, REACT_DECLINED -> act.actingSeat != seat;
                 default -> false;
             };
         }
         return switch (w) {
-            case ACTING, BLOCKS_DECLINED, STEALTH -> act.actingSeat == seat && minion == act.acting;
+            case ACTING, BLOCKS_DECLINED, STEALTH, WOULD_SUCCEED -> act.actingSeat == seat && minion == act.acting;
             case INTERCEPT -> minion == act.blocker;
             // an ability that is not a reaction card may be used locked when its card says so (Maris Streck, ANK 20220705;
             // Helena "if locked"): tag usable_locked
@@ -328,6 +330,7 @@ final class Abilities {
             case POLLING -> t.equals("polling") && g.referendum != null && !g.referendum.resolved;
             case BEFORE_VOTES -> t.equals("before_votes_cast") && g.referendum != null && !g.referendum.resolved;
             case AFTER -> t.equals("after_resolution");
+            case WOULD_SUCCEED -> t.equals("bleed_would_succeed");
             // "after a combat involving this vampire ends" (Monster): the after-combat window of a blocked action
             case AFTER_COMBAT -> t.equals("after_combat");
             case BLOCKED -> t.equals("blocked_before_resolution") && g.action != null && g.action.blocker >= 0;

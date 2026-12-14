@@ -805,7 +805,8 @@ final class ActionTask extends Task {
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case BLOCKED, BLOCKED_REACT -> Abilities.Window.BLOCKED;
             case MASTER, DISCARD, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, TITLED_LEFT, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, TITLED_LEFT, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
+            case BLEED_WOULD_SUCCEED -> Abilities.Window.WOULD_SUCCEED;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -1208,7 +1209,7 @@ final class ActionTask extends Task {
                     // the game, its cost not paid; it is still the calling card
                     g.move(lobbied, Zone.REMOVED, g.card(lobbied).owner);
                     g.log(g.name(acting) + " calls the referendum of " + g.name(lobbied) + " from an ash heap");
-                    g.push(ReferendumTask.lobby(lobbied, env, play(g).terms()));
+                    g.push(ReferendumTask.fromAshHeap(lobbied, env, play(g).terms()));
                 } else if (lobbied >= 0) {
                     // an action card calling the referendum of a political action card in hand (Charming Lobby): that
                     // card is played now, as the action succeeds (ANK 20220704), and replaced

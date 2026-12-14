@@ -12,11 +12,14 @@ Put this card in play and choose a card in your prey's ash heap by name. During 
     mark(self, n)
   }
   ability "remove" {
-    when unlock_phase(any: true) if count_named(ash_heap(you.prey), self.marked_card) >= 3
+    // fewer than three may be removed, and then the prey burns no pool (LSJ 20050408-2); the prey of the moment, the
+    // name chosen staying (ANK 20230103)
+    when unlock_phase(any: true) if count_named(ash_heap(you.prey), self.marked_card) >= 1
     cost { lock(self) }
     effect {
+      let k = count_named(ash_heap(you.prey), self.marked_card)
       remove_named(ash_heap(you.prey), self.marked_card, 3)
-      burn_pool(you.prey, 1)
+      if k >= 3 { burn_pool(you.prey, 1) }
     }
   }
 }

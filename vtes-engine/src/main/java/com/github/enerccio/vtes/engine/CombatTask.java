@@ -1368,8 +1368,10 @@ final class CombatTask extends Task {
     }
 
     private List<Question.Option> alternatingOptions(Game g, CombatState c, int side) {
-        if (!ready(g, minion(side))) {
-            return new ArrayList<>(); // sent to torpor or burned this round: out of the combat's last steps
+        if (!ready(g, minion(side)) && !(c.step.equals("round_ends") && g.card(minion(side)).zone == Zone.TORPOR)) {
+            // burned this round: out of the combat's last steps; one sent to torpor still plays the cards of the
+            // round's end (Revelation of Wrath, ANK 20201122)
+            return new ArrayList<>();
         }
         List<Question.Option> out = new ArrayList<>(CardPlays.options(g, plays(g, side, c.step)));
         int m = minion(side);
@@ -1853,6 +1855,10 @@ final class CombatTask extends Task {
             }
             Map<String, Object> env = strikeEnv(g, m, src);
             if (!additionalOk(g, s.play().effect(), m)) {
+                return false;
+            }
+            // a strike with a target needs one: no "steal equipment as a strike" with nothing to steal (RTR 19980928)
+            if (!s.play().targets().isEmpty() && !Choices.targetsExist(g, s.play().targets(), 0, env)) {
                 return false;
             }
             return (s.play().condition() == null || Eval.bool(g, s.play().condition(), env))

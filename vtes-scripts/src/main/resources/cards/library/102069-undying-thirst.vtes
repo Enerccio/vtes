@@ -9,5 +9,5 @@ Put this card on the acting vampire. If there are any vampires in torpor that th
   requires this.clan == Baali
   when blocked_before_resolution if action.blocker == this and action.acting.is_vampire
   effect { put_on(self, action.acting) }
-  static { must_diablerise(bearer) }
+  static { only_diablerie(bearer) }
 }

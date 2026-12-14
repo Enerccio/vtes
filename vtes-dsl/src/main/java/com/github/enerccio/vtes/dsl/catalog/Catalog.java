@@ -819,6 +819,9 @@ public final class Catalog {
                 req("minion", MINION));
         modifier("must_diablerise", "While an older vampire it may diablerise is in torpor, the vampire's diablerie actions "
                 + "are mandatory, unless it must hunt (Phillipe Rigaud).", req("minion", MINION));
+        modifier("only_diablerie", "While a vampire in torpor the minion can diablerise is there, its only actions are "
+                + "diableries, none of them mandatory; if it must hunt, it may diablerise instead (Undying Thirst).",
+                req("minion", MINION));
         modifier("immune_to_aggravated_damage", "Aggravated damage does nothing to the minion (Ignore the Searing Flames [DAI]).",
                 req("minion", MINION));
         modifier("cannot_play_tagged", "The minion cannot play cards with the tag (Immense Size: grapple cards).",

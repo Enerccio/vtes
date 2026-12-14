@@ -1409,6 +1409,22 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Love's Face), a political action card taken from the ash heap by an action (Bujo), and the crypt's grants
     (`blocks_as_ally`, `recruit_as_if`, `play_as_clan`, `play_as_sect`, `kind_starting_life`, `vampire_action_cost`,
     `must_diablerise`, `cannot_take_undirected_actions`).
+  - **Found by its rulings** (`KindredMostWantedRulingsTest`, 2026-12-14):
+    - **The blood hunt after a diablerie waits for the trophies** (LSJ 20050222): Trophy: Diablerie put on the diablerist
+      is there before the blood hunt is decided, and burns once its action resolves.
+    - **An ability "when the bleed would be successful"** (Dis Pater) is offered in that window with the cards, so
+      Deflection and the other modifiers come before it (LSJ 20050422).
+    - **A strike with a target needs one**: no "steal equipment as a strike" with nothing to steal (Samuel Haight, RTR
+      19980928). **A vampire that may only diablerise** (`only_diablerie`, Undying Thirst): its only actions are diableries,
+      none with Humanitas, and it may hunt when it must. **Cards at the end of a round from torpor** (Revelation of Wrath,
+      ANK 20201122).
+    - **An out-of-turn master card played on your own turn** outside the master phase (Proxy Kissed) still uses a master
+      phase action of your next one and is your one out-of-turn master until then (PIB 20150524). **A political action card
+      played from the ash heap** (Bujo) gives no vote, and its caller may discard another for one.
+    - Trophy: Retainers puts the retainer in its highest mode the vampire meets and pays its blood cost (LSJ 20080803);
+      Victim of Habit takes fewer than three copies, the prey burning pool only for three; The Name Forgotten, Sudario
+      Refraction and Edged Illusion [CHI] did less than their text (an unbound name, the card itself chosen, a minion it may
+      not target).
   - Not yet: Ossian's life for the blood the opposing vampire spends at the mend, Web of Knives Recruit's "no more than
     two each unlock phase".
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
@@ -3229,8 +3245,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   11 to do. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=Tenth`) run without a failure, 271 to an oust.
 - **Kindred Most Wanted** (2005, 2026-12-14): the crypt (44 new vampires, the Red List among them) and 99 new library
   cards (the trophies, Red List and its answers), scripted and run (`KindredMostWantedTest`, Engine kernel "For Kindred
-  Most Wanted"), so all 314 of its cards run. The Red List and trophies are built with it. Its 119 rulings not annotated
-  before are to do, a scenario owed for each; 5 earlier ones that waited for its cards are too. 300 five-seat fuzzer games from its
+  Most Wanted"), so all 314 of its cards run. The Red List and trophies are built with it. Its 124 rulings (119 of its
+  own, 5 earlier ones that waited for its cards) are annotated: 68 tested since (`KindredMostWantedRulingsTest`), 11 not
+  testable with the cards scripted, 45 to do. 300 five-seat fuzzer games from its
   cards (`-Dfuzz.set=KMW`) run without a failure, 117 to an oust, once a property read on a card that names none (a
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards

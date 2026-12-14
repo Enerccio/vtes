@@ -17,7 +17,8 @@ card 100615 "Edged Illusion" {
   mode [CHI] {
     target p: methuselah
     effect {
-      for each m: minion where m.ready and m.controller == p { damage(m, 1, unpreventable: true) }
+      // not the minions it may not target (RTR 20080808)
+      for each m: minion where m.ready and m.controller == p and m.targetable { damage(m, 1, unpreventable: true) }
     }
   }
 }

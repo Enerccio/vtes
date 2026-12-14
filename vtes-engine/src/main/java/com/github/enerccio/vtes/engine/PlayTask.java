@@ -95,9 +95,10 @@ final class PlayTask extends Task {
                     List<String> ev = new ArrayList<>(g.eventsPlayed);
                     ev.add(program.name());
                     g.eventsPlayed = List.copyOf(ev);
-                } else if (master(g) && (seat != g.turnPlayer || g.phase == Phase.MINION && program.tags().contains("out_of_turn"))) {
+                } else if (master(g) && (seat != g.turnPlayer || g.phase != Phase.MASTER && program.tags().contains("out_of_turn"))) {
                     // an out-of-turn master: one between your turns, a master phase action of your next one (p. 9); one
-                    // played in your own minion phase as its text allows counts the same way (ENGINE-CONV-030)
+                    // played on your own turn as its text allows counts the same way (ENGINE-CONV-030; in your influence
+                    // phase, Proxy Kissed: PIB 20150524)
                     g.player(seat).outOfTurnPlayed = true;
                     g.player(seat).masterDebt++;
                 }

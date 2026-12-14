@@ -24,7 +24,7 @@ class LibraryRulingsTest {
      * aggravated too, so Ablative Skin [for] (non-aggravated damage only) has nothing to prevent. The blood left can't
      * tell: 2 aggravated wound and burn 1, as 1 normal mended and 1 aggravated would (Rulebook p. 31).
      */
-    private static Scenario aggravatedBonus(String attacker, String card, String... steps) {
+    static Scenario aggravatedBonus(String attacker, String card, String... steps) {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", attacker, 8);
         int apache = s.ready("Bob", "Apache Jones", 5);

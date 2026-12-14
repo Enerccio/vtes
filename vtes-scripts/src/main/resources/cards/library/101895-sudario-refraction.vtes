@@ -8,7 +8,9 @@ Choose three library cards in your ash heap by name. Move them to the top of you
   requires this.clan == Giovanni
   act other undirected { stealth(+1) }
   effect {
-    for each c: card in select(ash_heap(you), 3, library_only: true, exact: true) { move_to_library(c) }
+    // any copies of the cards named, not this Sudario Refraction (LSJ 20090722); fewer if fewer are there, and the
+    // 3 cards are discarded all the same (LSJ 20090722)
+    for each c: card in select(ash_heap(you), 3, library_only: true) where c != self { move_to_library(c) }
     discard_random(hand(you), 3)
   }
 }

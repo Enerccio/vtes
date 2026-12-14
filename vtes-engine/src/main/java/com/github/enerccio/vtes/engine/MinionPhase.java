@@ -40,6 +40,9 @@ final class MinionPhase extends Task {
         List<Integer> locked = new ArrayList<>();
         List<Integer> restricted = new ArrayList<>();
         List<Integer> huntOnly = new ArrayList<>();
+        // "if there are any vampires in torpor that the attached vampire can diablerize, they cannot perform any action
+        // other than diablerie" (Undying Thirst)
+        List<Integer> thirsty = new ArrayList<>();
         for (int m : minions) {
             CardInstance c = g.card(m);
             if (Statics.has(g, "cannot_act", m)) {
@@ -65,7 +68,13 @@ final class MinionPhase extends Task {
             if (!mustHunt && Statics.of(g, "must_take_card_action").stream().filter(e -> e.minion() == m).count() >= 2) {
                 continue; // "if a minion has two of those, he is stuck and cannot act" (Lunatic Eruption, LSJ 20041103)
             }
-            if (Statics.has(g, "only_card_actions", m)) {
+            boolean thirst = g.isVampire(m) && !thirstDiableries(g, m).isEmpty();
+            if (thirst) {
+                thirsty.add(m); // only diableries, free not to act; if it must hunt, a diablerie may replace the hunt
+                if (mustHunt) {
+                    mandatory.add(m);
+                }
+            } else if (Statics.has(g, "only_card_actions", m)) {
                 restricted.add(m); // Reality [chi]: "cannot perform actions except to burn this card"
             } else if (mustHunt) {
                 mandatory.add(m);
@@ -79,6 +88,9 @@ final class MinionPhase extends Task {
         // blood from a younger vampire as a (D) hunt action"); one that may take none (Change of Target) is stuck and
         // cannot act (LSJ 19980112)
         for (int m : mandatory) {
+            if (thirsty.contains(m)) {
+                options.addAll(thirstDiableries(g, m)); // "they must either hunt or diablerize" (LSJ 20081213-2)
+            }
             if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
                 options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
             }
@@ -183,6 +195,9 @@ final class MinionPhase extends Task {
             if (undirectedOk) {
                 equipFrom(g, seat, m, options);
             }
+        }
+        for (int m : thirsty) {
+            options.addAll(thirstDiableries(g, m));
         }
         for (int m : huntOnly) {
             if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
@@ -425,6 +440,17 @@ final class MinionPhase extends Task {
      * A ready vampire may rescue or diablerise a vampire in any Methuselah's torpor region (Rulebook p. 23); a rescue
      * costs 2 blood, from either vampire or split between them.
      */
+    /** The diableries a vampire under Undying Thirst ({@code only_diablerie}) may take; none if it can't diablerise (LSJ 20050324-2). */
+    private static List<Question.Option> thirstDiableries(Game g, int m) {
+        if (!Statics.has(g, "only_diablerie", m) || Statics.has(g, "cannot_diablerise", m)) {
+            return List.of();
+        }
+        List<Question.Option> t = new ArrayList<>();
+        torporActions(g, m, t);
+        t.removeIf(o -> !o.id().startsWith("diablerise:"));
+        return t;
+    }
+
     private static void torporActions(Game g, int m, List<Question.Option> options) {
         for (int seat : g.alive()) {
             for (int v : g.player(seat).zone(Zone.TORPOR)) {

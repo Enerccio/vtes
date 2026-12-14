@@ -288,6 +288,7 @@ PRIM	as_any_clan_and_sect	MODIFIER	void	false	minion:minion:r	The vampire, and i
 PRIM	play_as_title	MODIFIER	void	false	minion:minion:r,title:title:r,card:card:o	The minion may play a card that requires the title as if it had it, burning the card named to do so (Will of the Council: "burn this card to play a card that requires a prince as if he or she were a prince"). Only that card's requirements see the title. With no card nothing is burned (Kemintiri [MERGED]: "as if she met a justicar title").
 PRIM	cannot_take_undirected_actions	MODIFIER	void	false	minion:minion:r	The minion takes no undirected action but a hunt (Pariah).
 PRIM	must_diablerise	MODIFIER	void	false	minion:minion:r	While an older vampire it may diablerise is in torpor, the vampire's diablerie actions are mandatory, unless it must hunt (Phillipe Rigaud).
+PRIM	only_diablerie	MODIFIER	void	false	minion:minion:r	While a vampire in torpor the minion can diablerise is there, its only actions are diableries, none of them mandatory; if it must hunt, it may diablerise instead (Undying Thirst).
 PRIM	immune_to_aggravated_damage	MODIFIER	void	false	minion:minion:r	Aggravated damage does nothing to the minion (Ignore the Searing Flames [DAI]).
 PRIM	cannot_play_tagged	MODIFIER	void	false	minion:minion:r,tag:tag:r	The minion cannot play cards with the tag (Immense Size: grapple cards).
 PRIM	copy_disciplines	EFFECT	void	false	card:card:r,from:minion:r	The card, a vampire now, has the Disciplines the other vampire has, at the levels it has them, read once (Dual Form [PRO], LSJ 20071005-1).

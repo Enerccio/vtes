@@ -1347,6 +1347,7 @@ public final class Game {
         CardInstance.Minted minted = card(iid).minted;
         Integer c = minted != null ? Integer.valueOf(minted.capacity()) : program(iid).traits().capacity();
         int cap = (c == null ? 0 : c) + (isVampire(iid) ? masterDisciplines(iid).size() : 0);
+        int base = cap;
         if (isVampire(iid)) {
             List<Statics.Effect> all = Statics.all(this);
             for (Statics.Effect e : all) {
@@ -1360,6 +1361,9 @@ public final class Game {
                 if (e.primitive().equals("capacity_cap")) {
                     cap = Math.min(cap, Math.max(1, e.amount()));
                 }
+            }
+            if (base >= 1 && cap < 1) {
+                cap = 1; // "a vampire's capacity can never be reduced below one" (RTR 19990712: Dual Form [PRO])
             }
         }
         return cap;
