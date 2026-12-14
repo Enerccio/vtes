@@ -5,11 +5,13 @@ card 101493 "Projectile" {
     text: """[cel] Strike: 1R damage or use a ranged weapon strike. This strike cannot be dodged.
 [CEL] As above, with an additional strike {(limited)}."""
   }
+  // "1R damage or use a ranged weapon strike": a weapon whose strike is ranged (LSJ 20050224-3); the gun it maneuvered
+  // with, as its initial strike (LSJ 20050304)
   mode [cel] {
     tags undodgeable
     strike "1R damage" {
       range ranged
-      effect { damage(opponent, 1) }
+      effect { either { damage(opponent, 1) } or { weapon_strike(ranged: true) } }
     }
   }
   mode [CEL] {
@@ -17,7 +19,7 @@ card 101493 "Projectile" {
     strike "1R damage" {
       range ranged
       effect {
-        damage(opponent, 1)
+        either { damage(opponent, 1) } or { weapon_strike(ranged: true) }
         additional_strike(this, 1)
       }
     }

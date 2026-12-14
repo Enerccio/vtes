@@ -43,7 +43,7 @@ final class Statics {
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
     static final java.util.Set<String> APPLIED = java.util.Set.of("cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
-            "sect_rewrite", "counter_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
+            "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
@@ -177,6 +177,7 @@ final class Statics {
         }
         if (!noEquipment.isEmpty()) {
             out.removeIf(e -> e.source() >= 0 && g.card(e.source()).zone == Zone.ON_CARD
+                    && !g.program(e.source()).tags().contains("not_equipment_in_play")
                     && noEquipment.contains(g.card(e.source()).host)
                     && CardRegistry.is(g.program(e.source()), CardType.EQUIPMENT)
                     && !g.program(e.source()).tags().contains("not_equipment_in_play")); // a location (Living Manse)
@@ -358,6 +359,8 @@ final class Statics {
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "counter_sect" -> out.add(new Effect("counter_sect", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)),
                             -1, -1, String.valueOf(Eval.expr(g, a.get(2), env)), String.valueOf(Eval.expr(g, a.get(1), env))));
+                    case "merged_sect" -> out.add(new Effect("merged_sect", Prims.cardArg(g, a.get(0), env), 0,
+                            String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "capacity_cap" -> out.add(new Effect("capacity_cap", -1, Prims.intArg(g, a.get(0), env), null, -1, -1));
                     case "sect_rewrite" -> out.add(new Effect("sect_rewrite", -1, 0, (String) Eval.expr(g, a.get(0), env),
                             -1, -1, (String) Eval.expr(g, a.get(1), env), null));

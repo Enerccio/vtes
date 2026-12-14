@@ -12,6 +12,7 @@ card 201345 "Tariq, The Silent" {
   }
   tags black_hand, red_list
   static if not self.merged { capacity(self, -4) }
+  static if self.merged { merged_sect(self, Independent) }
   strike "steal 1 blood" {
     range ranged
     effect { steal_blood(opponent, self, 1) }

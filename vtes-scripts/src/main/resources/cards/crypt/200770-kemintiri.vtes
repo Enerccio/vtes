@@ -15,6 +15,7 @@ card 200770 "Kemintiri" {
   // [MERGED] "can play minion cards requiring a Camarilla vampire, a Ventrue, and/or a justicar title as if she met
   // that/those requirement(s)"
   static if self.merged {
+    title(self, three_votes)
     play_as_sect(self, Camarilla)
     play_as_clan(self, Ventrue)
     play_as_title(self, justicar)

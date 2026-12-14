@@ -10,10 +10,13 @@ Maneuver or press or burn 1 blood to cancel a combat card played by the opposing
     effect { either { maneuver() } or { press() } }
   }
   // "burn 1 blood to cancel a combat card played by the opposing minion that would restrict this anarch's choice of
-  // strikes this round": the grapple cards and Haymaker-like commitments
+  // strikes this round": the grapples, a card barring strike cards or cancelling one (Thoughts Betrayed [DOM], Shape
+  // Mastery: LSJ 20050224-2), one barring equipment when the anarch has a weapon (LSJ 20050221); not one restricting
+  // Disciplines (LSJ 20050221)
   mode "cancel" {
     tags cancel_as_played
-    when as_played if played.played_by == opponent and played.has_tag(#grapple)
+    when as_played if played.played_by == opponent and (played.has_tag(#grapple) or played.has_tag(#restricts_strikes)
+      or played.has_tag(#restricts_equipment) and this.has_equipment_tagged(#weapon))
     cost { burn_blood(this, 1) }
     effect { cancel(played) }
   }

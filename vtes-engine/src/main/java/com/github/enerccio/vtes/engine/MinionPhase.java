@@ -408,7 +408,8 @@ final class MinionPhase extends Task {
                 continue;
             }
             for (int e : g.card(o).attached) {
-                if (CardRegistry.is(g.program(e), CardType.EQUIPMENT) && !Statics.has(g, "cannot_have_equipment", m)
+                if (CardRegistry.is(g.program(e), CardType.EQUIPMENT) && (g.program(e).tags().contains("not_equipment_in_play")
+                        || !Statics.has(g, "cannot_have_equipment", m))
                         && !g.unmovable(e) && g.mayTake(m, ActionTask.basicKey("equip", -1, e))) {
                     options.add(Question.Option.of("equipfrom:" + m + ":" + e,
                             g.name(m) + " takes " + g.name(e) + " from " + g.name(o)));

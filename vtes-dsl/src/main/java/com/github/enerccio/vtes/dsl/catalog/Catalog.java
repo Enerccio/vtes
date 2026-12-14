@@ -48,7 +48,7 @@ public final class Catalog {
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal", "untitled");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("cancelable_for_pool", "cancelable_by_blocker", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "government", "trophy", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
@@ -381,7 +381,8 @@ public final class Catalog {
         effect("maneuver", "A maneuver. close_only: only usable to get to close range (Dance with the Devil); long_only: only to long range (Amria).",
                 opt("close_only", BOOL), opt("long_only", BOOL));
         effect("weapon_strike", "Strike: use a weapon strike of a weapon the minion has (melee: a melee weapon, not a gun), "
-                + "at +X damage (Decapitate).", opt("bonus", INT), opt("melee", BOOL));
+                + "at +X damage (Decapitate); ranged: a ranged weapon's ranged strike, the gun it maneuvered with if it did "
+                + "(Projectile).", opt("bonus", INT), opt("melee", BOOL), opt("ranged", BOOL));
         effect("set_range", "Set the range of the current round (G00127): the determine range step is skipped. The first effect "
                         + "to set a round's range wins, and once it is set no other effect can be used to reset it (a card or "
                         + "ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, "
@@ -675,6 +676,8 @@ public final class Catalog {
         modifier("counter_sect", "A vampire of the clan with any counters of that kind is considered of the sect, whatever "
                 + "its underlying sect becomes (Tegyrius, Vizier's allegiance counters, ANK 20180626-2).", req("kind", STRING),
                 req("clan", CLAN), req("sect", SECT));
+        modifier("merged_sect", "The merged vampire is of the sect, until an effect sets another (\"[MERGED] Independent\": "
+                + "Tariq, Petaniqua; an anarch token is burned as it merges, ANK 20180523).", req("minion", MINION), req("sect", SECT));
         modifier("capacity_cap", "Vampires with capacity greater than the amount (minimum 1) are considered to have that "
                 + "capacity, including changes from other effects (Wormwood, LSJ 20051205); excess blood drains.",
                 req("amount", INT));
@@ -833,6 +836,10 @@ public final class Catalog {
                 + "werewolf).", req("kind", STRING));
         pred(COMBAT, "damage_dealt_by", INT, "The damage the combatant dealt the other this round, before prevention, "
                 + "environmental damage aside (Revelation of Wrath).", req("minion", MINION));
+        pred(COMBAT, "used_discipline", BOOL, "The combatant played a card requiring the Discipline in the action the combat "
+                + "is part of, a cancelled one too (Ossian).", req("minion", MINION), req("discipline", DISCIPLINE));
+        pred(COMBAT, "mend_blood_of", INT, "The blood the combatant burned this round to mend damage or to prevent its "
+                + "destruction (Ossian).", req("minion", MINION));
         pred(COMBAT, "aggravated_dealt_by", INT, "The aggravated damage the combatant dealt the other this round, before prevention.",
                 req("minion", MINION));
         pred(ACTION, "used_discipline", BOOL, "The minion played a card requiring the Discipline in this action, a cancelled "
@@ -1866,7 +1873,7 @@ public final class Catalog {
             constant(sect, SECT, sect);
         }
         for (String title : List.of("primogen", "prince", "justicar", "inner_circle", "baron", "bishop", "archbishop", "liaison",
-                "priscus", "cardinal", "regent", "magaji", "one_vote", "two_votes")) {
+                "priscus", "cardinal", "regent", "magaji", "one_vote", "two_votes", "three_votes")) {
             constant(title, TITLE, title);
         }
         for (String kind : ACTION_KINDS) {

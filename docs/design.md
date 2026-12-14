@@ -1425,7 +1425,29 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       Victim of Habit takes fewer than three copies, the prey burning pool only for three; The Name Forgotten, Sudario
       Refraction and Edged Illusion [CHI] did less than their text (an unbound name, the card itself chosen, a minion it may
       not target).
-  - Not yet: Ossian's life for the blood the opposing vampire spends at the mend, Web of Knives Recruit's "no more than
+    - **A ranged strike at a retainer** (Rulebook p. 33): at long range a ranged strike, not a dodge or a combat-ends
+      one, may be aimed at a retainer of the opposing minion as it is chosen ("... at Raven Spy"), its damage taken from
+      the retainer's life at once; the opposing minion's dodge doesn't stop it (Earthshock, its employer's flight aside,
+      LSJ 20060509).
+    - **A weapon's ranged strike from a card** (`weapon_strike(ranged: true)`, Projectile): only a weapon with a ranged
+      strike, and the gun the minion maneuvered with still allowed as its initial strike (LSJ 20050304, LSJ 20050224-3).
+    - **Retainers employed by an effect pay through the paying_cost window** (`EmployTask`: Pack Alpha with The Shard,
+      RTR 20070707). **Locations that are equipment** (Catacombs) may go on a minion that cannot have equipment (Enkidu,
+      Lorrie Dunsirn, LSJ 20050315), and keep working there.
+    - **Ossian** gains 1 life at the end of each round for each blood the opposing vampire burned at the mend
+      (`combat.mend_blood_of`), above his starting life (ANK 20171109), and his first-round restriction reads the Auspex
+      cards played in any action (`combat.used_discipline`, LSJ 20050201), so a Sniper Rifle can't commit its bearer.
+    - **Groundfighting** reads the cancelled card's mode tags (`restricts_strikes`: Thoughts Betrayed [DOM], Shape Mastery;
+      `restricts_equipment`: Terror Frenzy [ani], only when the anarch has a weapon), not Withering [THN]'s Discipline ban.
+    - **Sudario Refraction** names its three cards as the action is announced, and an empty library and a short hand
+      draw them up before the random discard (LSJ 20080612-2). **Lorrie Dunsirn**'s press and additional strike are
+      mandatory. **Deviki Prasanta** puts no Discipline card on a vampire at that superior level.
+    - **"[MERGED] Independent"** (`merged_sect`: Tariq, Valerius) wins over the base card's sect, an anarch token burned as
+      it merges (ANK 20180523); merged **Kemintiri** has her title's 3 votes, and calls Anathema as a justicar without a
+      justicar's votes (G00069). **Call the Great Beast**'s counters need a real Baali, so Mata Hari keeps it at her
+      capacity. **Sonja Blue** contested by a new copy is removed from the game, the new one face down until its next
+      unlock phase (LSJ 20070829-2).
+  - Not yet: Web of Knives Recruit's "no more than
     two each unlock phase".
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
@@ -3246,8 +3268,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Kindred Most Wanted** (2005, 2026-12-14): the crypt (44 new vampires, the Red List among them) and 99 new library
   cards (the trophies, Red List and its answers), scripted and run (`KindredMostWantedTest`, Engine kernel "For Kindred
   Most Wanted"), so all 314 of its cards run. The Red List and trophies are built with it. Its 124 rulings (119 of its
-  own, 5 earlier ones that waited for its cards) are annotated: 68 tested since (`KindredMostWantedRulingsTest`), 11 not
-  testable with the cards scripted, 45 to do. 300 five-seat fuzzer games from its
+  own, 5 earlier ones that waited for its cards) are annotated: 107 tested since (`KindredMostWantedRulingsTest`), 17 not
+  testable with the cards scripted. 300 five-seat fuzzer games from its
   cards (`-Dfuzz.set=KMW`) run without a failure, 117 to an oust, once a property read on a card that names none (a
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards

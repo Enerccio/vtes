@@ -10,6 +10,7 @@ card 101960 "Terror Frenzy" {
   tags frenzy
   when before_range
   mode [ani] {
+    tags restricts_equipment
     requires combat.round == 1
     effect {
       let o = combat.opponent_of(this)

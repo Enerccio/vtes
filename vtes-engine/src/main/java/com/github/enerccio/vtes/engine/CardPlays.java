@@ -684,7 +684,8 @@ final class CardPlays {
                     // Depravity, Beast: "cannot recruit allies or employ retainers", "cannot have equipment", "cannot
                     // play action cards" (political action cards are not action cards)
                     if (ally && Statics.has(g, "cannot_recruit", m) || retainer && Statics.has(g, "cannot_employ", m)
-                            || equipment && Statics.has(g, "cannot_have_equipment", m)
+                            || equipment && !program.tags().contains("not_equipment_in_play")
+                            && Statics.has(g, "cannot_have_equipment", m) // a location may (LSJ 20050315)
                             || !ally && !retainer && !equipment && !political && Statics.has(g, "cannot_play_action_cards", m)) {
                         continue;
                     }

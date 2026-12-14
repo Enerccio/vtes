@@ -18,8 +18,10 @@ card 200859 "Lorrie Dunsirn" {
     cannot_employ(self)
     cannot_maneuver_to_long(self)
     cannot_end_by_press(self)
-    optional_additional_strike(self, 1, limited: true)
     action_cost(self, 1, non_hunt: true, pool: true)
   }
-  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  // her press and her additional strike are mandatory (LSJ 20051016, LSJ 20051017): the press used in the first round,
+  // the additional strike each round
+  on combat_begins if combat.involves(self) { mandatory_press(self) }
+  on range_determined if combat.involves(self) { additional_strike(self, 1, limited: true) }
 }

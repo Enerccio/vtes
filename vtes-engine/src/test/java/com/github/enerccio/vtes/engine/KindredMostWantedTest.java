@@ -134,6 +134,7 @@ class KindredMostWantedTest {
         assertEquals(Zone.READY, s.c(ossian).zone, log(s));
         assertEquals(0, s.g.controller(ossian), log(s));
         assertTrue(s.c(ossian).locked, log(s));
-        assertEquals(1, s.c(ossian).counters, log(s));
+        // kept with 1 life, then 2 more for the 2 blood Ayelech burned to mend his damage that round
+        assertEquals(3, s.c(ossian).counters, log(s));
     }
 }

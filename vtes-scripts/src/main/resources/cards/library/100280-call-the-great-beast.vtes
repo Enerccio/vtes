@@ -19,7 +19,8 @@ Put this card with X ritual counters on this Baali, where X is this Baali's capa
   ability "ritual" {
     act other undirected { stealth(+1) }
     // the action that puts the 11th counter puts a vampire into play, so a sterile vampire cannot take it (LSJ 20060815)
-    requires this == bearer and not self.became_vampire and (self.counters_of("ritual") < 10 or not this.sterile)
+    // a real Baali only: a vampire playing it as if Baali (Mata Hari, Vlad Tepes) can't add counters (ANK 20180723)
+    requires this == bearer and this.clan == Baali and not self.became_vampire and (self.counters_of("ritual") < 10 or not this.sterile)
     ruling "LSJ 20060815": "the action putting the 11th counter puts a vampire into play: not by a sterile vampire"
     effect { add_counters(self, 1, kind: "ritual") }
   }

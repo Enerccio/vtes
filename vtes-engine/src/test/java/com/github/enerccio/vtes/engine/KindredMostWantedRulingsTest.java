@@ -7,6 +7,8 @@ import java.util.List;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -476,8 +478,10 @@ class KindredMostWantedRulingsTest {
         s.ready("Anna", "Isabel Giovanni", 5);
         int d1 = s.card("Anna", "Deflection", Zone.ASH_HEAP);
         int d2 = s.card("Anna", "Deflection", Zone.ASH_HEAP);
+        s.card("Anna", "Bonding", Zone.ASH_HEAP);
         s.hand("Anna", "Sudario Refraction", "Bonding", "Bonding", "Bonding", "Bonding");
-        s.turn("Anna", Phase.MINION).run("Anna: Isabel Giovanni plays Sudario Refraction", "Anna: Deflection", "Anna: Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Isabel Giovanni plays Sudario Refraction", "Anna: Deflection",
+                "Anna: Deflection", "Anna: Bonding");
         int sudario = s.g.player(0).zone(Zone.ASH_HEAP).stream().filter(i -> s.g.name(i).equals("Sudario Refraction"))
                 .findFirst().orElse(-1);
         assertTrue(sudario >= 0, log(s));
@@ -891,5 +895,474 @@ class KindredMostWantedRulingsTest {
                 "Bob: use Ferraille");
         assertTrue(s.ousted("Bob"), log(s) + DeckRulingsTest.asked(s));
         assertTrue(log(s).contains("passes"), log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** The Shard lets an ally pay a blood cost it could not (Procurer equips Catacombs, RTR 19980623). */
+    @Test
+    void shardForAnAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int procurer = s.card("Anna", "Procurer", Zone.READY);
+        s.c(procurer).counters = 1;
+        s.card("Anna", "Shard, London, The", Zone.IN_PLAY);
+        s.edge("Anna");
+        s.hand("Anna", "Catacombs");
+        s.turn("Anna", Phase.MINION).pending();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Procurer") && l.contains("Catacombs")), s.labels().toString());
+    }
+
+    /** Deviki Prasanta: no Master: Discipline card on a vampire with that Discipline at superior (ANK 20200320). */
+    @Test
+    void devikiNotOnSuperior() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Deviki Prasanta", Zone.READY);
+        s.ready("Anna", "Michael diCarlo", 5);
+        s.library("Anna", "Celerity");
+        s.turn("Anna", Phase.MASTER).run("Anna: use Deviki Prasanta");
+        assertTrue(s.g.player(0).zone(Zone.LIBRARY).stream().anyMatch(i -> s.g.name(i).equals("Celerity")), log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** Distant Friend is not burned in a referendum that passes automatically: there is no polling (PIB 20150105). */
+    @Test
+    void distantFriendNotInAutoPass() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carl");
+        s.ready("Anna", "Ayelech", 5);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        int friend = s.card("Bob", "Distant Friend", Zone.IN_PLAY);
+        s.c(friend).marked = kathy;
+        s.hand("Anna", "Kine Resources Contested");
+        s.g.autoPassNext = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Kine Resources Contested", "Anna: 1 point to Carl",
+                "Anna: 1 point to Carl", "Anna: 1 point to Carl", "Anna: 1 point to Bob");
+        assertTrue(log(s).contains("passes"), log(s));
+        assertFalse(offeredLabel(s, "Bob", "Distant Friend"), DeckRulingsTest.asked(s));
+    }
+
+    /** Earthshock at long range may target a retainer, its employer's flight aside (LSJ 20060509). */
+    @Test
+    void earthshockAtARetainer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Enkidu, The Noah", 8);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        int spy = s.on("Bob", "Raven Spy", kathy);
+        s.c(spy).counters = 1;
+        s.hand("Anna", "Earthshock", "Resist Earth's Grasp");
+        s.turn("Anna", Phase.MINION).run("Anna: Enkidu, The Noah bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: pass", "Anna: Resist Earth's Grasp [cel]", "Anna: maneuver", "Anna: strike with Earthshock [pot] at Raven Spy");
+        assertTrue(log(s).contains("Raven Spy"), log(s) + DeckRulingsTest.asked(s));
+        org.junit.jupiter.api.Assertions.assertNotEquals(Zone.ON_CARD, s.c(spy).zone, log(s));
+    }
+
+    /** Groundfighting cancels Thoughts Betrayed [DOM]: no strike cards restricts the anarch's strikes (LSJ 20050224-2). */
+    @Test
+    void groundfightingThoughtsBetrayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Crow", 6);
+        s.ready("Bob", "Ayelech", 6);
+        s.hand("Anna", "Groundfighting");
+        s.hand("Bob", "Thoughts Betrayed");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow bleeds Bob", "Bob: Ayelech blocks", "Bob: play Thoughts Betrayed [DOM]",
+                "Anna: play Groundfighting");
+        assertTrue(log(s).contains("Thoughts Betrayed is cancelled") || log(s).contains("cancels Thoughts Betrayed"), log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** Groundfighting cancels a card barring equipment only when the anarch has a weapon (LSJ 20050221). */
+    @Test
+    void groundfightingEquipmentWithAWeapon() {
+        Scenario with = groundfighting("Terror Frenzy", "Bob: Desiree Narayan, Anarch Historian blocks", "Bob: play Terror Frenzy [ani]");
+        assertTrue(offeredLabel(with, "Anna", "Groundfighting \"cancel\""), DeckRulingsTest.asked(with));
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Crow", 6);
+        s.ready("Bob", "Desiree Narayan, Anarch Historian", 6);
+        s.hand("Anna", "Groundfighting");
+        s.hand("Bob", "Terror Frenzy");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow bleeds Bob", "Bob: Desiree Narayan, Anarch Historian blocks",
+                "Bob: play Terror Frenzy [ani]");
+        assertFalse(offeredLabel(s, "Anna", "Groundfighting \"cancel\""), DeckRulingsTest.asked(s));
+    }
+
+    /** Projectile shoots with the gun the minion maneuvered with, as its initial strike (LSJ 20050304). */
+    @Test
+    void projectileWithTheGun() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int desiree = s.ready("Anna", "Desiree Narayan, Anarch Historian", 6);
+        s.on("Anna", ".44 Magnum", desiree);
+        int kathy = s.ready("Bob", "Kathy Glens", 6);
+        s.hand("Anna", "Projectile");
+        s.turn("Anna", Phase.MINION).run("Anna: Desiree Narayan, Anarch Historian bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: .44 Magnum", "Anna: strike with Projectile [cel]", "Anna: weapon_strike");
+        assertEquals(4, s.c(kathy).counters, log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** Projectile uses no weapon whose strike isn't ranged (LSJ 20050224-3). */
+    @Test
+    void projectileNotAMeleeWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int desiree = s.ready("Anna", "Desiree Narayan, Anarch Historian", 6);
+        s.on("Anna", "Bastard Sword", desiree);
+        s.ready("Bob", "Kathy Glens", 6);
+        s.hand("Anna", "Projectile");
+        s.turn("Anna", Phase.MINION).run("Anna: Desiree Narayan, Anarch Historian bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: strike with Projectile [cel]");
+        assertTrue(log(s).contains("Projectile"), log(s));
+        assertFalse(s.asked.stream().flatMap(q -> q.options().stream()).anyMatch(o -> o.label().contains("weapon_strike")),
+                DeckRulingsTest.asked(s));
+    }
+
+    /** Sudario Refraction: an empty library and a short hand draw the returned cards before the discard (LSJ 20080612-2). */
+    @Test
+    void sudarioDrawsUpFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Isabel Giovanni", 5);
+        s.g.player(0).zone(Zone.LIBRARY).clear();
+        s.card("Anna", "Deflection", Zone.ASH_HEAP);
+        s.card("Anna", "Bonding", Zone.ASH_HEAP);
+        s.card("Anna", "Conditioning", Zone.ASH_HEAP);
+        s.hand("Anna", "Sudario Refraction", "Bonding", "Bonding", "Bonding", "Bonding");
+        s.g.handRule = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Isabel Giovanni plays Sudario Refraction", "Anna: Deflection",
+                "Anna: Bonding", "Anna: Conditioning");
+        assertEquals(4, s.g.player(0).zone(Zone.HAND).size(), log(s));
+        assertEquals(0, s.g.player(0).zone(Zone.LIBRARY).size(), log(s));
+    }
+
+    /** Ossian gains life for the blood the opposing vampire mended with, after the presses, above his starting life
+     * (RTR 20030519, ANK 20171109). */
+    @Test
+    void ossianGainsLife() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ossian = s.card("Anna", "Ossian", Zone.READY);
+        s.c(ossian).counters = 4;
+        int kathy = s.ready("Bob", "Kathy Glens", 6);
+        s.turn("Anna", Phase.MINION).run("Anna: Ossian action: enter combat", "Anna: Bob", "Anna: Kathy Glens");
+        assertEquals(4, s.c(kathy).counters, log(s));
+        assertEquals(5, s.c(ossian).counters, log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** Ossian: any action where the vampire played an Auspex card, his block too (LSJ 20050201). */
+    @Test
+    void ossianBlocksAnAuspexVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Makarios, The Seducer", 6);
+        s.hand("Anna", "Weigh the Heart");
+        int ossian = s.card("Bob", "Ossian", Zone.READY);
+        s.c(ossian).counters = 4;
+        s.turn("Anna", Phase.MINION).run("Anna: Makarios, The Seducer bleeds Bob", "Anna: pass",
+                "Anna: play Weigh the Heart [aus][ser]", "Bob: Ossian blocks");
+        assertTrue(log(s).contains("blocked by Ossian"), log(s) + DeckRulingsTest.asked(s));
+        assertFalse(log(s).contains("Makarios, The Seducer strikes"), log(s));
+    }
+
+    /** Ossian: a vampire that blocked him with Auspex may not use a Sniper Rifle's range, its strike being barred (LSJ 20100827). */
+    @Test
+    void ossianNoSniperRifle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ossian = s.card("Anna", "Ossian", Zone.READY);
+        s.c(ossian).counters = 4;
+        int ayelech = s.ready("Bob", "Ayelech", 6);
+        s.on("Bob", "Sniper Rifle", ayelech);
+        s.hand("Bob", "Eyes of Argus");
+        s.turn("Anna", Phase.MINION).run("Anna: Ossian action: enter combat", "Anna: Bob", "Anna: Ayelech", "Bob: Ayelech blocks",
+                "Bob: play Eyes of Argus [aus]");
+        assertTrue(log(s).contains("blocked by Ayelech"), log(s) + DeckRulingsTest.asked(s));
+        assertFalse(offeredLabel(s, "Bob", "Sniper Rifle"), DeckRulingsTest.asked(s));
+    }
+
+    /** Follow the Alpha's new combat drops Form of Mist's continuation (LSJ 19980109). */
+    @Test
+    void followTheAlphaDropsFormOfMist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Enkidu, The Noah", 8);
+        s.ready("Anna", "Bill Butler", 5);
+        s.ready("Bob", "Kathy Glens", 6);
+        s.hand("Anna", "Form of Mist", "Follow the Alpha");
+        s.turn("Anna", Phase.MINION).run("Anna: Enkidu, The Noah bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: Form of Mist [PRO]", "Anna: yes", "Anna: play Follow the Alpha with Bill Butler");
+        assertTrue(log(s).contains("combat: Bill Butler and Kathy Glens"), log(s) + DeckRulingsTest.asked(s));
+        assertFalse(log(s).contains("continues as if unblocked"), log(s));
+    }
+
+    /** Pack Alpha: the retainer's cost reductions apply (The Shard, RTR 20070707). */
+    @Test
+    void packAlphaShard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int desiree = s.ready("Anna", "Desiree Narayan, Anarch Historian", 3);
+        s.ready("Bob", "Kathy Glens", 6);
+        s.card("Anna", "Shard, London, The", Zone.IN_PLAY);
+        s.edge("Anna");
+        s.hand("Anna", "Pack Alpha", "Raven Spy");
+        s.turn("Anna", Phase.MINION).run("Anna: Desiree Narayan, Anarch Historian bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Pack Alpha [ani]", "Anna: Raven Spy", "Anna: use Shard, London, The");
+        assertTrue(log(s).contains("Raven Spy costs"), log(s) + DeckRulingsTest.asked(s));
+        assertTrue(s.c(desiree).attached.stream().anyMatch(i -> s.g.name(i).equals("Raven Spy")), log(s));
+    }
+
+    /** Revelation of Wrath does not count environmental damage (ANK 20200925). */
+    @Test
+    void revelationOfWrathNotEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Crow", 5);
+        s.ready("Bob", "Makarios, The Seducer", 6);
+        s.hand("Anna", "Carrion Crows");
+        s.hand("Bob", "Revelation of Wrath");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow bleeds Bob", "Bob: Makarios, The Seducer blocks", "Anna: play Carrion Crows [ANI]");
+        assertTrue(log(s).contains("Carrion Crows"), log(s));
+        assertFalse(offeredLabel(s, "Bob", "Revelation of Wrath"), DeckRulingsTest.asked(s));
+    }
+
+    /** Weigh the Heart [AUS][SER] is played as the action is announced, before any other action modifier (ANK 20190425). */
+    @Test
+    void weighTheHeartBeforeModifiers() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Makarios, The Seducer", 5);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Weigh the Heart");
+        try {
+            s.turn("Anna", Phase.MINION).run("Anna: Makarios, The Seducer bleeds Bob", "Anna: pass", "Anna: XYZ");
+        } catch (AssertionError e) {
+            assertTrue(e.getMessage().contains("XYZ"), e.getMessage());
+        }
+        // passed as the action was announced: later only the regular mode is offered
+        assertTrue(offeredLabel(s, "Anna", "Weigh the Heart [aus][ser]"), DeckRulingsTest.asked(s));
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("[AUS][SER]")), s.labels().toString());
+
+    }
+
+    /** Weigh the Heart [AUS][SER]: the action card is replaced first, so the card drawn can be it (ANK 20181208). */
+    @Test
+    void weighTheHeartAfterTheReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Makarios, The Seducer", 5);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Govern the Unaligned");
+        s.library("Anna", "Weigh the Heart");
+        s.turn("Anna", Phase.MINION).run("Anna: Makarios, The Seducer plays Govern the Unaligned [dom]",
+                "Anna: play Weigh the Heart [AUS][SER]");
+        assertTrue(log(s).contains("Weigh the Heart"), log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** Enkidu and Lorrie Dunsirn may equip with a location that is no equipment in play (LSJ 20050315). */
+    @Test
+    void enkiduAndLorrieEquipALocation() {
+        for (String v : List.of("Enkidu, The Noah", "Lorrie Dunsirn")) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", v, 6);
+            s.hand("Anna", "Catacombs");
+            s.turn("Anna", Phase.MINION).pending();
+            assertTrue(s.labels().stream().anyMatch(l -> l.contains(v) && l.contains("Catacombs")), v + ": " + s.labels());
+        }
+    }
+
+    /** Jane Sims: a card of two types costs her as the type it is played as (PIB 20150924-2). */
+    @Test
+    void janeSimsPlayedAsCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 5);
+        int jane = s.ready("Bob", "Jane Sims", 1);
+        s.hand("Bob", "Plasmic Form");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Jane Sims blocks", "Bob: strike with Plasmic Form [VIC]");
+        assertTrue(log(s).contains("Plasmic Form"), log(s) + DeckRulingsTest.asked(s));
+        assertEquals(0, s.c(jane).counters, log(s));
+    }
+
+    private static int mergedKemintiri(Scenario s, String player) {
+        int k = s.g.newCard(200770, s.seat(player), Zone.READY);
+        int base = s.g.newCard(200769, s.seat(player), Zone.UNCONTROLLED);
+        s.g.merge(k, base);
+        s.c(k).counters = 8;
+        return k;
+    }
+
+    /** Kemintiri [MERGED] plays minion cards only: no master card requiring a justicar (LSJ 20050721). */
+    @Test
+    void kemintiriNoMasterCards() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        mergedKemintiri(s, "Anna");
+        s.hand("Anna", "Absolution of the Diabolist");
+        s.turn("Anna", Phase.MASTER).pending();
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Absolution")), s.labels().toString());
+    }
+
+    /** Kemintiri [MERGED] calls Anathema as a justicar, so a Camarilla one (LSJ 20050128), even under Fall of the
+     * Camarilla (G00070, ANK 20230503), and casts only her own 3 votes, not a justicar's (G00069, ANK 20231221). */
+    @Test
+    void kemintiriAnathema() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int k = mergedKemintiri(s, "Anna");
+        s.ready("Bob", "Kathy Glens", 5);
+        s.card("Bob", "Fall of the Camarilla", Zone.IN_PLAY);
+        s.hand("Anna", "Anathema");
+        s.turn("Anna", Phase.MINION).run("Anna: Kemintiri plays Anathema", "Anna: Kathy Glens", "Anna: Kemintiri: 3 votes for",
+                "Anna: Anathema: 1 vote for");
+        assertTrue(log(s).contains("Anathema"), log(s) + DeckRulingsTest.asked(s));
+        assertTrue(log(s).contains("passes, 4 to 0"), log(s) + DeckRulingsTest.asked(s));
+        // a justicar for that card only (G00073)
+        assertNotEquals("justicar", s.g.title(k), log(s));
+    }
+
+    /** Mata Hari plays Hand Intervention as a titled Sabbat vampire (LSJ 20050526). */
+    @Test
+    void mataHariHandIntervention() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mata Hari", 5);
+        s.ready("Bob", "Kathy Glens", 5);
+        s.hand("Anna", "Hand Intervention");
+        s.turn("Anna", Phase.MINION).pending();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Mata Hari plays Hand Intervention")), s.labels().toString());
+    }
+
+    /** Mata Hari's burn options: a card she could play as any clan, which no vampire of yours meets in play (LSJ 20050225). */
+    @Test
+    void mataHariBurnOption() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mata Hari", 5);
+        s.hand("Anna", "Tremere Convocation");
+        s.turn("Anna", Phase.UNLOCK).pending();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Tremere Convocation")), DeckRulingsTest.asked(s) + s.labels());
+    }
+
+    /** Mata Hari and Call the Great Beast: below capacity 11 the card goes on her with her capacity in counters, and she
+     * can't add more (ANK 20180723). */
+    @Test
+    void mataHariCallTheGreatBeast() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mata = s.ready("Anna", "Mata Hari", 5);
+        s.hand("Anna", "Call the Great Beast");
+        s.turn("Anna", Phase.MINION).run("Anna: Mata Hari plays Call the Great Beast");
+        int beast = s.c(mata).attached.stream().filter(i -> s.g.name(i).equals("Call the Great Beast")).findFirst().orElse(-1);
+        assertTrue(beast >= 0, log(s) + DeckRulingsTest.asked(s));
+        assertEquals(7, s.c(beast).kinds.getOrDefault("ritual", 0), log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        int mata2 = t.ready("Anna", "Mata Hari", 5);
+        int beast2 = t.on("Anna", "Call the Great Beast", mata2);
+        t.c(beast2).kinds.put("ritual", 7);
+        t.turn("Anna", Phase.MINION).pending();
+        assertFalse(t.labels().stream().anyMatch(l -> l.contains("Call the Great Beast")), t.labels().toString());
+    }
+
+    /** Neferu can't make an abstaining vampire vote: its votes are only bound to go her way if it casts them (ANK 20190731). */
+    @Test
+    void neferuNoForcedVote() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int neferu = s.ready("Anna", "Neferu", 5);
+        int ayelech = s.ready("Bob", "Ayelech", 5);
+        s.c(ayelech).kinds.put("corruption@0", 1);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Neferu plays Kine Resources Contested", "Anna: 1 point to Bob",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna", "Anna: use Neferu", "Anna: Ayelech",
+                "Anna: votes for");
+        assertTrue(log(s).contains("Ayelech may only vote for"), log(s) + DeckRulingsTest.asked(s));
+        assertFalse(log(s).contains("Ayelech casts") || log(s).contains("Ayelech votes"), log(s));
+        assertNotNull(neferu);
+    }
+
+    /** Petaniqua's damage before range is environmental: Nephandus does not reduce it (RTR 19970630). */
+    @Test
+    void petaniquaDamageEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Petaniqua", 8);
+        int neph = s.ready("Bob", "Nephandus", 0);
+        s.c(neph).counters = 6;
+        s.turn("Anna", Phase.MINION).run("Anna: Petaniqua bleeds Bob", "Bob: Nephandus blocks", "Bob: hand strike",
+                "Bob: use an optional press");
+        assertTrue(log(s).contains("Nephandus takes 2"), log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** Petaniqua and Tariq [MERGED]: merged onto the base made Anarch, they are Independent (ANK 20180524, ANK 20180523). */
+    @Test
+    void mergedSectWins() {
+        for (int[] ids : new int[][]{{201112, 201113}, {201344, 201345}}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int base = s.g.newCard(ids[0], s.seat("Anna"), Zone.READY);
+            s.c(base).counters = 3;
+            s.c(base).sect = "Anarch";
+            int adv = s.g.newCard(ids[1], s.seat("Anna"), Zone.UNCONTROLLED);
+            s.g.merge(base, adv);
+            assertEquals("Independent", s.g.sect(base), s.g.name(base));
+        }
+    }
+
+    /** Phillipe Rigaud unlocked after a diablerie must attempt another while one is possible (ANK 20211010). */
+    @Test
+    void phillipeDiablerisesAgain() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int phillipe = s.ready("Anna", "Phillipe Rigaud", 3);
+        s.torpor("Bob", "Arika", 1);
+        s.torpor("Bob", "Enkidu, The Noah", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Phillipe Rigaud diablerises Arika");
+        s.c(phillipe).locked = false;
+        s.turn("Anna", Phase.MINION).pending();
+        assertTrue(s.labels().stream().filter(l -> l.startsWith("Phillipe Rigaud")).allMatch(l -> l.contains("diablerises Enkidu")),
+                s.labels().toString());
+    }
+
+    /** Sonja Blue blocking as an ally may play cards requiring Disciplines (LSJ 20050224-1). */
+    @Test
+    void sonjaBluePlaysDisciplineCards() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 5);
+        s.ready("Bob", "Sonja Blue", 5);
+        s.hand("Bob", "Torn Signpost");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Sonja Blue blocks");
+        assertTrue(log(s).contains("blocked by Sonja Blue"), log(s));
+        assertTrue(s.asked.stream().flatMap(q -> q.options().stream()).anyMatch(o -> o.label().contains("Torn Signpost")),
+                DeckRulingsTest.asked(s));
+    }
+
+    /** Sonja Blue: the copy that contests her gives its 4 pool, and the old one is removed from the game (LSJ 20050603). */
+    @Test
+    void sonjaBlueContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int old = s.ready("Bob", "Sonja Blue", 5);
+        int sonja = s.card("Anna", "Sonja Blue", Zone.UNCONTROLLED);
+        s.c(sonja).counters = 8;
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Sonja Blue to the ready region");
+        assertEquals(14, s.g.player(0).pool(), log(s) + DeckRulingsTest.asked(s));
+        assertEquals(Zone.REMOVED, s.c(old).zone, log(s));
+        assertEquals(Zone.CONTESTED, s.c(sonja).zone, log(s));
+    }
+
+    /** Suppressing Fire: several copies, by different minions, on one action (ANK 20200515). */
+    @Test
+    void suppressingFireByTwoMinions() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 5);
+        int amber = s.ready("Anna", "Amber", 5);
+        int crow = s.ready("Anna", "Crow", 5);
+        s.on("Anna", ".44 Magnum", amber);
+        s.on("Anna", ".44 Magnum", crow);
+        int kathy = s.ready("Bob", "Kathy Glens", 5);
+        s.on("Bob", ".44 Magnum", kathy);
+        s.on("Bob", "Raven Spy", kathy);
+        s.on("Bob", "Raven Spy", kathy);
+        s.hand("Anna", "Suppressing Fire", "Suppressing Fire");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds Bob", "Bob: Kathy Glens blocks",
+                "Anna: play Suppressing Fire with Amber", "Anna: play Suppressing Fire with Crow");
+        assertEquals(2, s.g.player(0).zone(Zone.ASH_HEAP).stream().filter(i -> s.g.name(i).equals("Suppressing Fire")).count()
+                + s.g.player(0).zone(Zone.SET_ASIDE).stream().filter(i -> s.g.name(i).equals("Suppressing Fire")).count(), log(s));
+    }
+
+    /** Lorrie Dunsirn's press and additional strike are mandatory (LSJ 20051016, LSJ 20051017). */
+    @Test
+    void lorrieMandatory() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lorrie Dunsirn", 6);
+        s.ready("Bob", "Kathy Glens", 8);
+        s.turn("Anna", Phase.MINION).run("Anna: Lorrie Dunsirn bleeds Bob", "Bob: Kathy Glens blocks");
+        assertTrue(log(s).contains("round 2") || log(s).contains("presses"), log(s) + DeckRulingsTest.asked(s));
+        assertTrue(log(s).contains("additional strike"), log(s));
+    }
+
+    /** Groundfighting doesn't cancel a card restricting Disciplines (Withering [THN], LSJ 20050221). */
+    @Test
+    void groundfightingNotAgainstWithering() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Crow", 6);
+        s.ready("Bob", "Angel Chavarria", 6);
+        s.hand("Anna", "Groundfighting");
+        s.hand("Bob", "Withering");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow bleeds Bob", "Bob: Angel Chavarria blocks", "Bob: strike with Withering [THN]");
+        assertTrue(log(s).contains("Withering"), log(s) + DeckRulingsTest.asked(s));
+        assertFalse(offeredLabel(s, "Anna", "Groundfighting \"cancel\""), DeckRulingsTest.asked(s));
     }
 }

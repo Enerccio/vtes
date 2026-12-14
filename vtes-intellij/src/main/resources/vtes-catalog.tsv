@@ -119,7 +119,7 @@ PRIM	hand_strike	EFFECT	void	false	bonus:int:o,unpreventable_by:discipline:o,agg
 PRIM	additional_strike	EFFECT	void	false	minion:minion:r,amount:int:r,limited:bool:o,dodge_only:bool:o	The minion gets additional strikes this round (Rulebook p. 31). limited: it counts against the one source of additional strikes per round (docs/design.md, Limited effects).
 PRIM	press	EFFECT	void	false	continue_only:bool:o,end_only:bool:o,minion:minion:o	A press. continue_only: only usable to continue combat; end_only: only usable to end combat, against the opposing minion's press to continue (Open Grate). minion: the combatant who gets it, when the card giving it is not that minion's (Police Department, a location: "give a press to a minion you control").
 PRIM	maneuver	EFFECT	void	false	close_only:bool:o,long_only:bool:o	A maneuver. close_only: only usable to get to close range (Dance with the Devil); long_only: only to long range (Amria).
-PRIM	weapon_strike	EFFECT	void	false	bonus:int:o,melee:bool:o	Strike: use a weapon strike of a weapon the minion has (melee: a melee weapon, not a gun), at +X damage (Decapitate).
+PRIM	weapon_strike	EFFECT	void	false	bonus:int:o,melee:bool:o,ranged:bool:o	Strike: use a weapon strike of a weapon the minion has (melee: a melee weapon, not a gun), at +X damage (Decapitate); ranged: a ranged weapon's ranged strike, the gun it maneuvered with if it did (Projectile).
 PRIM	set_range	EFFECT	void	false	range:range:r	Set the range of the current round (G00127): the determine range step is skipped. The first effect to set a round's range wins, and once it is set no other effect can be used to reset it (a card or ability whose use would set it is unusable), though other pre-range effects still can (RTR 19970630, ANK 20180720, PIB 20120214). Order: docs/design.md, Setting the range.
 PRIM	dodge	EFFECT	void	false		Strike: dodge.
 PRIM	grant_optional_maneuver	EFFECT	void	false	minion:minion:r,count:int:r,next_round:bool:o	The minion gets optional maneuvers for the current or resulting combat. next_round: only during the next round, if there is one (Circle).
@@ -231,6 +231,7 @@ PRIM	no_blood_hunt	MODIFIER	void	false	minion:minion:r,younger_victim_only:bool:
 PRIM	no_more	MODIFIER	void	false	tag:tag:r	No more cards with the tag can be put in play (Blood Trade: boons).
 PRIM	sect_rewrite	MODIFIER	void	false	from:sect:r,to:sect:r	A global rewrite of the sect layer (docs/design.md, Fall of the Camarilla): vampires whose sect is from are considered to be of sect to, applied after the set-sect effects whatever their time, and title benefits need the sect to match.
 PRIM	counter_sect	MODIFIER	void	false	kind:string:r,clan:clan:r,sect:sect:r	A vampire of the clan with any counters of that kind is considered of the sect, whatever its underlying sect becomes (Tegyrius, Vizier's allegiance counters, ANK 20180626-2).
+PRIM	merged_sect	MODIFIER	void	false	minion:minion:r,sect:sect:r	The merged vampire is of the sect, until an effect sets another ("[MERGED] Independent": Tariq, Petaniqua; an anarch token is burned as it merges, ANK 20180523).
 PRIM	capacity_cap	MODIFIER	void	false	amount:int:r	Vampires with capacity greater than the amount (minimum 1) are considered to have that capacity, including changes from other effects (Wormwood, LSJ 20051205); excess blood drains.
 PRIM	damage_reduction	MODIFIER	void	false	minion:minion:r,amount:int:r	Each strike or damaging effect made by the opposing minion against the minion in combat inflicts that much less damage: once per strike, unpreventable damage included, environmental damage not (Nephandus; docs/design.md, Damage pipeline and provenance).
 PRIM	weapon_strikes_no_damage	MODIFIER	void	false	minion:minion:r	The minion's strikes with weapons inflict no damage (Bollix [tha]).
@@ -665,6 +666,8 @@ PROP	referendum	cast_against	bool	minion:minion:r	The vampire cast votes or ball
 PROP	referendum	cast_for	bool	minion:minion:r	The vampire cast votes or ballots for it (Madrigal [MEL]).
 PROP	referendum	declares_title	bool	title:title:r	The referendum gives that title if it passes (a Praxis Seizure declares a prince: Jezebelle).
 PROP	combat	damage_dealt_by	int	minion:minion:r	The damage the combatant dealt the other this round, before prevention, environmental damage aside (Revelation of Wrath).
+PROP	combat	used_discipline	bool	minion:minion:r,discipline:discipline:r	The combatant played a card requiring the Discipline in the action the combat is part of, a cancelled one too (Ossian).
+PROP	combat	mend_blood_of	int	minion:minion:r	The blood the combatant burned this round to mend damage or to prevent its destruction (Ossian).
 PROP	combat	aggravated_dealt_by	int	minion:minion:r	The aggravated damage the combatant dealt the other this round, before prevention.
 PROP	combat	damage_last_round	int	minion:minion:r	The damage the combatant took in the previous round of this combat, after prevention (Ecstatic Agony).
 PROP	combat	damage_this_round	int	minion:minion:r	The damage the combatant has taken in this round, after prevention (Ecstatic Agony).
@@ -887,6 +890,7 @@ CONST	priscus	title
 CONST	recruit	action_kind
 CONST	regent	title
 CONST	rescue	action_kind
+CONST	three_votes	title
 CONST	two_votes	title
 CONST	untitled	minion_kind
 CONST	vampires	minion_kind
@@ -897,4 +901,4 @@ WORDS	ranges	close,ranged
 WORDS	action_kinds	bleed,burn,employ,equip,hunt,other,political,recruit
 WORDS	directions	directed,undirected
 WORDS	minion_kinds	allies,infernal,untitled,vampires
-WORDS	tags	acts_when_recruited,aim,also_before_strikes,ammo,announced_cost,any_turn,archetype,beretta,black_hand,bleed_or_vote,boon,bystander,cancel_as_played,cancelable_by_blocker,cancelable_for_pool,combine_modes,condemnation,contract,controlled_by_user,demon,directed_all,directed_ally_controllers,directed_discipline_controllers,discard_two_combat_to_cancel,dodged_backlash,double_mend,electronic,end_of_combat,first_strike,forced_action,fortitude_burns,frenzy,from_torpor,gehenna,ghoul,ghoul_weapon,government,grapple,gun,haven,hold,hunting_ground,inconnu,infernal,inscription,investment,keeps_control,limited,location,mage,melee,no_action,no_ammo,no_transfers,not_additional,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,play_stored_magazine,red_list,removed_after_play,removed_on_leaving,represents_equipment,scarce,seraph,slave,stays_in_play,still_controlled,strike_from_hand,title,trifle,trophy,undodgeable,unique,unmovable_while_ready,usable_locked,vehicle,wake,watchtower,weapon,when_choosing_strike
+WORDS	tags	acts_when_recruited,aim,also_before_strikes,ammo,announced_cost,any_turn,archetype,beretta,black_hand,bleed_or_vote,boon,bystander,cancel_as_played,cancelable_by_blocker,cancelable_for_pool,combine_modes,condemnation,contract,controlled_by_user,demon,directed_all,directed_ally_controllers,directed_discipline_controllers,discard_two_combat_to_cancel,dodged_backlash,double_mend,electronic,end_of_combat,first_strike,forced_action,fortitude_burns,frenzy,from_torpor,gehenna,ghoul,ghoul_weapon,government,grapple,gun,haven,hold,hunting_ground,inconnu,infernal,inscription,investment,keeps_control,limited,location,mage,melee,no_action,no_ammo,no_transfers,not_additional,not_equipment_in_play,out_of_turn,outsider,own_minion_phase,play_stored,play_stored_combat,play_stored_magazine,red_list,removed_after_play,removed_on_leaving,represents_equipment,restricts_equipment,restricts_strikes,scarce,seraph,slave,stays_in_play,still_controlled,strike_from_hand,title,trifle,trophy,undodgeable,unique,unmovable_while_ready,usable_locked,vehicle,wake,watchtower,weapon,when_choosing_strike

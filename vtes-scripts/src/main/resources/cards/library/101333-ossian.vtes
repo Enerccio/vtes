@@ -6,15 +6,26 @@ card 101333 "Ossian" {
 Ossian may enter combat with any vampire as a +1 stealth (D) action. In the first round of combat with a vampire who has played a card that requires Auspex [aus] during this action, that vampire cannot use any maneuvers or strikes. Ossian gains 1 life at the end of each round for each blood the opposing vampire used to heal damage or prevent destruction that round."""
   }
   tags unique, red_list
-  // Not yet: "Ossian gains 1 life at the end of each round for each blood the opposing vampire used to heal damage or
-  // prevent destruction that round" (the blood spent at the mend is not counted)
+  // "In the first round of combat with a vampire who has played a card that requires Auspex during this action": any
+  // combat of the current action, not only his own action's (LSJ 20050201); a range set by an effect still holds, but no
+  // Sniper Rifle, whose range comes with its strike (LSJ 20100827)
+  static during combat if combat.involves(self) and combat.round == 1 and combat.opponent_of(self).is_vampire
+    and combat.used_discipline(combat.opponent_of(self), [aus]) {
+    cannot_strike(combat.opponent_of(self))
+    cannot_maneuver_to_close(combat.opponent_of(self))
+    cannot_maneuver_to_long(combat.opponent_of(self))
+  }
   ability "enter combat" {
     act other directed at m: methuselah where m != you { stealth(+1) }
     requires this == self
     target v: vampire where v.ready and v.controller == m
-    effect {
-      lasting first_round { if action.used_discipline(v, [aus]) { cannot_strike(v); cannot_maneuver_to_close(v); cannot_maneuver_to_long(v) } }
-      enter_combat(self, v)
-    }
+    effect { enter_combat(self, v) }
+  }
+  // "gains 1 life at the end of each round for each blood the opposing vampire used to heal damage or prevent
+  // destruction that round": after the presses, a round ended early too (RTR 20030519), above his starting life
+  // (ANK 20171109)
+  on round_ends if combat.involves(self) and combat.opponent_of(self).is_vampire
+    and combat.mend_blood_of(combat.opponent_of(self)) >= 1 {
+    gain_blood(self, combat.mend_blood_of(combat.opponent_of(self)))
   }
 }

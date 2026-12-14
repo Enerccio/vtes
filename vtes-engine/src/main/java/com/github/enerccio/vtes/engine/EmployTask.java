@@ -1,0 +1,54 @@
+package com.github.enerccio.vtes.engine;
+
+/**
+ * An effect employs a retainer from hand for a vampire, its requirements and cost as normal (Pack Alpha [ani], Trophy:
+ * Retainers): the cost is paid after its paying_cost window ({@link CostWindow}), so cost reductions apply (The Shard,
+ * RTR 20070707, ANK 20230824), and the retainer goes on the vampire with its life.
+ */
+final class EmployTask extends Task {
+
+    private final int seat;
+    private final int retainer;
+    private final int minion;
+    private final int blood;
+    private final int pool;
+    private boolean windowed;
+
+    EmployTask(int seat, int retainer, int minion, int blood, int pool) {
+        this.seat = seat;
+        this.retainer = retainer;
+        this.minion = minion;
+        this.blood = blood;
+        this.pool = pool;
+    }
+
+    @Override
+    protected Step step(Game g) {
+        if (!windowed) {
+            windowed = true;
+            g.reducedPool = 0;
+            g.reducedBlood = 0;
+            if (blood + pool > 0) {
+                g.push(new CostWindow(seat, retainer, blood, pool, minion));
+                return AGAIN;
+            }
+        }
+        int b = Math.max(0, blood - g.reducedBlood);
+        int p = Math.max(0, pool - g.reducedPool);
+        g.reducedPool = 0;
+        g.reducedBlood = 0;
+        if (b > 0) {
+            int paid = Math.min(b, g.card(minion).counters);
+            g.card(minion).counters -= paid;
+            g.log(g.name(minion) + " pays " + paid + " blood for " + g.name(retainer));
+        }
+        if (p > 0) {
+            g.payPool(seat, p, g.name(retainer));
+        }
+        g.putOn(retainer, minion);
+        g.card(retainer).entryChooser = -1;
+        g.card(retainer).counters = Rearrange.startingLife(g, retainer);
+        g.log(g.name(retainer) + " is put on " + g.name(minion));
+        return DONE;
+    }
+}

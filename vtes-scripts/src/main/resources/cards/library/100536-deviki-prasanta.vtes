@@ -6,6 +6,7 @@ card 100536 "Deviki Prasanta" {
 If Deviki is ready during your master phase, you can lock her to search your library (shuffle afterward) and/or ash heap for a master Discipline card and put it on a ready Assamite you control."""
   }
   tags unique
+  // not a card the vampire could not have: a Master: Discipline card at its superior level (ANK 20200320)
   ability "Discipline" {
     when master_phase(you) if self.ready
     limit 1 per turn
@@ -13,10 +14,10 @@ If Deviki is ready during your master phase, you can lock her to search your lib
     effect {
       choose v: vampire where v.ready and v.controller == you and v.clan == Assamite {
         either {
-          choose d: card in library(you) where d.master_discipline { put_on(d, v) }
+          choose d: card in library(you) where d.master_discipline and v.may_hold(d) { put_on(d, v) }
           shuffle(library(you))
         } or {
-          choose d: card in ash_heap(you) where d.master_discipline { put_on(d, v) }
+          choose d: card in ash_heap(you) where d.master_discipline and v.may_hold(d) { put_on(d, v) }
         }
       }
     }

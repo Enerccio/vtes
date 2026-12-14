@@ -33,6 +33,8 @@ public final class CombatState {
     int[] optionalManeuvers = new int[2];
     /** The strike a side committed to by using a maneuver that comes with it (pp. 29-30), null if none. */
     String[] committed = new String[2];
+    /** The retainer each side's strike targets this round instead of the opposing minion, or -1 (Rulebook p. 33). */
+    int[] strikeAt = {-1, -1};
     /** The round's strikes as chosen ("declared", for Rötschreck), by side: a strike descriptor, "hand", or null for none. */
     String[] declared = new String[2];
     /** Damage waiting for damage resolution, by side. */
@@ -141,6 +143,8 @@ public final class CombatState {
     /** Damage dealt to each side this round before prevention, and how much of it aggravated (Revelation of Wrath). */
     int[] roundDealtTo = new int[2];
     int[] roundAggTo = new int[2];
+    /** The blood each side burned this round to mend damage or to prevent its destruction (Ossian). */
+    int[] roundMendBlood = new int[2];
     /** The damage each side took in the previous round, after prevention (Ecstatic Agony). */
     int[] lastRoundTaken = new int[2];
     /** Cards played in this round of combat, and the rounds in a row with none since a vampire persists. */
@@ -205,6 +209,7 @@ public final class CombatState {
         c.eachRoundGranted = eachRoundGranted;
         c.rangeChosen = rangeChosen;
         c.committed = committed.clone();
+        c.strikeAt = strikeAt.clone();
         c.declared = declared.clone();
         c.normal = normal.clone();
         c.aggravated = aggravated.clone();
@@ -259,6 +264,7 @@ public final class CombatState {
         c.roundTaken = roundTaken.clone();
         c.roundDealtTo = roundDealtTo.clone();
         c.roundAggTo = roundAggTo.clone();
+        c.roundMendBlood = roundMendBlood.clone();
         c.lastRoundTaken = lastRoundTaken.clone();
         c.cardsPlayed = cardsPlayed;
         c.quietRounds = quietRounds;
@@ -286,6 +292,7 @@ public final class CombatState {
         autoPress = false;
         roundDamageDone = new ArrayList<>();
         committed = new String[2];
+        strikeAt = new int[]{-1, -1};
         declared = new String[2];
         optionalPresses = new int[2]; // an optional press is usable only during the current round (G00096)
         optionalContinueOnly = new int[2];
@@ -304,6 +311,7 @@ public final class CombatState {
         roundTaken = new int[2];
         roundDealtTo = new int[2];
         roundAggTo = new int[2];
+        roundMendBlood = new int[2];
         bloodLost = new int[2];
         toTorpor = new ArrayList<>();
         burned = new ArrayList<>();

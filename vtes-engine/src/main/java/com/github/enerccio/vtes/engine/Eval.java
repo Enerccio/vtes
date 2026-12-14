@@ -571,6 +571,14 @@ final class Eval {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : name.equals("damage_dealt_by") ? c.roundDealtTo[1 - sd] : c.roundAggTo[1 - sd];
                     }
+                    // the combatant played a card requiring the Discipline in the current action (Ossian: whatever the action)
+                    case "used_discipline" -> g.action != null && g.action.disciplines.contains(
+                            ((CardRef) expr(g, args.getFirst(), env)).iid() + ":" + ((DisciplineLevel) expr(g, args.get(1), env)).discipline().name());
+                    // the blood the minion burned this round to mend damage or prevent destruction (Ossian)
+                    case "mend_blood_of" -> {
+                        int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield sd < 0 ? 0 : c.roundMendBlood[sd];
+                    }
                     case "damage_this_round" -> {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.roundTaken[sd];
@@ -702,7 +710,13 @@ final class Eval {
                 List<CardType> types = g.program(iid).traits().types();
                 yield types.getFirst();
             }
-            case "has_tag" -> g.program(iid).tags().contains(String.valueOf(expr(g, args.getFirst(), env)));
+            case "has_tag" -> {
+                String t = String.valueOf(expr(g, args.getFirst(), env));
+                Ir.CardProgram p = g.program(iid);
+                // a card being played has the tags of the mode played too (Thoughts Betrayed [DOM] for Groundfighting)
+                yield p.tags().contains(t) || g.asPlayed.stream().anyMatch(f -> f.card() == iid) && c.mode >= 0
+                        && c.mode < p.modes().size() && p.modes().get(c.mode).tags().contains(t);
+            }
             case "had_tagged" -> c.burnedWithTags.contains(String.valueOf(expr(g, args.getFirst(), env)));
             case "contract_for" -> {
                 // "this Assamite has been chosen for a contract on the opposing minion" (The Khabar: Honor)

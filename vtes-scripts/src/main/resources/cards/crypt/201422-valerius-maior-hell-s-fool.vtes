@@ -17,5 +17,5 @@ card 201422 "Valerius Maior, Hell's Fool" {
     cannot_play_discipline_cards(action.acting, discipline: [chi], card_type: Combat)
     cannot_play_discipline_cards(action.acting, discipline: [obf], card_type: Combat)
   }
-  static if self.merged { not_infernal(self); not_red_list(self); capacity(self, -2) }
+  static if self.merged { not_infernal(self); not_red_list(self); capacity(self, -2); merged_sect(self, Independent) }
 }

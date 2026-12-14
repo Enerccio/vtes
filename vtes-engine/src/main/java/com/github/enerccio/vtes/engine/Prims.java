@@ -43,7 +43,7 @@ final class Prims {
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
             "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
-            "capacity", "standing_votes", "intercept", "blood_cost_change", "counter_sect", "first_round_strikes", "reflect_damage", "no_target_change", "hunt_stealth");
+            "capacity", "standing_votes", "intercept", "blood_cost_change", "counter_sect", "merged_sect", "first_round_strikes", "reflect_damage", "no_target_change", "hunt_stealth");
 
     /** A modifier written in an effect, outside a lasting block, that lasts the current action (Seduction, Daring the Dawn). */
     static boolean impliedLasting(Ir.Invoke inv) {
@@ -82,7 +82,7 @@ final class Prims {
             "sterile", "same_circle", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "from_directed_action", "inflicting", "aim_of", "melee", "blocker_had", "played_by", "played_in_action_by",
             "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "cast_for", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
             "first_copy", "entered_ready_last_influence", "enters_combat", "put_in_play_since_turn_of", "was_contested", "freed", "recruited_this_turn", "discarded_this_phase", "city", "additional", "linked", "blocker", "diablerie", "range",
-            "damage_inflicted_by", "damage_last_round", "damage_this_round", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
+            "damage_inflicted_by", "damage_last_round", "damage_this_round", "mend_blood_of", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "red_list", "black_hand", "seraph", "marked_by_named", "played_master_from_hand", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "ranged", "dodge", "ends_combat", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
             "range_set", "hand", "failed_bleed_since_turn_of",
@@ -398,7 +398,7 @@ final class Prims {
                     && !(inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env) && !c.longRange)
                     // long_only: only usable to get to long range, so only at close range (Amria [chi])
                     && !(inv.args().size() > 1 && inv.args().get(1) != null && Eval.bool(g, inv.args().get(1), env) && c.longRange);
-            case "weapon_strike" -> c != null && meleeWeapon(g, thisMinion(env)) >= 0;
+            case "weapon_strike" -> c != null && (rangedArg(g, inv.args(), env) ? rangedWeaponOf(g, thisMinion(env)) : meleeWeapon(g, thisMinion(env))) >= 0;
             // end_only: only against a pending press to continue, which it cancels (Open Grate)
             case "press" -> c != null && pressUsable(g, c.side(pressMinion(g, inv, env)),
                     inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env))
@@ -426,6 +426,42 @@ final class Prims {
             }
         }
         return -1;
+    }
+
+    private static boolean rangedArg(Game g, List<Ir.Expr> a, Map<String, Object> env) {
+        return a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
+    }
+
+    /** The minion's ranged weapon to strike with (a weapon whose strike is ranged, LSJ 20050224-3), or -1. */
+    static int rangedWeaponOf(Game g, int m) {
+        if (Statics.has(g, "cannot_use_equipment", m)) {
+            return -1;
+        }
+        if (g.combat != null && g.combat.committed[g.combat.side(m)] instanceof String d && d.startsWith("on:")) {
+            int w = Integer.parseInt(d.split(":")[1]);
+            if (g.card(m).attached.contains(w) && rangedStrike(g, w) != null) {
+                return w; // the gun it maneuvered with (LSJ 20050304)
+            }
+        }
+        for (int w : g.card(m).attached) {
+            if (g.program(w).tags().contains("weapon") && rangedStrike(g, w) != null) {
+                return w;
+            }
+        }
+        return -1;
+    }
+
+    static Ir.Strike rangedStrike(Game g, int w) {
+        Ir.CardProgram p = g.program(w);
+        if (p.modes().isEmpty()) {
+            return null;
+        }
+        for (Ir.Strike s : p.modes().get(Math.min(g.card(w).mode, p.modes().size() - 1)).strikes()) {
+            if ("ranged".equals(s.range())) {
+                return s;
+            }
+        }
+        return null;
     }
 
     /** A weapon with a ranged strike, in any of its modes: a "ranged weapon" (LSJ 20060825). */
@@ -850,9 +886,11 @@ final class Prims {
                 g.masterActionsLeft--;
             }
             case "weapon_strike" -> {
-                // "use a melee weapon strike" at +X (Decapitate): the minion's first melee weapon's strike
+                // "use a melee weapon strike" at +X (Decapitate): the minion's first melee weapon's strike; "use a ranged
+                // weapon strike" (Projectile): its ranged weapon's, the one it maneuvered with first (LSJ 20050304)
                 int m = thisMinion(env);
-                int w = meleeWeapon(g, m);
+                boolean ranged = rangedArg(g, a, env);
+                int w = ranged ? rangedWeaponOf(g, m) : meleeWeapon(g, m);
                 Map<String, Object> e = new java.util.HashMap<>(g.card(w).bindings);
                 e.put("this", new Eval.CardRef(m));
                 e.put("you", new Eval.Meth(g.controller(m)));
@@ -863,7 +901,7 @@ final class Prims {
                 e.put("$weapon", w);
                 e.put("$strike", true);
                 e.put("$bonus", a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0);
-                g.push(new EffectTask(meleeStrike(g, w).play().effect(), e, g.controller(m), w));
+                g.push(new EffectTask((ranged ? rangedStrike(g, w) : meleeStrike(g, w)).play().effect(), e, g.controller(m), w));
             }
             case "move_blood_to_card" -> {
                 CardInstance from = g.card(cardArg(g, a.get(0), env));
@@ -910,6 +948,14 @@ final class Prims {
                     return;
                 }
                 int side = c.side(cardArg(g, a.get(0), env));
+                if (side < 0 && Boolean.TRUE.equals(env.get("$strike"))
+                        && CardRegistry.is(g.program(cardArg(g, a.get(0), env)), com.github.enerccio.vtes.cards.CardType.RETAINER)) {
+                    // a ranged strike at a retainer (Rulebook p. 33): its life lost at once
+                    int r = cardArg(g, a.get(0), env);
+                    int amount = Math.max(0, intArg(g, a.get(1), env) + strikeBonus(g, c, thisMinion(env), env));
+                    damageRetainer(g, r, amount, a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env), -1);
+                    return;
+                }
                 if (side >= 0 && !Boolean.TRUE.equals(env.get("$strike")) && a.size() > 3 && a.get(3) != null
                         && Eval.bool(g, a.get(3), env)) {
                     // unpreventable damage from an effect, not a strike: resolved at once, mend and torpor, as Weather
@@ -2143,36 +2189,29 @@ final class Prims {
                 // into play other than by recruiting, so it can act this turn (Rulebook p. 22)
                 int c = cardArg(g, a.get(0), env);
                 var program = g.program(c);
-                if (a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env)) {
-                    int pool = CardPlays.poolCost(program);
-                    if (pool > 0) {
-                        g.payPool(you, pool, g.name(c));
-                    }
-                }
+                boolean pays = a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env);
                 int chooser = a.size() >= 4 && a.get(3) != null ? seatArg(g, a.get(3), env) : -1;
                 g.card(c).entryChooser = chooser;
                 if (a.size() >= 3 && a.get(2) != null && program.traits().types().contains(CardType.RETAINER)) {
                     int m = cardArg(g, a.get(2), env);
                     // employed by that vampire: the mode its Disciplines allow, the highest (LSJ 20080803: Trophy:
-                    // Retainers), and its blood cost paid as normal
+                    // Retainers), its cost paid as normal after its paying_cost window (Pack Alpha, RTR 20070707)
                     for (int k = program.modes().size() - 1; k > 0; k--) {
                         if (CardPlays.meetsRequirements(g, you, program, program.modes().get(k), m)) {
                             g.card(c).mode = k;
                             break;
                         }
                     }
-                    if (a.size() < 2 || a.get(1) == null || Eval.bool(g, a.get(1), env)) {
-                        int blood = CardPlays.bloodCost(g, program, g.card(c).mode, m);
-                        if (blood > 0 && g.card(m).counters >= blood) {
-                            g.card(m).counters -= blood;
-                            g.log(g.name(m) + " pays " + blood + " blood for " + g.name(c));
-                        }
-                    }
-                    g.putOn(c, m);
-                    g.card(c).entryChooser = -1;
-                    g.card(c).counters = Rearrange.startingLife(g, c);
-                    g.log(g.name(c) + " is put on " + g.name(m));
+                    int blood = pays ? CardPlays.bloodCost(g, program, g.card(c).mode, m) : 0;
+                    int pool = pays ? CardPlays.poolCost(program) : 0;
+                    g.push(new EmployTask(you, c, m, blood, pool));
                     return;
+                }
+                if (pays) {
+                    int pool = CardPlays.poolCost(program);
+                    if (pool > 0) {
+                        g.payPool(you, pool, g.name(c));
+                    }
                 }
                 g.enterReady(c, you);
                 g.card(c).entryChooser = -1;

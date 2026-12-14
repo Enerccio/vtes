@@ -409,7 +409,12 @@ public final class Game {
             return;
         }
         for (int r : rivals) {
-            if (card(r).zone != Zone.CONTESTED) {
+            if ((card(r).zone == Zone.READY || card(r).zone == Zone.TORPOR) && program(r).tags().contains("removed_on_leaving")) {
+                // "if Sonja leaves play, remove her from the game": the copy in play leaves it for the contest, and the
+                // new copy stays face down until its controller's next unlock phase (LSJ 20070829-2)
+                log(name(r) + " leaves play for the contest and is removed from the game");
+                move(r, Zone.REMOVED, controller(r));
+            } else if (card(r).zone != Zone.CONTESTED) {
                 toContest(r);
             }
         }
@@ -1390,6 +1395,14 @@ public final class Game {
     String sect(int iid) {
         CardInstance c = card(iid);
         String s = c.sect != null ? c.sect : java.util.Objects.requireNonNullElse(program(iid).traits().sect(), "");
+        // "[MERGED] Independent" (Tariq, Petaniqua): the merged vampire's sect, until an effect sets another
+        if (c.sect == null && c.merged >= 0) {
+            for (Statics.Effect e : Statics.of(this, "merged_sect")) {
+                if (e.minion() == iid) {
+                    s = e.cardName();
+                }
+            }
+        }
         String imprintedSect = imprinted(iid, false);
         if (imprintedSect != null) {
             s = imprintedSect;
@@ -1974,7 +1987,7 @@ public final class Game {
         int base = t == null ? 0 : switch (t) {
             case "primogen", "bishop", "one_vote" -> 1;
             case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes" -> 2;
-            case "justicar", "cardinal" -> 3;
+            case "justicar", "cardinal", "three_votes" -> 3;
             case "inner_circle", "regent", "liaison" -> 4;
             default -> 0;
         };

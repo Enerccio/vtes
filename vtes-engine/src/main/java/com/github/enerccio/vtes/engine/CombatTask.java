@@ -1752,6 +1752,26 @@ final class CombatTask extends Task {
             if (strikeUsable(g, c, m, committed)) {
                 out.add(Question.Option.of("strike:" + committed, label(g, committed)));
             }
+            // committed to a gun by its maneuver, the minion may shoot it with a card that uses a ranged weapon strike
+            // (Projectile, LSJ 20050304)
+            if (committed.startsWith("on:") && Prims.rangedStrike(g, sourceCard(committed)) != null) {
+                for (int card : g.playable(seat)) {
+                    Ir.CardProgram program = g.find(card).orElse(null);
+                    if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
+                        continue;
+                    }
+                    for (int i = 0; i < program.modes().size(); i++) {
+                        List<Ir.Strike> ss = program.modes().get(i).strikes();
+                        for (int j = 0; j < ss.size(); j++) {
+                            String desc = "card:" + card + ":" + i + ":" + j;
+                            if (Prims.invokes(ss.get(j).play().effect(), "weapon_strike").stream().anyMatch(inv -> inv.args().size() > 2
+                                    && inv.args().get(2) != null) && strikeUsable(g, c, m, desc)) {
+                                out.add(Question.Option.of("strike:" + desc, label(g, desc)));
+                            }
+                        }
+                    }
+                }
+            }
             return out;
         }
         Set<String> seen = new HashSet<>();
@@ -1778,6 +1798,34 @@ final class CombatTask extends Task {
                     out.add(Question.Option.of("strike:" + desc, label(g, desc)));
                 }
             }
+        }
+        // at long range a ranged strike may target a retainer of the opposing minion instead, announced as the strike
+        // is (Rulebook p. 33)
+        if (c.longRange) {
+            int foe = g.combat.opponent(m);
+            List<Question.Option> atRetainers = new ArrayList<>();
+            for (int r : g.card(foe).attached) {
+                if (!CardRegistry.is(g.program(r), CardType.RETAINER)) {
+                    continue;
+                }
+                for (Question.Option o : out) {
+                    String desc = o.id().substring("strike:".length());
+                    Ir.Strike s = strikeOf(g, desc);
+                    if (!"ranged".equals(s.range()) || Prims.contains(s.play().effect(), "dodge") || combatEnds(s.play().effect())) {
+                        continue;
+                    }
+                    int was = c.strikeAt[c.side(m)];
+                    c.strikeAt[c.side(m)] = r;
+                    try {
+                        if (strikeUsable(g, c, m, desc)) {
+                            atRetainers.add(Question.Option.of(o.id() + "@" + r, o.label() + " at " + g.name(r)));
+                        }
+                    } finally {
+                        c.strikeAt[c.side(m)] = was;
+                    }
+                }
+            }
+            out.addAll(atRetainers);
         }
         // the hand strike is the default (p. 30): the pass option, so with nothing else nothing is asked
         out.add(Question.Option.pass("hand strike"));
@@ -2132,7 +2180,8 @@ final class CombatTask extends Task {
         // a dodge protects from the effects of the opposing strike, but combat still ends after its resolution (LSJ 20011210-2)
         // "this strike cannot be dodged" (Scorpion Sting [ANI])
         // "this vampire's strikes cannot be dodged this round" (Shadow Feint [CEL][OBF])
-        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable") && !undodgeable(g, side)) {
+        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable") && !undodgeable(g, side)
+                && c.strikeAt[side] < 0) { // a strike at a retainer is not at the dodging minion
             if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream().anyMatch(CombatTask::afterResolution)) {
                 c.endAfterResolution = true;
             }
@@ -2210,7 +2259,10 @@ final class CombatTask extends Task {
             env.put("combat", new Eval.CombatRef());
         }
         if (g.combat != null && g.combat.side(m) >= 0) {
-            env.put("opponent", new Eval.CardRef(g.combat.opponent(m)));
+            int at = g.combat.strikeAt[g.combat.side(m)];
+            // a ranged strike at a retainer of the opposing minion is aimed at it (Rulebook p. 33)
+            env.put("opponent", new Eval.CardRef(at >= 0 && g.card(at).zone == Zone.ON_CARD
+                    && g.card(at).host == g.combat.opponent(m) ? at : g.combat.opponent(m)));
         }
         if (g.action != null) {
             env.put("action", new Eval.ActionRef());
@@ -2305,6 +2357,7 @@ final class CombatTask extends Task {
             for (int i = 0; i < aggravated; i++) {
                 if (c.counters > 0) {
                     c.counters--;
+                    mendBlood(g, m, 1);
                 } else {
                     g.log(g.name(m) + " is burned by aggravated damage");
                     burnedInCombat(g, m);
@@ -2326,12 +2379,14 @@ final class CombatTask extends Task {
         }
         int mended = Math.min(c.counters, normal);
         c.counters -= mended;
+        mendBlood(g, m, mended);
         boolean wounded = mended < normal;
         for (int i = 0; i < aggravated; i++) {
             if (!wounded) {
                 wounded = true;
             } else if (c.counters > 0) {
                 c.counters--;
+                mendBlood(g, m, 1);
             } else {
                 g.log(g.name(m) + " is burned by aggravated damage");
                 burnedInCombat(g, m);
@@ -2339,6 +2394,13 @@ final class CombatTask extends Task {
             }
         }
         return wounded;
+    }
+
+    /** Blood burned at the mend step, to mend damage or prevent destruction, counted for the round (Ossian). */
+    private static void mendBlood(Game g, int m, int blood) {
+        if (blood > 0 && g.combat != null && g.combat.side(m) >= 0) {
+            g.combat.roundMendBlood[g.combat.side(m)] += blood;
+        }
     }
 
     private static void burnedInCombat(Game g, int m) {
@@ -2614,6 +2676,11 @@ final class CombatTask extends Task {
                 }
                 String desc = chosen.pass() ? "hand" : id.substring("strike:".length());
                 int m = minion(chooser(g, turn));
+                if (desc.contains("@")) {
+                    // aimed at a retainer (Rulebook p. 33): for this round's strike
+                    c.strikeAt[c.side(m)] = Integer.parseInt(desc.substring(desc.indexOf('@') + 1));
+                    desc = desc.substring(0, desc.indexOf('@'));
+                }
                 if (desc.startsWith("card:") && c.strikeCards.contains(sourceCard(desc))) {
                     // played already, for its maneuver (p. 29): it is the strike
                     g.log(g.name(m) + " strikes: " + chosen.label());

@@ -7,10 +7,18 @@ Choose three library cards in your ash heap by name. Move them to the top of you
   }
   requires this.clan == Giovanni
   act other undirected { stealth(+1) }
+  // the three cards are named as the action is announced, never this Sudario Refraction (LSJ 20050422, LSJ 20090722);
+  // any copy of a name is taken as it resolves, and a name with none left takes nothing, the 3 cards discarded all the
+  // same (LSJ 20090722)
+  target a: card in ash_heap(you) where a.library_card and a != self
+  target b: card in ash_heap(you) where b.library_card and b != self and b != a
+  target c: card in ash_heap(you) where c.library_card and c != self and c != a and c != b
   effect {
-    // any copies of the cards named, not this Sudario Refraction (LSJ 20090722); fewer if fewer are there, and the
-    // 3 cards are discarded all the same (LSJ 20090722)
-    for each c: card in select(ash_heap(you), 3, library_only: true) where c != self { move_to_library(c) }
+    move_to_library(a)
+    move_to_library(b)
+    move_to_library(c)
+    // an empty library and a hand short: the returned cards are drawn up to the hand size first (LSJ 20080612-2)
+    draw_up(you)
     discard_random(hand(you), 3)
   }
 }

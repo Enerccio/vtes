@@ -16,6 +16,7 @@ card 101976 "Thoughts Betrayed" {
     effect { lasting first_round { damage_at_strike_resolution(opponent, 1) } }
   }
   mode [DOM] {
+    tags restricts_strikes
     // cards that only give a strike (a weapon) still can; strike cards played for their maneuver can't (ANK 20210928-2)
     ruling "ANK 20210928-2": "cards that merely give the ability to strike are allowed"
     effect { lasting combat { cannot_play_strike_cards(opponent) } }
