@@ -1,0 +1,14 @@
+card 101895 "Sudario Refraction" {
+  traits {
+    type: [ACTION]
+    clan: Giovanni
+    text: """+1 stealth action.
+Choose three library cards in your ash heap by name. Move them to the top of your library, then discard 3 cards at random (draw afterward)."""
+  }
+  requires this.clan == Giovanni
+  act other undirected { stealth(+1) }
+  effect {
+    for each c: card in select(ash_heap(you), 3, library_only: true, exact: true) { move_to_library(c) }
+    discard_random(hand(you), 3)
+  }
+}

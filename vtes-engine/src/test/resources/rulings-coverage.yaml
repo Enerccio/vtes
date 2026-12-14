@@ -882,9 +882,8 @@
 - ruling_of: "G00131"  # Concealed Weapon: The card is not "played" by the minion (e.g. {200860|Louhi}'s ability cannot cance
   ref: "ANK 20201229"
   hash: "eb91f4fc"
-  status: not-testable
-  why: "needs Louhi"
-  needs: [200860]
+  status: todo
+  why: "a scenario with the vampire 200860 now scripted"
 - ruling_of: "G00131"  # Concealed Weapon: Cost reductions that are not referring to an action apply . [ANK 20230824] [RTR 20
   ref: "ANK 20230824"
   hash: "a80f0958"
@@ -1037,9 +1036,8 @@
 - ruling_of: 102244  # Shard, London, The: Can allow allies to play cards that otherwise cost blood (eg. {101491|Procurer})
   ref: "ANK 20230721"
   hash: "b167f160"
-  status: not-testable
-  why: "needs Procurer"
-  needs: [101491]
+  status: todo
+  why: "a scenario with 101491 now scripted"
 - ruling_of: "G00130"  # Shard, London, The: Can be locked to reduce the cost at any point before resolution, from when the a
   ref: "ANK 20230620"
   hash: "3d9f1d71"
@@ -1114,9 +1112,8 @@
 - ruling_of: 100519  # Delaying Tactics: Will only retrieve a political action card played from the hand (eg. it does not r
   ref: "LSJ 20041130"
   hash: "f2d34b78"
-  status: not-testable
-  why: "needs Rumors of Gehenna, Bujo"
-  needs: [101663, 100265]
+  status: todo
+  why: "a scenario with 101663 and 100265 now scripted"
 - ruling_of: 100519  # Delaying Tactics: It retrieves the political action card before it is burned (eg. if it was played f
   ref: "LSJ 20050324"
   hash: "5bdd0c70"
@@ -1238,9 +1235,8 @@
 - ruling_of: 100908  # Heidelberg Castle, Germany: Cannot be used to put a card on a vampire who is prohibited to have it (eg. an equipment on {200424|Enkidu, The Noah}). [LSJ 19980831]
   ref: LSJ 19980831
   hash: "208d6515"
-  status: not-testable
-  why: "needs Enkidu, The Noah"
-  needs: [200424]
+  status: todo
+  why: "a scenario with Enkidu now scripted"
 - ruling_of: 100908  # Heidelberg Castle, Germany: Cannot be used before damage is inflicted after action resolution (eg. {100759|Force of Will}, {100492|Daring the Dawn}): this is still during the action. [ANK 20171124]
   ref: ANK 20171124
   hash: "a226c2e3"
@@ -5165,9 +5161,8 @@
 - ruling_of: 101902  # Summoning, The: [PRE] The ally card itself cannot be cancelled (eg. {200860|Louhi}'s ability cannot cancel it). [ANK 20201229]
   ref: ANK 20201229
   hash: "b6139585"
-  status: not-testable
-  why: "Louhi is not scripted"
-  needs: [200860]
+  status: todo
+  why: "a scenario with the vampire 200860 now scripted"
 - ruling_of: 101902  # Summoning, The: [PRE] Is not an action to recruit a specific type of ally (i.e. {102300|Paths in Two Worlds} or {101773|Shroud Mastery} cannot be played) [ANK 20250526]
   ref: ANK 20250526
   hash: "b5ed1fb9"
@@ -7721,3 +7716,598 @@
   hash: "008a11da"
   status: todo
   why: "a scenario with a dodge and with a skipped range step"
+- ruling_of: 100068  # Anima Gathering: Anima Gathering does not burn if the vampire moves through the uncontrolled region (via {100131|Banishment}, etc.) and returns to play unlocked. [LSJ 20060808-2] [LSJ 20060213]
+  ref: LSJ 20060808-2
+  hash: "d0116a60"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100121  # Baal's Bloody Talons: The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). [LSJ 20100211-2]
+  ref: LSJ 20100211-2
+  hash: "0980fb2b"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100159  # Big Game: "that minion" refers to the target and "this minion" to the acting minion. [ANK 20180518]
+  ref: ANK 20180518
+  hash: "d96cc7ee"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100224  # Bloodstorm of Chorazin: The action ends unsuccessfully immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719] [ANK 20200207]
+  ref: RTR 20180719
+  hash: "b61365a2"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100239  # Book of Going Forth by Night, The: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100239  # Book of Going Forth by Night, The: Does not apply to Imbued getting incapacitated. [ANK 20220816]
+  ref: ANK 20220816
+  hash: "239fc96a"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100265  # Bujo: The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political Action card can be discarded by the acting mehtuselah to gain +1 vote. [LSJ 20080219]
+  ref: LSJ 20080219
+  hash: "f3ef83d6"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100265  # Bujo: Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]
+  ref: LSJ 20050308
+  hash: "31abc99b"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100265  # Bujo: When {100519|Delaying Tactics} is played during the referendum called by Bujo, the card is not returned to anyone's hand. [LSJ 20100527]
+  ref: LSJ 20100527
+  hash: "e7c91f49"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100400  # Condemnation: Mute: Only affects votes, and not ballots. [PIB 20110802]
+  ref: PIB 20110802
+  hash: "98fd3ab2"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100449  # Crocodile Temple, The: Cannot be used if the action ousted you. [ANK 20180326]
+  ref: ANK 20180326
+  hash: "a4a433cf"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100503  # Dead Hand: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100536  # Deviki Prasanta: Cannot put a Discipline card on a vampire if it could normally not be put on him (eg. because he already has the superior level of that discipline). [ANK 20200320]
+  ref: ANK 20200320
+  hash: "d1490114"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100548  # Dis Pater: Only effects played "when the action is/would be successful" can be played afterwards. (eg. {100518|Deflection}, {100085|Archon Investigation} or {100401|Conditioning} can only be used before). [LSJ 20050422]
+  ref: LSJ 20050422
+  hash: "493d78dd"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100559  # Distant Friend: Cannot be burned during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]
+  ref: PIB 20150105
+  hash: "34fd757c"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] A vampire's capacity can never be reduced below one. [RTR 19990712]
+  ref: RTR 19990712
+  hash: "f751a1c6"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] The disciplines are copied when the action resolves, including any additional disciplines (eg. {101703|Seal of Veddartha}). Disciplines gained after the action are not copied. [ANK 20170226]
+  ref: ANK 20170226
+  hash: "6b36446c"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] Only the clan, sect, capacity and disciplines are copied. Titles and other traits like Infernal or Scarce are not. [LSJ 20050116]
+  ref: LSJ 20050116
+  hash: "bce45db6"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] The reduction in capacity happens first: the copy also has a reduced capacity. [LSJ 20050116]
+  ref: LSJ 20050116
+  hash: "2c4c87c3"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] If one of the pair leaves the ready region, the other is burned. That burning of the other won't cause the first to burn. [LSJ 20050117]
+  ref: LSJ 20050117
+  hash: "d0c54ca7"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] If they are more than two Dual Forms of the same vampires, all the others are burned when one leaves the ready region, whatever chain they form. [LSJ 20050117]
+  ref: LSJ 20050117
+  hash: "98cd6f32"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] If more than one go to torpor at the same time (eg. from {100615|Edged Illusion}), the controller chooses which one they keep. [LSJ 20050805]
+  ref: LSJ 20050805
+  hash: "15938c3f"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100592  # Dual Form: [PRO] The reduction in capacity is permanent, even if the Dual Form is burned. It still applies in the uncontrolled region if the vampire gets back into it. [LSJ 20051103]
+  ref: LSJ 20051103
+  hash: "4e355217"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100604  # Earthshock: Can be used at long range to target a retainer, even if their employer has flight [FLIGHT]. [LSJ 20060509]
+  ref: LSJ 20060509
+  hash: "273dee88"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100615  # Edged Illusion: [CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things it cannot target. [RTR 20080808]
+  ref: RTR 20080808
+  hash: "ca096be9"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100615  # Edged Illusion: [CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]
+  ref: LSJ 20071024
+  hash: "5801d9f1"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100722  # Ferraille: Do not vote if the cost ousts you. [LSJ 20081105]
+  ref: LSJ 20081105
+  hash: "f12fca23"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100756  # Follow the Alpha: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
+  ref: LSJ 19980109
+  hash: "30d52d0a"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100756  # Follow the Alpha: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "8a1299b2"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100793  # From a Sinking Ship: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100861  # Groundfighting: Can cancel cards preventing the use of equipment if the target has a weapon. [LSJ 20050221]
+  ref: LSJ 20050221
+  hash: "26a4e702"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100861  # Groundfighting: Cannot cancel maneuvering, setting the range or strikes that "cannot be dodge". [LSJ 20050221]
+  ref: LSJ 20050221
+  hash: "c6331596"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100861  # Groundfighting: Cannot cancel a card that prevents additional strikes or removes the ability to strike completely. [LSJ 20050221]
+  ref: LSJ 20050221
+  hash: "3fd20696"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100861  # Groundfighting: Can cancel superior {101976|Thoughts Betrayed} and {101754|Shape Mastery} (when the latter is used to cancel a strike). [LSJ 20050224-2]
+  ref: LSJ 20050224-2
+  hash: "3b3b231e"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100861  # Groundfighting: Cannot cancel a card that destroys or steals an equipment or weapon. [LSJ 20050221]
+  ref: LSJ 20050221
+  hash: "c1b4f61b"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100861  # Groundfighting: Cannot cancel a card restricting the use of disciplines. [LSJ 20050221]
+  ref: LSJ 20050221
+  hash: "3e370260"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100900  # Haymaker: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 100949  # Ignore the Searing Flames: [DAI] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629] [LSJ 20090304-1]
+  ref: LSJ 20010627
+  hash: "2132b072"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101263  # Name Forgotten, The: Each Methuselah must find as many copies of the vampire as possible when searching. [LSJ 20050611]
+  ref: LSJ 20050611
+  hash: "a692a034"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101306  # NSA Trio: Only applies once each turn for the first eligible combat. [LSJ 20050215]
+  ref: LSJ 20050215
+  hash: "c40f9a23"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101333  # Ossian: His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]
+  ref: ANK 20171109
+  hash: "b5c0be60"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101333  # Ossian: The life is gained after the presses are handled. It is gained if the round ends prematurely. [RTR 20030519]
+  ref: RTR 20030519
+  hash: "5117d989"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101333  # Ossian: The Auspex [aus] special applies to whatever the current action is, not just to his special enter combat action. [LSJ 20050201]
+  ref: LSJ 20050201
+  hash: "cac66738"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101333  # Ossian: If Auspex [aus] was used to block him, the blocker can use an effect to set the range, but not a {101816|Sniper Rifle} as it would require him to strike with it, which he cannot. [LSJ 20100827]
+  ref: LSJ 20100827
+  hash: "3debca45"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101333  # Ossian: If no Auspex [aus] was used previously, an Auspex [aus] strike can be used (eg. {100333|Charismatic Aura}). [ANK 20210614]
+  ref: ANK 20210614
+  hash: "382654e8"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101342  # Pack Alpha: Cost reductions apply. [RTR 20070707] [ANK 20230824]
+  ref: RTR 20070707
+  hash: "3c00b609"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101398  # Phased Motion Detector: Can provide intercept only once during each action. [RBK wording-templates] [ANK 20230116]
+  ref: RBK wording-templates
+  hash: "aa8bda60"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101398  # Phased Motion Detector: Grants intercept even if the bearer is not blocking yet. [LSJ 20100329]
+  ref: LSJ 20100329
+  hash: "dc9f4447"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101493  # Projectile: A minion who maneuvers with a gun may still use Projectile to shoot with that gun as his initial strike that round. [LSJ 20050304]
+  ref: LSJ 20050304
+  hash: "449aae2b"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101493  # Projectile: Cannot be used to strike with a weapon whose strike isn't ranged. [LSJ 20050224-3]
+  ref: LSJ 20050224-3
+  hash: "f9009be4"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101504  # Proxy Kissed: Can be played on a vampire who already has a Proxy Kissed (and was moved to uncontrolled and re-influenced). [LSJ 20050720-1]
+  ref: LSJ 20050720-1
+  hash: "dab31dd4"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101504  # Proxy Kissed: Is played during your turn in the influence phase, counts against the master phase of your next turn and prohibits you to play a second out-of-turn master card before your next master phase. [PIB 20150524]
+  ref: PIB 20150524
+  hash: "bff3d091"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101565  # Rebirth: Cannot be used following an {100043|Amaranth} or an {100004|Abactor} as they are not diablerie actions. [ANK 20190701]
+  ref: ANK 20190701
+  hash: "62bb9532"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101623  # Revelation of Despair: [SER] When the acting minion gets stolen, the block still happens and the blocking minion locks. [ANK 20220127]
+  ref: ANK 20220127
+  hash: "6665519d"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101626  # Revelation of Wrath: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
+  ref: RTR 20030519
+  hash: "56ac6365"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101626  # Revelation of Wrath: Does not count environmental damage. [ANK 20200925]
+  ref: ANK 20200925
+  hash: "989fa405"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101626  # Revelation of Wrath: Can be played by a vampire going to torpor. Can be played by a vampire who is about to burn. [ANK 20201122] [ANK 20200926]
+  ref: ANK 20201122
+  hash: "73c1cf79"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101626  # Revelation of Wrath: Does not allow to take control of the opponent. [ANK 20200925] [ANK 20211105]
+  ref: ANK 20200925
+  hash: "4f81c439"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101659  # Ruins of Charizel: Only works when unlocking minions using their Infernal ability (eg. not with {101361|Path of Evil Revelations} nor {101207|Metro Underground}). [LSJ 20050228-2]
+  ref: LSJ 20050228-2
+  hash: "a6d26aa2"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101675  # Samuel Haight: He cannot "steal equipment as a strike" if there is no equipment to steal. [RTR 19980928]
+  ref: RTR 19980928
+  hash: "c030193a"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101895  # Sudario Refraction: The chosen cards are named when the action is declared. The current Sudario cannot be part of them. [LSJ 20050422] [LSJ 20090722]
+  ref: LSJ 20050422
+  hash: "226e4cfa"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101895  # Sudario Refraction: Any copy of the named card can be fetched upon resolution, except the current Sudario Refraction. [LSJ 20090722] [ANK 20230105]
+  ref: LSJ 20090722
+  hash: "fd08f5ca"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101895  # Sudario Refraction: If no copy of a named card is in the ash heap upon resolution (eg. {100656|The Erciyes Fragments} was used to take it), the effect still resolves for the other copies and the acting Methuselah discards 3 cards. [LSJ 20090722]
+  ref: LSJ 20090722
+  hash: "2984e8b2"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101895  # Sudario Refraction: If the library is empty and the hand is not full, you draw the returned cards up to hand size before discarding at random. [LSJ 20080612-2]
+  ref: LSJ 20080612-2
+  hash: "824ee954"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101907  # Suppressing Fire: Can only be played by the controller of the acting minion. [LSJ 19990425]
+  ref: LSJ 19990425
+  hash: "838e8d9d"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 101907  # Suppressing Fire: Multiple copies can be played by different minions on the same action. [ANK 20200515]
+  ref: ANK 20200515
+  hash: "f2cf8432"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102029  # Trophy: Diablerie: May be retrieved when diablerizing a Red List vampire prior to the blood hunt referendum: it protects the vampire in that referendum. All copies on the vampire are then burned at the end of that action. [LSJ 20050222]
+  ref: LSJ 20050222
+  hash: "e517cf01"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102032  # Trophy: Hunting Ground: Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet. [ANK 20170430] [LSJ 20080610]
+  ref: ANK 20170430
+  hash: "b0d077d9"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102036  # Trophy: Retainers: When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines the normal way. [LSJ 20080803]
+  ref: LSJ 20080803
+  hash: "dcadfc73"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102044  # Truth of a Thousand Lies: [SER] Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "60e66e05"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102067  # Undue Influence: Cannot be played with no vampire in the uncontrolled region. [LSJ 20060623]
+  ref: LSJ 20060623
+  hash: "0e08ba6f"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: G00076  # Undue Influence: Is affected by {100198|Blood Cult Awareness Network} [ANK 20240118-2] [LSJ 20060414]
+  ref: ANK 20240118-2
+  hash: "693d0cfa"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102069  # Undying Thirst: If the vampire is empty, he must either hunt or diablerize, this is a mandatory action. [LSJ 20081213-2]
+  ref: LSJ 20081213-2
+  hash: "40f770ad"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102069  # Undying Thirst: Has no effect on a vampire that cannot commit diablerie (eg. because of {100943|Humanitas}). [LSJ 20050324-2]
+  ref: LSJ 20050324-2
+  hash: "7e0702da"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102118  # Victim of Habit: You can lock the card to remove less than three copies, but then the prey does not burn pool. [LSJ 20050408-2]
+  ref: LSJ 20050408-2
+  hash: "c76c9d94"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102118  # Victim of Habit: Once the prey is ousted, the chosen card does not change, but the effect can be used on the new prey. [ANK 20230103]
+  ref: ANK 20230103
+  hash: "cea90417"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102165  # Web of Knives Recruit: It is not an action to put a vampire in play (eg. {100198|Blood Cult Awareness Network} does not give it -1 stealth). [LSJ 20060616-2]
+  ref: LSJ 20060616-2
+  hash: "a036f551"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102168  # Weigh the Heart: [AUS][SER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "2bee09e4"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102168  # Weigh the Heart: [AUS][SER] If the action targets multiple Methuselah, you choose one minion, which must be controlled by one of the target Methuselah. [ANK 20180515]
+  ref: ANK 20180515
+  hash: "061b643d"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 102168  # Weigh the Heart: [AUS][SER] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: ANK 20181208
+  hash: "811dd3b7"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200247  # Carmine Giovanni: Her additional life ability applies and her stealth ability can be used when she is in torpor. [LSJ 20011022] [LSJ 20100902-2]
+  ref: LSJ 20011022
+  hash: "362cf3b3"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200424  # Enkidu, The Noah: He cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]
+  ref: LSJ 20050315
+  hash: "6d10879e"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200424  # Enkidu, The Noah: He can equip with an equipment that is a location when in play. [LSJ 20050315]
+  ref: LSJ 20050315
+  hash: "2a567cde"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200671  # Jane Sims: Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
+  ref: PIB 20150924-2
+  hash: "0d7974b0"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200770  # Kemintiri: [MERGED] If she plays a political action requiring a Justicar, she is not seen as such by other cards or effects during the referendum (eg. another vampire can't play {101494|Promise of 1528}, and she doesnt gain votes from {100632|Elysium: The Palace of Versailles} ) If she plays {100364|Closed Session}, she can still vote, because she played it as a Camarilal Vampire. [LSJ 20050128-2] [ANK 20221011-4] [RTR 20070707]
+  ref: LSJ 20050128-2
+  hash: "3d5fab6c"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200770  # Kemintiri: [MERGED] Does not enable you to play master cards, it only enables her to play certain minion cards. [LSJ 20050721]
+  ref: LSJ 20050721
+  hash: "3b200870"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200770  # Kemintiri: [MERGED] When considered a Justicar, she is also implicitly considered Camarilla. [LSJ 20050128]
+  ref: LSJ 20050128
+  hash: "c5cc2e4c"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: G00069  # Kemintiri: When meeting a title requirement for a political action, the vampire does not get the title's votes for the subsequent referendum. [ANK 20231221]
+  ref: ANK 20231221
+  hash: "10d93e47"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: G00070  # Kemintiri: Can meet a sect-specific title (e.g. Justicar) requirement even if the sect does not exist anymore (eg. {100695|Fall of the Camarilla}). [ANK 20230503] [LSJ 20050124]
+  ref: ANK 20230503
+  hash: "6757a0af"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: G00072  # Kemintiri: The ability ability cannot be used to fulfill card requirements if they are not played normally, like when using {100392|Concealed Weapon} for an equipment or {101401|Piper} or {101902|The Summoning} for an ally. [LSJ 20050119]
+  ref: LSJ 20050119
+  hash: "e403998c"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: G00073  # Kemintiri: When meeting a requirement to play a card, the vampire is treated as such for all the effects of that card, and only that card, including duration effects. The vampire is not treated as meeting the requirements for effects the card has from being in play. For example, playing {101989|Toreador Grand Ball} as a Toreador: if chosen as the locked Toreador, they unlock as normal, if chosen as the other, they do not benefit from being unblockable. [LSJ 20101013] [ANK 20190228] [ANK 20200705-2] [LSJ 20070708] [RTR 20070707]
+  ref: LSJ 20101013
+  hash: "11ebea7d"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200859  # Lorrie Dunsirn: Her press and additional strike are mandatory. [LSJ 20051016] [LSJ 20051017]
+  ref: LSJ 20051016
+  hash: "cb587aaf"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200859  # Lorrie Dunsirn: She cannot attempt an action to equip or employ, nor strike to steal an equipment or retainer. [LSJ 20050315] [LSJ 20010210]
+  ref: LSJ 20050315
+  hash: "3a02127e"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200859  # Lorrie Dunsirn: She can equip with an equipment that is a location when in play. [LSJ 20050315]
+  ref: LSJ 20050315
+  hash: "82d6aec4"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200955  # Mata Hari: If a contract chooses her when played (eg. {100546|Dirty Contract}), she is "chosen for the contract" for other cards (eg. {101322|Open Dossier}). If the contract choice is an effect of the card in play (eg. {100355|Clandestine Contract}), she's not chosen. [LSJ 20070708] [LSJ 20071109]
+  ref: LSJ 20070708
+  hash: "e83ab2d9"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200955  # Mata Hari: When playing a card requiring a sect, her title makes her a titled vampire of that sect (eg. she can play {100881|Hand Intervention}). [LSJ 20050526]
+  ref: LSJ 20050526
+  hash: "d5e457a8"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200955  # Mata Hari: Orun and Aye cards cannot be placed on her as long as she's not a Laibon. [LSJ 20110611]
+  ref: LSJ 20110611
+  hash: "ffd89e89"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200955  # Mata Hari: If her capacity is above 10 when playing {100280|Call the Great Beast}, she burns and it is put into play. If her capacity is less, the card is put on her with tokens equal to her capacity, but she will not be able to add counters to it later on. [ANK 20180723]
+  ref: ANK 20180723
+  hash: "2c02625c"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200955  # Mata Hari: You can still use the burn options of cards with a requirement she could meet when you play them, but does not meet while in play. [LSJ 20050225]
+  ref: LSJ 20050225
+  hash: "d8402175"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 200981  # Michael diCarlo: When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can be played afterwards. [RTR 19970630] [ANK 20180720]
+  ref: RTR 19970630
+  hash: "fbf5869a"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201043  # Neferu: Cannot use her ability to force an abstaining vampire to vote. [ANK 20190731]
+  ref: ANK 20190731
+  hash: "87dec31a"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201094  # Pariah: Can use card-provided undirected hunt actions (eg. {102135|Vulture's Buffet}). [ANK 20180202]
+  ref: ANK 20180202
+  hash: "abfed14f"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201094  # Pariah: His ability still applies when in torpor. [LSJ 20011022] [LSJ 20100902-2]
+  ref: LSJ 20011022
+  hash: "e74ccc63"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201102  # Paul Forrest, False Prophet: His ability can be used while locked or in torpor. [ANK 20220705] [LSJ 20100705]
+  ref: ANK 20220705
+  hash: "19200209"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201112  # Petaniqua: Additional damage done before range by her ability is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "a74bef71"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201113  # Petaniqua: You can still use the burn options of cards with a requirement she could meet when you play them, but does not meet while in play. [LSJ 20050225]
+  ref: LSJ 20050225
+  hash: "d8402175"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201113  # Petaniqua: Her ability to get a press can only be used during the press step. [PIB 20150121]
+  ref: PIB 20150121
+  hash: "06c8f3b0"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201113  # Petaniqua: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
+  ref: ANK 20180524
+  hash: "753a265d"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: G00167  # Petaniqua: The recruitment ability applies to non-standard recruitments (e.g. {101401|Piper}, {101902|The Summoning}). [LSJ 20100413]
+  ref: LSJ 20100413
+  hash: "c4fed0b4"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201123  # Phillipe Rigaud: If he cannot commit diablerie, then his card text does not force him to: he is not "stuck", he is free to take any other legal action. [LSJ 20050514]
+  ref: LSJ 20050514
+  hash: "56fe0c1a"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201123  # Phillipe Rigaud: As long as there is an opportunity for diablerie, he must attempt it, even if he did so already and unlocked. [ANK 20211010]
+  ref: ANK 20211010
+  hash: "77775194"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201147  # Rabbat, The Sewer Goddess: Her hunt ability may be used even when she is at full capacity. One blood goes to your pool directly even if it would have exceeded her capacity. [LSJ 20050331]
+  ref: LSJ 20050331
+  hash: "abe73745"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201147  # Rabbat, The Sewer Goddess: If she strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
+  ref: LSJ 20090622-2
+  hash: "6371af01"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201306  # Sonja Blue: "block as an ally" only affects the "who can block this action" check. She can play cards that require Disicplines when blocking "as an ally". [LSJ 20050224-1]
+  ref: LSJ 20050224-1
+  hash: "7993ccc2"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201306  # Sonja Blue: {102079|The Unmasking} will not give her intercept. [LSJ 20060503]
+  ref: LSJ 20060503
+  hash: "68996fe9"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201306  # Sonja Blue: When contesting her, the new copy provides 4 pool, then the old copy is removed from the game (for leaving play due to contest). The new copy remains face down, out-of-play, ready to be turned face up during her next unlock phase. [LSJ 20070829-2]
+  ref: LSJ 20070829-2
+  hash: "a92f3603"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201345  # Tariq, The Silent: His capacity is reduced immediately when he get controlled, before it can be merged with the base version. [ANK 20190522]
+  ref: ANK 20190522
+  hash: "e446b447"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201345  # Tariq, The Silent: [MERGED] When he merges (in whatever way), he becomes independent and any Anarch token is burned. [ANK 20180523]
+  ref: ANK 20180523
+  hash: "ad4b3a3f"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)
+- ruling_of: 201422  # Valerius Maior, Hell's Fool: The prohibition to play certain cards applies from the moment he attempts to block until the end of the action, even if he fails to block. [LSJ 20050607-1] [LSJ 20080818]
+  ref: LSJ 20050607-1
+  hash: "269768e2"
+  status: todo
+  why: a scenario of its own (Kindred Most Wanted)

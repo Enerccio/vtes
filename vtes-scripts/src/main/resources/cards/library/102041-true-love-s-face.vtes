@@ -1,0 +1,22 @@
+card 102041 "True Love's Face" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf] [pre]
+    text: """[obf][pre] Only usable during a bleed action. +1 bleed (limited).
+[OBF][PRE] Only usable if a minion attempts to block. That attempt fails and the blocking minion cannot attempt to block this action again. The blocking minion's controller can burn 1 pool to cancel this card as it is played."""
+  }
+  tags cancelable_by_blocker
+  mode [obf][pre] {
+    tags limited
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [OBF][PRE] {
+    when block_attempted
+    effect {
+      let b = blocker
+      block_fails()
+      cannot_block(b)
+    }
+  }
+}

@@ -269,6 +269,10 @@ final class Torpor {
             } else {
                 g.push(ReferendumTask.bloodHunt(diablerist));
             }
+            // trophies for a Red List victim, before the blood hunt (Rulebook p. 41)
+            if (g.card(victim).burnedRedList && g.card(diablerist).zone == Zone.READY) {
+                g.push(new TrophyTask(diablerist));
+            }
             // before it, the diablerist's cards for having burned the victim (Soul Stealing [nec], RTR 19991206)
             if (g.card(diablerist).zone == Zone.READY) {
                 g.burnedBy = new int[]{diablerist, victim};

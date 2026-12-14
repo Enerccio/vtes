@@ -1,0 +1,20 @@
+card 200293 "Count Germaine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [FOR] [obf] [POT] [PRE]
+    sect: Independent
+    group: 4
+    advanced: true
+    text: """Independent{}: Germaine gets +2 bleed {against} a Methuselah who controls a titled non-Independent{, non-Anarch} vampire. {Red List.}
+[MERGED] Anarch: Germaine gets {1} optional press each combat."""
+  }
+  tags red_list
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(titled: true) - action.target.ready_vampires(titled: true, sect: Independent)
+        - action.target.ready_vampires(titled: true, sect: Anarch) >= 1 {
+    bleed(self, +2)
+  }
+  on combat_begins if self.merged and combat.involves(self) { grant_optional_press(self, 1) }
+}

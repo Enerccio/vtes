@@ -1,0 +1,12 @@
+card 100223 "Bloodstone" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Equipment.
+Put this equipment on any minion (this is a +1 stealth (D) action if the minion is controlled by another Methuselah). This acting vampire gets +2 intercept when attempting to block the bearer of this equipment."""
+  }
+  // "Put this equipment on any minion (this is a +1 stealth (D) action if the minion is controlled by another Methuselah)"
+  act equip directed at m: methuselah where m != you { stealth(+1) }
+  target t: minion where t.ready and t.controller == m
+  effect { put_on(self, t) }
+  static during during_action if action.acting == bearer and action.attempting { intercept(action.blocker, +2) }
+}

@@ -1,0 +1,25 @@
+card 102042 "Trumped-Up Charges" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "titled,non-red list"
+    text: """Requires a titled non-Red List vampire.
+Choose a ready non-Red List minion. If this referendum succeeds, put this card on that minion. This minion is now Red List. In this referendum, the chosen minion's controller gets 2 additional votes for every Red List minion in play. Any titled vampire may call a referendum to burn this card as a +1 stealth political action. Burn this card if the minion is no longer Red List."""
+  }
+  requires this.titled and not this.red_list
+  // "choose a ready non-Red List minion": chosen with the terms
+  terms {
+    choose t: minion where t.ready and not t.red_list
+    // "in this referendum, the chosen minion's controller gets 2 additional votes for every Red List minion in play"
+    gain_votes(t.controller, 2 * red_list_count())
+  }
+  passes {
+    put_on(self, t)
+    lasting game { becomes_red_list(t) }
+  }
+  on state_check if not bearer.red_list { burn(self) }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.titled
+    passes { burn(self) }
+  }
+}

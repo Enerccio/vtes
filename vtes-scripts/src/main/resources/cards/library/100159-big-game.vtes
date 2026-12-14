@@ -1,0 +1,18 @@
+card 100159 "Big Game" {
+  traits {
+    type: [ACTION]
+    text: """Do not replace until after this action.
+(D) Enter combat with a ready minion controlled by another Methuselah. If that minion is a Red List minion, this minion gets an optional maneuver or press in that combat and unlocks at the end of the action if he or she is still ready."""
+  }
+  replace until action_resolved
+  act other directed at m: methuselah where m != you
+  target t: minion where t.ready and t.controller == m
+  effect {
+    if t.red_list {
+      either { grant_optional_maneuver(this, 1) } or { grant_optional_press(this, 1) }
+      let a = this
+      on action_resolved { if a.ready { unlock(a) } }
+    }
+    enter_combat(this, t)
+  }
+}

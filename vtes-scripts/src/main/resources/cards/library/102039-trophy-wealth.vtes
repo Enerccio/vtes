@@ -1,0 +1,19 @@
+card 102039 "Trophy: Wealth" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+When this card is placed on a vampire, put five counters on it. The vampire with this card can use these counters to pay some or all of the blood or pool cost of equipment. Burn this card when the last counter is removed."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  on awarded { add_counters(self, 5) }
+  ability "pay" {
+    when paying_cost if played.card_type == Equipment and played.played_by == bearer and self.counters >= 1
+    by bearer.controller
+    cost { remove_counters(self, 1) }
+    effect {
+      reduce_cost(played, 1)
+      if self.counters == 0 { burn(self) }
+    }
+  }
+}

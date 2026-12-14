@@ -1,0 +1,26 @@
+card 201094 "Pariah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Abomination
+    capacity: 6
+    disciplines: [OBF] [pot] [pre] [PRO]
+    sect: Independent
+    group: 2
+    text: """Independent: During your master phase, discard a master card or lock Pariah. Pariah cannot take undirected actions other than hunting. He can enter combat with any minion as a (D) action. +1 strength. Scarce. Sterile."""
+  }
+  tags scarce
+  static {
+    sterile(self)
+    strength(self, +1)
+    cannot_take_undirected_actions(self)
+  }
+  on master_phase(you) {
+    either { choose c: card in hand(you) where c.card_type == Master { discard(c) } } or { lock(self) }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

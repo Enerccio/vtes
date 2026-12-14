@@ -1,0 +1,12 @@
+card 100125 "Backstep" {
+  traits {
+    type: [COMBAT]
+    text: """Maneuver, only usable to go to long range. If the opposing minion's strike successfully inflicts any damage on this minion this round, the opposing minion gets an optional press."""
+  }
+  effect {
+    maneuver(long_only: true)
+    let me = this
+    // "if the opposing minion's strike successfully inflicts any damage on this minion this round": known by the press step
+    on press_step if combat.involves(me) and combat.damage_this_round(me) >= 1 { grant_optional_press(combat.opponent_of(me), 1) }
+  }
+}

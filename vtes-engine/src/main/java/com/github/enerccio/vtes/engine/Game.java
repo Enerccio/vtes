@@ -102,6 +102,8 @@ public final class Game {
      * card's own requirements see the minion with the title, its fizzle check too; nothing else does.
      */
     java.util.Map<Integer, String> titleGrants = java.util.Map.of();
+    /** Red List minions marked this turn (Rulebook p. 41), as "seat:minion:turn". */
+    java.util.Set<String> redMarks = java.util.Set.of();
     /** A played card and the minion it has no effect on (Resilient Mind: "that card has no effect on them"). */
     java.util.Map<Integer, Integer> noEffect = java.util.Map.of();
     /** Last Stand: the seat that takes the next turn once the current action is over, -1 for none. */
@@ -110,6 +112,8 @@ public final class Game {
     String titleProbe;
     /** "minion|sect|clan" while a play's requirements are checked as if of that sect and clan (Mata Hari); null otherwise. */
     String clanSectProbe;
+    /** The vampire just moved to the ready region in the influence phase, while its window is open (Proxy Kissed). */
+    int influenced = -1;
 
     /** Records that the Methuselah has looked at a hidden card. */
     void look(int seat, int iid) {
@@ -222,7 +226,7 @@ public final class Game {
             return switch (t) {
                 case "leaves_play" -> card == subject;
                 case "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "methuselah_ousted", "titled_to_torpor",
-                     "becomes_liaison" -> true;
+                     "becomes_liaison", "turn_ends" -> true; // "until after the current turn" (Sonar)
                 // Blood Weakens: the end of that action (whose: the action id), or a hand emptied (w: -1)
                 case "end_of_action" -> w < 0 || whose == w;
                 // "Do not replace until after the action" (Arson): only the end of that action
@@ -667,6 +671,7 @@ public final class Game {
         g.promises = promises;
         g.known = known;
         g.titleGrants = titleGrants;
+        g.redMarks = redMarks;
         g.noEffect = noEffect;
         g.lastStandNext = lastStandNext;
         g.unlockedAtTurnStart = new java.util.HashSet<>(unlockedAtTurnStart);
@@ -678,6 +683,7 @@ public final class Game {
         g.queued = new ArrayList<>(queued);
         g.entered = new ArrayList<>(entered);
         g.entering = entering;
+        g.influenced = influenced;
         g.released = new ArrayList<>(released);
         g.handRule = handRule;
         g.handsDirty = handsDirty;
@@ -1148,6 +1154,10 @@ public final class Game {
                 && registry.find(c.cardId).map(p -> p.tags().contains("controlled_by_user")).orElse(false)) {
             return controller(c.marked);
         }
+        // a trophy on a vampire is controlled by that vampire's controller (Rulebook p. 9)
+        if (c.zone == Zone.ON_CARD && c.host >= 0 && registry.find(c.cardId).map(p -> p.tags().contains("trophy")).orElse(false)) {
+            return controller(c.host);
+        }
         if (c.zone == Zone.ON_CARD && registry.find(c.cardId).map(p -> CardRegistry.is(p, CardType.MASTER)
                 || p.tags().contains("still_controlled")).orElse(false)) {
             return c.zoneSeat;
@@ -1469,6 +1479,28 @@ public final class Game {
         return program(iid).tags().contains("black_hand") || "Sabbat".equals(sect(iid)) && Statics.has(this, "gains_black_hand", iid);
     }
 
+    /**
+     * A Red List minion (Rulebook p. 41): printed (the tag red_list) or made so by a card (Red List, Trumped-Up Charges),
+     * unless a card says it no longer is (Priority Shift).
+     */
+    boolean redList(int iid) {
+        return isMinion(iid) && (program(iid).tags().contains("red_list") || Statics.has(this, "becomes_red_list", iid))
+                && !Statics.has(this, "not_red_list", iid);
+    }
+
+    /** The seat marked the Red List minion this turn (Rulebook p. 41). */
+    boolean redMarked(int seat, int iid) {
+        return redMarks.contains(seat + ":" + iid + ":" + turnNumber);
+    }
+
+    void markRedList(int seat, int iid) {
+        java.util.Set<String> s = new java.util.HashSet<>(redMarks);
+        s.removeIf(x -> !x.endsWith(":" + turnNumber));
+        s.add(seat + ":" + iid + ":" + turnNumber);
+        redMarks = java.util.Set.copyOf(s);
+        log(seatName(seat) + " marks " + name(iid) + " (Red List)");
+    }
+
     /** A Seraph (a Black Hand trait): printed (the tag seraph) or given by a card (Seraph). */
     boolean seraph(int iid) {
         return isMinion(iid) && (program(iid).tags().contains("seraph") || Statics.has(this, "gains_seraph", iid));
@@ -1571,6 +1603,8 @@ public final class Game {
                 }
             }
         }
+        // Disciplines copied from another vampire as it became one (Dual Form [PRO], read once: LSJ 20071005-1)
+        levels = Math.max(levels, card(iid).copiedDisciplines.getOrDefault(level.discipline().name(), 0));
         // a Master: Discipline card standing for a vampire (Shock Troops): the basic level of its Discipline
         CardInstance.Minted mint = card(iid).minted;
         if (mint != null && mint.discipline() != null && mint.discipline().discipline() == level.discipline()) {
@@ -1690,7 +1724,7 @@ public final class Game {
         // hunt, equip, political and leave torpor actions have +1 stealth by default (Rulebook pp. 21-23); rescue and
         // diablerise +1 when the vampire in torpor is the acting Methuselah's own (undirected), 0 otherwise (p. 23)
         int base = action != null && action.acting == minion
-                && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ").contains(action.kind)
+                && (List.of("hunt", "equip", "political", "leave_torpor", "recruit", "employ", "redlist").contains(action.kind)
                 || List.of("rescue", "diablerise").contains(action.kind) && !action.directed()) ? 1 : 0;
         // "all of your vampires' actions are at +1 stealth this turn" (Psychic Veil)
         if (action != null && action.acting == minion) {
@@ -2137,6 +2171,11 @@ public final class Game {
         }
         if (c.placeholder && (to == Zone.ASH_HEAP || !inPlay(to) && to != Zone.CONTESTED)) {
             to = Zone.REMOVED; // "after that ally is burned, remove it from the game" (Absimiliard's Army)
+            log(name(iid) + " is removed from the game");
+        }
+        if ((from == Zone.READY || from == Zone.TORPOR) && !inPlay(to) && to != Zone.CONTESTED
+                && program(iid).tags().contains("removed_on_leaving")) {
+            to = Zone.REMOVED; // "If Sonja leaves play, remove her from the game"
             log(name(iid) + " is removed from the game");
         }
         if (c.fromStore && to == Zone.ASH_HEAP) {
@@ -2788,6 +2827,7 @@ public final class Game {
         boolean minionInPlay = isMinion(iid) && (c.zone == Zone.READY || c.zone == Zone.TORPOR);
         boolean wasReady = c.zone == Zone.READY;
         int formerController = minionInPlay ? controller(iid) : -1;
+        c.burnedRedList = minionInPlay && redList(iid); // read before the cards on it go (Trumped-Up Charges)
         if (isVampire(iid) && inPlay(c.zone)) {
             c.lastCapacity = capacity(iid); // as it burns, the title card still on it (ENGINE-CONV-017)
         }
@@ -2812,6 +2852,12 @@ public final class Game {
         move(iid, Zone.ASH_HEAP, c.owner);
         if (combatant) {
             raise("burned_in_combat", -1, iid, Map.of("minion", new Eval.CardRef(iid), "combat", new Eval.CombatRef()));
+        }
+        // "if a vampire burns a Red List minion ... as a directed action": its trophies (Rulebook p. 41; diablerie and
+        // combat have their own place, Torpor.Diablerie and CombatTask)
+        if (c.burnedRedList && !combatant && action != null && action.directed() && !"diablerise".equals(action.kind)
+                && action.acting != iid && isVampire(action.acting) && card(action.acting).zone == Zone.READY) {
+            push(new TrophyTask(action.acting));
         }
         if (minionInPlay) { // Tension in the Ranks: "each time a ready minion is burned"
             raise("minion_burned", -1, iid, Map.of("minion", new Eval.CardRef(iid), "was_ready", wasReady,

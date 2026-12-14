@@ -1,0 +1,15 @@
+card 102029 "Trophy: Diablerie" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+The vampire with this card gets +2 stealth when attempting diablerie. Blood hunts cannot be called against this vampire. If this vampire successfully diablerizes another vampire, burn this card at the end of the action."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  static during during_action if action.acting == bearer and action.kind == diablerise { stealth(bearer, +2) }
+  static { no_blood_hunt(bearer) }
+  on diablerie if diablerist == bearer {
+    let t = self
+    on action_resolved { burn(t) }
+  }
+}

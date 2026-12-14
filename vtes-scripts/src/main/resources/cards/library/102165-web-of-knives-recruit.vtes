@@ -1,0 +1,30 @@
+card 102165 "Web of Knives Recruit" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    clan: Assamite
+    text: """+1 stealth action.
+Put this card in play in your uncontrolled region with 3 training counters. During your unlock phase, burn 1 training counter from this card. You can burn training counters from no more than two Web of Knives Recruit cards each unlock phase. After the last training counter is burned, move this card to your ready region; it becomes a 3-capacity (non-unique) Independent Assamite with Celerity [cel], Obfuscate [obf], Potence [pot], Quietus [qui] and 3 blood who is Blood cursed."""
+  }
+  requires this.clan == Assamite
+  act other undirected { stealth(+1) }
+  // "put this card in play in your uncontrolled region with 3 training counters": in play as a card of its own, not a
+  // minion, until it becomes a vampire. Not yet: "no more than two Web of Knives Recruit cards each unlock phase"
+  effect {
+    put_in_play(self)
+    add_counters(self, 3, kind: "training")
+  }
+  on unlock_phase(you) if not self.became_vampire and self.counters_of("training") >= 1 {
+    remove_counters(self, 1, kind: "training")
+    if self.counters_of("training") == 0 {
+      become_vampire(self, 3, Independent, clan: Assamite)
+      lasting game {
+        discipline(minion(self), [cel])
+        discipline(minion(self), [obf])
+        discipline(minion(self), [pot])
+        discipline(minion(self), [qui])
+      }
+      add_blood(vampire(minion(self)), 3)
+    }
+  }
+}

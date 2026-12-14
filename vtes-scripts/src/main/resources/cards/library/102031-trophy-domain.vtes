@@ -1,0 +1,20 @@
+card 102031 "Trophy: Domain" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+The vampire with this card has +1 intercept. Once each action, this vampire can burn 1 blood to unlock and attempt to block."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  static { intercept(bearer, +1) }
+  ability "unlock and block" {
+    when during_action if bearer.locked
+    by bearer.controller
+    limit 1 per action
+    cost { burn_blood(bearer, 1) }
+    effect {
+      unlock(bearer)
+      attempt_block(bearer)
+    }
+  }
+}

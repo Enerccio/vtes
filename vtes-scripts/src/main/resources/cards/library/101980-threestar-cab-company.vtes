@@ -1,0 +1,27 @@
+card 101980 "Threestar Cab Company" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    text: """Master: unique location. Hunting ground.
+Lock during your master phase to move a blood from the blood bank to this card. Lock during your unlock phase to move 1 blood from this card to your pool or to a ready vampire you control. A vampire can gain blood from only one hunting ground card each turn."""
+  }
+  tags unique, location, hunting_ground
+  effect { put_in_play(self) }
+  ability "store" {
+    when master_phase(you)
+    limit 1 per turn
+    cost { lock(self) }
+    effect { add_counters(self, 1) }
+  }
+  ability "release" {
+    when unlock_phase(you) if self.counters >= 1
+    limit 1 per turn
+    cost { lock(self) }
+    effect {
+      remove_counters(self, 1)
+      either { gain_pool(you, 1) } or {
+        choose v: vampire where v.ready and v.controller == you { gain_blood(v, 1) }
+      }
+    }
+  }
+}

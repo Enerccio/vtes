@@ -1,0 +1,22 @@
+card 101626 "Revelation of Wrath" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ser]
+    text: """Only usable at the end of a round of combat in which the opposing minion inflicted 2 or more damage or any aggravated damage (even if prevented). A vampire can play only one Revelation of Wrath each round.
+[ser] Put 1 corruption counter on the opposing minion.
+[SER] As above, and put 1 additional corruption counter if the opposing minion inflicted 3 or more damage or 2 or more aggravated damage this round."""
+  }
+  limit 1 per round per name
+  when round_ends if combat.damage_dealt_by(opponent) >= 2 or combat.aggravated_dealt_by(opponent) >= 1
+  mode [ser] {
+    effect { add_counters(opponent, 1, kind: "corruption", owner: you) }
+  }
+  mode [SER] {
+    effect {
+      add_counters(opponent, 1, kind: "corruption", owner: you)
+      if combat.damage_dealt_by(opponent) >= 3 or combat.aggravated_dealt_by(opponent) >= 2 {
+        add_counters(opponent, 1, kind: "corruption", owner: you)
+      }
+    }
+  }
+}

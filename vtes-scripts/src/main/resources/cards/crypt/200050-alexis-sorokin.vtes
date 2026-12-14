@@ -1,0 +1,26 @@
+card 200050 "Alexis Sorokin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [CEL] [CHI] [for] [OBF] [PRO]
+    sect: Independent
+    group: 4
+    text: """Independent: Once each combat, Alexis can strike: dodge. She can steal an equipment as a (D) action. She gets +1 bleed against a Methuselah who controls a ready Toreador. Red List."""
+  }
+  tags red_list
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+  ability "steal equipment" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target e: card where e.card_type == Equipment and e.bearer.controller == m and self.may_hold(e)
+    effect { put_on(e, self) }
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Toreador) >= 1 {
+    bleed(self, +1)
+  }
+}

@@ -1,0 +1,23 @@
+card 201147 "Rabbat, The Sewer Goddess" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ANI] [FOR] [OBF] [pot]
+    sect: Independent
+    group: 4
+    text: """Independent. Red List: Rabbat may send a vampire to torpor or burn an ally as a strike. If she hunts, you may move 1 of the blood she gains to your pool. She cannot take {directed} actions or block actions that aren't directed at her or at a card on her."""
+  }
+  tags red_list
+  strike "send to torpor or burn an ally" {
+    effect {
+      if opponent.is_vampire { send_to_torpor(vampire(opponent)) }
+      if opponent.is_ally { burn(opponent) }
+    }
+  }
+  on successful_hunt if action.acting == self and self.blood >= 1 {
+    may { together { burn_blood(self, 1); gain_pool(you, 1) } }
+  }
+  static { cannot_take_directed_actions(self) }
+  static during during_action if not action.targets_minion(self) { cannot_block(self) }
+}

@@ -1,0 +1,25 @@
+card 100121 "Baal's Bloody Talons" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """Only usable before resolution of a melee weapon's strike.
+[qui] Damage from this weapon's strikes is aggravated this round. Burn this weapon at the end of this round.
+[QUI] As above, and this weapon inflicts +1 aggravated damage each strike this round."""
+  }
+  when before_strikes if combat.strike_of(this).melee
+  mode [qui] {
+    effect {
+      let w = combat.strike_of(this).weapon
+      lasting round { aggravated_melee_strikes(this) }
+      on round_ends { burn(w) }
+    }
+  }
+  mode [QUI] {
+    effect {
+      let w = combat.strike_of(this).weapon
+      lasting round { aggravated_melee_strikes(this); weapon_damage(w, +1) }
+      on round_ends { burn(w) }
+    }
+  }
+}

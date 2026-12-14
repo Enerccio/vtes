@@ -108,6 +108,10 @@ public final class CardInstance {
     java.util.Map<String, Integer> bledAmounts = java.util.Map.of();
     /** The turn this card was last burned from play, -1 if never (Compel the Spirit). */
     int burnedTurn = -1;
+    /** It was Red List as it burned (Rulebook p. 41: trophies for the vampire that burned it). */
+    boolean burnedRedList;
+    /** The turn it last took the action to enter combat with a marked Red List minion (once each turn, p. 41). */
+    int redHuntTurn = -1;
     /** The tags of the cards that were on it as it was last burned (Husamettin: "a vampire with a contract on them"). */
     java.util.Set<String> burnedWithTags = java.util.Set.of();
     /** It does not contest any card in play while it stays in play (Horrid Reality's weapon). */
@@ -150,10 +154,14 @@ public final class CardInstance {
     int playedBy = -1;
     /** The clan and sect imprinted on the card as it was played (Derange, LSJ 20070707); null if none. */
     String imprintClan;
+    /** A clan chosen and named on the card, not given to its bearer (Trophy: Clan Respect). */
+    String chosenClan;
     /** The Discipline chosen for the card (Infernal Pact), an enum name. */
     String chosenDiscipline;
     /** Every Discipline chosen for the card, in order (Call the Great Beast's three). */
     List<String> chosenDisciplines = List.of();
+    /** Disciplines copied onto the card, by name, 1 basic or 2 superior (Dual Form [PRO]). */
+    java.util.Map<String, Integer> copiedDisciplines = java.util.Map.of();
     /** A Blood Brother circle chosen by an effect (New Blood), over the printed one. */
     String circle;
     /** A city set by an effect (Blood Siege: the archbishop's city, the prince's it was taken from). */
@@ -251,6 +259,8 @@ public final class CardInstance {
         c.bledTurns = bledTurns;
         c.bledAmounts = bledAmounts;
         c.burnedTurn = burnedTurn;
+        c.burnedRedList = burnedRedList;
+        c.redHuntTurn = redHuntTurn;
         c.burnedWithTags = burnedWithTags;
         c.noContest = noContest;
         c.diablerieSinceGehenna = diablerieSinceGehenna;
@@ -266,8 +276,10 @@ public final class CardInstance {
         c.markedSeats = markedSeats;
         c.playedBy = playedBy;
         c.imprintClan = imprintClan;
+        c.chosenClan = chosenClan;
         c.chosenDiscipline = chosenDiscipline;
         c.chosenDisciplines = chosenDisciplines;
+        c.copiedDisciplines = copiedDisciplines;
         c.circle = circle;
         c.city = city;
         c.imprintSect = imprintSect;

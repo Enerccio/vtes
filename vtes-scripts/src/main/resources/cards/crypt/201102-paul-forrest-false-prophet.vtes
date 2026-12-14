@@ -1,0 +1,18 @@
+card 201102 "Paul Forrest, False Prophet" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [chi] [for] [pre]
+    sect: Independent
+    group: 4
+    text: """Independent: During a bleed action, Paul can burn 1 blood to give the acting Ravnos you control +1 bleed."""
+  }
+  ability "+1 bleed" {
+    when during_action if action.kind == bleed and action.acting.clan == Ravnos and action.acting.controller == you
+    requires self != action.acting
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+}

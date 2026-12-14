@@ -1,0 +1,16 @@
+card 100449 "Crocodile Temple, The" {
+  traits {
+    type: [MASTER]
+    clan: Ministry
+    text: """Unique location.
+Lock after resolution of a successful action directed at you (or a card you control) to inflict 1 environmental damage on the acting minion."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "damage" {
+    when after_resolution if action.successful and action.directed
+      and (action.target == you or action.targets_location_of(you) or action.targets_minion_of(you))
+    cost { lock(self) }
+    effect { damage(action.acting, 1, environmental: true) }
+  }
+}

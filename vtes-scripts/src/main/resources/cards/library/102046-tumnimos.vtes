@@ -1,0 +1,20 @@
+card 102046 "Tumnimos" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    clan: Ravnos
+    requirement: "non-sterile,capacity 5 or more"
+    text: """+1 stealth action. Requires a non-sterile Ravnos with capacity 5 or more.
+Put this card in play; it becomes a 2-capacity (non-unique) Ravnos of the same sect as the acting Ravnos with basic Chimerstry [chi], and must hunt this turn. You can put a master Discipline card from your hand on this new vampire."""
+  }
+  requires this.clan == Ravnos and this.capacity >= 5 and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    become_vampire(self, 2, this.sect, clan_of: this)
+    let v = minion(self)
+    lasting game { discipline(v, [chi]) }
+    lasting turn { must_hunt(v) }
+    may { choose d: card in hand(you) where d.master_discipline { put_on(d, v) } }
+  }
+}

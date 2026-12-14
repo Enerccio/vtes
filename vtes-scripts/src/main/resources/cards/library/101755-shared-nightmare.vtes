@@ -1,0 +1,24 @@
+card 101755 "Shared Nightmare" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [chi]
+    text: """[chi] Choose one or two allies or younger vampires controlled by your predator and/or prey. The chosen minions cannot block or cast votes or ballots this turn.
+[CHI] As above, but choose three allies or younger vampires."""
+  }
+  mode [chi] {
+    target a: minion where (a.is_ally or a.is_vampire and a.younger_than(this)) and (a.controller == you.predator or a.controller == you.prey)
+    target b: minion where (b.is_ally or b.is_vampire and b.younger_than(this)) and (b.controller == you.predator or b.controller == you.prey) and b != a
+    effect {
+      lasting turn { cannot_block(a); cannot_vote(a); cannot_block(b); cannot_vote(b) }
+    }
+  }
+  mode [CHI] {
+    target a: minion where (a.is_ally or a.is_vampire and a.younger_than(this)) and (a.controller == you.predator or a.controller == you.prey)
+    target b: minion where (b.is_ally or b.is_vampire and b.younger_than(this)) and (b.controller == you.predator or b.controller == you.prey) and b != a
+    target c: minion where (c.is_ally or c.is_vampire and c.younger_than(this)) and (c.controller == you.predator or c.controller == you.prey) and c != a and c != b
+    effect {
+      lasting turn { cannot_block(a); cannot_vote(a); cannot_block(b); cannot_vote(b); cannot_block(c); cannot_vote(c) }
+    }
+  }
+}

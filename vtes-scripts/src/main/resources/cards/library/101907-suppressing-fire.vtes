@@ -1,0 +1,10 @@
+card 101907 "Suppressing Fire" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Only usable by a ready unlocked minion with a gun other than the acting minion.
+The blocking minion gets -1 intercept."""
+  }
+  requires this.ready and not this.locked and this != action.acting and this.has_equipment_tagged(#gun)
+  when during_action if action.attempting
+  effect { intercept(action.blocker, -1) }
+}

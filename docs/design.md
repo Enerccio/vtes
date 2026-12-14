@@ -163,8 +163,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   PIB 20121216). Diablerie: the victim's blood to the diablerist (excess drains), the equipment it chooses to take, the
   victim burned, then the **blood hunt** (`ReferendumTask.bloodHunt`): no caller, so every Methuselah may discard a
   political action card for a vote; polling from the turn player (ENGINE-CONV-001); no action modifiers or reactions; if
-  it passes the diablerist is burned. Diablerie steps 4 and 5 (a Discipline for an older victim, Red List) wait for the
-  first master Discipline card or Red List vampire; Milestone 1 has none.
+  it passes the diablerist is burned. Diablerie step 4 (a Discipline for an older victim) is not built; step 5, a Red List
+  victim, gives trophies (see "For Kindred Most Wanted").
 - **For the Milestone 2 and 3 decks** (`NewDecksTest`, `ReplacementTest`):
   - **Triggers of cards in play** (`on` as a card member, `Triggers`): the kernel raises events (`Game.raise`: the
     phases of every Methuselah, enters and leaves play, goes to and leaves torpor, a card locks, a card is played,
@@ -1381,7 +1381,37 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     lowers a titled vampire's title votes and capacity; **Retribution** answers a bleed of more than 1 pool since your
     last turn (`bled_since_turn_of(..., more_than:)`); **Insurance Scam** burns your locations for 1 pool each, during
     your turn (`whose_turn()`).
-- Not yet: diablerie's Discipline and trophies, the end of combat's stages (below),
+- **For Kindred Most Wanted** (`KindredMostWantedTest`: every card of the set runs, 314 with the reprints; a scenario for
+  each kernel piece):
+  - **The Red List** (Rulebook p. 41): a minion is Red List by its card (tag `red_list`) or by a card in play
+    (`becomes_red_list`: Red List, Trumped-Up Charges; `not_red_list`: Priority Shift). In their master phase a Methuselah
+    may spend a master phase action to mark a Red List minion for the turn (option `redmark`); a ready vampire of theirs
+    may then enter combat with it as a +1 stealth (D) action (option `redlist`), not without the mark.
+  - **Trophies** (`TrophyTask`): a vampire that burns a Red List minion in combat, by a directed action or by diablerie
+    may take a master trophy card from its controller's hand, library or ash heap onto it, then any trophy in play not yet
+    awarded may be moved to it by its controller. Placed, a trophy raises `awarded` (Trophy: Wealth's counters).
+  - **Right after influencing a vampire in** (`influenced`, `InfluencedWindow`): the turn player may play an out-of-turn
+    master card naming it (Proxy Kissed), with `vampire` bound.
+  - **An infernal unlock paid** (`infernal_unlock_paid`, raised as the 1 pool is burned: Ruins of Charizel stores it).
+  - **Allies stolen instead of burned** (`steals_burning_allies`, The Book of Going Forth by Night): an ally opposing the
+    bearer in combat that would be burned is taken by the bearer's controller, locked, with at least 1 life.
+  - **An action's own "this round" triggers** (`on press_step`, `on round_ends` inside a combat card's effect): run once,
+    at that step of the round (Backstep's and Haymaker's presses, Baal's Bloody Talons' burn). "Do not replace until after
+    the current turn" (Sonar) is released as the turn ends.
+  - **Smaller pieces**: untitled minions that can't block (`cannot_be_blocked(..., by: untitled)`, Anarch Secession, which
+    makes a prince or archbishop a baron of the same city), a minion's own Disciplines copied (`copy_disciplines`: Dual
+    Form [PRO]'s copy), every copy of a vampire removed from the crypts, uncontrolled regions and ash heaps (`remove_named_everywhere`:
+    The Name Forgotten), cards of a name counted and removed from an ash heap (`count_named`, `remove_named`: Victim of
+    Habit), the Red List minions in play counted for votes (`red_list_count`: Trumped-Up Charges), aggravated damage that
+    does nothing (`immune_to_aggravated_damage`), cards of a tag a minion can't play (`cannot_play_tagged`: Immense Size
+    and grapples), the Disciplines of the action modifiers played (`action.modifier_requiring`, `action.used_discipline`:
+    Phased Motion Detector, Ossian), a card a blocker's Methuselah may cancel for 1 pool (tag `cancelable_by_blocker`: True
+    Love's Face), a political action card taken from the ash heap by an action (Bujo), and the crypt's grants
+    (`blocks_as_ally`, `recruit_as_if`, `play_as_clan`, `play_as_sect`, `kind_starting_life`, `vampire_action_cost`,
+    `must_diablerise`, `cannot_take_undirected_actions`).
+  - Not yet: Ossian's life for the blood the opposing vampire spends at the mend, Web of Knives Recruit's "no more than
+    two each unlock phase".
+- Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
 
@@ -3197,6 +3227,12 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   counting the promos of late 2004 and January 2005, scripted and run (`TenthAnniversaryTest`,
   Engine kernel "For Tenth Anniversary"), so all 194 of its cards run. Its 15 rulings not annotated before are: 4 tested,
   11 to do. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=Tenth`) run without a failure, 271 to an oust.
+- **Kindred Most Wanted** (2005, 2026-12-14): the crypt (44 new vampires, the Red List among them) and 99 new library
+  cards (the trophies, Red List and its answers), scripted and run (`KindredMostWantedTest`, Engine kernel "For Kindred
+  Most Wanted"), so all 314 of its cards run. The Red List and trophies are built with it. Its 119 rulings not annotated
+  before are to do, a scenario owed for each; 5 earlier ones that waited for its cards are too. 300 five-seat fuzzer games from its
+  cards (`-Dfuzz.set=KMW`) run without a failure, 117 to an oust, once a property read on a card that names none (a
+  mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

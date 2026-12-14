@@ -1,0 +1,14 @@
+card 100123 "Backflip" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable at long range.
+Strike: dodge, with an optional press."""
+  }
+  strike {
+    requires combat.range == long_range
+    effect {
+      dodge()
+      grant_optional_press(this, 1)
+    }
+  }
+}

@@ -1,0 +1,22 @@
+card 200424 "Enkidu, The Noah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 11
+    disciplines: [ANI] [CEL] [for] [OBF] [POT] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat. Red List: Enkidu can enter combat with any minion as a (D) action. If Enkidu successfully performs an action to employ a retainer, he unlocks at the end of the turn. He cannot have or use equipment. +2 strength."""
+  }
+  tags red_list
+  static { strength(self, +2); cannot_have_equipment(self); cannot_use_equipment(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+  on action_resolved if action.acting == self and action.kind == employ and action.successful {
+    on turn_ends { unlock(self) }
+  }
+}

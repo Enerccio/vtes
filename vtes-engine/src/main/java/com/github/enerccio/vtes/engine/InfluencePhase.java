@@ -157,6 +157,14 @@ final class InfluencePhase extends Task {
                 g.card(v).influencedTurn = g.turnNumber;
                 g.gainBlood(v, 0);
                 g.log(p.name + " influences " + g.name(v));
+                // "only usable after you move a Giovanni from your uncontrolled region to your ready region during your
+                // influence phase" (Proxy Kissed)
+                g.influenced = v;
+                boolean any = SoloWindow.any(g, q.seat(), CardPlays.Window.INFLUENCED);
+                g.influenced = -1;
+                if (any) {
+                    g.push(new InfluencedWindow(q.seat(), v));
+                }
             }
             default -> throw new IllegalStateException(chosen.id());
         }

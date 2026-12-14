@@ -212,6 +212,22 @@ final class Eval {
                 case "whose_turn" -> {
                     yield new Meth(g.turnPlayer);
                 }
+                case "red_list_count" -> {
+                    int n = 0;
+                    for (int s = 0; s < g.players.size(); s++) {
+                        for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                            for (int iid : g.player(s).zone(z)) {
+                                n += g.isMinion(iid) && g.redList(iid) ? 1 : 0;
+                            }
+                        }
+                    }
+                    yield n;
+                }
+                case "count_named" -> {
+                    Choices.ZoneRef z = (Choices.ZoneRef) expr(g, q.args().getFirst(), env);
+                    String nm = g.name(((CardRef) expr(g, q.args().get(1), env)).iid());
+                    yield (int) g.player(z.seat()).zone(z.zone()).stream().filter(i -> g.name(i).equals(nm)).count();
+                }
                 case "acting_minion" -> {
                     if (g.action == null) {
                         throw new Unbound("no action is under way");
@@ -427,6 +443,21 @@ final class Eval {
                     }
                     yield n;
                 }
+                case "others_control_kind" -> {
+                    String kind = String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT);
+                    boolean found = false;
+                    for (int s = 0; s < g.players.size(); s++) {
+                        if (s == m.seat()) {
+                            continue;
+                        }
+                        for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+                            for (int iid : g.player(s).zone(z)) {
+                                found |= g.isMinion(iid) && firstSentence(g, iid).contains(kind);
+                            }
+                        }
+                    }
+                    yield found;
+                }
                 case "minion_count" -> {
                     int n = 0;
                     for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
@@ -535,6 +566,11 @@ final class Eval {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.lastRoundTaken[sd];
                     }
+                    // the damage the minion dealt the other this round, before prevention (Revelation of Wrath)
+                    case "damage_dealt_by", "aggravated_dealt_by" -> {
+                        int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        yield sd < 0 ? 0 : name.equals("damage_dealt_by") ? c.roundDealtTo[1 - sd] : c.roundAggTo[1 - sd];
+                    }
                     case "damage_this_round" -> {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.roundTaken[sd];
@@ -572,6 +608,19 @@ final class Eval {
                         int w = CombatTask.strikeWeapon(g, c, s.side());
                         yield w >= 0 && g.program(w).tags().contains("melee");
                     }
+                    // the declared strike comes from a card requiring the Discipline (Valerius Maior: "a strike that
+                    // requires Thaumaturgy")
+                    case "requires_discipline" -> {
+                        String d = c.declared[s.side()];
+                        if (d == null || d.equals("hand")) {
+                            yield false;
+                        }
+                        int src = CombatTask.sourceCard(d);
+                        Ir.CardProgram sp = g.program(src);
+                        String want = ((DisciplineLevel) expr(g, args.getFirst(), env)).discipline().name();
+                        yield !sp.modes().isEmpty() && sp.modes().get(Math.min(Math.max(g.card(src).mode, 0), sp.modes().size() - 1))
+                                .selector().disciplines().stream().anyMatch(l -> l.discipline().name().equals(want));
+                    }
                     case "weapon" -> {
                         int w = CombatTask.strikeWeapon(g, c, s.side());
                         if (w < 0) {
@@ -602,6 +651,10 @@ final class Eval {
     }
 
     private static Object card(Game g, int iid, String name, List<Ir.Expr> args, Map<String, Object> env) {
+        if (iid < 0) {
+            // a card named by something that names none (a mark never set): nothing, as any other unbound name
+            throw new Unbound("no card for ." + name);
+        }
         CardInstance c = g.card(iid);
         return switch (name) {
             case "name" -> g.name(iid);
@@ -710,7 +763,7 @@ final class Eval {
             case "intercept" -> g.intercept(iid);
             case "black_hand" -> g.blackHand(iid);
             case "seraph" -> g.seraph(iid);
-            case "red_list" -> g.isMinion(iid) && g.program(iid).tags().contains("red_list");
+            case "red_list" -> g.redList(iid);
             case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
             case "copies_in_play" -> {
@@ -731,6 +784,7 @@ final class Eval {
             case "library_card" -> !g.program(iid).traits().crypt();
             case "minion_card" -> g.program(iid).traits().types().stream().anyMatch(CardType::playedByMinion);
             case "master_discipline" -> Game.isMasterDiscipline(g.program(iid));
+            case "chosen_clan" -> g.card(iid).chosenClan == null ? "" : g.card(iid).chosenClan;
             case "chosen_discipline" -> g.card(iid).chosenDiscipline == null ? null : new com.github.enerccio.vtes.cards.DisciplineLevel(
                     com.github.enerccio.vtes.cards.Discipline.valueOf(g.card(iid).chosenDiscipline), true);
             case "first_round_strikes" -> Statics.has(g, "first_round_strikes", iid);
@@ -759,6 +813,9 @@ final class Eval {
             // Ghouled: "considered a ghoul and not a mortal"
             case "mortal" -> (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
                     && firstSentence(g, iid).contains("mortal") && !Statics.has(g, "not_mortal", iid);
+            case "requires_title" -> java.util.regex.Pattern.compile("Requires an? [^.]*\\b(titled|princes?|justicars?|primogen|barons?"
+                    + "|bishops?|archbishops?|cardinals?|prisci|priscus|regents?|Inner Circle|magaji|kholo)\\b")
+                    .matcher(g.program(iid).traits().text()).find();
             case "of_kind" -> {
                 String kind = String.valueOf(expr(g, args.getFirst(), env)).toLowerCase(java.util.Locale.ROOT);
                 // "this ally is considered a ghoul and not a mortal" (Ghouled)
@@ -1177,6 +1234,10 @@ final class Eval {
             }
             case "basic" -> a.card < 0; // the rulebook's action: no action card, no card in play giving it
             case "pool_lost" -> a.poolLost;
+            case "used_discipline" -> a.disciplines.contains(((CardRef) expr(g, args.getFirst(), env)).iid() + ":"
+                    + ((DisciplineLevel) expr(g, args.get(1), env)).discipline().name());
+            case "modifier_requiring" -> a.modifierDisciplines.contains(
+                    ((DisciplineLevel) expr(g, args.getFirst(), env)).discipline().name());
             case "disciplines_used_by" -> a.disciplinesUsedBy(((CardRef) expr(g, args.getFirst(), env)).iid());
             // the action card requires the sect (CrimethInc.: "an action requiring an Anarch"), or the card in play that
             // gives the action does (G00138); a basic action requires none

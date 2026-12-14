@@ -432,6 +432,8 @@ final class Abilities {
                         // "any minion can ...": the ability belongs to whoever acts, unless it names who may use it
                         if (!g.mayTake(m, "ability:" + card + ":" + i)
                                 || play.act().directed() && Statics.has(g, "cannot_take_directed_actions", m)
+                                || !play.act().directed() && !"hunt".equals(play.act().kind())
+                                && Statics.has(g, "cannot_take_undirected_actions", m)
                                 || a.by() != null && Prims.seatArg(g, a.by(), env) != seat && Prims.seatArg(g, a.by(), env) != ANYONE
                                 || play.condition() != null && !Eval.bool(g, play.condition(), env)
                                 || play.requires() != null && !Eval.bool(g, play.requires(), env)

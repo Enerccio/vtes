@@ -1,0 +1,19 @@
+card 200065 "Amaravati" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [ani] [chi] [DOM] [OBF] [QUI]
+    sect: Independent
+    group: 4
+    text: """Independent: During the polling step of a political action, Amaravati can burn 2 blood to give each ready Assamite you control +1 vote. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed
+  ability "votes" {
+    when polling if referendum.political
+    limit 1 per action
+    requires self.ready
+    cost { burn_blood(self, 2) }
+    effect { for each v: vampire where v.ready and v.controller == you and v.clan == Assamite { votes(v, 1) } }
+  }
+}

@@ -1,0 +1,21 @@
+card 201422 "Valerius Maior, Hell's Fool" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 7
+    disciplines: [AUS] [DAI] [DOM] [nec] [pre] [THA]
+    sect: Sabbat
+    group: 4
+    advanced: true
+    text: """Advanced, Sabbat. Red List: If Valerius attempts to block, the acting minion cannot play action modifier or combat cards that require Chimerstry [chi] or Obfuscate [obf]. Infernal.
+[MERGED] Independent: Valerius becomes non-infernal and non-Red List as he merges. While merged, his capacity is reduced by 2."""
+  }
+  tags infernal, red_list
+  static during during_action if action.attempted_block_by(self) {
+    cannot_play_discipline_cards(action.acting, discipline: [chi], card_type: Action_Modifier)
+    cannot_play_discipline_cards(action.acting, discipline: [obf], card_type: Action_Modifier)
+    cannot_play_discipline_cards(action.acting, discipline: [chi], card_type: Combat)
+    cannot_play_discipline_cards(action.acting, discipline: [obf], card_type: Combat)
+  }
+  static if self.merged { not_infernal(self); not_red_list(self); capacity(self, -2) }
+}

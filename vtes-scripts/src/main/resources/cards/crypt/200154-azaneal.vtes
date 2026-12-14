@@ -1,0 +1,14 @@
+card 200154 "Azaneal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 7
+    disciplines: [DAI] [OBF] [OBT] [pre] [tha]
+    sect: Independent
+    group: 4
+    text: """Independent: Actions to put vampires in play cost Azaneal -1 blood or pool. Infernal."""
+  }
+  tags infernal
+  // "actions to put vampires in play": The Embrace, Creation Rites and the other cards that become vampires
+  static { vampire_action_cost(self, -1) }
+}

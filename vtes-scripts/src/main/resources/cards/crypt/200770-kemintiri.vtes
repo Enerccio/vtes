@@ -1,0 +1,22 @@
+card 200770 "Kemintiri" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [aus] [dom] [OBF] [PRE] [SER] [THA]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Independent: Red List. +1 stealth.
+[MERGED] 3 votes (titled): Kemintiri can play minion cards requiring a Camarilla vampire, a Ventrue, and/or a justicar title as if she met that/those requirement(s)."""
+  }
+  tags red_list
+  static { stealth(self, +1) }
+  // [MERGED] "can play minion cards requiring a Camarilla vampire, a Ventrue, and/or a justicar title as if she met
+  // that/those requirement(s)"
+  static if self.merged {
+    play_as_sect(self, Camarilla)
+    play_as_clan(self, Ventrue)
+    play_as_title(self, justicar)
+  }
+}

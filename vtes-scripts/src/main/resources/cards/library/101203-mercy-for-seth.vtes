@@ -1,0 +1,32 @@
+card 101203 "Mercy for Seth" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """[nec] Strike: put this card on the opposing minion. If the attached minion is a mortal, they are burned. During the attached minion's unlock phase, they take 1 unpreventable environmental damage. They can burn this card as a +1 stealth action.
+[NEC] As above, and this strike inflicts 1 damage on the opposing minion."""
+  }
+  mode [nec] {
+    strike "put this card on the opposing minion" {
+      effect {
+        put_on(self, opponent)
+        if opponent.of_kind("mortal") { burn(opponent) }
+      }
+    }
+  }
+  mode [NEC] {
+    strike "put this card on the opposing minion, 1 damage" {
+      effect {
+        damage(opponent, 1)
+        put_on(self, opponent)
+        if opponent.of_kind("mortal") { burn(opponent) }
+      }
+    }
+  }
+  on unlock_phase(bearer.controller) { damage(bearer, 1, unpreventable: true, environmental: true) }
+  ability "burn" {
+    act burn undirected { stealth(+1) }
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

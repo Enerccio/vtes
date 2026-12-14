@@ -1,0 +1,16 @@
+card 100143 "Bay and Howl" {
+  traits {
+    type: [MASTER]
+    clan: Gangrel_antitribu
+    text: """Master.
+Move 1 blood from each ready Gangrel antitribu you control to a Gangrel antitribu in your uncontrolled region."""
+  }
+  effect {
+    choose u: vampire in uncontrolled(you) where u.clan == Gangrel_antitribu {
+      for each v: vampire where v.ready and v.controller == you and v.clan == Gangrel_antitribu and v.blood >= 1 {
+        burn_blood(v, 1)
+        add_blood(u, 1)
+      }
+    }
+  }
+}

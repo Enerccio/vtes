@@ -1,0 +1,28 @@
+card 102067 "Undue Influence" {
+  traits {
+    type: [ACTION]
+    disciplines: [chi], [pre], [qui]
+    text: """+1 stealth action. Requires an Anarch. Choose a vampire in your uncontrolled region.
+[chi] (D) Move 1 blood from a crypt card in any uncontrolled region to the chosen vampire.
+[pre] (D) Bleed. If the bleed is successful, add 1 blood to the chosen vampire.
+[qui] Add 1 blood to the chosen vampire. If the amount of blood equals or exceeds their capacity, move them to your ready region."""
+  }
+  requires this.sect == Anarch
+  target u: vampire in uncontrolled(you)
+  mode [chi] {
+    act other directed at p: methuselah { stealth(+1) }
+    target f: vampire in uncontrolled(p) where f.blood >= 1
+    effect { move_blood(f, u, 1) }
+  }
+  mode [pre] {
+    act bleed directed { stealth(+1) }
+    effect { on successful_bleed { add_blood(u, 1) } }
+  }
+  mode [qui] {
+    act other undirected { stealth(+1) }
+    effect {
+      add_blood(u, 1)
+      if u.blood >= u.capacity { move_to_ready(u) }
+    }
+  }
+}

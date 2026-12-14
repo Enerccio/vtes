@@ -48,8 +48,8 @@ final class Statics {
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
-            "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
-            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "acting_reaction_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
+            "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
+            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
@@ -59,7 +59,7 @@ final class Statics {
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
             "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "torpor_over_combat_damage", "title_contest_cost",
-            "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "forces_withdrawal", "play_as_title", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
+            "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "forces_withdrawal", "play_as_title", "play_as_clan", "play_as_sect", "cannot_take_undirected_actions", "must_diablerise", "blocks_as_ally", "steals_burning_allies", "cannot_play_tagged", "recruit_as_if", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "requirement_cost", "drain_at_strike_resolution",
             "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood", "no_action_modifiers",
             "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",
@@ -380,6 +380,10 @@ final class Statics {
                     case "extra_replacement_draw" -> out.add(new Effect("extra_replacement_draw", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
                     case "last_stand" -> out.add(new Effect("last_stand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
+                    case "kind_starting_life" -> out.add(new Effect("kind_starting_life", -1, Prims.intArg(g, a.get(1), env), null,
+                            -1, -1).with(Eval.expr(g, a.get(0), env)));
+                    case "vampire_action_cost" -> out.add(new Effect("vampire_action_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "discard_action_replaced_at_unlock" -> out.add(new Effect("discard_action_replaced_at_unlock", -1, 0, null, -1, -1));
                     case "every_methuselah_votes" -> out.add(new Effect("every_methuselah_votes", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
@@ -402,6 +406,9 @@ final class Statics {
                     case "action_cost" -> out.add(new Effect("action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "directed"
+                                    // "other non-hunt actions cost her an additional blood" (Black Annis), "pool" (Lorrie)
+                                    : a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env)
+                                    ? (a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "non_hunt_pool" : "non_hunt")
                                     : a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null));
                     case "rescue_cost" -> out.add(new Effect("rescue_cost",
                             a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1,
@@ -431,7 +438,13 @@ final class Statics {
                             Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "close" : null, null,
                             env.get("self") instanceof Eval.CardRef self ? self.iid() : -1));
-                    case "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes" -> out.add(new Effect(inv.primitive().name(),
+                    // "his strikes with melee weapons cannot be dodged" (Elihu): melee_only rides in except
+                    case "undodgeable_strikes" -> out.add(new Effect("undodgeable_strikes", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "melee" : null, null));
+                    // the tag rides in except
+                    case "cannot_play_tagged" -> out.add(new Effect("cannot_play_tagged", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1, String.valueOf(Eval.expr(g, a.get(1), env)).replace("#", ""), null));
+                    case "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "only_hand_strikes" -> out.add(new Effect("only_hand_strikes", -1, 0, null, -1, -1));
                     case "cannot_block_vampires", "cannot_be_blocked_by_younger", "long_range_each_round" -> out.add(new Effect(
@@ -501,7 +514,8 @@ final class Statics {
                             a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "hand"
                                     : a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "melee"
                                     : a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env) ? "ranged"
-                                    : a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "gun" : null,
+                                    : a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "gun"
+                                    : a.size() > 8 && a.get(8) != null && Eval.bool(g, a.get(8), env) ? "weapon" : null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "long" : null)
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // aggravated rides in "by"
@@ -518,8 +532,11 @@ final class Statics {
                             0, null, -1, -1, null,
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "aggravated" : null));
                     // increasing rides in "by"
-                    case "damage_before_range" -> out.add(new Effect("damage_before_range", -1, Prims.intArg(g, a.get(0), env), null,
-                            -1, -1, null, a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "increasing" : null));
+                    // opposing: only the minion in combat with it, after_first: from the second round (Petaniqua)
+                    case "damage_before_range" -> out.add(new Effect("damage_before_range",
+                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1, Prims.intArg(g, a.get(0), env), null,
+                            -1, -1, a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "after_first" : null,
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "increasing" : null));
                     case "press_step_damage" -> out.add(new Effect("press_step_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "aggravated_combat_damage" -> out.add(new Effect("aggravated_combat_damage", -1, 0, null, -1, -1));
@@ -546,7 +563,14 @@ final class Statics {
                             null, -1, -1, null, null, -1, Eval.expr(g, a.get(1), env)));
                     case "as_any_clan_and_sect" -> out.add(new Effect("as_any_clan_and_sect", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env), 0, null, -1,
-                            Prims.cardArg(g, a.get(2), env), null, null, -1, String.valueOf(Eval.expr(g, a.get(1), env))));
+                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1, null, null, -1,
+                            String.valueOf(Eval.expr(g, a.get(1), env))));
+                    case "recruit_as_if" -> out.add(new Effect("recruit_as_if", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
+                            .with(Eval.expr(g, a.get(1), env)));
+                    case "cannot_take_undirected_actions", "must_diablerise", "blocks_as_ally", "steals_burning_allies" -> out.add(new Effect(
+                            inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "play_as_clan", "play_as_sect" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, -1, null, null, -1, String.valueOf(Eval.expr(g, a.get(1), env))));
                     case "forces_withdrawal" -> out.add(new Effect("forces_withdrawal", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "chosen_disciplines_superior" -> out.add(new Effect("chosen_disciplines_superior", Prims.cardArg(g, a.get(0), env),
                             0, null, -1, Prims.cardArg(g, a.get(1), env)));
@@ -571,8 +595,8 @@ final class Statics {
                     case "weapon_damage_by_range" -> out.add(new Effect("weapon_damage_by_range", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
                     case "cannot_block", "does_not_unlock", "weapon_strikes_no_damage", "aggravated_hand_strikes",
-                         "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_melee_weapons",
-                         "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
+                         "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
+                         "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long",
                          "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to", "cannot_take_directed_actions", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior",
@@ -739,12 +763,14 @@ final class Statics {
         }
         // a card blocking as a vampire counts as one, of its capacity (Unleash Hell's Fury)
         int asVampire = g.isMinion(blocker) ? -1 : g.blocksAsVampire(blocker);
-        boolean vampire = g.isVampire(blocker) || asVampire >= 0;
+        // "She may block as an ally" (Sonja Blue): vampires' block restrictions don't hold her back
+        boolean vampire = g.isVampire(blocker) && !has(g, "blocks_as_ally", blocker) || asVampire >= 0;
         int capacity = asVampire >= 0 ? asVampire : vampire ? g.capacity(blocker) : -1;
         return all(g).stream().anyMatch(e -> e.primitive().equals("cannot_be_blocked") && e.minion() == minion
                 && (e.except() == null || !e.except().equals(kind))
                 && (e.by() == null || (e.by().equals("vampires") ? vampire : e.by().equals("allies") ? g.isAlly(blocker)
                 : e.by().equals("infernal") ? g.isMinion(blocker) && g.infernal(blocker)
+                : e.by().equals("untitled") ? g.isMinion(blocker) && g.title(blocker) == null
                 : !vampire))
                 // "vampires with capacity 8 or more cannot attempt to block the bearer" (The Signet of King Saul)
                 || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && vampire

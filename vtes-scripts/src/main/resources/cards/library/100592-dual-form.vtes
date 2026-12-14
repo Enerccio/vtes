@@ -1,0 +1,40 @@
+card 100592 "Dual Form" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [pro]
+    text: """+1 stealth action.
+[pro] Unlock this vampire. During this minion phase, you may unlock this vampire again.
+[PRO] This acting vampire's capacity is reduced by 1 {until the end of the game}. Put this card in play, locked. It becomes a non-unique vampire with the same clan, {sect,} capacity and Disciplines as the acting vampire. You may move up to 2 blood from the acting vampire to this vampire. If either minion leaves the ready region, the other is burned."""
+  }
+  act other undirected { stealth(+1) }
+  mode [pro] {
+    effect {
+      unlock(this)
+      let a = this
+      lasting turn {
+        grant "unlock again" {
+          when minion_phase(you) if a.locked
+          limit 1 per turn
+          effect { unlock(a) }
+        }
+      }
+    }
+  }
+  mode [PRO] {
+    requires this.capacity >= 2 and not this.sterile
+    effect {
+      lasting game { capacity(this, -1) }
+      put_in_play(self)
+      become_vampire(self, this.capacity, this.sect, clan_of: this, unique: false)
+      let v = minion(self)
+      copy_disciplines(v, this)
+      lock(v)
+      choose n: int where n >= 0 and n <= 2 { move_blood(this, v, n) }
+      mark(self, this)
+    }
+  }
+  // "if either minion leaves the ready region, the other is burned" (without a chain back, LSJ 20050117)
+  on state_check if self.became_vampire and minion(self).ready and not self.marked.ready { burn(minion(self)) }
+  on state_check if self.became_vampire and not minion(self).ready and self.marked.ready { burn(self.marked) }
+}

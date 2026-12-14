@@ -1,0 +1,16 @@
+card 100249 "Breath of Thanatos" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """[nec] [ACTION MODIFIER] Only usable during an action to recruit or employ a wraith. +2 stealth.
+[NEC] [COMBAT] Strike: 1 aggravated damage."""
+  }
+  mode [nec] [ACTION MODIFIER] {
+    when action_announced if (action.kind == recruit or action.kind == employ) and action.card.of_kind("wraith")
+    effect { stealth(+2) }
+  }
+  mode [NEC] [COMBAT] {
+    strike "1 aggravated damage" { effect { damage(opponent, 1, aggravated: true) } }
+  }
+}

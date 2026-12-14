@@ -1,0 +1,26 @@
+card 100900 "Haymaker" {
+  traits {
+    type: [COMBAT]
+    text: """Play after range is determined. Only usable at close range. Not usable if this minion played a Haymaker last round.
+This minion's initial strike this round will be strike: hand strike at +1 damage, and the opposing minion's initial strike this round gets first strike. If either minion inflicts more damage than the other this round, that minion gets an optional press this round."""
+  }
+  // played as the strike is chosen, after range is determined: "this minion's initial strike this round will be strike:
+  // hand strike at +1 damage" is the card's strike
+  limit 1 per round per name
+  strike "hand strike at +1 damage" {
+    range close
+    requires this.counters_of("haymaker") == 0 or this.counters_of("haymaker") != combat.round - 1
+    effect {
+      let o = opponent
+      let me = this
+      hand_strike(bonus: 1)
+      lasting round { first_strike(o) }
+      set_counters(this, combat.round, kind: "haymaker")
+      on combat_ends { set_counters(me, 0, kind: "haymaker") }
+      on press_step {
+        if combat.damage_this_round(o) > combat.damage_this_round(me) { grant_optional_press(me, 1) }
+        if combat.damage_this_round(me) > combat.damage_this_round(o) { grant_optional_press(o, 1) }
+      }
+    }
+  }
+}

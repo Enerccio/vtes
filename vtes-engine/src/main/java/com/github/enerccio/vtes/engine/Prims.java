@@ -26,7 +26,7 @@ final class Prims {
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "set_city", "gain_master_phase_action", "reverse_turn_order", "no_effect_on", "set_oust_reward", "pass_next_referendum", "pass_control_counterclockwise",
-            "put_ally_in_play", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
+            "put_ally_in_play", "copy_disciplines", "remove_named_everywhere", "remove_named", "cancel_referendum", "fail_referendum", "reduce_cost", "cancel", "additional_strike", "take_action",
             "become_vampire", "conditional_bleed", "transfers", "forced_press", "enter_combat", "move_to_uncontrolled",
             "link", "raise_inferior_discipline", "gain_discipline_level", "rearrange", "continue_as_unblocked", "gain_discard_phase_action", "bleed_fails", "bleed_cap", "torpor_block", "block_without_combat",
             "lock_failed_blockers", "diablerize", "mark", "imprint", "imprint_sect", "replace_after_combat", "choose_clan", "cancel_blood_hunt", "look_at_hand", "gain_edge", "discard_random", "treat_as_normal", "aim", "new_round", "queue_combat", "set_range",
@@ -36,7 +36,7 @@ final class Prims {
             "release_replacement", "decline_block", "return_from_storage", "rearrange_equipment", "make_liaison", "loyal_votes");
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("burn_instead_of_torpor", "gun_additional_strike", "must_bleed", "weapon_damage_by_range", "untargetable_without", "title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
-            "player_cannot_repeat_action", "immune_to_normal_damage", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "gains_infernal", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
+            "player_cannot_repeat_action", "immune_to_normal_damage", "immune_to_aggravated_damage", "cannot_play_tagged", "steals_burning_allies", "cannot_use_combat_ends", "no_blood_hunt", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "gains_infernal", "becomes_red_list", "not_red_list", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
             "cannot_use_equipment", "cannot_vote", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
@@ -52,7 +52,8 @@ final class Prims {
     }
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolving", "action_resolved", "state_check", "combat_ends",
-            "successful_bleed", "referendum_resolved", "discard_phase", "turn_ends", "minion_phase_ends", "pool_lost");
+            "successful_bleed", "referendum_resolved", "discard_phase", "turn_ends", "minion_phase_ends", "pool_lost", "press_step",
+            "round_ends");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round", "game", "torpor");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
@@ -63,12 +64,12 @@ final class Prims {
             "hand", "ash_heap", "ash_heaps", "top", "bottom", "first_of_type", "random_card", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
-            "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters");
+            "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of(
             "ready_minions", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
             "succeeded_this_turn", "actions_this_turn", "combat_opponent", "previous_range", "minion_of", "declares_title", "requires_any_discipline",
-            "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "first_round_strikes", "lacks_discipline_for",
+            "pool", "prey", "predator", "vampire_count", "torpor_vampires", "bleeds", "chosen_discipline", "chosen_clan", "modifier_requiring", "requires_title", "others_control_kind", "damage_dealt_by", "aggravated_dealt_by", "used_discipline", "remove_named_everywhere", "red_list_count", "count_named", "remove_named", "first_round_strikes", "lacks_discipline_for",
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast", "auto_pass",
@@ -443,7 +444,7 @@ final class Prims {
         return false;
     }
 
-    private static Ir.Strike meleeStrike(Game g, int w) {
+    static Ir.Strike meleeStrike(Game g, int w) {
         Ir.CardProgram p = g.program(w);
         if (p.modes().isEmpty()) {
             return null;
@@ -466,10 +467,12 @@ final class Prims {
         boolean melee = env.get("$weapon") instanceof Integer w && w >= 0 && meleeStrike(g, w) != null;
         boolean gun = env.get("$weapon") instanceof Integer gw && gw >= 0 && g.program(gw).tags().contains("gun");
         boolean ranged = Boolean.TRUE.equals(env.get("$ranged"));
+        boolean weapon = env.get("$weapon") instanceof Integer ww && ww >= 0;
         for (Statics.Effect e : Statics.of(g, "strike_damage")) {
             if (e.minion() == m && (e.by() == null || c.longRange) && (e.value() == null || strikeRequires(g, env, e.value()))
                     && (e.except() == null || e.except().equals("hand") && hand || e.except().equals("melee") && melee
-                    || e.except().equals("ranged") && ranged || e.except().equals("gun") && gun)) {
+                    || e.except().equals("ranged") && ranged || e.except().equals("gun") && gun
+                    || e.except().equals("weapon") && weapon)) {
                 bonus += e.amount();
             }
         }
@@ -1374,7 +1377,8 @@ final class Prims {
                     g.card(card).imprintClan = String.valueOf(Eval.expr(g, a.get(1), env));
                     g.log(g.name(card) + ": " + g.card(card).imprintClan);
                 } else {
-                    g.push(new Rearrange.ChooseClan(cardArg(g, a.get(0), env)));
+                    g.push(new Rearrange.ChooseClan(cardArg(g, a.get(0), env),
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)));
                 }
             }
             case "cancel_blood_hunt" -> g.bloodHuntCancelled = true;
@@ -2086,6 +2090,53 @@ final class Prims {
                     // not in their master phase (Wash on an out-of-turn master card): at their next one (Rulebook p. 9)
                     g.player(seat).masterDebt -= n;
                 }
+            }
+            case "remove_named" -> {
+                Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(0), env);
+                String name = g.name(cardArg(g, a.get(1), env));
+                int n = intArg(g, a.get(2), env);
+                for (int iid : List.copyOf(g.player(z.seat()).zone(z.zone()))) {
+                    if (n > 0 && g.name(iid).equals(name)) {
+                        n--;
+                        g.move(iid, Zone.REMOVED, g.card(iid).owner);
+                        g.log(g.name(iid) + " is removed from the game");
+                    }
+                }
+            }
+            case "remove_named_everywhere" -> {
+                // "all Methuselahs remove all other vampires with the same name in their crypts, uncontrolled regions and
+                // ash heaps from the game as well (shuffle all crypts afterward)" (The Name Forgotten)
+                int c0 = cardArg(g, a.get(0), env);
+                String name = g.name(c0);
+                for (int s = 0; s < g.players.size(); s++) {
+                    for (Zone z : List.of(Zone.CRYPT, Zone.UNCONTROLLED, Zone.ASH_HEAP)) {
+                        for (int iid : List.copyOf(g.player(s).zone(z))) {
+                            if (g.name(iid).equals(name) && g.isVampire(iid) || iid == c0) {
+                                g.move(iid, Zone.REMOVED, g.card(iid).owner);
+                                g.log(g.name(iid) + " is removed from the game");
+                            }
+                        }
+                    }
+                    g.rng.shuffle(g.player(s).zone(Zone.CRYPT));
+                }
+            }
+            case "copy_disciplines" -> {
+                // "with the same ... Disciplines as the acting vampire": read once, granted ones included (ANK 20170226)
+                int to = cardArg(g, a.get(0), env);
+                int from = cardArg(g, a.get(1), env);
+                java.util.Map<String, Integer> levels = new java.util.HashMap<>();
+                for (com.github.enerccio.vtes.cards.Discipline d : com.github.enerccio.vtes.cards.Discipline.values()) {
+                    if (d.kind() != com.github.enerccio.vtes.cards.Discipline.Kind.DISCIPLINE) {
+                        continue;
+                    }
+                    if (g.has(from, new com.github.enerccio.vtes.cards.DisciplineLevel(d, true))) {
+                        levels.put(d.name(), 2);
+                    } else if (g.has(from, new com.github.enerccio.vtes.cards.DisciplineLevel(d, false))) {
+                        levels.put(d.name(), 1);
+                    }
+                }
+                g.card(to).copiedDisciplines = java.util.Map.copyOf(levels);
+                g.log(g.name(to) + " has the Disciplines of " + g.name(from));
             }
             case "put_ally_in_play" -> {
                 // in the effect's controller's ready region with its life; its cost paid unless pay_cost is false; put

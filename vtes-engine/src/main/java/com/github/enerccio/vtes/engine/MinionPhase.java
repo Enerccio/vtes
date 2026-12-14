@@ -117,6 +117,24 @@ final class MinionPhase extends Task {
                 return new Offer(options, true);
             }
         }
+        // "when any older vampires are in torpor that Phillipe may diablerize, he must attempt a diablerie action (unless
+        // he must hunt)": the diablerie actions are mandatory for him
+        for (int m : free) {
+            if (!Statics.has(g, "must_diablerise", m) || Statics.has(g, "cannot_diablerise", m)) {
+                continue;
+            }
+            for (int s : g.alive()) {
+                for (int v : g.player(s).zone(Zone.TORPOR)) {
+                    if (v != m && g.isVampire(v) && g.capacity(v) > g.capacity(m) && !Statics.has(g, "held_in_torpor", v)
+                            && g.mayTake(m, ActionTask.basicKey("diablerise", ActionTask.victimTarget(g, m, v), v))) {
+                        options.add(Question.Option.of("diablerise:" + m + ":" + v, g.name(m) + " diablerises " + g.name(v)));
+                    }
+                }
+            }
+        }
+        if (!options.isEmpty()) {
+            return new Offer(options, true);
+        }
         int prey = g.prey(seat);
         // "that minion must bleed your prey unless they must hunt" (Spirit Marionette [OBE]), before any action that is
         // not mandatory (LSJ 20011216-2), with a card too (LSJ 20021121-2)
@@ -148,10 +166,23 @@ final class MinionPhase extends Task {
             if (g.isVampire(m) && g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
                 options.add(Question.Option.of("hunt:" + m, g.name(m) + " hunts"));
             }
+            // "Pariah cannot take undirected actions other than hunting": a rescue or diablerie of another's vampire is
+            // directed, of your own undirected
+            boolean undirectedOk = !Statics.has(g, "cannot_take_undirected_actions", m);
             if (g.isVampire(m)) {
-                torporActions(g, m, options);
+                List<Question.Option> t = new ArrayList<>();
+                torporActions(g, m, t);
+                for (Question.Option o : t) {
+                    int v = Integer.parseInt(o.id().split(":")[2]);
+                    if (undirectedOk || g.controller(v) != seat) {
+                        options.add(o);
+                    }
+                }
+                redListActions(g, seat, m, options);
             }
-            equipFrom(g, seat, m, options);
+            if (undirectedOk) {
+                equipFrom(g, seat, m, options);
+            }
         }
         for (int m : huntOnly) {
             if (g.mayTake(m, "basic:hunt:-1") && !Statics.has(g, "cannot_hunt", m)) {
@@ -337,6 +368,11 @@ final class MinionPhase extends Task {
             g.push(ActionTask.equipFrom(minion, Integer.parseInt(parts[2])));
             return;
         }
+        if (parts[0].equals("redlist")) {
+            g.card(minion).redHuntTurn = g.turnNumber; // once each turn, blocked or not
+            g.push(ActionTask.atVictim(g, minion, "redlist", Integer.parseInt(parts[2])));
+            return;
+        }
         if (parts[0].equals("rescue") || parts[0].equals("diablerise")) {
             g.push(ActionTask.atVictim(g, minion, parts[0], Integer.parseInt(parts[2])));
             return;
@@ -361,6 +397,25 @@ final class MinionPhase extends Task {
                         && !g.unmovable(e) && g.mayTake(m, ActionTask.basicKey("equip", -1, e))) {
                     options.add(Question.Option.of("equipfrom:" + m + ":" + e,
                             g.name(m) + " takes " + g.name(e) + " from " + g.name(o)));
+                }
+            }
+        }
+    }
+
+    /**
+     * A ready vampire may enter combat with a Red List minion its Methuselah marked this turn, as a +1 stealth (D) action
+     * that costs 1 blood, once each turn (Rulebook p. 41).
+     */
+    private static void redListActions(Game g, int seat, int m, List<Question.Option> options) {
+        if (g.card(m).redHuntTurn == g.turnNumber || g.card(m).counters < 1) {
+            return;
+        }
+        for (int s : g.alive()) {
+            for (int t : g.player(s).zone(Zone.READY)) {
+                if (t != m && g.redMarked(seat, t) && g.redList(t)
+                        && g.mayTake(m, ActionTask.basicKey("redlist", ActionTask.victimTarget(g, m, t), t))) {
+                    options.add(Question.Option.of("redlist:" + m + ":" + t, g.name(m) + " enters combat with " + g.name(t)
+                            + " (Red List)"));
                 }
             }
         }

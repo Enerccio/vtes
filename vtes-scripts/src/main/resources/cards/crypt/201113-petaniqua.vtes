@@ -1,0 +1,20 @@
+card 201113 "Petaniqua" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 9
+    disciplines: [AUS] [chi] [DAI] [DEM] [OBF] [THA]
+    sect: Independent
+    group: 4
+    advanced: true
+    text: """Independent: Once each combat, Petaniqua can burn 1 blood to get 1 press. She can recruit a werewolf ally as if she met the requirements of playing that card. Infernal. Red List. +1 strength."""
+  }
+  tags infernal, red_list
+  static { strength(self, +1); recruit_as_if(self, "werewolf") }
+  ability "press" {
+    when press if combat.involves(self)
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { press() }
+  }
+}

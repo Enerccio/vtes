@@ -1,0 +1,23 @@
+card 100057 "Anarch Secession" {
+  traits {
+    type: [ACTION]
+    requirement: "non-anarch,titled"
+    text: """+1 stealth action. Requires a ready, non-anarch, titled vampire.
+{}This vampire becomes {Anarch}. If he or she had a city title, put this card on him or her as a title card to represent the title of baron of the same city. Minions without titles cannot block this action.{}"""
+  }
+  requires this.ready and this.titled and this.sect != Anarch
+  act other undirected {
+    stealth(+1)
+    cannot_be_blocked(this, by: untitled)
+  }
+  effect {
+    set_sect(this, Anarch)
+    // "if he or she had a city title, put this card on him or her as a title card to represent the title of baron of
+    // the same city"
+    if this.title in {prince, archbishop} {
+      set_city(self, this.city)
+      put_on(self, this)
+    }
+  }
+  static { title(bearer, baron, city: self.city) }
+}

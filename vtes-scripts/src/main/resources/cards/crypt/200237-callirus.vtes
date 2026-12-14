@@ -1,0 +1,17 @@
+card 200237 "Callirus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [CHI] [FOR]
+    sect: Independent
+    group: 4
+    text: """Independent: During your unlock phase, Callirus can burn 1 blood to burn one card on him."""
+  }
+  ability "burn a card" {
+    when unlock_phase(you)
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { choose c: card where c.bearer == self { burn(c) } }
+  }
+}

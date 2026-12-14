@@ -1,0 +1,12 @@
+card 201002 "Mitru the Hunter" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 8
+    disciplines: [ani] [CEL] [for] [OBF] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Cards that require Celerity [cel] cost Mitru 1 less blood."""
+  }
+  static { blood_cost_change(self, -1, discipline: [cel]) }
+}

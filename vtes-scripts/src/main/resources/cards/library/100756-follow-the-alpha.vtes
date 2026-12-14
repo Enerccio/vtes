@@ -1,0 +1,18 @@
+card 100756 "Follow the Alpha" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Gangrel_antitribu
+    text: """Only usable by a ready unlocked Gangrel antitribu when combat involving another Gangrel antitribu you control ends and the opposing minion is still ready.
+Lock this Gangrel antitribu. This Gangrel antitribu enters combat with the opposing minion. The first round of this new combat, the opposing minion cannot use maneuvers."""
+  }
+  // "when combat involving another Gangrel antitribu you control ends": the combat of a block of your acting Gangrel
+  // antitribu, in the window after it
+  when after_combat if action.acting.controller == you and action.acting.clan == Gangrel_antitribu
+  requires this != action.acting and this.ready and not this.locked and this.clan == Gangrel_antitribu and action.blocker.ready
+  effect {
+    lock(this)
+    let b = action.blocker
+    lasting first_round { cannot_maneuver_to_long(b); cannot_maneuver_to_close(b) }
+    enter_combat(this, action.blocker)
+  }
+}

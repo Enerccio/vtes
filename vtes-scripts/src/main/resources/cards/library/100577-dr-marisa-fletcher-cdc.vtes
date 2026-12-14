@@ -1,0 +1,14 @@
+card 100577 "Dr. Marisa Fletcher, CDC" {
+  traits {
+    type: [EVENT]
+    text: """Government.
+During your unlock phase, add two counters to this card from the blood bank. When a vampire with capacity less than X is blocked while hunting, where X is the number of counters on this card, burn that vampire and all the counters on this card."""
+  }
+  tags government
+  effect { put_in_play(self) }
+  on unlock_phase(you) { add_counters(self, 2) }
+  on blocked if action.kind == hunt and action.acting.is_vampire and action.acting.capacity < self.counters {
+    burn(action.acting)
+    remove_counters(self, self.counters)
+  }
+}

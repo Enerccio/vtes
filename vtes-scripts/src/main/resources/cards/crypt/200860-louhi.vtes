@@ -1,0 +1,19 @@
+card 200860 "Louhi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 10
+    disciplines: [ANI] [AUS] [DEM] [OBF] [pro] [THA]
+    sect: Sabbat
+    title: cardinal
+    group: 4
+    text: """Sabbat cardinal: Once each turn, if Louhi is ready, she can burn 1 blood to cancel an action card as it is played by a vampire controlled by your predator (the acting minion does not lock)."""
+  }
+  ability "cancel" {
+    when as_played if played.card_type == Action and played.played_by.is_vampire
+      and played.played_by.controller == you.predator and self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { cancel(played) }
+  }
+}

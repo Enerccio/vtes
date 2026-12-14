@@ -1,0 +1,23 @@
+card 100171 "Black Sunrise" {
+  traits {
+    type: [REACTION]
+    disciplines: [qui]
+    text: """Only usable by a locked vampire.
+[qui] Only usable during an action directed at you (or a card you control). This vampire unlocks and attempts to block.
+[QUI] {This vampire unlocks and attempts to block.}"""
+  }
+  requires this.locked
+  when during_action if action.directed and (action.target == you or action.targets_location_of(you) or action.targets_minion_of(you))
+  mode [qui] {
+    effect {
+      unlock(this)
+      attempt_block(this)
+    }
+  }
+  mode [QUI] {
+    effect {
+      unlock(this)
+      attempt_block(this)
+    }
+  }
+}

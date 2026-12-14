@@ -1,0 +1,20 @@
+card 101756 "Shared Strength" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [for]
+    text: """Only usable by a ready vampire not involved in combat.
+[for] Choose a vampire in combat. For the remainder of combat, that vampire may play cards that require Fortitude [for] as if he or she has the basic level of Fortitude.
+[FOR] As above, but the chosen vampire may play cards as if he or she has the superior level of Fortitude [FOR]."""
+  }
+  tags bystander
+  requires this.ready and not combat.involves(this) and this.is_vampire
+  mode [for] {
+    target v: vampire where combat.involves(v)
+    effect { lasting combat { discipline(v, [for]) } }
+  }
+  mode [FOR] {
+    target v: vampire where combat.involves(v)
+    effect { lasting combat { discipline(v, [FOR]) } }
+  }
+}

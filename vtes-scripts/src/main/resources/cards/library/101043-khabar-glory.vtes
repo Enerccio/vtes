@@ -1,0 +1,18 @@
+card 101043 "Khabar: Glory" {
+  traits {
+    type: [ACTION]
+    clan: Assamite
+    text: """+1 stealth action. Unique. Not usable if any non-mandatory actions have been performed this turn.
+Put this card on this Assamite and unlock them. This Assamite gets +1 bleed. If your prey is ousted, you gain 4 additional pool. Burn this card during your unlock phase."""
+  }
+  tags unique
+  requires this.clan == Assamite and actions_this_turn() == 0
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    unlock(this)
+  }
+  static { bleed(bearer, +1) }
+  on methuselah_ousted if ousted == you.prey { gain_pool(you, 4) }
+  on unlock_phase(you) { burn(self) }
+}

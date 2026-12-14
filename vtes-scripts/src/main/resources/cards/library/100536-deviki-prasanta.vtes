@@ -1,0 +1,24 @@
+card 100536 "Deviki Prasanta" {
+  traits {
+    type: [ALLY]
+    clan: Assamite
+    text: """Unique ghoul with 2 life. 1 strength, 0 bleed.
+If Deviki is ready during your master phase, you can lock her to search your library (shuffle afterward) and/or ash heap for a master Discipline card and put it on a ready Assamite you control."""
+  }
+  tags unique
+  ability "Discipline" {
+    when master_phase(you) if self.ready
+    limit 1 per turn
+    cost { lock(self) }
+    effect {
+      choose v: vampire where v.ready and v.controller == you and v.clan == Assamite {
+        either {
+          choose d: card in library(you) where d.master_discipline { put_on(d, v) }
+          shuffle(library(you))
+        } or {
+          choose d: card in ash_heap(you) where d.master_discipline { put_on(d, v) }
+        }
+      }
+    }
+  }
+}

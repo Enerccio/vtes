@@ -1,0 +1,10 @@
+card 102032 "Trophy: Hunting Ground" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy. Hunting ground.
+During your unlock phase, the vampire with this card gains 2 blood from the blood bank. A vampire can gain blood from only one hunting ground card each turn."""
+  }
+  tags trophy, hunting_ground
+  effect { put_in_play(self) }
+  on unlock_phase(bearer.controller) { gain_blood(bearer, 2) }
+}

@@ -1,0 +1,23 @@
+card 100615 "Edged Illusion" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """[chi] (D) Lock a ready minion and inflict 1 unpreventable damage on them.
+[CHI] (D) Choose any Methuselah. Inflict 1 unpreventable damage on each ready minion controlled by the chosen Methuselah."""
+  }
+  act other directed
+  mode [chi] {
+    target m: minion where m.ready
+    effect {
+      lock(m)
+      damage(m, 1, unpreventable: true)
+    }
+  }
+  mode [CHI] {
+    target p: methuselah
+    effect {
+      for each m: minion where m.ready and m.controller == p { damage(m, 1, unpreventable: true) }
+    }
+  }
+}

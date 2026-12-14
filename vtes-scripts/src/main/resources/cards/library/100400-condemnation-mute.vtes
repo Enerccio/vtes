@@ -1,0 +1,35 @@
+card 100400 "Condemnation: Mute" {
+  traits {
+    type: [ACTION]
+    disciplines: [dai], [chi]
+    text: """+1 stealth action. Condemnation.
+[chi] (D) Lock a younger vampire.
+[dai] Requires an infernal vampire. (D) Put this card on a ready vampire. The attached vampire gets -3 votes. Burn all other condemnation cards on this minion.
+[DAI] As [dai] above, and the attached vampire burns 1 blood after a referendum passes."""
+  }
+  tags condemnation
+  act other directed { stealth(+1) }
+  mode [chi] {
+    target v: vampire where v.ready and v.younger_than(this)
+    effect { lock(v) }
+  }
+  mode [dai] {
+    requires this.infernal
+    target m: vampire where m.ready
+    effect {
+      for each c: card where c.bearer == m and c.has_tag(#condemnation) { burn(c) }
+      put_on(self, m)
+    }
+  }
+  mode [DAI] {
+    requires this.infernal
+    target m: vampire where m.ready
+    effect {
+      for each c: card where c.bearer == m and c.has_tag(#condemnation) { burn(c) }
+      put_on(self, m)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { standing_votes(bearer, -3) }
+  on referendum_resolved if referendum.passed and self.counters_of("superior") >= 1 and bearer.blood >= 1 { burn_blood(bearer, 1) }
+}

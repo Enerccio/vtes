@@ -1,0 +1,20 @@
+card 100861 "Groundfighting" {
+  traits {
+    type: [COMBAT]
+    text: """Requires a ready anarch. Do not replace until after combat.
+Maneuver or press or burn 1 blood to cancel a combat card played by the opposing minion that would restrict this anarch's choice of strikes this round as it is played."""
+  }
+  replace until combat_ends
+  requires this.sect == Anarch
+  mode "maneuver or press" {
+    effect { either { maneuver() } or { press() } }
+  }
+  // "burn 1 blood to cancel a combat card played by the opposing minion that would restrict this anarch's choice of
+  // strikes this round": the grapple cards and Haymaker-like commitments
+  mode "cancel" {
+    tags cancel_as_played
+    when as_played if played.played_by == opponent and played.has_tag(#grapple)
+    cost { burn_blood(this, 1) }
+    effect { cancel(played) }
+  }
+}

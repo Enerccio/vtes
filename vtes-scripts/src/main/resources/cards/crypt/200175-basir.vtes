@@ -1,0 +1,16 @@
+card 200175 "Basir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 1
+    disciplines: [qui]
+    sect: Independent
+    group: 4
+    text: """Independent: Basir gains 1 blood after you use a master phase action to put a master Discipline card on him. He cannot block or play reaction cards. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed
+  static { cannot_block(self); cannot_play_reactions(self) }
+  on enters_play(any: true) if entering.master_discipline and entering.bearer == self and in_phase("master", you) {
+    add_blood(self, 1)
+  }
+}

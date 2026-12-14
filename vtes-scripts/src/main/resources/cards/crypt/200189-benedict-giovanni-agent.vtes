@@ -1,0 +1,25 @@
+card 200189 "Benedict Giovanni, Agent" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [cel] [dom] [FOR] [nec] [POT]
+    sect: Independent
+    group: 4
+    text: """Independent: During your unlock phase, any Giovanni older than the oldest ready Giovanni you control can burn 1 blood to steal Benedict. He cannot block undirected actions."""
+  }
+  static during during_action if action.undirected { cannot_block(self) }
+  ability "steal Benedict" {
+    when unlock_phase(you)
+    by anyone()
+    limit 1 per turn
+    requires user != you
+    cost {
+      choose v: vampire where v.ready and v.controller == user and v.clan == Giovanni
+          and v.capacity > you.oldest_capacity(clan: Giovanni) {
+        burn_blood(v, 1)
+      }
+    }
+    effect { take_control(self, user) }
+  }
+}

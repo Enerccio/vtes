@@ -1,0 +1,21 @@
+card 101830 "Soul Decoration" {
+  traits {
+    type: [ACTION]
+    disciplines: [obf] [vic]
+    text: """+1 stealth action.
+[obf][vic] (D) Bleed.
+[OBF][VIC] Put this card on this vampire. During an action this vampire performs, they can cancel a card requiring Auspex [aus] as it is played, and its cost is not paid."""
+  }
+  mode [obf][vic] {
+    act bleed directed { stealth(+1) }
+  }
+  mode [OBF][VIC] {
+    act other undirected { stealth(+1) }
+    effect { put_on(self, this) }
+  }
+  ability "cancel" {
+    when as_played if in_action() and action.acting == bearer and played.requires_discipline([aus])
+    limit 1 per action
+    effect { cancel(played, cost_paid: false) }
+  }
+}

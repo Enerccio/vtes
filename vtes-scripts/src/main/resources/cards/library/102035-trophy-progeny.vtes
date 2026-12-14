@@ -1,0 +1,24 @@
+card 102035 "Trophy: Progeny" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+If this card would be moved to a non-sterile vampire, that vampire's controller takes control of it instead, and it becomes a non-unique vampire of the same clan {and sect} as that vampire with 2 capacity. He or she may go through his or her library (shuffle afterward), ash heap or hand to find a Discipline card for this new vampire. Move 2 blood from the blood bank to this new vampire."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  on awarded if not minion.sterile {
+    become_vampire(self, 2, minion.sect, clan_of: minion)
+    let v = minion(self)
+    may {
+      either {
+        choose d: card in library(v.controller) where d.master_discipline { put_on(d, v) }
+        shuffle(library(v.controller))
+      } or {
+        choose d: card in ash_heap(v.controller) where d.master_discipline { put_on(d, v) }
+      } or {
+        choose d: card in hand(v.controller) where d.master_discipline { put_on(d, v) }
+      }
+    }
+    add_blood(vampire(v), 2)
+  }
+}

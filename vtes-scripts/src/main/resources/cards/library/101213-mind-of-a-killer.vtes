@@ -1,0 +1,35 @@
+card 101213 "Mind of a Killer" {
+  traits {
+    type: [ACTION]
+    disciplines: [dem]
+    text: """+1 stealth action.
+[dem] (D) Put this card on a ready minion. The attached minion gets +1 strength. Burn this card after a combat involving them ends. During their discard phase, burn this card, and their controller must inflict 2 unpreventable environmental damage on another ready minion they control.
+[DEM] As above, and lock the attached minion after this card is burned."""
+  }
+  act other directed { stealth(+1) }
+  mode [dem] {
+    target m: minion where m.ready
+    effect { put_on(self, m) }
+  }
+  mode [DEM] {
+    target m: minion where m.ready
+    effect {
+      put_on(self, m)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { strength(bearer, +1) }
+  on combat_ends if combat.involves(bearer) {
+    if self.counters_of("superior") >= 1 { lock(bearer) }
+    burn(self)
+  }
+  on discard_phase(bearer.controller) {
+    let b = bearer
+    let sup = self.counters_of("superior")
+    burn(self)
+    choose o: minion where o.ready and o.controller == b.controller and o != b {
+      damage(o, 2, unpreventable: true, environmental: true)
+    }
+    if sup >= 1 { lock(b) }
+  }
+}

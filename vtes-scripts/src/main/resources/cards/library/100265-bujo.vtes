@@ -1,0 +1,12 @@
+card 100265 "Bujo" {
+  traits {
+    type: [ACTION]
+    clan: Ravnos
+    text: """+1 stealth political action.
+Choose a political action card in another Methuselah's ash heap, and call the referendum listed on the chosen card (this Ravnos must meet the requirements of that political action, if any) and remove the chosen card from the game. This vampire gets +3 votes in this referendum."""
+  }
+  requires this.clan == Ravnos
+  act political undirected { stealth(+1) }
+  target pa: card in ash_heaps() where pa.card_type == Political_Action and pa.owner != you and this.meets_requirements(pa)
+  terms { lasting referendum { votes(this, +3) } }
+}

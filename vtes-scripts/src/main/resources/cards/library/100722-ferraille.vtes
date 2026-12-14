@@ -1,0 +1,16 @@
+card 100722 "Ferraille" {
+  traits {
+    type: [MASTER]
+    clan: Ministry
+    text: """Unique.
+Put this card in play. Once each turn, you can burn 1 pool to get +3 votes during the polling step of any referendum."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "+3 votes" {
+    when polling
+    limit 1 per turn
+    cost { burn_pool(you, 1) }
+    effect { gain_votes(you, 3) }
+  }
+}

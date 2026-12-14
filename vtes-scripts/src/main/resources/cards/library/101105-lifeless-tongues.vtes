@@ -1,0 +1,37 @@
+card 101105 "Lifeless Tongues" {
+  traits {
+    type: [ACTION]
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] (D) Remove a vampire in any Methuselah's ash heap from the game and put this card in play under the control of that Methuselah. During this acting vampire's unlock phase, this acting vampire's controller can look at the hand of this Methuselah. Any minion can burn this card as a +1 stealth action.
+[NEC] As above, but during any unlock phase."""
+  }
+  act other directed at p: methuselah { stealth(+1) }
+  mode [nec] {
+    target v: card in ash_heap(p) where v.card_type == Vampire
+    effect {
+      put_in_play(self, controller: v.owner)
+      mark(self, this)
+      remove_from_game(v)
+    }
+  }
+  mode [NEC] {
+    target v: card in ash_heap(p) where v.card_type == Vampire
+    effect {
+      put_in_play(self, controller: v.owner)
+      mark(self, this)
+      add_counters(self, 1, kind: "superior")
+      remove_from_game(v)
+    }
+  }
+  on unlock_phase(self.marked.controller) if self.marked.ready and self.counters_of("superior") == 0 {
+    look_at_hand(self.marked.controller, self.controller)
+  }
+  on unlock_phase(any: true) if self.marked.ready and self.counters_of("superior") >= 1 {
+    look_at_hand(self.marked.controller, self.controller)
+  }
+  ability "burn" {
+    act burn undirected { stealth(+1) }
+    effect { burn(self) }
+  }
+}

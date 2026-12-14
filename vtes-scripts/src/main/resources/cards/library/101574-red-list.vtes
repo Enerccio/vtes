@@ -1,0 +1,15 @@
+card 101574 "Red List" {
+  traits {
+    type: [ACTION]
+    requirement: "titled,non-red list"
+    text: """Requires a ready, titled, non-Red List vampire.
+(D) Choose a ready ally or a ready younger vampire. The chosen minion becomes Red List. That minion may not attempt to block this action."""
+  }
+  requires this.ready and this.titled and not this.red_list
+  act other directed at m: methuselah where m != you
+  target t: minion where t.ready and t.controller == m and (t.is_ally or t.is_vampire and t.younger_than(this))
+  effect {
+    cannot_block(t)
+    lasting game { becomes_red_list(t) }
+  }
+}

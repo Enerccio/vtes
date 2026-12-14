@@ -1,0 +1,12 @@
+card 100793 "From a Sinking Ship" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Take control of a minion controlled by a Methuselah with 3 or fewer pool. Not usable to take control of a vampire with capacity 7 or more. Only one From a Sinking Ship can be played in a game."""
+  }
+  limit 1 per game per name
+  target t: minion where t.ready and t.controller != you and t.controller.pool <= 3
+    and not (t.is_vampire and t.capacity >= 7)
+  effect { take_control(t, you) }
+}

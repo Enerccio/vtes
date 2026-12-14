@@ -1,0 +1,19 @@
+card 201043 "Neferu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 9
+    disciplines: [dom] [nec] [OBF] [PRE] [SER] [THA]
+    sect: Independent
+    title: two_votes
+    group: 4
+    text: """Independent. 2 votes (titled): During the polling step of any referendum, Neferu can burn 1 blood to change the votes and ballots of a vampire with any of your corruption counters to votes and ballots of your choice."""
+  }
+  ability "change votes" {
+    when polling if self.ready
+    limit 1 per referendum
+    cost { burn_blood(self, 1) }
+    target v: vampire where v.ready and v.counters_of("corruption", owner: you) >= 1
+    effect { change_votes(v) }
+  }
+}

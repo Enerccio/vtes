@@ -1,0 +1,31 @@
+card 100850 "Grasp of the Python" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """Grapple. Only usable at close range.
+[ser] Strike: hand strike, with 1 optional press, only usable to continue combat.
+[SER] As above, and if another round of combat occurs, that round is at close range (skip the determine range step for that round) and strikes that are not hand strikes cannot be used that round (by either combatant)."""
+  }
+  tags grapple
+  when before_strikes if combat.range == close_range
+  mode [ser] {
+    strike "hand strike" {
+      effect {
+        hand_strike()
+        grant_optional_press(this, 1, continue_only: true)
+      }
+    }
+  }
+  mode [SER] {
+    strike "hand strike" {
+      effect {
+        hand_strike()
+        grant_optional_press(this, 1, continue_only: true)
+        close_range_next_round()
+        let r = combat.round
+        lasting combat { if combat.round == r + 1 { only_hand_strikes() } }
+      }
+    }
+  }
+}

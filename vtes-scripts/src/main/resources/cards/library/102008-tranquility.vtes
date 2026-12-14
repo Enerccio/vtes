@@ -1,0 +1,24 @@
+card 102008 "Tranquility" {
+  traits {
+    type: [COMBAT]
+    disciplines: [dom]
+    text: """Only usable by a ready vampire not involved in combat.
+[dom] Cancel a frenzy card as it is played (no cost is paid).
+[DOM] As above, and the target of the frenzy card gets an optional press, only usable to end combat."""
+  }
+  tags bystander
+  requires this.ready and not combat.involves(this) and this.is_vampire
+  mode [dom] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy)
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [DOM] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy)
+    effect {
+      cancel(played, cost_paid: false)
+      for each t: minion where played.targets(t) { grant_optional_press(t, 1, end_only: true) }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+card 101488 "Priority Shift" {
+  traits {
+    type: [ACTION]
+    requirement: "titled,non-red list"
+    text: """+1 stealth action. Requires a ready, titled, non-Red List vampire.
+Choose a Red List minion. The chosen minion is no longer Red List."""
+  }
+  requires this.ready and this.titled and not this.red_list
+  act other undirected { stealth(+1) }
+  target t: minion where t.red_list
+  effect { lasting game { not_red_list(t) } }
+}

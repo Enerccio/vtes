@@ -1,0 +1,16 @@
+card 200231 "Cagliostro, The Grand Copht" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [nec] [OBF] [pot] [PRE] [SER]
+    sect: Independent
+    group: 4
+    text: """Independent: If Cagliostro is ready at the start of your discard phase, you get +1 discard phase action. If he is blocked and combat occurs, he can put 1 corruption counter on the blocking minion after that combat ends."""
+  }
+  on discard_phase(you) if self.ready { gain_discard_phase_action(you, 1) }
+  on blocked if action.acting == self {
+    let b = blocker
+    on combat_ends if combat.involves(self) and combat.involves(b) { add_counters(b, 1, kind: "corruption", owner: you) }
+  }
+}

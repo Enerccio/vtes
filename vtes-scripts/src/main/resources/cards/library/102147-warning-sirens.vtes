@@ -1,0 +1,19 @@
+card 102147 "Warning Sirens" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn.
+Play on a minion targeted by a {directed} action to give that minion +1 intercept. Alternatively, play on a minion in combat. That minion gets an optional strike: dodge this round."""
+  }
+  tags out_of_turn
+  mode "intercept" {
+    when during_action if action.directed
+    target t: minion where action.targets_minion(t)
+    effect { intercept(t, +1) }
+  }
+  mode "dodge" {
+    when combat
+    target t: minion where combat.involves(t)
+    effect { lasting round { strikes_from(t, self) } }
+    strike "dodge" { effect { dodge() } }
+  }
+}

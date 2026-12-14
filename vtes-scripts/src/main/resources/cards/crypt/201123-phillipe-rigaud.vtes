@@ -1,0 +1,16 @@
+card 201123 "Phillipe Rigaud" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [ani] [aus] [DOM] [OBF] [obt] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat. Black Hand: Phillipe cannot block undirected actions. When any older vampires are in torpor that Phillipe may diablerize, he must attempt a diablerie action (unless he must hunt)."""
+  }
+  tags black_hand
+  static {
+    must_diablerise(self)
+  }
+  static during during_action if action.undirected { cannot_block(self) }
+}

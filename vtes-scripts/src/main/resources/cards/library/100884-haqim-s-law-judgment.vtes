@@ -1,0 +1,21 @@
+card 100884 "Haqim's Law: Judgment" {
+  traits {
+    type: [MASTER]
+    clan: Assamite
+    text: """Contract. Trifle.
+Lock a ready Independent or Anarch Assamite you control to put this card on a younger vampire. Every Independent or Anarch Assamite is considered chosen for this contract. Any Independent or Anarch Assamite can enter combat with the attached vampire as a +1 stealth (D) action."""
+  }
+  tags trifle, contract
+  requires you.ready_vampires(clan: Assamite) >= 1
+  cost {
+    choose a: vampire where a.ready and not a.locked and a.controller == you and a.clan == Assamite
+      and (a.sect == Independent or a.sect == Anarch) { lock(a) }
+  }
+  target v: vampire where v.ready and v.may_hold(self)
+  effect { put_on(self, v) }
+  ability "enter combat" {
+    act other directed at p: methuselah where p == bearer.controller and p != you { stealth(+1) }
+    requires this.clan == Assamite and (this.sect == Independent or this.sect == Anarch) and this.younger_than(bearer) == false
+    effect { enter_combat(this, bearer) }
+  }
+}

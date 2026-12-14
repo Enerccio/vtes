@@ -1,0 +1,11 @@
+card 102030 "Trophy: Discipline" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+When this card enters play, choose a Discipline. The vampire with this card has the chosen Discipline at the superior level."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  on awarded { choose_discipline(self) }
+  static { discipline_as_superior(bearer, self.chosen_discipline) }
+}

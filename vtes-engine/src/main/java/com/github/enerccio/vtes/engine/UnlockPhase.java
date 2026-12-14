@@ -341,6 +341,8 @@ final class UnlockPhase extends Task {
             int m = Integer.parseInt(chosen.id().substring("infernal:".length()));
             g.burnPool(q.seat(), 1, "unlocking " + g.name(m));
             g.unlock(m);
+            // "put pool you burn to unlock infernal minions you control using the infernal trait on this card" (Ruins of Charizel)
+            g.raise("infernal_unlock_paid", -1, m, java.util.Map.of("payer", new Eval.Meth(q.seat())));
         } else if (chosen.id().startsWith(BurnOption.PREFIX)) {
             BurnOption.answer(g, q.seat(), chosen.id());
         } else if (chosen.id().equals("withdraw")) {

@@ -1,0 +1,12 @@
+card 100923 "Hierophant" {
+  traits {
+    type: [POLITICAL ACTION]
+    clan: Ministry
+    text: """Choose any Follower of Set. Successful referendum means this card is put on the chosen vampire. This vampire gets +1 vote. If a vampire blocks this vampire, the blocking vampire burns 1 blood before block resolution."""
+  }
+  requires you.ready_vampires(clan: Follower_of_Set) >= 1
+  terms { choose v: vampire where v.clan == Follower_of_Set }
+  passes { put_on(self, v) }
+  static { standing_votes(bearer, 1) }
+  on blocked if action.acting == bearer and blocker.is_vampire { burn_blood(blocker, 1) }
+}

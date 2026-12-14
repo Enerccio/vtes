@@ -1,0 +1,15 @@
+card 101962 "Textbook Damnation, The" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+This vampire gets superior Daimoinon [DAI] and is infernal. Cards requiring Daimoinon [dai] cost this vampire -2 blood. If this vampire is locked during your master phase, burn this equipment."""
+  }
+  tags unique
+  static {
+    discipline(bearer, [DAI])
+    gains_infernal(bearer)
+    blood_cost_change(bearer, -2, discipline: [dai])
+  }
+  on master_phase(bearer.controller) if bearer.locked { burn(self) }
+}

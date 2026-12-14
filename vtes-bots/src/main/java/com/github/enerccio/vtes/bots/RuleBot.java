@@ -248,6 +248,9 @@ public final class RuleBot implements Agent {
                     o.pass() ? 0 : 15;
             case "play.reduce" -> o.id().equals("pool") ? 1 : 0; // blood is a minion's life; pool is the bot's
             case "replace.extra" -> o.pass() ? 0 : 10; // Learjet: more cards to choose from
+            // trophies for burning a Red List minion: one for its vampire; its own unawarded ones only to its own vampire
+            case "trophy.search" -> o.pass() ? 0 : 10;
+            case "trophy.move" -> o.pass() ? 0 : q.prompt().contains(" to ") && ownVampireNamed(v, q.prompt()) ? 10 : -1;
             case "replace" -> o.id().startsWith("from:") ? 10 : o.id().equals("own") ? 5 : 1; // Agaitas: the prey's
             case "hand.discard" -> -keep(v, num(o.id().split(":")[1]));
             // an auction (Malkavian Time Auction, Hostile Takeover): the lowest bid, up to 3 pool, while the pool stays
@@ -769,8 +772,8 @@ public final class RuleBot implements Agent {
                 }
                 return 45; // burn an opponent's card
             }
-            case "equipfrom" -> {
-                return -1; // moving equipment between its own minions: no rule of thumb says when it helps
+            case "equipfrom", "redlist" -> {
+                return -1; // moving equipment between its own minions, hunting a Red List minion: no rule of thumb yet
             }
             default -> {
                 return 0;
@@ -784,6 +787,17 @@ public final class RuleBot implements Agent {
      * 16.0% to 11.1-15.0%, 1000 games each): the search costs her +3 bleed.
      */
     static final double TUTOR = 40;
+
+    /** The question names, after " to ", a ready vampire of its own (a trophy moved to it). */
+    private static boolean ownVampireNamed(PlayerView v, String title) {
+        String name = title.substring(title.lastIndexOf(" to ") + 4).replaceAll("[?]$", "");
+        for (int m : v.publicZone(v.seat(), Zone.READY)) {
+            if (visible(v, m) && v.program(m).name().equals(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /** Its own cards in hand, in play (on its minions too) or used (ash heap), by card id. */
     private static java.util.Set<Integer> found(PlayerView v) {
@@ -999,6 +1013,9 @@ public final class RuleBot implements Agent {
             if (CardSense.abilityCalls(v.program(num(u[1])), num(u[2])).contains("move_blood_to_card")) {
                 return building(v) && !v.uncontrolled().isEmpty() ? 20 : -1;
             }
+        }
+        if (o.id().startsWith("redmark:")) {
+            return -1; // marking a Red List minion: no rule of thumb yet says when hunting it pays
         }
         if (!o.id().startsWith("play:")) {
             return 20;

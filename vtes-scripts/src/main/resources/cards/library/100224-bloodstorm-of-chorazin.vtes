@@ -1,0 +1,18 @@
+card 100224 "Bloodstorm of Chorazin" {
+  traits {
+    type: [REACTION]
+    burn_option: true
+    clan: Baali
+    text: """Only usable if this Baali blocks an ally or younger vampire, before block resolution.
+Lock this Baali. This Baali inflicts 1 unpreventable damage on the acting minion and each retainer on the acting minion. The action ends."""
+  }
+  requires this.clan == Baali
+  when blocked_before_resolution if action.blocker == this
+    and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this))
+  effect {
+    lock(this)
+    damage(action.acting, 1, unpreventable: true)
+    for each r: card where r.bearer == action.acting and r.card_type == Retainer { damage_retainer(r, 1) }
+    end_action()
+  }
+}

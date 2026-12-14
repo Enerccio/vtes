@@ -1,0 +1,18 @@
+card 200247 "Carmine Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 10
+    disciplines: [ani] [DOM] [NEC] [POT] [pre] [PRO]
+    sect: Independent
+    title: two_votes
+    group: 4
+    text: """Independent. 2 votes (titled): Wraiths come into play with 1 additional life. Carmine can lock to give any ally +1 stealth."""
+  }
+  static { kind_starting_life("wraith", +1) }
+  ability "stealth" {
+    when during_action if action.acting.is_ally and action.acting.controller == you
+    cost { lock(self) }
+    effect { stealth(action.acting, +1) }
+  }
+}

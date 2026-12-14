@@ -1,0 +1,23 @@
+card 102168 "Weigh the Heart" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [aus] [ser]
+    text: """[aus][ser] Only usable during a bleed action. +1 bleed (limited).
+[AUS][SER] Only usable as a directed action is announced. After action resolution, if this action was successful, put 1 corruption counter on a minion controlled by (any of) the target Methuselah(s)."""
+  }
+  mode [aus][ser] {
+    tags limited
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [AUS][SER] {
+    when action_announced if action.directed
+    effect {
+      on action_resolved {
+        if action.successful {
+          choose m: minion where m.controller == action.target { add_counters(m, 1, kind: "corruption", owner: you) }
+        }
+      }
+    }
+  }
+}

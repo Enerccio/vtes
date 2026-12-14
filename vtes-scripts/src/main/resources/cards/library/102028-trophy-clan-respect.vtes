@@ -1,0 +1,11 @@
+card 102028 "Trophy: Clan Respect" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+When this card enters play, choose a clan. Vampires of the chosen clan cannot block the vampire with this card."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  on awarded { choose_clan(self, named: true) }
+  static { cannot_be_blocked_by_clan(bearer, self.chosen_clan) }
+}

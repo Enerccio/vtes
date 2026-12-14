@@ -1,0 +1,17 @@
+card 201421 "Valerius Maior, Hell's Fool" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [AUS] [DAI] [DOM] [nec] [pre] [THA]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla. Red List: If Valerius strikes with a strike that requires Thaumaturgy [tha], he gains an optional additional strike {(limited)}, only usable to strike with a strike that requires Thaumaturgy. Infernal."""
+  }
+  tags infernal, red_list, limited
+  // "only usable to strike with a strike that requires Thaumaturgy": the additional strike is given only when the
+  // initial strike requires it
+  static during combat if combat.involves(self) and combat.strike_of(self).requires_discipline([tha]) {
+    optional_additional_strike(self, 1, limited: true)
+  }
+}

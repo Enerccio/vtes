@@ -1,0 +1,33 @@
+card 100068 "Anima Gathering" {
+  traits {
+    type: [ACTION]
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] Put this card on this acting vampire and choose another minion you control. Burn this card if this minion unlocks. During your unlock phase, you may choose not to unlock this minion as normal. The chosen minion gets +2 intercept.
+[AUS] As above, and the chosen minion also gets +1 bleed."""
+  }
+  act other undirected { stealth(+1) }
+  mode [aus] {
+    target m: minion where m.controller == you and m != this
+    effect {
+      put_on(self, this)
+      mark(self, m)
+    }
+  }
+  mode [AUS] {
+    target m: minion where m.controller == you and m != this
+    effect {
+      put_on(self, this)
+      mark(self, m)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { intercept(self.marked, +2) }
+  static if self.counters_of("superior") >= 1 { bleed(self.marked, +1) }
+  on card_unlocks if unlocked == bearer { burn(self) }
+  ability "stay locked" {
+    when unlock_phase(you) if bearer.locked
+    limit 1 per turn
+    effect { lasting turn { does_not_unlock(bearer) } }
+  }
+}

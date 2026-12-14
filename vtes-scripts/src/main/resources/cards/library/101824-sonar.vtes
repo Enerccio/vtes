@@ -1,0 +1,15 @@
+card 101824 "Sonar" {
+  traits {
+    type: [REACTION]
+    disciplines: [pro]
+    text: """Do not replace until after the current turn.
+[pro] +1 intercept, only usable {during a directed} action.
+[PRO] +1 intercept."""
+  }
+  replace until turn_ends
+  mode [pro] {
+    when during_action if action.directed
+    effect { intercept(+1) }
+  }
+  mode [PRO] { effect { intercept(+1) } }
+}

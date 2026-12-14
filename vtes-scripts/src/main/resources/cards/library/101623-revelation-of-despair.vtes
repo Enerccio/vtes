@@ -1,0 +1,26 @@
+card 101623 "Revelation of Despair" {
+  traits {
+    type: [REACTION]
+    disciplines: [ser]
+    text: """Only usable if this vampire blocks, before block resolution.
+[ser] The acting minion burns 1 blood or life.
+[SER] Put 1 corruption counter on the acting minion. If the number of your corruption counters on the minion equals or exceeds their capacity or cost, you can burn those counters to steal the target minion."""
+  }
+  when blocked_before_resolution if action.blocker == this
+  mode [ser] {
+    effect {
+      burn_blood(action.acting, 1)
+    }
+  }
+  mode [SER] {
+    effect {
+      add_counters(action.acting, 1, kind: "corruption", owner: you)
+      if action.acting.counters_of("corruption", owner: you) >= action.acting.capacity {
+        may {
+          remove_counters(action.acting, action.acting.counters_of("corruption", owner: you), kind: "corruption", owner: you)
+          take_control(action.acting, you)
+        }
+      }
+    }
+  }
+}

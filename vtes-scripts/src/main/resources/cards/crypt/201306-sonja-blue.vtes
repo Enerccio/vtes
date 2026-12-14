@@ -1,0 +1,27 @@
+card 201306 "Sonja Blue" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [CEL] [dom] [FOR] [pot] [PRE]
+    sect: Independent
+    group: 4
+    text: """Independent: Gain 4 pool when Sonja is moved to the ready region in your influence phase. Sonja may remove a vampire's title as a (D) action. She may block as an ally (but remains a vampire in combat). During your prey's discard phase, your predator may burn 1 pool to move Sonja to his or her ready region. If Sonja leaves play, remove her from the game."""
+  }
+  tags removed_on_leaving
+  on enters_play if self.ready and in_phase("influence", you) { gain_pool(you, 4) }
+  ability "remove a title" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.controller == m and t.titled
+    effect { lose_title(t) }
+  }
+  static { blocks_as_ally(self) }
+  ability "take Sonja" {
+    when discard_phase(any: true) if turn_player == you.prey and self.ready
+    by you.predator
+    limit 1 per turn
+    cost { burn_pool(you.predator, 1) }
+    effect { take_control(self, you.predator) }
+  }
+}

@@ -1,0 +1,22 @@
+card 100958 "Immense Size" {
+  traits {
+    type: [COMBAT]
+    disciplines: [vic]
+    text: """Only usable before range is determined. A vampire can play only one Immense Size each combat.
+[vic] The opposing minion cannot play grapple cards (this includes cards named /Immortal Grapple/ and /Mighty Grapple/) this combat.
+[VIC] As above, with 1 optional press."""
+  }
+  limit 1 per combat per name
+  when before_range
+  mode [vic] {
+    effect { let o = opponent
+      lasting combat { cannot_play_tagged(o, #grapple) } }
+  }
+  mode [VIC] {
+    effect {
+      let o = opponent
+      lasting combat { cannot_play_tagged(o, #grapple) }
+      grant_optional_press(this, 1)
+    }
+  }
+}

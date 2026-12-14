@@ -1,0 +1,20 @@
+card 101714 "Selective Silence" {
+  traits {
+    type: [COMBAT]
+    disciplines: [qui]
+    text: """Only usable during the first round of combat.
+[qui] Maneuver.
+[QUI] Only usable before range is determined. Burn 1 blood to set the range for this round."""
+  }
+  mode [qui] {
+    when maneuver if combat.round == 1
+    effect { maneuver() }
+  }
+  mode [QUI] {
+    when before_range if combat.round == 1
+    cost { burn_blood(this, 1) }
+    effect {
+      either { set_range(close_range) } or { set_range(long_range) }
+    }
+  }
+}

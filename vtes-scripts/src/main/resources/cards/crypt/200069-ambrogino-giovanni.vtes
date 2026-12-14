@@ -1,0 +1,24 @@
+card 200069 "Ambrogino Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 9
+    disciplines: [aus] [DOM] [NEC] [POT] [THA]
+    sect: Independent
+    group: 2
+    advanced: true
+    text: """Independent: During your unlock phase, Ambrogino can remove seven cards in your ash heap from the game to gain 2 blood. Red List. +1 bleed.
+[MERGED] +1 stealth."""
+  }
+  tags red_list
+  static { bleed(self, +1) }
+  static if self.merged { stealth(self, +1) }
+  ability "gain blood" {
+    when unlock_phase(you) if count(ash_heap(you)) >= 7
+    limit 1 per turn
+    effect {
+      for each c: card in select(ash_heap(you), 7) { remove_from_game(c) }
+      add_blood(self, 2)
+    }
+  }
+}

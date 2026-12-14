@@ -252,9 +252,21 @@ final class CombatTask extends Task {
                 // (Weather Control, RTR 19970630): it waits while both minions play their pre-range effects, then is
                 // prevented and mended with any other damage dealt before range (ANK 20170930)
                 for (Statics.Effect e : Statics.of(g, "damage_before_range")) {
+                    if (e.minion() >= 0 && (e.minion() != first && e.minion() != second
+                            || "after_first".equals(e.except()) && c.round == 1)) {
+                        continue;
+                    }
                     if (!c.roundDamageDone.contains(e.source()) && ready(g, first) && ready(g, second)) {
                         c.roundDamageDone.add(e.source());
                         int amount = e.amount() + ("increasing".equals(e.by()) ? c.round - 1 : 0);
+                        if (e.minion() >= 0) {
+                            // "minions in combat with Petaniqua take 2 damage before range is determined": not unpreventable
+                            int side = e.minion() == first ? 1 : 0;
+                            g.log(g.name(minion(side)) + " takes " + amount + " damage (" + g.name(e.source()) + ")");
+                            c.normal[side] += amount;
+                            c.environmental[side] += amount;
+                            continue;
+                        }
                         for (int side = 0; side < 2; side++) {
                             g.log(g.name(minion(side)) + " takes " + amount + " unpreventable environmental damage (" + g.name(e.source()) + ")");
                             c.normal[side] += amount;
@@ -455,7 +467,7 @@ final class CombatTask extends Task {
                     if (s != null && !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
                         EffectTask t = strikeTask(g, side, s);
                         if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable")
-                                && !Statics.has(g, "undodgeable_strikes", minion(side)) || mirrorTails(g, g.combat, minion(1 - side))) {
+                                && !undodgeable(g, side) || mirrorTails(g, g.combat, minion(1 - side))) {
                             // a dodge doesn't stop combat from ending (p. 33), but the strike's other effects are
                             // dodged: Catatonic Fear [PRE]'s damage after combat (LSJ 19980526)
                             Ir.Effect end = Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").getFirst();
@@ -654,6 +666,8 @@ final class CombatTask extends Task {
                     for (int side = 0; side < 2; side++) {
                         c.dealtBefore[side] = c.fromStrike[side]
                                 ? Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]) : 0;
+                        c.roundDealtTo[side] += Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
+                        c.roundAggTo[side] += c.aggravated[side];
                         if (c.dealtBefore[side] > 0) {
                             // "if the opposing minion inflicts any damage on this minion at long range (even if it is
                             // prevented)" (Improvised Flamethrower): before prevention
@@ -895,6 +909,19 @@ final class CombatTask extends Task {
                             c.toTorpor.add(v);
                             g.sendToTorpor(v);
                         }
+                    } else if (!g.isVampire(v) && c.side(v) >= 0 && g.card(v).zone == Zone.READY
+                            && Statics.has(g, "steals_burning_allies", c.opponent(v))
+                            && g.controller(c.opponent(v)) != g.controller(v)) {
+                        // "if an ally opposing this vampire in combat would be burned, instead steal and lock the ally;
+                        // if the ally has lost their last life, they gain 1 life" (The Book of Going Forth by Night)
+                        int taker = g.controller(c.opponent(v));
+                        CardInstance ci = g.card(v);
+                        g.player(ci.zoneSeat).zone(ci.zone).remove(Integer.valueOf(v));
+                        g.player(taker).zone(ci.zone).add(v);
+                        ci.zoneSeat = taker;
+                        ci.counters = Math.max(1, ci.counters);
+                        g.lock(v);
+                        g.log(g.seatName(taker) + " steals " + g.name(v) + " instead of burning it");
                     } else {
                         boolean vampire = g.isVampire(v);
                         int opp = c.side(v) >= 0 ? c.opponent(v) : -1;
@@ -1048,6 +1075,7 @@ final class CombatTask extends Task {
                 }
                 // "during the press step of each round" (Conquer the Beast)
                 g.raise("press_step", -1, -1, Map.of("combat", new Eval.CombatRef()));
+                runDue(g, "press_step"); // an effect's "this round" press (Backstep, Haymaker)
                 // "1 press (mandatory), only usable to continue combat during the first round" (Talbot's Chainsaw)
                 for (int side = 0; side < 2; side++) {
                     if (c.round == 1 && c.forcedPress[side] && !c.pressContinue) {
@@ -1705,7 +1733,7 @@ final class CombatTask extends Task {
         return !g.card(card).fromStore;
     }
 
-    private static int sourceCard(String desc) {
+    static int sourceCard(String desc) {
         return Integer.parseInt(desc.split(":")[1]);
     }
 
@@ -1857,6 +1885,23 @@ final class CombatTask extends Task {
      * The side's declared strike inflicts aggravated damage as declared (Rötschreck reads it before anything changes it:
      * a dodge, a combat-ends strike, aggravated damage treated as normal; LSJ 20011005, ANK 20200130-1).
      */
+    /** The side's strike cannot be dodged by a static (Shadow Feint; Elihu's melee weapon strikes). */
+    static boolean undodgeable(Game g, int side) {
+        int m = g.combat.minions[side];
+        for (Statics.Effect e : Statics.of(g, "undodgeable_strikes")) {
+            if (e.minion() == m) {
+                if (e.except() == null) {
+                    return true;
+                }
+                int w = strikeWeapon(g, g.combat, side);
+                if (w >= 0 && Prims.meleeStrike(g, w) != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** The weapon the minion's declared strike is made with, or -1 (a hand strike, a strike card, the minion's own). */
     static int strikeWeapon(Game g, CombatState c, int side) {
         String d = c.declared[side];
@@ -2081,7 +2126,7 @@ final class CombatTask extends Task {
         // a dodge protects from the effects of the opposing strike, but combat still ends after its resolution (LSJ 20011210-2)
         // "this strike cannot be dodged" (Scorpion Sting [ANI])
         // "this vampire's strikes cannot be dodged this round" (Shadow Feint [CEL][OBF])
-        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable") && !Statics.has(g, "undodgeable_strikes", m)) {
+        if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable") && !undodgeable(g, side)) {
             if (!s.equals("hand") && Prims.invokes(strikeOf(g, s).play().effect(), "end_combat").stream().anyMatch(CombatTask::afterResolution)) {
                 c.endAfterResolution = true;
             }
@@ -2227,6 +2272,9 @@ final class CombatTask extends Task {
     }
 
     static boolean wounds(Game g, int m, int normal, int aggravated) {
+        if (Statics.has(g, "immune_to_aggravated_damage", m)) {
+            aggravated = 0; // Ignore the Searing Flames [DAI]: "immune to aggravated damage this round"
+        }
         if (Statics.has(g, "immune_to_normal_damage", m)) {
             normal = 0; // Ponticulus: "immune to non-aggravated damage"; again below, after aggravated damage treated as normal
         }
@@ -2295,10 +2343,16 @@ final class CombatTask extends Task {
             }
             return;
         }
+        int opp = g.combat != null && g.combat.side(m) >= 0 ? g.combat.opponent(m) : -1;
         if (g.combat != null && g.combat.side(m) >= 0) {
             g.combat.burned.add(m);
         }
         g.burn(m);
+        // a Red List minion burned in combat by a vampire: its trophies (Rulebook p. 41)
+        if (g.card(m).burnedRedList && !Game.inPlay(g.card(m).zone) && opp >= 0 && g.isVampire(opp)
+                && g.card(opp).zone == Zone.READY) {
+            g.push(new TrophyTask(opp));
+        }
     }
 
     /**
@@ -2608,6 +2662,19 @@ final class CombatTask extends Task {
     private void endRound(Game g) {
         beginAlternating(State.ROUND_ENDS);
         g.raise("round_ends", -1, -1, Map.of("combat", new Eval.CombatRef()));
+        runDue(g, "round_ends"); // an effect's "at the end of this round" (Baal's Bloody Talons)
+    }
+
+    /** An action's delayed triggers on a step of this round: run once, now. */
+    private static void runDue(Game g, String timing) {
+        if (g.action == null) {
+            return;
+        }
+        List<Game.Trigger> due = g.due(timing);
+        g.triggers.removeAll(due);
+        for (int i = due.size() - 1; i >= 0; i--) {
+            g.run(due.get(i), Map.of("combat", new Eval.CombatRef()));
+        }
     }
 
     /**

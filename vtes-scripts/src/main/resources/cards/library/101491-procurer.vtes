@@ -1,0 +1,14 @@
+card 101491 "Procurer" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    text: """Ghoul with 1 life. 1 strength, 0 bleed.
+Procurer may move 1 blood from the blood bank to a ready vampire you control as a +2 stealth action."""
+  }
+  ability "blood" {
+    act other undirected { stealth(+2) }
+    requires this == self
+    target v: vampire where v.ready and v.controller == you
+    effect { gain_blood(v, 1) }
+  }
+}

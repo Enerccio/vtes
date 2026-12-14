@@ -1,0 +1,20 @@
+card 101333 "Ossian" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    text: """Unique werewolf with 4 life. 2 strength, 0 bleed. Red List.
+Ossian may enter combat with any vampire as a +1 stealth (D) action. In the first round of combat with a vampire who has played a card that requires Auspex [aus] during this action, that vampire cannot use any maneuvers or strikes. Ossian gains 1 life at the end of each round for each blood the opposing vampire used to heal damage or prevent destruction that round."""
+  }
+  tags unique, red_list
+  // Not yet: "Ossian gains 1 life at the end of each round for each blood the opposing vampire used to heal damage or
+  // prevent destruction that round" (the blood spent at the mend is not counted)
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready and v.controller == m
+    effect {
+      lasting first_round { if action.used_discipline(v, [aus]) { cannot_strike(v); cannot_maneuver_to_close(v); cannot_maneuver_to_long(v) } }
+      enter_combat(self, v)
+    }
+  }
+}

@@ -1,0 +1,21 @@
+card 100904 "Heart of the City" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [pre]
+    text: """+1 stealth action.
+[pre] Put this card on this vampire. This vampire gets +1 bleed. A vampire can have only one Heart of the City.
+[PRE] As above, but this vampire gets +2 bleed."""
+  }
+  act other undirected { stealth(+1) }
+  requires this.copies_on(self) == 0
+  mode [pre] { effect { put_on(self, this) } }
+  mode [PRE] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { bleed(bearer, +1) }
+  static if self.counters_of("superior") >= 1 { bleed(bearer, +1) }
+}

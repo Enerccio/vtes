@@ -1,0 +1,18 @@
+card 200372 "Doyle Fincher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [ANI] [aus] [for] [obf] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: During your discard phase, if any of your prey's ready vampires are not at full capacity, move 1 blood from the blood bank to one of those vampires and 1 blood from the blood bank to Doyle. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on discard_phase(you) {
+    choose v: vampire where v.ready and v.controller == you.prey and v.blood < v.capacity {
+      add_blood(v, 1)
+      add_blood(self, 1)
+    }
+  }
+}

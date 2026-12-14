@@ -1,0 +1,9 @@
+card 100890 "Harzomatuili" {
+  traits {
+    type: [ALLY]
+    pool_cost: 5
+    text: """Requires a ready cardinal or regent. Unique werewolf with 4 life. 2 strength, 0 bleed.
+Harzomatuili gets one optional maneuver each combat. Damage from his hand strikes is aggravated. Once during {a directed} action, he can burn 1 life to get +1 intercept. If Harzomatuili has fewer than 4 life during your unlock phase, he gains 1 life from the blood bank."""
+  }
+  requires this.title in {cardinal, regent}
+}

@@ -1,0 +1,31 @@
+card 101060 "Kingston Penitentiary, Ontario" {
+  traits {
+    type: [MASTER]
+    pool_cost: 4
+    text: """Master: unique location. Hunting ground.
+During your unlock phase, you may move 1 blood from the blood bank to a ready vampire you control. Any other Methuselah may give you a pool during his or her unlock phase to lock this card to move 1 blood from the blood bank to a ready vampire he or she controls. A vampire can gain blood from only one hunting ground card each turn."""
+  }
+  tags unique, location, hunting_ground
+  effect { put_in_play(self) }
+  ability "blood" {
+    when unlock_phase(you)
+    target v: vampire where v.ready and v.controller == you
+    limit 1 per turn
+    limit 1 per turn per minion shared hunting_ground
+    effect { gain_blood(v, 1) }
+  }
+  ability "lend" {
+    when unlock_phase(any: true) if whose_turn() != you
+    by anyone()
+    limit 1 per turn
+    cost {
+      burn_pool(user, 1)
+      lock(self)
+    }
+    target v: vampire where v.ready and v.controller == user
+    effect {
+      gain_pool(you, 1)
+      gain_blood(v, 1)
+    }
+  }
+}

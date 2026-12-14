@@ -1,0 +1,15 @@
+card 100988 "Inquisition" {
+  traits {
+    type: [ACTION]
+    text: """Requires a ready Sabbat vampire. +1 stealth action.
+(D) Choose one or more bishops. Each of the chosen bishops loses his or her title and takes 2 unpreventable damage. The controllers of the chosen bishops may attempt to block in addition to the normally eligible blockers."""
+  }
+  requires this.sect == Sabbat
+  act other directed at m: methuselah where m != you { stealth(+1) }
+  // "the controllers of the chosen bishops may attempt to block": directed at the one bishop's controller
+  target b: vampire where b.ready and b.title == bishop and b.controller == m
+  effect {
+    lose_title(b)
+    damage(b, 2, unpreventable: true)
+  }
+}

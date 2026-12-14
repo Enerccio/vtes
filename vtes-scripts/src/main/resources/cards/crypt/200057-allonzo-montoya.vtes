@@ -1,0 +1,15 @@
+card 200057 "Allonzo Montoya" {
+  traits {
+    type: [VAMPIRE]
+    clan: Abomination
+    capacity: 6
+    disciplines: [ani] [aus] [OBF] [SER]
+    sect: Independent
+    group: 3
+    text: """Independent: Allonzo gets +1 stealth on actions that require Serpentis [ser]. Allonzo cannot block undirected actions. Scarce. Sterile."""
+  }
+  tags scarce
+  static { sterile(self) }
+  static during during_action if action.acting == self and action.card_requires([ser]) { stealth(self, +1) }
+  static during during_action if action.undirected { cannot_block(self) }
+}

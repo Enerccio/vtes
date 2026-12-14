@@ -1,0 +1,9 @@
+card 101912 "Svadharma" {
+  traits {
+    type: [MASTER]
+    clan: Ravnos
+    text: """Add 2 blood to a ready Ravnos."""
+  }
+  target v: vampire where v.ready and v.clan == Ravnos
+  effect { add_blood(v, 2) }
+}

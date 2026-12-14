@@ -242,9 +242,10 @@ public final class ScriptChecks {
                 // a mode with a label only: a way to play the card that the text gives with "Alternatively"
                 // (Emergency Preparations), or a second timing it names ("play before range is determined to set the
                 // range": High Ground), not a line marker
-                // or one of two effects joined by "or (D)", the second directed (Black Hand Ritual)
+                // or one of two effects joined by "or (D)", the second directed (Black Hand Ritual), or a cancel offered
+                // beside the card's other effect ("maneuver or press or burn 1 blood to cancel": Groundfighting)
                 if (!text.contains("Alternatively") && !text.contains("play before range is determined to")
-                        && !text.contains(" or (D) ")) {
+                        && !text.contains(" or (D) ") && !text.matches("(?s).* or burn \\d+ blood to cancel .*")) {
                     out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
                 }
                 continue;

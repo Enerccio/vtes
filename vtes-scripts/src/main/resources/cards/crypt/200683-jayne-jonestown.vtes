@@ -1,0 +1,23 @@
+card 200683 "Jayne Jonestown" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 2
+    disciplines: [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Jayne gets +1 stealth during hunt actions and -1 stealth during other actions. During your unlock phase, if he is ready, you can move the card named /Society of Leopold/ (if any) to a ready vampire. Red List."""
+  }
+  tags red_list
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, +1) }
+  static during during_action if action.acting == self and action.kind != hunt { stealth(self, -1) }
+  ability "move Society of Leopold" {
+    when unlock_phase(you) if self.ready
+    limit 1 per turn
+    effect {
+      choose s: card where s.name == "Society of Leopold" and s.in_play {
+        choose v: vampire where v.ready { put_on(s, v) }
+      }
+    }
+  }
+}

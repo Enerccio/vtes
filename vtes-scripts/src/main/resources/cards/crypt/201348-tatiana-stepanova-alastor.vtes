@@ -1,0 +1,12 @@
+card 201348 "Tatiana Stepanova, Alastor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 7
+    disciplines: [ani] [CHI] [for] [obf] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: You and Tatiana can play cards requiring a Brujah or a Gangrel as if she were of that required clan."""
+  }
+  static { play_as_clan(self, Brujah); play_as_clan(self, Gangrel) }
+}

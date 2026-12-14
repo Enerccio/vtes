@@ -1,0 +1,22 @@
+card 102118 "Victim of Habit" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action.
+Put this card in play and choose a card in your prey's ash heap by name. During any Methuselah's unlock phase, you may lock this card to remove three copies of the chosen card in your prey's ash heap from the game to cause your prey to burn 1 pool."""
+  }
+  act other undirected { stealth(+1) }
+  target n: card in ash_heap(you.prey)
+  effect {
+    put_in_play(self)
+    mark(self, n)
+  }
+  ability "remove" {
+    when unlock_phase(any: true) if count_named(ash_heap(you.prey), self.marked_card) >= 3
+    cost { lock(self) }
+    effect {
+      remove_named(ash_heap(you.prey), self.marked_card, 3)
+      burn_pool(you.prey, 1)
+    }
+  }
+}

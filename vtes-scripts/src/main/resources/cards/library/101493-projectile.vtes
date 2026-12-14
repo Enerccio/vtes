@@ -1,0 +1,25 @@
+card 101493 "Projectile" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Strike: 1R damage or use a ranged weapon strike. This strike cannot be dodged.
+[CEL] As above, with an additional strike {(limited)}."""
+  }
+  mode [cel] {
+    tags undodgeable
+    strike "1R damage" {
+      range ranged
+      effect { damage(opponent, 1) }
+    }
+  }
+  mode [CEL] {
+    tags limited, undodgeable
+    strike "1R damage" {
+      range ranged
+      effect {
+        damage(opponent, 1)
+        additional_strike(this, 1)
+      }
+    }
+  }
+}

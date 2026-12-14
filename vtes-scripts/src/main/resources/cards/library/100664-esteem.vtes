@@ -1,0 +1,9 @@
+card 100664 "Esteem" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Only usable at the end of a successful {}action directed at the Methuselah with the edge.
+You gain the edge."""
+  }
+  when after_resolution if action.successful and action.directed and action.target.has_edge
+  effect { gain_edge(you) }
+}

@@ -1,0 +1,26 @@
+card 102036 "Trophy: Retainers" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+During your unlock phase, if this card is on a vampire, you may search your library (shuffle afterward) or hand for a retainer. This vampire employs that retainer (he or she must meet the requirements, if any). Pay the cost as normal. This is not an action."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  ability "retainer" {
+    when unlock_phase(bearer.controller)
+    by bearer.controller
+    limit 1 per turn
+    effect {
+      either {
+        choose r: card in library(bearer.controller) where r.card_type == Retainer and bearer.meets_requirements(r) {
+          put_ally_in_play(r, minion: bearer)
+        }
+        shuffle(library(bearer.controller))
+      } or {
+        choose r: card in hand(bearer.controller) where r.card_type == Retainer and bearer.meets_requirements(r) {
+          put_ally_in_play(r, minion: bearer)
+        }
+      }
+    }
+  }
+}

@@ -84,7 +84,8 @@ class RandomDecksTest {
         DeckGenerator.Pool pool = GENERATOR.pool(DB, set);
         List<String> failures = new ArrayList<>();
         int over = 0;
-        for (long seed = 1; seed <= games; seed++) {
+        // -Dfuzz.from=N starts at that seed (one failing game played again alone)
+        for (long seed = Long.getLong("fuzz.from", 1); seed <= games; seed++) {
             long start = System.nanoTime();
             try {
                 if (Boolean.getBoolean("fuzz.verbose")) {

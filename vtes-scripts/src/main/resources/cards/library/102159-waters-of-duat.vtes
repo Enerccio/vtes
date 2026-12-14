@@ -1,0 +1,28 @@
+card 102159 "Waters of Duat" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Ministry
+    requirement: "non-sterile,capacity 5 or more"
+    text: """+1 stealth action. Requires a non-sterile Follower of Set with capacity 5 or more.
+Put this card in play. It becomes a 1-capacity (non-unique) Follower of Set and must hunt this turn. You can search your library (shuffle afterward), hand, and/or ash heap for a Discipline master card and put it on this new vampire."""
+  }
+  requires this.clan == Follower_of_Set and this.capacity >= 5 and not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    become_vampire(self, 1, this.sect, clan_of: this)
+    let v = minion(self)
+    lasting turn { must_hunt(v) }
+    may {
+      either {
+        choose d: card in library(you) where d.master_discipline { put_on(d, v) }
+        shuffle(library(you))
+      } or {
+        choose d: card in hand(you) where d.master_discipline { put_on(d, v) }
+      } or {
+        choose d: card in ash_heap(you) where d.master_discipline { put_on(d, v) }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+card 101659 "Ruins of Charizel" {
+  traits {
+    type: [MASTER]
+    clan: Baali
+    text: """Unique location.
+Put pool you burn to unlock infernal minions you control using the infernal trait on this card. During an action, you can burn X counters from this card to reduce a bleed against you by X. During your predator's discard phase, burn all the counters from this card."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  // "put pool you burn to unlock infernal minions you control using the infernal trait on this card"
+  on infernal_unlock_paid if payer == you { add_counters(self, 1) }
+  ability "reduce bleed" {
+    when during_action if action.kind == bleed and action.target == you and self.counters >= 1
+    limit 1 per action
+    target x: int where x >= 1 and x <= self.counters
+    cost { remove_counters(self, x) }
+    effect { bleed(action.acting, 0 - x) }
+  }
+  on discard_phase(you.predator) { remove_counters(self, self.counters) }
+}

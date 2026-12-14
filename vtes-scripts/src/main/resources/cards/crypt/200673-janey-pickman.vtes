@@ -1,0 +1,17 @@
+card 200673 "Janey Pickman" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [ANI] [for] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Once each round, Janey can burn 1 blood to make the damage from her hand strikes aggravated for the current round."""
+  }
+  ability "aggravated" {
+    when combat if combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

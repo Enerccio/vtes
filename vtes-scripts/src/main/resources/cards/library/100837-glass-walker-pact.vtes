@@ -1,0 +1,24 @@
+card 100837 "Glass Walker Pact" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Giovanni
+    text: """Unique.
+Put this card in play. During your unlock phase, you can burn the top card of your library to move 1 blood from a ready locked vampire to a ready Giovanni. If the card you burned is a master card, burn this card as well. Burn this card if another Methuselah controls a werewolf."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "move blood" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target from: vampire where from.ready and from.locked and from.blood >= 1
+    target to: vampire where to.ready and to.clan == Giovanni and to != from
+    effect {
+      let burned = top(library(you))
+      burn(burned)
+      move_blood(from, to, 1)
+      if burned.card_type == Master { burn(self) }
+    }
+  }
+  on state_check if you.others_control_kind("werewolf") { burn(self) }
+}

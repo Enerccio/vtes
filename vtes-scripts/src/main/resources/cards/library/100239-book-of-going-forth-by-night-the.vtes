@@ -1,0 +1,15 @@
+card 100239 "Book of Going Forth by Night, The" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique.
+This vampire gets superior Serpentis [SER]. If an ally opposing this vampire in combat would be burned, instead steal and lock the ally; if the ally has lost their last life, they gain 1 life."""
+  }
+  tags unique
+  static {
+    discipline(bearer, [SER])
+    // "if an ally opposing this vampire in combat would be burned, instead steal and lock the ally; if the ally has lost
+    // their last life, they gain 1 life"
+    steals_burning_allies(bearer)
+  }
+}

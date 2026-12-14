@@ -51,6 +51,16 @@ final class MasterPhase extends Task {
         List<CardPlays.Play> plays = actions > 0 ? CardPlays.legal(g, seat, CardPlays.Window.MASTER) : List.of();
         List<Question.Option> options = new ArrayList<>(CardPlays.options(g, plays));
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
+        // a master phase action marks a Red List minion for the turn (Rulebook p. 41)
+        if (actions > 0) {
+            for (int s : g.alive()) {
+                for (int m : g.player(s).zone(Zone.READY)) {
+                    if (g.redList(m) && !g.redMarked(seat, m)) {
+                        options.add(Question.Option.of("redmark:" + m, "mark " + g.name(m) + " (Red List)"));
+                    }
+                }
+            }
+        }
         if (options.isEmpty()) {
             return end(g);
         }
@@ -62,6 +72,11 @@ final class MasterPhase extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         if (chosen.pass()) {
             finished = true;
+            return;
+        }
+        if (chosen.id().startsWith("redmark:")) {
+            actions--;
+            g.markRedList(q.seat(), Integer.parseInt(chosen.id().substring("redmark:".length())));
             return;
         }
         if (chosen.id().startsWith("use:")) {

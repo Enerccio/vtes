@@ -1,0 +1,25 @@
+card 100604 "Earthshock" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """[pot] Strike: strength ranged damage. This strike cannot be dodged. Not usable against a minion with flight [FLIGHT].
+[POT] As above, but for strength+1 ranged damage."""
+  }
+  mode [pot] {
+    tags undodgeable
+    strike "strength ranged damage" {
+      range ranged
+      requires not opponent.has([fli])
+      effect { damage(opponent, this.strength) }
+    }
+  }
+  mode [POT] {
+    tags undodgeable
+    strike "strength+1 ranged damage" {
+      range ranged
+      requires not opponent.has([fli])
+      effect { damage(opponent, this.strength + 1) }
+    }
+  }
+}

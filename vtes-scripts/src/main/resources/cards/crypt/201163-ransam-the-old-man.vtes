@@ -1,0 +1,12 @@
+card 201163 "Ransam, The Old Man" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [aus] [CEL] [dom] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Ransam gets +1 strength in combat with a Tremere."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Tremere { strength(self, +1) }
+}

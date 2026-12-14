@@ -1,0 +1,19 @@
+card 200964 "Maureen, Dark Priestess" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 6
+    disciplines: [DAI] [dom] [obf] [PRE]
+    sect: Independent
+    title: one_vote
+    group: 4
+    text: """Independent. 1 vote (titled): Once each turn, you can gain 1 pool after Maureen performs a successful action requiring a Baali or Daimoinon [dai]. Infernal."""
+  }
+  tags infernal
+  ability "pool" {
+    when after_resolution if action.acting == self and action.successful
+      and (action.card_requires([dai]) or action.card.requires_clan(Baali))
+    limit 1 per turn
+    effect { gain_pool(you, 1) }
+  }
+}

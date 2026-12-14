@@ -1,0 +1,13 @@
+card 102069 "Undying Thirst" {
+  traits {
+    type: [REACTION]
+    burn_option: true
+    clan: Baali
+    text: """Only usable if this Baali blocks, before block resolution.
+Put this card on the acting vampire. If there are any vampires in torpor that the attached vampire can diablerize, they cannot perform any action other than diablerie (although they are free not to perform any action). If they must hunt, they can choose to diablerize a vampire instead."""
+  }
+  requires this.clan == Baali
+  when blocked_before_resolution if action.blocker == this and action.acting.is_vampire
+  effect { put_on(self, action.acting) }
+  static { must_diablerise(bearer) }
+}

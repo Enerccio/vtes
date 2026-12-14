@@ -1,0 +1,13 @@
+card 200409 "Elihu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 6
+    disciplines: [dai] [for] [POT] [PRE]
+    sect: Independent
+    group: 4
+    text: """Independent: Elihu inflicts +2 damage with melee weapons. His strikes with melee weapons cannot be dodged. Infernal."""
+  }
+  tags infernal
+  static { strike_damage(self, +2, melee_only: true); undodgeable_strikes(self, melee_only: true) }
+}

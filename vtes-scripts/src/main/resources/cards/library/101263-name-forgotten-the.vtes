@@ -1,0 +1,26 @@
+card 101263 "Name Forgotten, The" {
+  traits {
+    type: [ACTION]
+    disciplines: [tha]
+    text: """[tha] (D) Put this card on a ready unique vampire. If the vampire with this card is burned, he or she is removed from the game instead, and all Methuselahs remove all other vampires with the same name in their crypts, uncontrolled regions and ash heaps from the game as well (shuffle all crypts afterward).
+[THA] As above, but this action is at +1 stealth."""
+  }
+  mode [tha] {
+    act other directed
+    target v: vampire where v.ready and v.unique
+    effect { put_on(self, v) }
+  }
+  mode [THA] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready and v.unique
+    effect { put_on(self, v) }
+  }
+  // "if the vampire with this card is burned, he or she is removed from the game instead, and ... all other vampires with
+  // the same name" in crypts, uncontrolled regions and ash heaps
+  // burned, then removed from the ash heap with the others: as removed instead (its burn triggers aside)
+  on bearer_burned {
+    let b = bearer
+    burn(self)
+    remove_named_everywhere(b)
+  }
+}

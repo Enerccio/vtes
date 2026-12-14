@@ -1,0 +1,18 @@
+card 200200 "Black Annis" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 9
+    disciplines: [ani] [OBF] [POT] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Black Annis can enter combat with any minion controlled by your predator or prey as a (D) action. Other non-hunt actions cost her an additional blood. +1 strength. +1 stealth."""
+  }
+  static { strength(self, +1); stealth(self, +1); action_cost(self, 1, non_hunt: true) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

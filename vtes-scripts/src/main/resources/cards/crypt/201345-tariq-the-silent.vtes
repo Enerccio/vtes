@@ -1,0 +1,19 @@
+card 201345 "Tariq, The Silent" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [AUS] [cel] [FOR] [OBF] [QUI]
+    sect: Sabbat
+    group: 2
+    advanced: true
+    text: """Sabbat: While Tariq is controlled, he gets -4 capacity. He can strike, ranged: steal 1 blood or life (becoming blood). Black Hand. Red List.
+[MERGED] Independent: Tariq's capacity is not reduced by his card text."""
+  }
+  tags black_hand, red_list
+  static if not self.merged { capacity(self, -4) }
+  strike "steal 1 blood" {
+    range ranged
+    effect { steal_blood(opponent, self, 1) }
+  }
+}

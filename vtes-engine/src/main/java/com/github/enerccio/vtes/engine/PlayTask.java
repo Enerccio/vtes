@@ -77,6 +77,11 @@ final class PlayTask extends Task {
                 if (play.minion() >= 0 && g.action != null) {
                     g.action.played.add(play.minion() + ":" + program.id());
                     g.action.useDisciplines(play.minion(), program, play.mode());
+                    if (CardRegistry.is(program, CardType.ACTION_MODIFIER) && g.isVampire(play.minion()) && !program.modes().isEmpty()) {
+                        for (var d : program.modes().get(Math.min(play.mode(), program.modes().size() - 1)).selector().disciplines()) {
+                            g.action.modifierDisciplines.add(d.discipline().name());
+                        }
+                    }
                 }
                 if (g.action != null) {
                     // a card of both kinds (Sense the Sin) is a reaction when the acting Methuselah's opponents play it

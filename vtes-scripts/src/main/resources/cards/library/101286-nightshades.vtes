@@ -1,0 +1,18 @@
+card 101286 "Nightshades" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obt]
+    text: """[obt] Only usable as the action is announced. Choose an ally or younger vampire. The chosen minion gets -1 intercept.
+[OBT] As above, but usable if a minion attempts to block."""
+  }
+  mode [obt] {
+    when action_announced
+    target m: minion where m.is_ally or m.is_vampire and m.younger_than(this)
+    effect { intercept(m, -1) }
+  }
+  mode [OBT] {
+    when block_attempted
+    target m: minion where m.is_ally or m.is_vampire and m.younger_than(this)
+    effect { intercept(m, -1) }
+  }
+}

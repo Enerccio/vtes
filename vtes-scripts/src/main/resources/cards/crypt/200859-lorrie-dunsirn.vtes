@@ -1,0 +1,25 @@
+card 200859 "Lorrie Dunsirn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Abomination
+    capacity: 4
+    disciplines: [for] [nec] [POT]
+    sect: Independent
+    group: 4
+    text: """Independent: Lorrie cannot play reaction cards, have equipment or retainers, maneuver to long, or press to end. She gets an additional strike {(limited)} each round and a press each combat. Non-hunt actions cost her an additional pool. +1 strength. Scarce. Sterile."""
+  }
+  tags scarce, limited
+  static {
+    sterile(self)
+    strength(self, +1)
+    cannot_play_reactions(self)
+    cannot_have_equipment(self)
+    cannot_use_equipment(self)
+    cannot_employ(self)
+    cannot_maneuver_to_long(self)
+    cannot_end_by_press(self)
+    optional_additional_strike(self, 1, limited: true)
+    action_cost(self, 1, non_hunt: true, pool: true)
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

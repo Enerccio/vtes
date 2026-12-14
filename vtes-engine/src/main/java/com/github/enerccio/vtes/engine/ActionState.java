@@ -74,6 +74,8 @@ public final class ActionState {
      * (Dabbler: "used three or more different Disciplines", ANK 20220411).
      */
     Set<String> disciplines = new HashSet<>();
+    /** The Disciplines required by action modifier cards vampires played in the action (Phased Motion Detector). */
+    Set<String> modifierDisciplines = new HashSet<>();
     /** The bleed burns no pool and is unsuccessful, though the action succeeds (bleed_fails: Spying Mission [OBF]). */
     boolean bleedFailed;
     /** The most pool the bleed burns, the excess ignored (bleed_cap: Cat Burglary, Night Moves). */
@@ -142,6 +144,7 @@ public final class ActionState {
         a.blockFailed = blockFailed;
         a.played = new HashSet<>(played);
         a.disciplines = new HashSet<>(disciplines);
+        a.modifierDisciplines = new HashSet<>(modifierDisciplines);
         a.bleedFailed = bleedFailed;
         a.bleedCap = bleedCap;
         a.bleedPayer = bleedPayer;

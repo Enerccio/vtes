@@ -1,0 +1,20 @@
+card 200671 "Jane Sims" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 4
+    disciplines: [ani] [aus] [pro] [VIC]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Non-combat cards cost Jane {+1} blood."""
+  }
+  static {
+    blood_cost_change(self, +1, card_type: Action)
+    blood_cost_change(self, +1, card_type: Action_Modifier)
+    blood_cost_change(self, +1, card_type: Reaction)
+    blood_cost_change(self, +1, card_type: Political_Action)
+    blood_cost_change(self, +1, card_type: Equipment)
+    blood_cost_change(self, +1, card_type: Ally)
+    blood_cost_change(self, +1, card_type: Retainer)
+  }
+}

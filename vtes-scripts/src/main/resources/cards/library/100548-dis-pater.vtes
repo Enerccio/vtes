@@ -1,0 +1,17 @@
+card 100548 "Dis Pater" {
+  traits {
+    type: [MASTER]
+    clan: Giovanni
+    text: """Unique.
+Put this card in play. Once each action, if a Giovanni you control is about to successfully bleed your prey, you can remove seven cards in your ash heap from the game to give that action +1 bleed."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "+1 bleed" {
+    when bleed_would_succeed if action.acting.clan == Giovanni and action.acting.controller == you and action.target == you.prey
+      and count(ash_heap(you)) >= 7
+    limit 1 per action
+    cost { for each c: card in select(ash_heap(you), 7, exact: true) { remove_from_game(c) } }
+    effect { bleed(action.acting, +1) }
+  }
+}

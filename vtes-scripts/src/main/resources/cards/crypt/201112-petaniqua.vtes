@@ -1,0 +1,14 @@
+card 201112 "Petaniqua" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 9
+    disciplines: [AUS] [chi] [DAI] [DEM] [OBF] [THA]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Once each round of combat after the first, minions in combat with Petaniqua take 2 damage before range is determined. Allies and retainers cost her -1 blood or pool. Infernal. Red List. +1 bleed."""
+  }
+  tags infernal, red_list
+  static { bleed(self, +1); kind_cost(self, "ally", -1); kind_cost(self, "retainer", -1) }
+  static { damage_before_range(2, opposing: self, after_first: true) }
+}

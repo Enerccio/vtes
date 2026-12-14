@@ -1,0 +1,17 @@
+card 101521 "Purification" {
+  traits {
+    type: [ACTION] [REACTION]
+    disciplines: [qui]
+    text: """[qui][ACTION] +1 stealth action. Add 1 life to an ally who has fewer life than their starting life.
+[QUI][REACTION] Only usable during an action requiring Dominate [dom] or Presence [pre] against a minion you control. The action fails."""
+  }
+  mode [qui] [ACTION] {
+    act other undirected { stealth(+1) }
+    target a: minion where a.is_ally and a.blood < a.starting_life
+    effect { gain_blood(a, 1) }
+  }
+  mode [QUI] [REACTION] {
+    when during_action if action.targets_minion_of(you) and (action.card_requires([dom]) or action.card_requires([pre]))
+    effect { end_action(fails: true) }
+  }
+}

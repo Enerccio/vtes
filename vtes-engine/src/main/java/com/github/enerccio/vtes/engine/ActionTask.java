@@ -390,6 +390,7 @@ final class ActionTask extends Task {
                         case "leave_torpor" -> " tries to leave torpor";
                         case "rescue" -> " tries to rescue " + g.name(victim);
                         case "diablerise" -> " tries to diablerise " + g.name(victim);
+                        case "redlist" -> " tries to enter combat with " + g.name(victim) + " (Red List)";
                         case "equip" -> " tries to take " + g.name(victim) + " from " + g.name(g.card(victim).host);
                         default -> " " + kind + "s";
                     });
@@ -656,7 +657,12 @@ final class ActionTask extends Task {
                     g.log(g.name(a.acting) + " pays " + paid + " blood: the action is directed at a minion that costs more");
                 }
                 // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
-                int extra = Torpor.kindCost(g, a.acting, a.kind) + (a.directed() ? Torpor.kindCost(g, a.acting, "directed") : 0);
+                int extra = Torpor.kindCost(g, a.acting, a.kind) + (a.directed() ? Torpor.kindCost(g, a.acting, "directed") : 0)
+                        + (a.kind.equals("hunt") ? 0 : Torpor.kindCost(g, a.acting, "non_hunt"));
+                int extraPool = a.kind.equals("hunt") ? 0 : Torpor.kindCost(g, a.acting, "non_hunt_pool");
+                if (extraPool > 0) {
+                    g.burnPool(a.actingSeat, extraPool, g.name(a.acting) + "'s non-hunt action");
+                }
                 if (extra > 0) {
                     CardInstance m = g.card(a.acting);
                     int paid = Math.min(extra, m.counters);
@@ -799,7 +805,7 @@ final class ActionTask extends Task {
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case BLOCKED, BLOCKED_REACT -> Abilities.Window.BLOCKED;
             case MASTER, DISCARD, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, VAMPIRE_BURNED, TITLED_LEFT, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, TITLED_LEFT, BLEED_WOULD_SUCCEED, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT -> null;
         };
         if (aw != null) {
             out.addAll(Abilities.options(g, Abilities.legal(g, seat, aw)));
@@ -1197,7 +1203,13 @@ final class ActionTask extends Task {
             }
             case "political" -> {
                 int lobbied = lobbied(g);
-                if (lobbied >= 0) {
+                if (lobbied >= 0 && g.card(lobbied).zone == Zone.ASH_HEAP) {
+                    // the referendum listed on a political action card in an ash heap (Bujo): the card is removed from
+                    // the game, its cost not paid; it is still the calling card
+                    g.move(lobbied, Zone.REMOVED, g.card(lobbied).owner);
+                    g.log(g.name(acting) + " calls the referendum of " + g.name(lobbied) + " from an ash heap");
+                    g.push(ReferendumTask.lobby(lobbied, env, play(g).terms()));
+                } else if (lobbied >= 0) {
                     // an action card calling the referendum of a political action card in hand (Charming Lobby): that
                     // card is played now, as the action succeeds (ANK 20220704), and replaced
                     g.move(lobbied, Zone.ASH_HEAP, g.card(lobbied).owner);
@@ -1267,6 +1279,15 @@ final class ActionTask extends Task {
                 g.move(acting, Zone.READY, m.zoneSeat);
                 g.log(g.name(acting) + " leaves torpor");
             }
+            case "redlist" -> {
+                // 1 blood, paid on success, then combat with the marked minion (Rulebook p. 41)
+                CardInstance m = g.card(acting);
+                m.counters -= Math.min(1, m.counters);
+                if (g.card(victim).zone == Zone.READY && m.zone == Zone.READY) {
+                    g.log(g.name(acting) + " enters combat with " + g.name(victim));
+                    g.push(new CombatTask(acting, victim));
+                }
+            }
             case "rescue" -> {
                 if (g.card(victim).zone == Zone.TORPOR) {
                     g.push(new Torpor.Rescue(acting, victim));
@@ -1309,7 +1330,8 @@ final class ActionTask extends Task {
             return -1;
         }
         for (Ir.Target t : play(g).targets()) {
-            if (env.get(t.name()) instanceof Eval.CardRef r && g.card(r.iid()).zone == Zone.HAND
+            if (env.get(t.name()) instanceof Eval.CardRef r
+                    && (g.card(r.iid()).zone == Zone.HAND || g.card(r.iid()).zone == Zone.ASH_HEAP)
                     && CardRegistry.is(g.program(r.iid()), CardType.POLITICAL_ACTION)) {
                 return r.iid();
             }

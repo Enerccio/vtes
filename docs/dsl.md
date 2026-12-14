@@ -247,6 +247,20 @@ Added for Gehenna:
   `rearrange_equipment(p)` (Nod: each equipment to a ready minion of theirs), `make_liaison(v)` (Rise of the Nephtali: the
   unique Independent title of liaison, 4 votes; a younger rival yields at once).
 
+Added for Kindred Most Wanted:
+- Modifiers: `becomes_red_list(m)` and `not_red_list(m)` (in a `lasting game`), `steals_burning_allies(v)`,
+  `immune_to_aggravated_damage(m)`, `cannot_play_tagged(m, #grapple)`, `blocks_as_ally(v)`, `recruit_as_if(v, kind)`,
+  `play_as_clan(m, clan)`, `play_as_sect(m, sect)`, `kind_starting_life(...)`, `vampire_action_cost(...)`,
+  `must_diablerise(v)`, `cannot_take_undirected_actions(m)`, and `cannot_be_blocked(m, by: untitled)`.
+- Effects: `copy_disciplines(card, vampire)`, `remove_named_everywhere(card)`, `remove_named(zone, card, n)`.
+- Queries and properties: `red_list_count()`, `count_named(zone, card)`, `action.modifier_requiring(d)`,
+  `action.used_discipline(m, d)`, `card.requires_title`, `m.others_control_kind(kind)`, `combat.damage_dealt_by(m)`,
+  `combat.aggravated_dealt_by(m)`.
+- Timings: `awarded` (a trophy placed on a vampire), `infernal_unlock_paid` (payer), the window `influenced` (vampire: right
+  after it is influenced in, for out-of-turn master cards). `press_step` and `round_ends` inside an effect run once, at that
+  step of the round; `replace until turn_ends`.
+- Tags: `trophy`, `cancelable_by_blocker` (the blocking minion's Methuselah may cancel the card for 1 pool), `beretta`.
+
 Added for Tenth Anniversary and its promos:
 - Modifiers: `gains_infernal(m)` (Barbaro Lucchese's taint counters, in a `lasting game`), `cannot_bleed(m)` with no
   Methuselah (Caiaphas Smith cannot bleed at all), `acting_reaction_cost(m, 1, [dom])` (Orb of Ulain: reactions requiring

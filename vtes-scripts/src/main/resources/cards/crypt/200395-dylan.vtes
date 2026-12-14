@@ -1,0 +1,15 @@
+card 200395 "Dylan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 6
+    disciplines: [aus] [cel] [dai] [dom] [FOR] [pro]
+    sect: Sabbat
+    group: 2
+    advanced: true
+    text: """Advanced, Sabbat. Red List: Dylan gets +1 stealth when bleeding. +1 strength. Infernal."""
+  }
+  tags red_list, infernal
+  static { strength(self, +1) }
+  static during during_action if action.acting == self and action.kind == bleed { stealth(self, +1) }
+}

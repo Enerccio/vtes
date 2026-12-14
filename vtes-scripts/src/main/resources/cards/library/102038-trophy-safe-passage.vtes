@@ -1,0 +1,10 @@
+card 102038 "Trophy: Safe Passage" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+While the vampire with this card is ready, he or she cannot be the target of other Methuselahs' actions."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  static if bearer.ready { untargetable(bearer) }
+}

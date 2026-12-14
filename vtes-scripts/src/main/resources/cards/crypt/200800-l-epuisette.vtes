@@ -1,0 +1,15 @@
+card 200800 "L'Épuisette" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 4
+    disciplines: [aus] [cel] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: L'Épuisette gets +1 bleed against a Methuselah who controls a ready Toreador."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Toreador) >= 1 {
+    bleed(self, +1)
+  }
+}

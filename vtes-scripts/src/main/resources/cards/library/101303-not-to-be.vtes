@@ -1,0 +1,19 @@
+card 101303 "Not to Be" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: out-of-turn.
+Cancel an event card as it is played (no cost is paid). Put this card in play. During your master phase, you get one additional master phase action. During your discard phase, you get one fewer discard phase action, and this card is burned."""
+  }
+  tags out_of_turn, cancel_as_played
+  when as_played if played.card_type == Event
+  effect {
+    cancel(played, cost_paid: false)
+    put_in_play(self)
+  }
+  on master_phase(you) { gain_master_phase_action(you, 1) }
+  on discard_phase(you) {
+    gain_discard_phase_action(you, -1)
+    burn(self)
+  }
+}

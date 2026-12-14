@@ -1,0 +1,20 @@
+card 100406 "Confusion of the Eye" {
+  traits {
+    type: [REACTION]
+    disciplines: [obf]
+    text: """[obf] Reduce a younger vampire's or an ally's bleed against you by 1.
+[OBF] Only usable during a referendum before any votes and ballots are cast. Not usable on a referendum that is automatically passing. The acting vampire cannot cast any votes or ballots in this referendum. If the referendum requires a titled vampire, the referendum fails."""
+  }
+  mode [obf] {
+    when during_action if action.kind == bleed and action.target == you
+      and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this))
+    effect { bleed(action.acting, -1) }
+  }
+  mode [OBF] {
+    when before_votes_cast if not referendum.auto_pass
+    effect {
+      cannot_vote(action.acting)
+      if referendum.card.requires_title { fail_referendum() }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+card 101389 "Permanency" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [chi]
+    text: """[chi] Only usable after this vampire plays an action modifier card requiring Chimerstry [chi] that is not canceled as it is played. Move that action modifier card from your ash heap to your hand (discard down afterward).
+[CHI] Only usable if an action card requiring Chimerstry is put in play. Put this card on the action card. If the attached card would be burned, instead return it to your hand (discard down afterward)."""
+  }
+  mode [chi] {
+    when after_resolution
+    target c: card in ash_heap(you) where c.card_type == Action_Modifier and c.requires_discipline([chi]) and c.played_in_action_by(this)
+    effect { move_to_hand(c) }
+  }
+  mode [CHI] {
+    when after_resolution if action.successful and action.card.requires_discipline([chi])
+    effect {
+      put_in_play(self)
+      mark(self, action.card)
+    }
+  }
+  // "if the attached card would be burned, instead return it to your hand"
+  on leaves_play(card: self.marked_card) {
+    if self.marked_card.in_ash_heap { move_to_hand(self.marked_card) }
+    burn(self)
+  }
+}

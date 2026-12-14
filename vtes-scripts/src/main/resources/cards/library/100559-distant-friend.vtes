@@ -1,0 +1,35 @@
+card 100559 "Distant Friend" {
+  traits {
+    type: [ACTION]
+    disciplines: [dom] [pre]
+    text: """+1 stealth action.
+[dom][pre] (D) Choose a vampire and put this card in play. If this action is successful, unlock the acting vampire at the end of the turn. You may burn this card during a referendum to change the votes and ballots of the chosen vampire to votes and ballots of your choice.
+[DOM][PRE] As above, and you can force the chosen vampire to cast his or her votes and ballots when you burn this card."""
+  }
+  act other undirected { stealth(+1) }
+  mode [dom][pre] {
+    target v: vampire where v.ready
+    effect {
+      put_in_play(self)
+      mark(self, v)
+      let a = this
+      on turn_ends { if a.ready { unlock(a) } }
+    }
+  }
+  mode [DOM][PRE] {
+    target v: vampire where v.ready
+    effect {
+      put_in_play(self)
+      mark(self, v)
+      add_counters(self, 1, kind: "superior")
+      let a = this
+      on turn_ends { if a.ready { unlock(a) } }
+    }
+  }
+  ability "change votes" {
+    when polling
+    limit 1 per referendum
+    cost { burn(self) }
+    effect { change_votes(self.marked) }
+  }
+}

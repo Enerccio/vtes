@@ -47,6 +47,8 @@ final class CardPlays {
         DIABLERIE_BEGINS,
         /** A vampire would be burned (Reform Body): its controller, with that vampire, in or out of combat. */
         WOULD_BURN,
+        /** The turn player has just moved a vampire from the uncontrolled region in the influence phase (Proxy Kissed). */
+        INFLUENCED,
         /** A vampire has burned another by diablerie, before the blood hunt: the burner's cards (Soul Stealing). */
         VAMPIRE_BURNED,
         TITLED_LEFT,
@@ -201,6 +203,12 @@ final class CardPlays {
                 type = CardType.MASTER;
             }
             case OUSTING, STRIKE_DECLARED -> type = CardType.MASTER; // out-of-turn master cards only, below
+            case INFLUENCED -> {
+                if (g.influenced < 0 || seat != g.turnPlayer) {
+                    return out;
+                }
+                type = CardType.MASTER;
+            }
             case COMBAT_REACT -> {
                 CombatState c = g.combat;
                 if (c == null) {
@@ -368,7 +376,7 @@ final class CardPlays {
         // player too, in their minion phase, as Emergency Preparations' second mode (ENGINE-CONV-030)
         boolean ownMinionPhase = seat == g.turnPlayer && g.phase == Phase.MINION;
         // "usable during your turn" (Leadership Vacuum, tag any_turn)
-        boolean anyTurn = w == Window.TITLED_LEFT;
+        boolean anyTurn = w == Window.TITLED_LEFT || w == Window.INFLUENCED;
         if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase || anyTurn)
                 && !g.player(seat).outOfTurnPlayed) {
             for (int c : g.playable(seat)) {
@@ -499,6 +507,7 @@ final class CardPlays {
             case BLOOD_HUNT_BURNS -> Set.of("blood_hunt_burns");
             case DIABLERIE_BEGINS -> Set.of("diablerie_begins");
             case WOULD_BURN -> Set.of("would_burn");
+            case INFLUENCED -> Set.of("influenced");
             case VAMPIRE_BURNED -> Set.of("vampire_burned");
             case TITLED_LEFT -> Set.of("titled_leaves_ready");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
@@ -696,7 +705,9 @@ final class CardPlays {
                         }
                         if (a != null && g.mayTake(m, "card:" + program.id())
                                 && !(a.kind().equals("bleed") && a.target() >= 0 && Statics.cannotBleed(g, m, a.target()))
-                                && !(directed(program, i) && Statics.has(g, "cannot_take_directed_actions", m))) {
+                                && !(directed(program, i) && Statics.has(g, "cannot_take_directed_actions", m))
+                                && !(!directed(program, i) && !a.kind().equals("hunt")
+                                && Statics.has(g, "cannot_take_undirected_actions", m))) {
                             out.add(a);
                         }
                         // a retainer with an action of its own (Charnas the Imp: "a +1 stealth (D) action if the target
@@ -956,7 +967,7 @@ final class CardPlays {
     /** Release points of "do not replace until" the kernel raises. */
     static final Set<String> RELEASES = Set.of("unlock_phase", "master_phase", "minion_phase", "influence_phase", "discard_phase",
             "leaves_play", "diablerie", "successful_hunt", "leaves_torpor", "combat_ends", "action_resolved", "minion_phase_ends",
-            "methuselah_ousted", "titled_to_torpor", "becomes_liaison");
+            "methuselah_ousted", "titled_to_torpor", "becomes_liaison", "turn_ends");
 
     /**
      * What the card does once in play must be runnable too: its statics applied ({@link Statics#APPLIED}) and its
@@ -987,6 +998,17 @@ final class CardPlays {
      * who does (Rulebook p. 8).
      */
     static boolean meetsRequirements(Game g, int seat, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
+        if (minion >= 0 && CardRegistry.is(program, CardType.ALLY)) {
+            // "She can recruit a werewolf ally as if she met the requirements of playing that card" (Petaniqua [ADV])
+            String text = program.traits().text();
+            int dot = text.indexOf('.');
+            String first = (dot < 0 ? text : text.substring(0, dot)).toLowerCase(java.util.Locale.ROOT);
+            for (Statics.Effect e : Statics.of(g, "recruit_as_if")) {
+                if (e.minion() == minion && first.contains(String.valueOf(e.value()).toLowerCase(java.util.Locale.ROOT))) {
+                    return true;
+                }
+            }
+        }
         if (minion >= 0) {
             return meetsDisciplines(g, program, mode, minion) && !disciplineBanned(g, program, mode, minion) && meetsClan(g, program, minion) && meetsPath(g, program, minion);
         }
@@ -1078,6 +1100,12 @@ final class CardPlays {
      * Chaos: Dementation, Chimerstry, Dominate or Presence), of a given card type if the ban says so.
      */
     static boolean disciplineBanned(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
+        // "the opposing minion cannot play grapple cards this combat" (Immense Size)
+        for (Statics.Effect e : Statics.of(g, "cannot_play_tagged")) {
+            if (e.minion() == minion && e.except() != null && (program.tags().contains(e.except()) || mode.tags().contains(e.except()))) {
+                return true;
+            }
+        }
         // the Disciplines of the mode played, not the card's other modes: a True Brujah plays a card's other
         // Discipline, its Celerity unused (LSJ 20050322-2)
         List<DisciplineLevel> req = new java.util.ArrayList<>(mode.selector().disciplines());
@@ -1214,6 +1242,17 @@ final class CardPlays {
         }
         List<DisciplineLevel> required = sel;
         // "reaction cards requiring any of those Disciplines cost 1 additional blood while this ally is acting" (Orb of Ulain)
+        // "actions to put vampires in play cost Azaneal -1 blood or pool" (The Embrace and the other cards become vampires)
+        if (CardRegistry.is(program, CardType.ACTION) && !program.modes().isEmpty()) {
+            Ir.Play ap = program.modes().get(Math.min(Math.max(mode, 0), program.modes().size() - 1)).play();
+            if (ap != null && !Prims.invokes(ap.effect(), "become_vampire").isEmpty()) {
+                for (Statics.Effect e : Statics.of(g, "vampire_action_cost")) {
+                    if (e.minion() == minion) {
+                        cost = Math.max(0, cost + e.amount());
+                    }
+                }
+            }
+        }
         // (one surcharge for each card, however many of its Disciplines the reaction requires)
         if (g.action != null && CardRegistry.is(program, CardType.REACTION)) {
             java.util.Set<Integer> charged = new java.util.HashSet<>();
@@ -1396,14 +1435,36 @@ final class CardPlays {
      * the requirements hold for some sect and clan she could be taken to have.
      */
     private static boolean asAnyClanAndSect(Game g, Ir.Play play, Map<String, Object> env, int minion) {
-        if (minion < 0 || play.requires() == null || !Statics.has(g, "as_any_clan_and_sect", minion)) {
+        if (minion < 0 || play.requires() == null) {
             return false;
         }
         List<String> clans = new java.util.ArrayList<>(g.clans(minion));
-        clans.addAll(com.github.enerccio.vtes.cards.Clans.ALL);
+        List<String> sects = new java.util.ArrayList<>(List.of(String.valueOf(g.sect(minion))));
+        if (Statics.has(g, "as_any_clan_and_sect", minion)) {
+            clans.addAll(com.github.enerccio.vtes.cards.Clans.ALL);
+            sects = SECTS;
+        } else {
+            // "as if she were of that required clan" for named clans (Tatiana Stepanova), sects (Kemintiri [MERGED])
+            boolean any = false;
+            for (Statics.Effect e : Statics.of(g, "play_as_clan")) {
+                if (e.minion() == minion) {
+                    clans.add(String.valueOf(e.value()).replace('_', ' '));
+                    any = true;
+                }
+            }
+            for (Statics.Effect e : Statics.of(g, "play_as_sect")) {
+                if (e.minion() == minion) {
+                    sects.add(String.valueOf(e.value()));
+                    any = true;
+                }
+            }
+            if (!any) {
+                return false;
+            }
+        }
         String saved = g.clanSectProbe;
         try {
-            for (String sect : SECTS) {
+            for (String sect : sects) {
                 for (String clan : clans) {
                     g.clanSectProbe = minion + "|" + sect + "|" + clan;
                     if (Eval.bool(g, play.requires(), env)) {
@@ -1462,7 +1523,8 @@ final class CardPlays {
         Map<Integer, String> grants = new HashMap<>(g.titleGrants);
         grants.put(p.card, p.minion + ":" + e.value());
         g.titleGrants = Map.copyOf(grants);
-        g.log(g.name(p.minion) + " plays " + g.name(p.card) + " as if " + e.value() + " (" + g.name(e.target()) + ")");
+        g.log(g.name(p.minion) + " plays " + g.name(p.card) + " as if " + e.value()
+                + (e.target() >= 0 ? " (" + g.name(e.target()) + ")" : ""));
         if (e.target() >= 0) {
             g.burn(e.target());
         }
@@ -1509,6 +1571,9 @@ final class CardPlays {
         }
         if (g.wouldBurn >= 0) {
             env.put("vampire", new Eval.CardRef(g.wouldBurn)); // would_burn
+        }
+        if (g.influenced >= 0) {
+            env.put("vampire", new Eval.CardRef(g.influenced)); // influenced
         }
         if (g.titledLeaving >= 0) {
             env.put("leaving", new Eval.CardRef(g.titledLeaving)); // titled_leaves_ready

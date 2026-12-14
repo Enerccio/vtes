@@ -29,6 +29,23 @@ final class Rearrange extends Task {
      * (Homunculus [PRO]: 2).
      */
     static int startingLife(Game g, int card) {
+        int base = startingLife0(g, card);
+        if (base <= 0) {
+            return base;
+        }
+        // "Wraiths come into play with 1 additional life" (Carmine Giovanni)
+        String text = g.program(card).traits().text();
+        int dot = text.indexOf('.');
+        String first = (dot < 0 ? text : text.substring(0, dot)).toLowerCase(java.util.Locale.ROOT);
+        for (Statics.Effect e : Statics.of(g, "kind_starting_life")) {
+            if (first.contains(String.valueOf(e.value()).toLowerCase(java.util.Locale.ROOT))) {
+                base += e.amount();
+            }
+        }
+        return base;
+    }
+
+    private static int startingLife0(Game g, int card) {
         if (g.asAlly(card)) {
             return 0; // a vampire treated as an ally has no starting life (The Grandest Trick, LSJ 20011214-1)
         }
@@ -370,15 +387,21 @@ final class Rearrange extends Task {
         private static final java.util.Set<String> NOT_CLANS = java.util.Set.of("Caitiff", "Avenger", "Defender", "Innocent",
                 "Judge", "Martyr", "Redeemer", "Visionary");
         private final int card;
+        private final boolean named;
         private boolean done;
 
         ChooseClan(int card) {
+            this(card, false);
+        }
+
+        ChooseClan(int card, boolean named) {
             this.card = card;
+            this.named = named;
         }
 
         @Override
         protected Step step(Game g) {
-            if (done || g.card(card).zone != Zone.ON_CARD) {
+            if (done || !named && g.card(card).zone != Zone.ON_CARD) {
                 return DONE;
             }
             List<Question.Option> options = new ArrayList<>();
@@ -393,7 +416,11 @@ final class Rearrange extends Task {
         @Override
         protected void answer(Game g, Question q, Question.Option chosen) {
             String clan = chosen.id().substring("clan:".length());
-            g.card(card).imprintClan = clan;
+            if (named) {
+                g.card(card).chosenClan = clan;
+            } else {
+                g.card(card).imprintClan = clan;
+            }
             g.log(g.name(card) + ": " + clan + " is chosen");
             done = true;
         }

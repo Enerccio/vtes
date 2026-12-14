@@ -1,0 +1,14 @@
+card 200363 "Don Michael Antonio Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 7
+    disciplines: [DOM] [NEC] [POT]
+    sect: Independent
+    title: two_votes
+    group: 4
+    text: """Independent. 2 votes (titled): Michael cannot strike: combat ends or press to end combat. He gets +1 strength on any round of combat after the first."""
+  }
+  static { cannot_use_combat_ends(self); cannot_end_by_press(self) }
+  static during combat if combat.involves(self) and combat.round > 1 { strength(self, +1) }
+}

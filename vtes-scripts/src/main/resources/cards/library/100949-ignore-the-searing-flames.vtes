@@ -1,0 +1,22 @@
+card 100949 "Ignore the Searing Flames" {
+  traits {
+    type: [COMBAT]
+    disciplines: [dai], [ser]
+    text: """[ser] Only usable if the opposing minion's strike inflicts aggravated damage on this vampire. This vampire treats all aggravated damage from that strike as normal damage.
+[dai] Prevent all aggravated damage from the opposing minion's strike.
+[DAI] Burn 1 blood to be immune to aggravated damage this round."""
+  }
+  mode [ser] {
+    when damage_prevention if damage.target == this and damage.aggravated >= 1 and damage.from_strike
+    effect { treat_as_normal(damage, damage.aggravated) }
+  }
+  mode [dai] {
+    when damage_prevention if damage.target == this and damage.aggravated >= 1 and damage.from_strike
+    effect { prevent(damage, damage.aggravated) }
+  }
+  mode [DAI] {
+    when before_range
+    cost { burn_blood(this, 1) }
+    effect { lasting round { immune_to_aggravated_damage(this) } }
+  }
+}

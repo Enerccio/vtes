@@ -1,0 +1,27 @@
+card 101306 "NSA Trio" {
+  traits {
+    type: [EVENT]
+    text: """Government.
+During the first combat between an acting vampire and a blocking vampire each turn, neither combatant may end combat as a strike in the first round. A Methuselah may use a discard phase action to burn this card if his or her minions attempted no actions in the current turn."""
+  }
+  tags government
+  effect { put_in_play(self) }
+  // "during the first combat between an acting vampire and a blocking vampire each turn, neither combatant may end combat
+  // as a strike in the first round"
+  on combat_begins if in_action() and combat.involves(acting_minion()) and acting_minion().is_vampire
+      and combat.from_block_by(combat.opponent_of(acting_minion())) and combat.opponent_of(acting_minion()).is_vampire
+      and self.counters_of("used") == 0 {
+    add_counters(self, 1, kind: "used")
+    let x = acting_minion()
+    let y = combat.opponent_of(acting_minion())
+    lasting first_round { cannot_use_combat_ends(x); cannot_use_combat_ends(y) }
+  }
+  on turn_ends(any: true) { set_counters(self, 0, kind: "used") }
+  ability "burn" {
+    when discard_phase(you) if you.actions_this_turn == 0
+    by anyone()
+    limit 1 per turn
+    cost { spend_discard_phase_action(user) }
+    effect { burn(self) }
+  }
+}

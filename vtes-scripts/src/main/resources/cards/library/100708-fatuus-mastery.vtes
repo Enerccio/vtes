@@ -1,0 +1,27 @@
+card 100708 "Fatuus Mastery" {
+  traits {
+    type: [ACTION]
+    disciplines: [chi]
+    text: """+1 stealth action.
+[chi] Put this card on this vampire. During your unlock phase, add 1 counter to this card. This vampire can use these counters to pay some or all of the blood cost of cards they play requiring Chimerstry [chi].
+[CHI] As above, and this card comes into play with 1 counter."""
+  }
+  act other undirected { stealth(+1) }
+  mode [chi] {
+    effect { put_on(self, this) }
+  }
+  mode [CHI] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1)
+    }
+  }
+  on unlock_phase(you) { add_counters(self, 1) }
+  ability "pay" {
+    when paying_cost if played.played_by == bearer and played.requires_discipline([chi]) and played.blood_cost >= 1
+      and self.counters >= 1
+    limit 1 per action
+    cost { remove_counters(self, 1) }
+    effect { reduce_cost(played, 1) }
+  }
+}

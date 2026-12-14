@@ -80,6 +80,12 @@ final class AsPlayedTask extends Task {
             if (g.program(card).tags().contains("cancelable_for_pool") && s != frame(g).seat() && g.player(s).pool >= 2) {
                 options.add(Question.Option.of("poolcancel", "burn 2 pool to cancel " + g.name(card)));
             }
+            // "the blocking minion's controller can burn 1 pool to cancel this card as it is played" (True Love's Face
+            // [OBF][PRE], played as a minion attempts to block)
+            if (g.program(card).tags().contains("cancelable_by_blocker") && g.action != null && g.action.blocker >= 0
+                    && !g.action.blocked && !g.action.resolved && g.controller(g.action.blocker) == s && s != frame(g).seat() && g.player(s).pool >= 1) {
+                options.add(Question.Option.of("blockercancel", "burn 1 pool to cancel " + g.name(card)));
+            }
             options.addAll(wakes(g, s));
             if (!options.isEmpty()) {
                 options.add(Question.Option.pass("pass"));
@@ -148,6 +154,11 @@ final class AsPlayedTask extends Task {
 
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
+        if (!chosen.pass() && chosen.id().equals("blockercancel")) {
+            g.burnPool(q.seat(), 1, "to cancel " + g.name(card));
+            Prims.cancelPlayed(g, card, false);
+            return;
+        }
         if (!chosen.pass() && chosen.id().equals("poolcancel")) {
             g.burnPool(q.seat(), 2, "to cancel " + g.name(card));
             Prims.cancelPlayed(g, card, false);
