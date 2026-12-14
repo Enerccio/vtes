@@ -73,7 +73,7 @@ final class Prims {
             "name", "controller", "owner", "locked", "blood", "ready", "in_torpor", "in_combat", "is_vampire", "is_ally",
             "capacity", "clan", "sect", "votes", "has", "younger_than", "card_type", "has_tag", "had_tagged", "contract_for", "targets", "titled", "title",
             "passed", "political", "margin", "has_cast", "auto_pass",
-            "hunt_gain", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "directed_at_marked", "became_vampire", "costs_blood", "requires_vampire", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
+            "hunt_gain", "burned_minion_of", "copies_in_play", "kind", "acting", "target", "directed", "undirected", "blocked", "attempting", "bleed_successful", "hunt_successful", "directed_at", "targets_minion_of", "targets_minion", "directed_at_marked", "became_vampire", "costs_blood", "requires_vampire", "pending_combat", "attempted_block_by", "blocked_by", "block_count", "hunt_would_gain", "targets_card", "starting_life",
             "amount", "from_strike", "initial", "weapon_has", "of", "aggravated", "basic", "may_hold", "unlocked_at_turn_start", "held_locked",
             "has_edge", "hand_size", "ready_vampires", "copies_controlled", "vp_since_turn_of", "exempt_from",
             "counters", "counters_of", "mummy", "in_play", "in_ash_heap", "unique", "library_card", "minion_card", "master_discipline", "pool_cost",
@@ -749,6 +749,12 @@ final class Prims {
                             + (cause == null ? "" : " (" + cause + ")") + ", " + (c.counters - amount) + " left");
                 }
                 c.counters -= amount;
+                if (amount > 0 && g.isMinion(m) && !g.isVampire(m) && c.counters <= 0
+                        && (c.zone == Zone.READY || c.zone == Zone.TORPOR)) {
+                    // an ally with no life left is burned (Rulebook p. 11): Jar the Soul [NEC]'s life
+                    g.log(g.name(m) + " is burned");
+                    g.burn(m);
+                }
             }
             case "burn_pool" -> g.burnPool(seatArg(g, a.get(0), env), intArg(g, a.get(1), env), cause(g, source));
             case "gain_blood" -> g.gainBlood(cardArg(g, a.get(0), env), intArg(g, a.get(1), env));
@@ -887,6 +893,9 @@ final class Prims {
                     c.longRange = String.valueOf(Eval.expr(g, a.getFirst(), env)).contains("long");
                     c.rangeSet = true;
                     g.log("the round is at " + (c.longRange ? "long" : "close") + " range");
+                } else if (c == null && g.action != null && g.presetRange < 0) {
+                    // made as the block happens, before the combat begins: kept for its first round
+                    g.presetRange = String.valueOf(Eval.expr(g, a.getFirst(), env)).contains("long") ? 1 : 0;
                 }
             }
             case "spend_master_phase_action" -> {

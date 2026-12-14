@@ -9,10 +9,11 @@ card 200443 "Eurayle Gelasia Mylonas" {
     text: """Independent: Eurayle can unlock a minion as an action; that action gets +2 stealth if you control the minion. Scarce."""
   }
   tags scarce
+  // directed at the controller of the minion, undirected if you control it (PIB 20121210)
   ability "unlock" {
-    act other undirected
+    act other directed at m: methuselah
     requires this == self
-    target t: minion where t.locked and t.ready
+    target t: minion where t.locked and t.ready and t.controller == m
     effect { unlock(t) }
   }
   static during during_action if action.acting == self and action.kind == other and action.targets_minion_of(you) { stealth(self, +2) }

@@ -219,6 +219,16 @@ final class CombatTask extends Task {
                         }
                     }
                 }
+                if (c.round == 1 && g.presetRange >= 0) {
+                    // a range set for the first round before the combat began (Squirrel Balance, Asanbonsam Ghoul),
+                    // ahead of the each-round setters (PIB 20120214)
+                    if (!c.rangeSet) {
+                        c.longRange = g.presetRange == 1;
+                        c.rangeSet = true;
+                        g.log("the round is at " + (c.longRange ? "long" : "close") + " range");
+                    }
+                    g.presetRange = -1;
+                }
                 if (!c.rangeSet && c.rangeChosen != c.round) {
                     // "this blocking vampire sets the range for the first round" (Internal Recursion [tem]): a range
                     // fixed before combat, so before the each-round setters (G00127, PIB 20120214)

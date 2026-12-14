@@ -668,6 +668,7 @@ PROP	action	basic	bool	-	The rulebook's own action (Rulebook pp. 20-23), not one
 PROP	action	first_in_phase	bool	-	The first action of the current minion phase (Channel 10).
 PROP	action	woken	bool	minion:minion:r	The minion was woken this action: it blocks and plays reactions as though unlocked (glossary; Touch of Clarity after Eyes of Argus).
 PROP	action	targets_minion	bool	minion:minion:r	The action names the minion among its targets (Chanjelin Ward: any one of its targets is enough, LSJ 20080809-2).
+PROP	action	burned_minion_of	bool	player:methuselah:r	The directed action burned a minion the Methuselah controlled, outside combat (Predator's Transformation [ABO]: a (D) action that burns an ally counts, ANK 20220507).
 PROP	action	targets_minion_of	bool	player:methuselah:r,except:minion:o,sect:sect:o,clan:clan:o	The action names a minion the Methuselah controls among its targets (Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect (Communal Haven: Temple).
 PROP	action	blocked_by	bool	minion:minion:r,since:int:o	The minion's block of this action succeeded, counting only blocks after the first `since` (an action continued as if unblocked may be blocked again: Forced Awakening, ANK 20230319).
 PROP	action	hunt_would_gain	int	-	The blood the hunt would gain if it resolved now: the basic hunt's 1 with its bonuses (Foul Blood's -1), 0 for a vampire that can't gain blood by hunting; 1 for a card's hunt. A hunt that gains none is not about to succeed (Succulent Vitae, LSJ 20050720-2).

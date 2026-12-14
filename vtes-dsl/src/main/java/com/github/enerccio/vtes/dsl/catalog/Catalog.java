@@ -1493,6 +1493,9 @@ public final class Catalog {
                 + "(glossary; Touch of Clarity after Eyes of Argus).", req("minion", MINION));
         pred(ACTION, "targets_minion", BOOL, "The action names the minion among its targets (Chanjelin Ward: any one of "
                 + "its targets is enough, LSJ 20080809-2).", req("minion", MINION));
+        pred(ACTION, "burned_minion_of", BOOL, "The directed action burned a minion the Methuselah controlled, outside "
+                + "combat (Predator's Transformation [ABO]: a (D) action that burns an ally counts, ANK 20220507).",
+                req("player", METHUSELAH));
         pred(ACTION, "targets_minion_of", BOOL, "The action names a minion the Methuselah controls among its targets "
                 + "(Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect "
                 + "(Communal Haven: Temple).", req("player", METHUSELAH),
@@ -1794,7 +1797,7 @@ public final class Catalog {
         timing("during_action", Timing.Kind.WINDOW, "Any time during an action (action modifiers, reactions).", act);
         timing("after_combat", Timing.Kind.WINDOW, "After the combat resulting from a block, before the action ends or "
                 + "continues (Cats' Guidance [ani], Shadow Boxing [OBF][POT]): the acting minion's action modifiers, the "
-                + "others' reactions, under sequencing; combat is the combat just ended.", Map.of("action", ACTION, "combat", COMBAT));
+                + "others' reactions, under sequencing; combat is the combat just ended.", new java.util.TreeMap<>(Map.of("action", ACTION, "combat", COMBAT)));
         timing("action_announced", Timing.Kind.WINDOW, "As the action is announced.", act);
         timing("blocks_declined", Timing.Kind.WINDOW, "State C of the action: blocks declined by all (Rulebook p. 26).", act);
         timing("blocked_before_resolution", Timing.Kind.WINDOW_AND_EVENT, "The action is blocked, before block resolution.",

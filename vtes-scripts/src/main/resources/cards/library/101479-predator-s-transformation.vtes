@@ -17,10 +17,17 @@ card 101479 "Predator's Transformation" {
   }
   // "when this vampire burns a minion controlled by your prey, either in combat or as a (D) action": in combat as the
   // round ends with the opponent burned, its card owned by the prey
-  mode [ABO] {
+  mode [ABO] "in combat" {
     limit 1 per action per name
     when round_ends if combat.involves(this) and combat.burned(combat.opponent_of(this))
       and combat.opponent_of(this).owner == you.prey
+    effect { burn_pool(you.prey, 2) }
+  }
+  // "or as a (D) action": after the resolution of its directed action that burned a minion of the prey's; one that burns
+  // an ally counts (ANK 20220507)
+  mode [ABO] "as a (D) action" {
+    limit 1 per action per name
+    when after_resolution if action.acting == this and action.directed and action.burned_minion_of(you.prey)
     effect { burn_pool(you.prey, 2) }
   }
 }

@@ -8,7 +8,7 @@ card 100841 "Goblinism" {
   }
   mode [pot] {
     act burn directed
-    target l: card where l.has_tag(#location) and l.in_play and l.controller != you
+    target l: card where l.has_tag(#location) and l.in_play
     effect { burn(l) }
   }
   mode [myt] {

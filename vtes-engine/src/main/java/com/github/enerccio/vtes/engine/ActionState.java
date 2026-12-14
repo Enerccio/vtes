@@ -30,6 +30,8 @@ public final class ActionState {
     boolean blocked;
     /** The minions whose block succeeded in this action, in order (a continued action may be blocked again). */
     java.util.List<Integer> blocks = java.util.List.of();
+    /** Minions this directed action burned outside combat, with their controller then: {minion, seat}. */
+    java.util.List<int[]> burned = java.util.List.of();
     /** After its combat, the blocked action continues as if unblocked (Form of Mist [PRO]). */
     boolean continueUnblocked;
     boolean resolved;
@@ -126,6 +128,7 @@ public final class ActionState {
         a.blocker = blocker;
         a.blocked = blocked;
         a.blocks = blocks;
+        a.burned = burned;
         a.continueUnblocked = continueUnblocked;
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;

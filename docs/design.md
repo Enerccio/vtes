@@ -1488,6 +1488,19 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     fuzzer).
   - An action whose target is gone by the time it is chosen is not taken: nothing is announced or paid yet (found by the
     fuzzer).
+  - **Found by its rulings** (`LegaciesOfBloodRulingsTest`, 2026-12-14):
+    - **A minion burned by a directed action** (`action.burned_minion_of(p)`): Brick Laying, Cryptic Mission, Jar the
+      Soul, Consignment to Duat and Smash and Grab burning an ally set off Predator's Transformation [ABO]'s (D) mode
+      (G00015), a mode of its own beside the combat one; an ally whose life is burned to 0 is burned.
+    - **A range set before combat** (Squirrel Balance, Asanbonsam Ghoul: `set_range` during the action) waits for the
+      combat and is applied as its first round begins, the first one set winning (G00127); it had done nothing.
+    - **Orun and Aye only for a Laibon** (ANK 20221208); Orun's 2 capacity for other Methuselahs' cards is read by
+      Aranthebes' bleed against you (LSJ 20051110). Three Aye wake their locked bearer: a wake ability is offered to a
+      locked minion in the reaction windows.
+    - **An action ended before resolution after a block and a continuation** (Tangle Atropos' Hand after Form of Mist
+      [PRO]) counts as taken: it may not be taken again (ANK 20210124).
+    - Goblinism [pot] may burn your own location, undirected (LSJ 20090324); Eurayle's unlock is directed at the
+      controller of the minion, undirected at your own (PIB 20121210).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3319,7 +3332,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
   the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
-  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated, a scenario owed for most.
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 55 tested
+  (`LegaciesOfBloodRulingsTest`), 7 not testable with the cards scripted, the rest to do.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which
   had struck with the weapon again from inside its own strike.

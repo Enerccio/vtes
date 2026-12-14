@@ -379,7 +379,7 @@ final class Scenario {
     /** Questions asked of a player, by kind. */
     List<Question> asked(String player, String kind) {
         int seat = seat(player);
-        return asked.stream().filter(q -> q.seat() == seat && q.kind().equals(kind)).toList();
+        return asked.stream().filter(q -> q.seat() == seat && (kind == null || q.kind().equals(kind))).toList();
     }
 
     // ---- reading --------------------------------------------------------------------------------------------------

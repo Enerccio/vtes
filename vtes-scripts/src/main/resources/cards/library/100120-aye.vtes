@@ -8,13 +8,13 @@ Put this card on a Laibon. This Laibon may lock this card to cancel a Frenzy car
   target v: vampire where v.sect == Laibon
   effect { put_on(self, v) }
   ability "cancel a frenzy card" {
-    when as_played if played.has_tag(#frenzy) and played.targets(bearer)
+    when as_played if played.has_tag(#frenzy) and played.targets(bearer) and bearer.sect == Laibon
     cost { lock(self) }
     effect { cancel(played) }
   }
   // "burn a blood and lock three of his or her Aye": this one and two others
   ability "as if unlocked" {
-    when during_action if bearer.locked and bearer.count_named_on("Aye", unlocked: true) >= 3
+    when during_action if bearer.sect == Laibon and bearer.locked and bearer.count_named_on("Aye", unlocked: true) >= 3
     by bearer.controller
     limit 1 per action
     cost {

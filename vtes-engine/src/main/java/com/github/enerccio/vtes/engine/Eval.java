@@ -1384,6 +1384,10 @@ final class Eval {
                 int m = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 yield a.aims.stream().anyMatch(x -> x.card() == m);
             }
+            case "burned_minion_of" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                yield a.burned.stream().anyMatch(b -> b[1] == seat);
+            }
             case "targets_minion_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 int except = args.size() > 1 && args.get(1) != null ? ((CardRef) expr(g, args.get(1), env)).iid() : -1;

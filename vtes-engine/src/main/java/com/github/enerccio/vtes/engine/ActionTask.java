@@ -267,7 +267,8 @@ final class ActionTask extends Task {
         }
         if (a != null && a.ended && state != State.END && !(failedOpen && (state == State.RESOLVED || state == State.AFTER))) {
             state = State.END; // ended by an effect: no resolution, and no block consequences (p. 26)
-            if (!a.resolved && !a.blocked && !a.failed && a.key != null) {
+            if (!a.resolved && !a.blocked && !a.failed && a.key != null && a.blocks.isEmpty()) {
+                // (not once it was blocked and continued: Form of Mist [PRO], ANK 20210124)
                 // ended before resolution without a successful block (The Kiss of Ra): effectively cancelled, so the
                 // minion may take the same action again (ANK 20211015); it still took an action (ANK 20210124)
                 List<String> keys = new ArrayList<>(g.card(acting).actedKeys);

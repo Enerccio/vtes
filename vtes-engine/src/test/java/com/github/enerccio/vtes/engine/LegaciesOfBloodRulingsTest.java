@@ -1,0 +1,730 @@
+package com.github.enerccio.vtes.engine;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The rulings of Legacies of Blood's cards, and of earlier cards that waited for them, a scenario each. */
+class LegaciesOfBloodRulingsTest {
+
+    static boolean logged(Scenario s, String text) {
+        return s.g.log.stream().anyMatch(l -> l.contains(text));
+    }
+
+    static List<String> handNames(Scenario s, int seat) {
+        return s.g.player(seat).zone(Zone.HAND).stream().map(s.g::name).toList();
+    }
+
+    /** Ugadja (Laibon, [ABO] [POT]) with a 1-life ally of Bob's, his prey, to burn; a Master: Discipline card if named. */
+    static Scenario ugadja(String master, String... hand) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int u = s.ready("Anna", "Ugadja", 8);
+        if (master != null) {
+            s.on("Anna", master, u);
+        }
+        s.ready("Bob", "Gypsies", 1);
+        s.hand("Anna", hand);
+        return s;
+    }
+
+    /**
+     * A directed action that burns an ally counts as a (D) action burning an ally (ANK 20220507): Predator's
+     * Transformation [ABO] after Brick Laying [POT]'s damage burns Bob's ally.
+     */
+    @Test
+    void brickLayingBurnsAnAlly() {
+        Scenario s = ugadja(null, "Brick Laying", "Predator's Transformation");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja plays Brick Laying [POT]", "Anna: Bob", "Anna: Gypsies", "Anna: lock",
+                "Anna: Predator's Transformation [ABO] \"as a (D) action\"");
+        assertTrue(s.g.player(1).zone(Zone.ASH_HEAP).stream().anyMatch(c -> s.g.name(c).equals("Gypsies")), log(s));
+        assertEquals(pool - 2, s.pool("Bob"), log(s));
+    }
+
+    /** Cryptic Mission [tha]: its unpreventable damage burns the ally, a (D) action burning an ally (ANK 20220507). */
+    @Test
+    void crypticMissionBurnsAnAlly() {
+        Scenario s = ugadja("Thaumaturgy", "Cryptic Mission", "Predator's Transformation");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja plays Cryptic Mission [tha]", "Anna: Bob", "Anna: Gypsies", "Anna: Predator's Transformation [ABO] \"as a (D) action\"");
+        assertEquals(pool - 2, s.pool("Bob"), log(s));
+    }
+
+    /** Jar the Soul [NEC]: the life burned burns the ally, a (D) action burning an ally (ANK 20220507). */
+    @Test
+    void jarTheSoulBurnsAnAlly() {
+        Scenario s = ugadja("Necromancy", "Jar the Soul", "Predator's Transformation");
+        s.on("Anna", "Necromancy", s.g.player(0).zone(Zone.READY).getFirst()); // the second: superior
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja plays Jar the Soul [NEC]", "Anna: Bob", "Anna: Gypsies", "Anna: Predator's Transformation [ABO] \"as a (D) action\"");
+        assertEquals(pool - 2, s.pool("Bob"), log(s));
+    }
+
+    /** Consignment to Duat [ser]: the life stolen burns the ally, a (D) action burning an ally (ANK 20220507). */
+    @Test
+    void consignmentToDuatBurnsAnAlly() {
+        Scenario s = ugadja("Serpentis", "Consignment to Duat", "Predator's Transformation");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja plays Consignment to Duat [ser]", "Anna: Bob", "Anna: Gypsies", "Anna: Predator's Transformation [ABO] \"as a (D) action\"");
+        assertEquals(pool - 2, s.pool("Bob"), log(s));
+    }
+
+    /** A directed action that burns nothing gives Predator's Transformation [ABO] nothing to answer. */
+    @Test
+    void predatorsTransformationNeedsTheBurn() {
+        Scenario s = ugadja(null, "Brick Laying", "Predator's Transformation");
+        s.c(s.g.player(1).zone(Zone.READY).getFirst()).counters = 3;
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja plays Brick Laying [POT]", "Anna: Bob", "Anna: Gypsies", "Anna: lock");
+        assertTrue(s.asked("Anna", null).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("[ABO]")), log(s));
+    }
+
+    /**
+     * Predator's Transformation [abo] and Squirrel Balance [cel] are played as the action is announced, before any
+     * other action modifier or reaction (ANK 20190425), and the action card is replaced before (ANK 20181208).
+     */
+    @Test
+    void asAnnouncedComesFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int u = s.ready("Anna", "Ugadja", 8);
+        s.on("Anna", "Celerity", u);
+        s.ready("Bob", "Gypsies", 1);
+        s.hand("Anna", "Brick Laying", "Predator's Transformation", "Squirrel Balance");
+        s.library("Anna", "Dodge", "Dodge", "Dodge");
+        s.turn("Anna", Phase.MINION).until("Anna: Ugadja plays Brick Laying [pot]");
+        s.answer("Anna: Bob").answer("Anna: Gypsies");
+        s.until("Anna: Predator's Transformation [abo]");
+        assertTrue(handNames(s, 0).contains("Dodge"), log(s)); // Brick Laying already replaced
+        s.run("Anna: lock");
+        List<String> kinds = s.asked("Anna", null).stream().filter(q -> q.options().stream()
+                .anyMatch(o -> o.label().contains("Squirrel Balance"))).map(Question::kind).distinct().toList();
+        assertEquals(List.of("action.announced"), kinds, log(s)); // only in the announcement round
+    }
+
+    /**
+     * The first effect to set the range wins (PIB 20120214): Squirrel Balance [cel], played as the action is announced,
+     * before Asanbonsam Ghoul's block.
+     */
+    @Test
+    void squirrelBalanceBeforeAsanbonsam() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matata", 8);
+        s.ready("Bob", "Asanbonsam Ghoul", 3);
+        s.hand("Anna", "Squirrel Balance");
+        s.turn("Anna", Phase.MINION).run("Anna: Matata bleeds", "Anna: Squirrel Balance [cel]", "Bob: Asanbonsam Ghoul blocks");
+        assertTrue(logged(s, "the round is at long range"), log(s));
+    }
+
+    /** Asanbonsam Ghoul's block sets the first round before Neutral Guard [obe]'s each round (PIB 20120214). */
+    @Test
+    void asanbonsamBeforeNeutralGuard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Saulot, The Wanderer", 4);
+        s.ready("Bob", "Asanbonsam Ghoul", 3);
+        s.hand("Anna", "Neutral Guard");
+        s.turn("Anna", Phase.MINION).run("Anna: Saulot, The Wanderer bleeds Bob", "Anna: play Neutral Guard [obe]",
+                "Bob: Asanbonsam Ghoul blocks");
+        assertTrue(logged(s, "the round is at close range"), log(s));
+    }
+
+    /** Sniper Rifle: when another effect set the range, its bearer is not committed to the rifle (RTR 20020501). */
+    @Test
+    void sniperRifleNotCommittedWhenAnotherSetsTheRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matata", 8);
+        int b = s.ready("Bob", "Ayelech", 7);
+        s.on("Bob", "Sniper Rifle", b);
+        s.hand("Anna", "Squirrel Balance");
+        s.turn("Anna", Phase.MINION).run("Anna: Matata bleeds", "Anna: Squirrel Balance [cel]", "Bob: Ayelech blocks");
+        assertTrue(logged(s, "the round is at long range"), log(s));
+        assertTrue(s.asked("Bob", "combat.strike").stream().flatMap(q -> q.options().stream())
+                .anyMatch(o -> o.label().contains("hand strike")), log(s));
+    }
+
+    static int cardId(Scenario s, String name) {
+        return Scenario.byName(name).id();
+    }
+
+    static boolean onIt(Scenario s, String name, int host) {
+        return s.c(host).attached.stream().anyMatch(c -> s.g.name(c).equals(name));
+    }
+
+    /**
+     * Bima: the Discipline need not be announced as he is played, and the replacement card may be the one put on him
+     * (PIB 20150418); Abombwe goes on him though he is no Laibon, the requirements ignored when a card is not played in
+     * the normal way (LSJ 20051116-2), and he plays [abo] cards as a vampire.
+     */
+    @Test
+    void bimaTakesHisReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ahmose Chambers", 3);
+        s.hand("Anna", "Bima", "Predator's Transformation");
+        s.library("Anna", "Abombwe", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Ahmose Chambers recruits Bima", "Anna: from hand", "Anna: Abombwe");
+        int bima = s.g.player(0).zone(Zone.READY).stream().filter(c -> s.g.name(c).equals("Bima")).findFirst()
+                .orElseThrow(() -> new AssertionError(log(s)));
+        assertTrue(onIt(s, "Abombwe", bima), log(s));
+        s.c(bima).locked = false;
+        s.turn("Anna", Phase.MINION, 6).run("Anna: Bima bleeds", "Anna: Predator's Transformation [abo]");
+        assertTrue(logged(s, "play Predator's Transformation [abo] with Bima"), log(s));
+    }
+
+    /** Bima: "that Discipline" is the card on him; with it gone, he plays no card requiring it (LSJ 20071006). */
+    @Test
+    void bimaWithoutHisCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ahmose Chambers", 3);
+        int bima = s.ready("Anna", "Bima", 2);
+        int abo = s.on("Anna", "Abombwe", bima);
+        s.hand("Anna", "Predator's Transformation");
+        s.g.burn(abo);
+        s.turn("Anna", Phase.MINION).run("Anna: Bima bleeds");
+        assertTrue(s.asked("Anna", null).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Predator's Transformation")), log(s));
+    }
+
+    /** Orun: a vampire with several Oruns burns one after a bleed for more than 2 (LSJ 20090603). */
+    @Test
+    void orunBurnsOneAtATime() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int u = s.ready("Anna", "Ugadja", 8);
+        s.on("Anna", "Orun", u);
+        s.on("Anna", "Orun", u);
+        s.hand("Anna", "Conditioning");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja bleeds", "Anna: Conditioning [dom]");
+        assertEquals(1, s.c(u).attached.stream().filter(c -> s.g.name(c).equals("Orun")).count(), log(s));
+    }
+
+    /** Orun: the votes don't stack per card, 1 for every three Oruns together (LSJ 20051204, LSJ 20090623). */
+    @Test
+    void orunVotes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Socrate Cidibe", 5);
+        s.on("Anna", "Orun", v);
+        s.on("Anna", "Orun", v);
+        assertEquals(0, s.g.votes(v), log(s));
+        s.on("Anna", "Orun", v);
+        assertEquals(1, s.g.votes(v), log(s));
+        assertEquals(6, s.g.capacityForOthers(v), log(s)); // 2 for each
+    }
+
+    /**
+     * Orun: the capacity counts for a card played before it (Aranthebes, LSJ 20051110), +2 for each Orun
+     * (LSJ 20060407); a vampire no longer Laibon has none of it (ANK 20221208).
+     */
+    @Test
+    void orunCapacityForAranthebes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int k = s.ready("Anna", "Kamaria", 3);
+        s.card("Bob", "Aranthebes, The Immortal", Zone.IN_PLAY);
+        s.on("Anna", "Orun", k);
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Kamaria bleeds");
+        assertEquals(pool - 1, s.pool("Bob"), log(s)); // capacity 5 for Aranthebes: no -1 bleed
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int k2 = t.ready("Anna", "Kamaria", 3);
+        t.card("Bob", "Aranthebes, The Immortal", Zone.IN_PLAY);
+        t.on("Anna", "Orun", k2);
+        t.c(k2).sect = "Anarch";
+        int pool2 = t.pool("Bob");
+        t.turn("Anna", Phase.MINION).run("Anna: Kamaria bleeds");
+        assertEquals(pool2, t.pool("Bob"), log(t)); // not Laibon: capacity 3, -1 bleed
+    }
+
+    /** Orun: a (D) action entering combat burns the Orun only after combat (ANK 20240809). */
+    @Test
+    void orunBurnsAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int u = s.ready("Anna", "Ugadja", 8);
+        int orun = s.on("Anna", "Orun", u);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Harass", "Dodge");
+        s.turn("Anna", Phase.MINION).until("Anna: Ugadja plays Harass");
+        s.answer("Anna: Ayelech");
+        s.until("Anna: hand strike");
+        assertTrue(onIt(s, "Orun", u), log(s));
+        s.run();
+        assertEquals(Zone.ASH_HEAP, s.c(orun).zone, log(s));
+    }
+
+    /** Mata Hari: no Orun or Aye on her while she is not a Laibon (LSJ 20110611). */
+    @Test
+    void mataHariTakesNoOrun() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mata Hari", 7);
+        s.ready("Anna", "Kamaria", 3);
+        s.hand("Anna", "Orun", "Aye");
+        s.turn("Anna", Phase.MASTER).run("Anna: Orun");
+        assertEquals(List.of("Kamaria"), s.pending().options().stream().map(Question.Option::label).toList(), log(s));
+        s.run("Anna: Kamaria");
+        assertTrue(s.asked("Anna", null).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Mata Hari") && !o.id().startsWith("redmark")), log(s));
+        assertTrue(s.g.player(0).zone(Zone.READY).stream().filter(v -> s.g.name(v).equals("Kamaria"))
+                .anyMatch(v -> onIt(s, "Orun", v)), log(s));
+    }
+
+    /**
+     * Bind the Night-Walker: the action ends at once, nothing more played in it (RTR 20180719), and it reached
+     * resolution: not the same action again (ANK 20211015).
+     */
+    @Test
+    void bindTheNightWalker() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int u = s.ready("Anna", "Ugadja", 8);
+        int k = s.ready("Bob", "Kamaria", 3);
+        s.on("Bob", "Kerrie", k);
+        s.hand("Anna", "Brick Laying", "Brick Laying");
+        s.hand("Bob", "Bind the Night-Walker");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja plays Brick Laying [pot]", "Anna: Bob", "Anna: Kamaria",
+                "Bob: Bind the Night-Walker");
+        assertTrue(s.c(k).attached.size() >= 1 && !s.c(k).locked, log(s));
+        int bind = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).options().stream().anyMatch(o -> o.label().contains("Bind the Night-Walker"))) {
+                bind = i;
+            }
+        }
+        assertTrue(s.asked.subList(bind + 1, s.asked.size()).stream().allMatch(q -> q.kind().startsWith("minion")
+                || q.kind().startsWith("discard")), log(s));
+        assertFalse(s.g.mayTake(u, "card:" + cardId(s, "Brick Laying")), log(s));
+    }
+
+    /**
+     * Tangle Atropos' Hand: the action ends at once, nothing more played in it (RTR 20180719); it did not reach
+     * resolution, so the same action may be taken again (LSJ 20070709), but not once it was blocked and continued (Form
+     * of Mist [PRO], ANK 20210124).
+     */
+    @Test
+    void tangleTheSameActionAgain() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int x = s.ready("Anna", "Xaviar", 8);
+        s.ready("Bob", "Kamaria", 3);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Brick Laying", "Tangle Atropos' Hand");
+        s.turn("Anna", Phase.MINION).run("Anna: Xaviar plays Brick Laying [pot]", "Anna: Bob", "Anna: Kamaria",
+                "Bob: Ayelech blocks", "Anna: Tangle Atropos' Hand [pot]");
+        assertFalse(s.c(x).locked, log(s));
+        assertTrue(s.g.mayTake(x, "card:" + cardId(s, "Brick Laying")), log(s));
+        int tangle = 0;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).options().stream().anyMatch(o -> o.label().contains("Tangle"))) {
+                tangle = i;
+            }
+        }
+        assertTrue(s.asked.subList(tangle + 1, s.asked.size()).stream().allMatch(q -> q.kind().startsWith("minion")
+                || q.kind().startsWith("discard")), log(s)); // nothing more in the action
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int x2 = t.ready("Anna", "Xaviar", 8);
+        t.ready("Bob", "Kamaria", 3);
+        t.ready("Bob", "Ayelech", 3);
+        t.hand("Anna", "Brick Laying", "Tangle Atropos' Hand", "Form of Mist");
+        t.turn("Anna", Phase.MINION).run("Anna: Xaviar plays Brick Laying [pot]", "Anna: Bob", "Anna: Kamaria",
+                "Bob: Ayelech blocks", "Anna: Form of Mist [PRO]", "Anna: yes", "Bob: Kamaria blocks",
+                "Anna: Tangle Atropos' Hand [pot]");
+        assertTrue(logged(t, "Tangle"), log(t));
+        assertFalse(t.g.mayTake(x2, "card:" + cardId(t, "Brick Laying")), log(t));
+    }
+
+    /** Tangle Atropos' Hand: the action was still taken, so the Enkil Cog's action is used (ANK 20210124). */
+    @Test
+    void tangleUsesTheEnkilCog() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        int x = s.ready("Bob", "Xaviar", 8);
+        s.on("Bob", "Enkil Cog", x);
+        s.hand("Bob", "Tangle Atropos' Hand");
+        s.turn("Anna", Phase.MINION).run("Anna: end the minion phase", "Bob: use Enkil Cog", "Bob: Xaviar bleeds Anna",
+                "Anna: Ayelech blocks", "Bob: Tangle Atropos' Hand [pot]");
+        assertFalse(s.c(x).locked, log(s));
+        int tangle = 0;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).options().stream().anyMatch(o -> o.label().contains("Tangle"))) {
+                tangle = i;
+            }
+        }
+        assertTrue(s.asked.subList(tangle + 1, s.asked.size()).stream().noneMatch(q -> q.seat() == 1
+                && q.options().stream().anyMatch(o -> o.label().startsWith("Xaviar bleeds"))), log(s));
+    }
+
+
+    /** Aye: its effects need a Laibon (ANK 20221208): three locked Aye wake a locked Laibon, not one no longer Laibon. */
+    @Test
+    void ayeNeedsALaibon() {
+        for (boolean laibon : new boolean[] {true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int k = s.ready("Anna", "Kamaria", 3);
+            s.c(k).locked = true;
+            s.on("Anna", "Aye", k);
+            s.on("Anna", "Aye", k);
+            s.on("Anna", "Aye", k);
+            if (!laibon) {
+                s.c(k).sect = "Anarch";
+            }
+            s.ready("Bob", "Ayelech", 3);
+            s.turn("Bob", Phase.MINION).run("Bob: Ayelech bleeds");
+            boolean offered = s.asked("Anna", null).stream().flatMap(q -> q.options().stream())
+                    .anyMatch(o -> o.label().contains("as if unlocked"));
+            assertEquals(laibon, offered, log(s));
+        }
+    }
+
+    /** Smash and Grab [ani]: the life burned burns the ally, a (D) action burning an ally (ANK 20220507). */
+    @Test
+    void smashAndGrabBurnsAnAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Aluc Romas de Leon", 5);
+        s.on("Anna", "Abombwe", a);
+        s.on("Anna", "Abombwe", a); // superior
+        s.on("Anna", "Animalism", a);
+        s.ready("Bob", "Gypsies", 1);
+        s.hand("Anna", "Smash and Grab", "Predator's Transformation");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Aluc Romas de Leon plays Smash and Grab [ani]", "Anna: Gypsies",
+                "Anna: Predator's Transformation [ABO] \"as a (D) action\"");
+        assertEquals(pool - 2, s.pool("Bob"), log(s));
+    }
+
+
+    static boolean offered(Scenario s, String player, String text) {
+        return s.asked(player, null).stream().flatMap(q -> q.options().stream()).anyMatch(o -> o.label().contains(text));
+    }
+
+    /**
+     * Inspire Greatness: played by the acting minion's controller only (LSJ 19990425), by a locked vampire too
+     * (LSJ 19980210), and one copy by each of several vampires on the same action (ANK 20200515).
+     */
+    @Test
+    void inspireGreatnessByTheActingSide() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int k = s.ready("Anna", "Kamaria", 3);
+        int u = s.ready("Anna", "Ugadja", 8);
+        s.c(u).locked = true;
+        s.ready("Anna", "Urenna Bunu", 4);
+        s.ready("Bob", "Ayelech", 4);
+        s.hand("Anna", "Inspire Greatness", "Inspire Greatness");
+        s.hand("Bob", "Inspire Greatness");
+        s.turn("Anna", Phase.MINION).until("Anna: Kamaria bleeds");
+        Question q = s.pending();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Ugadja")), q.toString());
+        s.answer("Anna: " + q.options().stream().filter(o -> o.label().contains("Ugadja")).findFirst().orElseThrow().label());
+        s.answer("Anna: play Inspire Greatness [pot][pre] with Urenna Bunu");
+        s.until("Bob: no block");
+        assertEquals(3, s.g.strength(k), log(s)); // +1 from each
+        s.run();
+        assertFalse(offered(s, "Bob", "Inspire Greatness"), log(s));
+    }
+
+    /** Glutton unlocks a ready Ishtarri with no blood (LSJ 19970707). */
+    @Test
+    void gluttonUnlocksAnEmptyIshtarri() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Abu Nuwasi", 0);
+        s.c(a).locked = true;
+        s.card("Anna", "Glutton", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Glutton", "Anna: Abu Nuwasi");
+        assertFalse(s.c(a).locked, log(s));
+        assertEquals(0, s.c(a).counters, log(s));
+    }
+
+    /** Hatchling: the vampire it makes is not unique (LSJ 20100221). */
+    @Test
+    void hatchlingIsNotUnique() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Obsidian", 5);
+        s.hand("Anna", "Hatchling");
+        s.turn("Anna", Phase.MINION).run("Anna: Obsidian plays Hatchling");
+        int h = s.g.cards.stream().filter(c -> s.g.name(c.iid).equals("Hatchling")).findFirst().orElseThrow().iid;
+        assertTrue(s.g.isVampire(h), log(s));
+        assertFalse(s.g.unique(h), log(s));
+    }
+
+    /**
+     * Goblinism [pot]: directed at the Methuselah controlling the location, undirected at your own (RBK
+     * who-may-attempt-to-block, LSJ 20090324).
+     */
+    @Test
+    void goblinismDirectedAtTheController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carol", "Dave");
+        s.ready("Anna", "Kamaria", 3);
+        s.ready("Bob", "Ayelech", 3);
+        s.ready("Carol", "Lumumba", 4);
+        s.ready("Dave", "Xaviar", 8);
+        s.card("Carol", "Barrens, The", Zone.IN_PLAY);
+        s.hand("Anna", "Goblinism");
+        s.turn("Anna", Phase.MINION).run("Anna: Kamaria plays Goblinism [pot]", "Anna: Barrens");
+        assertTrue(s.asked("Carol", null).stream().anyMatch(q -> q.kind().equals("action.block")), log(s));
+        assertTrue(s.asked("Bob", null).stream().noneMatch(q -> q.kind().equals("action.block")), log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob", "Carol", "Dave");
+        t.ready("Anna", "Kamaria", 3);
+        t.ready("Bob", "Ayelech", 3);
+        t.ready("Carol", "Lumumba", 4);
+        t.ready("Dave", "Xaviar", 8);
+        t.card("Anna", "Barrens, The", Zone.IN_PLAY);
+        t.hand("Anna", "Goblinism");
+        t.turn("Anna", Phase.MINION).run("Anna: Kamaria plays Goblinism [pot]", "Anna: Barrens");
+        assertTrue(t.asked("Bob", null).stream().anyMatch(q -> q.kind().equals("action.block")), log(t));
+        assertTrue(t.asked("Carol", null).stream().noneMatch(q -> q.kind().equals("action.block")), log(t));
+    }
+
+    /** High Orun: its blood cost change applies to the current action card (LSJ 20091002). */
+    @Test
+    void highOrunForTheCurrentActionCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int k = s.ready("Anna", "Kamaria", 2);
+        s.on("Anna", "Orun", k);
+        s.on("Anna", "Orun", k);
+        s.on("Anna", "Orun", k);
+        s.hand("Anna", "Revelations", "High Orun");
+        s.turn("Anna", Phase.MINION).run("Anna: Kamaria plays Revelations [aus]", "Anna: Bob", "Anna: High Orun");
+        assertTrue(logged(s, "High Orun"), log(s));
+        assertEquals(2, s.c(k).counters, log(s));
+    }
+
+    /** Crawling Chamber [VIS]: its damage is environmental, so Nephandus doesn't reduce it (RTR 19970630). */
+    @Test
+    void crawlingChamberIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Obsidian", 5);
+        int n = s.ready("Bob", "Nephandus", 2);
+        s.hand("Anna", "Crawling Chamber");
+        s.turn("Anna", Phase.MINION).run("Anna: Obsidian bleeds", "Bob: Nephandus blocks", "Anna: Crawling Chamber [VIS]");
+        assertTrue(logged(s, "Crawling Chamber"), log(s));
+        assertEquals(1, s.c(n).counters, log(s));
+    }
+
+
+    static boolean askedToBlock(Scenario s, String player) {
+        return s.asked(player, null).stream().anyMatch(q -> q.kind().equals("action.block"));
+    }
+
+    /**
+     * Pariah takes a card's undirected hunt (ANK 20180202): Vulture's Buffet is a hunt action (ANK 20200421).
+     */
+    @Test
+    void pariahHuntsWithVulturesBuffet() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int p = s.ready("Anna", "Pariah", 3);
+        s.card("Bob", "Kamaria", Zone.ASH_HEAP);
+        s.hand("Anna", "Vulture's Buffet");
+        s.turn("Anna", Phase.MINION).run("Anna: Pariah plays Vulture's Buffet [obf]", "Anna: Kamaria");
+        assertEquals(4, s.c(p).counters, log(s));
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Vulture's Buffet")), log(s));
+    }
+
+    /** Healing Touch [OBE] is not the basic rescue: no blood is paid (ANK 20181017). */
+    @Test
+    void healingTouchRescuesFree() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int e = s.ready("Anna", "Eurayle Gelasia Mylonas", 4);
+        int k = s.card("Anna", "Kamaria", Zone.TORPOR);
+        s.hand("Anna", "Healing Touch");
+        s.turn("Anna", Phase.MINION).run("Anna: Eurayle Gelasia Mylonas plays Healing Touch [OBE]", "Anna: Kamaria");
+        assertEquals(Zone.READY, s.c(k).zone, log(s));
+        assertEquals(1, s.c(k).counters, log(s));
+        assertEquals(3, s.c(e).counters, log(s)); // the card's cost, not the rescue's 2
+    }
+
+    /** Eurayle's unlock is directed at the minion's controller, undirected at your own (PIB 20121210). */
+    @Test
+    void eurayleDirectedAtTheController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carol", "Dave");
+        s.ready("Anna", "Eurayle Gelasia Mylonas", 4);
+        s.ready("Bob", "Ayelech", 3);
+        int l = s.ready("Carol", "Lumumba", 4);
+        s.c(l).locked = true;
+        s.ready("Carol", "Urenna Bunu", 4);
+        s.ready("Dave", "Xaviar", 8);
+        s.turn("Anna", Phase.MINION).run("Anna: unlock", "Anna: Carol", "Anna: Lumumba");
+        assertTrue(askedToBlock(s, "Carol"), log(s));
+        assertFalse(askedToBlock(s, "Bob"), log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob", "Carol", "Dave");
+        t.ready("Anna", "Eurayle Gelasia Mylonas", 4);
+        int k = t.ready("Anna", "Kamaria", 3);
+        t.c(k).locked = true;
+        t.ready("Bob", "Ayelech", 3);
+        t.ready("Carol", "Lumumba", 4);
+        t.ready("Dave", "Xaviar", 8);
+        t.turn("Anna", Phase.MINION).run("Anna: unlock", "Anna: Anna", "Anna: Kamaria");
+        assertTrue(askedToBlock(t, "Bob"), log(t));
+        assertFalse(askedToBlock(t, "Carol"), log(t));
+    }
+
+    /** Prejudice uses his ability only when bleeding (ANK 20180514). */
+    @Test
+    void prejudiceOnlyWhenBleeding() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Prejudice", 4);
+        s.card("Bob", "Gypsies", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).run("Anna: Prejudice hunts");
+        assertFalse(offered(s, "Anna", "+2 bleed"), log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Prejudice", 4);
+        t.card("Bob", "Gypsies", Zone.ASH_HEAP);
+        int pool = t.pool("Bob");
+        t.turn("Anna", Phase.MINION).run("Anna: Prejudice bleeds", "Anna: +2 bleed", "Anna: Gypsies");
+        assertEquals(pool - 3, t.pool("Bob"), log(t));
+    }
+
+    /**
+     * Wamukota: the action continues as if unblocked, the Methuselahs who declined to block not asked again (ANK
+     * 20190116), the action card taken back from the ash heap (the ally recruited).
+     */
+    @Test
+    void wamukotaContinuesTheRecruit() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carol");
+        s.ready("Anna", "Wamukota", 5);
+        s.ready("Anna", "Ugadja", 8);
+        s.ready("Bob", "Ayelech", 3);
+        int l = s.ready("Carol", "Lumumba", 4);
+        s.on("Carol", "Mr. Winthrop", l); // +1 intercept
+        s.hand("Anna", "Caiaphas Smith");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja recruits Caiaphas Smith", "Bob: no block", "Carol: Lumumba blocks",
+                "Anna: use Wamukota");
+        assertTrue(s.c(l).locked, log(s));
+        assertTrue(s.g.player(0).zone(Zone.READY).stream().anyMatch(c -> s.g.name(c).equals("Caiaphas Smith")), log(s));
+        assertEquals(1, s.asked("Bob", null).stream().filter(q -> q.kind().equals("action.block")).count(), log(s));
+    }
+
+    /** Blooding by the Code goes on a vampire with superior Valeren (LSJ 20051012). */
+    @Test
+    void bloodingByTheCodeOnSuperiorValeren() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ariel", 6);
+        s.hand("Anna", "Blooding by the Code");
+        s.turn("Anna", Phase.MASTER).run("Anna: Blooding by the Code", "Anna: Ariel");
+        assertTrue(onIt(s, "Blooding by the Code", a), log(s));
+    }
+
+    /** Consume the Dead's burn option only with no ready Nagaraja, whatever the targets (ANK 20240610). */
+    @Test
+    void consumeTheDeadBurnOption() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kamaria", 3);
+        s.hand("Anna", "Consume the Dead");
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertTrue(offered(s, "Anna", "burn option: discard Consume the Dead"), log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Prejudice", 4);
+        t.hand("Anna", "Consume the Dead");
+        t.turn("Anna", Phase.UNLOCK).run();
+        assertFalse(offered(t, "Anna", "burn option: discard Consume the Dead"), log(t));
+    }
+
+    /** High Orun's burn option is not offered with a Laibon with three Orun, in torpor too (ANK 20240610). */
+    @Test
+    void highOrunBurnOption() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ugadja", 8);
+        int k = s.card("Anna", "Kamaria", Zone.TORPOR);
+        s.on("Anna", "Orun", k);
+        s.on("Anna", "Orun", k);
+        s.on("Anna", "Orun", k);
+        s.hand("Anna", "High Orun");
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertFalse(offered(s, "Anna", "burn option: discard High Orun"), log(s));
+    }
+
+
+    static int index(Scenario s, String player, String kind) {
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).seat() == s.seat(player) && s.asked.get(i).kind().equals(kind)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Legend of the Leopard takes control of an ally in play, its requirements not applying (TOM 19960226-1). */
+    @Test
+    void legendOfTheLeopardIgnoresRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kamaria", 3);
+        int g = s.ready("Bob", "Gypsies", 1);
+        s.hand("Anna", "Legend of the Leopard");
+        s.turn("Anna", Phase.MINION).run("Anna: Kamaria plays Legend of the Leopard", "Anna: Bob", "Anna: take_control",
+                "Anna: Gypsies");
+        assertEquals(0, s.g.controller(g), log(s));
+    }
+
+    /** Angelo cannot attempt an action to employ a retainer (LSJ 20050315). */
+    @Test
+    void angeloEmploysNothing() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angelo", 4);
+        s.ready("Anna", "Kamaria", 3);
+        s.hand("Anna", "Mr. Winthrop");
+        s.turn("Anna", Phase.MINION);
+        Question q = s.pending();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Kamaria employs")), q.toString());
+        assertTrue(q.options().stream().noneMatch(o -> o.label().contains("Angelo employs")), q.toString());
+    }
+
+    /** Pandora's Whisper [nec]: the card retrieved is named as the action is announced (LSJ 20010627). */
+    @Test
+    void pandorasWhisperNamesItsCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Eze, The Demon Prince", 6);
+        s.ready("Bob", "Ayelech", 3);
+        s.card("Anna", "Dodge", Zone.ASH_HEAP);
+        s.hand("Anna", "Pandora's Whisper");
+        s.turn("Anna", Phase.MINION).run("Anna: Eze, The Demon Prince plays Pandora's Whisper [nec]", "Anna: Dodge");
+        int target = index(s, "Anna", "action.target");
+        int block = index(s, "Bob", "action.block");
+        assertTrue(target >= 0 && block > target, log(s));
+    }
+
+    /** Swarm: blocked, it goes on the acting minion at once, before the combat (LSJ 20090601). */
+    @Test
+    void swarmBeforeTheCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int u = s.ready("Anna", "Ugadja", 8);
+        int l = s.ready("Bob", "Lumumba", 4);
+        s.on("Bob", "Mr. Winthrop", l);
+        s.on("Bob", "Atonement", l);
+        s.hand("Anna", "Swarm", "Dodge");
+        s.turn("Anna", Phase.MINION).until("Anna: Ugadja employs Swarm");
+        s.answer("Anna: Bob");
+        s.answer("Anna: Lumumba");
+        s.until("Bob: Lumumba blocks");
+        s.until("Anna: hand strike");
+        assertTrue(onIt(s, "Swarm", u), log(s));
+    }
+
+    /** Reindoctrination needs a Tremere or a Tremere antitribu, either one (ANK 20190203). */
+    @Test
+    void reindoctrinationByATremereAntitribu() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bryan Van Duesen", 7);
+        int o = s.ready("Bob", "Obsidian", 5);
+        s.hand("Anna", "Reindoctrination");
+        s.turn("Anna", Phase.MINION).run("Anna: Bryan Van Duesen plays Reindoctrination", "Anna: Obsidian");
+        assertEquals(0, s.g.controller(o), log(s));
+    }
+
+
+    /**
+     * Hermana Hambrienta Mayor: influenced with more blood than her capacity, the excess drains before she burns 2
+     * (LSJ 20051126).
+     */
+    @Test
+    void hermanaDrainsFirst() {
+        for (String name : List.of("Hermana Hambrienta Mayor", "Hermana Hambrienta Menor")) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int h = s.card("Anna", name, Zone.UNCONTROLLED);
+            s.c(h).counters = 6;
+            s.turn("Anna", Phase.INFLUENCE).run("Anna: move " + name + " to the ready region", "Anna: burn_blood");
+            assertEquals(Zone.READY, s.c(h).zone, log(s));
+            assertEquals(s.g.capacity(h) - 2, s.c(h).counters, log(s));
+        }
+    }
+
+}

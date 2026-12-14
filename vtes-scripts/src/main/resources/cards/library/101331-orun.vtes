@@ -7,8 +7,9 @@ Put this card on a Laibon. For non-Orun cards played by Methuselahs other than t
   tags trifle
   target v: vampire where v.sect == Laibon
   effect { put_on(self, v) }
-  static { capacity_for_others(bearer, +2) }
-  static if self.first_named_on_bearer { standing_votes(bearer, bearer.count_named_on("Orun") / 3) }
+  // "the cards' effects do not apply if the vampire is not Laibon" (ANK 20221208)
+  static if bearer.sect == Laibon { capacity_for_others(bearer, +2) }
+  static if self.first_named_on_bearer and bearer.sect == Laibon { standing_votes(bearer, bearer.count_named_on("Orun") / 3) }
   on successful_bleed if action.acting == bearer and action.bleed_amount > 2 and self.first_named_on_bearer { burn(self) }
   on action_resolved if action.acting == bearer and action.successful and action.directed
       and action.targets_non_mortal and self.first_named_on_bearer { burn(self) }

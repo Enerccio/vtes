@@ -303,7 +303,10 @@ final class Abilities {
                     || g.program(card).tags().contains("usable_locked") && g.readyMinions(seat).contains(minion)
                     // "unlock and attempt to block" (Guard Duty): a locked bearer, if it may block the action
                     // (Daring the Dawn, LSJ 20010714-2)
-                    || Prims.contains(play.effect(), "unlock") && g.readyMinions(seat).contains(minion))
+                    || Prims.contains(play.effect(), "unlock") && g.readyMinions(seat).contains(minion)
+                    // a wake is for a locked minion ("lock three of his or her Aye to be able to play reaction cards and
+                    // block as if unlocked": Aye)
+                    || Prims.contains(play.effect(), "wake") && g.readyMinions(seat).contains(minion))
                     && (!Prims.contains(play.effect(), "attempt_block") || CardPlays.mayBlockWith(g, seat, minion));
             default -> false;
         };

@@ -157,6 +157,11 @@ public final class Game {
     boolean stateDirty;
     /** Master phase actions gained during the current master phase (The Parthenon). */
     int extraMasterActions;
+    /**
+     * A range set for the first round of the action's resulting combat before that combat begins ("if blocked, range in
+     * the first round ... is set to long": Squirrel Balance, Asanbonsam Ghoul): -1 none, 0 close, 1 long; the first wins.
+     */
+    int presetRange = -1;
     /** The turn player's discard phase action is used (DiscardPhase, and The Uncoiling's cost). */
     boolean discardActionUsed;
     /** The vampire a passed blood hunt would burn, while its Lay Low window is open (SoloWindow); else -1. */
@@ -705,6 +710,7 @@ public final class Game {
         g.insteadDone = insteadDone;
         g.stateDirty = stateDirty;
         g.extraMasterActions = extraMasterActions;
+        g.presetRange = presetRange;
         g.discardActionUsed = discardActionUsed;
         g.extraDiscardActions = extraDiscardActions;
         g.bloodHuntBurning = bloodHuntBurning;
@@ -2116,6 +2122,17 @@ public final class Game {
                 + bleedAgainst(minion);
     }
 
+    /** "For non-Orun cards played by Methuselahs other than this Laibon's controller, ... 2 additional capacity" (Orun). */
+    int capacityForOthers(int iid) {
+        int extra = 0;
+        for (Statics.Effect e : Statics.of(this, "capacity_for_others")) {
+            if (e.minion() == iid) {
+                extra += e.amount();
+            }
+        }
+        return extra;
+    }
+
     /** "Vampires with capacity 4 or less get -1 bleed against you" (Aranthebes): read against the bleed's target, live. */
     private int bleedAgainst(int minion) {
         if (action == null || action.acting != minion || !isVampire(minion) || action.target < 0) {
@@ -2123,7 +2140,9 @@ public final class Game {
         }
         int total = 0;
         for (Statics.Effect e : Statics.of(this, "bleed_against")) {
-            if (e.player() == action.target && capacity(minion) <= e.target()) {
+            // Orun's "considered to have 2 additional capacity" for the cards of other Methuselahs (LSJ 20051110)
+            int cap = capacity(minion) + (e.player() != controller(minion) ? capacityForOthers(minion) : 0);
+            if (e.player() == action.target && cap <= e.target()) {
                 total += e.amount();
             }
         }
@@ -2929,6 +2948,11 @@ public final class Game {
         }
         // "if a vampire burns a Red List minion ... as a directed action": its trophies (Rulebook p. 41; diablerie and
         // combat have their own place, Torpor.Diablerie and CombatTask)
+        if (minionInPlay && !combatant && action != null && action.directed() && action.acting != iid) {
+            java.util.List<int[]> b = new java.util.ArrayList<>(action.burned);
+            b.add(new int[] {iid, formerController});
+            action.burned = java.util.List.copyOf(b);
+        }
         if (c.burnedRedList && !combatant && action != null && action.directed() && !"diablerise".equals(action.kind)
                 && action.acting != iid && isVampire(action.acting) && card(action.acting).zone == Zone.READY) {
             push(new TrophyTask(action.acting));
@@ -3221,6 +3245,7 @@ public final class Game {
     /** Modifiers of the action expire with it (Rulebook p. 26). */
     void endAction() {
         int id = action.id;
+        presetRange = -1;
         // "after this action, the chosen Osebo must attempt the same action" (Massassi's Honor)
         for (int[] r : List.copyOf(repeats)) {
             if (r[0] == id) {

@@ -236,7 +236,8 @@ public final class ScriptChecks {
                     typeOnly = true;
                     continue;
                 }
-                if (line.contains(", or ")) {
+                // "either in combat or as a (D) action" (Predator's Transformation [ABO]): one use in two windows
+                if (line.contains(", or ") || line.matches(".* either in .* or as .*")) {
                     twoUses.add(key);
                 }
                 if (key.equals("[MERGED]")) {
