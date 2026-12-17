@@ -269,7 +269,8 @@ final class EffectTask extends Task {
             }
             // "unlock this vampire during the next discard phase", "at the end of the turn" (Engling Fury, Muricia's Call):
             // a trigger of the turn, not of the action (Game.TURN_TRIGGERS)
-            case Ir.On o when Game.TURN_TRIGGERS.contains(o.timing().timing().name()) -> g.triggers.add(new Game.Trigger(
+            // made outside an action (a master card: Danse Macabre's "once this turn, when ..."): a trigger of the turn too
+            case Ir.On o when Game.TURN_TRIGGERS.contains(o.timing().timing().name()) || g.action == null -> g.triggers.add(new Game.Trigger(
                     o.timing().timing().name(), o.condition(), o.body(), env, seat, source, -1 - g.turnNumber));
             case Ir.On o -> g.triggers.add(new Game.Trigger(o.timing().timing().name(), o.condition(), o.body(), env, seat,
                     source, g.action.id));

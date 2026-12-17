@@ -1,0 +1,15 @@
+card 100337 "Cheval de Bataille" {
+  traits {
+    type: [ACTION MODIFIER]
+    requirement: "sabbat,titled"
+    text: """Requires a ready titled Sabbat vampire. Only usable during a referendum.
+Any vampire casting votes or ballots against this referendum burns 1 blood when the results are tallied."""
+  }
+  requires this.ready and this.titled and this.sect == Sabbat
+  when polling
+  effect {
+    on referendum_resolved {
+      for each v: vampire where referendum.cast_against(v) { burn_blood(v, 1) }
+    }
+  }
+}

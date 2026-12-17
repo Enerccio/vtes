@@ -1,0 +1,18 @@
+card 100914 "Hexaped" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    clan: Tremere_antitribu
+    text: """Ally with 3 life. 1 strength, 0 bleed.
+Hexaped may give a link counter to any Methuselah as a +1 stealth (D) action. Remove Hexaped from the game if that action succeeds. The Tremere antitribu who recruited it gets +1 bleed and +1 stealth when bleeding the Methuselah with that link counter."""
+  }
+  ability "link" {
+    act other directed at m: methuselah { stealth(+1) }
+    requires this == self
+    effect {
+      add_counters(self, 1, kind: "link")
+      mark_player(self, m)
+      remove_from_game(self)
+    }
+  }
+}

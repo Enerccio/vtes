@@ -1,0 +1,16 @@
+card 100491 "Danse Macabre" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Choose a ready Sabbat vampire you control. Once this turn, when the chosen Sabbat vampire performs a successful action, he or she may burn a blood to unlock after resolving that action."""
+  }
+  target v: vampire where v.ready and v.controller == you and v.sect == Sabbat
+  effect {
+    on action_resolved if action.acting == v and action.successful and v.blood >= 1 {
+      may {
+        burn_blood(v, 1)
+        unlock(v)
+      }
+    }
+  }
+}

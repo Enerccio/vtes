@@ -280,7 +280,7 @@ public final class Game {
             }
         }
         queued.addAll(Triggers.matching(this, timing, whose, subject, bound));
-        if (TURN_TRIGGERS.contains(timing)) {
+        if (TURN_TRIGGERS.contains(timing) || triggers.stream().anyMatch(t -> t.action() < 0 && t.timing().equals(timing))) {
             // the turn's delayed triggers, once each; those of an earlier turn are gone
             for (Trigger t : List.copyOf(triggers)) {
                 if (t.action() >= 0) {
@@ -1665,6 +1665,10 @@ public final class Game {
             if (e.primitive().equals("hand_size") && e.player() == seat || e.primitive().equals("every_hand_size")) {
                 n += e.amount();
             }
+            // "+X hand size, where X is the number of ready vampires with capacity above 7 he or she controls" (Servius)
+            if (e.primitive().equals("hand_size_by_capacity")) {
+                n += (int) player(seat).zone(Zone.READY).stream().filter(v -> isVampire(v) && capacity(v) > e.amount()).count();
+            }
         }
         return Math.max(0, n);
     }
@@ -2226,7 +2230,7 @@ public final class Game {
         for (Statics.Effect e : Statics.of(this, "bleed_against")) {
             // Orun's "considered to have 2 additional capacity" for the cards of other Methuselahs (LSJ 20051110)
             int cap = capacity(minion) + (e.player() != controller(minion) ? capacityForOthers(minion) : 0);
-            if (e.player() == action.target && cap <= e.target()) {
+            if (e.player() == action.target && cap <= e.target() && (e.value() == null || clans(minion).contains(e.value()))) {
                 total += e.amount();
             }
         }

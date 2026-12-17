@@ -1,0 +1,18 @@
+card 201066 "Nostoket" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 8
+    disciplines: [ANI] [DEM] [for] [obt] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat. Black Hand: Nostoket may inflict 2 damage on a ready minion controlled by your predator or prey as a (D) action."""
+  }
+  tags black_hand
+  ability "damage" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { damage(t, 2) }
+  }
+}

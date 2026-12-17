@@ -1,0 +1,17 @@
+card 201012 "Morrow the Sage" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [cel] [OBF] [PRO] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Once each action, Morrow may burn 2 blood to get +1 stealth."""
+  }
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 2) }
+    effect { stealth(+1) }
+  }
+}

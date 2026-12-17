@@ -1,0 +1,13 @@
+card 200785 "Kisha Bhimji" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 5
+    disciplines: [AUS] [cel] [obf] [pot]
+    sect: Laibon
+    title: magaji
+    group: 3
+    text: """Laibon magaji: Kisha gets -1 stealth on non-hunt actions."""
+  }
+  static during during_action if action.acting == self and action.kind != hunt { stealth(self, -1) }
+}

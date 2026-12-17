@@ -41,7 +41,8 @@ final class Statics {
     }
 
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
-    static final java.util.Set<String> APPLIED = java.util.Set.of("contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
+    static final java.util.Set<String> APPLIED = java.util.Set.of("tag_targeting_cost", "younger_reaction_cost", "double_votes_of",
+            "hand_size_by_capacity", "no_uncontrolled_transfers", "contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "any_circle", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
@@ -382,7 +383,8 @@ final class Statics {
                     case "untargetable" -> out.add(new Effect("untargetable", Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 0,
                             a.size() > 2 && a.get(2) != null && Eval.expr(g, a.get(2), env) instanceof com.github.enerccio.vtes.cards.DisciplineLevel l
-                                    ? l.discipline().name() : null, -1, -1));
+                                    ? l.discipline().name() : a.size() > 3 && a.get(3) != null ? "clan:" + Eval.expr(g, a.get(3), env)
+                                    : null, -1, -1));
                     case "optional_press_each_round" -> out.add(new Effect("optional_press_each_round", Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
                     case "torpor_on_hand_damage", "damage_on_strike" -> out.add(new Effect(inv.primitive().name(),
@@ -390,7 +392,16 @@ final class Statics {
                     case "random_discard_each_round", "sets_range", "unusable_equipment", "cancel_maneuvers", "may_decline_strike" ->
                             out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
                     case "extra_replacement_draw" -> out.add(new Effect("extra_replacement_draw", Prims.cardArg(g, a.get(0), env), 0,
-                            null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
+                            null, -1, -1).with(a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env)
+                            : a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
+                    case "tag_targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(2), env), null, -1, -1).with(String.valueOf(Eval.expr(g, a.get(1), env)).replace("#", "")));
+                    case "younger_reaction_cost" -> out.add(new Effect("younger_reaction_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "double_votes_of", "no_uncontrolled_transfers" -> out.add(new Effect(inv.primitive().name(), -1, 0, null,
+                            Prims.seatArg(g, a.get(0), env), -1));
+                    case "hand_size_by_capacity" -> out.add(new Effect("hand_size_by_capacity", -1, Prims.intArg(g, a.get(0), env),
+                            null, -1, -1));
                     case "last_stand" -> out.add(new Effect("last_stand", -1, 0, null, Prims.seatArg(g, a.get(0), env), -1));
                     case "kind_starting_life" -> out.add(new Effect("kind_starting_life", -1, Prims.intArg(g, a.get(1), env), null,
                             -1, -1).with(Eval.expr(g, a.get(0), env)));
@@ -527,7 +538,8 @@ final class Statics {
                             0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     // the capacity rides in target
                     case "bleed_against" -> out.add(new Effect("bleed_against", -1, Prims.intArg(g, a.get(2), env), null,
-                            Prims.seatArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env)));
+                            Prims.seatArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env))
+                            .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // the title rides in cardName
                     case "title_votes" -> out.add(new Effect("title_votes", -1, Prims.intArg(g, a.get(1), env),
                             String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
@@ -954,7 +966,8 @@ final class Statics {
         int total = 0;
         for (Effect e : all(g)) {
             if (e.primitive().equals("targeting_cost") && targets.contains(e.minion())
-                    && program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.cardName()))) {
+                    && (e.value() instanceof String tag ? program.tags().contains(tag)
+                    : program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.cardName())))) {
                 total += e.amount();
             }
         }
@@ -1001,6 +1014,11 @@ final class Statics {
     /** The card, in the mode it is played (or any mode before one is chosen), requires the Discipline. */
     static boolean requires(Game g, int card, String discipline) {
         var program = g.program(card);
+        if (discipline.startsWith("clan:")) {
+            // a card requiring the clan (Martinelli's Ring: "cards requiring Malkavian")
+            String clan = discipline.substring(5);
+            return program.traits().clans().stream().anyMatch(c -> c.equals(clan));
+        }
         int mode = g.card(card).mode;
         for (int i = 0; i < program.modes().size(); i++) {
             if (mode >= 0 && mode < program.modes().size() && i != mode) {

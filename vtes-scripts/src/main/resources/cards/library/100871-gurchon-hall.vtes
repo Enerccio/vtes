@@ -1,0 +1,28 @@
+card 100871 "Gurchon Hall" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    requirement: "cardinal,regent"
+    text: """Master: unique location. Requires a ready cardinal or regent. Hunting ground.
+During your unlock phase, you may move 1 blood from the blood bank to each of the two oldest ready vampires you control. A vampire can gain blood from only one hunting ground card each turn."""
+  }
+  tags unique, location, hunting_ground
+  requires you.ready_vampires(title: cardinal) + you.ready_vampires(title: regent) >= 1
+  effect { put_in_play(self) }
+  ability {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect {
+      // "each of the two oldest": needs two ready vampires (PIB 20130221)
+      if you.ready_vampires() >= 2 {
+        choose a: vampire where a.ready and a.controller == you and a.capacity == you.oldest_capacity() {
+          gain_blood(a, 1)
+          choose b: vampire where b.ready and b.controller == you and b != a
+            and you.ready_vampires(min_capacity: b.capacity) >= 2 {
+            gain_blood(b, 1)
+          }
+        }
+      }
+    }
+  }
+}

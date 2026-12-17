@@ -1,0 +1,24 @@
+card 100373 "Codex of the Damned" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique equipment.
+While the bearer has Thaumaturgy [tha], he or she is considered to have superior Thaumaturgy [THA]. Each time the bearer with Thaumaturgy commits diablerie, each other ready vampire you control gains 1 blood, and each one younger than the victim may receive a master: Discipline card from your ash heap, hand, or library (shuffle afterward)."""
+  }
+  tags unique
+  static if bearer.has([tha]) { discipline_as_superior(bearer, [tha]) }
+  on diablerie if diablerist == bearer and bearer.has([tha]) {
+    for each v: vampire where v.ready and v.controller == you and v != bearer { gain_blood(v, 1) }
+    for each v: vampire where v.ready and v.controller == you and v != bearer and v.younger_than(victim) {
+      may {
+        either {
+          choose c: card in ash_heap(you) where c.master_discipline and v.may_hold(c) { put_on(c, v) }
+        } or {
+          choose c: card in hand(you) where c.master_discipline and v.may_hold(c) { put_on(c, v) }
+        } or {
+          choose c: card in library(you) where c.master_discipline and v.may_hold(c) { put_on(c, v) }
+          shuffle(library(you))
+        }
+      }
+    }
+  }
+}

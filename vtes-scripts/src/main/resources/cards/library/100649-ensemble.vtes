@@ -1,0 +1,16 @@
+card 100649 "Ensemble" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    clan: Daughter_of_Cacophony
+    text: """Only usable during a bleed action.
++X bleed (limited), where X is the number of ready unlocked Daughters of Cacophony you control. Lock all ready Daughters of Cacophony you control."""
+  }
+  tags limited
+  when during_action if action.kind == bleed
+  requires this.clan == Daughter_of_Cacophony
+  effect {
+    bleed(+you.ready_vampires(clan: Daughter_of_Cacophony, unlocked: true))
+    for each d: vampire where d.ready and d.controller == you and d.clan == Daughter_of_Cacophony { lock(d) }
+  }
+}

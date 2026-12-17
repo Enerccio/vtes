@@ -1,0 +1,13 @@
+card 201015 "Mowgli" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 5
+    disciplines: [ani] [cel] [FOR] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Mowgli cannot use maneuvers to maneuver to long range and cannot use presses to end combat."""
+  }
+  static { cannot_maneuver_to_long(self) }
+  static { cannot_end_by_press(self) }
+}

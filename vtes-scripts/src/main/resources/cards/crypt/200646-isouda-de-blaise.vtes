@@ -1,0 +1,17 @@
+card 200646 "Isouda de Blaise" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 7
+    disciplines: [aus] [CEL] [OBF] [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: You may burn the Edge during your discard phase to unlock Isouda."""
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.locked
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { unlock(self) }
+  }
+}

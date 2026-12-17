@@ -1,0 +1,12 @@
+card 200881 "Luke Fellows" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [CEL] [OBF] [PRO]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: If Luke bleeds successfully, he unlocks at the end of the action."""
+  }
+  on action_resolved if action.acting == self and action.kind == bleed and action.bleed_successful { unlock(self) }
+}

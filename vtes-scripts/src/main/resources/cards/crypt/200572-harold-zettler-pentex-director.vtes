@@ -1,0 +1,13 @@
+card 200572 "Harold Zettler, Pentex Director" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 9
+    disciplines: [AUS] [DEM] [OBF] [POT] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Giovanni get +1 bleed against you. +1 stealth."""
+  }
+  static during during_action if action.acting == self { stealth(self, +1) }
+  static { bleed_against(you, 99, 1, clan: Giovanni) }
+}

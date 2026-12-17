@@ -1,0 +1,15 @@
+card 201018 "Mugur Sabau" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 9
+    disciplines: [CEL] [NEC] [OBF] [PRO] [vic]
+    sect: Sabbat
+    title: archbishop
+    city: "Pittsburgh"
+    group: 4
+    text: """Sabbat Archbishop of Pittsburgh: Each time Mugur commits diablerie, he gets an additional +1 bleed."""
+  }
+  on diablerie if diablerist == self { add_counters(self, 1, kind: "diablerie") }
+  static { bleed(self, self.counters_of("diablerie")) }
+}

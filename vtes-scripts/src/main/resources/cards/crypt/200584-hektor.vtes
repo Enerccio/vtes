@@ -1,0 +1,14 @@
+card 200584 "Hektor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 9
+    disciplines: [CEL] [for] [POT] [PRE] [QUI]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus: Damage from Hektor's hand strikes is aggravated. Baali get +1 bleed against you."""
+  }
+  static { aggravated_hand_strikes(self) }
+  static { bleed_against(you, 99, 1, clan: Baali) }
+}

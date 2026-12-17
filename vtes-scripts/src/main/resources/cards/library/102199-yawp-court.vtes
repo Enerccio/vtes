@@ -1,0 +1,25 @@
+card 102199 "Yawp Court" {
+  traits {
+    type: [MASTER]
+    requirement: "sabbat"
+    text: """Unique location. Requires a ready Sabbat vampire.
+If a political action is successful, before the referendum, you can lock this location and a ready unlocked Sabbat vampire you control to have that vampire enter combat with the acting vampire. If the acting vampire is still ready at the end of combat, the Sabbat vampire takes 2 environmental damage and the referendum is conducted as normal."""
+  }
+  tags unique, location
+  requires you.ready_vampires(sect: Sabbat) >= 1
+  effect { put_in_play(self) }
+  ruling "LSJ 20060902": "if the acting vampire is not ready after the combat, the action ends with no referendum"
+  ruling "LSJ 20080201": "the action's cost is paid before Yawp Court is locked"
+  ability "enter combat" {
+    when before_referendum
+    target s: vampire where s.ready and not s.locked and s.controller == you and s.sect == Sabbat and s != action.acting
+    cost { lock(self) }
+    effect {
+      lock(s)
+      let a = action.acting
+      // made before the combat, so that its end finds it
+      on combat_ends { if a.ready { damage(s, 2, environmental: true) } }
+      enter_combat(s, a)
+    }
+  }
+}

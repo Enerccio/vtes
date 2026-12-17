@@ -1,0 +1,17 @@
+card 100445 "Crematorium" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Harbinger_of_Skulls
+    text: """Master: unique location.
+Lock during your unlock phase to burn a vampire in torpor with no blood."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "burn" {
+    when unlock_phase(you)
+    cost { lock(self) }
+    target v: vampire where v.in_torpor and v.blood == 0
+    effect { burn(v) }
+  }
+}

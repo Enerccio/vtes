@@ -1,0 +1,17 @@
+card 101661 "Rumble" {
+  traits {
+    type: [ACTION]
+    text: """Requires a Sabbat vampire.
+(D) Enter combat with a ready minion controlled by another Methuselah. In that combat, your hand size is increased by one. If this acting vampire is not ready at the end of the action, you burn 1 pool."""
+  }
+  requires this.sect == Sabbat
+  requires this.sect == Sabbat
+  act other directed at m: methuselah where m != you
+  target t: minion where t.ready and t.controller == m
+  effect {
+    let a = this
+    lasting combat { hand_size(you, +1) }
+    enter_combat(this, t)
+    on action_resolved { if not a.ready { burn_pool(you, 1) } }
+  }
+}

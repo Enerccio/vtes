@@ -1,0 +1,13 @@
+card 100993 "Instability" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Only usable if your prey controls the Edge or the Edge is uncontrolled. Your prey may take the Edge if it is uncontrolled. You gain 2 pool. Only one Instability may be played each turn."""
+  }
+  requires you.prey.has_edge or edge_uncontrolled()
+  limit 1 per turn per name
+  effect {
+    if edge_uncontrolled() { may by you.prey { gain_edge(you.prey) } }
+    gain_pool(you, 2)
+  }
+}

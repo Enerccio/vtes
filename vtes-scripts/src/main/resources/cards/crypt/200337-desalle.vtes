@@ -1,0 +1,20 @@
+card 200337 "DeSalle" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 7
+    disciplines: [CEL] [POT] [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: During an action, each Sabbat vampire attempting to block DeSalle can burn 1 blood to get +1 intercept. +1 stealth."""
+  }
+  static during during_action if action.acting == self { stealth(self, +1) }
+  ability "+1 intercept" {
+    by anyone()
+    when during_action if action.acting == self and action.attempting and action.blocker.controller == user
+      and action.blocker.is_vampire and action.blocker.sect == Sabbat
+    limit 1 per action per player
+    cost { burn_blood(action.blocker, 1) }
+    effect { intercept(action.blocker, +1) }
+  }
+}

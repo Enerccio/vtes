@@ -1,0 +1,12 @@
+card 201013 "Mosfair" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 4
+    disciplines: [cel] [dom] [tha]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Black Hand."""
+  }
+  tags black_hand
+}

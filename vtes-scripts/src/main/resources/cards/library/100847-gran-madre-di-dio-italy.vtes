@@ -1,0 +1,18 @@
+card 100847 "Gran Madre di Dio, Italy" {
+  traits {
+    type: [EQUIPMENT]
+    text: """In play, this is a unique location and does not count as equipment.
+When your predator or prey puts a minion in play in any phase except the unlock phase, that minion is locked. If that minion is a younger vampire, he or she burns 1 blood."""
+  }
+  tags unique, location, not_equipment_in_play
+  effect { put_in_play(self) }
+  on enters_play(any: true) if (entering.controller == you.prey or entering.controller == you.predator)
+    and (entering.card_type == Vampire or entering.card_type == Ally or entering.card_type == Imbued)
+    and not in_phase("unlock", whose_turn()) {
+    lock(minion(entering))
+    // "a younger vampire": younger than a ready vampire of yours
+    if entering.card_type == Vampire and you.ready_vampires(younger_than: minion(entering)) < you.ready_vampires() {
+      burn_blood(minion(entering), 1)
+    }
+  }
+}

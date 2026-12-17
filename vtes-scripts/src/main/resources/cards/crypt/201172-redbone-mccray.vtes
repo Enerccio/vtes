@@ -1,0 +1,17 @@
+card 201172 "Redbone McCray" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 6
+    disciplines: [AUS] [cel] [PRE] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Redbone may enter combat with a younger Camarilla vampire as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.sect == Camarilla and t.younger_than(self)
+    effect { enter_combat(self, t) }
+  }
+}

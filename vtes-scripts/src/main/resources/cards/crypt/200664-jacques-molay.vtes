@@ -1,0 +1,18 @@
+card 200664 "Jacques Molay" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 9
+    disciplines: [CEL] [obf] [POT] [PRE] [val]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Jacques can enter combat with an ally or younger vampire as a (D) action. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: minion where t.ready and t.controller == m and (t.is_ally or (t.is_vampire and t.younger_than(self)))
+    effect { enter_combat(self, t) }
+  }
+}

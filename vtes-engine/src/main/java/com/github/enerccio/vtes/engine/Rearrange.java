@@ -308,6 +308,13 @@ final class Rearrange extends Task {
 
         /** Any Discipline not at superior, until the next unlock phase (Vial of Elder Vitae). */
         private final boolean any;
+        /** One another ready vampire of that Methuselah has at superior, for the rest of the game (Nickolai); -1 if not. */
+        private int of = -1;
+
+        Raise(int minion, int of) {
+            this(minion, false);
+            this.of = of;
+        }
 
         Raise(int minion) {
             this(minion, false);
@@ -322,7 +329,9 @@ final class Rearrange extends Task {
         protected Step step(Game g) {
             List<Question.Option> options = new ArrayList<>();
             for (Discipline d : Discipline.values()) {
-                if (d.kind() == Discipline.Kind.DISCIPLINE && (any || g.has(minion, new DisciplineLevel(d, false)))
+                boolean source = of >= 0 && g.player(of).zone(Zone.READY).stream().anyMatch(v -> v != minion && g.isVampire(v)
+                        && g.has(v, new DisciplineLevel(d, true)));
+                if (d.kind() == Discipline.Kind.DISCIPLINE && (of >= 0 ? source : any || g.has(minion, new DisciplineLevel(d, false)))
                         && !g.has(minion, new DisciplineLevel(d, true))) {
                     options.add(Question.Option.of("discipline:" + d.name(), d.abbreviation().toUpperCase()));
                 }
@@ -340,10 +349,11 @@ final class Rearrange extends Task {
             CardInstance c = g.card(minion);
             List<CardInstance.Raised> r = new ArrayList<>(c.raised);
             PlayerState p = g.player(g.controller(minion));
-            r.add(any ? new CardInstance.Raised(d, p.unlocks + 1, true) : new CardInstance.Raised(d, p.masters + 1));
+            r.add(of >= 0 ? new CardInstance.Raised(d, Integer.MAX_VALUE) : any ? new CardInstance.Raised(d, p.unlocks + 1, true)
+                    : new CardInstance.Raised(d, p.masters + 1));
             c.raised = List.copyOf(r);
-            g.log(g.name(minion) + " gets +1 level of " + d.abbreviation() + " until the next "
-                    + (any ? "unlock" : "master") + " phase");
+            g.log(g.name(minion) + " gets +1 level of " + d.abbreviation() + (of >= 0 ? " for the rest of the game" : " until the next "
+                    + (any ? "unlock" : "master") + " phase"));
             done = true;
         }
     }

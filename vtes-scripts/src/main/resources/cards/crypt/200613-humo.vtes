@@ -1,0 +1,18 @@
+card 200613 "Humo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 6
+    disciplines: [ANI] [obf] [obt] [POT]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: If you also control Greensleeves and he is ready, Humo may burn a blood to give Greensleeves +1 stealth once each action."""
+  }
+  ability "stealth" {
+    when during_action if action.acting.name == "Greensleeves" and action.acting.controller == you
+      and action.acting.ready
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+}

@@ -1406,6 +1406,15 @@ final class CardPlays {
                 }
             }
         }
+        // "while Conrad is acting, reaction cards cost younger vampires 1 additional blood" (Conrad Adoula)
+        if (g.action != null && CardRegistry.is(program, CardType.REACTION) && g.isVampire(minion)) {
+            for (Statics.Effect e : Statics.of(g, "younger_reaction_cost")) {
+                if (e.minion() == g.action.acting && e.minion() != minion && g.isVampire(e.minion())
+                        && g.capacity(minion) < g.capacity(e.minion())) {
+                    cost += e.amount();
+                }
+            }
+        }
         // "cards requiring Dominate or Presence cost other minions +1 blood while this Anarch is acting, attempting to
         // block or in combat" (Libertas); not once its block attempt has failed (LSJ 20080818)
         for (Statics.Effect e : Statics.of(g, "opposing_discipline_cost")) {

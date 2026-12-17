@@ -1,0 +1,10 @@
+card 101221 "Minor Irritation" {
+  traits {
+    type: [REACTION]
+    text: """Only usable when this vampire successfully blocks an ally or a younger vampire (play before combat, if any).
+This vampire doesn't lock for successfully blocking."""
+  }
+  when blocked_before_resolution if action.blocker == this
+    and (action.acting.is_ally or (action.acting.is_vampire and action.acting.younger_than(this)))
+  effect { lasting action { no_block_lock(this) } }
+}

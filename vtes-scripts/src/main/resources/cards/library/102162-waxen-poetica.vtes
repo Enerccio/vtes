@@ -1,0 +1,17 @@
+card 102162 "Waxen Poetica" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique weapon.
+Strike: 2R aggravated damage. Not usable against a vampire with Celerity [cel], an ally, or a retainer. Burn after use."""
+  }
+  tags unique, weapon
+  strike "2R aggravated" {
+    range ranged
+    requires opponent.is_vampire and not opponent.has([cel])
+    effect {
+      damage(opponent, 2, aggravated: true)
+      burn(self)
+    }
+  }
+}

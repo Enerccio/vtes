@@ -1,0 +1,25 @@
+card 201189 "Rico Loco" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 2
+    disciplines: [FOR]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat. Black Hand: If Rico is ready during your master phase, move a Bomb from your hand or ash heap to him (no cost) or he takes 1 damage. During your unlock phase, if Rico is ready and has a Bomb, burn the Bomb and another ready minion you control takes 2 damage."""
+  }
+  tags black_hand
+  on master_phase(you) if self.ready {
+    either {
+      choose b: card in hand(you) where b.name == "Bomb" { equip(self, b, free: true) }
+    } or {
+      choose b: card in ash_heap(you) where b.name == "Bomb" { equip(self, b, free: true) }
+    } or {
+      damage(self, 1)
+    }
+  }
+  on unlock_phase(you) if self.ready and self.has_named("Bomb") {
+    choose b: card where b.name == "Bomb" and b.bearer == self { burn(b) }
+    choose m: minion where m.ready and m.controller == you and m != self { damage(m, 2) }
+  }
+}

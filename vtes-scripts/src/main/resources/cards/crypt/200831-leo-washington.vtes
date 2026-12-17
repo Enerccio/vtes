@@ -1,0 +1,14 @@
+card 200831 "Leo Washington" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 2
+    disciplines: [cel] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: An older vampire opposing Leo gets an optional maneuver on the first round of combat."""
+  }
+  on combat_begins if combat.involves(self) and combat.opponent_of(self).is_vampire and self.younger_than(combat.opponent_of(self)) {
+    grant_optional_maneuver(combat.opponent_of(self), 1, this_round: true)
+  }
+}

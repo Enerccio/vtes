@@ -1,0 +1,19 @@
+card 200867 "Luca Italicus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 10
+    disciplines: [DOM] [FOR] [NEC] [OBT] [POT] [tha]
+    sect: Sabbat
+    title: archbishop
+    city: "Philadelphia"
+    group: 4
+    text: """Sabbat Archbishop of Philadelphia: Once each round of combat after the first, Luca can strike: 2R damage."""
+  }
+  strike "2R" {
+    range ranged
+    requires combat.round >= 2
+    limit 1 per round
+    effect { damage(opponent, 2) }
+  }
+}

@@ -1,0 +1,19 @@
+card 200805 "Lady Zara Slatikov" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ANI] [AUS] [OBF] [VIC]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: Zara gets 1 optional press each combat. She can enter combat with a Baali as a (D) action."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.clan == Baali
+    effect { enter_combat(self, t) }
+  }
+}

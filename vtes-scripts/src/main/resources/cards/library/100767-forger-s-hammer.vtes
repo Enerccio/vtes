@@ -1,0 +1,24 @@
+card 100767 "Forger's Hammer" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [pot]
+    text: """Only usable when an action to equip a non-unique melee weapon from your hand is successful.
+[pot] Put this card on the weapon. This weapon inflicts +1 damage each strike.
+[POT] As above, and the cost of this weapon is reduced by 1 blood or 1 pool."""
+  }
+  when after_resolution if action.kind == equip and action.successful and action.equips_from_hand
+    and action.card.has_tag(#melee) and not action.card.has_tag(#unique)
+  mode [pot] {
+    effect { put_on(self, action.card) }
+  }
+  mode [POT] {
+    effect {
+      let w = action.card
+      put_on(self, w)
+      // "the cost of this weapon is reduced by 1 blood or 1 pool": the cost was paid as the action succeeded, so
+      // 1 of it comes back
+      if w.pool_cost >= 1 { gain_pool(you, 1) } else { gain_blood(this, 1) }
+    }
+  }
+  static { weapon_damage(bearer, +1) }
+}

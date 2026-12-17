@@ -1,0 +1,17 @@
+card 201056 "Nickolai, The Survivor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 6
+    disciplines: [aus] [dom] [pot] [pre] [tha] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Nickolai may gain 1 level of any Discipline another of your ready vampires has at superior as a +1 stealth action that costs 1 blood."""
+  }
+  ability "Discipline" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    cost { burn_blood(self, 1) }
+    effect { gain_superior_discipline_of(self, you) }
+  }
+}

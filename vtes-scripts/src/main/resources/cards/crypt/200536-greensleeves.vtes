@@ -1,0 +1,18 @@
+card 200536 "Greensleeves" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 7
+    disciplines: [ANI] [for] [OBF] [pot]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus: If you also control Humo, Greensleeves may burn a blood to give Humo +1 bleed {during a bleed} action."""
+  }
+  ability "+1 bleed" {
+    when during_action if action.acting.name == "Humo" and action.acting.controller == you and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+}

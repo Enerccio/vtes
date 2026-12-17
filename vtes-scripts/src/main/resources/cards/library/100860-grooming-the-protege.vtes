@@ -1,0 +1,11 @@
+card 100860 "Grooming the Protégé" {
+  traits {
+    type: [MASTER]
+    text: """Move up to 3 blood from a ready vampire you control to a younger vampire of the same clan in your uncontrolled region."""
+  }
+  target v: vampire where v.ready and v.controller == you
+  target u: vampire in uncontrolled(you) where u.clan == v.clan and u.younger_than(v)
+  effect {
+    either { move_blood(v, u, 1) } or { move_blood(v, u, 2) } or { move_blood(v, u, 3) }
+  }
+}

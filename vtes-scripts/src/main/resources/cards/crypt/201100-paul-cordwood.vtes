@@ -1,0 +1,20 @@
+card 201100 "Paul Cordwood" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 8
+    disciplines: [AUS] [DOM] [obf] [pre] [THA]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: Once each action, Paul can remove the top card of your crypt from the game to get +1 intercept or +1 stealth."""
+  }
+  ability "stealth or intercept" {
+    when during_action
+    limit 1 per action
+    cost { remove_from_game(top(crypt(you))) }
+    effect {
+      either { stealth(self, +1) } or { intercept(self, +1) }
+    }
+  }
+}

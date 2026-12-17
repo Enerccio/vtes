@@ -1,0 +1,14 @@
+card 201154 "Rain" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 7
+    disciplines: [AUS] [cel] [chi] [dem] [pot] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Rain gets +1 stealth on actions directed at a Methuselah who controls no ready titled vampires."""
+  }
+  static during during_action if action.acting == self and action.directed and action.target.ready_vampires(titled: true) == 0 {
+    stealth(self, +1)
+  }
+}

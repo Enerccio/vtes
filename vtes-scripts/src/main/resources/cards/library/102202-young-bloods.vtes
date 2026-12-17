@@ -1,0 +1,23 @@
+card 102202 "Young Bloods" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    text: """Unique mortal with 3 life. 2 strength, 0 bleed.
+The Young Bloods can burn 2 blood from a locked vampire with a capacity less than 8 as a +1 stealth (D) action. If a vampire controlled by another Methuselah burns the Young Bloods in combat or as an action, he or she gains 2 blood."""
+  }
+  tags unique
+  ability "burn blood" {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    requires this == self
+    target t: vampire where t.locked and t.capacity < 8 and t.controller == m
+    effect { burn_blood(t, 2) }
+  }
+  on burned_in_combat if minion == self and combat.opponent_of(self).is_vampire
+    and combat.opponent_of(self).controller != you {
+    gain_blood(combat.opponent_of(self), 2)
+  }
+  on minion_burned if minion == self and in_action() and acting_minion().is_vampire and acting_minion().controller != you
+    and not acting_minion().in_combat {
+    gain_blood(acting_minion(), 2)
+  }
+}

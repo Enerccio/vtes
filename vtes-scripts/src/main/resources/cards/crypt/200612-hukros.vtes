@@ -1,0 +1,16 @@
+card 200612 "Hukros" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 10
+    disciplines: [abo] [ANI] [cel] [OBF] [PRO] [VIC]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: During your unlock phase, you may move a card from your hand to Hukros face down. You may look at the card at any time. Hukros may play that card as if from your hand."""
+  }
+  ability "store" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { choose c: card in hand(you) { store(c, self, playable_by: self) } }
+  }
+}

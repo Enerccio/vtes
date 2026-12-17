@@ -133,7 +133,10 @@ final class Eval {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
                     yield new Cards(z.subList(0, Math.min(z.size(), integer(g, q.args().get(1), env))));
                 }
-                case "count" -> q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env)
+                case "count" -> q.args().size() > 2 && q.args().get(2) != null
+                        ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
+                                .filter(i -> g.name(i).equals(String.valueOf(expr(g, q.args().get(2), env)))).count()
+                        : q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env)
                         ? (int) Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).stream()
                                 .filter(i -> g.program(i).traits().crypt()).count()
                         : Choices.zoneCards(g, expr(g, q.args().getFirst(), env)).size();
@@ -429,6 +432,7 @@ final class Eval {
                     boolean bh = args.size() > 6 && args.get(6) != null && bool(g, args.get(6), env);
                     boolean seraph = args.size() > 7 && args.get(7) != null && bool(g, args.get(7), env);
                     int minCap = args.size() > 8 && args.get(8) != null ? integer(g, args.get(8), env) : 0;
+                    boolean unlocked = args.size() > 9 && args.get(9) != null && bool(g, args.get(9), env);
                     int n = 0;
                     for (int iid : g.player(m.seat()).zone(Zone.READY)) {
                         if (g.isVampire(iid) && (clan == null || g.clans(iid).contains(clan)) && (!bh || g.blackHand(iid)) && (!seraph || g.seraph(iid))
@@ -436,7 +440,7 @@ final class Eval {
                                 && (title == null || title.equals(g.title(iid)))
                                 && (!titled || g.title(iid) != null)
                                 && (older < 0 || g.capacity(iid) < g.capacity(older))
-                                && g.capacity(iid) >= minCap
+                                && g.capacity(iid) >= minCap && (!unlocked || !g.card(iid).locked)
                                 && (!unique || g.unique(iid))) {
                             n++;
                         }
@@ -1426,6 +1430,7 @@ final class Eval {
             // "an action to enter combat with another minion" (Lithrac): the action card's effect, or an action of the
             // card in play giving it, enters combat
             // an action to put a vampire in play (Jibade el-Bahrawi): its card makes or moves in a vampire
+            case "equips_from_hand" -> a.kind.equals("equip") && a.card >= 0 && !a.fromAbility;
             case "recruits_ally" -> {
                 if (a.card < 0 || a.fromAbility) {
                     yield false;

@@ -1,0 +1,9 @@
+card 101038 "Keep it Simple" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Reduce a bleed against you by 1 for each point of stealth the acting minion has when this card is played."""
+  }
+  when during_action if action.kind == bleed and action.target == you
+  effect { bleed(-action.stealth) }
+}

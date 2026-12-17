@@ -1,0 +1,22 @@
+card 100241 "Botched Move" {
+  traits {
+    type: [COMBAT]
+    text: """Only usable as the opposing minion plays a card that requires a Discipline.
+The opposing minion's controller reveals the top two cards of his or her library (before drawing to replace). If another copy of the same combat card is revealed, the played card is canceled (cost is still paid), the opposing minion takes 1 unpreventable damage, and all revealed copies are burned. A minion may play only one Botched Move each combat."""
+  }
+  tags cancel_as_played
+  when as_played if played.played_by == opponent and played.requires_any_discipline
+    and this.counters_of("botched") == 0
+  effect {
+    add_counters(this, 1, kind: "botched")
+    let p = played
+    let o = opponent
+    let lib = library(o.controller)
+    for each c: card in top_cards(lib, 2) { reveal(c) }
+    if count(top_cards(lib, 2), named: p.name) >= 1 {
+      cancel(p)
+      damage(o, 1, unpreventable: true, environmental: true)
+      for each c: card in top_cards(lib, 2) where c.name == p.name { burn(c) }
+    }
+  }
+}

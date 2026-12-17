@@ -22,7 +22,7 @@ final class Prims {
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
             "close_range_next_round", "weapon_strike", "spend_master_phase_action", "spend_discard_phase_action", "store",
             "become_ally", "treated_as_ally",
-            "wake", "attempt_block", "arrange_top", "cut_library", "free_slave",
+            "wake", "attempt_block", "arrange_top", "cut_library", "gain_superior_discipline_of", "free_slave",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "set_city", "gain_master_phase_action", "reverse_turn_order", "no_effect_on", "set_oust_reward", "pass_next_referendum", "pass_control_counterclockwise",
@@ -81,7 +81,7 @@ final class Prims {
             "diablerized_since_turn_of", "bled_since_turn_of", "burned_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "paid_blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
             "sterile", "same_circle", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "from_directed_action", "inflicting", "aim_of", "melee", "blocker_had", "played_by", "played_in_action_by",
             "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "cast_for", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
-            "first_copy", "entered_ready_last_influence", "enters_combat", "puts_vampire_in_play", "recruits_ally", "put_in_play_since_turn_of", "was_contested", "freed", "any_circle", "recruited_this_turn", "discarded_this_phase", "city", "additional", "linked", "blocker", "diablerie", "range",
+            "first_copy", "entered_ready_last_influence", "enters_combat", "puts_vampire_in_play", "recruits_ally", "equips_from_hand", "put_in_play_since_turn_of", "was_contested", "freed", "any_circle", "recruited_this_turn", "discarded_this_phase", "city", "additional", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "damage_last_round", "damage_this_round", "mend_blood_of", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "red_list", "black_hand", "seraph", "marked_by_named", "played_master_from_hand", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "ranged", "dodge", "ends_combat", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
@@ -1244,7 +1244,11 @@ final class Prims {
                 int n = intArg(g, a.get(1), env);
                 CombatState c = g.combat;
                 boolean nextRound = a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env);
-                if (c != null && c.side(m) >= 0 && nextRound) {
+                boolean thisRound = a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env);
+                if (c != null && c.side(m) >= 0 && thisRound) {
+                    // "1 optional maneuver during the first round of combat" (Antón de Concepción): this round only
+                    c.roundManeuvers[c.side(m)] += n;
+                } else if (c != null && c.side(m) >= 0 && nextRound) {
                     // "if another round of combat occurs, this minion gets an optional maneuver during that round" (Circle)
                     c.nextRoundManeuvers[c.side(m)] += n;
                 } else if (c != null && c.side(m) >= 0) {
@@ -1529,6 +1533,7 @@ final class Prims {
             }
             case "raise_inferior_discipline" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env)));
             case "gain_discipline_level" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env), true));
+            case "gain_superior_discipline_of" -> g.push(new Rearrange.Raise(cardArg(g, a.get(0), env), seatArg(g, a.get(1), env)));
             case "rearrange" -> g.push(new Rearrange(cardArg(g, a.get(0), env), cardArg(g, a.get(1), env)));
             case "grant_optional_press" -> {
                 CombatState c = g.combat;
@@ -2111,7 +2116,8 @@ final class Prims {
             case "pool_for_votes" -> g.push(new PoolForVotesTask(g, you, source, intArg(g, a.get(0), env), intArg(g, a.get(1), env)));
             case "numbers_game" -> g.push(new NumbersTask(g, NumbersTask.Kind.GAME, you, source, intArg(g, a.get(0), env),
                     intArg(g, a.get(1), env)));
-            case "rock_paper_scissors" -> g.push(new NumbersTask(g, you, source, seatArg(g, a.get(0), env), intArg(g, a.get(1), env)));
+            case "rock_paper_scissors" -> g.push(new NumbersTask(g, you, source, seatArg(g, a.get(0), env), intArg(g, a.get(1), env),
+                    a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)));
             case "swap_strike_order" -> g.combat.strikeOrderSwapped = true;
             case "rechoose_strike" -> g.combat.rechoose = g.combat.side(cardArg(g, a.get(0), env));
             case "mirror" -> {

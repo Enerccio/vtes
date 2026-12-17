@@ -1,0 +1,14 @@
+card 101174 "Martinelli's Ring" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique.
+The bearer cannot have or be the target of cards requiring Malkavian, Malkavian antitribu, Dementation [dem] or Serpentis [ser] (any of these are burned)."""
+  }
+  tags unique
+  static {
+    untargetable(bearer, requiring: [dem])
+    untargetable(bearer, requiring: [ser])
+    untargetable(bearer, requiring_clan: Malkavian)
+    untargetable(bearer, requiring_clan: Malkavian_antitribu)
+  }
+}

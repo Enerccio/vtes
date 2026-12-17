@@ -1,0 +1,17 @@
+card 200947 "Mary Johnson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 2
+    disciplines: [for] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Older vampires with Presence [pre] can steal Mary as a (D) action."""
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire and this.has([pre]) and self.younger_than(this) and this.controller != self.controller
+      and self.ready
+    effect { take_control(self, this.controller) }
+  }
+}

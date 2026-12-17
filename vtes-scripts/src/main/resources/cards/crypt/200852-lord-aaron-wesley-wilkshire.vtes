@@ -1,0 +1,13 @@
+card 200852 "Lord Aaron Wesley Wilkshire" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 8
+    disciplines: [ani] [CEL] [obf] [POT] [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Frenzy cards played on Aaron cost +1 blood or pool. Black Hand."""
+  }
+  tags black_hand
+  static { tag_targeting_cost(self, #frenzy, 1) }
+}

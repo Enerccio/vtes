@@ -1,0 +1,16 @@
+card 200743 "Kai Simmons" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [cel]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Titled Sabbat vampires controlled by other Methuselahs can call a referendum to steal Kai as a +1 stealth political action."""
+  }
+  ability "steal" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire and this.titled and this.sect == Sabbat and this.controller != self.controller
+    passes { take_control(self, this.controller) }
+  }
+}

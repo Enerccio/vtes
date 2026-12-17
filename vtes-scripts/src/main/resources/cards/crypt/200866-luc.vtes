@@ -1,0 +1,17 @@
+card 200866 "Luc" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 5
+    disciplines: [dem] [OBF] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Luc gets +1 stealth during diablerie actions. He can give you +3 hand size until your next unlock phase as a +1 stealth action."""
+  }
+  static during during_action if action.acting == self and action.kind == diablerise { stealth(self, +1) }
+  ability "hand size" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect { lasting next_unlock { hand_size(you, +3) } }
+  }
+}

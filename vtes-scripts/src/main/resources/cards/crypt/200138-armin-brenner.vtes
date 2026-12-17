@@ -1,0 +1,14 @@
+card 200138 "Armin Brenner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 10
+    disciplines: [ani] [CEL] [FOR] [obf] [POT] [PRE]
+    sect: Sabbat
+    title: archbishop
+    city: "Washington, D"
+    group: 4
+    text: """Sabbat Archbishop of Washington, D.C.: After a referendum called by Armin passes, you can gain 1 pool."""
+  }
+  on referendum_resolved if referendum.caller == self and referendum.passed { may { gain_pool(you, 1) } }
+}

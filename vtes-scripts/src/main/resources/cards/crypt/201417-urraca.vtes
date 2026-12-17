@@ -1,0 +1,13 @@
+card 201417 "Urraca" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 7
+    disciplines: [ANI] [CEL] [POT] [pre]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: While you have the Edge, Urraca gets +1 bleed."""
+  }
+  static if you.has_edge { bleed(self, +1) }
+}

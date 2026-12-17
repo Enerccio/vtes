@@ -1,0 +1,14 @@
+card 100116 "Auto-da-fé" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "cardinal,regent,inquisitor"
+    text: """Requires a cardinal, regent or Inquisitor.
+Choose a vampire with capacity less than 8. Successful referendum means that vampire's controller burns X pool or burns that vampire, where X is the difference between 8 and that vampire's capacity."""
+  }
+  // no Inquisitor is scripted, so a cardinal or a regent
+  requires this.title == cardinal or this.title == regent
+  terms { choose v: vampire where v.in_play and v.capacity < 8 }
+  passes {
+    either by v.controller { burn_pool(v.controller, 8 - v.capacity) } or { burn(v) }
+  }
+}

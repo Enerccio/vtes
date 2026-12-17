@@ -1,0 +1,24 @@
+card 100569 "Dogs of War" {
+  traits {
+    type: [POLITICAL ACTION]
+    clan: Brujah_antitribu
+    text: """Successful referendum means this card is put in play. Brujah antitribu can enter combat with a minion as a (D) action. You can burn this card to cancel a blood hunt called on a Brujah antitribu. Vampires can call a referendum to burn this card as a +1 stealth political action."""
+  }
+  passes { put_in_play(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this.clan == Brujah_antitribu
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  ability "cancel blood hunt" {
+    when blood_hunt_burns if referendum.blood_hunt_on.clan == Brujah_antitribu
+    cost { burn(self) }
+    effect { cancel_blood_hunt() }
+  }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

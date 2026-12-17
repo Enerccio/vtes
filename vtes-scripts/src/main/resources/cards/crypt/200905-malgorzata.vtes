@@ -1,0 +1,22 @@
+card 200905 "Malgorzata" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 9
+    disciplines: [AUS] [DOM] [pre] [THA] [VIC]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus: Malgorzata may remove a vampire in your uncontrolled region from the game to add 4 blood from the blood bank to another vampire in your uncontrolled region as a +1 stealth action."""
+  }
+  ability "move blood" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target a: vampire in uncontrolled(you)
+    target b: vampire in uncontrolled(you) where b != a
+    effect {
+      remove_from_game(a)
+      add_blood(b, 4)
+    }
+  }
+}

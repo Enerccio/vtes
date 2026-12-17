@@ -1,0 +1,16 @@
+card 100889 "Harvest Rites" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a Sabbat vampire.
+Put this card on this{} vampire. Once each turn, when {this vampire} successfully hunts, {they gain} 1 additional blood. A vampire can have only one Harvest Rites."""
+  }
+  requires this.sect == Sabbat and not this.has_named("Harvest Rites")
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  on successful_hunt if action.acting == bearer and self.counters_of("harvest") < 1 {
+    add_counters(self, 1, kind: "harvest")
+    gain_blood(bearer, 1)
+  }
+  on turn_ends { set_counters(self, 0, kind: "harvest") }
+}

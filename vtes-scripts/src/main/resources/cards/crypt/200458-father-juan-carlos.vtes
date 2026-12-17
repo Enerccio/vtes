@@ -1,0 +1,20 @@
+card 200458 "Father Juan Carlos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 6
+    disciplines: [aus] [cel] [pot] [PRE] [tha]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: During a bleed action, Father Juan Carlos can burn 1 blood to get -1 bleed and +1 stealth."""
+  }
+  ability "stealth" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect {
+      bleed(self, -1)
+      stealth(+1)
+    }
+  }
+}

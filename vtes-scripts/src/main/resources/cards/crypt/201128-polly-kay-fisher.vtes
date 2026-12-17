@@ -1,0 +1,13 @@
+card 201128 "Polly Kay Fisher" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 8
+    disciplines: [AUS] [DOM] [for] [pot] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "New York"
+    group: 4
+    text: """Sabbat Archbishop of New York."""
+  }
+}

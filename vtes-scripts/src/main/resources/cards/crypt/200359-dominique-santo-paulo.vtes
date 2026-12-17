@@ -1,0 +1,16 @@
+card 200359 "Dominique Santo Paulo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 6
+    disciplines: [AUS] [CEL] [pot] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat. Black Hand: Dominique gets +1 strength in combat with Nosferatu or Nosferatu antitribu."""
+  }
+  tags black_hand
+  static during combat if combat.involves(self)
+      and (combat.opponent_of(self).clan == Nosferatu or combat.opponent_of(self).clan == Nosferatu_antitribu) {
+    strength(self, +1)
+  }
+}

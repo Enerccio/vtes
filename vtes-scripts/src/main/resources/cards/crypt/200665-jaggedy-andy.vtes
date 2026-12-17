@@ -1,0 +1,14 @@
+card 200665 "Jaggedy Andy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: After Andy goes to torpor, discard 2 cards at random (draw up afterward)."""
+  }
+  on goes_to_torpor if vampire == self {
+    discard_random(hand(you), 2)
+  }
+}

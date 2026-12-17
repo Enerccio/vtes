@@ -1,0 +1,12 @@
+card 200288 "Conrad Adoula" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [ani] [cel] [DOM] [OBT] [POT]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: While Conrad is acting, reaction cards cost younger vampires 1 additional blood."""
+  }
+  static during during_action if action.acting == self { younger_reaction_cost(self, 1) }
+}

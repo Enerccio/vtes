@@ -1,0 +1,22 @@
+card 200971 "Melinda Galbraith" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 10
+    disciplines: [AUS] [CEL] [DOM] [obt] [POT] [PRE]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    advanced: true
+    text: """Sabbat bishop: During your unlock phase, Melinda can lock a Sabbat vampire with capacity 6 or less.
+[MERGED] Sabbat regent: +2 bleed."""
+  }
+  ability "lock" {
+    when unlock_phase(you)
+    limit 1 per turn
+    target v: vampire where v.ready and v.sect == Sabbat and v.capacity <= 6 and not v.locked
+    effect { lock(v) }
+  }
+  static if self.merged { title(self, regent) }
+  static if self.merged { bleed(self, +2) }
+}

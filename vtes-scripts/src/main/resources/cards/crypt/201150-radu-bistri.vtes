@@ -1,0 +1,17 @@
+card 201150 "Radu Bistri" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 8
+    disciplines: [ani] [AUS] [DOM] [pre] [vic]
+    sect: Sabbat
+    title: cardinal
+    group: 4
+    text: """Sabbat cardinal: If the card named /Purchase Pact/ is in play during your unlock phase, Radu can gain 1 blood."""
+  }
+  ability "blood" {
+    when unlock_phase(you) if named_in_play("Purchase Pact")
+    limit 1 per turn
+    effect { gain_blood(self, 1) }
+  }
+}

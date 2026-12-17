@@ -138,7 +138,8 @@ public final class ScriptChecks {
         // lock as its cost (locked, it can't be used again); one whose cost is a master phase action is limited by those
         // (Powerbase: Rome: "during the polling step" is another ability's), and one paid in transfers by the transfers
         // (Tomb of Rameses III: "for each blood counter you transfer")
-        if (DURING.matcher(text).find()) {
+        // "burn X blood to get +X votes" (Bela Kardoza): a blood for each, as often as the blood lasts
+        if (DURING.matcher(text).find() && !text.contains("burn X blood")) {
             for (Ir.ModeProgram mode : program.modes()) {
                 for (Ir.Ability a : mode.abilities()) {
                     Ir.Play p = a.play();

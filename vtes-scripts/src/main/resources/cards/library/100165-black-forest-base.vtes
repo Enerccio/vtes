@@ -1,0 +1,22 @@
+card 100165 "Black Forest Base" {
+  traits {
+    type: [MASTER]
+    requirement: "sabbat"
+    text: """Unique location. Requires a ready Sabbat vampire.
+Once each turn, a Sabbat vampire can call a referendum to have their controller gain 2 pool as a +1 stealth political action. Changeling allies can burn this location as a +1 stealth (D) action."""
+  }
+  tags unique, location
+  requires you.ready_vampires(sect: Sabbat) >= 1
+  effect { put_in_play(self) }
+  ability "pool" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire and this.sect == Sabbat
+    limit 1 per turn
+    passes { gain_pool(this.controller, 2) }
+  }
+  ability "burn" {
+    act other directed { stealth(+1) }
+    requires this.is_ally and this.of_kind("changeling")
+    effect { burn(self) }
+  }
+}

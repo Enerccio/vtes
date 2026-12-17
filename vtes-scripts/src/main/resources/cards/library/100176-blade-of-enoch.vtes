@@ -1,0 +1,22 @@
+card 100176 "Blade of Enoch" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique melee weapon. Only usable by a vampire with capacity 6 or more.
+Damage this weapon inflicts on Brujah or Brujah antitribu is aggravated. Frenzy cards cannot be used on this vampire with capacity 6 or more.
+Strike: strength+1 damage."""
+  }
+  tags unique, weapon, melee
+  ruling "LSJ 20030607": "a younger vampire may equip it, but cannot strike with it and is not immune to frenzy cards"
+  strike "strength+1 damage" {
+    requires bearer.capacity >= 6
+    effect {
+      if opponent.clan == Brujah or opponent.clan == Brujah_antitribu {
+        damage(opponent, bearer.strength + 1, aggravated: true)
+      } else {
+        damage(opponent, bearer.strength + 1)
+      }
+    }
+  }
+  static if bearer.capacity >= 6 { immune_to_tag(bearer, #frenzy) }
+}

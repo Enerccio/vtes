@@ -1,0 +1,18 @@
+card 200187 "Bela Kardoza" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 10
+    disciplines: [ani] [CEL] [dom] [POT] [PRE] [VIC]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: During the polling step of any referendum, Bela can burn X blood to get +X votes."""
+  }
+  // "burn X blood to get +X votes": 1 blood for each vote, as often as the blood lasts
+  ability "vote" {
+    when polling
+    requires self.ready
+    cost { burn_blood(self, 1) }
+    effect { votes(self, +1) }
+  }
+}

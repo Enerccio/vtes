@@ -1,0 +1,13 @@
+card 101059 "King's Rising" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+If you have 5 or fewer pool, gain 3 pool. Otherwise, gain 1 pool. In either case, put this card in play. You cannot use transfers to move counters to or from your uncontrolled minions. If you control the Edge during your unlock phase, burn this card."""
+  }
+  effect {
+    if you.pool <= 5 { gain_pool(you, 3) } else { gain_pool(you, 1) }
+    put_in_play(self)
+  }
+  static { no_uncontrolled_transfers(you) }
+  on unlock_phase(you) if you.has_edge { burn(self) }
+}

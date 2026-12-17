@@ -1,0 +1,15 @@
+card 201180 "Reverend Adams" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 3
+    disciplines: [aus] [PRE]
+    sect: Independent
+    group: 4
+    text: """Independent: Reverend Adams gets -1 stealth on political actions. Older vampires do not lock for successfully blocking Reverend Adams."""
+  }
+  static during during_action if action.acting == self and action.kind == political { stealth(self, -1) }
+  static during during_action if action.acting == self and action.blocker.is_vampire and self.younger_than(action.blocker) {
+    no_block_lock(action.blocker)
+  }
+}

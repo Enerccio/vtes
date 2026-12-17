@@ -1,0 +1,13 @@
+card 201216 "Ryszard" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 6
+    disciplines: [CEL] [OBF] [pre] [pro]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: Ryszard cannot block titled vampires."""
+  }
+  static during during_action if action.acting.titled { cannot_block(self) }
+}

@@ -1,0 +1,9 @@
+card 101391 "Perpetual Care" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each Methuselah burns 2 pool for each vampire in torpor he or she controls."""
+  }
+  passes {
+    for each m: methuselah { burn_pool(m, 2 * m.torpor_vampires) }
+  }
+}

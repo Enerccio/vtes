@@ -1,0 +1,18 @@
+card 200390 "Drusilla Euphemia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 6
+    disciplines: [AUS] [dem] [OBF] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Drusilla can take control of a ready Ventrue until the end of the turn as a (D) action that costs 2 blood."""
+  }
+  ability "take control" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    target t: vampire where t.ready and t.controller == m and t.clan == Ventrue
+    cost { burn_blood(self, 2) }
+    effect { take_control(t, you, until_end_of_turn: true) }
+  }
+}

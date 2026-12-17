@@ -568,6 +568,14 @@ Added for the Jyhad library (`JyhadLibraryTest`):
 - Nights of Reckoning: `cut_library(p)` (the Methuselah may cut their library once, any number of cards to the bottom, or
   none: Unity). An ability action whose cost burns conviction has its imbued name, as the action is announced, which of
   its conviction cards it burns, when they differ (Travis).
+- Third Edition: the timing `before_referendum` (a political action is successful, before its terms: Yawp Court; no
+  referendum if the acting vampire is then not ready); `rock_paper_scissors(..., discards: true)`; `bleed_against(...,
+  clan:)`; `tag_targeting_cost(minion, #tag, pool)`; `younger_reaction_cost(minion, blood)`; `double_votes_of(p)`;
+  `hand_size_by_capacity(n)`; `no_uncontrolled_transfers(p)`; `gain_superior_discipline_of(minion, p)`;
+  `grant_optional_maneuver(..., this_round: true)`; `extra_replacement_draw(..., card_type:)`; `untargetable(...,
+  requiring_clan:)`; `count(zone, named:)`; `ready_vampires(unlocked: true)`; `action.equips_from_hand`; `put_on` with a
+  card as the holder (a card on a weapon). An `on` in an effect made with no action under way (a master card's "once this
+  turn, when ...": Danse Macabre) lives for the turn and fires once.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

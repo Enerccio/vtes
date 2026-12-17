@@ -1,0 +1,17 @@
+card 200829 "Leila Monroe" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 4
+    disciplines: [dom] [obt] [pre]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Leila can change the sect of an Anarch with no blood to Sabbat as a +1 stealth (D) action."""
+  }
+  ability "Sabbat" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target t: vampire where t.ready and t.sect == Anarch and t.blood == 0 and t.controller != you
+    effect { set_sect(t, Sabbat) }
+  }
+}

@@ -24,7 +24,7 @@ import java.util.Set;
  */
 final class ReferendumTask extends Task {
 
-    private enum State { TERMS, TERMS_READ, BEFORE_VOTES, POLLING, RESOLVE, BURN, END }
+    private enum State { BEFORE, TERMS, TERMS_READ, BEFORE_VOTES, POLLING, RESOLVE, BURN, END }
 
     /** The political action card that called it; -1 for a blood hunt. */
     private final int card;
@@ -41,7 +41,7 @@ final class ReferendumTask extends Task {
     private Ir.Effect lobbyTerms;
     /** The referendum of a card in an ash heap (Bujo): not played to call it, so no vote from it (LSJ 20080219). */
     private boolean fromAshHeap;
-    private State state = State.TERMS;
+    private State state = State.BEFORE;
     private Map<String, Object> env;
     private int impulse;
 
@@ -135,6 +135,33 @@ final class ReferendumTask extends Task {
             state = State.END;
         }
         switch (state) {
+            case BEFORE -> {
+                // a political action is successful, "before the referendum" (Yawp Court): abilities in the action's
+                // impulse order; if the acting vampire is no longer ready after them, the action ends with no
+                // referendum (LSJ 20060902, LSJ 20090325-1)
+                if (bloodHunt() || a == null) {
+                    state = State.TERMS;
+                    return AGAIN;
+                }
+                List<Integer> order = ActionTask.order(g, a);
+                while (impulse < order.size()) {
+                    int seat = order.get(impulse);
+                    List<Question.Option> options = new ArrayList<>(
+                            Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.BEFORE_REFERENDUM)));
+                    if (!options.isEmpty()) {
+                        options.add(Question.Option.pass("pass"));
+                        return ask(new Question(seat, "referendum.before", "Before the referendum", options, false));
+                    }
+                    impulse++;
+                }
+                impulse = 0;
+                if (g.card(a.acting).zone != Zone.READY) {
+                    g.log(g.name(a.acting) + " is no longer ready: no referendum");
+                    return DONE;
+                }
+                state = State.TERMS;
+                return AGAIN;
+            }
             case TERMS -> {
                 g.referendum = bloodHunt() ? new ReferendumState(-1, false) : new ReferendumState(a.id, true);
                 g.referendum.id = g.nextReferendumId++;
@@ -269,7 +296,8 @@ final class ReferendumTask extends Task {
                     if (c.getKey().startsWith("minion:")) {
                         int v = Integer.parseInt(c.getKey().substring(7));
                         // "the acting vampire's votes are doubled when tallying results" (Hall of Hades' Court [TEM])
-                        if (Statics.has(g, "double_votes", v)) {
+                        if (Statics.has(g, "double_votes", v) || Statics.of(g, "double_votes_of").stream()
+                                .anyMatch(e -> e.player() == g.controller(v))) {
                             n *= 2;
                         }
                         // "any votes or ballots any magaji cast in favor of this referendum are ignored" (Overseer)

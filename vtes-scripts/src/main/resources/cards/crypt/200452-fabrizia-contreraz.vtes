@@ -1,0 +1,14 @@
+card 200452 "Fabrizia Contreraz" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 4
+    disciplines: [dem] [pot]
+    sect: Sabbat
+    title: archbishop
+    city: "Miami"
+    group: 4
+    text: """Sabbat Archbishop of Miami: While your prey controls no ready Camarilla vampires, Fabrizia gets -2 votes."""
+  }
+  static if you.prey.ready_vampires(sect: Camarilla) == 0 { standing_votes(self, -2) }
+}

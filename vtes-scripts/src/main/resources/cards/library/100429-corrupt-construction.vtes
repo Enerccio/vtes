@@ -1,0 +1,24 @@
+card 100429 "Corrupt Construction" {
+  traits {
+    type: [ALLY]
+    pool_cost: 1
+    disciplines: [vic]
+    text: """Ghoul with 1 life. 0 strength, 0 bleed.
+[vic] After this ally enters play, you can remove from the game any number of ally, retainer or vampire cards from your ash heap or hand; this ally gains 1 life for each card removed this way. This ally gets +1 strength for each life it has. During your unlock phase, this ally burns 1 life.
+[VIC] As above, and this ally has 1 additional life."""
+  }
+  tags ghoul
+  // "any number of" cards: each offered in turn, its controller removing as many as they want
+  on enters_play if self.ready {
+    for each c: card in hand(you) where c.card_type == Ally or c.card_type == Retainer or c.card_type == Vampire {
+      may { remove_from_game(c) gain_blood(self, 1) }
+    }
+    for each c: card in ash_heap(you) where c.card_type == Ally or c.card_type == Retainer or c.card_type == Vampire {
+      may { remove_from_game(c) gain_blood(self, 1) }
+    }
+  }
+  static { strength(self, self.blood) }
+  on unlock_phase(you) { burn_blood(self, 1) }
+  mode [vic] { }
+  mode [VIC] { static { starting_life(self, 2) } }
+}

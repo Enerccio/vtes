@@ -1,0 +1,19 @@
+card 100970 "Inconnu Tutelage" {
+  traits {
+    type: [EVENT]
+    text: """Inconnu.
+A Methuselah may spend four transfers and remove a vampire in his or her uncontrolled region from the game to search for any card in his or her library and put it in his or her hand (discarding and shuffling afterward)."""
+  }
+  ability "tutelage" {
+    by anyone()
+    when influence_phase(any: true) if user == turn_player
+    cost { spend_transfers(4) }
+    target v: vampire in uncontrolled(user)
+    effect {
+      remove_from_game(v)
+      choose c: card in library(user) { move_to_hand(c) }
+      shuffle(library(user))
+      discard_down(user)
+    }
+  }
+}

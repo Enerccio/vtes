@@ -1,0 +1,14 @@
+card 201084 "Orlando Oriundus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 9
+    disciplines: [AUS] [DOM] [obf] [THA]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: During a referendum, if Orlando is ready, your vampires' votes are doubled when results are tallied, and other multipliers may not be played on your vampires. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static if self.ready { double_votes_of(you) }
+}

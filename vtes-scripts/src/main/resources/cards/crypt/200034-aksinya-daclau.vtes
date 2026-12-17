@@ -1,0 +1,18 @@
+card 200034 "Aksinya Daclau" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 9
+    disciplines: [ANI] [cel] [FOR] [PRE] [PRO] [tha]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Once each turn during a bleed against you, if Aksinya is ready and unlocked, you may discard a master card from your hand to redirect the bleed to any other Methuselah."""
+  }
+  ability "redirect" {
+    when blocks_declined if action.kind == bleed and action.target == you and self.ready and not self.locked
+    limit 1 per turn
+    target m: methuselah where m != you and m != action.acting.controller
+    cost { choose c: card in hand(you) where c.card_type == Master { discard(c) } }
+    effect { change_target(action, m) }
+  }
+}

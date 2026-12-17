@@ -1,0 +1,14 @@
+card 200114 "Antón de Concepción" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 9
+    disciplines: [ANI] [aus] [DOM] [OBT] [POT]
+    sect: Sabbat
+    title: archbishop
+    city: "Chicago"
+    group: 4
+    text: """Sabbat Archbishop of Chicago: Antón gets 1 optional maneuver during the first round of combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1, this_round: true) }
+}

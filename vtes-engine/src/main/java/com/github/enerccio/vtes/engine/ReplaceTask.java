@@ -110,7 +110,13 @@ final class ReplaceTask extends Task {
     /** Learjet's additional draw for a card its minion played as the acting minion, or Ira Rivers' for his Auspex cards. */
     private boolean extraDraw(Game g) {
         for (Statics.Effect e : Statics.of(g, "extra_replacement_draw")) {
-            if (e.value() == null) {
+            if (e.value() instanceof com.github.enerccio.vtes.cards.CardType ct) {
+                // "after you replace a combat card Vladimir played" (Count Vladimir Rustovitch)
+                if (e.minion() == playedBy && playedBy >= 0 && card >= 0 && Game.inPlay(g.card(playedBy).zone)
+                        && CardRegistry.is(g.program(card), ct)) {
+                    return true;
+                }
+            } else if (e.value() == null) {
                 if (e.minion() == minion && minion >= 0 && Game.inPlay(g.card(minion).zone)) {
                     return true;
                 }

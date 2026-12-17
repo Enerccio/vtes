@@ -1,0 +1,12 @@
+card 100438 "Cracking the Wall" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Malkavian_antitribu
+    text: """Do not replace until your next discard phase.
+Play Rock-Paper-Scissors with another Methuselah. If you tie, you each discard 1 card at random. Otherwise, the loser discards their hand."""
+  }
+  replace until discard_phase(you)
+  target m: methuselah where m != you
+  effect { rock_paper_scissors(m, 0, discards: true) }
+}

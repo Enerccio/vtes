@@ -1,0 +1,16 @@
+card 200918 "Margarite" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [obt]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Any Tzimisce can enter combat with Margarite as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this.clan == Tzimisce and this.controller != self.controller and self.ready
+    effect { enter_combat(this, self) }
+  }
+}

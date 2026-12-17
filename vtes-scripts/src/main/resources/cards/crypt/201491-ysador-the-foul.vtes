@@ -1,0 +1,16 @@
+card 201491 "Ysador the Foul" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 10
+    disciplines: [ANI] [DEM] [FOR] [OBF] [obt] [POT]
+    sect: Sabbat
+    title: cardinal
+    group: 4
+    text: """Sabbat cardinal: Non-infernal, non-demon minions opposing Ysador in combat cannot use maneuvers to maneuver to close range."""
+  }
+  static during combat if combat.involves(self) and not combat.opponent_of(self).infernal
+      and not combat.opponent_of(self).of_kind("demon") {
+    cannot_maneuver_to_close(combat.opponent_of(self))
+  }
+}

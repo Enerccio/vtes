@@ -1,0 +1,14 @@
+card 201104 "Paulo de Castille" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 4
+    disciplines: [ani] [dom] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: After Paulo enters play during your influence phase, you can move 1 blood from him to a Lasombra in your uncontrolled region."""
+  }
+  on enters_play if in_phase("influence", you) and self.blood >= 1 {
+    may { choose v: vampire in uncontrolled(you) where v.clan == Lasombra { move_blood(self, v, 1) } }
+  }
+}

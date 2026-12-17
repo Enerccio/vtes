@@ -8668,9 +8668,8 @@
 - ruling_of: 102186  # Winged Second: The "Second" is not in combat, none of their or their rertainers combat-related abilities apply (eg. {201076|Oliver Thrace}, {100568|Dog Pack}, {201467|White Lily}). [LSJ 20051126-2] [ANK 20221021]
   ref: LSJ 20051126-2
   hash: "a548f260"
-  status: not-testable
-  why: "White Lily is not scripted"
-  needs: [201467]
+  status: todo
+  why: "a scenario with White Lily"
 - ruling_of: 200094  # Angelo: A vampire with no circle designation is in his own unique circle of one. [LSJ 20020609] [ANK 20211113]
   ref: LSJ 20020609
   hash: "e9fc217f"
@@ -8810,9 +8809,8 @@
 - ruling_of: 201506  # Zhenga: She can choose the order in which the allies brought by her ability come into play (e.g. bring a first ally, then {102144|War Ghoul} second burning the first one), but cards are not replaced in between (e.g. {100429|Corrupt Construction}). [LSJ 20070707] [LSJ 20060530-1]
   ref: LSJ 20070707
   hash: "55c9ae25"
-  status: not-testable
-  why: "the card named is not scripted"
-  needs: [100429]
+  status: todo
+  why: "a scenario with Corrupt Construction"
 - ruling_of: 201506  # Zhenga: The allies brought into play by her ability are not "played in the normal way" (eg. {100545|Direct Intervention} cannot be used to counter them). [LSJ 20060530-2]
   ref: LSJ 20060530-2
   hash: "2264d9d6"
@@ -9015,3 +9013,168 @@
   hash: "8042a096"
   status: tested
   scenarios: [NightsOfReckoningRulingsTest.victorTitleBeforeTheContest]
+- ruling_of: 100165  # Black Forest Base: Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]
+  ref: LSJ 20091224
+  hash: "e8a24495"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100176  # Blade of Enoch: Can be equipped by a vampire with capacity less than 6, although he cannot use it to strike and does not gain immunity to frenzy cards. [LSJ 20030607]
+  ref: LSJ 20030607
+  hash: "4a1e2833"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100241  # Botched Move: Damage is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "4627eceb"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100241  # Botched Move: Can be played against any combat card, even those played at the end of the round. [LSJ 20070214]
+  ref: LSJ 20070214
+  hash: "dc2322bd"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100241  # Botched Move: Is not affected by a {100493|Dark Influences} in play. [LSJ 20081120-2]
+  ref: LSJ 20081120-2
+  hash: "2deb36c5"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100337  # Cheval de Bataille: May be played at any time during the voting process and, when votes are tallied, will cause the loss of blood to vampires voting 'no' before it is played, as well as to vampores voting 'no' after it is played. [RTR 19951110]
+  ref: RTR 19951110
+  hash: "7782f0de"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100794  # Frontal Assault: If you play more than one, you gain and loose pool for all of them (they stack). [LSJ 20061018]
+  ref: LSJ 20061018
+  hash: "8b610568"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100847  # Gran Madre di Dio, Italy: Is a unique equipment while not in play. [RTR 20111202] [LSJ 20020726]
+  ref: RTR 20111202
+  hash: "9c613926"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 100871  # Gurchon Hall: You need two ready vampires to gain blood. [PIB 20130221]
+  ref: PIB 20130221
+  hash: "7880775a"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 101174  # Martinelli's Ring: The bearer cannot use [ser] or [dem] cards on themselves (eg. {101251|Mummify}). [LSJ 20080212]
+  ref: LSJ 20080212
+  hash: "f048ce65"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 101280  # New Management: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 101280  # New Management: Can be used on one of your own location. [LSJ 20080803-2]
+  ref: LSJ 20080803-2
+  hash: "fdc5a788"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 101305  # NRA PAC: Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]
+  ref: LSJ 20061218
+  hash: "4b25ceab"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 101305  # NRA PAC: The minions who performed an equip action when it was in play unlock at the end of turn regardless of whether NRA PAC is still in play or not. [LSJ 20080619]
+  ref: LSJ 20080619
+  hash: "42ad3b16"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102162  # Waxen Poetica: Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
+  ref: LSJ 20001127-2
+  hash: "26791437"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102199  # Yawp Court: Damage inflicted at the end of combat is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "a08e0191"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102199  # Yawp Court: If the acting minion is not ready after the combat, then the action ends and no referendum is conducted. [LSJ 20060902]
+  ref: LSJ 20060902
+  hash: "8e3e0bcc"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102199  # Yawp Court: The action cost, if any, is paid before Yawp Court gets locked. [LSJ 20080201]
+  ref: LSJ 20080201
+  hash: "71b82df2"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102199  # Yawp Court: If the acting vampire gets out of torpor immediately (eg. {102149|Warsaw Station}), the action ends and no referendum is conducted. [LSJ 20090325-1]
+  ref: LSJ 20090325-1
+  hash: "e9dfcb40"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102199  # Yawp Court: If {101654|Rötschreck} is played against the acting vampire, the Sabbat vampire takes 2 damage (combat ends before torpor), the acting vampire goes to torpor and no referendum is conducted. [LSJ 20080821]
+  ref: LSJ 20080821
+  hash: "90dc5357"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102199  # Yawp Court: The effect is applied after cards that are played "at the end of the round (eg. {100549|Disarm}) or "when combat would end". If a combat ends and a new combat would begin, the damage is applied between the two combats and the referendum is conducted after all the combats if the acting vampire is still ready. [ANK 20180910-1] [LSJ 20060903]
+  ref: ANK 20180910-1
+  hash: "660d50bd"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102202  # Young Bloods: They may use their built-in action against a vampire with only 1 blood. If successful, that vampire burns his 1 blood. [LSJ 20070213]
+  ref: LSJ 20070213
+  hash: "78843674"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 102202  # Young Bloods: If they are burned by a strike, the blood gained from burning them is awarded after strike resolution (it cannot normally not be used to heal from their strike). [LSJ 20080212]
+  ref: LSJ 20080212
+  hash: "9b3bfe3b"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 200034  # Aksinya Daclau: Her ability can only be used after blocks are declined. [LSJ 20000507]
+  ref: LSJ 20000507
+  hash: "72876764"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 200138  # Armin Brenner: His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]
+  ref: LSJ 20090115-2
+  hash: "a946101d"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 200288  # Conrad Adoula: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
+  ref: PIB 20150924-2
+  hash: "1a0a56a4"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 200452  # Fabrizia Contreraz: She only gets her votes if your prey controls a ready Camarilla vampire. [PIB 20150713]
+  ref: PIB 20150713
+  hash: "9c940b6c"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 200612  # Hukros: He can accumulate as many cards as he likes with his special, at the rate of one each unlock. [LSJ 20070320-2]
+  ref: LSJ 20070320-2
+  hash: "02f1facd"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 200665  # Jaggedy Andy: If he goes to torpor and their controller cannot discard two cards, they discard as many as they can. [ANK 20211010]
+  ref: ANK 20211010
+  hash: "9d22ad6d"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 200852  # Lord Aaron Wesley Wilkshire: The methusalem playing the frenzy card chooses if the cost is paid in blood or pool. [LSJ 20060831]
+  ref: LSJ 20060831
+  hash: "d7f1f33c"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 201164  # Raphael Catarari: Unlocking is the first thing to do in the unlock phase: if he is odd, gaining one blood later in the unlock phase will not let him "unlock as normal" this turn. [LSJ 20060911]
+  ref: LSJ 20060911
+  hash: "98fece79"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 201189  # Rico Loco: The damage he takes during the master phase from his ability is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "d32e8286"
+  status: todo
+  why: "a scenario owed"
+- ruling_of: 201467  # White Lily: Can only use her ability when she is in combat herself. [ANK 20221021]
+  ref: ANK 20221021
+  hash: "727cafdb"
+  status: todo
+  why: "a scenario owed"

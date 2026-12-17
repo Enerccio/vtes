@@ -1,0 +1,12 @@
+card 201351 "Tears, The Dark Pierrot" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 6
+    disciplines: [AUS] [cel] [DEM] [PRE]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: If Tears is blocked when attempting a bleed or political action, he burns 1 blood (before combat begins, if any)."""
+  }
+  on blocked if action.acting == self and (action.kind == bleed or action.kind == political) { burn_blood(self, 1) }
+}

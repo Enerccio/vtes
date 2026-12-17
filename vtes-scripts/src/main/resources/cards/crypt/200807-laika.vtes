@@ -1,0 +1,16 @@
+card 200807 "Laika" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 7
+    disciplines: [ANI] [AUS] [chi] [obf] [vic]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Laika can burn 1 blood to strike: 2R damage."""
+  }
+  strike "2R" {
+    range ranged
+    cost { burn_blood(self, 1) }
+    effect { damage(opponent, 2) }
+  }
+}

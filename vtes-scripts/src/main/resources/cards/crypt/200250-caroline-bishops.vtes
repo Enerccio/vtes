@@ -1,0 +1,12 @@
+card 200250 "Caroline Bishops" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 3
+    disciplines: [cel] [for] [pot]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Caroline cannot block non-Camarilla vampires."""
+  }
+  static during during_action if action.acting.is_vampire and action.acting.sect != Camarilla { cannot_block(self) }
+}

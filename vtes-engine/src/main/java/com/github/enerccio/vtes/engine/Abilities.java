@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 final class Abilities {
 
     /** Where an ability is offered. PHASE: the turn player's current phase; the rest as {@link CardPlays.Window}. */
-    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT,
+    enum Window { PHASE, ANNOUNCED, ACTING, BLOCKS_DECLINED, STEALTH, INTERCEPT, REACT, REACT_DECLINED, POLLING, BEFORE_VOTES, BEFORE_REFERENDUM, AFTER, AFTER_COMBAT, PREVENT,
         ENTERS, PAYING,
         /** The window before a successful block resolves (a slave taking its master's combat, Rulebook p. 41). */
         BLOCKED,
@@ -237,7 +237,7 @@ final class Abilities {
         }
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
-        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT, Window.PREVENT, Window.ENTERS, Window.PAYING,
+        if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.BEFORE_VOTES, Window.BEFORE_REFERENDUM, Window.AFTER, Window.AFTER_COMBAT, Window.PREVENT, Window.ENTERS, Window.PAYING,
                 Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED).contains(w) && !actionMinionOk(g, seat, w, minion, play, card)) {
             return false;
         }
@@ -259,7 +259,7 @@ final class Abilities {
             return true; // "as a minion attempts to block": during the attempt, whoever it helps (as cards)
         }
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED, WOULD_SUCCEED -> true;
+            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, BEFORE_REFERENDUM, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED, WOULD_SUCCEED -> true;
             // stealth when it is needed; or taking the blocker away (Puppet Master, LSJ 20080326)
             case STEALTH -> shape.stealth() > 0 || Prims.contains(play.effect(), "take_control")
                     && g.action != null && g.action.blocker >= 0
@@ -335,6 +335,7 @@ final class Abilities {
             case ANNOUNCED -> t.equals("action_announced");
             case POLLING -> t.equals("polling") && g.referendum != null && !g.referendum.resolved;
             case BEFORE_VOTES -> t.equals("before_votes_cast") && g.referendum != null && !g.referendum.resolved;
+            case BEFORE_REFERENDUM -> t.equals("before_referendum") && g.action != null;
             case AFTER -> t.equals("after_resolution");
             case WOULD_SUCCEED -> t.equals("bleed_would_succeed");
             // "after a combat involving this vampire ends" (Monster): the after-combat window of a blocked action

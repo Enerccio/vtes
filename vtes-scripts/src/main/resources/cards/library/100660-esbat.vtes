@@ -1,0 +1,22 @@
+card 100660 "Esbat" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a Sabbat vampire.
+Move 2 blood from the blood bank to an unlocked Sabbat vampire, or move 1 blood to each of two unlocked Sabbat vampires."""
+  }
+  requires this.sect == Sabbat
+  requires this.sect == Sabbat
+  act other undirected { stealth(+1) }
+  effect {
+    either {
+      choose v: vampire where v.ready and not v.locked and v.sect == Sabbat { add_blood(v, 2) }
+    } or {
+      choose v: vampire where v.ready and not v.locked and v.sect == Sabbat {
+        choose w: vampire where w.ready and not w.locked and w.sect == Sabbat and w != v {
+          add_blood(v, 1)
+          add_blood(w, 1)
+        }
+      }
+    }
+  }
+}

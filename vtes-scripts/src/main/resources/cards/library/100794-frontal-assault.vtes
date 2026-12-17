@@ -1,0 +1,19 @@
+card 100794 "Frontal Assault" {
+  traits {
+    type: [MASTER]
+    text: """Put this card in play. Each ready minion you control can enter combat with a minion controlled by your prey as a (D) action. You gain 1 pool after a ready minion controlled by your prey is burned or sent to torpor. During your influence phase, burn this card and burn 1 pool for each ready minion controlled by your prey."""
+  }
+  effect { put_in_play(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == you.prey
+    requires this.ready and this.controller == you
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  on minion_burned if former_controller == you.prey and was_ready { gain_pool(you, 1) }
+  on goes_to_torpor if vampire.controller == you.prey { gain_pool(you, 1) }
+  on influence_phase(you) {
+    burn(self)
+    burn_pool(you, you.prey.ready_minions)
+  }
+}

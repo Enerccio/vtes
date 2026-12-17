@@ -1,0 +1,32 @@
+card 101758 "Shattered Mirror" {
+  traits {
+    type: [REACTION]
+    disciplines: [dem]
+    text: """Only usable if this vampire blocks an ally or younger vampire bleeding you, before block resolution.
+[dem] Put this card on the acting minion, lock this vampire, and end the action. The attached minion gets -1 bleed. The attached vampire can burn this card as an action that costs 1 blood. A minion can have only one Shattered Mirror.
+[DEM] As above, but do not lock this vampire."""
+  }
+  when blocked_before_resolution if action.blocker == this and action.kind == bleed and action.target == you
+    and (action.acting.is_ally or (action.acting.is_vampire and action.acting.younger_than(this)))
+    and not action.acting.has_named("Shattered Mirror")
+  mode [dem] {
+    effect {
+      put_on(self, action.acting)
+      lock(this)
+      end_action()
+    }
+  }
+  mode [DEM] {
+    effect {
+      put_on(self, action.acting)
+      end_action()
+    }
+  }
+  static { bleed(bearer, -1) }
+  ability "burn" {
+    act other undirected
+    requires this == bearer and this.is_vampire
+    cost { burn_blood(this, 1) }
+    effect { burn(self) }
+  }
+}

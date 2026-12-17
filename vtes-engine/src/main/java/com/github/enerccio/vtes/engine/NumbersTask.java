@@ -34,6 +34,9 @@ final class NumbersTask extends Task {
     private boolean done;
     /** Rock-Paper-Scissors: the pool at stake, 1 more after each tie. */
     private int stakes;
+    /** "If you tie, you each discard 1 card at random. Otherwise, the loser discards their hand" (Cracking the Wall). */
+    private boolean discards;
+    private boolean finished;
 
     /**
      * Rock-Paper-Scissors (Malkavian Game): the player and one other Methuselah each choose in secret; the winner steals
@@ -49,6 +52,22 @@ final class NumbersTask extends Task {
         this.stakes = stakes;
     }
 
+    NumbersTask(Game g, int you, int source, int opponent, int stakes, boolean discards) {
+        this(g, you, source, opponent, stakes);
+        this.discards = discards;
+    }
+
+    /** Discard cards of a hand, each replaced (Cracking the Wall). */
+    private static void discard(Game g, int seat, int n, boolean random) {
+        java.util.List<Integer> hand = new ArrayList<>(g.player(seat).zone(Zone.HAND));
+        for (int i = 0; i < n && !hand.isEmpty(); i++) {
+            int c = random ? hand.remove(g.rng.nextInt(hand.size())) : hand.removeFirst();
+            g.log(g.seatName(seat) + " discards " + g.name(c) + (random ? " at random" : ""));
+            g.move(c, Zone.ASH_HEAP, g.card(c).owner);
+            g.replace(seat, c, -1, null, java.util.Map.of());
+        }
+    }
+
     private static final String[] RPS = {"rock", "paper", "scissors"};
 
     NumbersTask(Game g, Kind kind, int you, int source, int youMax, int othersMax) {
@@ -62,6 +81,9 @@ final class NumbersTask extends Task {
 
     @Override
     protected Step step(Game g) {
+        if (finished) {
+            return DONE; // the discards' replacements ran (Cracking the Wall)
+        }
         if (done) {
             return DONE;
         }
@@ -121,6 +143,14 @@ final class NumbersTask extends Task {
             int a = chosen.get(you);
             int b = chosen.get(other);
             g.log("revealed: " + g.seatName(you) + " " + RPS[a - 1] + ", " + g.seatName(other) + " " + RPS[b - 1]);
+            if (a == b && discards) {
+                g.log("a tie: each discards 1 card at random");
+                discard(g, you, 1, true);
+                discard(g, other, 1, true);
+                finished = true;
+                done = false;
+                return;
+            }
             if (a == b) {
                 stakes++;
                 chosen = Map.of();
@@ -132,6 +162,13 @@ final class NumbersTask extends Task {
             boolean youWin = a == b % 3 + 1;
             int winner = youWin ? you : other;
             int loser = youWin ? other : you;
+            if (discards) {
+                g.log(g.seatName(loser) + " loses and discards their hand");
+                discard(g, loser, g.player(loser).zone(Zone.HAND).size(), false);
+                finished = true;
+                done = false;
+                return;
+            }
             int n = Math.min(stakes, Math.max(0, g.player(loser).pool()));
             g.batch++;
             g.burnPool(loser, stakes, what);

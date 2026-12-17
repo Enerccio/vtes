@@ -1,0 +1,24 @@
+card 200379 "Dr. Julius Sutphen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 5
+    disciplines: [dom] [obt] [POT]
+    sect: Sabbat
+    group: 3
+    advanced: true
+    text: """Sabbat: During a directed action, Julius can burn 1 blood to get +1 stealth.
+[MERGED] Archbishop of Atlanta: Julius gets +1 strength in combat with a Camarilla vampire."""
+  }
+  ability "stealth" {
+    when during_action if action.acting == self and action.directed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+  static if self.merged { title(self, archbishop, city: "Atlanta") }
+  static during combat if self.merged and combat.involves(self) and combat.opponent_of(self).is_vampire
+      and combat.opponent_of(self).sect == Camarilla {
+    strength(self, +1)
+  }
+}

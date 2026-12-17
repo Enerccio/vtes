@@ -149,6 +149,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : NightsOfReckoningTest.nor()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Third Edition and the promos of 2006 after it, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : ThirdEditionTest.third()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

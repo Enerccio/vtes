@@ -1,0 +1,19 @@
+card 200877 "Lucubratio" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 10
+    disciplines: [AUS] [DOM] [POT] [PRE] [THA]
+    sect: Sabbat
+    title: archbishop
+    city: "Brussels"
+    group: 4
+    text: """Sabbat Archbishop of Brussels: Once each turn, when Lucubratio blocks, he may discard a card that requires Auspex [aus] from your hand instead of locking for the block."""
+  }
+  ability "no lock" {
+    when blocked_before_resolution if action.blocker == self
+    limit 1 per turn
+    cost { choose c: card in hand(you) where c.requires_discipline([aus]) { discard(c) } }
+    effect { lasting action { no_block_lock(self) } }
+  }
+}

@@ -1,0 +1,14 @@
+card 201270 "Sha-Ennu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 11
+    disciplines: [ANI] [AUS] [CHI] [obf] [tha] [VIC]
+    sect: Sabbat
+    title: regent
+    group: 4
+    text: """Sabbat regent: Vampires with capacity 3 or less cannot block Sha-Ennu. +2 bleed."""
+  }
+  static { bleed(self, +2) }
+  static { cannot_be_blocked_by_capacity(self, 4, below: true) }
+}

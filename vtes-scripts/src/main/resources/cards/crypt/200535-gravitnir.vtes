@@ -1,0 +1,22 @@
+card 200535 "Gravitnir" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 10
+    disciplines: [AUS] [CEL] [DEM] [OBF] [VIC]
+    sect: Sabbat
+    title: priscus
+    group: 4
+    text: """Sabbat priscus: During the polling step of a political action, if Gravitnir is ready, he can burn 1 blood to force the acting vampire to abstain."""
+  }
+  ability "abstain" {
+    when polling if referendum.political and self.ready
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect {
+      let a = action.acting
+      abstain(a)
+      lasting referendum { cannot_vote(a) }
+    }
+  }
+}

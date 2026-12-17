@@ -1,0 +1,18 @@
+card 200900 "Malabranca" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 9
+    disciplines: [AUS] [CEL] [obf] [PRE] [PRO]
+    sect: Sabbat
+    title: archbishop
+    city: "Rome"
+    group: 4
+    text: """Sabbat Archbishop of Rome: If your prey has more pool than you, Malabranca may move 1 counter from your prey's pool to yours as a +1 stealth (D) action."""
+  }
+  ability "steal pool" {
+    act other directed at m: methuselah where m == you.prey { stealth(+1) }
+    requires this == self and you.prey.pool > you.pool
+    effect { move_pool(m, you, 1) }
+  }
+}

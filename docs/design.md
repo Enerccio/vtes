@@ -1575,6 +1575,27 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - Not yet: Inflict leaves a retainer's damage aside, Smite burns electronic equipment as it is played rather than as its
     strike resolves, Shame doesn't check Humanitas, and Call the Wild Hunt picks
     the animals by `select`.
+- **For Third Edition** (`ThirdEditionTest`: every card of the set and its 2006 promos runs, 544 with the reprints; a
+  scenario for each kernel piece):
+  - **Before the referendum** (`before_referendum`, Yawp Court): once a political action is successful, before its terms
+    are chosen, abilities are offered in the action's impulse order; if the acting vampire is no longer ready after them
+    (sent to torpor in the combat Yawp Court starts), the action ends with no referendum (LSJ 20060902).
+  - **Rock-Paper-Scissors with discards** (`rock_paper_scissors(m, 0, discards: true)`, Cracking the Wall): a tie makes
+    each discard a card at random, otherwise the loser discards their hand, each card replaced.
+  - **A master card's delayed trigger outside an action** (Danse Macabre's "once this turn, when ... performs a successful
+    action"): an `on` made with no action under way is a trigger of the turn, fired once.
+  - **Smaller pieces**: a bleed bonus against you by clan (`bleed_against(..., clan:)`: Hektor, Harold Zettler), frenzy cards
+    on a vampire costing more pool (`tag_targeting_cost`: Lord Aaron Wesley Wilkshire), reactions costing younger vampires
+    more blood while a vampire acts (`younger_reaction_cost`: Conrad Adoula), a Methuselah's vampires' votes doubled
+    (`double_votes_of`: Orlando Oriundus), hand size by capacity above 7 (`hand_size_by_capacity`: Servius Marius
+    Pustula), no transfers to or from the uncontrolled region (`no_uncontrolled_transfers`: King's Rising), a level of a
+    Discipline another ready vampire has at superior for the rest of the game (`gain_superior_discipline_of`: Nickolai),
+    an optional maneuver for the first round (`grant_optional_maneuver(..., this_round: true)`: Antón de Concepción),
+    Count Vladimir's additional card after a combat card (`extra_replacement_draw(..., card_type: Combat)`), a card on a
+    weapon (`put_on` takes any card as its holder: Forger's Hammer, `action.equips_from_hand`), cards requiring a clan
+    kept off the bearer (`untargetable(..., requiring_clan:)`: Martinelli's Ring), copies of a name in a zone
+    (`count(zone, named:)`: Botched Move), and ready unlocked vampires counted (`ready_vampires(unlocked: true)`:
+    Ensemble).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3429,6 +3450,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   cards and the set's other library cards, with the promos of early 2006, scripted and run (`NightsOfReckoningTest`, Engine
   kernel "For Nights of Reckoning"), so all 63 of its cards run. Its 38 rulings are annotated, a scenario owed for each.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=NoR`) run without a failure, 298 to an oust.
+- **Third Edition** (2006, 2026-12-18): the Sabbat's return, 76 new vampires and 35 new library cards among its reprints,
+  with the promos of 2006 after Nights of Reckoning, scripted and run (`ThirdEditionTest`, Engine kernel "For Third
+  Edition"), so all 544 of its cards run. Its 33 rulings are annotated, a scenario owed for each.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=Third`) run without a failure, 99 to an oust (the rest reach the
+  turn limit).
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

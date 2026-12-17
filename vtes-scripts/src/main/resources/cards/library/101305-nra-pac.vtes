@@ -1,0 +1,12 @@
+card 101305 "NRA PAC" {
+  traits {
+    type: [EVENT]
+    text: """Government.
+Any minion who successfully performs an equip action unlocks at the end of the turn."""
+  }
+  effect { put_in_play(self) }
+  on action_resolved if action.kind == equip and action.successful {
+    let a = action.acting
+    on turn_ends { unlock(a) }
+  }
+}

@@ -1,0 +1,21 @@
+card 201358 "Terrifisto" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 10
+    disciplines: [ANI] [AUS] [cel] [FOR] [obt] [VIC]
+    sect: Sabbat
+    title: archbishop
+    city: "Detroit"
+    group: 4
+    text: """Sabbat Archbishop of Detroit: During a referendum called by Terrifisto, he can burn 1 blood once results are tallied to inflict 2 damage on a ready vampire who cast votes or ballots against the referendum."""
+  }
+  on referendum_resolved if referendum.caller == self and self.blood >= 1 {
+    may {
+      choose v: vampire where v.ready and referendum.cast_against(v) {
+        burn_blood(self, 1)
+        damage(v, 2)
+      }
+    }
+  }
+}

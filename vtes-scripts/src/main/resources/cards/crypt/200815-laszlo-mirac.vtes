@@ -1,0 +1,19 @@
+card 200815 "Laszlo Mirac" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 10
+    disciplines: [AUS] [cel] [DOM] [FOR] [obf] [vic]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: When Laszlo calls a referendum, he may choose a younger vampire. That vampire cannot cast votes or ballots in that referendum. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "no votes" {
+    when before_votes_cast if referendum.caller == self
+    limit 1 per action
+    target v: vampire where v.ready and v.younger_than(self)
+    effect { lasting referendum { cannot_vote(v) } }
+  }
+}

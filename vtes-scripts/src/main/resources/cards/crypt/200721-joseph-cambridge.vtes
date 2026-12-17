@@ -1,0 +1,13 @@
+card 200721 "Joseph Cambridge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 6
+    disciplines: [ani] [dom] [obf] [POT]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: Joseph gets an additional +1 stealth on political actions."""
+  }
+  static during during_action if action.acting == self and action.kind == political { stealth(self, +1) }
+}

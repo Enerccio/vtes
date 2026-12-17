@@ -1,0 +1,16 @@
+card 201252 "Schuyler" {
+  traits {
+    type: [VAMPIRE]
+    clan: Pander
+    capacity: 1
+    disciplines: [tha]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: If Schuyler is blocked, your prey can move a library card from their ash heap to the top of their library before block resolution."""
+  }
+  on blocked if action.acting == self {
+    may by you.prey {
+      choose c: card in ash_heap(you.prey) where c.library_card { move_to_library(c) }
+    }
+  }
+}

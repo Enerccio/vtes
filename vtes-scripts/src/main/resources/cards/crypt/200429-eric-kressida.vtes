@@ -1,0 +1,18 @@
+card 200429 "Eric Kressida" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 8
+    disciplines: [AUS] [cel] [DOM] [PRO] [THA]
+    sect: Sabbat
+    title: bishop
+    group: 4
+    text: """Sabbat bishop: If Eric is in torpor during any other Methuselah's discard phase, you may burn the Edge to move him to your ready region."""
+  }
+  ability "leave torpor" {
+    when discard_phase(any: true) if self.in_torpor and turn_player != you
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { move_to_ready(self) }
+  }
+}

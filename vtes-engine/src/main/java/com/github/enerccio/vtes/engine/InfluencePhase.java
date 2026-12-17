@@ -31,7 +31,8 @@ final class InfluencePhase extends Task {
             String n = g.name(v);
             CardInstance c = g.card(v);
             // "no transfers can be used to move blood to or from that card" (Brainwash); other moves still can (LSJ 20010211)
-            if (c.attached.stream().anyMatch(x -> g.program(x).tags().contains("no_transfers"))) {
+            if (c.attached.stream().anyMatch(x -> g.program(x).tags().contains("no_transfers"))
+                    || Statics.of(g, "no_uncontrolled_transfers").stream().anyMatch(e -> e.player() == p.seat)) {
                 continue;
             }
             if (p.transfers >= 1 && p.pool >= 1) {

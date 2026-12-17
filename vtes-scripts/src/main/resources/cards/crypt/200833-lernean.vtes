@@ -1,0 +1,19 @@
+card 200833 "Lernean" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 10
+    disciplines: [AUS] [CEL] [DOM] [for] [pro] [THA]
+    sect: Sabbat
+    title: cardinal
+    group: 4
+    text: """Sabbat cardinal: Once each round, Lernean may burn 1 blood to get an additional strike {(limited)}."""
+  }
+  tags limited
+  ability "additional strike" {
+    when after_strikes if combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { additional_strike(self, 1, limited: true) }
+  }
+}

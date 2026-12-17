@@ -1,0 +1,12 @@
+card 201268 "Servius Marius Pustula" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 10
+    disciplines: [ANI] [CHI] [DOM] [obf] [OBT] [POT]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat: Each Methuselah gets +X hand size, where X is the number of ready vampires with capacity above 7 he or she controls."""
+  }
+  static { hand_size_by_capacity(7) }
+}
