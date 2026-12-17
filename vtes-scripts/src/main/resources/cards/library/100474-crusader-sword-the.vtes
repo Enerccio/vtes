@@ -6,11 +6,13 @@ card 100474 "Crusader Sword, The" {
 Strength+1 aggravated damage each strike. Only usable by a minion with True Faith or an imbued. Vampires opposing this minion with True Faith or this imbued cannot use maneuvers to go to close range."""
   }
   tags weapon, melee, unique
-  requires this.is_imbued or this.has_named("True Faith")
+  // "only usable by": any minion may be equipped with it (LSJ 20030607), but only these use it
+  static if not (bearer.is_imbued or bearer.has_named("True Faith")) { unusable_equipment(self) }
   strike "strength+1 aggravated damage" {
     effect { damage(opponent, bearer.strength + 1, aggravated: true) }
   }
-  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).is_vampire {
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).is_vampire
+    and (bearer.is_imbued or bearer.has_named("True Faith")) {
     cannot_maneuver_to_close(combat.opponent_of(bearer))
   }
 }

@@ -700,6 +700,11 @@ final class Eval {
         };
     }
 
+    /** A card's property with no arguments (for tests and tools). */
+    static Object cardProperty(Game g, int iid, String name) {
+        return card(g, iid, name, List.of(), new java.util.HashMap<>());
+    }
+
     private static Object card(Game g, int iid, String name, List<Ir.Expr> args, Map<String, Object> env) {
         if (iid < 0) {
             // a card named by something that names none (a mark never set): nothing, as any other unbound name

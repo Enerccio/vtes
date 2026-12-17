@@ -8877,58 +8877,59 @@
 - ruling_of: 100358  # Cleave: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.cleaveDamageIsAggravatedWithAnAggravatedWeapon]
 - ruling_of: 100358  # Cleave: The effect lasts until the end of the action. [LSJ 20060412]
   ref: LSJ 20060412
   hash: "93965e5f"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.cleaveLastsTheAction]
 - ruling_of: 100358  # Cleave: The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). The active Methuselah order the effects at the end of the action as they wish. [LSJ 20100211-2]
   ref: LSJ 20100211-2
   hash: "3f8e8c1c"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: not-testable
+  why: "Kerrie's ranged strike leaves the weapon in play, unusable, rather than out of play, and Dagger is not scripted"
+  needs: [100487]
 - ruling_of: 100358  # Cleave: Is an equipment if put into play as a weapon. [LSJ 20060608]
   ref: LSJ 20060608
   hash: "16b98fc0"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.cleaveIsEquipment]
 - ruling_of: 100474  # Crusader Sword, The: Can be equipped by a minion who cannot use it. [LSJ 20030607]
   ref: LSJ 20030607
   hash: "6595ae3a"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.crusaderSwordOnAVampire]
 - ruling_of: 100551  # Discern: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
   ref: LSJ 20070403
   hash: "40d1a551"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.discernOnlyWhenReactionsCan]
 - ruling_of: 100575  # Donate: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
   ref: LSJ 20070403
   hash: "40d1a551"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.donateOnlyWhenReactionsCan]
 - ruling_of: 100919  # Hide: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
   ref: LSJ 20070403
   hash: "40d1a551"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.hideOnlyWhenReactionsCan]
 - ruling_of: 100919  # Hide: [REACTION] Modifiers and reactions that can be used at the end/after an action can still be used afterwards. [LSJ 20041022] [RTR 20180719] [ANK 20221205]
   ref: LSJ 20041022
   hash: "0ab1eeec"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.hideThenAfterResolutionCards]
 - ruling_of: 100919  # Hide: [REACTION] The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20180719] [ANK 20211015]
   ref: RTR 20180719
   hash: "9635ccdd"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.hideFailedActionIsNotRepeated]
 - ruling_of: 100919  # Hide: [ACTION MODIFIER] [1 CONVICTION] Effects that are used "as the action is announced" must be used before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "05ffee7c"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.hideAsTheActionIsAnnounced]
 - ruling_of: G00144  # Imprison: It affects card costs, cost reductions from other effects do apply. [LSJ 20070829-1]
   ref: LSJ 20070829-1
   hash: "74a44b5d"

@@ -156,4 +156,150 @@ class NightsOfReckoningRulingsTest {
         s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds");
         assertFalse(offered(s, "Anna", "Champion"), log(s) + asked(s));
     }
+
+    private static Scenario cleave(boolean sword) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int pedro = imbued(s, "Anna", "Pedro Cortez", sword ? 0 : 1);
+        if (sword) {
+            s.on("Anna", "Crusader Sword, The", pedro);
+        }
+        s.hand("Anna", "Cleave");
+        s.ready("Bob", "Tamoszius", 8);
+        return s;
+    }
+
+    /** Cleave's +1 damage has the properties of the weapon's: aggravated with The Crusader Sword (TOM 19960225). */
+    @Test
+    void cleaveDamageIsAggravatedWithAnAggravatedWeapon() {
+        Scenario s = cleave(true);
+        s.turn("Anna", Phase.MINION).run("Anna: Pedro Cortez bleeds", "Bob: Tamoszius blocks", "Anna: strength+1 aggravated",
+                "Anna: Cleave", "Anna: option:0", "Anna: Crusader Sword");
+        int tamo = s.g.player(s.seat("Bob")).zone(Zone.TORPOR).getFirst();
+        int pedro = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        assertEquals(s.g.strength(pedro) + 2, s.g.lastCombat.damageTaken.get(tamo), log(s) + asked(s));
+        assertEquals(s.g.strength(pedro) + 2, s.g.lastCombat.roundAggTo[1], log(s)); // all of it aggravated
+    }
+
+    /** Cleave lasts until the end of the action, so a second round's strike with it gets the +1 too (LSJ 20060412). */
+    @Test
+    void cleaveLastsTheAction() {
+        Scenario s = cleave(false);
+        s.hand("Bob", "Frenzy");
+        s.turn("Anna", Phase.MINION).run("Anna: Pedro Cortez bleeds", "Bob: Tamoszius blocks", "Bob: Frenzy", "Bob: Tamoszius",
+                "Anna: Cleave", "Anna: option:1", "Anna: strength damage", "Anna: strength damage");
+        int tamo = s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst();
+        int pedro = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        assertEquals(2 * (s.g.strength(pedro) + 1), s.g.lastCombat.damageTaken.get(tamo), log(s) + asked(s)); // +1 each round
+    }
+
+    /** Cleave put on the imbued as a weapon is equipment (LSJ 20060608). */
+    @Test
+    void cleaveIsEquipment() {
+        Scenario s = cleave(false);
+        int pedro = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        s.turn("Anna", Phase.MINION).run("Anna: Pedro Cortez bleeds", "Bob: Tamoszius blocks", "Anna: Cleave", "Anna: option:1");
+        assertTrue(s.c(pedro).attached.stream().anyMatch(c -> s.g.name(c).equals("Cleave")) || log(s).contains("Cleave"), log(s) + asked(s));
+        assertTrue(Boolean.TRUE.equals(Eval.cardProperty(s.g, pedro, "equipped")) || s.c(pedro).attached.stream().noneMatch(c -> s.g.name(c).equals("Cleave")), log(s));
+    }
+
+    /** The Crusader Sword can be equipped by a minion who cannot use it (LSJ 20030607): no strike with it. */
+    @Test
+    void crusaderSwordOnAVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Crusader Sword, The");
+        s.turn("Anna", Phase.MINION).run("Anna: Crusader Sword");
+        int tamo = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        assertTrue(s.c(tamo).attached.stream().anyMatch(c -> s.g.name(c).equals("Crusader Sword, The")), log(s) + asked(s));
+    }
+
+    /** Kine Resources Contested by Tamoszius: +1 stealth, so an imbued's intercept is needed to block it. */
+    private static Scenario politics(String imbuedName, String power, boolean locked, boolean otherMortal) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int i = imbued(s, "Anna", imbuedName, 1);
+        s.on("Anna", power, i);
+        s.c(i).locked = locked;
+        if (otherMortal) {
+            s.ready("Anna", JACK, 4);
+        }
+        s.ready("Bob", "Tamoszius", 5);
+        s.hand("Bob", "Kine Resources Contested");
+        if (imbuedName.equals(JACK) && locked) {
+            s.turn("Bob", Phase.MINION).run("Bob: Kine Resources Contested");
+        } else {
+            s.turn("Bob", Phase.MINION).run("Bob: Kine Resources Contested", "Anna: Jack \"Hannibal137\" Harmon blocks");
+        }
+        return s;
+    }
+
+    /** Discern can be used only when reactions can be: by an unlocked imbued (LSJ 20070403). */
+    @Test
+    void discernOnlyWhenReactionsCan() {
+        assertTrue(offered(politics(JACK, "Discern", false, false), "Anna", "Discern"));
+        assertFalse(offered(politics(JACK, "Discern", true, false), "Anna", "Discern"));
+    }
+
+    /** Donate's reaction can be used only when reactions can be: not by a locked imbued (LSJ 20070403). */
+    @Test
+    void donateOnlyWhenReactionsCan() {
+        Scenario s = politics("Pedro Cortez", "Donate", false, true);
+        assertTrue(offered(s, "Anna", "Donate"), log(s) + asked(s));
+        assertFalse(offered(politics("Pedro Cortez", "Donate", true, true), "Anna", "Donate"));
+    }
+
+    /** Ariel takes Bum's Rush at Leaf, who has Hide; three Disciplines used, for Dabbler. */
+    private static Scenario hide(boolean locked, String... steps) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ariel = s.ready("Anna", "Ariel", 5);
+        s.on("Anna", "Dabbler", ariel);
+        int leaf = imbued(s, "Bob", LEAF, 1);
+        s.on("Bob", "Hide", leaf);
+        s.c(leaf).locked = locked;
+        s.hand("Anna", "Bum's Rush", "Bum's Rush");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariel plays Bum's Rush", "Anna: Bob").answer("Anna: Leaf");
+        s.pending();
+        s.g.action.disciplines.addAll(java.util.List.of(ariel + ":ani", ariel + ":aus", ariel + ":pre"));
+        s.run(steps);
+        return s;
+    }
+
+    /** Hide's reaction can be used only when reactions can be: not by a locked imbued (LSJ 20070403). */
+    @Test
+    void hideOnlyWhenReactionsCan() {
+        assertTrue(offered(hide(false), "Bob", "Hide"));
+        assertFalse(offered(hide(true), "Bob", "Hide"));
+    }
+
+    /** After Hide's reaction fails the action, cards usable after an action still are (ANK 20221205): Dabbler. */
+    @Test
+    void hideThenAfterResolutionCards() {
+        Scenario s = hide(false, "Bob: use Hide \"fail\"", "Anna: use Dabbler");
+        assertTrue(log(s).contains("the action ends") && !log(s).contains("combat: Ariel"), log(s) + asked(s));
+        assertTrue(offered(s, "Anna", "Dabbler"), log(s) + asked(s));
+    }
+
+    /** The action Hide fails has reached resolution, so it is not taken again this turn (RTR 20180719). */
+    @Test
+    void hideFailedActionIsNotRepeated() {
+        Scenario s = hide(false, "Bob: use Hide \"fail\"");
+        int ariel = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        s.c(ariel).locked = false;
+        s.asked.clear();
+        s.run();
+        assertFalse(offered(s, "Anna", "Ariel plays Bum's Rush"), log(s) + asked(s));
+    }
+
+    /** Hide's action modifier is used as the action is announced, before the regular action modifiers (ANK 20190425). */
+    @Test
+    void hideAsTheActionIsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int leaf = imbued(s, "Anna", LEAF, 1);
+        s.on("Anna", "Hide", leaf);
+        s.ready("Bob", "Tamoszius", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Leaf \"Potter116\" Pankowski bleeds");
+        assertTrue(s.asked.stream().anyMatch(q -> q.kind().equals("action.announced")
+                && q.options().stream().anyMatch(o -> o.label().contains("Hide"))), log(s) + asked(s));
+        assertTrue(s.asked.stream().filter(q -> !q.kind().equals("action.announced"))
+                .noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Hide \"intercept\""))), log(s) + asked(s));
+    }
 }

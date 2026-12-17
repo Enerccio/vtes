@@ -296,7 +296,10 @@ final class Abilities {
         }
         return switch (w) {
             case ACTING, BLOCKS_DECLINED, STEALTH, WOULD_SUCCEED -> act.actingSeat == seat && minion == act.acting;
-            case INTERCEPT -> minion == act.blocker;
+            // or a reaction of another ready unlocked minion that gives the blocker intercept (Donate [REACTION]: "give
+            // another mortal you control +1 intercept"), only as reactions can be used (LSJ 20070403)
+            case INTERCEPT -> minion == act.blocker || act.blocker >= 0 && !play.targets().isEmpty()
+                    && g.controller(act.blocker) == seat && g.mayReact(seat).contains(minion);
             // an ability that is not a reaction card may be used locked when its card says so (Maris Streck, ANK 20220705;
             // Helena "if locked"): tag usable_locked
             case REACT, REACT_DECLINED -> act.actingSeat != seat && (g.mayReact(seat).contains(minion)
