@@ -131,7 +131,7 @@ final class Statics {
     private static List<Effect> collectAll(Game g) {
         List<Effect> out = new ArrayList<>();
         for (PlayerState p : g.players) {
-            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.INCAPACITATED)) {
                 for (int iid : p.zone(z)) {
                     collect(g, iid, out);
                     for (int on : g.card(iid).attached) {

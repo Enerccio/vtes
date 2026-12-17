@@ -558,6 +558,12 @@ final class CardPlays {
             case ATTEMPT -> Set.of("block_attempted");
             default -> Set.of("during_action");
         };
+        // a card usable at any time (Angel of Berlin) in any window of an action but the "as played" one and combat,
+        // so after a successful block, before its combat (LSJ 20060410)
+        if (play.when() != null && play.when().timing().name().equals("any_time") && w != Window.AS_PLAYED
+                && w != Window.COMBAT_STEP && w != Window.COMBAT_REACT && g.action != null) {
+            windows = Set.of("any_time");
+        }
         // a wake with no timing may be played after the action's resolution too, to play a reaction then (Eyes of Argus
         // for Fast Reaction, LSJ 20091123)
         if (w == Window.COMBAT_STEP && play.when() == null && (g.combat == null || !g.combat.step.equals("after_strikes"))) {

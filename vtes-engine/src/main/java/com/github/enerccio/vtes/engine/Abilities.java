@@ -124,7 +124,7 @@ final class Abilities {
     static List<Integer> inPlay(Game g) {
         List<Integer> out = new ArrayList<>();
         for (PlayerState p : g.players) {
-            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.INCAPACITATED)) {
                 for (int iid : p.zone(z)) {
                     out.add(iid);
                     for (int on : g.card(iid).attached) {

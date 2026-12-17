@@ -61,7 +61,7 @@ final class UnlockPhase extends Task {
                 }
             }
             List<Integer> all = new ArrayList<>();
-            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.INCAPACITATED)) {
                 for (int iid : p.zone(z)) {
                     all.add(iid);
                     all.addAll(g.card(iid).attached);

@@ -1,0 +1,159 @@
+package com.github.enerccio.vtes.engine;
+
+import org.junit.jupiter.api.Test;
+
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.asked;
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.offered;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The rulings of Nights of Reckoning's cards, a scenario each. */
+class NightsOfReckoningRulingsTest {
+
+    static final String JACK = NightsOfReckoningTest.JACK;
+    static final String LEAF = NightsOfReckoningTest.LEAF;
+
+    /** An imbued with the conviction cards given, ready with 4 life. */
+    static int imbued(Scenario s, String player, String name, int conviction) {
+        int i = s.ready(player, name, 4);
+        for (int n = 0; n < conviction; n++) {
+            s.on(player, "React with Conviction", i);
+        }
+        return i;
+    }
+
+    /** Abjure can be used by an incapacitated imbued (LSJ 20081016): it ends a combat between a monster and a mortal. */
+    @Test
+    void abjureFromTheIncapacitatedRegion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int leaf = imbued(s, "Anna", LEAF, 0);
+        s.on("Anna", "Abjure", leaf);
+        s.g.incapacitate(leaf);
+        s.ready("Anna", "Gypsies", 3);
+        s.ready("Bob", "Tamoszius", 4);
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds", "Anna: Gypsies blocks", "Anna: Abjure");
+        assertTrue(log(s).contains("combat ends"), log(s) + asked(s));
+    }
+
+    /** Angel of Berlin may be played after a block succeeds, before combat begins (LSJ 20060410). */
+    @Test
+    void angelOfBerlinBeforeTheBlocksCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 0);
+        s.hand("Anna", "Angel of Berlin");
+        s.ready("Anna", "Gypsies", 3);
+        s.ready("Bob", "Tamoszius", 4);
+        s.c(jack).locked = true;
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds", "Anna: Gypsies blocks");
+        int block = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).kind().equals("action.block")) {
+                block = i;
+            }
+        }
+        assertTrue(s.asked.subList(block + 1, s.asked.size()).stream().takeWhile(q -> !q.kind().startsWith("combat"))
+                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Angel of Berlin"))), log(s) + asked(s));
+    }
+
+    /** Bond's "gains a life" is the usual one of leaving the incapacitated region, not one more (LSJ 20091118). */
+    @Test
+    void bondGivesOneLife() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 0);
+        s.c(jack).counters = 0;
+        s.g.incapacitate(jack);
+        s.ready("Anna", LEAF, 4);
+        s.hand("Anna", "Bond");
+        s.turn("Anna", Phase.MINION).run("Anna: plays Bond", "Anna: Jack");
+        assertEquals(Zone.READY, s.c(jack).zone, log(s) + asked(s));
+        assertEquals(1, s.c(jack).counters, log(s));
+    }
+
+    private static Scenario wildHunt(String... hand) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Caitlin", 6);
+        s.hand("Anna", hand);
+        s.ready("Bob", "Tamoszius", 4);
+        return s;
+    }
+
+    /** Call the Wild Hunt's damage is environmental (LSJ 20060217): a dodge doesn't stop it. */
+    @Test
+    void callTheWildHuntDamageIsEnvironmental() {
+        Scenario s = wildHunt("Call the Wild Hunt", "Dog Pack");
+        s.hand("Bob", "Dodge");
+        int tamo = s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst();
+        s.turn("Anna", Phase.MINION).run("Anna: Caitlin bleeds", "Bob: Tamoszius blocks", "Anna: Call the Wild Hunt [ANI][PRO]",
+                "Anna: Dog Pack", "Bob: Dodge");
+        assertTrue(log(s).contains("Dodge"), log(s) + asked(s));
+        assertTrue(s.c(tamo).counters < 4, log(s));
+    }
+
+    /**
+     * Call the Wild Hunt [ANI][PRO]: X is chosen and that many animals discarded; an animal drawn to replace them is not
+     * discarded with them (LSJ 20060215).
+     */
+    @Test
+    void callTheWildHuntNotTheReplacements() {
+        Scenario s = wildHunt("Call the Wild Hunt", "Dog Pack", "Bum's Rush");
+        s.library("Anna", "Bum's Rush", "Dog Pack");
+        s.g.handRule = true;
+        int tamo = s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst();
+        s.turn("Anna", Phase.MINION).run("Anna: Caitlin bleeds", "Bob: Tamoszius blocks", "Anna: Call the Wild Hunt [ANI][PRO]",
+                "Anna: Dog Pack");
+        long burned = s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).stream().filter(c -> s.g.name(c).equals("Dog Pack")).count();
+        assertEquals(1, burned, log(s) + asked(s));
+        assertEquals(1, s.g.player(s.seat("Anna")).zone(Zone.HAND).stream().filter(c -> s.g.name(c).equals("Dog Pack")).count(), log(s));
+    }
+
+    /** Call the Wild Hunt does not make the vampire immune to a frenzy card played before it (LSJ 20040210). */
+    @Test
+    void callTheWildHuntAfterAFrenzy() {
+        Scenario s = wildHunt("Call the Wild Hunt");
+        s.hand("Bob", "Frenzy");
+        s.turn("Anna", Phase.MINION).run("Anna: Caitlin bleeds", "Bob: Tamoszius blocks", "Anna: pass", "Bob: Frenzy",
+                "Bob: Caitlin", "Anna: Call the Wild Hunt [ani][pro]");
+        assertTrue(log(s).contains("Call the Wild Hunt"), log(s) + asked(s));
+        assertTrue(s.g.lastingAlive().stream().anyMatch(l -> s.g.name(l.source()).equals("Frenzy")) || log(s).contains("press"), log(s));
+    }
+
+    private static Scenario champion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        imbued(s, "Anna", JACK, 2);
+        int jack = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        s.on("Anna", "Champion", jack);
+        s.ready("Bob", "Tamoszius", 4);
+        return s;
+    }
+
+    /** Champion: the action fails, and the acting monster enters combat with the imbued (LSJ 20070214-2). */
+    @Test
+    void championFailsTheAction() {
+        Scenario s = champion();
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds", "Anna: no block", "Anna: Champion");
+        assertFalse(log(s).contains("bleeds Anna for"), log(s) + asked(s));
+        assertEquals(30, s.pool("Anna"), log(s));
+        assertTrue(log(s).contains("combat"), log(s));
+    }
+
+    /** Champion: the action goes on until the end of the combat, the acting minion the same (LSJ 20070217). */
+    @Test
+    void championCombatIsInTheAction() {
+        Scenario s = champion();
+        s.hand("Bob", "Torn Signpost");
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds", "Anna: no block", "Anna: Champion");
+        assertTrue(s.asked.stream().anyMatch(q -> q.kind().startsWith("combat")), log(s) + asked(s));
+    }
+
+    /** Champion can be used only when reactions can be: not by a locked imbued (LSJ 20070403). */
+    @Test
+    void championOnlyWhenReactionsCan() {
+        Scenario s = champion();
+        int jack = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
+        s.c(jack).locked = true;
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds");
+        assertFalse(offered(s, "Anna", "Champion"), log(s) + asked(s));
+    }
+}

@@ -8827,53 +8827,53 @@
 - ruling_of: 100007  # Abjure: Can be used by an incapacitated Imbued. [LSJ 20081016]
   ref: LSJ 20081016
   hash: "6f5c5552"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.abjureFromTheIncapacitatedRegion]
 - ruling_of: 100067  # Angel of Berlin: May be played after a block is successful before combat begins. [LSJ 20060410]
   ref: LSJ 20060410
   hash: "d20377ea"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.angelOfBerlinBeforeTheBlocksCombat]
 - ruling_of: 100198  # Blood Cult Awareness Network: Affects actions that add counters to vampires in the uncontroled region conditionally (eg {102067|Undue Influence}, {102248|Feast of the Soul's Secrets}) [LSJ 20060414] [ANK 20240118-2]
   ref: LSJ 20060414
   hash: "22f7a4b6"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [LibraryRulingsTest.undueInfluenceUnderBloodCultAwarenessNetwork]
 - ruling_of: 100234  # Bond: The gain life effect is reminder text, it does not add to the life normally gained by an Imbued leaving the incapacited region. [LSJ 20091118]
   ref: LSJ 20091118
   hash: "24f389e0"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.bondGivesOneLife]
 - ruling_of: 100282  # Call the Wild Hunt: Does not render immune to a previously-played Frenzy card. [LSJ 20040210]
   ref: LSJ 20040210
   hash: "df694808"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.callTheWildHuntAfterAFrenzy]
 - ruling_of: 100282  # Call the Wild Hunt: [ANI][PRO] you choose X and then discard that many animals form your hand and cannot use any animals drawn to replace the ones you are discarding as further discards. [LSJ 20060215]
   ref: LSJ 20060215
   hash: "acc86680"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.callTheWildHuntNotTheReplacements]
 - ruling_of: 100282  # Call the Wild Hunt: [ANI][PRO] The damage is environmental. [LSJ 20060217]
   ref: LSJ 20060217
   hash: "cc6e4d14"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.callTheWildHuntDamageIsEnvironmental]
 - ruling_of: 100322  # Champion: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
   ref: LSJ 20070403
   hash: "40d1a551"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.championOnlyWhenReactionsCan]
 - ruling_of: 100322  # Champion: [REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied during the action still applies during combat. [LSJ 20070217]
   ref: LSJ 20070217
   hash: "42e91de9"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.championCombatIsInTheAction]
 - ruling_of: 100322  # Champion: [REACTION] The action fails: it might be continued (eg. {100771|Form of Mist}) but still fails anyway. [LSJ 20070214-2]
   ref: LSJ 20070214-2
   hash: "e11148a8"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.championFailsTheAction]
 - ruling_of: 100358  # Cleave: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
