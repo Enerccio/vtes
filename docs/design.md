@@ -1560,6 +1560,14 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     LSJ 20060815; Undue Influence, G00076; not Web of Knives Recruit, LSJ 20060616-2); Victor Pelletier yields a title at
     once when it would be contested (`title_yields_contest`); `action.targets_imbued`, `card.first_of_name_in_play`,
     `card.takes_control`, `card.requires_imbued`. In the app an incapacitated imbued is drawn in its seat's torpor area.
+  - **Found by its rulings** (`NightsOfReckoningRulingsTest`, 2026-12-17): Angel of Berlin's ability with no timing is
+    offered in the action's windows; cards on an incapacitated imbued work. The Crusader Sword may be equipped by any
+    minion, unusable but by an imbued or a minion with True Faith (LSJ 20030607). A reaction of another minion that gives
+    the blocker intercept (Donate) is offered as the block is attempted. Imprison's extra blood on a strike card is part
+    of the card's cost, so cost reductions apply (Eye of Hazimel, G00144); an effect that adds a strike cost or lets the
+    minion not strike, made after a strike commitment (Imprison after the Sniper Rifle set the range), lets the committed
+    minion choose not to strike (G00152, ENGINE-CONV-012). Damage an effect deals after range and before the strikes resolve,
+    ending combat with it (Shame: environmental, RTR 19970630), is resolved at the round's end, as Pulled Fangs' is.
   - Not yet: Inflict leaves a retainer's damage aside, Smite burns electronic equipment as it is played rather than as its
     strike resolves, Unity's cut of the library is not offered, Shame doesn't check Humanitas, and Call the Wild Hunt picks
     the animals by `select`.
@@ -3066,7 +3074,8 @@ cases. It's a choice: a `RulingNeeded` would come up every round of such a comba
 1. **Only options that arrive after the commitment release it.** A `may_decline_strike` effect lets a committed minion decline only if it came into
    effect after the commitment's time. That reconciles LSJ 20090528-2-2 (Lucian is in play before the maneuver, so no release) with LSJ 20071017
    (Dam the Heart's River played after the Sniper Rifle, so release). The 2007 ruling also names Lucian among the cards "played after", which doesn't
-   fit a vampire already in combat. The engine follows the later 2009 ruling for him.
+   fit a vampire already in combat. The engine follows the later 2009 ruling for him. A strike cost added after the
+   commitment (Imprison, Dam the Heart's River [QUI]) releases it the same way (G00152).
 2. **A committed minion that can't use or pay for its strike gets no strike**, as with Immortal Grapple (TOM 19951217, FAQ p. 47). No ruling covers
    an unpayable extra cost (a vampire with no blood against Lucian, an ally under Skin Trap), and none covers a weapon leaving play after the commitment.
    Both go the same way.

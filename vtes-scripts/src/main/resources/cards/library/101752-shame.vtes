@@ -18,7 +18,8 @@ Burn this card. The opposing monster takes an amount of damage equal to his or h
     effect {
       let o = combat.opponent_of(bearer)
       burn(self)
-      damage(o, o.strength)
+      // inflicted by no minion: environmental (RTR 19970630)
+      damage(o, o.strength, environmental: true)
       end_combat()
     }
   }

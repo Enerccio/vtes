@@ -302,4 +302,133 @@ class NightsOfReckoningRulingsTest {
         assertTrue(s.asked.stream().filter(q -> !q.kind().equals("action.announced"))
                 .noneMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Hide \"intercept\""))), log(s) + asked(s));
     }
+
+    /** Imprison's extra blood is a cost of the strike card, so cost reductions apply (G00144, LSJ 20070829-1). */
+    @Test
+    void imprisonTaxIsReducedLikeACost() {
+        for (boolean eye : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            imbued(s, "Anna", JACK, 2);
+            s.hand("Anna", "Imprison");
+            int tamo = s.ready("Bob", "Tamoszius", 4);
+            if (eye) {
+                s.on("Bob", "Eye of Hazimel", tamo);
+            }
+            s.hand("Bob", "Lucky Blow");
+            s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds", "Anna: blocks", "Anna: Imprison", "Bob: Lucky Blow");
+            assertTrue(log(s).contains("Tamoszius strikes: strike with Lucky Blow"), log(s) + asked(s));
+            assertEquals(eye ? 4 : 3, s.c(tamo).counters, eye + ": " + log(s) + asked(s));
+        }
+    }
+
+    /** Imprison played after the Sniper Rifle set the range: the rifle's bearer may choose not to strike (G00152, LSJ 20071017). */
+    @Test
+    void imprisonAfterTheSniperRifle() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        imbued(s, "Anna", JACK, 2);
+        s.hand("Anna", "Imprison");
+        int tamo = s.ready("Bob", "Tamoszius", 4);
+        s.on("Bob", "Sniper Rifle", tamo);
+        s.turn("Anna", Phase.MINION).run("Anna: Jack \"Hannibal137\" Harmon bleeds", "Bob: Tamoszius blocks",
+                "Bob: set long range", "Anna: Imprison");
+        assertTrue(s.pending().options().stream().anyMatch(o -> o.label().equals("no strike")), log(s) + s.pending());
+        Scenario t = Scenario.table("Anna", "Bob");
+        imbued(t, "Anna", JACK, 2);
+        int tamo2 = t.ready("Bob", "Tamoszius", 4);
+        t.on("Bob", "Sniper Rifle", tamo2);
+        t.turn("Anna", Phase.MINION).run("Anna: Jack \"Hannibal137\" Harmon bleeds", "Bob: Tamoszius blocks",
+                "Bob: set long range");
+        assertTrue(t.pending().options().stream().noneMatch(o -> o.label().equals("no strike")), log(t) + t.pending());
+        // committed, and nothing came after
+    }
+
+    /** Lock applies to an action if one of its targets is the minion (LSJ 20080809-2): Bum's Rush on Jack costs 1 more blood. */
+    @Test
+    void lockAppliesWhenOneTargetIsTheMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 0);
+        s.on("Anna", "Lock", jack);
+        int tamo = s.ready("Bob", "Tamoszius", 5);
+        s.hand("Bob", "Bum's Rush");
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius plays Bum's Rush", "Bob: Anna");
+        s.answer("Bob: Jack");
+        s.run();
+        assertTrue(log(s).contains("combat: Tamoszius"), log(s) + asked(s));
+        assertEquals(4, s.c(tamo).counters + s.g.lastCombat.damageTaken.getOrDefault(tamo, 0), log(s)); // 1 more blood
+    }
+
+    private static Scenario entrancement(int copies) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        imbued(s, "Anna", JACK, 1);
+        s.ready("Bob", "Tamoszius", 5);
+        String[] hand = new String[copies];
+        java.util.Arrays.fill(hand, "Entrancement");
+        s.hand("Bob", hand);
+        return s;
+    }
+
+    /** React with Conviction cancels the action: it is not taken, the minion stays unlocked and may try it again (LSJ 20060425). */
+    @Test
+    void reactWithConvictionCancelsTheAction() {
+        Scenario s = entrancement(2);
+        int tamo = s.g.player(s.seat("Bob")).zone(Zone.READY).getFirst();
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius plays Entrancement [PRE]", "Bob: Anna");
+        s.answer("Bob: Jack");
+        s.asked.clear();
+        s.run("Anna: use React with Conviction \"cancel\"");
+        assertTrue(log(s).contains("cancel"), log(s) + asked(s));
+        assertFalse(s.c(tamo).locked, log(s));
+        assertEquals(s.seat("Anna"), s.g.controller(s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst()), log(s));
+        assertTrue(s.pending().options().stream().anyMatch(o -> o.label().startsWith("Tamoszius plays Entrancement")),
+                log(s) + s.pending());
+    }
+
+    /** React with Conviction cancels Corruption entirely: no counter is placed or burned (LSJ 20070222-1). */
+    @Test
+    void reactWithConvictionCancelsCorruption() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 1);
+        s.ready("Bob", "Aisha", 6);
+        s.hand("Bob", "Corruption");
+        s.c(jack).kinds.put("corruption@" + s.seat("Bob"), 1);
+        s.turn("Bob", Phase.MINION).run("Bob: Aisha plays Corruption", "Bob: Anna");
+        s.answer("Bob: Jack");
+        s.run("Anna: use React with Conviction \"control\"");
+        assertTrue(log(s).contains("cancel"), log(s) + asked(s));
+        assertEquals(1, s.c(jack).kinds.getOrDefault("corruption@" + s.seat("Bob"), 0), log(s));
+        assertEquals(s.seat("Anna"), s.g.controller(jack), log(s));
+    }
+
+    /** Shame's damage is environmental (RTR 19970630): inflicted by no minion. */
+    @Test
+    void shameDamageIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 2);
+        s.on("Anna", "Shame", jack);
+        int tamo = s.ready("Bob", "Tamoszius", 5);
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds", "Anna: blocks", "Anna: use Shame");
+        assertTrue(log(s).contains("combat ends"), log(s) + asked(s));
+        assertEquals(s.g.strength(tamo), s.g.lastCombat.damageTaken.getOrDefault(tamo, 0), log(s));
+        assertEquals(0, s.g.lastCombat.inflicted[0] + s.g.lastCombat.inflicted[1], log(s));
+    }
+
+    /** Strike with Conviction's bleed blocked: the card is not burned (LSJ 20060421, RTR 20111202). */
+    @Test
+    void strikeWithConvictionNotBurnedWhenBlocked() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 0);
+        int swc = s.on("Anna", "Strike with Conviction", jack);
+        s.ready("Bob", "Tamoszius", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: bleeds Strike with Conviction", "Anna: Bob", "Bob: Tamoszius blocks");
+        assertTrue(log(s).contains("blocked by Tamoszius"), log(s) + asked(s));
+        assertTrue(Game.inPlay(s.c(swc).zone), log(s));
+    }
+
+    /** Surge's reaction only as reactions can be used: not by a locked imbued (LSJ 20070403). */
+    @Test
+    void surgeOnlyWhenReactionsCan() {
+        assertTrue(offered(politics(JACK, "Surge", false, false), "Anna", "Surge"));
+        assertFalse(offered(politics(JACK, "Surge", true, false), "Anna", "Surge"));
+    }
 }
+

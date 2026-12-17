@@ -1428,6 +1428,18 @@ final class CardPlays {
                 cost += 1;
             }
         }
+        // Imprison: "strikes other than strikes to end combat cost the opposing monster an additional blood or life" is a
+        // card cost for a strike card, so cost reductions apply to it (G00144, LSJ 20070829-1)
+        if (g.combat != null && CardRegistry.is(program, CardType.COMBAT)) {
+            List<Ir.Strike> strikes = program.modes().get(Math.min(Math.max(mode, 0), program.modes().size() - 1)).strikes();
+            if (!strikes.isEmpty() && strikes.stream().noneMatch(st -> CombatTask.combatEnds(st.play().effect()))) {
+                for (Statics.Effect e : Statics.of(g, "strike_tax")) {
+                    if (e.minion() == minion) {
+                        cost += e.amount();
+                    }
+                }
+            }
+        }
         // "combat cards requiring Fortitude cost Una 1 fewer blood": of the type, requiring the Discipline at any level;
         // a card of two types is of the type it is played as (Rex, The Necronomist, PIB 20150924-2)
         List<CardType> playedAs = playedAs(g, program, mode, minion);

@@ -33,6 +33,8 @@ public final class CombatState {
     int[] optionalManeuvers = new int[2];
     /** The strike a side committed to by using a maneuver that comes with it (pp. 29-30), null if none. */
     String[] committed = new String[2];
+    /** The first lasting effect id made after each side committed to its strike (ENGINE-CONV-012). */
+    int[] committedLasting = {-1, -1};
     /** The retainer each side's strike targets this round instead of the opposing minion, or -1 (Rulebook p. 33). */
     int[] strikeAt = {-1, -1};
     /** The round's strikes as chosen ("declared", for Rötschreck), by side: a strike descriptor, "hand", or null for none. */
@@ -219,6 +221,7 @@ public final class CombatState {
         c.eachRoundGranted = eachRoundGranted;
         c.rangeChosen = rangeChosen;
         c.committed = committed.clone();
+        c.committedLasting = committedLasting.clone();
         c.strikeAt = strikeAt.clone();
         c.declared = declared.clone();
         c.normal = normal.clone();
@@ -307,6 +310,7 @@ public final class CombatState {
         autoPress = false;
         roundDamageDone = new ArrayList<>();
         committed = new String[2];
+        committedLasting = new int[]{-1, -1};
         strikeAt = new int[]{-1, -1};
         declared = new String[2];
         optionalPresses = new int[2]; // an optional press is usable only during the current round (G00096)

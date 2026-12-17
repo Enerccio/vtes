@@ -8933,53 +8933,53 @@
 - ruling_of: G00144  # Imprison: It affects card costs, cost reductions from other effects do apply. [LSJ 20070829-1]
   ref: LSJ 20070829-1
   hash: "74a44b5d"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.imprisonTaxIsReducedLikeACost]
 - ruling_of: G00152  # Imprison: If the opponent has played an effect that grants a strike before (e.g, {101816|Sniper Rifle}), they may choose not to strike. [LSJ 20071017]
   ref: LSJ 20071017
   hash: "cf37678b"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.imprisonAfterTheSniperRifle]
 - ruling_of: 101118  # Lock: Once in play, applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR 20081119]
   ref: LSJ 20080809-2
   hash: "2ab281b3"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.lockAppliesWhenOneTargetIsTheMinion]
 - ruling_of: 101557  # React with Conviction: If used to cancel an action, the action is not performed, the minion stays unlocked (and can try the same action again). [LSJ 20060425]
   ref: LSJ 20060425
   hash: "adcc20ed"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.reactWithConvictionCancelsTheAction]
 - ruling_of: 101557  # React with Conviction: If used to cancel a {100430|Corruption} action, then the action is canceled in its entirety and the corruption counters are not burned. [LSJ 20070222-1]
   ref: LSJ 20070222-1
   hash: "17190e8b"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.reactWithConvictionCancelsCorruption]
 - ruling_of: 101557  # React with Conviction: If the canceled card had a "Do Not Replace Until" clause on it, that clause is canceled as well and the card is replaced normally. [LSJ 20011023]
   ref: LSJ 20011023
   hash: "7382fcf3"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: not-testable
+  why: "no action or strike card requiring Chimerstry, Dementation, Dominate, Presence or Serpentis has a 'do not replace until' clause; a cancelled card's clause is cancelled for any cancel (G00058)"
 - ruling_of: 101557  # React with Conviction: Can be used to cancel all action cards, including employ retainer, recruit ally and political action. [ANK 20200813-2]
   ref: ANK 20200813-2
   hash: "4e7da68a"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: not-testable
+  why: "no employ, recruit or political action card requiring those Disciplines can be directed at an imbued"
 - ruling_of: 101752  # Shame: Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "4627eceb"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.shameDamageIsEnvironmental]
 - ruling_of: 101886  # Strike with Conviction: If the action to bleed is blocked or canceled, Strike with Conviction is not burned. [LSJ 20060421] [RTR 20111202]
   ref: LSJ 20060421
   hash: "08ce9fb3"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.strikeWithConvictionNotBurnedWhenBlocked]
 - ruling_of: 101908  # Surge: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
   ref: LSJ 20070403
   hash: "40d1a551"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.surgeOnlyWhenReactionsCan]
 - ruling_of: 102074  # Unity: You can cut however you want (eg. count cards, cut only one or two). [LSJ 20060413]
   ref: LSJ 20060413
   hash: "fa526328"

@@ -194,6 +194,13 @@ final class CombatTask extends Task {
             // Elysium: The Arboretum, LSJ 19971110)
             return resolvePreRange(g, c);
         }
+        if (over && !lateDamage && !c.aborted && !roundEnded && (state == State.RANGE || state == State.BEFORE_STRIKES
+                || state == State.CHOOSE || state == State.AFTER_STRIKES) && c.normal[0] + c.normal[1] + c.aggravated[0]
+                + c.aggravated[1] > 0) {
+            // damage an effect dealt after range, then ending combat ("takes damage equal to their strength, then combat
+            // ends": Shame) is resolved at the round's end, prevention, mend and torpor, as Pulled Fangs' is
+            c.damageAtRoundEnd = true;
+        }
         if (over && !lateDamage && state != State.END && state != State.ROUND_ENDS && state != State.TORPOR
                 && state != State.WOULD_END) {
             // a round that ends early still has its end: Taste of Vitae and Disarm "can be played if the round ends
@@ -1652,6 +1659,7 @@ final class CombatTask extends Task {
         g.replacePlayed(seat, card, m, until, Map.of());
         c.strikeCards.add(card);
         c.committed[side] = "card:" + card + ":" + mode + ":" + j;
+        c.committedLasting[side] = g.nextLastingId;
         Ir.Ability a = g.program(card).modes().get(mode).strikes().get(j).abilities().get(k);
         g.push(new EffectTask(a.play().effect(), strikeEnv(g, m, card), seat, card));
     }
@@ -1883,6 +1891,14 @@ final class CombatTask extends Task {
                     }
                 }
             }
+            // an effect that lets it not strike, or adds a cost to its strike (Imprison, Dam the Heart's River [QUI]),
+            // arriving after the commitment releases it: it may choose not to strike (LSJ 20071017, ENGINE-CONV-012)
+            int since = c.committedLasting[side];
+            if (since >= 0 && (Statics.has(g, "strike_tax", m) || Statics.has(g, "may_decline_strike", m))
+                    && g.lastingAlive().stream().anyMatch(l -> l.id() >= since && (Prims.contains(l.body(), "strike_tax")
+                    || Prims.contains(l.body(), "may_decline_strike")))) {
+                out.add(Question.Option.of("nostrike", "no strike"));
+            }
             return out;
         }
         Set<String> seen = new HashSet<>();
@@ -2002,6 +2018,9 @@ final class CombatTask extends Task {
 
     /** The extra blood or life a strike costs the minion (Imprison: all but strikes to end combat). */
     private int strikeTax(Game g, int m, String desc) {
+        if (desc.startsWith("card:")) {
+            return 0; // a strike card's: part of its cost (CardPlays.bloodCost)
+        }
         int tax = 0;
         for (Statics.Effect e : Statics.of(g, "strike_tax")) {
             if (e.minion() == m) {
@@ -2808,6 +2827,7 @@ final class CombatTask extends Task {
                         Map<String, Object> env = strikeEnv(g, m, src);
                         Abilities.recordUse(g, a.play().limits(), env, src, 2000 + j * 10 + k, q.seat());
                         c.committed[turn] = "on:" + src + ":" + j;
+                        c.committedLasting[turn] = g.nextLastingId;
                         g.log(g.name(m) + " uses " + g.name(src) + "'s " + (a.label() == null ? "maneuver" : a.label()));
                         g.push(new EffectTask(a.play().effect(), env, q.seat(), src));
                     } else if (id.startsWith("hmaneuver:")) {
