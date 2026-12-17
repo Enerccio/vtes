@@ -61,7 +61,7 @@ final class Prims {
 
     /** Queries {@link Eval} evaluates (allocate and limit_allocation are run as terms). */
     static final Set<String> QUERIES = Set.of("oldest_untitled_capacity", "uncontrolled", "library", "crypt", "torpor", "ready_region", "in_combat", "allocate", "limit_allocation",
-            "hand", "ash_heap", "ash_heaps", "top", "bottom", "first_of_type", "random_card", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
+            "hand", "ash_heap", "ash_heaps", "top", "bottom", "first_of_type", "random_card", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_name", "count_vampires", "gehenna_events", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
             "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count");

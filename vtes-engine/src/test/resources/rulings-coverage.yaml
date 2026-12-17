@@ -8516,8 +8516,8 @@
 - ruling_of: 101443  # Powerbase: Tshwane: The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]
   ref: ANK 20221102
   hash: "338cdd49"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Powerbase: Tshwane on a minion card)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.tshwaneOnAMinionCard]
 - ruling_of: 101479  # Predator's Transformation: [abo] [ACTION MODIFIER] Any directed action that ends up burning an ally counts as a directed action burning an ally (eg. {100937|Horseshoes}). [ANK 20220507]
   ref: ANK 20220507
   hash: "b5036273"
@@ -8536,28 +8536,28 @@
 - ruling_of: 101526  # Putrescent Servitude: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Putrescent Servitude [THN] taking control of an ally in play)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.putrescentTakesARetainer]
 - ruling_of: 101533  # Quicksilver Contemplation: [aus][tem] [ACTION MODIFIER][REACTION] Cannot be burned during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]
   ref: PIB 20150105
   hash: "1d4fb799"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Quicksilver Contemplation in an automatically passing referendum)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.quicksilverNotInAnAutomaticPass]
 - ruling_of: 101533  # Quicksilver Contemplation: [AUS][TEM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
   ref: LSJ 20100218
   hash: "7e3d00a4"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Quicksilver Contemplation [AUS][TEM] with a limited bleed modifier: needs an Auspex and Temporis vampire)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.quicksilverThenALimitedBleed]
 - ruling_of: 101563  # Reanimated Corpse: Looses all its pathos counters if it is burned. If it is brought back with X being zero (eg. {100388|Compel the Spirit}), it has no pathos counter and burns immediately. [LSJ 20071015]
   ref: LSJ 20071015
   hash: "e11bcba7"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Reanimated Corpse brought back at X = 0)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.reanimatedCorpseBackWithNoCounters]
 - ruling_of: 101579  # Redistribution: Cannot target an uncontrolled Blood Brother. [LSJ 20061109]
   ref: LSJ 20061109
   hash: "c5cbc70d"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Redistribution and an uncontrolled Blood Brother)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.redistributionNotUncontrolled]
 - ruling_of: 101589  # Reindoctrination: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "7df17024"
@@ -8566,8 +8566,8 @@
 - ruling_of: 101646  # Rockheart: [VIS] Superior still prevents only half of the current strike. [PIB 20120116]
   ref: PIB 20120116
   hash: "667a44cc"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Rockheart [VIS] preventing half of the current strike)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.rockheartHalfOfTheCurrentStrike]
 - ruling_of: G00089  # Roll: The card must be present in the ash heap to be redrawn. [RBK targeting-of-cards]
   ref: RBK targeting-of-cards
   hash: "587e95cd"
@@ -8591,13 +8591,13 @@
 - ruling_of: 101701  # Scry the Hearthstone: [vis] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "57b7086d"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Scry the Hearthstone's maneuver not carried to a Psyche! combat)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.scryManeuverNotInPsycheCombat]
 - ruling_of: 101701  # Scry the Hearthstone: [vis] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist}). [LSJ 20010814-2]
   ref: LSJ 20010814-2
   hash: "780fd49e"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Scry the Hearthstone again after Form of Mist's second block)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.scryManeuverAgainAfterFormOfMist]
 - ruling_of: 101858  # Squirrel Balance: [cel] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "6e542f82"
@@ -8616,8 +8616,8 @@
 - ruling_of: 101862  # Static Virtue: For a Laibon moved into the ready region in the last influence phase, you must retrieve Aye and Orun in pairs: the same number of Aye as Orun. [LSJ 20051127]
   ref: LSJ 20051127
   hash: "f1d09419"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Static Virtue retrieving Aye and Orun in pairs)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.staticVirtueInPairs]
 - ruling_of: 101914  # Swarm: If the action to employ the Swarm is blocked, the Swarm goes on the acting minion immediately, before combat, if any. [LSJ 20090601]
   ref: LSJ 20090601
   hash: "dc42f4ce"

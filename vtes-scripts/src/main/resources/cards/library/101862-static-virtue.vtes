@@ -6,16 +6,22 @@ card 101862 "Static Virtue" {
 Choose a Laibon you control. If this Laibon was moved to your ready region during your last influence phase, then for every two capacity above 4 this Laibon has, you may move one Aye and one Orun from your hand or library to this Laibon. Otherwise, you may move one Aye or one Orun from your hand or library to this Laibon. Shuffle afterward."""
   }
   requires you.ready_vampires(sect: Laibon) >= 1
+  ruling "LSJ 20051127": "Aye and Orun in pairs, the same number of each"
   target v: vampire where v.sect == Laibon and v.controller == you and v.in_play
   effect {
     if v.entered_ready_last_influence and v.capacity >= 6 {
+      // in pairs: as many Aye as Orun (LSJ 20051127)
       let n = (v.capacity - 4) / 2
-      let aye = v.count_named_on("Aye")
-      let orun = v.count_named_on("Orun")
-      for each c: card in select(hand(you), n) where c.name == "Aye" { put_on(c, v) }
-      for each c: card in select(library(you), n - (v.count_named_on("Aye") - aye)) where c.name == "Aye" { put_on(c, v) }
-      for each c: card in select(hand(you), n) where c.name == "Orun" { put_on(c, v) }
-      for each c: card in select(library(you), n - (v.count_named_on("Orun") - orun)) where c.name == "Orun" { put_on(c, v) }
+      choose k: int where k >= 0 and k <= n
+          and k <= count_name(hand(you), "Aye") + count_name(library(you), "Aye")
+          and k <= count_name(hand(you), "Orun") + count_name(library(you), "Orun") {
+        let aye = v.count_named_on("Aye")
+        let orun = v.count_named_on("Orun")
+        for each c: card in select(hand(you), k) where c.name == "Aye" { put_on(c, v) }
+        for each c: card in select(library(you), k - (v.count_named_on("Aye") - aye), exact: true) where c.name == "Aye" { put_on(c, v) }
+        for each c: card in select(hand(you), k) where c.name == "Orun" { put_on(c, v) }
+        for each c: card in select(library(you), k - (v.count_named_on("Orun") - orun), exact: true) where c.name == "Orun" { put_on(c, v) }
+      }
     } else {
       may {
         either {

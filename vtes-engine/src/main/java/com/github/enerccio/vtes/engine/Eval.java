@@ -236,6 +236,11 @@ final class Eval {
                     }
                     yield n;
                 }
+                case "count_name" -> {
+                    Choices.ZoneRef z = (Choices.ZoneRef) expr(g, q.args().getFirst(), env);
+                    String nm = String.valueOf(expr(g, q.args().get(1), env));
+                    yield (int) g.player(z.seat()).zone(z.zone()).stream().filter(i -> g.name(i).equals(nm)).count();
+                }
                 case "count_named" -> {
                     Choices.ZoneRef z = (Choices.ZoneRef) expr(g, q.args().getFirst(), env);
                     String nm = g.name(((CardRef) expr(g, q.args().get(1), env)).iid());

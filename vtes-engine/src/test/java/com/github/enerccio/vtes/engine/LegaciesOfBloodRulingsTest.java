@@ -1032,4 +1032,153 @@ class LegaciesOfBloodRulingsTest {
         assertFalse(logged(s, "combat: Andrei Puxon"), log(s));
     }
 
+
+    /** Powerbase: Tshwane reduces a minion card's cost too, the card being played by its Methuselah (ANK 20221102). */
+    @Test
+    void tshwaneOnAMinionCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kamaria", 3);
+        s.card("Anna", "Powerbase: Tshwane", Zone.IN_PLAY);
+        s.hand("Anna", "Arcanum Investigator");
+        int pool = s.pool("Anna");
+        s.turn("Anna", Phase.MINION).run("Anna: Kamaria recruits Arcanum Investigator", "Anna: reduce");
+        assertTrue(s.g.player(0).zone(Zone.READY).stream().anyMatch(c -> s.g.name(c).equals("Arcanum Investigator")), log(s));
+        assertEquals(pool - 1, s.pool("Anna"), log(s));
+    }
+
+    /** Putrescent Servitude [THN] takes a retainer whose requirements the acting vampire doesn't meet (TOM 19960226-1). */
+    @Test
+    void putrescentTakesARetainer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int angel = s.ready("Anna", "Angel Chavarria", 3);
+        int b = s.ready("Bob", "Ayelech", 4);
+        int slave = s.on("Bob", "Corpse Minion", b); // requires a Tremere
+        s.hand("Anna", "Putrescent Servitude");
+        s.turn("Anna", Phase.MINION).run("Anna: Angel Chavarria plays Putrescent Servitude [THN]", "Anna: Bob",
+                "Anna: option:0", "Anna: Corpse Minion");
+        assertEquals(angel, s.c(slave).host(), log(s));
+    }
+
+    /** Quicksilver Contemplation [aus][tem] can't be played in a referendum that passes automatically (PIB 20150105, LSJ 19980107). */
+    @Test
+    void quicksilverNotInAnAutomaticPass() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Nu, The Pillar", 9);
+        s.edge("Bob");
+        s.hand("Anna", "Political Flux", "Reversal of Fortunes", "Cryptic Rider");
+        s.hand("Bob", "Quicksilver Contemplation");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Political Flux", "Anna: 8",
+                "Anna: Ayelech: 2 votes for", "Anna: Cryptic Rider");
+        int mark = s.asked.size();
+        s.run("Anna: Tamoszius plays Reversal of Fortunes");
+        assertTrue(s.g.log().contains("the referendum passes automatically"), log(s));
+        assertTrue(s.asked.subList(mark, s.asked.size()).stream().noneMatch(q -> q.options().stream()
+                .anyMatch(o -> o.label().contains("Quicksilver"))), log(s));
+    }
+
+    /** Quicksilver Contemplation [AUS][TEM]'s +2 bleed doesn't count against the limit: Conditioning after it (LSJ 20100218). */
+    @Test
+    void quicksilverThenALimitedBleed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int nu = s.ready("Anna", "Nu, The Pillar", 9);
+        s.on("Anna", "Auspex", nu);
+        s.on("Anna", "Dominate", nu);
+        s.hand("Anna", "Quicksilver Contemplation", "Conditioning");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Nu, The Pillar bleeds", "Anna: Quicksilver Contemplation [AUS][TEM]",
+                "Anna: Conditioning [dom]");
+        assertEquals(pool - 5, s.pool("Bob"), log(s));
+    }
+
+    /** A Reanimated Corpse brought back by Compel the Spirit [NEC] has no pathos counter and is removed at once (LSJ 20071015). */
+    @Test
+    void reanimatedCorpseBackWithNoCounters() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mister Schwartz", 6);
+        int corpse = s.ready("Anna", "Reanimated Corpse", 2);
+        s.g.burn(corpse);
+        s.hand("Anna", "Compel the Spirit");
+        s.turn("Anna", Phase.MINION).run("Anna: Mister Schwartz plays Compel the Spirit [NEC]", "Anna: Reanimated Corpse");
+        assertTrue(logged(s, "Reanimated Corpse"), log(s));
+        assertEquals(Zone.REMOVED, s.c(corpse).zone, log(s));
+    }
+
+    /** Redistribution leaves out a Blood Brother in the uncontrolled region (LSJ 20061109). */
+    @Test
+    void redistributionNotUncontrolled() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mayor = s.ready("Anna", "Hermana Hambrienta Mayor", 3);
+        int menor = s.card("Anna", "Hermana Hambrienta Menor", Zone.UNCONTROLLED);
+        s.c(menor).counters = 1;
+        s.hand("Anna", "Redistribution");
+        s.turn("Anna", Phase.MINION).run("Anna: Hermana Hambrienta Mayor plays Redistribution");
+        assertFalse(offered(s, "Anna", "to Hermana Hambrienta Menor"), log(s));
+        assertEquals(1, s.c(menor).counters, log(s));
+        assertEquals(4, s.c(mayor).counters, log(s));
+    }
+
+    /** Rockheart [VIS] still prevents only half of the strike it is played on (PIB 20120116). */
+    @Test
+    void rockheartHalfOfTheCurrentStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int o = s.ready("Anna", "Obsidian", 5);
+        int b = s.ready("Bob", "Ayelech", 4);
+        s.on("Bob", ".44 Magnum", b);
+        s.hand("Anna", "Rockheart");
+        s.turn("Anna", Phase.MINION).run("Anna: Obsidian bleeds", "Bob: Ayelech blocks", "Bob: .44 Magnum: 2R",
+                "Anna: Rockheart [VIS]");
+        assertEquals(1, s.g.log().stream().filter(l -> l.startsWith("Obsidian prevents")).count(), log(s));
+        assertEquals(4, s.c(o).counters, log(s));
+    }
+
+    /** Scry the Hearthstone [vis]'s maneuver is for the block's combat, not a combat queued by Psyche! (LSJ 20010813). */
+    @Test
+    void scryManeuverNotInPsycheCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int iniko = s.ready("Anna", "Iniko, The Black Lion", 9);
+        s.on("Anna", "Celerity", iniko);
+        s.ready("Bob", "Saxum, Master of Slaves", 6);
+        s.hand("Anna", "Psyche!");
+        s.hand("Bob", "Scry the Hearthstone");
+        s.turn("Anna", Phase.MINION).run("Anna: Iniko, The Black Lion bleeds", "Bob: Saxum, Master of Slaves blocks",
+                "Bob: Scry the Hearthstone [vis]", "Anna: pass", "Anna: play Psyche! [CEL]");
+        assertTrue(s.g.log().contains("the queued combat begins"), log(s));
+        int first = (int) s.asked.stream().filter(q -> q.options().stream().anyMatch(op -> op.label().contains("optional maneuver"))).count();
+        assertEquals(1, first, log(s));
+    }
+
+    /** Scry the Hearthstone [vis]'s maneuver comes again with a second block in the same action (Form of Mist, LSJ 20010814-2). */
+    @Test
+    void scryManeuverAgainAfterFormOfMist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int iniko = s.ready("Anna", "Iniko, The Black Lion", 9);
+        s.on("Anna", "Protean", iniko);
+        s.on("Anna", "Protean", iniko);
+        int x = s.ready("Bob", "Saxum, Master of Slaves", 6);
+        s.on("Bob", "Auspex", x);
+        s.on("Bob", "Auspex", x);
+        s.hand("Anna", "Form of Mist");
+        s.hand("Bob", "Scry the Hearthstone", "Eyes of Argus", "Enhanced Senses");
+        s.turn("Anna", Phase.MINION).run("Anna: Iniko, The Black Lion bleeds", "Bob: Saxum, Master of Slaves blocks",
+                "Bob: Scry the Hearthstone [vis]", "Anna: Form of Mist [PRO]", "Anna: yes", "Bob: Eyes of Argus [AUS]",
+                "Bob: Saxum, Master of Slaves blocks", "Bob: Enhanced Senses [AUS]");
+        assertEquals(2, s.g.log().stream().filter(l -> l.startsWith("Iniko, The Black Lion is blocked by Saxum")).count(), log(s));
+        assertEquals(2, s.asked.stream().filter(q -> q.options().stream().anyMatch(op -> op.label().contains("optional maneuver"))).count(), log(s));
+    }
+
+    /** Static Virtue for a Laibon just influenced in: Aye and Orun in pairs, as many of each (LSJ 20051127). */
+    @Test
+    void staticVirtueInPairs() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int amavi = s.ready("Anna", "Amavi", 8);
+        s.g.player(0).previousTurn = 1;
+        s.c(amavi).influencedTurn = 1;
+        s.hand("Anna", "Static Virtue", "Aye", "Aye");
+        s.library("Anna", "Orun", "Aye");
+        s.turn("Anna", Phase.MASTER).run("Anna: Static Virtue", "Anna: Amavi", "Anna: 1", "Anna: Aye", "Anna: Orun");
+        assertEquals(1, s.c(amavi).attached().stream().filter(c -> s.g.name(c).equals("Aye")).count(), log(s));
+        assertEquals(1, s.c(amavi).attached().stream().filter(c -> s.g.name(c).equals("Orun")).count(), log(s));
+    }
 }

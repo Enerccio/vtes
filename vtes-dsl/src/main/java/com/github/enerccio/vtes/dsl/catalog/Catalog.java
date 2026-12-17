@@ -909,6 +909,8 @@ public final class Catalog {
                 + "one included (Ossian).", req("minion", MINION), req("discipline", DISCIPLINE));
         effect("remove_named_everywhere", "The card and every vampire with its name in any crypt, uncontrolled region or ash "
                 + "heap are removed from the game, then every crypt is shuffled (The Name Forgotten).", req("card", CARD));
+        query("count_name", INT, "The cards in the zone with that name (Static Virtue: the Aye and Orun in hand or library).",
+                req("zone", ZONE), req("name", STRING));
         query("red_list_count", INT, "The Red List minions in play (Trumped-Up Charges).");
         query("count_named", INT, "The cards in the zone with the same name as the card (Victim of Habit).",
                 req("zone", ZONE), req("card", CARD));

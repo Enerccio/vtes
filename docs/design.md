@@ -1515,6 +1515,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       unlocked" is no wake: blocks only (`wake(..., blocks_only: true)`, LSJ 20070208). A declared combat-ends strike
       whose minion can no longer use one (Dog Pack put on after a Majesty) has no effect. Maabara's stored card is
       revealed to every Methuselah (`reveal`, ANK 20200523).
+    - Rockheart [VIS] prevents half of the strike it is played on and, from the next round, half of each strike (PIB
+      20120116); its lasting prevention had halved the same strike again. Static Virtue for a Laibon influenced in last
+      influence phase takes Aye and Orun in pairs, as many of each (`count_name`, LSJ 20051127).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3346,7 +3349,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
   the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
-  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 75 tested
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 85 tested
   (`LegaciesOfBloodRulingsTest`), 7 not testable with the cards scripted, the rest to do.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which

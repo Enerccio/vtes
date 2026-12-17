@@ -16,11 +16,14 @@ card 101646 "Rockheart" {
   mode [VIS] {
     when damage_prevention if damage.target == this and damage.from_strike
     limit 1 per combat per minion
+    ruling "PIB 20120116": "superior still prevents only half of the current strike"
     effect {
       prevent(damage, (damage.amount + 1) / 2)
+      // the strike it is played on is still prevented only by half (PIB 20120116)
+      let r = combat.round
       lasting combat {
         grant "prevent half" {
-          when damage_prevention if damage.target == this and damage.from_strike
+          when damage_prevention if damage.target == this and damage.from_strike and combat.round > r
           limit 1 per round
           effect { prevent(damage, (damage.amount + 1) / 2) }
         }
