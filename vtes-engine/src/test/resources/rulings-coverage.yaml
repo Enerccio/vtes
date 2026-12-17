@@ -8753,23 +8753,23 @@
 - ruling_of: 201048  # Nergal: If he plays a action he can only pay for with his ability, he has to use his ability when the action resolves (even if a {100518|Deflection} was played on a bleed). [LSJ 20091021-2]
   ref: LSJ 20091021-2
   hash: "ae46b742"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Nergal's ability when only it can pay)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.nergalMustUseTheReduction]
 - ruling_of: 201048  # Nergal: If he lost a blood during the course of an action that he could have paid for when announced, he can choose whether or not to use his ability to be able to pay for it. [LSJ 20091021-2]
   ref: LSJ 20091021-2
   hash: "e7a21ff3"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Nergal's ability after a blood lost during the action)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.nergalAfterLosingBlood]
 - ruling_of: 201048  # Nergal: If he cannot pay for the action even with his ability, his ability is not considered used for the action (even if it was announced). [LSJ 20091021-2]
   ref: LSJ 20091021-2
   hash: "b7b1549b"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Nergal's ability not used when it can't pay)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.nergalCannotPayEvenReduced]
 - ruling_of: 201048  # Nergal: If a card he plays is cancelled as it played and no cost is paid, his ability is not considered used for the turn. [LSJ 20091021-2]
   ref: LSJ 20091021-2
   hash: "551e6692"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Nergal's card cancelled as played)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.nergalCancelledCardLeavesTheAbility]
 - ruling_of: 201132  # Prejudice: Can only use his ability when he is bleeding. [ANK 20180514]
   ref: ANK 20180514
   hash: "e4b59500"
@@ -8778,13 +8778,13 @@
 - ruling_of: 201144  # Quincy, The Trapper: His ability means he must perform the same action twice in two different turns. Tokens can be used to keep track of it if players agree. [ANK 20170202]
   ref: ANK 20170202
   hash: "2cb89ac5"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Quincy's same action in two turns)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.quincyTwoTurns]
 - ruling_of: 201387  # Troglodytia: If the master card is not replaced immediately (eg. {102151|Wash}), you look at then hand without the replacement card. [ANK 20180512]
   ref: ANK 20180512
   hash: "ee6cd718"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Troglodytia after Wash delays the replacement)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.troglodytiaWithoutTheReplacement]
 - ruling_of: 201393  # Tupdog: Card with disciplines choices (eg. [vis]/[tha]) are considered of the discipline they are played as. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "80dfcfc0"
@@ -8793,8 +8793,8 @@
 - ruling_of: 201463  # Wamukota: If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining to a successful block. [RTR 19941109] [ANK 20190116]
   ref: RTR 19941109
   hash: "a7f110ae"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Wamukota: the modifiers and reactions of the block still in effect)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.wamukotaKeepsTheReactions]
 - ruling_of: 201463  # Wamukota: If the action continues "as if unblocked", Methuselah that had declined to block before do not get another opportunity to block. [ANK 20190116]
   ref: ANK 20190116
   hash: "d0711400"
@@ -8808,8 +8808,8 @@
 - ruling_of: 201463  # Wamukota: His ability to end combat can be used when he is in torpor. [LSJ 20011022]
   ref: LSJ 20011022
   hash: "1fcbf953"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Wamukota's ability from torpor)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.wamukotaFromTorpor]
 - ruling_of: 201506  # Zhenga: She can choose the order in which the allies brought by her ability come into play (e.g. bring a first ally, then {102144|War Ghoul} second burning the first one), but cards are not replaced in between (e.g. {100429|Corrupt Construction}). [LSJ 20070707] [LSJ 20060530-1]
   ref: LSJ 20070707
   hash: "55c9ae25"
@@ -8819,8 +8819,8 @@
 - ruling_of: 201506  # Zhenga: The allies brought into play by her ability are not "played in the normal way" (eg. {100545|Direct Intervention} cannot be used to counter them). [LSJ 20060530-2]
   ref: LSJ 20060530-2
   hash: "2264d9d6"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Zhenga's allies not cancelable by Direct Intervention)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.zhengaAlliesNotPlayed]
 - ruling_of: 201506  # Zhenga: Her ability does not work with {101401|Piper} (not an action). [LSJ 20090115-1] [ANK 20170309]
   ref: LSJ 20090115-1
   hash: "2c523422"

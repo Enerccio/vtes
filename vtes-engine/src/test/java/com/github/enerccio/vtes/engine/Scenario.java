@@ -133,11 +133,11 @@ final class Scenario {
             "card 999011 \"Test Annul\" {\n"
             + "  traits {\n"
             + "    type: [COMBAT]\n"
-            + "    text: \"\"\"Cancel a combat card as it is played by the opposing minion.\"\"\"\n"
+            + "    text: \"\"\"Cancel a combat card as it is played by the opposing minion, and its cost is not paid.\"\"\"\n"
             + "  }\n"
             + "  tags cancel_as_played\n"
             + "  when as_played if played.played_by == opponent and played.card_type == Combat\n"
-            + "  effect { cancel(played) }\n"
+            + "  effect { cancel(played, cost_paid: false) }\n"
             + "}\n",
             "crypt/999001-test-obeah.vtes",
             "card 999001 \"Test Obeah\" {\n"

@@ -53,7 +53,9 @@ final class CostWindow extends Task {
             g.costReduction = 0;
         }
         int r = g.costReduction;
-        if (!done && r < blood + pool) {
+        // a cost that can't be paid even reduced: no reduction is used for it (Nergal, LSJ 20091021-2)
+        boolean hopeless = !payable(g, r) && !g.canPay(seat, card, minion, Math.max(0, blood - r), Math.max(0, pool - Math.max(0, r - blood)));
+        if (!done && !hopeless && r < blood + pool) {
             List<Question.Option> options = new ArrayList<>(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PAYING)));
             if (!options.isEmpty()) {
                 if (payable(g, r)) {

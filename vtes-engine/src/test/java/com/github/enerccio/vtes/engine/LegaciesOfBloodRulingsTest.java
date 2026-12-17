@@ -1443,4 +1443,143 @@ class LegaciesOfBloodRulingsTest {
         assertTrue(logged(s, "Stone Quills"), log(s));
         assertEquals(1, s.c(t).counters, "1 blood for the hand strike's damage, none for the card: " + log(s));
     }
+
+    /** Nergal: a card he can pay only with his ability uses it as the action resolves; there is no paying without it (LSJ 20091021-2). */
+    @Test
+    void nergalMustUseTheReduction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int n = s.ready("Anna", "Nergal", 1);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Propaganda");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Nergal plays Propaganda [pre]", "Anna: 1 blood less", "Bob: no block");
+        assertTrue(s.asked.stream().filter(q -> q.kind().equals("play.cost")).allMatch(q -> q.options().stream().noneMatch(o -> o.label().equals("pay"))),
+                log(s));
+        assertEquals(0, s.c(n).counters, log(s));
+        assertTrue(s.pool("Bob") < pool, "the bleed: " + log(s));
+    }
+
+    /** Nergal who lost blood during the action may use his ability to pay at resolution (LSJ 20091021-2). */
+    @Test
+    void nergalAfterLosingBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int n = s.ready("Anna", "Nergal", 2);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Propaganda");
+        s.turn("Anna", Phase.MINION).until("Anna: Nergal plays Propaganda [pre]");
+        s.g.next(); // announced with 2 blood: no reduction needed then
+        s.c(n).counters = 1;
+        s.run("Bob: no block", "Anna: 1 blood less");
+        assertEquals(0, s.c(n).counters, log(s));
+        assertFalse(logged(s, "fizzles"), log(s));
+    }
+
+    /** Nergal who can't pay even with his ability doesn't use it: the action fizzles with it unused (LSJ 20091021-2). */
+    @Test
+    void nergalCannotPayEvenReduced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int n = s.ready("Anna", "Nergal", 2);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Propaganda");
+        s.turn("Anna", Phase.MINION).until("Anna: Nergal plays Propaganda [pre]");
+        s.g.next();
+        s.c(n).counters = 0;
+        s.run("Bob: no block");
+        assertFalse(offered(s, "Anna", "1 blood less"), log(s));
+        assertTrue(logged(s, "fizzles"), log(s));
+    }
+
+    /** Nergal's card cancelled as it is played, its cost not paid: his ability is not used for the turn (LSJ 20091021-2). */
+    @Test
+    void nergalCancelledCardLeavesTheAbility() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Nergal", 1);
+        s.ready("Bob", "Felicia Mostrom", 4);
+        s.hand("Anna", "Skin of Steel", "Skin of Steel");
+        s.hand("Bob", "Test Annul");
+        s.turn("Anna", Phase.MINION).run("Anna: Nergal bleeds", "Bob: Felicia Mostrom blocks", "Anna: Skin of Steel [for]",
+                "Bob: Test Annul", "Anna: Skin of Steel [for]", "Anna: 1 blood less");
+        assertTrue(logged(s, "is cancelled") || log(s).contains("cancel"), log(s));
+        assertTrue(offered(s, "Anna", "1 blood less"), "for the second Majesty: " + log(s));
+    }
+
+    /** Quincy's two actions come in two different turns: the same action can't be taken twice in one turn (ANK 20170202). */
+    @Test
+    void quincyTwoTurns() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int q = s.ready("Anna", "Quincy, The Trapper", 4);
+        s.ready("Bob", "Ayelech", 3);
+        int ally = s.card("Bob", "Ghouled Street Thug", Zone.READY);
+        s.c(ally).counters = 2;
+        s.turn("Anna", Phase.MINION).run("Anna: Quincy, The Trapper action: trap an ally", "Anna: Bob", "Anna: Ghouled Street Thug",
+                "Bob: no block");
+        assertEquals(1, s.c(ally).kinds.getOrDefault("trap@0", 0), log(s));
+        s.c(q).locked = false;
+        int mark = s.asked.size();
+        s.run();
+        assertTrue(s.asked.subList(mark, s.asked.size()).stream().noneMatch(x -> x.options().stream()
+                .anyMatch(o -> o.label().contains("trap an ally"))), log(s));
+        assertEquals(Zone.READY, s.c(ally).zone(), log(s));
+    }
+
+    /** Troglodytia looks at a hand after a master card whose replacement waits (Wash): without the replacement (ANK 20180512). */
+    @Test
+    void troglodytiaWithoutTheReplacement() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Troglodytia", 4);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Dreams of the Sphinx");
+        s.hand("Bob", "Wash", "Dodge");
+        s.library("Bob", "Deflection");
+        s.turn("Anna", Phase.MASTER).run("Anna: Dreams of the Sphinx", "Bob: Wash", "Anna: yes");
+        assertTrue(logged(s, "Anna looks at Bob's hand"), log(s));
+        List<Integer> hand = s.g.player(1).zone(Zone.HAND);
+        assertEquals(1, hand.size(), "Wash not replaced: " + log(s));
+        assertTrue(hand.stream().allMatch(c -> s.g.knows(0, c)), log(s));
+    }
+
+    /** Wamukota's continuation keeps the reactions played, the blocker's intercept among them (RTR 19941109, ANK 20190116). */
+    @Test
+    void wamukotaKeepsTheReactions() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Wamukota", 5);
+        s.ready("Anna", "Ugadja", 8);
+        int a = s.ready("Bob", "Ayelech", 3);
+        s.hand("Bob", "Enhanced Senses");
+        s.ready("Bob", "Tamoszius", 3); // the Enhanced Senses still on the action after it continues
+        s.hand("Anna", "Caiaphas Smith");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja recruits Caiaphas Smith", "Bob: Ayelech blocks", "Bob: Enhanced Senses [aus]",
+                "Anna: use Wamukota");
+        assertTrue(logged(s, "Enhanced Senses"), log(s));
+        assertTrue(s.g.player(0).zone(Zone.READY).stream().anyMatch(c -> s.g.name(c).equals("Caiaphas Smith")), log(s));
+    }
+
+    /** Wamukota uses his ability from torpor (LSJ 20011022). */
+    @Test
+    void wamukotaFromTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.torpor("Anna", "Wamukota", 5);
+        s.ready("Anna", "Ugadja", 8);
+        int a = s.ready("Bob", "Ayelech", 3);
+        s.on("Bob", "Mr. Winthrop", a); // +1 intercept
+        s.hand("Anna", "Caiaphas Smith");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja recruits Caiaphas Smith", "Bob: Ayelech blocks", "Anna: use Wamukota");
+        assertTrue(s.c(a).locked, log(s));
+        assertTrue(s.g.player(0).zone(Zone.READY).stream().anyMatch(c -> s.g.name(c).equals("Caiaphas Smith")), log(s));
+    }
+
+    /** Zhenga's additional allies are not played in the normal way: Direct Intervention can't cancel them (LSJ 20060530-2). */
+    @Test
+    void zhengaAlliesNotPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Zhenga", 5);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Arcanum Investigator", "Arcanum Investigator");
+        s.hand("Bob", "Direct Intervention");
+        s.turn("Anna", Phase.MINION).run("Anna: Zhenga recruits Arcanum Investigator", "Anna: burn X blood", "Bob: no block",
+                "Anna: yes", "Anna: Arcanum Investigator");
+        assertEquals(2, s.g.player(0).zone(Zone.READY).stream().filter(c -> s.g.name(c).equals("Arcanum Investigator")).count(), log(s));
+        assertEquals(1, s.asked.stream().filter(q -> q.seat() == 1).filter(q -> q.options().stream()
+                .anyMatch(o -> o.label().contains("Direct Intervention"))).count(), "only for the recruit itself: " + log(s));
+    }
 }

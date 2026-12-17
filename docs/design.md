@@ -1528,6 +1528,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       combat too (`immune_to_damage_from_kind`, LSJ 20010627), and chooses any X for Kindred Coercion, paying no blood
       (LSJ 20051117); Eze's unlock is used even when the action left him unlocked (LSJ 20051211); Jibade's stealth counts
       an action card that recruits (`action.recruits_ally`: The Summoning [PRE], LSJ 20091207).
+    - A cost that can't be paid even reduced uses no reduction (Nergal's ability stays unused when the action fizzles, LSJ
+      20091021-2); Wamukota continues an action from torpor (LSJ 20011022).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3366,7 +3368,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
   the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
-  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 104 tested
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 113 tested
   (`LegaciesOfBloodRulingsTest`), 7 not testable with the cards scripted, the rest to do.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which
