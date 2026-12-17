@@ -1,0 +1,27 @@
+card 100919 "Hide" {
+  traits {
+    type: [POWER]
+    disciplines: [inn]
+    text: """Not usable by an imbued with Illuminate.
+[ACTION MODIFIER] [1 CONVICTION] Only usable as the action is announced. Monsters get -1 intercept against this action.
+[REACTION] [1 CONVICTION] Only usable during a monster's {}action {directed at} this imbued. The action fails."""
+  }
+  ability "intercept" {
+    when action_announced if action.acting == bearer
+    requires not bearer.has_named("Illuminate")
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect { lasting action { for each m: minion where m.monster { intercept(m, -1) } } }
+  }
+  ability "fail" {
+    when during_action if action.acting.monster and action.targets_minion(bearer) and action.directed
+    requires not bearer.has_named("Illuminate")
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect { end_action(fails: true) }
+  }
+}

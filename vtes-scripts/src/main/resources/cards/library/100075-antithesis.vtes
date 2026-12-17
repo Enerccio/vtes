@@ -1,0 +1,16 @@
+card 100075 "Antithesis" {
+  traits {
+    type: [ACTION]
+    disciplines: [jud]
+    text: """+3 stealth action.
+(D) Put this card on a non-Sabbat vampire with capacity less than 8. The vampire with this card cannot hunt. If he or she must hunt, he or she locks and goes to torpor instead. Burn this card during this vampire's discard phase."""
+  }
+  act other directed { stealth(+3) }
+  target v: vampire where v.ready and v.sect != Sabbat and v.capacity < 8
+  effect { put_on(self, v) }
+  static {
+    cannot_hunt(bearer)
+    torpor_instead_of_hunt(bearer)
+  }
+  on discard_phase(bearer.controller) { burn(self) }
+}

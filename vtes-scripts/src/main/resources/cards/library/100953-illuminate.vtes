@@ -1,0 +1,17 @@
+card 100953 "Illuminate" {
+  traits {
+    type: [POWER]
+    disciplines: [inn]
+    text: """All imbued get +1 intercept when blocking monsters (not cumulative with any other Illuminate in play, nor with The Unmasking). Any monster may enter combat with this imbued as a (D) action. Burn this card during your next unlock phase or if this imbued leaves the ready region."""
+  }
+  static during during_action if not named_in_play("The Unmasking") and self.first_of_name_in_play {
+    for each i: minion where i.is_imbued { intercept(i, +1, against: monsters) }
+  }
+  ability "combat" {
+    act other directed at m: methuselah where m == bearer.controller and m != this.controller
+    requires this.monster
+    effect { enter_combat(this, bearer) }
+  }
+  on unlock_phase(bearer.controller) { burn(self) }
+  on state_check if not bearer.ready { burn(self) }
+}

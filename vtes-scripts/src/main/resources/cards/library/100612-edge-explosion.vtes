@@ -1,0 +1,18 @@
+card 100612 "Edge Explosion" {
+  traits {
+    type: [EVENT]
+    requirement: "1 Gehenna"
+    text: """Gehenna.
+Requires at least one other Gehenna card in play. Each imbued can have (and use) one power card for which he or she doesn't meet the requirements. An imbued who performs a successful action may gain 1 conviction [1 CONVICTION] from his or her ash heap. An imbued can only gain 1 conviction [1 CONVICTION] this way each turn."""
+  }
+  tags gehenna
+  requires gehenna_cards() > 0
+  effect { put_in_play(self) }
+  static { unmet_power() }
+  ability "conviction" {
+    when after_resolution if action.successful and action.acting.is_imbued
+    by action.acting.controller
+    limit 1 per turn per minion
+    effect { gain_conviction(action.acting, ash_heap: true) }
+  }
+}

@@ -5368,9 +5368,8 @@
 - ruling_of: 100280  # Call the Great Beast: The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg. {100198|Blood Cult Awareness Network} gives it -1 stealth). [LSJ 20060815] [LSJ 20011212]
   ref: LSJ 20060815
   hash: "809c4b79"
-  status: not-testable
-  why: "no scripted Baali is sterile, and Blood Cult Awareness Network is not scripted"
-  needs: [100198]
+  status: tested
+  scenarios: [LibraryRulingsTest.callTheGreatBeastUnderBloodCultAwarenessNetwork]
 - ruling_of: 100280  # Call the Great Beast: You cannot play Call the Great Beast with an 11-capacity vampire if you already control a Call the Great Beast vampire. [LSJ 20101130]
   ref: LSJ 20101130
   hash: "56298cfd"
@@ -8062,9 +8061,8 @@
 - ruling_of: G00076  # Undue Influence: Is affected by {100198|Blood Cult Awareness Network} [ANK 20240118-2] [LSJ 20060414]
   ref: ANK 20240118-2
   hash: "693d0cfa"
-  status: not-testable
-  why: "needs Blood Cult Awareness Network"
-  needs: [100198]
+  status: tested
+  scenarios: [LibraryRulingsTest.undueInfluenceUnderBloodCultAwarenessNetwork]
 - ruling_of: 102069  # Undying Thirst: If the vampire is empty, he must either hunt or diablerize, this is a mandatory action. [LSJ 20081213-2]
   ref: LSJ 20081213-2
   hash: "40f770ad"
@@ -8088,9 +8086,8 @@
 - ruling_of: 102165  # Web of Knives Recruit: It is not an action to put a vampire in play (eg. {100198|Blood Cult Awareness Network} does not give it -1 stealth). [LSJ 20060616-2]
   ref: LSJ 20060616-2
   hash: "a036f551"
-  status: not-testable
-  why: "needs Blood Cult Awareness Network"
-  needs: [100198]
+  status: tested
+  scenarios: [LibraryRulingsTest.webOfKnivesRecruitIsNotUnderBloodCultAwarenessNetwork]
 - ruling_of: 102168  # Weigh the Heart: [AUS][SER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "2bee09e4"
@@ -8827,3 +8824,193 @@
   status: not-testable
   why: "Piper is not scripted"
   needs: [101401]
+- ruling_of: 100007  # Abjure: Can be used by an incapacitated Imbued. [LSJ 20081016]
+  ref: LSJ 20081016
+  hash: "6f5c5552"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100067  # Angel of Berlin: May be played after a block is successful before combat begins. [LSJ 20060410]
+  ref: LSJ 20060410
+  hash: "d20377ea"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100198  # Blood Cult Awareness Network: Affects actions that add counters to vampires in the uncontroled region conditionally (eg {102067|Undue Influence}, {102248|Feast of the Soul's Secrets}) [LSJ 20060414] [ANK 20240118-2]
+  ref: LSJ 20060414
+  hash: "22f7a4b6"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100234  # Bond: The gain life effect is reminder text, it does not add to the life normally gained by an Imbued leaving the incapacited region. [LSJ 20091118]
+  ref: LSJ 20091118
+  hash: "24f389e0"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100282  # Call the Wild Hunt: Does not render immune to a previously-played Frenzy card. [LSJ 20040210]
+  ref: LSJ 20040210
+  hash: "df694808"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100282  # Call the Wild Hunt: [ANI][PRO] you choose X and then discard that many animals form your hand and cannot use any animals drawn to replace the ones you are discarding as further discards. [LSJ 20060215]
+  ref: LSJ 20060215
+  hash: "acc86680"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100282  # Call the Wild Hunt: [ANI][PRO] The damage is environmental. [LSJ 20060217]
+  ref: LSJ 20060217
+  hash: "cc6e4d14"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100322  # Champion: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
+  ref: LSJ 20070403
+  hash: "40d1a551"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100322  # Champion: [REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied during the action still applies during combat. [LSJ 20070217]
+  ref: LSJ 20070217
+  hash: "42e91de9"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100322  # Champion: [REACTION] The action fails: it might be continued (eg. {100771|Form of Mist}) but still fails anyway. [LSJ 20070214-2]
+  ref: LSJ 20070214-2
+  hash: "e11148a8"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100358  # Cleave: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100358  # Cleave: The effect lasts until the end of the action. [LSJ 20060412]
+  ref: LSJ 20060412
+  hash: "93965e5f"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100358  # Cleave: The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). The active Methuselah order the effects at the end of the action as they wish. [LSJ 20100211-2]
+  ref: LSJ 20100211-2
+  hash: "3f8e8c1c"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100358  # Cleave: Is an equipment if put into play as a weapon. [LSJ 20060608]
+  ref: LSJ 20060608
+  hash: "16b98fc0"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100474  # Crusader Sword, The: Can be equipped by a minion who cannot use it. [LSJ 20030607]
+  ref: LSJ 20030607
+  hash: "6595ae3a"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100551  # Discern: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
+  ref: LSJ 20070403
+  hash: "40d1a551"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100575  # Donate: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
+  ref: LSJ 20070403
+  hash: "40d1a551"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100919  # Hide: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
+  ref: LSJ 20070403
+  hash: "40d1a551"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100919  # Hide: [REACTION] Modifiers and reactions that can be used at the end/after an action can still be used afterwards. [LSJ 20041022] [RTR 20180719] [ANK 20221205]
+  ref: LSJ 20041022
+  hash: "0ab1eeec"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100919  # Hide: [REACTION] The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20180719] [ANK 20211015]
+  ref: RTR 20180719
+  hash: "9635ccdd"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 100919  # Hide: [ACTION MODIFIER] [1 CONVICTION] Effects that are used "as the action is announced" must be used before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "05ffee7c"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: G00144  # Imprison: It affects card costs, cost reductions from other effects do apply. [LSJ 20070829-1]
+  ref: LSJ 20070829-1
+  hash: "74a44b5d"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: G00152  # Imprison: If the opponent has played an effect that grants a strike before (e.g, {101816|Sniper Rifle}), they may choose not to strike. [LSJ 20071017]
+  ref: LSJ 20071017
+  hash: "cf37678b"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101118  # Lock: Once in play, applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR 20081119]
+  ref: LSJ 20080809-2
+  hash: "2ab281b3"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101557  # React with Conviction: If used to cancel an action, the action is not performed, the minion stays unlocked (and can try the same action again). [LSJ 20060425]
+  ref: LSJ 20060425
+  hash: "adcc20ed"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101557  # React with Conviction: If used to cancel a {100430|Corruption} action, then the action is canceled in its entirety and the corruption counters are not burned. [LSJ 20070222-1]
+  ref: LSJ 20070222-1
+  hash: "17190e8b"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101557  # React with Conviction: If the canceled card had a "Do Not Replace Until" clause on it, that clause is canceled as well and the card is replaced normally. [LSJ 20011023]
+  ref: LSJ 20011023
+  hash: "7382fcf3"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101557  # React with Conviction: Can be used to cancel all action cards, including employ retainer, recruit ally and political action. [ANK 20200813-2]
+  ref: ANK 20200813-2
+  hash: "4e7da68a"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101752  # Shame: Damage is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "4627eceb"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101886  # Strike with Conviction: If the action to bleed is blocked or canceled, Strike with Conviction is not burned. [LSJ 20060421] [RTR 20111202]
+  ref: LSJ 20060421
+  hash: "08ce9fb3"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 101908  # Surge: [REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
+  ref: LSJ 20070403
+  hash: "40d1a551"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 102074  # Unity: You can cut however you want (eg. count cards, cut only one or two). [LSJ 20060413]
+  ref: LSJ 20060413
+  hash: "fa526328"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 102120  # Vigilance: [REACTION] [1 CONVICTION] Can be used only when reactions can be used (during an action). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
+  ref: LSJ 20070403
+  hash: "b726c1cc"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 102120  # Vigilance: [ACTION MODIFIER] Cards and effects that can be played "after resolution" (and only them) can be played after its use. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "452b97a5"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 200632  # Inez "Nurse216" Villagrande: Her "as she enters play" ability can be used before she enters contest if there is another one in play. [LSJ 20080526]
+  ref: LSJ 20080526
+  hash: "8c80693c"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 201103  # Paul "Sixofswords29" Moreton: When he is influenced out, his ability can be used during the ongoing influence phase. [RTR 20180303]
+  ref: RTR 20180303
+  hash: "2f8ca805"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 201386  # Travis "Traveler72" Miller: Must announce which conviction he burns as part of the terms of the action granted by his ability. [RTR 20111202]
+  ref: RTR 20111202
+  hash: "db8a19e1"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"
+- ruling_of: 201440  # Victor Pelletier: His "as he enters play" ability can be used before he enters contest (not after) if there is another one in play. [LSJ 20080526] [LSJ 20100902]
+  ref: LSJ 20080526
+  hash: "8042a096"
+  status: todo
+  why: "a Nights of Reckoning scenario is owed"

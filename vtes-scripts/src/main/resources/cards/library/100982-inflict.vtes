@@ -1,0 +1,11 @@
+card 100982 "Inflict" {
+  traits {
+    type: [COMBAT]
+    conviction_cost: 1
+    disciplines: [mar]
+    text: """Only usable before range is determined.
+For the remainder of combat, the amount of damage inflicted on this imbued by hand strikes, melee weapon strikes, or retainers is also inflicted on the striking minion or damage-dealing retainer, even if this imbued prevents the damage."""
+  }
+  when before_range
+  effect { lasting combat { reflect_damage(this, inflict: true) } }
+}

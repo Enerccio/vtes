@@ -1,0 +1,16 @@
+card 102119 "Vigil: The Thin Line" {
+  traits {
+    type: [MASTER]
+    clan: Defender
+    text: """Master: unique hunter-list.
+Put this card in play. Lock this card to give a Defender +1 intercept when a monster is acting."""
+  }
+  tags unique, hunter_list
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action if action.acting.monster
+    cost { lock(self) }
+    target d: minion where d.is_imbued and d.clan == Defender and d.ready
+    effect { intercept(d, +1) }
+  }
+}

@@ -54,6 +54,11 @@ final class Rearrange extends Task {
                 return e.amount();
             }
         }
+        if (g.isImbued(card)) {
+            // an imbued's cost is its starting life, printed like a capacity (the VEKN imbued appendix)
+            Integer cap = g.program(card).traits().capacity();
+            return cap == null ? 1 : cap;
+        }
         Integer life = g.program(card).traits().life();
         if (life != null) {
             return life;

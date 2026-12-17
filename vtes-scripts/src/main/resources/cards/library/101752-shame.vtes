@@ -1,0 +1,25 @@
+card 101752 "Shame" {
+  traits {
+    type: [POWER]
+    disciplines: [red]
+    text: """[COMBAT] [2 CONVICTION] Only usable before strikes are chosen.
+Burn this card. The opposing monster takes an amount of damage equal to his or her strength, then combat ends. Not usable on an infernal minion, a vampire with capacity above 7, nor a vampire who has Memories of Mortality or Humanitas."""
+  }
+  // Humanitas is not a Discipline any scripted card has yet
+  ability "shame" {
+    when before_strikes if combat.involves(bearer) and combat.opponent_of(bearer).monster
+      and not combat.opponent_of(bearer).infernal
+      and not (combat.opponent_of(bearer).is_vampire and combat.opponent_of(bearer).capacity > 7)
+      and not combat.opponent_of(bearer).has_named("Memories of Mortality")
+    cost {
+      lock(self)
+      burn_conviction(bearer, 2)
+    }
+    effect {
+      let o = combat.opponent_of(bearer)
+      burn(self)
+      damage(o, o.strength)
+      end_combat()
+    }
+  }
+}

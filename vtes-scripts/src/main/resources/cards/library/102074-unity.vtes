@@ -1,0 +1,23 @@
+card 102074 "Unity" {
+  traits {
+    type: [MASTER]
+    clan: Visionary
+    text: """Master: unique hunter-list.
+Lock this card and burn 1 pool to move two cards that require an imbued (or a creed or a virtue) from your ash heap to the top of your library. You may then cut your library once."""
+  }
+  tags unique, hunter_list
+  effect { put_in_play(self) }
+  ability "recursion" {
+    when master_phase(you)
+    cost {
+      lock(self)
+      burn_pool(you, 1)
+    }
+    effect {
+      choose c: card in ash_heap(you) where c.requires_imbued {
+        move_to_library(c)
+        choose d: card in ash_heap(you) where d.requires_imbued { move_to_library(d) }
+      }
+    }
+  }
+}

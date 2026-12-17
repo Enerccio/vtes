@@ -195,6 +195,15 @@ final class MinionPhase extends Task {
             if (undirectedOk) {
                 equipFrom(g, seat, m, options);
             }
+            // "any minion may burn an incapacitated imbued and take its equipment as a (D) action" (the imbued appendix)
+            for (int s : g.alive()) {
+                for (int t : g.player(s).zone(Zone.INCAPACITATED)) {
+                    int target = ActionTask.victimTarget(g, m, t);
+                    if ((target >= 0 || undirectedOk) && g.mayTake(m, ActionTask.basicKey("burnimbued", target, t))) {
+                        options.add(Question.Option.of("burnimbued:" + m + ":" + t, g.name(m) + " burns the incapacitated " + g.name(t)));
+                    }
+                }
+            }
         }
         for (int m : thirsty) {
             options.addAll(thirstDiableries(g, m));
@@ -388,7 +397,7 @@ final class MinionPhase extends Task {
             g.push(ActionTask.atVictim(g, minion, "redlist", Integer.parseInt(parts[2])));
             return;
         }
-        if (parts[0].equals("rescue") || parts[0].equals("diablerise")) {
+        if (parts[0].equals("rescue") || parts[0].equals("diablerise") || parts[0].equals("burnimbued")) {
             g.push(ActionTask.atVictim(g, minion, parts[0], Integer.parseInt(parts[2])));
             return;
         }

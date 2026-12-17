@@ -1,0 +1,15 @@
+card 200632 "Inez \"Nurse216\" Villagrande" {
+  traits {
+    type: [IMBUED]
+    clan: Innocent
+    capacity: 3
+    disciplines: [inn]
+    group: 4
+    text: """When Inez enters play, you may search your library (shuffle afterward) or hand for a power that requires innocence and put it on her."""
+  }
+  on enters_play(self) {
+    may {
+      choose c: card in hand(you) where c.card_type == Power and c.requires_discipline([inn]) { put_on(c, self) }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+card 200690 "Jennifer \"Flame61\" Vidisania" {
+  traits {
+    type: [IMBUED]
+    clan: Avenger
+    capacity: 4
+    disciplines: [ven] [viz]
+    group: 4
+    text: """Weapons cost Jennifer 1 less pool or blood. +1 bleed. -1 stealth."""
+  }
+  static {
+    kind_cost(self, "weapon", -1)
+    bleed(self, +1)
+    stealth(self, -1)
+  }
+}

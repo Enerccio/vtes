@@ -1,0 +1,13 @@
+card 201481 "Xian \"DziDzat155\" Quan" {
+  traits {
+    type: [IMBUED]
+    clan: Defender
+    capacity: 4
+    disciplines: [def] [inn]
+    group: 4
+    text: """If Xian successfully blocks a monster and is still ready at the end of the action, he may gain a conviction [1 CONVICTION] from your hand or ash heap."""
+  }
+  on blocked if action.blocker == self and action.acting.monster {
+    on action_resolved { if self.ready { gain_conviction(self, hand: true, ash_heap: true) } }
+  }
+}

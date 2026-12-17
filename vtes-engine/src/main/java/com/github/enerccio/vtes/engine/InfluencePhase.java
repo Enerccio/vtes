@@ -41,7 +41,7 @@ final class InfluencePhase extends Task {
                 options.add(Question.Option.of("withdraw:" + v, "move 1 blood from " + n + " to your pool"));
             }
             // a second copy burns the first instead of contesting it (Jimmy Dunn): it may come in (RTR 20180303)
-            if (g.isVampire(v) && c.counters >= g.capacity(v) && (!controlsSameName(g, seat, n)
+            if ((g.isVampire(v) || g.isImbued(v)) && c.counters >= g.capacity(v) && (!controlsSameName(g, seat, n)
                     || g.program(v).modes().stream().flatMap(m -> m.statics().stream()).anyMatch(st -> Prims.contains(st.body(), "burned_instead_of_contest")))
                     && p.pool >= surcharge(g)) {
                 options.add(Question.Option.of("ready:" + v, "move " + n + " to the ready region"));
@@ -86,7 +86,7 @@ final class InfluencePhase extends Task {
     }
 
     private static boolean controlsSameName(Game g, int seat, String name) {
-        for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
+        for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.INCAPACITATED)) {
             for (int iid : g.player(seat).zone(z)) {
                 if (g.name(iid).equals(name)) {
                     return true;

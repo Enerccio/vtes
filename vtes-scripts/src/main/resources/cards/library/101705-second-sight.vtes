@@ -1,0 +1,20 @@
+card 101705 "Second Sight" {
+  traits {
+    type: [CONVICTION]
+    text: """An imbued may burn only one Second Sight for the following effects each action.
+Burn when a monster is acting to give this imbued +1 intercept for that action.
+Burn when this imbued declares an action to give monsters -1 intercept for this action."""
+  }
+  ability "intercept" {
+    when during_action if action.acting.monster
+    limit 1 per action per name
+    cost { burn(self) }
+    effect { intercept(bearer, +1) }
+  }
+  ability "stealth" {
+    when action_announced if action.acting == bearer
+    limit 1 per action per name
+    cost { burn(self) }
+    effect { lasting action { for each m: minion where m.monster { intercept(m, -1) } } }
+  }
+}

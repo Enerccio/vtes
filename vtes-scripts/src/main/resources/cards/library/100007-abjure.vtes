@@ -1,0 +1,19 @@
+card 100007 "Abjure" {
+  traits {
+    type: [POWER]
+    disciplines: [red]
+    text: """[COMBAT] Lock this imbued before range is determined to end a combat between a monster and a mortal. If the mortal is a minion other than this imbued, you may move a conviction [1 CONVICTION] to this imbued from your hand or ash heap."""
+  }
+  ability "end combat" {
+    when before_range if (combat.acting.monster and combat.opponent_of(combat.acting).mortal)
+      or (combat.acting.mortal and combat.opponent_of(combat.acting).monster)
+    cost {
+      lock(self)
+      lock(bearer)
+    }
+    effect {
+      end_combat()
+      if not combat.involves(bearer) { gain_conviction(bearer, hand: true, ash_heap: true) }
+    }
+  }
+}

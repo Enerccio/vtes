@@ -113,6 +113,10 @@ public final class CombatState {
     boolean newRound;
     /** Vampires that will not go to torpor until combat ends, still wounded (Undead Persistence [for]). */
     List<Integer> persisting = new ArrayList<>();
+    /** Imbued whose Expiate burned them and the opposing monster this combat. */
+    List<Integer> expiated = new ArrayList<>();
+    /** The damage on each side before this resolution's prevention, from a hand or melee weapon strike (Inflict). */
+    int[] beforePrevention;
     /** Vampires kept from going to torpor at this mend step, staying ready (Minor Boon); combat ends. */
     List<Integer> spared = new ArrayList<>();
     /** Vampires an effect sends to torpor at this round's mend step (Ashes to Ashes [thn]). */
@@ -255,6 +259,8 @@ public final class CombatState {
         c.burningNow = burningNow;
         c.newRound = newRound;
         c.persisting = new ArrayList<>(persisting);
+        c.expiated = new ArrayList<>(expiated);
+        c.beforePrevention = beforePrevention == null ? null : beforePrevention.clone();
         c.spared = new ArrayList<>(spared);
         c.forcedTorpor = new ArrayList<>(forcedTorpor);
         c.autoPress = autoPress;

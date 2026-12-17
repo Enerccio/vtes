@@ -1,0 +1,23 @@
+card 100991 "Inspire" {
+  traits {
+    type: [POWER]
+    disciplines: [inn]
+    text: """[ACTION] [1 CONVICTION] +1 stealth action.
+Add a counter to an imbued in your uncontrolled region or move the conviction [1 CONVICTION] you paid for this action from your ash heap to any imbued in play."""
+  }
+  ability "inspire" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect {
+      either {
+        choose i: minion in uncontrolled(you) where i.is_imbued { add_blood(i, 1) }
+      } or {
+        choose i: minion where i.is_imbued { gain_conviction(i, ash_heap: true) }
+      }
+    }
+  }
+}

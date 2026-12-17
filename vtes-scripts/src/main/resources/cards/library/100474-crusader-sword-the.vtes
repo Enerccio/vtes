@@ -1,0 +1,16 @@
+card 100474 "Crusader Sword, The" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Unique melee weapon.
+Strength+1 aggravated damage each strike. Only usable by a minion with True Faith or an imbued. Vampires opposing this minion with True Faith or this imbued cannot use maneuvers to go to close range."""
+  }
+  tags weapon, melee, unique
+  requires this.is_imbued or this.has_named("True Faith")
+  strike "strength+1 aggravated damage" {
+    effect { damage(opponent, bearer.strength + 1, aggravated: true) }
+  }
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).is_vampire {
+    cannot_maneuver_to_close(combat.opponent_of(bearer))
+  }
+}

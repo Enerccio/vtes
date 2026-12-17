@@ -1,0 +1,21 @@
+card 200907 "Maman Boumba" {
+  traits {
+    type: [IMBUED]
+    clan: Martyr
+    capacity: 4
+    disciplines: [inn] [mar]
+    group: 4
+    text: """During a referendum, Maman may burn a conviction [1 CONVICTION] to get 3 votes against the referendum. You may lock Maman before range is determined in a combat between two monsters to end that combat."""
+  }
+  ability "votes" {
+    when polling
+    limit 1 per referendum
+    cost { burn_conviction(self, 1) }
+    effect { gain_votes(you, 3, against: true) }
+  }
+  ability "end combat" {
+    when before_range if combat.acting.monster and combat.opponent_of(combat.acting).monster
+    cost { lock(self) }
+    effect { end_combat() }
+  }
+}

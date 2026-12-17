@@ -102,7 +102,7 @@ public final class ScriptChecks {
             }
         }
         if (!traits.crypt()) {
-            checkModes(decl, text, modes, out);
+            checkModes(decl, text, modes, out, traits.types().contains(com.github.enerccio.vtes.cards.CardType.POWER));
             checkDisciplines(traits, modes, out);
         }
         String first = firstLine(text);
@@ -201,7 +201,7 @@ public final class ScriptChecks {
      */
     private static final Set<String> TWO_TYPE_MARKERS = Set.of("ACTION", "ACTION MODIFIER", "REACTION", "COMBAT");
 
-    private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out) {
+    private static void checkModes(Ast.CardDecl decl, String text, List<Ast.Mode> modes, List<Diagnostic> out, boolean power) {
         Map<String, Integer> expected = new TreeMap<>();
         Set<String> eitherOrBoth = new java.util.HashSet<>();
         // a line with only type markers ("[ACTION MODIFIER][REACTION]": Wanderer's Counsel) is a use with no Discipline,
@@ -226,6 +226,11 @@ public final class ScriptChecks {
                 Matcher one = ONE_MARKER.matcher(m.group(1));
                 while (one.find()) {
                     parts.add(one.group(1).trim());
+                }
+                // a power's uses ("[COMBAT] [2 CONVICTION] ..."): abilities of the power in play, used by locking it (the
+                // VEKN imbued appendix), not modes
+                if (power) {
+                    parts.removeIf(p -> TWO_TYPE_MARKERS.contains(p) || p.matches("\\d+ CONVICTION"));
                 }
                 // "[mel] [ACTION MODIFIER][REACTION]": either type, by who plays it (Madrigal), so the mode names none
                 if (parts.stream().filter(TWO_TYPE_MARKERS::contains).count() > 1) {
@@ -258,7 +263,8 @@ public final class ScriptChecks {
                 // range": High Ground), not a line marker
                 // or one of two effects joined by "or (D)", the second directed (Black Hand Ritual), or a cancel offered
                 // beside the card's other effect ("maneuver or press or burn 1 blood to cancel": Groundfighting)
-                if (!text.contains("Alternatively") && !text.contains("play before range is determined to")
+                // ("Or play when ...": Determine)
+                if (!text.contains("Alternatively") && !text.contains("\nOr play when") && !text.contains("play before range is determined to")
                         && !text.contains(" or (D) ") && !text.matches("(?s).* or burn (\\d+|a) blood to cancel .*") && !typeOnly) {
                     out.add(Diagnostic.error(mode.pos(), "a mode with no marker needs an \"Alternatively\" in the card text"));
                 }

@@ -6102,6 +6102,48 @@ class LibraryRulingsTest {
     }
 
     /**
+     * The action that puts the 11th counter on Call the Great Beast puts a vampire into play, so Blood Cult Awareness
+     * Network gives it -1 stealth (LSJ 20060815): at 0 stealth, a blocker with no intercept blocks it.
+     */
+    @Test
+    void callTheGreatBeastUnderBloodCultAwarenessNetwork() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int cybele = s.ready("Anna", "Cybele", 4);
+        int beast = s.on("Anna", "Call the Great Beast", cybele);
+        s.c(beast).kinds.put("ritual", 10);
+        s.card("Bob", "Blood Cult Awareness Network", Zone.IN_PLAY);
+        s.ready("Bob", "Jack \"Hannibal137\" Harmon", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Cybele others Call the Great Beast", "Bob: blocks");
+        assertTrue(s.c(beast).kinds.getOrDefault("ritual", 0) == 10 && s.c(beast).zone() != Zone.READY, log(s) + asked(s));
+        assertTrue(log(s).contains("Cybele is blocked by Jack"), log(s));
+    }
+
+    /** Undue Influence adds blood to an uncontrolled vampire, so Blood Cult Awareness Network gives it -1 stealth (G00076). */
+    @Test
+    void undueInfluenceUnderBloodCultAwarenessNetwork() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Laura Goldman", 3);
+        s.uncontrolled("Anna", "Tamoszius", 0);
+        s.hand("Anna", "Undue Influence");
+        s.card("Bob", "Blood Cult Awareness Network", Zone.IN_PLAY);
+        s.ready("Bob", "Jack \"Hannibal137\" Harmon", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Laura Goldman plays Undue Influence", "Anna: Tamoszius", "Bob: blocks");
+        assertTrue(log(s).contains("Laura Goldman is blocked by Jack"), log(s) + asked(s));
+    }
+
+    /** Web of Knives Recruit is not an action to put a vampire in play: no -1 stealth from Blood Cult Awareness Network (LSJ 20060616-2). */
+    @Test
+    void webOfKnivesRecruitIsNotUnderBloodCultAwarenessNetwork() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kamau Jafari", 5);
+        s.hand("Anna", "Web of Knives Recruit");
+        s.card("Bob", "Blood Cult Awareness Network", Zone.IN_PLAY);
+        s.ready("Bob", "Jack \"Hannibal137\" Harmon", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Kamau Jafari plays Web of Knives Recruit", "Bob: blocks");
+        assertFalse(log(s).contains("Kamau Jafari is blocked"), log(s) + asked(s));
+    }
+
+    /**
      * Call the Great Beast with an 11-capacity Baali becomes a vampire at once, so it cannot be played while you control
      * a Great Beast vampire already (LSJ 20101130): Cybele with a Celerity master card is capacity 11.
      */

@@ -1,0 +1,36 @@
+card 101908 "Surge" {
+  traits {
+    type: [POWER]
+    disciplines: [ven]
+    text: """[COMBAT][REACTION] [1 CONVICTION] Put three surge counters on this imbued. This imbued may burn any number of surge counters to prevent that amount of non-aggravated damage. Burn all surge counters on this imbued at the end of the action."""
+  }
+  ability "surge" {
+    when combat
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect {
+      add_counters(bearer, 3, kind: "surge")
+      on action_resolved { set_counters(bearer, 0, kind: "surge") }
+    }
+  }
+  ability "surge reaction" {
+    when during_action
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect {
+      add_counters(bearer, 3, kind: "surge")
+      on action_resolved { set_counters(bearer, 0, kind: "surge") }
+    }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer and damage.amount > damage.aggravated and bearer.counters_of("surge") > 0
+    effect {
+      prevent(damage, 1)
+      remove_counters(bearer, 1, kind: "surge")
+    }
+  }
+}

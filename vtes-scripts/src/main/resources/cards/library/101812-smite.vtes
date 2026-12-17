@@ -1,0 +1,16 @@
+card 101812 "Smite" {
+  traits {
+    type: [COMBAT]
+    conviction_cost: 3
+    disciplines: [ven]
+    text: """Strike: strength+1 aggravated ranged damage. Even if the strike is dodged, burn any electronic equipment (e.g., IR Goggles, Laptop Computer, or Phased Motion Detector) on either combatant."""
+  }
+  // "even if the strike is dodged": the electronic equipment burns as the strike card is played, not with its strike
+  effect {
+    for each e: card where e.has_tag(#electronic) and e.in_play and (e.bearer == this or e.bearer == opponent) { burn(e) }
+  }
+  strike {
+    range long
+    effect { damage(opponent, this.strength + 1, aggravated: true) }
+  }
+}

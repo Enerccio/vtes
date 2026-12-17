@@ -128,6 +128,7 @@ final class PlayTask extends Task {
                         if (play.minion() >= 0) {
                             CardInstance m = g.card(play.minion());
                             m.counters -= Math.min(m.counters, CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()));
+                            Imbued.pay(g, program, play.minion(), play.x());
                         }
                         int pool = CardPlays.poolCost(g, program, seat, env);
                         if (pool > 0) {
@@ -158,6 +159,7 @@ final class PlayTask extends Task {
                     CardInstance m = g.card(play.minion());
                     int blood = CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) - g.reducedBlood;
                     m.counters -= Math.min(m.counters, Math.max(0, blood));
+                    Imbued.pay(g, program, play.minion(), play.x());
                 }
                 int pool = Math.max(0, CardPlays.poolCost(g, program, seat, env) - g.reducedPool);
                 g.reducedPool = 0;

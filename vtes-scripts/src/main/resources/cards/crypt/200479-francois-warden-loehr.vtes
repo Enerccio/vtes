@@ -1,0 +1,11 @@
+card 200479 "François \"Warden\" Loehr" {
+  traits {
+    type: [IMBUED]
+    clan: Judge
+    capacity: 3
+    disciplines: [def] [jud]
+    group: 4
+    text: """Other Methuselahs' actions that target François cost an additional blood or life."""
+  }
+  static { directed_action_cost(self, 1, blood: true) }
+}

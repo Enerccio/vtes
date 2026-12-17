@@ -1,0 +1,16 @@
+card 100110 "Augur" {
+  traits {
+    type: [ACTION]
+    conviction_cost: 1
+    disciplines: [viz]
+    text: """+1 stealth action.
+Look at the hands of your predator and prey and at the top three cards of your library. This acting imbued unlocks at the end of the action."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    look_at_hand(you, you.predator)
+    look_at_hand(you, you.prey)
+    for each c: card in top_cards(library(you), 3) { look_at(you, c) }
+    on action_resolved { unlock(this) }
+  }
+}

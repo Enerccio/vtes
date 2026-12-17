@@ -402,6 +402,7 @@ final class ActionTask extends Task {
                         case "rescue" -> " tries to rescue " + g.name(victim);
                         case "diablerise" -> " tries to diablerise " + g.name(victim);
                         case "redlist" -> " tries to enter combat with " + g.name(victim) + " (Red List)";
+                        case "burnimbued" -> " tries to burn the incapacitated " + g.name(victim);
                         case "equip" -> " tries to take " + g.name(victim) + " from " + g.name(g.card(victim).host);
                         default -> " " + kind + "s";
                     });
@@ -650,7 +651,10 @@ final class ActionTask extends Task {
                         }
                         if (g.controller(e.minion()) != a.actingSeat && a.targetsMinionOf(g, g.controller(e.minion()), -1)
                                 && a.aims().stream().anyMatch(x -> x.card() == e.minion())) {
-                            if ("blood".equals(e.by())) {
+                            if ("monster_life".equals(e.by()) && !Eval.monster(g, a.acting)) {
+                                continue; // "cost monsters an additional blood or life" (Lock)
+                            }
+                            if (e.by() != null) {
                                 bloodSurcharge += e.amount();
                             } else {
                                 surcharge += e.amount();
@@ -665,7 +669,11 @@ final class ActionTask extends Task {
                     CardInstance m = g.card(a.acting);
                     int paid = Math.min(bloodSurcharge, m.counters);
                     m.counters -= paid;
-                    g.log(g.name(a.acting) + " pays " + paid + " blood: the action is directed at a minion that costs more");
+                    g.log(g.name(a.acting) + " pays " + paid + (g.isVampire(a.acting) ? " blood" : " life")
+                            + ": the action is directed at a minion that costs more");
+                    if (!g.isVampire(a.acting) && m.counters <= 0) {
+                        g.burnAtNoLife(a.acting);
+                    }
                 }
                 // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
                 int extra = Torpor.kindCost(g, a.acting, a.kind) + (a.directed() ? Torpor.kindCost(g, a.acting, "directed") : 0)
@@ -1251,6 +1259,13 @@ final class ActionTask extends Task {
             case "equip" -> {
                 if (card >= 0 && ability) {
                     // an equip action given by a card in play (Vast Wealth): its own effect does the equipping
+                } else if (card >= 0 && CardRegistry.is(g.program(card), CardType.POWER)) {
+                    // a power: on the imbued, which unlocks (the VEKN imbued appendix)
+                    g.putOn(card, acting);
+                    g.log(g.name(acting) + " gains the power " + g.name(card));
+                    if (g.card(acting).locked) {
+                        g.unlock(acting);
+                    }
                 } else if (card >= 0) {
                     g.putOn(card, acting);
                     g.log(g.name(acting) + " equips with " + g.name(card));
@@ -1303,6 +1318,21 @@ final class ActionTask extends Task {
                 if (g.card(victim).zone == Zone.READY && m.zone == Zone.READY) {
                     g.log(g.name(acting) + " enters combat with " + g.name(victim));
                     g.push(new CombatTask(acting, victim));
+                }
+            }
+            case "burnimbued" -> {
+                if (g.card(victim).zone == Zone.INCAPACITATED) {
+                    // its equipment to the acting minion, then burned; each ready imbued may then burn 1 conviction for
+                    // 1 unpreventable damage to the acting minion (the imbued appendix)
+                    for (int on : List.copyOf(g.card(victim).attached)) {
+                        if (CardRegistry.is(g.program(on), CardType.EQUIPMENT) && Rearrange.mayHold(g, on, acting)) {
+                            g.putOn(on, acting);
+                            g.log(g.name(acting) + " takes " + g.name(on));
+                        }
+                    }
+                    g.log(g.name(acting) + " burns " + g.name(victim));
+                    g.burn(victim);
+                    g.push(new Imbued.Retribution(acting));
                 }
             }
             case "rescue" -> {
@@ -1507,6 +1537,9 @@ final class ActionTask extends Task {
         CardInstance m = g.card(acting);
         int[] cost = cost(g);
         m.counters -= Math.min(m.counters, Math.max(0, cost[0] - g.reducedBlood));
+        if (card >= 0 && !ability) {
+            Imbued.pay(g, g.program(card), acting, x); // conviction, as the blood (Augur)
+        }
         int pool = Math.max(0, cost[1] - g.reducedPool);
         if (pool > 0) {
             g.payPool(seat, pool, card >= 0 ? g.name(card) : "the action");

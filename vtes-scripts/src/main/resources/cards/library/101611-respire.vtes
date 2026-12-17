@@ -1,0 +1,28 @@
+card 101611 "Respire" {
+  traits {
+    type: [POWER]
+    disciplines: [red]
+    text: """[ACTION] (D) Inflict 1 damage on a vampire with capacity less than 6. If this action is successful, you may move 1 conviction [1 CONVICTION] from your hand or ash heap to this imbued.
+[ACTION] [1 CONVICTION] +1 stealth action. Add 1 blood to a vampire or 1 life to any other ally, not to exceed starting life."""
+  }
+  ability "damage" {
+    act other directed
+    requires this == bearer
+    target v: vampire where v.ready and v.capacity < 6
+    cost { lock(self) }
+    effect {
+      damage(v, 1)
+      gain_conviction(bearer, hand: true, ash_heap: true)
+    }
+  }
+  ability "restore" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    target t: minion where t.ready and (t.is_vampire or t.blood < t.starting_life)
+    effect { gain_blood(t, 1) }
+  }
+}

@@ -1,0 +1,11 @@
+card 200656 "Jack \"Hannibal137\" Harmon" {
+  traits {
+    type: [IMBUED]
+    clan: Defender
+    capacity: 4
+    disciplines: [def] [jud]
+    group: 4
+    text: """Jack gets an optional maneuver on the first round of combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1) }
+}

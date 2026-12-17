@@ -1,0 +1,19 @@
+card 101557 "React with Conviction" {
+  traits {
+    type: [CONVICTION]
+    text: """When an effect that would change control of this imbued is played or announced, you may burn this card to cancel that effect. Burn this card to cancel either {an action directed at} this imbued that requires Chimerstry [chi], Dementation [dem], Dominate [dom], Presence [pre], or Serpentis [ser] or a strike card that requires any of those Disciplines played by a minion opposing this imbued as it is announced. No cost is paid."""
+  }
+  ability "control" {
+    when as_played if played.takes_control and played.targets(bearer)
+    cost { burn(self) }
+    effect { cancel(played, cost_paid: false) }
+  }
+  ability "cancel" {
+    when as_played if (played.targets(bearer) or played.strike_card and bearer.in_combat and played.played_by != bearer)
+      and (played.requires_discipline([chi]) or played.requires_discipline([dem]) or played.requires_discipline([dom])
+      or played.requires_discipline([pre]) or played.requires_discipline([ser]))
+      and (played.card_type == Action or played.card_type == Combat)
+    cost { burn(self) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

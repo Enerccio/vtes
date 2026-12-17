@@ -1,0 +1,16 @@
+card 201108 "Pedro Cortez" {
+  traits {
+    type: [IMBUED]
+    clan: Avenger
+    capacity: 4
+    disciplines: [mar] [ven]
+    group: 4
+    text: """+1 strength. Pedro cannot maneuver to long range, press to end combat, or end combat as a strike."""
+  }
+  static {
+    strength(self, +1)
+    cannot_maneuver_to_long(self)
+    cannot_end_by_press(self)
+    cannot_use_combat_ends(self)
+  }
+}

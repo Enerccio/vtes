@@ -1,0 +1,17 @@
+card 200715 "John \"Cop90\" O'Malley" {
+  traits {
+    type: [IMBUED]
+    clan: Avenger
+    capacity: 4
+    disciplines: [jud] [ven]
+    group: 4
+    text: """John may enter combat with a monster as a (D) action that costs 1 conviction [1 CONVICTION]."""
+  }
+  ability "combat" {
+    act other directed at m: methuselah where m != this.controller
+    requires this == self
+    target b: minion where b.controller == m and b.ready and b.monster
+    cost { burn_conviction(self, 1) }
+    effect { enter_combat(this, b) }
+  }
+}

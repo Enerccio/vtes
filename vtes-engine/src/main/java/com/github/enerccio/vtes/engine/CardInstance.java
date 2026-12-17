@@ -73,6 +73,8 @@ public final class CardInstance {
     int nextStealthOn = -1;
     /** The turn an ally was recruited: it cannot act that turn (Rulebook p. 22). */
     int recruitedTurn = -1;
+    /** The turn number of the last unlock phase in which a conviction card was played on this imbued. */
+    int convictionTurn = -1;
     /** A sect set by an effect (Anarch Convert), null for the printed one. */
     String sect;
     /** The Sabbat path the vampire took (1 blood in the influence phase), or null: then its printed one, if any. */
@@ -229,6 +231,7 @@ public final class CardInstance {
         c.host = host;
         c.locked = locked;
         c.counters = counters;
+        c.convictionTurn = convictionTurn;
         c.bledTurn = bledTurn;
         c.politicalTurn = politicalTurn;
         c.actedKeys = actedKeys;

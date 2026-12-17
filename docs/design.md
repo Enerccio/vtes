@@ -1530,6 +1530,39 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       an action card that recruits (`action.recruits_ally`: The Summoning [PRE], LSJ 20091207).
     - A cost that can't be paid even reduced uses no reduction (Nergal's ability stays unused when the action fizzles, LSJ
       20091021-2); Wamukota continues an action from torpor (LSJ 20011022).
+- **For Nights of Reckoning** (`NightsOfReckoningTest`: every card of the set and its promos of early 2006 runs, 63 cards; a
+  scenario for each kernel piece). The hunters, by the VEKN imbued appendix (see Hunters, below):
+  - **Imbued** (`Imbued`): mortal allies from the crypt, influenced in as vampires are, with life for blood, a creed for a clan
+    and virtues read as Disciplines of one level (`Discipline.Kind.VIRTUE`). `is_imbued`, `monster` (a vampire, or a
+    non-mortal, non-animal ally or retainer), `you.ready_imbued`, `you.imbued_in_play`, `random_monster(p)`.
+  - **Conviction**: in their controller's unlock phase each imbued may get 1 conviction card from hand (replaced) or ash
+    heap, at most 5 on it; an imbued entering play with none may take one from library, hand or ash heap
+    (`Imbued.GainConviction`, not Liz Thornton: tag `no_entry_conviction`). Conviction costs (`[N CONVICTION]`) are paid by
+    burning them (`burn_conviction`, payable in an ability's `cost`); `gain_conviction` and `conviction` for cards.
+  - **Powers**: gained as a +1 stealth action of an imbued meeting the power's virtue, the imbued unlocking if it succeeds,
+    one copy of each on it; used by locking the power and paying its conviction (`ability ... cost { lock(self);
+    burn_conviction(bearer, N) }`). Edge Explosion lets each imbued hold and use one power whose requirements it doesn't
+    meet (`unmet_power`).
+  - **The incapacitated region** (`Zone.INCAPACITATED`): an imbued at 0 life goes there instead of burning
+    (`incapacitate`); it leaves by burning 3 conviction in its controller's unlock phase, or any other way (`recover`), with
+    1 more life up to its starting life. Any minion may burn an incapacitated imbued as a (D) action, taking its equipment
+    (option `burnimbued`); then each ready imbued may burn 1 conviction for 1 unpreventable damage to the acting minion
+    (ENGINE-CONV-039).
+  - **Against monsters**: intercept `against: monsters`, `cannot_be_blocked(..., by: monsters | small_monsters)` (a vampire
+    under capacity 7, or a monster ally costing less than 4 pool), a directed action's cost in blood or life, or only for
+    monsters (`directed_action_cost(..., or_life:, monsters_only:)`), a strike tax (`strike_tax`: Imprison, every strike
+    but a combat-ends one costs the monster 1 more blood or life, a strike it can't pay not offered), Expiate (`expiate`:
+    the imbued burns 5 conviction in the press step to burn itself and the opposing monster; else 1 conviction as combat
+    ends), Inflict (`reflect_damage(..., inflict: true)`: the damage a hand strike or melee weapon inflicts on the imbued,
+    after prevention, is inflicted on its striker too).
+  - **Smaller pieces**: Blood Cult Awareness Network's -1 stealth and +1 blood on "any action to put a vampire or ghoul in
+    play or to add counters to an uncontrolled vampire" (`action.brings_vampire`: Call the Great Beast's 11th counter,
+    LSJ 20060815; Undue Influence, G00076; not Web of Knives Recruit, LSJ 20060616-2); Victor Pelletier yields a title at
+    once when it would be contested (`title_yields_contest`); `action.targets_imbued`, `card.first_of_name_in_play`,
+    `card.takes_control`, `card.requires_imbued`. In the app an incapacitated imbued is drawn in its seat's torpor area.
+  - Not yet: Inflict leaves a retainer's damage aside, Smite burns electronic equipment as it is played rather than as its
+    strike resolves, Unity's cut of the library is not offered, Shame doesn't check Humanitas, and Call the Wild Hunt picks
+    the animals by `select`.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -1843,6 +1876,12 @@ Choir: "Burn this card during your influence phase", and Hanging Fermata: "Only 
 cards named Choir are burned during this influence phase". Neither says when in the phase, and no ruling does. The
 engine burns Choir as its controller's influence phase ends (`influence_phase_ends`), so a Hanging Fermata played at any
 time in that phase keeps it, its counter cleared for the next phase.
+
+### ENGINE-CONV-039: who answers the burning of an incapacitated imbued (Convention)
+The imbued appendix: after an incapacitated imbued is burned by an action, "each ready imbued may burn 1 conviction to inflict 1
+unpreventable damage on the acting minion". It doesn't say whose imbued. The engine reads "each" as every ready imbued at the
+table, the acting minion's controller's included, asked Methuselah by Methuselah from the acting one clockwise, each imbued once.
+No ruling found.
 
 ### ENGINE-CONV-038: a card that replaces itself under Visit from the Capuchin (Convention)
 "If an effect prevents replacement (Visit from the Capuchin), then there is no opportunity to use the card's replacement
@@ -3373,6 +3412,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which
   had struck with the weapon again from inside its own strike.
+- **Nights of Reckoning** (2006, 2026-12-17): the hunters, 20 imbued and Victor Pelletier, with their powers and conviction
+  cards and the set's other library cards, with the promos of early 2006, scripted and run (`NightsOfReckoningTest`, Engine
+  kernel "For Nights of Reckoning"), so all 63 of its cards run. Its 38 rulings are annotated, a scenario owed for each.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=NoR`) run without a failure, 298 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage
@@ -3709,8 +3752,9 @@ The V5 rulebook leaves them out and points to the VEKN appendix (vekn.net/rulebo
   whatever turns up, with starting life read as capacity. The appendix lists which vampire-crypt effects work on imbued and which don't.
 - Kernel consequences: a fifth zone kind (incapacitated) beside torpor; **minion kind** (vampire / ally / imbued, mortal / monster) as layered attributes
   (The Grandest Trick already needs this); costs payable in conviction; an unlock-phase card type; "requires an imbued" for powers.
-- Open (the appendix is silent): who "each ready imbued" means in the counter-damage (any player's?), whether conviction counts against hand size,
-  how imbued enter play exactly (influence like vampires?). Check the VEKN general rulings before implementing.
+- **Built** for Nights of Reckoning (Engine kernel, "For Nights of Reckoning"). Imbued are influenced in like vampires, their life
+  counted as blood for it; conviction is on the imbued, never in hand, so it is no question of hand size; the counter-damage is
+  ENGINE-CONV-039.
 
 ## Expected pain points
 - Combat: ranges, maneuvers, presses, additional strikes, dodge vs first strike, prevention timing.
@@ -3741,6 +3785,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-035: damage outside combat is resolved at once, with no prevention step.
 - ENGINE-CONV-036: "stun" (Mind Numb) is lock and no unlock in the next unlock phase; no source found.
 - ENGINE-CONV-037: Choir burns as its controller's influence phase ends, so Hanging Fermata may come at any time in it.
+- ENGINE-CONV-039: every ready imbued at the table may answer the burning of an incapacitated imbued (the appendix says "each ready imbued").
 - ENGINE-CONV-038: a card that replaces itself (Roll) under Visit from the Capuchin: the player chooses which replacement applies (ANK 20200905 over LSJ 20080723).
 - ENGINE-CONV-032: a card won at an auction that was on another's minion and that the winner has no minion to hold is burned.
 - ENGINE-CONV-004: linked-attribute dependency order (Treaty of Laibach), our choice.

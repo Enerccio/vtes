@@ -1,0 +1,15 @@
+card 201115 "Peter \"Outback295\" Rophail" {
+  traits {
+    type: [IMBUED]
+    clan: Redeemer
+    capacity: 4
+    disciplines: [red] [ven]
+    group: 4
+    text: """While Peter is in combat with a monster, he may burn a conviction [1 CONVICTION] to get a maneuver."""
+  }
+  ability "maneuver" {
+    when maneuver if combat.involves(self) and combat.opponent_of(self).monster
+    cost { burn_conviction(self, 1) }
+    effect { maneuver() }
+  }
+}

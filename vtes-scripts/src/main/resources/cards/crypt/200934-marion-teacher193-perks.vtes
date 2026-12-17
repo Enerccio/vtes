@@ -1,0 +1,11 @@
+card 200934 "Marion \"Teacher193\" Perks" {
+  traits {
+    type: [IMBUED]
+    clan: Redeemer
+    capacity: 4
+    disciplines: [jud] [red]
+    group: 4
+    text: """Marion gets an optional press each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

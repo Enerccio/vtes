@@ -551,6 +551,7 @@ final class Abilities {
                             env).size() >= Prims.intArg(g, a.get(2), env);
                     case "burn_pool" -> g.player(Prims.seatArg(g, a.get(0), env)).pool >= Prims.intArg(g, a.get(1), env);
                     case "burn_blood" -> g.card(Prims.cardArg(g, a.get(0), env)).counters >= Prims.intArg(g, a.get(1), env);
+                    case "burn_conviction" -> g.conviction(Prims.cardArg(g, a.get(0), env)) >= Prims.intArg(g, a.get(1), env);
                     // transfers are the turn player's, in their influence phase (Whispers of the Nictuku: "any Methuselah ... during
                     // his or her influence phase")
                     case "spend_transfers" -> g.player(g.turnPlayer).transfers >= Prims.intArg(g, a.get(0), env);

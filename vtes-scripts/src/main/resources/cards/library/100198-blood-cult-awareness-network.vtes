@@ -1,0 +1,15 @@
+card 100198 "Blood Cult Awareness Network" {
+  traits {
+    type: [EVENT]
+    requirement: "imbued"
+    text: """Inquisition.
+Requires a ready imbued in play. Whenever there are any ready imbued in play, any action to put a vampire or ghoul in play or to add counters to an uncontrolled vampire gets -1 stealth and costs an additional blood or life."""
+  }
+  tags inquisition
+  requires you.imbued_in_play > 0
+  effect { put_in_play(self) }
+  static during during_action if action.brings_vampire and you.imbued_in_play > 0 {
+    stealth(action.acting, -1)
+    action_cost(action.acting, 1)
+  }
+}

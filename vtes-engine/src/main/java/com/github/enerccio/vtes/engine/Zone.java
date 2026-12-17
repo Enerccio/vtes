@@ -17,10 +17,15 @@ public enum Zone {
     CONTESTED,
     ON_CARD,
     /** Stored face down and out of play on another card (Shilmulo Tarot), in its holder's {@code stored} list. */
-    STORED;
+    STORED,
+    /**
+     * Imbued with no life left (the VEKN imbued appendix): "controlled but not ready", in place of torpor, with the cards
+     * on them.
+     */
+    INCAPACITATED;
 
-    /** The controlled region: minions here are controlled (Rulebook p. 14). */
+    /** The controlled region: minions here are controlled (Rulebook p. 14), an incapacitated imbued too. */
     public boolean controlled() {
-        return this == READY || this == TORPOR;
+        return this == READY || this == TORPOR || this == INCAPACITATED;
     }
 }

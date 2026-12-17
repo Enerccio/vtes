@@ -1,0 +1,16 @@
+card 101115 "Living Wood Staff" {
+  traits {
+    type: [EQUIPMENT]
+    conviction_cost: X
+    clan: Avenger
+    text: """Unique melee weapon.
+Strength damage each strike. Imbued inflict +X damage each strike with this weapon. Using Cleave with this weapon will not burn this weapon."""
+  }
+  tags weapon, melee, unique
+  strike "strength damage" {
+    effect {
+      if bearer.is_imbued { damage(opponent, bearer.strength + self.counters_of("x")) }
+      else { damage(opponent, bearer.strength) }
+    }
+  }
+}

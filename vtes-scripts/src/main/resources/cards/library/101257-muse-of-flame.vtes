@@ -1,0 +1,13 @@
+card 101257 "Muse of Flame" {
+  traits {
+    type: [ACTION]
+    disciplines: [ven]
+    text: """+2 stealth action.
+(D) If this action is successful, choose a monster controlled by your prey at random. This imbued enters combat with the chosen monster."""
+  }
+  act other directed at p: methuselah where p == you.prey { stealth(+2) }
+  effect {
+    let m = random_monster(you.prey)
+    enter_combat(this, m)
+  }
+}

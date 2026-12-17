@@ -1,0 +1,11 @@
+card 200846 "Liz \"Ticket312\" Thornton" {
+  traits {
+    type: [IMBUED]
+    clan: Innocent
+    capacity: 2
+    disciplines: [inn] [red]
+    group: 4
+    text: """Liz doesn't gain a conviction [1 CONVICTION] as normal when entering play."""
+  }
+  tags no_entry_conviction
+}

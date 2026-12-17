@@ -1,0 +1,26 @@
+card 101653 "Rose Foundation, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+Lock this location and burn a conviction [1 CONVICTION] from a ready imbued you control to reduce a bleed against you by one or to gain two votes in a referendum."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.target == you
+    cost {
+      lock(self)
+      choose i: minion where i.is_imbued and i.ready and i.controller == you and i.conviction > 0 { burn_conviction(i, 1) }
+    }
+    effect { bleed(action.acting, -1) }
+  }
+  ability "votes" {
+    when polling
+    cost {
+      lock(self)
+      choose i: minion where i.is_imbued and i.ready and i.controller == you and i.conviction > 0 { burn_conviction(i, 1) }
+    }
+    effect { gain_votes(you, 2) }
+  }
+}

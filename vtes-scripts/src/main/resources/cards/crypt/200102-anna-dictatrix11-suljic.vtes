@@ -1,0 +1,21 @@
+card 200102 "Anna \"Dictatrix11\" Suljic" {
+  traits {
+    type: [IMBUED]
+    clan: Martyr
+    capacity: 6
+    disciplines: [mar] [red] [viz]
+    group: 4
+    text: """Anna may move 2 blood from the blood bank to any vampire as a +1 stealth action. During your unlock phase, you may look at the top three cards of your library."""
+  }
+  ability "blood" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: vampire where v.ready or v.in_torpor
+    effect { gain_blood(v, 2) }
+  }
+  ability "look" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { for each c: card in top_cards(library(you), 3) { look_at(you, c) } }
+  }
+}

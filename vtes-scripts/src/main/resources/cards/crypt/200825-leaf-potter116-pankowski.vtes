@@ -1,0 +1,15 @@
+card 200825 "Leaf \"Potter116\" Pankowski" {
+  traits {
+    type: [IMBUED]
+    clan: Redeemer
+    capacity: 4
+    disciplines: [inn] [red] [viz]
+    group: 4
+    text: """During your discard phase, Leaf may lock to gain a conviction [1 CONVICTION] from your library (shuffle afterward), hand or ash heap."""
+  }
+  ability "conviction" {
+    when discard_phase(you)
+    cost { lock(self) }
+    effect { gain_conviction(self, hand: true, ash_heap: true, library: true) }
+  }
+}

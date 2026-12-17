@@ -1,0 +1,21 @@
+card 101518 "Punish" {
+  traits {
+    type: [ACTION] [COMBAT]
+    disciplines: [red]
+    text: """[ACTION] +1 stealth action. (D) Put this card on a vampire. You still control this card. The vampire with this card cannot gain blood. Any blood he or she gains goes to the blood bank instead. Burn this card during your next unlock phase.
+[COMBAT] As [ACTION] above, but put this card on the opposing vampire as a hand strike (at strength damage) instead."""
+  }
+  mode [ACTION] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready
+    effect { put_on(self, v) }
+  }
+  mode [COMBAT] {
+    strike {
+      effect { put_on(self, opponent) }
+    }
+  }
+  tags still_controlled
+  static { cannot_gain_blood(bearer) }
+  on unlock_phase(you) { burn(self) }
+}

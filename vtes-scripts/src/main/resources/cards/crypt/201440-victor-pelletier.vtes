@@ -1,0 +1,32 @@
+card 201440 "Victor Pelletier" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [cel] [dom] [for] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: When Victor enters play, you may pay 1 pool to make him a primogen, 2 pool to make him Prince of Paris, or 3 pool to make him Ventrue Justicar. If Victor's title would be contested, he immediately yields instead of contesting."""
+  }
+  ability "title" {
+    when enters_play
+    effect {
+    either {
+      burn_pool(you, 1)
+      add_counters(self, 1, kind: "primogen")
+    } or {
+      burn_pool(you, 2)
+      add_counters(self, 1, kind: "prince")
+    } or {
+      burn_pool(you, 3)
+      add_counters(self, 1, kind: "justicar")
+    }
+    }
+  }
+  static {
+    if self.counters_of("primogen") > 0 { title(self, primogen) }
+    if self.counters_of("prince") > 0 { title(self, prince, city: "Paris") }
+    if self.counters_of("justicar") > 0 { title(self, justicar) }
+    title_yields_contest(self)
+  }
+}

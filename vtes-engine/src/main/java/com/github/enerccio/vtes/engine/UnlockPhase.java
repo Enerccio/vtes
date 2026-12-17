@@ -144,6 +144,7 @@ final class UnlockPhase extends Task {
         }
         options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.PHASE)));
         options.addAll(BurnOption.options(g, seat));
+        options.addAll(Imbued.unlockOptions(g, seat));
         if (mayWithdraw && !g.player(seat).withdrawing) {
             options.add(Question.Option.of("withdraw", "announce the intent to withdraw from the game"));
         }
@@ -367,6 +368,8 @@ final class UnlockPhase extends Task {
             g.raise("infernal_unlock_paid", -1, m, java.util.Map.of("payer", new Eval.Meth(q.seat())));
         } else if (chosen.id().startsWith(BurnOption.PREFIX)) {
             BurnOption.answer(g, q.seat(), chosen.id());
+        } else if (Imbued.answer(g, q.seat(), chosen.id())) {
+            // a conviction played, or an imbued leaving the incapacitated region
         } else if (chosen.id().equals("withdraw")) {
             g.startWithdrawal(g.turnPlayer, false);
         } else if (chosen.id().equals("edge")) {

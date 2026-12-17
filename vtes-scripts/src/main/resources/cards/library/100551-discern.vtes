@@ -1,0 +1,12 @@
+card 100551 "Discern" {
+  traits {
+    type: [POWER]
+    disciplines: [jud]
+    text: """[REACTION]+1 intercept. Only usable when a monster is acting."""
+  }
+  ability "intercept" {
+    when during_action if action.acting.monster
+    cost { lock(self) }
+    effect { intercept(bearer, +1) }
+  }
+}

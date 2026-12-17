@@ -1,0 +1,26 @@
+card 100534 "Determine" {
+  traits {
+    type: [REACTION]
+    conviction_cost: 1
+    disciplines: [viz]
+    text: """Play when a monster controlled by your predator is bleeding you, after blocks are declined. Lock this reacting imbued. The monster is now bleeding your predator's predator.
+Or play when a monster controlled by your predator or prey plays an action card. Lock this reacting imbued and cancel that action card as it is played (no cost is paid, and the monster doesn't lock). That monster cannot play the same action card again this turn."""
+  }
+  mode "bounce" {
+    when blocks_declined if action.kind == bleed and action.target == you and action.acting.monster
+      and action.acting.controller == you.predator
+    effect {
+      lock(this)
+      change_target(action, you.predator.predator)
+    }
+  }
+  mode "cancel" {
+    tags cancel_as_played
+    when as_played if played.card_type == Action and played.played_by.monster
+      and (played.controller == you.predator or played.controller == you.prey)
+    effect {
+      lock(this)
+      cancel(played, cost_paid: false)
+    }
+  }
+}

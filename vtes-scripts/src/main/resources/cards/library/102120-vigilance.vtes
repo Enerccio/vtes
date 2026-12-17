@@ -1,0 +1,21 @@
+card 102120 "Vigilance" {
+  traits {
+    type: [POWER]
+    disciplines: [jud]
+    text: """[ACTION MODIFIER] Only usable at the end of a successful action (after resolving the action). Unlock this imbued.
+[REACTION] [1 CONVICTION] Only usable by a locked imbued. Unlock this imbued."""
+  }
+  ability "unlock" {
+    when after_resolution if action.successful and action.acting == bearer
+    cost { lock(self) }
+    effect { unlock(bearer) }
+  }
+  ability "wake" {
+    when during_action if bearer.locked
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect { unlock(bearer) }
+  }
+}

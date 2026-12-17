@@ -1,0 +1,17 @@
+card 201386 "Travis \"Traveler72\" Miller" {
+  traits {
+    type: [IMBUED]
+    clan: Martyr
+    capacity: 5
+    disciplines: [def] [mar]
+    group: 4
+    text: """Travis may move 2 blood from the blood bank to an imbued in your uncontrolled region as a +1 stealth action that costs 1 conviction [1 CONVICTION]."""
+  }
+  ability "blood" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target i: minion in uncontrolled(you) where i.is_imbued
+    cost { burn_conviction(self, 1) }
+    effect { add_blood(i, 2) }
+  }
+}

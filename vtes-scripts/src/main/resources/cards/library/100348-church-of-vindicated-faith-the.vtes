@@ -1,0 +1,18 @@
+card 100348 "Church of Vindicated Faith, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    requirement: "imbued"
+    text: """Master: unique location. Requires a ready imbued.
+When an imbued successfully performs an action, lock this card to move 1 blood from the blood bank to an imbued in your uncontrolled region."""
+  }
+  tags unique, location
+  requires you.ready_imbued > 0
+  effect { put_in_play(self) }
+  ability "blood" {
+    when after_resolution if action.successful and action.acting.is_imbued
+    cost { lock(self) }
+    target i: minion in uncontrolled(you) where i.is_imbued
+    effect { add_blood(i, 1) }
+  }
+}

@@ -1,0 +1,18 @@
+card 100963 "Imprison" {
+  traits {
+    type: [COMBAT]
+    conviction_cost: 2
+    disciplines: [jud]
+    text: """Only usable before range is determined.
+For the remainder of combat, the opposing monster cannot maneuver or press to continue, and strikes other than strikes to end combat cost the opposing monster an additional blood or life."""
+  }
+  when before_range
+  effect {
+    lasting combat {
+      cannot_maneuver_to_long(opponent)
+      cannot_maneuver_to_close(opponent)
+      cannot_press_to_continue(opponent)
+      strike_tax(opponent, 1)
+    }
+  }
+}

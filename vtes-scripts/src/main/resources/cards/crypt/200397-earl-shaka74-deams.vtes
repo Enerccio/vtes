@@ -1,0 +1,12 @@
+card 200397 "Earl \"Shaka74\" Deams" {
+  traits {
+    type: [IMBUED]
+    clan: Visionary
+    capacity: 6
+    disciplines: [jud] [mar] [viz]
+    group: 4
+    text: """Earl gets +1 stealth on actions other than actions to enter combat. During your unlock phase, if you control more than two ready imbued, Earl burns 1 conviction [1 CONVICTION]."""
+  }
+  static during during_action if action.acting == self and not action.enters_combat { stealth(self, +1) }
+  on unlock_phase(you) if you.ready_imbued > 2 { burn_conviction(self, 1) }
+}

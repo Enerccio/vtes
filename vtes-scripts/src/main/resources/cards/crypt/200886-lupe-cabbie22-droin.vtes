@@ -1,0 +1,17 @@
+card 200886 "Lupe \"Cabbie22\" Droin" {
+  traits {
+    type: [IMBUED]
+    clan: Defender
+    capacity: 4
+    disciplines: [def] [ven]
+    group: 4
+    text: """If Lupe has a vehicle, once each action she may burn a conviction [1 CONVICTION] to get +1 stealth or +1 intercept."""
+  }
+  ability "stealth or intercept" {
+    when during_action
+    requires self.has_tagged(#vehicle)
+    limit 1 per action
+    cost { burn_conviction(self, 1) }
+    effect { either { stealth(self, +1) } or { intercept(self, +1) } }
+  }
+}

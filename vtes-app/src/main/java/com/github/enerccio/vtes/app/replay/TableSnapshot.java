@@ -122,7 +122,8 @@ public record TableSnapshot(int turn, String phase, int turnPlayer, int edge, St
                 p.cards(Zone.CRYPT).size(), p.cards(Zone.ASH_HEAP).size(),
                 sees ? cards(g, p.cards(Zone.HAND)) : faceDown(p.cards(Zone.HAND).size()),
                 sees ? cards(g, p.cards(Zone.UNCONTROLLED)) : faceDown(p.cards(Zone.UNCONTROLLED).size()),
-                cards(g, p.cards(Zone.READY)), cards(g, p.cards(Zone.TORPOR)),
+                // an incapacitated imbued lies in the torpor area, the region it stands for (the imbued appendix)
+                cards(g, p.cards(Zone.READY)), cards(g, concat(p.cards(Zone.TORPOR), p.cards(Zone.INCAPACITATED))),
                 // a card set aside for the action is drawn in its stack, not among the cards in play
                 cards(g, concat(p.cards(Zone.IN_PLAY), p.cards(Zone.SET_ASIDE).stream().filter(i -> !shown.contains(i)).toList())),
                 cards(g, p.cards(Zone.ASH_HEAP)));

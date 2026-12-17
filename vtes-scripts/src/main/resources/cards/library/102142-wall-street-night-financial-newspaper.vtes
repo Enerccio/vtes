@@ -1,0 +1,26 @@
+card 102142 "Wall Street Night, Financial Newspaper" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique location.
+During an undirected action, you can lock this location to give a minion you control +1 intercept. A minion you control can lock this location to attempt to move 1 counter from an investment card to your pool as a +1 stealth (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action if action.undirected
+    cost { lock(self) }
+    target m: minion where m.ready and m.controller == you
+    effect { intercept(m, +1) }
+  }
+  ability "counter" {
+    act other directed
+    requires this.controller == you
+    target inv: card where inv.has_tag(#investment) and inv.counters > 0
+    cost { lock(self) }
+    effect {
+      remove_counters(inv, 1)
+      gain_pool(you, 1)
+    }
+  }
+}

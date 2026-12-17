@@ -89,7 +89,7 @@ final class Choices {
         }
         List<Integer> out = new ArrayList<>();
         for (PlayerState p : g.players) {
-            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY)) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.INCAPACITATED, Zone.IN_PLAY)) {
                 for (int iid : p.zone(z)) {
                     out.add(iid);
                     out.addAll(g.card(iid).attached);

@@ -1,0 +1,22 @@
+card 100764 "Foresee" {
+  traits {
+    type: [POWER]
+    disciplines: [viz]
+    text: """[COMBAT] [1 CONVICTION] Only usable before range is determined on the first round of combat resulting from a block. Look at the opposing minion's controller's hand. You may then choose to cancel combat. If you do, and this imbued was blocking, the action continues as if unblocked."""
+  }
+  ability "foresee" {
+    when before_range if combat.round == 1 and combat.involves(bearer)
+      and (combat.from_block_by(bearer) or combat.from_block_by(combat.opponent_of(bearer)))
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect {
+      look_at_hand(you, combat.opponent_of(bearer).controller)
+      may {
+        if combat.from_block_by(bearer) { continue_as_unblocked(combat.acting, 0) }
+        end_combat(abort: true)
+      }
+    }
+  }
+}

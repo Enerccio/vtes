@@ -1,0 +1,24 @@
+card 100282 "Call the Wild Hunt" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani] [pro]
+    text: """Only usable before range is determined.
+[ani][pro] For the remainder of combat, this vampire is immune to frenzy cards. A vampire may play only one Call the Wild Hunt each combat.
+[ANI][PRO] As above, and during the initial strike resolution phase of this round, you may burn X animals from your hand to inflict X ranged damage on the opposing minion."""
+  }
+  when before_range
+  limit 1 per combat per name
+  mode [ani][pro] {
+    effect { lasting combat { immune_to_tag(this, #frenzy) } }
+  }
+  mode [ANI][PRO] {
+    effect {
+      lasting combat { immune_to_tag(this, #frenzy) }
+      let x = select(hand(you), 20)
+      for each c: card in x where c.of_kind("animal") {
+        burn(c)
+        damage_at_strike_resolution(opponent, 1)
+      }
+    }
+  }
+}

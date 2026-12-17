@@ -1,0 +1,17 @@
+card 101886 "Strike with Conviction" {
+  traits {
+    type: [CONVICTION]
+    text: """Burn to make a hand or weapon strike against a monster at +1 damage.
+Burn to bleed at +1 bleed as a (D) action."""
+  }
+  ability "strike" {
+    when strike_chosen if combat.involves(bearer) and combat.opponent_of(bearer).monster
+    cost { burn(self) }
+    effect { lasting round { strike_damage(bearer, +1) } }
+  }
+  ability "bleed" {
+    act bleed directed at p: methuselah where p == you.prey { bleed(+1) }
+    requires this == bearer
+    cost { burn(self) }
+  }
+}

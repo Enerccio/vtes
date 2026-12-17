@@ -1,0 +1,25 @@
+card 101231 "Moise Kasavubu" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    requirement: "imbued"
+    text: """Unique mortal with 1 life. 0 strength, 0 bleed. Requires a ready imbued.
+Moise may strike for 2R damage. He may take a +1 stealth action to search your library (shuffle afterward) or hand for an equipment and move it to any ready imbued you control (that imbued must meet the requirements and pay the cost as normal)."""
+  }
+  tags unique
+  requires you.ready_imbued > 0
+  strike "2R damage" {
+    range long
+    effect { damage(opponent, 2) }
+  }
+  ability "search" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    effect {
+      choose e: card in library(you) where e.card_type == Equipment {
+        choose i: minion where i.is_imbued and i.ready and i.controller == you { equip(i, e) }
+      }
+      shuffle(library(you))
+    }
+  }
+}

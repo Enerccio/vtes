@@ -78,6 +78,14 @@ final class Eval {
                 case "library" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.LIBRARY);
                 case "crypt" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.CRYPT);
                 case "torpor" -> new Choices.ZoneRef(-1, Zone.TORPOR);
+                case "random_monster" -> {
+                    int seat = ((Meth) expr(g, q.args().getFirst(), env)).seat();
+                    List<Integer> z = g.player(seat).zone(Zone.READY).stream().filter(m -> g.isMinion(m) && monster(g, m)).toList();
+                    if (z.isEmpty()) {
+                        throw new Unbound("no monster");
+                    }
+                    yield new CardRef(z.get(g.rng.nextInt(z.size())));
+                }
                 case "ready_region" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.READY);
                 case "in_combat" -> g.combat != null;
                 // until the action is over: its after-resolution effects and its blood hunt are part of it (ANK 20171124)
@@ -388,6 +396,9 @@ final class Eval {
                 case "has_edge" -> g.edge == m.seat();
                 case "victory_points" -> g.player(m.seat()).vp.whole();
                 case "ready_minions" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isMinion).count();
+                case "imbued_in_play" -> java.util.stream.IntStream.range(0, g.players.size()).anyMatch(s -> !g.player(s).ousted
+                        && g.player(s).zone(Zone.READY).stream().anyMatch(g::isImbued)) ? 1 : 0;
+                case "ready_imbued" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isImbued).count();
                 case "ready_clans" -> (int) g.player(m.seat()).zone(Zone.READY).stream().filter(g::isVampire)
                         .flatMap(v -> g.clans(v).stream()).distinct().count();
                 // only the minions controlled now: one burned or stolen since doesn't count (Loner, LSJ 20060616-1)
@@ -719,6 +730,10 @@ final class Eval {
             case "is_vampire" -> g.isVampire(iid)
                     || g.action != null && g.action.blocker == iid && !g.isMinion(iid) && g.blocksAsVampire(iid) >= 0;
             case "is_ally" -> g.isAlly(iid);
+            case "is_imbued" -> g.isImbued(iid);
+            case "monster" -> monster(g, iid);
+            case "conviction" -> g.conviction(iid);
+            case "incapacitated" -> c.zone == Zone.INCAPACITATED;
             case "capacity" -> capacityFor(g, iid, env);
             case "clan" -> {
                 if (g.clanSectProbe != null && g.clanSectProbe.startsWith(iid + "|")) {
@@ -774,6 +789,12 @@ final class Eval {
                 for (Ir.ModeProgram mode : g.program(iid).modes()) {
                     for (com.github.enerccio.vtes.cards.DisciplineLevel l : mode.selector().disciplines()) {
                         found |= l.discipline().name().equals(want);
+                    }
+                }
+                // a card with no modes (a power: "a power that requires innocence") reads its traits
+                for (var alt : g.program(iid).traits().disciplines()) {
+                    for (com.github.enerccio.vtes.cards.DisciplineLevel l : alt) {
+                        found |= g.program(iid).modes().isEmpty() && l.discipline().name().equals(want);
                     }
                 }
                 yield found;
@@ -1055,6 +1076,38 @@ final class Eval {
             case "strike_aggravated" -> strikeDamage(g, iid, true) > 0;
             case "combat_damage" -> g.combat == null ? 0 : g.combat.weaponDamage.getOrDefault(iid, 0);
             case "combat_uses" -> g.combat == null ? 0 : (int) g.combat.weaponUses.stream().filter(w -> w == iid).count();
+            case "first_of_name_in_play" -> {
+                // the earliest copy of its name in play ("not cumulative with any other Illuminate in play")
+                String own = g.name(iid);
+                int first = iid;
+                for (CardInstance o : g.cards) {
+                    if (o.iid < first && (Game.inPlay(o.zone) || o.zone == Zone.ON_CARD) && g.name(o.iid).equals(own)) {
+                        first = o.iid;
+                    }
+                }
+                yield first == iid;
+            }
+            case "requires_imbued" -> {
+                // Unity: "cards that require an imbued (or a creed or a virtue)"
+                Ir.Traits t = g.program(iid).traits();
+                boolean virtue = t.disciplines().stream().flatMap(List::stream)
+                        .anyMatch(d -> d.discipline().kind() == com.github.enerccio.vtes.cards.Discipline.Kind.VIRTUE);
+                boolean creed = t.clans().stream().anyMatch(cl -> java.util.Set.of("Avenger", "Defender", "Innocent", "Judge", "Martyr",
+                        "Redeemer", "Visionary").contains(cl));
+                String first = t.text() == null ? "" : t.text().split("\n")[0];
+                yield virtue || creed || first.matches("(?i).*requires (a |an )?(ready )?imbued.*")
+                        || t.types().contains(com.github.enerccio.vtes.cards.CardType.POWER)
+                        || t.types().contains(com.github.enerccio.vtes.cards.CardType.CONVICTION);
+            }
+            case "takes_control" -> {
+                // "an effect that would change control of this imbued" (React with Conviction)
+                Ir.CardProgram p = g.program(iid);
+                boolean any = false;
+                for (Ir.ModeProgram mp : p.modes()) {
+                    any |= mp.play() != null && Prims.contains(mp.play().effect(), "take_control");
+                }
+                yield any;
+            }
             case "strike_card" -> {
                 List<Ir.ModeProgram> modes = g.program(iid).modes();
                 yield !modes.isEmpty() && !modes.get(Math.min(c.mode, modes.size() - 1)).strikes().isEmpty();
@@ -1192,7 +1245,19 @@ final class Eval {
     }
 
     /** A mortal ally or retainer: its text says so, and no effect says otherwise (Ghouled). */
+    /** "Any vampire or non-mortal, non-animal ally or retainer" (the VEKN imbued appendix). */
+    static boolean monster(Game g, int iid) {
+        if (g.isVampire(iid)) {
+            return true;
+        }
+        return (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER)) && !mortal(g, iid)
+                && !firstSentence(g, iid).contains("animal");
+    }
+
     static boolean mortal(Game g, int iid) {
+        if (g.isImbued(iid)) {
+            return true; // "an imbued counts as a mortal ally" (the appendix)
+        }
         return (g.isAlly(iid) || CardRegistry.is(g.program(iid), CardType.RETAINER))
                 && firstSentence(g, iid).contains("mortal") && !Statics.has(g, "not_mortal", iid);
     }
@@ -1362,6 +1427,35 @@ final class Eval {
                 var p = g.program(a.card);
                 var mode = p.modes().get(Math.min(Math.max(a.cardMode, 0), p.modes().size() - 1));
                 yield mode.play() != null && Prims.contains(mode.play().effect(), "put_ally_in_play");
+            }
+            case "targets_imbued" -> a.aims.stream().anyMatch(x -> x.card() >= 0 && g.isImbued(x.card()));
+            case "brings_vampire" -> {
+                // Blood Cult Awareness Network: "any action to put a vampire or ghoul in play or to add counters to an
+                // uncontrolled vampire"
+                if (a.card < 0) {
+                    yield false;
+                }
+                var p = g.program(a.card);
+                if ("recruit".equals(a.kind)) {
+                    yield p.traits().text() != null && p.traits().text().toLowerCase(java.util.Locale.ROOT).contains("ghoul");
+                }
+                if (a.fromAbility) {
+                    // the action that puts the 11th ritual counter on Call the Great Beast puts a vampire into play
+                    // (LSJ 20060815)
+                    yield g.card(a.card).kinds.getOrDefault("ritual", 0) >= 10
+                            && p.modes().stream().anyMatch(mp -> mp.triggers().stream().anyMatch(t -> Prims.contains(t.body(), "become_vampire")));
+                }
+                if (p.modes().isEmpty()) {
+                    yield false;
+                }
+                var mode = p.modes().get(Math.min(Math.max(a.cardMode, 0), p.modes().size() - 1));
+                // adding counters to an uncontrolled vampire: blood added or moved to a vampire the action names in an
+                // uncontrolled region (Undue Influence, G00076)
+                boolean uncontrolled = a.aims.stream().anyMatch(x -> x.card() >= 0 && g.card(x.card()).zone == Zone.UNCONTROLLED);
+                yield mode.play() != null && (Prims.contains(mode.play().effect(), "become_vampire")
+                        || Prims.contains(mode.play().effect(), "move_to_ready")
+                        || uncontrolled && (Prims.containsDeep(mode.play().effect(), "add_blood")
+                        || Prims.containsDeep(mode.play().effect(), "move_blood")));
             }
             case "puts_vampire_in_play" -> {
                 if (a.card < 0 || a.fromAbility) {

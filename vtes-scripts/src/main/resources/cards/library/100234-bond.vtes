@@ -1,0 +1,11 @@
+card 100234 "Bond" {
+  traits {
+    type: [ACTION]
+    disciplines: [inn]
+    text: """+1 stealth action.
+Move an incapacitated imbued to his or her controller's ready region. That imbued gains a life (not to exceed his or her starting amount)."""
+  }
+  act other undirected { stealth(+1) }
+  target i: minion where i.incapacitated
+  effect { recover(i) }
+}

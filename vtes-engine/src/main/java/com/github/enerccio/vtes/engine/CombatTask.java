@@ -529,6 +529,7 @@ final class CombatTask extends Task {
                 c.weapon = new int[]{-1, -1};
                 c.stolen = new int[2];
                 c.struckWith = new ArrayList<>();
+                c.beforePrevention = null;
                 state = State.STOLEN;
                 preventSide = 0;
                 // the strikes resolve together; the effects are pushed so the acting minion's runs first, unless the
@@ -670,8 +671,7 @@ final class CombatTask extends Task {
                     } else if (stolen[side] < 0) {
                         g.card(m).counters += stolen[side];
                         if (!g.isVampire(m) && g.card(m).counters <= 0 && g.card(m).zone == Zone.READY) {
-                            g.log(g.name(m) + " is burned");
-                            g.burn(m);
+                            g.burnAtNoLife(m);
                         }
                     }
                 }
@@ -725,6 +725,14 @@ final class CombatTask extends Task {
             }
             case PREVENT -> {
                 c.step = "damage_prevention";
+                if (c.beforePrevention == null && c.fromStrike != null) {
+                    c.beforePrevention = new int[2];
+                    for (int side = 0; side < 2; side++) {
+                        if (c.fromStrike[side] && handOrMelee(g, c.declared[1 - side])) {
+                            c.beforePrevention[side] = Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
+                        }
+                    }
+                }
                 while (preventSide < 2) {
                     int m = minion(preventSide);
                     if (c.normal[preventSide] + c.aggravated[preventSide] - c.unpreventable[preventSide] > 0 && ready(g, m)) {
@@ -770,9 +778,18 @@ final class CombatTask extends Task {
                     acid = true;
                     int[] reflected = new int[2];
                     boolean[] agg = new boolean[2];
+                    String[] from = new String[2];
                     for (Statics.Effect e : Statics.of(g, "reflect_damage")) {
+                        if (c.side(e.minion()) >= 0) {
+                            from[1 - c.side(e.minion())] = e.source() >= 0 ? g.name(e.source()) : "reflected";
+                        }
                         int side = c.side(e.minion());
-                        if (side >= 0 && c.fromStrike[side]) {
+                        if (side >= 0 && "inflict".equals(e.value())) {
+                            // Inflict: what the hand or melee weapon strike inflicted, even if prevented
+                            if (c.beforePrevention != null && c.beforePrevention[side] > 0) {
+                                reflected[1 - side] += c.beforePrevention[side];
+                            }
+                        } else if (side >= 0 && c.fromStrike[side]) {
                             reflected[1 - side] = Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
                             agg[1 - side] = e.amount() > 0;
                         }
@@ -790,7 +807,7 @@ final class CombatTask extends Task {
                             }
                             c.environmental[side] = reflected[side];
                             if (reflected[side] > 0) {
-                                g.log(g.name(minion(side)) + " takes " + reflected[side] + " damage from Blood of Acid");
+                                g.log(g.name(minion(side)) + " takes " + reflected[side] + " damage from " + from[side]);
                             }
                         }
                         preventSide = 0;
@@ -1137,6 +1154,24 @@ final class CombatTask extends Task {
                                 + g.card(e.minion()).counters + " left");
                     }
                 }
+                // "if two consecutive rounds of combat occur at close range and this imbued remains ready, this imbued
+                // burns 5 conviction during the press step of that second round to burn himself or herself and the
+                // opposing monster" (Expiate)
+                for (Statics.Effect e : Statics.of(g, "expiate")) {
+                    int m = e.minion();
+                    int side = c.side(m);
+                    if (side >= 0 && ready(g, m) && c.round >= 2 && !c.longRange && !c.prevLongRange && g.conviction(m) >= 5
+                            && !c.expiated.contains(m)) {
+                        int o = minion(1 - side);
+                        c.expiated.add(m);
+                        g.burnConviction(m, 5);
+                        g.log(g.name(m) + " burns himself or herself and " + g.name(o) + " (Expiate)");
+                        g.burn(m);
+                        if (Eval.monster(g, o) && Game.inPlay(g.card(o).zone)) {
+                            g.burn(o);
+                        }
+                    }
+                }
                 // "during the press step of each round" (Conquer the Beast)
                 g.raise("press_step", -1, -1, Map.of("combat", new Eval.CombatRef()));
                 runDue(g, "press_step"); // an effect's "this round" press (Backstep, Haymaker)
@@ -1269,6 +1304,12 @@ final class CombatTask extends Task {
                         g.log(g.name(v) + " goes to torpor after combat");
                         c.toTorpor.add(v);
                         g.sendToTorpor(v);
+                    }
+                }
+                // "otherwise, this imbued burns 1 conviction when combat ends" (Expiate)
+                for (Statics.Effect e : Statics.of(g, "expiate")) {
+                    if (c.side(e.minion()) >= 0 && !c.expiated.contains(e.minion()) && Game.inPlay(g.card(e.minion()).zone)) {
+                        g.burnConviction(e.minion(), 1);
                     }
                 }
                 g.raise("combat_ends", -1, -1, Map.of("combat", new Eval.CombatRef()));
@@ -1600,12 +1641,14 @@ final class CombatTask extends Task {
         if (played != null && played.card() == card && played.cancelled()) {
             if (played.costPaid()) {
                 g.card(m).counters -= Math.min(g.card(m).counters, blood);
+                Imbued.pay(g, g.program(card), m, -1);
             }
             g.move(card, Zone.ASH_HEAP, g.card(card).owner);
             g.replace(seat, card, -1, null, Map.of());
             return;
         }
         g.card(m).counters -= Math.min(g.card(m).counters, blood + strikeCardCost(g, m));
+        Imbued.pay(g, g.program(card), m, -1);
         g.replacePlayed(seat, card, m, until, Map.of());
         c.strikeCards.add(card);
         c.committed[side] = "card:" + card + ":" + mode + ":" + j;
@@ -1658,7 +1701,7 @@ final class CombatTask extends Task {
         // affordable, if need be with a cost reduction (Inner Essence)
         if (!CardPlays.meetsRequirements(g, seat, program, mode, p.minion())
                 || !g.canPay(seat, p.card(), p.minion(), CardPlays.bloodCost(g, program, p.mode(), p.minion(), p.x()),
-                        CardPlays.poolCost(program))) {
+                        CardPlays.poolCost(program)) || !Imbued.canPay(g, program, p.minion(), p.x())) {
             return false;
         }
         Map<String, Object> env = CardPlays.env(g, seat, p);
@@ -1937,9 +1980,52 @@ final class CombatTask extends Task {
         return out;
     }
 
+    /** A hand strike or a melee weapon's strike (Inflict). */
+    private boolean handOrMelee(Game g, String desc) {
+        if (desc == null) {
+            return false;
+        }
+        if (desc.equals("hand")) {
+            return true;
+        }
+        if (desc.startsWith("on:")) {
+            int w = sourceCard(desc);
+            Ir.CardProgram p = g.program(w);
+            return p.tags().contains("melee") || p.tags().contains("weapon") && Prims.rangedStrike(g, w) == null;
+        }
+        try {
+            return Prims.contains(strikeOf(g, desc).play().effect(), "hand_strike");
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    /** The extra blood or life a strike costs the minion (Imprison: all but strikes to end combat). */
+    private int strikeTax(Game g, int m, String desc) {
+        int tax = 0;
+        for (Statics.Effect e : Statics.of(g, "strike_tax")) {
+            if (e.minion() == m) {
+                tax += e.amount();
+            }
+        }
+        if (tax > 0 && !desc.equals("hand")) {
+            try {
+                if (combatEnds(strikeOf(g, desc).play().effect())) {
+                    return 0;
+                }
+            } catch (RuntimeException ex) {
+                return tax;
+            }
+        }
+        return tax;
+    }
+
     private boolean strikeUsable(Game g, CombatState c, int m, String desc) {
         // "cannot strike except to dodge or end combat" (Tangine against a Salubri)
         boolean onlyDodgeOrEnd = Statics.has(g, "strikes_only_dodge_or_end", m);
+        if (strikeTax(g, m, desc) > g.card(m).counters) {
+            return false; // Imprison's extra blood or life can't be paid
+        }
         if (desc.equals("hand")) {
             return !onlyDodgeOrEnd;
         }
@@ -1982,6 +2068,7 @@ final class CombatTask extends Task {
                         || !CardPlays.meetsRequirements(g, seat, program, mode, m)
                         || CardPlays.bloodCost(g, program, Integer.parseInt(desc.split(":")[2]), m) + strikeCardCost(g, m)
                         > g.card(m).counters
+                        || !Imbued.canPay(g, program, m, -1)
                         || program.traits().requirement() != null) {
                     return false;
                 }
@@ -2480,8 +2567,11 @@ final class CombatTask extends Task {
             return false;
         }
         if (!g.isVampire(m)) {
+            // an imbued treats aggravated damage as normal (an ally, p. 11) and is incapacitated at 0 life
             c.counters -= normal + aggravated;
-            if (c.counters <= 0) {
+            if (c.counters <= 0 && g.isImbued(m)) {
+                g.incapacitate(m);
+            } else if (c.counters <= 0) {
                 g.log(g.name(m) + " is burned");
                 burnedInCombat(g, m);
             }
@@ -2561,6 +2651,7 @@ final class CombatTask extends Task {
         if (f != null && f.card() == card && f.cancelled()) {
             if (f.costPaid()) {
                 g.card(m).counters -= Math.min(g.card(m).counters, blood);
+                Imbued.pay(g, g.program(card), m, -1);
                 if (!CardPlays.empty(modeCost)) {
                     g.push(new EffectTask(modeCost, strikeEnv(g, m, card), seat, card));
                 }
@@ -2570,6 +2661,7 @@ final class CombatTask extends Task {
             return;
         }
         g.card(m).counters -= Math.min(g.card(m).counters, blood + strikeCardCost(g, m));
+        Imbued.pay(g, g.program(card), m, -1);
         if (!CardPlays.empty(modeCost)) {
             g.push(new EffectTask(modeCost, strikeEnv(g, m, card), seat, card));
         }
@@ -2789,6 +2881,12 @@ final class CombatTask extends Task {
                 }
                 String desc = chosen.pass() ? "hand" : id.substring("strike:".length());
                 int m = minion(chooser(g, turn));
+                // "strikes other than strikes to end combat cost the opposing monster an additional blood or life" (Imprison)
+                int tax = strikeTax(g, m, desc.contains("@") ? desc.substring(0, desc.indexOf('@')) : desc);
+                if (tax > 0) {
+                    g.card(m).counters -= Math.min(tax, g.card(m).counters);
+                    g.log(g.name(m) + " burns " + tax + (g.isVampire(m) ? " blood" : " life") + " to strike");
+                }
                 if (desc.contains("@")) {
                     // aimed at a retainer (Rulebook p. 33): for this round's strike
                     c.strikeAt[c.side(m)] = Integer.parseInt(desc.substring(desc.indexOf('@') + 1));

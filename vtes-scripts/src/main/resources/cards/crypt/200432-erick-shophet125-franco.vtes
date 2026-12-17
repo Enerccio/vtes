@@ -1,0 +1,14 @@
+card 200432 "Erick \"Shophet125\" Franco" {
+  traits {
+    type: [IMBUED]
+    clan: Judge
+    capacity: 4
+    disciplines: [inn] [jud]
+    group: 4
+    text: """If Erick successfully enters combat with a monster as an action, he may gain a conviction [1 CONVICTION] from your hand or ash heap (before combat begins)."""
+  }
+  on combat_begins if combat.involves(self) and combat.acting == self and not combat.from_block_by(combat.opponent_of(self))
+      and combat.opponent_of(self).monster {
+    gain_conviction(self, hand: true, ash_heap: true)
+  }
+}

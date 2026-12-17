@@ -1,0 +1,47 @@
+card 100575 "Donate" {
+  traits {
+    type: [POWER]
+    disciplines: [mar]
+    text: """[ACTION MODIFIER] [1 CONVICTION] {Only usable during a bleed action} by a ready imbued other than the acting mortal. Burn this card to give the acting mortal you control +1 bleed ({limited}).
+[REACTION] [1 CONVICTION] Burn this card to give another mortal you control +1 intercept.
+[COMBAT] [1 CONVICTION] Only usable by a ready imbued other than a mortal combatant you control. Burn this card to give that combatant +1 strength for the remainder of the action."""
+  }
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.acting.mortal and action.acting.controller == you
+      and action.acting != bearer
+    requires bearer.ready
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect {
+      bleed(action.acting, +1)
+      burn(self)
+    }
+  }
+  ability "intercept" {
+    when during_action
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    target t: minion where t.mortal and t.controller == you and t != bearer and t.ready
+    effect {
+      intercept(t, +1)
+      burn(self)
+    }
+  }
+  ability "strength" {
+    when combat
+    requires bearer.ready and not combat.involves(bearer)
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    target t: minion where combat.involves(t) and t.mortal and t.controller == you
+    effect {
+      lasting action { strength(t, +1) }
+      burn(self)
+    }
+  }
+}

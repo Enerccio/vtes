@@ -1,0 +1,18 @@
+card 200689 "Jennie \"Cassie247\" Orne" {
+  traits {
+    type: [IMBUED]
+    clan: Visionary
+    capacity: 5
+    disciplines: [inn] [jud] [viz]
+    group: 4
+    text: """Any incapacitated imbued may move to the ready region and gain a life (not to exceed his or her starting amount) by burning 2 conviction [2 CONVICTION] during any Methuselah's unlock phase."""
+  }
+  ability "recover" {
+    when unlock_phase(any: true)
+    by anyone()
+    limit 1 per turn per minion
+    target i: minion where i.incapacitated and i.controller == user
+    cost { burn_conviction(i, 2) }
+    effect { recover(i) }
+  }
+}

@@ -1,0 +1,19 @@
+card 101592 "Rejuvenate" {
+  traits {
+    type: [POWER]
+    disciplines: [def]
+    text: """During your unlock phase, if this imbued has fewer life than his or her starting amount, he or she gains 1 life.
+[ACTION] [1 CONVICTION] +1 stealth action. Add 1 blood to a vampire or 1 life to any other ally, not to exceed starting life."""
+  }
+  on unlock_phase(you) if bearer.blood < bearer.starting_life { gain_blood(bearer, 1) }
+  ability "restore" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    target t: minion where t.ready and (t.is_vampire or t.blood < t.starting_life)
+    effect { gain_blood(t, 1) }
+  }
+}

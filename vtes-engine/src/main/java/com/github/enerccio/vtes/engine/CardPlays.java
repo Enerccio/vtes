@@ -590,7 +590,7 @@ final class CardPlays {
         }
         // only a vampire with enough blood, a Methuselah with enough pool, can play a card with that cost (p. 8)
         if (!g.canPay(seat, p.card, p.minion, p.minion >= 0 ? bloodCost(g, program, p.mode, p.minion, p.x) : 0,
-                poolCost(program, p.x))) {
+                poolCost(program, p.x)) || !Imbued.canPay(g, program, p.minion, p.x)) {
             return false; // affordable, if need be with a cost reduction (The Shard, LSJ 20090705)
         }
         // the cost with its changes for the chosen targets must be payable ("Villein costs +1 pool to play on this
@@ -719,6 +719,17 @@ final class CardPlays {
             boolean political = CardRegistry.is(program, CardType.POLITICAL_ACTION);
             boolean ally = CardRegistry.is(program, CardType.ALLY);
             boolean retainer = CardRegistry.is(program, CardType.RETAINER);
+            boolean power = CardRegistry.is(program, CardType.POWER);
+            if (power) {
+                // "an imbued may get a power as a +1 stealth action, like equipment" (the VEKN imbued appendix)
+                for (int m : minions) {
+                    ActionPlay a = power(g, seat, program, c, m);
+                    if (a != null && g.mayTake(m, "card:" + program.id()) && seen.add(program.id() + ":p:" + m)) {
+                        out.add(a);
+                    }
+                }
+                continue;
+            }
             if (!equipment && !political && !ally && !retainer && !CardRegistry.is(program, CardType.ACTION)) {
                 continue;
             }
@@ -876,6 +887,25 @@ final class CardPlays {
         return new int[]{blood, pool};
     }
 
+    /**
+     * A power for an imbued: its virtue requirement met (or Edge Explosion's one power without it), and no second copy
+     * on it (the appendix). An equip action that puts the card on the imbued, which unlocks if it succeeds.
+     */
+    private static ActionPlay power(Game g, int seat, Ir.CardProgram program, int c, int m) {
+        if (!g.isImbued(m)) {
+            return null;
+        }
+        for (int on : g.card(m).attached) {
+            if (g.name(on).equals(program.name())) {
+                return null;
+            }
+        }
+        if (!Imbued.meetsPower(g, seat, program, m)) {
+            return null;
+        }
+        return new ActionPlay(c, 0, m, "equip", -1, g.name(m) + " gains the power " + program.name());
+    }
+
     private static ActionPlay equip(Game g, int seat, Ir.CardProgram program, int c, int m) {
         Ir.ModeProgram mode = program.modes().isEmpty() ? null : program.modes().getFirst();
         int[] cost = equipCost(g, program, m);
@@ -908,6 +938,7 @@ final class CardPlays {
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || !requiresMet(g, play, env, m)
                 || !g.canPay(seat, c, m, bloodCost(g, program, i, m, x), poolCost(program, x))
+                || !Imbued.canPay(g, program, m, x)
                 || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)
                 || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
             return null;
@@ -965,7 +996,8 @@ final class CardPlays {
         env.remove("action");
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || !requiresMet(g, play, env, m)
-                || !g.canPay(seat, c, m, bloodCost(g, program, i, m, x), poolCost(program, x))) {
+                || !g.canPay(seat, c, m, bloodCost(g, program, i, m, x), poolCost(program, x))
+                || !Imbued.canPay(g, program, m, x)) {
             return null;
         }
         List<Ir.Target> targets = new ArrayList<>();

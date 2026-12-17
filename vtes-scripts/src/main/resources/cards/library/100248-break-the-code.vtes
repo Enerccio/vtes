@@ -1,0 +1,18 @@
+card 100248 "Break the Code" {
+  traits {
+    type: [EVENT]
+    text: """Gehenna.
+Imbued get -1 intercept when attempting to block monsters. A ready monster can enter combat with an imbued as a (D) action."""
+  }
+  tags gehenna
+  effect { put_in_play(self) }
+  ability "combat" {
+    act other directed at m: methuselah where m != this.controller
+    requires this.monster
+    target b: minion where b.controller == m and b.ready and b.is_imbued
+    effect { enter_combat(this, b) }
+  }
+  static during during_action if action.acting.monster {
+    for each i: minion where i.is_imbued { intercept(i, -1) }
+  }
+}

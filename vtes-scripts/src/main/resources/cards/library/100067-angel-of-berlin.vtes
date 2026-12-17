@@ -1,0 +1,20 @@
+card 100067 "Angel of Berlin" {
+  traits {
+    type: [MASTER]
+    requirement: "imbued"
+    text: """Master: out-of-turn. Requires a ready imbued.
+Unlock an imbued, or equip a ready imbued you control with an equipment from your hand (requirements must be met; pay cost as normal). Not usable during combat."""
+  }
+  tags out_of_turn
+  when any_time if not in_combat()
+  requires you.ready_imbued > 0
+  effect {
+    either {
+      choose i: minion where i.is_imbued and i.locked and i.ready { unlock(i) }
+    } or {
+      choose i: minion where i.is_imbued and i.ready and i.controller == you {
+        choose e: card in hand(you) where e.card_type == Equipment { equip(i, e) }
+      }
+    }
+  }
+}

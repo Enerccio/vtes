@@ -1,0 +1,12 @@
+card 100674 "Expiate" {
+  traits {
+    type: [COMBAT]
+    disciplines: [mar]
+    requirement: "imbued"
+    text: """Requires an imbued with 5 conviction [5 CONVICTION]. Only usable before range is determined on the first round.
+If two consecutive rounds of combat occur at close range and this imbued remains ready, this imbued burns 5 conviction [5 CONVICTION] during the press step of that second round to burn himself or herself and the opposing monster. Otherwise, this imbued burns 1 conviction [1 CONVICTION] when combat ends."""
+  }
+  when before_range if combat.round == 1
+  requires this.conviction >= 5
+  effect { lasting combat { expiate(this) } }
+}

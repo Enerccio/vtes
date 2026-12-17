@@ -1,0 +1,17 @@
+card 201103 "Paul \"Sixofswords29\" Moreton" {
+  traits {
+    type: [IMBUED]
+    clan: Visionary
+    capacity: 4
+    disciplines: [def] [viz]
+    group: 4
+    text: """During your influence phase, you may move a counter from your pool to an imbued in your uncontrolled region."""
+  }
+  ability "pool" {
+    when influence_phase(you)
+    limit 1 per turn
+    target i: minion in uncontrolled(you) where i.is_imbued
+    cost { burn_pool(you, 1) }
+    effect { add_blood(i, 1) }
+  }
+}

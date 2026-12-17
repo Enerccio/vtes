@@ -1,0 +1,16 @@
+card 101492 "Project" {
+  traits {
+    type: [POWER]
+    disciplines: [mar]
+    text: """[ACTION MODIFIER] [1 CONVICTION] Only usable as the action is announced.
+Vampires with capacity less than 7 and monster allies who cost less than 4 pool cannot block this action."""
+  }
+  ability "unblockable" {
+    when action_announced if action.acting == bearer
+    cost {
+      lock(self)
+      burn_conviction(bearer, 1)
+    }
+    effect { lasting action { cannot_be_blocked(bearer, by: small_monsters) } }
+  }
+}

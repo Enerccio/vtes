@@ -1,0 +1,19 @@
+card 100322 "Champion" {
+  traits {
+    type: [POWER]
+    disciplines: [def]
+    text: """[REACTION] [2 CONVICTION] Only usable when a monster controlled by another Methuselah is taking {an action directed at you or} an imbued controlled by any player. The action fails and the acting monster enters combat with this imbued instead."""
+  }
+  ability "champion" {
+    when blocks_declined if action.acting.monster and action.acting.controller != you
+      and (action.directed_at(you) or action.targets_imbued)
+    cost {
+      lock(self)
+      burn_conviction(bearer, 2)
+    }
+    effect {
+      end_action(fails: true)
+      enter_combat(action.acting, bearer)
+    }
+  }
+}

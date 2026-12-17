@@ -889,6 +889,18 @@ public final class Game {
             // "burn this card if ..." (Maleficia): checked once anything has happened, at a step boundary
             stateDirty = false;
             queued.addAll(Triggers.matching(this, "state_check", -1, -1, Map.of()));
+            // "if Victor's title would be contested, he immediately yields instead of contesting"
+            List<Statics.Effect> all = Statics.all(this);
+            for (Statics.Effect e : all) {
+                if (e.primitive().equals("title_yields_contest") && e.minion() >= 0 && card(e.minion()).zone == Zone.READY) {
+                    Held h = held(all, e.minion());
+                    String key = h == null ? null : uniqueKey(h, e.minion());
+                    if (key != null && !rivals(all, e.minion(), key).isEmpty()) {
+                        log(name(e.minion()) + "'s title would be contested: he yields it at once");
+                        yieldTitle(e.minion());
+                    }
+                }
+            }
         }
         if (!queued.isEmpty() || !released.isEmpty()) {
             List<Firing> due = List.copyOf(queued);
@@ -923,6 +935,9 @@ public final class Game {
         if (!entered.isEmpty()) {
             int iid = entered.removeFirst();
             if (inPlay(card(iid).zone)) {
+                if (Imbued.EntryConviction.applies(this, iid)) {
+                    push(new Imbued.EntryConviction(iid)); // after its "as enters play" window and the contest
+                }
                 push(new EntersPlay(iid));
             }
             return true;
@@ -1359,7 +1374,70 @@ public final class Game {
     }
 
     boolean isAlly(int iid) {
-        return asAlly(iid) || card(iid).mintedAlly != null || CardRegistry.is(program(iid), CardType.ALLY);
+        // an imbued "counts as a mortal ally, not a vampire" (the VEKN imbued appendix)
+        return asAlly(iid) || card(iid).mintedAlly != null || CardRegistry.is(program(iid), CardType.ALLY) || isImbued(iid);
+    }
+
+    /** An imbued crypt card (Nights of Reckoning's hunters): a mortal ally with life, creeds and virtues. */
+    boolean isImbued(int iid) {
+        return CardRegistry.is(program(iid), CardType.IMBUED);
+    }
+
+    /**
+     * An ally at 0 life is burned (Rulebook p. 11), but an imbued goes to the incapacitated region instead, keeping its
+     * cards (the VEKN imbued appendix): every "no life left" path comes here. "Burn" effects still burn an imbued.
+     */
+    void burnAtNoLife(int iid) {
+        if (isImbued(iid) && card(iid).zone == Zone.READY) {
+            incapacitate(iid);
+        } else {
+            log(name(iid) + " is burned");
+            burn(iid);
+        }
+    }
+
+    /** The conviction cards on an imbued (the VEKN imbued appendix): the conviction it can burn for costs. */
+    int conviction(int iid) {
+        int n = 0;
+        for (int on : card(iid).attached) {
+            if (CardRegistry.is(program(on), CardType.CONVICTION)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Burns n of the imbued's conviction cards (to its owner's ash heap), as many as it has. */
+    void burnConviction(int iid, int n) {
+        int burned = 0;
+        for (int on : List.copyOf(card(iid).attached)) {
+            if (burned < n && CardRegistry.is(program(on), CardType.CONVICTION)) {
+                burn(on);
+                burned++;
+            }
+        }
+        if (burned > 0) {
+            log(name(iid) + " burns " + burned + " conviction, " + conviction(iid) + " left");
+        }
+    }
+
+    /** A conviction card goes on an imbued; "any conviction gained beyond five is burned instead" (the appendix). */
+    void addConviction(int card, int iid) {
+        if (conviction(iid) >= 5) {
+            log(name(card) + " is burned: " + name(iid) + " has 5 conviction already");
+            burn(card);
+            return;
+        }
+        putOn(card, iid);
+        log(name(iid) + " gains a conviction (" + name(card) + "), now " + conviction(iid));
+    }
+
+    void incapacitate(int iid) {
+        CardInstance c = card(iid);
+        c.counters = 0;
+        c.locked = false;
+        log(name(iid) + " is incapacitated");
+        move(iid, Zone.INCAPACITATED, c.zoneSeat);
     }
 
     boolean isMinion(int iid) {
@@ -2310,7 +2388,7 @@ public final class Game {
     }
 
     static boolean inPlay(Zone z) {
-        return z == Zone.READY || z == Zone.TORPOR || z == Zone.IN_PLAY || z == Zone.ON_CARD;
+        return z == Zone.READY || z == Zone.TORPOR || z == Zone.IN_PLAY || z == Zone.ON_CARD || z == Zone.INCAPACITATED;
     }
 
     /** The events of a card changing zone: entering or leaving play, going to or leaving torpor. */
@@ -2842,7 +2920,7 @@ public final class Game {
         }
         p.withdrawn = true;
         p.ousted = true;
-        for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.CONTESTED)) {
+        for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.INCAPACITATED, Zone.IN_PLAY, Zone.CONTESTED)) {
             for (int iid : List.copyOf(p.zone(z))) {
                 for (int on : List.copyOf(card(iid).attached)) {
                     removeFromGame(on);
@@ -3055,7 +3133,7 @@ public final class Game {
         for (int s : out) {
             PlayerState p = players.get(s);
             p.ousted = true;
-            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.IN_PLAY, Zone.CONTESTED)) {
+            for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.INCAPACITATED, Zone.IN_PLAY, Zone.CONTESTED)) {
                 for (int iid : List.copyOf(p.zone(z))) {
                     // the cards on them go too, another Methuselah's included (Charnas the Imp, ANK 20180408)
                     for (int on : List.copyOf(card(iid).attached)) {

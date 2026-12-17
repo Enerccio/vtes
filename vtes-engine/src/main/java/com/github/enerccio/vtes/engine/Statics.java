@@ -60,7 +60,7 @@ final class Statics {
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
             "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "torpor_over_combat_damage", "title_contest_cost",
             "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "forces_withdrawal", "play_as_title", "play_as_clan", "play_as_sect", "cannot_take_undirected_actions", "must_diablerise", "only_diablerie", "blocks_as_ally", "steals_burning_allies", "cannot_play_tagged", "recruit_as_if", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
-            "burned_instead_of_contest", "directed_action_cost", "requirement_cost", "drain_at_strike_resolution",
+            "burned_instead_of_contest", "directed_action_cost", "strike_tax", "expiate", "title_yields_contest", "unmet_power", "requirement_cost", "drain_at_strike_resolution",
             "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood", "no_action_modifiers",
             "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",
             "steal_bonus", "cannot_rescue", "combat_cards_replaced_at_unlock", "hold_cost", "not_mortal", "gambit", "hunt_only",
@@ -312,7 +312,9 @@ final class Statics {
                     // blood rides in "by"
                     case "directed_action_cost" -> out.add(new Effect("directed_action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
-                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "blood" : null)
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)
+                                    ? a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "monster_life"
+                                    : a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "life" : "blood" : null)
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // the card type rides in except
                     case "half_blood_cost" -> out.add(new Effect("half_blood_cost", Prims.cardArg(g, a.get(0), env), 0, null,
@@ -608,7 +610,13 @@ final class Statics {
                     case "contest_paid_by" -> out.add(new Effect("contest_paid_by", -1, 0, null, Prims.seatArg(g, a.get(1), env),
                             Prims.cardArg(g, a.get(0), env)));
                     case "reflect_damage" -> out.add(new Effect("reflect_damage", Prims.cardArg(g, a.get(0), env),
-                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1)
+                            .with(a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "inflict" : null));
+                    case "strike_tax" -> out.add(new Effect("strike_tax", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "expiate", "title_yields_contest" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
+                            0, null, -1, -1));
+                    case "unmet_power" -> out.add(new Effect("unmet_power", -1, 0, null, -1, -1));
                     case "discard_action_cost" -> out.add(new Effect("discard_action_cost", -1, Prims.intArg(g, a.get(1), env), null,
                             Prims.seatArg(g, a.get(0), env), -1));
                     case "strike_cost" -> out.add(new Effect("strike_cost", Prims.cardArg(g, a.get(0), env),
@@ -676,8 +684,9 @@ final class Statics {
         int total = 0;
         for (Effect e : all(g)) {
             if (e.by() != null && name.equals("intercept")
-                    && (g.action == null || e.by().equals("vampires") != g.isVampire(g.action.acting))) {
-                continue; // intercept against vampires only
+                    && (g.action == null || (e.by().equals("monsters") ? !Eval.monster(g, g.action.acting)
+                    : e.by().equals("vampires") != g.isVampire(g.action.acting)))) {
+                continue; // intercept against vampires (or monsters) only
             }
             if (e.primitive().equals(name) && e.minion() == minion) {
                 total += e.amount();
@@ -803,6 +812,9 @@ final class Statics {
                 : e.by().equals("infernal") ? g.isMinion(blocker) && g.infernal(blocker)
                 : e.by().equals("untitled") ? g.isMinion(blocker) && g.title(blocker) == null
                 : e.by().equals("non_mortal_allies") ? g.isAlly(blocker) && !Eval.mortal(g, blocker)
+                : e.by().equals("monsters") ? g.isMinion(blocker) && Eval.monster(g, blocker)
+                : e.by().equals("small_monsters") ? vampire && capacity < 7 || g.isAlly(blocker) && Eval.monster(g, blocker)
+                        && CardPlays.poolCost(g.program(blocker)) < 4
                 : !vampire))
                 // "vampires with capacity 8 or more cannot attempt to block the bearer" (The Signet of King Saul)
                 || e.primitive().equals("cannot_be_blocked_by_capacity") && e.minion() == minion && vampire
