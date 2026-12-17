@@ -441,6 +441,11 @@ public final class Catalog {
                 + "cast votes or ballots against it (Khay'tall: corruption counters).", req("kind", STRING));
         modifier("damage_reduction_from_clan", "Damage minions of the clan inflict on the minion is reduced to 0 (Saulot: Baali).",
                 req("minion", MINION), req("clan", CLAN));
+        modifier("torpor_instead_of_blood_hunt", "A blood hunt that passes on the vampire sends it to torpor instead of "
+                + "burning it, before any card could be played as it would burn (Genina: no Lay Low, ANK 20220810).",
+                req("minion", MINION));
+        modifier("immune_to_damage_from_kind", "Damage from minions of that kind is not inflicted on the minion, unpreventable "
+                + "or outside combat too (Helena [MERGED]: demons; LSJ 20010627).", req("minion", MINION), req("kind", STRING));
         modifier("bleed_against", "Vampires with capacity at most capacity_at_most get amount bleed against the Methuselah "
                 + "(Aranthebes).", req("player", METHUSELAH), req("capacity_at_most", INT), req("amount", INT));
         modifier("title_votes", "Vampires with the title get amount votes in the current referendum (Maldavis: primogen).",
@@ -1631,6 +1636,8 @@ public final class Catalog {
         prop(MINION, "has_retainer", BOOL, "The minion has a retainer.");
         pred(ACTION, "requires_sect", BOOL, "The action requires a minion of the sect: its card does, or the card in play "
                 + "that provides it (G00138); a baron's counts as an Anarch's (LSJ 20080603).", req("sect", SECT));
+        prop(ACTION, "recruits_ally", BOOL, "The action card's mode has its minion recruit an ally (The Summoning [PRE]: "
+                + "Jibade's +1 stealth when recruiting, LSJ 20091207).");
         prop(ACTION, "puts_vampire_in_play", BOOL, "The action card puts a vampire in play: it makes one (become_vampire) or "
                 + "moves one to the ready region (Jibade el-Bahrawi).");
         prop(ACTION, "enters_combat", BOOL, "The action is one to enter combat: the action card's effect, or the effect of an "

@@ -1523,6 +1523,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       as it was played (LSJ 20080630), and when a delay ends (The Meddling of Semsith, LSJ 20100527); with Visit from the
       Capuchin its player chooses (ENGINE-CONV-038). Transfusion [THN] counts only the damage its vampire's strikes
       inflicted in the combat (`combat.inflicted_in_combat_by`, ANK 20200517).
+    - Genina goes to torpor as a blood hunt on her passes, with no window in which she would burn, so no Lay Low
+      (`torpor_instead_of_blood_hunt`, ANK 20220810); merged Helena is Independent and immune to demons' damage, outside
+      combat too (`immune_to_damage_from_kind`, LSJ 20010627), and chooses any X for Kindred Coercion, paying no blood
+      (LSJ 20051117); Eze's unlock is used even when the action left him unlocked (LSJ 20051211); Jibade's stealth counts
+      an action card that recruits (`action.recruits_ally`: The Summoning [PRE], LSJ 20091207).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3361,7 +3366,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
   the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
-  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 94 tested
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 104 tested
   (`LegaciesOfBloodRulingsTest`), 7 not testable with the cards scripted, the rest to do.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which

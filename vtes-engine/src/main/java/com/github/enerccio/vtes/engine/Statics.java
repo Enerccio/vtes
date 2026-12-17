@@ -53,7 +53,7 @@ final class Statics {
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
-            "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "bleed_against", "title_votes",
+            "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
@@ -399,7 +399,7 @@ final class Statics {
                             null, -1, -1));
                     case "immune_to_tag" -> out.add(new Effect("immune_to_tag", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(String.valueOf(Eval.expr(g, a.get(1), env))));
-                    case "sterile", "any_circle", "double_blood_costs", "coin_dodge", "must_hunt", "cannot_hunt", "damage_reduction",
+                    case "sterile", "any_circle", "torpor_instead_of_blood_hunt", "double_blood_costs", "coin_dodge", "must_hunt", "cannot_hunt", "damage_reduction",
                          "delayed_discipline_replacement" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), a.size() > 1 && a.get(1) != null
                             && List.of("damage_reduction").contains(inv.primitive().name())
@@ -520,6 +520,8 @@ final class Statics {
                     case "no_votes_against_with_counters" -> out.add(new Effect("no_votes_against_with_counters", -1, 0,
                             String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
                     case "damage_reduction_from_clan" -> out.add(new Effect("damage_reduction_from_clan", Prims.cardArg(g, a.get(0), env),
+                            0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                    case "immune_to_damage_from_kind" -> out.add(new Effect("immune_to_damage_from_kind", Prims.cardArg(g, a.get(0), env),
                             0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     // the capacity rides in target
                     case "bleed_against" -> out.add(new Effect("bleed_against", -1, Prims.intArg(g, a.get(2), env), null,

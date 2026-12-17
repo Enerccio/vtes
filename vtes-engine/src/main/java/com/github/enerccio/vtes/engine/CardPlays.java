@@ -365,6 +365,14 @@ final class CardPlays {
                     // a cost of X: each X the cost can be paid with is a play of its own
                     int maxX = !xCost(program) ? -1 : "X".equals(program.traits().bloodCost())
                             ? (m < 0 ? -1 : g.card(m).counters) : g.player(seat).pool;
+                    if (maxX >= 0 && m >= 0 && "X".equals(program.traits().bloodCost())) {
+                        // a cost the minion doesn't pay in full: any X its blood still covers (Helena and Kindred
+                        // Coercion, LSJ 20051117), up to the number of minions in play
+                        int cap = g.card(m).counters + g.players.stream().mapToInt(p -> p.zone(Zone.READY).size()).sum();
+                        while (maxX < cap && bloodCost(g, program, i, m, maxX + 1) <= g.card(m).counters) {
+                            maxX++;
+                        }
+                    }
                     for (int x = xCost(program) ? 0 : -1; x <= maxX; x++) {
                         Play p = new Play(c, i, m, x);
                         try {

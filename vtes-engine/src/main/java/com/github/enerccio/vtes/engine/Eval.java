@@ -1162,6 +1162,12 @@ final class Eval {
     }
 
     /** An ally's or retainer's first sentence, lowercased: "wraith with 2 life", "unique mortal with 2 life". */
+    /** The card's first sentence names the kind ("Demon with 4 life": of_kind("demon")). */
+    static boolean ofKind(Game g, int iid, String kind) {
+        String k = kind.toLowerCase(java.util.Locale.ROOT);
+        return firstSentence(g, iid).contains(k) && !(k.equals("mortal") && Statics.has(g, "not_mortal", iid));
+    }
+
     private static String firstSentence(Game g, int iid) {
         String t = g.program(iid).traits().text();
         int dot = t.indexOf('.');
@@ -1349,6 +1355,14 @@ final class Eval {
             // "an action to enter combat with another minion" (Lithrac): the action card's effect, or an action of the
             // card in play giving it, enters combat
             // an action to put a vampire in play (Jibade el-Bahrawi): its card makes or moves in a vampire
+            case "recruits_ally" -> {
+                if (a.card < 0 || a.fromAbility) {
+                    yield false;
+                }
+                var p = g.program(a.card);
+                var mode = p.modes().get(Math.min(Math.max(a.cardMode, 0), p.modes().size() - 1));
+                yield mode.play() != null && Prims.contains(mode.play().effect(), "put_ally_in_play");
+            }
             case "puts_vampire_in_play" -> {
                 if (a.card < 0 || a.fromAbility) {
                     yield false;

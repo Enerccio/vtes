@@ -8682,8 +8682,8 @@
 - ruling_of: 200094  # Angelo: Angelo can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled Angelo are in different circles, an active Angelo has to choose (eg. for {102082|Unwholesome Bond}). [ANK 20211113]
   ref: ANK 20211113
   hash: "32e4e647"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Angelo in any circle of one, two uncontrolled Angelos)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.unwholesomeBondByAngelo]
 - ruling_of: 200094  # Angelo: He cannot attempt an action to employ a retainer, nor strike to steal a retainer. [LSJ 20050315] [LSJ 20010210]
   ref: LSJ 20050315
   hash: "f89f3f4e"
@@ -8703,28 +8703,28 @@
 - ruling_of: 200448  # Eze, The Demon Prince: His unlock ability is mandatory, it is applied even if the action unlocks him already. [LSJ 20051211]
   ref: LSJ 20051211
   hash: "b81caaf2"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Eze's unlock used by an action that unlocked him already; the script waits for him to be locked)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.ezeUnlockUsedEvenWhenUnlocked]
 - ruling_of: 200504  # Genina, The Red Poet: She cannot play {101075|Lay Low}. [ANK 20220810]
   ref: ANK 20220810
   hash: "e9651b2b"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Genina and Lay Low in a blood hunt)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.geninaNoLayLow]
 - ruling_of: 200587  # Helena: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "753a265d"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Helena [MERGED] Independent, an anarch token burned)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.helenaMergedIndependent]
 - ruling_of: 200587  # Helena: [MERGED] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629] [LSJ 20090304-1]
   ref: LSJ 20010627
   hash: "b8d9704f"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Helena [MERGED] immune to demons' damage outside combat)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.helenaMergedImmuneToDemons]
 - ruling_of: 200587  # Helena: Can choose any number for X for [aus] and [dom] reaction cards that cost X (e.g. {101049|Kindred Coercion}), and still pay no blood. [LSJ 20051117]
   ref: LSJ 20051117
   hash: "7bf10203"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Helena's reaction cards with a cost of X)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.helenaAnyXForKindredCoercion]
 - ruling_of: 200592  # Hermana Hambrienta Mayor: If influenced with more blood than her capacity, the blood drain off before her ability forces her to burn 2. [LSJ 20051126]
   ref: LSJ 20051126
   hash: "9d1e00d8"
@@ -8733,8 +8733,8 @@
 - ruling_of: 200592  # Hermana Hambrienta Mayor: If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual circle of one. [LSJ 20091012] [LSJ 20020609]
   ref: LSJ 20091012
   hash: "54f16557"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Hermana Hambrienta Mayor's Embrace in a circle of its own)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.hermanaEmbraceCircleOfOne]
 - ruling_of: 200593  # Hermana Hambrienta Menor: If influenced with more blood than her capacity, the blood drain off before her ability forces her to burn 2. [LSJ 20051126]
   ref: LSJ 20051126
   hash: "9d1e00d8"
@@ -8743,13 +8743,13 @@
 - ruling_of: 200593  # Hermana Hambrienta Menor: If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual circle of one. [LSJ 20091012] [LSJ 20020609]
   ref: LSJ 20091012
   hash: "54f16557"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Hermana Hambrienta Menor's Embrace in a circle of its own)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.hermanaEmbraceCircleOfOne]
 - ruling_of: 200703  # Jibade el-Bahrawi: Gets +1 stealth when using {101902|The Summoning} at superior [PRE]. [LSJ 20091207]
   ref: LSJ 20091207
   hash: "8906140d"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Jibade's +1 stealth on The Summoning [PRE], which the script does not read as a recruit)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.jibadeStealthOnTheSummoning]
 - ruling_of: 201048  # Nergal: If he plays a action he can only pay for with his ability, he has to use his ability when the action resolves (even if a {100518|Deflection} was played on a bleed). [LSJ 20091021-2]
   ref: LSJ 20091021-2
   hash: "ae46b742"
@@ -8788,8 +8788,8 @@
 - ruling_of: 201393  # Tupdog: Card with disciplines choices (eg. [vis]/[tha]) are considered of the discipline they are played as. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "80dfcfc0"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Tupdog's cheaper [vis] card played as [vis] or [tha])"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.tupdogDiscountAsPlayed]
 - ruling_of: 201463  # Wamukota: If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining to a successful block. [RTR 19941109] [ANK 20190116]
   ref: RTR 19941109
   hash: "a7f110ae"

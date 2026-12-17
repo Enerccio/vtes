@@ -10,7 +10,9 @@ card 200448 "Eze, The Demon Prince" {
     text: """Laibon magaji: Eze gets 1 additional vote. Once each turn when Eze successfully performs a non-hunt action, he unlocks after resolving that action."""
   }
   static { standing_votes(self, 1) }
-  on action_resolved if action.acting == self and action.successful and action.kind != hunt and self.locked {
+  // mandatory: used even when the action unlocked him already (LSJ 20051211)
+  ruling "LSJ 20051211": "applied even if the action unlocks him already"
+  on action_resolved if action.acting == self and action.successful and action.kind != hunt {
     if self.counters_of("eze_turn") < 1 {
       unlock(self)
       add_counters(self, 1, kind: "eze_turn")

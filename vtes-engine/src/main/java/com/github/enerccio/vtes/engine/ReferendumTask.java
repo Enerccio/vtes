@@ -324,7 +324,14 @@ final class ReferendumTask extends Task {
                 g.log(r.autoPass ? "the referendum passes automatically"
                         : "the referendum " + (r.passed ? "passes" : "fails") + ", " + r.votesFor + " to " + r.votesAgainst);
                 if (bloodHunt()) {
-                    if (r.passed && g.card(diablerist).zone.controlled()) {
+                    if (r.passed && g.card(diablerist).zone.controlled() && Statics.has(g, "torpor_instead_of_blood_hunt", diablerist)) {
+                        // "she goes to torpor instead of being burned": nothing would burn her, so no card is played
+                        // as she would burn (Genina and Lay Low, ANK 20220810)
+                        g.log(g.name(diablerist) + " goes to torpor instead of being burned");
+                        if (g.card(diablerist).zone == Zone.READY) {
+                            g.sendToTorpor(diablerist);
+                        }
+                    } else if (r.passed && g.card(diablerist).zone.controlled()) {
                         // "when a blood hunt referendum passes and would burn this anarch": its controller may play a card
                         // instead (Lay Low), then the burn, if the vampire is still there
                         g.bloodHuntBurning = diablerist;

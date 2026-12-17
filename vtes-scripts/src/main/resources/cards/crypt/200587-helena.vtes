@@ -19,7 +19,7 @@ card 200587 "Helena" {
     discipline(self, [dai])
     discipline(self, [obt])
   }
-  static during combat if self.merged and combat.involves(self) and combat.opponent_of(self).of_kind("demon") {
-    damage_reduction(self, 99)
-  }
+  // "immune": no damage from a demon is inflicted, unpreventable or outside combat too (LSJ 20010627)
+  static if self.merged { immune_to_damage_from_kind(self, "demon") }
+  static if self.merged { merged_sect(self, Independent) }
 }

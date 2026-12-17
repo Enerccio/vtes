@@ -6,6 +6,7 @@ import java.util.List;
 
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -1326,5 +1327,120 @@ class LegaciesOfBloodRulingsTest {
         assertTrue(s.g.log().contains("the referendum passes automatically"), log(s));
         assertTrue(s.asked.subList(mark, s.asked.size()).stream().noneMatch(q -> q.options().stream()
                 .anyMatch(o -> o.label().contains("Wanderer"))), log(s));
+    }
+
+    /** Eze's unlock is mandatory: used even when the action left him unlocked, so a second action leaves him locked (LSJ 20051211). */
+    @Test
+    void ezeUnlockUsedEvenWhenUnlocked() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int eze = s.ready("Anna", "Eze, The Demon Prince", 6);
+        s.ready("Bob", "Ayelech", 3);
+        s.turn("Anna", Phase.MINION).until("Anna: Eze, The Demon Prince bleeds Bob");
+        s.c(eze).locked = false; // as an effect unlocking him before resolution would
+        s.run("Bob: no block");
+        assertEquals(1, s.c(eze).kinds.getOrDefault("eze_turn", 0), log(s));
+        s.run("Anna: Eze, The Demon Prince hunts");
+        assertTrue(s.c(eze).locked, "his unlock used already: " + log(s));
+    }
+
+    /** Genina goes to torpor instead of being burned by a blood hunt, so she can't play Lay Low (ANK 20220810). */
+    @Test
+    void geninaNoLayLow() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int g = s.ready("Anna", "Genina, The Red Poet", 4);
+        s.c(g).sect = "Anarch";
+        s.torpor("Bob", "Crystal Lynn", 2);
+        s.hand("Anna", "Lay Low");
+        s.edge("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Genina, The Red Poet diablerises Crystal Lynn",
+                "Bob: burn the Edge: 1 vote for");
+        assertTrue(logged(s, "the referendum passes"), log(s));
+        assertFalse(offered(s, "Anna", "Lay Low"), log(s));
+        assertEquals(Zone.TORPOR, s.c(g).zone(), log(s));
+    }
+
+    /** Helena [MERGED] is Independent, also merged onto a base version made Anarch (ANK 20180524). */
+    @Test
+    void helenaMergedIndependent() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int base = s.g.newCard(200586, s.seat("Anna"), Zone.READY);
+        s.c(base).counters = 3;
+        s.c(base).sect = "Anarch";
+        int adv = s.g.newCard(200587, s.seat("Anna"), Zone.UNCONTROLLED);
+        s.g.merge(base, adv);
+        assertEquals("Independent", s.g.sect(base));
+    }
+
+    /** Helena [MERGED] is immune to damage from demons: none is inflicted, outside combat too (LSJ 20010627). */
+    @Test
+    void helenaMergedImmuneToDemons() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int hunter = s.card("Anna", "Abyssal Hunter", Zone.READY);
+        s.c(hunter).counters = 4;
+        int base = s.g.newCard(200586, s.seat("Bob"), Zone.READY);
+        s.c(base).counters = 3;
+        int adv = s.g.newCard(200587, s.seat("Bob"), Zone.UNCONTROLLED);
+        s.g.merge(base, adv);
+        s.turn("Anna", Phase.MINION).run("Anna: Abyssal Hunter action: damage", "Anna: Bob", "Anna: Helena", "Bob: no block");
+        assertTrue(logged(s, "is immune to damage from Abyssal Hunter"), log(s));
+        assertEquals(3, s.c(base).counters, log(s));
+        assertEquals(Zone.READY, s.c(base).zone(), log(s));
+    }
+
+    /** Helena pays no blood for Kindred Coercion, whatever X she chooses (LSJ 20051117). */
+    @Test
+    void helenaAnyXForKindredCoercion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Timothy Crowley", 3);
+        s.ready("Anna", "Ayelech", 3);
+        s.ready("Anna", "Kathy Glens", 3);
+        int h = s.g.newCard(200587, s.seat("Bob"), Zone.READY);
+        s.c(h).counters = 1;
+        s.hand("Anna", "Giovanni Acceptance");
+        s.hand("Bob", "Kindred Coercion");
+        s.turn("Anna", Phase.MINION).run("Anna: Timothy Crowley plays Giovanni Acceptance",
+                "Anna: Giovanni Acceptance: 1 vote for", "Bob: [dom] with Helena (X = 3)", "Bob: Timothy Crowley", "Bob: Ayelech");
+        assertTrue(logged(s, "Kindred Coercion"), log(s));
+        assertEquals(1, s.c(h).counters, log(s));
+    }
+
+    /** A vampire Hermana Hambrienta makes with The Embrace is in a circle of one of its own, not Mexico City (LSJ 20091012). */
+    @Test
+    void hermanaEmbraceCircleOfOne() {
+        for (String name : List.of("Hermana Hambrienta Mayor", "Hermana Hambrienta Menor")) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            int h = s.ready("Anna", name, 3);
+            int e = s.card("Anna", "Embrace, The", Zone.HAND);
+            s.turn("Anna", Phase.MINION).run("Anna: " + name + " plays Embrace, The");
+            assertEquals(Zone.READY, s.c(e).zone(), log(s));
+            assertEquals("Mexico City", Statics.circle(s.g, h), log(s));
+            assertNotEquals("Mexico City", Statics.circle(s.g, e), log(s));
+        }
+    }
+
+    /** Jibade gets +1 stealth on The Summoning [PRE], an action that recruits (LSJ 20091207). */
+    @Test
+    void jibadeStealthOnTheSummoning() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int j = s.ready("Anna", "Jibade el-Bahrawi", 6);
+        s.ready("Bob", "Ayelech", 3);
+        s.hand("Anna", "Summoning, The");
+        s.library("Anna", "Ghouled Street Thug");
+        s.turn("Anna", Phase.MINION).until("Anna: Jibade el-Bahrawi plays Summoning, The [PRE]");
+        s.g.next(); // announced: the block question
+        assertEquals(2, s.g.stealth(j), log(s) + DeckRulingsTest.asked(s));
+    }
+
+    /** Tupdog's Visceratika discount counts for a card played as [vis], one of its Discipline choices (PIB 20150924-2). */
+    @Test
+    void tupdogDiscountAsPlayed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int t = s.ready("Bob", "Tupdog", 2);
+        s.hand("Bob", "Stone Quills");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech bleeds", "Bob: Tupdog blocks", "Bob: Stone Quills [vis]");
+        assertTrue(logged(s, "Stone Quills"), log(s));
+        assertEquals(1, s.c(t).counters, "1 blood for the hand strike's damage, none for the card: " + log(s));
     }
 }

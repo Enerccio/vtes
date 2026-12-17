@@ -142,6 +142,8 @@ PRIM	cannot_take_directed_actions	MODIFIER	void	false	minion:minion:r	The minion
 PRIM	every_hand_size	MODIFIER	void	false	amount:int:r	Every Methuselah's hand size changes (Jan Pieterzoon: "every Methuselah's hand size is reduced by 1").
 PRIM	no_votes_against_with_counters	MODIFIER	void	false	kind:string:r	In the current referendum, vampires with any counters of the kind cannot cast votes or ballots against it (Khay'tall: corruption counters).
 PRIM	damage_reduction_from_clan	MODIFIER	void	false	minion:minion:r,clan:clan:r	Damage minions of the clan inflict on the minion is reduced to 0 (Saulot: Baali).
+PRIM	torpor_instead_of_blood_hunt	MODIFIER	void	false	minion:minion:r	A blood hunt that passes on the vampire sends it to torpor instead of burning it, before any card could be played as it would burn (Genina: no Lay Low, ANK 20220810).
+PRIM	immune_to_damage_from_kind	MODIFIER	void	false	minion:minion:r,kind:string:r	Damage from minions of that kind is not inflicted on the minion, unpreventable or outside combat too (Helena [MERGED]: demons; LSJ 20010627).
 PRIM	bleed_against	MODIFIER	void	false	player:methuselah:r,capacity_at_most:int:r,amount:int:r	Vampires with capacity at most capacity_at_most get amount bleed against the Methuselah (Aranthebes).
 PRIM	title_votes	MODIFIER	void	false	title:title:r,amount:int:r	Vampires with the title get amount votes in the current referendum (Maldavis: primogen).
 PRIM	off_turn_actions	MODIFIER	void	false	clan:clan:r	Unlocked minions of the clan may take actions in any Methuselah's minion phase, ready or not (Madness Network, RTR 19950509; docs/design.md, Madness Network).
@@ -682,6 +684,7 @@ PROP	action	directed_at_marked	bool	card:card:r	Directed at the same Methuselah,
 PROP	action	directed_at	bool	player:methuselah:r	Directed at the Methuselah or a card they control.
 PROP	action	pool_lost	int	-	The pool the bleed's target lost (Alamut).
 PROP	action	requires_sect	bool	sect:sect:r	The action requires a minion of the sect: its card does, or the card in play that provides it (G00138); a baron's counts as an Anarch's (LSJ 20080603).
+PROP	action	recruits_ally	bool	-	The action card's mode has its minion recruit an ally (The Summoning [PRE]: Jibade's +1 stealth when recruiting, LSJ 20091207).
 PROP	action	puts_vampire_in_play	bool	-	The action card puts a vampire in play: it makes one (become_vampire) or moves one to the ready region (Jibade el-Bahrawi).
 PROP	action	enters_combat	bool	-	The action is one to enter combat: the action card's effect, or the effect of an action given by the card in play, enters combat (Lithrac).
 PROP	action	targets_location_of	bool	player:methuselah:r	The action targets a location the Methuselah controls (General Perfidio Díos).

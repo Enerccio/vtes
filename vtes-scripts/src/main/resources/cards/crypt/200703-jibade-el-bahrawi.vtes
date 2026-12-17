@@ -8,8 +8,10 @@ card 200703 "Jibade el-Bahrawi" {
     group: 4
     text: """Laibon: Jibade gets +1 stealth when recruiting, employing, or taking an action to put a vampire in play. Allies and retainers cost him 1 less blood or pool."""
   }
+  ruling "LSJ 20091207": "+1 stealth with The Summoning [PRE], which recruits"
   static during during_action if action.acting == self
-      and (action.kind == recruit or action.kind == employ or action.puts_vampire_in_play) { stealth(self, +1) }
+      and (action.kind == recruit or action.kind == employ or action.recruits_ally
+        or action.puts_vampire_in_play) { stealth(self, +1) }
   static {
     kind_cost(self, "ally", -1)
     kind_cost(self, "retainer", -1)
