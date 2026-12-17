@@ -144,4 +144,127 @@ class ThirdEditionRulingsTest {
         s.turn("Anna", Phase.UNLOCK).run("Anna: use Gurchon Hall");
         assertTrue(s.c(r).locked, log(s));
     }
+
+    /** Young Bloods: a vampire with only 1 blood may be chosen, and burns it (LSJ 20070213). */
+    @Test
+    void youngBloodsOneBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Young Bloods", Zone.READY);
+        int t = s.ready("Bob", "Tamoszius", 1);
+        s.c(t).locked = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Young Bloods action: burn blood", "Anna: Bob", "Anna: Tamoszius");
+        assertEquals(0, s.c(t).counters, s.labels() + log(s));
+    }
+
+    /** Young Bloods: burned by a strike, their blood comes after strike resolution, too late to mend that strike (LSJ 20080212). */
+    @Test
+    void youngBloodsBloodAfterStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int yb = s.card("Anna", "Young Bloods", Zone.READY);
+        s.c(yb).counters = 1;
+        int t = s.ready("Bob", "Tamoszius", 1);
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds Anna", "Anna: Young Bloods blocks");
+        assertEquals(Zone.TORPOR, s.c(t).zone, log(s));
+        assertEquals(2, s.c(t).counters, log(s));
+    }
+
+    /** Aksinya Daclau: her redirect comes only once blocks are declined (LSJ 20000507). */
+    @Test
+    void aksinyaAfterBlocksDeclined() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cal");
+        s.ready("Anna", "Tamoszius", 4);
+        s.ready("Bob", "Aksinya Daclau", 4);
+        s.hand("Bob", "Gurchon Hall");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: no block", "Bob: use Aksinya Daclau",
+                "Bob: Cal", "Bob: Gurchon Hall");
+        assertTrue(s.asked("Bob", "action.block").stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Aksinya Daclau") && !o.label().contains("block")), log(s));
+        assertTrue(log(s).contains("Cal"), log(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** Armin Brenner: his pool comes after the referendum's effects, an oust included (LSJ 20090115-2). */
+    @Test
+    void arminAfterTheOust() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cal");
+        s.ready("Anna", "Armin Brenner", 4);
+        s.hand("Anna", "Kine Resources Contested");
+        s.pool("Bob", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Armin Brenner plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Cal", "Anna: 1 point to Cal",
+                "Anna: Armin Brenner: 2 votes for", "Anna: done voting", "Anna: yes");
+        String l = log(s);
+        int oust = l.indexOf("Bob is ousted");
+        int gain = l.lastIndexOf("gains 1 pool");
+        assertTrue(oust >= 0 && gain > oust, l);
+    }
+
+    /** Fabrizia Contreraz: -2 votes only while the prey controls no ready Camarilla vampire (PIB 20150713). */
+    @Test
+    void fabriziaVotes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int f = s.ready("Anna", "Fabrizia Contreraz", 4);
+        s.ready("Bob", "Catherine du Bois", 4);
+        assertEquals(2, s.g.votes(f), log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        int g = t.ready("Anna", "Fabrizia Contreraz", 4);
+        t.ready("Bob", "Hektor", 4);
+        assertEquals(0, t.g.votes(g), log(t));
+    }
+
+    /** White Lily: she equips only in a combat she is in (ANK 20221021). */
+    @Test
+    void whiteLilyOnlyInHerCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "White Lily", 4);
+        s.ready("Anna", "Tamoszius", 4);
+        s.hand("Anna", ".44 Magnum");
+        s.ready("Bob", "Hektor", 4);
+        s.turn("Bob", Phase.MINION).run("Bob: Hektor bleeds Anna", "Anna: Tamoszius blocks");
+        assertTrue(s.asked("Anna", null).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("use White Lily")), log(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        int w = t.ready("Anna", "White Lily", 4);
+        t.hand("Anna", ".44 Magnum");
+        t.ready("Bob", "Hektor", 4);
+        t.turn("Bob", Phase.MINION).run("Bob: Hektor bleeds Anna", "Anna: White Lily blocks", "Anna: use White Lily", "Anna: .44 Magnum");
+        assertTrue(t.g.cards.stream().anyMatch(c -> c.host == w && t.g.name(c.iid).equals(".44 Magnum")), log(t));
+    }
+
+    /** Waxen Poetica: not burned when combat ends before it resolves (LSJ 20001127-2). */
+    @Test
+    void waxenPoeticaStaysAfterMajesty() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int h = s.ready("Anna", "Hektor", 4);
+        int w = s.on("Anna", "Waxen Poetica", h);
+        s.ready("Bob", "Catherine du Bois", 4);
+        s.hand("Bob", "Majesty");
+        s.turn("Anna", Phase.MINION).run("Anna: Hektor bleeds Bob", "Bob: Catherine du Bois blocks",
+                "Anna: Waxen Poetica", "Bob: strike with Majesty");
+        assertEquals(h, s.c(w).host, log(s));
+    }
+
+    /** New Management: a location's requirements do not apply to taking it (TOM 19960226-1). */
+    @Test
+    void newManagementIgnoresRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.hand("Anna", "New Management");
+        int b = s.card("Bob", "Black Forest Base", Zone.IN_PLAY);
+        s.ready("Bob", "Hektor", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays New Management", "Anna: Black Forest Base");
+        assertEquals(s.seat("Anna"), s.g.controller(b), log(s));
+        assertEquals(Zone.IN_PLAY, s.c(b).zone, log(s));
+    }
+
+    /** New Management: may take your own location (LSJ 20080803-2). */
+    @Test
+    void newManagementOwnLocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.hand("Anna", "New Management");
+        s.card("Anna", "Black Forest Base", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("New Management")), s.labels().toString());
+    }
 }

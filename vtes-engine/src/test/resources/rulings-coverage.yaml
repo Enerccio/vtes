@@ -9066,13 +9066,13 @@
 - ruling_of: 101280  # New Management: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.newManagementIgnoresRequirements]
 - ruling_of: 101280  # New Management: Can be used on one of your own location. [LSJ 20080803-2]
   ref: LSJ 20080803-2
   hash: "fdc5a788"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.newManagementOwnLocation]
 - ruling_of: 101305  # NRA PAC: Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]
   ref: LSJ 20061218
   hash: "4b25ceab"
@@ -9086,8 +9086,8 @@
 - ruling_of: 102162  # Waxen Poetica: Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "26791437"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.waxenPoeticaStaysAfterMajesty]
 - ruling_of: 102199  # Yawp Court: Damage inflicted at the end of combat is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "a08e0191"
@@ -9096,8 +9096,8 @@
 - ruling_of: 102199  # Yawp Court: If the acting minion is not ready after the combat, then the action ends and no referendum is conducted. [LSJ 20060902]
   ref: LSJ 20060902
   hash: "8e3e0bcc"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionTest.yawpCourtNoReferendumAfterTorpor]
 - ruling_of: 102199  # Yawp Court: The action cost, if any, is paid before Yawp Court gets locked. [LSJ 20080201]
   ref: LSJ 20080201
   hash: "71b82df2"
@@ -9121,23 +9121,23 @@
 - ruling_of: 102202  # Young Bloods: They may use their built-in action against a vampire with only 1 blood. If successful, that vampire burns his 1 blood. [LSJ 20070213]
   ref: LSJ 20070213
   hash: "78843674"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.youngBloodsOneBlood]
 - ruling_of: 102202  # Young Bloods: If they are burned by a strike, the blood gained from burning them is awarded after strike resolution (it cannot normally not be used to heal from their strike). [LSJ 20080212]
   ref: LSJ 20080212
   hash: "9b3bfe3b"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.youngBloodsBloodAfterStrike]
 - ruling_of: 200034  # Aksinya Daclau: Her ability can only be used after blocks are declined. [LSJ 20000507]
   ref: LSJ 20000507
   hash: "72876764"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.aksinyaAfterBlocksDeclined]
 - ruling_of: 200138  # Armin Brenner: His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "a946101d"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.arminAfterTheOust]
 - ruling_of: 200288  # Conrad Adoula: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "1a0a56a4"
@@ -9146,8 +9146,8 @@
 - ruling_of: 200452  # Fabrizia Contreraz: She only gets her votes if your prey controls a ready Camarilla vampire. [PIB 20150713]
   ref: PIB 20150713
   hash: "9c940b6c"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.fabriziaVotes]
 - ruling_of: 200612  # Hukros: He can accumulate as many cards as he likes with his special, at the rate of one each unlock. [LSJ 20070320-2]
   ref: LSJ 20070320-2
   hash: "02f1facd"
@@ -9176,5 +9176,5 @@
 - ruling_of: 201467  # White Lily: Can only use her ability when she is in combat herself. [ANK 20221021]
   ref: ANK 20221021
   hash: "727cafdb"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.whiteLilyOnlyInHerCombat]

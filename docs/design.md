@@ -1599,7 +1599,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Found by its rulings** (`ThirdEditionRulingsTest`, 2026-12-18): an ability action's limit ("once each turn, a Sabbat
     vampire can call a referendum": Black Forest Base) is used as the action is attempted, blocked or not (LSJ 20091224);
     it had never been counted, so every vampire could take it. Blade of Enoch may be equipped by a younger vampire, which
-    can't strike with it (LSJ 20030607).
+    can't strike with it (LSJ 20030607). New Management is directed at the controller of the location it takes, so it may
+    take one of your own (LSJ 20080803-2); it had been directed at another Methuselah only.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

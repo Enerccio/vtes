@@ -5,7 +5,8 @@ card 101280 "New Management" {
 (D) Take control of a location that is free or costs 1 blood or pool."""
   }
   replace until action_resolved
-  act other directed at m: methuselah where m != you
-  target l: card where l.in_play and l.has_tag(#location) and l.controller == m and l.pool_cost + l.blood_cost <= 1
+  act other directed
+  target l: card where l.in_play and l.has_tag(#location) and l.pool_cost + l.blood_cost <= 1
+  ruling "LSJ 20080803-2": "it may take a location of your own"
   effect { take_control(l, you) }
 }
