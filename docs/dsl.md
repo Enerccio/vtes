@@ -565,6 +565,9 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   combat" effect, which its controller may resolve in the "combat would end" window, before or after Telepathic Tracking or
   Psyche!: Conquer the Beast, Trap, Molotov Cocktail, Horrid Reality, Escaped Mental Patient). An action card with `directed` and no `at` whose target is a card is directed at that card's
   controller (blocked as undirected when it is your own).
+- Nights of Reckoning: `cut_library(p)` (the Methuselah may cut their library once, any number of cards to the bottom, or
+  none: Unity). An ability action whose cost burns conviction has its imbued name, as the action is announced, which of
+  its conviction cards it burns, when they differ (Travis).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

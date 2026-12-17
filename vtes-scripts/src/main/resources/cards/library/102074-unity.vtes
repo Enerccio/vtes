@@ -18,6 +18,7 @@ Lock this card and burn 1 pool to move two cards that require an imbued (or a cr
         move_to_library(c)
         choose d: card in ash_heap(you) where d.requires_imbued { move_to_library(d) }
       }
+      cut_library(you)
     }
   }
 }

@@ -99,6 +99,8 @@ public final class ActionState {
     Set<Integer> failedBlockers = new HashSet<>();
     /** Every minion that has attempted to block this action, whatever came of it (Blessing of Chaos, LSJ 20080818). */
     Set<Integer> attempted = new HashSet<>();
+    /** The conviction cards named as the action was announced, to be burned for its cost (Travis, RTR 20111202). */
+    java.util.List<Integer> convictionNamed = new java.util.ArrayList<>();
 
     /** The cards played in this action, in order (the table shows them next to the acting minion). */
     java.util.List<Played> stack = java.util.List.of();
@@ -162,6 +164,7 @@ public final class ActionState {
         a.noCombat = noCombat;
         a.lockFailedBlockers = lockFailedBlockers;
         a.failedBlockers = new HashSet<>(failedBlockers);
+        a.convictionNamed = new java.util.ArrayList<>(convictionNamed);
         a.attempted = new HashSet<>(attempted);
         a.stack = stack;
         a.aims = aims;

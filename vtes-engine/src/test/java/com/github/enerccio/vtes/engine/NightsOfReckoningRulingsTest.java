@@ -430,5 +430,111 @@ class NightsOfReckoningRulingsTest {
         assertTrue(offered(politics(JACK, "Surge", false, false), "Anna", "Surge"));
         assertFalse(offered(politics(JACK, "Surge", true, false), "Anna", "Surge"));
     }
-}
 
+    /** Unity's cut is any cut the Methuselah wants, or none (LSJ 20060413). */
+    @Test
+    void unityCutsAsYouWant() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        imbued(s, "Anna", JACK, 0);
+        s.card("Anna", "Unity", Zone.IN_PLAY);
+        s.card("Anna", "Bond", Zone.ASH_HEAP);
+        s.card("Anna", "Hide", Zone.ASH_HEAP);
+        s.library("Anna", "Second Sight", "Discern", "Donate");
+        java.util.List<Integer> lib = s.g.player(s.seat("Anna")).zone(Zone.LIBRARY);
+        int second = lib.getFirst(); // under the two moved on top
+        s.turn("Anna", Phase.MASTER).run("Anna: use Unity", "Anna: Bond", "Anna: Hide", "Anna: cut 2 cards");
+        assertTrue(s.asked.stream().anyMatch(q -> q.kind().equals("effect.cut") && q.options().size() == 5), log(s) + asked(s));
+        assertEquals(second, lib.getFirst(), log(s)); // the two moved cards cut to the bottom
+        assertTrue(java.util.Set.of("Bond", "Hide").containsAll(java.util.List.of(s.g.name(lib.get(lib.size() - 1)),
+                s.g.name(lib.get(lib.size() - 2)))), log(s));
+    }
+
+    /** Vigilance's reaction is usable only during an action, by the locked imbued (LSJ 20070403). */
+    @Test
+    void vigilanceDuringAnAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 1);
+        s.on("Anna", "Vigilance", jack);
+        s.c(jack).locked = true;
+        s.ready("Bob", "Tamoszius", 5);
+        s.turn("Bob", Phase.MINION).run("Bob: Tamoszius bleeds", "Anna: use Vigilance \"wake\"");
+        assertFalse(s.c(jack).locked, log(s) + asked(s));
+        Scenario t = Scenario.table("Anna", "Bob");
+        int jack2 = imbued(t, "Anna", JACK, 1);
+        t.on("Anna", "Vigilance", jack2);
+        t.c(jack2).locked = true;
+        t.ready("Bob", "Tamoszius", 5);
+        t.turn("Bob", Phase.MINION).run("Bob: end the minion phase");
+        assertFalse(offered(t, "Anna", "Vigilance"), log(t) + asked(t)); // no action, no reaction
+    }
+
+    /** Vigilance's unlock is used after the action has resolved: the bleed is through by then (ANK 20190425). */
+    @Test
+    void vigilanceAfterResolution() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jack = imbued(s, "Anna", JACK, 0);
+        s.on("Anna", "Vigilance", jack);
+        s.pool("Bob", 30);
+        s.turn("Anna", Phase.MINION).run("Anna: Jack \"Hannibal137\" Harmon bleeds", "Anna: use Vigilance \"unlock\"");
+        String l = log(s);
+        assertFalse(s.c(jack).locked, l + asked(s));
+        assertTrue(l.indexOf("Bob burns 1 pool") >= 0 && l.indexOf("Bob burns 1 pool") < l.indexOf("Vigilance"), l);
+        assertTrue(s.asked.stream().filter(q -> q.options().stream().anyMatch(o -> o.label().contains("Vigilance")))
+                .allMatch(q -> q.kind().contains("after")), asked(s)); // offered only after resolution
+    }
+
+    /** Paul, influenced out, may use his ability in the same influence phase (RTR 20180303). */
+    @Test
+    void paulInTheInfluencePhaseHeComesIn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int paul = s.uncontrolled("Anna", "Paul \"Sixofswords29\" Moreton", 4);
+        int jack = s.uncontrolled("Anna", JACK, 0);
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Paul");
+        assertEquals(Zone.READY, s.c(paul).zone, log(s) + asked(s));
+        s.run("Anna: use Paul", "Anna: Jack");
+        assertEquals(1, s.c(jack).counters, log(s) + "\n" + asked(s) + s.pending() + " pool=" + s.g.player(s.seat("Anna")).pool);
+    }
+
+    /** Travis names the conviction he burns as he announces the action (RTR 20111202). */
+    @Test
+    void travisNamesHisConviction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int travis = s.ready("Anna", "Travis \"Traveler72\" Miller", 5);
+        int react = s.on("Anna", "React with Conviction", travis);
+        int strike = s.on("Anna", "Strike with Conviction", travis);
+        int jack = s.uncontrolled("Anna", JACK, 0);
+        s.turn("Anna", Phase.MINION).run("Anna: action: blood", "Anna: Jack", "Anna: burn Strike with Conviction");
+        String l = log(s);
+        assertTrue(l.indexOf("names Strike with Conviction") < l.indexOf("succeeds"), l + asked(s));
+        assertEquals(2, s.c(jack).counters, l);
+        assertEquals(Zone.ASH_HEAP, s.c(strike).zone, l);
+        assertEquals(travis, s.c(react).host, l);
+    }
+
+    /** Victor's "as he enters play" title comes before he is contested with another Victor (LSJ 20080526). */
+    @Test
+    void victorTitleBeforeTheContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int bobs = s.ready("Bob", "Victor Pelletier", 5);
+        int victor = s.uncontrolled("Anna", "Victor Pelletier", 5);
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Victor", "Anna: use Victor", "Anna: option:0");
+        assertEquals(Zone.CONTESTED, s.c(victor).zone, log(s) + asked(s));
+        assertEquals(Zone.CONTESTED, s.c(bobs).zone, log(s));
+        assertTrue(log(s).indexOf("burns") < log(s).indexOf("contest"), log(s));
+    }
+
+    /** Inez's "as she enters play" power comes before she is contested with another Inez (LSJ 20080526). */
+    @Test
+    void inezPowerBeforeTheContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int bobs = s.ready("Bob", "Inez \"Nurse216\" Villagrande", 3);
+        int inez = s.uncontrolled("Anna", "Inez \"Nurse216\" Villagrande", 3);
+        int hide = s.card("Anna", "Hide", Zone.LIBRARY);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Inez", "Anna: use Inez", "Anna: option:0", "Anna: Hide");
+        assertEquals(inez, s.c(hide).host, log(s) + asked(s));
+        assertEquals(Zone.CONTESTED, s.c(inez).zone, log(s));
+        assertEquals(Zone.CONTESTED, s.c(bobs).zone, log(s));
+    }
+}

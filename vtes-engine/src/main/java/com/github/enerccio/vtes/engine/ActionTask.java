@@ -356,6 +356,10 @@ final class ActionTask extends Task {
                 if (ability || card < 0) {
                     payAnnounced(g, a);
                 }
+                if (ability && play(g) != null && Prims.contains(play(g).cost(), "burn_conviction")) {
+                    // "must announce which conviction he burns as part of the terms of the action" (Travis, RTR 20111202)
+                    g.push(new NameConviction(acting));
+                }
                 // "each time the Malkavian takes an action" (Alternate Personality): before anything is played in it
                 CardInstance actor = g.card(acting);
                 if (actor.actionsTurn != g.turnNumber) {

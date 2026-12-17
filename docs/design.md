@@ -1568,8 +1568,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     minion not strike, made after a strike commitment (Imprison after the Sniper Rifle set the range), lets the committed
     minion choose not to strike (G00152, ENGINE-CONV-012). Damage an effect deals after range and before the strikes resolve,
     ending combat with it (Shame: environmental, RTR 19970630), is resolved at the round's end, as Pulled Fangs' is.
+    Unity's cut is offered (`cut_library`, any number of cards, LSJ 20060413); Travis names the conviction he burns as
+    his action is announced (RTR 20111202); Inez's power from the library or hand comes "as she enters play", before a
+    contest, as Victor's title does (LSJ 20080526); a power whose modes name no Discipline reads its virtue from its
+    traits, so "a power that requires innocence" finds Hide.
   - Not yet: Inflict leaves a retainer's damage aside, Smite burns electronic equipment as it is played rather than as its
-    strike resolves, Unity's cut of the library is not offered, Shame doesn't check Humanitas, and Call the Wild Hunt picks
+    strike resolves, Shame doesn't check Humanitas, and Call the Wild Hunt picks
     the animals by `select`.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others

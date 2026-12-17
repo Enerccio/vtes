@@ -7,9 +7,16 @@ card 200632 "Inez \"Nurse216\" Villagrande" {
     group: 4
     text: """When Inez enters play, you may search your library (shuffle afterward) or hand for a power that requires innocence and put it on her."""
   }
-  on enters_play(self) {
-    may {
-      choose c: card in hand(you) where c.card_type == Power and c.requires_discipline([inn]) { put_on(c, self) }
+  // "as she enters play": before she enters a contest with another Inez (LSJ 20080526)
+  ability "power" {
+    when enters_play
+    effect {
+      either {
+        choose c: card in library(you) where c.card_type == Power and c.requires_discipline([inn]) { put_on(c, self) }
+        shuffle(library(you))
+      } or {
+        choose c: card in hand(you) where c.card_type == Power and c.requires_discipline([inn]) { put_on(c, self) }
+      }
     }
   }
 }

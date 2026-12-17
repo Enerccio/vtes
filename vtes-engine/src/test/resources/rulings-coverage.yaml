@@ -8983,35 +8983,35 @@
 - ruling_of: 102074  # Unity: You can cut however you want (eg. count cards, cut only one or two). [LSJ 20060413]
   ref: LSJ 20060413
   hash: "fa526328"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.unityCutsAsYouWant]
 - ruling_of: 102120  # Vigilance: [REACTION] [1 CONVICTION] Can be used only when reactions can be used (during an action). It does not count as playing a reaction card. [LSJ 20070403] [LSJ 20070413]
   ref: LSJ 20070403
   hash: "b726c1cc"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.vigilanceDuringAnAction]
 - ruling_of: 102120  # Vigilance: [ACTION MODIFIER] Cards and effects that can be played "after resolution" (and only them) can be played after its use. [ANK 20190425]
   ref: ANK 20190425
   hash: "452b97a5"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.vigilanceAfterResolution]
 - ruling_of: 200632  # Inez "Nurse216" Villagrande: Her "as she enters play" ability can be used before she enters contest if there is another one in play. [LSJ 20080526]
   ref: LSJ 20080526
   hash: "8c80693c"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.inezPowerBeforeTheContest]
 - ruling_of: 201103  # Paul "Sixofswords29" Moreton: When he is influenced out, his ability can be used during the ongoing influence phase. [RTR 20180303]
   ref: RTR 20180303
   hash: "2f8ca805"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.paulInTheInfluencePhaseHeComesIn]
 - ruling_of: 201386  # Travis "Traveler72" Miller: Must announce which conviction he burns as part of the terms of the action granted by his ability. [RTR 20111202]
   ref: RTR 20111202
   hash: "db8a19e1"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.travisNamesHisConviction]
 - ruling_of: 201440  # Victor Pelletier: His "as he enters play" ability can be used before he enters contest (not after) if there is another one in play. [LSJ 20080526] [LSJ 20100902]
   ref: LSJ 20080526
   hash: "8042a096"
-  status: todo
-  why: "a Nights of Reckoning scenario is owed"
+  status: tested
+  scenarios: [NightsOfReckoningRulingsTest.victorTitleBeforeTheContest]

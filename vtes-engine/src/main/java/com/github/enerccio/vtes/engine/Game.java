@@ -1410,7 +1410,13 @@ public final class Game {
     /** Burns n of the imbued's conviction cards (to its owner's ash heap), as many as it has. */
     void burnConviction(int iid, int n) {
         int burned = 0;
-        for (int on : List.copyOf(card(iid).attached)) {
+        // the ones named as the action was announced first (Travis, RTR 20111202)
+        List<Integer> order = new ArrayList<>(card(iid).attached);
+        if (action != null && !action.convictionNamed.isEmpty()) {
+            order.removeAll(action.convictionNamed);
+            order.addAll(0, action.convictionNamed.stream().filter(card(iid).attached::contains).toList());
+        }
+        for (int on : order) {
             if (burned < n && CardRegistry.is(program(on), CardType.CONVICTION)) {
                 burn(on);
                 burned++;

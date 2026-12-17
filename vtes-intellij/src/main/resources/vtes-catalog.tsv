@@ -59,6 +59,7 @@ PRIM	return_action_card	EFFECT	void	false		The action card of the current action
 PRIM	arrange_top	EFFECT	void	false	zone:zone:r,count:int:r	The Methuselah looks at the top cards of a library and puts them back in an order of their choosing (Maris Streck: "look at and rearrange the top 5 cards of your library").
 PRIM	free_slave	EFFECT	void	false	minion:minion:r	The slave is a slave no more (Virstania: "remove his or her slave status"): read as minion.freed, which the slaves' own rules check.
 PRIM	shuffle_top	EFFECT	void	false	zone:zone:r,amount:int:r	Shuffle the top cards of a library or crypt among themselves (Anatole: "shuffle the top 5 cards of your library").
+PRIM	cut_library	EFFECT	void	false	player:methuselah:r	The Methuselah may cut their library once: the number of cards they choose (none for no cut) goes from the top to the bottom (Unity: "you can cut however you want", LSJ 20060413).
 PRIM	draw_crypt	EFFECT	void	false	player:methuselah:r,amount:int:r	Draw cards from the crypt to the uncontrolled region.
 PRIM	draw	EFFECT	void	false	player:methuselah:r,amount:int:r	A Methuselah draws cards from their library (not a replacement: no replacement effects apply).
 PRIM	draw_up	EFFECT	void	false	player:methuselah:r	A Methuselah draws up to their hand size.

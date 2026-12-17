@@ -207,6 +207,8 @@ public final class Catalog {
                 + "which the slaves' own rules check.", req("minion", MINION));
         effect("shuffle_top", "Shuffle the top cards of a library or crypt among themselves (Anatole: \"shuffle the top 5 "
                 + "cards of your library\").", req("zone", ZONE), req("amount", INT));
+        effect("cut_library", "The Methuselah may cut their library once: the number of cards they choose (none for no cut) "
+                + "goes from the top to the bottom (Unity: \"you can cut however you want\", LSJ 20060413).", req("player", METHUSELAH));
         effect("draw_crypt", "Draw cards from the crypt to the uncontrolled region.", req("player", METHUSELAH), req("amount", INT));
 
         // hands, libraries, ash heaps

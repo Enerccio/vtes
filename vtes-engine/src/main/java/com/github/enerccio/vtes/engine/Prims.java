@@ -22,7 +22,7 @@ final class Prims {
             "maneuver", "press", "grant_optional_press", "prevent", "end_action", "grant_optional_maneuver",
             "close_range_next_round", "weapon_strike", "spend_master_phase_action", "spend_discard_phase_action", "store",
             "become_ally", "treated_as_ally",
-            "wake", "attempt_block", "arrange_top", "free_slave",
+            "wake", "attempt_block", "arrange_top", "cut_library", "free_slave",
             "draw", "draw_up", "discard_down", "discard", "burn_random", "move_to_hand", "move_to_library", "move_to_ash_heap",
             "reveal", "add_counters", "remove_counters", "move_blood", "distribute_blood", "burn_controlled_blood", "burn_edge",
             "set_sect", "exempt", "take_control", "instead", "block_fails", "choose_circle", "set_city", "gain_master_phase_action", "reverse_turn_order", "no_effect_on", "set_oust_reward", "pass_next_referendum", "pass_control_counterclockwise",
@@ -904,6 +904,7 @@ final class Prims {
                 Choices.ZoneRef z = (Choices.ZoneRef) Eval.expr(g, a.get(0), env);
                 g.push(new ArrangeTask(((Eval.Meth) env.get("you")).seat(), z.seat(), z.zone(), intArg(g, a.get(1), env)));
             }
+            case "cut_library" -> g.push(new CutTask(((Eval.Meth) Eval.expr(g, a.get(0), env)).seat()));
             case "free_slave" -> {
                 int m = cardArg(g, a.get(0), env);
                 g.card(m).freed = true;
