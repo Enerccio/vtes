@@ -14,7 +14,7 @@ card 101899 "Summon Spirit Beast" {
     effect {
       let v = this
       for each r: card in select(ash_heap(you), X, exact: true) where r.card_type == Retainer and r.of_kind("animal") {
-        put_ally_in_play(r, minion: v)
+        put_ally_in_play(r, pay_cost: false, minion: v)
         mark(r, self)
       }
       let s = self
@@ -27,7 +27,7 @@ card 101899 "Summon Spirit Beast" {
     effect {
       let v = this
       for each r: card in select(ash_heap(you), X, exact: true) where r.card_type == Retainer and r.of_kind("animal") {
-        put_ally_in_play(r, minion: v)
+        put_ally_in_play(r, pay_cost: false, minion: v)
         mark(r, self)
         add_counters(r, 1, kind: "summoned")
       }

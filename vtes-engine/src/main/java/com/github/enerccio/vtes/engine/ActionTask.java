@@ -920,6 +920,11 @@ final class ActionTask extends Task {
 
     /** Everyone passed in state B: blocked if the blocker's intercept is at least the stealth (p. 26). */
     private void resolveBlock(Game g, ActionState a, boolean blocked) {
+        // an effect played during the attempt that this blocker can't block (Daring the Dawn after the attempt): the
+        // attempt fails (No Secrets From the Magaji burns, LSJ 20090810)
+        if (blocked && g.isMinion(a.blocker) && Statics.cannotBeBlocked(g, acting, a.kind, a.blocker)) {
+            blocked = false;
+        }
         if (blocked) {
             a.blocked = true;
             java.util.List<Integer> blocks = new java.util.ArrayList<>(a.blocks);

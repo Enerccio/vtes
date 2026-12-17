@@ -16,7 +16,15 @@ card 102082 "Unwholesome Bond" {
   }
   mode [SAN] {
     effect {
-      for each u: vampire in uncontrolled(you) where u.clan == Blood_Brother and u.same_circle(this) { add_blood(u, 1) }
+      // Angelo, in any circle, picks one: each uncontrolled vampire with no circle is a circle of one of its own, another
+      // Angelo or New Blood too (LSJ 20050927, ANK 20211113)
+      if this.any_circle {
+        choose c: vampire in uncontrolled(you) where c.clan == Blood_Brother {
+          for each u: vampire in uncontrolled(you) where u.clan == Blood_Brother and u.same_circle(c) { add_blood(u, 1) }
+        }
+      } else {
+        for each u: vampire in uncontrolled(you) where u.clan == Blood_Brother and u.same_circle(this) { add_blood(u, 1) }
+      }
     }
   }
 }

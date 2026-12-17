@@ -378,6 +378,32 @@ final class CardPlays {
                 }
             }
         }
+        // an ally of yours that would be burned in combat: combat cards of your ready minions outside the combat
+        // (Heaven's Gate, tag bystander: "only usable by a ready unlocked vampire not involved in the combat")
+        if (w == Window.WOULD_BURN && type == CardType.MASTER && g.combat != null && g.wouldBurn >= 0
+                && g.controller(g.wouldBurn) == seat) {
+            for (int c : g.playable(seat)) {
+                Ir.CardProgram program = g.find(c).orElse(null);
+                if (program == null || !program.traits().types().contains(CardType.COMBAT) || !program.tags().contains("bystander")) {
+                    continue;
+                }
+                for (int i = 0; i < program.modes().size(); i++) {
+                    for (int m : g.readyMinions(seat)) {
+                        if (g.combat.side(m) >= 0 || !seen.add(program.id() + ":" + i + ":" + m)) {
+                            continue;
+                        }
+                        Play p = new Play(c, i, m);
+                        try {
+                            if (legal(g, seat, w, CardType.COMBAT, program, p)) {
+                                out.add(p);
+                            }
+                        } catch (Unsupported e) {
+                            // not offered
+                        }
+                    }
+                }
+            }
+        }
         // out-of-turn master cards, in another Methuselah's turn: one between your turns, using a master phase action
         // of your next master phase (Rulebook p. 9)
         // "This card is playable during your minion phase" (Absolution of the Diabolist, tag own_minion_phase): the turn
@@ -541,6 +567,12 @@ final class CardPlays {
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)) {
             return false;
         }
+        // a card that would start a new combat or round with a minion that cannot be in combat (Heaven's Gate: no
+        // Psyche!, ANK 20220429)
+        if (g.combat != null && (Prims.contains(play.effect(), "queue_combat") || Prims.contains(play.effect(), "new_round"))
+                && (Statics.has(g, "cannot_enter_combat", g.combat.minions[0]) || Statics.has(g, "cannot_enter_combat", g.combat.minions[1]))) {
+            return false;
+        }
         if (!requiresMet(g, play, env, p.minion)) {
             return false;
         }
@@ -576,7 +608,10 @@ final class CardPlays {
         return switch (w) {
             // stealth and intercept only when needed (Rulebook p. 26), even on a card that also does something else
             // (Bonding [DOM], TOM 19951109; ENGINE-CONV-018)
-            case STEALTH -> shape.stealth() > 0;
+            // or a card that makes the action unblockable by the blocker: played after the attempt, it prevents the
+            // block (Daring the Dawn, LSJ 20090810)
+            case STEALTH -> shape.stealth() > 0 || a != null && a.blocker >= 0 && g.isVampire(a.blocker)
+                    && Prims.contains(play.effect(), "cannot_be_blocked");
             case INTERCEPT -> shape.intercept() > 0;
             default -> shape.anyTime();
         };
@@ -701,11 +736,13 @@ final class CardPlays {
                     try {
                         ActionPlay a = ally ? recruit(g, seat, program, c, i, m) : retainer ? employ(g, seat, program, c, i, m)
                                 : equipment ? equip(g, seat, program, c, m)
-                                : political ? political(g, seat, program, c, i, m) : action(g, seat, program, c, i, m, xCost(program) ? 0 : -1);
+                                : political ? political(g, seat, program, c, i, m, xCost(program) ? 0 : -1) : action(g, seat, program, c, i, m, xCost(program) ? 0 : -1);
                         // a cost of X (Chain of Command): each X the acting minion can pay is an action of its own
-                        if (a != null && xCost(program) && !ally && !retainer && !equipment && !political) {
+                        // a political action's too (The Eldest Command Undeath: the X its terms read)
+                        if (a != null && xCost(program) && !ally && !retainer && !equipment
+                                || political && xCost(program)) {
                             for (int x = 0; x <= g.card(m).counters + g.player(seat).pool; x++) {
-                                ActionPlay ax = action(g, seat, program, c, i, m, x);
+                                ActionPlay ax = political ? political(g, seat, program, c, i, m, x) : action(g, seat, program, c, i, m, x);
                                 if (ax != null && g.mayTake(m, "card:" + program.id())) {
                                     out.add(new ActionPlay(ax.card(), ax.mode(), ax.minion(), ax.kind(), ax.target(),
                                             ax.label() + " (X = " + x + ")", ":x" + x));
@@ -847,7 +884,7 @@ final class CardPlays {
      * A political action: any ready vampire, at most one each turn; undirected, +1 stealth (Rulebook p. 22). Its terms
      * are chosen only once it succeeds (p. 27).
      */
-    private static ActionPlay political(Game g, int seat, Ir.CardProgram program, int c, int i, int m) {
+    private static ActionPlay political(Game g, int seat, Ir.CardProgram program, int c, int i, int m, int x) {
         Ir.ModeProgram mode = program.modes().get(i);
         Ir.Play play = mode.play();
         checkPolitical(program, play);
@@ -857,9 +894,12 @@ final class CardPlays {
         }
         Map<String, Object> env = env(g, seat, new Play(c, i, m));
         env.remove("action");
+        if (x >= 0) {
+            env.put("X", x);
+        }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
                 || !requiresMet(g, play, env, m)
-                || !g.canPay(seat, c, m, bloodCost(g, program, i, m), poolCost(program))
+                || !g.canPay(seat, c, m, bloodCost(g, program, i, m, x), poolCost(program, x))
                 || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)
                 || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
             return null;

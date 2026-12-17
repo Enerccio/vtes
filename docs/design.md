@@ -1501,6 +1501,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       [PRO]) counts as taken: it may not be taken again (ANK 20210124).
     - Goblinism [pot] may burn your own location, undirected (LSJ 20090324); Eurayle's unlock is directed at the
       controller of the minion, undirected at your own (PIB 20121210).
+    - Dog Pack put on after the opposing minion declared a combat-ends strike (Summon Spirit Beast [spi]) leaves that
+      strike with no effect (ANK 20190412). Summon Spirit Beast's retainers come in at no cost.
+    - Antonio d'Erlette's mage pays its cost after a paying_cost window, so Powerbase: Tshwane reduces it (LSJ
+      20090920-2). Unwholesome Bond [SAN] by Angelo, in any circle, picks one circle (`any_circle`), each uncontrolled
+      Angelo or New Blood a circle of one (ANK 20211113).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3332,7 +3337,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
   the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
-  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 55 tested
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 65 tested
   (`LegaciesOfBloodRulingsTest`), 7 not testable with the cards scripted, the rest to do.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which

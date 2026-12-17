@@ -39,7 +39,7 @@ final class Prims {
             "player_cannot_repeat_action", "immune_to_normal_damage", "immune_to_aggravated_damage", "cannot_play_tagged", "steals_burning_allies", "cannot_use_combat_ends", "no_blood_hunt", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "gains_infernal", "becomes_red_list", "not_red_list", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
             "cannot_use_equipment", "cannot_vote", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
-            "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "set_strength",
+            "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "cannot_enter_combat", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
             "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
@@ -81,7 +81,7 @@ final class Prims {
             "diablerized_since_turn_of", "bled_since_turn_of", "burned_since_turn_of", "successful", "ended", "bleed_amount", "stealth", "intercept", "bleed_payer", "can_take", "controls_named", "controls_prince_of", "oldest_capacity", "blood_cost", "paid_blood_cost", "blood_hunt_on", "card_requires", "first_in_phase", "called_by_card", "card",
             "sterile", "same_circle", "meets_requirements", "strike_card", "reactions_played", "infernal_vampires", "involves", "opponent_of", "strike_damage", "strike_aggravated", "combat_uses", "combat_damage", "queued", "from_block_by", "from_bleed_against", "from_action", "from_directed_action", "inflicting", "aim_of", "melee", "blocker_had", "played_by", "played_in_action_by",
             "minion_count", "allies_and_retainers", "vampires_with", "cast_against", "cast_for", "voted_for", "voted_against", "caller", "strength", "bleed", "marked_card", "bearer", "capacity_or_cost", "pool_lost",
-            "first_copy", "entered_ready_last_influence", "enters_combat", "puts_vampire_in_play", "put_in_play_since_turn_of", "was_contested", "freed", "recruited_this_turn", "discarded_this_phase", "city", "additional", "linked", "blocker", "diablerie", "range",
+            "first_copy", "entered_ready_last_influence", "enters_combat", "puts_vampire_in_play", "put_in_play_since_turn_of", "was_contested", "freed", "any_circle", "recruited_this_turn", "discarded_this_phase", "city", "additional", "linked", "blocker", "diablerie", "range",
             "damage_inflicted_by", "damage_last_round", "damage_this_round", "mend_blood_of", "blood_lost_to_damage", "burned", "going_to_torpor", "being_burned", "equipped", "requires_discipline",
             "controls_tagged", "ousted", "can_diablerise", "infernal", "red_list", "black_hand", "seraph", "marked_by_named", "played_master_from_hand", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "ranged", "dodge", "ends_combat", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
@@ -1198,7 +1198,9 @@ final class Prims {
                 int m = cardArg(g, a.get(0), env);
                 if (g.action != null && g.card(m).locked && g.action.woken.add(m)) {
                     g.log(g.name(m) + " wakes");
-                    if (a.size() > 1 && a.get(1) != null) {
+                    if (a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)) {
+                        g.action.wakeOnly.put(m, ""); // no Discipline matches: blocks only
+                    } else if (a.size() > 1 && a.get(1) != null) {
                         Object d = Eval.expr(g, a.get(1), env);
                         g.action.wakeOnly.put(m, d instanceof com.github.enerccio.vtes.cards.DisciplineLevel l
                                 ? l.discipline().name() : String.valueOf(d));
@@ -1341,6 +1343,9 @@ final class Prims {
                 int m = cardArg(g, a.get(0), env);
                 int other = cardArg(g, a.get(1), env);
                 int acting = a.size() > 2 && a.get(2) != null ? cardArg(g, a.get(2), env) : m;
+                if (Statics.has(g, "cannot_enter_combat", m) || Statics.has(g, "cannot_enter_combat", other)) {
+                    return; // Heaven's Gate (ANK 20220429)
+                }
                 if (g.card(m).zone == Zone.READY && g.card(other).zone == Zone.READY) {
                     if (g.combat == null && g.action != null && g.action.continueUnblocked) {
                         // a new combat after the block's (Fast Reaction): continuing as if unblocked is lost (LSJ 19980109)
@@ -1721,7 +1726,14 @@ final class Prims {
                 int c = cardArg(g, a.get(0), env);
                 g.move(c, Zone.ASH_HEAP, g.card(c).owner);
             }
-            case "reveal" -> g.log(g.seatName(you) + " reveals " + g.name(cardArg(g, a.get(0), env)));
+            case "reveal" -> {
+                // every Methuselah knows the card while it stays where it was shown (Maabara's stored card, ANK 20200523)
+                int c = cardArg(g, a.get(0), env);
+                for (int seat = 0; seat < g.players().size(); seat++) {
+                    g.look(seat, c);
+                }
+                g.log(g.seatName(you) + " reveals " + g.name(c));
+            }
             case "add_counters" -> {
                 CardInstance c = g.card(cardArg(g, a.get(0), env));
                 int n = intArg(g, a.get(1), env);
@@ -2247,7 +2259,10 @@ final class Prims {
                 if (pays) {
                     int pool = CardPlays.poolCost(program);
                     if (pool > 0) {
-                        g.payPool(you, pool, g.name(c));
+                        // its cost after its paying_cost window: cost reductions apply (Powerbase: Tshwane, LSJ
+                        // 20090920-2)
+                        g.push(new EmployTask(you, c, -1, 0, pool));
+                        return;
                     }
                 }
                 g.enterReady(c, you);

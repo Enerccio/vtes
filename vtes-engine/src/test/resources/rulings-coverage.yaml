@@ -845,8 +845,8 @@
 - ruling_of: 100392  # Concealed Weapon: Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the
   ref: "LSJ 20080125"
   hash: "8a5306e1"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Concealed Weapon's weapon cost paid by Alan Sovereign (ADV))"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.concealedWeaponReadsThePrintedCost]
 - ruling_of: 100392  # Concealed Weapon: Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd
   ref: "LSJ 20020729"
   hash: "731922e4"
@@ -941,8 +941,8 @@
 - ruling_of: 200116  # Antonio d'Erlette: Cost reductions apply (eg. {101443|Powerbase: Tshwane}), except if they require a
   ref: "LSJ 20090920-2"
   hash: "902eea8d"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Antonio d'Erlette's ally put in play with Powerbase: Tshwane's reduction)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.antonioWithTshwane]
 - ruling_of: 201052  # New Blood: A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609]
   ref: "LSJ 20020609"
   hash: "db4f9dc6"
@@ -1168,8 +1168,8 @@
 - ruling_of: 102194  # Wormwood: Ceils the vampire's capacity, including effects that have changed it, to X. {101331|Orun} 
   ref: "LSJ 20051205"
   hash: "7e615897"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Wormwood's cap against Orun's capacity for others' cards)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.wormwoodAndOrun]
 - ruling_of: 102194  # Wormwood: When a vampire is influenced, the excess blood drains off before entering contest (if any)
   ref: "LSJ 20100902"
   hash: "ff4b119e"
@@ -1651,8 +1651,8 @@
 - ruling_of: G00110  # Alastor: Requirements do not apply. If the cost is X (e.g. {101563|Reanimated Corpse}), X is zero. If the effect puts/moves a minion into the ready region, that minion can act this turn. [LSJ 20100204] [LSJ 20040518-2] [LSJ 20100302-1]
   ref: "LSJ 20100204"
   hash: "39c8ca67"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Alastor with Reanimated Corpse at X = 0)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.reanimatedCorpseBackAtZero]
 - ruling_of: 102270  # Camarilla's Iron Fist: Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there is only one opponent left. [ANK 20241106] [LSJ 20100129] [LSJ 20000622]
   ref: "ANK 20241106"
   hash: "b0cd171f"
@@ -3486,8 +3486,8 @@
 - ruling_of: 100568  # Dog Pack: If put on a minion after an opponent as declared a "strike: combat ends" (eg. using {101342|Pack Alpha} or {101899|Summon Spirit Beast}), the opponent's strike has no effect. [ANK 20190412]
   ref: ANK 20190412
   hash: "cc1827d2"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Dog Pack put on after a combat-ends strike is declared)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.dogPackAfterMajesty]
 - ruling_of: 100658  # Erosion: Erosion resets a minion's base strength. Any modifiers, including inherent modifiers, are applied to the new base. If another effect like {101993|Torn Signpost} later resets the base damage again, then the new amount wins out. [LSJ 19971211-2]
   ref: LSJ 19971211-2
   hash: "14a383a6"
@@ -5761,8 +5761,8 @@
 - ruling_of: 102082  # Unwholesome Bond: Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another {200094|Angelo} or {201052|New Blood}. Multiple uncontrolled Angelos or New Bloods are in distinct "circle of one" though, so you have to choose one. [LSJ 20050927] [ANK 20211113]
   ref: LSJ 20050927
   hash: "bb9bc1d7"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Unwholesome Bond on an uncontrolled Angelo or New Blood)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.unwholesomeBondByAngelo]
 - ruling_of: 102188  # Withering: Does not apply to the current strike of the opponent. [LSJ 20020211]
   ref: LSJ 20020211
   hash: "bb379eb2"
@@ -6613,8 +6613,8 @@
 - ruling_of: 200072  # Amelia, The Blood Red Tears: In the case of {100789|Free Fight}, the last opposing minion burns the blood. [ANK 20200420-1]
   ref: ANK 20200420-1
   hash: "80d7503d"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Amelia with Free Fight's last opposing minion)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.ameliaAfterFreeFight]
 - ruling_of: 200103  # Annabelle Triabell: Her ability applies to all Toreadors, not just the ones in play at the time the action resolved. [LSJ 20030811]
   ref: LSJ 20030811
   hash: "cc9bea34"
@@ -7101,8 +7101,8 @@
 - ruling_of: 101074  # Last Stand: When an oust occurs, the current minion phase ends (eg. {201393|Tupdog} burns). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "0c534b45"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Last Stand ending the minion phase, Tupdog burning)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.lastStandEndsTheMinionPhase]
 - ruling_of: 101074  # Last Stand: When an oust occurs, there is no discard phase: the new turns begins immediately (eg. {102079|The Unmasking} is not replaced). [LSJ 20090731]
   ref: LSJ 20090731
   hash: "dce55691"
@@ -8314,8 +8314,8 @@
 - ruling_of: 100051  # Ananasi Vampirephile: Can use {101342|Pack Alpha} to put a retainer requiring [ani] in play. [LSJ 20060417]
   ref: LSJ 20060417
   hash: "8cbdef0b"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Ananasi Vampirephile and Pack Alpha's [ani] retainer)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.ananasiEmploysWithPackAlpha]
 - ruling_of: 100103  # Asanbonsam Ghoul: If another effect also sets the range, the first to resolve has priority (eg. {101858|Squirrel Balance} resolves before, {101276|Neutral Guard} resolves after). [PIB 20120214]
   ref: PIB 20120214
   hash: "e5f64c0f"
@@ -8324,8 +8324,8 @@
 - ruling_of: 100120  # Aye: Any frenzy card that targets/selects/chooses/affects the minion when played, is considered being played on the minion. [LSJ 20051113]
   ref: LSJ 20051113
   hash: "8f8e9bfe"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Aye against frenzy cards that choose the minion)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.ayeCancelsFrenzy]
 - ruling_of: 100120  # Aye: The cards effects do not apply if the vampire is not Laibon. [ANK 20221208]
   ref: ANK 20221208
   hash: "3a036941"

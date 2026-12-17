@@ -2,7 +2,8 @@ package com.github.enerccio.vtes.engine;
 
 /**
  * An effect employs a retainer from hand for a vampire, its requirements and cost as normal (Pack Alpha [ani], Trophy:
- * Retainers): the cost is paid after its paying_cost window ({@link CostWindow}), so cost reductions apply (The Shard,
+ * Retainers), or puts an ally in play paying its cost (Antonio d'Erlette, minion -1): the cost is paid after its
+ * paying_cost window ({@link CostWindow}), so cost reductions apply (The Shard,
  * RTR 20070707, ANK 20230824), and the retainer goes on the vampire with its life.
  */
 final class EmployTask extends Task {
@@ -44,6 +45,15 @@ final class EmployTask extends Task {
         }
         if (p > 0) {
             g.payPool(seat, p, g.name(retainer));
+        }
+        if (minion < 0) {
+            // an ally put in play (Antonio d'Erlette): in the ready region with its life
+            g.enterReady(retainer, seat);
+            g.card(retainer).entryChooser = -1;
+            Integer life = g.program(retainer).traits().life();
+            g.card(retainer).counters = life == null ? 1 : life;
+            g.log(g.name(retainer) + " is put into play");
+            return DONE;
         }
         g.putOn(retainer, minion);
         g.card(retainer).entryChooser = -1;

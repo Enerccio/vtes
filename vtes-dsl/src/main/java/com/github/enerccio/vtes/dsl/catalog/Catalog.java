@@ -143,7 +143,9 @@ public final class Catalog {
         effect("unlock", "Unlock a minion or a card.", req("card", CARD));
         effect("wake", "The minion wakes: it ignores the requirement to be unlocked for reactions and blocks until the end of the action. "
                 + "reactions: only reaction cards requiring that Discipline (Helena: \"attempt to block and/or play reaction cards that "
-                + "require Auspex as if unlocked\").", req("minion", MINION), opt("reactions", DISCIPLINE));
+                + "require Auspex as if unlocked\"). blocks_only: block attempts only, no reaction card (No Secrets From the Magaji: \"may "
+                + "attempt to block ... as if unlocked\" is not a wake, LSJ 20070208).", req("minion", MINION), opt("reactions", DISCIPLINE),
+                opt("blocks_only", BOOL));
         cost("burn_blood", "Burn blood (or life, for an ally) from a minion.", req("minion", MINION), req("amount", INT));
         cost("burn_pool", "A Methuselah burns pool.", req("player", METHUSELAH), req("amount", INT));
         cost("borrow_strike", "Play a strike card from hand as part of this strike card (Blood of the Cobra [QUI]: \"play a "
@@ -840,6 +842,9 @@ public final class Catalog {
         modifier("cannot_employ", "The minion cannot employ retainers (Depravity; Beast: \"cannot have ... retainers\").",
                 req("minion", MINION));
         modifier("cannot_act", "The minion cannot take actions (Ponticulus).", req("minion", MINION));
+        modifier("cannot_enter_combat", "The minion cannot enter or be involved in combat (Heaven's Gate): no effect starts "
+                + "one with it, and cards that would (Psyche!, Telepathic Tracking) are not played (ANK 20220429).",
+                req("minion", MINION));
         modifier("actions_stealth", "The Methuselah's minions' actions are at +X stealth (Psychic Veil); vampires_only: only "
                 + "their vampires' ([obf]).", req("player", METHUSELAH), req("amount", INT), opt("vampires_only", BOOL));
         modifier("close_range_each_round", "Each round of the minion's combats is at close range, the determine range step "
@@ -1630,6 +1635,8 @@ public final class Catalog {
                 + "Methuselah's last turn (Toy Chest Test).", req("methuselah", METHUSELAH));
         prop(CARD, "city", STRING, "A city set on the card (set_city), else the city of the title the minion claims (a prince's or "
                 + "baron's, printed or from a card); null if none.");
+        prop(MINION, "any_circle", BOOL, "The vampire counts as a member of any circle (Angelo), so it chooses one where a "
+                + "card needs a circle (Unwholesome Bond [SAN], ANK 20211113).");
         prop(MINION, "freed", BOOL, "The slave was freed (free_slave, Virstania): it is no longer a slave.");
         prop(MINION, "recruited_this_turn", BOOL, "The minion has taken a recruit ally action this turn (Marlena: \"only 1 "
                 + "recruit ally action each turn\").");

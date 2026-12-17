@@ -482,6 +482,12 @@ final class CombatTask extends Task {
                 for (int side : order) {
                     String s = strike(side);
                     if (s != null && !s.equals("hand") && combatEnds(strikeOf(g, s).play().effect())) {
+                        if (Statics.has(g, "cannot_use_combat_ends", minion(side))) {
+                            // declared before the minion was barred from it (Dog Pack put on after a Majesty, ANK
+                            // 20190412): the strike has no effect
+                            g.log(g.name(minion(side)) + "'s strike has no effect");
+                            continue;
+                        }
                         EffectTask t = strikeTask(g, side, s);
                         if (dodges(g, strike(1 - side)) && !strikeTagged(g, s, "undodgeable")
                                 && !undodgeable(g, side) || mirrorTails(g, g.combat, minion(1 - side))) {
@@ -1655,6 +1661,10 @@ final class CombatTask extends Task {
         Map<String, Object> env = CardPlays.env(g, seat, p);
         if (!play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), p.mode(), seat)) {
             return false; // "a vampire can play only one Taste of Vitae each round"
+        }
+        if (g.combat != null && (Prims.contains(play.effect(), "queue_combat") || Prims.contains(play.effect(), "new_round"))
+                && (Statics.has(g, "cannot_enter_combat", g.combat.minions[0]) || Statics.has(g, "cannot_enter_combat", g.combat.minions[1]))) {
+            return false; // no new combat or round with a minion that cannot be in combat (Heaven's Gate, ANK 20220429)
         }
         if (g.combat != null && g.combat.rangeSet && Prims.contains(play.effect(), "set_range")) {
             return false; // once the round's range is set, no other effect can reset it (G00127, RTR 19970630: High Ground)

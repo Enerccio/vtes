@@ -11,7 +11,8 @@ You may lock this location to move a library card from your ash heap to this loc
     when any_time
     target c: card in ash_heap(you) where c.library_card
     cost { lock(self) }
-    effect { store(c, self) }
+    // the other Methuselahs see which card it is (ANK 20200523)
+    effect { store(c, self); reveal(c) }
   }
   ability "top of library" {
     when master_phase(you) if count(stored(self)) >= 1

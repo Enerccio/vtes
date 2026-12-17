@@ -25,7 +25,7 @@ TYPE	zone	false	any
 TYPE	allocation	false	any
 PRIM	lock	EFFECT	void	true	card:card:r	Lock a minion or a card.
 PRIM	unlock	EFFECT	void	false	card:card:r	Unlock a minion or a card.
-PRIM	wake	EFFECT	void	false	minion:minion:r,reactions:discipline:o	The minion wakes: it ignores the requirement to be unlocked for reactions and blocks until the end of the action. reactions: only reaction cards requiring that Discipline (Helena: "attempt to block and/or play reaction cards that require Auspex as if unlocked").
+PRIM	wake	EFFECT	void	false	minion:minion:r,reactions:discipline:o,blocks_only:bool:o	The minion wakes: it ignores the requirement to be unlocked for reactions and blocks until the end of the action. reactions: only reaction cards requiring that Discipline (Helena: "attempt to block and/or play reaction cards that require Auspex as if unlocked"). blocks_only: block attempts only, no reaction card (No Secrets From the Magaji: "may attempt to block ... as if unlocked" is not a wake, LSJ 20070208).
 PRIM	burn_blood	EFFECT	void	true	minion:minion:r,amount:int:r	Burn blood (or life, for an ally) from a minion.
 PRIM	burn_pool	EFFECT	void	true	player:methuselah:r,amount:int:r	A Methuselah burns pool.
 PRIM	borrow_strike	EFFECT	void	true	card:card:r,minion:minion:r,discipline:discipline:r	Play a strike card from hand as part of this strike card (Blood of the Cobra [QUI]: "play a non-ranged strike that requires Quietus from your hand"): its mode requiring the Discipline that the minion can play (superior first), its blood cost paid, set aside with the round's strike cards and replaced. Its strike is then used by use_borrowed_strike.
@@ -292,6 +292,7 @@ PRIM	gains_seraph	MODIFIER	void	false	minion:minion:r	The vampire is a Seraph (S
 PRIM	not_infernal	MODIFIER	void	false	minion:minion:r	The minion is not infernal (Rulebook p. 41: it unlocks as normal, and cards that need an infernal vampire don't see it). No printed card does this yet; Maleficia's "burn this card if this vampire is not infernal" is tested with a card made for the test.
 PRIM	cannot_employ	MODIFIER	void	false	minion:minion:r	The minion cannot employ retainers (Depravity; Beast: "cannot have ... retainers").
 PRIM	cannot_act	MODIFIER	void	false	minion:minion:r	The minion cannot take actions (Ponticulus).
+PRIM	cannot_enter_combat	MODIFIER	void	false	minion:minion:r	The minion cannot enter or be involved in combat (Heaven's Gate): no effect starts one with it, and cards that would (Psyche!, Telepathic Tracking) are not played (ANK 20220429).
 PRIM	actions_stealth	MODIFIER	void	false	player:methuselah:r,amount:int:r,vampires_only:bool:o	The Methuselah's minions' actions are at +X stealth (Psychic Veil); vampires_only: only their vampires' ([obf]).
 PRIM	close_range_each_round	MODIFIER	void	false	minion:minion:r	Each round of the minion's combats is at close range, the determine range step skipped (Storm Sewers); the first effect to set the range wins (PIB 20120214).
 PRIM	burn_after_strike	MODIFIER	void	false	weapon:card:r	The weapon is burned after the resolution of a strike made with it (Dragon's Breath Rounds, in a lasting combat); not if combat ends before the strike resolves (LSJ 19981006).
@@ -591,6 +592,7 @@ PROP	minion	red_list	bool	-	A Red List minion (Rulebook p. 41): the tag red_list
 PROP	minion	infernal	bool	-	An infernal minion (Rulebook p. 41: the tag infernal on its card).
 PROP	minion	has_retainer	bool	-	The minion has a retainer.
 PROP	minion	put_in_play_since_turn_of	bool	methuselah:methuselah:r	The minion entered the ready region from outside play since that Methuselah's last turn (Toy Chest Test).
+PROP	minion	any_circle	bool	-	The vampire counts as a member of any circle (Angelo), so it chooses one where a card needs a circle (Unwholesome Bond [SAN], ANK 20211113).
 PROP	minion	freed	bool	-	The slave was freed (free_slave, Virstania): it is no longer a slave.
 PROP	minion	recruited_this_turn	bool	-	The minion has taken a recruit ally action this turn (Marlena: "only 1 recruit ally action each turn").
 PROP	minion	merged	bool	-	The advanced vampire is merged with its base version (Rulebook p. 36): its [MERGED] text applies.

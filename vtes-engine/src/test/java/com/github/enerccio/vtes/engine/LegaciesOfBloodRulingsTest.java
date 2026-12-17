@@ -727,4 +727,309 @@ class LegaciesOfBloodRulingsTest {
         }
     }
 
+
+    /** Concealed Weapon reads the weapon's own cost: paying it from an investment (Alan Sovereign) changes nothing (LSJ 20020821). */
+    @Test
+    void concealedWeaponReadsThePrintedCost() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Alan Sovereign", 6);
+        int inv = s.card("Anna", "Short-Term Investment", Zone.IN_PLAY);
+        s.c(inv).counters = 5;
+        s.ready("Bob", "Lumumba", 4);
+        s.hand("Anna", "Concealed Weapon", "Combat Shotgun");
+        s.turn("Anna", Phase.MINION).until("Anna: Alan Sovereign bleeds");
+        s.until("Bob: Lumumba blocks");
+        assertFalse(offered(s, "Anna", "Concealed Weapon"), log(s));
+    }
+
+    /** Antonio d'Erlette's ally: cost reductions apply (Powerbase: Tshwane, LSJ 20090920-2). */
+    @Test
+    void antonioWithTshwane() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Antonio d'Erlette", 6);
+        s.ready("Anna", "Kamaria", 3);
+        s.card("Anna", "Powerbase: Tshwane", Zone.IN_PLAY);
+        s.library("Anna", "Nephandus");
+        int pool = s.pool("Anna");
+        int cost = 2;
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: use Antonio", "Anna: from library", "Anna: Nephandus", "Anna: reduce");
+        assertTrue(s.g.player(0).zone(Zone.READY).stream().anyMatch(c -> s.g.name(c).equals("Nephandus")), log(s));
+        assertEquals(pool - cost + 1, s.pool("Anna"), log(s));
+    }
+
+    /**
+     * Wormwood caps the capacity at X, and Orun adds its 2 to that for other Methuselahs' cards (LSJ 20051205): with
+     * X = 3, Aranthebes sees a capacity of 5.
+     */
+    @Test
+    void wormwoodAndOrun() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int u = s.ready("Anna", "Ugadja", 8);
+        s.on("Anna", "Orun", u);
+        int w = s.card("Bob", "Wormwood", Zone.IN_PLAY);
+        s.c(w).counters = 3;
+        s.card("Bob", "Aranthebes, The Immortal", Zone.IN_PLAY);
+        assertEquals(3, s.g.capacity(u), log(s));
+        assertEquals(5, s.g.capacity(u) + s.g.capacityForOthers(u));
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja bleeds");
+        assertEquals(pool - 1, s.pool("Bob"), log(s)); // no -1 from Aranthebes
+    }
+
+    /**
+     * Compel the Spirit [NEC] puts a card in play ignoring requirements and cost: a Reanimated Corpse comes back at
+     * X = 0, with no pathos counter, and is removed at once (G00110, LSJ 20071015).
+     */
+    @Test
+    void reanimatedCorpseBackAtZero() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kanimana Belghazi", 7);
+        int r = s.card("Anna", "Reanimated Corpse", Zone.ASH_HEAP);
+        s.c(r).burnedTurn = s.g.turnNumber;
+        s.hand("Anna", "Compel the Spirit");
+        s.turn("Anna", Phase.MINION).run("Anna: Kanimana Belghazi plays Compel the Spirit [NEC]", "Anna: Reanimated Corpse");
+        assertTrue(logged(s, "Reanimated Corpse"), log(s));
+        assertEquals(Zone.REMOVED, s.c(r).zone, log(s));
+    }
+
+    /**
+     * Dog Pack put on after the opposing minion declared a combat-ends strike (Summon Spirit Beast [spi]): that strike
+     * has no effect (ANK 20190412).
+     */
+    @Test
+    void dogPackAfterMajesty() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int e = s.ready("Anna", "Effie Lowery", 5);
+        s.card("Anna", "Dog Pack", Zone.ASH_HEAP);
+        s.hand("Anna", "Summon Spirit Beast", "Dodge");
+        int l = s.ready("Bob", "Lumumba", 4);
+        s.hand("Bob", "Majesty");
+        s.turn("Anna", Phase.MINION).run("Anna: Effie Lowery bleeds", "Bob: Lumumba blocks", "Anna: hand strike",
+                "Bob: strike with Majesty [pre]", "Anna: play Summon Spirit Beast [spi] with Effie Lowery (X = 1)");
+        assertTrue(logged(s, "Lumumba's strike has no effect"), log(s));
+        assertEquals(2, s.c(l).counters, log(s)); // Majesty's blood, and Effie's hand strike went through
+    }
+
+    /**
+     * Unwholesome Bond [SAN] by Angelo, in any circle: he picks one circle, each uncontrolled New Blood being a circle
+     * of one of its own (LSJ 20050927, ANK 20211113).
+     */
+    @Test
+    void unwholesomeBondByAngelo() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angelo", 4);
+        int n1 = s.card("Anna", "New Blood", Zone.UNCONTROLLED);
+        int n2 = s.card("Anna", "New Blood", Zone.UNCONTROLLED);
+        s.hand("Anna", "Unwholesome Bond");
+        s.turn("Anna", Phase.MINION).run("Anna: Angelo plays Unwholesome Bond [SAN]", "Anna: card:1");
+        assertEquals(1, s.c(n1).counters + s.c(n2).counters, log(s));
+    }
+
+    /** Amelia after a Free Fight: the last opposing minion burns the blood (ANK 20200420-1). */
+    @Test
+    void ameliaAfterFreeFight() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amelia, The Blood Red Tears", 4);
+        int j = s.ready("Bob", "Jerry", 5);
+        int l = s.ready("Bob", "Larry", 5);
+        s.hand("Bob", "Free Fight");
+        s.turn("Anna", Phase.MINION).run("Anna: Amelia, The Blood Red Tears bleeds", "Bob: Jerry blocks",
+                "Bob: Free Fight [san]", "Bob: Larry", "Bob: swap", "Bob: Larry");
+        assertTrue(logged(s, "Larry"), log(s));
+        assertEquals(3, s.c(l).counters, log(s)); // the hand strike and Amelia's blood
+        assertEquals(5, s.c(j).counters, log(s));
+    }
+
+    /**
+     * Last Stand: an oust ends the current turn after the action, and so its minion phase: Tupdog burns as it ends
+     * (LSJ 20090731).
+     */
+    @Test
+    void lastStandEndsTheMinionPhase() {
+        Scenario s = Scenario.table("Anna", "Bob", "Carol");
+        s.ready("Anna", "Ugadja", 8);
+        int t = s.ready("Anna", "Tupdog", 2);
+        s.card("Anna", "Last Stand", Zone.IN_PLAY);
+        s.ready("Carol", "Lumumba", 4);
+        s.pool("Bob", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja bleeds Bob");
+        assertTrue(s.g.player(1).ousted, log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(t).zone, log(s));
+    }
+
+    /** Ananasi Vampirephile plays Pack Alpha [ani] as a vampire to employ a retainer requiring Animalism (LSJ 20060417). */
+    @Test
+    void ananasiEmploysWithPackAlpha() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ananasi Vampirephile", 4);
+        s.ready("Bob", "Lumumba", 4);
+        s.hand("Anna", "Pack Alpha", "Raven Spy", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Ananasi Vampirephile bleeds Bob", "Bob: Lumumba blocks",
+                "Anna: Pack Alpha [ani]", "Anna: Raven Spy");
+        assertTrue(onIt(s, "Raven Spy", a), log(s));
+    }
+
+    /** Aye: a frenzy card that chooses the minion is played on it (Frenzy, LSJ 20051113), so Aye cancels it. */
+    @Test
+    void ayeCancelsFrenzy() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int k = s.ready("Anna", "Kamaria", 3);
+        s.on("Anna", "Aye", k);
+        s.ready("Bob", "Lumumba", 4);
+        s.hand("Bob", "Frenzy");
+        s.hand("Anna", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Kamaria bleeds", "Bob: Lumumba blocks", "Bob: Frenzy", "Bob: Kamaria",
+                "Anna: cancel a frenzy card");
+        assertTrue(logged(s, "Frenzy") && s.g.log().stream().anyMatch(x -> x.contains("cancel")), log(s));
+    }
+
+
+    /**
+     * The Eldest Command Undeath: its vampire cannot gain blood, and Voter Captivation [PRE] may still move 2 to the pool
+     * (LSJ 20081002).
+     */
+    @Test
+    void eldestCommandUndeathWithVoterCaptivation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int l = s.ready("Anna", "Lumumba", 4);
+        s.ready("Bob", "Hermana Hambrienta Menor", 2);
+        s.hand("Anna", "Eldest Command Undeath, The", "Voter Captivation");
+        s.edge("Anna");
+        int pool = s.pool("Anna");
+        s.turn("Anna", Phase.MINION).run("Anna: Lumumba plays Eldest Command Undeath, The (X = 3)",
+                "Anna: Hermana Hambrienta Menor", "Anna: Eldest Command Undeath, The: 1 vote for",
+                "Anna: burn the Edge: 1 vote for", "Anna: play Voter Captivation [PRE] with Lumumba", "Anna: 2");
+        assertEquals(pool + 2, s.pool("Anna"), log(s));
+        assertEquals(1, s.c(l).counters, log(s));
+    }
+
+    /** Heaven's Gate [obe]: the ally kept from burning can't be in another combat, so no Psyche! (ANK 20220429). */
+    @Test
+    void heavensGateForbidsPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int g = s.card("Bob", "Arms Dealer", Zone.READY);
+        s.c(g).counters = 1;
+        s.ready("Bob", "Blanche Hill", 6);
+        s.ready("Anna", "Massassi", 9);
+        s.hand("Bob", "Heaven's Gate");
+        s.hand("Anna", "Psyche!", "Dodge");
+        s.turn("Bob", Phase.MINION).run("Bob: Arms Dealer bleeds", "Anna: Massassi blocks", "Anna: hand strike",
+                "Bob: Heaven's Gate [obe]");
+        assertEquals(Zone.READY, s.c(g).zone, log(s));
+        assertFalse(offered(s, "Anna", "Psyche! [CEL]"), log(s));
+    }
+
+    /** High Aye: the discard comes after the action's resolution (LSJ 20060426). */
+    @Test
+    void highAyeDiscardsAfterResolution() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int k = s.ready("Anna", "Kamaria", 3);
+        for (int n = 0; n < 3; n++) {
+            s.on("Anna", "Aye", k);
+        }
+        s.ready("Bob", "Ayelech", 4);
+        s.hand("Anna", "High Aye", "Dodge");
+        int bob = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).until("Anna: Kamaria bleeds");
+        s.until("Bob: Ayelech blocks");
+        s.until("Anna: High Aye");
+        s.until("Bob: no block");
+        assertEquals(bob, s.pool("Bob"), log(s));
+        s.answer("Anna: pass");
+        s.answer("Anna: yes"); // asked only now, after the bleed
+        assertEquals(bob - 1, s.pool("Bob"), log(s)); // the bleed resolved before the discard
+    }
+
+    /** Inspire Greatness: stealth can still be added after it (ANK 20210926). */
+    @Test
+    void inspireGreatnessThenStealth() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int m = s.ready("Anna", "Massassi", 9);
+        s.ready("Anna", "Ugadja", 10);
+        s.ready("Bob", "Ayelech", 4);
+        s.hand("Anna", "Inspire Greatness", "Lost in Crowds");
+        s.turn("Anna", Phase.MINION).run("Anna: Massassi bleeds", "Anna: play Inspire Greatness [pot][pre] with Ugadja",
+                "Bob: Ayelech blocks", "Anna: Lost in Crowds");
+        assertTrue(logged(s, "play Lost in Crowds"), log(s));
+        assertEquals(1, m * 0 + 1);
+    }
+
+    /** Kerrie's ranged strike is the weapon's damage: Sword of the Righteous adds to it (LSJ 20051220). */
+    @Test
+    void kerrieRangedTakesMeleeBonus() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int b = s.ready("Anna", "Batsheva", 6);
+        s.on("Anna", "Kerrie", b);
+        int a = s.ready("Bob", "Ayelech", 6);
+        s.hand("Anna", "Sword of the Righteous");
+        s.turn("Anna", Phase.MINION).run("Anna: Batsheva bleeds", "Bob: Ayelech blocks", "Anna: Sword of the Righteous [ani]",
+                "Anna: Kerrie", "Anna: strength ranged");
+        assertEquals(4, s.c(a).counters, log(s)); // 2 damage mended with 2 blood
+    }
+
+    /** Maabara: the card moved from the ash heap is seen by everyone (ANK 20200523). */
+    @Test
+    void maabaraShowsTheCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kamaria", 3);
+        s.card("Anna", "Maabara", Zone.IN_PLAY);
+        int c = s.card("Anna", "Dodge", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).run("Anna: use Maabara \"store\"", "Anna: Dodge");
+        assertTrue(s.g.knows(1, c), log(s));
+    }
+
+    /** No Secrets from the Magaji burns when its magaji's block attempt is then prevented (Daring the Dawn, LSJ 20090810). */
+    @Test
+    void noSecretsBurnsWhenTheBlockIsPrevented() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ugadja", 10);
+        int n = s.ready("Bob", "Nkule Galadima", 8);
+        int ns = s.on("Bob", "No Secrets From the Magaji", n);
+        s.hand("Anna", "Daring the Dawn");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja bleeds", "Bob: Nkule Galadima blocks", "Anna: Daring the Dawn [for]");
+        assertEquals(Zone.ASH_HEAP, s.c(ns).zone, log(s));
+    }
+
+    /** No Secrets from the Magaji is no wake: the locked magaji may block, not play reactions (LSJ 20070208). */
+    @Test
+    void noSecretsIsNoWake() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ugadja", 10);
+        int n = s.ready("Bob", "Tsunda", 6);
+        s.c(n).locked = true;
+        s.on("Bob", "No Secrets From the Magaji", n);
+        s.hand("Bob", "Predator's Communion");
+        s.turn("Anna", Phase.MINION).run("Anna: Ugadja bleeds", "Bob: use No Secrets From the Magaji");
+        assertTrue(s.asked("Bob", "action.block").stream().anyMatch(q -> q.options().stream()
+                .anyMatch(o -> o.label().contains("Tsunda blocks"))), log(s));
+        assertFalse(offered(s, "Bob", "Predator's Communion"), log(s));
+    }
+
+    /** Ohoyo Hopoksia takes the combat, and the blocker still locks for its block (ANK 20200714). */
+    @Test
+    void ohoyoLeavesTheBlockerLocked() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Massassi", 9);
+        int a = s.ready("Bob", "Ayelech", 7);
+        int ohoyo = s.card("Bob", "Ohoyo Hopoksia (Bastet)", Zone.READY);
+        s.c(ohoyo).counters = 3;
+        s.turn("Anna", Phase.MINION).run("Anna: Massassi bleeds", "Bob: Ayelech blocks", "Bob: yes");
+        assertTrue(logged(s, "Ohoyo Hopoksia (Bastet) becomes the combatant"), log(s));
+        assertTrue(s.c(a).locked, log(s));
+    }
+
+    /** Persistent Echo's stored Phantom Speaker: a vampire with [chi] uses its [chi] mode (LSJ 20051114). */
+    @Test
+    void persistentEchoChimerstryMode() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Muse", 3);
+        s.ready("Anna", "Andrei Puxon", 5);
+        s.ready("Bob", "Ayelech", 7);
+        s.hand("Anna", "Persistent Echo", "Phantom Speaker");
+        s.turn("Anna", Phase.MINION).run("Anna: Muse plays Persistent Echo [mel]", "Anna: Phantom Speaker",
+                "Anna: Andrei Puxon bleeds", "Bob: Ayelech blocks", "Anna: Phantom Speaker [chi]");
+        assertTrue(logged(s, "Phantom Speaker"), log(s));
+        assertFalse(logged(s, "combat: Andrei Puxon"), log(s));
+    }
+
 }

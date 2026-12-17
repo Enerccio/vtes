@@ -8,6 +8,7 @@ card 100907 "Heaven's Gate" {
 [obe] Only usable if an ally would be burned in combat. Instead, they gain 1 life if they have no life, and they cannot enter (or be involved in) combat, perform actions, or block this turn; end combat.
 [OBE] As [obe] above, but add 2 life if they have no life, not to exceed their starting life."""
   }
+  tags bystander
   requires this.ready and not this.locked and not combat.involves(this)
   mode [nec] {
     when damage_prevention if damage.target.is_ally
@@ -20,6 +21,7 @@ card 100907 "Heaven's Gate" {
       not_burned()
       lasting turn { cannot_act(a) }
       lasting turn { cannot_block(a) }
+      lasting turn { cannot_enter_combat(a) }
       end_combat()
     }
   }
@@ -31,6 +33,7 @@ card 100907 "Heaven's Gate" {
       if a.starting_life >= 2 { gain_blood(a, 1) }
       lasting turn { cannot_act(a) }
       lasting turn { cannot_block(a) }
+      lasting turn { cannot_enter_combat(a) }
       end_combat()
     }
   }
