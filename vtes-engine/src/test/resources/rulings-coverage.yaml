@@ -9026,18 +9026,19 @@
 - ruling_of: 100241  # Botched Move: Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "4627eceb"
-  status: todo
-  why: "a scenario owed"
+  status: not-testable
+  why: "the damage is unpreventable and no scripted card that reads who inflicted damage can follow a Botched Move"
 - ruling_of: 100241  # Botched Move: Can be played against any combat card, even those played at the end of the round. [LSJ 20070214]
   ref: LSJ 20070214
   hash: "dc2322bd"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.botchedMoveAtTheEndOfTheRound]
 - ruling_of: 100241  # Botched Move: Is not affected by a {100493|Dark Influences} in play. [LSJ 20081120-2]
   ref: LSJ 20081120-2
   hash: "2deb36c5"
-  status: todo
-  why: "a scenario owed"
+  status: not-testable
+  why: "Dark Influences is not scripted"
+  needs: [100493]
 - ruling_of: 100337  # Cheval de Bataille: May be played at any time during the voting process and, when votes are tallied, will cause the loss of blood to vampires voting 'no' before it is played, as well as to vampores voting 'no' after it is played. [RTR 19951110]
   ref: RTR 19951110
   hash: "7782f0de"
@@ -9091,8 +9092,8 @@
 - ruling_of: 102199  # Yawp Court: Damage inflicted at the end of combat is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "a08e0191"
-  status: todo
-  why: "a scenario owed"
+  status: not-testable
+  why: "the damage comes after combat, where nothing scripted tells environmental damage from a minion's"
 - ruling_of: 102199  # Yawp Court: If the acting minion is not ready after the combat, then the action ends and no referendum is conducted. [LSJ 20060902]
   ref: LSJ 20060902
   hash: "8e3e0bcc"
@@ -9101,23 +9102,24 @@
 - ruling_of: 102199  # Yawp Court: The action cost, if any, is paid before Yawp Court gets locked. [LSJ 20080201]
   ref: LSJ 20080201
   hash: "71b82df2"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.yawpCourtAfterTheCost]
 - ruling_of: 102199  # Yawp Court: If the acting vampire gets out of torpor immediately (eg. {102149|Warsaw Station}), the action ends and no referendum is conducted. [LSJ 20090325-1]
   ref: LSJ 20090325-1
   hash: "e9dfcb40"
-  status: todo
-  why: "a scenario owed"
+  status: not-testable
+  why: "Warsaw Station is not scripted"
+  needs: [102149]
 - ruling_of: 102199  # Yawp Court: If {101654|Rötschreck} is played against the acting vampire, the Sabbat vampire takes 2 damage (combat ends before torpor), the acting vampire goes to torpor and no referendum is conducted. [LSJ 20080821]
   ref: LSJ 20080821
   hash: "90dc5357"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.yawpCourtAndRotschreck]
 - ruling_of: 102199  # Yawp Court: The effect is applied after cards that are played "at the end of the round (eg. {100549|Disarm}) or "when combat would end". If a combat ends and a new combat would begin, the damage is applied between the two combats and the referendum is conducted after all the combats if the acting vampire is still ready. [ANK 20180910-1] [LSJ 20060903]
   ref: ANK 20180910-1
   hash: "660d50bd"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.yawpCourtBetweenTwoCombats]
 - ruling_of: 102202  # Young Bloods: They may use their built-in action against a vampire with only 1 blood. If successful, that vampire burns his 1 blood. [LSJ 20070213]
   ref: LSJ 20070213
   hash: "78843674"
@@ -9141,8 +9143,8 @@
 - ruling_of: 200288  # Conrad Adoula: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "1a0a56a4"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.conradTwoTypeCard]
 - ruling_of: 200452  # Fabrizia Contreraz: She only gets her votes if your prey controls a ready Camarilla vampire. [PIB 20150713]
   ref: PIB 20150713
   hash: "9c940b6c"
@@ -9171,8 +9173,8 @@
 - ruling_of: 201189  # Rico Loco: The damage he takes during the master phase from his ability is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "d32e8286"
-  status: todo
-  why: "a scenario owed"
+  status: not-testable
+  why: "the damage comes in the master phase, where nothing scripted tells environmental damage from a minion's"
 - ruling_of: 201467  # White Lily: Can only use her ability when she is in combat herself. [ANK 20221021]
   ref: ANK 20221021
   hash: "727cafdb"

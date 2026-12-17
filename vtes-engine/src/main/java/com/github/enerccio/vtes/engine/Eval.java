@@ -584,6 +584,7 @@ final class Eval {
                         throw new Unbound("no combatant of that Methuselah");
                     }
                     case "pending_combat" -> !g.combatsAfter.isEmpty() || g.combatAfterAction();
+                    case "ready_at_end" -> c.readyAtEnd.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                     case "from_block_by" -> c.blockedBy >= 0 && c.blockedBy == ((CardRef) expr(g, args.getFirst(), env)).iid();
                     case "from_bleed_against" -> g.action != null && g.action.kind().equals("bleed")
                             && g.action.target() == ((Meth) expr(g, args.getFirst(), env)).seat();

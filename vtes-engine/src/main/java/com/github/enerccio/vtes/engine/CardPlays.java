@@ -1397,7 +1397,7 @@ final class CardPlays {
             }
         }
         // (one surcharge for each card, however many of its Disciplines the reaction requires)
-        if (g.action != null && CardRegistry.is(program, CardType.REACTION)) {
+        if (g.action != null && playedAs(g, program, mode, minion).contains(CardType.REACTION)) {
             java.util.Set<Integer> charged = new java.util.HashSet<>();
             for (Statics.Effect e : Statics.of(g, "acting_reaction_cost")) {
                 if (e.minion() == g.action.acting && e.minion() != minion && e.value() instanceof DisciplineLevel l
@@ -1407,7 +1407,8 @@ final class CardPlays {
             }
         }
         // "while Conrad is acting, reaction cards cost younger vampires 1 additional blood" (Conrad Adoula)
-        if (g.action != null && CardRegistry.is(program, CardType.REACTION) && g.isVampire(minion)) {
+        // a card of two types is the type it is played as (PIB 20150924-2: Fata Amria as a strike is no reaction)
+        if (g.action != null && playedAs(g, program, mode, minion).contains(CardType.REACTION) && g.isVampire(minion)) {
             for (Statics.Effect e : Statics.of(g, "younger_reaction_cost")) {
                 if (e.minion() == g.action.acting && e.minion() != minion && g.isVampire(e.minion())
                         && g.capacity(minion) < g.capacity(e.minion())) {

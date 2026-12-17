@@ -267,4 +267,94 @@ class ThirdEditionRulingsTest {
         s.turn("Anna", Phase.MINION).run();
         assertTrue(s.labels().stream().anyMatch(l -> l.contains("New Management")), s.labels().toString());
     }
+
+    /** Yawp Court: the action's cost is paid before Yawp Court is locked (LSJ 20080201). */
+    @Test
+    void yawpCourtAfterTheCost() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cal");
+        int anson = s.ready("Anna", "Anson", 4);
+        s.hand("Anna", "Camarilla's Iron Fist");
+        s.card("Bob", "Yawp Court", Zone.IN_PLAY);
+        s.ready("Bob", "Antón de Concepción", 6);
+        s.turn("Anna", Phase.MINION).until("Anna: Anson plays Camarilla's Iron Fist");
+        s.until("Bob: use Yawp Court");
+        assertEquals(3, s.c(anson).counters, "the blood paid as the action succeeds, before Yawp Court: " + log(s));
+    }
+
+    /** Yawp Court: Rötschreck on the acting vampire ends combat before its torpor, so the Sabbat vampire takes its 2
+     *  damage, and there is no referendum (LSJ 20080821). */
+    @Test
+    void yawpCourtAndRotschreck() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamo = s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Kine Resources Contested");
+        s.card("Bob", "Yawp Court", Zone.IN_PLAY);
+        int anton = s.ready("Bob", "Antón de Concepción", 8);
+        s.on("Bob", "Flamethrower", anton);
+        s.hand("Bob", "Rötschreck");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested", "Bob: use Yawp Court",
+                "Bob: Antón de Concepción", "Bob: Flamethrower", "Bob: play Rötschreck", "Bob: Tamoszius");
+        assertEquals(Zone.TORPOR, s.c(tamo).zone, log(s));
+        assertTrue(log(s).contains("no referendum"), log(s));
+        assertEquals(6, s.c(anton).counters, log(s));
+    }
+
+    /** Botched Move: against any combat card, one played at the end of the round too (LSJ 20070214). */
+    @Test
+    void botchedMoveAtTheEndOfTheRound() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Botched Move");
+        int h = s.ready("Bob", "Hektor", 5);
+        s.on("Bob", ".44 Magnum", h);
+        s.hand("Bob", "Disarm");
+        s.library("Bob", "Disarm", "Dodge");
+        s.turn("Bob", Phase.MINION).run("Bob: Hektor bleeds Anna", "Anna: Tamoszius blocks", "Bob: .44 Magnum: 2R damage",
+                "Bob: play Disarm [pot]", "Bob: Tamoszius", "Anna: Botched Move");
+        assertTrue(log(s).contains("Disarm is cancelled"), log(s));
+        assertEquals(3, s.c(h).counters, log(s));
+    }
+
+    /** Conrad Adoula: a card of two types counts as the type it is played as: a combat card is no reaction (PIB 20150924-2). */
+    @Test
+    void conradTwoTypeCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Conrad Adoula", 6);
+        int andrei = s.ready("Bob", "Andrei Puxon", 4);
+        s.hand("Bob", "Fata Amria");
+        s.turn("Anna", Phase.MINION).run("Anna: Conrad Adoula bleeds Bob", "Bob: Andrei Puxon blocks", "Bob: Fata Amria");
+        assertTrue(log(s).contains("Fata Amria"), log(s));
+        assertEquals(2, s.c(andrei).counters, log(s));
+    }
+
+    /** Yawp Court: with a new combat after the first, its damage comes between the two, and the referendum after both
+     *  (ANK 20180910-1, LSJ 20060903). */
+    @Test
+    void yawpCourtBetweenTwoCombats() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 6);
+        s.hand("Anna", "Kine Resources Contested", "Psyche!");
+        s.card("Bob", "Yawp Court", Zone.IN_PLAY);
+        s.ready("Bob", "Antón de Concepción", 8);
+        s.turn("Anna", Phase.MINION).until("Anna: Tamoszius plays Kine Resources Contested");
+        s.until("Bob: use Yawp Court");
+        s.until("Bob: Antón de Concepción");
+        // passes everything until Psyche! [CEL] is offered (the label match would take [cel] in the press step)
+        for (int guard = 0; guard < 200; guard++) {
+            Question q = s.pending();
+            var o = q.options().stream().filter(x -> x.label().contains("Psyche! [CEL]")).findFirst();
+            if (o.isPresent()) {
+                s.g.answer(o.get().id());
+                break;
+            }
+            s.g.answer(q.options().stream().filter(Question.Option::pass).findFirst().orElse(q.options().getFirst()).id());
+        }
+        s.run();
+        String l = log(s);
+        int first = l.indexOf("combat ends");
+        int damage = l.indexOf("Antón de Concepción takes 2 damage");
+        int second = l.indexOf("combat ends", first + 1);
+        assertTrue(first >= 0 && damage > first && second > damage, l);
+        assertTrue(l.indexOf("referendum:") > second || !l.contains("referendum:"), l);
+    }
 }

@@ -1227,6 +1227,14 @@ final class Prims {
                     if (CombatTask.afterResolution(inv)) {
                         c.endAfterResolution = true;
                     } else {
+                        if (!c.ended) {
+                            c.readyAtEnd.clear();
+                            for (int m : c.minions) {
+                                if (g.card(m).zone == Zone.READY) {
+                                    c.readyAtEnd.add(m);
+                                }
+                            }
+                        }
                         c.ended = true;
                         c.aborted |= inv.args().size() > 0 && inv.args().get(0) != null && Eval.bool(g, inv.args().get(0), env);
                     }

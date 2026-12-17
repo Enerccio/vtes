@@ -1300,6 +1300,13 @@ final class CombatTask extends Task {
                     queuedNext = true;
                 }
                 g.checkBloodZero(); // a loss in the combat's last step still counts (Anathema)
+                if (c.readyAtEnd.isEmpty()) {
+                    for (int m : c.minions) {
+                        if (g.card(m).zone == Zone.READY) {
+                            c.readyAtEnd.add(m);
+                        }
+                    }
+                }
                 g.lastCombat = c;
                 g.combat = null;
                 g.handsDirty = true; // and stops
@@ -1349,8 +1356,11 @@ final class CombatTask extends Task {
         }
         // the "after combat ends" effects of this action (Form of Mist [PRO]'s continuation) go too
         int action = g.action == null ? -1 : g.action.id;
+        // a card tagged kept_after_new_combat (Yawp Court) didn't end the combat: its effect comes when the combat
+        // does end, between two combats (ANK 20180910-1, LSJ 20060903)
         if (g.triggers.removeIf(t -> t.timing().equals("combat_ends") && t.action() == action
-                && !Prims.contains(t.body(), "unlock"))) {
+                && !Prims.contains(t.body(), "unlock")
+                && !(t.source() >= 0 && g.program(t.source()).tags().contains("kept_after_new_combat")))) {
             g.log("the effects waiting for the end of combat are lost");
         }
     }

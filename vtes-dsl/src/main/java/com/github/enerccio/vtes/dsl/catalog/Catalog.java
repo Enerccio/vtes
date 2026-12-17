@@ -51,7 +51,7 @@ public final class Catalog {
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
     public static final Set<String> TAGS = Set.of("hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
-            "gehenna", "government", "trophy", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost",
+            "gehenna", "government", "trophy", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "kept_after_new_combat",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
             "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
             "play_stored_magazine");
@@ -1621,6 +1621,8 @@ public final class Catalog {
         prop(COMBAT, "acting", MINION, "The acting minion of the action the combat is part of.");
         prop(COMBAT, "range", RANGE, "The range of the current round: close_range or long_range.");
         prop(COMBAT, "range_set", BOOL, "An effect has set the current round's range (G00127).");
+        pred(COMBAT, "ready_at_end", BOOL, "The minion was ready as the combat ended, before what follows its end (Yawp "
+                + "Court with Rötschreck: combat ends, then the acting vampire goes to torpor, LSJ 20080821).", req("minion", MINION));
         pred(COMBAT, "from_block_by", BOOL, "The combat began because the minion blocked: the combat of that block only, not a "
                 + "later one (Psyche!, LSJ 20010814), and not when another minion entered combat in its place (Slave, ANK 20200115).",
                 req("minion", MINION));

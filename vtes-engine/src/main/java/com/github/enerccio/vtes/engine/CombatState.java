@@ -115,6 +115,8 @@ public final class CombatState {
     boolean newRound;
     /** Vampires that will not go to torpor until combat ends, still wounded (Undead Persistence [for]). */
     List<Integer> persisting = new ArrayList<>();
+    /** The combatants ready as the combat ended (an abort records them before the effect goes on: Rötschreck). */
+    List<Integer> readyAtEnd = new ArrayList<>();
     /** Imbued whose Expiate burned them and the opposing monster this combat. */
     List<Integer> expiated = new ArrayList<>();
     /** The damage on each side before this resolution's prevention, from a hand or melee weapon strike (Inflict). */
@@ -262,6 +264,7 @@ public final class CombatState {
         c.burningNow = burningNow;
         c.newRound = newRound;
         c.persisting = new ArrayList<>(persisting);
+        c.readyAtEnd = new ArrayList<>(readyAtEnd);
         c.expiated = new ArrayList<>(expiated);
         c.beforePrevention = beforePrevention == null ? null : beforePrevention.clone();
         c.spared = new ArrayList<>(spared);

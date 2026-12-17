@@ -1601,6 +1601,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     it had never been counted, so every vampire could take it. Blade of Enoch may be equipped by a younger vampire, which
     can't strike with it (LSJ 20030607). New Management is directed at the controller of the location it takes, so it may
     take one of your own (LSJ 20080803-2); it had been directed at another Methuselah only.
+    Yawp Court's damage reads whether the acting vampire was ready as the combat ended (`combat.ready_at_end`), so
+    Rötschreck's torpor after the combat ends still leaves it (LSJ 20080821), and it is not lost to a queued combat
+    (tag `kept_after_new_combat`): it comes between the two (ANK 20180910-1). A card of two types is the type it is
+    played as for reaction surcharges (Conrad Adoula, Orb of Ulain): Fata Amria as a strike costs no more
+    (PIB 20150924-2).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
