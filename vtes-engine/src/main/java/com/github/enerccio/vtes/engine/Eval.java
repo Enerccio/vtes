@@ -618,6 +618,7 @@ final class Eval {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.inflicted[sd];
                     }
+                    case "inflicted_in_combat_by" -> c.inflictedBy.getOrDefault(((CardRef) expr(g, args.getFirst(), env)).iid(), 0);
                     case "damage_taken_by" -> c.damageTaken.getOrDefault(((CardRef) expr(g, args.getFirst(), env)).iid(), 0);
                     case "blood_lost_to_damage" -> {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());

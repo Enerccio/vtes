@@ -824,6 +824,9 @@ final class CombatTask extends Task {
                     // environmental damage is inflicted by no minion (Disarm doesn't count it, LSJ 20010812)
                     int byStrike = Math.max(0, c.normal[side] + c.aggravated[side] - c.environmental[side]);
                     c.inflicted[1 - side] += byStrike;
+                    if (byStrike > 0) {
+                        c.inflictedBy.merge(minion(1 - side), byStrike, Integer::sum);
+                    }
                     if (byStrike > 0 && handStrike(g, c, 1 - side)) {
                         c.handInflicted[1 - side] += byStrike;
                     }

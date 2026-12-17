@@ -129,6 +129,16 @@ final class Scenario {
             + "  }\n"
             + "  mode [for] { strike { effect { dodge() } } }\n"
             + "}\n",
+            "library/999011-test-annul.vtes",
+            "card 999011 \"Test Annul\" {\n"
+            + "  traits {\n"
+            + "    type: [COMBAT]\n"
+            + "    text: \"\"\"Cancel a combat card as it is played by the opposing minion.\"\"\"\n"
+            + "  }\n"
+            + "  tags cancel_as_played\n"
+            + "  when as_played if played.played_by == opponent and played.card_type == Combat\n"
+            + "  effect { cancel(played) }\n"
+            + "}\n",
             "crypt/999001-test-obeah.vtes",
             "card 999001 \"Test Obeah\" {\n"
             + "  traits {\n"

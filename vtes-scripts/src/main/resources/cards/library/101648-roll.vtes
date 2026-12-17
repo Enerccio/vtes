@@ -7,13 +7,18 @@ card 101648 "Roll" {
   }
   replace until combat_ends
   mode [FLIGHT] {
-  when maneuver
-  limit 1 per round per minion
-  effect {
-    maneuver()
-    let m = this
-    let r = self
-    on combat_ends if m.ready { may { move_to_hand(r) } }
+    when maneuver
+    limit 1 per round per minion
+    effect { maneuver() }
   }
+  // "when you would draw to replace this card": as its replacement, delayed or not, and only from the ash heap
+  ruling "RBK targeting-of-cards": "the card must be in the ash heap to be redrawn"
+  ruling "LSJ 20080630": "cancelled, its self-replacing clause is cancelled too"
+  ruling "LSJ 20100527": "a delayed redraw comes when the delay allows it"
+  on replacing(you) if replaced == self and self.in_ash_heap and self.played_by.ready {
+    may {
+      instead()
+      move_to_hand(self)
+    }
   }
 }

@@ -135,7 +135,12 @@ final class PlayTask extends Task {
                         }
                     }
                     g.move(play.card(), Zone.ASH_HEAP, g.card(play.card()).owner);
-                    g.replacePlayed(seat, play.card(), play.minion(), null, env);
+                    g.replacingCancelled = true;
+                    try {
+                        g.replacePlayed(seat, play.card(), play.minion(), null, env);
+                    } finally {
+                        g.replacingCancelled = false;
+                    }
                     g.raise("card_played", -1, play.card(), Map.of("played", new Eval.CardRef(play.card())));
                     cancelled = true;
                     state = State.END;

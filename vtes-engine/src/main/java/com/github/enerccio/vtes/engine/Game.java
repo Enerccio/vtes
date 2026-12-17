@@ -2571,7 +2571,9 @@ public final class Game {
             return;
         }
         if (until == null) {
-            push(new ReplaceTask(seat, card, minion, true, replacingPlayedBy));
+            ReplaceTask t = new ReplaceTask(seat, card, minion, true, replacingPlayedBy);
+            t.cancelled = replacingCancelled;
+            push(t);
             return;
         }
         String t = until.timing().name();
@@ -2617,6 +2619,9 @@ public final class Game {
             replacingPlayedBy = -1;
         }
     }
+
+    /** The card being replaced was cancelled as it was played, while {@link PlayTask} replaces it (Roll). */
+    transient boolean replacingCancelled;
 
     /** The minion that played the card being replaced, in any role (Ira Rivers), while {@link #replacePlayed} runs. */
     transient int replacingPlayedBy = -1;

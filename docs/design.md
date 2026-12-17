@@ -1518,6 +1518,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     - Rockheart [VIS] prevents half of the strike it is played on and, from the next round, half of each strike (PIB
       20120116); its lasting prevention had halved the same strike again. Static Virtue for a Laibon influenced in last
       influence phase takes Aye and Orun in pairs, as many of each (`count_name`, LSJ 20051127).
+    - A card that replaces itself (Roll, group G00089) does it as its own "instead" of the replacement draw (`on
+      replacing` heard from the ash heap): only while it is in the ash heap (RBK targeting-of-cards), not once cancelled
+      as it was played (LSJ 20080630), and when a delay ends (The Meddling of Semsith, LSJ 20100527); with Visit from the
+      Capuchin its player chooses (ENGINE-CONV-038). Transfusion [THN] counts only the damage its vampire's strikes
+      inflicted in the combat (`combat.inflicted_in_combat_by`, ANK 20200517).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -1831,6 +1836,13 @@ Choir: "Burn this card during your influence phase", and Hanging Fermata: "Only 
 cards named Choir are burned during this influence phase". Neither says when in the phase, and no ruling does. The
 engine burns Choir as its controller's influence phase ends (`influence_phase_ends`), so a Hanging Fermata played at any
 time in that phase keeps it, its counter cleared for the next phase.
+
+### ENGINE-CONV-038: a card that replaces itself under Visit from the Capuchin (Convention)
+"If an effect prevents replacement (Visit from the Capuchin), then there is no opportunity to use the card's replacement
+text" (Roll, LSJ 20080723), but a later ruling on the Capuchin says that with another replacement effect (Steely
+Tenacity, a card of the same group, G00089) "you choose which applies" (ANK 20200905). The engine follows the later
+ruling: both "instead" effects are offered, and the drawing Methuselah picks one (Roll back to hand, or a counter burned
+from the Capuchin).
 
 ### ENGINE-CONV-036: what "stun" means (Convention)
 Mind Numb (Ancient Hearts) says "Stun an unlocked vampire", and neither the V5 rulebook nor the rulings define stun. The
@@ -3349,7 +3361,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
   the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
-  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 85 tested
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 94 tested
   (`LegaciesOfBloodRulingsTest`), 7 not testable with the cards scripted, the rest to do.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which
@@ -3722,6 +3734,7 @@ Rules items waiting for a source or decision:
 - ENGINE-CONV-035: damage outside combat is resolved at once, with no prevention step.
 - ENGINE-CONV-036: "stun" (Mind Numb) is lock and no unlock in the next unlock phase; no source found.
 - ENGINE-CONV-037: Choir burns as its controller's influence phase ends, so Hanging Fermata may come at any time in it.
+- ENGINE-CONV-038: a card that replaces itself (Roll) under Visit from the Capuchin: the player chooses which replacement applies (ANK 20200905 over LSJ 20080723).
 - ENGINE-CONV-032: a card won at an auction that was on another's minion and that the winner has no minion to hold is burned.
 - ENGINE-CONV-004: linked-attribute dependency order (Treaty of Laibach), our choice.
 - ENGINE-CONV-005: turn player ≠ acting Methuselah during off-turn actions (Madness Network, Enkil Cog, Ankou).

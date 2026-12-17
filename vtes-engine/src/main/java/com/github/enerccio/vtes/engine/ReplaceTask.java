@@ -45,6 +45,9 @@ final class ReplaceTask extends Task {
     /** The card a delayed replacement is for, for the log ("do not replace until ..."); -1 otherwise. */
     int delayedCard = -1;
 
+    /** The card was cancelled as it was played: its own replacing clause is cancelled with it (Roll, LSJ 20080630). */
+    boolean cancelled;
+
     ReplaceTask(int seat, int card, int minion, boolean immediate, int playedBy) {
         this.playedBy = playedBy;
         this.seat = seat;
@@ -63,8 +66,10 @@ final class ReplaceTask extends Task {
         switch (state) {
             case SOURCE -> {
                 List<Question.Option> options = new ArrayList<>();
-                insteads = List.copyOf(Triggers.matching(g, "replacing", seat, card,
-                        Map.of("replaced", new Eval.CardRef(Math.max(card, 0)))));
+                int subject = card >= 0 ? card : delayedCard; // a delayed replacement's card (Roll)
+                insteads = Triggers.matching(g, "replacing", seat, subject,
+                        Map.of("replaced", new Eval.CardRef(Math.max(subject, 0)))).stream()
+                        .filter(f -> !(cancelled && f.card() == subject)).toList();
                 for (int i = 0; i < insteads.size(); i++) {
                     options.add(Question.Option.of("instead:" + i, "instead: " + g.name(insteads.get(i).card())));
                 }

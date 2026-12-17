@@ -1181,4 +1181,150 @@ class LegaciesOfBloodRulingsTest {
         assertEquals(1, s.c(amavi).attached().stream().filter(c -> s.g.name(c).equals("Aye")).count(), log(s));
         assertEquals(1, s.c(amavi).attached().stream().filter(c -> s.g.name(c).equals("Orun")).count(), log(s));
     }
+
+    /** Roll: Obsidian maneuvers with it against Ayelech's block, and the card's replacement may be the card itself. */
+    private static Scenario roll(String... bob) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Obsidian", 5);
+        s.ready("Bob", "Felicia Mostrom", 4);
+        s.hand("Anna", "Roll");
+        s.library("Anna", "Dodge", "Dodge");
+        s.hand("Bob", bob);
+        return s;
+    }
+
+    /** Roll comes back to hand from the ash heap as its replacement, after combat. */
+    @Test
+    void rollBackToHand() {
+        Scenario s = roll();
+        int r = s.g.player(0).zone(Zone.HAND).getFirst();
+        s.turn("Anna", Phase.MINION).run("Anna: Obsidian bleeds", "Bob: Felicia Mostrom blocks", "Anna: Roll", "Anna: instead: Roll");
+        assertEquals(Zone.HAND, s.c(r).zone, log(s));
+    }
+
+    /** Roll must be in the ash heap to come back (RBK targeting-of-cards): gone from it, it is replaced as normal. */
+    @Test
+    void rollMustBeInTheAshHeap() {
+        Scenario s = roll();
+        int r = s.g.player(0).zone(Zone.HAND).getFirst();
+        s.turn("Anna", Phase.MINION).until("Anna: Obsidian bleeds");
+        s.until("Bob: Felicia Mostrom blocks");
+        s.until("Anna: Roll");
+        s.pending();
+        s.g.move(r, Zone.REMOVED, 0);
+        s.run();
+        assertFalse(offered(s, "Anna", "instead: Roll"), log(s));
+        assertEquals(Zone.REMOVED, s.c(r).zone, log(s));
+    }
+
+    /** A cancelled Roll is replaced at once, its own replacing clause cancelled with it (LSJ 20080630). */
+    @Test
+    void rollCancelledIsReplacedAsNormal() {
+        Scenario s = roll("Test Annul");
+        int r = s.g.player(0).zone(Zone.HAND).getFirst();
+        s.turn("Anna", Phase.MINION).run("Anna: Obsidian bleeds", "Bob: Felicia Mostrom blocks", "Anna: Roll", "Bob: Test Annul");
+        assertTrue(logged(s, "Roll is cancelled") || s.g.log().stream().anyMatch(l -> l.contains("cancel")), log(s));
+        assertFalse(offered(s, "Anna", "instead: Roll"), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(r).zone, log(s));
+    }
+
+    /** Roll's replacement delayed by The Meddling of Semsith may still be Roll itself, when the delay ends (LSJ 20100527). */
+    @Test
+    void rollDelayedByMeddling() {
+        Scenario s = roll();
+        int r = s.g.player(0).zone(Zone.HAND).getFirst();
+        int m = s.card("Bob", "Meddling of Semsith, The", Zone.IN_PLAY);
+        s.c(m).markedSeat = 0;
+        s.ready("Anna", "Kamaria", 3); // the minion phase goes on
+        s.turn("Anna", Phase.MINION).run("Anna: Obsidian bleeds", "Bob: Felicia Mostrom blocks", "Anna: Roll");
+        assertEquals(Zone.ASH_HEAP, s.c(r).zone, log(s));
+        s.run("Anna: end the minion phase", "Anna: instead: Roll");
+        assertEquals(Zone.HAND, s.c(r).zone, log(s));
+    }
+
+    /** Roll with Visit from the Capuchin: two replacements "instead", and its player chooses which (ENGINE-CONV-038). */
+    @Test
+    void rollWithTheCapuchin() {
+        Scenario s = roll();
+        int r = s.g.player(0).zone(Zone.HAND).getFirst();
+        int v = s.card("Anna", "Visit from the Capuchin", Zone.IN_PLAY);
+        s.c(v).counters = 2;
+        s.turn("Anna", Phase.MINION).run("Anna: Obsidian bleeds", "Bob: Felicia Mostrom blocks", "Anna: Roll", "Anna: instead: Roll");
+        assertTrue(offered(s, "Anna", "instead: Visit from the Capuchin"), log(s));
+        assertEquals(Zone.HAND, s.c(r).zone, log(s));
+        assertEquals(2, s.c(v).counters, log(s));
+    }
+
+    /** Transfusion [THN]: its third counter takes the ally, whatever the ally requires (TOM 19960226-1). */
+    @Test
+    void transfusionTakesAnAllyItCouldNotRecruit() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angel Chavarria", 3);
+        int t = s.ready("Bob", "Marijava Thuggee", 3); // requires a Black Hand vampire
+        s.c(t).kinds.put("transfusion@0", 2);
+        s.hand("Anna", "Transfusion");
+        s.turn("Anna", Phase.MINION).run("Anna: Angel Chavarria bleeds", "Bob: Marijava Thuggee blocks",
+                "Anna: Transfusion [THN]");
+        assertEquals(0, s.g.controller(t), log(s));
+    }
+
+    /** Transfusion [THN] needs damage the vampire inflicted: a Ghoul Retainer's environmental damage doesn't count (ANK 20200517). */
+    @Test
+    void transfusionNotForEnvironmentalDamage() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Angel Chavarria", 3);
+        s.on("Anna", "Ghoul Retainer", a);
+        int f = s.ready("Bob", "Felicia Mostrom", 4);
+        s.hand("Anna", "Transfusion");
+        s.hand("Bob", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Angel Chavarria bleeds", "Bob: Felicia Mostrom blocks", "Bob: Dodge");
+        assertEquals(3, s.c(f).counters, "the Ghoul Retainer's damage got through: " + log(s));
+        assertFalse(offered(s, "Anna", "Transfusion"), log(s));
+    }
+
+    /** Travelers Obey the Tenets' damage is ordered by the acting Methuselah with the action's own (ANK 20180206). */
+    @Test
+    void travelersOrderedByTheActingMethuselah() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lisé", 6);
+        s.hand("Anna", "Daring the Dawn");
+        s.ready("Bob", "Cao Nguyen", 3);
+        s.card("Bob", "Travelers Obey the Tenets", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Lisé bleeds Bob", "Anna: play Daring the Dawn [for] with Lisé");
+        assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Anna")).anyMatch(q -> q.options().stream()
+                .filter(o -> o.label().startsWith("resolve the effect of")).count() == 2), log(s));
+    }
+
+    /** Wanderer's Counsel's hunt mode needs a successful hunt: a hunt gaining no blood is not one (LSJ 20050720-2). */
+    @Test
+    void wanderersCounselNeedsBloodGained() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amavi", 2);
+        s.ready("Bob", "Kamau Jafari", 6);
+        s.hand("Anna", "Wanderer's Counsel");
+        s.hand("Bob", "Foul Blood");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi hunts", "Bob: no block", "Bob: play Foul Blood [QUI]");
+        assertTrue(logged(s, "Foul Blood"), log(s));
+        assertFalse(offered(s, "Anna", "Wanderer's Counsel"), log(s));
+    }
+
+    /** Wanderer's Counsel can't be played in a referendum that passes automatically (PIB 20150105, LSJ 19980107). */
+    @Test
+    void wanderersCounselNotInAnAutomaticPass() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Amavi", 8);
+        s.edge("Bob");
+        s.hand("Anna", "Political Flux", "Reversal of Fortunes", "Cryptic Rider");
+        s.hand("Bob", "Wanderer's Counsel");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Political Flux", "Anna: 8",
+                "Anna: Ayelech: 2 votes for", "Anna: Cryptic Rider");
+        assertTrue(offered(s, "Bob", "Wanderer's Counsel"), "in the polled referendum: " + log(s));
+        int mark = s.asked.size();
+        s.run("Anna: Tamoszius plays Reversal of Fortunes");
+        assertTrue(s.g.log().contains("the referendum passes automatically"), log(s));
+        assertTrue(s.asked.subList(mark, s.asked.size()).stream().noneMatch(q -> q.options().stream()
+                .anyMatch(o -> o.label().contains("Wanderer"))), log(s));
+    }
 }

@@ -18,7 +18,9 @@ card 102011 "Transfusion" {
     effect { gain_blood(v, 1) }
   }
   mode [THN] {
-    when after_combat if this.ready and combat.involves(this) and combat.damage_taken_by(combat.opponent_of(this)) >= 1
+    when after_combat if this.ready and combat.involves(this) and combat.inflicted_in_combat_by(this) >= 1
+    ruling "ANK 20200517": "environmental damage does not qualify, only damage inflicted by the acting vampire"
+    ruling "TOM 19960226-1": "requirements do not apply when taking control of a card already in play"
     limit 1 per turn per name
     effect {
       let o = minion(combat.opponent_of(this))

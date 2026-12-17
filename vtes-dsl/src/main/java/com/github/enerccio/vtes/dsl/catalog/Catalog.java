@@ -1538,6 +1538,8 @@ public final class Catalog {
         pred(COMBAT, "involves", BOOL, "", req("minion", MINION));
         pred(COMBAT, "damage_inflicted_by", INT, "The damage the minion's strikes inflicted this round, after prevention "
                 + "(Disarm: \"successfully inflicted more damage\").", req("minion", MINION));
+        pred(COMBAT, "inflicted_in_combat_by", INT, "The damage the minion's strikes inflicted in this combat so far, after "
+                + "prevention, environmental damage aside (Transfusion [THN], ANK 20200517).", req("minion", MINION));
         pred(COMBAT, "damage_taken_by", INT, "The damage the minion took in this combat so far, after prevention (Transfusion "
                 + "[THN]: \"successfully inflicted any damage on the opposing minion during that combat\").", req("minion", MINION));
         prop(CARD, "redirects", BOOL, "The card changes the target of a bleed (Terra Incognita: \"a card that would retarget a bleed\").");

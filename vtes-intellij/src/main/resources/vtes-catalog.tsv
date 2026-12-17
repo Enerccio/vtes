@@ -711,6 +711,7 @@ PROP	combat	damage_last_round	int	minion:minion:r	The damage the combatant took 
 PROP	combat	damage_this_round	int	minion:minion:r	The damage the combatant has taken in this round, after prevention (Ecstatic Agony).
 PROP	combat	involves	bool	minion:minion:r	
 PROP	combat	damage_inflicted_by	int	minion:minion:r	The damage the minion's strikes inflicted this round, after prevention (Disarm: "successfully inflicted more damage").
+PROP	combat	inflicted_in_combat_by	int	minion:minion:r	The damage the minion's strikes inflicted in this combat so far, after prevention, environmental damage aside (Transfusion [THN], ANK 20200517).
 PROP	combat	damage_taken_by	int	minion:minion:r	The damage the minion took in this combat so far, after prevention (Transfusion [THN]: "successfully inflicted any damage on the opposing minion during that combat").
 PROP	combat	blood_lost_to_damage	int	minion:minion:r	The blood (life, for an ally) the minion lost to damage this round (Taste of Vitae).
 PROP	combat	opponent_of	minion	minion:minion:r	

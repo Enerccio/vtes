@@ -8571,23 +8571,23 @@
 - ruling_of: G00089  # Roll: The card must be present in the ash heap to be redrawn. [RBK targeting-of-cards]
   ref: RBK targeting-of-cards
   hash: "587e95cd"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Roll: redrawn only from the ash heap)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.rollMustBeInTheAshHeap, LegaciesOfBloodRulingsTest.rollBackToHand]
 - ruling_of: G00089  # Roll: If the card is cancelled, the self-replacing clause is also cancelled. [LSJ 20080630]
   ref: LSJ 20080630
   hash: "f18966af"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Roll cancelled as played)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.rollCancelledIsReplacedAsNormal]
 - ruling_of: G00089  # Roll: If an effect delays when the redraw occurs (e.g. {101192|The Meddling of Semsith}), you can still redraw this card from the ash heap when the delay effect allows a redraw. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "5a6dc589"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Roll with The Meddling of Semsith)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.rollDelayedByMeddling]
 - ruling_of: G00089  # Roll: If an effect prevents replacement ({102126|Visit from the Capuchin}), then there is no opportunity to use the cards replacement text. [LSJ 20080723]
   ref: LSJ 20080723
   hash: "167cf878"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Roll with Visit from the Capuchin)"
+  status: convention
+  convention: ENGINE-CONV-038
 - ruling_of: 101701  # Scry the Hearthstone: [vis] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010813] [LSJ 20010819-2]
   ref: LSJ 20010813
   hash: "57b7086d"
@@ -8641,18 +8641,18 @@
 - ruling_of: 102011  # Transfusion: [THN] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "15e18b54"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Transfusion [THN] taking control, requirements aside)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.transfusionTakesAnAllyItCouldNotRecruit]
 - ruling_of: 102011  # Transfusion: [THN] Environmental damage do not qualify, only damage inflicted by the acting vampire. [ANK 20200517]
   ref: ANK 20200517
   hash: "20cab026"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Transfusion [THN] not after environmental damage only)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.transfusionNotForEnvironmentalDamage]
 - ruling_of: 102013  # Travelers Obey the Tenets: The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
   ref: ANK 20180206
   hash: "65de75f2"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Travelers Obey the Tenets' damage ordered with other after-resolution effects)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.travelersOrderedByTheActingMethuselah]
 - ruling_of: 102135  # Vulture's Buffet: Is a hunt action. [ANK 20200421]
   ref: ANK 20200421
   hash: "7def1b80"
@@ -8661,13 +8661,13 @@
 - ruling_of: 102143  # Wanderer's Counsel: [ACTION MODIFIER] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]
   ref: LSJ 20050720-2
   hash: "3f38ee17"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Wanderer's Counsel after a hunt that gained no blood)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.wanderersCounselNeedsBloodGained]
 - ruling_of: 102143  # Wanderer's Counsel: [ACTION MODIFIER][REACTION] Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]
   ref: PIB 20150105
   hash: "5689d0b7"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Wanderer's Counsel in an automatically passing referendum)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.wanderersCounselNotInAnAutomaticPass]
 - ruling_of: 102186  # Winged Second: The "Second" is not in combat, none of their or their rertainers combat-related abilities apply (eg. {201076|Oliver Thrace}, {100568|Dog Pack}, {201467|White Lily}). [LSJ 20051126-2] [ANK 20221021]
   ref: LSJ 20051126-2
   hash: "a548f260"
@@ -8677,8 +8677,8 @@
 - ruling_of: 200094  # Angelo: A vampire with no circle designation is in his own unique circle of one. [LSJ 20020609] [ANK 20211113]
   ref: LSJ 20020609
   hash: "e9fc217f"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Angelo and a vampire's circle of one)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.unwholesomeBondByAngelo]
 - ruling_of: 200094  # Angelo: Angelo can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled Angelo are in different circles, an active Angelo has to choose (eg. for {102082|Unwholesome Bond}). [ANK 20211113]
   ref: ANK 20211113
   hash: "32e4e647"

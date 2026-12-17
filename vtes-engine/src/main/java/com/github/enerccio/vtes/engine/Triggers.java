@@ -46,6 +46,11 @@ final class Triggers {
                 && (timing.equals("leaves_play") || timing.equals("burned_in_combat") || timing.equals("minion_burned"))) {
             cards.add(subject);
         }
+        // a card in the ash heap hears its own replacement ("you may move this card from your ash heap to your hand
+        // instead": Roll, G00089)
+        if (subject >= 0 && !cards.contains(subject) && timing.equals("replacing") && g.card(subject).zone == Zone.ASH_HEAP) {
+            cards.add(subject);
+        }
         List<Game.Firing> out = new ArrayList<>();
         for (int card : cards) {
             Ir.CardProgram program = g.find(card).orElse(null);
