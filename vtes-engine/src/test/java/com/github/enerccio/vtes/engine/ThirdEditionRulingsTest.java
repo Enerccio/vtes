@@ -1,0 +1,147 @@
+package com.github.enerccio.vtes.engine;
+
+import org.junit.jupiter.api.Test;
+
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Scenarios for the rulings of Third Edition's cards (docs/design.md, Milestones: Third Edition). */
+class ThirdEditionRulingsTest {
+
+    /** Black Forest Base: once each turn, even when the first attempt was blocked (LSJ 20091224). */
+    @Test
+    void blackForestBaseOnceEvenIfBlocked() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Black Forest Base", Zone.IN_PLAY);
+        s.ready("Anna", "Hektor", 5);
+        s.ready("Anna", "Antón de Concepción", 5);
+        s.ready("Bob", "Kurt Densch", 5);
+        s.hand("Bob", "Enhanced Senses");
+        s.turn("Anna", Phase.MINION).run("Anna: Hektor calls a referendum on Black Forest Base", "Bob: Kurt Densch blocks",
+                "Bob: Enhanced Senses");
+        assertTrue(log(s).contains("is blocked by Kurt Densch"), log(s));
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("calls a referendum on Black Forest Base")), s.labels() + log(s));
+    }
+
+    /** Blade of Enoch: a younger vampire may equip it but cannot strike with it (LSJ 20030607). */
+    @Test
+    void bladeOfEnochYoungerEquipsCannotStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Blade of Enoch");
+        s.turn("Anna", Phase.MINION).run();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Blade of Enoch")), s.labels().toString());
+        Scenario t = Scenario.table("Anna", "Bob");
+        int tamo = t.ready("Anna", "Tamoszius", 5);
+        t.on("Anna", "Blade of Enoch", tamo);
+        t.ready("Bob", "Hektor", 5);
+        t.turn("Bob", Phase.MINION).run("Bob: Hektor bleeds Anna", "Anna: Tamoszius blocks");
+        assertTrue(t.asked("Anna", null).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("strength+1")), log(t));
+    }
+
+    /** Cheval de Bataille: vampires that voted against before it was played burn 1 blood too (RTR 19951110). */
+    @Test
+    void chevalDeBatailleEarlierVotes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Antón de Concepción", 4);
+        int h = s.ready("Bob", "Hektor", 4);
+        s.hand("Anna", "Kine Resources Contested", "Cheval de Bataille");
+        s.turn("Anna", Phase.MINION).run("Anna: Antón de Concepción plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Bob: Hektor: 1 ballot against", "Anna: play Cheval de Bataille");
+        assertEquals(3, s.c(h).counters, log(s));
+    }
+
+    /** Frontal Assault: two in play, each gives its pool (LSJ 20061018). */
+    @Test
+    void frontalAssaultStacks() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Frontal Assault", Zone.IN_PLAY);
+        s.card("Anna", "Frontal Assault", Zone.IN_PLAY);
+        int t = s.ready("Bob", "Tamoszius", 4);
+        s.turn("Anna", Phase.MINION);
+        int before = s.pool("Anna");
+        s.g.sendToTorpor(t);
+        s.run();
+        assertEquals(before + 2, s.pool("Anna"), log(s));
+    }
+
+    /** Gurchon Hall: two ready vampires are needed to gain blood (PIB 20130221). */
+    @Test
+    void gurchonHallNeedsTwo() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Gurchon Hall", Zone.IN_PLAY);
+        int a = s.ready("Anna", "Antón de Concepción", 4);
+        s.turn("Anna", Phase.UNLOCK).run();
+        if (s.labels().stream().anyMatch(l -> l.contains("Gurchon Hall"))) {
+            s.run("Anna: use Gurchon Hall");
+        }
+        assertEquals(4, s.c(a).counters, log(s));
+    }
+
+    /** NRA PAC: a minion that equipped while it was in play unlocks at the end of the turn, PAC gone or not (LSJ 20080619). */
+    @Test
+    void nraPacUnlocksEvenIfGone() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int pac = s.card("Anna", "NRA PAC", Zone.IN_PLAY);
+        int t = s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Antón de Concepción", 4);
+        s.hand("Anna", ".44 Magnum");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius equips with .44 Magnum");
+        assertTrue(s.c(t).locked, log(s));
+        s.g.burn(pac);
+        s.run("Anna: end the minion phase", "Anna: end the influence phase");
+        assertFalse(s.c(t).locked, log(s));
+    }
+
+    /** NRA PAC: no effect on an equip action made before it came into play (LSJ 20061218). */
+    @Test
+    void nraPacNotForEarlierEquips() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int t = s.ready("Anna", "Tamoszius", 4);
+        s.ready("Anna", "Antón de Concepción", 4);
+        s.hand("Anna", ".44 Magnum");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius equips with .44 Magnum");
+        s.card("Anna", "NRA PAC", Zone.IN_PLAY);
+        s.run("Anna: end the minion phase", "Anna: end the influence phase");
+        assertTrue(s.c(t).locked, log(s));
+    }
+
+    /** Jaggedy Andy: with too few cards, his controller discards as many as they can (ANK 20211010). */
+    @Test
+    void jaggedyAndyDiscardsWhatThereIs() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Jaggedy Andy", 3);
+        s.hand("Anna", "Deflection");
+        s.turn("Anna", Phase.MINION);
+        s.g.sendToTorpor(a);
+        s.run();
+        assertTrue(log(s).contains("Anna discards Deflection at random"), log(s));
+    }
+
+    /** Hukros: one card in each unlock phase, as many as you like over the turns (LSJ 20070320-2). */
+    @Test
+    void hukrosAccumulates() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int h = s.ready("Anna", "Hukros", 4);
+        s.hand("Anna", "Deflection", "Conditioning");
+        s.turn("Anna", Phase.UNLOCK).run("Anna: use Hukros", "Anna: Deflection");
+        s.turn("Anna", Phase.UNLOCK, 3).run("Anna: use Hukros", "Anna: Conditioning");
+        assertEquals(2, s.c(h).stored.size(), log(s));
+    }
+
+    /** Raphael Catarari: unlocking comes first, so a blood gained later in the unlock phase doesn't unlock him (LSJ 20060911). */
+    @Test
+    void raphaelUnlocksFirst() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int r = s.ready("Anna", "Raphael Catarari", 3);
+        s.c(r).locked = true;
+        s.card("Anna", "Gurchon Hall", Zone.IN_PLAY);
+        s.ready("Anna", "Hektor", 4);
+        s.turn("Anna", Phase.UNLOCK).run("Anna: use Gurchon Hall");
+        assertTrue(s.c(r).locked, log(s));
+    }
+}

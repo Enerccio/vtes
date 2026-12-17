@@ -334,6 +334,11 @@ final class ActionTask extends Task {
                 if ((ability || card < 0) && !noLock(g, acting, kind)) {
                     g.lock(acting); // an action card locks the minion once it is not cancelled as played
                 }
+                if (ability && play(g) != null && !play(g).limits().isEmpty()) {
+                    // an ability action's "once each turn" is used as it is attempted, blocked or not (Black Forest
+                    // Base, LSJ 20091224)
+                    Abilities.recordUse(g, play(g).limits(), env, card, -1, seat);
+                }
                 if (kind.equals("recruit")) {
                     g.card(acting).recruitTurn = g.turnNumber; // Marlena: one recruit ally action each turn
                 }

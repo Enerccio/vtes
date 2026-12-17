@@ -1596,6 +1596,10 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     kept off the bearer (`untargetable(..., requiring_clan:)`: Martinelli's Ring), copies of a name in a zone
     (`count(zone, named:)`: Botched Move), and ready unlocked vampires counted (`ready_vampires(unlocked: true)`:
     Ensemble).
+  - **Found by its rulings** (`ThirdEditionRulingsTest`, 2026-12-18): an ability action's limit ("once each turn, a Sabbat
+    vampire can call a referendum": Black Forest Base) is used as the action is attempted, blocked or not (LSJ 20091224);
+    it had never been counted, so every vampire could take it. Blade of Enoch may be equipped by a younger vampire, which
+    can't strike with it (LSJ 20030607).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

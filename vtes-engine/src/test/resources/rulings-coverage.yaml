@@ -9016,13 +9016,13 @@
 - ruling_of: 100165  # Black Forest Base: Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]
   ref: LSJ 20091224
   hash: "e8a24495"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.blackForestBaseOnceEvenIfBlocked]
 - ruling_of: 100176  # Blade of Enoch: Can be equipped by a vampire with capacity less than 6, although he cannot use it to strike and does not gain immunity to frenzy cards. [LSJ 20030607]
   ref: LSJ 20030607
   hash: "4a1e2833"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.bladeOfEnochYoungerEquipsCannotStrike]
 - ruling_of: 100241  # Botched Move: Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "4627eceb"
@@ -9041,13 +9041,13 @@
 - ruling_of: 100337  # Cheval de Bataille: May be played at any time during the voting process and, when votes are tallied, will cause the loss of blood to vampires voting 'no' before it is played, as well as to vampores voting 'no' after it is played. [RTR 19951110]
   ref: RTR 19951110
   hash: "7782f0de"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.chevalDeBatailleEarlierVotes]
 - ruling_of: 100794  # Frontal Assault: If you play more than one, you gain and loose pool for all of them (they stack). [LSJ 20061018]
   ref: LSJ 20061018
   hash: "8b610568"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.frontalAssaultStacks]
 - ruling_of: 100847  # Gran Madre di Dio, Italy: Is a unique equipment while not in play. [RTR 20111202] [LSJ 20020726]
   ref: RTR 20111202
   hash: "9c613926"
@@ -9056,8 +9056,8 @@
 - ruling_of: 100871  # Gurchon Hall: You need two ready vampires to gain blood. [PIB 20130221]
   ref: PIB 20130221
   hash: "7880775a"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.gurchonHallNeedsTwo]
 - ruling_of: 101174  # Martinelli's Ring: The bearer cannot use [ser] or [dem] cards on themselves (eg. {101251|Mummify}). [LSJ 20080212]
   ref: LSJ 20080212
   hash: "f048ce65"
@@ -9076,13 +9076,13 @@
 - ruling_of: 101305  # NRA PAC: Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]
   ref: LSJ 20061218
   hash: "4b25ceab"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.nraPacNotForEarlierEquips]
 - ruling_of: 101305  # NRA PAC: The minions who performed an equip action when it was in play unlock at the end of turn regardless of whether NRA PAC is still in play or not. [LSJ 20080619]
   ref: LSJ 20080619
   hash: "42ad3b16"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.nraPacUnlocksEvenIfGone]
 - ruling_of: 102162  # Waxen Poetica: Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "26791437"
@@ -9151,13 +9151,13 @@
 - ruling_of: 200612  # Hukros: He can accumulate as many cards as he likes with his special, at the rate of one each unlock. [LSJ 20070320-2]
   ref: LSJ 20070320-2
   hash: "02f1facd"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.hukrosAccumulates]
 - ruling_of: 200665  # Jaggedy Andy: If he goes to torpor and their controller cannot discard two cards, they discard as many as they can. [ANK 20211010]
   ref: ANK 20211010
   hash: "9d22ad6d"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.jaggedyAndyDiscardsWhatThereIs]
 - ruling_of: 200852  # Lord Aaron Wesley Wilkshire: The methusalem playing the frenzy card chooses if the cost is paid in blood or pool. [LSJ 20060831]
   ref: LSJ 20060831
   hash: "d7f1f33c"
@@ -9166,8 +9166,8 @@
 - ruling_of: 201164  # Raphael Catarari: Unlocking is the first thing to do in the unlock phase: if he is odd, gaining one blood later in the unlock phase will not let him "unlock as normal" this turn. [LSJ 20060911]
   ref: LSJ 20060911
   hash: "98fece79"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.raphaelUnlocksFirst]
 - ruling_of: 201189  # Rico Loco: The damage he takes during the master phase from his ability is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "d32e8286"
