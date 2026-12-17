@@ -8668,8 +8668,8 @@
 - ruling_of: 102186  # Winged Second: The "Second" is not in combat, none of their or their rertainers combat-related abilities apply (eg. {201076|Oliver Thrace}, {100568|Dog Pack}, {201467|White Lily}). [LSJ 20051126-2] [ANK 20221021]
   ref: LSJ 20051126-2
   hash: "a548f260"
-  status: todo
-  why: "a scenario with White Lily"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.wingedSecondNotInCombat]
 - ruling_of: 200094  # Angelo: A vampire with no circle designation is in his own unique circle of one. [LSJ 20020609] [ANK 20211113]
   ref: LSJ 20020609
   hash: "e9fc217f"
@@ -8809,8 +8809,8 @@
 - ruling_of: 201506  # Zhenga: She can choose the order in which the allies brought by her ability come into play (e.g. bring a first ally, then {102144|War Ghoul} second burning the first one), but cards are not replaced in between (e.g. {100429|Corrupt Construction}). [LSJ 20070707] [LSJ 20060530-1]
   ref: LSJ 20070707
   hash: "55c9ae25"
-  status: todo
-  why: "a scenario with Corrupt Construction"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.zhengaOrdersHerAllies]
 - ruling_of: 201506  # Zhenga: The allies brought into play by her ability are not "played in the normal way" (eg. {100545|Direct Intervention} cannot be used to counter them). [LSJ 20060530-2]
   ref: LSJ 20060530-2
   hash: "2264d9d6"
@@ -9052,8 +9052,8 @@
 - ruling_of: 100847  # Gran Madre di Dio, Italy: Is a unique equipment while not in play. [RTR 20111202] [LSJ 20020726]
   ref: RTR 20111202
   hash: "9c613926"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.granMadreIsUniqueEquipmentInHand]
 - ruling_of: 100871  # Gurchon Hall: You need two ready vampires to gain blood. [PIB 20130221]
   ref: PIB 20130221
   hash: "7880775a"
@@ -9062,8 +9062,8 @@
 - ruling_of: 101174  # Martinelli's Ring: The bearer cannot use [ser] or [dem] cards on themselves (eg. {101251|Mummify}). [LSJ 20080212]
   ref: LSJ 20080212
   hash: "f048ce65"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.martinellisRingNoSerpentisOnItself]
 - ruling_of: 101280  # New Management: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
@@ -9163,8 +9163,8 @@
 - ruling_of: 200852  # Lord Aaron Wesley Wilkshire: The methusalem playing the frenzy card chooses if the cost is paid in blood or pool. [LSJ 20060831]
   ref: LSJ 20060831
   hash: "d7f1f33c"
-  status: todo
-  why: "a scenario owed"
+  status: tested
+  scenarios: [ThirdEditionRulingsTest.lordAaronBloodOrPool]
 - ruling_of: 201164  # Raphael Catarari: Unlocking is the first thing to do in the unlock phase: if he is odd, gaining one blood later in the unlock phase will not let him "unlock as normal" this turn. [LSJ 20060911]
   ref: LSJ 20060911
   hash: "98fece79"

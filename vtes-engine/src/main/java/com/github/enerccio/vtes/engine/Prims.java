@@ -359,6 +359,13 @@ final class Prims {
         return out;
     }
 
+    /** The calls of the primitive, its delayed triggers' included. */
+    static List<Ir.Invoke> invokesDeep(Ir.Effect e, String name) {
+        List<Ir.Invoke> out = new java.util.ArrayList<>();
+        collect(e, name, out, true);
+        return out;
+    }
+
     /** Whether the effect calls the primitive, its delayed triggers ({@code on ...}) included. */
     static boolean containsDeep(Ir.Effect e, String name) {
         List<Ir.Invoke> out = new java.util.ArrayList<>();

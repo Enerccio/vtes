@@ -1218,11 +1218,57 @@ final class CardPlays {
      * "The attached vampire cannot play cards requiring Disciplines" (Mind of a Child), or a given one (Blessing of
      * Chaos: Dementation, Chimerstry, Dominate or Presence), of a given card type if the ban says so.
      */
+    /** The mode's effect (or its strike's) puts the card on the minion playing it ({@code put_on(self, this)}). */
+    static boolean placesItselfOnPlayer(Ir.ModeProgram mode) {
+        List<Ir.Effect> effects = new ArrayList<>();
+        if (mode.play() != null) {
+            effects.add(mode.play().effect());
+        }
+        for (Ir.Strike st : mode.strikes()) {
+            if (st.play() != null) {
+                effects.add(st.play().effect());
+            }
+        }
+        for (Ir.Effect e : effects) {
+            java.util.Set<String> self = new java.util.HashSet<>(Set.of("this"));
+            if (e instanceof Ir.Seq seq) {
+                for (Ir.Effect step : seq.steps()) {
+                    if (step instanceof Ir.Let l && l.value() instanceof Ir.Var v && v.name().equals("this")) {
+                        self.add(l.name());
+                    }
+                }
+            }
+            for (Ir.Invoke inv : Prims.invokesDeep(e, "put_on")) {
+                if (inv.args().size() > 1 && inv.args().get(1) instanceof Ir.Var v && self.contains(v.name())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The mode requires that Discipline, or the card that clan ({@code clan:X}). */
+    private static boolean requiresName(Ir.CardProgram program, Ir.ModeProgram mode, String name) {
+        if (name.startsWith("clan:")) {
+            return program.traits().clans().stream().anyMatch(c -> c.equals(name.substring(5)));
+        }
+        return mode.selector().disciplines().stream().anyMatch(l -> l.discipline().name().equals(name));
+    }
+
     static boolean disciplineBanned(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         // "the opposing minion cannot play grapple cards this combat" (Immense Size)
         for (Statics.Effect e : Statics.of(g, "cannot_play_tagged")) {
             if (e.minion() == minion && e.except() != null && (program.tags().contains(e.except()) || mode.tags().contains(e.except()))) {
                 return true;
+            }
+        }
+        // "the bearer cannot have cards requiring ..." (Martinelli's Ring): no such card that puts itself on the bearer
+        // (Mummify, LSJ 20080212)
+        if (placesItselfOnPlayer(mode)) {
+            for (Statics.Effect e : Statics.of(g, "untargetable")) {
+                if (e.minion() == minion && e.cardName() != null && requiresName(program, mode, e.cardName())) {
+                    return true;
+                }
             }
         }
         // the Disciplines of the mode played, not the card's other modes: a True Brujah plays a card's other
@@ -1563,7 +1609,8 @@ final class CardPlays {
         return x >= 0 && "X".equals(program.traits().poolCost()) ? x : poolCost(program);
     }
 
-    static int poolCost(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
+    /** The cards a play names (its bindings but itself). */
+    static List<Integer> targets(Map<String, Object> env) {
         List<Integer> targets = new ArrayList<>();
         for (Object v : env.values()) {
             if (v instanceof Eval.CardRef c) {
@@ -1571,6 +1618,11 @@ final class CardPlays {
             }
         }
         targets.remove(env.get("self") instanceof Eval.CardRef s ? Integer.valueOf(s.iid()) : null);
+        return targets;
+    }
+
+    static int poolCost(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
+        List<Integer> targets = targets(env);
         int x = env.get("X") instanceof Integer i ? i : -1;
         return poolCost(program, x) + Statics.costChange(g, program.name(), seat, targets)
                 + Statics.targetingCost(g, program, targets);

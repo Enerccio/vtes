@@ -974,6 +974,21 @@ final class Statics {
         return total;
     }
 
+    /**
+     * The part of {@link #targetingCost} by tag, "+1 blood or pool" (Lord Aaron Wesley Wilkshire): the Methuselah playing
+     * a minion card may pay it in the minion's blood instead (LSJ 20060831).
+     */
+    static int tagTargetingCost(Game g, com.github.enerccio.vtes.dsl.ir.Ir.CardProgram program, List<Integer> targets) {
+        int total = 0;
+        for (Effect e : all(g)) {
+            if (e.primitive().equals("targeting_cost") && targets.contains(e.minion())
+                    && e.value() instanceof String tag && program.tags().contains(tag)) {
+                total += e.amount();
+            }
+        }
+        return total;
+    }
+
     /** Extra pool to play a card named {@code name} for {@code player}, on any of {@code targets}. */
     static int costChange(Game g, String name, int player, List<Integer> targets) {
         int total = 0;

@@ -1606,6 +1606,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     (tag `kept_after_new_combat`): it comes between the two (ANK 20180910-1). A card of two types is the type it is
     played as for reaction surcharges (Conrad Adoula, Orb of Ulain): Fata Amria as a strike costs no more
     (PIB 20150924-2).
+    Lord Aaron Wesley Wilkshire's +1 on frenzy cards is paid in blood or pool, as the Methuselah playing the card
+    chooses (LSJ 20060831). Martinelli's Ring keeps its bearer from a card requiring a banned Discipline or clan that
+    puts itself on the bearer (Mummify, LSJ 20080212).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

@@ -1,5 +1,6 @@
 package com.github.enerccio.vtes.engine;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
@@ -356,5 +357,79 @@ class ThirdEditionRulingsTest {
         int second = l.indexOf("combat ends", first + 1);
         assertTrue(first >= 0 && damage > first && second > damage, l);
         assertTrue(l.indexOf("referendum:") > second || !l.contains("referendum:"), l);
+    }
+
+    /** Lord Aaron Wesley Wilkshire: the Methuselah playing the frenzy card chooses blood or pool for the extra cost (LSJ 20060831). */
+    @Test
+    void lordAaronBloodOrPool() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lord Aaron Wesley Wilkshire", 6);
+        int h = s.ready("Bob", "Antón de Concepción", 5);
+        s.hand("Bob", "Drawing Out the Beast");
+        s.turn("Anna", Phase.MINION).run("Anna: Lord Aaron Wesley Wilkshire bleeds Bob", "Bob: Antón de Concepción blocks",
+                "Bob: play Drawing Out the Beast [ani]", "Bob: burn 1 blood");
+        assertEquals(30, s.pool("Bob"), log(s));
+        assertTrue(s.c(h).counters <= 4, log(s));
+        assertTrue(log(s).contains("Drawing Out the Beast"), log(s));
+    }
+
+    /** Winged Second: the Second is not in combat (LSJ 20051126-2). */
+    @Test
+    void wingedSecondNotInCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        int cedric = s.ready("Anna", "Cedric", 5);
+        s.hand("Anna", "Winged Second");
+        s.ready("Bob", "Hektor", 5);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hektor blocks", "Anna: Winged Second");
+        assertTrue(log(s).contains("Winged Second"), log(s));
+        assertTrue(s.g.lastCombat != null && s.g.lastCombat.side(cedric) < 0, log(s));
+        assertTrue(s.c(cedric).locked, log(s));
+    }
+
+    /** Zhenga: allies brought in by her ability, one after another in her order, from hand (LSJ 20070707). */
+    @Test
+    void zhengaOrdersHerAllies() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Zhenga", 5);
+        s.hand("Anna", "Hellhound", "Carlton Van Wyk", "Caiaphas Smith");
+        s.turn("Anna", Phase.MINION).run("Anna: Zhenga recruits Hellhound", "Anna: burn X blood",
+                "Anna: yes", "Anna: Caiaphas Smith");
+        long allies = s.g.cards.stream().filter(c -> c.zone == Zone.READY && List.of("Hellhound", "Caiaphas Smith")
+                .contains(s.g.name(c.iid))).count();
+        assertEquals(2, allies, log(s));
+        assertTrue(s.g.cards.stream().anyMatch(c -> s.g.name(c.iid).equals("Carlton Van Wyk") && c.zone == Zone.HAND), log(s));
+        assertTrue(log(s).indexOf("Hellhound") < log(s).indexOf("Caiaphas Smith"), log(s));
+    }
+
+    /** Gran Madre di Dio: equipment while not in play, so a unique one: no second copy while one is in play (RTR 20111202). */
+    @Test
+    void granMadreIsUniqueEquipmentInHand() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 5);
+        s.hand("Anna", "Gran Madre di Dio, Italy");
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("equips with Gran Madre")), s.labels().toString());
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Tamoszius", 5);
+        t.card("Anna", "Gran Madre di Dio, Italy", Zone.IN_PLAY);
+        t.hand("Anna", "Gran Madre di Dio, Italy");
+        t.turn("Anna", Phase.MINION);
+        assertTrue(t.labels().stream().noneMatch(l -> l.contains("equips with Gran Madre")), t.labels().toString());
+    }
+
+    /** Martinelli's Ring: its bearer can't use a Serpentis card on itself (Mummify, LSJ 20080212). */
+    @Test
+    void martinellisRingNoSerpentisOnItself() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Zhenga", 5);
+        s.on("Anna", "Martinelli's Ring", v);
+        s.hand("Anna", "Mummify");
+        s.ready("Bob", "Hektor", 5);
+        s.turn("Anna", Phase.MINION).until("Anna: Zhenga bleeds Bob");
+        s.until("Bob: Hektor blocks");
+        s.run();
+        assertTrue(log(s).contains("Zhenga strikes: hand strike"), log(s));
+        assertTrue(s.g.cards.stream().anyMatch(c -> s.g.name(c.iid).equals("Mummify") && c.zone == Zone.HAND), log(s));
     }
 }

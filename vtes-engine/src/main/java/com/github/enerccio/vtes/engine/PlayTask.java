@@ -34,6 +34,9 @@ final class PlayTask extends Task {
     private boolean cancelled;
     private int targetIndex;
     private Map<String, Object> env;
+    /** "+1 blood or pool" on a card by tag (Lord Aaron): -1 not yet asked; paid in blood when chosen. */
+    private int surcharge = -1;
+    private boolean surchargeInBlood;
 
     PlayTask(Game g, int seat, CardPlays.Play play) {
         CardPlays.useTitleGrant(g, seat, play);
@@ -155,9 +158,24 @@ final class PlayTask extends Task {
                 return AGAIN;
             }
             case COST -> {
+                if (surcharge < 0) {
+                    // "frenzy cards played on Aaron cost +1 blood or pool": the Methuselah playing it chooses (LSJ 20060831)
+                    surcharge = play.minion() >= 0 ? Statics.tagTargetingCost(g, program, CardPlays.targets(env)) : 0;
+                    int bloodDue = play.minion() >= 0
+                            ? CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) - g.reducedBlood : 0;
+                    if (surcharge > 0 && g.card(play.minion()).counters >= Math.max(0, bloodDue) + surcharge) {
+                        return ask(new Question(seat, "play.surcharge", program.name() + ": the additional cost", List.of(
+                                Question.Option.of("pool", "pay " + surcharge + " pool"),
+                                Question.Option.of("blood", "burn " + surcharge + " blood from " + g.name(play.minion()))), false));
+                    }
+                }
+                if (surchargeInBlood) {
+                    g.reducedPool += surcharge;
+                }
                 if (play.minion() >= 0) {
                     CardInstance m = g.card(play.minion());
-                    int blood = CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) - g.reducedBlood;
+                    int blood = CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) - g.reducedBlood
+                            + (surchargeInBlood ? surcharge : 0);
                     m.counters -= Math.min(m.counters, Math.max(0, blood));
                     Imbued.pay(g, program, play.minion(), play.x());
                 }
@@ -230,6 +248,10 @@ final class PlayTask extends Task {
 
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
+        if (state == State.COST) {
+            surchargeInBlood = chosen.id().equals("blood");
+            return;
+        }
         Ir.Target t = mode(g).play().targets().get(targetIndex);
         Map<String, Object> e = new HashMap<>(env);
         e.put(t.name(), Choices.parse(chosen.id()));
