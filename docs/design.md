@@ -1506,6 +1506,15 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     - Antonio d'Erlette's mage pays its cost after a paying_cost window, so Powerbase: Tshwane reduces it (LSJ
       20090920-2). Unwholesome Bond [SAN] by Angelo, in any circle, picks one circle (`any_circle`), each uncontrolled
       Angelo or New Blood a circle of one (ANK 20211113).
+    - A political action with a cost of X (The Eldest Command Undeath) is offered for each X, its terms reading it; it had
+      never been offered. Heaven's Gate [obe] is played by a vampire outside the combat as an ally would burn (tag
+      `bystander` in the would-burn window), and its ally cannot be in combat for the turn (`cannot_enter_combat`): no
+      Psyche! (ANK 20220429).
+    - A card that makes the action unblockable by the blocker (Daring the Dawn) may be played while a block attempt is
+      under way, and the attempt then fails (No Secrets From the Magaji burns, LSJ 20090810). No Secrets' "block as if
+      unlocked" is no wake: blocks only (`wake(..., blocks_only: true)`, LSJ 20070208). A declared combat-ends strike
+      whose minion can no longer use one (Dog Pack put on after a Majesty) has no effect. Maabara's stored card is
+      revealed to every Methuselah (`reveal`, ANK 20200523).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3337,7 +3346,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   mark never set) was made nothing, as any other unbound name (`-Dfuzz.from=N` replays one seed).
 - **Legacies of Blood** (2005, 2026-12-14): the crypt (78 new vampires, the Laibon clans) and 134 new library cards, with
   the promos of 2005, scripted and run (`LegaciesOfBloodTest`, Engine kernel "For Legacies of Blood"), so all 468 of its
-  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 65 tested
+  cards run. Its 103 rulings and 18 earlier ones that waited for its cards are annotated: 75 tested
   (`LegaciesOfBloodRulingsTest`), 7 not testable with the cards scripted, the rest to do.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LoB`) run without a failure, 87 to an oust, once what they found
   was fixed: the opponent of a minion not in the combat, a target gone before it was chosen, and Kerrie's strikes, which

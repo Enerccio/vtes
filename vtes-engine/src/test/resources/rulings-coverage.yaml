@@ -8375,8 +8375,8 @@
 - ruling_of: 100623  # Eldest Command Undeath, The: If you play {102131|Voter Captivation} on the referendum, you can move up to 2 counters to your pool, and 0 to your vampire. [LSJ 20081002]
   ref: LSJ 20081002
   hash: "498a8b65"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (The Eldest Command Undeath with Voter Captivation [PRE]: a referendum the scenario has to vote through)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.eldestCommandUndeathWithVoterCaptivation]
 - ruling_of: 100839  # Glutton: Can be used to unlock a ready Ishtarri with no blood. [LSJ 19970707]
   ref: LSJ 19970707
   hash: "62999e32"
@@ -8400,8 +8400,8 @@
 - ruling_of: 100907  # Heaven's Gate: [obe], [OBE] Forbids any combat with the ally afterwards. Cards that would start a new combat cannot be played (eg. {101507|Psyche!}, {100266|Bum's Rush}). [ANK 20220429]
   ref: ANK 20220429
   hash: "0ba3759e"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Heaven's Gate forbidding Psyche! and Bum's Rush afterwards)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.heavensGateForbidsPsyche]
 - ruling_of: 100907  # Heaven's Gate: [obe], [OBE] Can be played before another replacement effect triggers (eg. {100331|Charigger, The Axe}), depending on sequencing. [ANK 20230816]
   ref: ANK 20230816
   hash: "4cdeaf54"
@@ -8411,8 +8411,8 @@
 - ruling_of: 100924  # High Aye: The discard effect happens after action resolution (and all combats, if any). [LSJ 20060426]
   ref: LSJ 20060426
   hash: "94ed1f4e"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (High Aye's discard after the action's combats)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.highAyeDiscardsAfterResolution]
 - ruling_of: 100927  # High Orun: Applies to the current action card, if any. [LSJ 20091002]
   ref: LSJ 20091002
   hash: "f7f89394"
@@ -8446,13 +8446,13 @@
 - ruling_of: 100992  # Inspire Greatness: Effects, modifiers and reaction to modify stealth or intercept can be plated afterwards. [ANK 20210926]
   ref: ANK 20210926
   hash: "75c97a44"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (stealth and intercept played after Inspire Greatness)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.inspireGreatnessThenStealth]
 - ruling_of: 101039  # Kerrie: The damage done from the ranged strike is damage from the weapon, so it can be modified by effects that modify melee weapon damage. [LSJ 20051220]
   ref: LSJ 20051220
   hash: "1ce07cac"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Kerrie's ranged strike as melee weapon damage)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.kerrieRangedTakesMeleeBonus]
 - ruling_of: 101090  # Legend of the Leopard: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
@@ -8461,23 +8461,23 @@
 - ruling_of: 101136  # Maabara: All other players can see which card is selected from the ash heap. [ANK 20200523]
   ref: ANK 20200523
   hash: "c800fe3c"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Maabara's card shown to the table)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.maabaraShowsTheCard]
 - ruling_of: 101291  # No Secrets From the Magaji: It still burns if a block is attempted and then an effect prevents the block (eg. {100492|Daring the Dawn}, {101505|Psalm of the Damned}). [LSJ 20090810] [LSJ 20100305]
   ref: LSJ 20090810
   hash: "beb095c2"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (No Secrets from the Magaji burned after a block prevented by Daring the Dawn)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.noSecretsBurnsWhenTheBlockIsPrevented]
 - ruling_of: 101291  # No Secrets From the Magaji: It does not provide the ability to play reaction cards while locked (this is not a wake). [LSJ 20070208]
   ref: LSJ 20070208
   hash: "bd6b5ca5"
-  status: todo
-  why: "the script's wake lets [abo] reactions through; the ruling allows blocks only, which needs a wake for blocks alone"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.noSecretsIsNoWake]
 - ruling_of: 101317  # Ohoyo Hopoksia (Bastet): If her ability is used when a minion blocks an action, the blocking minion still locks for the block. [ANK 20200714]
   ref: ANK 20200714
   hash: "ebf7e951"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Ohoyo Hopoksia taking a block's combat, the blocker still locking)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.ohoyoLeavesTheBlockerLocked]
 - ruling_of: 101331  # Orun: A vampire with multiple Oruns will only burn one if he successfully bleeds for more than 2. [LSJ 20090603]
   ref: LSJ 20090603
   hash: "33bae62b"
@@ -8511,8 +8511,8 @@
 - ruling_of: 101392  # Persistent Echo: A vampire can use any effect on the stored card, if they otherwise fulfill its requirements (e.g. [chi] on {101397|Phantom Speaker}, if they have [chi]) [LSJ 20051114]
   ref: LSJ 20051114
   hash: "2d02e545"
-  status: todo
-  why: "Legacies of Blood: a scenario is owed (Persistent Echo's stored card used at another level)"
+  status: tested
+  scenarios: [LegaciesOfBloodRulingsTest.persistentEchoChimerstryMode]
 - ruling_of: 101443  # Powerbase: Tshwane: The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]
   ref: ANK 20221102
   hash: "338cdd49"
