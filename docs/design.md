@@ -1674,7 +1674,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Found by its rulings** (`LordsOfTheNightRulingsTest`, 2026-12-18): a strike that sends the opposing vampire to
     torpor (Entombment [OBT], Coma, Rowan Ring, Rabbat) wounds it, so it goes at the mend step through the window for "should
     go to torpor", and Undying Tenacity holds it until combat ends (LSJ 20090622-2); it had gone at once. A weapon's hand
-    strike (Bundi) is a melee weapon strike too, so Bundi's prevention answers it (LSJ 20071020).
+    strike (Bundi) is a melee weapon strike too, so Bundi's prevention answers it (LSJ 20071020). Nightstick's prevention
+    strike is usable at long range (`range any`, ANK 20260522). Khazar's Diary puts a minion card (a vampire, an imbued or
+    an ally) from an ash heap into play as its wraith; it had looked for a card played by a minion, so it was never offered.
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

@@ -93,7 +93,7 @@ Members at card level apply to every mode. A card with no `mode` has one implici
 | `static [during <timing>] [if <bool>] { modifiers }` | Continuous, while the card is in play; recomputed on every read. |
 | `on <event> [if <bool>] { … }` | Trigger while the card is in play. |
 | `ability ["label"] { … }` | An activated ability of a card in play: needs `when` or `act`. `by <methuselah>` says who may use it (default: the controller). |
-| `strike ["label"] { [range close\|ranged] effect { … } [ability { … }] }` | A strike the card provides. An `ability` inside it comes with the strike and is used before strikes are chosen (`when maneuver` or `when before_range`): using it chooses the strike (.44 Magnum's optional maneuver, Sniper Rifle's range setting; `design.md` → Strikes chosen early). |
+| `strike ["label"] { [range close\|ranged\|long\|any] effect { … } [ability { … }] }` | A strike the card provides; `range long` is usable only at long range, `range any` at either range without being a ranged strike (Nightstick's prevention). An `ability` inside it comes with the strike and is used before strikes are chosen (`when maneuver` or `when before_range`): using it chooses the strike (.44 Magnum's optional maneuver, Sniper Rifle's range setting; `design.md` → Strikes chosen early). |
 | `ruling "LSJ 19980302-2": "note"` | Cites a ruling; it must be a ruling of this card or one of its groups. |
 | `native "id"` | Escape hatch: a registered Java implementation replaces the script. |
 

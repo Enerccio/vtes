@@ -11,6 +11,8 @@ Strike: strength+1 damage. Or strike: prevent 3 damage to this striking minion f
     effect { damage(opponent, bearer.strength + 1) }
   }
   strike "prevent 3" {
+    // effective at long range too (ANK 20260522)
+    range any
     limit 1 per round
     effect {
       let o = opponent

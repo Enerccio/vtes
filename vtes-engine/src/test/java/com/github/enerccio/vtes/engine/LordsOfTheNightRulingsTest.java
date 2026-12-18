@@ -145,4 +145,122 @@ class LordsOfTheNightRulingsTest {
                 "Anna: play Immortal Grapple [pot]", "Anna: Bundi: hand strike at +1 damage");
         assertTrue(s.g.log().contains("Domenic Giovanni strikes: Bundi: hand strike at +1 damage"), log(s));
     }
+
+    /** Loss [qui] on an equipment is directed at the Methuselah who controls it, here the predator (LSJ 20090324). */
+    @Test
+    void lossIsDirectedAtTheEquipmentController() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara", "Dan");
+        s.ready("Anna", "Bertrand d'Anjou", 4);
+        s.hand("Anna", "Loss");
+        int dan = s.ready("Dan", "Colin Flynn", 3);
+        int vest = s.on("Dan", "Kevlar Vest", dan);
+        s.ready("Bob", "Min-seo", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Bertrand d'Anjou plays Loss [qui]", "Anna: Kevlar Vest");
+        assertFalse(s.asked("Dan", "action.block").isEmpty(), log(s));
+        assertTrue(s.asked("Bob", "action.block").isEmpty(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(vest).zone(), log(s));
+    }
+
+    /** Can't Take it with You: each Methuselah burns 1 pool for each equipment, location and retainer (LSJ 20071005-2). */
+    @Test
+    void cantTakeItWithYouCountsEachCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Colin Flynn", 3);
+        s.hand("Anna", "Can't Take it with You");
+        int min = s.ready("Bob", "Min-seo", 3);
+        s.on("Bob", "Kevlar Vest", min);
+        s.on("Bob", "Raven Spy", min);
+        s.card("Bob", "Carver's Meat Packing and Storage", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn plays Can't Take it with You", "Bob: no block",
+                "Anna: Can't Take it with You: 1 vote for");
+        assertEquals(31, s.pool("Anna"), log(s));
+        assertEquals(28, s.pool("Bob"), log(s));
+    }
+
+    /** The Eternals of Sirius: playable at 4 pool, its cost paid as the 5 pool come (LSJ 20020620, LSJ 20080612). */
+    @Test
+    void eternalsOfSiriusAtFourPool() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Eternals of Sirius, The");
+        s.pool("Anna", 4);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Eternals of Sirius, The", "Anna: if");
+        assertEquals(5, s.pool("Anna"), log(s));
+        assertFalse(s.ousted("Anna"));
+    }
+
+    /** The Eternals of Sirius: not playable at 3 pool, its cost can't be paid (ANK 20210714-2). */
+    @Test
+    void eternalsOfSiriusNotAtThreePool() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Eternals of Sirius, The");
+        s.pool("Anna", 3);
+        s.turn("Anna", Phase.MASTER);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Eternals")), s.labels().toString());
+    }
+
+    /** Hard Case: the block is successful, so the blocker locks, with no combat (ANK 20190708). */
+    @Test
+    void hardCaseLocksTheBlocker() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Colin Flynn", 3);
+        int aaron = s.ready("Bob", "Aaron Bathurst", 4);
+        s.hand("Bob", "Hard Case");
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn bleeds Bob", "Bob: Aaron Bathurst blocks",
+                "Bob: play Hard Case [for]");
+        assertTrue(s.c(aaron).locked(), log(s));
+        assertFalse(s.g.log().stream().anyMatch(l -> l.startsWith("combat:")), log(s));
+    }
+
+    /** Nightstick: its prevention strike can be used at long range (ANK 20260522). */
+    @Test
+    void nightstickPreventsAtLongRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int colin = s.ready("Anna", "Colin Flynn", 3);
+        s.on("Anna", ".44 Magnum", colin);
+        int min = s.ready("Bob", "Min-seo", 3);
+        s.on("Bob", "Nightstick", min);
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn bleeds Bob", "Bob: Min-seo blocks", "Anna: use .44 Magnum \"optional maneuver\"",
+                "Anna: .44 Magnum: 2R damage", "Bob: Nightstick: prevent 3");
+        assertTrue(s.g.log().contains("Min-seo strikes: Nightstick: prevent 3"), log(s));
+    }
+
+    /** Brute Force's melee weapon strike with a Bundi is a hand strike: usable under Immortal Grapple (LSJ 20090114). */
+    @Test
+    void bruteForceWithBundiUnderGrapple() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int domenic = s.ready("Anna", "Domenic Giovanni", 4);
+        s.on("Anna", "Bundi", domenic);
+        s.hand("Anna", "Immortal Grapple", "Brute Force");
+        s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Domenic Giovanni bleeds Bob", "Bob: Colin Flynn blocks",
+                "Anna: play Immortal Grapple [pot]", "Anna: strike with Brute Force [pot]");
+        assertTrue(s.g.log().contains("Domenic Giovanni strikes: strike with Brute Force [pot]"), log(s));
+    }
+
+    /** Claws of the Dead makes a Bundi strike aggravated: effects on hand strikes apply to it (LSJ 20071020). */
+    @Test
+    void clawsOfTheDeadWithBundi() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kay = s.ready("Anna", "Kay Polerno", 4);
+        s.on("Anna", "Bundi", kay);
+        s.hand("Anna", "Claws of the Dead");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Kay Polerno bleeds Bob", "Bob: Colin Flynn blocks",
+                "Anna: Bundi: hand strike at +1 damage", "Anna: play Claws of the Dead [pro]");
+        assertEquals(Zone.TORPOR, s.c(colin).zone(), "2 aggravated damage: " + log(s));
+    }
+
+    /** Khazar's Diary: a wraith it puts into play may act that turn (LSJ 20080426). */
+    @Test
+    void khazarsWraithActsAtOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Rudolfo Giovanni", 3);
+        int diary = s.card("Anna", "Khazar's Diary (Endless Night)", Zone.IN_PLAY);
+        s.g.card(diary).counters = 7;
+        s.card("Anna", "Min-seo", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni others Khazar's Diary (Endless Night)", "Anna: Min-seo");
+        assertTrue(s.labels().stream().anyMatch(l -> l.startsWith("Min-seo bleeds Bob")), s.labels() + log(s));
+    }
 }

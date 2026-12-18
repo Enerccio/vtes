@@ -2165,6 +2165,9 @@ final class CombatTask extends Task {
             return false;
         }
         Ir.Strike s = strikeOf(g, desc);
+        if ("any".equals(s.range())) {
+            return true; // usable at either range, not a ranged strike (Nightstick's prevention, ANK 20260522)
+        }
         if (s.range() != null) {
             return ranged(s.range());
         }

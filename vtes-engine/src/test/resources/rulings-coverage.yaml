@@ -9322,8 +9322,8 @@
 - ruling_of: 100264  # Brute Force: The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]
   ref: LSJ 20090114
   hash: "b68dbb9c"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.bruteForceWithBundiUnderGrapple]
 - ruling_of: 100267  # Bundi: Preventing damage with it does not force the minion to strike with it. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "e7085a11"
@@ -9337,18 +9337,18 @@
 - ruling_of: 100267  # Bundi: Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]
   ref: LSJ 20071020
   hash: "fe895d17"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.clawsOfTheDeadWithBundi]
 - ruling_of: 100267  # Bundi: Cannot be used with a strike card that reads: "Strike: make a hand strike." but can be use it with a strike card that reads "strike: make a weapon strike" (eg. {100264|Brute Force}). In that case, the strike is still considered a hand strike (ie. can be chosen if {100959|Immortal Grapple} has been played) [LSJ 20080702-1] [LSJ 20090114]
   ref: LSJ 20080702-1
   hash: "e68fb84c"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.bruteForceWithBundiUnderGrapple]
 - ruling_of: 100289  # Can't Take it with You: Each Methuselah burns 1 pool for each equipment, each location and each retainer. [LSJ 20071005-2]
   ref: LSJ 20071005-2
   hash: "3fb111c3"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.cantTakeItWithYouCountsEachCard]
 - ruling_of: 100331  # Charigger, The Axe: His replacement effect triggers before effects depending on the minion burning (eg. {101832|Soul Gem of Etrius}), but other replacements effect can be played before (eg. {100907|Heaven's Gate}), depending on sequencing. [LSJ 20071003-2] [ANK 20230816]
   ref: LSJ 20071003-2
   hash: "770be521"
@@ -9387,13 +9387,13 @@
 - ruling_of: 100667  # Eternals of Sirius, The: Pay the cost at the same time you gain pool from it, you do not get ousted in between (ie. can be played when at 4 pool). [LSJ 20020620] [LSJ 20080612]
   ref: LSJ 20020620
   hash: "31832e7f"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.eternalsOfSiriusAtFourPool]
 - ruling_of: 100667  # Eternals of Sirius, The: You must be able to pay the cost to play it (ie. cannot be played when at 3 pool). [ANK 20210714-2]
   ref: ANK 20210714-2
   hash: "6de5b742"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.eternalsOfSiriusNotAtThreePool]
 - ruling_of: 100697  # False Resonance: [CHI] Cannot be used to get stealth then cancel the [aus] card that provided intercept to the blocking minion. [ANK 20180201]
   ref: ANK 20180201
   hash: "f924af44"
@@ -9402,8 +9402,8 @@
 - ruling_of: 100887  # Hard Case: The block needs to be successful, so the blocking minion is locked. [ANK 20190708]
   ref: ANK 20190708
   hash: "bb35887f"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.hardCaseLocksTheBlocker]
 - ruling_of: 100921  # Hide the Mind: Cannot be used to cancel a card that could be played with [aus] but has not been (eg. {100066|Anesthetic Touch} played with [obe]). [PIB 20130704]
   ref: PIB 20130704
   hash: "e2f62ae5"
@@ -9412,8 +9412,8 @@
 - ruling_of: 101046  # Khazar's Diary (Endless Night): Wraiths minions can act the turn they are put into play. [LSJ 20080426]
   ref: LSJ 20080426
   hash: "6593288f"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.khazarsWraithActsAtOnce]
 - ruling_of: 101046  # Khazar's Diary (Endless Night): Minions put into play by the Diary go back to their owner's ash heap when burned. They do not count has allies burned from play (eg. for {101481|Pressing Flesh}). [PIB 20130128-2] [LSJ 20100325-2]
   ref: PIB 20130128-2
   hash: "96741e9c"
@@ -9427,8 +9427,8 @@
 - ruling_of: 101124  # Loss: [qui] Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "cd4f6053"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.lossIsDirectedAtTheEquipmentController]
 - ruling_of: 101126  # Lost in Translation: Must be played before action resolution, ie. before any modifier or reaction played "as the action/bleed would be successful" are played. It cannot be played after a {101857|Spying Mission} on the vampire triggers. [LSJ 19980105]
   ref: LSJ 19980105
   hash: "7c753ce9"
@@ -9457,8 +9457,8 @@
 - ruling_of: 101287  # Nightstick: The prevent is effective at long range <REVERSAL> [ANK 20260522]
   ref: ANK 20260522
   hash: "64af628b"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.nightstickPreventsAtLongRange]
 - ruling_of: 101322  # Open Dossier: Does not give the ability to play reaction cards as if unlocked. [LSJ 20080605]
   ref: LSJ 20080605
   hash: "e7c3dd8c"

@@ -36,7 +36,7 @@ public final class Catalog {
      * of that mode ("Only one Hell-for-Leather can be played at a given Discipline each combat").
      */
     public static final Set<String> LIMIT_SUBJECTS = Set.of("card", "minion", "player", "name");
-    public static final Set<String> RANGES = Set.of("close", "ranged", "long");
+    public static final Set<String> RANGES = Set.of("close", "ranged", "long", "any");
     /**
      * The four Sabbat Paths of Enlightenment (VEKN rulebook 1.1, 6 Vampire Sects), as the CSV names them: printed on some
      * vampires, taken by others for 1 blood in the influence phase, required by some library cards.
