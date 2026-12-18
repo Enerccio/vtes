@@ -2823,8 +2823,8 @@
 - ruling_of: 200625  # Igo the Hungry: His ability only applies to the default rulebook hunt action.
   ref: "PIB 20150820-2"
   hash: "d5e1c0a0"
-  status: todo
-  why: "a scenario is owed now that 101119 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.igoKeepsACardsHuntStealth]
 - ruling_of: 200870  # Lucian: Cannot attempt to steal a piece of equipment that he is prohibited from having.
   ref: "LSJ 19980206"
   hash: "986d3274"
@@ -4350,8 +4350,8 @@
 - ruling_of: "G00079"  # Regeneration: When the acting vampire leaves torpor before the action resolves (e.g. {102149|Warsaw Station}) the action immediately "fizzles" (cost, if any, is paid, and it is considered successful, but has no effect). [ANK 20220218]
   ref: ANK 20220218
   hash: "7b82fccc"
-  status: todo
-  why: "a scenario is owed now that 102149 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.regenerationFizzlesOutOfTorpor]
 - ruling_of: 101627  # Revelations: [aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]
   ref: LSJ 20100119
   hash: "c332a1b5"
@@ -7899,8 +7899,8 @@
 - ruling_of: 101333  # Ossian: If no Auspex [aus] was used previously, an Auspex [aus] strike can be used (eg. {100333|Charismatic Aura}). [ANK 20210614]
   ref: ANK 20210614
   hash: "382654e8"
-  status: todo
-  why: "a scenario is owed now that 100333 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.ossianAllowsAnAuspexStrike]
 - ruling_of: 101342  # Pack Alpha: Cost reductions apply. [RTR 20070707] [ANK 20230824]
   ref: RTR 20070707
   hash: "3c00b609"
@@ -9071,8 +9071,8 @@
 - ruling_of: 102199  # Yawp Court: If the acting vampire gets out of torpor immediately (eg. {102149|Warsaw Station}), the action ends and no referendum is conducted. [LSJ 20090325-1]
   ref: LSJ 20090325-1
   hash: "e9dfcb40"
-  status: todo
-  why: "a scenario is owed now that 102149 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.yawpCourtThenWarsawStation]
 - ruling_of: 102199  # Yawp Court: If {101654|Rötschreck} is played against the acting vampire, the Sabbat vampire takes 2 damage (combat ends before torpor), the acting vampire goes to torpor and no referendum is conducted. [LSJ 20080821]
   ref: LSJ 20080821
   hash: "90dc5357"
@@ -9918,23 +9918,23 @@
 - ruling_of: 101245  # Mouthpiece: [DOM] Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "55edc93c"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.mouthpieceGivesBasicDominate]
 - ruling_of: 101245  # Mouthpiece: [DOM] Can be played by a locked vampire. [LSJ 19980210]
   ref: LSJ 19980210
   hash: "0f9a04af"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.mouthpieceGivesBasicDominate]
 - ruling_of: 101245  # Mouthpiece: [DOM] Multiple copies can be played by different minions on the same action. [ANK 20200515]
   ref: ANK 20200515
   hash: "a0bb5f88"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.mouthpieceGivesBasicDominate]
 - ruling_of: 101245  # Mouthpiece: [DOM] Cannot be used to let the target play a [dom] action card. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "e650eab5"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: not-testable
+  why: "an action card is played as the action is announced, before any action modifier, so no action modifier can ever help to meet its requirement"
 - ruling_of: 101925  # Tainted Spring: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
@@ -9948,8 +9948,8 @@
 - ruling_of: 101941  # Target Retainer: If it is canceled, the strike resolves with the default target. [ANK 20200311]
   ref: ANK 20200311
   hash: "e72d265a"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.targetRetainerCancelled]
 - ruling_of: 101941  # Target Retainer: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
   ref: PIB 20121031
   hash: "c29fbe31"
@@ -9968,8 +9968,8 @@
 - ruling_of: 102149  # Warsaw Station: Can be burned after the announcement of a diablerie action to bring the target Nosferatu out of torpor. The action will still be successful if unblocked, but will have no effect: no diablerie happen. [ANK 20220218] [ANK 20181107]
   ref: ANK 20220218
   hash: "22830eb3"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.warsawStationSavesFromDiablerie]
 - ruling_of: 102149  # Warsaw Station: Can be burned during an action to bring back a vampire that was put into torpor during that action, but the action ends and cannot be continued (eg. with {100045|Ambulance}). [ANK 20220218] [LSJ 20090325-2]
   ref: ANK 20220218
   hash: "7cb37b64"
@@ -9978,18 +9978,18 @@
 - ruling_of: 102149  # Warsaw Station: The unlock effect is applied after the action is resolved and the referendum (if any) concluded. If the acting vampire is not a Nosferatu anymore at that point, he does not unlock. [LSJ 20090216] [ANK 20180922]
   ref: LSJ 20090216
   hash: "ef2a4981"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.warsawStationUnlocksAfterTheReferendum]
 - ruling_of: 102149  # Warsaw Station: The unlock applies on a successful action even if Warsaw Station is not in play when the action resolves [ANK 20250120]
   ref: ANK 20250120
   hash: "f35f3ec9"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.warsawStationUnlocksAfterTheReferendum]
 - ruling_of: 200011  # Adana de Sforza: Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "0d7974b0"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.adanaPaysForAnActionModifier]
 - ruling_of: 200080  # Andre LeRoux: His ability can be used only once per successful bleed, but can be used multiple times on different bleeds during the same turn. [LSJ 20081123]
   ref: LSJ 20081123
   hash: "8c032136"
@@ -10058,8 +10058,8 @@
 - ruling_of: 200427  # Epikasta Rigatos: Can only retrieve cards played the normal way, ie. not put into play as a result of another card (eg. {100392|Concealed Weapon} or {100334|Charming Lobby}). [LSJ 20090430] [ANK 20180628]
   ref: LSJ 20090430
   hash: "c623a258"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.epikastaNotTheLobbiedCard]
 - ruling_of: 200675  # Jann Berger: When an effect that increases the cost to strike is in effect (eg. {200871|Lucian, the Perfect}) his cost reduction only counts, when the strike card is played in the chose Strike step. (eg. He pays 1 blood for a {101982|Thrown Gate} played for the maneuver, but zero if he plays it when choosing his strike) [LSJ 20090529]
   ref: LSJ 20090529
   hash: "ca482d1f"
@@ -10153,13 +10153,13 @@
 - ruling_of: 201446  # Vidal Jarbeaux: If a contract chooses him when played (eg. {100546|Dirty Contract}), he is "chosen for the contract" for other cards (eg. {101322|Open Dossier}). If the contract choice is an effect of the card in play (eg. {100355|Clandestine Contract}), he's not chosen. [LSJ 20070708] [LSJ 20071109]
   ref: LSJ 20070708
   hash: "f7f33ac1"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalChosenForAContract]
 - ruling_of: 201446  # Vidal Jarbeaux: Orun and Aye cards cannot be placed on him as long as he's not a Laibon. [LSJ 20110611]
   ref: LSJ 20110611
   hash: "ca0f29bb"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalTakesNoOrun]
 - ruling_of: 201446  # Vidal Jarbeaux: If his capacity is above 10 when playing {100280|Call the Great Beast}, he burns and it is put into play. If his capacity is less, the card is put on him with tokens equal to his capacity, but he will not be able to add counters to it later on. [ANK 20180723]
   ref: ANK 20180723
   hash: "3ea7c0f5"
@@ -10168,8 +10168,8 @@
 - ruling_of: 201446  # Vidal Jarbeaux: You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while in play. [LSJ 20050225]
   ref: LSJ 20050225
   hash: "9b97764b"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalBurnOption]
 - ruling_of: 201446  # Vidal Jarbeaux: His ability do not let him fulfill card requirements if they are not played normally, like when using {100392|Concealed Weapon} for an equipment or {101401|Piper} or {101902|The Summoning} for an ally. [LSJ 20050119]
   ref: LSJ 20050119
   hash: "78d9e584"
