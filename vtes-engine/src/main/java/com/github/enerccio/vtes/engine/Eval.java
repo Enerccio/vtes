@@ -1146,6 +1146,13 @@ final class Eval {
                 }
                 yield any;
             }
+            case "played_requiring" -> {
+                // the mode it is played in (PIB 20130704: Anesthetic Touch played with Obeah requires no Auspex)
+                String want = ((com.github.enerccio.vtes.cards.DisciplineLevel) expr(g, args.getFirst(), env)).discipline().name();
+                List<Ir.ModeProgram> modes = g.program(iid).modes();
+                yield !modes.isEmpty() && modes.get(Math.max(0, Math.min(c.mode, modes.size() - 1))).selector().disciplines()
+                        .stream().anyMatch(l -> l.discipline().name().equals(want));
+            }
             case "strike_card" -> {
                 List<Ir.ModeProgram> modes = g.program(iid).modes();
                 yield !modes.isEmpty() && !modes.get(Math.min(c.mode, modes.size() - 1)).strikes().isEmpty();

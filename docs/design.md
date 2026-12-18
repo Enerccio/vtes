@@ -1683,7 +1683,10 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Corruption, Heart of Darkness, Rayzeel's Song [ani], Shared Nightmare, Sheepdog, Whispers from the Dead [nec]), so they
     were never offered; each mode of an action card now needs one, the script check says so. The Eternal Mask's burn
     needs the vampire it brought back in play (LSJ 20070928-1), and a card that comes back out of an ash heap, a hand, a
-    library, a crypt or the removed cards is no longer the card a mark named (LSJ 20040726).
+    library, a crypt or the removed cards is no longer the card a mark named (LSJ 20040726). Hide the Mind cancels a
+    combat card only when the mode played requires Auspex (`played.played_requiring([aus])`: not Anesthetic Touch played
+    with Obeah, PIB 20130704); it had read every mode. Spell of Life burns five copies in play whoever controls them
+    (LSJ 20090428), where it had burned only its player's, all of them.
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

@@ -371,7 +371,7 @@ class LordsOfTheNightRulingsTest {
         s.ready("Bob", "Brian Thompson", 4);
         s.hand("Bob", "Zapaderin");
         s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn bleeds Bob");
-        assertTrue(s.asked("Bob", "").stream().flatMap(q -> q.options().stream())
+        assertTrue(s.asked("Bob", null).stream().flatMap(q -> q.options().stream())
                 .noneMatch(o -> o.label().contains("Zapaderin")), log(s));
     }
 
@@ -468,7 +468,7 @@ class LordsOfTheNightRulingsTest {
         s.hand("Bob", "Hide the Mind");
         s.turn("Anna", Phase.MINION).run("Anna: Test Obeah bleeds Bob", "Bob: Seren Sukardi blocks",
                 "Anna: strike with Anesthetic Touch [obe]");
-        assertTrue(s.asked("Bob", "").stream().flatMap(q -> q.options().stream())
+        assertTrue(s.asked("Bob", null).stream().flatMap(q -> q.options().stream())
                 .noneMatch(o -> o.label().contains("Hide the Mind")), log(s));
     }
 
@@ -538,5 +538,176 @@ class LordsOfTheNightRulingsTest {
         int blithe = s.card("Anna", "Blithe Acceptance", Zone.HAND);
         s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi plays Blithe Acceptance [obf]");
         assertEquals(seren, s.c(blithe).host(), log(s));
+    }
+
+    /**
+     * Seren Sukardi's strike sends the opposing vampire to torpor by wounding it, so Undying Tenacity holds it ready until
+     * combat ends (LSJ 20090622-2): round 1 at long range with no damage on him, then his strike.
+     */
+    @Test
+    void serenSukardiWoundsTheOpponent() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int seren = s.ready("Anna", "Seren Sukardi", 7);
+        s.on("Anna", ".44 Magnum", seren);
+        s.hand("Anna", "Dead-End Alley");
+        int bob = s.ready("Bob", "Aaron Bathurst", 4);
+        s.hand("Bob", "Undying Tenacity");
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi bleeds Bob", "Bob: Aaron Bathurst blocks",
+                "Anna: use .44 Magnum \"optional maneuver\"", "Anna: .44 Magnum", "Anna: play Dead-End Alley", "Anna: torpor",
+                "Bob: play Undying Tenacity [for]");
+        assertTrue(s.g.log().contains("Aaron Bathurst will not go to torpor until combat ends"), log(s));
+        assertEquals(Zone.TORPOR, s.c(bob).zone(), log(s));
+    }
+
+    /** Giovanni del Georgio's hunt is undirected: his prey and predator may block it (ANK 20180202). */
+    @Test
+    void giovanniDelGeorgioHuntsUndirected() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Giovanni del Georgio", 6);
+        s.card("Bob", "Deflection", Zone.ASH_HEAP);
+        s.card("Bob", "Deflection", Zone.ASH_HEAP);
+        s.ready("Bob", "Colin Flynn", 3);
+        s.ready("Cara", "Aaron Bathurst", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Giovanni del Georgio action: hunt", "Anna: Deflection");
+        assertTrue(s.asked("Cara", "action.block").size() > 0, log(s));
+    }
+
+    /** Guillaume Giovanni counts no location played into a contest (LSJ 20080107). */
+    @Test
+    void guillaumeCountsNoContestedLocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guillaume Giovanni", 7);
+        s.card("Bob", "Virolax Facility", Zone.IN_PLAY);
+        s.hand("Anna", "Virolax Facility");
+        int before = s.g.handSize(s.seat("Anna"));
+        s.turn("Anna", Phase.MASTER).run("Anna: play Virolax Facility");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("contest")), log(s));
+        assertEquals(before, s.g.handSize(s.seat("Anna")), log(s));
+    }
+
+    /** Guillaume Giovanni: +1 hand size for a location his Methuselah controls. */
+    @Test
+    void guillaumeCountsALocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guillaume Giovanni", 7);
+        s.hand("Anna", "Virolax Facility");
+        int before = s.g.handSize(s.seat("Anna"));
+        s.turn("Anna", Phase.MASTER).run("Anna: play Virolax Facility");
+        assertEquals(before + 1, s.g.handSize(s.seat("Anna")), log(s));
+    }
+
+    /** Shemti: 1 environmental damage on the minion after its successful action directed at her Methuselah (RTR 19970630). */
+    @Test
+    void shemtiDamageIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Shemti", 8);
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Bob", Phase.MINION).run("Bob: Colin Flynn bleeds Anna");
+        assertEquals(2, s.c(colin).counters(), log(s));
+    }
+
+    /** Porphyrion's "as he enters play" comes before he enters a contest with another Porphyrion (LSJ 20080526). */
+    @Test
+    void porphyrionBeforeTheContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int bobs = s.ready("Bob", "Porphyrion", 5);
+        int porph = s.uncontrolled("Anna", "Porphyrion", 10);
+        s.card("Anna", "Deflection", Zone.LIBRARY);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Porphyrion to the ready region", "Anna: use Porphyrion \"treaty\"");
+        java.util.List<String> l = s.g.log();
+        int shuffled = -1, contested = -1;
+        for (int i = 0; i < l.size(); i++) {
+            if (shuffled < 0 && l.get(i).contains("shuffle")) {
+                shuffled = i;
+            }
+            if (contested < 0 && l.get(i).contains("contest")) {
+                contested = i;
+            }
+        }
+        assertTrue(shuffled >= 0 && shuffled < contested, "the search, then the contest: " + log(s));
+        assertEquals(Zone.CONTESTED, s.c(porph).zone(), log(s));
+        assertEquals(Zone.CONTESTED, s.c(bobs).zone(), log(s));
+    }
+
+    /** Seterpenre's "as he enters play" comes before he enters a contest with another Seterpenre (LSJ 20080526). */
+    @Test
+    void seterpenreBeforeTheContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Bob", "Seterpenre", 5);
+        int seter = s.uncontrolled("Anna", "Seterpenre", 10);
+        int agent = s.card("Anna", "Animalism", Zone.HAND);
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Seterpenre to the ready region", "Anna: use Seterpenre \"disciplines\"",
+                "Anna: yes", "Anna: from hand", "Anna: Animalism");
+        assertEquals(seter, s.c(agent).host(), log(s));
+        assertEquals(Zone.CONTESTED, s.c(seter).zone(), log(s));
+    }
+
+    /** Target Head may be played on a strike that does no damage, a combat-ends strike, to no effect (RTR 19960221). */
+    @Test
+    void targetHeadOnACombatEndsStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Majesty", "Target Head");
+        int bob = s.ready("Bob", "Aaron Bathurst", 4);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi bleeds Bob", "Bob: Aaron Bathurst blocks",
+                "Anna: strike with Majesty [pre]", "Anna: play Target Head");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Target Head")), log(s));
+        assertEquals(4, s.c(bob).counters(), log(s));
+        assertTrue(s.g.log().contains("combat ends"), log(s));
+    }
+
+    /** Luna Giovanni can't remove the political action card of the current referendum: it isn't in an ash heap (LSJ 20070927). */
+    @Test
+    void lunaLeavesTheCurrentPoliticalActionCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Luna Giovanni", 7);
+        int kine = s.card("Anna", "Kine Resources Contested", Zone.HAND);
+        int old = s.card("Bob", "Kine Resources Contested", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).run("Anna: Luna Giovanni plays Kine Resources Contested", "Anna: 1 point to Bob",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna", "Anna: use Luna Giovanni \"votes\"",
+                "Anna: from ash_heaps: remove_from_game, votes", "Anna: Kine Resources Contested");
+        assertEquals(Zone.REMOVED, s.c(old).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(kine).zone(), log(s));
+    }
+
+    /** Lorenzo Detuono can't take the opposing vampire once Amaranth has resolved on it (ANK 20210705). */
+    @Test
+    void lorenzoNotAfterAmaranth() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lorenzo = s.ready("Anna", "Lorenzo Detuono", 9);
+        s.hand("Anna", "Amaranth");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.c(colin).counters = 0;
+        s.turn("Anna", Phase.MINION).run("Anna: Lorenzo Detuono bleeds Bob", "Bob: Colin Flynn blocks", "Anna: play Amaranth");
+        assertEquals(Zone.ASH_HEAP, s.c(colin).zone(), log(s));
+        java.util.List<Question> qs = s.asked("Anna", null);
+        int at = -1;
+        for (int i = 0; i < qs.size(); i++) {
+            if (qs.get(i).options().stream().anyMatch(o -> o.label().contains("Amaranth"))) {
+                at = i;
+            }
+        }
+        assertTrue(at >= 0, log(s));
+        assertTrue(qs.subList(at + 1, qs.size()).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("\"take\"")), log(s));
+        assertEquals(Zone.READY, s.c(lorenzo).zone(), log(s));
+    }
+
+    /** Spell of Life burns five copies in play, whoever controls them (LSJ 20090428). */
+    @Test
+    void spellOfLifeBurnsAnyCopies() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Colin Flynn", 3);
+        int[] spells = new int[5];
+        for (int i = 0; i < 5; i++) {
+            spells[i] = s.card(i < 3 ? "Anna" : "Bob", "Spell of Life", Zone.IN_PLAY);
+        }
+        int mummy = s.uncontrolled("Anna", "Aaron Bathurst", 0);
+        s.turn("Anna", Phase.MINION).run("Anna: use Spell of Life \"mummies\"", "Anna: Spell of Life", "Anna: Spell of Life",
+                "Anna: Spell of Life", "Anna: Spell of Life", "Anna: Spell of Life", "Anna: Aaron Bathurst");
+        for (int sp : spells) {
+            assertEquals(Zone.ASH_HEAP, s.c(sp).zone(), log(s));
+        }
+        assertEquals(Zone.READY, s.c(mummy).zone(), log(s));
     }
 }

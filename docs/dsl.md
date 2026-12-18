@@ -597,7 +597,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   the Quick Blood); `prevent_only_by_equipment(minion)` (Strike at the True Flesh); `maneuvers_presses_only(minion)`
   (Target Leg: only from cards requiring Obfuscate, Thaumaturgy or Flight); `blood_hunt_votes_against(n)` (Urban
   Jungle); `set_next_range(range)` (Target Head); `v.diablerized_clan_since_turn_of(other, p)` (Community Justice);
-  `p.controls_type(type)`; `oldest_ready_capacity(clan)`; `card.became_ally`; the tags `discard_one_combat_to_cancel`,
+  `p.controls_type(type)`; `oldest_ready_capacity(clan)`; `card.became_ally`; `card.played_requiring([aus])` (the
+  mode the card is played in requires the Discipline, where `requires_discipline` reads every mode: Hide the Mind); the tags `discard_one_combat_to_cancel`,
   `setite_discount` (a mode costing Followers of Set 1 less blood: Mental Maze) and `directed_all` on a mode (Poison
   the Well of Life [QUI]). `on damage_inflicted` inside an effect is a delayed trigger of the action, fired once when its
   condition holds (Target Head: "if any damage from this strike is successfully inflicted").

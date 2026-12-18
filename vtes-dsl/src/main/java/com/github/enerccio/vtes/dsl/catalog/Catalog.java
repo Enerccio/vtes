@@ -1445,6 +1445,9 @@ public final class Catalog {
                 + "strike card played by the opposing minion\").");
         pred(CARD, "requires_discipline", BOOL, "The card requires the Discipline, at any level (Dr. John Dee: \"a card "
                 + "requiring Thaumaturgy\").", req("discipline", DISCIPLINE));
+        pred(CARD, "played_requiring", BOOL, "The card, in the mode it is played in, requires the Discipline: Anesthetic "
+                + "Touch played with Obeah does not, though another mode does (Hide the Mind, PIB 20130704).",
+                req("discipline", DISCIPLINE));
         prop(CARD, "counters", INT, "The card's own counters (not blood on a minion).");
         prop(CARD, "became_ally", BOOL, "The library card has become an ally (become_ally: Set's Curse).");
         prop(CARD, "became_vampire", BOOL, "The library card has become a vampire (become_vampire: Call the Great Beast).");

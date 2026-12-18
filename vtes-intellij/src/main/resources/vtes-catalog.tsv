@@ -549,6 +549,7 @@ PROP	card	takes_control	bool	-	The card's effect takes control of a minion (Reac
 PROP	card	targets	bool	card:card:r	The card, as it is played, has the minion or card among its targets ("a frenzy card played on this vampire": Devil-Channel: Hands, Invoking the Beast).
 PROP	card	strike_card	bool	-	The card, in the mode played, is a strike card: it has a strike (Evil Eye: "a strike card played by the opposing minion").
 PROP	card	requires_discipline	bool	discipline:discipline:r	The card requires the Discipline, at any level (Dr. John Dee: "a card requiring Thaumaturgy").
+PROP	card	played_requiring	bool	discipline:discipline:r	The card, in the mode it is played in, requires the Discipline: Anesthetic Touch played with Obeah does not, though another mode does (Hide the Mind, PIB 20130704).
 PROP	card	counters	int	-	The card's own counters (not blood on a minion).
 PROP	card	became_ally	bool	-	The library card has become an ally (become_ally: Set's Curse).
 PROP	card	became_vampire	bool	-	The library card has become a vampire (become_vampire: Call the Great Beast).

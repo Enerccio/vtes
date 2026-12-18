@@ -7606,8 +7606,8 @@
 - ruling_of: 201265  # Seren Sukardi: If he strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "f098f857"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.serenSukardiWoundsTheOpponent]
 - ruling_of: 201363  # Theo Bell: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "753a265d"
@@ -9532,8 +9532,8 @@
 - ruling_of: 101845  # Spell of Life: The copies you burn need not be ones you control. [LSJ 20090428]
   ref: LSJ 20090428
   hash: "b03365b8"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.spellOfLifeBurnsAnyCopies]
 - ruling_of: 101845  # Spell of Life: The mummies put into play are unique by card name. The name is "in play" for anything that cares. They contest unique minions of the same name, vampire or allies. If one is {201042|Nefertiti}, then {200001|Aabbt Kindred} will be able to take directed actions. [LSJ 20070928-2] [LSJ 20071001-2]
   ref: LSJ 20070928-2
   hash: "59c97c71"
@@ -9592,8 +9592,8 @@
 - ruling_of: 101939  # Target Head: Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221] [PIB 20130319]
   ref: RTR 19960221
   hash: "81806ca4"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.targetHeadOnACombatEndsStrike]
 - ruling_of: 101940  # Target Leg: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: LSJ 20080409
   hash: "c7805d4e"
@@ -9652,23 +9652,23 @@
 - ruling_of: 200521  # Giovanni del Georgio: His special is an undirected action [ANK 20180202] [LSJ 20010627]
   ref: ANK 20180202
   hash: "58fec0f2"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.giovanniDelGeorgioHuntsUndirected]
 - ruling_of: 200545  # Guillaume Giovanni: His ability is not triggered when playing a Unique Location for contest. [LSJ 20080107]
   ref: LSJ 20080107
   hash: "c579c493"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.guillaumeCountsNoContestedLocation, LordsOfTheNightRulingsTest.guillaumeCountsALocation]
 - ruling_of: 200858  # Lorenzo Detuono: Cannot use his ability after {100043|Amaranth} resolves. [ANK 20210705]
   ref: ANK 20210705
   hash: "21490be3"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.lorenzoNotAfterAmaranth]
 - ruling_of: 200885  # Luna Giovanni: Her ability does not apply to the political action card played for a current action (it is in limbo). [LSJ 20070927]
   ref: LSJ 20070927
   hash: "d073e871"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.lunaLeavesTheCurrentPoliticalActionCard]
 - ruling_of: 201033  # Nakhthorheb: If the block succeeds and the blocking minion gets a corruption counter (eg. {102104|Venenation}), Nakhthorheb is still blocked. [LSJ 20071021]
   ref: LSJ 20071021
   hash: "df34d231"
@@ -9677,18 +9677,18 @@
 - ruling_of: 201129  # Porphyrion: His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]
   ref: LSJ 20080526
   hash: "cef6afff"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.porphyrionBeforeTheContest]
 - ruling_of: 201269  # Seterpenre: His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]
   ref: LSJ 20080526
   hash: "cef6afff"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.seterpenreBeforeTheContest]
 - ruling_of: 201282  # Shemti: The damage inflicted by his ability is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "e30c1fec"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.shemtiDamageIsEnvironmental]
 - ruling_of: 201282  # Shemti: The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
   ref: ANK 20180206
   hash: "65de75f2"
