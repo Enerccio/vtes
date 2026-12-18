@@ -9197,13 +9197,13 @@
 - ruling_of: 100275  # Cadet: The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]
   ref: LSJ 20070322
   hash: "edf896b3"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.cadetOnlyForASabbatVampire]
 - ruling_of: 100589  # Drink the Blood of Ahriman: During the unlock phase, the controller chooses between burning 1 blood or the card. Reversal of previous rulings. [ANK 20220503]
   ref: ANK 20220503
   hash: "9b6ceb65"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.drinkTheBloodOfAhrimanIsAChoice]
 - ruling_of: 100607  # Eccentric Billionaire: The "lock to reduce the cost" effect can be used when the action is announced or when the cost is paid. [LSJ 20090705] [ANK 20170605]
   ref: LSJ 20090705
   hash: "791d069f"
@@ -9212,23 +9212,23 @@
 - ruling_of: 100639  # Empowering the Puppet King: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.empoweringThePuppetKingByTheActingSide]
 - ruling_of: 100647  # Enrage: [PRE] If the vampire cannot burn 2 blood, he cannot attempt an action other than hunt or enter combat. [ANK 20180327]
   ref: ANK 20180327
   hash: "d3db8b58"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.enrageWithoutTheBloodOnlyHunts]
 - ruling_of: 100647  # Enrage: [PRE] If the vampire it is on attempts an action and it is canceled (eg. {100545|Direct Intervention}) they do not burn 2 blood. [LSJ 20090208]
   ref: LSJ 20090208
   hash: "cc09e787"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.enrageNotPaidForACancelledAction]
 - ruling_of: 101258  # Mustajib: The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]
   ref: LSJ 20070322
   hash: "edf896b3"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.mustajibOnlyForASabbatVampire]
 - ruling_of: 101724  # Seraph's Second: Can be used to unlock a vampire who has just successfully resolved an action to become Black Hand. [LSJ 20070702]
   ref: LSJ 20070702
   hash: "f60fdb97"
@@ -9242,13 +9242,13 @@
 - ruling_of: 101946  # Tattoo Signal: The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]
   ref: LSJ 20091203
   hash: "e3cbade4"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.tattooSignalBurnOptionWithSeraphsInTorpor]
 - ruling_of: 101946  # Tattoo Signal: You cannot use the burn option if you have a ready Seraph, even if they already have a Tattoo Signal. [LSJ 20070410]
   ref: LSJ 20070410
   hash: "d1b0b51a"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.tattooSignalNoBurnOptionWithAReadySeraph]
 - ruling_of: 101947  # Taunt the Caged Beast: [ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]
   ref: LSJ 20070319
   hash: "d4b47c23"
@@ -9262,8 +9262,8 @@
 - ruling_of: 102097  # Veil the Legions: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.veilTheLegionsByTheActingSide]
 - ruling_of: 102097  # Veil the Legions: [OBF] If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention}) it still counts as "one of the next X actions". [LSJ 20070526] [ANK 20210124]
   ref: LSJ 20070526
   hash: "1fd04c22"
@@ -9292,5 +9292,5 @@
 - ruling_of: 200865  # Lubomira Hradok: Lubomira is the one not to unlock as normal. [PIB 20110915-1]
   ref: PIB 20110915-1
   hash: "45b158f4"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.lubomiraIsTheOneNotToUnlock]
