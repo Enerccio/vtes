@@ -9993,28 +9993,28 @@
 - ruling_of: 200080  # Andre LeRoux: His ability can be used only once per successful bleed, but can be used multiple times on different bleeds during the same turn. [LSJ 20081123]
   ref: LSJ 20081123
   hash: "8c032136"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.andreOncePerBleed]
 - ruling_of: 200080  # Andre LeRoux: It is used in the "would/about to be successful" window like {101857|Spying Mission}. [LSJ 20081123]
   ref: LSJ 20081123
   hash: "0e4bd66b"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.andreOnHisOwnBleed]
 - ruling_of: 200080  # Andre LeRoux: Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after it. [LSJ 20090205]
   ref: LSJ 20090205
   hash: "fce084b9"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.andreOncePerBleed]
 - ruling_of: 200080  # Andre LeRoux: He can use his ability on his own bleed to get (-1 +2) = +1 bleed. [LSJ 20081124-2]
   ref: LSJ 20081124-2
   hash: "d5764e3e"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.andreOnHisOwnBleed]
 - ruling_of: 200080  # Andre LeRoux: His ability cannot be used after {101857|Spying Mission}. If his ability reduces a bleed to zero, it is no longer successful and {101857|Spying Mission} cannot be used afterwards. [PIB 20150612]
   ref: PIB 20150612
   hash: "18f0e999"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.andreAndSpyingMission]
 - ruling_of: 200168  # Baron Dieudonne: Cannot play cards requiring a Baron. [PIB 20151116]
   ref: PIB 20151116
   hash: "16fac41c"
@@ -10038,23 +10038,23 @@
 - ruling_of: 200365  # Donald Cargill: His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "a946101d"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.donaldCargillAfterTheReferendum]
 - ruling_of: 200365  # Donald Cargill: His ability is still applied if the predator is ousted by the referendum effects. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "d6b8b5d3"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.donaldCargillAfterTheReferendum]
 - ruling_of: 200383  # Dr. Solomon Grey: You burn one pool before he enters contest if there is another one in play. [LSJ 20080526]
   ref: LSJ 20080526
   hash: "ce687416"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.solomonGreyBurnsBeforeTheContest]
 - ruling_of: 200427  # Epikasta Rigatos: Can only retrieve a card played during that same action. [ANK 20180628]
   ref: ANK 20180628
   hash: "86c5a40f"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.epikastaOnlyThisActionsCard]
 - ruling_of: 200427  # Epikasta Rigatos: Can only retrieve cards played the normal way, ie. not put into play as a result of another card (eg. {100392|Concealed Weapon} or {100334|Charming Lobby}). [LSJ 20090430] [ANK 20180628]
   ref: LSJ 20090430
   hash: "c623a258"
@@ -10088,13 +10088,13 @@
 - ruling_of: 200763  # Kateline Nadasdy: Her ability applies to Priscus votes and ballots. [LSJ 19971001]
   ref: LSJ 19971001
   hash: "baf0cde5"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.katelineCancelsAPriscussBallot]
 - ruling_of: 200763  # Kateline Nadasdy: Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]
   ref: LSJ 20100311
   hash: "7c4c4102"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.katelineCancelsAPriscussBallot]
 - ruling_of: 201085  # Osric Vladislav: His ability can be used more than once during an action, but only if he is acting and stealth is needed. [LSJ 20020814] [ANK 20221229]
   ref: LSJ 20020814
   hash: "6e0b7602"
@@ -10108,13 +10108,13 @@
 - ruling_of: 201235  # Santaleous: Can use his ability to cancel a master card multiple times each turn. [ANK 20200420-2]
   ref: ANK 20200420-2
   hash: "51fbda8f"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.santaleousCancelsMasterCards]
 - ruling_of: 201235  # Santaleous: When using his ability, the cost of the canceled card must still be paid. [LSJ 20090601-2]
   ref: LSJ 20090601-2
   hash: "90b1e477"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.santaleousCancelsMasterCards]
 - ruling_of: 201267  # Sergei Voshkov, The Eye: When using his ability, you do not get to see the card drawn as replacement. [ANK 20211020] [PIB 20121031]
   ref: ANK 20211020
   hash: "77fbf9eb"
@@ -10178,5 +10178,5 @@
 - ruling_of: 201462  # Walker Grimes: His special ability only affects the cost of masters played by his controller. [LSJ 20081124-1]
   ref: LSJ 20081124-1
   hash: "ce2d6132"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.walkerGrimesOnlyHisController]

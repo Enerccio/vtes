@@ -215,7 +215,7 @@ final class Rearrange extends Task {
             List<Question.Option> options = new ArrayList<>();
             for (PlayerState p : g.players) {
                 for (int v : p.zone(Zone.READY)) {
-                    if (g.isVampire(v) && !picked.contains(v) && g.votes(v) > 0
+                    if (g.isVampire(v) && !picked.contains(v) && (g.votes(v) > 0 || g.ballots(v) > 0) // a priscus's ballot too (LSJ 19971001)
                             && !(notActing && g.action != null && g.action.acting == v)
                             && (anyAge || (title != null ? title.equalsIgnoreCase(String.valueOf(g.title(v)))
                             : younger ? g.capacity(v) < g.capacity(minion) : g.capacity(v) <= g.capacity(minion)))) {
