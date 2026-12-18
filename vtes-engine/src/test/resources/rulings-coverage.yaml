@@ -1473,8 +1473,8 @@
 - ruling_of: 100651  # Entombment: [OBT] The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "c41bf018"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.entombmentWoundsTheOpponent]
 - ruling_of: G00071  # Form of Mist: If the combat continues or another combat is queued, the after combat effect does not happen/is not usable (e.g. {101507|Psyche!}, {101950|Telepathic Tracking}, {102328|Hedonism}). (Partial reversal of RTR 20010711). [RTR 20020501] [LSJ 19980109] [ANK 20250613]
   ref: RTR 20020501
   hash: "2febb9c4"
@@ -2128,8 +2128,8 @@
 - ruling_of: 101114  # Living Manse: An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "6535e183"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.concealIsDirectedAtTheManseController]
 - ruling_of: 101114  # Living Manse: May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]
   ref: RTR 19960112
   hash: "89e71923"
@@ -3416,8 +3416,8 @@
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: If burned and shuffled into the library, other effects that apply when it is burned still apply (eg. {101731|Set's Curse} puts an ally into play). [ANK 20200813]
   ref: ANK 20200813
   hash: "b71eafb9"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.setsCurseOnKherebutu]
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: Is not shuffled into the library when it is discarded. [RTR 20010711]
   ref: RTR 20010711
   hash: "8f6729cb"
@@ -3828,8 +3828,8 @@
 - ruling_of: 201449  # Violet Tremain: Strikes for 2 or more made with a {100267|Bundi} are hand strikes and her capacity reduction special applies. [LSJ 20090902]
   ref: LSJ 20090902
   hash: "dca46c8d"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.violetWithBundi]
 - ruling_of: 100008  # Ablative Skin: Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]
   ref: LSJ 19990216
   hash: "f5d5551e"
@@ -3993,8 +3993,8 @@
 - ruling_of: 100378  # Coma: The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "977a9188"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.comaWoundsTheOpponent]
 - ruling_of: "G00046"  # Combat Shotgun: A second copy allows a second use in the same round. [ANK 20230316]
   ref: ANK 20230316
   hash: "43278e9c"
@@ -5133,8 +5133,8 @@
 - ruling_of: 101898  # Summon Soul: [NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]
   ref: ANK 20170331
   hash: "26e63484"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.summonSoulOutOfShroudsightsReach]
 - ruling_of: 101902  # Summoning, The: [PRE] The ally cannot act this turn. [RBK recruit-ally]
   ref: RBK recruit-ally
   hash: "e061e49f"
@@ -6472,8 +6472,8 @@
 - ruling_of: 101655  # Rowan Ring: If the strike is inflicted, the opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "a45aecdf"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.rowanRingWoundsTheOpponent]
 - ruling_of: 101655  # Rowan Ring: If placed on a minion that cannot have equipment, the Ring is burned. The "does not unlock as normal" effect still applies. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "6398e132"
@@ -8257,8 +8257,8 @@
 - ruling_of: 201147  # Rabbat, The Sewer Goddess: If she strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "6371af01"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.rabbatWoundsTheOpponent]
 - ruling_of: 201306  # Sonja Blue: "block as an ally" only affects the "who can block this action" check. She can play cards that require Disicplines when blocking "as an ally". [LSJ 20050224-1]
   ref: LSJ 20050224-1
   hash: "7993ccc2"
@@ -9327,13 +9327,13 @@
 - ruling_of: 100267  # Bundi: Preventing damage with it does not force the minion to strike with it. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "e7085a11"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.bundiPreventsWithoutStriking]
 - ruling_of: 100267  # Bundi: Inherits all of the properties of the base hand strike. [TOM 19960225] [LSJ 20071020]
   ref: TOM 19960225
   hash: "dd8d0607"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.bundiUnderImmortalGrapple, LordsOfTheNightRulingsTest.violetWithBundi]
 - ruling_of: 100267  # Bundi: Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]
   ref: LSJ 20071020
   hash: "fe895d17"
@@ -9357,8 +9357,8 @@
 - ruling_of: 100391  # Conceal: Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "5c69a176"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.concealIsDirectedAtTheManseController]
 - ruling_of: 100396  # Condemn the Sins of the Father: Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]
   ref: RTR 20081119
   hash: "2add4ab7"
@@ -9517,8 +9517,8 @@
 - ruling_of: 101731  # Set's Curse: Can be used on a target that is shuffled in library after it is burned (eg. {101047|Kherebutu}), both effects are applied normally. [ANK 20200813]
   ref: ANK 20200813
   hash: "6045474f"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.setsCurseOnKherebutu]
 - ruling_of: 101731  # Set's Curse: Once in play, is an ally with a cost of zero. [LSJ 20080804]
   ref: LSJ 20080804
   hash: "6de21de4"

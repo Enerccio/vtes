@@ -128,6 +128,8 @@ public final class CombatState {
     /** Vampires kept from going to torpor at this mend step, staying ready (Minor Boon); combat ends. */
     List<Integer> spared = new ArrayList<>();
     /** Vampires an effect sends to torpor at this round's mend step (Ashes to Ashes [thn]). */
+    /** The strikes' effects are resolving: a strike that sends a combatant to torpor does it at the mend step. */
+    boolean resolvingStrikes;
     List<Integer> forcedTorpor = new ArrayList<>();
     /** The round has a press to continue made by no minion (Frenzy), applied as its press step begins. */
     boolean autoPress;
@@ -275,6 +277,7 @@ public final class CombatState {
         c.beforePrevention = beforePrevention == null ? null : beforePrevention.clone();
         c.spared = new ArrayList<>(spared);
         c.forcedTorpor = new ArrayList<>(forcedTorpor);
+        c.resolvingStrikes = resolvingStrikes;
         c.autoPress = autoPress;
         c.lastBlood = lastBlood.clone();
         c.queued = queued;

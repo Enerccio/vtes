@@ -539,6 +539,7 @@ final class CombatTask extends Task {
                     }
                     ghoulChoices = "";
                 }
+                c.resolvingStrikes = true;
                 c.normal = new int[2];
                 c.aggravated = new int[2];
                 c.fromStrike = new boolean[2];
@@ -644,6 +645,7 @@ final class CombatTask extends Task {
                 return AGAIN;
             }
             case STOLEN -> {
+                c.resolvingStrikes = false;
                 // Darkness Within's drain is ordered against the strikes' steals by the acting minion's controller
                 // (LSJ 20020301), asked only when the order matters: the drained minion can't give both
                 if (drainPending && drainOrder == 0) {

@@ -1671,6 +1671,10 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     on one mode (Poison the Well of Life [QUI]); `diablerized_clan_since_turn_of` (Community Justice), `controls_type`,
     `oldest_ready_capacity`, `became_ally`. A strike card's "do not replace until your unlock phase" (Eyes of Blades)
     waits for its player's next unlock phase.
+  - **Found by its rulings** (`LordsOfTheNightRulingsTest`, 2026-12-18): a strike that sends the opposing vampire to
+    torpor (Entombment [OBT], Coma, Rowan Ring, Rabbat) wounds it, so it goes at the mend step through the window for "should
+    go to torpor", and Undying Tenacity holds it until combat ends (LSJ 20090622-2); it had gone at once. A weapon's hand
+    strike (Bundi) is a melee weapon strike too, so Bundi's prevention answers it (LSJ 20071020).
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

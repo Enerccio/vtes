@@ -952,7 +952,19 @@ final class Prims {
                     g.enterReady(m, seat); // a new minion (docs/design.md, Soul Gem)
                 }
             }
-            case "send_to_torpor" -> g.sendToTorpor(cardArg(g, a.get(0), env));
+            case "send_to_torpor" -> {
+                int v = cardArg(g, a.get(0), env);
+                CombatState c = g.combat;
+                if (c != null && c.resolvingStrikes && c.side(v) >= 0 && g.card(v).zone == Zone.READY && g.isVampire(v)) {
+                    // a strike that sends the opposing vampire to torpor wounds it: it goes at the mend step, through the
+                    // window for "should go to torpor" (Entombment and Undying Tenacity, LSJ 20090622-2)
+                    if (!c.forcedTorpor.contains(v)) {
+                        c.forcedTorpor.add(v);
+                    }
+                } else {
+                    g.sendToTorpor(v);
+                }
+            }
             case "draw_crypt" -> {
                 int p = seatArg(g, a.get(0), env);
                 for (int i = intArg(g, a.get(1), env); i > 0; i--) {
@@ -1262,6 +1274,8 @@ final class Prims {
                         c.normal[side] += amount;
                     }
                     c.fromStrike[side] = true;
+                    // a weapon's hand strike (Bundi) is a hand strike and a melee weapon strike (LSJ 20071020)
+                    c.weapon[side] = env.get("$weapon") instanceof Integer hw ? hw : -1;
                     if (a.size() > 1 && a.get(1) != null) {
                         // "damage from this strike cannot be prevented by cards requiring Fortitude" (Blood Rage, Bollix
                         // [tha]): the bonus too, as it inherits the strike's properties (TOM 19960225)
