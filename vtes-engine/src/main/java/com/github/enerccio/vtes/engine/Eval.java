@@ -854,7 +854,8 @@ final class Eval {
                 }
                 yield found;
             }
-            case "titled" -> g.title(iid) != null;
+            // a vampire that lost the benefit of its title is not considered titled (No Confidence, LSJ 20080602)
+            case "titled" -> g.title(iid) != null && !Statics.has(g, "loses_title_benefit", iid);
             case "title" -> {
                 // "play a card that requires a prince as if he or she were a prince" (Will of the Council): that card's
                 // requirements see the title, nothing else does

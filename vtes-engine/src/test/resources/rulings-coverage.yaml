@@ -9742,8 +9742,8 @@
 - ruling_of: 100627  # Elixir of Distillation: Does not burn if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "3a04358e"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.elixirStaysIfCombatEndsFirst]
 - ruling_of: 100858  # Grey Thorne: Can play cards requiring [cel] or [pot] but not both. [ANK 20180731-1]
   ref: ANK 20180731-1
   hash: "803f5ab3"
@@ -9752,8 +9752,8 @@
 - ruling_of: 100858  # Grey Thorne: Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]
   ref: RBK allies
   hash: "209c18b9"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.greyThorneIsNotAnarch]
 - ruling_of: 100896  # Haven Hunting: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
   ref: LSJ 19980109
   hash: "30d52d0a"
@@ -9787,8 +9787,8 @@
 - ruling_of: 101290  # No Confidence: "loses the benefit" means he gets no vote, is not considered titled, and yields the title immediately if it would contest. [LSJ 20080602] [RBK 6-vampire-sects]
   ref: LSJ 20080602
   hash: "bf048676"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.noConfidenceNotTitled]
 - ruling_of: 101401  # Piper: When used to recruit an ally, the ally cannot act this turn. [RBK recruit-ally]
   ref: RBK recruit-ally
   hash: "5f5d8cb1"
@@ -9802,18 +9802,18 @@
 - ruling_of: 101429  # Power of One: [pre] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]
   ref: ANK 20171023
   hash: "6252f6b9"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.powerOfOnePreOnlyOnABleed]
 - ruling_of: 101429  # Power of One: [pot] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
   ref: LSJ 20100218
   hash: "43cb67eb"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.powerOfOnePotWithALimitedModifier]
 - ruling_of: 101631  # Revolutionary Council: Unlocked Anarchs are chosen when choosing terms. They still count if they get locked during the vote. [LSJ 20081203]
   ref: LSJ 20081203
   hash: "46c3fdf7"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.revolutionaryCouncilCountsTheLockedAnarch]
 - ruling_of: 101771  # Shoulder Drop: Is played and inflicts damage after the strikes have been resolved and inflicted damage, before any other pair of strikes and before the press step. [ANK 20171225]
   ref: ANK 20171225
   hash: "d4dfd3bf"
@@ -9822,13 +9822,13 @@
 - ruling_of: 102018  # Treaty of Laibach: A Minister who has a higher level of [tha] Blood Sorcery than [ser] Serpentis (eg {201615|Vivian VI}) has their level of Blood Sorcery lowered to match their level of Serpentis. Likewise, for Tremere who have levels of Serpentis. [LSJ 20080205]
   ref: LSJ 20080205
   hash: "e2772951"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.treatyLowersALevel]
 - ruling_of: 102141  # Walks-With-Might: Only affects the cost of masters played by his controller. [LSJ 20081124-1]
   ref: LSJ 20081124-1
   hash: "3404bcfd"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.walksWithMightOnlyHisController]
 - ruling_of: 201049  # Nergal: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "1a0a56a4"
@@ -9842,13 +9842,13 @@
 - ruling_of: 201334  # T.J.: Must be unlocked with at least 2 blood to use his ability. [ANK 20200508-2] [RBK wording-templates]
   ref: ANK 20200508-2
   hash: "a79c33de"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.tjNeedsTwoBlood]
 - ruling_of: 201376  # Toby: His ability can be used while locked or in torpor. [ANK 20220705] [LSJ 20100705]
   ref: ANK 20220705
   hash: "19200209"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.tobyFromTorpor]
 - ruling_of: 201382  # Topaz: Her ability applies when equipping in a non-normal way (eg. {100392|Concealed Weapon}). [PIB 20150105-2]
   ref: PIB 20150105-2
   hash: "2409a827"

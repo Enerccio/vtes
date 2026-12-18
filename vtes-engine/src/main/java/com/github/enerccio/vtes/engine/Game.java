@@ -901,11 +901,13 @@ public final class Game {
             // "if Victor's title would be contested, he immediately yields instead of contesting"
             List<Statics.Effect> all = Statics.all(this);
             for (Statics.Effect e : all) {
-                if (e.primitive().equals("title_yields_contest") && e.minion() >= 0 && card(e.minion()).zone == Zone.READY) {
+                // so does a vampire that has lost the benefit of its title (No Confidence, LSJ 20080602)
+                if ((e.primitive().equals("title_yields_contest") || e.primitive().equals("loses_title_benefit"))
+                        && e.minion() >= 0 && card(e.minion()).zone == Zone.READY) {
                     Held h = held(all, e.minion());
                     String key = h == null ? null : uniqueKey(h, e.minion());
                     if (key != null && !rivals(all, e.minion(), key).isEmpty()) {
-                        log(name(e.minion()) + "'s title would be contested: he yields it at once");
+                        log(name(e.minion()) + "'s title would be contested: it is yielded at once");
                         yieldTitle(e.minion());
                     }
                 }
