@@ -1,0 +1,13 @@
+card 201446 "Vidal Jarbeaux" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [aus] [cel] [obf] [pot] [PRE]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Vidal can meet the clan, sect, or non-infernal vampire trait (e.g., {Black Hand}) requirement to play any card. He can meet a given requirement only once each game. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  static { as_any_clan_and_sect(self, once_each_game: true) }
+}

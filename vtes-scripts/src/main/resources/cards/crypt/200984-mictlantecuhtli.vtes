@@ -1,0 +1,18 @@
+card 200984 "Mictlantecuhtli" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [FOR] [POT] [pre] [pro] [THA]
+    sect: Independent
+    group: 5
+    text: """Independent: Mictlantecuhtli is immune to damage from weapons. Each of your other ready vampires gains 1 blood after he commits diablerie (before the blood hunt is called). +1 strength."""
+  }
+  static {
+    immune_to_weapons(self)
+    strength(self, +1)
+  }
+  on diablerie if diablerist == self {
+    for each v: vampire where v.ready and v.controller == you and v != self { add_blood(v, 1) }
+  }
+}

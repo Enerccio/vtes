@@ -1,0 +1,23 @@
+card 101871 "Still the Mortal Flesh" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [dom]
+    text: """Only usable in combat with an ally or younger vampire. Not usable against a mummy, wraith, or zombie.
+[dom] Maneuver or press.
+[DOM] Strike: burn the opposing ally."""
+  }
+  requires combat.opponent_of(this).is_ally or combat.opponent_of(this).younger_than(this)
+  requires not (combat.opponent_of(this).mummy or combat.opponent_of(this).of_kind("wraith") or combat.opponent_of(this).of_kind("zombie"))
+  mode [dom] {
+    effect {
+      either { maneuver() }
+      or { press() }
+    }
+  }
+  mode [DOM] {
+    strike "burn the ally" {
+      effect { if opponent.is_ally { burn(opponent) } }
+    }
+  }
+}

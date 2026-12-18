@@ -1,0 +1,12 @@
+card 201462 "Walker Grimes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [ani]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Master cards targeting Walker cost you 1 additional pool."""
+  }
+  static { targeting_cost(self, Master, 1, player: you) }
+}

@@ -1,0 +1,14 @@
+card 201341 "Tara" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [cel] [POT] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "San Diego"
+    group: 5
+    text: """Camarilla Prince of San Diego."""
+  }
+
+}

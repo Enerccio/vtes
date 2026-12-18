@@ -1,0 +1,15 @@
+card 200556 "Gwyedd" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 10
+    disciplines: [ANI] [DEM] [FOR] [POT] [PRO] [tem]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: Lock any younger vampire who attempted and failed to block an undirected action (successful or not) Gwyedd performed, after resolution."""
+  }
+  on action_resolved if action.acting == self and action.undirected {
+    for each v: vampire where v.ready and v.younger_than(self) and action.attempted_block_by(v) and not action.blocked_by(v) { lock(v) }
+  }
+}

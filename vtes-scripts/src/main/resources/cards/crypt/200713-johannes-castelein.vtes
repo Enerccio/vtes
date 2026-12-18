@@ -1,0 +1,16 @@
+card 200713 "Johannes Castelein" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 9
+    disciplines: [DEM] [DOM] [FOR] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Amsterdam"
+    group: 4
+    text: """Camarilla Prince of Amsterdam: If a political action card Johannes plays or a referendum he calls is canceled, the Methuselah canceling it burns 2 pool."""
+  }
+  on card_cancelled if played.played_by == self and (played.card_type == Political_Action) {
+    burn_pool(canceller, 2)
+  }
+}

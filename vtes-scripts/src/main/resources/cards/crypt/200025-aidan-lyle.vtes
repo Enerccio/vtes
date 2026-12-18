@@ -1,0 +1,12 @@
+card 200025 "Aidan Lyle" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [AUS] [CHI] [dom] [THA]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Aidan gets 1 optional press each combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

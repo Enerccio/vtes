@@ -1753,6 +1753,38 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       unlocks nobody; equipped by its own action and then by Gift of Bellona [VAL], it waits for the action's end.
     - Shoulder Drop is played after the strikes resolve, before an additional strike and the press step
       (`strike_resolved`, ANK 20171225). Crypt's Sons' cancelled combat leaves no room for Obedience.
+- **For Keepers of Tradition** (`KeepersOfTraditionTest`: every card of the set and its promos of August to November
+  2008 runs, 466 with the reprints, 186 new; a scenario for each kernel piece):
+  - **Titles**: a vampire contesting Hardestadt's or Rafael de Corazon's title yields it in its own unlock phase
+    (`title_wins_contest`); Ephor's vampire makes another yield a contested title (`v.title_contested`); a contest of
+    one's own costs more (`own_title_contest_cost`); Persona Non Grata keeps every title but an Anarch's away
+    (`cannot_gain_title(..., except_anarch: true)`); titled vampires get +1 bleed against Freddy Gage's controller
+    (`bleed_against(..., titled: true)`).
+  - **Who a Gehenna event affects**: Karen Suadela, while a prince, is untouched by Gehenna events (`immune_to_gehenna`:
+    their statics naming her are dropped, so she hunts under Restricted Vitae).
+  - **Off-turn actions of one vampire** (tag `acts_off_turn`): the Ankou's (D) action burning a vampire that hunted
+    successfully this turn (`v.hunted_successfully_this_turn`) is offered when its Methuselah has the impulse in another
+    Methuselah's minion phase. Miguel Cordovera is taken and unlocked by his controller's predator for their minion phase
+    (`take_control(..., until_end_of_minion_phase: true)`).
+  - **A cancel answered** (`card_cancelled`, raised as a card is cancelled, with its canceller): Johannes Castelein's
+    canceller burns 2 pool. Santaleous cancels a master card for 3 blood and bleeds +1 for each unique hunting ground
+    (`tagged_in_play(#hunting_ground, unique: true)`).
+  - **Masters and costs**: with Reiner Stoschka ready, Master: Discipline cards are trifles
+    (`master_disciplines_trifles`); Zelios pays a location's pool cost with his blood; Hiram "Hide" DeVries makes an
+    action burning his controller's location cost 1 more blood (`location_burn_cost`).
+  - **Referendums**: Dmitra Ilyanova's blood goes to ready vampires (`allocate(..., vampires: true)`); Kateline Nadasdy
+    makes a vampire of any age abstain (`coerce_votes(..., any_age: true, not_acting: true)`); Slag sees the replacements
+    of cards played or discarded in a referendum.
+  - **Combat**: Mictlantecuhtli is immune to damage from weapons (`immune_to_weapons`); Target Retainer aims the strike
+    at a retainer of the opposing minion at any range (`strike_at_retainer`, a hand strike too); The Oath answers a steal
+    (`combat.stole_from`); Repair the Undead Flesh burns blood for aggravated damage at the mend
+    (`mend_aggravated`); Force of Personality's vampires pay to block and non-zombie allies can't
+    (`by: non_zombie_allies`).
+  - **After a diablerie** (`CardPlays.Window.DIABLERIZED`): an out-of-turn master card of any Methuselah in the window
+    after the victim burns, before the blood hunt (Subdued by the Blood). Soul Scan reads a printed level
+    (`card.printed_level([obf])`).
+  - Not yet: Vidal Jarbeaux's "once each game" for each requirement he meets as any clan and sect, The Oath after a Taste
+    of Vitae, and Veles' Hunt's "or is canceled".
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3628,6 +3660,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   waited for its cards (Piper, Open War, Poacher's Hunting Ground), are tested (`TwilightRebellionRulingsTest`) but
   Grey Thorne's, which waits for a card requiring both Celerity and Potence.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=TR`) run without a failure, all to an oust.
+- **Keepers of Tradition** (2008, 2026-12-18): 127 new vampires and 59 new library cards among its reprints, with the
+  promos of August to November 2008, scripted and run (`KeepersOfTraditionTest`, Engine kernel "For Keepers of
+  Tradition"), so all 186 of its new cards run; Monocle of Clarity is not ported.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=KoT`) run without a failure, 128 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

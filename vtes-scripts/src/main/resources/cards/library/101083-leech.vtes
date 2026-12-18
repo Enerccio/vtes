@@ -1,0 +1,18 @@
+card 101083 "Leech" {
+  traits {
+    type: [ACTION]
+    requirement: "mortal,ghoul,mage"
+    text: """Requires a ready mortal, ghoul, or mage.
+(D) Steal a blood (it becomes a life) from a vampire controlled by another Methuselah and unlock this ally. Burn any conviction [1 CONVICTION] cards on this ally. This ally may play cards requiring Potence [pot] as a vampire until his or her next unlock phase."""
+  }
+  requires this.is_ally and (this.mortal or this.of_kind("ghoul") or this.of_kind("mage"))
+  act other directed
+  target v: vampire where v.ready and v.controller != you
+  effect {
+    move_blood(v, this, 1)
+    unlock(this)
+    burn_conviction(this, 99)
+    let me = this
+    lasting next_unlock { play_as_vampire(me, [pot]) }
+  }
+}

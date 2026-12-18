@@ -1,0 +1,13 @@
+card 200055 "Allanyan Serata" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 9
+    disciplines: [ani] [AUS] [CEL] [OBT] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: +1 strength."""
+  }
+  static { strength(self, +1) }
+}

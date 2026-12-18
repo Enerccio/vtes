@@ -1,0 +1,20 @@
+card 101318 "Old Friends" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """Do not replace until your next unlock phase.
+[obf] Only usable during a bleed action. +1 bleed (limited).
+[OBF] Only usable during the polling step of a political action. This vampire gets +2 votes."""
+  }
+  replace until unlock_phase(you)
+  mode [obf] {
+    tags limited
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [OBF] {
+    when polling if referendum.political
+    effect { lasting referendum { standing_votes(this, +2) } }
+  }
+}

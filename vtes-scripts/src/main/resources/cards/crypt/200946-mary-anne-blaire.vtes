@@ -1,0 +1,19 @@
+card 200946 "Mary Anne Blaire" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 10
+    disciplines: [ani] [AUS] [DOM] [FOR] [pot] [PRE]
+    sect: Camarilla
+    title: justicar
+    group: 5
+    text: """Camarilla Ventrue Justicar: Mary Anne can add 2 blood to a vampire in your uncontrolled region as a +1 stealth action. {While she is ready,} Inner Circle members get -2 bleed{}."""
+  }
+  ability "blood" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: vampire in uncontrolled(you)
+    effect { add_blood(v, 2) }
+  }
+  static if self.ready { for each v: vampire where v.title == inner_circle { bleed(v, -2) } }
+}

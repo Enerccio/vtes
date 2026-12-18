@@ -1,0 +1,19 @@
+card 201438 "Victor Donaldson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [DOM] [for] [pre]
+    sect: Camarilla
+    title: prince
+    city: "Atlanta"
+    group: 5
+    text: """Camarilla Prince of Atlanta: If a card named /Golconda: Inner Peace/ you play is canceled, you can move that card from your ash heap to your library (shuffle afterward)."""
+  }
+  on card_cancelled if played.name == "Golconda: Inner Peace" and played.played_by_player == you {
+    may {
+      move_to_library(played)
+      shuffle(library(you))
+    }
+  }
+}

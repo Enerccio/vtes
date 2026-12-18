@@ -1,0 +1,16 @@
+card 200441 "Eugene" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [CEL] [FOR] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: Once each combat, Eugene can strike: dodge."""
+  }
+  strike "dodge" {
+    limit 1 per combat
+    effect { dodge() }
+  }
+}

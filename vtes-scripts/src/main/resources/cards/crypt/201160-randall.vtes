@@ -1,0 +1,18 @@
+card 201160 "Randall" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [AUS] [FOR] [PRO]
+    sect: Independent
+    title: one_vote
+    group: 4
+    text: """Independent. 1 vote (titled): Once each minion phase, Randall can burn 1 blood to prevent 1 non-aggravated damage inflicted on any other minion in combat."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target != self and damage.aggravated == 0 and self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect { prevent(damage, 1) }
+  }
+}

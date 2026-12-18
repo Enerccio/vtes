@@ -340,7 +340,7 @@ final class Abilities {
             case ANNOUNCED -> t.equals("action_announced");
             case POLLING -> t.equals("polling") && g.referendum != null && !g.referendum.resolved;
             case BEFORE_VOTES -> t.equals("before_votes_cast") && g.referendum != null && !g.referendum.resolved;
-            case BEFORE_REFERENDUM -> t.equals("before_referendum") && g.action != null;
+            case BEFORE_REFERENDUM -> (t.equals("before_referendum") || t.equals("any_time")) && g.action != null;
             case AFTER -> t.equals("after_resolution");
             case WOULD_SUCCEED -> t.equals("bleed_would_succeed");
             case WOULD_BURN -> t.equals("would_burn") && g.wouldBurn >= 0 && !g.burnAverted;
@@ -433,6 +433,9 @@ final class Abilities {
                     continue;
                 }
                 for (int m : minions) {
+                    if (program.tags().contains("gehenna") && Statics.has(g, "immune_to_gehenna", m)) {
+                        continue; // she can't take actions a Gehenna event provides (Karen Suadela, LSJ 20081124)
+                    }
                     try {
                         checkRunnable(play);
                         Map<String, Object> env = env(g, card, m);

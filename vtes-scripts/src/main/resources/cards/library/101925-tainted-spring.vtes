@@ -1,0 +1,32 @@
+card 101925 "Tainted Spring" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Only usable as an action to recruit or employ an animal is announced.
+[ani] If this action is successful, the animal gets +1 strength (for an ally) or inflicts +1 damage (for damage-dealing retainers).
+[ANI] As above, and the animal gets 1 additional starting life."""
+  }
+  when action_announced if (action.kind == recruit or action.kind == employ) and action.card.of_kind("animal")
+  mode [ani] {
+    effect {
+      on action_resolved {
+        if action.successful {
+          let a = minion(action.card)
+          lasting game { strength(a, +1) }
+        }
+      }
+    }
+  }
+  mode [ANI] {
+    effect {
+      on action_resolved {
+        if action.successful {
+          let a = minion(action.card)
+          lasting game { strength(a, +1) }
+          add_counters(a, 1)
+        }
+      }
+    }
+  }
+}

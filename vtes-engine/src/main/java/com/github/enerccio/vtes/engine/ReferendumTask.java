@@ -123,6 +123,9 @@ final class ReferendumTask extends Task {
         return own != null ? own : g.program(card).modes().get(mode).play();
     }
 
+    /** The acting vampire left the ready region before the referendum (Yawp Court's combat). */
+    private boolean leftReady;
+
     @Override
     protected Step step(Game g) {
         ActionState a = g.action;
@@ -143,6 +146,9 @@ final class ReferendumTask extends Task {
                     state = State.TERMS;
                     return AGAIN;
                 }
+                if (g.card(a.acting).zone != Zone.READY) {
+                    leftReady = true; // out and back (Warsaw Station) still ends it (LSJ 20090325-1)
+                }
                 List<Integer> order = ActionTask.order(g, a);
                 while (impulse < order.size()) {
                     int seat = order.get(impulse);
@@ -155,8 +161,8 @@ final class ReferendumTask extends Task {
                     impulse++;
                 }
                 impulse = 0;
-                if (g.card(a.acting).zone != Zone.READY) {
-                    g.log(g.name(a.acting) + " is no longer ready: no referendum");
+                if (leftReady || g.card(a.acting).zone != Zone.READY) {
+                    g.log(g.name(a.acting) + " left the ready region: no referendum");
                     return DONE;
                 }
                 state = State.TERMS;

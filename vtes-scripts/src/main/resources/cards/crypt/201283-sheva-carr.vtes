@@ -1,0 +1,12 @@
+card 201283 "Sheva Carr" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [aus] [cel] [dom]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Sheva gets +1 strength in combat with a Lasombra."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Lasombra { strength(self, +1) }
+}

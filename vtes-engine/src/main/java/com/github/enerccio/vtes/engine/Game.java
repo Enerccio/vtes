@@ -107,6 +107,11 @@ public final class Game {
      * card's own requirements see the minion with the title, its fizzle check too; nothing else does.
      */
     java.util.Map<Integer, String> titleGrants = java.util.Map.of();
+    /**
+     * The clans and sects a vampire has met "only once each game" by its grant (Vidal Jarbeaux): "minion|clan|X" or
+     * "minion|sect|X" to the card that used it, whose own requirements keep seeing it.
+     */
+    java.util.Map<String, Integer> asIfUsed = java.util.Map.of();
     /** Red List minions marked this turn (Rulebook p. 41), as "seat:minion:turn". */
     java.util.Set<String> redMarks = java.util.Set.of();
     /** A played card and the minion it has no effect on (Resilient Mind: "that card has no effect on them"). */
@@ -698,6 +703,7 @@ public final class Game {
         g.promises = promises;
         g.known = known;
         g.titleGrants = titleGrants;
+        g.asIfUsed = asIfUsed;
         g.redMarks = redMarks;
         g.noEffect = noEffect;
         g.lastStandNext = lastStandNext;
@@ -1510,6 +1516,9 @@ public final class Game {
             return self.lastCapacity;
         }
         CardInstance.Minted minted = card(iid).minted;
+        if (minted != null && minted.capacity() == 0 && self.zone == Zone.UNCONTROLLED) {
+            return 1; // The Becoming in the uncontrolled region is a 1-capacity vampire (LSJ 20090625)
+        }
         Integer c = minted != null ? Integer.valueOf(minted.capacity()) : program(iid).traits().capacity();
         // "Discipline cards do not affect his capacity" (Seterpenre)
         int cap = (c == null ? 0 : c) + (isVampire(iid) && Statics.of(this, "discipline_cards_no_capacity").stream()
@@ -2032,9 +2041,14 @@ public final class Game {
     Held held(List<Statics.Effect> all, int minion) {
         Held h = null;
         // "Lena cannot receive any title": a title card gives her nothing
-        boolean noTitle = all.stream().anyMatch(e -> e.primitive().equals("cannot_gain_title") && e.minion() == minion);
+        boolean noTitle = all.stream().anyMatch(e -> e.primitive().equals("cannot_gain_title") && e.minion() == minion
+                && e.amount() == 0);
+        // "this vampire cannot gain a non-Anarch title" (Persona Non Grata): a baron's title still comes
+        boolean anarchOnly = all.stream().anyMatch(e -> e.primitive().equals("cannot_gain_title") && e.minion() == minion
+                && e.amount() == 1);
         for (Statics.Effect e : all) {
-            if (!noTitle && e.primitive().equals("title") && e.minion() == minion) {
+            if (!noTitle && e.primitive().equals("title") && e.minion() == minion
+                    && !(anarchOnly && e.source() != minion && !"baron".equalsIgnoreCase(e.cardName()))) {
                 h = new Held(e.cardName(), e.by(), e.source());
             }
         }
@@ -2334,7 +2348,8 @@ public final class Game {
         for (Statics.Effect e : Statics.of(this, "bleed_against")) {
             // Orun's "considered to have 2 additional capacity" for the cards of other Methuselahs (LSJ 20051110)
             int cap = capacity(minion) + (e.player() != controller(minion) ? capacityForOthers(minion) : 0);
-            if (e.player() == action.target && cap <= e.target() && (e.value() == null || clans(minion).contains(e.value()))) {
+            if (e.player() == action.target && cap <= e.target() && (e.value() == null || clans(minion).contains(e.value()))
+                    && (!"titled".equals(e.cardName()) || title(minion) != null)) {
                 total += e.amount();
             }
         }

@@ -1,0 +1,18 @@
+card 201007 "Montecalme" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 10
+    disciplines: [AUS] [CEL] [DOM] [obt] [PRE]
+    sect: Camarilla
+    title: justicar
+    group: 5
+    text: """Camarilla Toreador Justicar: Montecalme can call a referendum to burn any location as a +1 stealth political action."""
+  }
+  ability "burn a location" {
+    act political undirected { stealth(+1) }
+    requires this == self
+    terms { choose l: card where l.in_play and l.has_tag(#location) }
+    passes { burn(l) }
+  }
+}

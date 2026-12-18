@@ -1,0 +1,12 @@
+card 200043 "Aleister Crowley" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [aus] [DEM] [obf] [PRE] [THA]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Frenzy cards cannot be played on Aleister."""
+  }
+  static { immune_to_tag(self, #frenzy) }
+}

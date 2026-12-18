@@ -620,6 +620,19 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   before additional strikes and the press step (Shoulder Drop); `equipped_from_hand`, an event binding `equipper` and
   `equipment` when a minion is equipped from hand other than by an equip action of its own (Topaz with Concealed Weapon);
   `equip_action_with(card)`, true while an equip action with that card is under way (Baseball Bat's unlock).
+- Keepers of Tradition: `title_wins_contest(v)`, `own_title_contest_cost(v, n)`, `v.title_contested`,
+  `cannot_gain_title(v, except_anarch: true)`, `bleed_against(..., titled: true)` (Hardestadt, Rafael, Ephor, Persona
+  Non Grata, Freddy Gage); `immune_to_gehenna(v)` (Karen Suadela); the tag `acts_off_turn` and
+  `v.hunted_successfully_this_turn` (the Ankou); `take_control(..., until_end_of_minion_phase: true)` (Miguel
+  Cordovera); the timing `card_cancelled` binding `played` and `canceller` (Johannes Castelein);
+  `tagged_in_play(#tag, unique: true)` (Santaleous); `master_disciplines_trifles(p)` (Reiner Stoschka);
+  `location_burn_cost(p, n)` (Hiram "Hide" DeVries); `allocate(..., vampires: true)` (Dmitra Ilyanova);
+  `coerce_votes(..., any_age: true, not_acting: true)` (Kateline Nadasdy); `referendum_under_way()` (Slag);
+  `immune_to_weapons(m)` (Mictlantecuhtli); `strike_at_retainer(m, r)`, a hand strike too (Target Retainer);
+  `combat.stole_from(a, b)` (The Oath); `mend_aggravated(v, n)` (Repair the Undead Flesh); `by: non_zombie_allies`
+  (Force of Personality); `card.printed_level([dis])` (Soul Scan); out-of-turn master cards `when vampire_burned` in the
+  window after a diablerie, before the blood hunt (Subdued by the Blood); `play_as_vampire` in a `lasting` block (Leech,
+  Mouthpiece).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

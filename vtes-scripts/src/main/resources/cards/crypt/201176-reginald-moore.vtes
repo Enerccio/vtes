@@ -1,0 +1,14 @@
+card 201176 "Reginald Moore" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 4
+    disciplines: [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: Reginald gets +1 strength in combat with a Tremere or Tremere antitribu. He cannot block vampires of those clans or take actions to enter combat with them."""
+  }
+  static during combat if combat.involves(self) and (combat.opponent_of(self).clan == Tremere or combat.opponent_of(self).clan == Tremere_antitribu) { strength(self, +1) }
+  static during during_action if action.acting.clan == Tremere or action.acting.clan == Tremere_antitribu { cannot_block(self) }
+}

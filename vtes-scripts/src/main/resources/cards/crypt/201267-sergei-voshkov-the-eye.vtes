@@ -1,0 +1,26 @@
+card 201267 "Sergei Voshkov, The Eye" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 10
+    disciplines: [ANI] [AUS] [dom] [OBF] [POT] [pro]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: If Sergei blocks, you can look at the acting Methuselah's hand, and he can burn 1 blood to discard 1 action card from it before {block resolution}. +1 intercept."""
+  }
+  static { intercept(self, +1) }
+  ability "look" {
+    when blocked_before_resolution if action.blocker == self
+    limit 1 per action
+    effect {
+      look_at_hand(you, action.acting.controller)
+      may {
+        if self.blood >= 1 {
+          choose c: card in hand(action.acting.controller) where c.card_type == Action {
+            together { burn_blood(self, 1); discard(c) }
+          }
+        }
+      }
+    }
+  }
+}

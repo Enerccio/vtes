@@ -1,0 +1,30 @@
+card 101835 "Soul Scan" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [aus]
+    text: """+1 stealth action.
+[aus] Search your crypt for a younger vampire without Obfuscate [obf]{, reveal them}, and move them to your uncontrolled region (shuffle afterward).
+[AUS] As above, but you can search for a younger vampire with up to one level of Obfuscate."""
+  }
+  mode [aus] {
+    act other undirected { stealth(+1) }
+    effect {
+      choose v: card in crypt(you) where v.crypt_capacity < this.capacity and v.printed_level([obf]) == 0 {
+        reveal(v)
+        move_to_uncontrolled(v)
+      }
+      shuffle(crypt(you))
+    }
+  }
+  mode [AUS] {
+    act other undirected { stealth(+1) }
+    effect {
+      choose v: card in crypt(you) where v.crypt_capacity < this.capacity and v.printed_level([obf]) <= 1 {
+        reveal(v)
+        move_to_uncontrolled(v)
+      }
+      shuffle(crypt(you))
+    }
+  }
+}

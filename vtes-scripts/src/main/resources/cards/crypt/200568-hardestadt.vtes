@@ -1,0 +1,17 @@
+card 200568 "Hardestadt" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 11
+    disciplines: [cel] [DOM] [FOR] [POT] [PRE] [pro]
+    sect: Camarilla
+    title: inner_circle
+    group: 4
+    text: """Camarilla Ventrue Inner Circle: Any vampire contesting Hardestadt's title must yield during their unlock phase. +1 bleed. +2 strength."""
+  }
+  static {
+    bleed(self, +1)
+    strength(self, +2)
+    title_wins_contest(self)
+  }
+}

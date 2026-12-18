@@ -1,0 +1,22 @@
+card 200720 "Josef von Bauren" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 11
+    disciplines: [ANI] [cel] [DEM] [OBF] [POT]
+    sect: Camarilla
+    title: inner_circle
+    group: 4
+    text: """Camarilla Nosferatu Inner Circle: You can use a discard phase action to discard 1 card at random from your predator or prey's hand. +1 bleed. +1 stealth."""
+  }
+  static {
+    bleed(self, +1)
+    stealth(self, +1)
+  }
+  ability "discard" {
+    when discard_phase(you) if self.ready
+    cost { spend_discard_phase_action(you) }
+    target m: methuselah where m == you.prey or m == you.predator
+    effect { discard_random(hand(m), 1) }
+  }
+}

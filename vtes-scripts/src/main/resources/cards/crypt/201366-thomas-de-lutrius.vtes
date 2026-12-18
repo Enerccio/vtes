@@ -1,0 +1,13 @@
+card 201366 "Thomas De Lutrius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [aus] [cel] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: Burn 1 pool after Thomas goes to torpor."""
+  }
+  on goes_to_torpor if vampire == self { burn_pool(you, 1) }
+}

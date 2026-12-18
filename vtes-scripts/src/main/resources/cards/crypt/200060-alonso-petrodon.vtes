@@ -1,0 +1,16 @@
+card 200060 "Alonso Petrodon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 10
+    disciplines: [ANI] [DOM] [for] [OBF] [POT] [tha]
+    sect: Camarilla
+    title: justicar
+    group: 5
+    text: """Camarilla Nosferatu Justicar: Alonso inflicts 1 unpreventable damage on each anarch controlled by the target of the bleed after bleeding successfully. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on successful_bleed if action.acting == self {
+    for each a: vampire where a.ready and a.controller == action.target and a.sect == Anarch { damage(a, 1, unpreventable: true) }
+  }
+}

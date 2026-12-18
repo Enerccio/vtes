@@ -1,0 +1,19 @@
+card 101695 "Scourge" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a titled vampire.
+Choose a vampire of the same sect. If this referendum is successful, put this card on the chosen vampire and unlock this acting vampire. The vampire with this card may enter combat with a vampire with capacity 4 or less or with an ally as a +1 stealth (D) action."""
+  }
+  requires this.titled
+  terms { choose v: vampire where v.ready and v.sect == action.acting.sect }
+  passes {
+    put_on(self, v)
+    unlock(action.acting)
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == bearer
+    target t: minion where t.ready and t.controller != you and (t.is_ally or t.capacity <= 4)
+    effect { enter_combat(this, t) }
+  }
+}

@@ -1,0 +1,16 @@
+card 201151 "Rafael de Corazon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 11
+    disciplines: [AUS] [CEL] [DOM] [OBF] [PRE]
+    sect: Camarilla
+    title: inner_circle
+    group: 4
+    text: """Camarilla Toreador Inner Circle: Any vampire contesting Rafael's title must yield during their unlock phase. +2 bleed."""
+  }
+  static {
+    bleed(self, +2)
+    title_wins_contest(self)
+  }
+}

@@ -1,0 +1,11 @@
+card 100338 "Childling Muse" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 1
+    clan: Malkavian
+    text: """Changeling with 1 life.
+This Malkavian gets +1 bleed."""
+  }
+  requires this.clan == Malkavian
+  static { bleed(bearer, +1) }
+}

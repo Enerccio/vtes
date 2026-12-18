@@ -1,0 +1,16 @@
+card 101864 "Steadfastness" {
+  traits {
+    type: [REACTION]
+    disciplines: [for]
+    text: """[for] Only usable during {an action directed at} you (or a card you control). +1 intercept.
+[FOR] Reduce a bleed against you by 1."""
+  }
+  mode [for] {
+    when during_action if action.directed and action.target == you
+    effect { intercept(+1) }
+  }
+  mode [FOR] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+}

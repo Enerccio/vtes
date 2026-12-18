@@ -1,0 +1,22 @@
+card 101604 "Repair the Undead Flesh" {
+  traits {
+    type: [ACTION]
+    disciplines: [for]
+    text: """+3 stealth action.
+[for] Put this card on this vampire. In combat, this vampire may heal aggravated damage by burning 3 blood per point healed. Burn this card if this vampire goes to torpor.
+[FOR] As above, but burn only 2 blood per point."""
+  }
+  mode [for] {
+    act other undirected { stealth(+3) }
+    effect { put_on(self, this) }
+  }
+  mode [FOR] {
+    act other undirected { stealth(+3) }
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { mend_aggravated(bearer, 3 - self.counters_of("superior")) }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

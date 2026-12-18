@@ -1,0 +1,25 @@
+card 101294 "Nocturn Theater" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Unique location.
+Lock this card and a ready vampire you control during your unlock phase to lock a minion controlled by your prey. Any titled vampire can burn this card as a (D) action."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "lock" {
+    when unlock_phase(you)
+    limit 1 per turn
+    cost {
+      lock(self)
+      choose v: vampire where v.ready and not v.locked and v.controller == you { lock(v) }
+    }
+    target m: minion where m.ready and m.controller == you.prey
+    effect { lock(m) }
+  }
+  ability "burn" {
+    act other directed
+    requires this.is_vampire and this.titled and this.controller != self.controller
+    effect { burn(self) }
+  }
+}

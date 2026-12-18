@@ -1,0 +1,20 @@
+card 100942 "House of Sorrow" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master: unique location.
+Lock to unlock any card you control that is not a minion. If you do so, neither that card nor this location unlock as normal on your next unlock phase."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "unlock" {
+    when any_time
+    cost { lock(self) }
+    target c: card where c.in_play and c.controller == you and c.locked and not c.minion_card and c != self
+    effect {
+      unlock(c)
+      let h = self
+      lasting next_unlock { does_not_unlock(c) does_not_unlock(h) }
+    }
+  }
+}

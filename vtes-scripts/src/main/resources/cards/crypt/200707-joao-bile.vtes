@@ -1,0 +1,13 @@
+card 200707 "João Bilé" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [DOM] [FOR] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: While João has no title, he cannot block titled vampires. He gets +1 stealth during actions to put vampires in play."""
+  }
+  static during during_action if not self.titled and action.acting.is_vampire and action.acting.titled { cannot_block(self) }
+  static during during_action if action.acting == self and action.brings_vampire { stealth(self, +1) }
+}

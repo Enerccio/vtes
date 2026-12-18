@@ -1,0 +1,15 @@
+card 100080 "Arcane Appraiser" {
+  traits {
+    type: [ALLY]
+    clan: Toreador
+    text: """Unique ghoul with 1 life. 0 strength, 1 bleed.
+Arcane Appraiser can move an equipment from a vampire in torpor to a ready minion you control as a +1 stealth (D) action. If a second copy of a unique equipment you control would enter play, {instead it is burned}."""
+  }
+  tags unique
+  ability "move equipment" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target e: card where e.in_play and e.card_type == Equipment and e.bearer.in_torpor
+    effect { choose m: minion where m.ready and m.controller == you { put_on(e, m) } }
+  }
+}

@@ -1,0 +1,24 @@
+card 102178 "White Nights Massacre" {
+  traits {
+    type: [EVENT]
+    text: """Transient.
+During your next discard phase, you must burn this card, and you may either burn a vampire in torpor or, by locking a ready werewolf ally you control or discarding a White Nights Massacre from your hand, burn all vampires in torpor."""
+  }
+  effect { put_in_play(self) }
+  on discard_phase(self.controller) {
+    burn(self)
+    either {
+      choose v: vampire where v.in_torpor { burn(v) }
+    } or {
+      choose w: minion where w.ready and not w.locked and w.controller == you and w.of_kind("werewolf") {
+        lock(w)
+        for each v: vampire where v.in_torpor { burn(v) }
+      }
+    } or {
+      choose c: card in hand(you) where c.name == "White Nights Massacre" {
+        discard(c)
+        for each v: vampire where v.in_torpor { burn(v) }
+      }
+    } or { }
+  }
+}

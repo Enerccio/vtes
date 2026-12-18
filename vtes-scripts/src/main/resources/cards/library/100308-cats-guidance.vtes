@@ -8,7 +8,7 @@ card 100308 "Cats' Guidance" {
   mode [ani] {
     // "a locked vampire who has blocked, after block resolution": once the block has resolved, during that action
     requires this.locked
-    when after_combat if action.blocker == this
+    when after_combat if action.blocked_by(this)
     effect { unlock(this) }
   }
   mode [ANI] {

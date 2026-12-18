@@ -1,0 +1,22 @@
+card 200986 "Miguel Cordovera" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [AUS] [DOM] [POT] [THA]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: During your predator's minion phase, they can burn 1 pool to unlock and take control of Miguel until the end of the minion phase. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  ability "steal" {
+    when minion_phase(you.predator)
+    by you.predator
+    limit 1 per turn
+    cost { burn_pool(you.predator, 1) }
+    effect {
+      unlock(self)
+      take_control(self, you.predator, until_end_of_minion_phase: true)
+    }
+  }
+}

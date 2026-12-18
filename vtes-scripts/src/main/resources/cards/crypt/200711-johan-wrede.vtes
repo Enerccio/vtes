@@ -1,0 +1,23 @@
+card 200711 "Johan Wrede" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [tha]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: While Johan is bleeding, any older vampire can burn 1 blood to reduce the bleed amount by 1."""
+  }
+  ability "reduce" {
+    when during_action if action.acting == self and action.kind == bleed
+    by anyone()
+    effect {
+      choose v: vampire where v.ready and v.controller == user and self.younger_than(v) and v.blood >= 1 {
+        together {
+          burn_blood(v, 1)
+          bleed(-1)
+        }
+      }
+    }
+  }
+}

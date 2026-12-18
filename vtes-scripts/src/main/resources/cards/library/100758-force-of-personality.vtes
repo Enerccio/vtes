@@ -1,0 +1,21 @@
+card 100758 "Force of Personality" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """[pre] [COMBAT] Strike: combat ends.
+[PRE] [ACTION MODIFIER] Only usable as the action is announced. Vampires must burn 1 blood to attempt to block this action. Non-zombie allies cannot block this action."""
+  }
+  mode [pre] [COMBAT] {
+    strike "combat ends" { effect { end_combat() } }
+  }
+  mode [PRE] [ACTION MODIFIER] {
+    when action_announced if action.acting == this
+    effect {
+      lasting action {
+        block_cost(this, 1)
+        cannot_be_blocked(this, by: non_zombie_allies)
+      }
+    }
+  }
+}

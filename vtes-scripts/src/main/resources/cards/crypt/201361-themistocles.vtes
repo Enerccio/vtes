@@ -1,0 +1,18 @@
+card 201361 "Themistocles" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [AUS] [CEL] [FOR] [POT] [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Themistocles can burn a location as a (D) action that costs 1 blood."""
+  }
+  ability "burn a location" {
+    act other directed at m: methuselah where m != you
+    requires this == self
+    cost { burn_blood(self, 1) }
+    target l: card where l.has_tag(#location) and l.controller == m and l.in_play
+    effect { burn(l) }
+  }
+}

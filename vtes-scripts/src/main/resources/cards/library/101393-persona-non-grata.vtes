@@ -1,0 +1,13 @@
+card 101393 "Persona Non Grata" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a titled vampire.
+Choose a non-titled or an Anarch vampire. Successful referendum means this card is put on the chosen vampire. This vampire cannot gain a non-Anarch title and gets -1 stealth on {directed} actions. A vampire can have only one Persona Non Grata."""
+  }
+  holding_limit 1
+  requires this.titled
+  terms { choose v: vampire where v.ready and (not v.titled or v.sect == Anarch) }
+  passes { put_on(self, v) }
+  static { cannot_gain_title(bearer, except_anarch: true) }
+  static during during_action if action.acting == bearer and action.directed { stealth(bearer, -1) }
+}

@@ -11,9 +11,12 @@ During each Methuselah's unlock phase, if that Methuselah controls 3 or more vam
   on unlock_phase(any: true) if not turn_player.exempt_from(self) {
     choose c: clan where turn_player.vampire_count(c) >= 3 by turn_player {
       choose v: vampire where v.controller == turn_player and v.clan == c by turn_player {
-        let cap = v.capacity
-        burn(v)
-        if cap >= 6 { exempt(turn_player, self) }
+        // Karen Suadela may be chosen, and stays unaffected (LSJ 20081124)
+        if not v.gehenna_immune {
+          let cap = v.capacity
+          burn(v)
+          if cap >= 6 { exempt(turn_player, self) }
+        }
       }
     }
   }

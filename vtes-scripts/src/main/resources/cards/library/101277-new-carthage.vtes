@@ -1,0 +1,18 @@
+card 101277 "New Carthage" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    clan: Brujah
+    text: """Unique location.
+Titled Brujah get +1 bleed and +1 vote. Ventrue get -1 vote."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  static {
+    for each v: vampire where v.clan == Brujah and v.titled {
+      bleed(v, +1)
+      standing_votes(v, +1)
+    }
+    for each v: vampire where v.clan == Ventrue { standing_votes(v, -1) }
+  }
+}

@@ -1,0 +1,18 @@
+card 100937 "Horseshoes" {
+  traits {
+    type: [ACTION]
+    disciplines: [pot]
+    text: """[pot] (D) Inflict 1 unpreventable damage on a ready minion.
+[POT] (D) Inflict 2 unpreventable damage on a ready minion."""
+  }
+  mode [pot] {
+    act other directed
+    target m: minion where m.ready and m.controller != you
+    effect { damage(m, 1, unpreventable: true) }
+  }
+  mode [POT] {
+    act other directed
+    target m: minion where m.ready and m.controller != you
+    effect { damage(m, 2, unpreventable: true) }
+  }
+}

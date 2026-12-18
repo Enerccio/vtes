@@ -1,0 +1,12 @@
+card 200261 "César Holfield" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [obf]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: At the end of your minion phase, if there are any Gehenna events in play and César did not hunt, he burns 1 blood."""
+  }
+  on minion_phase_ends(you) if self.ready and gehenna_events() >= 1 and not self.hunted_this_phase { burn_blood(self, 1) }
+}

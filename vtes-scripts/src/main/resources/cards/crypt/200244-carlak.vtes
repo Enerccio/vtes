@@ -1,0 +1,17 @@
+card 200244 "Carlak" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [dom] [pot] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Prague"
+    group: 5
+    text: """Camarilla Prince of Prague: Once results of a referendum are tallied, Carlak gains 1 blood for each Methuselah casting no votes in favor and 1 or more votes against the referendum. He gets 1 optional press each combat."""
+  }
+  on referendum_resolved if self.in_play {
+    for each m: methuselah where referendum.voted_against(m) and not referendum.voted_for(m) { add_blood(self, 1) }
+  }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

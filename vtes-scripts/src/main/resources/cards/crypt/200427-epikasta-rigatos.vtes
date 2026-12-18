@@ -1,0 +1,21 @@
+card 200427 "Epikasta Rigatos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 8
+    disciplines: [AUS] [cel] [DOM] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "New York"
+    group: 4
+    text: """Camarilla Prince of New York: You can move an action card Epikasta played from your ash heap to your library after resolution (shuffle afterward)."""
+  }
+  ability "recycle" {
+    when after_resolution if action.acting == self and action.card.in_ash_heap
+    limit 1 per action
+    effect {
+      move_to_library(action.card)
+      shuffle(library(you))
+    }
+  }
+}

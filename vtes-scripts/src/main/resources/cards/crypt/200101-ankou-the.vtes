@@ -1,0 +1,19 @@
+card 200101 "Ankou, The" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 10
+    disciplines: [AUS] [DEM] [OBF]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: If any vampire successfully hunts while the Ankou is ready and unlocked, the Ankou can burn that vampire as a (D) action that turn (even on another Methuselah's turn)."""
+  }
+  // "even on another Methuselah's turn": offered in their minion phase when the Ankou's Methuselah has the impulse
+  tags acts_off_turn
+  ability "burn the hunter" {
+    act other directed
+    requires this == self
+    target v: vampire where v.ready and v != self and v.hunted_successfully_this_turn
+    effect { burn(v) }
+  }
+}

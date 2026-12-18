@@ -1,0 +1,17 @@
+card 200463 "Fergus Alexander" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [pot] [pro]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Fergus can enter combat with a locked Sabbat vampire as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.locked and t.controller != you and t.sect == Sabbat
+    effect { enter_combat(self, t) }
+  }
+}

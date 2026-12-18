@@ -1,0 +1,12 @@
+card 201447 "Viktor, The Night General" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 9
+    disciplines: [ANI] [CEL] [obf] [PRE] [PRO]
+    sect: Independent
+    group: 5
+    text: """Independent: +1 stealth."""
+  }
+  static { stealth(self, +1) }
+}

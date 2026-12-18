@@ -1,0 +1,17 @@
+card 201235 "Santaleous" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 9
+    disciplines: [AUS] [CEL] [DEM] [OBF]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Santaleous gets +1 bleed for each unique hunting ground in play. He can burn 3 blood to cancel a master card as it is played."""
+  }
+  static { bleed(self, tagged_in_play(#hunting_ground, unique: true)) }
+  ability "cancel" {
+    when as_played if played.card_type == Master
+    cost { burn_blood(self, 3) }
+    effect { cancel(played) }
+  }
+}

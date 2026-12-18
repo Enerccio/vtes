@@ -1,0 +1,21 @@
+card 101245 "Mouthpiece" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [dom]
+    text: """[dom] Only usable during a bleed action. +1 bleed (limited).
+[DOM] Only usable by a ready vampire other than the acting minion. The acting minion can play cards requiring basic Dominate [dom] as a vampire until the end of this action."""
+  }
+  mode [dom] {
+    tags limited
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [DOM] {
+    requires this != action.acting
+    when during_action
+    effect {
+      let a = action.acting
+      lasting action { play_as_vampire(a, [dom]) }
+    }
+  }
+}

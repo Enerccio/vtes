@@ -1,0 +1,13 @@
+card 201398 "Tyler McGill" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [AUS] [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: In a referendum, Tyler gets +1 vote after a Methuselah burns the Edge for a vote. He cannot block Nosferatu."""
+  }
+  on edge_burned_for_vote if self.ready { lasting referendum { standing_votes(self, +1) } }
+  static during during_action if action.acting.clan == Nosferatu { cannot_block(self) }
+}

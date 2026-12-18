@@ -1,0 +1,19 @@
+card 201470 "William Thorbecke" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 10
+    disciplines: [AUS] [DOM] [PRE] [PRO] [THA]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: During your discard phase, William can burn 2 blood to unlock a minion you control."""
+  }
+  ability "unlock" {
+    when discard_phase(you)
+    limit 1 per turn
+    cost { burn_blood(self, 2) }
+    target m: minion where m.controller == you and m.locked
+    effect { unlock(m) }
+  }
+}

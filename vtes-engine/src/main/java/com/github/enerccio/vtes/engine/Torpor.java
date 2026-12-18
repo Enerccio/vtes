@@ -99,6 +99,26 @@ final class Torpor {
         return cost;
     }
 
+    /**
+     * After a diablerie, before its blood hunt: each Methuselah from the turn player clockwise may play an out-of-turn
+     * master card answering it (Subdued by the Blood: "before the blood hunt referendum, if any. Usable on your own turn").
+     */
+    static final class DiablerizedMasters extends Task {
+        private int next;
+
+        @Override
+        protected Step step(Game g) {
+            while (g.burnedBy != null && next < g.players.size()) {
+                int s = g.around(g.turnPlayer, next++);
+                if (!g.player(s).ousted() && SoloWindow.any(g, s, CardPlays.Window.DIABLERIZED)) {
+                    g.push(new SoloWindow(s, CardPlays.Window.DIABLERIZED));
+                    return AGAIN;
+                }
+            }
+            return DONE;
+        }
+    }
+
     /** Pays the rescue cost (Rulebook p. 23), asking how to split it when there is a choice, then moves the vampire. */
     static final class Rescue extends Task {
 
@@ -303,6 +323,8 @@ final class Torpor {
             // before it, the diablerist's cards for having burned the victim (Soul Stealing [nec], RTR 19991206)
             if (g.card(diablerist).zone == Zone.READY) {
                 g.burnedBy = new int[]{diablerist, victim};
+                // out-of-turn master cards answering the diablerie, before the blood hunt (Subdued by the Blood)
+                g.push(new DiablerizedMasters());
                 g.push(new SoloWindow(g.controller(diablerist), CardPlays.Window.VAMPIRE_BURNED));
             }
             return AGAIN;

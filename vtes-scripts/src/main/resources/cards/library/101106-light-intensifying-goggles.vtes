@@ -1,0 +1,13 @@
+card 101106 "Light Intensifying Goggles" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Electronic.
+The bearer gets 1 optional maneuver during the first round of combat. You can move any aim card the bearer uses to this card{, face up and out of play} (even if it is canceled). The bearer can play an aim card on this equipment as if from your hand; it is then removed from the game."""
+  }
+  tags electronic, play_stored
+  effect { put_on(self, this) }
+  on combat_begins if combat.involves(bearer) { grant_optional_maneuver(bearer, 1, this_round: true) }
+  on card_played if played.played_by == bearer and played.has_tag(#aim) {
+    may { store(played, self) }
+  }
+}

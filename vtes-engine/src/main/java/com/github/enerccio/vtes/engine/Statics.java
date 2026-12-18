@@ -41,7 +41,9 @@ final class Statics {
     }
 
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
-    static final java.util.Set<String> APPLIED = java.util.Set.of("tag_targeting_cost", "younger_reaction_cost", "double_votes_of",
+    static final java.util.Set<String> APPLIED = java.util.Set.of("title_wins_contest", "own_title_contest_cost",
+            "location_burn_cost", "immune_to_gehenna", "immune_to_weapons", "master_disciplines_trifles", "mend_aggravated",
+            "tag_targeting_cost", "younger_reaction_cost", "double_votes_of",
             "hand_size_by_capacity", "no_uncontrolled_transfers", "contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
             "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "no_replacement_while_unlocked", "kind_cost", "no_more", "no_blood_hunt",
@@ -176,6 +178,16 @@ final class Statics {
                 noEquipment.add(e.minion());
             }
         }
+        // "Gehenna events do not affect her" (Karen Suadela): a Gehenna event's statics naming her are not read
+        java.util.Set<Integer> noGehenna = new java.util.HashSet<>();
+        for (Effect e : out) {
+            if (e.primitive().equals("immune_to_gehenna")) {
+                noGehenna.add(e.minion());
+            }
+        }
+        if (!noGehenna.isEmpty()) {
+            out.removeIf(e -> e.source() >= 0 && noGehenna.contains(e.minion()) && g.program(e.source()).tags().contains("gehenna"));
+        }
         if (!noEquipment.isEmpty()) {
             out.removeIf(e -> e.source() >= 0 && g.card(e.source()).zone == Zone.ON_CARD
                     && !g.program(e.source()).tags().contains("not_equipment_in_play")
@@ -297,7 +309,18 @@ final class Statics {
                             null, -1, -1));
                     case "influence_surcharge" -> out.add(new Effect("influence_surcharge", -1, Prims.intArg(g, a.get(0), env),
                             null, -1, -1));
-                    case "cannot_take_political_actions", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
+                    case "title_wins_contest", "immune_to_gehenna", "immune_to_weapons" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "own_title_contest_cost", "mend_aggravated" -> out.add(new Effect(inv.primitive().name(),
+                            Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "location_burn_cost" -> out.add(new Effect("location_burn_cost", -1, Prims.intArg(g, a.get(1), env), null,
+                            Prims.seatArg(g, a.get(0), env), -1));
+                    case "master_disciplines_trifles" -> out.add(new Effect("master_disciplines_trifles", -1, 0, null,
+                            Prims.seatArg(g, a.get(0), env), -1));
+                    // "cannot gain a non-Anarch title" (Persona Non Grata): amount 1
+                    case "cannot_gain_title" -> out.add(new Effect("cannot_gain_title", Prims.cardArg(g, a.get(0), env),
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
+                    case "cannot_take_political_actions", "any_discipline_basic", "master_discipline_superior",
                          "burned_instead_of_contest", "combat_disciplines_superior", "must_take_card_action", "cannot_dodge" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1));
                     case "loses_abilities" -> out.add(new Effect("loses_abilities", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
@@ -457,7 +480,8 @@ final class Statics {
                             a.size() > 4 && a.get(4) != null ? String.valueOf(Eval.expr(g, a.get(4), env)).replace("#", "") : null, -1,
                             a.size() > 3 && a.get(3) != null ? (String) Eval.expr(g, a.get(3), env) : null));
                     case "targeting_cost" -> out.add(new Effect("targeting_cost", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
+                            Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)),
+                            a.size() > 3 && a.get(3) != null ? Prims.seatArg(g, a.get(3), env) : -1, -1));
                     // the Disciplines ride in value
                     case "opposing_discipline_cost" -> out.add(new Effect("opposing_discipline_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1).with(a.size() > 3 && a.get(3) != null
@@ -549,7 +573,9 @@ final class Statics {
                     case "immune_to_damage_from_kind" -> out.add(new Effect("immune_to_damage_from_kind", Prims.cardArg(g, a.get(0), env),
                             0, String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     // the capacity rides in target
-                    case "bleed_against" -> out.add(new Effect("bleed_against", -1, Prims.intArg(g, a.get(2), env), null,
+                    // "titled vampires get +1 bleed against you" (Freddy Gage): titled rides in cardName
+                    case "bleed_against" -> out.add(new Effect("bleed_against", -1, Prims.intArg(g, a.get(2), env),
+                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "titled" : null,
                             Prims.seatArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env))
                             .with(a.size() > 3 && a.get(3) != null ? Eval.expr(g, a.get(3), env) : null));
                     // the title rides in cardName
@@ -651,7 +677,8 @@ final class Statics {
                             a.size() > 1 && a.get(1) != null ? Eval.expr(g, a.get(1), env) : null));
                     case "discipline_as_superior" -> out.add(new Effect("discipline_as_superior", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1, null, null, -1, Eval.expr(g, a.get(1), env)));
-                    case "as_any_clan_and_sect" -> out.add(new Effect("as_any_clan_and_sect", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "as_any_clan_and_sect" -> out.add(new Effect("as_any_clan_and_sect", Prims.cardArg(g, a.get(0), env),
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
                     case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env), 0, null, -1,
                             a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1, null, null, -1,
                             String.valueOf(Eval.expr(g, a.get(1), env))));
@@ -886,6 +913,7 @@ final class Statics {
                 : e.by().equals("infernal") ? g.isMinion(blocker) && g.infernal(blocker)
                 : e.by().equals("untitled") ? g.isMinion(blocker) && g.title(blocker) == null
                 : e.by().equals("non_mortal_allies") ? g.isAlly(blocker) && !Eval.mortal(g, blocker)
+                : e.by().equals("non_zombie_allies") ? g.isAlly(blocker) && !Eval.ofKind(g, blocker, "zombie")
                 : e.by().equals("monsters") ? g.isMinion(blocker) && Eval.monster(g, blocker)
                 // "non-infernal vampires with capacity less than 6" (Notorious Brutality)
                 : e.by().equals("small_noninfernal") ? vampire && capacity < 6 && !g.infernal(blocker)
@@ -1027,10 +1055,10 @@ final class Statics {
      * Extra pool for a card of that program targeting any of {@code targets} (Secure Haven: master cards on the minion
      * cost 1 more pool, for every Methuselah, its controller included: TOM 19951208-1).
      */
-    static int targetingCost(Game g, com.github.enerccio.vtes.dsl.ir.Ir.CardProgram program, List<Integer> targets) {
+    static int targetingCost(Game g, com.github.enerccio.vtes.dsl.ir.Ir.CardProgram program, List<Integer> targets, int seat) {
         int total = 0;
         for (Effect e : all(g)) {
-            if (e.primitive().equals("targeting_cost") && targets.contains(e.minion())
+            if (e.primitive().equals("targeting_cost") && targets.contains(e.minion()) && (e.player() < 0 || e.player() == seat)
                     && (e.value() instanceof String tag ? program.tags().contains(tag)
                     : program.traits().types().stream().anyMatch(t -> String.valueOf(t).equals(e.cardName())))) {
                 total += e.amount();

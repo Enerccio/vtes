@@ -1,0 +1,17 @@
+card 200763 "Kateline Nadasdy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [AUS] [CEL] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: During the polling step of a political action, Kateline can burn 1 blood to force a non-acting vampire to abstain."""
+  }
+  ability "abstain" {
+    when polling if referendum.political and self.ready
+    limit 1 per referendum
+    cost { burn_blood(self, 1) }
+    effect { coerce_votes(self, 1, any_age: true, not_acting: true) }
+  }
+}

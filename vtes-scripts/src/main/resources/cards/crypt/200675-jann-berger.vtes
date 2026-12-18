@@ -1,0 +1,17 @@
+card 200675 "Jann Berger" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [CEL] [dem] [for] [POT] [PRE]
+    sect: Camarilla
+    title: prince
+    city: "Monaco"
+    group: 4
+    text: """Camarilla Prince of Monaco: Cards requiring Potence [pot] cost Jann 1 fewer blood. +1 bleed."""
+  }
+  static {
+    blood_cost_change(self, -1, discipline: [pot])
+    bleed(self, +1)
+  }
+}

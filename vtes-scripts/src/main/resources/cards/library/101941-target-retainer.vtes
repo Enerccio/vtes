@@ -1,0 +1,16 @@
+card 101941 "Target Retainer" {
+  traits {
+    type: [COMBAT]
+    text: """Aim. Only usable as this minion chooses a strike. A minion can play only one aim each strike.
+You can target a retainer on the opposing minion with this strike (instead of the opposing minion). Or you can target the opposing minion directly as usual, but if any damage from this strike is successfully inflicted, this strike inflicts +1 damage. The opposing minion can discard two combat cards{} to cancel this card as it is played."""
+  }
+  tags aim, discard_two_combat_to_cancel
+  limit 1 per round per name
+  when strike_chosen
+  effect {
+    either { aim(this, 1) }
+    or {
+      choose r: card where r.card_type == Retainer and r.bearer == combat.opponent_of(this) { strike_at_retainer(this, r) }
+    }
+  }
+}

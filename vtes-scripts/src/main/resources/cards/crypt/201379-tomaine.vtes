@@ -1,0 +1,13 @@
+card 201379 "Tomaine" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [CEL] [POT] [PRE]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: {While Tomaine is ready and your prey controls a ready Sabbat vampire, you prey gets +1 hand size.}"""
+  }
+  static if self.ready and you.prey.ready_vampires(sect: Sabbat) >= 1 { hand_size(you.prey, +1) }
+}

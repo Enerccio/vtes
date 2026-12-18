@@ -1,0 +1,12 @@
+card 201177 "Reiner Stoschka" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [DEM] [obf] [THA]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: While Reiner is ready, master discipline cards can be played as trifles."""
+  }
+  static if self.ready { master_disciplines_trifles(you) }
+}

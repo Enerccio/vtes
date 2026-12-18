@@ -1,0 +1,12 @@
+card 201107 "Pedrag Hasek" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [aus] [DOM] [FOR] [PRE] [val]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Pedrag cannot commit diablerie."""
+  }
+  static { cannot_diablerise(self) }
+}

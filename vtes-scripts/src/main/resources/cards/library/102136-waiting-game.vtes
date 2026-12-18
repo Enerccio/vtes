@@ -1,0 +1,19 @@
+card 102136 "Waiting Game" {
+  traits {
+    type: [EVENT]
+    text: """Transient.
+Put this card in play with 10 counters. Whenever a non-{A}narch vampire takes an action, burn a counter from this card. Burn this card when it has no counters. During your unlock phase, each anarch burns 1 blood or becomes Camarilla, and each ally burns 1 life."""
+  }
+  effect {
+    put_in_play(self)
+    add_counters(self, 10)
+  }
+  on action_taken if action.acting.is_vampire and action.acting.sect != Anarch { remove_counters(self, 1) }
+  on state_check if self.in_play and self.counters <= 0 { burn(self) }
+  on unlock_phase(self.controller) {
+    for each a: vampire where a.ready and a.sect == Anarch {
+      either by a.controller { burn_blood(a, 1) } or { set_sect(a, Camarilla) }
+    }
+    for each l: minion where l.ready and l.is_ally { burn_blood(l, 1) }
+  }
+}

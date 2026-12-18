@@ -1,0 +1,14 @@
+card 200591 "Herbert Westin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 5
+    disciplines: [OBF] [pot] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: You can draw 1 card after Herbert performs a successful equip action (discard down afterward)."""
+  }
+  on action_resolved if action.acting == self and action.kind == equip and action.successful {
+    may { draw(you, 1) }
+  }
+}

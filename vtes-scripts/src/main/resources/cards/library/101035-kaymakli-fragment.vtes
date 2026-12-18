@@ -1,0 +1,28 @@
+card 101035 "Kaymakli Fragment" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique.
+This Sabbat vampire can draw 5 cards as an action (discard down afterward). This infernal minion can add 3 blood to a vampire in your uncontrolled region as a +1 stealth action. An opposing minion can strike: steal this equipment."""
+  }
+  tags unique
+  effect { put_on(self, this) }
+  ability "draw" {
+    act other undirected
+    requires this == bearer and bearer.sect == Sabbat
+    effect { draw(you, 5) }
+  }
+  ability "blood" {
+    act other undirected { stealth(+1) }
+    requires this == bearer and bearer.infernal
+    target v: vampire in uncontrolled(you)
+    effect { add_blood(v, 3) }
+  }
+  on combat_begins if combat.involves(bearer) {
+    let o = combat.opponent_of(bearer)
+    lasting combat { strikes_from(o, self) }
+  }
+  strike "steal this equipment" {
+    requires this != bearer
+    effect { put_on(self, this) }
+  }
+}

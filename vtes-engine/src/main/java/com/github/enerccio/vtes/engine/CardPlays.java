@@ -51,6 +51,8 @@ final class CardPlays {
         INFLUENCED,
         /** A vampire has burned another by diablerie, before the blood hunt: the burner's cards (Soul Stealing). */
         VAMPIRE_BURNED,
+        /** After a diablerie, before its blood hunt: out-of-turn master cards of any Methuselah (Subdued by the Blood). */
+        DIABLERIZED,
         TITLED_LEFT,
         /** A bleed would be successful: the acting Methuselah's action modifiers (Spying Mission [OBF], FAQ p. 50). */
         BLEED_WOULD_SUCCEED,
@@ -292,6 +294,12 @@ final class CardPlays {
                 minions.add(g.diablerieDone[0]);
                 type = g.combat != null ? CardType.COMBAT : CardType.ACTION_MODIFIER;
             }
+            case DIABLERIZED -> {
+                if (g.burnedBy == null || g.combat != null) {
+                    return out;
+                }
+                type = CardType.MASTER;
+            }
             case TITLED_LEFT -> {
                 if (g.titledLeaving < 0 || g.titledLeavingSeat == seat) {
                     return out;
@@ -418,7 +426,7 @@ final class CardPlays {
         // player too, in their minion phase, as Emergency Preparations' second mode (ENGINE-CONV-030)
         boolean ownMinionPhase = seat == g.turnPlayer && g.phase == Phase.MINION;
         // "usable during your turn" (Leadership Vacuum, tag any_turn)
-        boolean anyTurn = w == Window.TITLED_LEFT || w == Window.INFLUENCED || w == Window.INFLUENCE;
+        boolean anyTurn = w == Window.TITLED_LEFT || w == Window.DIABLERIZED || w == Window.INFLUENCED || w == Window.INFLUENCE;
         if (w != Window.MASTER && w != Window.DISCARD && (seat != g.turnPlayer || ownMinionPhase || anyTurn)
                 && !g.player(seat).outOfTurnPlayed) {
             for (int c : g.playable(seat)) {
@@ -551,7 +559,7 @@ final class CardPlays {
             case WOULD_BURN -> Set.of("would_burn");
             case INFLUENCED -> Set.of("influenced");
             case INFLUENCE -> Set.of("influence_phase");
-            case VAMPIRE_BURNED -> Set.of("vampire_burned");
+            case VAMPIRE_BURNED, DIABLERIZED -> Set.of("vampire_burned");
             case TITLED_LEFT -> Set.of("titled_leaves_ready");
             case BLEED_WOULD_SUCCEED -> Set.of("bleed_would_succeed");
             case STEALTH, INTERCEPT -> Set.of("during_action", "block_attempted");
@@ -572,7 +580,7 @@ final class CardPlays {
         boolean lateWake = play.when() == null && (w == Window.AFTER || w == Window.AFTER_COMBAT)
                 && (mode.tags().contains("wake") || program.tags().contains("wake"));
         if (play.when() != null ? !windows.contains(play.when().timing().name())
-                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.WOULD_BURN, Window.VAMPIRE_BURNED, Window.TITLED_LEFT, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
+                : !lateWake && List.of(Window.AS_PLAYED, Window.BLOOD_HUNT_BURNS, Window.DIABLERIE_BEGINS, Window.WOULD_BURN, Window.VAMPIRE_BURNED, Window.DIABLERIZED, Window.TITLED_LEFT, Window.BLEED_WOULD_SUCCEED, Window.ANNOUNCED, Window.ANNOUNCED_REACT, Window.POLLING, Window.BEFORE_VOTES, Window.AFTER, Window.AFTER_COMBAT,
                 Window.BLOCKED,
                 Window.BLOCKED_REACT, Window.COMBAT_REACT).contains(w) || type == CardType.MASTER && w != Window.MASTER) {
             return false;
@@ -1404,7 +1412,9 @@ final class CardPlays {
             return true;
         }
         if (Statics.has(g, "as_any_clan_and_sect", minion) && !g.noAsIf) {
-            return true; // as if of the required clan (Mata Hari), even while treated as an ally (LSJ 20070301)
+            // as if of the required clan (Mata Hari), even while treated as an ally (LSJ 20070301); Vidal once each clan
+            return clans.stream().anyMatch(c -> asIfFree(g, minion, "clan", c, -1) || g.asIfUsed.containsKey(minion + "|clan|" + c.replace('_', ' '))
+                    && program.name().equals(g.name(g.asIfUsed.get(minion + "|clan|" + c.replace('_', ' '))))); // its own play keeps it
         }
         if (!g.isVampire(minion)) {
             return false; // an ally has no clan: Nephandus (an ally) can't recruit a second one (Tremere antitribu required)
@@ -1692,7 +1702,7 @@ final class CardPlays {
             }
         }
         return poolCost(program, x) + Statics.costChange(g, program.name(), seat, targets)
-                + Statics.targetingCost(g, program, targets) + tagged;
+                + Statics.targetingCost(g, program, targets, seat) + tagged;
     }
 
     static boolean affordable(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
@@ -1736,8 +1746,17 @@ final class CardPlays {
         List<String> clans = new java.util.ArrayList<>(g.clans(minion));
         List<String> sects = new java.util.ArrayList<>(List.of(String.valueOf(g.sect(minion))));
         if (Statics.has(g, "as_any_clan_and_sect", minion)) {
-            clans.addAll(com.github.enerccio.vtes.cards.Clans.ALL);
-            sects = SECTS;
+            int card = env.get("self") instanceof Eval.CardRef self ? self.iid() : -1;
+            for (String c : com.github.enerccio.vtes.cards.Clans.ALL) {
+                if (!clans.contains(c) && asIfFree(g, minion, "clan", c, card)) {
+                    clans.add(c);
+                }
+            }
+            for (String c : SECTS) {
+                if (!sects.contains(c) && asIfFree(g, minion, "sect", c, card)) {
+                    sects.add(c);
+                }
+            }
         } else {
             // "as if she were of that required clan" for named clans (Tatiana Stepanova), sects (Kemintiri [MERGED])
             boolean any = false;
@@ -1773,6 +1792,77 @@ final class CardPlays {
         return false;
     }
 
+    /** Whether the grant may still meet that clan or sect: always, unless it is once each game and used by another card. */
+    static boolean asIfFree(Game g, int minion, String kind, String value, int card) {
+        boolean once = Statics.of(g, "as_any_clan_and_sect").stream().anyMatch(e -> e.minion() == minion && e.amount() > 0);
+        if (!once) {
+            return true;
+        }
+        Integer by = g.asIfUsed.get(minion + "|" + kind + "|" + value.replace('_', ' '));
+        return by == null || by == card;
+    }
+
+    /**
+     * As a card is played by a vampire that meets a clan or sect only once each game (Vidal Jarbeaux): the clan and sect
+     * its requirements needed beyond its own are used, a cancelled card's too (ANK 20200710).
+     */
+    static void useClanSectGrant(Game g, int seat, Play p) {
+        if (p.minion < 0 || !Statics.of(g, "as_any_clan_and_sect").stream().anyMatch(e -> e.minion() == p.minion && e.amount() > 0)) {
+            return;
+        }
+        Ir.CardProgram program = g.program(p.card);
+        java.util.Map<String, Integer> used = new HashMap<>(g.asIfUsed);
+        List<String> own = g.clans(p.minion);
+        List<String> clans = program.traits().clans();
+        if (!clans.isEmpty() && clans.stream().noneMatch(c -> !own.isEmpty() && own.getFirst().equals(c))) {
+            clans.stream().filter(c -> asIfFree(g, p.minion, "clan", c, -1)).findFirst()
+                    .ifPresent(c -> used.put(p.minion + "|clan|" + c.replace('_', ' '), p.card));
+        }
+        Ir.Play play = program.modes().get(p.mode).play();
+        if (play != null && play.requires() != null) {
+            Map<String, Object> env = env(g, seat, p);
+            if (!Eval.bool(g, play.requires(), env)) {
+                String ownSect = String.valueOf(g.sect(p.minion));
+                List<String> cl = new java.util.ArrayList<>(own);
+                for (String c : com.github.enerccio.vtes.cards.Clans.ALL) {
+                    if (!cl.contains(c) && asIfFree(g, p.minion, "clan", c, -1)) {
+                        cl.add(c);
+                    }
+                }
+                List<String> se = new java.util.ArrayList<>(List.of(ownSect));
+                for (String c : SECTS) {
+                    if (!se.contains(c) && asIfFree(g, p.minion, "sect", c, -1)) {
+                        se.add(c);
+                    }
+                }
+                String saved = g.clanSectProbe;
+                try {
+                    outer:
+                    for (String sect : se) {
+                        for (String clan : cl) {
+                            g.clanSectProbe = p.minion + "|" + sect + "|" + clan;
+                            if (Eval.bool(g, play.requires(), env)) {
+                                if (!sect.equals(ownSect)) {
+                                    used.put(p.minion + "|sect|" + sect, p.card);
+                                }
+                                if (!own.contains(clan)) {
+                                    used.put(p.minion + "|clan|" + clan.replace('_', ' '), p.card);
+                                }
+                                break outer;
+                            }
+                        }
+                    }
+                } finally {
+                    g.clanSectProbe = saved;
+                }
+            }
+        }
+        if (!used.equals(g.asIfUsed)) {
+            g.asIfUsed = Map.copyOf(used);
+            g.log(g.name(p.minion) + " meets " + g.name(p.card) + "'s requirements as if of another clan or sect");
+        }
+    }
+
     /** The "play as if a title" effect that lets the minion meet the requirements, or null. */
     private static Statics.Effect titleGrant(Game g, Ir.Play play, Map<String, Object> env, int minion) {
         if (minion < 0 || play.requires() == null) {
@@ -1803,6 +1893,7 @@ final class CardPlays {
         if (p.minion < 0) {
             return;
         }
+        useClanSectGrant(g, seat, p);
         Ir.Play play = g.program(p.card).modes().get(p.mode).play();
         if (play == null) {
             return;

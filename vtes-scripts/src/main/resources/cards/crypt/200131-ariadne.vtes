@@ -1,0 +1,15 @@
+card 200131 "Ariadne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 8
+    disciplines: [ANI] [chi] [FOR] [PRO]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Blood hunts cannot be called on Ariadne. +1 hunt."""
+  }
+  static {
+    no_blood_hunt(self)
+    hunt_bonus(self, 1)
+  }
+}

@@ -1,0 +1,12 @@
+card 200460 "Federico di Padua" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 7
+    disciplines: [ani] [AUS] [OBF] [POT]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Federico gets 1 optional maneuver during the first round of combat."""
+  }
+  on combat_begins if combat.involves(self) { grant_optional_maneuver(self, 1, this_round: true) }
+}

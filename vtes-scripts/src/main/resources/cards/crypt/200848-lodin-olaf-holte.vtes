@@ -1,0 +1,18 @@
+card 200848 "Lodin (Olaf Holte)" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [aus] [DOM] [FOR] [PRE] [pro]
+    sect: Camarilla
+    title: prince
+    city: "Chicago"
+    group: 5
+    text: """Camarilla Prince of Chicago: Once each combat, Lodin can prevent 1 damage from an opposing minion's strike."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self and damage.from_strike
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

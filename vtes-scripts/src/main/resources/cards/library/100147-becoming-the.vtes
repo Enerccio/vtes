@@ -1,0 +1,24 @@
+card 100147 "Becoming, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    requirement: "non-sterile"
+    text: """+1 stealth action. Requires a non-sterile vampire.
+Put this card in play; it becomes a 0-capacity non-unique vampire of the same clan {and sect} as the acting vampire and cannot act this turn; put up to 3 master discipline cards from your hand to this vampire; move up to 1 blood from the acting vampire to this new vampire. Burn this vampire if they have no capacity-increasing discipline cards."""
+  }
+  requires not this.sterile
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    together {
+      become_vampire(self, 0, this.sect, clan_of: this)
+      lasting turn { cannot_act(minion(self)) }
+    }
+    let v = minion(self)
+    may { choose d: card in hand(you) where d.master_discipline { put_on(d, v) } }
+    may { choose d: card in hand(you) where d.master_discipline { put_on(d, v) } }
+    may { choose d: card in hand(you) where d.master_discipline { put_on(d, v) } }
+    may { move_blood(this, v, 1) }
+  }
+  on state_check if self.became_vampire and self.in_play and minion(self).capacity < 1 { burn(self) }
+}

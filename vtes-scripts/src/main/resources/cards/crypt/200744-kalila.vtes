@@ -1,0 +1,12 @@
+card 200744 "Kalila" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 3
+    disciplines: [aus] [obf]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Kalila gets +1 stealth {during actions directed at} a location."""
+  }
+  static during during_action if action.acting == self and action.directed and action.targets_location_of(action.target) { stealth(self, +1) }
+}

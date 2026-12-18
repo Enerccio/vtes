@@ -1,0 +1,19 @@
+card 201131 "Portia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 4
+    disciplines: [for] [pre] [pro]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Portia gets +1 stealth when hunting. Whenever her hunt is blocked, she takes 1 environmental damage before range is determined during the first round of the resulting combat."""
+  }
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, +1) }
+  // her blocked hunt is marked, and the resulting combat's start deals the damage, before range
+  on blocked if action.acting == self and action.kind == hunt { add_counters(self, 1, kind: "portia") }
+  on combat_begins if self.counters_of("portia") >= 1 and combat.involves(self) {
+    remove_counters(self, self.counters_of("portia"), kind: "portia")
+    damage(self, 1, environmental: true)
+  }
+  on action_resolved if self.counters_of("portia") >= 1 { remove_counters(self, self.counters_of("portia"), kind: "portia") }
+}

@@ -1,0 +1,21 @@
+card 100747 "Fleetness" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """+1 stealth action.
+[cel] (D) Bleed.
+[CEL] (D) Enter combat with a locked minion. This acting vampire gets 1 optional maneuver during that combat."""
+  }
+  mode [cel] {
+    act bleed directed { stealth(+1) }
+  }
+  mode [CEL] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.locked and t.controller != you
+    effect {
+      grant_optional_maneuver(this, 1)
+      enter_combat(this, t)
+    }
+  }
+}

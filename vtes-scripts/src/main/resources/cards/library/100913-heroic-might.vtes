@@ -1,0 +1,33 @@
+card 100913 "Heroic Might" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [pot]
+    text: """+3 stealth action.
+[pot] Put this card on this vampire. This vampire gets +1 strength. This vampire can strike: burn equipment. Burn this card if this vampire is in torpor. A vampire can have only one Heroic Might.
+[POT] As above, with an additional +1 strength, and this vampire can strike: 2R damage."""
+  }
+  holding_limit 1
+  mode [pot] {
+    act other undirected { stealth(+3) }
+    effect { put_on(self, this) }
+  }
+  mode [POT] {
+    act other undirected { stealth(+3) }
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { strength(bearer, 1 + self.counters_of("superior")) }
+  strike "burn equipment" {
+    target e: card where e.card_type == Equipment and e.bearer == opponent
+    effect { burn(e) }
+  }
+  strike "2R damage" {
+    range ranged
+    requires self.counters_of("superior") >= 1
+    effect { damage(opponent, 2) }
+  }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

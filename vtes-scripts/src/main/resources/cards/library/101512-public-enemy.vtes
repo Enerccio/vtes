@@ -1,0 +1,14 @@
+card 101512 "Public Enemy" {
+  traits {
+    type: [ACTION]
+    requirement: "non-anarch,non-red list"
+    text: """+1 stealth action. Requires a non-Red List, non-{A}narch vampire.
+(D) Choose a non-titled, non-Red List minion who either has successfully bled for 3 or more pool since your last turn or is infernal or anarch. The chosen minion becomes Red List."""
+  }
+  requires not this.red_list and this.sect != Anarch
+  act other directed { stealth(+1) }
+  target m: minion where m.ready and m.controller != you and not m.titled and not m.red_list
+    and (m.bled_since_turn_of(you, more_than: 2) or m.infernal or m.sect == Anarch)
+  effect { put_on(self, m) }
+  static { becomes_red_list(bearer) }
+}

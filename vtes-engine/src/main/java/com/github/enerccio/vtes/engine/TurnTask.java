@@ -19,6 +19,7 @@ final class TurnTask extends Task {
             ended = true;
             if (g.phase == Phase.MINION) {
                 g.raise("minion_phase_ends", g.turnPlayer, -1, java.util.Map.of());
+                g.endTemporaryControl(CardInstance.END_OF_MINION_PHASE, -1);
                 return AGAIN;
             }
         }
@@ -58,6 +59,7 @@ final class TurnTask extends Task {
             case INFLUENCE -> {
                 next = Phase.DISCARD;
                 g.raise("minion_phase_ends", g.turnPlayer, -1, java.util.Map.of());
+                g.endTemporaryControl(CardInstance.END_OF_MINION_PHASE, -1);
                 // the transfers are set as the phase starts, before its triggers run ("if Ingrid is ready at the start
                 // of your influence phase, you get +2 transfers"): the first three turns get fewer (Rulebook p. 35)
                 PlayerState p = g.player(g.turnPlayer);

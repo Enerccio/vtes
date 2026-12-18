@@ -1,0 +1,17 @@
+card 200641 "Iris Bennett" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [pro]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: If an older vampire blocks Iris, their controller can look at your hand before {block resolution}."""
+  }
+  ability "look" {
+    when blocked_before_resolution if action.acting == self and self.younger_than(action.blocker)
+    by action.blocker.controller
+    limit 1 per action
+    effect { look_at_hand(action.blocker.controller, self.controller) }
+  }
+}

@@ -1,0 +1,13 @@
+card 200498 "Gem Ghastly" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 6
+    disciplines: [aus] [DEM] [OBF]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: You and Gem can play cards requiring a Ventrue as if she were a Ventrue."""
+  }
+  static { play_as_clan(self, Ventrue) }
+}

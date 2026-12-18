@@ -32,9 +32,15 @@ final class EffectTask extends Task {
 
     /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
     private record Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude,
-                            List<Integer> within, boolean toCards, Map<Integer, Integer> cardPoints) implements Work {
+                            List<Integer> within, boolean toCards, Map<Integer, Integer> cardPoints, boolean toVampires)
+            implements Work {
         Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude, List<Integer> within) {
-            this(name, points, left, minRecipients, exclude, within, false, Map.of());
+            this(name, points, left, minRecipients, exclude, within, false, Map.of(), false);
+        }
+
+        Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude, List<Integer> within,
+                 boolean toCards, Map<Integer, Integer> cardPoints) {
+            this(name, points, left, minRecipients, exclude, within, toCards, cardPoints, false);
         }
     }
 
@@ -201,7 +207,9 @@ final class EffectTask extends Task {
                         a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 1,
                         a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, null,
                         // "among one or more Methuselahs, locations, and equipment" (Revolutionary Council)
-                        a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env), Map.of())));
+                        a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env), Map.of(),
+                        // "among one or more ready vampires" (Dmitra Ilyanova)
+                        a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env))));
             }
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("pick_methuselahs") -> {
                 List<Integer> none = new ArrayList<>();
@@ -401,6 +409,9 @@ final class EffectTask extends Task {
         boolean forceNew = a.minRecipients() - given >= a.left();
         List<Question.Option> options = new ArrayList<>();
         for (int seat : g.alive()) {
+            if (a.toVampires()) {
+                break;
+            }
             if (seat != a.exclude() && (!forceNew || a.points().get(seat) == 0)
                     && (a.within() == null || a.points().get(seat) < a.within().get(seat))) {
                 options.add(Question.Option.of("methuselah:" + seat, "1 point to " + g.seatName(seat)));
@@ -411,6 +422,15 @@ final class EffectTask extends Task {
                 Ir.CardProgram p = g.program(c);
                 if ((p.tags().contains("location") || CardRegistry.is(p, com.github.enerccio.vtes.cards.CardType.EQUIPMENT)) && (!forceNew || !a.cardPoints().containsKey(c))) {
                     options.add(Question.Option.of("allotcard:" + c, "1 point to " + g.name(c)));
+                }
+            }
+        }
+        if (a.toVampires()) {
+            for (PlayerState ps : g.players) {
+                for (int v : ps.zone(Zone.READY)) {
+                    if (g.isVampire(v) && (!forceNew || !a.cardPoints().containsKey(v))) {
+                        options.add(Question.Option.of("allotcard:" + v, "1 point to " + g.name(v)));
+                    }
                 }
             }
         }
@@ -495,7 +515,7 @@ final class EffectTask extends Task {
             }
             prepend(List.of(a.left() > 1
                     ? new Allocate(a.name(), List.copyOf(points), a.left() - 1, a.minRecipients(), a.exclude(), a.within(),
-                    a.toCards(), Map.copyOf(cards))
+                    a.toCards(), Map.copyOf(cards), a.toVampires())
                     : new Bind(a.name(), new Eval.Alloc(List.copyOf(points), Map.copyOf(cards)))));
             return;
         }

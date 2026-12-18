@@ -182,6 +182,16 @@ final class Rearrange extends Task {
         /** title: only vampires with that title, of any age (Ellison Humboldt: "a ready prince"). */
         private final String title;
 
+        /** any_age: of any age; not_acting: not the acting minion (Kateline Nadasdy: "a non-acting vampire"). */
+        private boolean anyAge;
+        private boolean notActing;
+
+        Coerce(int minion, int count, boolean change, boolean younger, String title, boolean anyAge, boolean notActing) {
+            this(minion, count, change, younger, title);
+            this.anyAge = anyAge;
+            this.notActing = notActing;
+        }
+
         Coerce(int minion, int count, boolean change, boolean younger, String title) {
             this.title = title;
             this.younger = younger;
@@ -206,8 +216,9 @@ final class Rearrange extends Task {
             for (PlayerState p : g.players) {
                 for (int v : p.zone(Zone.READY)) {
                     if (g.isVampire(v) && !picked.contains(v) && g.votes(v) > 0
-                            && (title != null ? title.equalsIgnoreCase(String.valueOf(g.title(v)))
-                            : younger ? g.capacity(v) < g.capacity(minion) : g.capacity(v) <= g.capacity(minion))) {
+                            && !(notActing && g.action != null && g.action.acting == v)
+                            && (anyAge || (title != null ? title.equalsIgnoreCase(String.valueOf(g.title(v)))
+                            : younger ? g.capacity(v) < g.capacity(minion) : g.capacity(v) <= g.capacity(minion)))) {
                         options.add(Question.Option.of("coerce:" + v, g.name(v)));
                     }
                 }

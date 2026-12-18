@@ -1,0 +1,15 @@
+card 200194 "Bethany Ray" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [aus] [PRE]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Toreador and Toreador antitribu get +1 bleed against you."""
+  }
+  static {
+    bleed_against(you, 99, 1, clan: Toreador)
+    bleed_against(you, 99, 1, clan: Toreador_antitribu)
+  }
+}

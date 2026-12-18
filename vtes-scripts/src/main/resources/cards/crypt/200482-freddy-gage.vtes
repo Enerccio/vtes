@@ -1,0 +1,12 @@
+card 200482 "Freddy Gage" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [pot]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Titled vampires get +1 bleed against you."""
+  }
+  static { bleed_against(you, 99, 1, titled: true) }
+}

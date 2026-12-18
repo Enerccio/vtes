@@ -1,0 +1,18 @@
+card 200226 "Bulscu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 8
+    disciplines: [AUS] [dom] [FOR] [pot] [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: If you control the Edge, Bulscu can steal a location or an equipment costing 3 or fewer blood or pool as a (D) action."""
+  }
+  ability "steal" {
+    act other directed at m: methuselah where m != you
+    requires this == self and you.has_edge
+    target c: card where c.in_play and c.controller == m and (c.has_tag(#location) or c.card_type == Equipment)
+      and c.blood_cost <= 3 and c.pool_cost <= 3
+    effect { take_control(c, you) }
+  }
+}

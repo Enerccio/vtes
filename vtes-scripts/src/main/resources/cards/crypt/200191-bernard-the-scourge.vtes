@@ -1,0 +1,17 @@
+card 200191 "Bernard, the Scourge" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ani] [for] [pre] [pro]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Bernard can call a blood hunt on a vampire with capacity 4 or less as a +1 stealth political action."""
+  }
+  ability "blood hunt" {
+    act political undirected { stealth(+1) }
+    requires this == self
+    terms { choose v: vampire where v.ready and v.capacity <= 4 }
+    passes { burn(v) }
+  }
+}

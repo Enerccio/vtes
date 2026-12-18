@@ -1,0 +1,16 @@
+card 100024 "Agate Talisman" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Only usable by a vampire with capacity 4 or more.
+The bearer can lock this card during the polling step of any referendum before votes and ballots are cast to get +1 vote. A vampire can have only one Agate Talisman."""
+  }
+  holding_limit 1
+  // any vampire may hold it; only one with capacity 4 or more can lock it for the vote (LSJ 20030607)
+  effect { put_on(self, this) }
+  ability "vote" {
+    when before_votes_cast if bearer.ready and bearer.capacity >= 4
+    limit 1 per referendum
+    cost { lock(self) }
+    effect { lasting referendum { standing_votes(bearer, +1) } }
+  }
+}

@@ -1,0 +1,14 @@
+card 200533 "Graham Gottesman" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 7
+    disciplines: [DOM] [FOR] [obf] [pre] [tha]
+    sect: Camarilla
+    title: prince
+    city: "Miami"
+    group: 5
+    text: """Camarilla Prince of Miami."""
+  }
+
+}

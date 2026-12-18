@@ -1,0 +1,18 @@
+card 201336 "Talbot" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 7
+    disciplines: [ANI] [for] [NEC] [PRO]
+    sect: Independent
+    group: 5
+    text: """Independent: You can discard a master card to have Talbot attempt to enter combat with a minion as a +1 stealth (D) action."""
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == self
+    cost { choose c: card in hand(you) where c.card_type == Master { discard(c) } }
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(self, t) }
+  }
+}

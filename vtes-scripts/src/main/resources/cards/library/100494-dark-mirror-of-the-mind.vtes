@@ -1,0 +1,11 @@
+card 100494 "Dark Mirror of the Mind" {
+  traits {
+    type: [ACTION]
+    requirement: "capacity 8 or more"
+    text: """+1 stealth action. Requires a vampire with capacity 8 or more.
+Gain 2 pool."""
+  }
+  requires this.capacity >= 8
+  act other undirected { stealth(+1) }
+  effect { gain_pool(you, 2) }
+}

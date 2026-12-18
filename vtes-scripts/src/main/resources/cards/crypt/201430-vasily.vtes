@@ -1,0 +1,14 @@
+card 201430 "Vasily" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 6
+    disciplines: [aus] [CEL] [pre] [ser]
+    sect: Camarilla
+    title: prince
+    city: "Prague"
+    group: 5
+    text: """Camarilla Prince of Prague: Contesting a title costs Vasily +1 blood unless you have the Edge."""
+  }
+  static if not you.has_edge { title_contest_cost(self, 1) }
+}

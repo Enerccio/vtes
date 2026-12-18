@@ -1,0 +1,13 @@
+card 200209 "Bloody Mary" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [DEM] [OBF] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: +1 bleed."""
+  }
+  static { bleed(self, +1) }
+}

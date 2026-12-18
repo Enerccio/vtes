@@ -1,0 +1,23 @@
+card 201504 "Zelios" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [OBF] [POT] [pro]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: If Zelios is ready, {you} can lock {him} to pay the pool cost of a location with his blood instead. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "pay" {
+    when paying_cost if played.has_tag(#location) and played.controller == you and self.ready and not self.locked
+      and self.blood >= played.pool_cost
+    cost { lock(self) }
+    effect {
+      let x = played.pool_cost
+      burn_blood(self, x)
+      reduce_cost(played, x)
+    }
+  }
+}

@@ -345,8 +345,23 @@ final class MinionPhase extends Task {
      */
     static List<Question.Option> offTurn(Game g, int seat) {
         List<String> clans = Statics.of(g, "off_turn_actions").stream().map(Statics.Effect::cardName).toList();
-        if (clans.isEmpty() || seat == g.turnPlayer) {
+        if (seat == g.turnPlayer) {
             return List.of();
+        }
+        // "the Ankou can burn that vampire as a (D) action that turn (even on another Methuselah's turn)": an ability
+        // action of a card tagged acts_off_turn, offered to its ready unlocked vampire
+        List<Question.Option> own = new ArrayList<>();
+        for (int m : g.player(seat).zone(Zone.READY)) {
+            if (g.program(m).tags().contains("acts_off_turn") && !g.card(m).locked) {
+                for (Question.Option o : actions(g, seat, List.of(m)).options()) {
+                    if (o.id().startsWith("useact:" + m + ":")) {
+                        own.add(o);
+                    }
+                }
+            }
+        }
+        if (clans.isEmpty()) {
+            return own;
         }
         List<Integer> minions = new ArrayList<>();
         for (Zone z : List.of(Zone.READY, Zone.TORPOR)) {
@@ -356,7 +371,9 @@ final class MinionPhase extends Task {
                 }
             }
         }
-        return minions.isEmpty() ? List.of() : actions(g, seat, minions).options();
+        List<Question.Option> out = new ArrayList<>(minions.isEmpty() ? List.of() : actions(g, seat, minions).options());
+        own.stream().filter(o -> out.stream().noneMatch(x -> x.id().equals(o.id()))).forEach(out::add);
+        return out;
     }
 
     /** Starts the action an option of {@link #actions} stands for. */

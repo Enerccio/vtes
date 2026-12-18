@@ -1,0 +1,17 @@
+card 100333 "Charismatic Aura" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus] [pre]
+    text: """[aus][pre] Burn 1 blood to cancel a strike card (the minion chooses a strike again) or a grapple card as it is played by the opposing minion, and its cost is not paid. A vampire can play only one Charismatic Aura at basic each round.
+[AUS][PRE] Strike: combat ends."""
+  }
+  mode [aus][pre] {
+    limit 1 per round per name
+    when as_played if played.played_by == opponent and (played.strike_card or played.has_tag(#grapple))
+    cost { burn_blood(this, 1) }
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [AUS][PRE] {
+    strike "combat ends" { effect { end_combat() } }
+  }
+}

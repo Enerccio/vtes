@@ -1,0 +1,19 @@
+card 200168 "Baron Dieudonne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 9
+    disciplines: [ANI] [OBF] [POT] [PRO]
+    sect: Camarilla
+    title: prince
+    city: "Brussels"
+    group: 4
+    text: """Camarilla Prince of Brussels: During your minion phase, Dieudonne can burn 1 blood to unlock after performing a successful action."""
+  }
+  ability "unlock" {
+    when after_resolution if action.acting == self and action.successful and self.locked and whose_turn() == you
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { unlock(self) }
+  }
+}

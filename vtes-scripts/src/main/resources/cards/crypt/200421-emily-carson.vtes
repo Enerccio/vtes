@@ -1,0 +1,18 @@
+card 200421 "Emily Carson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 5
+    disciplines: [DOM] [for] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: During your discard phase, Emily can burn the Edge to unlock."""
+  }
+  ability "unlock" {
+    when discard_phase(you) if self.locked and you.has_edge
+    limit 1 per turn
+    cost { burn_edge(you) }
+    effect { unlock(self) }
+  }
+}

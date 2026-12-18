@@ -1,0 +1,12 @@
+card 200893 "Lynn Thompson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 3
+    disciplines: [cel] [pot]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Lynn cannot have a haven ({instead} any haven that she would receive is burned{})."""
+  }
+  static { cannot_have_tagged(self, #haven) }
+}

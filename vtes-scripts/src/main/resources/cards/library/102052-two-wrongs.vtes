@@ -1,0 +1,20 @@
+card 102052 "Two Wrongs" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Trifle.
+Play when a minion controlled by a Methuselah other than your predator is bleeding you after blocks are declined. That minion is now bleeding his or her prey. The next card that would change the target of this bleed is canceled as it is played."""
+  }
+  tags out_of_turn, trifle
+  when blocks_declined if action.kind == bleed and action.target == you and action.acting.controller != you.predator
+  effect {
+    change_target(action, action.acting.controller.prey)
+    put_in_play(self)
+  }
+  // "the next card that would change the target of this bleed is canceled as it is played": held in play for the action
+  on card_being_played if played.redirects {
+    cancel(played)
+    burn(self)
+  }
+  on action_resolved { burn(self) }
+  on turn_ends { burn(self) }
+}

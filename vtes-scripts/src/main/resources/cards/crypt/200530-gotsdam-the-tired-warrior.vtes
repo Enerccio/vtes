@@ -1,0 +1,17 @@
+card 200530 "Gotsdam, The Tired Warrior" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 9
+    disciplines: [ani] [AUS] [DOM] [FOR] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Gotsdam can burn 1 blood to strike: combat ends. He treats aggravated damage as normal damage in combat. Frenzy cards cannot be played on him."""
+  }
+  strike "combat ends" {
+    cost { burn_blood(self, 1) }
+    effect { end_combat() }
+  }
+  static during combat if combat.involves(self) { aggravated_as_normal(self) }
+  static { immune_to_tag(self, #frenzy) }
+}

@@ -230,6 +230,20 @@ final class Eval {
                     yield n;
                 }
                 // "non-derivative hunting grounds controlled by other Methuselahs" (Poacher's Hunting Ground)
+                // "+1 bleed for each unique hunting ground in play" (Santaleous)
+                case "tagged_in_play" -> {
+                    String tag = String.valueOf(expr(g, q.args().getFirst(), env)).replace("#", "");
+                    boolean unique = q.args().size() > 1 && q.args().get(1) != null && bool(g, q.args().get(1), env);
+                    int n = 0;
+                    for (int iid : Abilities.inPlay(g)) {
+                        Ir.CardProgram p = g.program(iid);
+                        if (p.tags().contains(tag) && (!unique || p.tags().contains("unique"))) {
+                            n++;
+                        }
+                    }
+                    yield n;
+                }
+                case "referendum_under_way" -> g.referendum != null && !g.referendum.resolved;
                 case "others_tagged" -> {
                     String tag = String.valueOf(expr(g, q.args().getFirst(), env)).replace("#", "");
                     String except = q.args().size() > 1 && q.args().get(1) != null
@@ -684,6 +698,11 @@ final class Eval {
                         int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
                         yield sd < 0 ? 0 : c.bloodLost[sd];
                     }
+                    case "stole_from" -> {
+                        int sd = c.side(((CardRef) expr(g, args.getFirst(), env)).iid());
+                        int vs = c.side(((CardRef) expr(g, args.get(1), env)).iid());
+                        yield sd >= 0 && vs >= 0 && sd != vs && c.roundStole[sd] > 0;
+                    }
                     case "burned" -> c.burned.contains(((CardRef) expr(g, args.getFirst(), env)).iid());
                     default -> throw new Unsupported("combat." + name);
                 };
@@ -838,6 +857,20 @@ final class Eval {
                 }
                 yield on;
             }
+            // "a younger vampire without Obfuscate" in a crypt (Soul Scan): the crypt card's printed level, 0 to 2
+            case "printed_level" -> {
+                Object d = expr(g, args.getFirst(), env);
+                String want = d instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name() : String.valueOf(d);
+                int lv = 0;
+                if (g.program(iid).traits().crypt() && !g.program(iid).traits().disciplines().isEmpty()) {
+                    for (com.github.enerccio.vtes.cards.DisciplineLevel l : g.program(iid).traits().disciplines().getFirst()) {
+                        if (l.discipline().name().equals(want)) {
+                            lv = l.superior() ? 2 : 1;
+                        }
+                    }
+                }
+                yield lv;
+            }
             case "requires_discipline" -> {
                 Object d = expr(g, args.getFirst(), env);
                 String want = d instanceof com.github.enerccio.vtes.cards.DisciplineLevel l ? l.discipline().name() : String.valueOf(d);
@@ -983,6 +1016,13 @@ final class Eval {
                 throw new Unbound("no minion is playing " + g.name(iid));
             }
             case "hunted_this_phase" -> c.huntedTurn == g.turnNumber;
+            case "hunted_successfully_this_turn" -> c.huntSuccessTurn == g.turnNumber;
+            case "title_contested" -> {
+                java.util.List<Statics.Effect> all = Statics.all(g);
+                Game.Held h = g.held(all, c.iid);
+                String key = h == null ? null : g.uniqueKey(h, c.iid);
+                yield key != null && !g.rivals(all, c.iid, key).isEmpty();
+            }
             case "marked_player" -> {
                 if (c.markedSeat < 0) {
                     throw new Unbound(g.name(iid) + " marks no Methuselah");
@@ -1068,6 +1108,7 @@ final class Eval {
             case "being_diablerized" -> g.wouldBurnBy >= 0 && g.wouldBurn == iid;
             case "freed" -> c.freed;
             case "as_any_clan" -> Statics.has(g, "as_any_clan_and_sect", iid);
+            case "gehenna_immune" -> Statics.has(g, "immune_to_gehenna", iid);
             case "any_circle" -> Statics.has(g, "any_circle", iid);
             case "merged" -> c.merged >= 0;
             case "advanced" -> g.registry.get(c.cardId).traits().advanced();

@@ -1,0 +1,21 @@
+card 200854 "Lord Ephraim Wainwright" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 6
+    disciplines: [AUS] [for] [pre] [THA]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: You can search your library for another copy of an action card Ephraim plays after it is played and move that copy to your ash heap (shuffle afterward). If the action succeeds, move the card to your hand."""
+  }
+  on card_played if played.played_by == self and played.card_type == Action {
+    may {
+      choose c: card in library(you) where c.name == played.name {
+        move_to_ash_heap(c)
+        let k = c
+        on action_resolved { if action.successful { move_to_hand(k) } }
+      }
+      shuffle(library(you))
+    }
+  }
+}

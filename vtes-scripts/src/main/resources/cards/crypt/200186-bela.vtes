@@ -1,0 +1,15 @@
+card 200186 "Bela" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 3
+    disciplines: [ani] [DEM] [obf] [pro]
+    sect: Independent
+    group: 5
+    text: """Independent: Bela cannot perform political actions. -1 stealth."""
+  }
+  static {
+    cannot_take_political_actions(self)
+    stealth(self, -1)
+  }
+}

@@ -1,0 +1,20 @@
+card 201122 "Philippe de Marseilles" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 7
+    disciplines: [AUS] [CEL] [dem] [pre]
+    sect: Camarilla
+    title: primogen
+    group: 5
+    text: """Camarilla primogen: If there are any Gehenna cards in play during your unlock phase, you can remove Philippe from the game to gain 6 pool."""
+  }
+  ability "cash out" {
+    when unlock_phase(you) if gehenna_events() >= 1
+    limit 1 per turn
+    effect {
+      remove_from_game(self)
+      gain_pool(you, 6)
+    }
+  }
+}

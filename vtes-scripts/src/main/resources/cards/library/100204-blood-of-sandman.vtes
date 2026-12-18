@@ -1,0 +1,21 @@
+card 100204 "Blood of Sandman" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [tha]
+    text: """[tha] +1 stealth action. (D) Burn an ally.
+[THA] +6 stealth action. (D) Put this card on a ready locked younger vampire. Reaction cards the attached vampire plays while locked are canceled as they are played (their cost must be paid still). Burn this card if the attached vampire is in torpor."""
+  }
+  mode [tha] {
+    act other directed { stealth(+1) }
+    target a: minion where a.is_ally and a.in_play and a.controller != you
+    effect { burn(a) }
+  }
+  mode [THA] {
+    act other directed { stealth(+6) }
+    target v: vampire where v.ready and v.locked and v.younger_than(this) and v.controller != you
+    effect { put_on(self, v) }
+  }
+  on card_being_played if played.played_by == bearer and bearer.locked and played.card_type == Reaction { cancel(played) }
+  on goes_to_torpor if vampire == bearer { burn(self) }
+}

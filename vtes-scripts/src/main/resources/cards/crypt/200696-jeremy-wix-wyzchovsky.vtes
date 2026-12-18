@@ -1,0 +1,15 @@
+card 200696 "Jeremy \"Wix\" Wyzchovsky" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [obf] [pot]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Jeremy can bleed with +1 bleed as a (D) action."""
+  }
+  ability "bleed" {
+    act bleed directed { bleed(+1) }
+    requires this == self
+  }
+}

@@ -1,0 +1,15 @@
+card 200753 "Karen Suadela" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 7
+    disciplines: [CEL] [obf] [POT] [pre]
+    sect: Camarilla
+    title: prince
+    city: "Houston"
+    group: 5
+    text: """Camarilla Prince of Houston: {While Karen is a prince, Gehenna events do not affect her}. She gets +1 stealth on undirected actions."""
+  }
+  static if self.title == prince { immune_to_gehenna(self) }
+  static during during_action if action.acting == self and action.undirected { stealth(self, +1) }
+}

@@ -8,7 +8,7 @@ Each turn, when a vampire plays his or her first card that turn that requires an
   replace until leaves_play
   effect { put_in_play(self) }
   on card_being_played if played.played_by.is_vampire and played.requires_any_discipline
-    and played.played_by.counters_of("veil") == 0 {
+    and played.played_by.counters_of("veil") == 0 and not played.played_by.gehenna_immune {
     let v = played.played_by
     add_counters(v, 1, kind: "veil")
     let t = top(library(v.controller))

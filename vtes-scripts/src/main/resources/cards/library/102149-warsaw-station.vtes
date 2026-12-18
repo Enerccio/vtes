@@ -1,0 +1,25 @@
+card 102149 "Warsaw Station" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    clan: Nosferatu
+    text: """Unique location.
+You can lock this card as a Nosferatu announces an undirected action; after action resolution, if that action was successful, unlock the acting Nosferatu. You can burn this card (even if it is locked) to move a Nosferatu in torpor to the ready region."""
+  }
+  tags unique, location
+  effect { put_in_play(self) }
+  ability "lock" {
+    when action_announced if action.acting.clan == Nosferatu and action.undirected and action.acting.controller == you
+    cost { lock(self) }
+    effect {
+      let n = action.acting
+      on action_resolved { if action.successful and n.clan == Nosferatu { unlock(n) } }
+    }
+  }
+  ability "burn" {
+    when any_time
+    target n: vampire where n.in_torpor and n.clan == Nosferatu and n.controller == you
+    cost { burn(self) }
+    effect { move_to_ready(n) }
+  }
+}

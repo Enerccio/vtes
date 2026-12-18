@@ -1,0 +1,13 @@
+card 102099 "Veles' Hunt" {
+  traits {
+    type: [POLITICAL ACTION]
+    pool_cost: 3
+    clan: Gangrel
+    text: """Blood hunt referendum.
+Choose an ally or younger non-titled vampire controlled by your prey. Successful referendum means that minion is burned. If this referendum fails or is canceled, no more Veles' Hunts can be played this game."""
+  }
+  requires this.clan == Gangrel
+  terms { choose m: minion where m.ready and m.controller == you.prey and (m.is_ally or (m.younger_than(action.acting) and not m.titled)) }
+  passes { burn(m) }
+  on referendum_resolved if not referendum.passed { lasting game { for each v: vampire where v.in_play { cannot_play_named(v, "Veles' Hunt") } } }
+}

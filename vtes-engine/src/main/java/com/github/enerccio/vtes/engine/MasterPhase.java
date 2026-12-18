@@ -103,7 +103,10 @@ final class MasterPhase extends Task {
         CardPlays.Play p = CardPlays.Play.parse(chosen.id());
         Ir.CardProgram program = g.program(p.card());
         actions--;
-        if (program.tags().contains("trifle") && !trifleBonus) {
+        // "Master: Discipline cards you play are trifles" (Reiner Stoschka)
+        boolean trifleByStatic = Game.isMasterDiscipline(program) && Statics.of(g, "master_disciplines_trifles").stream()
+                .anyMatch(e -> e.player() == q.seat());
+        if ((program.tags().contains("trifle") || trifleByStatic) && !trifleBonus) {
             trifle = p.card(); // its action is gained once the play is through (not if it is cancelled)
         }
         g.push(new PlayTask(g, q.seat(), p));

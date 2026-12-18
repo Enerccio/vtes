@@ -1,0 +1,12 @@
+card 200383 "Dr. Solomon Grey" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 2
+    disciplines: [dom] [pre]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Burn 1 pool as Solomon enters play."""
+  }
+  on enters_play if entering == self { burn_pool(you, 1) }
+}

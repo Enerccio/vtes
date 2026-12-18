@@ -1,0 +1,12 @@
+card 201298 "Slag" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 4
+    disciplines: [ani] [obf] [pot]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: While Slag is ready, {Methuselahs} playing or discarding {cards} {in} a referendum shows you {their} replacement{s}."""
+  }
+  on card_drawn if self.ready and referendum_under_way() and drawer != you { look_at(you, drawn) }
+}

@@ -219,6 +219,12 @@ final class UnlockPhase extends Task {
                 g.yieldTitle(v);
                 continue;
             }
+            // "any vampire contesting Hardestadt's title must yield during their unlock phase"
+            if (g.rivals(all, v, key).stream().anyMatch(r -> Statics.has(g, "title_wins_contest", r))) {
+                g.log(g.name(v) + " must yield the title");
+                g.yieldTitle(v);
+                continue;
+            }
             return new Question(seat, "unlock.contest", g.name(v) + "'s title is contested", List.of(
                     Question.Option.of("contest:pay:" + v, g.name(v) + " pays " + cost + " blood to contest the title"),
                     Question.Option.of("contest:yield:" + v, g.name(v) + " yields the title")), false);
@@ -414,7 +420,7 @@ final class UnlockPhase extends Task {
 
     /** 1 blood, more against a rival whose title costs more to contest (Wilhelm Waldburg: "+1 blood for the other vampires"). */
     private static int contestCost(Game g, List<Statics.Effect> all, int v, String key) {
-        int cost = 1;
+        int cost = 1 + Statics.minionTotal(g, "own_title_contest_cost", v); // Vasily
         if (key != null) {
             for (int r : g.rivals(all, v, key)) {
                 cost += Statics.minionTotal(g, "title_contest_cost", r);

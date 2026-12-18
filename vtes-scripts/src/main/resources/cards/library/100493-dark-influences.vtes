@@ -1,0 +1,18 @@
+card 100493 "Dark Influences" {
+  traits {
+    type: [MASTER]
+    pool_cost: 2
+    text: """Out-of-turn.
+Cancel a minion card as it is played, its cost is not paid, and put this card in play. That card cannot be played again this turn. The next card played that would cancel another Methuselah's minion card as it is played is canceled, its cost is not paid, and this card is burned instead."""
+  }
+  tags out_of_turn, cancel_as_played
+  when as_played if played.minion_card
+  effect {
+    cancel(played, cost_paid: false)
+    put_in_play(self)
+  }
+  on card_being_played if self.in_play and played.has_tag(#cancel_as_played) and played.played_by_player != self.controller {
+    cancel(played, cost_paid: false)
+    burn(self)
+  }
+}

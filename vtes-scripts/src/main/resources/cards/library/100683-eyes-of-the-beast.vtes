@@ -1,0 +1,27 @@
+card 100683 "Eyes of the Beast" {
+  traits {
+    type: [REACTION]
+    disciplines: [pro]
+    text: """[pro] +1 intercept, and put this card on this vampire. This vampire gets -1 stealth. Burn this card during your discard phase.
+[PRO] As above, with 1 optional maneuver during the first round of the resulting combat if this vampire blocks."""
+  }
+  mode [pro] {
+    when during_action if action.acting.controller != you
+    effect {
+      intercept(+1)
+      put_on(self, this)
+    }
+  }
+  mode [PRO] {
+    when during_action if action.acting.controller != you
+    effect {
+      intercept(+1)
+      put_on(self, this)
+      // "if this vampire blocks": on each block of this action by it, again after a continuation (ANK 20191108)
+      let me = this
+      on blocked if blocker == me { grant_optional_maneuver(me, 1) }
+    }
+  }
+  static { stealth(bearer, -1) }
+  on discard_phase(bearer.controller) { burn(self) }
+}

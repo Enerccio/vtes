@@ -1,0 +1,12 @@
+card 200365 "Donald Cargill" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [aus]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Donald burns 1 blood after a referendum called by your predator passes."""
+  }
+  on referendum_resolved if referendum.passed and referendum.caller.controller == you.predator { burn_blood(self, 1) }
+}

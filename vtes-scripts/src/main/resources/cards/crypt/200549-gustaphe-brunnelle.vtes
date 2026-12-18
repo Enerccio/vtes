@@ -1,0 +1,18 @@
+card 200549 "Gustaphe Brunnelle" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 8
+    disciplines: [ANI] [DOM] [obf] [POT]
+    sect: Camarilla
+    title: primogen
+    group: 4
+    text: """Camarilla primogen: Gustaphe can enter combat with a minion controlled by your predator or prey as a (D) action."""
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

@@ -1,0 +1,16 @@
+card 101890 "Subdued by the Blood" {
+  traits {
+    type: [MASTER]
+    text: """Master: out-of-turn. Trifle.
+Play when a vampire diablerizes a vampire of more than twice his or her capacity (before the blood hunt referendum, if any). Usable on your own turn. Move the victim from the ash heap to his or her owner's ready region, and move all blood from the diablerist to him or her. Remove the diablerist from the game."""
+  }
+  tags out_of_turn, trifle, any_turn
+  when vampire_burned if burned.capacity > 2 * burner.capacity
+  effect {
+    let d = burner
+    let v = burned
+    move_to_ready(v)
+    move_blood(d, v, d.blood)
+    remove_from_game(d)
+  }
+}

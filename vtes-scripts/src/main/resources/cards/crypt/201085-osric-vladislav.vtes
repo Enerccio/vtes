@@ -1,0 +1,18 @@
+card 201085 "Osric Vladislav" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 7
+    disciplines: [AUS] [cel] [DEM] [OBF]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Osric can burn a location you control to get +1 stealth for the current action."""
+  }
+  ability "stealth" {
+    when during_action if action.acting == self
+    cost {
+      choose l: card where l.in_play and l.has_tag(#location) and l.controller == you { burn(l) }
+    }
+    effect { stealth(+1) }
+  }
+}

@@ -1,0 +1,19 @@
+card 200297 "Count Zaroff" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 4
+    disciplines: [cel] [obf]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: You can burn 1 pool to cancel a blood hunt called on Zaroff and move him to the uncontrolled region."""
+  }
+  ability "cancel" {
+    when blood_hunt_burns if vampire == self
+    cost { burn_pool(you, 1) }
+    effect {
+      cancel_blood_hunt()
+      move_to_uncontrolled(self)
+    }
+  }
+}

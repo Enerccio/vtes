@@ -1,0 +1,12 @@
+card 200722 "Joseph DiGiaccomo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [aus] [dom] [for] [PRE]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Unlock Joseph after any Methuselah puts a master location in play."""
+  }
+  on enters_play if entering.has_tag(#location) and entering.card_type == Master and self.locked { unlock(self) }
+}

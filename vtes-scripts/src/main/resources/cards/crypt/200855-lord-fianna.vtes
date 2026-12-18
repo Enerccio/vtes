@@ -1,0 +1,16 @@
+card 200855 "Lord Fianna" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 8
+    disciplines: [AUS] [cel] [DEM] [OBF] [pro]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Allies cannot block Lord Fianna. Red List. +1 stealth."""
+  }
+  tags red_list
+  static {
+    cannot_be_blocked(self, by: allies)
+    stealth(self, +1)
+  }
+}

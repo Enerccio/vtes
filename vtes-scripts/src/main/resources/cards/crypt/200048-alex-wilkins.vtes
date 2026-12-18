@@ -1,0 +1,18 @@
+card 200048 "Alex Wilkins" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [cel]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: If Alex successfully bleeds, the target Methuselah can burn 1 additional pool to steal him after resolution."""
+  }
+  on action_resolved if action.acting == self and action.kind == bleed and action.bleed_successful {
+    let m = action.target
+    let v = self
+    may by m {
+      if m.pool >= 1 { together { burn_pool(m, 1); take_control(v, m) } }
+    }
+  }
+}

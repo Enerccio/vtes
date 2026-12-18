@@ -1,0 +1,17 @@
+card 102197 "Wrong and Crosswise" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [dem]
+    text: """[dem] Reduce a bleed against you by 2.
+[DEM] Only usable during the polling step of a political action. This vampire gets +4 votes against the referendum."""
+  }
+  mode [dem] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-2) }
+  }
+  mode [DEM] {
+    when polling if referendum.political
+    effect { gain_votes(you, 4, against: true) }
+  }
+}

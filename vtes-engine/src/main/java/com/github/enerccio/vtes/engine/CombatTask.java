@@ -2493,6 +2493,12 @@ final class CombatTask extends Task {
             return;
         }
         if (s.equals("hand")) {
+            int at = c.strikeAt[side];
+            if (!c.longRange && at >= 0 && g.card(at).zone == Zone.ON_CARD && g.card(at).host == minion(1 - side)) {
+                // a hand strike aimed at a retainer of the opposing minion (Target Retainer)
+                Prims.damageRetainer(g, at, g.strength(m), Statics.has(g, "aggravated_hand_strikes", m), m);
+                return;
+            }
             if (!c.longRange) {
                 int amount = Math.max(0, g.strength(m) - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m))));
                 if (Statics.has(g, "aggravated_hand_strikes", m)) {
@@ -2668,6 +2674,15 @@ final class CombatTask extends Task {
                 burnedInCombat(g, m);
             }
             return false;
+        }
+        // "in combat, this vampire may heal aggravated damage by burning 3 blood per point healed" (Repair the Undead Flesh)
+        int perPoint = g.combat == null ? 0 : Statics.of(g, "mend_aggravated").stream().filter(e -> e.minion() == m)
+                .mapToInt(Statics.Effect::amount).min().orElse(0);
+        while (perPoint > 0 && aggravated > 0 && c.counters >= normal + perPoint) {
+            c.counters -= perPoint;
+            mendBlood(g, m, perPoint);
+            aggravated--;
+            g.log(g.name(m) + " burns " + perPoint + " blood to heal 1 aggravated damage");
         }
         int mended = Math.min(c.counters, normal);
         c.counters -= mended;

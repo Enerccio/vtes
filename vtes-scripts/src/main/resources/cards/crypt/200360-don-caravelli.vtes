@@ -1,0 +1,17 @@
+card 200360 "Don Caravelli" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [aus] [CEL] [dom] [POT] [PRE]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: Once each combat involving another vampire you control, Don Caravelli can burn 1 blood to give that vampire 1 press."""
+  }
+  ability "press" {
+    when press if self.ready and not combat.involves(self) and combat.minion_of(you).is_vampire
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { press(minion: combat.minion_of(you)) }
+  }
+}

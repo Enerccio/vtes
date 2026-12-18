@@ -1,0 +1,17 @@
+card 201390 "Tryphosa" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 10
+    disciplines: [AUS] [DEM] [DOM] [OBF] [POT]
+    sect: Camarilla
+    title: prince
+    city: "Rome"
+    group: 4
+    text: """Camarilla Prince of Rome: While Tryphosa is ready, any Malkavian's bleed actions cost 1 additional blood and get +1 stealth."""
+  }
+  static if self.ready {
+    for each v: vampire where v.clan == Malkavian { action_cost(v, 1, kind: bleed) }
+  }
+  static during during_action if self.ready and action.acting.clan == Malkavian and action.kind == bleed { stealth(action.acting, +1) }
+}

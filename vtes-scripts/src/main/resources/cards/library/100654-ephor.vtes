@@ -1,0 +1,22 @@
+card 100654 "Ephor" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ventrue
+    text: """Unique.
+Put this card on a Ventrue with capacity 8 or more. This Ventrue gets +1 intercept and +1 vote. This Ventrue can force any vampire to yield a contested title as a +1 stealth (D) action."""
+  }
+  tags unique
+  target v: vampire where v.ready and v.clan == Ventrue and v.capacity >= 8
+  effect { put_on(self, v) }
+  static {
+    intercept(bearer, +1)
+    standing_votes(bearer, +1)
+  }
+  ability "yield" {
+    act other directed { stealth(+1) }
+    requires this == bearer
+    target t: vampire where t.ready and t.title_contested
+    effect { lose_title(t) }
+  }
+}

@@ -165,6 +165,8 @@ public final class CombatState {
     int[] roundAggTo = new int[2];
     /** The blood each side burned this round to mend damage or to prevent its destruction (Ossian). */
     int[] roundMendBlood = new int[2];
+    /** Blood or life each side stole with a strike this round (The Oath). */
+    int[] roundStole = new int[2];
     /** The damage each side took in the previous round, after prevention (Ecstatic Agony). */
     int[] lastRoundTaken = new int[2];
     /** Cards played in this round of combat, and the rounds in a row with none since a vampire persists. */
@@ -295,6 +297,7 @@ public final class CombatState {
         c.roundDealtTo = roundDealtTo.clone();
         c.roundAggTo = roundAggTo.clone();
         c.roundMendBlood = roundMendBlood.clone();
+        c.roundStole = roundStole.clone();
         c.lastRoundTaken = lastRoundTaken.clone();
         c.cardsPlayed = cardsPlayed;
         c.quietRounds = quietRounds;
@@ -344,6 +347,7 @@ public final class CombatState {
         roundDealtTo = new int[2];
         roundAggTo = new int[2];
         roundMendBlood = new int[2];
+        roundStole = new int[2];
         bloodLost = new int[2];
         toTorpor = new ArrayList<>();
         burned = new ArrayList<>();

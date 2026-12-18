@@ -1,0 +1,42 @@
+card 101119 "Loki's Gift" {
+  traits {
+    type: [ACTION]
+    disciplines: [pro]
+    text: """+1 stealth hunt action.
+[pro] Hunt, and put this card on this vampire. This vampire can burn this card and 1 blood to get +1 stealth. A vampire can have only one Loki's Gift.
+[PRO] (D) As above, and burn 1 blood from any vampire. This vampire can burn this card as above, or can burn it during the polling step of any referendum to get +2 votes."""
+  }
+  holding_limit 1
+  mode [pro] {
+    act hunt undirected { stealth(+1) }
+    effect {
+      gain_blood(this, 1)
+      put_on(self, this)
+    }
+  }
+  mode [PRO] {
+    act hunt directed { stealth(+1) }
+    target v: vampire where v.ready and v.blood >= 1 and v.controller != you
+    effect {
+      gain_blood(this, 1)
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+      burn_blood(v, 1)
+    }
+  }
+  ability "stealth" {
+    when during_action if action.acting == bearer
+    limit 1 per action
+    cost {
+      burn_blood(bearer, 1)
+      burn(self)
+    }
+    effect { stealth(+1) }
+  }
+  ability "votes" {
+    when polling if self.counters_of("superior") >= 1 and bearer.ready
+    limit 1 per referendum
+    cost { burn(self) }
+    effect { lasting referendum { standing_votes(bearer, +2) } }
+  }
+}

@@ -1,0 +1,21 @@
+card 100432 "Coterie Tactics" {
+  traits {
+    type: [REACTION]
+    text: """Choose another ready unlocked vampire you control of the same sect as this reacting vampire. These two vampires attempt to block, using the sum of their intercept to see if the block succeeds. If successful, both lock and then you choose one to be the blocking vampire (and the other ceases to be blocking)."""
+  }
+  when during_action if action.acting.controller != you
+  target o: vampire where o.ready and not o.locked and o.controller == you and o != this and o.sect == this.sect
+  effect {
+    let x = o.intercept
+    let other = o
+    let me = this
+    lasting action { intercept(me, x) }
+    // both have blocked: the one that ceases to block is still a vampire that blocked (LSJ 20090309)
+    on blocked if blocker == me {
+      lock(other)
+      swap_blocker(other)
+      may { swap_blocker(me) }
+    }
+    attempt_block(this)
+  }
+}

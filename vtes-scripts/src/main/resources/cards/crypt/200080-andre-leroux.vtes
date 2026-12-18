@@ -1,0 +1,20 @@
+card 200080 "Andre LeRoux" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 3
+    disciplines: [aus]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: {If} a vampire you control would successfully bleed, you can reduce the bleed amount by 1 to give Andre +2 bleed this turn."""
+  }
+  ability "bleed" {
+    when bleed_would_succeed if action.acting.is_vampire and action.acting.controller == you and action.bleed_amount >= 1
+    limit 1 per action
+    effect {
+      bleed(-1)
+      let a = self
+      lasting turn { bleed(a, +2) }
+    }
+  }
+}

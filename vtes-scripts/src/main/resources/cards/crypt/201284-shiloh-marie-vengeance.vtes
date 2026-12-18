@@ -1,0 +1,20 @@
+card 201284 "Shiloh Marie, Vengeance" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 6
+    disciplines: [ANI] [FOR] [PRO]
+    sect: Independent
+    group: 5
+    text: """Independent: Shiloh can enter combat with a younger vampire as a (D) action. If she is ready during your unlock phase, another ready vampire you control takes 1 unpreventable damage."""
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: vampire where t.ready and t.younger_than(self) and t.controller != you
+    effect { enter_combat(self, t) }
+  }
+  on unlock_phase(you) if self.ready {
+    choose v: vampire where v.ready and v.controller == you and v != self { damage(v, 1, unpreventable: true) }
+  }
+}

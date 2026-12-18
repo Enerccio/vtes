@@ -1,0 +1,12 @@
+card 200571 "Harold Tanner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 6
+    disciplines: [ani] [dom] [obf] [POT]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: The controller of the minion in combat with Harold plays with an open hand."""
+  }
+  static during combat if combat.involves(self) { open_hand(combat.opponent_of(self).controller) }
+}

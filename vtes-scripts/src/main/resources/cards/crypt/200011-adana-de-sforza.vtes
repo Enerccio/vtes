@@ -1,0 +1,16 @@
+card 200011 "Adana de Sforza" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 11
+    disciplines: [aus] [CEL] [OBF] [POT] [PRE] [PRO]
+    sect: Camarilla
+    title: inner_circle
+    group: 4
+    text: """Camarilla Brujah Inner Circle: Combat cards cost Adana 1 fewer blood. +2 bleed."""
+  }
+  static {
+    blood_cost_change(self, -1, card_type: Combat)
+    bleed(self, +2)
+  }
+}

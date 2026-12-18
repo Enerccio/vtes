@@ -1,0 +1,23 @@
+card 101995 "Torrent" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [cel]
+    text: """[cel] Additional strike {(limited)}.
+[CEL] Strike: combat ends. If this vampire was blocked while performing an action, the action continues as if unblocked."""
+  }
+  mode [cel] {
+    tags limited
+    effect { additional_strike(this, 1) }
+  }
+  mode [CEL] {
+    strike "combat ends" {
+      effect {
+        end_combat()
+        if combat.acting == this {
+          on combat_ends { continue_as_unblocked(this, 0) }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+card 200531 "Gracetius" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 10
+    disciplines: [ANI] [CEL] [POT] [PRE] [QUI]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: While you have the Edge, Gracetius can wake. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "wake" {
+    when during_action if self.locked and self.ready and you.has_edge and action.acting.controller != you
+    limit 1 per action
+    effect { wake(self) }
+  }
+}

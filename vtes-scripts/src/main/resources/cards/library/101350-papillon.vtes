@@ -1,0 +1,19 @@
+card 101350 "Papillon" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    requirement: "city title"
+    text: """Unique location. Hunting ground. Requires a ready vampire with a city title.
+During your unlock phase, a ready titled vampire you control can gain 2 blood. A vampire can gain blood from only one hunting ground each turn."""
+  }
+  tags unique, location, hunting_ground
+  requires you.ready_vampires(title: prince) + you.ready_vampires(title: baron) + you.ready_vampires(title: archbishop) >= 1
+  effect { put_in_play(self) }
+  ability {
+    when unlock_phase(you)
+    target v: vampire where v.ready and v.controller == you and v.titled
+    limit 1 per turn
+    limit 1 per turn per minion shared hunting_ground
+    effect { gain_blood(v, 2) }
+  }
+}

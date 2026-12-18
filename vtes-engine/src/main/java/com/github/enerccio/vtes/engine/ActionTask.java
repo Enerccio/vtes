@@ -702,6 +702,13 @@ final class ActionTask extends Task {
                 // "bleed actions cost Marciana 1 additional blood", paid as the action succeeds (Rulebook p. 25)
                 int extra = Torpor.kindCost(g, a.acting, a.kind) + (a.directed() ? Torpor.kindCost(g, a.acting, "directed") : 0)
                         + (a.kind.equals("hunt") ? 0 : Torpor.kindCost(g, a.acting, "non_hunt"));
+                // "actions to burn a location you control cost 1 additional blood" (Hiram "Hide" DeVries)
+                for (Statics.Effect e : Statics.of(g, "location_burn_cost")) {
+                    if (a.aims().stream().anyMatch(x -> x.card() >= 0 && g.inPlayNow(x.card())
+                            && g.program(x.card()).tags().contains("location") && g.controller(x.card()) == e.player())) {
+                        extra += e.amount();
+                    }
+                }
                 int extraPool = a.kind.equals("hunt") ? 0 : Torpor.kindCost(g, a.acting, "non_hunt_pool");
                 if (extraPool > 0) {
                     g.burnPool(a.actingSeat, extraPool, g.name(a.acting) + "'s non-hunt action");
@@ -867,7 +874,7 @@ final class ActionTask extends Task {
             case AFTER_COMBAT -> Abilities.Window.AFTER_COMBAT;
             case BLOCKED, BLOCKED_REACT -> Abilities.Window.BLOCKED;
             case MASTER, DISCARD, AS_PLAYED, ATTEMPT, OUSTING, BEFORE_VOTES, MINION_PHASE,
-                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, TITLED_LEFT, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT, INFLUENCE -> null;
+                 BLOOD_HUNT_BURNS, DIABLERIE_BEGINS, WOULD_BURN, INFLUENCED, VAMPIRE_BURNED, DIABLERIZED, TITLED_LEFT, STRIKE_DECLARED, COMBAT_STEP, COMBAT_REACT, INFLUENCE -> null;
             case BLEED_WOULD_SUCCEED -> Abilities.Window.WOULD_SUCCEED;
         };
         if (aw != null) {

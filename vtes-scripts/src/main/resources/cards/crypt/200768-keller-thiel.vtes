@@ -1,0 +1,14 @@
+card 200768 "Keller Thiel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [aus] [dem]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: If Keller is ready and unlocked, minions burn 1 blood or life after bleeding you successfully."""
+  }
+  on action_resolved if self.ready and not self.locked and action.kind == bleed and action.target == you and action.bleed_successful {
+    burn_blood(action.acting, 1)
+  }
+}
