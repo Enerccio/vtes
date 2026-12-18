@@ -9853,8 +9853,8 @@
 - ruling_of: 100024  # Agate Talisman: Can be equipped by a vampire with capacity less than 4, although they cannot lock it to get a vote. [LSJ 20030607]
   ref: LSJ 20030607
   hash: "02c0212b"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.agateTalismanOnASmallVampire]
 - ruling_of: 100147  # Becoming, The: Is a 1-capacity vampire if moved to the uncontrolled region (eg. {100131|Banishment}). [LSJ 20090625]
   ref: LSJ 20090625
   hash: "597d4a8d"
@@ -9893,23 +9893,23 @@
 - ruling_of: 100913  # Heroic Might: The strikes it provides are Potence [pot] strikes (eg. they benefit from {100971|Increased Strength}). [LSJ 20081120-2]
   ref: LSJ 20081120-2
   hash: "a21cee76"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.heroicMightStrikesArePotence]
 - ruling_of: 100937  # Horseshoes: If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}). [ANK 20220507]
   ref: ANK 20220507
   hash: "492427ff"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.horseshoesBurnsAnAlly]
 - ruling_of: 101035  # Kaymakli Fragment: Does not make the vampire Sabbat nor infernal: it merely gives the option to such vampires. [PIB 20150809]
   ref: PIB 20150809
   hash: "a2e06450"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.kaymakliFragmentGivesNoSect]
 - ruling_of: 101083  # Leech: Can target a vampire with no blood [RTR 20010711]
   ref: RTR 20010711
   hash: "9bc39ca3"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.leechTargetsAnEmptyVampire]
 - ruling_of: 101119  # Loki's Gift: [PRO] The blood burned is not affected by effects modifying the hunt amount (eg. {200131|Ariadne}). [ANK 20220809]
   ref: ANK 20220809
   hash: "64d7a864"
@@ -10018,8 +10018,8 @@
 - ruling_of: 200168  # Baron Dieudonne: Cannot play cards requiring a Baron. [PIB 20151116]
   ref: PIB 20151116
   hash: "16fac41c"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.baronDieudonneIsNoBaron]
 - ruling_of: 200191  # Bernard, the Scourge: When using his ability, modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation}, {100519|Delaying Tactics}). [LSJ 20081202-2]
   ref: LSJ 20081202-2
   hash: "7c802d21"
@@ -10068,8 +10068,8 @@
 - ruling_of: 200720  # Josef von Bauren: His ability can be used multiple times if one has multiple discard phase actions. [ANK 20190725]
   ref: ANK 20190725
   hash: "64b9ae0f"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.josefWithTwoDiscardPhaseActions]
 - ruling_of: 200753  # Karen Suadela: She can't take actions provided by Gehenna events in play ({101279|The New Inquisition}, {100248|Break the Code}, {101614|Restricted Vitae}). She keeps her title if {100695|Fall of the Camarilla} is played. Her controller doesn't reveal cards due to {102095|Veil of Darkness} when she plays cards requiring disciplines. She doesn't become immune to blood hunts via {100796|Fueled by Heart's Blood}. [LSJ 20100121] [LSJ 20081120-2]
   ref: LSJ 20100121
   hash: "a9236a06"
@@ -10078,8 +10078,8 @@
 - ruling_of: 200753  # Karen Suadela: She can be chosen for the effects of a Gehenna event, but stays unaffected: she can be chosen for {101566|Recalled to the Founder}, but doesn't burn. Her controller can choose to discard a card for her for {101285|Nightmares upon Nightmares}, but she isn't locked if they don't. {100215|Blood Trade} can't move blood from her, and blood moved to her go to the blood bank instead. [LSJ 20081120-2] [LSJ 20100121]
   ref: LSJ 20081120-2
   hash: "4dae122d"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.karenChosenButNotRecalled]
 - ruling_of: 200753  # Karen Suadela: Her immunity does not extend to other things affected by events: Allies still benefit from {102079|The Unmasking} intercept when trying to block her. Locations on her are affected by {100409|Conquest of Humanity}. Her controller burns pool to {100581|Dragonbound} while she is in Torpor. [LSJ 20081120-2] [LSJ 20100121]
   ref: LSJ 20081120-2
   hash: "33460376"
@@ -10098,13 +10098,13 @@
 - ruling_of: 201085  # Osric Vladislav: His ability can be used more than once during an action, but only if he is acting and stealth is needed. [LSJ 20020814] [ANK 20221229]
   ref: LSJ 20020814
   hash: "6e0b7602"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.osricOnlyWhenStealthIsNeeded]
 - ruling_of: 201214  # Ruxandra: The cards must all be discarded at once, then replaced. [LSJ 19981005] [ANK 20230404]
   ref: LSJ 19981005
   hash: "b7e14d3f"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.ruxandraDiscardsAtOnce]
 - ruling_of: 201235  # Santaleous: Can use his ability to cancel a master card multiple times each turn. [ANK 20200420-2]
   ref: ANK 20200420-2
   hash: "51fbda8f"
@@ -10118,8 +10118,8 @@
 - ruling_of: 201267  # Sergei Voshkov, The Eye: When using his ability, you do not get to see the card drawn as replacement. [ANK 20211020] [PIB 20121031]
   ref: ANK 20211020
   hash: "77fbf9eb"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.sergeiDoesNotSeeTheReplacement]
 - ruling_of: 201390  # Tryphosa: The additional blood cost is not paid if the action does not succeed. [PIB 20121031]
   ref: PIB 20121031
   hash: "f31b9dea"
