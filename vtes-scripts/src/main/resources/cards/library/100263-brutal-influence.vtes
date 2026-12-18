@@ -7,13 +7,20 @@ card 100263 "Brutal Influence" {
 [POT] +1 stealth action. Lock X Orun on this vampire to move X blood from the bank to a younger Laibon in your uncontrolled region."""
   }
   mode [pot] {
-    act bleed directed { bleed(+1) }
-    effect { }
-    ability "orun" {
-      when action_announced if action.acting == this and this.count_named_on("Orun", unlocked: true) >= 1
-      cost { lock_named_on(this, "Orun", 1) }
-      effect { bleed(+1) }
+    // "when the action is announced ... lock X Orun": chosen as it goes to resolution, the bleed made then; Orun on a
+    // vampire that isn't Laibon may be locked too (ANK 20221208)
+    act bleed directed {
+      bleed(+1)
+      on action_resolving if action.acting == this and this.count_named_on("Orun", unlocked: true) >= 1 {
+        may {
+          choose x: int where x >= 1 and x <= this.count_named_on("Orun", unlocked: true) {
+            lock_named_on(this, "Orun", x)
+            bleed(+x)
+          }
+        }
+      }
     }
+    effect { }
   }
   mode [POT] {
     act other undirected { stealth(+1) }

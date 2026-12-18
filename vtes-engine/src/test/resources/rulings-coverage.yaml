@@ -10181,8 +10181,8 @@
 - ruling_of: 100002  # 419 Operation: You can burn the edge to burn the card if it has no counter. [ANK 20221011-3]
   ref: ANK 20221011-3
   hash: "15a3aa83"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.operation419BurnedWithNoCounters]
 - ruling_of: 100004  # Abactor: "Successful resolution" means the action must not be blocked and the vampire must have gained blood. If the vampire cannot gain blood (eg., {102088|Vampiric Disease}, {100669|Ex Nihilo}), the blood hunt is not called even if the action is not blocked. [LSJ 20090411]
   ref: LSJ 20090411
   hash: "f1dadfa9"
@@ -10206,8 +10206,8 @@
 - ruling_of: 100129  # Bamba: You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]
   ref: LSJ 20090528-1
   hash: "0c6f5e44"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.bambaFetchesOneCard]
 - ruling_of: 100153  # Bestial Vengeance: Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "4627eceb"
@@ -10231,8 +10231,8 @@
 - ruling_of: 100263  # Brutal Influence: You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK 20221208]
   ref: ANK 20221208
   hash: "af195807"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.brutalInfluenceWithOrunOnANonLaibon]
 - ruling_of: 100673  # Exile: [PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]
   ref: ANK 20221208
   hash: "5ce17095"
@@ -10251,8 +10251,8 @@
 - ruling_of: 100956  # Ilomba: His effect applies to each point of damage. (eg. if 3 damage is done to him, the minion it is on burns 3). [ANK 20180525]
   ref: ANK 20180525
   hash: "e6f18d00"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.ilombaEachPoint]
 - ruling_of: 100956  # Ilomba: If damage is done simultaneously to Ilomba and its owner, the controller chooses the order of resolution. [LSJ 20090617-2]
   ref: LSJ 20090617-2
   hash: "dc05bcee"
@@ -10271,8 +10271,8 @@
 - ruling_of: 100969  # Inceptor: The cards can be played using the inferior version of the discipline. [LSJ 20090508]
   ref: LSJ 20090508
   hash: "c120aa53"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.inceptorAtTheBasicLevel]
 - ruling_of: 101005  # Invoke Poison Glands: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
@@ -10291,13 +10291,13 @@
 - ruling_of: 101683  # Savannah Runner: [cel] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {100927|High Orun}). The card cannot be played if the minion cannot afford to burn the blood. [ANK 20210226]
   ref: ANK 20210226
   hash: "32c3cff5"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.savannahRunnerNeedsTheBlood]
 - ruling_of: 101906  # Supernatural Resistance: If used to cancel the opposing minion's strike, that minion must still choose a strike and could play the same one again. [RBK cancel-a-card] [LSJ 20090818]
   ref: RBK cancel-a-card
   hash: "1bdbff14"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.supernaturalResistanceStrikeChosenAgain]
 - ruling_of: 101928  # Taking the Skin: Minion: [abo] [COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]
   ref: LSJ 20090922
   hash: "73baee7a"

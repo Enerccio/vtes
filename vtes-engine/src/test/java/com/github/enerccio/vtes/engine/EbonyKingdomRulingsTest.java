@@ -118,4 +118,94 @@ class EbonyKingdomRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Mamadou Keita bleeds Bob", "Bob: Brandon Grime blocks");
         assertFalse(offered(s, "plays Make an Example"), log(s));
     }
+
+    /** 419 Operation: the prey may burn the Edge to burn it even with no counters on it (ANK 20221011-3). */
+    @Test
+    void operation419BurnedWithNoCounters() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int op = s.card("Anna", "419 Operation", Zone.IN_PLAY);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.edge("Bob");
+        s.turn("Bob", Phase.MINION).run("Bob: burn");
+        assertEquals(Zone.ASH_HEAP, s.c(op).zone(), log(s));
+    }
+
+    /** Ilomba: each point of damage to it is a blood of the minion it is on (ANK 20180525). */
+    @Test
+    void ilombaEachPoint() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Mamadou Keita", 5);
+        int il = s.on("Anna", "Ilomba", v);
+        s.c(il).counters = 1;
+        Prims.damageRetainer(s.g, il, 3, false, -1);
+        assertEquals(Zone.ON_CARD, s.c(il).zone(), log(s));
+        assertEquals(2, s.c(v).counters, log(s));
+    }
+
+    /** Inceptor: its vampire plays the stored cards' copies with the basic level too (LSJ 20090508). */
+    @Test
+    void inceptorAtTheBasicLevel() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Ismitta", 3);
+        int inc = s.on("Anna", "Inceptor", v);
+        s.g.store(s.card("Anna", "Conditioning", Zone.HAND), inc);
+        s.hand("Anna", "Conditioning");
+        s.turn("Anna", Phase.MINION).run("Anna: Ismitta bleeds Bob");
+        assertTrue(offered(s, "Conditioning [dom]"), log(s));
+    }
+
+    /** Supernatural Resistance cancels a strike card: its minion chooses a strike again, the same card too (LSJ 20090818). */
+    @Test
+    void supernaturalResistanceStrikeChosenAgain() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Mamadou Keita", 5);
+        for (int i = 0; i < 3; i++) {
+            s.on("Anna", "Orun", v);
+        }
+        s.hand("Anna", "Supernatural Resistance");
+        s.ready("Bob", "Brandon Grime", 5);
+        s.hand("Bob", "Theft of Vitae", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Mamadou Keita bleeds Bob", "Bob: Brandon Grime blocks",
+                "Bob: strike with Theft of Vitae", "Anna: Supernatural Resistance");
+        assertTrue(log(s).contains("cancel"), log(s));
+        assertEquals(2, s.asked("Bob", "combat.strike").size(), log(s));
+    }
+
+    /** Savannah Runner [cel]: the blood is burned as it resolves, so a Laibon with none can't play it (ANK 20210226). */
+    @Test
+    void savannahRunnerNeedsTheBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Impundulu", 1);
+        s.ready("Anna", "Brandon Grime", 3);
+        s.ready("Bob", "Kenyatta", 0);
+        s.hand("Bob", "Savannah Runner");
+        s.turn("Anna", Phase.MINION).run("Anna: Impundulu action: steal", "Anna: Bob", "Anna: Kenyatta", "Bob: Kenyatta blocks");
+        assertFalse(offered(s, "Savannah Runner"), log(s));
+    }
+
+    /** Brutal Influence: Orun on a vampire that isn't Laibon may be locked, and none burns for the bleed (ANK 20221208). */
+    @Test
+    void brutalInfluenceWithOrunOnANonLaibon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Brandon Grime", 5);
+        int orun = s.on("Anna", "Orun", v);
+        s.hand("Anna", "Brutal Influence");
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Brandon Grime plays Brutal Influence [pot]", "Anna: yes", "Anna: 1");
+        assertEquals(pool - 3, s.pool("Bob"), log(s));
+        assertEquals(Zone.ON_CARD, s.c(orun).zone(), log(s));
+    }
+
+    /** Bamba: one Master: Discipline card in all, from library, hand or ash heap (LSJ 20090528-1). */
+    @Test
+    void bambaFetchesOneCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Mamadou Keita", 5);
+        s.hand("Anna", "Bamba");
+        int cel = s.card("Anna", "Celerity", Zone.HAND);
+        int pot = s.card("Anna", "Potence", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).run("Anna: Mamadou Keita plays Bamba", "Anna: yes", "Anna: from hand", "Anna: Celerity");
+        assertEquals(Zone.ON_CARD, s.c(cel).zone(), log(s));
+        assertTrue(s.c(pot).zone() != Zone.ON_CARD, log(s));
+    }
 }

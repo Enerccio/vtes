@@ -14,8 +14,11 @@ Put this card in play; it becomes a 1-capacity non-unique Laibon of the same cla
     let v = minion(self)
     lasting turn { cannot_act(v) }
     if this.title == magaji {
+      // one Master: Discipline card in all, from the library, the hand or the ash heap (LSJ 20090528-1)
       may {
-        choose d: card in library(you) where d.master_discipline { equip(v, d) }
+        either { choose d: card in library(you) where d.master_discipline and d.pool_cost <= you.pool { burn_pool(you, d.pool_cost); put_on(d, v) } }
+        or { choose d: card in hand(you) where d.master_discipline and d.pool_cost <= you.pool { burn_pool(you, d.pool_cost); put_on(d, v) } }
+        or { choose d: card in ash_heap(you) where d.master_discipline and d.pool_cost <= you.pool { burn_pool(you, d.pool_cost); put_on(d, v) } }
         shuffle(library(you))
       }
       may { move_blood(this, v, 1) }
