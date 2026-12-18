@@ -158,4 +158,126 @@ class TwilightRebellionRulingsTest {
         s.c(grey).counters = 2;
         assertNotEquals("Anarch", s.g.sect(grey), log(s));
     }
+
+    private static int iid(Scenario s, String name) {
+        for (int i = 0; i < s.g.cards.size(); i++) {
+            if (s.g.name(i).equals(name)) {
+                return i;
+            }
+        }
+        throw new AssertionError(name);
+    }
+
+    private static Scenario piper(String anarch, int blood, String card) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", anarch, blood);
+        s.c(a).sect = "Anarch";
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Piper", card);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Piper", "Anna: " + anarch, "Anna: " + card);
+        return s;
+    }
+
+    /** Kuyén: animals recruited or employed with Piper cost her 1 less too (ANK 20210913). */
+    @Test
+    void kuyenWithPiper() {
+        Scenario s = piper("Kuyén", 3, "Raven Spy");
+        assertEquals(3, s.c(iid(s, "Kuyén")).counters, log(s));
+        assertEquals(Zone.ON_CARD, s.c(iid(s, "Raven Spy")).zone(), log(s));
+    }
+
+    /** Piper: the retainer's mode is the employing vampire's, by its Disciplines (LSJ 20080803): [ANI] Raven Spy. */
+    @Test
+    void piperRetainerByTheVampiresDisciplines() {
+        Scenario s = piper("Kuyén", 3, "Raven Spy");
+        assertEquals(2, s.c(iid(s, "Raven Spy")).counters, log(s));
+    }
+
+    /** Sébastien Goulet: allies brought in with Piper cost him 1 less (ANK 20210913). */
+    @Test
+    void sebastienWithPiper() {
+        int pool = 30;
+        Scenario s = piper("Sébastien Goulet", 4, "Mylan Horseed");
+        assertEquals(pool, s.pool("Anna"), log(s));
+    }
+
+    /** The Little Tailor of Prague: allies requiring a Tzimisce brought in with Piper cost him 1 less (ANK 20210913). */
+    @Test
+    void littleTailorWithPiper() {
+        Scenario s = piper("Little Tailor of Prague", 4, "Guardian Ghoul");
+        assertEquals(30, s.pool("Anna"), log(s));
+    }
+
+    /** Charisma: its reduction is for recruit ally actions, not an ally brought in by Piper (G00131, LSJ 20090115-1). */
+    @Test
+    void charismaNotWithPiper() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Anita Wainwright", 3);
+        s.on("Anna", "Charisma", a);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Piper", "Mylan Horseed");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Piper", "Anna: Anita Wainwright", "Anna: Mylan Horseed");
+        assertEquals(29, s.pool("Anna"), log(s));
+    }
+
+    /** Piper: the ally it recruits cannot act this turn (RBK recruit-ally). */
+    @Test
+    void piperAllyCannotAct() {
+        Scenario s = piper("Anita Wainwright", 3, "Mylan Horseed");
+        s.turn("Anna", Phase.MINION);
+        s.run();
+        assertFalse(offered(s, "Mylan Horseed bleeds"), log(s));
+    }
+
+    /** Direct Intervention: an ally brought in by Piper is not played from hand, so it can't be cancelled (RTR 20001020). */
+    @Test
+    void directInterventionNotOnPipersAlly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anita Wainwright", 3);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Piper", "Mylan Horseed");
+        s.hand("Bob", "Direct Intervention");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Piper", "Anna: Anita Wainwright", "Anna: Mylan Horseed");
+        assertEquals(Zone.READY, s.c(iid(s, "Mylan Horseed")).zone(), log(s));
+        assertFalse(offered(s, "Direct Intervention"), log(s));
+    }
+
+    /** Powerbase: Los Angeles: Open War, which requires a baron, is a card requiring an Anarch (LSJ 20050128). */
+    @Test
+    void losAngelesCountsOpenWar() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int casey = s.ready("Anna", "Casey Snyder", 6);
+        s.g.lock(casey);
+        s.card("Anna", "Powerbase: Los Angeles", Zone.IN_PLAY);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Open War");
+        s.turn("Anna", Phase.DISCARD).run("Anna: use Powerbase: Los Angeles", "Anna: from hand: discard",
+                "Anna: Open War", "Anna: yes",
+                "Anna: Casey Snyder");
+        assertFalse(s.c(casey).locked, log(s));
+    }
+
+    /** CrimethInc.: Open War's action, requiring a baron, is an action requiring an Anarch (LSJ 20080603). */
+    @Test
+    void crimethIncAfterOpenWar() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int casey = s.ready("Anna", "Casey Snyder", 6);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Open War", "CrimethInc.");
+        s.turn("Anna", Phase.MINION).run("Anna: Casey Snyder plays Open War", "Bob: no block",
+                "Anna: play CrimethInc. [pro] with Casey Snyder");
+        assertFalse(s.c(casey).locked, log(s));
+    }
+
+    /** Trophy: Hunting Ground is a non-derivative hunting ground for Poacher's Hunting Ground (ANK 20170430). */
+    @Test
+    void poachersCountsTrophyHuntingGround() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int anita = s.ready("Anna", "Anita Wainwright", 1);
+        s.card("Anna", "Poacher's Hunting Ground", Zone.IN_PLAY);
+        int brandon = s.ready("Bob", "Brandon Grime", 3);
+        s.on("Bob", "Trophy: Hunting Ground", brandon);
+        s.turn("Anna", Phase.UNLOCK).run("Anna: use Poacher's Hunting Ground", "Anna: Anita Wainwright");
+        assertEquals(2, s.c(anita).counters, log(s));
+    }
 }

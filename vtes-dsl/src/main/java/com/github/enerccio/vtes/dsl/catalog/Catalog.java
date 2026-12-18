@@ -788,8 +788,10 @@ public final class Catalog {
                 req("amount", INT));
         modifier("kind_cost", "Allies and retainers of the kind (\"wraith\", \"mage\") cost the minion more or less blood "
                 + "or pool (Erebus: -1, \"blood or pool\": off each of the two costs the card has, ENGINE-CONV-027); of: \"pool\" or \"blood\" when the "
-                + "card names one (Grimgroth: \"2 fewer pool\", so a blood cost stays).", req("minion", MINION),
-                req("kind", STRING), req("amount", INT), opt("of", STRING), opt("except_tag", TAG));
+                + "card names one (Grimgroth: \"2 fewer pool\", so a blood cost stays); actions_only: only on a recruit or "
+                + "employ action, not on an ally or retainer put in play outside an action (Charisma, Erichtho: G00131).",
+                req("minion", MINION), req("kind", STRING), req("amount", INT), opt("of", STRING), opt("except_tag", TAG),
+                opt("actions_only", BOOL));
         modifier("discipline_card_cost", "Cards requiring a Discipline that the minion plays cost more blood; superior_only: "
                         + "only cards requiring a Discipline at the superior level (The Slow Withering).",
                 req("minion", MINION), req("blood", INT), opt("superior_only", BOOL));

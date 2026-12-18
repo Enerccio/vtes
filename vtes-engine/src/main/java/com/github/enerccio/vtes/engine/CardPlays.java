@@ -851,6 +851,11 @@ final class CardPlays {
      * {@code of} says so: Grimgroth's "2 fewer pool").
      */
     static int[] allyCost(Game g, Ir.CardProgram program, int minion) {
+        return allyCost(g, program, minion, false);
+    }
+
+    /** The same, for a card put in play outside an action (Piper): reductions of the actions don't apply (G00131). */
+    static int[] allyCost(Game g, Ir.CardProgram program, int minion, boolean outsideAction) {
         int blood = bloodCost(program);
         int pool = poolCost(program);
         String first = program.traits().text();
@@ -861,7 +866,8 @@ final class CardPlays {
                 + (CardRegistry.is(program, com.github.enerccio.vtes.cards.CardType.RETAINER) ? " retainer" : "");
         for (Statics.Effect e : Statics.of(g, "kind_cost")) {
             if (e.minion() == minion && kind.contains(e.cardName().toLowerCase(java.util.Locale.ROOT))
-                    && (e.by() == null || !program.tags().contains(e.by()))) {
+                    && (e.by() == null || !program.tags().contains(e.by()))
+                    && !(outsideAction && "actions_only".equals(e.except()))) {
                 int change = e.amount();
                 Object of = e.value();
                 if ("blood".equals(of)) {

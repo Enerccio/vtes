@@ -2474,9 +2474,25 @@ final class Prims {
                             break;
                         }
                     }
-                    int blood = pays ? CardPlays.bloodCost(g, program, g.card(c).mode, m) : 0;
-                    int pool = pays ? CardPlays.poolCost(program) : 0;
-                    g.push(new EmployTask(you, c, m, blood, pool));
+                    // the employer's cost reductions apply, not those of an action (Piper: Kuyén, G00131)
+                    int[] cost = CardPlays.allyCost(g, program, m, true);
+                    int blood = pays ? cost[0] + CardPlays.bloodCost(g, program, g.card(c).mode, m) - CardPlays.bloodCost(program) : 0;
+                    int pool = pays ? cost[1] : 0;
+                    g.push(new EmployTask(you, c, m, Math.max(0, blood), pool));
+                    return;
+                }
+                if (a.size() >= 3 && a.get(2) != null && pays) {
+                    // an ally recruited by a minion outside an action (Piper): its mode by the minion's Disciplines
+                    // (LSJ 20080803), its cost with the minion's reductions (Kuyén, Sébastien Goulet: ANK 20210913)
+                    int m = cardArg(g, a.get(2), env);
+                    for (int k = program.modes().size() - 1; k > 0; k--) {
+                        if (CardPlays.meetsRequirements(g, you, program, program.modes().get(k), m)) {
+                            g.card(c).mode = k;
+                            break;
+                        }
+                    }
+                    int[] cost = CardPlays.allyCost(g, program, m, true);
+                    g.push(new EmployTask(you, c, m, cost[0], cost[1], true));
                     return;
                 }
                 if (pays) {

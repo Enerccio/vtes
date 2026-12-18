@@ -11,5 +11,7 @@ Lock a ready unlocked Anarch you control. That Anarch recruits or employs an all
   effect {
     lock(a)
     put_ally_in_play(c, pay_cost: true, minion: a)
+    // recruited, so it cannot act this turn (RBK recruit-ally)
+    if c.card_type == Ally { lasting turn { cannot_act(minion(c)) } }
   }
 }

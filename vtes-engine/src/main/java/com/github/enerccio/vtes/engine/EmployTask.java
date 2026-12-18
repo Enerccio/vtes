@@ -13,9 +13,16 @@ final class EmployTask extends Task {
     private final int minion;
     private final int blood;
     private final int pool;
+    private final boolean ally;
     private boolean windowed;
 
     EmployTask(int seat, int retainer, int minion, int blood, int pool) {
+        this(seat, retainer, minion, blood, pool, false);
+    }
+
+    /** An ally recruited by the minion outside an action (Piper): the minion pays its blood cost. */
+    EmployTask(int seat, int retainer, int minion, int blood, int pool, boolean ally) {
+        this.ally = ally;
         this.seat = seat;
         this.retainer = retainer;
         this.minion = minion;
@@ -46,7 +53,7 @@ final class EmployTask extends Task {
         if (p > 0) {
             g.payPool(seat, p, g.name(retainer));
         }
-        if (minion < 0) {
+        if (minion < 0 || ally) {
             // an ally put in play (Antonio d'Erlette): in the ready region with its life
             g.enterReady(retainer, seat);
             g.card(retainer).entryChooser = -1;

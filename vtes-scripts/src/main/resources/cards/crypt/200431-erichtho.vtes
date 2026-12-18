@@ -8,5 +8,5 @@ card 200431 "Erichtho" {
     group: 3
     text: """Camarilla: Actions to recruit or employ mages cost Erichtho 1 less pool or blood."""
   }
-  static { kind_cost(self, "mage", -1) }
+  static { kind_cost(self, "mage", -1, actions_only: true) }
 }

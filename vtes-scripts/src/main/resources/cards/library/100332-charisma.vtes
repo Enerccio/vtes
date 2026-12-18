@@ -8,6 +8,6 @@ Put this card on a ready vampire. Recruit ally actions cost this vampire -1 bloo
   target v: vampire where v.ready
   effect { put_on(self, v) }
   static {
-    kind_cost(bearer, "ally", -1)
+    kind_cost(bearer, "ally", -1, actions_only: true)
   }
 }

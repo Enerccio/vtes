@@ -875,8 +875,8 @@
 - ruling_of: "G00131"  # Concealed Weapon: This is not an action, so cost reductions referring to an action do not apply. (e.
   ref: "LSJ 20090115-1"
   hash: "47b195f3"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.charismaNotWithPiper]
 - ruling_of: "G00131"  # Concealed Weapon: The card is not "played" by the minion (e.g. {200860|Louhi}'s ability cannot cance
   ref: "ANK 20201229"
   hash: "eb91f4fc"
@@ -980,8 +980,8 @@
 - ruling_of: "G00061"  # Direct Intervention: Cannot cancel cards that are not played from the hand in the normal fashion (e.
   ref: "RTR 20001020"
   hash: "f28f38ba"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.directInterventionNotOnPipersAlly]
 - ruling_of: "G00061"  # Direct Intervention: Can be used to cancel all action cards, including employ retainer, recruit ally
   ref: "ANK 20200813-2"
   hash: "4e7da68a"
@@ -1503,8 +1503,8 @@
 - ruling_of: 201574  # Kuyén: Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "7601b13a"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.kuyenWithPiper]
 - ruling_of: 100055  # Anarch Revolt: The cost is cumulative if they are multiple copies in play. [LSJ 19980225]
   ref: LSJ 19980225
   hash: "cbc53af4"
@@ -1983,8 +1983,8 @@
 - ruling_of: 101435  # Powerbase: Los Angeles: A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]
   ref: LSJ 20050128
   hash: "09ec3a8e"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.losAngelesCountsOpenWar]
 - ruling_of: 102232  # Platinum Protocol, The: [pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]
   ref: ANK 20240706
   hash: "6688072d"
@@ -2053,8 +2053,8 @@
 - ruling_of: 100446  # CrimethInc.: An action requiring a Baron (eg. {101324|Open War}) is an action requiring an Anarch. [LSJ 20080603] [LSJ 20050128]
   ref: LSJ 20080603
   hash: "84b49cb3"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.crimethIncAfterOpenWar]
 - ruling_of: 100687  # Faceless Night: [OBF] A minion attempting to block before it is played cannot back out. [LSJ 20081202]
   ref: LSJ 20081202
   hash: "71eeffc9"
@@ -4820,8 +4820,8 @@
 - ruling_of: 200844  # Little Tailor of Prague: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "0fabd33c"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.littleTailorWithPiper]
 - ruling_of: 201337  # Talley, The Hound: Gets his +1 intercept if an action has any one target that would be enough to enable his effect. [RTR 20080808] [RTR 20081119]
   ref: RTR 20080808
   hash: "f737b235"
@@ -6665,8 +6665,8 @@
 - ruling_of: 201257  # Sébastien Goulet: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "0fabd33c"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.sebastienWithPiper]
 - ruling_of: 100133  # Banshee Ironwail: Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "fe4717ab"
@@ -8021,8 +8021,8 @@
 - ruling_of: 102032  # Trophy: Hunting Ground: Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet. [ANK 20170430] [LSJ 20080610]
   ref: ANK 20170430
   hash: "b0d077d9"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.poachersCountsTrophyHuntingGround]
 - ruling_of: 102036  # Trophy: Retainers: When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines the normal way. [LSJ 20080803]
   ref: LSJ 20080803
   hash: "dcadfc73"
@@ -9792,13 +9792,13 @@
 - ruling_of: 101401  # Piper: When used to recruit an ally, the ally cannot act this turn. [RBK recruit-ally]
   ref: RBK recruit-ally
   hash: "5f5d8cb1"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.piperAllyCannotAct]
 - ruling_of: 101401  # Piper: When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines the normal way. [LSJ 20080803]
   ref: LSJ 20080803
   hash: "dcadfc73"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.piperRetainerByTheVampiresDisciplines]
 - ruling_of: 101429  # Power of One: [pre] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]
   ref: ANK 20171023
   hash: "6252f6b9"
