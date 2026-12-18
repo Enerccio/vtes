@@ -1796,7 +1796,9 @@ final class CombatTask extends Task {
             case "maneuver" -> (when == null || when.equals("maneuver")) && Prims.can(g, play.effect(), "maneuver", env);
             // a card timed for the press step itself (Lessons in the Steel: "this vampire gets an optional press this round")
             case "press" -> when == null && Prims.can(g, play.effect(), "press", env) || step.equals(when);
-            case "additional" -> when == null && Prims.contains(play.effect(), "additional_strike") && additionalOk(g, play.effect(), p.minion());
+            case "additional" -> when == null && Prims.contains(play.effect(), "additional_strike") && additionalOk(g, play.effect(), p.minion())
+                    // after the strikes resolved, before another pair and the press step (Shoulder Drop, ANK 20171225)
+                    || "strike_resolved".equals(when);
             // a combat card that is no maneuver, press, strike or prevention and names no step (Claws of the Dead [pro]:
             // "damage from this vampire's hand strikes is aggravated this round"): before range, the round's first step
             case "before_range" -> step.equals(when) || when == null && untimed(play.effect());

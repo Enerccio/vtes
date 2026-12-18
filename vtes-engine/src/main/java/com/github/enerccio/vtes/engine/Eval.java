@@ -263,6 +263,8 @@ final class Eval {
                 case "in_phase" -> g.phase.name().equalsIgnoreCase(String.valueOf(expr(g, q.args().get(0), env)))
                         && g.turnPlayer == ((Meth) expr(g, q.args().get(1), env)).seat();
                 case "minion", "vampire" -> expr(g, q.args().getFirst(), env);
+                case "equip_action_with" -> g.action != null && g.action.kind.equals("equip")
+                        && g.action.card == ((CardRef) expr(g, q.args().getFirst(), env)).iid();
                 case "whose_turn" -> {
                     yield new Meth(g.turnPlayer);
                 }

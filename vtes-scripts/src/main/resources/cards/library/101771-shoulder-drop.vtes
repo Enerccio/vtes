@@ -6,7 +6,9 @@ Play when you successfully inflict damage from a hand strike. After strike resol
   }
   tags grapple
   limit 1 per round per minion
-  when press if combat.strike_of(this).hand and combat.damage_inflicted_by(this) >= 1
+  // played after the strikes have resolved and inflicted damage, before another pair of strikes and the press step
+  // (ANK 20171225)
+  when strike_resolved if combat.strike_of(this).hand and combat.damage_inflicted_by(this) >= 1
   effect {
     let o = combat.opponent_of(this)
     if this.ready { damage(o, 1) }

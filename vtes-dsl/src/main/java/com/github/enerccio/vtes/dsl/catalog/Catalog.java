@@ -1847,6 +1847,9 @@ public final class Catalog {
                 + "shuffled afterward (Petra Resonance).", req("amount", INT));
         query("empty_crypts", INT, "How many Methuselahs still in the game have an empty crypt (Petra Resonance).");
         query("whose_turn", METHUSELAH, "The Methuselah whose turn it is (Insurance Scam: \"during your turn\").");
+        query("equip_action_with", BOOL, "An equip action with that card is under way, not an equipping by an effect "
+                + "(Baseball Bat: \"if the action to equip with the Baseball Bat is successful\"; Concealed Weapon's doesn't count, "
+                + "LSJ 20080702-2).", req("card", CARD));
         query("acting_minion", MINION, "The acting minion of the action under way (bound only during an action).");
         prop(MINION, "advanced", BOOL, "The vampire's card is an advanced vampire (Epiphany: \"requires an unmerged base vampire\").");
         prop(MINION, "merged", BOOL, "The advanced vampire is merged with its base version (Rulebook p. 36): its [MERGED] text "
@@ -2041,6 +2044,9 @@ public final class Catalog {
                 ordered("loser", METHUSELAH, "amount", INT, "turn_player", METHUSELAH));
         timing("titled_leaves_ready", Timing.Kind.WINDOW, "A ready titled vampire has just been burned or sent to torpor: "
                 + "out-of-turn master cards of the other Methuselahs (Leadership Vacuum).", Map.of("leaving", MINION));
+        timing("equipped_from_hand", Timing.Kind.EVENT, "A minion is equipped with an equipment card from a hand other than by an "
+                + "equip action of its own (Concealed Weapon), at no reduced price (Topaz, PIB 20150105-2).",
+                ordered("equipper", CARD, "equipment", CARD));
         timing("card_drawn", Timing.Kind.EVENT, "A Methuselah draws a card from their library (Blackhorse Tanner).",
                 ordered("drawer", METHUSELAH, "drawn", CARD));
         timing("infernal_unlock_paid", Timing.Kind.EVENT, "A Methuselah burned 1 pool to unlock an infernal minion in their unlock "
@@ -2067,6 +2073,8 @@ public final class Catalog {
         timing("strike_damage", Timing.Kind.WINDOW, "As the strikes' damage is resolved, before prevention, alternating from the "
                 + "acting minion (Twisting the Knife: \"only usable as damage from a hand or melee weapon strike is resolved\").",
                 Map.of("combat", COMBAT));
+        timing("strike_resolved", Timing.Kind.WINDOW, "After a pair of strikes has resolved and its damage been inflicted, "
+                + "before any additional strike and the press step (Shoulder Drop, ANK 20171225).", Map.of("combat", COMBAT));
         timing("after_strikes", Timing.Kind.WINDOW, "After both combatants have chosen their strikes, before they resolve "
                 + "(Island of Yiaros: \"usable after both combatants have chosen their strike\"); cards with no timing of "
                 + "their own in combat are played here too.", Map.of("combat", COMBAT));

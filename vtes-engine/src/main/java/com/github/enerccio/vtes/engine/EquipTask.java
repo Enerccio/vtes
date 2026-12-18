@@ -23,6 +23,8 @@ final class EquipTask extends Task {
     private final int costChange;
     private boolean windowed;
     private boolean equipped;
+    /** The equipment was in a hand as the equipping began (Topaz: "when Topaz successfully equips from your hand"). */
+    private boolean fromHand;
 
     EquipTask(int minion, int equipment) {
         this(minion, equipment, false, false);
@@ -72,6 +74,7 @@ final class EquipTask extends Task {
         }
         if (!windowed) {
             windowed = true;
+            fromHand = g.card(equipment).zone() == Zone.HAND;
             g.reducedPool = 0;
             g.reducedBlood = 0;
             if (blood + pool > 0) {
@@ -88,6 +91,11 @@ final class EquipTask extends Task {
         int seat = g.controller(minion);
         if (paid > 0) {
             g.payPool(seat, paid, g.name(equipment));
+        }
+        // equipped from hand other than by an equip action of its own (Concealed Weapon: Topaz, PIB 20150105-2)
+        if (fromHand && !free && !put && !(g.action != null && g.action.kind.equals("equip") && g.action.acting == minion)) {
+            g.raise("equipped_from_hand", -1, minion, java.util.Map.of("equipper", new Eval.CardRef(minion),
+                    "equipment", new Eval.CardRef(equipment)));
         }
         var mode = program.modes().isEmpty() ? null : program.modes().getFirst();
         if (!put && mode != null && mode.play() != null && !CardPlays.empty(mode.play().effect())) {

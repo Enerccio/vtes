@@ -535,6 +535,7 @@ PRIM	merge_from_crypt	EFFECT	void	false	vampire:minion:r,anywhere:bool:o	Search 
 PRIM	crypt_showdown	EFFECT	void	false	amount:int:r	Each Methuselah reveals the top card of their crypt: a tie for the highest or the lowest cost and every Methuselah burns 1 pool, else the highest steals that much pool from the lowest; every crypt is shuffled afterward (Petra Resonance).
 PRIM	empty_crypts	QUERY	int	false		How many Methuselahs still in the game have an empty crypt (Petra Resonance).
 PRIM	whose_turn	QUERY	methuselah	false		The Methuselah whose turn it is (Insurance Scam: "during your turn").
+PRIM	equip_action_with	QUERY	bool	false	card:card:r	An equip action with that card is under way, not an equipping by an effect (Baseball Bat: "if the action to equip with the Baseball Bat is successful"; Concealed Weapon's doesn't count, LSJ 20080702-2).
 PRIM	acting_minion	QUERY	minion	false		The acting minion of the action under way (bound only during an action).
 PROP	card	first_named_on_bearer	bool	-	The card is the earliest card of its name on its bearer: an effect counted once for all copies (Orun's votes and burn).
 PROP	card	requires_title	bool	-	The card's text requires a titled vampire or a title (Confusion of the Eye [OBF]).
@@ -885,6 +886,7 @@ TIM	titled_to_torpor	EVENT		vampire:vampire	A titled vampire goes to torpor (The
 TIM	becomes_liaison	EVENT		vampire:vampire	A vampire becomes a liaison (Rise of the Nephtali).
 TIM	pool_lost	EVENT		loser:methuselah,amount:int,turn_player:methuselah	A Methuselah loses pool, burned or paid (Conniver, Poison Pill).
 TIM	titled_leaves_ready	WINDOW		leaving:minion	A ready titled vampire has just been burned or sent to torpor: out-of-turn master cards of the other Methuselahs (Leadership Vacuum).
+TIM	equipped_from_hand	EVENT		equipper:card,equipment:card	A minion is equipped with an equipment card from a hand other than by an equip action of its own (Concealed Weapon), at no reduced price (Topaz, PIB 20150105-2).
 TIM	card_drawn	EVENT		drawer:methuselah,drawn:card	A Methuselah draws a card from their library (Blackhorse Tanner).
 TIM	infernal_unlock_paid	EVENT		payer:methuselah	A Methuselah burned 1 pool to unlock an infernal minion in their unlock phase (Rulebook p. 41; Ruins of Charizel).
 TIM	pool_gained	EVENT		gainer:methuselah	A Methuselah gains pool, from any effect (The Realm of the Black Sun).
@@ -898,6 +900,7 @@ TIM	round_ends	WINDOW_AND_EVENT		combat:combat	The end of a round of combat, aft
 TIM	influenced	WINDOW		vampire:vampire	Right after you move a vampire from your uncontrolled region to your ready region in your influence phase (Proxy Kissed), for out-of-turn master cards tagged any_turn. Binds vampire.
 TIM	would_burn	WINDOW		vampire:vampire	A controlled vampire would be burned: by aggravated damage in combat, or by a diablerie, before the diablerist takes its blood (Reform Body); its controller may play cards. Binds vampire. Not for a blood hunt (LSJ 20010814-4).
 TIM	strike_damage	WINDOW		combat:combat	As the strikes' damage is resolved, before prevention, alternating from the acting minion (Twisting the Knife: "only usable as damage from a hand or melee weapon strike is resolved").
+TIM	strike_resolved	WINDOW		combat:combat	After a pair of strikes has resolved and its damage been inflicted, before any additional strike and the press step (Shoulder Drop, ANK 20171225).
 TIM	after_strikes	WINDOW		combat:combat	After both combatants have chosen their strikes, before they resolve (Island of Yiaros: "usable after both combatants have chosen their strike"); cards with no timing of their own in combat are played here too.
 TIM	before_strikes	WINDOW		combat:combat	After range is determined, before strikes are chosen (Immortal Grapple).
 TIM	torpor_replacement	WINDOW		vampire:vampire,combat:combat	A vampire is about to go to torpor at the mend step: cards that do something instead (Decapitate [POT]: burned, so it doesn't go).

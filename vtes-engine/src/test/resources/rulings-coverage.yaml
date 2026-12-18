@@ -5729,8 +5729,8 @@
 - ruling_of: 101833  # Soul of the Earth: Reduction applies to allies or retainers recruited in a non-normal way (eg. {101401|Piper}). [ANK 20210928]
   ref: ANK 20210928
   hash: "93b59829"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.soulOfTheEarthWithPiper]
 - ruling_of: 101881  # Stranger Among Us, The: Shuffle your crypt afterwards. [LSJ 20020304-1]
   ref: LSJ 20020304-1
   hash: "eb132a3e"
@@ -9687,13 +9687,13 @@
 - ruling_of: 100137  # Baseball Bat: If put into play in a special way (eg. using {100392|Concealed Weapon}), it is replaced immediately. [LSJ 20080702-2]
   ref: LSJ 20080702-2
   hash: "66644b0b"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.baseballBatByConcealedWeaponReplacedAtOnce]
 - ruling_of: 100137  # Baseball Bat: If played normally, it is not replaced if {100825|Gift of Bellona} is played after being blocked. [ANK 20200517-3]
   ref: ANK 20200517-3
   hash: "83ac42dc"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.baseballBatWithGiftOfBellona]
 - ruling_of: 100174  # Blade Clot: Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire, all clot counters are burned. [PIB 20150122]
   ref: PIB 20150122
   hash: "7728345a"
@@ -9732,8 +9732,8 @@
 - ruling_of: 100476  # Crypt's Sons: If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards. [ANK 20210131]
   ref: ANK 20210131
   hash: "d017ab44"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.cryptsSonsBeforeObedience]
 - ruling_of: 100532  # Detect Authority: [ani] Not usable against actions targeting an equipment or retainer, they do not target the minion. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "e9426016"
@@ -9747,8 +9747,9 @@
 - ruling_of: 100858  # Grey Thorne: Can play cards requiring [cel] or [pot] but not both. [ANK 20180731-1]
   ref: ANK 20180731-1
   hash: "803f5ab3"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: not-testable
+  why: "no scripted card requires both Celerity and Potence"
+  needs: [100597]
 - ruling_of: 100858  # Grey Thorne: Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]
   ref: RBK allies
   hash: "209c18b9"
@@ -9772,8 +9773,8 @@
 - ruling_of: 101041  # Keystone Kine: [obf] This counts as a Ⓓ action burning the ally (eg. for trophies). [LSJ 20080608]
   ref: LSJ 20080608
   hash: "865a346e"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.keystoneKineBurnGivesATrophy]
 - ruling_of: 101041  # Keystone Kine: [obf] The cost of an imbued is their starting life (cost to influence). Note this is not a cost to recruit (see {101053|Kindred Segregation}). [ANK 20220528]
   ref: ANK 20220528
   hash: "b942e7b1"
@@ -9817,8 +9818,8 @@
 - ruling_of: 101771  # Shoulder Drop: Is played and inflicts damage after the strikes have been resolved and inflicted damage, before any other pair of strikes and before the press step. [ANK 20171225]
   ref: ANK 20171225
   hash: "d4dfd3bf"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.shoulderDropBeforeAdditionalStrikes]
 - ruling_of: 102018  # Treaty of Laibach: A Minister who has a higher level of [tha] Blood Sorcery than [ser] Serpentis (eg {201615|Vivian VI}) has their level of Blood Sorcery lowered to match their level of Serpentis. Likewise, for Tremere who have levels of Serpentis. [LSJ 20080205]
   ref: LSJ 20080205
   hash: "e2772951"
@@ -9852,8 +9853,8 @@
 - ruling_of: 201382  # Topaz: Her ability applies when equipping in a non-normal way (eg. {100392|Concealed Weapon}). [PIB 20150105-2]
   ref: PIB 20150105-2
   hash: "2409a827"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.topazWithConcealedWeapon]
 - ruling_of: 201382  # Topaz: When using her ability, pay only for the original equipment. Neither costs nor requirements apply for the one taken from the prey's hand. [LSJ 20080702-4]
   ref: LSJ 20080702-4
   hash: "aa25e4b0"

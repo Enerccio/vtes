@@ -569,4 +569,117 @@ class TwilightRebellionRulingsTest {
         assertEquals(Zone.ASH_HEAP, s.c(iid(s, "Leather Jacket")).zone(), log(s));
         assertEquals(pool, s.pool("Anna"), log(s)); // the Leather Jacket costs nothing, and nothing for the Magnum
     }
+
+    /** Soul of the Earth reduces the cost of a retainer brought in by Piper too (ANK 20210928). */
+    @Test
+    void soulOfTheEarthWithPiper() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int luma = s.ready("Anna", "Luma, Stone Beauty", 5);
+        s.c(luma).sect = "Anarch";
+        int soul = s.on("Anna", "Soul of the Earth", luma);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Piper", "Razor Bat");
+        int pool = s.pool("Anna");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Piper", "Anna: Luma, Stone Beauty", "Anna: Razor Bat",
+                "Anna: use Soul of the Earth");
+        assertEquals(luma, s.c(iid(s, "Razor Bat")).host(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(soul).zone(), log(s));
+        assertEquals(pool, s.pool("Anna"), log(s)); // Piper free, the Razor Bat's 2 pool reduced away
+    }
+
+    /** Baseball Bat equipped by Concealed Weapon is replaced at once, not after the action (LSJ 20080702-2). */
+    @Test
+    void baseballBatByConcealedWeaponReplacedAtOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Brandon Grime", 3);
+        s.ready("Bob", "Kuyén", 4);
+        s.hand("Anna", "Concealed Weapon", "Baseball Bat");
+        s.library("Anna", "Bum's Rush", "Bum's Rush", "Bum's Rush");
+        s.turn("Bob", Phase.MINION).run("Bob: Kuyén bleeds Anna", "Anna: Brandon Grime blocks",
+                "Anna: play Concealed Weapon with Brandon Grime", "Anna: Baseball Bat");
+        int bat = iid(s, "Baseball Bat");
+        assertEquals(iid(s, "Brandon Grime"), s.c(bat).host(), log(s));
+        assertFalse(s.g.delayed.stream().anyMatch(d -> d.card() == bat), log(s)); // not held until after the action
+    }
+
+    /** Baseball Bat played normally and blocked, equipped by Gift of Bellona [VAL]: still not replaced until after the action (ANK 20200517-3). */
+    @Test
+    void baseballBatWithGiftOfBellona() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Aredhel", 5);
+        int ulugh = s.ready("Bob", "Ulugh Beg, The Watcher", 6);
+        s.c(s.on("Bob", "Mr. Winthrop", ulugh)).counters = 1;
+        s.c(s.on("Bob", "Razor Bat", ulugh)).counters = 1;
+        s.hand("Anna", "Baseball Bat", "Gift of Bellona");
+        s.library("Anna", "Bum's Rush", "Bum's Rush", "Bum's Rush");
+        s.turn("Anna", Phase.MINION).run("Anna: Aredhel equips with Baseball Bat", "Bob: Ulugh Beg, The Watcher blocks",
+                "Anna: play Gift of Bellona [VAL] with Aredhel");
+        int bat = iid(s, "Baseball Bat");
+        assertEquals(iid(s, "Aredhel"), s.c(bat).host(), log(s));
+        // still not replaced until after the action: not as Gift of Bellona equips it
+        assertTrue(s.g.log().indexOf("Anna replaces Baseball Bat") > s.g.log().indexOf("combat ends"), log(s));
+    }
+
+    /** Crypt's Sons cancels the combat, so a reaction about that combat (Obedience) can't follow (ANK 20210131). */
+    @Test
+    void cryptsSonsBeforeObedience() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int anita = s.ready("Anna", "Anita Wainwright", 3);
+        int sons = s.on("Anna", "Crypt's Sons", anita);
+        s.c(sons).counters = 3;
+        s.ready("Bob", "Ulugh Beg, The Watcher", 6);
+        s.hand("Bob", "Obedience");
+        s.turn("Anna", Phase.MINION).run("Anna: Anita Wainwright bleeds Bob", "Bob: Ulugh Beg, The Watcher blocks",
+                "Anna: use Crypt's Sons");
+        assertFalse(offered(s, "Obedience"), log(s));
+        assertFalse(s.g.log().stream().anyMatch(l -> l.startsWith("combat:")), log(s));
+    }
+
+    /** Shoulder Drop comes after the strikes resolved, before an additional strike and the press step (ANK 20171225). */
+    @Test
+    void shoulderDropBeforeAdditionalStrikes() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Brandon Grime", 3);
+        s.ready("Bob", "Ulugh Beg, The Watcher", 6);
+        s.hand("Anna", "Shoulder Drop");
+        s.hand("Bob", "Lightning Reflexes");
+        s.turn("Bob", Phase.MINION).run("Bob: Ulugh Beg, The Watcher bleeds Anna", "Anna: Brandon Grime blocks",
+                "Bob: play Lightning Reflexes [cel] with Ulugh Beg, The Watcher", "Anna: play Shoulder Drop with Brandon Grime");
+        int dropped = s.g.log().indexOf("Anna: play Shoulder Drop with Brandon Grime");
+        int second = s.g.log().lastIndexOf("Ulugh Beg, The Watcher strikes: hand strike"); // the additional strike
+        assertTrue(s.g.log().indexOf("Ulugh Beg, The Watcher strikes: hand strike") < second, log(s));
+        assertTrue(dropped >= 0 && dropped < second, log(s));
+    }
+
+    /** Topaz's ability works when she equips from hand in another way (Concealed Weapon, PIB 20150105-2). */
+    @Test
+    void topazWithConcealedWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int topaz = s.ready("Anna", "Topaz", 7);
+        s.ready("Bob", "Kuyén", 4);
+        s.hand("Anna", "Concealed Weapon", "Baseball Bat");
+        s.hand("Bob", ".44 Magnum");
+        s.turn("Bob", Phase.MINION).run("Bob: Kuyén bleeds Anna", "Anna: Topaz blocks",
+                "Anna: play Concealed Weapon with Topaz", "Anna: Baseball Bat", "Anna: yes", "Anna: .44 Magnum");
+        assertEquals(topaz, s.c(iid(s, ".44 Magnum")).host(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(iid(s, "Baseball Bat")).zone(), log(s));
+    }
+
+    /** Keystone Kine's burn is a directed action burning the ally, so a Red List ally gives a trophy (LSJ 20080608). */
+    @Test
+    void keystoneKineBurnGivesATrophy() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int celine = s.ready("Anna", "Celine Chevalier", 4);
+        s.c(celine).sect = "Anarch";
+        s.hand("Anna", "Keystone Kine", "Trophy: Wealth");
+        int mylan = s.card("Bob", "Mylan Horseed", Zone.READY);
+        s.c(mylan).counters = 1;
+        s.ready("Anna", "Arika", 11);
+        s.hand("Anna", "Red List");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Red List", "Anna: Bob", "Anna: Mylan Horseed",
+                "Anna: Celine Chevalier plays Keystone Kine [obf]", "Anna: yes",
+                "Anna: Mylan Horseed", "Anna: Trophy: Wealth");
+        assertEquals(Zone.ASH_HEAP, s.c(mylan).zone(), log(s));
+        assertEquals(celine, s.c(iid(s, "Trophy: Wealth")).host(), log(s));
+    }
 }

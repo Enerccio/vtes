@@ -20,4 +20,14 @@ card 201382 "Topaz" {
       }
     }
   }
+  // "equipping in a non-normal way" too (Concealed Weapon, PIB 20150105-2)
+  on equipped_from_hand if equipper == self and equipment.controller == you {
+    may {
+      look_at_hand(you, you.prey)
+      choose e: card in hand(you.prey) where e.card_type == Equipment {
+        move_to_ash_heap(equipment)
+        equip(self, e, free: true, ignore_requirements: true)
+      }
+    }
+  }
 }

@@ -11,9 +11,10 @@ Strength+1 damage each strike. If the action to equip with the Baseball Bat is s
     effect { damage(opponent, bearer.strength + 1) }
   }
   // "if the action to equip with the Baseball Bat is successful, unlock the acting minion at the end of the turn"
+  // (its own equip action, not Concealed Weapon's)
   effect {
-    if in_action() {
-      let m = bearer
+    if equip_action_with(self) {
+      let m = this
       on turn_ends { unlock(m) }
     }
   }
