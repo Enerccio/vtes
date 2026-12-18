@@ -858,4 +858,133 @@ class KeepersOfTraditionRulingsTest {
         assertTrue(log(s).contains("Crow takes 2 damage at strike resolution"), log(s));
     }
 
+
+    /** Target Retainer is played as the strike is chosen, after a strike committed by a maneuver (LSJ 20080409). */
+    @Test
+    void targetRetainerAfterACommitment() {
+        LordsOfTheNightRulingsTest.aimAfterACommitment("Target Retainer");
+    }
+
+    /** Target Retainer cancelled by two discarded combat cards: the strike's blood cost is still paid (PIB 20121031). */
+    @Test
+    void targetRetainerCancelledStrikeCostPaid() {
+        LordsOfTheNightRulingsTest.aimCancelled("Target Retainer", "Rego Motum", "Hidden Strength");
+    }
+
+
+    /**
+     * Jann Berger against Lucian: his reduction comes off the strike's extra blood only when the card is played as the
+     * strike is chosen (LSJ 20090529): Thrown Gate for its maneuver costs him 1 blood, as the strike costs 0.
+     */
+    @Test
+    void jannBergerThrownGateForTheManeuverAgainstLucian() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int j = s.ready("Anna", "Jann Berger", 6);
+        s.ready("Bob", "Lucian, the Perfect", 6);
+        s.hand("Anna", "Thrown Gate");
+        s.turn("Anna", Phase.MINION).run("Anna: Jann Berger bleeds Bob", "Bob: Lucian, the Perfect blocks",
+                "Anna: play Thrown Gate [pot] for its maneuver", "Anna: strike with Thrown Gate [pot]");
+        assertTrue(log(s).contains("Jann Berger strikes: strike with Thrown Gate"), log(s));
+        assertEquals(5, s.c(j).counters, "1 blood for the strike, at long range: " + log(s));
+    }
+
+    /** As the strike is chosen, Thrown Gate costs Jann nothing against Lucian (LSJ 20090529). */
+    @Test
+    void jannBergerThrownGateAsTheStrikeAgainstLucian() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int j = s.ready("Anna", "Jann Berger", 6);
+        s.ready("Bob", "Lucian, the Perfect", 6);
+        s.hand("Anna", "Thrown Gate");
+        s.turn("Anna", Phase.MINION).run("Anna: Jann Berger bleeds Bob", "Bob: Lucian, the Perfect blocks",
+                "Anna: strike with Thrown Gate [pot]");
+        assertTrue(log(s).contains("Jann Berger strikes: strike with Thrown Gate"), log(s));
+        assertEquals(5, s.c(j).counters, "nothing for the strike, 1 mended: " + log(s));
+    }
+
+
+    /** Unleash Hell's Fury is a vampire with 0 blood as it attempts to block: it may block under "burns 1 blood" (Camarilla Exemplary, LSJ 19970707). */
+    @Test
+    void unleashHellsFuryBlocksUnderCamarillaExemplary() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Anna", "Ayelech", 3);
+        s.ready("Bob", "Kathy Glens", 4);
+        int fury = s.card("Bob", "Unleash Hell's Fury", Zone.IN_PLAY);
+        s.hand("Anna", "Camarilla Exemplary");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Camarilla Exemplary", "Bob: no block", "Anna: Ayelech",
+                "Anna: Camarilla Exemplary: 1 vote for", "Anna: Ayelech bleeds Bob", "Bob: Unleash Hell's Fury blocks");
+        assertTrue(log(s).contains("is blocked by Unleash Hell's Fury"), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(fury).zone, log(s));
+    }
+
+    /** Unleash Hell's Fury can't attempt a block that costs blood it must burn in full (Tenebrous Form [OBT], ANK 20230226). */
+    @Test
+    void unleashHellsFuryNoBlockUnderTenebrousForm() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Guido Lucciano", 5);
+        s.ready("Bob", "Kathy Glens", 4);
+        s.card("Bob", "Unleash Hell's Fury", Zone.IN_PLAY);
+        s.hand("Anna", "Tenebrous Form");
+        s.turn("Anna", Phase.MINION).until("Anna: Guido Lucciano bleeds Bob").until("Bob: Kathy Glens blocks")
+                .until("Anna: Tenebrous Form [OBT]");
+        int from = s.asked.size();
+        s.until("Bob: no block");
+        assertTrue(log(s).contains("Tenebrous Form"), log(s));
+        java.util.List<Question> after = s.asked.subList(from, s.asked.size());
+        assertTrue(after.stream().anyMatch(q -> q.seat() == s.seat("Bob") && q.options().stream().anyMatch(o -> o.label().equals("no block"))), log(s));
+        assertTrue(after.stream().filter(q -> q.seat() == s.seat("Bob")).flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Unleash Hell's Fury blocks")), log(s));
+    }
+
+
+    /**
+     * Demdemeh's animal retainer turned ally keeps its life, and loses its own abilities as a retainer (LSJ 20051116-1):
+     * Wolf Companion's damage at strike resolution is gone.
+     */
+    @Test
+    void demdemehAllyKeepsLifeLosesAbilities() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int d = s.ready("Anna", "Demdemeh", 5);
+        int wolf = s.on("Anna", "Wolf Companion", d);
+        s.c(wolf).counters = 2;
+        s.card("Bob", "Unmasking, The", Zone.IN_PLAY);
+        s.ready("Bob", "Crow", 5);
+        s.turn("Anna", Phase.UNLOCK).until("Anna: use Demdemeh").until("Anna: Wolf Companion");
+        s.g.next();
+        assertEquals(Zone.READY, s.c(wolf).zone, log(s));
+        assertEquals(2, s.c(wolf).counters, log(s));
+        assertTrue(s.g.isAlly(wolf), log(s));
+        s.turn("Bob", Phase.MINION).run("Bob: Crow bleeds Anna", "Anna: Wolf Companion blocks");
+        assertTrue(log(s).contains("combat: Crow and Wolf Companion"), log(s));
+        assertFalse(log(s).contains("Crow takes 1 damage at strike resolution"), log(s));
+    }
+
+
+    /**
+     * A round ended before range is determined (Alpha Glint) is at the default close range for the end-of-round cards
+     * (Disarm, Pulled Fangs), unless an effect set it (Neutral Guard [obe]'s long range, LSJ 20100709).
+     */
+    @Test
+    void roundEndedBeforeRangeIsAtDefaultRange() {
+        assertFalse(alphaGlintRange(false), "close by default");
+        assertTrue(alphaGlintRange(true), "long under Neutral Guard [obe]");
+    }
+
+    private static boolean alphaGlintRange(boolean neutralGuard) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Matthias", 5);
+        s.ready("Bob", "Basilia", 6);
+        s.hand("Anna", "Neutral Guard");
+        s.hand("Bob", "Alpha Glint");
+        if (neutralGuard) {
+            s.turn("Anna", Phase.MINION).run("Anna: Matthias bleeds Bob", "Anna: play Neutral Guard [obe]", "Bob: Basilia blocks",
+                    "Bob: Alpha Glint [ANI][FOR]");
+        } else {
+            s.turn("Anna", Phase.MINION).run("Anna: Matthias bleeds Bob", "Bob: Basilia blocks", "Bob: Alpha Glint [ANI][FOR]");
+        }
+        assertTrue(log(s).contains("Alpha Glint"), log(s));
+        assertFalse(log(s).contains("range: "), log(s));
+        return s.g.lastCombat.longRange;
+    }
+
 }

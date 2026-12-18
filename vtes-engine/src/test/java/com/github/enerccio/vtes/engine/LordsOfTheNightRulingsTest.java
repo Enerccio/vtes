@@ -713,7 +713,7 @@ class LordsOfTheNightRulingsTest {
     }
 
     /** An aim cancelled: the strike card's blood cost is still paid (PIB 20121031). */
-    private static void aimCancelled(String aim, String... discards) {
+    static void aimCancelled(String aim, String... discards) {
         Scenario s = Scenario.table("Anna", "Bob");
         int seren = s.ready("Anna", "Seren Sukardi", 7);
         s.hand("Anna", "Cobra Fangs", aim);
@@ -961,7 +961,7 @@ class LordsOfTheNightRulingsTest {
     }
 
     /** An aim is played in the strike step on a strike committed in the maneuver step (Thrown Gate) (LSJ 20080409). */
-    private static void aimAfterACommitment(String aim) {
+    static void aimAfterACommitment(String aim) {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Tamoszius", 3);
         s.ready("Bob", "Hector Sosa", 3);
@@ -996,7 +996,7 @@ class LordsOfTheNightRulingsTest {
         s.ready("Anna", "Tamoszius", 3);
         s.hand("Anna", "Flash");
         s.ready("Bob", "Hector Sosa", 3);
-        s.hand("Bob", "Thrown Gate", "Immortal Grapple", "Target Hand", "Target Head", "Target Leg");
+        s.hand("Bob", "Thrown Gate", "Immortal Grapple", "Target Hand", "Target Head", "Target Leg", "Target Retainer");
         s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks",
                 "Bob: play Thrown Gate [pot] for its maneuver", "Anna: play Flash [cel]", "Anna: maneuver", "Bob: Immortal Grapple [pot]");
         assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Immortal Grapple")), log(s) + asked(s));

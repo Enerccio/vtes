@@ -1467,6 +1467,14 @@ final class CardPlays {
 
     /** The same, for a card played with X chosen ({@code x}, -1 for a fixed cost). */
     static int bloodCost(Game g, Ir.CardProgram program, int mode, int minion, int x) {
+        return bloodCost(g, program, mode, minion, x, 0);
+    }
+
+    /**
+     * The same, with an extra cost the card takes on as it is played, which its reductions then apply to: a strike card's
+     * extra blood as it is chosen as the strike (Lucian's, LSJ 20090529: Jann Berger's -1 comes off it then).
+     */
+    static int bloodCost(Game g, Ir.CardProgram program, int mode, int minion, int x, int extra) {
         int cost = x >= 0 && "X".equals(program.traits().bloodCost()) ? x : bloodCost(program);
         if (minion < 0 || program.modes().isEmpty()) {
             return cost;
@@ -1559,6 +1567,7 @@ final class CardPlays {
         }
         // Imprison: "strikes other than strikes to end combat cost the opposing monster an additional blood or life" is a
         // card cost for a strike card, so cost reductions apply to it (G00144, LSJ 20070829-1)
+        cost += extra;
         if (g.combat != null && CardRegistry.is(program, CardType.COMBAT)) {
             List<Ir.Strike> strikes = program.modes().get(Math.min(Math.max(mode, 0), program.modes().size() - 1)).strikes();
             if (!strikes.isEmpty() && strikes.stream().noneMatch(st -> CombatTask.combatEnds(st.play().effect()))) {

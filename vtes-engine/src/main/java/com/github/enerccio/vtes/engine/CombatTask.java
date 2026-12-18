@@ -2162,7 +2162,7 @@ final class CombatTask extends Task {
                 Ir.ModeProgram mode = program.modes().get(Integer.parseInt(desc.split(":")[2]));
                 if (mode.selector().type() != null && mode.selector().type() != CardType.COMBAT
                         || !CardPlays.meetsRequirements(g, seat, program, mode, m)
-                        || CardPlays.bloodCost(g, program, Integer.parseInt(desc.split(":")[2]), m) + strikeCardCost(g, m)
+                        || CardPlays.bloodCost(g, program, Integer.parseInt(desc.split(":")[2]), m, -1, strikeCardCost(g, m))
                         > g.card(m).counters
                         || !Imbued.canPay(g, program, m, -1)
                         || program.traits().requirement() != null) {
@@ -2753,7 +2753,9 @@ final class CombatTask extends Task {
         int m = minion(chooser(g, turn));
         int seat = g.controller(m);
         int card = sourceCard(desc);
-        int blood = CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m);
+        // the strike's extra blood is part of the card's cost as it is chosen as the strike, its reductions applying to it
+        // (Jann Berger against Lucian, LSJ 20090529); played for its maneuver, the card's own cost was reduced alone
+        int blood = CardPlays.bloodCost(g, g.program(card), Integer.parseInt(desc.split(":")[2]), m, -1, strikeCardCost(g, m));
         if (g.action != null) {
             g.action.useDisciplines(m, g.program(card), Integer.parseInt(desc.split(":")[2])); // cancelled or not
         }
@@ -2779,7 +2781,7 @@ final class CombatTask extends Task {
             g.replace(seat, card, -1, null, Map.of());
             return;
         }
-        g.card(m).counters -= Math.min(g.card(m).counters, blood + strikeCardCost(g, m));
+        g.card(m).counters -= Math.min(g.card(m).counters, blood);
         Imbued.pay(g, g.program(card), m, -1);
         if (!CardPlays.empty(modeCost)) {
             g.push(new EffectTask(modeCost, strikeEnv(g, m, card), seat, card));

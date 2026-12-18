@@ -1826,8 +1826,8 @@
 - ruling_of: G00129  # Disarm: If the round ends before range is determined (e.g. {100040|Alpha Glint}) Range is assumed to be at default (usually close, unless e.g. [dai]{100711|Fear of the Void Below} was played), unless range was set by another effect (e.g. {101816|Sniper Rifle}, [obe]{101276|Neutral Guard}) [LSJ 20100709]
   ref: "LSJ 20100709"
   hash: "9faad887"
-  status: todo
-  why: "a scenario is owed: Alpha Glint ends the round before range"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.roundEndedBeforeRangeIsAtDefaultRange]
 - ruling_of: 100959  # Immortal Grapple: If a minion is committed to a strike other than a hand strike (e.g. used a maneuver from a gun), then he gets no strike. [TOM 19951217]
   ref: "TOM 19951217"
   hash: "dea8d0e1"
@@ -2016,8 +2016,8 @@
 - ruling_of: 102076  # Unleash Hell's Fury: It is a Vampire with 0 blood while attempting to block. It cannot pay blood costs to play cards (eg {100618|Elder Intervention}). It cannot "burn x blood to attempt to block" (eg {101957|Tenebrous Form}). It can block when "any vampire attempting to block burns 1 blood" (eg {100284|Camarilla Exemplary}). [LSJ 19970707] [ANK 20230226]
   ref: LSJ 19970707
   hash: "a796de7f"
-  status: todo
-  why: "a scenario is owed: Tenebrous Form [OBT] against Unleash Hell's Fury"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.unleashHellsFuryBlocksUnderCamarillaExemplary, KeepersOfTraditionRulingsTest.unleashHellsFuryNoBlockUnderTenebrousForm]
 - ruling_of: 102076  # Unleash Hell's Fury: Once it is attempting to block, its intercept can be affected by other cards normally (e.g. {101067|KRCG News Radio}). [ANK 20211112-2]
   ref: ANK 20211112-2
   hash: "5c33e2bf"
@@ -8655,8 +8655,8 @@
 - ruling_of: 200333  # Demdemeh: The animal retainers turned into allies keep their current life counters and remember their original "starting life", for effects that notice "starting life". The retainers' special abilities are lost, as well as any continuous effect affecting them (eg. bonus from {101925|Tainted Spring}). [LSJ 20051116-1] [LSJ 20081213-3]
   ref: LSJ 20051116-1
   hash: "fc7f76e2"
-  status: todo
-  why: "a scenario is owed now that 101925 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.demdemehAllyKeepsLifeLosesAbilities]
 - ruling_of: 200443  # Eurayle Gelasia Mylonas: Her ability is undirect if you control the target, directed to the controller of the target otherwise. [PIB 20121210]
   ref: PIB 20121210
   hash: "305a38f3"
@@ -9943,8 +9943,8 @@
 - ruling_of: 101941  # Target Retainer: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: LSJ 20080409
   hash: "c7805d4e"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.targetRetainerAfterACommitment]
 - ruling_of: 101941  # Target Retainer: If it is canceled, the strike resolves with the default target. [ANK 20200311]
   ref: ANK 20200311
   hash: "e72d265a"
@@ -9953,8 +9953,8 @@
 - ruling_of: 101941  # Target Retainer: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
   ref: PIB 20121031
   hash: "c29fbe31"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.targetRetainerCancelledStrikeCostPaid]
 - ruling_of: 102099  # Veles' Hunt: Modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation}, {100519|Delaying Tactics}). [LSJ 20081202-2]
   ref: LSJ 20081202-2
   hash: "7c3c7aef"
@@ -10063,8 +10063,8 @@
 - ruling_of: 200675  # Jann Berger: When an effect that increases the cost to strike is in effect (eg. {200871|Lucian, the Perfect}) his cost reduction only counts, when the strike card is played in the chose Strike step. (eg. He pays 1 blood for a {101982|Thrown Gate} played for the maneuver, but zero if he plays it when choosing his strike) [LSJ 20090529]
   ref: LSJ 20090529
   hash: "ca482d1f"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.jannBergerThrownGateForTheManeuverAgainstLucian, KeepersOfTraditionRulingsTest.jannBergerThrownGateAsTheStrikeAgainstLucian]
 - ruling_of: 200720  # Josef von Bauren: His ability can be used multiple times if one has multiple discard phase actions. [ANK 20190725]
   ref: ANK 20190725
   hash: "64b9ae0f"
