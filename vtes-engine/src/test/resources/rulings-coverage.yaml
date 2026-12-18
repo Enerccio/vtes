@@ -9432,8 +9432,8 @@
 - ruling_of: 101126  # Lost in Translation: Must be played before action resolution, ie. before any modifier or reaction played "as the action/bleed would be successful" are played. It cannot be played after a {101857|Spying Mission} on the vampire triggers. [LSJ 19980105]
   ref: LSJ 19980105
   hash: "7c753ce9"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.lostInTranslationNotAfterSpyingMission]
 - ruling_of: 101126  # Lost in Translation: Can be played when failing to block because of stealth: it is still declining to block. [ANK 20211003]
   ref: ANK 20211003
   hash: "5fa3034b"
@@ -9447,8 +9447,8 @@
 - ruling_of: 101232  # Mokolé Blood: If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]
   ref: ANK 20221028
   hash: "26f1ecee"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.mokoleBloodCardsBeforeTheContest]
 - ruling_of: 101232  # Mokolé Blood: If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get cards. It does is if it is equipped (eg. {101143|Magic of the Smith}). [LSJ 20090506]
   ref: LSJ 20090506
   hash: "26510ab6"
@@ -9482,8 +9482,8 @@
 - ruling_of: 101513  # Public Trust: [PRE] The target uncontrolled vampire is chosen upon declaration. [ANK 20240706]
   ref: ANK 20240706
   hash: "f718f0b7"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.publicTrustChoosesItsVampireAsAnnounced]
 - ruling_of: 101529  # Quick Jab: Only one damage is inflicted means only one damage needs be prevented. [LSJ 20071117]
   ref: LSJ 20071117
   hash: "74dca916"
@@ -9502,8 +9502,8 @@
 - ruling_of: 101624  # Revelation of Ecstasy: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.revelationOfEcstasyIgnoresRequirements]
 - ruling_of: 101624  # Revelation of Ecstasy: Can target a locked minion. [ANK 20170303]
   ref: ANK 20170303
   hash: "f1f318e7"
@@ -9557,8 +9557,8 @@
 - ruling_of: 101882  # Street Cred: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
   ref: RTR 20030519
   hash: "56ac6365"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.streetCredAfterARoundEndedEarly]
 - ruling_of: 101882  # Street Cred: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played after [CEL] {101507|Psyche!} [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: LSJ 20021113
   hash: "a1045112"
@@ -9572,8 +9572,8 @@
 - ruling_of: 101938  # Target Hand: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: LSJ 20080409
   hash: "c7805d4e"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.targetHandAfterACommitment, LordsOfTheNightRulingsTest.noAimWhenTheCommittedStrikeIsGone]
 - ruling_of: 101938  # Target Hand: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
   ref: PIB 20121031
   hash: "c29fbe31"
@@ -9582,8 +9582,8 @@
 - ruling_of: 101939  # Target Head: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: LSJ 20080409
   hash: "c7805d4e"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.targetHeadAfterACommitment, LordsOfTheNightRulingsTest.noAimWhenTheCommittedStrikeIsGone]
 - ruling_of: 101939  # Target Head: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
   ref: PIB 20121031
   hash: "c29fbe31"
@@ -9597,8 +9597,8 @@
 - ruling_of: 101940  # Target Leg: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: LSJ 20080409
   hash: "c7805d4e"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.targetLegAfterACommitment, LordsOfTheNightRulingsTest.noAimWhenTheCommittedStrikeIsGone]
 - ruling_of: 101940  # Target Leg: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
   ref: PIB 20121031
   hash: "c29fbe31"
@@ -9622,8 +9622,8 @@
 - ruling_of: 102065  # Underbridge Stray: He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]
   ref: ANK 20180517
   hash: "eec4f820"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.underbridgeStrayTheTurnItIsRecruited]
 - ruling_of: 102072  # Unholy Penance: [PRE] The additional effect takes place after the end of combat. [RTR 19970630]
   ref: RTR 19970630
   hash: "2f09fbd5"

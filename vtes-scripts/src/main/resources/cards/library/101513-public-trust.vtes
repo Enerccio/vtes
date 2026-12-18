@@ -7,16 +7,14 @@ card 101513 "Public Trust" {
 [PRE] As above, and if the bleed is successful (for 1 or more), add 1 blood to a vampire in your uncontrolled region."""
   }
   mode [pre] {
-    act bleed directed
-    effect { bleed(+2) }
+    act bleed directed { bleed(+2) }
   }
   mode [PRE] {
-    act bleed directed
+    act bleed directed { bleed(+2) }
+    // the uncontrolled vampire is chosen as the action is announced (ANK 20240706)
+    target v: card in uncontrolled(you) where v.card_type == Vampire
     effect {
-      bleed(+2)
-      on action_resolved if action.bleed_successful {
-        choose v: card in uncontrolled(you) where v.card_type == Vampire { add_blood(vampire(v), 1) }
-      }
+      on action_resolved if action.bleed_successful { add_blood(vampire(v), 1) }
     }
   }
 }

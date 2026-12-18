@@ -13,7 +13,6 @@ card 101124 "Loss" {
     effect { burn(e) }
   }
   mode [QUI] {
-    act bleed directed
-    effect { bleed(+2) }
+    act bleed directed { bleed(+2) }
   }
 }

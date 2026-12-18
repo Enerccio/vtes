@@ -8,8 +8,7 @@ card 100665 "Eternal Mask, The" {
 [SER] Put this card on this vampire and move a unique vampire from any ash heap to your ready region with any amount of blood from this acting vampire. The attached minion cannot perform actions, block, play reaction cards or cast votes or ballots. You can burn this card and the chosen vampire during any unlock phase."""
   }
   mode [ser] {
-    act bleed directed { stealth(+1) }
-    effect { bleed(+1) }
+    act bleed directed { stealth(+1); bleed(+1) }
   }
   mode [SER] {
     act other undirected { stealth(+1) }

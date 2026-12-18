@@ -6,8 +6,7 @@ card 100587 "Dream World" {
 [PRE] +1 stealth action. Each of your minions gets +1 bleed for the remainder of the turn or until a bleed action is blocked. Only one Dream World can be played at superior each turn."""
   }
   mode [pre] {
-    act bleed directed
-    effect { bleed(+1) }
+    act bleed directed { bleed(+1) }
   }
   mode [PRE] {
     act other undirected { stealth(+1) }

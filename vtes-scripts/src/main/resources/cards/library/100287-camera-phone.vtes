@@ -6,9 +6,8 @@ The minion with this equipment may bleed at +1 bleed as a (D) action. No other e
   }
   tags electronic
   ability "bleed" {
-    act bleed directed
+    act bleed directed { bleed(+1) }
     requires this == bearer
-    effect { bleed(+1) }
   }
   static during during_action if action.acting == bearer and action.card == self { no_equipment_bleed(bearer) }
 }

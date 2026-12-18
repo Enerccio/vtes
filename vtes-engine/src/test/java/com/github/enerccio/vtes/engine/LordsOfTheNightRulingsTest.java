@@ -854,4 +854,153 @@ class LordsOfTheNightRulingsTest {
         assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Bob")).anyMatch(q -> q.options().stream()
                 .filter(o -> o.label().startsWith("resolve the effect of")).count() == 2), log(s) + asked(s));
     }
+
+    /** Lost in Translation is not played after a Spying Mission in the "would be successful" window (LSJ 19980105). */
+    @Test
+    void lostInTranslationNotAfterSpyingMission() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Spying Mission");
+        s.ready("Bob", "Angus the Unruled", 10);
+        s.hand("Bob", "Lost in Translation");
+        s.ready("Cara", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi bleeds Bob", "Anna: play Spying Mission [OBF] with Seren Sukardi");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Spying Mission")), log(s) + asked(s));
+        int at = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).options().stream().anyMatch(o -> o.label().contains("Spying Mission"))) {
+                at = i;
+            }
+        }
+        assertTrue(at >= 0, asked(s));
+        assertTrue(s.asked.subList(at + 1, s.asked.size()).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Lost in Translation")), asked(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** Mokolé Blood entering a contest gets its cards first (ANK 20221028). */
+    @Test
+    void mokoleBloodCardsBeforeTheContest() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        int blood = s.card("Anna", "Mokolé Blood", Zone.HAND);
+        int fangs = s.card("Anna", "Cobra Fangs", Zone.ASH_HEAP);
+        int bobs = s.ready("Bob", "Seren Sukardi", 7);
+        int other = s.on("Bob", "Mokolé Blood", bobs);
+        s.g.store(s.card("Bob", "Cobra Fangs", Zone.ASH_HEAP), other);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi equips with Mokolé Blood", "Anna: Cobra Fangs");
+        assertTrue(s.c(blood).stored.contains(fangs), log(s) + asked(s));
+        assertEquals(Zone.CONTESTED, s.c(blood).zone(), log(s));
+        assertEquals(Zone.CONTESTED, s.c(other).zone(), log(s));
+    }
+
+    /** Street Cred is played at the end of a round that ended early, a minion sent to torpor (RTR 20030519). */
+    @Test
+    void streetCredAfterARoundEndedEarly() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int aaron = s.ready("Anna", "Aaron Bathurst", 4);
+        s.on("Anna", ".44 Magnum", aaron);
+        s.hand("Anna", "Street Cred");
+        int grey = s.uncontrolled("Anna", "Anastasia Grey", 0);
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.c(colin).counters = 0;
+        s.turn("Anna", Phase.MINION).run("Anna: Aaron Bathurst bleeds Bob", "Bob: Colin Flynn blocks", "Anna: .44 Magnum: 2R damage",
+                "Anna: play Street Cred [pot]", "Anna: Anastasia Grey");
+        assertEquals(Zone.TORPOR, s.c(colin).zone(), log(s));
+        assertEquals(1, s.c(grey).counters(), log(s) + asked(s));
+    }
+
+    /** Public Trust [PRE]: the uncontrolled vampire is chosen as the action is announced (ANK 20240706). */
+    @Test
+    void publicTrustChoosesItsVampireAsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 11);
+        s.hand("Anna", "Public Trust");
+        int grey = s.uncontrolled("Anna", "Anastasia Grey", 0);
+        s.uncontrolled("Anna", "Andrei Puxon", 0);
+        s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Arika plays Public Trust [PRE]", "Anna: Anastasia Grey");
+        int target = -1, block = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            Question q = s.asked.get(i);
+            if (target < 0 && q.options().stream().anyMatch(o -> o.label().contains("Anastasia Grey"))) {
+                target = i;
+            }
+            if (block < 0 && q.kind().equals("action.block")) {
+                block = i;
+            }
+        }
+        assertTrue(target >= 0 && target < block, asked(s));
+        assertEquals(1, s.c(grey).counters(), log(s));
+        assertEquals(25, s.pool("Bob"), "+2 from Arika, +2 from Public Trust: " + log(s));
+    }
+
+    /** Revelation of Ecstasy [SER] steals a minion with no regard to the requirements of its card (TOM 19960226-1). */
+    @Test
+    void revelationOfEcstasyIgnoresRequirements() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Revelation of Ecstasy");
+        int stray = s.ready("Bob", "Underbridge Stray", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi plays Revelation of Ecstasy [SER]", "Anna: Underbridge Stray",
+                "Anna: yes");
+        assertEquals(s.seat("Anna"), s.g.controller(stray), log(s) + asked(s));
+    }
+
+    /** Underbridge Stray gives a press the turn it is recruited (ANK 20180517). */
+    @Test
+    void underbridgeStrayTheTurnItIsRecruited() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Anastasia Grey", 3);
+        s.ready("Anna", "Aaron Bathurst", 4);
+        s.hand("Anna", "Underbridge Stray");
+        s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Anastasia Grey recruits Underbridge Stray", "Anna: Aaron Bathurst bleeds Bob",
+                "Bob: Colin Flynn blocks", "Anna: use Underbridge Stray \"press\"");
+        assertTrue(s.g.log().contains("round 2"), log(s) + asked(s));
+    }
+
+    /** An aim is played in the strike step on a strike committed in the maneuver step (Thrown Gate) (LSJ 20080409). */
+    private static void aimAfterACommitment(String aim) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Bob", "Hector Sosa", 3);
+        s.hand("Bob", "Thrown Gate", aim);
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks",
+                "Bob: play Thrown Gate [pot] for its maneuver", "Bob: strike with Thrown Gate [pot]", "Bob: " + aim);
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains(aim)), log(s) + asked(s));
+    }
+
+    @Test
+    void targetHandAfterACommitment() {
+        aimAfterACommitment("Target Hand");
+    }
+
+    @Test
+    void targetHeadAfterACommitment() {
+        aimAfterACommitment("Target Head");
+    }
+
+    @Test
+    void targetLegAfterACommitment() {
+        aimAfterACommitment("Target Leg");
+    }
+
+    /**
+     * An aim is not played when the committed strike can no longer be chosen (LSJ 20080409): Thrown Gate's maneuver,
+     * then Immortal Grapple's "only hand strikes" leave Hector Sosa no strike.
+     */
+    @Test
+    void noAimWhenTheCommittedStrikeIsGone() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.hand("Anna", "Flash");
+        s.ready("Bob", "Hector Sosa", 3);
+        s.hand("Bob", "Thrown Gate", "Immortal Grapple", "Target Hand", "Target Head", "Target Leg");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Hector Sosa blocks",
+                "Bob: play Thrown Gate [pot] for its maneuver", "Anna: play Flash [cel]", "Anna: maneuver", "Bob: Immortal Grapple [pot]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Immortal Grapple")), log(s) + asked(s));
+        assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Bob")).flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Target ")), asked(s));
+    }
 }
