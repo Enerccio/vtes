@@ -30,6 +30,8 @@ card 100665 "Eternal Mask, The" {
   }
   ability "burn" {
     when unlock_phase(any: true)
+    // only while the vampire it brought back is in play (LSJ 20070928-1), not one burned and returned (LSJ 20040726)
+    requires self.marked.in_play
     limit 1 per turn
     effect {
       burn(self.marked)

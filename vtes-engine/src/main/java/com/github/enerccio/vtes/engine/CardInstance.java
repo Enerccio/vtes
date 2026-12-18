@@ -92,6 +92,13 @@ public final class CardInstance {
     /** The turn it last entered the ready region from outside play, and whether it was contested since (Toy Chest Test). */
     int enteredTurn = -1;
     boolean wasContested;
+    /**
+     * Counts the times the card came out of an ash heap, a hand, a library, a crypt or the cards removed from the game: a
+     * new card for what referred to it before (ENGINE-CONV-007; The Eternal Mask, LSJ 20040726).
+     */
+    int incarnation;
+    /** The incarnation of the marked card when it was marked. */
+    int markedIncarnation;
     /** Freed from its slave status (Virstania). */
     boolean freed;
     /** The turn this minion last took a recruit ally action (Marlena). */
@@ -275,6 +282,8 @@ public final class CardInstance {
         c.actionsCount = actionsCount;
         c.influencedTurn = influencedTurn;
         c.enteredTurn = enteredTurn;
+        c.incarnation = incarnation;
+        c.markedIncarnation = markedIncarnation;
         c.freed = freed;
         c.recruitTurn = recruitTurn;
         c.recruitSuccessTurn = recruitSuccessTurn;

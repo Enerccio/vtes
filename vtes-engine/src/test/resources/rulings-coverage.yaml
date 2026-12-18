@@ -9302,8 +9302,8 @@
 - ruling_of: 100117  # Autonomic Mastery: [DOM] Is a hand strike, and its resolution is simultaneous with the opponent's strike, unlike a normal combat ends strike. The opponent's strike do damage. [LSJ 20071112]
   ref: LSJ 20071112
   hash: "73ac6bc8"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.autonomicMasteryLetsTheOpponentStrike]
 - ruling_of: 100172  # Black Throne, The: The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready region (eg. {101487|Priority Contract}). [PIB 20150512]
   ref: PIB 20150512
   hash: "fd59aaf1"
@@ -9317,8 +9317,8 @@
 - ruling_of: 100191  # Blithe Acceptance: [OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]
   ref: ANK 20230527
   hash: "92240265"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.blitheAcceptanceAgainInANewCombat, LordsOfTheNightRulingsTest.blitheAcceptanceIsAnAction]
 - ruling_of: 100264  # Brute Force: The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]
   ref: LSJ 20090114
   hash: "b68dbb9c"
@@ -9367,23 +9367,23 @@
 - ruling_of: 100565  # Divine Image: [SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
   ref: LSJ 20100218
   hash: "141e2b63"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.divineImageWithALimitedModifier]
 - ruling_of: 100665  # Eternal Mask, The: You cannot use the effect to burn the card and the vampire if the vampire is no longer in play to be burned. [LSJ 20070928-1]
   ref: LSJ 20070928-1
   hash: "d9592416"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.eternalMaskNeedsItsVampire]
 - ruling_of: 100665  # Eternal Mask, The: You still cannot burn it if the vampire that was brought back was burned and later returned to play. [LSJ 20040726] [ANK 20191031]
   ref: LSJ 20040726
   hash: "ac7a50cb"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.eternalMaskForgetsAReturnedVampire]
 - ruling_of: 100665  # Eternal Mask, The: If The Eternal Mask is burned by something else than its own effect (including when the vampire it is on is burned), the vampire that has been brought back is unaffected. [LSJ 20071206] [LSJ 20090725]
   ref: LSJ 20071206
   hash: "79ec224d"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.eternalMaskBurnedWithItsBearer]
 - ruling_of: 100667  # Eternals of Sirius, The: Pay the cost at the same time you gain pool from it, you do not get ousted in between (ie. can be played when at 4 pool). [LSJ 20020620] [LSJ 20080612]
   ref: LSJ 20020620
   hash: "31832e7f"
@@ -9407,8 +9407,8 @@
 - ruling_of: 100921  # Hide the Mind: Cannot be used to cancel a card that could be played with [aus] but has not been (eg. {100066|Anesthetic Touch} played with [obe]). [PIB 20130704]
   ref: PIB 20130704
   hash: "e2f62ae5"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.hideTheMindNotOnObeahAnestheticTouch, LordsOfTheNightRulingsTest.hideTheMindOnAuspexAnestheticTouch]
 - ruling_of: 101046  # Khazar's Diary (Endless Night): Wraiths minions can act the turn they are put into play. [LSJ 20080426]
   ref: LSJ 20080426
   hash: "6593288f"
@@ -9437,8 +9437,8 @@
 - ruling_of: 101126  # Lost in Translation: Can be played when failing to block because of stealth: it is still declining to block. [ANK 20211003]
   ref: ANK 20211003
   hash: "5fa3034b"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.lostInTranslationAfterAFailedBlock]
 - ruling_of: 101201  # Mental Maze: Can be played if the requirement was met at the time of block, even if an older slave replaced the acting vampire since. [ANK 20171212]
   ref: ANK 20171212
   hash: "39e07346"

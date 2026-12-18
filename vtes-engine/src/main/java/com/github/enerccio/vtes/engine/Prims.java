@@ -1584,7 +1584,11 @@ final class Prims {
                     g.action.boon = true;
                 }
             }
-            case "mark" -> g.card(cardArg(g, a.get(0), env)).marked = cardArg(g, a.get(1), env);
+            case "mark" -> {
+                CardInstance c = g.card(cardArg(g, a.get(0), env));
+                c.marked = cardArg(g, a.get(1), env);
+                c.markedIncarnation = g.card(c.marked).incarnation;
+            }
             case "look_at" -> {
                 // the card is known to that Methuselah while it stays where it was seen (PlayerView.card)
                 int c = cardArg(g, a.get(1), env);

@@ -6,6 +6,7 @@ card 101755 "Shared Nightmare" {
     text: """[chi] Choose one or two allies or younger vampires controlled by your predator and/or prey. The chosen minions cannot block or cast votes or ballots this turn.
 [CHI] As above, but choose three allies or younger vampires."""
   }
+  act other undirected
   mode [chi] {
     target a: minion where (a.is_ally or a.is_vampire and a.younger_than(this)) and (a.controller == you.predator or a.controller == you.prey)
     target b: minion where (b.is_ally or b.is_vampire and b.younger_than(this)) and (b.controller == you.predator or b.controller == you.prey) and b != a

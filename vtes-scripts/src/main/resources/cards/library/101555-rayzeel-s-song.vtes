@@ -7,6 +7,7 @@ card 101555 "Rayzeel's Song" {
 [VAL] +1 stealth action. Add 1 life from the blood bank to an ally that has fewer life than his or her starting amount."""
   }
   mode [ani] {
+    act other undirected
     target a: minion where a.is_ally and a.locked and a.controller == you
     cost { burn_blood(this, 1) }
     effect { unlock(a) }

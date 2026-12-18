@@ -400,4 +400,143 @@ class LordsOfTheNightRulingsTest {
                 "Anna: strike with Slam [pot]", "Anna: play Claws of the Dead [pro]");
         assertEquals(Zone.TORPOR, s.c(colin).zone(), "3 aggravated damage: " + log(s));
     }
+
+    /** Divine Image [SER]'s bleed doesn't count against the limit: a limited bleed modifier can follow (LSJ 20100218). */
+    @Test
+    void divineImageWithALimitedModifier() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Divine Image", "Revelation of Desire");
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi bleeds Bob", "Anna: play Divine Image [SER] with Seren Sukardi",
+                "Anna: play Revelation of Desire [ser] with Seren Sukardi");
+        assertEquals(27, s.pool("Bob"), log(s));
+    }
+
+    /** The Eternal Mask: Seren brings back Colin Flynn, marked by the Mask. */
+    private static int[] eternalMask(Scenario s) {
+        int seren = s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Eternal Mask, The");
+        int colin = s.card("Bob", "Colin Flynn", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi plays Eternal Mask, The [SER]", "Anna: Colin Flynn");
+        int mask = s.g.card(seren).attached().getFirst();
+        assertEquals(Zone.READY, s.c(colin).zone(), log(s));
+        return new int[]{seren, colin, mask};
+    }
+
+    private static boolean maskOffered(Scenario s) {
+        s.turn("Anna", Phase.UNLOCK);
+        return s.labels().stream().anyMatch(l -> l.contains("Eternal Mask"));
+    }
+
+    /** The Eternal Mask: not usable once the vampire it brought back is no longer in play (LSJ 20070928-1). */
+    @Test
+    void eternalMaskNeedsItsVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int[] m = eternalMask(s);
+        assertTrue(maskOffered(s), s.labels().toString());
+        s.g.burn(m[1]);
+        assertFalse(maskOffered(s), s.labels().toString());
+    }
+
+    /** The Eternal Mask: a vampire burned and returned to play is a new one, so the Mask can't burn it (LSJ 20040726). */
+    @Test
+    void eternalMaskForgetsAReturnedVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int[] m = eternalMask(s);
+        s.g.burn(m[1]);
+        s.g.move(m[1], Zone.READY, s.seat("Anna"));
+        assertFalse(maskOffered(s), s.labels().toString());
+    }
+
+    /** The Eternal Mask burned with its bearer leaves the vampire it brought back alone (LSJ 20071206). */
+    @Test
+    void eternalMaskBurnedWithItsBearer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int[] m = eternalMask(s);
+        s.g.burn(m[0]);
+        assertEquals(Zone.ASH_HEAP, s.c(m[2]).zone(), log(s));
+        assertEquals(Zone.READY, s.c(m[1]).zone(), log(s));
+    }
+
+    /** Hide the Mind cancels only a combat card played with Auspex: not Anesthetic Touch played with Obeah (PIB 20130704). */
+    @Test
+    void hideTheMindNotOnObeahAnestheticTouch() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Test Obeah", 3);
+        s.hand("Anna", "Anesthetic Touch");
+        s.ready("Bob", "Seren Sukardi", 7);
+        s.hand("Bob", "Hide the Mind");
+        s.turn("Anna", Phase.MINION).run("Anna: Test Obeah bleeds Bob", "Bob: Seren Sukardi blocks",
+                "Anna: strike with Anesthetic Touch [obe]");
+        assertTrue(s.asked("Bob", "").stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Hide the Mind")), log(s));
+    }
+
+    /** Hide the Mind cancels Anesthetic Touch played with Auspex. */
+    @Test
+    void hideTheMindOnAuspexAnestheticTouch() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Test Obeah", 3);
+        s.hand("Anna", "Anesthetic Touch");
+        s.ready("Bob", "Seren Sukardi", 7);
+        s.hand("Bob", "Hide the Mind");
+        s.turn("Anna", Phase.MINION).run("Anna: Test Obeah bleeds Bob", "Bob: Seren Sukardi blocks",
+                "Anna: strike with Anesthetic Touch [aus]", "Bob: play Hide the Mind [obf] with Seren Sukardi");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("cancel")), log(s));
+    }
+
+    /** Autonomic Mastery [DOM]: a hand strike, simultaneous with the opposing strike, which does its damage (LSJ 20071112). */
+    @Test
+    void autonomicMasteryLetsTheOpponentStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int raph = s.ready("Anna", "Raphaela Giovanni", 6);
+        s.hand("Anna", "Autonomic Mastery");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Raphaela Giovanni bleeds Bob", "Bob: Colin Flynn blocks",
+                "Anna: strike with Autonomic Mastery [DOM]");
+        assertEquals(5, s.c(raph).counters(), "Colin's damage, mended: " + log(s));
+        assertEquals(3, s.c(colin).counters(), log(s));
+        assertTrue(s.g.log().contains("combat ends"), log(s));
+    }
+
+    /** Lost in Translation: a block that failed on stealth is a block declined (ANK 20211003). */
+    @Test
+    void lostInTranslationAfterAFailedBlock() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        int seren = s.ready("Anna", "Seren Sukardi", 7);
+        s.on("Anna", "Blithe Acceptance", seren);
+        s.ready("Bob", "Angus the Unruled", 10);
+        s.hand("Bob", "Lost in Translation");
+        s.ready("Cara", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi bleeds Bob", "Bob: Angus the Unruled blocks",
+                "Bob: play Lost in Translation with Angus the Unruled", "Bob: Cara");
+        assertEquals(29, s.pool("Cara"), log(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** Blithe Acceptance [OBF]: a new combat (Psyche!) asks for the blood again (ANK 20230527). */
+    @Test
+    void blitheAcceptanceAgainInANewCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int seren = s.ready("Anna", "Seren Sukardi", 7);
+        int blithe = s.on("Anna", "Blithe Acceptance", seren);
+        s.g.card(blithe).kinds.put("superior", 1);
+        int idrissa = s.ready("Bob", "Idrissa", 4);
+        s.on("Bob", "Raven Spy", idrissa);
+        s.hand("Bob", "Psyche!");
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi bleeds Bob", "Bob: Idrissa blocks", "Anna: burn_blood",
+                "Bob: pass", "Bob: play Psyche! [CEL] with Idrissa", "Anna: burn_blood");
+        assertEquals(2, s.g.log().stream().filter(l -> l.startsWith("combat:")).count(), log(s));
+        assertEquals(2, s.g.log().stream().filter(l -> l.contains("burns 1 blood (Blithe Acceptance)")).count(), log(s));
+    }
+
+    /** Blithe Acceptance is an action: the vampire takes it and gets the card (+1 stealth while it stays). */
+    @Test
+    void blitheAcceptanceIsAnAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int seren = s.ready("Anna", "Seren Sukardi", 7);
+        int blithe = s.card("Anna", "Blithe Acceptance", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi plays Blithe Acceptance [obf]");
+        assertEquals(seren, s.c(blithe).host(), log(s));
+    }
 }

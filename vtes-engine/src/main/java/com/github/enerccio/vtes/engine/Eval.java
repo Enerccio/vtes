@@ -971,7 +971,8 @@ final class Eval {
                 yield new CardRef(c.marked);
             }
             case "marked" -> {
-                if (c.marked < 0) {
+                // a marked card that left play and came back is a new card (ENGINE-CONV-007, LSJ 20040726)
+                if (c.marked < 0 || g.card(c.marked).incarnation != c.markedIncarnation) {
                     throw new Unbound(g.name(iid) + " marks no minion");
                 }
                 yield new CardRef(c.marked);

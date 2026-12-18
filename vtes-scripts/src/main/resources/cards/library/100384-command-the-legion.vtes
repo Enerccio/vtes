@@ -6,6 +6,7 @@ card 100384 "Command the Legion" {
     text: """[dom] Lock X-1 allies or younger vampires.
 [DOM] As above, but one of the minions may be the same age or older."""
   }
+  act other undirected
   mode [dom] {
     effect {
       for each c: card in select(ready_regions(), X - 1, exact: true) where minion(c).ready

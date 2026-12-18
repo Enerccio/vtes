@@ -2319,6 +2319,10 @@ public final class Game {
             to = Zone.REMOVED;
             log(name(iid) + " is removed from the game");
         }
+        if (from != to && (from == Zone.ASH_HEAP || from == Zone.REMOVED || from == Zone.LIBRARY || from == Zone.HAND
+                || from == Zone.CRYPT)) {
+            c.incarnation++;
+        }
         if (to == Zone.READY && !wasInPlay && from != Zone.CONTESTED) {
             c.enteredTurn = turnNumber;
             c.wasContested = false;

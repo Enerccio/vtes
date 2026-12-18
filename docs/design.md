@@ -1679,6 +1679,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     an ally) from an ash heap into play as its wraith; it had looked for a card played by a minion, so it was never offered.
     Therbold Realty's "1 less blood or pool" comes off a location's blood cost too, and off equipment that is a location
     (`tag_pool_cost(..., blood: true)`: Palatial Estate, LSJ 20080107); it had reduced only pool costs of cards played.
+    Nine action cards had scripts with no `act` (Blithe Acceptance, Command the Legion, Covenant of Blood, Form of
+    Corruption, Heart of Darkness, Rayzeel's Song [ani], Shared Nightmare, Sheepdog, Whispers from the Dead [nec]), so they
+    were never offered; each mode of an action card now needs one, the script check says so. The Eternal Mask's burn
+    needs the vampire it brought back in play (LSJ 20070928-1), and a card that comes back out of an ash heap, a hand, a
+    library, a crypt or the removed cards is no longer the card a mark named (LSJ 20040726).
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

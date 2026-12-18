@@ -3,6 +3,7 @@ card 101762 "Sheepdog" {
     type: [ACTION]
     text: """This vampire gains 4 blood. Put this card on this vampire. This vampire does not unlock as normal. Burn this card during your unlock phase."""
   }
+  act other undirected
   effect {
     gain_blood(this, 4)
     put_on(self, this)
