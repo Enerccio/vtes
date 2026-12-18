@@ -1586,6 +1586,9 @@ public final class Catalog {
         pred(ACTION, "burned_minion_of", BOOL, "The directed action burned a minion the Methuselah controlled, outside "
                 + "combat (Predator's Transformation [ABO]: a (D) action that burns an ally counts, ANK 20220507).",
                 req("player", METHUSELAH));
+        pred(ACTION, "directed_at_without", BOOL, "The action is directed at a Methuselah, or at a set of them (Wave of "
+                + "Insanity [DEM]), one or more of whom control no ready vampire of the sect (Kestrelle Hayes, PIB 20150526).",
+                req("sect", SECT));
         pred(ACTION, "targets_minion_of", BOOL, "The action names a minion the Methuselah controls among its targets "
                 + "(Talley, The Hound: any one is enough, RTR 20080808); except: not that one; sect: a vampire of that sect "
                 + "(Communal Haven: Temple).", req("player", METHUSELAH),

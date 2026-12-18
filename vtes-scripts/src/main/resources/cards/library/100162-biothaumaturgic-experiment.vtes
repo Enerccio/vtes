@@ -7,14 +7,15 @@ card 100162 "Biothaumaturgic Experiment" {
 [tha] Employ an animal retainer from your hand ignoring requirements (pay cost as normal).
 [THA] Put this card on a minion you control. The attached minion gets 1 optional maneuver each combat and +1 strength."""
   }
-  act other undirected { stealth(+1) }
   mode [tha] {
+    act other undirected { stealth(+1) }
     effect {
       // "ignoring requirements (pay cost as normal)"
       choose r: card in hand(you) where r.card_type == Retainer and r.of_kind("animal") { put_ally_in_play(r, minion: this) }
     }
   }
   mode [THA] {
+    act other undirected { stealth(+1) }
     target m: minion where m.ready and m.controller == you
     effect { put_on(self, m) }
     static { strength(bearer, +1) }

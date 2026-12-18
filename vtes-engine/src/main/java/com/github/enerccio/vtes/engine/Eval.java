@@ -1546,6 +1546,11 @@ final class Eval {
                 java.util.Set<Integer> now = new java.util.HashSet<>(ActionTask.directedSeats(g, a));
                 yield !marked.isEmpty() && marked.equals(now);
             }
+            case "directed_at_without" -> {
+                Object sect = expr(g, args.getFirst(), env);
+                yield ActionTask.directedSeats(g, a).stream().anyMatch(seat -> g.player(seat).zone(Zone.READY).stream()
+                        .noneMatch(v -> g.isVampire(v) && sect.equals(g.sect(v))));
+            }
             case "directed_at" -> a.directed() && a.target == ((Meth) expr(g, args.getFirst(), env)).seat();
             default -> throw new Unsupported("action." + name);
         };

@@ -6,16 +6,17 @@ When this card is moved to a vampire, that vampire gains 4 blood, becomes Sabbat
   }
   tags trophy
   effect { put_in_play(self) }
+  // "if he or she was already Black Hand when receiving this card": read before the card's own Black Hand applies,
+  // which holds from the chosen counter on
   on awarded {
     either {
       if bearer.black_hand { add_counters(self, 1, kind: "seraph") }
+      add_counters(self, 1, kind: "chosen")
       gain_blood(bearer, 4)
       set_sect(bearer, Sabbat)
       unlock(bearer)
     } or { burn(self) }
   }
-  static {
-    gains_black_hand(bearer)
-  }
+  static if self.counters_of("chosen") >= 1 { gains_black_hand(bearer) }
   static if self.counters_of("seraph") >= 1 { gains_seraph(bearer) }
 }

@@ -134,4 +134,163 @@ class SwordOfCaineRulingsTest {
         s.turn("Bob", Phase.UNLOCK).run();
         assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().startsWith("burn option"))), log(s));
     }
+
+    /** Seraph's Second unlocks a vampire that has just become Black Hand by the action it resolved (LSJ 20070702). */
+    @Test
+    void seraphsSecondAfterBecomingBlackHand() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int alicia = s.ready("Anna", "Alicia Barrows", 4);
+        s.ready("Anna", "Elimelech the Twice-Damned", 4);
+        s.hand("Anna", "Blooding", "Seraph's Second");
+        s.turn("Anna", Phase.MINION).run("Anna: Alicia Barrows plays Blooding", "Anna: play Seraph's Second");
+        assertTrue(log(s).contains("Seraph's Second"), log(s));
+        assertFalse(s.c(alicia).locked(), log(s));
+    }
+
+    /** Trophy: Chosen burned by its recipient does nothing more: no unlock and no blood (LSJ 20070309-1). */
+    @Test
+    void trophyChosenBurnedDoesNothing() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int alicia = s.ready("Anna", "Alicia Barrows", 5);
+        int ossian = s.card("Bob", "Ossian", Zone.READY);
+        s.c(ossian).counters = 1;
+        s.turn("Anna", Phase.MASTER).run("Anna: mark Ossian (Red List)");
+        int trophy = s.card("Anna", "Trophy: Chosen", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Alicia Barrows enters combat with Ossian (Red List)",
+                "Anna: Trophy: Chosen from hand on Alicia Barrows", "Anna: option:1");
+        assertEquals(Zone.ASH_HEAP, s.c(trophy).zone(), log(s));
+        assertTrue(s.c(alicia).locked(), log(s));
+        assertTrue(s.c(alicia).counters <= 5, log(s));
+    }
+
+    /** Trophy: Chosen kept: 4 blood, unlocked, Black Hand, and a Seraph only if Black Hand already. */
+    @Test
+    void trophyChosenKeptMakesBlackHand() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int alicia = s.ready("Anna", "Alicia Barrows", 5);
+        int ossian = s.card("Bob", "Ossian", Zone.READY);
+        s.c(ossian).counters = 1;
+        s.turn("Anna", Phase.MASTER).run("Anna: mark Ossian (Red List)");
+        s.hand("Anna", "Trophy: Chosen");
+        s.turn("Anna", Phase.MINION).run("Anna: Alicia Barrows enters combat with Ossian (Red List)",
+                "Anna: Trophy: Chosen from hand on Alicia Barrows", "Anna: option:0");
+        assertFalse(s.c(alicia).locked(), log(s));
+        assertTrue((Boolean) Eval.cardProperty(s.g, alicia, "black_hand"), log(s));
+        assertFalse((Boolean) Eval.cardProperty(s.g, alicia, "seraph"), log(s));
+    }
+
+    /** Dr. Morrow: an ally with several graft counters gets -1 stealth, not -X (LSJ 20070306). */
+    @Test
+    void drMorrowGraftsAreMinusOne() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dr. Morrow, The Skindoctor", 3);
+        int greg = s.card("Bob", "Gregory Winter", Zone.READY);
+        s.c(greg).counters = 4;
+        s.c(greg).kinds.put("graft", 3);
+        s.ready("Anna", "Tamoszius", 3);
+        s.turn("Bob", Phase.MINION).until("Bob: Gregory Winter bleeds Anna").until("Anna: Tamoszius blocks");
+        assertEquals(-1, s.g.stealth(greg), log(s));
+    }
+
+    /** Hagar Stone's delay and a card's own "do not replace until after combat": the longest wins (LSJ 20070320-1). */
+    @Test
+    void hagarAndDodgeLongestWins() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hagar = s.ready("Anna", "Hagar Stone", 4);
+        s.ready("Anna", "Alicia Barrows", 4);
+        s.ready("Bob", "Tamoszius", 4);
+        int dodge = s.card("Anna", "Dodge", Zone.HAND);
+        s.library("Anna", "Deflection", "Deflection", "Deflection");
+        s.turn("Anna", Phase.MINION).run("Anna: Alicia Barrows bleeds Bob", "Bob: Tamoszius blocks", "Anna: Dodge");
+        assertEquals(Zone.ASH_HEAP, s.c(dodge).zone(), log(s));
+        // combat is over, but Hagar is still unlocked: not replaced yet
+        assertEquals(0, s.g.player(0).zone(Zone.HAND).size(), log(s));
+        s.run("Anna: Hagar Stone bleeds Bob");
+        assertTrue(s.c(hagar).locked(), log(s));
+        assertEquals(1, s.g.player(0).zone(Zone.HAND).size(), log(s));
+    }
+
+    /** Taunt the Caged Beast [ANI]: the prey's vampire goes first in the combat (LSJ 20070319). */
+    @Test
+    void tauntThePreyGoesFirst() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Antón de Concepción", 4);
+        int b = s.ready("Bob", "Tamoszius", 4);
+        int c = s.ready("Cara", "Ayelech", 4);
+        s.hand("Anna", "Taunt the Caged Beast");
+        s.turn("Anna", Phase.MINION).run("Anna: Antón de Concepción plays Taunt the Caged Beast [ANI]",
+                "Anna: Ayelech", "Anna: Tamoszius");
+        String l = log(s);
+        int prey = s.g.prey(0);
+        String first = s.g.name(prey == 1 ? b : c);
+        assertTrue(l.indexOf(first + " strikes") >= 0 && l.indexOf(first + " strikes") < l.indexOf(s.g.name(prey == 1 ? c : b) + " strikes"), l);
+    }
+
+    /** Biothaumaturgic Experiment [tha]: the retainer's mode follows the acting vampire's Disciplines (LSJ 20080803). */
+    @Test
+    void biothaumaturgicExperimentModeByDisciplines() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int beckett = s.ready("Anna", "Crow", 5);
+        int spy = s.card("Anna", "Raven Spy", Zone.HAND);
+        s.hand("Anna", "Biothaumaturgic Experiment");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow plays Biothaumaturgic Experiment [tha]", "Anna: Raven Spy");
+        assertEquals(beckett, s.c(spy).host, log(s));
+        assertEquals(2, s.c(spy).counters, log(s));
+    }
+
+    /** Biothaumaturgic Experiment [tha] doesn't keep the vampire, unlocked again, from employing a retainer this turn (ANK 20180817). */
+    @Test
+    void biothaumaturgicExperimentNotTheSameAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int beckett = s.ready("Anna", "Crow", 5);
+        s.hand("Anna", "Biothaumaturgic Experiment", "Raven Spy", "Raven Spy");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow plays Biothaumaturgic Experiment [tha]", "Anna: Raven Spy");
+        s.c(beckett).locked = false;
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("employs Raven Spy")), s.labels().toString());
+    }
+
+    /** Biothaumaturgic Experiment: the retainer's requirements are not the action's, so no CrimethInc after it (LSJ 20100725). */
+    @Test
+    void biothaumaturgicExperimentNotAnAnarchAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Crow", 5);
+        s.hand("Anna", "Biothaumaturgic Experiment", "Raven Spy", "CrimethInc.");
+        s.turn("Anna", Phase.MINION).run("Anna: Crow plays Biothaumaturgic Experiment [tha]", "Anna: Raven Spy");
+        assertTrue(log(s).contains("Raven Spy"), log(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("CrimethInc"))), log(s));
+    }
+
+    /** Khobar Towers is ordered with the unlock phase's other effects: used on Nocturn before it burns (ANK 20170625). */
+    @Test
+    void khobarTowersOnNocturnBeforeItBurns() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Crow", 3);
+        s.card("Anna", "Khobar Towers, Al-Khubar", Zone.IN_PLAY);
+        int noc = s.card("Anna", "Nocturn", Zone.READY);
+        s.c(noc).counters = 1;
+        s.turn("Anna", Phase.UNLOCK).run("Anna: use Khobar Towers, Al-Khubar", "Anna: Nocturn");
+        // removed from the game, not burned by its own unlock-phase trigger afterwards
+        assertEquals(Zone.REMOVED, s.c(noc).zone(), log(s));
+    }
+
+    /** Kestrelle Hayes: +1 stealth on an action directed at several Methuselahs if one of them has no ready Sabbat vampire (PIB 20150526). */
+    @Test
+    void kestrelleOnASetDirectedAction() {
+        for (boolean sabbatEverywhere : new boolean[] {false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob", "Cara");
+            int k = s.ready("Anna", "Kestrelle Hayes", 4);
+            s.on("Anna", "Dementation", k);
+            s.on("Anna", "Dementation", k);
+            s.ready("Bob", "Alicia Barrows", 4);
+            s.ready("Cara", sabbatEverywhere ? "Hektor" : "Ayelech", 4);
+            s.card("Bob", "Gregory Winter", Zone.READY);
+            s.card("Cara", "Renegade Garou", Zone.READY);
+            s.hand("Anna", "Wave of Insanity");
+            s.turn("Anna", Phase.MINION).until("Anna: Kestrelle Hayes plays Wave of Insanity [DEM]");
+            // Wave's own +1, and Kestrelle's when Cara controls no ready Sabbat vampire
+            s.labels(); // to the block attempts
+            assertEquals(sabbatEverywhere ? 1 : 2, s.g.stealth(k), log(s));
+        }
+    }
 }

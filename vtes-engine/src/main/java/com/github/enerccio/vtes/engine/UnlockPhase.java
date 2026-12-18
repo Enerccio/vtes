@@ -19,6 +19,8 @@ final class UnlockPhase extends Task {
     private List<Integer> contested = List.of();
     /** The triggers of the phase the turn player has not resolved yet (immutable). */
     private List<Game.Firing> triggers = List.of();
+    /** The cards of those triggers that were in play as they were raised (immutable). */
+    private List<Integer> inPlayAtRaise = List.of();
     private boolean edgeDone;
     private boolean finished;
     /** Began the turn with an exhausted library and less than a full hand: may withdraw (Rulebook p. 38). */
@@ -113,8 +115,13 @@ final class UnlockPhase extends Task {
             // clan): not offered, so the turn player isn't asked to order an effect that can't change anything
             triggers = raised.stream().filter(f -> !(f.body() instanceof Ir.Choose c
                     && Choices.candidates(g, c.name(), c.type(), c.zone(), c.where(), f.env()).isEmpty())).toList();
+            inPlayAtRaise = triggers.stream().map(Game.Firing::card).filter(c -> c >= 0 && Game.inPlay(g.card(c).zone)).toList();
             return AGAIN;
         }
+        // a card that has left play since its trigger was raised has no effect left to resolve (Khobar Towers used on
+        // Nocturn before it burns, ANK 20170625)
+        List<Integer> gone = inPlayAtRaise;
+        triggers = triggers.stream().filter(f -> !gone.contains(f.card()) || Game.inPlay(g.card(f.card()).zone)).toList();
         if (finished) {
             if (!triggers.isEmpty()) {
                 fire(g, triggers); // what the turn player left for last

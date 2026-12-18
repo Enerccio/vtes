@@ -23,7 +23,8 @@ card 101947 "Taunt the Caged Beast" {
         if a.ready and not b.ready { gain_blood(a, 4) }
         if b.ready and not a.ready { gain_blood(b, 4) }
       }
-      enter_combat(a, b)
+      // "the prey goes first in the combat" (LSJ 20070319): the prey's vampire is the acting one
+      enter_combat(a, b, acting: b)
     }
   }
 }

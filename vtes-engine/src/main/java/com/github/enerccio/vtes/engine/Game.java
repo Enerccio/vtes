@@ -933,6 +933,14 @@ public final class Game {
                             : seatName(d.seat()) + " does not replace until the minion phase ends");
                     continue;
                 }
+                int hagar = d.timing().equals("locks_or_turn_ends") || turnPlayer != d.seat() ? -1 : heldBy(d.seat());
+                if (hagar >= 0) {
+                    // released in your turn while Hagar Stone is unlocked: his delay is the longer one (LSJ 20070320-1)
+                    delayed.add(new Delayed(d.seat(), "locks_or_turn_ends", hagar, d.card(), d.minion()));
+                    log(d.card() >= 0 ? name(d.card()) + " is not replaced until " + name(hagar) + " locks or the turn ends"
+                            : seatName(d.seat()) + " does not replace until " + name(hagar) + " locks or the turn ends");
+                    continue;
+                }
                 ReplaceTask r = new ReplaceTask(d.seat(), -1, d.minion(), false);
                 r.delayedCard = d.card();
                 push(r);
@@ -2679,6 +2687,17 @@ public final class Game {
      * Replaces a card played from hand (Rulebook p. 16): now, or later when the card says "do not replace until X"
      * ({@code until}, read with the card's bindings). {@code minion}: the acting minion that played it, else -1.
      */
+    /** An unlocked ready minion of the seat that holds its replacements back in its turn (Hagar Stone), or -1. */
+    private int heldBy(int seat) {
+        for (Statics.Effect e : Statics.of(this, "no_replacement_while_unlocked")) {
+            if (e.minion() >= 0 && controller(e.minion()) == seat && card(e.minion()).zone == Zone.READY
+                    && !card(e.minion()).locked) {
+                return e.minion();
+            }
+        }
+        return -1;
+    }
+
     void replace(int seat, int card, int minion, Ir.TimingUse until, Map<String, Object> env) {
         if (card >= 0 && card(card).fromStore) {
             return; // it didn't leave the hand: nothing to replace
@@ -2689,17 +2708,13 @@ public final class Game {
             log(name(card) + " is not replaced until the minion phase ends");
             return;
         }
-        if (until == null && turnPlayer == seat && card >= 0) {
+        if (until == null && turnPlayer == seat && card >= 0 && heldBy(seat) >= 0) {
             // "while he is unlocked, you do not replace cards you play during your turn until he locks or your turn
             // ends" (Hagar Stone)
-            for (Statics.Effect e : Statics.of(this, "no_replacement_while_unlocked")) {
-                if (e.minion() >= 0 && controller(e.minion()) == seat && card(e.minion()).zone == Zone.READY
-                        && !card(e.minion()).locked) {
-                    delayed.add(new Delayed(seat, "locks_or_turn_ends", e.minion(), card, minion));
-                    log(name(card) + " is not replaced until " + name(e.minion()) + " locks or the turn ends");
-                    return;
-                }
-            }
+            int hagar = heldBy(seat);
+            delayed.add(new Delayed(seat, "locks_or_turn_ends", hagar, card, minion));
+            log(name(card) + " is not replaced until " + name(hagar) + " locks or the turn ends");
+            return;
         }
         if (until == null) {
             ReplaceTask t = new ReplaceTask(seat, card, minion, true, replacingPlayedBy);

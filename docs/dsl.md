@@ -582,7 +582,8 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   n)` (Guarded Rubrics); `gain_discipline_of_victim(minion, victim)` (Cloak of Blood); `announce_cost(...,
   except_hunt_and_combat: true)` (Enrage [PRE]); `merge_from_crypt(v, anywhere: true)` and `v.advanced` (Epiphany);
   `coalition_votes(v)` (Unexpected Coalition); `v.votes_cast_since_turn_of(p)` (Tribunal Judgment);
-  `m.successful_recruits_this_turn` (Nocturn).
+  `m.successful_recruits_this_turn` (Nocturn); `action.directed_at_without(sect)` (Kestrelle Hayes: one of the
+  Methuselahs a directed action is aimed at controls no ready vampire of that sect).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

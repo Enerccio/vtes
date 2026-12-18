@@ -9,5 +9,6 @@ card 200775 "Kestrelle Hayes" {
     text: """Sabbat. Black Hand: Kestrelle gets +1 stealth {during actions} directed at a Methuselah who doesn't control a ready Sabbat vampire."""
   }
   tags black_hand
-  static during during_action if action.acting == self and action.directed and action.target.ready_vampires(sect: Sabbat) == 0 { stealth(self, +1) }
+  ruling "PIB 20150526": "an action directed at several Methuselahs: one of them without a ready Sabbat vampire is enough"
+  static during during_action if action.acting == self and action.directed_at_without(Sabbat) { stealth(self, +1) }
 }

@@ -1263,8 +1263,8 @@
 - ruling_of: 101048  # Khobar Towers, Al-Khubar: The effect is ordered as the acting Methuselah wishes during his unlock phase (eg. can be used on {101293|Nocturn} before it burns). [ANK 20170625]
   ref: ANK 20170625
   hash: "1a8736df"
-  status: todo
-  why: "Sword of Caine: a scenario is owed (Nocturn)"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.khobarTowersOnNocturnBeforeItBurns]
 - ruling_of: 101091  # Legendary Vampire: Cannot be used on a vampire who merged last turn: merging is not entering play. [LSJ 20030519-2]
   ref: LSJ 20030519-2
   hash: "3afe09f8"
@@ -9182,18 +9182,18 @@
 - ruling_of: 100162  # Biothaumaturgic Experiment: Does not prevent the acting vampire from playing the equipment/retainer/ally directly this turn if he unlocks (not the same action). [ANK 20180817]
   ref: ANK 20180817
   hash: "aedeffdc"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.biothaumaturgicExperimentNotTheSameAction]
 - ruling_of: 100162  # Biothaumaturgic Experiment: Does not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the card requires an Anarch). [LSJ 20100725] [LSJ 20100303] [ANK 20180817]
   ref: LSJ 20100725
   hash: "5dbae990"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.biothaumaturgicExperimentNotAnAnarchAction]
 - ruling_of: 100162  # Biothaumaturgic Experiment: When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines the normal way. [LSJ 20080803]
   ref: LSJ 20080803
   hash: "a590c0c9"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.biothaumaturgicExperimentModeByDisciplines]
 - ruling_of: 100275  # Cadet: The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]
   ref: LSJ 20070322
   hash: "edf896b3"
@@ -9232,8 +9232,8 @@
 - ruling_of: 101724  # Seraph's Second: Can be used to unlock a vampire who has just successfully resolved an action to become Black Hand. [LSJ 20070702]
   ref: LSJ 20070702
   hash: "f60fdb97"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.seraphsSecondAfterBecomingBlackHand]
 - ruling_of: G00007  # Seraph's Second: Is played after all combats are handled. Can be played from torpor. [LSJ 20030130] [ANK 20181219] [ANK 20180906]
   ref: LSJ 20030130
   hash: "f8c1226f"
@@ -9252,13 +9252,13 @@
 - ruling_of: 101947  # Taunt the Caged Beast: [ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]
   ref: LSJ 20070319
   hash: "d4b47c23"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.tauntThePreyGoesFirst]
 - ruling_of: 102027  # Trophy: Chosen: If the recipient of the Trophy chooses to burn it, there is no other effect. He does not unlock and does not gain the four blood. [LSJ 20070309-1]
   ref: LSJ 20070309-1
   hash: "a54c23e9"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.trophyChosenBurnedDoesNothing]
 - ruling_of: 102097  # Veil the Legions: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
@@ -9272,13 +9272,13 @@
 - ruling_of: 200381  # Dr. Morrow, The Skindoctor: Multiple graft counters may be placed on the same minion, but they have no additional effect. A minion with one or more graft counters gets -1 stealth, not -X stealth. [LSJ 20070306]
   ref: LSJ 20070306
   hash: "268848f3"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.drMorrowGraftsAreMinusOne]
 - ruling_of: 200560  # Hagar Stone: The "do not replace" effect stacks with whatever "do not replace" clause the card itself has, so that the longest one wins out. [LSJ 20070320-1]
   ref: LSJ 20070320-1
   hash: "c34719cd"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.hagarAndDodgeLongestWins]
 - ruling_of: 200560  # Hagar Stone: The "do not replace" effect effectively reduces the hand size: additional draws (eg. {100106|Ashur Tablets}) require a discard. [ANK 20180318] [ANK 20231229]
   ref: ANK 20180318
   hash: "0c437082"
@@ -9287,8 +9287,8 @@
 - ruling_of: 200775  # Kestrelle Hayes: Gets +1 stealth on actions directed at multiple Methuselahs if one or more of the targets control no ready Sabbat vampire. [PIB 20150526] [RTR 20080808]
   ref: PIB 20150526
   hash: "c3cc3c08"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.kestrelleOnASetDirectedAction]
 - ruling_of: 200865  # Lubomira Hradok: Lubomira is the one not to unlock as normal. [PIB 20110915-1]
   ref: PIB 20110915-1
   hash: "45b158f4"

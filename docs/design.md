@@ -1632,6 +1632,13 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     terms are chosen.
   - Nocturn unlocks its recruiter after the recruiter's first successful recruit ally action of the turn
     (`successful_recruits_this_turn`).
+  - **Found by its rulings** (`SwordOfCaineRulingsTest`, 2026-12-18): Tattoo Signal's "a minion may have only one" is a
+    holding limit, so a ready Seraph that has one already still keeps the burn option away (LSJ 20070410); Trophy: Chosen
+    makes a Seraph only of a vampire that was Black Hand before it (its own Black Hand holds once kept); Taunt the Caged
+    Beast [ANI]'s combat has the prey's vampire as the acting minion (LSJ 20070319); a card whose own delay is released in
+    your turn while Hagar Stone is unlocked waits for his, the longer one (LSJ 20070320-1); a trigger of the unlock phase
+    whose card left play before it was resolved does nothing (Khobar Towers used on Nocturn, ANK 20170625); Kestrelle
+    Hayes reads every Methuselah a set-directed action is aimed at (`action.directed_at_without(Sabbat)`, PIB 20150526).
   - Not yet: Nocturn [OBT]'s second recruit at +1 blood, and Eccentric Billionaire's "only one Billionaire for a given
     card" (each is offered as the cost is paid).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
