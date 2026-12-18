@@ -1,0 +1,31 @@
+card 101489 "Prison of the Mind" {
+  traits {
+    type: [ACTION]
+    blood_cost: 3
+    disciplines: [dem]
+    text: """[dem] +1 stealth action. (D) Burn an ally or retainer.
+[DEM] (D) Put this card on a vampire. The attached vampire gets -1 stealth and -2 intercept. Any vampire(s) can burn this card with three +1 stealth actions. A vampire can have only one Prison of the Mind."""
+  }
+  mode [dem] {
+    act other directed { stealth(+1) }
+    target r: minion where r.ready and (r.is_ally or r.card_type == Retainer)
+    effect { burn(r) }
+  }
+  mode [DEM] {
+    act other directed
+    target v: vampire where v.ready and v.count_named_on("Prison of the Mind") == 0
+    effect { put_on(self, v) }
+    static {
+      stealth(bearer, -1)
+      intercept(bearer, -2)
+    }
+    ability "burn" {
+      act other undirected { stealth(+1) }
+      requires this.is_vampire
+      effect {
+        add_counters(self, 1, kind: "escape")
+        if self.counters_of("escape") >= 3 { burn(self) }
+      }
+    }
+  }
+}

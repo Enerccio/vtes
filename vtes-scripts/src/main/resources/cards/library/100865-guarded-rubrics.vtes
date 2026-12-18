@@ -1,0 +1,17 @@
+card 100865 "Guarded Rubrics" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    requirement: "black hand"
+    text: """Unique equipment. Requires a ready Black Hand vampire.
+The vampire with this equipment may bleed at +2 bleed as a (D) action that costs 1 blood. While bearer is ready, Gehenna cards cost an additional pool to play."""
+  }
+  tags unique
+  requires you.ready_vampires(black_hand: true) >= 1
+  ability "bleed at +2" {
+    act bleed directed { bleed(+2) }
+    requires this == bearer
+    cost { burn_blood(this, 1) }
+  }
+  static if bearer.ready { tag_pool_cost(#gehenna, 1) }
+}

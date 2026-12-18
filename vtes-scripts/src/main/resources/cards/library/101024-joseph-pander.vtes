@@ -1,0 +1,36 @@
+card 101024 "Joseph Pander" {
+  traits {
+    type: [MASTER]
+    clan: Pander
+    text: """Unique.
+Put this card in play. You can lock this card and burn 1 pool to have an action directed at a Pander you control fail. During your master phase, choose a Pander; once this turn, the chosen Pander can enter combat with a minion as a (D) action. Sabbat vampires can burn this card as a (D) action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "fail" {
+    when during_action if action.directed
+    target p: vampire where p.clan == Pander and p.controller == you and action.targets_minion(p)
+    cost { lock(self); burn_pool(you, 1) }
+    effect { end_action(fails: true) }
+  }
+  ability "choose a Pander" {
+    when master_phase(you)
+    limit 1 per turn
+    target p: vampire where p.ready and p.clan == Pander and p.controller == you
+    effect { mark(self, p) }
+  }
+  ability "enter combat" {
+    act other directed at m: methuselah where m != you
+    requires this == self.marked
+    limit 1 per turn
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(this, t) }
+  }
+  // "once this turn": the choice lasts the turn
+  on turn_ends { mark(self, self) }
+  ability "burn" {
+    act other directed at p: methuselah where p == self.controller
+    requires this.is_vampire and this.sect == Sabbat
+    effect { burn(self) }
+  }
+}

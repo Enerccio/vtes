@@ -310,6 +310,13 @@ final class Rearrange extends Task {
         private final boolean any;
         /** One another ready vampire of that Methuselah has at superior, for the rest of the game (Nickolai); -1 if not. */
         private int of = -1;
+        /** The Disciplines a victim had, read before it burned (Cloak of Blood), for the rest of the game; null if not. */
+        private java.util.Set<Discipline> victim;
+
+        Raise(int minion, java.util.Set<Discipline> victim) {
+            this(minion, false);
+            this.victim = java.util.Set.copyOf(victim);
+        }
 
         Raise(int minion, int of) {
             this(minion, false);
@@ -331,7 +338,8 @@ final class Rearrange extends Task {
             for (Discipline d : Discipline.values()) {
                 boolean source = of >= 0 && g.player(of).zone(Zone.READY).stream().anyMatch(v -> v != minion && g.isVampire(v)
                         && g.has(v, new DisciplineLevel(d, true)));
-                if (d.kind() == Discipline.Kind.DISCIPLINE && (of >= 0 ? source : any || g.has(minion, new DisciplineLevel(d, false)))
+                if (d.kind() == Discipline.Kind.DISCIPLINE && (victim != null ? victim.contains(d)
+                        : of >= 0 ? source : any || g.has(minion, new DisciplineLevel(d, false)))
                         && !g.has(minion, new DisciplineLevel(d, true))) {
                     options.add(Question.Option.of("discipline:" + d.name(), d.abbreviation().toUpperCase()));
                 }
@@ -349,10 +357,10 @@ final class Rearrange extends Task {
             CardInstance c = g.card(minion);
             List<CardInstance.Raised> r = new ArrayList<>(c.raised);
             PlayerState p = g.player(g.controller(minion));
-            r.add(of >= 0 ? new CardInstance.Raised(d, Integer.MAX_VALUE) : any ? new CardInstance.Raised(d, p.unlocks + 1, true)
+            r.add(of >= 0 || victim != null ? new CardInstance.Raised(d, Integer.MAX_VALUE) : any ? new CardInstance.Raised(d, p.unlocks + 1, true)
                     : new CardInstance.Raised(d, p.masters + 1));
             c.raised = List.copyOf(r);
-            g.log(g.name(minion) + " gets +1 level of " + d.abbreviation() + (of >= 0 ? " for the rest of the game" : " until the next "
+            g.log(g.name(minion) + " gets +1 level of " + d.abbreviation() + (of >= 0 || victim != null ? " for the rest of the game" : " until the next "
                     + (any ? "unlock" : "master") + " phase"));
             done = true;
         }

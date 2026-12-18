@@ -1,0 +1,34 @@
+card 102158 "Watchtower: The Wolves Feed" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    burn_option: true
+    requirement: "1 Gehenna,seraph"
+    text: """Master: watchtower. Requires at least one Gehenna card in play and a ready Seraph.
+{Put this card in play.} Black Hand vampires get +1 stealth and may strike for 2R damage. A ready Black Hand vampire you control may lock to cancel a Gehenna card as it is played. During your unlock phase, burn X pool or burn this card, where X is the number of Gehenna cards in play (minimum of 1). Burn this card if another watchtower enters play."""
+  }
+  tags watchtower
+  requires gehenna_cards() >= 1 and you.ready_vampires(seraph: true) >= 1
+  effect { put_in_play(self) }
+  static during during_action if action.acting.is_vampire and action.acting.black_hand { stealth(action.acting, +1) }
+  on combat_begins {
+    for each v: vampire where combat.involves(v) and v.black_hand { lasting combat { strikes_from(v, self) } }
+  }
+  strike "2R" {
+    range ranged
+    effect { damage(opponent, 2) }
+  }
+  ability "cancel" {
+    when as_played if played.has_tag(#gehenna)
+    target b: vampire where b.ready and not b.locked and b.black_hand and b.controller == you
+    cost { lock(b) }
+    effect { cancel(played) }
+  }
+  on unlock_phase(you) {
+    either {
+      if gehenna_cards() == 0 { burn_pool(you, 1) }
+      if gehenna_cards() >= 1 { burn_pool(you, gehenna_cards()) }
+    } or { burn(self) }
+  }
+  on enters_play(any: true) if entering.has_tag(#watchtower) and entering != self { burn(self) }
+}

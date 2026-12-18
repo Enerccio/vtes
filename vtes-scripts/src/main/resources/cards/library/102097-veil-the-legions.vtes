@@ -1,0 +1,28 @@
+card 102097 "Veil the Legions" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [obf]
+    text: """Only usable by a ready unlocked vampire other than the acting minion. Only one Veil the Legions can be played each action.
+[obf] The acting minion gets +1 stealth.
+[OBF] As above, and this vampire can burn X blood to give the next X actions minions you control perform this turn +1 stealth. Only one Veil the Legions can be played at superior each turn."""
+  }
+  limit 1 per action per name
+  mode [obf] {
+    requires this != action.acting and this.controller == action.acting.controller and not this.locked
+    effect { stealth(action.acting, +1) }
+  }
+  mode [OBF] {
+    requires this != action.acting and this.controller == action.acting.controller and not this.locked
+    limit 1 per turn per name
+    effect {
+      stealth(action.acting, +1)
+      // "burn X blood to give the next X actions minions you control perform this turn +1 stealth"
+      // an either of the amounts, as for "burn X pool" abilities
+      may {
+        either { burn_blood(this, 1); next_actions_stealth(you, 1) }
+        or { burn_blood(this, 2); next_actions_stealth(you, 2) }
+        or { burn_blood(this, 3); next_actions_stealth(you, 3) }
+      }
+    }
+  }
+}

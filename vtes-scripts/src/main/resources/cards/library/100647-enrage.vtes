@@ -1,0 +1,30 @@
+card 100647 "Enrage" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """+1 stealth action. Frenzy.
+[pre] Put this card on a vampire you control. This vampire has +1 strength and may enter combat with any minion as a (D) action. Burn this card at the end of this turn.
+[PRE] (D) Put this card on any vampire. This vampire must burn 2 blood to attempt any action except hunts and actions to enter combat. Burn this card after resolving this vampire's action."""
+  }
+  tags frenzy
+  mode [pre] {
+    act other undirected { stealth(+1) }
+    target v: vampire where v.ready and v.controller == you
+    effect { put_on(self, v) }
+    static { strength(bearer, +1) }
+    ability "enter combat" {
+      act other directed at m: methuselah where m != you
+      requires this == bearer
+      target t: minion where t.ready and t.controller == m
+      effect { enter_combat(this, t) }
+    }
+    on turn_ends { burn(self) }
+  }
+  mode [PRE] {
+    act other directed { stealth(+1) }
+    target v: vampire where v.ready
+    effect { put_on(self, v) }
+    static { announce_cost(bearer, 2, except_hunt_and_combat: true) }
+    on action_resolved if action.acting == bearer { burn(self) }
+  }
+}

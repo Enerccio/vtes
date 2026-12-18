@@ -1,0 +1,20 @@
+card 100762 "Forced Vigilance" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [for]
+    text: """[for] Only usable by a locked vampire who has blocked, after block resolution. Unlock this vampire.
+[FOR] Only usable by a locked vampire during an action directed at you (or a card you control). Unlock this vampire."""
+  }
+  mode [for] {
+    // "a locked vampire who has blocked, after block resolution": once the block has resolved, after its combat
+    when after_combat if action.blocker == this
+    requires this.locked
+    effect { unlock(this) }
+  }
+  mode [FOR] {
+    when during_action if action.directed and (action.target == you or action.targets_card_of(you))
+    requires this.locked
+    effect { unlock(this) }
+  }
+}

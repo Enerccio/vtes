@@ -1,0 +1,14 @@
+card 200865 "Lubomira Hradok" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 3
+    disciplines: [OBF]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand: If Lubomira successfully bleeds a Methuselah who controls a ready titled vampire, she does not unlock as normal during her next unlock phase."""
+  }
+  tags black_hand
+  on action_resolved if action.acting == self and action.kind == bleed and action.bleed_successful
+    and action.target.ready_vampires(titled: true) >= 1 { lasting next_unlock { does_not_unlock(self) } }
+}

@@ -1,0 +1,29 @@
+card 101947 "Taunt the Caged Beast" {
+  traits {
+    type: [ACTION]
+    disciplines: [ani]
+    text: """[ani] (D) Enter combat with any vampire, with an optional maneuver in that combat.
+[ANI] Choose a ready vampire controlled by your predator and another controlled by your prey (not usable when only one other Methuselah is in the game). The chosen vampires enter combat. If only one is ready at the end of that combat, he or she gains 4 blood."""
+  }
+  mode [ani] {
+    act other directed at m: methuselah where m != you
+    target v: vampire where v.ready and v.controller == m
+    effect {
+      grant_optional_maneuver(this, 1)
+      enter_combat(this, v)
+    }
+  }
+  mode [ANI] {
+    act other undirected
+    requires you.predator != you.prey
+    target a: vampire where a.ready and a.controller == you.predator
+    target b: vampire where b.ready and b.controller == you.prey
+    effect {
+      on combat_ends {
+        if a.ready and not b.ready { gain_blood(a, 4) }
+        if b.ready and not a.ready { gain_blood(b, 4) }
+      }
+      enter_combat(a, b)
+    }
+  }
+}

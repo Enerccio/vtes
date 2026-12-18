@@ -1,0 +1,13 @@
+card 200410 "Elimelech the Twice-Damned" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 11
+    disciplines: [AUS] [DEM] [DOM] [FOR] [OBF] [pro]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand. Seraph: Elimelech strikes with first strike. +1 bleed. +1 strength."""
+  }
+  tags black_hand, seraph
+  static { first_strike(self); bleed(self, +1); strength(self, +1) }
+}

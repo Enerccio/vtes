@@ -1,0 +1,32 @@
+card 101111 "Liquefy the Mortal Coil" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 2
+    disciplines: [vic]
+    text: """[vic] Strike: burn the opposing ally or burn 3 blood from the opposing younger vampire. If the opposing vampire has no blood after the resolution of this strike, combat ends.
+[VIC] Only usable before range is determined in combat with a younger vampire. This vampire cannot strike this round. As their initial strike next round, this vampire can strike: diablerize the opposing younger vampire."""
+  }
+  mode [vic] {
+    strike {
+      effect {
+        let o = opponent
+        if o.is_ally { burn(o) }
+        if o.is_vampire and o.capacity < this.capacity { burn_blood(o, 3) }
+        if o.is_vampire and o.blood == 0 { end_combat() }
+      }
+    }
+  }
+  mode [VIC] {
+    when before_range if combat.opponent_of(this).is_vampire and combat.opponent_of(this).capacity < this.capacity
+    effect {
+      lasting round { cannot_strike(this) }
+      set_counters(this, combat.round + 1, kind: "liquefy")
+      lasting combat { strikes_from(this, self) }
+    }
+    // "as their initial strike next round, this vampire can strike: diablerize the opposing younger vampire"
+    strike "diablerize" {
+      requires self.in_ash_heap and combat.round == this.counters_of("liquefy")
+      effect { diablerize(opponent) }
+    }
+  }
+}

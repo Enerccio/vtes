@@ -1,0 +1,14 @@
+card 100655 "Epiphany" {
+  traits {
+    type: [ACTION]
+    requirement: "unmerged,base"
+    text: """+2 stealth action. Requires an unmerged base vampire.
+Unlock this acting vampire and search your crypt, uncontrolled region, or ash heap for his or her advanced version to move to him or her. Shuffle your crypt afterward."""
+  }
+  requires not this.advanced and not this.merged
+  act other undirected { stealth(+2) }
+  effect {
+    unlock(this)
+    merge_from_crypt(this, anywhere: true)
+  }
+}

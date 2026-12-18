@@ -1,0 +1,13 @@
+card 201271 "Shaggydog" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 7
+    disciplines: [ani] [FOR] [obf] [PRO] [qui]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand: Shaggydog gets an optional press on the first round of combat."""
+  }
+  tags black_hand
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

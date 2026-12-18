@@ -1,0 +1,12 @@
+card 100188 "Blind Spot" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Choose a vampire you control and an ally or younger vampire controlled by your prey. While the first chosen vampire is acting this turn, the other chosen minion cannot block or play reaction cards."""
+  }
+  target v: vampire where v.ready and v.controller == you
+  target o: minion where o.ready and o.controller == you.prey and (o.is_ally or (o.is_vampire and o.capacity < v.capacity))
+  effect {
+    lasting turn { cannot_react_to(o, v) }
+  }
+}

@@ -1,0 +1,13 @@
+card 101658 "Ruins of Ceoris" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Tremere_antitribu
+    text: """This equipment card represents a location and does not count as equipment while in play. Unique.
+The Tremere antitribu with this location gets an optional maneuver or press each combat."""
+  }
+  tags unique, location, not_equipment_in_play
+  effect { put_on(self, this) }
+  on combat_begins if combat.involves(bearer) and bearer.clan == Tremere_antitribu {
+    either { grant_optional_maneuver(bearer, 1) } or { grant_optional_press(bearer, 1) }
+  }
+}

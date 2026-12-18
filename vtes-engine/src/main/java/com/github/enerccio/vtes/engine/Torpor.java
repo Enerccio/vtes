@@ -67,8 +67,19 @@ final class Torpor {
      * Tainted Vitae). kind null and target -1: any action.
      */
     static int announceCost(Game g, int minion, String kind, int target) {
+        return announceCost(g, minion, kind, target, false);
+    }
+
+    /** combat: the action is one to enter combat ("except hunts and actions to enter combat": Enrage [PRE]). */
+    static int announceCost(Game g, int minion, String kind, int target, boolean combat) {
         int cost = 0;
         for (Statics.Effect e : Statics.of(g, "announce_cost")) {
+            if (e.minion() == minion && "not_hunt_or_combat".equals(e.by())) {
+                if (kind != null && !kind.equals("hunt") && !combat && (e.player() < 0 || e.player() == target)) {
+                    cost += e.amount();
+                }
+                continue;
+            }
             if (e.minion() == minion && (e.except() == null || kind != null && kind.equals(e.except()))
                     && (e.player() < 0 || e.player() == target)) {
                 cost += e.amount();

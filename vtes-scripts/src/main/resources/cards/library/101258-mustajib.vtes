@@ -1,0 +1,17 @@
+card 101258 "Mustajib" {
+  traits {
+    type: [ACTION]
+    requirement: "black hand"
+    text: """+1 stealth action. Requires a ready Black Hand vampire.
+Put this card on a younger non-Black Hand Sabbat vampire who has performed a successful action this turn, and unlock that vampire. The Sabbat vampire with this card is Black Hand."""
+  }
+  requires this.black_hand
+  act other undirected { stealth(+1) }
+  target v: vampire where v.ready and v.sect == Sabbat and not v.black_hand and v.capacity < this.capacity
+    and v.succeeded_this_turn
+  effect {
+    put_on(self, v)
+    unlock(v)
+  }
+  static { gains_black_hand(bearer) }
+}

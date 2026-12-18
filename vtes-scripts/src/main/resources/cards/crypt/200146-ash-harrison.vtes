@@ -1,0 +1,18 @@
+card 200146 "Ash Harrison" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 7
+    disciplines: [AUS] [cel] [dom] [THA]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand: Once each round, if the range is long, Ash may strike for 1R aggravated damage."""
+  }
+  tags black_hand
+  strike "1R aggravated" {
+    range ranged
+    requires combat.range == long_range
+    limit 1 per round
+    effect { damage(opponent, 1, aggravated: true) }
+  }
+}

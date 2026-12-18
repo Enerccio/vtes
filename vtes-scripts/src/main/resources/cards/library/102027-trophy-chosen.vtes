@@ -1,0 +1,21 @@
+card 102027 "Trophy: Chosen" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+When this card is moved to a vampire, that vampire gains 4 blood, becomes Sabbat and unlocks, or that vampire can choose to burn this card instead. The vampire with this card is Black Hand. If he or she was already Black Hand when receiving this card, he or she is a Seraph."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  on awarded {
+    either {
+      if bearer.black_hand { add_counters(self, 1, kind: "seraph") }
+      gain_blood(bearer, 4)
+      set_sect(bearer, Sabbat)
+      unlock(bearer)
+    } or { burn(self) }
+  }
+  static {
+    gains_black_hand(bearer)
+  }
+  static if self.counters_of("seraph") >= 1 { gains_seraph(bearer) }
+}

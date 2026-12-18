@@ -1,0 +1,29 @@
+card 100314 "Census Taker" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique master.
+Put this card on a ready Black Hand vampire. During an action, this Black Hand vampire can lock to give any other Sabbat vampire +1 bleed or 2 additional votes for the current action. During an action, this Black Hand vampire can lock to give any other Black Hand vampire +1 intercept."""
+  }
+  tags unique
+  target v: vampire where v.ready and v.black_hand
+  effect { put_on(self, v) }
+  ability "bleed" {
+    when during_action if action.kind == bleed and action.acting != bearer and action.acting.is_vampire
+      and action.acting.sect == Sabbat
+    cost { lock(bearer) }
+    effect { bleed(action.acting, +1) }
+  }
+  ability "votes" {
+    when during_action if action.kind == political and action.acting != bearer and action.acting.is_vampire
+      and action.acting.sect == Sabbat
+    cost { lock(bearer) }
+    effect { lasting action { standing_votes(action.acting, +2) } }
+  }
+  ability "intercept" {
+    when during_action
+    target m: vampire where m.ready and m != bearer and m.black_hand
+    cost { lock(bearer) }
+    effect { intercept(m, +1) }
+  }
+}

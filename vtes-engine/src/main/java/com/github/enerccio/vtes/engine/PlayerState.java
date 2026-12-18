@@ -27,6 +27,10 @@ public final class PlayerState {
     boolean outOfTurnPlayed;
     /** Master phase actions this Methuselah loses in their next master phase (out-of-turn masters, p. 9). */
     int masterDebt;
+    /** "The next X actions minions you control perform this turn get +1 stealth" (Veil the Legions [OBF]). */
+    int veilActions;
+    int veilTurn = -1;
+    int veilAfter = -1;
     /** Pool owed on credit (Temptation of Greater Power), 1 paid in each of this Methuselah's discard phases. */
     int debt;
     /** The turn number of this Methuselah's last turn, -1 before their first. */
@@ -85,6 +89,9 @@ public final class PlayerState {
         p.exempt = exempt;
         p.outOfTurnPlayed = outOfTurnPlayed;
         p.masterDebt = masterDebt;
+        p.veilActions = veilActions;
+        p.veilTurn = veilTurn;
+        p.veilAfter = veilAfter;
         p.debt = debt;
         p.lastTurn = lastTurn;
         p.previousTurn = previousTurn;

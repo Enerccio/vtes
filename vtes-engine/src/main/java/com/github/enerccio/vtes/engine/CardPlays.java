@@ -1624,8 +1624,14 @@ final class CardPlays {
     static int poolCost(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {
         List<Integer> targets = targets(env);
         int x = env.get("X") instanceof Integer i ? i : -1;
+        int tagged = 0;
+        for (Statics.Effect e : Statics.of(g, "tag_pool_cost")) {
+            if (program.tags().contains(e.cardName())) {
+                tagged += e.amount(); // Guarded Rubrics: Gehenna cards cost an additional pool
+            }
+        }
         return poolCost(program, x) + Statics.costChange(g, program.name(), seat, targets)
-                + Statics.targetingCost(g, program, targets);
+                + Statics.targetingCost(g, program, targets) + tagged;
     }
 
     static boolean affordable(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {

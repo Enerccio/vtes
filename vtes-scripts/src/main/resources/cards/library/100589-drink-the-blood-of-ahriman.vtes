@@ -1,0 +1,17 @@
+card 100589 "Drink the Blood of Ahriman" {
+  traits {
+    type: [ACTION]
+    clan: Lasombra
+    text: """+1 stealth action.
+Put this card on this Lasombra. This Lasombra gets +1 strength and cards requiring Obtenebration [obt] cost them 1 fewer blood. During your unlock phase, this Lasombra burns 1 blood or this card is burned. Burn this card if any ranged aggravated damage is inflicted on this vampire (even if prevented)."""
+  }
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  static {
+    strength(bearer, +1)
+    blood_cost_change(bearer, -1, discipline: [obt])
+  }
+  on unlock_phase(you) { either { burn_blood(bearer, 1) } or { burn(self) } }
+  // "if any ranged aggravated damage is inflicted on this vampire (even if prevented)"
+  on damage_dealt if minion == bearer and aggravated and combat.strike_of(combat.opponent_of(bearer)).ranged { burn(self) }
+}

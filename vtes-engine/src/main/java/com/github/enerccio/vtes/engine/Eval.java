@@ -1019,6 +1019,7 @@ final class Eval {
             case "freed" -> c.freed;
             case "any_circle" -> Statics.has(g, "any_circle", iid);
             case "merged" -> c.merged >= 0;
+            case "advanced" -> g.registry.get(c.cardId).traits().advanced();
             case "in_uncontrolled" -> c.zone == Zone.UNCONTROLLED;
             case "targetable" -> g.action == null || !g.isMinion(iid)
                     || !Statics.untargetable(g, iid, g.action.actingSeat, g.action.acting, g.action.card);
@@ -1060,6 +1061,7 @@ final class Eval {
                 String tag = String.valueOf(expr(g, args.getFirst(), env)).replace("#", "");
                 yield c.attached.stream().anyMatch(x -> g.program(x).tags().contains(tag));
             }
+            case "successful_recruits_this_turn" -> c.recruitSuccessTurn == g.turnNumber ? c.recruitSuccesses : 0;
             case "recruited_this_turn" -> c.recruitTurn == g.turnNumber;
             case "discarded_this_phase" -> c.discardedTurn == g.turnNumber && c.zone == Zone.ASH_HEAP;
             // a city set on the card (Blood Siege), else the city of the title the minion claims (a prince's, a baron's)
@@ -1164,6 +1166,12 @@ final class Eval {
                 // (LSJ 20020429)
                 int previous = g.player(((Meth) expr(g, args.getFirst(), env)).seat()).previousTurn;
                 yield c.diablerieTurn >= 0 && c.diablerieTurn > previous;
+            }
+            case "votes_cast_since_turn_of" -> {
+                // "a vampire who cast any votes in the most recent referendum (must be since your last turn)": the
+                // votes it cast there (Tribunal Judgment)
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                yield g.lastReferendumTurn > g.player(seat).previousTurn ? g.lastVotesCast.getOrDefault(iid, 0) : 0;
             }
             case "bled_since_turn_of" -> {
                 // "who has successfully bled you since your last turn" (The Treatment; G00010, LSJ 20020429)
@@ -1478,24 +1486,7 @@ final class Eval {
                 yield mode.play() != null && (Prims.contains(mode.play().effect(), "become_vampire")
                         || Prims.contains(mode.play().effect(), "move_to_ready"));
             }
-            case "enters_combat" -> {
-                if (a.card < 0) {
-                    yield false;
-                }
-                var p = g.program(a.card);
-                boolean found = false;
-                if (!a.fromAbility) {
-                    var mode = p.modes().get(Math.min(Math.max(a.cardMode, 0), p.modes().size() - 1));
-                    found = mode.play() != null && Prims.contains(mode.play().effect(), "enter_combat");
-                } else {
-                    for (var mode : p.modes()) {
-                        for (var ab : mode.abilities()) {
-                            found |= ab.play().act() != null && Prims.contains(ab.play().effect(), "enter_combat");
-                        }
-                    }
-                }
-                yield found;
-            }
+            case "enters_combat" -> entersCombat(g, a);
             // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
             case "targets_location_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
@@ -1559,4 +1550,25 @@ final class Eval {
             default -> throw new Unsupported("action." + name);
         };
     }
+
+    /** The action is one to enter combat: its card's (or card ability's) effect enters combat (Lithrac, Enrage [PRE]). */
+    static boolean entersCombat(Game g, ActionState a) {
+        if (a.card < 0) {
+            return false;
+        }
+        var p = g.program(a.card);
+        boolean found = false;
+        if (!a.fromAbility) {
+            var mode = p.modes().get(Math.min(Math.max(a.cardMode, 0), p.modes().size() - 1));
+            found = mode.play() != null && Prims.contains(mode.play().effect(), "enter_combat");
+        } else {
+            for (var mode : p.modes()) {
+                for (var ab : mode.abilities()) {
+                    found |= ab.play().act() != null && Prims.contains(ab.play().effect(), "enter_combat");
+                }
+            }
+        }
+        return found || a.kind.equals("redlist");
+    }
+
 }

@@ -1,0 +1,22 @@
+card 101946 "Tattoo Signal" {
+  traits {
+    type: [ACTION]
+    burn_option: true
+    requirement: "seraph"
+    text: """+1 stealth action. Requires a Seraph.
+Put this card on this acting Seraph. This ready Seraph may lock this card to unlock another Black Hand vampire. A minion may have only one Tattoo Signal."""
+  }
+  requires this.seraph
+  // "a minion may have only one Tattoo Signal": a holding limit, not a requirement, so a ready Seraph with one still
+  // keeps the burn option away (LSJ 20070410)
+  holding_limit 1
+  act other undirected { stealth(+1) }
+  effect { put_on(self, this) }
+  ability "unlock" {
+    when any_time if bearer.ready
+    cost { lock(self) }
+    effect {
+      choose v: vampire where v.locked and v != bearer and v.controller == you and v.black_hand { unlock(v) }
+    }
+  }
+}

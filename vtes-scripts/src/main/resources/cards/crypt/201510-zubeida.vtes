@@ -1,0 +1,14 @@
+card 201510 "Zubeida" {
+  traits {
+    type: [VAMPIRE]
+    clan: Abomination
+    capacity: 8
+    disciplines: [for] [OBF] [PRE] [PRO] [ser]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand: Zubeida gets +1 bleed when bleeding a Methuselah who controls no ready vampires with capacity above 6. Scarce. Sterile."""
+  }
+  tags black_hand, scarce
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(min_capacity: 7) == 0 { bleed(self, +1) }
+  static { sterile(self) }
+}

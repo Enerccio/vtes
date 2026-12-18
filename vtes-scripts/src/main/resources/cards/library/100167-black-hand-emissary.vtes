@@ -1,0 +1,21 @@
+card 100167 "Black Hand Emissary" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    requirement: "seraph"
+    text: """+1 stealth action. Requires a ready Seraph. Unique.
+Put this card on a ready Black Hand vampire. This Black Hand vampire gets X additional votes, where X is the number of ready Black Hand vampires you control. Any Seraph may move this card to a ready Black Hand vampire as a +1 stealth (D) action, directed at the controller of this card."""
+  }
+  tags unique
+  requires you.ready_vampires(seraph: true) >= 1
+  act other undirected { stealth(+1) }
+  target v: vampire where v.ready and v.black_hand
+  effect { put_on(self, v) }
+  static { standing_votes(bearer, bearer.controller.ready_vampires(black_hand: true)) }
+  ability "move" {
+    act other directed at p: methuselah where p == self.controller { stealth(+1) }
+    requires this.seraph
+    target v: vampire where v.ready and v.black_hand and v != bearer
+    effect { put_on(self, v) }
+  }
+}

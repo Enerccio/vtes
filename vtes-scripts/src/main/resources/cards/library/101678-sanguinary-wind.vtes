@@ -1,0 +1,16 @@
+card 101678 "Sanguinary Wind" {
+  traits {
+    type: [COMBAT]
+    disciplines: [cel]
+    text: """[cel] Only usable before strikes are chosen. This vampire's strikes may not be dodged this round.
+[CEL] As above, but usable after strikes have been chosen."""
+  }
+  mode [cel] {
+    when before_strikes
+    effect { lasting round { undodgeable_strikes(this) } }
+  }
+  mode [CEL] {
+    when after_strikes
+    effect { lasting round { undodgeable_strikes(this) } }
+  }
+}

@@ -1,0 +1,12 @@
+card 201032 "Nails" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu_antitribu
+    capacity: 5
+    disciplines: [ani] [obf] [POT] [pro]
+    sect: Sabbat
+    group: 4
+    text: """Sabbat. Black Hand."""
+  }
+  tags black_hand
+}

@@ -1,0 +1,18 @@
+card 100590 "Drop Point Network" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    requirement: "black hand"
+    text: """Master. Requires a ready Black Hand vampire.
+Remove 7 cards in your ash heap from the game to search your library for a minion card. Show it to all players and move it to your hand. Discard afterward."""
+  }
+  requires you.ready_vampires(black_hand: true) >= 1 and count(ash_heap(you)) >= 7
+  effect {
+    for each i: card in top_cards(ash_heap(you), 7) { remove_from_game(i) }
+    choose c: card in library(you) where c.card_type == Ally or c.card_type == Retainer or c.card_type == Vampire {
+      reveal(c)
+      move_to_hand(c)
+    }
+    shuffle(library(you))
+  }
+}

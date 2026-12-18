@@ -1,0 +1,17 @@
+card 200454 "Fairuza" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah_antitribu
+    capacity: 4
+    disciplines: [CEL] [pre]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Fairuza can burn 1 blood or life from a minion controlled by your prey as a (D) action. She gets -1 bleed against Methuselahs controlling a ready minion."""
+  }
+  ability "burn 1 blood or life" {
+    act other directed at m: methuselah where m == you.prey
+    target v: minion where v.ready and v.controller == m
+    effect { burn_blood(v, 1) }
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_minions >= 1 { bleed(self, -1) }
+}

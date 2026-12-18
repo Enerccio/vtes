@@ -1,0 +1,16 @@
+card 102022 "Tribunal Judgment" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Sabbat vampire.
+Choose a vampire who cast any votes in the most recent referendum (must be since your last turn). Successful referendum means that vampire takes X damage, where X is the number of votes he or she cast in that previous referendum."""
+  }
+  requires this.sect == Sabbat
+  terms {
+    // the votes are read now: this referendum becomes the most recent one once it is tallied
+    choose v: vampire where v.votes_cast_since_turn_of(you) >= 1 {
+      mark(self, v)
+      set_counters(self, v.votes_cast_since_turn_of(you), kind: "tribunal")
+    }
+  }
+  passes { damage(self.marked, self.counters_of("tribunal")) }
+}

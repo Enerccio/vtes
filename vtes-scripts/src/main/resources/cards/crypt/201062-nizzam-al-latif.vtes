@@ -1,0 +1,13 @@
+card 201062 "Nizzam al-Latif" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [ANI] [CEL] [dem] [OBF] [QUI]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Damage from Nizzam's hand strikes is aggravated. Black Hand."""
+  }
+  tags black_hand
+  static { aggravated_hand_strikes(self) }
+}

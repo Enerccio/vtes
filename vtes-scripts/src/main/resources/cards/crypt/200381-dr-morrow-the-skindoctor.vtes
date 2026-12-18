@@ -1,0 +1,18 @@
+card 200381 "Dr. Morrow, The Skindoctor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 5
+    disciplines: [AUS] [for] [VIC]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Morrow can put 1 graft counter on an ally as a (D) action. An ally with any graft counters gets -1 stealth. Black Hand."""
+  }
+  tags black_hand
+  ability "graft counter" {
+    act other directed at m: methuselah where m != you
+    target a: minion where a.is_ally and a.controller == m
+    effect { add_counters(a, 1, kind: "graft") }
+  }
+  static during during_action if action.acting.is_ally and action.acting.counters_of("graft") >= 1 { stealth(action.acting, -1) }
+}

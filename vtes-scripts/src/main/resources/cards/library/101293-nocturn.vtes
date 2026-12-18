@@ -1,0 +1,20 @@
+card 101293 "Nocturn" {
+  traits {
+    type: [ALLY]
+    blood_cost: 1
+    disciplines: [obt]
+    text: """Demon with 1 life. 1 strength, 1 bleed.
+[obt] Nocturn can perform actions the turn it is recruited. Unlock this vampire if this is their first successful recruit ally action this turn. Nocturn can play non-ally cards requiring basic Obtenebration [obt] as a vampire. Burn Nocturn during your unlock phase.
+[OBT] As above, and this vampire can perform this action again this turn, with the cost increased by 1 blood (cumulative)."""
+  }
+  tags acts_when_recruited
+  static {
+    play_as_vampire(self, [obt], not_card_type: Ally)
+  }
+  on unlock_phase(you) { burn(self) }
+  // "unlock this vampire if this is their first successful recruit ally action this turn"
+  // [OBT]'s repeated recruit (+1 blood, cumulative) is not built
+  mode [obt] { }
+  mode [OBT] { }
+  on enters_play if in_action() and acting_minion().successful_recruits_this_turn == 1 { unlock(acting_minion()) }
+}

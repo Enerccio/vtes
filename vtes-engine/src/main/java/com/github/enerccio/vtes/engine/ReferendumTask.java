@@ -289,6 +289,7 @@ final class ReferendumTask extends Task {
                         }
                     }
                 }
+                Map<Integer, Integer> castBy = new java.util.HashMap<>();
                 for (Map.Entry<String, Boolean> c : cast.entrySet()) {
                     // net negative votes don't subtract from the total (G00146: Camarilla Conclave)
                     int n = c.getKey().startsWith("minion:") ? Math.max(0, g.votes(Integer.parseInt(c.getKey().substring(7))))
@@ -305,12 +306,49 @@ final class ReferendumTask extends Task {
                             n = 0;
                         }
                     }
+                    if (c.getKey().startsWith("minion:")) {
+                        castBy.merge(Integer.parseInt(c.getKey().substring(7)), n, Integer::sum);
+                    }
                     if (c.getValue()) {
                         r.votesFor += n;
                     } else {
                         r.votesAgainst += n;
                     }
                 }
+                // Unexpected Coalition: each Brujah antitribu that cast votes gets +1, none counted if the card's
+                // Brujah antitribu abstained or any Brujah antitribu cast votes against it
+                for (int b : r.coalition) {
+                    Boolean way = cast.get("minion:" + b);
+                    if (way == null || r.abstained.contains(b)) {
+                        continue;
+                    }
+                    boolean opposed = false;
+                    java.util.List<Integer> brujah = new java.util.ArrayList<>();
+                    for (Map.Entry<String, Boolean> c : cast.entrySet()) {
+                        if (c.getKey().startsWith("minion:")) {
+                            int v = Integer.parseInt(c.getKey().substring(7));
+                            if (g.clans(v).contains("Brujah antitribu")) {
+                                opposed |= c.getValue() != way;
+                                brujah.add(v);
+                            }
+                        }
+                    }
+                    if (opposed) {
+                        g.log("Unexpected Coalition's votes are not counted");
+                        continue;
+                    }
+                    for (int v : brujah) {
+                        if (cast.get("minion:" + v)) {
+                            r.votesFor++;
+                        } else {
+                            r.votesAgainst++;
+                        }
+                    }
+                }
+                // the votes each vampire cast, for "a vampire who cast any votes in the most recent referendum"
+                // (Tribunal Judgment)
+                g.lastVotesCast = Map.copyOf(castBy);
+                g.lastReferendumTurn = g.turnNumber;
                 // the prisci block (p. 40): the side with more ballots in the sub-referendum gains its 3 votes; a tie
                 // abstains. Ballots are cast with the vampire's votes, and counted as it has them now, as votes are
                 int ballotsFor = 0;

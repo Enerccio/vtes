@@ -1,0 +1,14 @@
+card 201083 "Ondine \"Boudicca\" Sinclair" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 9
+    disciplines: [AUS] [CEL] [obt] [PRE] [PRO]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand: While you have the Edge, Ondine gets +1 stealth when bleeding. +1 strength."""
+  }
+  tags black_hand
+  static during during_action if action.acting == self and action.kind == bleed and you.has_edge { stealth(self, +1) }
+  static { strength(self, +1) }
+}

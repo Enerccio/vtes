@@ -1,0 +1,20 @@
+card 201247 "Saul Meira" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 8
+    disciplines: [CHI] [DOM] [OBT] [POT]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: During your discard phase, Saul can burn 1 blood to unlock another ready Black Hand vampire. Black Hand."""
+  }
+  tags black_hand
+  ability "unlock a Black Hand vampire" {
+    when discard_phase(you) if self.ready
+    limit 1 per turn
+    cost { burn_blood(self, 1) }
+    effect {
+      choose v: vampire where v.ready and v.locked and v != self and v.controller == you and v.black_hand { unlock(v) }
+    }
+  }
+}

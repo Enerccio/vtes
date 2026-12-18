@@ -1,0 +1,14 @@
+card 200560 "Hagar Stone" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian_antitribu
+    capacity: 6
+    disciplines: [AUS] [DEM] [obf]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: While Hagar is ready, you get +1 hand size. While he is unlocked, you do not replace cards you play during your turn until he locks or your turn ends. Black Hand."""
+  }
+  tags black_hand
+  static if self.ready { hand_size(you, +1) }
+  static { no_replacement_while_unlocked(self) }
+}

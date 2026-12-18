@@ -1,0 +1,12 @@
+card 102043 "Truth in Ink" {
+  traits {
+    type: [REACTION]
+    requirement: "black hand"
+    text: """Requires a Black Hand vampire.
+Only usable when a vampire who is not Black Hand is bleeding you. Reduce the bleed amount by 2."""
+  }
+  // "only usable when a vampire who is not Black Hand is bleeding you": a reaction to the bleed
+  when during_action if action.kind == bleed and action.target == you and action.acting.is_vampire and not action.acting.black_hand
+  requires this.black_hand
+  effect { bleed(-2) }
+}

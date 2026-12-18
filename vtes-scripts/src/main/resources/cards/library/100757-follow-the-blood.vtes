@@ -1,0 +1,15 @@
+card 100757 "Follow the Blood" {
+  traits {
+    type: [REACTION]
+    requirement: "black hand"
+    text: """Requires a Black Hand vampire. Only usable when a hunt action is successful, after resolution.
+Lock this Black Hand vampire. He or she enters combat with the acting vampire. This reacting vampire gets an optional maneuver or press in that combat."""
+  }
+  when after_resolution if action.kind == hunt and action.hunt_successful and action.acting.is_vampire
+  requires this.black_hand and this != action.acting
+  effect {
+    lock(this)
+    enter_combat(this, action.acting)
+    either { grant_optional_maneuver(this, 1) } or { grant_optional_press(this, 1) }
+  }
+}

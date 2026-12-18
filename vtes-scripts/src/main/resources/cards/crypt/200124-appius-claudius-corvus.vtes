@@ -1,0 +1,13 @@
+card 200124 "Appius Claudius Corvus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Lasombra
+    capacity: 10
+    disciplines: [cel] [DOM] [nec] [OBT] [POT]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Black Hand. Seraph. +1 stealth."""
+  }
+  tags black_hand, seraph
+  static { stealth(self, +1) }
+}

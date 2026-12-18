@@ -1,0 +1,16 @@
+card 101446 "Praetorian Backer" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    requirement: "seraph"
+    text: """+1 stealth action. Requires a ready Seraph. Unique. Title.
+Put this card on a non-Black Hand Sabbat vampire with a capacity above 6 to represent the title of cardinal. Burn this card if you do not control a ready Seraph (or if this vampire otherwise loses the title)."""
+  }
+  tags unique, title
+  requires you.ready_vampires(seraph: true) >= 1
+  act other undirected { stealth(+1) }
+  target v: vampire where v.sect == Sabbat and not v.black_hand and v.capacity > 6
+  effect { put_on(self, v) }
+  static { title(bearer, cardinal) }
+  on state_check if you.ready_vampires(seraph: true) == 0 { burn(self) }
+}

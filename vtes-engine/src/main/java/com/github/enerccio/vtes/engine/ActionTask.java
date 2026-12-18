@@ -376,6 +376,11 @@ final class ActionTask extends Task {
                 if (actor.nextStealthTurn == g.turnNumber && actor.nextStealthOn < 0 && a.id > actor.nextStealthAfter) {
                     actor.nextStealthOn = a.id;
                 }
+                PlayerState veil = g.player(a.actingSeat);
+                if (veil.veilTurn == g.turnNumber && veil.veilActions > 0 && a.id > veil.veilAfter) {
+                    veil.veilActions--;
+                    a.veiled = true;
+                }
                 g.actionsThisTurn(g.actionsThisTurn() + 1);
                 g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
                 if (ability) {
@@ -1293,6 +1298,12 @@ final class ActionTask extends Task {
             }
             case "recruit" -> {
                 // in your ready region with its life; it cannot act this turn (p. 22)
+                CardInstance rec = g.card(acting);
+                if (rec.recruitSuccessTurn != g.turnNumber) {
+                    rec.recruitSuccessTurn = g.turnNumber;
+                    rec.recruitSuccesses = 0;
+                }
+                rec.recruitSuccesses++;
                 g.enterReady(card, seat);
                 CardInstance ally = g.card(card);
                 ally.mode = mode; // Shambling Hordes [NEC]: 4 life, read by its mode's static
@@ -1582,7 +1593,7 @@ final class ActionTask extends Task {
 
     /** Burns the blood the acting vampire owes for announcing the action (Seeds of Corruption, Tainted Vitae). */
     private void payAnnounced(Game g, ActionState a) {
-        int announce = Torpor.announceCost(g, acting, kind, a.target);
+        int announce = Torpor.announceCost(g, acting, kind, a.target, Eval.entersCombat(g, a));
         if (announce > 0 && g.isVampire(acting)) {
             int paid = Math.min(announce, g.card(acting).counters);
             g.card(acting).counters -= paid;

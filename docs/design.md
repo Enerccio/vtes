@@ -1609,6 +1609,31 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Lord Aaron Wesley Wilkshire's +1 on frenzy cards is paid in blood or pool, as the Methuselah playing the card
     chooses (LSJ 20060831). Martinelli's Ring keeps its bearer from a card requiring a banned Discipline or clan that
     puts itself on the bearer (Mummify, LSJ 20080212).
+- **For Sword of Caine** (`SwordOfCaineTest`: every card of the set and its promo of January 2007 runs, 59 cards; a
+  scenario for each kernel piece):
+  - **Replacement held while a vampire is unlocked** (Hagar Stone, `no_replacement_while_unlocked`): a card its
+    controller plays during their own turn is not replaced until he locks or the turn ends (a delay released by
+    `card_locks` of Hagar or `turn_ends`).
+  - **Blocks and reactions against one acting minion** (Blind Spot, `cannot_react_to`): while the first vampire acts this
+    turn, the other minion neither blocks nor plays reactions. Notorious Brutality keeps non-infernal vampires with
+    capacity below 6 off the block (`small_noninfernal`).
+  - **The next actions of a Methuselah** (Veil the Legions [OBF], `next_actions_stealth`): the next X actions their
+    minions take this turn, after the current one, get +1 stealth (`PlayerState.veilActions`).
+  - **Costs**: Gehenna cards cost an additional pool while Guarded Rubrics' bearer is ready (`tag_pool_cost`); Enrage [PRE]'s
+    vampire burns 2 blood to attempt any action but a hunt or an action to enter combat (`announce_cost(...,
+    except_hunt_and_combat: true)`, `Eval.entersCombat`).
+  - **A Discipline from the victim** (Cloak of Blood, `gain_discipline_of_victim`): the Disciplines the victim has are read
+    before the diablerie burns it, and the diablerist gains a level of one for the rest of the game.
+  - **Merging from anywhere** (Epiphany, `merge_from_crypt(..., anywhere: true)`): the advanced version from the
+    uncontrolled region or the ash heap, else the crypt; `v.advanced`.
+  - **Votes**: Unexpected Coalition gives each Brujah antitribu that casts votes +1, none counted if its player abstains
+    or any Brujah antitribu votes against it (`coalition_votes`); Tribunal Judgment reads the votes a vampire cast in
+    the most recent referendum since its player's last turn (`votes_cast_since_turn_of`, `Game.lastVotesCast`), as its
+    terms are chosen.
+  - Nocturn unlocks its recruiter after the recruiter's first successful recruit ally action of the turn
+    (`successful_recruits_this_turn`).
+  - Not yet: Nocturn [OBT]'s second recruit at +1 blood, and Eccentric Billionaire's "only one Billionaire for a given
+    card" (each is offered as the cost is paid).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3468,6 +3493,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Edition"), so all 544 of its cards run. Its 33 rulings are annotated, a scenario owed for each.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=Third`) run without a failure, 99 to an oust (the rest reach the
   turn limit).
+- **Sword of Caine** (2007, 2026-12-18): the Black Hand's return, 20 new vampires and 39 new library cards among its
+  reprints, with the promo of January 2007, scripted and run (`SwordOfCaineTest`, Engine kernel "For Sword of Caine"), so
+  all 59 of its new cards run. Its 23 rulings and one earlier one that waited for Nocturn are annotated, a scenario owed
+  for each.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=SoC`) run without a failure, 294 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

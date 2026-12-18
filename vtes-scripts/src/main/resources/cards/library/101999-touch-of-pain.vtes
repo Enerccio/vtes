@@ -1,0 +1,15 @@
+card 101999 "Touch of Pain" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """Only usable when a bleed against you is successful or a referendum passes. Play after resolution.
+[pot] This vampire inflicts 1 damage on the acting minion. Only one Touch of Pain can be played each action.
+[POT] As above, but for 2 damage."""
+  }
+  when after_resolution if (action.kind == bleed and action.bleed_successful and action.target == you)
+    or (action.kind == political and referendum.passed)
+  limit 1 per action per name
+  mode [pot] { effect { damage(action.acting, 1) } }
+  mode [POT] { effect { damage(action.acting, 2) } }
+}

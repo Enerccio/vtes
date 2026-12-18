@@ -1,0 +1,14 @@
+card 100607 "Eccentric Billionaire" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Toreador_antitribu
+    text: """Mortal with 1 life. 0 strength, 2 bleed.
+Billionaire may lock to reduce the cost of an equipment or location you or any of your minions play by 1 pool. Only one Billionaire may be used to reduce the cost of a given card."""
+  }
+  ability "reduce cost" {
+    when paying_cost if (played.card_type == Equipment or played.has_tag(#location)) and played.controller == you
+    cost { lock(self) }
+    effect { reduce_cost(played, 1) }
+  }
+}

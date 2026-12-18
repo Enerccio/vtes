@@ -1,0 +1,12 @@
+card 101724 "Seraph's Second" {
+  traits {
+    type: [ACTION MODIFIER]
+    requirement: "seraph"
+    text: """Requires a ready Seraph. Only usable when a non-Seraph Black Hand vampire is acting, after resolution.
+Unlock the acting Black Hand vampire. A Seraph may play only one Seraph's Second each turn."""
+  }
+  when after_resolution if action.acting.black_hand and not action.acting.seraph
+  requires you.ready_vampires(seraph: true) >= 1
+  limit 1 per turn per name
+  effect { unlock(action.acting) }
+}

@@ -1,0 +1,12 @@
+card 100275 "Cadet" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trifle.
+Put this card on a Sabbat vampire in your uncontrolled region who is not Black Hand. While this Sabbat vampire is controlled, he or she is Black Hand. This card remains in play, even when the vampire is in the uncontrolled region. A minion may have only one Cadet."""
+  }
+  tags trifle, stays_in_play
+  target v: vampire where v.in_uncontrolled and v.controller == you and v.sect == Sabbat and not v.black_hand
+    and not v.has_named("Cadet")
+  effect { put_on(self, v) }
+  static { gains_black_hand(bearer) }
+}

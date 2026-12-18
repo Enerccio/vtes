@@ -47,7 +47,7 @@ public final class Catalog {
     public static final Set<String> DIRECTIONS = Set.of("directed", "undirected");
     /** Kinds of minion, as restrictions name them ("Vampires cannot block this minion"). */
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal", "untitled", "non_mortal_allies", "monsters",
-            "small_monsters");
+            "small_monsters", "small_noninfernal");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
     public static final Set<String> TAGS = Set.of("hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
@@ -472,7 +472,8 @@ public final class Catalog {
                 req("minion", MINION), req("card", CARD));
         modifier("cannot_be_blocked", "The minion's actions cannot be blocked (except: actions of that kind can; "
                         + "by: only minions of that kind cannot block, others still can; small_monsters: vampires with capacity less than 7 "
-                        + "and monster allies who cost less than 4 pool, Project).",
+                        + "and monster allies who cost less than 4 pool, Project; small_noninfernal: non-infernal vampires with "
+                        + "capacity less than 6, Notorious Brutality).",
                 req("minion", MINION), opt("except", ACTION_KIND), opt("by", MINION_KIND));
         modifier("treated_as_ally", "The vampire is a mortal ally for the scope (The Grandest Trick): its blood is its life, "
                         + "it cannot spend or burn blood or use Disciplines, aggravated damage is normal damage, at 0 life it "
@@ -674,6 +675,11 @@ public final class Catalog {
                 req("minion", MINION), req("amount", INT));
         modifier("chosen_discipline_level", "The vampire has one more level of the Discipline chosen on the card (Spontaneous "
                 + "Power).", req("minion", MINION), req("card", CARD));
+        effect("coalition_votes", "In this referendum each Brujah antitribu that casts votes gets +1 vote, none of them "
+                + "counted if the vampire abstains or any Brujah antitribu casts votes against it (Unexpected Coalition).",
+                req("vampire", MINION));
+        effect("next_actions_stealth", "The next X actions minions the Methuselah controls perform this turn, after the "
+                + "current one, get +1 stealth (Veil the Legions [OBF]).", req("player", METHUSELAH), req("amount", INT));
         effect("next_action_stealth", "The minion's next action this turn gets that much stealth (Tangle Atropos' Hand [TEM]).",
                 req("minion", MINION), req("amount", INT));
         modifier("extra_striker", "The minion strikes the opposing minion with a hand strike during normal strike resolution, as "
@@ -744,6 +750,8 @@ public final class Catalog {
                 + "minion (Sleep Unseen).", req("minion", MINION), req("discipline", DISCIPLINE));
         modifier("weapon_damage_by_range", "The weapon's strikes inflict close more damage at close range and long more at "
                 + "long range (Scattershot: +2, -2).", req("weapon", CARD), req("close", INT), req("long", INT));
+        modifier("tag_pool_cost", "Cards with the tag cost every Methuselah that much more pool to play (Guarded Rubrics: "
+                + "Gehenna cards cost an additional pool while its bearer is ready).", req("tag", TAG), req("amount", INT));
         modifier("kind_cost", "Allies and retainers of the kind (\"wraith\", \"mage\") cost the minion more or less blood "
                 + "or pool (Erebus: -1, \"blood or pool\": off each of the two costs the card has, ENGINE-CONV-027); of: \"pool\" or \"blood\" when the "
                 + "card names one (Grimgroth: \"2 fewer pool\", so a blood cost stays).", req("minion", MINION),
@@ -830,8 +838,10 @@ public final class Catalog {
                 req("minion", MINION));
         modifier("announce_cost", "The minion burns that much blood as it announces an action (\"burns 1 additional blood when "
                 + "attempting an action\": Seeds of Corruption), paid even if the action is blocked, and can't announce one without "
-                + "it; kind: only actions of that kind; against: only directed at that Methuselah (Tainted Vitae).",
-                req("minion", MINION), req("blood", INT), opt("kind", ACTION_KIND), opt("against", METHUSELAH));
+                + "it; kind: only actions of that kind; against: only directed at that Methuselah (Tainted Vitae); "
+                + "except_hunt_and_combat: not for hunts and actions to enter combat (Enrage [PRE]).",
+                req("minion", MINION), req("blood", INT), opt("kind", ACTION_KIND), opt("against", METHUSELAH),
+                opt("except_hunt_and_combat", BOOL));
         modifier("aggravated_hand_strikes", "Damage from the minion's hand strikes is aggravated (Claws of the Dead).",
                 req("minion", MINION));
         modifier("discipline", "The minion has the discipline at that level (equipment: Hand of Conrad's [POT]); unusable "
@@ -863,11 +873,15 @@ public final class Catalog {
         modifier("no_action_modifiers", "No action modifier cards can be played (Blood Siege: \"no action modifiers can be "
                 + "played during or after this referendum\", in a lasting action made with the terms).");
         modifier("cannot_recruit", "The minion cannot recruit allies (Depravity).", req("minion", MINION));
+        modifier("no_replacement_while_unlocked", "While the minion is unlocked, its controller does not replace the cards "
+                + "they play during their own turn until it locks or the turn ends (Hagar Stone).", req("minion", MINION));
         modifier("no_replacement_in_minion_phase", "The Methuselah does not replace cards during any Methuselah's minion phase "
                 + "(The Meddling of Semsith): a card to replace then is replaced as that minion phase ends. A card's own \"do not "
                 + "replace until\" stands as it is (LSJ 20070320-1: the longest wins).", req("player", METHUSELAH));
         modifier("no_action_lock", "The minion does not lock when it takes an action of that kind (Marlena: \"does not lock when "
                 + "performing a recruit ally action\").", req("minion", MINION), req("kind", ACTION_KIND));
+        modifier("cannot_react_to", "The minion cannot block or play reaction cards while the other minion is acting (Blind "
+                + "Spot).", req("minion", MINION), req("acting", MINION));
         modifier("cannot_play_reactions", "The minion cannot play reaction cards, nor use the reaction abilities of cards in "
                 + "play (Psalm of the Damned [mal]: \"cannot play reaction cards (including [REACTION] abilities of power "
                 + "cards) this action\").", req("minion", MINION));
@@ -1053,6 +1067,9 @@ public final class Catalog {
         effect("gain_superior_discipline_of", "The minion's controller chooses a Discipline another ready vampire the "
                 + "Methuselah controls has at superior; the minion gets +1 level of it for the rest of the game (Nickolai, "
                 + "The Survivor).", req("minion", MINION), req("player", METHUSELAH));
+        effect("gain_discipline_of_victim", "The vampire's controller chooses a Discipline the victim has, read now, before a "
+                + "diablerie burns it; the vampire gets +1 level of it for the rest of the game (Cloak of Blood).",
+                req("minion", MINION), req("victim", MINION));
         effect("gain_discipline_level", "The minion's controller chooses a Discipline it doesn't have at superior; it gets +1 "
                 + "level of it (basic if it had none) until its controller's next unlock phase (Vial of Elder Vitae).",
                 req("minion", MINION));
@@ -1470,6 +1487,8 @@ public final class Catalog {
                 + "(Blood Weakens, The Slow Withering: such vampires ignore the card).");
         pred(MINION, "diablerized_since_turn_of", BOOL, "The vampire committed diablerie since the Methuselah's last turn.",
                 req("player", METHUSELAH));
+        pred(MINION, "votes_cast_since_turn_of", INT, "The votes the vampire cast in the most recent referendum, if it was "
+                + "since that Methuselah's last turn, else 0 (Tribunal Judgment).", req("player", METHUSELAH));
         pred(MINION, "bled_since_turn_of", BOOL, "The minion has successfully bled the Methuselah since that Methuselah's "
                 + "last turn (The Treatment; G00010). more_than: for more than that many pool (Retribution).",
                 req("player", METHUSELAH), opt("more_than", INT));
@@ -1714,6 +1733,8 @@ public final class Catalog {
         prop(MINION, "any_circle", BOOL, "The vampire counts as a member of any circle (Angelo), so it chooses one where a "
                 + "card needs a circle (Unwholesome Bond [SAN], ANK 20211113).");
         prop(MINION, "freed", BOOL, "The slave was freed (free_slave, Virstania): it is no longer a slave.");
+        prop(MINION, "successful_recruits_this_turn", INT, "The successful recruit ally actions the minion has taken this turn, "
+                + "this one included once its ally is in play (Nocturn: \"their first successful recruit ally action this turn\").");
         prop(MINION, "recruited_this_turn", BOOL, "The minion has taken a recruit ally action this turn (Marlena: \"only 1 "
                 + "recruit ally action each turn\").");
         prop(CARD, "discarded_this_phase", BOOL, "The card was discarded as a discard phase action in this turn's discard "
@@ -1740,13 +1761,15 @@ public final class Catalog {
                 + "or not (Michael Luther).", req("vampire", MINION));
         effect("lose_victory_point", "The Methuselah loses 1 victory point (Gambit Accepted).", req("player", METHUSELAH));
         effect("merge_from_crypt", "Search the controller's crypt for the other version of the vampire (advanced or base) and merge "
-                + "it with the vampire (Gift of Experience; Rulebook p. 36).", req("vampire", MINION));
+                + "it with the vampire (Gift of Experience; Rulebook p. 36); anywhere: the uncontrolled region and the ash heap "
+                + "too (Epiphany).", req("vampire", MINION), opt("anywhere", BOOL));
         effect("crypt_showdown", "Each Methuselah reveals the top card of their crypt: a tie for the highest or the lowest cost "
                 + "and every Methuselah burns 1 pool, else the highest steals that much pool from the lowest; every crypt is "
                 + "shuffled afterward (Petra Resonance).", req("amount", INT));
         query("empty_crypts", INT, "How many Methuselahs still in the game have an empty crypt (Petra Resonance).");
         query("whose_turn", METHUSELAH, "The Methuselah whose turn it is (Insurance Scam: \"during your turn\").");
         query("acting_minion", MINION, "The acting minion of the action under way (bound only during an action).");
+        prop(MINION, "advanced", BOOL, "The vampire's card is an advanced vampire (Epiphany: \"requires an unmerged base vampire\").");
         prop(MINION, "merged", BOOL, "The advanced vampire is merged with its base version (Rulebook p. 36): its [MERGED] text "
                 + "applies.");
         pred(ACTION, "targets_location_of", BOOL, "The action targets a location the Methuselah controls (General Perfidio D\u00edos).",

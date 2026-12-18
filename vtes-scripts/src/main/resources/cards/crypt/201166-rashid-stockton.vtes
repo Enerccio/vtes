@@ -1,0 +1,12 @@
+card 201166 "Rashid Stockton" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel_antitribu
+    capacity: 4
+    disciplines: [cel] [obf] [vic]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand."""
+  }
+  tags black_hand
+}

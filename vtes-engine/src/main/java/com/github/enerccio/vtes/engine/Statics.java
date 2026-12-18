@@ -44,13 +44,13 @@ final class Statics {
     static final java.util.Set<String> APPLIED = java.util.Set.of("tag_targeting_cost", "younger_reaction_cost", "double_votes_of",
             "hand_size_by_capacity", "no_uncontrolled_transfers", "contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
-            "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "kind_cost", "no_more", "no_blood_hunt",
+            "sect_rewrite", "counter_sect", "merged_sect", "replacement_source", "extra_replacement_draw", "no_action_lock", "no_replacement_in_minion_phase", "no_replacement_while_unlocked", "kind_cost", "no_more", "no_blood_hunt",
             "cannot_hunt", "sterile", "any_circle", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "circle", "damage_reduction", "discipline_card_cost", "action_cost", "announce_cost", "cannot_use_melee_weapons", "aggravated_melee_strikes", "rescue_cost",
             "untargetable", "targeting_cost", "delayed_discipline_replacement", "capacity", "diablerist_cannot_take",
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
-            "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
+            "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
@@ -425,7 +425,8 @@ final class Statics {
                     case "announce_cost" -> out.add(new Effect("announce_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null,
                             a.size() > 3 && a.get(3) != null ? Prims.seatArg(g, a.get(3), env) : -1, -1,
-                            a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null));
+                            a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null,
+                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "not_hunt_or_combat" : null));
                     case "action_cost" -> out.add(new Effect("action_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "directed"
@@ -567,6 +568,8 @@ final class Statics {
                     case "weapon_damage" -> out.add(new Effect("weapon_damage", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "aggravated" : null));
+                    case "no_replacement_while_unlocked" -> out.add(new Effect("no_replacement_while_unlocked",
+                            Prims.cardArg(g, a.get(0), env), 1, null, -1, -1));
                     case "no_replacement_in_minion_phase" -> out.add(new Effect("no_replacement_in_minion_phase", -1, 1, null,
                             Prims.seatArg(g, a.get(0), env), -1));
                     case "draw_extra_on_replace" -> out.add(new Effect("draw_extra_on_replace", -1, 1, null,
@@ -593,6 +596,10 @@ final class Statics {
                             null, -1, Prims.cardArg(g, a.get(1), env)));
                     case "unlock_blood_cost" -> out.add(new Effect("unlock_blood_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    case "tag_pool_cost" -> out.add(new Effect("tag_pool_cost", -1, Prims.intArg(g, a.get(1), env),
+                            String.valueOf(Eval.expr(g, a.get(0), env)).replace("#", ""), -1, -1));
+                    case "cannot_react_to" -> out.add(new Effect("cannot_react_to", Prims.cardArg(g, a.get(0), env), 0, null, -1,
+                            Prims.cardArg(g, a.get(1), env)));
                     case "cannot_block_minion" -> out.add(new Effect("cannot_block_minion", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, Prims.cardArg(g, a.get(1), env)));
                     // no Methuselah named: it cannot bleed at all (Caiaphas Smith)
@@ -825,6 +832,8 @@ final class Statics {
                 : e.by().equals("untitled") ? g.isMinion(blocker) && g.title(blocker) == null
                 : e.by().equals("non_mortal_allies") ? g.isAlly(blocker) && !Eval.mortal(g, blocker)
                 : e.by().equals("monsters") ? g.isMinion(blocker) && Eval.monster(g, blocker)
+                // "non-infernal vampires with capacity less than 6" (Notorious Brutality)
+                : e.by().equals("small_noninfernal") ? vampire && capacity < 6 && !g.infernal(blocker)
                 : e.by().equals("small_monsters") ? vampire && capacity < 7 || g.isAlly(blocker) && Eval.monster(g, blocker)
                         && CardPlays.poolCost(g.program(blocker)) < 4
                 : !vampire))

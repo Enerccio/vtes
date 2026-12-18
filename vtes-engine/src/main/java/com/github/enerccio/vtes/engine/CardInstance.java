@@ -96,6 +96,8 @@ public final class CardInstance {
     boolean freed;
     /** The turn this minion last took a recruit ally action (Marlena). */
     int recruitTurn = -1;
+    int recruitSuccessTurn = -1;
+    int recruitSuccesses;
     /** The turn this card was discarded as a discard phase action (Rachel Brandywine). */
     int discardedTurn = -1;
     /** The minion the card was last on (Eye of Hazimel's "if this equipment is burned"), -1 if never. */
@@ -273,6 +275,8 @@ public final class CardInstance {
         c.enteredTurn = enteredTurn;
         c.freed = freed;
         c.recruitTurn = recruitTurn;
+        c.recruitSuccessTurn = recruitSuccessTurn;
+        c.recruitSuccesses = recruitSuccesses;
         c.discardedTurn = discardedTurn;
         c.lastHost = lastHost;
         c.merged = merged;

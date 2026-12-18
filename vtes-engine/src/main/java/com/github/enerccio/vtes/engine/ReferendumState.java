@@ -58,6 +58,8 @@ public final class ReferendumState {
     java.util.List<Integer> chosenCards = java.util.List.of();
     /** Igoli's Loyalty: each vampire casting against burns 2 blood as the results are tallied. */
     boolean igoli;
+    /** The Brujah antitribu who played Unexpected Coalition: each Brujah antitribu gets +1 vote unless it abstains or one votes against it. */
+    java.util.List<Integer> coalition = java.util.List.of();
     /** Counted from 1 in each game, for "once each referendum" limits (Michael Luther). */
     int id;
     boolean resolved;
@@ -91,6 +93,7 @@ public final class ReferendumState {
         r.chosen = chosen;
         r.chosenCards = chosenCards;
         r.igoli = igoli;
+        r.coalition = coalition;
         r.resolved = resolved;
         r.passed = passed;
         r.votesFor = votesFor;

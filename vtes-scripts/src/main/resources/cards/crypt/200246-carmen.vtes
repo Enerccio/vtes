@@ -1,0 +1,14 @@
+card 200246 "Carmen" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere_antitribu
+    capacity: 5
+    disciplines: [aus] [dom] [THA]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand: Non-Camarilla vampires you control get +1 stealth on equip actions."""
+  }
+  tags black_hand
+  static during during_action if action.kind == equip and action.acting.controller == you and action.acting.is_vampire
+    and action.acting.sect != Camarilla { stealth(action.acting, +1) }
+}

@@ -1,0 +1,17 @@
+card 100360 "Cloak of Blood" {
+  traits {
+    type: [ACTION]
+    requirement: "capacity 6 or more"
+    text: """Requires a vampire with capacity above 5 who can commit diablerie.
+(D) Diablerize a vampire in torpor, and this vampire may gain one level of a Discipline the victim had. In the resulting blood hunt referendum, this vampire gets an additional 2 votes."""
+  }
+  requires this.capacity > 5 and this.can_diablerise
+  act other directed
+  target v: vampire where v.in_torpor
+  effect {
+    // "in the resulting blood hunt referendum, this vampire gets an additional 2 votes"
+    lasting action { standing_votes(this, +2) }
+    may { gain_discipline_of_victim(this, v) }
+    diablerize(v)
+  }
+}

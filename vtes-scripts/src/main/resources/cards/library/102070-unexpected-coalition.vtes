@@ -1,0 +1,11 @@
+card 102070 "Unexpected Coalition" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Brujah_antitribu
+    text: """Only usable during the polling step of a political action.
+Each Brujah antitribu gets +1 vote. When tallying results, if this Brujah antitribu abstains or 1 or more Brujah antitribu cast 1 or more votes or ballots in opposition to this Brujah antitribu, none of the additional votes from this card are counted."""
+  }
+  when polling if referendum.political
+  requires this.clan == Brujah_antitribu
+  effect { coalition_votes(this) }
+}

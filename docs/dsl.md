@@ -576,6 +576,13 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   requiring_clan:)`; `count(zone, named:)`; `ready_vampires(unlocked: true)`; `action.equips_from_hand`; `put_on` with a
   card as the holder (a card on a weapon). An `on` in an effect made with no action under way (a master card's "once this
   turn, when ...": Danse Macabre) lives for the turn and fires once.
+- Sword of Caine: `no_replacement_while_unlocked(minion)` (cards its controller plays in their turn are not replaced
+  until it locks or the turn ends: Hagar Stone); `cannot_react_to(minion, acting)` (Blind Spot); the blocker kind
+  `small_noninfernal` (Notorious Brutality); `next_actions_stealth(p, n)` (Veil the Legions [OBF]); `tag_pool_cost(#tag,
+  n)` (Guarded Rubrics); `gain_discipline_of_victim(minion, victim)` (Cloak of Blood); `announce_cost(...,
+  except_hunt_and_combat: true)` (Enrage [PRE]); `merge_from_crypt(v, anywhere: true)` and `v.advanced` (Epiphany);
+  `coalition_votes(v)` (Unexpected Coalition); `v.votes_cast_since_turn_of(p)` (Tribunal Judgment);
+  `m.successful_recruits_this_turn` (Nocturn).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

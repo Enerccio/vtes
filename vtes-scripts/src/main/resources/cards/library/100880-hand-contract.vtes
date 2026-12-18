@@ -1,0 +1,19 @@
+card 100880 "Hand Contract" {
+  traits {
+    type: [MASTER]
+    text: """Master. Contract. Trifle.
+Put this card on any ready minion and choose a Black Hand vampire. That Black Hand vampire may enter combat with the minion with this card as a +1 stealth (D) action unless they are controlled by the same Methuselah."""
+  }
+  tags contract, trifle
+  target m: minion where m.ready and m.may_hold(self)
+  target a: vampire where a.black_hand
+  effect {
+    put_on(self, m)
+    mark(self, a)
+  }
+  ability "enter combat" {
+    act other directed at p: methuselah where p == bearer.controller and p != you { stealth(+1) }
+    requires this == self.marked
+    effect { enter_combat(this, bearer) }
+  }
+}

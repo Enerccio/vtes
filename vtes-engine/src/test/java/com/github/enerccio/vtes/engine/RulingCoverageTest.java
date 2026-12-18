@@ -153,6 +153,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : ThirdEditionTest.third()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Sword of Caine and the promo of January 2007, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : SwordOfCaineTest.soc()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

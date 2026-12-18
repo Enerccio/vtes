@@ -1,0 +1,13 @@
+card 201315 "Stephen Bateson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tzimisce
+    capacity: 6
+    disciplines: [ani] [aus] [tha] [vic]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Stephen gets +1 bleed against a Methuselah who controls a ready Tremere. +1 stealth."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.ready_vampires(clan: Tremere) >= 1 { bleed(self, +1) }
+  static { stealth(self, +1) }
+}

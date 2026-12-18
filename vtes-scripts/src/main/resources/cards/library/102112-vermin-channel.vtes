@@ -1,0 +1,10 @@
+card 102112 "Vermin Channel" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Nosferatu_antitribu
+    text: """+3 stealth action.
+(D) Bleed."""
+  }
+  act bleed directed { stealth(+3) }
+}

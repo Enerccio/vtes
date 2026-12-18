@@ -1,0 +1,20 @@
+card 200133 "Arianne, The Conqueror" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador_antitribu
+    capacity: 7
+    disciplines: [aus] [CEL] [DOM] [PRE]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: On any round after the first, Arianne may strike to end combat and inflict 1 damage on the opposing minion after combat ends."""
+  }
+  // "strike to end combat and inflict 1 damage on the opposing minion after combat ends", from the second round on
+  strike "combat ends" {
+    requires combat.round >= 2
+    effect {
+      let o = opponent
+      on combat_ends { damage(o, 1) }
+      end_combat()
+    }
+  }
+}

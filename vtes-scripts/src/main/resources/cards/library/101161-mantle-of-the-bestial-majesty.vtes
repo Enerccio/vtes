@@ -1,0 +1,25 @@
+card 101161 "Mantle of the Bestial Majesty" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [pro]
+    text: """[pro] +1 stealth action. The acting vampire unlocks. Until his or her next unlock phase, damage from this vampire's hand strikes is aggravated.
+[PRO] As above, and this vampire gets +1 strength until his or her next unlock phase."""
+  }
+  act other undirected { stealth(+1) }
+  mode [pro] {
+    effect {
+      unlock(this)
+      lasting next_unlock { aggravated_hand_strikes(this) }
+    }
+  }
+  mode [PRO] {
+    effect {
+      unlock(this)
+      lasting next_unlock {
+        aggravated_hand_strikes(this)
+        strength(this, +1)
+      }
+    }
+  }
+}

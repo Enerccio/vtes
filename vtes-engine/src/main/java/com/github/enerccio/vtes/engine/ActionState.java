@@ -34,6 +34,8 @@ public final class ActionState {
     java.util.List<int[]> burned = java.util.List.of();
     /** After its combat, the blocked action continues as if unblocked (Form of Mist [PRO]). */
     boolean continueUnblocked;
+    /** The action is one of "the next X actions" given +1 stealth (Veil the Legions [OBF]). */
+    boolean veiled;
     boolean resolved;
     boolean bleedSuccessful;
     /** The pool the bleed's target lost (Alamut): the amount, or what they had. */
@@ -132,6 +134,7 @@ public final class ActionState {
         a.blocks = blocks;
         a.burned = burned;
         a.continueUnblocked = continueUnblocked;
+        a.veiled = veiled;
         a.resolved = resolved;
         a.bleedSuccessful = bleedSuccessful;
         a.poolLost = poolLost;

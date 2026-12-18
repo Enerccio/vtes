@@ -1,0 +1,16 @@
+card 100787 "Framing an Ancient Grudge" {
+  traits {
+    type: [MASTER]
+    clan: Ventrue_antitribu
+    text: """Master.
+Choose a prince or primogen, or burn 3 pool to choose a justicar. The chosen vampire loses his or her title."""
+  }
+  effect {
+    either {
+      choose v: vampire where v.ready and (v.title == prince or v.title == primogen) { lose_title(v) }
+    } or {
+        burn_pool(you, 3)
+        choose v: vampire where v.ready and v.title == justicar { lose_title(v) }
+    }
+  }
+}

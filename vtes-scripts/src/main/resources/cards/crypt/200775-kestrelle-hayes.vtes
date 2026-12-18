@@ -1,0 +1,13 @@
+card 200775 "Kestrelle Hayes" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue_antitribu
+    capacity: 6
+    disciplines: [AUS] [dom] [for] [obt]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat. Black Hand: Kestrelle gets +1 stealth {during actions} directed at a Methuselah who doesn't control a ready Sabbat vampire."""
+  }
+  tags black_hand
+  static during during_action if action.acting == self and action.directed and action.target.ready_vampires(sect: Sabbat) == 0 { stealth(self, +1) }
+}

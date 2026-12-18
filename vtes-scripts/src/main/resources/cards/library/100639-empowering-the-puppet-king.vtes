@@ -1,0 +1,21 @@
+card 100639 "Empowering the Puppet King" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [dom]
+    text: """{Only usable during a bleed action by a ready unlocked vampire other than the acting minion.}
+[dom] The acting minion gets +1 bleed {(limited)}.
+[DOM] As above, but usable by a ready locked vampire."""
+  }
+  tags limited
+  mode [dom] {
+    when during_action if action.kind == bleed
+    requires this != action.acting and this.controller == action.acting.controller and not this.locked
+    effect { bleed(action.acting, +1) }
+  }
+  mode [DOM] {
+    when during_action if action.kind == bleed
+    requires this != action.acting and this.controller == action.acting.controller
+    effect { bleed(action.acting, +1) }
+  }
+}

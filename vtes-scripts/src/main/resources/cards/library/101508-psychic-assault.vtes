@@ -1,0 +1,20 @@
+card 101508 "Psychic Assault" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus]
+    text: """[aus] Strike: 1R damage. Any effect which would make damage from this strike aggravated leaves the damage normal instead. If this striking vampire is Black Hand, the damage from this strike is unpreventable.
+[AUS] As above, but for 2R damage."""
+  }
+  mode [aus] {
+    strike {
+      range ranged
+      effect { damage(opponent, 1, unpreventable: this.black_hand) }
+    }
+  }
+  mode [AUS] {
+    strike {
+      range ranged
+      effect { damage(opponent, 2, unpreventable: this.black_hand) }
+    }
+  }
+}

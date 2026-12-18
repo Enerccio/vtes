@@ -73,6 +73,9 @@ public final class Game {
     boolean reversed;
     /** The next referendum called by any vampire passes automatically (Charming Lobby). */
     boolean autoPassNext;
+    /** The votes each vampire cast in the most recent referendum, and its turn (Tribunal Judgment). */
+    Map<Integer, Integer> lastVotesCast = Map.of();
+    int lastReferendumTurn = -1;
     /**
      * The seating order around the table, clockwise (to the left); null while it is the seats' own order. Dramatic
      * Upheaval and Kindred Restructure change it, so prey, predator and "clockwise" are read through it ({@link #around}).
@@ -227,6 +230,10 @@ public final class Game {
      */
     record Delayed(int seat, String timing, int whose, int card, int minion) {
         boolean releasedBy(String t, int w, int subject) {
+            if (timing.equals("locks_or_turn_ends")) {
+                // Hagar Stone: until he locks (whose: his card) or the turn ends
+                return t.equals("turn_ends") || t.equals("card_locks") && subject == whose;
+            }
             if (!timing.equals(t)) {
                 return false;
             }
@@ -657,6 +664,8 @@ public final class Game {
         g.lastEdge = lastEdge;
         g.reversed = reversed;
         g.autoPassNext = autoPassNext;
+        g.lastVotesCast = lastVotesCast;
+        g.lastReferendumTurn = lastReferendumTurn;
         g.seating = seating;
         g.oustReward = oustReward;
         g.oustPending = new ArrayList<>(oustPending);
@@ -1161,7 +1170,23 @@ public final class Game {
 
     /** "Search your crypt for an advancement card of that vampire (or the base vampire)" (Gift of Experience). */
     void mergeFromCrypt(int vampire) {
+        mergeFromCrypt(vampire, false);
+    }
+
+    /** anywhere: the crypt, the uncontrolled region or the ash heap (Epiphany), the crypt shuffled afterward. */
+    void mergeFromCrypt(int vampire, boolean anywhere) {
         int seat = controller(vampire);
+        if (anywhere) {
+            for (Zone z : List.of(Zone.UNCONTROLLED, Zone.ASH_HEAP)) {
+                for (int c : List.copyOf(player(seat).zone(z))) {
+                    if (mergesWith(vampire, c)) {
+                        merge(vampire, c);
+                        rng.shuffle(player(seat).zone(Zone.CRYPT));
+                        return;
+                    }
+                }
+            }
+        }
         for (int c : List.copyOf(player(seat).zone(Zone.CRYPT))) {
             if (mergesWith(vampire, c)) {
                 merge(vampire, c);
@@ -1818,7 +1843,10 @@ public final class Game {
         List<Integer> out = new ArrayList<>();
         for (int iid : players.get(seat).zone(Zone.READY)) {
             if (isMinion(iid) && (!card(iid).locked || action != null && action.woken.contains(iid))
-                    && !Statics.has(this, "cannot_play_reactions", iid)) {
+                    && !Statics.has(this, "cannot_play_reactions", iid)
+                    // "while the first chosen vampire is acting, the other cannot block or play reaction cards" (Blind Spot)
+                    && !(action != null && Statics.of(this, "cannot_react_to").stream()
+                            .anyMatch(e -> e.minion() == iid && e.target() == action.acting()))) {
                 out.add(iid);
             }
         }
@@ -1867,6 +1895,9 @@ public final class Game {
         if (action != null && action.acting == minion && card(minion).nextStealthOn == action.id
                 && card(minion).nextStealthTurn == turnNumber) {
             base += card(minion).nextStealth;
+        }
+        if (action != null && action.acting == minion && action.veiled) {
+            base += 1;
         }
         // "all of your vampires' actions are at +1 stealth this turn" (Psychic Veil)
         if (action != null && action.acting == minion) {
@@ -2657,6 +2688,18 @@ public final class Game {
             delayed.add(new Delayed(seat, "minion_phase_ends", turnPlayer, card, minion));
             log(name(card) + " is not replaced until the minion phase ends");
             return;
+        }
+        if (until == null && turnPlayer == seat && card >= 0) {
+            // "while he is unlocked, you do not replace cards you play during your turn until he locks or your turn
+            // ends" (Hagar Stone)
+            for (Statics.Effect e : Statics.of(this, "no_replacement_while_unlocked")) {
+                if (e.minion() >= 0 && controller(e.minion()) == seat && card(e.minion()).zone == Zone.READY
+                        && !card(e.minion()).locked) {
+                    delayed.add(new Delayed(seat, "locks_or_turn_ends", e.minion(), card, minion));
+                    log(name(card) + " is not replaced until " + name(e.minion()) + " locks or the turn ends");
+                    return;
+                }
+            }
         }
         if (until == null) {
             ReplaceTask t = new ReplaceTask(seat, card, minion, true, replacingPlayedBy);
