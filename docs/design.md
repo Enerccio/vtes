@@ -1731,6 +1731,28 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     no title votes), master cards costing more pool (Walks-With-Might), hunting grounds of other Methuselahs counted
     (Poacher's Hunting Ground: `others_tagged`), no press for the round (Shoulder Drop), Haven Hunting's new combat when
     both combatants are ready as the combat ends.
+  - **Found by its rulings** (`TwilightRebellionRulingsTest`, 2026-12-18):
+    - **An action card with a cost of X is offered for each X**, even when X = 0 is not legal (Chameleon: "requires X
+      >= 1"), and the X is bound when its requirements are read as it is played; it had never been offered. Chameleon may
+      take one of your own vampires (LSJ 20080803-2), not a merged one.
+    - **Piper** recruits or employs with the Anarch's own cost reductions, not those for an action (Charisma, Erichtho:
+      `kind_cost(..., actions_only: true)`), in the highest mode the Anarch meets, paying blood from it; the ally it
+      brings in cannot act that turn. Its check of the card's requirements uses no "as if" grant: Mata Hari can't meet a
+      clan through it (LSJ 20050119), and Zhenga's recruit ability doesn't apply (not an action). Soul of the Earth does.
+    - No Confidence's vampire counts as untitled, and its contested title is yielded at once (LSJ 20080602); No
+      Confidence doesn't require an Anarch (a sect required is read case-insensitively, "Requires an anarch").
+    - Blade Clot: in its unlock phase, a ready vampire's controller chooses torpor or the burn; an older vampire's rescue
+      burns all its counters. Haven Hunting is not offered with a combat already queued, and its new combat drops the
+      other effects due as that combat ended (Form of Mist [PRO]'s continuation), unlocks excepted (LSJ 19980109).
+    - Keystone Kine's ally is chosen as the action resolves, an imbued's cost being its starting life (ANK 20220528), and
+      its burn is a directed action's, so a Red List ally gives a trophy. Detect Authority doesn't answer an action aimed
+      at equipment. Nergal's +1 blood is for reactions only: a card of two types played as his action modifier costs
+      nothing more (PIB 20150924-2).
+    - Topaz takes the equipment from the prey's hand with no cost and no requirements (LSJ 20080702-4), after Concealed
+      Weapon too (`equipped_from_hand`, PIB 20150105-2). Baseball Bat equipped by Concealed Weapon is replaced at once and
+      unlocks nobody; equipped by its own action and then by Gift of Bellona [VAL], it waits for the action's end.
+    - Shoulder Drop is played after the strikes resolve, before an additional strike and the press step
+      (`strike_resolved`, ANK 20171225). Crypt's Sons' cancelled combat leaves no room for Obedience.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3602,8 +3624,9 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LotN`) run without a failure, 106 to an oust.
 - **Twilight Rebellion** (2008, 2026-12-18): 17 new vampires (the anarch barons and gangs) and 40 new library cards,
   with Blood Shadowed Court (reprints) and the promos of February 2008, scripted and run (`TwilightRebellionTest`,
-  Engine kernel "For Twilight Rebellion"), so all 57 of its new cards run. Its rulings are annotated, a scenario owed
-  for each, with 11 earlier ones that waited for its cards (Piper, Open War, Poacher's Hunting Ground).
+  Engine kernel "For Twilight Rebellion"), so all 57 of its new cards run. Its rulings, with 11 earlier ones that
+  waited for its cards (Piper, Open War, Poacher's Hunting Ground), are tested (`TwilightRebellionRulingsTest`) but
+  Grey Thorne's, which waits for a card requiring both Celerity and Potence.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=TR`) run without a failure, all to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always

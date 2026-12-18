@@ -615,7 +615,11 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `allocate(..., locations_equipment: true)` with `points.of_card(c)` (Revolutionary Council); `cannot_press(minion)`
   (Shoulder Drop); `breaking_oath(minion)` and the tag `keeps_control` on a reaction mode (Sound of a Breaking Oath);
   `linked_discipline(clan, from, to)` (Treaty of Laibach, ENGINE-CONV-004); `master_cost(p, n)` (Walks-With-Might);
-  the tags `path` and `derivative`.
+  the tags `path` and `derivative`; `kind_cost(..., actions_only: true)` (Charisma, Erichtho: a reduction for recruit and
+  employ actions only, not for Piper's recruit); `strike_resolved`, a combat timing after a pair of strikes has resolved,
+  before additional strikes and the press step (Shoulder Drop); `equipped_from_hand`, an event binding `equipper` and
+  `equipment` when a minion is equipped from hand other than by an equip action of its own (Topaz with Concealed Weapon);
+  `equip_action_with(card)`, true while an equip action with that card is under way (Baseball Bat's unlock).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as
