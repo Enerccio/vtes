@@ -648,6 +648,7 @@ PROP	minion	infernal	bool	-	An infernal minion (Rulebook p. 41: the tag infernal
 PROP	minion	has_retainer	bool	-	The minion has a retainer.
 PROP	minion	put_in_play_since_turn_of	bool	methuselah:methuselah:r	The minion entered the ready region from outside play since that Methuselah's last turn (Toy Chest Test).
 PROP	minion	any_circle	bool	-	The vampire counts as a member of any circle (Angelo), so it chooses one where a card needs a circle (Unwholesome Bond [SAN], ANK 20211113).
+PROP	minion	as_any_clan	bool	-	Its controller may play cards as if it were of any clan and sect (Mata Hari), so a card choosing a vampire of a clan as it is played may choose it (LSJ 20070708).
 PROP	minion	freed	bool	-	The slave was freed (free_slave, Virstania): it is no longer a slave.
 PROP	minion	successful_recruits_this_turn	int	-	The successful recruit ally actions the minion has taken this turn, this one included once its ally is in play (Nocturn: "their first successful recruit ally action this turn").
 PROP	minion	recruited_this_turn	bool	-	The minion has taken a recruit ally action this turn (Marlena: "only 1 recruit ally action each turn").

@@ -6,12 +6,15 @@ While you have the Edge, any vampire you control may add 2 blood from the blood 
   }
   tags unique, location
   ability "add blood" {
-    act other undirected { stealth(+1) }
+    act other undirected {
+      stealth(+1)
+      // "if that action is blocked, burn the Edge (before combat, if any)": as it is blocked (ANK 20220116)
+      on blocked { burn_edge(you) }
+    }
     by anyone()
     requires this.is_vampire and this.controller == you and you.has_edge
     target v: card in uncontrolled(you) where v.crypt_capacity >= 1 and v.crypt_capacity < this.capacity
     effect { add_blood(vampire(v), 2) }
-    on blocked { burn_edge(you) }
   }
   ability "steal" {
     when master_phase(any: true)

@@ -13,7 +13,8 @@ card 100355 "Clandestine Contract" {
   target t: minion where t.ready
   effect {
     put_on(self, t)
-    mark(self, this)
+    // "this Assamite is chosen" is the card's effect: Mata Hari, an Assamite only to play it, is not (LSJ 20071109)
+    if this.clan == Assamite { mark(self, this) }
     enter_combat(this, t)
   }
   ability "enter combat" {

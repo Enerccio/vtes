@@ -27,7 +27,9 @@ final class Abilities {
         /** Another card's "as played" window: cancels only (Bleeding the Vine). */
         AS_PLAYED,
         /** The bleed would be successful: the acting Methuselah alone (Dis Pater). */
-        WOULD_SUCCEED }
+        WOULD_SUCCEED,
+        /** A minion would be burned: its replacements (Charigger, The Axe). */
+        WOULD_BURN }
 
     /** @param minion the acting minion of an ability that is an action, else -1 */
     record Use(int card, int index, int minion) {
@@ -104,6 +106,9 @@ final class Abilities {
         }
         if (g.combat != null) {
             env.put("combat", new Eval.CombatRef());
+        }
+        if (g.wouldBurn >= 0) {
+            env.putIfAbsent("vampire", new Eval.CardRef(g.wouldBurn)); // would_burn
         }
         if (g.combat != null && g.combat.preventing >= 0) {
             env.put("damage", new Eval.DamageRef(g.combat.preventing));
@@ -238,7 +243,7 @@ final class Abilities {
         Object bearer = env.get("bearer");
         int minion = bearer instanceof Eval.CardRef b ? b.iid() : -1;
         if (!List.of(Window.PHASE, Window.ANNOUNCED, Window.POLLING, Window.BEFORE_VOTES, Window.BEFORE_REFERENDUM, Window.AFTER, Window.AFTER_COMBAT, Window.PREVENT, Window.ENTERS, Window.PAYING,
-                Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED).contains(w) && !actionMinionOk(g, seat, w, minion, play, card)) {
+                Window.COMBAT, Window.AS_PLAYED, Window.BLOCKED, Window.WOULD_BURN).contains(w) && !actionMinionOk(g, seat, w, minion, play, card)) {
             return false;
         }
         if (play.condition() != null && !Eval.bool(g, play.condition(), env)
@@ -259,7 +264,7 @@ final class Abilities {
             return true; // "as a minion attempts to block": during the attempt, whoever it helps (as cards)
         }
         return switch (w) {
-            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, BEFORE_REFERENDUM, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED, WOULD_SUCCEED -> true;
+            case PHASE, ANNOUNCED, POLLING, BEFORE_VOTES, BEFORE_REFERENDUM, AFTER, AFTER_COMBAT, PREVENT, ENTERS, PAYING, COMBAT, AS_PLAYED, BLOCKED, WOULD_SUCCEED, WOULD_BURN -> true;
             // stealth when it is needed; or taking the blocker away (Puppet Master, LSJ 20080326)
             case STEALTH -> shape.stealth() > 0 || Prims.contains(play.effect(), "take_control")
                     && g.action != null && g.action.blocker >= 0
@@ -338,6 +343,7 @@ final class Abilities {
             case BEFORE_REFERENDUM -> t.equals("before_referendum") && g.action != null;
             case AFTER -> t.equals("after_resolution");
             case WOULD_SUCCEED -> t.equals("bleed_would_succeed");
+            case WOULD_BURN -> t.equals("would_burn") && g.wouldBurn >= 0 && !g.burnAverted;
             // "after a combat involving this vampire ends" (Monster): the after-combat window of a blocked action
             case AFTER_COMBAT -> t.equals("after_combat");
             case BLOCKED -> t.equals("blocked_before_resolution") && g.action != null && g.action.blocker >= 0;

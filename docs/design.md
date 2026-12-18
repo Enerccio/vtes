@@ -1701,7 +1701,14 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     block's (a slave's, Blood Brother Ambush, Malleable Visage) begins as the block resolves, so Mental Maze played after
     the slave still ends the action with no combat (ANK 20171212); it had begun at once. A minion removed from the game as
     its Methuselah is ousted leaves the ready region for The Black Throne's contract (`minion_removed`, ANK
-    20180129-2). Set's Curse becomes an ally only if its target was burned (ANK 20190422).
+    20180129-2). Set's Curse becomes an ally only if its target was burned (ANK 20190422). Abilities "if a minion would
+    be burned" (Charigger, The Axe) are offered in the would-burn window, in combat and as a diablerie begins, to the
+    burning minion's Methuselah first and then the opposing combatant's or the diablerist's (ANK 20230816), so Heaven's
+    Gate comes before and Charigger's removal before the Soul Gem of Etrius (LSJ 20071003-2); it had never been
+    offered. Powerbase: Zürich burns the Edge as its action is blocked (ANK 20220116); its trigger had been in the
+    effect, which a blocked action never runs. Mata Hari may be chosen by a contract that chooses as it is played
+    (Dirty Contract, LSJ 20070708), not by one whose choice is its own effect (Clandestine Contract, LSJ 20071109); a
+    vampire playing Closed Session as a Camarilla vampire (Kemintiri [MERGED]) still votes under it (LSJ 20050128-2).
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.
@@ -3571,7 +3578,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=SoC`) run without a failure, 294 to an oust.
 - **Lords of the Night** (2007, 2026-12-18): 48 new vampires (the Assamites, Followers of Set, Giovanni and Ravnos
   again, their Laibon-era elders) and 102 new library cards among its reprints, with the promos of June 2007, scripted and
-  run (`LordsOfTheNightTest`, Engine kernel "For Lords of the Night"), so all 150 of its new cards run.
+  run (`LordsOfTheNightTest`, Engine kernel "For Lords of the Night"), so all 150 of its new cards run. Its rulings are
+  tested (`LordsOfTheNightRulingsTest`) but Set's Curse's on an unburnable target, which waits for Ilomba.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LotN`) run without a failure, 106 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always

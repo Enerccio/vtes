@@ -8115,8 +8115,8 @@
 - ruling_of: 200770  # Kemintiri: [MERGED] If she plays a political action requiring a Justicar, she is not seen as such by other cards or effects during the referendum (eg. another vampire can't play {101494|Promise of 1528}, and she doesnt gain votes from {100632|Elysium: The Palace of Versailles} ) If she plays {100364|Closed Session}, she can still vote, because she played it as a Camarilal Vampire. [LSJ 20050128-2] [ANK 20221011-4] [RTR 20070707]
   ref: LSJ 20050128-2
   hash: "3d5fab6c"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.kemintiriSeenAsJusticarOnlyByHerCard]
 - ruling_of: 200770  # Kemintiri: [MERGED] Does not enable you to play master cards, it only enables her to play certain minion cards. [LSJ 20050721]
   ref: LSJ 20050721
   hash: "3b200870"
@@ -8166,8 +8166,8 @@
 - ruling_of: 200955  # Mata Hari: If a contract chooses her when played (eg. {100546|Dirty Contract}), she is "chosen for the contract" for other cards (eg. {101322|Open Dossier}). If the contract choice is an effect of the card in play (eg. {100355|Clandestine Contract}), she's not chosen. [LSJ 20070708] [LSJ 20071109]
   ref: LSJ 20070708
   hash: "e83ab2d9"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.mataHariChosenForAContract]
 - ruling_of: 200955  # Mata Hari: When playing a card requiring a sect, her title makes her a titled vampire of that sect (eg. she can play {100881|Hand Intervention}). [LSJ 20050526]
   ref: LSJ 20050526
   hash: "d5e457a8"
@@ -8387,8 +8387,8 @@
 - ruling_of: 100907  # Heaven's Gate: [obe], [OBE] Can be played before another replacement effect triggers (eg. {100331|Charigger, The Axe}), depending on sequencing. [ANK 20230816]
   ref: ANK 20230816
   hash: "4cdeaf54"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.heavensGateBeforeCharigger]
 - ruling_of: 100924  # High Aye: The discard effect happens after action resolution (and all combats, if any). [LSJ 20060426]
   ref: LSJ 20060426
   hash: "94ed1f4e"
@@ -9297,8 +9297,8 @@
 - ruling_of: G00105  # Ambulance: When blocked after continuing, the burn effect must be applied, ordered by the acting Methuselah, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
   ref: ANK 20220116
   hash: "f5a7d4d4"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.ambulanceBurnsBeforeChangeOfTarget]
 - ruling_of: 100117  # Autonomic Mastery: [DOM] Is a hand strike, and its resolution is simultaneous with the opponent's strike, unlike a normal combat ends strike. The opponent's strike do damage. [LSJ 20071112]
   ref: LSJ 20071112
   hash: "73ac6bc8"
@@ -9352,8 +9352,8 @@
 - ruling_of: 100331  # Charigger, The Axe: His replacement effect triggers before effects depending on the minion burning (eg. {101832|Soul Gem of Etrius}), but other replacements effect can be played before (eg. {100907|Heaven's Gate}), depending on sequencing. [LSJ 20071003-2] [ANK 20230816]
   ref: LSJ 20071003-2
   hash: "770be521"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.chariggerRemovesThePreysMinion, LordsOfTheNightRulingsTest.heavensGateBeforeCharigger, LordsOfTheNightRulingsTest.chariggerBeforeTheSoulGem]
 - ruling_of: 100391  # Conceal: Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "5c69a176"
@@ -9477,8 +9477,8 @@
 - ruling_of: G00105  # Powerbase: Zürich: If the action is blocked, the Edge must be burned, ordered by the acting Methuselah against other "if blocked" effects, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
   ref: ANK 20220116
   hash: "da83e970"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.zurichBurnsTheEdgeBeforeChangeOfTarget]
 - ruling_of: 101513  # Public Trust: [PRE] The target uncontrolled vampire is chosen upon declaration. [ANK 20240706]
   ref: ANK 20240706
   hash: "f718f0b7"

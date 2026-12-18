@@ -22,7 +22,8 @@ final class SoloWindow extends Task {
 
     /** Whether the Methuselah has anything to play in the window now. */
     static boolean any(Game g, int seat, CardPlays.Window window) {
-        return !CardPlays.legal(g, seat, window).isEmpty();
+        return !CardPlays.legal(g, seat, window).isEmpty()
+                || window == CardPlays.Window.WOULD_BURN && !Abilities.legal(g, seat, Abilities.Window.WOULD_BURN).isEmpty();
     }
 
     @Override
@@ -31,6 +32,10 @@ final class SoloWindow extends Task {
             return DONE;
         }
         List<Question.Option> options = new ArrayList<>(CardPlays.options(g, CardPlays.legal(g, seat, window)));
+        if (window == CardPlays.Window.WOULD_BURN) {
+            // a replacement of a card in play (Charigger, The Axe)
+            options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.WOULD_BURN)));
+        }
         if (options.isEmpty()) {
             return DONE;
         }
@@ -46,6 +51,8 @@ final class SoloWindow extends Task {
     protected void answer(Game g, Question q, Question.Option chosen) {
         if (chosen.pass()) {
             done = true;
+        } else if (chosen.id().startsWith("use:")) {
+            g.push(new AbilityTask(g, q.seat(), Abilities.Use.parse(chosen.id())));
         } else {
             g.push(new PlayTask(g, q.seat(), CardPlays.Play.parse(chosen.id())));
         }

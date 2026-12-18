@@ -1164,7 +1164,7 @@ class KindredMostWantedRulingsTest {
         assertEquals(0, s.c(jane).counters, log(s));
     }
 
-    private static int mergedKemintiri(Scenario s, String player) {
+    static int mergedKemintiri(Scenario s, String player) {
         int k = s.g.newCard(200770, s.seat(player), Zone.READY);
         int base = s.g.newCard(200769, s.seat(player), Zone.UNCONTROLLED);
         s.g.merge(k, base);

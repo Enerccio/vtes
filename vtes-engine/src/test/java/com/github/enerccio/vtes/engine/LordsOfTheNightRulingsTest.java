@@ -1391,4 +1391,151 @@ class LordsOfTheNightRulingsTest {
         assertTrue(s.c(throne).locked, log(s) + asked(s));
         assertEquals(pool + 1, s.g.player(0).pool, log(s));
     }
+
+    /**
+     * Charigger's replacement and Heaven's Gate's answer the same burn, in sequencing order (ANK 20230816): the ally's
+     * Methuselah first, so Heaven's Gate keeps the ally and Charigger has nothing left to replace.
+     */
+    @Test
+    void heavensGateBeforeCharigger() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int dealer = s.card("Bob", "Arms Dealer", Zone.READY);
+        s.c(dealer).counters = 1;
+        s.ready("Bob", "Blanche Hill", 6);
+        s.hand("Bob", "Heaven's Gate");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 5);
+        int axe = s.on("Anna", "Charigger, The Axe", rudolfo);
+        s.c(axe).counters = 1;
+        s.turn("Bob", Phase.MINION).run("Bob: Arms Dealer bleeds", "Anna: Rudolfo Giovanni blocks",
+                "Bob: Heaven's Gate [obe]");
+        assertEquals(Zone.READY, s.c(dealer).zone(), log(s) + asked(s));
+        assertEquals(0, s.c(axe).kinds.getOrDefault("soul", 0), log(s));
+    }
+
+    /**
+     * Charigger: with no other replacement played first, the ally Anna's prey controls is removed from the game instead
+     * of burning, and Charigger gets a soul counter (LSJ 20071003-2, ANK 20230816).
+     */
+    @Test
+    void chariggerRemovesThePreysMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int dealer = s.card("Bob", "Arms Dealer", Zone.READY);
+        s.c(dealer).counters = 1;
+        s.ready("Bob", "Blanche Hill", 6);
+        s.hand("Bob", "Heaven's Gate");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 5);
+        int axe = s.on("Anna", "Charigger, The Axe", rudolfo);
+        s.c(axe).counters = 1;
+        s.turn("Bob", Phase.MINION).run("Bob: Arms Dealer bleeds", "Anna: Rudolfo Giovanni blocks",
+                "Bob: pass", "Anna: soul");
+        assertEquals(Zone.REMOVED, s.c(dealer).zone(), log(s) + asked(s));
+        assertEquals(1, s.c(axe).kinds.getOrDefault("soul", 0), log(s));
+    }
+
+    /**
+     * Charigger replaces the burn before what depends on the burning (LSJ 20071003-2): the diablerised vampire of Anna's
+     * prey is removed from the game instead, so its Soul Gem of Etrius brings no next vampire.
+     */
+    @Test
+    void chariggerBeforeTheSoulGem() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int rudolfo = s.ready("Anna", "Rudolfo Giovanni", 5);
+        int axe = s.on("Anna", "Charigger, The Axe", rudolfo);
+        s.c(axe).counters = 1;
+        int trevon = s.torpor("Bob", "Trevon Parker", 4);
+        s.on("Bob", "Soul Gem of Etrius", trevon);
+        int next = s.card("Bob", "Ayelech", Zone.CRYPT);
+        s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni diablerises Trevon Parker", "Bob: no block", "Anna: soul");
+        assertEquals(Zone.REMOVED, s.c(trevon).zone(), log(s) + asked(s));
+        assertEquals(1, s.c(axe).kinds.getOrDefault("soul", 0), log(s));
+        assertEquals(Zone.CRYPT, s.c(next).zone(), log(s));
+    }
+
+    /**
+     * Powerbase: Zürich's action blocked: the Edge is burned as it is blocked, before any other card can be played
+     * (ANK 20220116): Change of Target comes after.
+     */
+    @Test
+    void zurichBurnsTheEdgeBeforeChangeOfTarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 4);
+        s.card("Anna", "Powerbase: Zürich", Zone.IN_PLAY);
+        s.uncontrolled("Anna", "Almiro Suarez", 0);
+        s.hand("Anna", "Change of Target");
+        s.ready("Bob", "Dr. Lawrence Mayhew", 6);
+        s.hand("Bob", "Sins of the Cauchemar");
+        s.g.edge = s.seat("Anna");
+        s.turn("Anna", Phase.MINION).until("Anna: Tamoszius others Powerbase: Zürich").until("Anna: Almiro Suarez")
+                .until("Bob: Dr. Lawrence Mayhew blocks").until("Bob: play Sins of the Cauchemar [aus]");
+        Question q = s.pending();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Change of Target")), q + log(s) + asked(s));
+        assertEquals(-1, s.g.edge, log(s));
+    }
+
+    /**
+     * Ambulance: the action continued and blocked again, the Ambulance burns as it is blocked, before any other card
+     * (ANK 20220116): Change of Target comes after.
+     */
+    @Test
+    void ambulanceBurnsBeforeChangeOfTarget() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tamoszius = s.ready("Anna", "Tamoszius", 4);
+        int ambulance = s.on("Anna", "Ambulance", tamoszius);
+        s.hand("Anna", "Change of Target");
+        s.ready("Bob", "Kathy Glens", 4);
+        s.ready("Bob", "Trevon Parker", 4);
+        s.turn("Anna", Phase.MINION).until("Anna: Tamoszius bleeds Bob").until("Bob: Kathy Glens blocks")
+                .until("Anna: Ambulance").until("Bob: Trevon Parker blocks");
+        Question q = s.pending();
+        assertTrue(q.options().stream().anyMatch(o -> o.label().contains("Change of Target")), q + log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(ambulance).zone(), log(s));
+    }
+
+    /**
+     * Mata Hari is chosen for a contract that chooses her as it is played (Dirty Contract: "choose any Samedi"), so Open
+     * Dossier is hers (LSJ 20070708); a contract whose choice is its own effect in play does not choose her (Clandestine
+     * Contract, LSJ 20071109).
+     */
+    @Test
+    void mataHariChosenForAContract() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mata = s.ready("Anna", "Mata Hari", 7);
+        int dirty = s.card("Anna", "Dirty Contract", Zone.HAND);
+        s.hand("Anna", "Open Dossier");
+        s.ready("Bob", "Aaron Bathurst", 4);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Dirty Contract", "Anna: Aaron Bathurst", "Anna: Mata Hari");
+        assertEquals(mata, s.c(dirty).marked, log(s) + asked(s));
+        s.asked.clear();
+        s.turn("Bob", Phase.MINION, 5).run("Bob: Aaron Bathurst bleeds Anna");
+        assertTrue(LegaciesOfBloodRulingsTest.offered(s, "Anna", "Open Dossier"), asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int mata2 = t.ready("Anna", "Mata Hari", 7);
+        t.hand("Anna", "Clandestine Contract");
+        int aaron = t.ready("Bob", "Aaron Bathurst", 4);
+        t.turn("Anna", Phase.MINION).run("Anna: Mata Hari plays Clandestine Contract", "Anna: Aaron Bathurst");
+        int contract = t.c(aaron).attached.stream().filter(c -> t.g.name(c).equals("Clandestine Contract")).findFirst()
+                .orElseThrow(() -> new AssertionError(log(t) + asked(t)));
+        assertTrue(t.c(contract).marked != mata2, log(t));
+    }
+
+    /**
+     * Kemintiri [MERGED] calls a referendum as a justicar, but other cards don't see her as one (LSJ 20050128-2):
+     * Elysium: The Palace of Versailles gives her no vote; her own Closed Session, played as a Camarilla vampire, still
+     * lets her vote.
+     */
+    @Test
+    void kemintiriSeenAsJusticarOnlyByHerCard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        KindredMostWantedRulingsTest.mergedKemintiri(s, "Anna");
+        s.ready("Bob", "Kathy Glens", 5);
+        s.card("Anna", "Elysium: The Palace of Versailles", Zone.IN_PLAY);
+        s.hand("Anna", "Anathema", "Closed Session");
+        s.turn("Anna", Phase.MINION).run("Anna: Kemintiri plays Anathema", "Anna: Kathy Glens",
+                "Anna: play Closed Session", "Anna: Elysium: The Palace of Versailles", "Anna: Kemintiri: 3 votes for",
+                "Anna: Anathema: 1 vote for");
+        assertTrue(log(s).contains("Closed Session"), log(s) + asked(s));
+        assertTrue(log(s).contains("passes, 4 to 0"), log(s) + asked(s));
+    }
 }

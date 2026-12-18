@@ -200,6 +200,7 @@ final class Torpor {
         private boolean burnedOpened;
         /** The would_burn window for the victim (Reform Body) has been opened. */
         private boolean burnAsked;
+        private boolean burnAskedDiablerist;
 
         Diablerie(int diablerist, int victim) {
             this.diablerist = diablerist;
@@ -234,6 +235,18 @@ final class Torpor {
                 Zone vz = g.card(victim).zone;
                 if ((vz == Zone.TORPOR || vz == Zone.READY) && SoloWindow.any(g, g.controller(victim), CardPlays.Window.WOULD_BURN)) {
                     g.push(new SoloWindow(g.controller(victim), CardPlays.Window.WOULD_BURN));
+                    return AGAIN;
+                }
+            }
+            if (!burnAskedDiablerist) {
+                // then the diablerist's Methuselah, if it is still to burn (Charigger, The Axe: "if a minion controlled by
+                // your prey would be burned", LSJ 20071003-2)
+                burnAskedDiablerist = true;
+                Zone vz = g.card(victim).zone;
+                int d = g.controller(diablerist);
+                if (g.wouldBurn == victim && !g.burnAverted && (vz == Zone.TORPOR || vz == Zone.READY)
+                        && d != g.controller(victim) && SoloWindow.any(g, d, CardPlays.Window.WOULD_BURN)) {
+                    g.push(new SoloWindow(d, CardPlays.Window.WOULD_BURN));
                     return AGAIN;
                 }
             }

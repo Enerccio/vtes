@@ -1791,6 +1791,8 @@ public final class Catalog {
                 + "baron's, printed or from a card); null if none.");
         prop(MINION, "any_circle", BOOL, "The vampire counts as a member of any circle (Angelo), so it chooses one where a "
                 + "card needs a circle (Unwholesome Bond [SAN], ANK 20211113).");
+        prop(MINION, "as_any_clan", BOOL, "Its controller may play cards as if it were of any clan and sect (Mata Hari), so a "
+                + "card choosing a vampire of a clan as it is played may choose it (LSJ 20070708).");
         prop(MINION, "freed", BOOL, "The slave was freed (free_slave, Virstania): it is no longer a slave.");
         prop(MINION, "successful_recruits_this_turn", INT, "The successful recruit ally actions the minion has taken this turn, "
                 + "this one included once its ally is in play (Nocturn: \"their first successful recruit ally action this turn\").");

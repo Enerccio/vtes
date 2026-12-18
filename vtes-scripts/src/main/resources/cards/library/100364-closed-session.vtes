@@ -6,5 +6,6 @@ Non-Camarilla vampires cannot cast votes or ballots during this referendum."""
   }
   requires this.title in {prince, justicar, inner_circle}
   when before_votes_cast if referendum.political
-  effect { lasting referendum { for each v: vampire where v.sect != Camarilla { cannot_vote(v) } } }
+  // the vampire who played it is Camarilla for its own effect, as it played it (Kemintiri [MERGED], LSJ 20050128-2)
+  effect { lasting referendum { for each v: vampire where v.sect != Camarilla and v != this { cannot_vote(v) } } }
 }

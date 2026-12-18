@@ -1042,6 +1042,7 @@ final class Eval {
                     .anyMatch(md -> md.play() != null && Prims.contains(md.play().effect(), "change_target"));
             case "being_diablerized" -> g.wouldBurnBy >= 0 && g.wouldBurn == iid;
             case "freed" -> c.freed;
+            case "as_any_clan" -> Statics.has(g, "as_any_clan_and_sect", iid);
             case "any_circle" -> Statics.has(g, "any_circle", iid);
             case "merged" -> c.merged >= 0;
             case "advanced" -> g.registry.get(c.cardId).traits().advanced();

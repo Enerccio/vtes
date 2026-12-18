@@ -9,7 +9,8 @@ Choose any Samedi and put this card on any minion. The chosen Samedi can enter c
   tags contract
   target m: minion where m.ready and m.clan != Nosferatu and m.clan != Giovanni
   effect {
-    choose s: vampire where s.clan == Samedi and s.ready { mark(self, s) }
+    // chosen as it is played, so Mata Hari may be chosen "as if" a Samedi by her controller (LSJ 20070708)
+    choose s: vampire where s.ready and (s.clan == Samedi or s.as_any_clan and s.controller == you) { mark(self, s) }
     put_on(self, m)
   }
   ability "enter combat" {
