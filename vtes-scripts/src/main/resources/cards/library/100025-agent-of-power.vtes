@@ -6,10 +6,9 @@ Put this card on a vampire you control and choose a Discipline. This vampire gai
   }
   tags trifle, unique
   target v: vampire where v.ready and v.controller == you
-  effect {
-    put_on(self, v)
-    choose_discipline(self)
-  }
+  effect { put_on(self, v) }
+  // the Discipline is chosen as it comes into play, however it does: put on Bima too (LSJ 20071001-1)
+  on enters_play { choose_discipline(self) }
   static { chosen_discipline_level(bearer, self) }
   on discard_phase(you) { burn(self) }
 }

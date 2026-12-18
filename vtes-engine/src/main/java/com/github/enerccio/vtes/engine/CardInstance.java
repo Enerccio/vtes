@@ -36,6 +36,8 @@ public final class CardInstance {
     MintedAlly mintedAlly;
     /** A card in play as a nameless, textless ally (Absimiliard's Army): its own text doesn't apply. */
     boolean placeholder;
+    /** Removed from the game whenever it would leave play (Absimiliard's Army's ghoul). */
+    boolean removedOnLeaving;
     /** Holds the Independent title of Liaison (Rise of the Nephtali). */
     boolean liaison;
     /** The region a minion stored on a card left (Descent into Darkness), to return to. */
@@ -252,6 +254,7 @@ public final class CardInstance {
         c.kinds = new java.util.TreeMap<>(kinds);
         c.mintedAlly = mintedAlly;
         c.placeholder = placeholder;
+        c.removedOnLeaving = removedOnLeaving;
         c.liaison = liaison;
         c.storedFrom = storedFrom;
         c.mode = mode;

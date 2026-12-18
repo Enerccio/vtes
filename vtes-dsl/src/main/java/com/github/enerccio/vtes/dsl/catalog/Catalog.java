@@ -249,7 +249,8 @@ public final class Catalog {
                 opt("playable_by", CARD), opt("by_any_of", METHUSELAH), opt("as_if", DISCIPLINE));
         effect("become_ally", "The card becomes a mortal ally (Jake Washington) with that life, strength and bleed, in the "
                 + "ready region; unique if unique is true. Not an ally outside play (LSJ 20071014).", req("card", CARD),
-                req("life", INT), req("strength", INT), req("bleed", INT), opt("unique", BOOL), opt("placeholder", BOOL));
+                req("life", INT), req("strength", INT), req("bleed", INT), opt("unique", BOOL), opt("placeholder", BOOL),
+                opt("removed", BOOL), opt("controller", METHUSELAH));
         effect("release_replacement", "Any \"do not replace until\" of the card is ended, its controller drawing the "
                 + "replacement owed (Black Hand Ritual).", req("card", CARD));
         effect("decline_block", "The Methuselah cannot attempt to block the current action again (Crocodile's Tongue).",

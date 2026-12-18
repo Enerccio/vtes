@@ -1386,6 +1386,10 @@ public final class Game {
     }
 
     static boolean isMasterDiscipline(Ir.CardProgram p) {
+        // a Master: Discipline card that gives no fixed Discipline (Agent of Power: "Master: Discipline. Trifle.")
+        if (p.traits().text() != null && p.traits().text().startsWith("Master: Discipline")) {
+            return true;
+        }
         for (Ir.ModeProgram m : p.modes()) {
             for (Ir.StaticEffect st : m.statics()) {
                 if (invokes(st.body(), "master_discipline")) {
@@ -2402,7 +2406,7 @@ public final class Game {
             }
             to = Zone.ASH_HEAP; // the Satyr is gone: the card goes to the ash heap
         }
-        if (c.placeholder && (to == Zone.ASH_HEAP || !inPlay(to) && to != Zone.CONTESTED)) {
+        if (c.removedOnLeaving && (to == Zone.ASH_HEAP || !inPlay(to) && to != Zone.CONTESTED)) {
             to = Zone.REMOVED; // "after that ally is burned, remove it from the game" (Absimiliard's Army)
             log(name(iid) + " is removed from the game");
         }
@@ -2431,6 +2435,7 @@ public final class Game {
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED) {
             c.mintedAlly = null; // not an ally outside play (LSJ 20071014)
             c.placeholder = false;
+            c.removedOnLeaving = false;
         }
         if (to != Zone.READY && to != Zone.TORPOR && to != Zone.CONTESTED && to != Zone.IN_PLAY) {
             c.kinds.clear(); // counters stay with a card only in play (set aside in play as its bearer burns: Political Struggle)

@@ -1149,4 +1149,126 @@ class LordsOfTheNightRulingsTest {
         assertEquals(1, s.g.log().stream().filter(l -> l.contains("Badger is blocked by")).count(), log(s));
         assertEquals(29, s.pool("Anna"), log(s));
     }
+
+    /**
+     * Agent of Power put on Bima applies its text: a Discipline chosen, the card burned in the discard phase
+     * (LSJ 20071001-1); it gives the Discipline though it was not played (LSJ 20100422).
+     */
+    @Test
+    void agentOfPowerOnBima() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.ready("Anna", "Colin Flynn", 3);
+        int agent = s.card("Anna", "Agent of Power", Zone.HAND);
+        s.hand("Anna", "Bima");
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi recruits Bima", "Anna: put_on", "Anna: Agent of Power",
+                "Anna: Dominate");
+        int bima = s.c(agent).host();
+        assertTrue(bima >= 0, s.c(agent).zone() + " " + log(s) + asked(s));
+        assertEquals("Bima", s.g.name(bima), log(s) + asked(s));
+        assertTrue(s.g.has(bima, new com.github.enerccio.vtes.cards.DisciplineLevel(com.github.enerccio.vtes.cards.Discipline.DOMINATE, false)), log(s));
+        assertTrue(s.g.log().contains("Agent of Power: DOMINATE is chosen"), log(s));
+        s.run("Anna: end the minion phase");
+        assertEquals(Zone.ASH_HEAP, s.c(agent).zone(), log(s) + asked(s));
+    }
+
+    /**
+     * Agent of Power: a vampire that plays Dual Form [PRO] while it has the Agent's Discipline gives it to the copy, which
+     * keeps it once the Agent of Power burns (LSJ 20071005-1).
+     */
+    @Test
+    void agentOfPowerDisciplineCopiedByDualForm() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int gitane = s.ready("Anna", "Gitane St. Claire", 7);
+        int agent = s.card("Anna", "Agent of Power", Zone.HAND);
+        s.turn("Anna", Phase.MASTER).run("Anna: play Agent of Power", "Anna: Gitane St. Claire", "Anna: DOMINATE");
+        assertEquals(gitane, s.c(agent).host(), log(s));
+        com.github.enerccio.vtes.cards.DisciplineLevel dom = new com.github.enerccio.vtes.cards.DisciplineLevel(
+                com.github.enerccio.vtes.cards.Discipline.DOMINATE, false);
+        assertTrue(s.g.has(gitane, dom));
+        int copy = KindredMostWantedRulingsTest.dualForm(s, gitane);
+        assertTrue(s.g.has(copy, dom), log(s));
+        s.g.burn(agent);
+        assertFalse(s.g.has(gitane, dom), log(s));
+        assertTrue(s.g.has(copy, dom), log(s));
+    }
+
+    /**
+     * Shock Troops with an Agent of Power: the card's text does not apply (G00113, LSJ 20071001-1): a non-unique 1-capacity
+     * Sabbat vampire with no Discipline, which doesn't burn in the discard phase.
+     */
+    @Test
+    void shockTroopsWithAnAgentOfPower() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Hartmut Stover", 9);
+        s.ready("Bob", "Caliban", 6);
+        int agent = s.card("Anna", "Agent of Power", Zone.HAND);
+        s.hand("Anna", "Shock Troops");
+        s.turn("Anna", Phase.MASTER).run("Anna: play Shock Troops (X = 1)", "Anna: Agent of Power");
+        assertEquals(Zone.READY, s.c(agent).zone(), log(s) + asked(s));
+        assertFalse(s.g.log().stream().anyMatch(l -> l.contains("is chosen")), log(s));
+        assertFalse(s.g.unique(agent), log(s));
+        for (com.github.enerccio.vtes.cards.Discipline d : com.github.enerccio.vtes.cards.Discipline.values()) {
+            assertFalse(s.g.has(agent, new com.github.enerccio.vtes.cards.DisciplineLevel(d, false)), d + " " + log(s));
+        }
+        s.turn("Anna", Phase.DISCARD, 5).run();
+        assertEquals(Zone.READY, s.c(agent).zone(), log(s));
+    }
+
+    /**
+     * A burned mummy's card is a vampire in the ash heap (LSJ 20071014): Possession may bring it back, and Compel the
+     * Spirit can't take it, an ally that represented something other than an ally.
+     */
+    @Test
+    void burnedMummyIsAVampireInTheAshHeap() {
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Accorri Giovanni", 6);
+        t.hand("Anna", "Possession", "Compel the Spirit");
+        Scenario s = spellOfLifeWith(t, "Aaron Bathurst");
+        int mummy = s.g.player(s.seat("Anna")).zone(Zone.READY).stream().filter(c -> s.g.name(c).equals("Aaron Bathurst"))
+                .findFirst().orElseThrow();
+        s.g.burn(mummy);
+        assertEquals(Zone.ASH_HEAP, s.c(mummy).zone(), log(s));
+        s.turn("Anna", Phase.MINION, 5).run();
+        java.util.List<String> labels = s.g.next().options().stream().map(Question.Option::label).toList();
+        assertTrue(labels.stream().anyMatch(l -> l.contains("plays Possession")), labels.toString());
+        assertFalse(labels.stream().anyMatch(l -> l.contains("plays Compel the Spirit")), labels.toString());
+    }
+
+    /**
+     * Khazar's Diary: a wraith goes back to its owner's ash heap when burned (PIB 20130128-2), a vampire's card there
+     * again, not an ally burned from play.
+     */
+    @Test
+    void khazarsWraithBackToItsOwnersAshHeap() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Rudolfo Giovanni", 3);
+        s.ready("Anna", "Colin Flynn", 3);
+        int diary = s.card("Anna", "Khazar's Diary (Endless Night)", Zone.IN_PLAY);
+        s.g.card(diary).counters = 7;
+        int aaron = s.card("Bob", "Aaron Bathurst", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni others Khazar's Diary (Endless Night)", "Anna: Aaron Bathurst");
+        assertEquals(Zone.READY, s.c(aaron).zone(), log(s) + asked(s));
+        assertEquals(s.seat("Anna"), s.g.controller(aaron), log(s));
+        s.g.burn(aaron);
+        assertEquals(Zone.ASH_HEAP, s.c(aaron).zone(), log(s));
+        assertTrue(s.g.player(s.seat("Bob")).zone(Zone.ASH_HEAP).contains(aaron), log(s));
+    }
+
+    /** Set's Curse in play is an ally with a cost of zero (LSJ 20080804): one corruption counter lets Revelation of Ecstasy steal it. */
+    @Test
+    void setsCurseCostsZero() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Nakhthorheb", 8);
+        s.hand("Anna", "Revelation of Ecstasy");
+        int stray = s.ready("Anna", "Underbridge Stray", 1);
+        s.ready("Bob", "Seren Sukardi", 7);
+        int curse = s.card("Bob", "Set's Curse", Zone.HAND);
+        s.turn("Bob", Phase.MINION).run("Bob: Seren Sukardi plays Set's Curse [ser]", "Bob: Underbridge Stray");
+        assertEquals(Zone.READY, s.c(curse).zone(), log(s) + asked(s));
+        assertEquals(Zone.ASH_HEAP, s.c(stray).zone(), log(s));
+        s.turn("Anna", Phase.MINION, 5).run("Anna: Nakhthorheb plays Revelation of Ecstasy [SER]", "Anna: Set's Curse",
+                "Anna: yes");
+        assertEquals(s.seat("Anna"), s.g.controller(curse), log(s) + asked(s));
+    }
 }

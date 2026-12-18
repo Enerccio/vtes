@@ -23,7 +23,7 @@ Put the Diary in play, or add 1 counter to one in play. After a unique minion in
     // "a minion": a crypt card or an ally
     target c: card in ash_heaps() where c.card_type == Vampire or c.card_type == Imbued or c.card_type == Ally
     effect {
-      become_ally(c, 2, 0, 1, placeholder: true)
+      become_ally(c, 2, 0, 1, placeholder: true, controller: you)
       add_counters(c, 1, kind: "wraith_ally")
     }
   }

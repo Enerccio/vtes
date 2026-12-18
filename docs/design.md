@@ -1690,7 +1690,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     World [pre] and The Eternal Mask [ser] give their +bleed in the `act` block, as the action's numbers; it had been in
     their effect, which runs after the bleed, so it never counted. Public Trust [PRE] chooses its uncontrolled vampire as
     the action is announced (ANK 20240706). Unholy Penance [PRE] goes on the opposing minion once the combat has ended
-    (RTR 19970630), where it had gone on as the strike resolved.
+    (RTR 19970630), where it had gone on as the strike resolved. Agent of Power is a Master: Discipline card (Bima and
+    Shock Troops can use it) and chooses its Discipline as it comes into play, however it does (LSJ 20071001-1); as a
+    Shock Troops vampire it is a placeholder, its text not applying, as `become_vampire(..., placeholder: true)` had never
+    marked it. A burned mummy or Diary wraith goes to its owner's ash heap as the card it is (LSJ 20071014, PIB
+    20130128-2), where every textless ally had been removed from the game; only Absimiliard's Army's are. A wraith from
+    another Methuselah's ash heap comes into play under the Diary's player, where it had come in under its owner.
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

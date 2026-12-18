@@ -240,8 +240,10 @@ Added for Gehenna:
   strike, limited, once each round when the bearer strikes with the gun, only with it), `weapon_cost(m, -1)`,
   `must_bleed(m)` (Chain of Command's vampires, in a `lasting turn`), `untargetable_without(m, [obt])`,
   `weapon_damage_by_range(gun, close, long)`; `kind_cost(..., except_tag:)`, `blocker_cost(..., vampires_only: true)`,
-  `directed_action_cost(..., except_clan:)`, `cost_change(..., blood:)`, `become_ally(..., placeholder: true)` (Absimiliard's
-  Army: the card is a textless ally, removed from the game when it would leave play), `ready_vampires(min_capacity:)`.
+  `directed_action_cost(..., except_clan:)`, `cost_change(..., blood:)`, `become_ally(..., placeholder: true)` (the card is a
+  textless ally: Spell of Life's mummies, Khazar's Diary's wraiths; with `removed: true` removed from the game when it would
+  leave play, Absimiliard's Army; `controller: you` brings a card from another Methuselah's ash heap in under you),
+  `ready_vampires(min_capacity:)`.
 - Effects: `release_replacement(card)` (a "do not replace until" released now: Black Hand Ritual), `decline_block(m)`,
   `return_from_storage(card[, locked: true])` (Descent into Darkness: the vampire back to the region it left),
   `rearrange_equipment(p)` (Nod: each equipment to a ready minion of theirs), `make_liaison(v)` (Rise of the Nephtali: the

@@ -2094,9 +2094,13 @@ final class Prims {
                 ci.mintedAlly = new CardInstance.MintedAlly(intArg(g, a.get(2), env), intArg(g, a.get(3), env), unique);
                 // "a nameless, textless ghoul ally" (Absimiliard's Army): the card's own text doesn't apply
                 ci.placeholder = a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env);
+                // "after that ally is burned, remove it from the game" (Absimiliard's Army); a mummy's or a wraith's card
+                // goes to the ash heap (LSJ 20071014, PIB 20130128-2)
+                ci.removedOnLeaving = a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env);
                 ci.counters = intArg(g, a.get(1), env);
                 if (ci.zone != Zone.READY) {
-                    g.enterReady(c, g.controller(c));
+                    // a card from another Methuselah's ash heap comes in under whoever brings it (Khazar's Diary)
+                    g.enterReady(c, a.size() > 7 && a.get(7) != null ? seatArg(g, a.get(7), env) : g.controller(c));
                 }
                 g.log(g.name(c) + " becomes a mortal ally with " + ci.counters + " life");
             }
@@ -2556,6 +2560,7 @@ final class Prims {
                 com.github.enerccio.vtes.cards.DisciplineLevel disc = null;
                 if (a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env)) {
                     disc = Game.masterDisciplineOf(g.program(c));
+                    ci.placeholder = true; // its own text doesn't apply (G00113: an Agent of Power chooses nothing)
                 }
                 ci.minted = new CardInstance.Minted(intArg(g, a.get(1), env), clan, unique, disc);
                 ci.sect = String.valueOf(Eval.expr(g, a.get(2), env));

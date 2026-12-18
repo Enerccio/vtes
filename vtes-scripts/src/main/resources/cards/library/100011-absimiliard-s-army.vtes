@@ -12,7 +12,7 @@ During each Methuselah's unlock phase, that Methuselah can put the top card of t
   on unlock_phase(any: true) {
     may by turn_player {
       let c = top(library(turn_player))
-      become_ally(c, 2, 2, 1, placeholder: true)
+      become_ally(c, 2, 2, 1, placeholder: true, removed: true)
       mark(c, self)
     }
   }

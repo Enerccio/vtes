@@ -3259,8 +3259,8 @@
 - ruling_of: 100388  # Compel the Spirit: Cannot be used if the ally in the ash heap was representing something else whi
   ref: "LSJ 20071014"
   hash: "c2e8a268"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.burnedMummyIsAVampireInTheAshHeap]
 - ruling_of: 100935  # Horrid Reality: If no weapon can be found, the cost is still paid. [TOM 19951212-1]
   ref: "TOM 19951212-1"
   hash: "c16c013f"
@@ -4805,8 +4805,8 @@
 - ruling_of: G00113  # Shock Troops: If an {100025|Agent of Power} is choosen its card text is not appled. The created vampire has no dsiciplines, is still non-unique and does not burn in your discard phase. [LSJ 20071001-1]
   ref: LSJ 20071001-1
   hash: "66c3aeab"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.shockTroopsWithAnAgentOfPower]
 - ruling_of: 102087  # Vagabond Mystic: His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]
   ref: LSJ 20001111
   hash: "a193d756"
@@ -8327,8 +8327,8 @@
 - ruling_of: 100160  # Bima: When putting {100025|Agent of Power} on Bima, its card text is applied as normal (Choose a discipline and burn it in your discard phase) [LSJ 20071001-1]
   ref: LSJ 20071001-1
   hash: "4c2c4cfc"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.agentOfPowerOnBima]
 - ruling_of: 100161  # Bind the Night-Walker: The action ends immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719]
   ref: RTR 20180719
   hash: "2cb503f0"
@@ -9282,18 +9282,18 @@
 - ruling_of: 100025  # Agent of Power: Is unique and provides a discipline even when it was not played in the normal fashion (eg. diablerie, {100536|Deviki Prasanta}, {100160|Bima}). [LSJ 20071001-1] [LSJ 20100422]
   ref: LSJ 20071001-1
   hash: "edc842fc"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.agentOfPowerOnBima]
 - ruling_of: 100025  # Agent of Power: If used as a placeholder to represent something else, its text does not apply (including the "Unique" part). A {101768|Shock Troops} vampire would simply be a non-unique 1-cap Sabbat with no clan and no discipline. [LSJ 20071001-1]
   ref: LSJ 20071001-1
   hash: "fe689a70"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.shockTroopsWithAnAgentOfPower]
 - ruling_of: 100025  # Agent of Power: If you play Agent of Power on a vampire and that vampire plays a {100592|Dual Form} at superior [PRO], the Dual Form gains the Discipline provided by the Agent of Power and keeps it once the Agent of Power burns. [LSJ 20071005-1]
   ref: LSJ 20071005-1
   hash: "6b0ad077"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.agentOfPowerDisciplineCopiedByDualForm]
 - ruling_of: G00105  # Ambulance: When blocked after continuing, the burn effect must be applied, ordered by the acting Methuselah, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
   ref: ANK 20220116
   hash: "f5a7d4d4"
@@ -9417,8 +9417,8 @@
 - ruling_of: 101046  # Khazar's Diary (Endless Night): Minions put into play by the Diary go back to their owner's ash heap when burned. They do not count has allies burned from play (eg. for {101481|Pressing Flesh}). [PIB 20130128-2] [LSJ 20100325-2]
   ref: PIB 20130128-2
   hash: "96741e9c"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.khazarsWraithBackToItsOwnersAshHeap]
 - ruling_of: 101095  # Lesser Boon: Effects that depend on the successful block do not see the block as successful. [RTR 20080808]
   ref: RTR 20080808
   hash: "170330e8"
@@ -9522,8 +9522,8 @@
 - ruling_of: 101731  # Set's Curse: Once in play, is an ally with a cost of zero. [LSJ 20080804]
   ref: LSJ 20080804
   hash: "6de21de4"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.setsCurseCostsZero]
 - ruling_of: 101798  # Slam: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
@@ -9547,8 +9547,8 @@
 - ruling_of: 101845  # Spell of Life: If one of the mummy is burned, the card goes to the ash heap where it counts as a vampire (eg. {101423|Possession} can be used, but not {100388|Compel the Spirit}). [LSJ 20071014]
   ref: LSJ 20071014
   hash: "965df9ae"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.burnedMummyIsAVampireInTheAshHeap]
 - ruling_of: 101845  # Spell of Life: The mummies are not affected by {102194|Wormwood}. [LSJ 20100716]
   ref: LSJ 20100716
   hash: "89db2804"
