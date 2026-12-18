@@ -7127,8 +7127,8 @@
 - ruling_of: 101609  # Resilient Mind: Can be used when a {100770|Form of Corruption} is put into play to protect that vampire from that {100770|Form of Corruption}. [LSJ 20031223]
   ref: LSJ 20031223
   hash: "e28c89ab"
-  status: todo
-  why: "a scenario is owed: Resilient Mind against Form of Corruption"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.resilientMindAgainstFormOfCorruption]
 - ruling_of: 101785  # Sire's Index Finger: Losing the use of the Finger won't make the vampire vulnerable to a previously-played Frenzy card, and gaining it won't render him immune to a previously-played Frenzy card. [LSJ 20040210]
   ref: LSJ 20040210
   hash: "e4c0ff1d"
@@ -9973,8 +9973,8 @@
 - ruling_of: 102149  # Warsaw Station: Can be burned during an action to bring back a vampire that was put into torpor during that action, but the action ends and cannot be continued (eg. with {100045|Ambulance}). [ANK 20220218] [LSJ 20090325-2]
   ref: ANK 20220218
   hash: "7cb37b64"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.warsawStationEndsTheActionNoAmbulance]
 - ruling_of: 102149  # Warsaw Station: The unlock effect is applied after the action is resolved and the referendum (if any) concluded. If the acting vampire is not a Nosferatu anymore at that point, he does not unlock. [LSJ 20090216] [ANK 20180922]
   ref: LSJ 20090216
   hash: "ef2a4981"
@@ -10128,13 +10128,13 @@
 - ruling_of: 201446  # Vidal Jarbeaux: When meeting a requirement to play a card, he is treated as such for all the effects of the card, and only them, including duration effects. He is not treated as meeting the requirements for effects the card has from being in play. [RTR 20070707] [LSJ 20070708] [ANK 20200705-2] [ANK 20190228] [LSJ 20101013]
   ref: RTR 20070707
   hash: "275d20f0"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalEffectsSeeTheClan]
 - ruling_of: 201446  # Vidal Jarbeaux: He can meet the requirements for his controller to play any card, including Master cards. [LSJ 20091015] [PIB 20130128]
   ref: LSJ 20091015
   hash: "e2c66042"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalMeetsAMasterCardsClan]
 - ruling_of: 201446  # Vidal Jarbeaux: If a card he plays is canceled as it is played, he is still considered having used the requirement, if any. [ANK 20200710]
   ref: ANK 20200710
   hash: "d3f85e6f"
@@ -10144,12 +10144,12 @@
   ref: LSJ 20081120-1
   hash: "12630fd5"
   status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  why: "Vidal meets only clan and sect requirements so far (as_any_clan_and_sect): titles, Red List, Black Hand and flight as traits are not built"
 - ruling_of: 201446  # Vidal Jarbeaux: Titles: When meeting a title requirement, he is considered a member of the underlying sect. He can meet a given generic title (eg. Prince) only once, but the controller chooses how it is met (any city, even a made-up one). He must choose a title when playing a card required a "titled" vampire (eg. {101657|Rubicon}), but can only choose each title once. He can choose the non-descript "X votes" title, but only once. [LSJ 20050128] [PIB 20150306] [PIB 20150307] [ANK 20211019]
   ref: LSJ 20050128
   hash: "59d370a8"
   status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  why: "Vidal meeting a title requirement (once each title, any city, the X votes title) is not built"
 - ruling_of: 201446  # Vidal Jarbeaux: If a contract chooses him when played (eg. {100546|Dirty Contract}), he is "chosen for the contract" for other cards (eg. {101322|Open Dossier}). If the contract choice is an effect of the card in play (eg. {100355|Clandestine Contract}), he's not chosen. [LSJ 20070708] [LSJ 20071109]
   ref: LSJ 20070708
   hash: "f7f33ac1"
@@ -10173,8 +10173,8 @@
 - ruling_of: 201446  # Vidal Jarbeaux: His ability do not let him fulfill card requirements if they are not played normally, like when using {100392|Concealed Weapon} for an equipment or {101401|Piper} or {101902|The Summoning} for an ally. [LSJ 20050119]
   ref: LSJ 20050119
   hash: "78d9e584"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalNotThroughPiper]
 - ruling_of: 201462  # Walker Grimes: His special ability only affects the cost of masters played by his controller. [LSJ 20081124-1]
   ref: LSJ 20081124-1
   hash: "ce2d6132"

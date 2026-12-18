@@ -21,7 +21,8 @@ card 101609 "Resilient Mind" {
   ability "no effect" {
     when as_played if played.played_by != bearer and (played.card_type == Action or played.card_type == Combat)
       and (played.requires_discipline([dem]) or played.requires_discipline([dom]) or played.requires_discipline([obe]) or played.requires_discipline([ser]))
-      and (played.targets(bearer) or played.card_type == Combat and bearer.in_combat)
+      and (played.card_type == Action and played.puts_itself_in_play
+        or played.targets(bearer) or played.card_type == Combat and bearer.in_combat)
     by bearer.controller
     cost { burn_blood(bearer, 1) }
     effect { no_effect_on(played, bearer) }

@@ -987,4 +987,98 @@ class KeepersOfTraditionRulingsTest {
         return s.g.lastCombat.longRange;
     }
 
+
+    /** Resilient Mind is used as Form of Corruption is put into play, which then can't steal its vampire (LSJ 20031223). */
+    @Test
+    void resilientMindAgainstFormOfCorruption() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int c = s.ready("Anna", "Crow", 3);
+        s.on("Anna", "Resilient Mind", c);
+        s.ready("Bob", "Ahmose Chambers", 6);
+        s.hand("Bob", "Form of Corruption");
+        s.turn("Bob", Phase.MINION).run("Bob: Ahmose Chambers plays Form of Corruption", "Anna: use Resilient Mind");
+        int foc = s.g.player(s.seat("Bob")).zone(Zone.IN_PLAY).stream()
+                .filter(x -> s.g.name(x).equals("Form of Corruption")).findFirst().orElseThrow(() -> new AssertionError(log(s)));
+        assertEquals(2, s.c(c).counters, "1 blood burned: " + log(s));
+        s.c(foc).counters = 5;
+        s.turn("Bob", Phase.MASTER).until("Bob: use Form of Corruption").until("Bob: Crow");
+        s.g.next();
+        assertTrue(log(s).contains("Form of Corruption has no effect on Crow"), log(s));
+        assertEquals(s.seat("Anna"), s.g.controller(c), log(s));
+    }
+
+
+    /**
+     * Warsaw Station brings back a vampire sent to torpor in the action's combat, but the action ends and can't be
+     * continued (Ambulance, ANK 20220218, LSJ 20090325-2).
+     */
+    @Test
+    void warsawStationEndsTheActionNoAmbulance() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int slag = s.ready("Anna", "Slag", 1);
+        s.on("Anna", "Ambulance", slag);
+        s.card("Anna", "Warsaw Station", Zone.IN_PLAY);
+        int grime = s.ready("Bob", "Brandon Grime", 3);
+        s.on("Bob", ".44 Magnum", grime);
+        s.turn("Anna", Phase.MINION).until("Anna: Slag bleeds Bob").until("Bob: Brandon Grime blocks")
+                .until("Bob: .44 Magnum: 2R damage");
+        int from = s.asked.size();
+        s.until("Anna: use Warsaw Station \"burn\"").until("Anna: Slag");
+        s.run();
+        assertEquals(Zone.READY, s.c(slag).zone, log(s));
+        assertTrue(s.asked.subList(from, s.asked.size()).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("use Ambulance")), log(s));
+        assertFalse(log(s).contains("bleeds Bob for"), log(s));
+    }
+
+
+    /**
+     * Vidal Jarbeaux meeting a clan requirement is treated as of that clan for the card's effects (RTR 20070707): Enforcer,
+     * requiring an Osebo, resolves and goes on him, giving +1 strength.
+     */
+    @Test
+    void vidalEffectsSeeTheClan() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Vidal Jarbeaux", 5);
+        s.ready("Bob", "Brandon Grime", 3);
+        int e = s.card("Anna", "Enforcer", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Vidal Jarbeaux plays Enforcer");
+        assertEquals(Zone.ON_CARD, s.c(e).zone, log(s));
+        assertEquals(v, s.c(e).host, log(s));
+        assertFalse(log(s).contains("fizzles"), log(s));
+    }
+
+    /** Vidal Jarbeaux meets a clan requirement for his controller's master cards too (LSJ 20091015): Tremere Convocation. */
+    @Test
+    void vidalMeetsAMasterCardsClan() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Vidal Jarbeaux", 5);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Tremere Convocation");
+        s.turn("Anna", Phase.MASTER).pending();
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Tremere Convocation")), s.labels().toString());
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Kathy Glens", 5);
+        t.hand("Anna", "Tremere Convocation");
+        t.turn("Anna", Phase.MASTER).pending();
+        assertTrue(t.labels().stream().noneMatch(l -> l.contains("play Tremere Convocation")), t.labels().toString());
+    }
+
+    /** Vidal Jarbeaux can't meet an ally's clan requirement when Piper brings it in, not played normally (LSJ 20050119). */
+    @Test
+    void vidalNotThroughPiper() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Vidal Jarbeaux", 7);
+        s.c(v).sect = "Anarch";
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Piper", "Guardian Ghoul");
+        s.turn("Anna", Phase.MASTER);
+        s.run();
+        assertFalse(TwilightRebellionRulingsTest.offered(s, "play Piper"), log(s));
+        s.hand("Anna", "Mylan Horseed");
+        s.turn("Anna", Phase.MASTER);
+        s.run();
+        assertTrue(TwilightRebellionRulingsTest.offered(s, "play Piper"), log(s));
+    }
+
 }

@@ -1922,6 +1922,8 @@ public final class Catalog {
                 req("player", METHUSELAH));
         pred(REFERENDUM, "declares_title", BOOL, "The referendum gives that title if it passes (a Praxis Seizure declares a "
                 + "prince: Jezebelle).", req("title", TITLE));
+        prop(CARD, "puts_itself_in_play", BOOL, "The card's effect puts it in play, where it may act on a vampire later (Form of "
+                + "Corruption: Resilient Mind is played as it is, LSJ 20031223).");
         prop(CARD, "requires_any_discipline", BOOL, "The card requires a Discipline, any (Veil of Darkness).");
         prop(CARD, "in_uncontrolled", BOOL, "The card is in an uncontrolled region.");
         prop(CARD, "from_uncontrolled", BOOL, "The card last entered play from an uncontrolled region (\"when you put a vampire in "

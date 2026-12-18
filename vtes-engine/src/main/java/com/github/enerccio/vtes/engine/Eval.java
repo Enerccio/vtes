@@ -1150,6 +1150,8 @@ final class Eval {
                 yield new CardRef(g.combat.opponent(iid));
             }
             case "requires_any_discipline" -> g.requiresDiscipline(iid);
+            case "puts_itself_in_play" -> g.program(iid).modes().stream()
+                    .anyMatch(m -> m.play() != null && Prims.contains(m.play().effect(), "put_in_play"));
             case "has_equipment_tagged" -> {
                 String tag = String.valueOf(expr(g, args.getFirst(), env)).replace("#", "");
                 yield c.attached.stream().anyMatch(x -> g.program(x).tags().contains(tag));

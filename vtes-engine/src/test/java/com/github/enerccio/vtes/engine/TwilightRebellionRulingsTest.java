@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The rulings of Twilight Rebellion's cards, and the earlier rulings that waited for them. */
 class TwilightRebellionRulingsTest {
 
-    private static boolean offered(Scenario s, String text) {
+    static boolean offered(Scenario s, String text) {
         return s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains(text)))
                 || s.labels().stream().anyMatch(l -> l.contains(text));
     }
