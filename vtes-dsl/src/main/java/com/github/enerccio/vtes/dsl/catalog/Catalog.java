@@ -1107,7 +1107,10 @@ public final class Catalog {
                 + "each round (Drawing Out the Beast [ANI], RTR 19970630); none if combat ended before it (G00114).",
                 req("minion", MINION), req("amount", INT));
         modifier("aggravated_combat_damage", "All damage inflicted on vampires in the combat is aggravated, environmental and "
-                + "retainer damage too (Dawn Operation, PIB 20150603-1); not damage after combat (LSJ 20020314).");
+                + "retainer damage too (Dawn Operation, PIB 20150603-1); not damage after combat (LSJ 20020314). minion: only "
+                + "the damage inflicted on that vampire by the opposing minion, environmental damage aside (Selena: \"damage "
+                + "inflicted on Selena by a werewolf\"; Tunnel Runner's stealing damage is environmental, RTR 19970630).",
+                opt("minion", MINION));
         modifier("cannot_bleed", "The minion cannot bleed the Methuselah, nor have a bleed redirected to them (Minor Boon: "
                 + "\"this vampire cannot bleed you\", PIB 20130711); with no Methuselah, it cannot bleed at all (Caiaphas Smith).",
                 req("minion", MINION), opt("player", METHUSELAH));

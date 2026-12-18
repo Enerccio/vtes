@@ -9,6 +9,6 @@ card 201261 "Selena" {
     text: """Sabbat. Black Hand: Damage inflicted on Selena by a werewolf is aggravated."""
   }
   tags black_hand
-  // all damage on vampires in a combat with a werewolf is aggravated: Selena is the only vampire in it
-  static during combat if combat.involves(self) and combat.opponent_of(self).of_kind("werewolf") { aggravated_combat_damage() }
+  // the damage the werewolf inflicts on her, not environmental damage (Tunnel Runner's for stealing from him)
+  static during combat if combat.involves(self) and combat.opponent_of(self).of_kind("werewolf") { aggravated_combat_damage(self) }
 }

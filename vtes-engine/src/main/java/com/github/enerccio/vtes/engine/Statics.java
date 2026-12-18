@@ -625,7 +625,9 @@ final class Statics {
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? "increasing" : null));
                     case "press_step_damage", "press_step_burn" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
-                    case "aggravated_combat_damage" -> out.add(new Effect("aggravated_combat_damage", -1, 0, null, -1, -1));
+                    // with a minion: only the damage inflicted on that vampire by its opponent, environmental damage aside (Selena)
+                    case "aggravated_combat_damage" -> out.add(new Effect("aggravated_combat_damage",
+                            !a.isEmpty() && a.get(0) != null ? Prims.cardArg(g, a.get(0), env) : -1, 0, null, -1, -1));
                     // vampires_only rides in "by"
                     case "actions_stealth" -> out.add(new Effect("actions_stealth", -1, Prims.intArg(g, a.get(1), env), null,
                             Prims.seatArg(g, a.get(0), env), -1, null,

@@ -418,4 +418,51 @@ class EbonyKingdomRulingsTest {
         String log = log(s);
         assertTrue(log.contains("Taking the Skin") && log.indexOf("Taking the Skin") < log.indexOf("blood hunt"), log);
     }
+
+    /**
+     * Tunnel Runner: the damage for stealing from him is environmental (RTR 19970630), not inflicted by a werewolf, so
+     * Selena mends it as normal damage.
+     */
+    @Test
+    void tunnelRunnerStealingDamageIsEnvironmental() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tunnel Runner", 3);
+        int sel = s.ready("Bob", "Selena", 3);
+        s.hand("Bob", "Apportation", "Theft of Vitae");
+        s.turn("Anna", Phase.MINION).run("Anna: Tunnel Runner bleeds Bob", "Bob: Selena blocks", "Bob: play Apportation [THA] with Selena",
+                "Bob: strike with Theft of Vitae [THA]");
+        assertEquals(Zone.READY, s.c(sel).zone(), log(s));
+    }
+
+    /** Familial Bond: a locked Laibon woken to block may not lock to fight after a successful action (PIB 20121107). */
+    @Test
+    void familialBondNoFightForALockedLaibon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Adana de Sforza", 6);
+        s.hand("Anna", "Lost in Crowds");
+        int mam = s.ready("Bob", "Mamadou Keita", 4);
+        s.c(mam).locked = true;
+        s.hand("Bob", "Forced Awakening", "Familial Bond");
+        s.turn("Anna", Phase.MINION).run("Anna: Adana de Sforza bleeds Bob", "Bob: play Forced Awakening with Mamadou Keita",
+                "Bob: Mamadou Keita blocks", "Anna: play Lost in Crowds [OBF] with Adana de Sforza",
+                "Bob: play Familial Bond with Mamadou Keita");
+        assertTrue(log(s).contains("Familial Bond"), log(s));
+        assertTrue(s.asked("Bob", "effect.may").isEmpty(), log(s));
+        assertFalse(log(s).contains("combat:"), log(s));
+    }
+
+    /**
+     * Taking the Skin: Minion: a minion burned as a side effect of the action (the ally Kamiri wa Itherero burns at the
+     * end of an action it blocked) was not burned by the acting minion (RTR 19960124).
+     */
+    @Test
+    void takingTheSkinNotForASideEffectBurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kamiri wa Itherero", 6);
+        s.hand("Anna", "Taking the Skin: Minion");
+        int neph = s.ready("Bob", "Nephandus", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Kamiri wa Itherero bleeds Bob", "Bob: Nephandus blocks");
+        assertEquals(Zone.ASH_HEAP, s.c(neph).zone(), log(s));
+        assertTrue(s.asked.stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().startsWith("play Taking the Skin"))), log(s));
+    }
 }

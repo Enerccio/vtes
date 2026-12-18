@@ -2670,6 +2670,14 @@ final class CombatTask extends Task {
             aggravated += normal;
             normal = 0;
         }
+        if (g.combat != null && normal > 0 && g.isVampire(m) && Statics.has(g, "aggravated_combat_damage", m)
+                && g.combat.side(m) >= 0) {
+            // "damage inflicted on Selena by a werewolf is aggravated": the opponent's, not environmental damage (Tunnel
+            // Runner's for stealing from him, RTR 19970630)
+            int inflicted = Math.max(0, normal - g.combat.environmental[g.combat.side(m)]);
+            aggravated += inflicted;
+            normal -= inflicted;
+        }
         if (aggravated > 0 && Statics.has(g, "aggravated_as_normal", m)) {
             // "treats aggravated damage as normal damage for the remainder of this round" (Skin of Night)
             normal += aggravated;
