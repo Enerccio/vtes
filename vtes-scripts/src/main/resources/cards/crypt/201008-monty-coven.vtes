@@ -10,11 +10,11 @@ card 201008 "Monty Coven" {
   }
   // "after Monty burns a titled vampire, he can become a bishop; a priscus instead if its title was worth 3 or more votes"
   ability "bishop" {
-    when vampire_burned if burner == self and burned.titled
+    when vampire_burned if burner == self and burned.is_vampire and burned.titled
     effect { add_counters(self, 1, kind: "bishop") }
   }
   ability "priscus" {
-    when vampire_burned if burner == self and burned.titled
+    when vampire_burned if burner == self and burned.is_vampire and burned.titled
       and (burned.title == justicar or burned.title == inner_circle or burned.title == cardinal or burned.title == regent
       or burned.title == liaison or burned.title == three_votes)
     effect { add_counters(self, 1, kind: "priscus") }

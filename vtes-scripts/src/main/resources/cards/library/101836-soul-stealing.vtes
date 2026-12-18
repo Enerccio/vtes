@@ -12,7 +12,7 @@ card 101836 "Soul Stealing" {
   ruling "RTR 19991206": "on a diablerie, before the blood hunt"
   // an action's burn: the diablerie, before its blood hunt
   mode [nec] [ACTION MODIFIER] {
-    when vampire_burned if burner == this and burned.controller == you.prey
+    when vampire_burned if burner == this and burned.is_vampire and burned.controller == you.prey
     effect { gain_blood(this, burned.capacity / 2) }
   }
   // a minion burned in combat was burned by its opponent: at the end of that round

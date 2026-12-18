@@ -1038,12 +1038,12 @@ final class CombatTask extends Task {
                         g.lock(v);
                         g.log(g.seatName(taker) + " steals " + g.name(v) + " instead of burning it");
                     } else {
-                        boolean vampire = g.isVampire(v);
                         int opp = c.side(v) >= 0 ? c.opponent(v) : -1;
                         burnedInCombat(g, v);
-                        // "after this acting vampire burns another vampire" (Draught of the Soul): a vampire burned in
-                        // combat was burned by its opponent (LSJ 20090922)
-                        if (vampire && opp >= 0 && g.isVampire(opp) && g.card(opp).zone == Zone.READY && !Game.inPlay(g.card(v).zone)) {
+                        // "after this acting vampire burns another vampire" (Draught of the Soul), "when this vampire
+                        // burns a minion" (Taking the Skin: Minion): a minion burned in combat was burned by its
+                        // opponent (LSJ 20090922); the cards say which burned minions they answer
+                        if (opp >= 0 && g.isVampire(opp) && g.card(opp).zone == Zone.READY && !Game.inPlay(g.card(v).zone)) {
                             g.burnedBy = new int[]{opp, v};
                             if (SoloWindow.any(g, g.controller(opp), CardPlays.Window.VAMPIRE_BURNED)) {
                                 burnedWindow = true;

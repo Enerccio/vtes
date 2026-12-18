@@ -5,7 +5,7 @@ card 100174 "Blade Clot" {
 Only usable when this anarch diablerizes a vampire with capacity 7 or more. Put this card in play with 3 clot counters. When an anarch you control inflicts hand or melee weapon damage, you may move a clot counter from this card to the opposing minion. A minion with a clot counter goes to torpor or is burned during his or her unlock phase. If an older vampire rescues the vampire, burn the clot counter."""
   }
   requires this.sect == Anarch
-  when vampire_burned if burner == this and burned.capacity >= 7 and action.diablerie
+  when vampire_burned if burner == this and burned.is_vampire and burned.capacity >= 7 and action.diablerie
   effect {
     together {
       put_in_play(self)

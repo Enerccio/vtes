@@ -10226,8 +10226,8 @@
 - ruling_of: 100209  # Blood Shield: The blood is burned by the opponent when the owner prevents damage, immediately, before loosing blood to heal strike damage. Depending on the sequencing order, it can be before or after he has the opportunity to play damage prevention themselves. [LSJ 20090528-1]
   ref: LSJ 20090528-1
   hash: "c3f6f033"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.bloodShieldBurnsBeforeTheMend]
 - ruling_of: 100263  # Brutal Influence: You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK 20221208]
   ref: ANK 20221208
   hash: "af195807"
@@ -10241,8 +10241,8 @@
 - ruling_of: 100699  # Familial Bond: Cannot be played if intercept is not required (as per the rules, section 6.2.2). [ANK 20200329]
   ref: ANK 20200329
   hash: "360a6e81"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.familialBondOnlyWhenNeeded]
 - ruling_of: 100699  # Familial Bond: A locked vampire cannot use the "lock to fight" effect, even if he uses a wake effect. [PIB 20121107]
   ref: PIB 20121107
   hash: "360b0c99"
@@ -10301,8 +10301,8 @@
 - ruling_of: 101928  # Taking the Skin: Minion: [abo] [COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]
   ref: LSJ 20090922
   hash: "73baee7a"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.takingTheSkinAfterACombatBurn]
 - ruling_of: 101928  # Taking the Skin: Minion: [abo] [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count as the acting minion burning him. (eg. {102144|War Ghoul} when recruited, {100254|Brigitte Gebauer} using her last life, {200749|Kamiri wa Itherero}'s ability, {100195|Blood Brother Ambush}). [RTR 19960124] [LSJ 20090922] [ANK 20181022] [ANK 20220916]
   ref: RTR 19960124
   hash: "a7170c21"
@@ -10336,18 +10336,18 @@
 - ruling_of: 200704  # Jibade el-Bahrawi: Jihade's special can be used multiple times each combat. [LSJ 20040617]
   ref: LSJ 20040617
   hash: "558aedb5"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.jibadePreventsTwice]
 - ruling_of: 200871  # Lucian, the Perfect: Strikes that deal damage after combat are affected (eg. [PRE] {100307|Catatonic Fear}). [LSJ 20031118]
   ref: LSJ 20031118
   hash: "c1ac8b73"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.lucianTaxesCatatonicFear]
 - ruling_of: 200871  # Lucian, the Perfect: Strikes that target cards on him, are not affected (eg. {101941|Target Retainer}, {100290|Canine Horde}). [LSJ 20090528-2]
   ref: LSJ 20090528-2
   hash: "056ee8bb"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.lucianDoesNotTaxAStrikeAtHisRetainer]
 - ruling_of: 200871  # Lucian, the Perfect: When using a card that locks you into a strike (eg {100001|.44 Magnum} s maneuver) you cannot chose not to strike [LSJ 20090528-2-2]
   ref: LSJ 20090528-2-2
   hash: "665713f5"

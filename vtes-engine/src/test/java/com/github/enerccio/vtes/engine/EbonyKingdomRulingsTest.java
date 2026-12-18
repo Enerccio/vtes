@@ -208,4 +208,82 @@ class EbonyKingdomRulingsTest {
         assertEquals(Zone.ON_CARD, s.c(cel).zone(), log(s));
         assertTrue(s.c(pot).zone() != Zone.ON_CARD, log(s));
     }
+
+    /** Lucian: a strike to end combat whose damage comes after combat is a strike against him, taxed (LSJ 20031118). */
+    @Test
+    void lucianTaxesCatatonicFear() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lucian, the Perfect", 5);
+        int bat = s.ready("Bob", "Batsheva", 5);
+        s.hand("Bob", "Catatonic Fear");
+        s.turn("Anna", Phase.MINION).run("Anna: Lucian, the Perfect bleeds Bob", "Bob: Batsheva blocks",
+                "Bob: strike with Catatonic Fear [PRE]");
+        assertTrue(s.c(bat).counters <= 3, log(s));
+    }
+
+    /** Lucian: a strike aimed at a retainer on him is no strike against him, so it costs nothing more (LSJ 20090528-2). */
+    @Test
+    void lucianDoesNotTaxAStrikeAtHisRetainer() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int lucian = s.ready("Anna", "Lucian, the Perfect", 5);
+        s.on("Anna", "Raven Spy", lucian);
+        int bob = s.ready("Bob", "Brandon Grime", 4);
+        s.hand("Bob", "Target Retainer");
+        s.turn("Anna", Phase.MINION).run("Anna: Lucian, the Perfect bleeds Bob", "Bob: Brandon Grime blocks",
+                "Bob: hand strike", "Bob: play Target Retainer", "Bob: strike_at_retainer", "Bob: Raven Spy");
+        assertTrue(log(s).contains("gets back the 1 blood"), log(s));
+    }
+
+    /** Familial Bond: not played when the intercept isn't needed (ANK 20200329). */
+    @Test
+    void familialBondOnlyWhenNeeded() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Brandon Grime", 4);
+        s.ready("Bob", "Mamadou Keita", 4);
+        s.hand("Bob", "Familial Bond");
+        s.turn("Anna", Phase.MINION).run("Anna: Brandon Grime bleeds Bob", "Bob: Mamadou Keita blocks");
+        assertFalse(offered(s, "Familial Bond"), log(s));
+    }
+
+    /** Jibade el-Bahrawi's prevention may be used more than once each combat (LSJ 20040617). */
+    @Test
+    void jibadePreventsTwice() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int jib = s.g.newCard(200704, s.seat("Anna"), Zone.READY);
+        s.c(jib).counters = 5;
+        s.on("Anna", "Aye", jib);
+        s.on("Anna", "Aye", jib);
+        int runner = s.ready("Anna", "Tunnel Runner", 2);
+        int bob = s.ready("Bob", "Brandon Grime", 4);
+        s.on("Bob", "Chainsaw", bob);
+        s.turn("Anna", Phase.MINION).run("Anna: Tunnel Runner bleeds Bob", "Bob: Brandon Grime blocks", "Bob: Chainsaw",
+                "Anna: use Jibade", "Anna: use Jibade");
+        assertEquals(3, s.c(jib).counters, log(s));
+        assertEquals(Zone.READY, s.c(runner).zone(), log(s));
+    }
+
+    /** Blood Shield: the striker's 2 blood burn as the damage is prevented, before it mends (LSJ 20090528-1). */
+    @Test
+    void bloodShieldBurnsBeforeTheMend() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mam = s.ready("Anna", "Mamadou Keita", 4);
+        s.on("Anna", "Blood Shield", mam);
+        int bob = s.ready("Bob", "Brandon Grime", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Mamadou Keita bleeds Bob", "Bob: Brandon Grime blocks",
+                "Anna: Blood Shield");
+        assertEquals(Zone.TORPOR, s.c(bob).zone(), log(s));
+    }
+
+    /** Taking the Skin: Minion: a minion burned in combat was burned by its opponent (LSJ 20090922). */
+    @Test
+    void takingTheSkinAfterACombatBurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kik = s.ready("Anna", "Kikiyaon, The", 4);
+        s.hand("Anna", "Taking the Skin: Minion");
+        int imp = s.ready("Bob", "Impundulu", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Kikiyaon, The bleeds Bob", "Bob: Impundulu blocks",
+                "Anna: Taking the Skin: Minion");
+        assertEquals(Zone.ASH_HEAP, s.c(imp).zone(), log(s));
+        assertTrue(s.c(kik).attached.stream().anyMatch(x -> s.g.name(x).equals("Taking the Skin: Minion")), log(s));
+    }
 }

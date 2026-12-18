@@ -2586,6 +2586,19 @@ final class Prims {
                 if (c != null && c.side(m) >= 0 && g.card(r).host == c.opponent(m)) {
                     c.strikeAt[c.side(m)] = r;
                     g.log(g.name(m) + "'s strike targets " + g.name(r));
+                    // a strike aimed at a card on Lucian is not a strike against him: the tax paid as it was chosen
+                    // comes back (Target Retainer, LSJ 20090528-2)
+                    int refund = 0;
+                    for (Statics.Effect e : Statics.of(g, "strike_cost")) {
+                        if (e.minion() == m && e.target() >= 0 && e.target() == c.opponent(m)) {
+                            refund += e.amount();
+                        }
+                    }
+                    if (refund > 0) {
+                        g.card(m).counters += refund;
+                        g.log(g.name(m) + " gets back the " + refund + (g.isVampire(m) ? " blood" : " life")
+                                + " paid to strike " + g.name(c.opponent(m)));
+                    }
                 }
             }
             case "cancel" -> {

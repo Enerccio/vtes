@@ -8,7 +8,7 @@ card 100584 "Draught of the Soul" {
 [AUS][QUI] As [aus][qui] above, and this vampire gets +1 bleed against the burned vampire's controller."""
   }
   // "after this acting vampire burns another vampire": after the diablerie (the vampire_burned window)
-  when vampire_burned if burner == this
+  when vampire_burned if burner == this and burned.is_vampire
   mode [qui] { effect { gain_blood(this, 1) } }
   mode [aus][qui] {
     effect {
