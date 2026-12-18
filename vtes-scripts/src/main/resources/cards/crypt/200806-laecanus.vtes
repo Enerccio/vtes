@@ -1,0 +1,17 @@
+card 200806 "Laecanus" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 5
+    disciplines: [CEL] [obt] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Once each combat, Laecanus {can} press to end combat. {Frenzy cards cannot be played on him}."""
+  }
+  static { immune_to_tag(self, #frenzy) }
+  ability "press to end combat" {
+    when press if combat.involves(self)
+    limit 1 per combat
+    effect { press(end_only: true) }
+  }
+}

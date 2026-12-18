@@ -1,0 +1,21 @@
+card 100858 "Grey Thorne" {
+  traits {
+    type: [ALLY]
+    blood_cost: 2
+    text: """Unique ghoul with 2 life. 1 strength, 1 bleed. Requires an anarch.
+Grey may play cards that require Celerity [cel] or Potence [pot] as an {A}narch vampire. During your unlock phase, if Grey has only 1 life, any ready anarch may burn a blood to add 1 life to him."""
+  }
+  tags unique
+  requires this.sect == Anarch
+  static {
+    play_as_vampire(self, [cel], sect: Anarch, exclusive: true)
+    play_as_vampire(self, [pot], sect: Anarch, exclusive: true)
+  }
+  ability "life" {
+    when unlock_phase(you) if self.blood == 1
+    limit 1 per turn
+    target a: vampire where a.controller == you and a.ready and a.sect == Anarch and a.blood >= 1
+    cost { burn_blood(a, 1) }
+    effect { gain_blood(self, 1) }
+  }
+}

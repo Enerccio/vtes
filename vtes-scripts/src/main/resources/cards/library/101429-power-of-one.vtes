@@ -1,0 +1,25 @@
+card 101429 "Power of One" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [obt], [pot], [pre]
+    text: """Requires an Anarch.
+[obt] Only usable if this Anarch is blocked, before block resolution. The blocking minion burns 2 blood or life.
+[pot] Only usable during a bleed action. +1 bleed that does not count against the limit.
+[pre] Only usable during a bleed action. +1 bleed (limited), or +1 stealth and +1 bleed (limited)."""
+  }
+  requires this.sect == Anarch
+  mode [obt] {
+    when blocked_before_resolution if action.acting == this
+    effect { burn_blood(action.blocker, 2) }
+  }
+  mode [pot] {
+    when during_action if action.kind == bleed
+    effect { bleed(+1) }
+  }
+  mode [pre] {
+    tags limited
+    when during_action if action.kind == bleed
+    effect { either { bleed(+1) } or { together { stealth(+1); bleed(+1) } } }
+  }
+}

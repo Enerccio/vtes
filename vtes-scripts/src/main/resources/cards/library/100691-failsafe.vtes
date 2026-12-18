@@ -1,0 +1,17 @@
+card 100691 "Failsafe" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique trifle.
+Put this card in play. If you have fewer than 3 pool, you may use a master phase action to burn this card and gain 4 pool."""
+  }
+  tags unique, trifle
+  effect { put_in_play(self) }
+  ability {
+    when master_phase(you) if you.pool < 3
+    cost { spend_master_phase_action(you) }
+    effect {
+      burn(self)
+      gain_pool(you, 4)
+    }
+  }
+}

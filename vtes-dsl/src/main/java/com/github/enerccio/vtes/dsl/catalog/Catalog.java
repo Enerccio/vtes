@@ -50,7 +50,7 @@ public final class Catalog {
             "small_monsters", "small_noninfernal");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
     public static final Set<String> TAGS = Set.of("hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
-            "weapon", "gun", "melee", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
+            "weapon", "gun", "melee", "path", "derivative", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "government", "trophy", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "kept_after_new_combat",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
             "play_stored", "discard_two_combat_to_cancel", "play_stored_combat", "hold", "unmovable_while_ready", "double_mend",
@@ -527,8 +527,8 @@ public final class Catalog {
         modifier("double_blood_costs", "Cards that cost blood cost the minion twice as much, before additions and "
                 + "subtractions (Thin-Blooded Seer, PIB 20150917).", req("minion", MINION));
         modifier("acting_reaction_cost", "Reaction cards requiring the discipline cost more blood while the minion is acting "
-                + "(Orb of Ulain); several of one card add it once.", req("minion", MINION), req("blood", INT),
-                req("discipline", DISCIPLINE));
+                + "(Orb of Ulain); several of one card add it once. With no discipline, every reaction card (Nergal).",
+                req("minion", MINION), req("blood", INT), opt("discipline", DISCIPLINE));
         modifier("kind_starting_life", "Allies and retainers of the kind come into play with more life (Carmine Giovanni: "
                 + "\"Wraiths come into play with 1 additional life\").", req("kind", STRING), req("amount", INT));
         modifier("vampire_action_cost", "Action cards that put a vampire in play (become_vampire: The Embrace) cost the minion "
@@ -957,6 +957,8 @@ public final class Catalog {
                 req("minion", MINION));
         modifier("cannot_maneuver_to_close", "The minion cannot use maneuvers to maneuver to close range (Terror Frenzy [ani]).",
                 req("minion", MINION));
+        modifier("cannot_press", "The minion cannot press (Shoulder Drop: \"the opposing minion cannot press this round\").",
+                req("minion", MINION));
         modifier("cannot_press_to_continue", "The minion cannot use presses to continue combat (Terror Frenzy [ani]).",
                 req("minion", MINION));
         modifier("cannot_unlock", "The minion cannot unlock, by any effect (The Sleeping Mind [DOM]: \"during this action, minions "
@@ -1305,6 +1307,20 @@ public final class Catalog {
                 + "ballots with Astrid (unless Astrid abstains)\").", req("minion", MINION), req("clan", CLAN));
         modifier("contest_cost", "A Methuselah contesting a card with the player pays that much more pool each unlock phase "
                 + "to go on contesting it (Democritus: 1 extra).", req("player", METHUSELAH), req("amount", INT));
+        modifier("loses_title_benefit", "The vampire keeps its title but has none of its benefits: no title votes, and it counts "
+                + "as untitled for cards (No Confidence: \"a vampire with two No Confidence cards loses the benefit of his or her "
+                + "title\").", req("minion", MINION));
+        modifier("breaking_oath", "An action to steal the minion that is successful burns it instead, and the acting minion takes "
+                + "1 unpreventable damage (Sound of a Breaking Oath).", req("minion", MINION));
+        modifier("linked_discipline", "Each vampire of the clan is considered to have the second Discipline at the level it has the "
+                + "first, read from the layer below every link (Treaty of Laibach; ENGINE-CONV-004).", req("clan", CLAN),
+                req("from", DISCIPLINE), req("to", DISCIPLINE));
+        modifier("master_cost", "Master cards cost the Methuselah more pool to play (Walks-With-Might).", req("player", METHUSELAH),
+                req("amount", INT));
+        effect("reduce_capacity", "The vampire's capacity is 1 lower, never below 1, until its controller uses a master phase "
+                + "action to lock it (Elixir of Distillation); several add up.", req("vampire", MINION));
+        query("others_tagged", INT, "Cards with the tag in play controlled by Methuselahs other than you, leaving out those with "
+                + "the except tag (Poacher's Hunting Ground: non-derivative hunting grounds).", req("tag", TAG), opt("except", TAG));
         modifier("no_block_lock", "The minion does not lock when its block succeeds (Justine, against a vampire with "
                 + "capacity below 4); combat begins as usual.", req("minion", MINION));
         modifier("edge_pool_to", "The minion's controller, gaining pool from the Edge, may move it to the minion as 1 blood "
@@ -1329,7 +1345,7 @@ public final class Catalog {
 
         // queries
         query("allocate", ALLOCATION, "The player allocates points among Methuselahs (exclude: not to that one).",
-                req("points", INT), opt("min_recipients", INT), opt("exclude", METHUSELAH));
+                req("points", INT), opt("min_recipients", INT), opt("exclude", METHUSELAH), opt("locations_equipment", BOOL));
         query("limit_allocation", ALLOCATION, "The allocation, if it totals at most max points; otherwise the player keeps "
                         + "max of its points, choosing them one at a time, each Methuselah getting no more than allocated "
                         + "(\"within the bounds of the terms\": Parity Shift against a target with less pool, LSJ 20010606). "
@@ -1866,6 +1882,8 @@ public final class Catalog {
                 + "prince: Jezebelle).", req("title", TITLE));
         prop(CARD, "requires_any_discipline", BOOL, "The card requires a Discipline, any (Veil of Darkness).");
         prop(CARD, "in_uncontrolled", BOOL, "The card is in an uncontrolled region.");
+        prop(CARD, "from_uncontrolled", BOOL, "The card last entered play from an uncontrolled region (\"when you put a vampire in "
+                + "play from your uncontrolled region\": Jack Drake, Twilight Camp).");
         prop(CARD, "targetable", BOOL, "The current action may target the minion (Secure Haven, Veneficti): an action that "
                 + "acts on several has no effect on the ones it cannot target (Jaroslav Pascek, RTR 20080808).");
         prop(CARD, "crypt_capacity", INT, "A crypt card's capacity, wherever it is (its printed one; Bear-Baiting: \"compare the "
@@ -1887,6 +1905,8 @@ public final class Catalog {
         pred(MINION, "copies_on", INT, "Copies of the card (by name) on the minion.", req("card", CARD));
         prop(CARD, "first_copy", BOOL, "The earliest of the copies of this card its controller has in play: \"you can burn "
                 + "only 1 pool each turn with Army of Rats cards\" is the first copy's trigger alone.");
+        pred(ALLOCATION, "of_card", INT, "Points allocated to a location or equipment (allocate(..., locations_equipment: "
+                + "true): Revolutionary Council).", req("card", CARD));
         pred(ALLOCATION, "of", INT, "Points allocated to the Methuselah.", req("player", METHUSELAH));
     }
 

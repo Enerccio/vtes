@@ -1,0 +1,11 @@
+card 100421 "Convergence" {
+  traits {
+    type: [MASTER]
+    clan: Pander
+    text: """Move 1 blood from each ready Pander you control to a Pander in your uncontrolled region."""
+  }
+  target u: card in uncontrolled(you) where vampire(u).clan == Pander
+  effect {
+    for each v: vampire where v.controller == you and v.ready and v.clan == Pander { move_blood(v, vampire(u), 1) }
+  }
+}

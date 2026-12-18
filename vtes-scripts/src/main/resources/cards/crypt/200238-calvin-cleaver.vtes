@@ -1,0 +1,23 @@
+card 200238 "Calvin Cleaver" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [for] [pro]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Calvin may add a blood to an anarch as a +1 stealth action. Once each turn, an anarch may add a blood to Calvin as a +1 stealth action."""
+  }
+  ability "add a blood to an anarch" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: vampire where v.sect == Anarch and v.in_play
+    effect { add_blood(v, 1) }
+  }
+  ability "add a blood to Calvin" {
+    act other undirected { stealth(+1) }
+    requires this != self and this.sect == Anarch
+    limit 1 per turn
+    effect { add_blood(self, 1) }
+  }
+}

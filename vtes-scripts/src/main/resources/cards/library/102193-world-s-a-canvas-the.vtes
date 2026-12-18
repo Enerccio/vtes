@@ -1,0 +1,27 @@
+card 102193 "World's a Canvas, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [dom], [obf], [vic]
+    text: """Requires an Anarch.
+[dom] (D) Burn half the blood rounded down on a crypt card in your prey's uncontrolled region.
+[obf] +1 stealth action. (D) Burn a location.
+[vic] (D) Burn 4 blood from a ready titled non-Anarch vampire."""
+  }
+  requires this.sect == Anarch
+  mode [dom] {
+    act other directed at m: methuselah where m == you.prey
+    target c: card in uncontrolled(m)
+    effect { burn_blood(vampire(c), c.counters / 2) }
+  }
+  mode [obf] {
+    act burn directed { stealth(+1) }
+    target l: card where l.in_play and l.has_tag(#location)
+    effect { burn(l) }
+  }
+  mode [vic] {
+    act other directed
+    target v: vampire where v.ready and v.titled and v.sect != Anarch
+    effect { burn_blood(v, 4) }
+  }
+}

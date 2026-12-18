@@ -93,6 +93,8 @@ public final class CardInstance {
     int influencedTurn = -1;
     /** The turn it last entered the ready region from outside play, and whether it was contested since (Toy Chest Test). */
     int enteredTurn = -1;
+    /** The card last entered play from an uncontrolled region (Jack Drake, Twilight Camp). */
+    boolean fromUncontrolled;
     boolean wasContested;
     /**
      * Counts the times the card came out of an ash heap, a hand, a library, a crypt or the cards removed from the game: a
@@ -285,6 +287,7 @@ public final class CardInstance {
         c.actionsCount = actionsCount;
         c.influencedTurn = influencedTurn;
         c.enteredTurn = enteredTurn;
+        c.fromUncontrolled = fromUncontrolled;
         c.incarnation = incarnation;
         c.markedIncarnation = markedIncarnation;
         c.freed = freed;

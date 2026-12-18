@@ -1,0 +1,35 @@
+card 101869 "Steely Tenacity" {
+  traits {
+    type: [ACTION] [COMBAT]
+    blood_cost: 1
+    disciplines: [ani], [dom], [qui]
+    text: """Requires an Anarch. Do not replace until after this action. If you would replace this card, instead you can take this card from your ash heap.
+[ani] [COMBAT] Strike: hand strike or use a melee weapon strike. This strike is at +1 damage, with 1 optional press.
+[dom] [ACTION] (D) Bleed with +1 bleed.
+[qui] [ACTION] +1 stealth action. (D) Enter combat with a minion."""
+  }
+  requires this.sect == Anarch
+  replace until action_resolved
+  on replacing(you) if replaced == self and self.in_ash_heap {
+    may {
+      instead()
+      move_to_hand(self)
+    }
+  }
+  mode [ani] [COMBAT] {
+    strike {
+      effect {
+        either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) }
+        grant_optional_press(this, 1)
+      }
+    }
+  }
+  mode [dom] [ACTION] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [qui] [ACTION] {
+    act other directed { stealth(+1) }
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(this, t) }
+  }
+}

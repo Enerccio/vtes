@@ -1,0 +1,13 @@
+card 201133 "Preston Varrick" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 7
+    disciplines: [aus] [DOM] [nec] [OBF] [THA]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Preston gets +1 bleed when bleeding a Methuselah who controls a ready ally."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.controls_type(Ally) >= 1 { bleed(self, +1) }
+}

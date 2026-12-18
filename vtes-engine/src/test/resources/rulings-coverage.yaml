@@ -875,9 +875,8 @@
 - ruling_of: "G00131"  # Concealed Weapon: This is not an action, so cost reductions referring to an action do not apply. (e.
   ref: "LSJ 20090115-1"
   hash: "47b195f3"
-  status: not-testable
-  why: "Charisma and Erichtho reduce recruit actions; the cards of the group that recruit an ally outside an action (Pack Alpha, Piper) are not scripted"
-  needs: [101342, 101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: "G00131"  # Concealed Weapon: The card is not "played" by the minion (e.g. {200860|Louhi}'s ability cannot cance
   ref: "ANK 20201229"
   hash: "eb91f4fc"
@@ -981,9 +980,8 @@
 - ruling_of: "G00061"  # Direct Intervention: Cannot cancel cards that are not played from the hand in the normal fashion (e.
   ref: "RTR 20001020"
   hash: "f28f38ba"
-  status: not-testable
-  why: "needs Piper"
-  needs: [101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: "G00061"  # Direct Intervention: Can be used to cancel all action cards, including employ retainer, recruit ally
   ref: "ANK 20200813-2"
   hash: "4e7da68a"
@@ -1505,9 +1503,8 @@
 - ruling_of: 201574  # Kuyén: Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "7601b13a"
-  status: not-testable
-  why: "needs Piper"
-  needs: [101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 100055  # Anarch Revolt: The cost is cumulative if they are multiple copies in play. [LSJ 19980225]
   ref: LSJ 19980225
   hash: "cbc53af4"
@@ -1986,9 +1983,8 @@
 - ruling_of: 101435  # Powerbase: Los Angeles: A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]
   ref: LSJ 20050128
   hash: "09ec3a8e"
-  status: not-testable
-  why: "needs a card requiring a baron that does not require an Anarch"
-  needs: [101324]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 102232  # Platinum Protocol, The: [pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]
   ref: ANK 20240706
   hash: "6688072d"
@@ -2057,9 +2053,8 @@
 - ruling_of: 100446  # CrimethInc.: An action requiring a Baron (eg. {101324|Open War}) is an action requiring an Anarch. [LSJ 20080603] [LSJ 20050128]
   ref: LSJ 20080603
   hash: "84b49cb3"
-  status: not-testable
-  why: "needs an action requiring a baron that does not require an Anarch"
-  needs: [101324]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 100687  # Faceless Night: [OBF] A minion attempting to block before it is played cannot back out. [LSJ 20081202]
   ref: LSJ 20081202
   hash: "71eeffc9"
@@ -4825,9 +4820,8 @@
 - ruling_of: 200844  # Little Tailor of Prague: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "0fabd33c"
-  status: not-testable
-  why: "Piper is not scripted"
-  needs: [101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 201337  # Talley, The Hound: Gets his +1 intercept if an action has any one target that would be enough to enable his effect. [RTR 20080808] [RTR 20081119]
   ref: RTR 20080808
   hash: "f737b235"
@@ -5735,9 +5729,8 @@
 - ruling_of: 101833  # Soul of the Earth: Reduction applies to allies or retainers recruited in a non-normal way (eg. {101401|Piper}). [ANK 20210928]
   ref: ANK 20210928
   hash: "93b59829"
-  status: not-testable
-  why: "Piper is not scripted"
-  needs: [101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 101881  # Stranger Among Us, The: Shuffle your crypt afterwards. [LSJ 20020304-1]
   ref: LSJ 20020304-1
   hash: "eb132a3e"
@@ -6672,9 +6665,8 @@
 - ruling_of: 201257  # Sébastien Goulet: His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]
   ref: ANK 20210913
   hash: "0fabd33c"
-  status: not-testable
-  why: "Piper is not scripted"
-  needs: [101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 100133  # Banshee Ironwail: Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "fe4717ab"
@@ -8029,9 +8021,8 @@
 - ruling_of: 102032  # Trophy: Hunting Ground: Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet. [ANK 20170430] [LSJ 20080610]
   ref: ANK 20170430
   hash: "b0d077d9"
-  status: not-testable
-  why: "needs Poacher's Hunting Ground"
-  needs: [101404]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 102036  # Trophy: Retainers: When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines the normal way. [LSJ 20080803]
   ref: LSJ 20080803
   hash: "dcadfc73"
@@ -8140,9 +8131,8 @@
 - ruling_of: G00072  # Kemintiri: The ability ability cannot be used to fulfill card requirements if they are not played normally, like when using {100392|Concealed Weapon} for an equipment or {101401|Piper} or {101902|The Summoning} for an ally. [LSJ 20050119]
   ref: LSJ 20050119
   hash: "e403998c"
-  status: not-testable
-  why: "no scripted non-unique weapon requires a clan, sect or title for Concealed Weapon, and Piper is not scripted"
-  needs: [101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: G00073  # Kemintiri: When meeting a requirement to play a card, the vampire is treated as such for all the effects of that card, and only that card, including duration effects. The vampire is not treated as meeting the requirements for effects the card has from being in play. For example, playing {101989|Toreador Grand Ball} as a Toreador: if chosen as the locked Toreador, they unlock as normal, if chosen as the other, they do not benefit from being unblockable. [LSJ 20101013] [ANK 20190228] [ANK 20200705-2] [LSJ 20070708] [RTR 20070707]
   ref: LSJ 20101013
   hash: "11ebea7d"
@@ -8803,9 +8793,8 @@
 - ruling_of: 201506  # Zhenga: Her ability does not work with {101401|Piper} (not an action). [LSJ 20090115-1] [ANK 20170309]
   ref: LSJ 20090115-1
   hash: "2c523422"
-  status: not-testable
-  why: "Piper is not scripted"
-  needs: [101401]
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
 - ruling_of: 100007  # Abjure: Can be used by an incapacitated Imbued. [LSJ 20081016]
   ref: LSJ 20081016
   hash: "6f5c5552"
@@ -9695,3 +9684,178 @@
   hash: "65de75f2"
   status: tested
   scenarios: [LordsOfTheNightRulingsTest.shemtiOrderedAfterResolution]
+- ruling_of: 100137  # Baseball Bat: If put into play in a special way (eg. using {100392|Concealed Weapon}), it is replaced immediately. [LSJ 20080702-2]
+  ref: LSJ 20080702-2
+  hash: "66644b0b"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100137  # Baseball Bat: If played normally, it is not replaced if {100825|Gift of Bellona} is played after being blocked. [ANK 20200517-3]
+  ref: ANK 20200517-3
+  hash: "83ac42dc"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100174  # Blade Clot: Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire, all clot counters are burned. [PIB 20150122]
+  ref: PIB 20150122
+  hash: "7728345a"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100174  # Blade Clot: The controller of a vampire with a clot counter in torpor chooses whether they stay there or burn. Allies cannot go to torpor, so they must burn. [LSJ 20080612-3]
+  ref: LSJ 20080612-3
+  hash: "a6b2fa13"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100216  # Blood Turnip: The transferred blood or life is converted to the fitting type (blood or life) depending on the opponent (vampire or ally). [LSJ 20080704]
+  ref: LSJ 20080704
+  hash: "de033443"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100216  # Blood Turnip: When entering combat with an opposing Anarch, they get the blood and decide where Blood Turnip goes (the blood does not follow the Blood Turnip). [LSJ 20080704]
+  ref: LSJ 20080704
+  hash: "d68334b4"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100320  # Chameleon: Cannot be used on a vampire who merged last turn: merging is not entering play. [PIB 20150728]
+  ref: PIB 20150728
+  hash: "65b36169"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100320  # Chameleon: Can be used on one of your own vampire to make it Anarch. [LSJ 20080803-2]
+  ref: LSJ 20080803-2
+  hash: "ac1b7c83"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100476  # Crypt's Sons: If used to cancel combat, the blocking minion is still locked. [LSJ 20080611] [ANK 20210131]
+  ref: LSJ 20080611
+  hash: "70f809d3"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100476  # Crypt's Sons: If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards. [ANK 20210131]
+  ref: ANK 20210131
+  hash: "d017ab44"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100532  # Detect Authority: [ani] Not usable against actions targeting an equipment or retainer, they do not target the minion. [LSJ 20090324]
+  ref: LSJ 20090324
+  hash: "e9426016"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100627  # Elixir of Distillation: Does not burn if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
+  ref: LSJ 20001127-2
+  hash: "3a04358e"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100858  # Grey Thorne: Can play cards requiring [cel] or [pot] but not both. [ANK 20180731-1]
+  ref: ANK 20180731-1
+  hash: "803f5ab3"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100858  # Grey Thorne: Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]
+  ref: RBK allies
+  hash: "209c18b9"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100896  # Haven Hunting: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
+  ref: LSJ 19980109
+  hash: "30d52d0a"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 100896  # Haven Hunting: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
+  ref: RTR 20020501
+  hash: "8a1299b2"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101041  # Keystone Kine: [obf] The ally is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]
+  ref: ANK 20240706
+  hash: "8cd99ccc"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101041  # Keystone Kine: [obf] This counts as a Ⓓ action burning the ally (eg. for trophies). [LSJ 20080608]
+  ref: LSJ 20080608
+  hash: "865a346e"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101041  # Keystone Kine: [obf] The cost of an imbued is their starting life (cost to influence). Note this is not a cost to recruit (see {101053|Kindred Segregation}). [ANK 20220528]
+  ref: ANK 20220528
+  hash: "b942e7b1"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101290  # No Confidence: Is not a card requiring an Anarch. [LSJ 20080812]
+  ref: LSJ 20080812
+  hash: "287bd774"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101290  # No Confidence: "loses the benefit" means he gets no vote, is not considered titled, and yields the title immediately if it would contest. [LSJ 20080602] [RBK 6-vampire-sects]
+  ref: LSJ 20080602
+  hash: "bf048676"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101401  # Piper: When used to recruit an ally, the ally cannot act this turn. [RBK recruit-ally]
+  ref: RBK recruit-ally
+  hash: "5f5d8cb1"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101401  # Piper: When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines the normal way. [LSJ 20080803]
+  ref: LSJ 20080803
+  hash: "dcadfc73"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101429  # Power of One: [pre] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]
+  ref: ANK 20171023
+  hash: "6252f6b9"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101429  # Power of One: [pot] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
+  ref: LSJ 20100218
+  hash: "43cb67eb"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101631  # Revolutionary Council: Unlocked Anarchs are chosen when choosing terms. They still count if they get locked during the vote. [LSJ 20081203]
+  ref: LSJ 20081203
+  hash: "46c3fdf7"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 101771  # Shoulder Drop: Is played and inflicts damage after the strikes have been resolved and inflicted damage, before any other pair of strikes and before the press step. [ANK 20171225]
+  ref: ANK 20171225
+  hash: "d4dfd3bf"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 102018  # Treaty of Laibach: A Minister who has a higher level of [tha] Blood Sorcery than [ser] Serpentis (eg {201615|Vivian VI}) has their level of Blood Sorcery lowered to match their level of Serpentis. Likewise, for Tremere who have levels of Serpentis. [LSJ 20080205]
+  ref: LSJ 20080205
+  hash: "e2772951"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 102141  # Walks-With-Might: Only affects the cost of masters played by his controller. [LSJ 20081124-1]
+  ref: LSJ 20081124-1
+  hash: "3404bcfd"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 201049  # Nergal: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
+  ref: PIB 20150924-2
+  hash: "1a0a56a4"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 201181  # Reverend Adams: [MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
+  ref: ANK 20180524
+  hash: "936135df"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 201334  # T.J.: Must be unlocked with at least 2 blood to use his ability. [ANK 20200508-2] [RBK wording-templates]
+  ref: ANK 20200508-2
+  hash: "a79c33de"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 201376  # Toby: His ability can be used while locked or in torpor. [ANK 20220705] [LSJ 20100705]
+  ref: ANK 20220705
+  hash: "19200209"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 201382  # Topaz: Her ability applies when equipping in a non-normal way (eg. {100392|Concealed Weapon}). [PIB 20150105-2]
+  ref: PIB 20150105-2
+  hash: "2409a827"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"
+- ruling_of: 201382  # Topaz: When using her ability, pay only for the original equipment. Neither costs nor requirements apply for the one taken from the prey's hand. [LSJ 20080702-4]
+  ref: LSJ 20080702-4
+  hash: "aa25e4b0"
+  status: todo
+  why: "a Twilight Rebellion scenario is owed"

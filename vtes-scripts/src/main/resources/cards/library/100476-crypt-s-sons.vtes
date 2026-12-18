@@ -1,0 +1,21 @@
+card 100476 "Crypt's Sons" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 1
+    text: """Unique mortal with 3 life. Requires an Anarch.
+If this Anarch is blocked, they can burn 1 life from this retainer before block resolution to lock the blocking minion and continue the action as if unblocked. This retainer inflicts 1R damage on the opposing minion each round of combat during normal strike resolution."""
+  }
+  tags unique
+  requires this.sect == Anarch
+  // "if this Anarch is blocked, they can burn 1 life from this retainer before block resolution"
+  ability "continue" {
+    when blocked_before_resolution if action.acting == bearer
+    cost { burn_blood(minion(self), 1) }
+    effect {
+      lock(action.blocker)
+      block_fails()
+    }
+  }
+  // 1R environmental damage (a retainer's), at any range, at normal strike resolution
+  static during combat if combat.involves(bearer) { damage_at_strike_resolution(combat.opponent_of(bearer), 1) }
+}

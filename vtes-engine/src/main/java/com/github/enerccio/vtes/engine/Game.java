@@ -1516,6 +1516,11 @@ public final class Game {
                     cap = Math.min(cap, Math.max(1, e.amount()));
                 }
             }
+            // "reduce his or her capacity by 1 (capacity cannot be reduced below 1)" (Elixir of Distillation)
+            int reduced = self.kinds.getOrDefault("capacity_reduction", 0);
+            if (reduced > 0) {
+                cap = Math.max(Math.min(cap, 1), cap - reduced);
+            }
             if (base >= 1 && cap < 1) {
                 cap = 1; // "a vampire's capacity can never be reduced below one" (RTR 19990712: Dual Form [PRO])
             }
@@ -1761,6 +1766,23 @@ public final class Game {
     boolean has(int iid, DisciplineLevel level) {
         if (!isMinion(iid) || asAlly(iid)) {
             return false; // treated as an ally: no Disciplines of its own (ENGINE-CONV-010); "as if" grants still apply
+        }
+        // "each Follower of Set is considered to have a level of Thaumaturgy equal to their level of Serpentis" (Treaty of
+        // Laibach): the level is set, lower too (LSJ 20080205), read from the layer below every link (ENGINE-CONV-004)
+        if (!linking) {
+            for (Statics.Effect e : Statics.of(this, "linked_discipline")) {
+                if (e.value() instanceof List<?> l && l.get(1) instanceof DisciplineLevel to && to.discipline() == level.discipline()
+                        && l.get(0) instanceof DisciplineLevel from && clans(iid).contains(e.cardName())) {
+                    linking = true;
+                    try {
+                        int lv = has(iid, new DisciplineLevel(from.discipline(), true)) ? 2
+                                : has(iid, new DisciplineLevel(from.discipline(), false)) ? 1 : 0;
+                        return lv >= (level.superior() ? 2 : 1);
+                    } finally {
+                        linking = false;
+                    }
+                }
+            }
         }
         // printed levels (none for a card that became a vampire), then +1 level for each Master: Discipline card on it
         int levels = 0;
@@ -2140,6 +2162,9 @@ public final class Game {
     }
 
     /** The vampire holds the title the card gives it: claimed, not replaced by a later one, not contested. */
+    /** Reading a Discipline below the links of Treaty of Laibach (ENGINE-CONV-004); never copied. */
+    private boolean linking;
+
     private boolean holdsTitleFrom(List<Statics.Effect> all, int minion, int card) {
         Held h = held(all, minion);
         return h != null && h.source() == card && !titleContested(all, minion, h);
@@ -2165,6 +2190,9 @@ public final class Game {
             // a title inappropriate for the vampire's sect or clan gives no benefit until it fits again (LSJ 20060904,
             // RTR 20201130: Clan Impersonation)
             t = null;
+        }
+        if (t != null && Statics.has(this, "loses_title_benefit", minion)) {
+            t = null; // "a vampire with two No Confidence cards loses the benefit of his or her title"
         }
         int base = t == null ? 0 : switch (t) {
             case "primogen", "bishop", "one_vote" -> 1;
@@ -2328,6 +2356,7 @@ public final class Game {
             c.incarnation++;
         }
         if (to == Zone.READY && !wasInPlay && from != Zone.CONTESTED) {
+            c.fromUncontrolled = from == Zone.UNCONTROLLED;
             c.enteredTurn = turnNumber;
             c.wasContested = false;
         }

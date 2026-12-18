@@ -1,0 +1,36 @@
+card 101324 "Open War" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a baron. Only one Open War can be played in a game.
+Put this card in play. Anarchs can enter combat with a minion as a (D) action. Anarchs can burn a location as a (D) action that costs 2 pool. Methuselahs can use a master phase action to move 1 counter from their pool to this card. If this card has 4 counters, burn it and gain 4 pool."""
+  }
+  requires this.title == baron
+  limit 1 per game per name
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  ability "enter combat" {
+    act other directed
+    requires this.sect == Anarch
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(this, t) }
+  }
+  ability "burn a location" {
+    act burn directed
+    requires this.sect == Anarch
+    target l: card where l.in_play and l.has_tag(#location)
+    cost { burn_pool(this.controller, 2) }
+    effect { burn(l) }
+  }
+  ability "counter" {
+    when master_phase(any: true)
+    by anyone()
+    cost { together { spend_master_phase_action(user); burn_pool(user, 1) } }
+    effect {
+      add_counters(self, 1)
+      if self.counters >= 4 {
+        burn(self)
+        gain_pool(user, 4)
+      }
+    }
+  }
+}

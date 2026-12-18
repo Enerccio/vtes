@@ -1,0 +1,15 @@
+card 101771 "Shoulder Drop" {
+  traits {
+    type: [COMBAT]
+    text: """Grapple.
+Play when you successfully inflict damage from a hand strike. After strike resolution, if this minion is still ready, the opposing minion takes 1 additional damage. The opposing minion cannot press this round. A minion may play only one Shoulder Drop each strike."""
+  }
+  tags grapple
+  limit 1 per round per minion
+  when press if combat.strike_of(this).hand and combat.damage_inflicted_by(this) >= 1
+  effect {
+    let o = combat.opponent_of(this)
+    if this.ready { damage(o, 1) }
+    lasting round { cannot_press(o) }
+  }
+}

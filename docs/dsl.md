@@ -608,6 +608,14 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `setite_discount` (a mode costing Followers of Set 1 less blood: Mental Maze) and `directed_all` on a mode (Poison
   the Well of Life [QUI]). `on damage_inflicted` inside an effect is a delayed trigger of the action, fired once when its
   condition holds (Target Head: "if any damage from this strike is successfully inflicted").
+- Twilight Rebellion: `acting_reaction_cost(minion, n)` with no Discipline (Nergal: every reaction card);
+  `card.from_uncontrolled` (the card last entered play from an uncontrolled region: Jack Drake, Twilight Camp);
+  `reduce_capacity(v)` (Elixir of Distillation: until its controller locks it with a master phase action);
+  `loses_title_benefit(v)` (No Confidence); `others_tagged(#tag, except: #tag)` (Poacher's Hunting Ground);
+  `allocate(..., locations_equipment: true)` with `points.of_card(c)` (Revolutionary Council); `cannot_press(minion)`
+  (Shoulder Drop); `breaking_oath(minion)` and the tag `keeps_control` on a reaction mode (Sound of a Breaking Oath);
+  `linked_discipline(clan, from, to)` (Treaty of Laibach, ENGINE-CONV-004); `master_cost(p, n)` (Walks-With-Might);
+  the tags `path` and `derivative`.
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

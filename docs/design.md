@@ -1712,6 +1712,25 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.
+- **For Twilight Rebellion** (`TwilightRebellionTest`: every card of the set, Blood Shadowed Court's reprints and the
+  promos of February 2008 run, 57 new cards; a scenario for each kernel piece):
+  - **Linked Disciplines** (Treaty of Laibach, `linked_discipline`): each Follower of Set has Thaumaturgy at its Serpentis
+    level and each Tremere Serpentis at its Thaumaturgy level, read from the layer below every link (ENGINE-CONV-004),
+    so the level is set, lower too (LSJ 20080205).
+  - **A capacity reduced until a master phase action** (Elixir of Distillation, `reduce_capacity`): a counter of the
+    vampire, never below capacity 1, the excess blood draining; in their master phase its controller may spend a master
+    phase action to lock it and end the reduction.
+  - **A vampire put in play from the uncontrolled region** (`card.from_uncontrolled`, read in `on enters_play`): Jack
+    Drake and Twilight Camp make it Anarch.
+  - **Stealing burned instead** (Sound of a Breaking Oath, `breaking_oath`): an action of another Methuselah taking
+    control of the minion burns it and deals the acting minion 1 unpreventable damage. Its [AUS][DOM] reaction is
+    offered as the steal would succeed (`KeepControl`, beside The Diamond Thunderbolt): it goes on the minion first.
+  - **Allocation to cards** (Revolutionary Council: `allocate(..., locations_equipment: true)`, `points.of_card`): points
+    go to Methuselahs, locations and equipment in play, each card given a point burned if it passes.
+  - **Smaller pieces**: every reaction costing more while Nergal acts, a title without its benefit (No Confidence twice:
+    no title votes), master cards costing more pool (Walks-With-Might), hunting grounds of other Methuselahs counted
+    (Poacher's Hunting Ground: `others_tagged`), no press for the round (Shoulder Drop), Haven Hunting's new combat when
+    both combatants are ready as the combat ends.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3581,6 +3600,11 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   run (`LordsOfTheNightTest`, Engine kernel "For Lords of the Night"), so all 150 of its new cards run. Its rulings are
   tested (`LordsOfTheNightRulingsTest`) but Set's Curse's on an unburnable target, which waits for Ilomba.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=LotN`) run without a failure, 106 to an oust.
+- **Twilight Rebellion** (2008, 2026-12-18): 17 new vampires (the anarch barons and gangs) and 40 new library cards,
+  with Blood Shadowed Court (reprints) and the promos of February 2008, scripted and run (`TwilightRebellionTest`,
+  Engine kernel "For Twilight Rebellion"), so all 57 of its new cards run. Its rulings are annotated, a scenario owed
+  for each, with 11 earlier ones that waited for its cards (Piper, Open War, Poacher's Hunting Ground).
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=TR`) run without a failure, all to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

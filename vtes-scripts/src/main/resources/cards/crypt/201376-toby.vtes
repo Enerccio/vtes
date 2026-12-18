@@ -1,0 +1,18 @@
+card 201376 "Toby" {
+  traits {
+    type: [VAMPIRE]
+    clan: Nosferatu
+    capacity: 5
+    disciplines: [ani] [obf] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: {During a bleed action}, Toby can burn a blood to give an acting anarch +1 bleed."""
+  }
+  ability {
+    when during_action if action.kind == bleed and action.acting.sect == Anarch and action.acting.controller == you
+    requires self != action.acting
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(action.acting, +1) }
+  }
+}

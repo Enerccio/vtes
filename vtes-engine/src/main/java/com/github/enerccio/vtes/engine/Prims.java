@@ -15,7 +15,7 @@ import java.util.Set;
  */
 final class Prims {
 
-    static final Set<String> EFFECTS = Set.of("burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
+    static final Set<String> EFFECTS = Set.of("reduce_capacity", "burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "shuffle_top", "not_burned", "lift_blood_curse", "swap_blocker", "return_action_card", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "borrow_strike", "use_borrowed_strike", "steal_blood", "end_combat", "dodge", "hand_strike",
@@ -40,7 +40,7 @@ final class Prims {
             "cannot_use_equipment", "cannot_vote", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "no_block_lock",
             "damage_at_strike_resolution", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "cannot_enter_combat", "set_strength",
-            "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
+            "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace", "transfers", "stealth", "cannot_block_clan",
             "cannot_be_blocked_by_clan", "optional_additional_strike", "strikes_from", "first_strike", "hunt_bonus", "strike_damage",
             "capacity", "standing_votes", "intercept", "blood_cost_change", "counter_sect", "merged_sect", "first_round_strikes", "reflect_damage", "no_target_change", "hunt_stealth");
@@ -64,7 +64,7 @@ final class Prims {
             "hand", "ash_heap", "ash_heaps", "ready_regions", "top", "bottom", "first_of_type", "random_card", "random_monster", "named_in_play", "ready_named", "diablerist", "vampire", "coin_flip", "die_roll", "top_cards", "select", "count", "count_name", "count_vampires", "gehenna_events", "oldest_ready_capacity", "methuselah_count", "edge_holder", "in_phase", "minion",
             "pick_methuselahs", "in_action", "events", "stored", "edge_uncontrolled",
             "contested", "pick_seating", "pick_yields", "empty_crypts", "whose_turn", "acting_minion",
-            "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count");
+            "anyone", "actions_this_turn", "gehenna_cards", "count_with_counters", "count_named", "red_list_count", "others_tagged");
     /** Properties {@link Eval} evaluates, of any owner type. */
     static final Set<String> PROPERTIES = Set.of("requires_imbued", "targets_imbued", "brings_vampire", "first_of_name_in_play", "takes_control", "is_imbued", "monster", "conviction", "incapacitated", "count_named_on", "first_named_on_bearer", "scarce_paid", "bled_this_turn", "printed_life", "played_by_player", "redirects", "targets_card_on", "targets_card_of", "targets_non_mortal", "action_modifiers_in_hand", "played_named_last_turn", "being_diablerized", "chose_minion_of", "damage_taken_by", "inflicted_in_combat_by", 
             "ready_minions", "ready_imbued", "imbued_in_play", "ready_clans", "hunted_since_turn_of", "vampires_with_counters", "has_named", "has_tagged",
@@ -86,7 +86,8 @@ final class Prims {
             "controls_tagged", "controls_type", "diablerized_clan_since_turn_of", "bleeds_blocked", "became_ally", "ousted", "can_diablerise", "infernal", "red_list", "black_hand", "seraph", "marked_by_named", "played_master_from_hand", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "ranged", "dodge", "ends_combat", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
             "range_set", "hand", "failed_bleed_since_turn_of",
-            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "crypt_capacity", "targetable");
+            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "crypt_capacity", "targetable",
+            "ready_at_end", "from_uncontrolled", "of_card");
 
     private Prims() {
     }
@@ -588,6 +589,7 @@ final class Prims {
         CombatState c = g.combat;
         return c != null && side >= 0 && c.step.equals("press") && c.lastPress != side && (!continueOnly || !c.pressContinue)
                 && !c.noPress[side] // "they cannot press this round" (Target Vitals)
+                && !Statics.has(g, "cannot_press", c.minions[side]) // (Shoulder Drop)
                 // "cannot use presses to end combat" (Frenzy): no press against a pending press to continue
                 && !(c.pressContinue && Statics.has(g, "cannot_end_by_press", c.minions[side]))
                 // "cannot press to continue combat" (Terror Frenzy [ani])
@@ -825,6 +827,16 @@ final class Prims {
                 g.noEffect = java.util.Map.copyOf(m);
             }
             case "lock" -> g.lock(cardArg(g, a.get(0), env));
+            // "reduce his or her capacity by 1 ... until that vampire's controller uses a master phase action to lock that
+            // vampire" (Elixir of Distillation): a counter of its own, read by Game.capacity, cleared by MasterPhase
+            case "reduce_capacity" -> {
+                int v = cardArg(g, a.get(0), env);
+                g.card(v).kinds.merge("capacity_reduction", 1, Integer::sum);
+                g.log(g.name(v) + "'s capacity is reduced by 1, now " + g.capacity(v));
+                if (g.card(v).zone.controlled() && g.card(v).counters > g.capacity(v)) {
+                    g.card(v).counters = g.capacity(v); // the excess drains (Rulebook p. 21)
+                }
+            }
             case "unlock" -> {
                 int u = cardArg(g, a.get(0), env);
                 if (offTurnUnlockPaid(g, u, env)) {
@@ -2173,8 +2185,25 @@ final class Prims {
                 int c = cardArg(g, a.get(0), env);
                 int p = seatArg(g, a.get(1), env);
                 CardInstance ci = g.card(c);
-                // "only usable when control of a vampire you control is about to change" (The Diamond Thunderbolt)
                 int keeper = g.controller(c);
+                // "if an action to steal the minion with this card is successful, this minion is burned instead and the
+                // acting minion takes 1 unpreventable damage" (Sound of a Breaking Oath)
+                if (g.action != null && keeper != p && g.controller(g.action.acting) == p && Statics.has(g, "breaking_oath", c)) {
+                    int acting = g.action.acting;
+                    g.log(g.name(c) + " would be stolen: burned instead (Sound of a Breaking Oath)");
+                    g.burn(c);
+                    g.damage(acting, 1, 0);
+                    break;
+                }
+                // "only usable when control of a vampire you control is about to change" (The Diamond Thunderbolt), and
+                // "play when an action to steal a minion you control is successful" (Sound of a Breaking Oath [AUS][DOM])
+                if (!env.containsKey("$keep_asked") && keeper != p && g.action != null && g.controller(g.action.acting) == p
+                        && !KeepControl.oaths(g, keeper, c).isEmpty()) {
+                    java.util.Map<String, Object> again = new java.util.HashMap<>(env);
+                    again.put("$keep_asked", Boolean.TRUE);
+                    g.push(new KeepControl(keeper, c, inv, java.util.Map.copyOf(again), source));
+                    break;
+                }
                 if (!env.containsKey("$keep_asked") && keeper != p && g.isVampire(c) && KeepControl.card(g, keeper) >= 0) {
                     java.util.Map<String, Object> again = new java.util.HashMap<>(env);
                     again.put("$keep_asked", Boolean.TRUE);

@@ -1,0 +1,24 @@
+card 100786 "Framing, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    text: """+1 stealth action. Requires an anarch.
+(D) Put this card on the acting anarch and choose a ready minion. If the anarch with this card is blocked, this card is burned. Then the blocking minion enters combat with the chosen minion instead of this anarch (or the action ends with no combat if that combat cannot occur)."""
+  }
+  requires this.sect == Anarch
+  act other directed
+  target m: minion where m.ready and m != this
+  effect {
+    put_on(self, this)
+    mark(self, m)
+  }
+  // "if the anarch with this card is blocked, this card is burned. Then the blocking minion enters combat with the
+  // chosen minion instead of this anarch (or the action ends with no combat if that combat cannot occur)"
+  on blocked if action.acting == bearer {
+    let c = self.marked
+    let b = action.blocker
+    burn(self)
+    block_without_combat()
+    enter_combat(b, c)
+  }
+}

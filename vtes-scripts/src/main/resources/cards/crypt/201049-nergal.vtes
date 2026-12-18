@@ -1,0 +1,20 @@
+card 201049 "Nergal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Baali
+    capacity: 10
+    disciplines: [AUS] [DAI] [FOR] [OBF] [PRE] [THA]
+    sect: Independent
+    group: 5
+    advanced: true
+    text: """Independent: While Nergal is acting, reaction cards cost +1 blood. During an action, he can burn 1 blood to get +1 stealth. Infernal."""
+  }
+  tags infernal
+  static during during_action if action.acting == self { acting_reaction_cost(self, 1) }
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+}

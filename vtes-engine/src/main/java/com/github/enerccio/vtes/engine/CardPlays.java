@@ -1476,8 +1476,9 @@ final class CardPlays {
         if (g.action != null && playedAs(g, program, mode, minion).contains(CardType.REACTION)) {
             java.util.Set<Integer> charged = new java.util.HashSet<>();
             for (Statics.Effect e : Statics.of(g, "acting_reaction_cost")) {
-                if (e.minion() == g.action.acting && e.minion() != minion && e.value() instanceof DisciplineLevel l
-                        && required.stream().anyMatch(d -> l.discipline() == d.discipline()) && charged.add(e.source())) {
+                // with no Discipline, every reaction card (Nergal)
+                if (e.minion() == g.action.acting && e.minion() != minion && (e.value() == null || e.value() instanceof DisciplineLevel l
+                        && required.stream().anyMatch(d -> l.discipline() == d.discipline())) && charged.add(e.source())) {
                     cost += e.amount();
                 }
             }
@@ -1675,6 +1676,13 @@ final class CardPlays {
         for (Statics.Effect e : Statics.of(g, "tag_pool_cost")) {
             if (program.tags().contains(e.cardName()) && (e.player() < 0 || e.player() == seat)) {
                 tagged += e.amount(); // Guarded Rubrics: Gehenna cards cost an additional pool
+            }
+        }
+        if (CardRegistry.is(program, CardType.MASTER)) {
+            for (Statics.Effect e : Statics.of(g, "master_cost")) {
+                if (e.player() == seat) {
+                    tagged += e.amount(); // "Master cards cost you 1 additional pool to play" (Walks-With-Might)
+                }
             }
         }
         return poolCost(program, x) + Statics.costChange(g, program.name(), seat, targets)

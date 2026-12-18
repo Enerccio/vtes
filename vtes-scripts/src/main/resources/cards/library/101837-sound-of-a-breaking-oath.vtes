@@ -1,0 +1,20 @@
+card 101837 "Sound of a Breaking Oath" {
+  traits {
+    type: [ACTION] [REACTION]
+    disciplines: [aus] [dom]
+    text: """[aus][dom] [ACTION] +1 stealth action. Put this card on a minion you control. If an action to steal the minion with this card is successful, this minion is burned instead and the acting minion takes 1 unpreventable damage.
+[AUS][DOM] [REACTION] As above, but play when an action to steal a minion you control is successful."""
+  }
+  mode [aus][dom] [ACTION] {
+    act other undirected { stealth(+1) }
+    target m: minion where m.controller == you and m.in_play
+    effect { put_on(self, m) }
+  }
+  mode [AUS][DOM] [REACTION] {
+    // played as the steal would succeed (KeepControl, tag keeps_control): it goes on the minion, which the steal then burns
+    tags keeps_control
+    when during_action if false
+    effect { put_on(self, this) }
+  }
+  static { breaking_oath(bearer) }
+}

@@ -1,0 +1,14 @@
+card 102209 "Zip Line" {
+  traits {
+    type: [ACTION]
+    text: """+2 stealth action.
+Put this card on the acting minion. This minion may burn this card to get +1 stealth."""
+  }
+  act other undirected { stealth(+2) }
+  effect { put_on(self, this) }
+  ability {
+    when during_action if action.acting == bearer
+    cost { burn(self) }
+    effect { stealth(bearer, +1) }
+  }
+}

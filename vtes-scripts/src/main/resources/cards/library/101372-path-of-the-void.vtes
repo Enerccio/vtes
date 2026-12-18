@@ -1,0 +1,24 @@
+card 101372 "Path of the Void" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Unique master. Path.
+Put this card on a vampire you control. This vampire gets +1 stealth, -1 bleed, and can inflict 1 damage on any minion as a (D) action. During this vampire's unlock phase, his or her controller must discard a master card or lock this vampire. Burn this card if this vampire commits diablerie. A vampire can have only one path."""
+  }
+  tags unique, path
+  holding_limit 1 tag path
+  target v: vampire where v.controller == you and v.ready
+  effect { put_on(self, v) }
+  static during during_action if action.acting == bearer { stealth(bearer, +1) }
+  static { bleed(bearer, -1) }
+  ability "damage" {
+    act other directed
+    requires this == bearer
+    target t: minion where t.in_play
+    effect { damage(t, 1) }
+  }
+  on unlock_phase(bearer.controller) {
+    either { choose c: card in hand(bearer.controller) where c.card_type == Master { discard(c) } } or { lock(bearer) }
+  }
+  on diablerie if diablerist == bearer { burn(self) }
+}

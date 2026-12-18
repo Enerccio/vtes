@@ -1,0 +1,11 @@
+card 100671 "Exclusion Principle" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each Methuselah gains 1 pool for each ready {I}ndependent {or Anarch} vampire he or she controls."""
+  }
+  passes {
+    for each m: methuselah {
+      gain_pool(m, m.ready_vampires(sect: Independent) + m.ready_vampires(sect: Anarch))
+    }
+  }
+}

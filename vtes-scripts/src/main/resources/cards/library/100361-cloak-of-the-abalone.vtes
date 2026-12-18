@@ -1,0 +1,12 @@
+card 100361 "Cloak of the Abalone" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique equipment.
+Toreador and Toreador antitribu cannot block this minion."""
+  }
+  tags unique
+  static {
+    cannot_be_blocked_by_clan(bearer, Toreador)
+    cannot_be_blocked_by_clan(bearer, Toreador_antitribu)
+  }
+}

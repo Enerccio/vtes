@@ -1,0 +1,18 @@
+card 101290 "No Confidence" {
+  traits {
+    type: [ACTION MODIFIER]
+    text: """Play after resolving a successful action that requires an anarch.
+Put this card on a titled non-{A}narch vampire controlled by the target of the action (or by your predator or prey if the action is undirected). A vampire with two No Confidence cards loses the benefit of his or her title. Burn this card if this acting vampire leaves the ready region."""
+  }
+  when after_resolution if action.successful and action.requires_sect(Anarch)
+  target v: vampire where v.ready and v.titled and v.sect != Anarch
+    and ((action.directed and v.controller == action.target)
+      or (not action.directed and (v.controller == you.prey or v.controller == you.predator)))
+  effect {
+    put_on(self, v)
+    mark(self, action.acting)
+  }
+  static if bearer.count_named_on("No Confidence") >= 2 { loses_title_benefit(bearer) }
+  on goes_to_torpor if vampire == self.marked { burn(self) }
+  on leaves_play(card: self.marked) { burn(self) }
+}

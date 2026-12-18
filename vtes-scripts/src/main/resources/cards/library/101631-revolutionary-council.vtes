@@ -1,0 +1,26 @@
+card 101631 "Revolutionary Council" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a baron.
+Choose X ready unlocked Anarchs you control and allocate 2X points among one or more Methuselahs, locations, and equipment. Successful referendum means each chosen Anarch is locked, each Methuselah burns 1 pool for each point allocated, and each location or equipment allocated a point is burned."""
+  }
+  requires this.title == baron
+  // "choose X ready unlocked Anarchs you control and allocate 2X points": the Anarchs marked with a counter until the
+  // referendum is over
+  terms {
+    for each a: minion in select(ready_region(you), you.ready_vampires(sect: Anarch, unlocked: true))
+        where a.is_vampire and a.sect == Anarch and not a.locked { add_counters(a, 1, kind: "council") }
+    let points = allocate(2 * count_with_counters("council"), locations_equipment: true)
+    // the chosen Anarchs are locked if it passes, and the counters that marked them go either way
+    on referendum_resolved {
+      for each a: vampire where a.counters_of("council") >= 1 {
+        if referendum.passed { lock(a) }
+        set_counters(a, 0, kind: "council")
+      }
+    }
+  }
+  passes {
+    for each m: methuselah { burn_pool(m, points.of(m)) }
+    for each c: card where c.in_play and points.of_card(c) >= 1 { burn(c) }
+  }
+}

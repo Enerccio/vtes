@@ -1,0 +1,17 @@
+card 200738 "Juniper" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 6
+    disciplines: [ani] [dom] [FOR] [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Juniper may steal an ally controlled by your predator or prey as a +1 stealth (D) action."""
+  }
+  ability "steal an ally" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator { stealth(+1) }
+    requires this == self
+    target t: card where t.in_play and t.controller == m and t.card_type == Ally
+    effect { take_control(t, you) }
+  }
+}

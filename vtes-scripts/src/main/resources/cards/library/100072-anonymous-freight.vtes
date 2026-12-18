@@ -1,0 +1,11 @@
+card 100072 "Anonymous Freight" {
+  traits {
+    type: [ACTION]
+    text: """+3 stealth equip action. Requires a vampire.
+Equip this vampire with a non-location equipment card from your hand (requirements and cost apply as normal)."""
+  }
+  requires this.is_vampire
+  act equip undirected { stealth(+3) }
+  target e: card in hand(you) where e.card_type == Equipment and not e.has_tag(#location)
+  effect { equip(this, e) }
+}

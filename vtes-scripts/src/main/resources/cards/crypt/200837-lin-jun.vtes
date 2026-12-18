@@ -1,0 +1,14 @@
+card 200837 "Lin Jun" {
+  traits {
+    type: [VAMPIRE]
+    clan: Toreador
+    capacity: 4
+    disciplines: [aus] [cel] [pre] [tha]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: If Jun is in torpor, vampires with Thaumaturgy [tha] controlled by your predator get +1 bleed."""
+  }
+  static if self.in_torpor {
+    for each v: vampire where v.controller == you.predator and v.has([tha]) { bleed(v, +1) }
+  }
+}

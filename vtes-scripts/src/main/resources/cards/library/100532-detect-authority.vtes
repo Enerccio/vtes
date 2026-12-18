@@ -1,0 +1,27 @@
+card 100532 "Detect Authority" {
+  traits {
+    type: [REACTION]
+    disciplines: [ani], [ser], [tha]
+    text: """Requires an Anarch.
+[ani] Only usable during an action directed at a minion or location you control. The action fails unless the acting minion burns 2 blood (allies cannot burn blood).
+[ser] +1 intercept.
+[tha] Reduce a bleed against you by 2."""
+  }
+  requires this.sect == Anarch
+  mode [ani] {
+    when during_action if action.directed and (action.targets_minion_of(you) or action.targets_location_of(you))
+    effect {
+      if action.acting.is_vampire and action.acting.blood >= 2 {
+        either by action.acting.controller { burn_blood(action.acting, 2) } or { end_action(fails: true) }
+      } else { end_action(fails: true) }
+    }
+  }
+  mode [ser] {
+    when during_action
+    effect { intercept(+1) }
+  }
+  mode [tha] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-2) }
+  }
+}

@@ -1,0 +1,20 @@
+card 100137 "Baseball Bat" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Melee weapon. Do not replace until after this action.
+Strength+1 damage each strike. If the action to equip with the Baseball Bat is successful, unlock the acting minion at the end of the turn."""
+  }
+  tags weapon, melee
+  replace until action_resolved
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  // "if the action to equip with the Baseball Bat is successful, unlock the acting minion at the end of the turn"
+  effect {
+    if in_action() {
+      let m = bearer
+      on turn_ends { unlock(m) }
+    }
+  }
+}

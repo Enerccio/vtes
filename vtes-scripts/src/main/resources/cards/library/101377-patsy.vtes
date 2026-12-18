@@ -1,0 +1,15 @@
+card 101377 "Patsy" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "baron,edge"
+    text: """Requires a baron. Only usable if you control the Edge.
+Choose a titled non-{A}narch vampire. Successful referendum means that you burn the edge to remove that vampire's title and burn 2 pool from his or her controller."""
+  }
+  requires this.title == baron and you.has_edge
+  terms { choose v: vampire where v.titled and v.sect != Anarch }
+  passes {
+    burn_edge(you)
+    lose_title(v)
+    burn_pool(v.controller, 2)
+  }
+}

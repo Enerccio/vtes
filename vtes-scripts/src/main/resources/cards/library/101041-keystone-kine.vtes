@@ -1,0 +1,29 @@
+card 101041 "Keystone Kine" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel], [nec], [obf]
+    text: """Requires an Anarch. More than one Discipline can be used to play this card. (D) Bleed.
+[cel] This vampire gains 1 blood.
+[nec] The bleed is with +1 bleed.
+[obf] If this action is successful, you can burn an ally controlled by your prey whose cost is not greater than the bleed amount."""
+  }
+  tags combine_modes
+  requires this.sect == Anarch
+  mode [cel] {
+    act bleed directed
+    effect { gain_blood(this, 1) }
+  }
+  mode [nec] {
+    act bleed directed { bleed(+1) }
+  }
+  mode [obf] {
+    act bleed directed
+    effect {
+      if action.successful {
+        may {
+          choose a: minion where a.is_ally and a.controller == action.target and a.pool_cost <= action.bleed_amount { burn(a) }
+        }
+      }
+    }
+  }
+}

@@ -60,7 +60,7 @@ final class Statics {
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
             "actions_stealth", "close_range_each_round", "aggravated_as_normal", "burn_after_strike", "damage_once_each_round", "draw_extra_on_replace",
             "cannot_block_minion", "unlock_blood_cost", "bleed_burn_cap", "loses_abilities", "burned_over_combat_damage", "torpor_over_combat_damage", "title_contest_cost",
-            "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "forces_withdrawal", "play_as_title", "play_as_clan", "play_as_sect", "cannot_take_undirected_actions", "must_diablerise", "only_diablerie", "blocks_as_ally", "steals_burning_allies", "cannot_play_tagged", "recruit_as_if", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
+            "ballots", "cannot_take_political_actions", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "linked_discipline", "master_cost", "cannot_unlock", "cannot_play_discipline_cards", "discard_action_cost", "guards_locations", "reflect_damage", "discipline_as_superior", "chosen_disciplines_superior", "forces_withdrawal", "play_as_title", "play_as_clan", "play_as_sect", "cannot_take_undirected_actions", "must_diablerise", "only_diablerie", "blocks_as_ally", "steals_burning_allies", "cannot_play_tagged", "recruit_as_if", "as_any_clan_and_sect", "contest_paid_by", "first_round_strikes", "cannot_gain_title", "any_discipline_basic", "master_discipline_superior",
             "burned_instead_of_contest", "directed_action_cost", "strike_tax", "expiate", "title_yields_contest", "unmet_power", "requirement_cost", "drain_at_strike_resolution",
             "combat_disciplines_superior", "must_take_card_action", "cannot_dodge", "votes_for_blood", "no_action_modifiers",
             "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",
@@ -639,7 +639,11 @@ final class Statics {
                     case "cannot_bleed" -> out.add(new Effect("cannot_bleed", Prims.cardArg(g, a.get(0), env), 0, null,
                             a.size() > 1 && a.get(1) != null ? Prims.seatArg(g, a.get(1), env) : ANY_SEAT, -1));
                     case "acting_reaction_cost" -> out.add(new Effect("acting_reaction_cost", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1).with(Eval.expr(g, a.get(2), env)));
+                            Prims.intArg(g, a.get(1), env), null, -1, -1).with(a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
+                    case "linked_discipline" -> out.add(new Effect("linked_discipline", -1, 0, String.valueOf(Eval.expr(g, a.get(0), env)),
+                            -1, -1).with(java.util.Arrays.asList(Eval.expr(g, a.get(1), env), Eval.expr(g, a.get(2), env))));
+                    case "master_cost" -> out.add(new Effect("master_cost", -1, Prims.intArg(g, a.get(1), env), null,
+                            Prims.seatArg(g, a.get(0), env), -1));
                     // the Discipline in value, the card type in except
                     case "cannot_play_discipline_cards" -> out.add(new Effect("cannot_play_discipline_cards", Prims.cardArg(g, a.get(0), env),
                             0, null, -1, -1, a.size() > 2 && a.get(2) != null ? String.valueOf(Eval.expr(g, a.get(2), env)) : null, null, -1,
@@ -689,7 +693,7 @@ final class Statics {
                          "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
                          "cannot_play_action_cards", "cannot_play_reactions", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "gains_black_hand", "gains_seraph", "cannot_recruit", "cannot_employ",
                          "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long",
-                         "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
+                         "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "loses_title_benefit", "breaking_oath", "cannot_unlock", "first_round_strikes", "guards_locations", "close_range_each_round", "aggravated_as_normal",
                          "cannot_vote", "no_block_lock", "edge_pool_to", "cannot_take_directed_actions", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior",
                          "cannot_use_equipment", "cannot_use_melee_weapons", "aggravated_melee_strikes", "cannot_play_cards", "maneuvers_presses_only",
                          "no_equipment_bleed", "immune_to_retainers" -> out.add(new Effect(inv.primitive().name(),

@@ -1,0 +1,13 @@
+card 100053 "Anarch Manifesto, An" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Equipment.
+The anarch with this equipment gets +1 stealth on actions that require an anarch. Titled non-{A}narch vampires get +1 strength in combat with this minion. A minion may have only one Anarch Manifesto."""
+  }
+  holding_limit 1
+  static during during_action if action.acting == bearer and bearer.sect == Anarch and action.requires_sect(Anarch) {
+    stealth(bearer, +1)
+  }
+  static during combat if combat.involves(bearer) and combat.opponent_of(bearer).titled
+      and combat.opponent_of(bearer).sect != Anarch { strength(combat.opponent_of(bearer), +1) }
+}

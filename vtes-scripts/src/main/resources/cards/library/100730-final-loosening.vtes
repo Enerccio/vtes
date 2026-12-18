@@ -1,0 +1,37 @@
+card 100730 "Final Loosening" {
+  traits {
+    type: [REACTION]
+    disciplines: [aus], [dem], [for]
+    text: """Requires an Anarch.
+[aus] Only usable if the acting vampire would gain 1 or more blood. Instead, the acting vampire and this reacting Anarch each gain 1 blood.
+[dem] Only usable during the polling step of a political action. This vampire gets +4 votes.
+[for] Only usable if an ally is acting. The action fails and the ally takes 1 environmental damage. Lock this Anarch."""
+  }
+  requires this.sect == Anarch
+  // [aus]: during a hunt that would gain blood, as it resolves the hunt gains nothing, and the acting vampire and this
+  // Anarch gain 1 blood each instead
+  mode [aus] {
+    when during_action if action.acting.is_vampire and action.hunt_would_gain >= 1
+    effect {
+      let a = action.acting
+      let r = this
+      lasting action { no_hunt_blood(a) }
+      on action_resolved if action.successful {
+        gain_blood(a, 1)
+        gain_blood(r, 1)
+      }
+    }
+  }
+  mode [dem] {
+    when polling if referendum.political
+    effect { votes(this, +4) }
+  }
+  mode [for] {
+    when during_action if action.acting.is_ally
+    effect {
+      end_action(fails: true)
+      damage(action.acting, 1, environmental: true)
+      lock(this)
+    }
+  }
+}

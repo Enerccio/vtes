@@ -1,0 +1,12 @@
+card 102141 "Walks-With-Might" {
+  traits {
+    type: [ALLY]
+    pool_cost: 2
+    text: """Unique werewolf with 4 life. 3 strength, 0 bleed.
+Walks-With-Might gets +1 intercept against Followers of Set. Master cards cost you 1 additional pool to play. Each strike or damaging effect made against him inflicts 1 less damage on him."""
+  }
+  tags unique
+  static during during_action if action.acting.clan == Follower_of_Set { intercept(self, +1) }
+  static { master_cost(you, 1) }
+  static { damage_reduction(self, 1) }
+}

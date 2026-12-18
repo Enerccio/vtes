@@ -1,0 +1,13 @@
+card 200663 "Jacob Fermor" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 5
+    disciplines: [ani] [PRO] [tha]
+    sect: Independent
+    group: 4
+    text: """Independent: While Jacob is ready, werewolves you control get +1 bleed. Jacob gets an optional press each combat."""
+  }
+  static if self.ready { for each w: minion where w.controller == you and w.of_kind("werewolf") { bleed(w, +1) } }
+  on combat_begins if combat.involves(self) { grant_optional_press(self, 1) }
+}

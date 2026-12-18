@@ -1,0 +1,32 @@
+card 100174 "Blade Clot" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    text: """Requires an anarch.
+Only usable when this anarch diablerizes a vampire with capacity 7 or more. Put this card in play with 3 clot counters. When an anarch you control inflicts hand or melee weapon damage, you may move a clot counter from this card to the opposing minion. A minion with a clot counter goes to torpor or is burned during his or her unlock phase. If an older vampire rescues the vampire, burn the clot counter."""
+  }
+  requires this.sect == Anarch
+  when vampire_burned if burner == this and burned.capacity >= 7 and action.diablerie
+  effect {
+    together {
+      put_in_play(self)
+      add_counters(self, 3, kind: "clot")
+    }
+  }
+  on damage_inflicted if minion.in_combat and combat.opponent_of(minion).sect == Anarch
+      and combat.opponent_of(minion).controller == you and self.counters_of("clot") >= 1
+      and (combat.strike_of(combat.opponent_of(minion)).hand or combat.strike_of(combat.opponent_of(minion)).melee) {
+    may {
+      remove_counters(self, 1, kind: "clot")
+      add_counters(minion, 1, kind: "clot")
+    }
+  }
+  on unlock_phase(any: true) {
+    for each m: minion where m.controller == turn_player and m.counters_of("clot") >= 1 {
+      if m.is_vampire and m.ready { send_to_torpor(vampire(m)) } else { burn(m) }
+    }
+  }
+  on action_resolved if action.kind == rescue and action.successful and action.card.counters_of("clot") >= 1
+      and vampire(action.card).younger_than(action.acting) {
+    remove_counters(action.card, 1, kind: "clot")
+  }
+}

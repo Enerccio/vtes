@@ -1,0 +1,18 @@
+card 200655 "Jack Drake" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 8
+    disciplines: [CEL] [POT] [pre] [tha]
+    group: 4
+    text: """{Anarch}: When you put a younger vampire in play from your uncontrolled region, that vampire may burn a blood to become anarch. +1 strength."""
+  }
+  static { strength(self, +1) }
+  on enters_play(any: true) if entering.controller == you and entering.from_uncontrolled
+      and vampire(entering).is_vampire and vampire(entering).younger_than(self) and vampire(entering).blood >= 1 {
+    may {
+      burn_blood(vampire(entering), 1)
+      set_sect(vampire(entering), Anarch)
+    }
+  }
+}

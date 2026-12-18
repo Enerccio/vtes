@@ -1,0 +1,15 @@
+card 201342 "Tarautas" {
+  traits {
+    type: [VAMPIRE]
+    clan: Tremere
+    capacity: 4
+    disciplines: [aus] [nec] [tha]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: While Tarautas is ready, Blood Doll and Minion Tap cards cost an additional pool."""
+  }
+  static if self.ready {
+    cost_change("Blood Doll", 1)
+    cost_change("Minion Tap", 1)
+  }
+}

@@ -1,0 +1,21 @@
+card 101810 "Smear Campaign" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    requirement: "anarch"
+    text: """Unique master. Requires a ready anarch.
+Put this card in play. Lock during your unlock phase and choose a locked non-anarch minion controlled by your predator or prey to burn a card on that minion. Cannot be used to burn an equipment or a retainer. That minion's controller then takes control of this card."""
+  }
+  tags unique
+  requires you.ready_vampires(sect: Anarch) >= 1
+  effect { put_in_play(self) }
+  ability {
+    when unlock_phase(you)
+    cost { lock(self) }
+    target m: minion where m.locked and m.sect != Anarch and (m.controller == you.prey or m.controller == you.predator)
+    effect {
+      choose c: card where c.bearer == m and c.card_type != Equipment and c.card_type != Retainer { burn(c) }
+      take_control(self, m.controller)
+    }
+  }
+}

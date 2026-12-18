@@ -1,0 +1,16 @@
+card 201334 "T.J." {
+  traits {
+    type: [VAMPIRE]
+    clan: Gangrel
+    capacity: 3
+    disciplines: [cel] [for]
+    sect: Independent
+    group: 4
+    text: """Independent: T.J. may lock and burn 2 blood to cancel a referendum called by a titled Camarilla vampire."""
+  }
+  ability "cancel" {
+    when polling if referendum.caller.titled and referendum.caller.sect == Camarilla
+    cost { together { lock(self); burn_blood(self, 2) } }
+    effect { cancel_referendum() }
+  }
+}

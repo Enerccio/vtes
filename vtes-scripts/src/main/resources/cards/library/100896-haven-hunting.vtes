@@ -1,0 +1,20 @@
+card 100896 "Haven Hunting" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires an anarch.
+Put this card in play. At the end of a combat involving an anarch you control, if both combatants are still ready, you may burn this card to have the two combatants begin another combat."""
+  }
+  requires this.sect == Anarch
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  on combat_ends if combat.ready_at_end(combat.acting) and combat.ready_at_end(combat.opponent_of(combat.acting))
+      and ((combat.acting.sect == Anarch and combat.acting.controller == you)
+        or (combat.opponent_of(combat.acting).sect == Anarch and combat.opponent_of(combat.acting).controller == you)) {
+    may {
+      let a = combat.acting
+      let o = combat.opponent_of(combat.acting)
+      burn(self)
+      enter_combat(a, o)
+    }
+  }
+}

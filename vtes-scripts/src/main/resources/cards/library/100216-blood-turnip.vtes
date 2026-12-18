@@ -1,0 +1,20 @@
+card 100216 "Blood Turnip" {
+  traits {
+    type: [MASTER]
+    requirement: "anarch"
+    text: """Unique master. Requires a ready anarch.
+Put this card on any minion. When this minion enters combat, he or she moves this card and 1 blood (or life) to the opposing minion. If the opposing minion is an anarch, that anarch can move this card onto any minion instead (but it must move)."""
+  }
+  tags unique
+  requires you.ready_vampires(sect: Anarch) >= 1
+  target m: minion where m.ready
+  effect { put_on(self, m) }
+  on combat_begins if combat.involves(bearer) {
+    let b = bearer
+    let o = combat.opponent_of(bearer)
+    move_blood(b, o, 1)
+    if o.sect == Anarch {
+      choose n: minion where n.ready and n != b by o.controller { put_on(self, n) }
+    } else { put_on(self, o) }
+  }
+}

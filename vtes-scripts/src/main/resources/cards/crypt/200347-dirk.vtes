@@ -1,0 +1,14 @@
+card 200347 "Dirk" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [pre]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Titled vampires get +1 intercept when attempting to block Dirk."""
+  }
+  static during during_action if action.acting == self and action.attempting and action.blocker.titled {
+    intercept(action.blocker, +1)
+  }
+}

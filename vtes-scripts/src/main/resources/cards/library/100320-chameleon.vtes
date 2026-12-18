@@ -1,0 +1,16 @@
+card 100320 "Chameleon" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    text: """+1 stealth action. Requires a baron.
+(D) Take control of a younger vampire with capacity of X who entered play since your last minion phase. That vampire becomes {Anarch}."""
+  }
+  requires this.title == baron and X >= 1
+  act other directed { stealth(+1) }
+  target v: vampire where v.ready and v.controller != you and v.capacity == X and v.younger_than(this)
+    and v.put_in_play_since_turn_of(you)
+  effect {
+    take_control(v, you)
+    set_sect(v, Anarch)
+  }
+}

@@ -32,7 +32,10 @@ final class EffectTask extends Task {
 
     /** Allocating points one at a time ({@code allocate}): what is given so far, by seat. */
     private record Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude,
-                            List<Integer> within) implements Work {
+                            List<Integer> within, boolean toCards, Map<Integer, Integer> cardPoints) implements Work {
+        Allocate(String name, List<Integer> points, int left, int minRecipients, int exclude, List<Integer> within) {
+            this(name, points, left, minRecipients, exclude, within, false, Map.of());
+        }
     }
 
     /** Choosing Methuselahs one at a time ({@code pick_methuselahs}): 1 by seat for each chosen, at least min. */
@@ -184,9 +187,16 @@ final class EffectTask extends Task {
                 List<Ir.Expr> a = q.args();
                 List<Integer> zero = new ArrayList<>();
                 g.players.forEach(p -> zero.add(0));
-                prepend(List.of(new Allocate(l.name(), List.copyOf(zero), Prims.intArg(g, a.get(0), env),
+                int total = Prims.intArg(g, a.get(0), env);
+                if (total <= 0) {
+                    prepend(List.of(new Bind(l.name(), new Eval.Alloc(List.copyOf(zero)))));
+                    break;
+                }
+                prepend(List.of(new Allocate(l.name(), List.copyOf(zero), total,
                         a.size() > 1 && a.get(1) != null ? Prims.intArg(g, a.get(1), env) : 1,
-                        a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, null)));
+                        a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, null,
+                        // "among one or more Methuselahs, locations, and equipment" (Revolutionary Council)
+                        a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env), Map.of())));
             }
             case Ir.Let l when l.value() instanceof Ir.Query q && q.primitive().name().equals("pick_methuselahs") -> {
                 List<Integer> none = new ArrayList<>();
@@ -382,13 +392,21 @@ final class EffectTask extends Task {
 
     /** Asks for the next point; once fewer points are left than recipients still needed, only new ones are offered. */
     private Step allocate(Game g, Allocate a) {
-        long given = a.points().stream().filter(x -> x > 0).count();
+        long given = a.points().stream().filter(x -> x > 0).count() + a.cardPoints().size();
         boolean forceNew = a.minRecipients() - given >= a.left();
         List<Question.Option> options = new ArrayList<>();
         for (int seat : g.alive()) {
             if (seat != a.exclude() && (!forceNew || a.points().get(seat) == 0)
                     && (a.within() == null || a.points().get(seat) < a.within().get(seat))) {
                 options.add(Question.Option.of("methuselah:" + seat, "1 point to " + g.seatName(seat)));
+            }
+        }
+        if (a.toCards()) {
+            for (int c : Abilities.inPlay(g)) {
+                Ir.CardProgram p = g.program(c);
+                if ((p.tags().contains("location") || CardRegistry.is(p, com.github.enerccio.vtes.cards.CardType.EQUIPMENT)) && (!forceNew || !a.cardPoints().containsKey(c))) {
+                    options.add(Question.Option.of("allotcard:" + c, "1 point to " + g.name(c)));
+                }
             }
         }
         allocating = a;
@@ -463,11 +481,17 @@ final class EffectTask extends Task {
             Allocate a = allocating;
             allocating = null;
             List<Integer> points = new ArrayList<>(a.points());
-            int to = ((Eval.Meth) Choices.parse(chosen.id())).seat();
-            points.set(to, points.get(to) + 1);
+            Map<Integer, Integer> cards = new java.util.HashMap<>(a.cardPoints());
+            if (chosen.id().startsWith("allotcard:")) {
+                cards.merge(Integer.parseInt(chosen.id().substring("allotcard:".length())), 1, Integer::sum);
+            } else {
+                int to = ((Eval.Meth) Choices.parse(chosen.id())).seat();
+                points.set(to, points.get(to) + 1);
+            }
             prepend(List.of(a.left() > 1
-                    ? new Allocate(a.name(), List.copyOf(points), a.left() - 1, a.minRecipients(), a.exclude(), a.within())
-                    : new Bind(a.name(), new Eval.Alloc(List.copyOf(points)))));
+                    ? new Allocate(a.name(), List.copyOf(points), a.left() - 1, a.minRecipients(), a.exclude(), a.within(),
+                    a.toCards(), Map.copyOf(cards))
+                    : new Bind(a.name(), new Eval.Alloc(List.copyOf(points), Map.copyOf(cards)))));
             return;
         }
         Ir.Effect e = asking;

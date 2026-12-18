@@ -1,0 +1,15 @@
+card 102018 "Treaty of Laibach" {
+  traits {
+    type: [MASTER]
+    clan: Ministry, Tremere
+    text: """Unique. Requires both Follower of Set and Tremere.
+Put this card in play. Each Follower of Set is considered to have a level of Thaumaturgy [tha] equal to their level of Serpentis [ser]. Each Tremere is considered to have a level of Serpentis equal to theirs level of Thaumaturgy."""
+  }
+  tags unique
+  requires you.ready_vampires(clan: Follower_of_Set) >= 1 and you.ready_vampires(clan: Tremere) >= 1
+  effect { put_in_play(self) }
+  static {
+    linked_discipline(Follower_of_Set, [ser], [tha])
+    linked_discipline(Tremere, [tha], [ser])
+  }
+}

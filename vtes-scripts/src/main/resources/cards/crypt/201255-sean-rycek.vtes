@@ -1,0 +1,23 @@
+card 201255 "Sean Rycek" {
+  traits {
+    type: [VAMPIRE]
+    clan: Malkavian
+    capacity: 4
+    disciplines: [aus] [dem]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Once each referendum, Sean may lock or burn a blood to gain 2 votes. He may burn a boon as a +1 stealth (D) action."""
+  }
+  ability "votes" {
+    when polling
+    limit 1 per referendum
+    cost { either { lock(self) } or { burn_blood(self, 1) } }
+    effect { votes(self, +2) }
+  }
+  ability "burn a boon" {
+    act burn directed { stealth(+1) }
+    requires this == self
+    target b: card where b.in_play and b.has_tag(#boon)
+    effect { burn(b) }
+  }
+}

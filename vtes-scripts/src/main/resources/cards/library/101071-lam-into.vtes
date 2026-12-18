@@ -1,0 +1,32 @@
+card 101071 "Lam Into" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for], [pot], [vic]
+    text: """Requires an Anarch. Do not replace until after combat. Strike: hand strike or use a melee weapon strike.
+[for] This strike is at +1 damage, with 1 optional maneuver.
+[pot] This strike is at +2 damage.
+[vic] This strike is at +1 damage, with 1 optional press. If another round of combat occurs, that round is at close range (skip the determine range step for that round)."""
+  }
+  requires this.sect == Anarch
+  replace until combat_ends
+  mode [for] {
+    strike {
+      effect {
+        either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) }
+        grant_optional_maneuver(this, 1)
+      }
+    }
+  }
+  mode [pot] {
+    strike { effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 2, melee: true) } } }
+  }
+  mode [vic] {
+    strike {
+      effect {
+        either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 1, melee: true) }
+        grant_optional_press(this, 1)
+        close_range_next_round()
+      }
+    }
+  }
+}

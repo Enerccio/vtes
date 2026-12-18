@@ -1,0 +1,16 @@
+card 101866 "Stealing Years" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires an anarch.
+(D) Diablerize an older vampire in torpor and put this card on the acting anarch. Capacity increases by 1. In the resulting blood hunt referendum, each anarch gets an additional vote."""
+  }
+  requires this.sect == Anarch and this.can_diablerise
+  act other directed { stealth(+1) }
+  target v: vampire where v.in_torpor and this.younger_than(v)
+  effect {
+    lasting action { for each a: vampire where a.sect == Anarch { standing_votes(a, +1) } }
+    put_on(self, this)
+    diablerize(v)
+  }
+  static { capacity(bearer, +1) }
+}

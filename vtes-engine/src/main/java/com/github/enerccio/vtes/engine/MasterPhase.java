@@ -61,6 +61,15 @@ final class MasterPhase extends Task {
                 }
             }
         }
+        // "that reduction lasts until that vampire's controller uses a master phase action to lock that vampire" (Elixir of
+        // Distillation)
+        if (actions > 0) {
+            for (int v : g.player(seat).zone(Zone.READY)) {
+                if (g.card(v).kinds.getOrDefault("capacity_reduction", 0) > 0) {
+                    options.add(Question.Option.of("relock:" + v, "lock " + g.name(v) + " to end its capacity reduction"));
+                }
+            }
+        }
         if (options.isEmpty()) {
             return end(g);
         }
@@ -77,6 +86,14 @@ final class MasterPhase extends Task {
         if (chosen.id().startsWith("redmark:")) {
             actions--;
             g.markRedList(q.seat(), Integer.parseInt(chosen.id().substring("redmark:".length())));
+            return;
+        }
+        if (chosen.id().startsWith("relock:")) {
+            actions--;
+            int v = Integer.parseInt(chosen.id().substring("relock:".length()));
+            g.lock(v);
+            g.card(v).kinds.remove("capacity_reduction");
+            g.log(g.name(v) + " is locked: its capacity is no longer reduced, now " + g.capacity(v));
             return;
         }
         if (chosen.id().startsWith("use:")) {

@@ -1,0 +1,15 @@
+card 101401 "Piper" {
+  traits {
+    type: [MASTER]
+    requirement: "anarch"
+    text: """Requires a ready Anarch.
+Lock a ready unlocked Anarch you control. That Anarch recruits or employs an ally or retainer from your hand (requirements and cost apply as normal). This is not an action and cannot be blocked."""
+  }
+  requires you.ready_vampires(sect: Anarch) >= 1
+  target a: vampire where a.controller == you and a.ready and not a.locked and a.sect == Anarch
+  target c: card in hand(you) where (c.card_type == Ally or c.card_type == Retainer) and a.meets_requirements(c)
+  effect {
+    lock(a)
+    put_ally_in_play(c, pay_cost: true, minion: a)
+  }
+}

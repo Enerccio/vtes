@@ -1,0 +1,29 @@
+card 101759 "Shattering" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [chi], [dem], [pro]
+    text: """Requires an Anarch.
+[chi] +1 stealth action. (D) Look at another Methuselah's hand and discard one card of your choice from it.
+[dem] +2 stealth action. Burn an event. This action is undirected, no matter who controls the event.
+[pro] (D) Inflict 2 unpreventable damage on a ready minion."""
+  }
+  requires this.sect == Anarch
+  mode [chi] {
+    act other directed at m: methuselah where m != you { stealth(+1) }
+    effect {
+      look_at_hand(you, m)
+      choose c: card in hand(m) { discard(c) }
+    }
+  }
+  mode [dem] {
+    act burn undirected { stealth(+2) }
+    target e: card where e.in_play and e.card_type == Event
+    effect { burn(e) }
+  }
+  mode [pro] {
+    act other directed
+    target t: minion where t.ready
+    effect { damage(t, 2, unpreventable: true) }
+  }
+}

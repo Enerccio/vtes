@@ -1,0 +1,19 @@
+card 201181 "Reverend Adams" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ventrue
+    capacity: 4
+    disciplines: [aus] [PRE]
+    sect: Camarilla
+    group: 4
+    advanced: true
+    text: """Advanced, Camarilla: During your master phase, you may look at the top X cards of your library, where X is the number of Gehenna cards in play. Older vampires do not lock for successfully blocking Adams."""
+  }
+  ability "look" {
+    when master_phase(you)
+    limit 1 per turn
+    effect { for each c: card in top_cards(library(you), gehenna_cards()) { look_at(you, c) } }
+  }
+  static during during_action if action.acting == self and action.attempting and action.blocker.is_vampire
+      and self.younger_than(action.blocker) { no_block_lock(action.blocker) }
+}

@@ -1,0 +1,22 @@
+card 101598 "Reliquary: Shango Remains" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Assamite
+    text: """Choose an Assamite in your ash heap or burn 1 pool to choose an Assamite in your uncontrolled region. Remove the chosen Assamite from the game or burn this equipment. Once each turn, except during combat, if the Assamite bearer is ready, they can burn 1 blood to give you +2 hand size until the end of the turn."""
+  }
+  requires this.clan == Assamite
+  effect {
+    either {
+      choose a: card in ash_heap(you) where vampire(a).clan == Assamite { remove_from_game(a) }
+    } or {
+      burn_pool(you, 1)
+      choose a: card in uncontrolled(you) where vampire(a).clan == Assamite { remove_from_game(a) }
+    } or { burn(self) }
+  }
+  ability "hand size" {
+    when any_time if not bearer.in_combat and bearer.ready and bearer.clan == Assamite
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    effect { lasting turn { hand_size(you, +2) } }
+  }
+}

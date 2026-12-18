@@ -1,0 +1,19 @@
+card 101404 "Poacher's Hunting Ground" {
+  traits {
+    type: [MASTER]
+    text: """Master. Location. Hunting ground. Derivative.
+During your unlock phase, choose up to X ready anarchs you control who each gain 1 blood, where X is the number of non-derivative hunting grounds controlled by other Methuselahs. A vampire can gain blood from only one hunting ground card each turn."""
+  }
+  tags location, hunting_ground, derivative
+  effect { put_in_play(self) }
+  ability {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect {
+      for each v: minion in select(ready_region(you), others_tagged(#hunting_ground, except: #derivative))
+          where v.is_vampire and v.sect == Anarch {
+        gain_blood(v, 1)
+      }
+    }
+  }
+}

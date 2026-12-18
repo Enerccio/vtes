@@ -1,0 +1,12 @@
+card 200920 "Marguerite Foccart" {
+  traits {
+    type: [VAMPIRE]
+    clan: Brujah
+    capacity: 6
+    disciplines: [aus] [CEL] [pot] [PRE]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: Marguerite gets +1 intercept vs. political actions."""
+  }
+  static during during_action if action.kind == political { intercept(self, +1) }
+}

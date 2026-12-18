@@ -1,0 +1,19 @@
+card 100627 "Elixir of Distillation" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Weapon. Requires an anarch.
+Ranged strike: burn 1 blood from the opposing vampire and reduce his or her capacity by 1 (capacity cannot be reduced below 1). That reduction lasts until that vampire's controller uses a master phase action to lock that vampire. Burn this weapon after use."""
+  }
+  tags weapon
+  requires this.sect == Anarch
+  strike "burn 1 blood and capacity" {
+    range ranged
+    effect {
+      if opponent.is_vampire {
+        burn_blood(opponent, 1)
+        reduce_capacity(opponent)
+      }
+      burn(self)
+    }
+  }
+}

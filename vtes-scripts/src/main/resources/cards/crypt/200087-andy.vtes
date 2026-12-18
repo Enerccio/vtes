@@ -1,0 +1,15 @@
+card 200087 "Andy" {
+  traits {
+    type: [VAMPIRE]
+    clan: Caitiff
+    capacity: 1
+    disciplines: [for]
+    sect: Camarilla
+    group: 4
+    text: """Camarilla: An older vampire opposing Andy gets one optional press each combat."""
+  }
+  on combat_begins if combat.involves(self) and combat.opponent_of(self).is_vampire
+      and self.younger_than(combat.opponent_of(self)) {
+    grant_optional_press(combat.opponent_of(self), 1)
+  }
+}

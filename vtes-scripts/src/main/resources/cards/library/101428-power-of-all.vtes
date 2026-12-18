@@ -1,0 +1,14 @@
+card 101428 "Power of All" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    text: """Requires a ready anarch.
+Lock this anarch and one other unlocked ready anarch you control to cancel a library card as it is played. Usable even if there is no action. Not usable during your own turn."""
+  }
+  requires this.sect == Anarch and this.ready
+  tags cancel_as_played, no_action
+  when as_played if played.library_card and whose_turn() != you
+  target o: vampire where o.controller == you and o.ready and not o.locked and o.sect == Anarch and o != this
+  cost { together { lock(this); lock(o) } }
+  effect { cancel(played) }
+}

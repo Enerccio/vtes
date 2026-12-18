@@ -53,7 +53,11 @@ final class Eval {
     }
 
     /** Points allocated among Methuselahs ({@code allocate}), by seat. */
-    record Alloc(List<Integer> points) {
+    record Alloc(List<Integer> points, java.util.Map<Integer, Integer> cards) {
+        Alloc(List<Integer> points) {
+            this(points, java.util.Map.of());
+        }
+
         int of(int seat) {
             return points.get(seat);
         }
@@ -221,6 +225,21 @@ final class Eval {
                             if ((of < 0 || ctl == of) && (other < 0 || ctl != other)) {
                                 n++;
                             }
+                        }
+                    }
+                    yield n;
+                }
+                // "non-derivative hunting grounds controlled by other Methuselahs" (Poacher's Hunting Ground)
+                case "others_tagged" -> {
+                    String tag = String.valueOf(expr(g, q.args().getFirst(), env)).replace("#", "");
+                    String except = q.args().size() > 1 && q.args().get(1) != null
+                            ? String.valueOf(expr(g, q.args().get(1), env)).replace("#", "") : null;
+                    int you = ((Meth) env.get("you")).seat();
+                    int n = 0;
+                    for (int iid : Abilities.inPlay(g)) {
+                        Ir.CardProgram p = g.program(iid);
+                        if (g.controller(iid) != you && p.tags().contains(tag) && (except == null || !p.tags().contains(except))) {
+                            n++;
                         }
                     }
                     yield n;
@@ -724,6 +743,7 @@ final class Eval {
                 };
             }
             case Alloc a when name.equals("of") -> a.of(((Meth) expr(g, args.getFirst(), env)).seat());
+            case Alloc a when name.equals("of_card") -> a.cards().getOrDefault(((CardRef) expr(g, args.getFirst(), env)).iid(), 0);
             default -> throw new Unsupported(name + " of " + target);
         };
     }
@@ -1047,6 +1067,7 @@ final class Eval {
             case "merged" -> c.merged >= 0;
             case "advanced" -> g.registry.get(c.cardId).traits().advanced();
             case "in_uncontrolled" -> c.zone == Zone.UNCONTROLLED;
+            case "from_uncontrolled" -> c.fromUncontrolled;
             case "targetable" -> g.action == null || !g.isMinion(iid)
                     || !Statics.untargetable(g, iid, g.action.actingSeat, g.action.acting, g.action.card);
             case "crypt_capacity" -> g.program(iid).traits().capacity() == null ? 0 : g.program(iid).traits().capacity();
