@@ -2,6 +2,7 @@ package com.github.enerccio.vtes.engine;
 
 import org.junit.jupiter.api.Test;
 
+import static com.github.enerccio.vtes.engine.DeckRulingsTest.asked;
 import static com.github.enerccio.vtes.engine.DeckRulingsTest.log;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -709,5 +710,148 @@ class LordsOfTheNightRulingsTest {
             assertEquals(Zone.ASH_HEAP, s.c(sp).zone(), log(s));
         }
         assertEquals(Zone.READY, s.c(mummy).zone(), log(s));
+    }
+
+    /** An aim cancelled: the strike card's blood cost is still paid (PIB 20121031). */
+    private static void aimCancelled(String aim, String... discards) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int seren = s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Cobra Fangs", aim);
+        s.ready("Bob", "Aaron Bathurst", 4);
+        s.hand("Bob", discards);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi bleeds Bob", "Bob: Aaron Bathurst blocks",
+                "Anna: strike with Cobra Fangs [ser]", "Anna: " + aim, "Bob: to cancel " + aim);
+        assertTrue(s.g.log().contains(aim + " is cancelled"), log(s));
+        assertEquals(5, s.c(seren).counters(), "1 blood for Cobra Fangs, 1 mended: " + log(s));
+    }
+
+    @Test
+    void targetHandCancelledStrikeCostPaid() {
+        aimCancelled("Target Hand", "Rego Motum", "Hidden Strength");
+    }
+
+    @Test
+    void targetHeadCancelledStrikeCostPaid() {
+        aimCancelled("Target Head", "Rego Motum");
+    }
+
+    @Test
+    void targetLegCancelledStrikeCostPaid() {
+        aimCancelled("Target Leg", "Rego Motum", "Hidden Strength");
+    }
+
+    /** Spell of Life: five copies in play, and the vampires of the uncontrolled region to make mummies of. */
+    private static Scenario spellOfLife(String... vampires) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Colin Flynn", 3);
+        for (int i = 0; i < 5; i++) {
+            s.card("Anna", "Spell of Life", Zone.IN_PLAY);
+        }
+        java.util.List<String> steps = new java.util.ArrayList<>(java.util.List.of("Anna: use Spell of Life \"mummies\""));
+        for (int i = 0; i < 5; i++) {
+            steps.add("Anna: Spell of Life");
+        }
+        for (String v : vampires) {
+            s.uncontrolled("Anna", v, 0);
+            steps.add("Anna: " + v);
+        }
+        s.turn("Anna", Phase.MINION).run(steps.toArray(String[]::new));
+        return s;
+    }
+
+    /** Spell of Life: a mummy is unique by name and contests a unique minion of that name in play (LSJ 20070928-2). */
+    @Test
+    void mummyContestsAUniqueVampire() {
+        Scenario t = Scenario.table("Anna", "Bob");
+        int bobs = t.ready("Bob", "Aaron Bathurst", 4);
+        Scenario s = spellOfLifeWith(t, "Aaron Bathurst");
+        assertEquals(Zone.CONTESTED, s.c(bobs).zone(), log(s));
+    }
+
+    private static Scenario spellOfLifeWith(Scenario s, String... vampires) {
+        s.ready("Anna", "Colin Flynn", 3);
+        for (int i = 0; i < 5; i++) {
+            s.card("Anna", "Spell of Life", Zone.IN_PLAY);
+        }
+        java.util.List<String> steps = new java.util.ArrayList<>(java.util.List.of("Anna: use Spell of Life \"mummies\""));
+        for (int i = 0; i < 5; i++) {
+            steps.add("Anna: Spell of Life");
+        }
+        for (String v : vampires) {
+            s.uncontrolled("Anna", v, 0);
+            steps.add("Anna: " + v);
+        }
+        s.turn("Anna", Phase.MINION).run(steps.toArray(String[]::new));
+        return s;
+    }
+
+    /** Spell of Life: a mummy of a non-unique vampire contests no copy of it (LSJ 20070928-2). */
+    @Test
+    void mummyOfANonUniqueVampire() {
+        Scenario t = Scenario.table("Anna", "Bob");
+        int bobs = t.ready("Bob", "Aabbt Kindred", 2);
+        Scenario s = spellOfLifeWith(t, "Aabbt Kindred");
+        assertEquals(Zone.READY, s.c(bobs).zone(), log(s));
+        assertFalse(s.g.log().stream().anyMatch(l -> l.contains("contested")), log(s));
+    }
+
+    /**
+     * Spell of Life: two mummies made of the same non-unique vampire contest one another (LSJ 20070928-2); under one
+     * Methuselah that is a contest with their own copy, so the second is burned (Rulebook p. 17).
+     */
+    @Test
+    void twoMummiesOfTheSameNonUniqueVampire() {
+        Scenario s = spellOfLife("Aabbt Kindred", "Aabbt Kindred");
+        assertTrue(s.g.log().contains("Aabbt Kindred would contest Anna's own copy and is burned"), log(s));
+        assertEquals(1, s.g.player(s.seat("Anna")).zone(Zone.READY).stream()
+                .filter(c -> s.g.name(c).equals("Aabbt Kindred")).count(), log(s));
+    }
+
+    /** Spell of Life: a mummy's life is its printed capacity, which Wormwood does not cap (LSJ 20100716). */
+    @Test
+    void mummyNotCappedByWormwood() {
+        Scenario t = Scenario.table("Anna", "Bob");
+        int worm = t.card("Bob", "Wormwood", Zone.IN_PLAY);
+        t.c(worm).counters = 2;
+        Scenario s = spellOfLifeWith(t, "Aaron Bathurst");
+        int mummy = s.g.player(s.seat("Anna")).zone(Zone.READY).stream().filter(c -> s.g.name(c).equals("Aaron Bathurst"))
+                .findFirst().orElseThrow();
+        assertEquals(4, s.c(mummy).counters(), log(s));
+    }
+
+    /** Mokolé Blood equipped from hand gets its Serpentis cards (LSJ 20090506). */
+    @Test
+    void mokoleBloodEquippedGetsCards() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        int blood = s.card("Anna", "Mokolé Blood", Zone.HAND);
+        int fangs = s.card("Anna", "Cobra Fangs", Zone.ASH_HEAP);
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi equips with Mokolé Blood", "Anna: Cobra Fangs");
+        assertTrue(s.c(blood).stored.contains(fangs), log(s) + asked(s));
+    }
+
+    /** Mokolé Blood merely put on a minion (not equipped) gets no cards (LSJ 20090506). */
+    @Test
+    void mokoleBloodPutOnGetsNoCards() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int seren = s.ready("Anna", "Seren Sukardi", 7);
+        s.card("Anna", "Cobra Fangs", Zone.ASH_HEAP);
+        int blood = s.on("Anna", "Mokolé Blood", seren);
+        assertTrue(s.c(blood).stored.isEmpty());
+    }
+
+    /**
+     * Shemti's damage after a successful action directed at her Methuselah is ordered by the acting Methuselah with the
+     * action's other after-resolution effects (ANK 20180206): Daring the Dawn's damage.
+     */
+    @Test
+    void shemtiOrderedAfterResolution() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Shemti", 8);
+        s.ready("Bob", "Aaron Bathurst", 4);
+        s.hand("Bob", "Daring the Dawn");
+        s.turn("Bob", Phase.MINION).run("Bob: Aaron Bathurst bleeds Anna", "Bob: play Daring the Dawn [for] with Aaron Bathurst");
+        assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Bob")).anyMatch(q -> q.options().stream()
+                .filter(o -> o.label().startsWith("resolve the effect of")).count() == 2), log(s) + asked(s));
     }
 }
