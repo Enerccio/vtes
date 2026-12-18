@@ -42,7 +42,7 @@ final class Statics {
 
     /** The statics the kernel applies; a card with another one is not offered ({@link CardPlays#checkMembers}). */
     static final java.util.Set<String> APPLIED = java.util.Set.of("title_wins_contest", "own_title_contest_cost",
-            "location_burn_cost", "immune_to_gehenna", "immune_to_weapons", "master_disciplines_trifles", "mend_aggravated",
+            "location_burn_cost", "immune_to_gehenna", "immune_to_weapons", "retainer_damage", "master_disciplines_trifles", "mend_aggravated",
             "tag_targeting_cost", "younger_reaction_cost", "double_votes_of",
             "hand_size_by_capacity", "no_uncontrolled_transfers", "contest_in_blood", "discipline_basic_for", "strikes_only_dodge_or_end", "play_as_vampire_from_card", "capacity_for_others", "chosen_discipline_level", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "press_step_burn", "cannot_use_weapons", "press_to_continue_cost", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor", "gun_additional_strike", "weapon_cost", "must_bleed", "untargetable_without", "weapon_damage_by_range", "stealth", "bleed", "intercept", "cannot_block", "aggravated_hand_strikes",
             "does_not_unlock", "title", "cannot_be_blocked", "cannot_repeat_action", "cost_change", "hand_size", "capacity_cap",
@@ -492,6 +492,8 @@ final class Statics {
                     // the capacity rides in amount, the intercept in target
                     case "blocks_as_vampire" -> out.add(new Effect("blocks_as_vampire", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, Prims.intArg(g, a.get(2), env)));
+                    case "retainer_damage" -> out.add(new Effect("retainer_damage", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "damage_at_strike_resolution" -> out.add(new Effect("damage_at_strike_resolution",
                             Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "close" : null,

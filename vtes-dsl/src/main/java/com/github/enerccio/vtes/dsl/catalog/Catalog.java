@@ -1231,6 +1231,9 @@ public final class Catalog {
                         + "close_only: only in a round at close range (Blissful Agony [val], Stone Dog). or_burn_weapon: the "
                         + "controller of the card giving it may burn a weapon the minion has instead (Duma Rafiki).",
                 req("minion", MINION), req("amount", INT), opt("close_only", BOOL), opt("or_burn_weapon", BOOL));
+        modifier("retainer_damage", "The retainer's damage at strike resolution is that much more, with the properties "
+                + "of its own damage: environmental, at close range only if its own is (Tainted Spring, TOM 19960225).",
+                req("retainer", CARD), req("amount", INT));
         modifier("cannot_play_strike_cards", "The minion cannot play strike cards (a card whose effect is a strike, its "
                 + "maneuver included); a weapon's strike is still usable (Thoughts Betrayed [DOM], ANK 20210928-2).",
                 req("minion", MINION));

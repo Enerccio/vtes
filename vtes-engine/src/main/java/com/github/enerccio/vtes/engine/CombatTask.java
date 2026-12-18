@@ -607,9 +607,16 @@ final class CombatTask extends Task {
                             continue;
                         }
                         if (side >= 0 && ready(g, e.minion()) && (e.except() == null || !c.longRange)) {
-                            c.normal[side] += e.amount();
-                            c.environmental[side] += e.amount();
-                            g.log(g.name(e.minion()) + " takes " + e.amount() + " damage at strike resolution");
+                            // "inflicts +1 damage" on a damage-dealing retainer (Tainted Spring): the same damage, more
+                            int amount = e.amount();
+                            for (Statics.Effect r : Statics.of(g, "retainer_damage")) {
+                                if (e.source() >= 0 && r.minion() == e.source()) {
+                                    amount += r.amount();
+                                }
+                            }
+                            c.normal[side] += amount;
+                            c.environmental[side] += amount;
+                            g.log(g.name(e.minion()) + " takes " + amount + " damage at strike resolution");
                         }
                     }
                     // "this minion may make a hand ... strike on the opposing minion during normal strike resolution (as
@@ -2594,13 +2601,18 @@ final class CombatTask extends Task {
      * Nuln, tag double_mend): the weapon's normal damage counts twice at the mend step.
      */
     private static boolean mendDoubled(Game g, CombatState c, int side, int m, int foe) {
-        int extra = foe >= 0 && g.isVampire(m) && g.inPlayNow(foe) && g.program(foe).tags().contains("double_mend")
-                ? Math.max(0, c.normal[side] - c.environmental[side]) : 0;
+        boolean doubled = foe >= 0 && g.isVampire(m) && g.inPlayNow(foe) && g.program(foe).tags().contains("double_mend");
+        // aggravated damage is not mended by default, so not doubled; a vampire that can heal it pays twice (Repair the
+        // Undead Flesh, LSJ 20031219), the weapon's damage made aggravated too (Dawn Operation)
+        boolean aggravatedAll = g.combat != null && Statics.has(g, "aggravated_combat_damage", -1);
+        int extra = doubled && !aggravatedAll ? Math.max(0, c.normal[side] - c.environmental[side]) : 0;
         c.normal[side] += extra;
+        c.aggravatedMendFactor = doubled ? 2 : 1;
         try {
             return mendWithCredit(g, c, side, m);
         } finally {
             c.normal[side] -= extra;
+            c.aggravatedMendFactor = 1;
         }
     }
 
@@ -2677,7 +2689,7 @@ final class CombatTask extends Task {
         }
         // "in combat, this vampire may heal aggravated damage by burning 3 blood per point healed" (Repair the Undead Flesh)
         int perPoint = g.combat == null ? 0 : Statics.of(g, "mend_aggravated").stream().filter(e -> e.minion() == m)
-                .mapToInt(Statics.Effect::amount).min().orElse(0);
+                .mapToInt(Statics.Effect::amount).min().orElse(0) * g.combat.aggravatedMendFactor;
         while (perPoint > 0 && aggravated > 0 && c.counters >= normal + perPoint) {
             c.counters -= perPoint;
             mendBlood(g, m, perPoint);

@@ -8,6 +8,9 @@ import java.util.List;
  * always gets the first opportunity, p. 29), side 1 the opposing one.
  */
 public final class CombatState {
+    /** The blood each point of aggravated damage costs to heal is multiplied by this (Sword of Nuln: 2), at the mend step. */
+    int aggravatedMendFactor = 1;
+
 
     final int id;
     final int[] minions;

@@ -786,4 +786,76 @@ class KeepersOfTraditionRulingsTest {
         assertEquals(Zone.READY, s.c(slag).zone, log(s));
         assertTrue(log(s).contains("no referendum"), log(s));
     }
+
+    /** Count Zaroff: his cancel has no limit, so it can be used for a second blood hunt in the same turn (RTR 20180511). */
+    @Test
+    void countZaroffMoreThanOnceEachTurn() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int z = s.ready("Anna", "Count Zaroff", 6);
+        s.ready("Anna", "Joseph Fischer", 3);
+        s.torpor("Bob", "Crystal Lynn", 2);
+        s.torpor("Bob", "Andre LeRoux", 2);
+        s.edge("Bob");
+        s.turn("Anna", Phase.MINION).until("Anna: Count Zaroff diablerises Crystal Lynn").until("Bob: burn the Edge: 1 vote for")
+                .until("Anna: use Count Zaroff");
+        s.g.next();
+        assertEquals(Zone.UNCONTROLLED, s.c(z).zone, log(s));
+        // back in play the same turn (as by Lay Low's way back), he may cancel another blood hunt
+        s.g.move(z, Zone.READY, s.seat("Anna"));
+        s.c(z).locked = false;
+        s.c(z).counters = 6;
+        s.edge("Bob");
+        s.until("Anna: Joseph Fischer hunts").until("Anna: Count Zaroff diablerises Andre LeRoux").until("Bob: burn the Edge: 1 vote for");
+        assertTrue(s.labels().stream().anyMatch(l -> l.startsWith("use Count Zaroff")), s.labels() + "\n" + log(s));
+    }
+
+    /** Botched Move cancels a card as it is played, and Dark Influences in play doesn't stop it: it is not a minion card cancel (LSJ 20081120-2). */
+    @Test
+    void botchedMoveNotStoppedByDarkInfluences() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Brandon Grime", 5);
+        s.ready("Bob", "Crow", 5);
+        int di = s.card("Bob", "Dark Influences", Zone.IN_PLAY);
+        s.hand("Anna", "Compress");
+        s.hand("Bob", "Botched Move");
+        s.library("Anna", "Compress", "Charisma");
+        s.turn("Anna", Phase.MINION).run("Anna: Brandon Grime bleeds Bob", "Bob: Crow blocks", "Anna: Compress", "Bob: Botched Move");
+        assertTrue(log(s).contains("Compress is cancelled"), log(s));
+        assertEquals(Zone.IN_PLAY, s.c(di).zone, log(s));
+    }
+
+
+    /**
+     * Sword of Nuln: aggravated damage from it is not doubled, but a vampire that can heal it (Repair the Undead Flesh)
+     * pays twice the blood (LSJ 20031219).
+     */
+    @Test
+    void swordOfNulnDoublesHealingAggravated() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ariadne", 8);
+        int rep = s.on("Anna", "Repair the Undead Flesh", a);
+        s.c(rep).kinds.put("superior", 1);
+        int t = s.ready("Bob", "Cohn Rose", 6);
+        s.on("Bob", "Sword of Nuln", t);
+        s.hand("Anna", "Dawn Operation");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariadne bleeds Bob", "Anna: Dawn Operation [FOR]", "Bob: Cohn Rose blocks",
+                "Bob: Sword of Nuln: strength damage");
+        assertTrue(log(s).contains("burns 4 blood to heal 1 aggravated damage"), log(s));
+    }
+
+
+    /** Tainted Spring's +1 damage on a damage-dealing retainer is the same damage: environmental, close range only (TOM 19960225). */
+    @Test
+    void taintedSpringRetainerDamageInherits() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ariadne", 8);
+        int crow = s.ready("Bob", "Crow", 8);
+        s.hand("Anna", "Wolf Companion", "Tainted Spring");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariadne employs Wolf Companion [ani]", "Anna: Tainted Spring [ani]");
+        assertTrue(s.c(a).attached.stream().anyMatch(x -> s.g.name(x).equals("Wolf Companion")), log(s));
+        s.c(a).locked = false;
+        s.turn("Bob", Phase.MINION).run("Bob: Crow bleeds Anna", "Anna: Ariadne blocks");
+        assertTrue(log(s).contains("Crow takes 2 damage at strike resolution"), log(s));
+    }
+
 }

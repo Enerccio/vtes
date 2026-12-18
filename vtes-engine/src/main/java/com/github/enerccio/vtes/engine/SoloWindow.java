@@ -23,7 +23,8 @@ final class SoloWindow extends Task {
     /** Whether the Methuselah has anything to play in the window now. */
     static boolean any(Game g, int seat, CardPlays.Window window) {
         return !CardPlays.legal(g, seat, window).isEmpty()
-                || window == CardPlays.Window.WOULD_BURN && !Abilities.legal(g, seat, Abilities.Window.WOULD_BURN).isEmpty();
+                || window == CardPlays.Window.WOULD_BURN && !Abilities.legal(g, seat, Abilities.Window.WOULD_BURN).isEmpty()
+                || window == CardPlays.Window.BLOOD_HUNT_BURNS && !Abilities.legal(g, seat, Abilities.Window.BLOOD_HUNT_BURNS).isEmpty();
     }
 
     @Override
@@ -35,6 +36,9 @@ final class SoloWindow extends Task {
         if (window == CardPlays.Window.WOULD_BURN) {
             // a replacement of a card in play (Charigger, The Axe)
             options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.WOULD_BURN)));
+        } else if (window == CardPlays.Window.BLOOD_HUNT_BURNS && g.bloodHuntBurning >= 0 && !g.bloodHuntCancelled) {
+            // "you can burn 1 pool to cancel a blood hunt called on Zaroff" (Count Zaroff)
+            options.addAll(Abilities.options(g, Abilities.legal(g, seat, Abilities.Window.BLOOD_HUNT_BURNS)));
         }
         if (options.isEmpty()) {
             return DONE;

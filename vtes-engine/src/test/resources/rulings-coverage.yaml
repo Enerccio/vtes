@@ -6857,8 +6857,8 @@
 - ruling_of: 101920  # Sword of Nuln: Aggravated damage are not healed by default, so they are not doubled. If the target can heal them (eg. {101604|Repair the Undead Flesh}), he must pay double. [LSJ 20031219] [LSJ 20100527]
   ref: LSJ 20031219
   hash: "978b238c"
-  status: todo
-  why: "a scenario is owed now that 101604 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.swordOfNulnDoublesHealingAggravated]
 - ruling_of: 101920  # Sword of Nuln: If the wielder uses {101945|Taste of Vitae}, he gains as much blood as the opponent has lost. [PIB 20130415]
   ref: PIB 20130415
   hash: "bf4a356d"
@@ -9001,8 +9001,8 @@
 - ruling_of: 100241  # Botched Move: Is not affected by a {100493|Dark Influences} in play. [LSJ 20081120-2]
   ref: LSJ 20081120-2
   hash: "2deb36c5"
-  status: todo
-  why: "a scenario is owed now that 100493 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.botchedMoveNotStoppedByDarkInfluences]
 - ruling_of: 100337  # Cheval de Bataille: May be played at any time during the voting process and, when votes are tallied, will cause the loss of blood to vampires voting 'no' before it is played, as well as to vampores voting 'no' after it is played. [RTR 19951110]
   ref: RTR 19951110
   hash: "7782f0de"
@@ -9938,8 +9938,8 @@
 - ruling_of: 101925  # Tainted Spring: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.taintedSpringRetainerDamageInherits]
 - ruling_of: 101941  # Target Retainer: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: LSJ 20080409
   hash: "c7805d4e"
@@ -10028,8 +10028,8 @@
 - ruling_of: 200297  # Count Zaroff: His ability can be used more than once each turn. [RTR 20180511]
   ref: RTR 20180511
   hash: "2e75e18f"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.countZaroffMoreThanOnceEachTurn]
 - ruling_of: 200360  # Don Caravelli: His ability to give a press can only be used during the press step. [PIB 20150121]
   ref: PIB 20150121
   hash: "895adeb5"

@@ -13,7 +13,7 @@ card 101925 "Tainted Spring" {
       on action_resolved {
         if action.successful {
           let a = minion(action.card)
-          lasting game { strength(a, +1) }
+          if a.card_type == Retainer { lasting game { retainer_damage(a, +1) } } else { lasting game { strength(a, +1) } }
         }
       }
     }
@@ -23,7 +23,7 @@ card 101925 "Tainted Spring" {
       on action_resolved {
         if action.successful {
           let a = minion(action.card)
-          lasting game { strength(a, +1) }
+          if a.card_type == Retainer { lasting game { retainer_damage(a, +1) } } else { lasting game { strength(a, +1) } }
           add_counters(a, 1)
         }
       }
