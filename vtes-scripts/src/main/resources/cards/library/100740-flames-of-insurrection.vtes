@@ -10,11 +10,11 @@ Put this card in play. When a minion opposing an anarch in combat leaves the rea
   effect { put_in_play(self) }
   on combat_ends if combat.acting.sect == Anarch and not combat.ready_at_end(combat.opponent_of(combat.acting)) {
     let p = combat.acting.controller
-    may by p { choose u: vampire in uncontrolled(p) { add_blood(u, 1) } }
+    may by p { choose u: vampire in uncontrolled(p) by p { add_blood(u, 1) } }
   }
   on combat_ends if combat.opponent_of(combat.acting).sect == Anarch and not combat.ready_at_end(combat.acting) {
     let p = combat.opponent_of(combat.acting).controller
-    may by p { choose u: vampire in uncontrolled(p) { add_blood(u, 1) } }
+    may by p { choose u: vampire in uncontrolled(p) by p { add_blood(u, 1) } }
   }
   ability "burn" {
     act political undirected { stealth(+1) }

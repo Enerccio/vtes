@@ -1123,6 +1123,13 @@ final class Prims {
                         g.log(g.name(target) + " is immune to damage from " + g.name(src.iid()));
                         return;
                     }
+                    // a weapon's own damage outside combat is weapon damage (Talbot's Chainsaw, LSJ 20090304-1), so
+                    // a vampire immune to damage from weapons takes none (Mictlantecuhtli)
+                    if (env.get("self") instanceof Eval.CardRef w && w.iid() >= 0 && g.program(w.iid()).tags().contains("weapon")
+                            && Statics.has(g, "immune_to_weapons", target)) {
+                        g.log(g.name(target) + " is not affected by damage from " + g.name(w.iid()));
+                        return;
+                    }
                     g.log(g.name(target) + " takes " + amount + (unpreventable ? " unpreventable" : "") + " damage");
                     g.damage(target, agg ? 0 : amount, agg ? amount : 0);
                     return;

@@ -1431,8 +1431,16 @@ final class CardPlays {
         }
         if (Statics.has(g, "as_any_clan_and_sect", minion) && !g.noAsIf) {
             // as if of the required clan (Mata Hari), even while treated as an ally (LSJ 20070301); Vidal once each clan
-            return clans.stream().anyMatch(c -> asIfFree(g, minion, "clan", c, -1) || g.asIfUsed.containsKey(minion + "|clan|" + c.replace('_', ' '))
-                    && program.name().equals(g.name(g.asIfUsed.get(minion + "|clan|" + c.replace('_', ' '))))); // its own play keeps it
+            // its own play keeps it, while that copy is still being played or in play: another copy, or the same one
+            // cancelled to the ash heap, doesn't (ANK 20200710)
+            return clans.stream().anyMatch(c -> {
+                if (asIfFree(g, minion, "clan", c, -1)) {
+                    return true;
+                }
+                Integer by = g.asIfUsed.get(minion + "|clan|" + c.replace('_', ' '));
+                return by != null && program.name().equals(g.name(by))
+                        && g.card(by).zone != Zone.HAND && g.card(by).zone != Zone.ASH_HEAP && g.card(by).zone != Zone.LIBRARY;
+            });
         }
         if (!g.isVampire(minion)) {
             return false; // an ally has no clan: Nephandus (an ally) can't recruit a second one (Tremere antitribu required)

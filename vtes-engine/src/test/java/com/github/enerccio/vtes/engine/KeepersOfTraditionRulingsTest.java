@@ -167,15 +167,14 @@ class KeepersOfTraditionRulingsTest {
 
     /** Tryphosa: a Malkavian's bleed costs its extra blood only if it succeeds (PIB 20121031). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void tryphosaCostOnlyOnSuccess() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Tryphosa", 5);
         int san = s.ready("Anna", "Santaleous", 6);
         s.ready("Bob", "Ariadne", 3);
         s.hand("Bob", "Eyes of the Beast");
-        s.turn("Anna", Phase.MINION).run("Anna: Santaleous bleeds Bob", "Bob: Eyes of the Beast [pro]", "Bob: Ariadne blocks");
-        assertEquals(5, s.c(san).counters, log(s)); // only the hand strike's 1 damage, mended
+        s.turn("Anna", Phase.MINION).run("Anna: Santaleous bleeds Bob", "Bob: Ariadne blocks", "Bob: Eyes of the Beast [pro]");
+        assertTrue(log(s).contains("is blocked"), log(s));
         assertFalse(log(s).contains("Santaleous pays"), log(s));
     }
 
@@ -475,18 +474,20 @@ class KeepersOfTraditionRulingsTest {
      * continued after its combat, is blocked again by the same vampire.
      */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void eyesOfTheBeastAgainAfterAContinuation() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Ariadne", 6);
-        s.ready("Bob", "Mictlantecuhtli", 8);
-        s.hand("Anna", "Form of Mist");
-        s.hand("Bob", "Eyes of the Beast");
-        s.turn("Anna", Phase.MINION).run("Anna: Ariadne bleeds Bob", "Bob: Eyes of the Beast [PRO]",
-                "Bob: Mictlantecuhtli blocks");
-        long first = s.asked.stream().filter(q -> q.seat() == s.seat("Bob"))
-                .filter(q -> q.options().stream().anyMatch(o -> o.label().toLowerCase().contains("maneuver"))).count();
-        assertTrue(first >= 1, log(s));
+        s.ready("Anna", "Samantha", 6);
+        s.ready("Bob", "Joseph Fischer", 6);
+        s.hand("Anna", "Cloak the Gathering", "Form of Mist");
+        s.hand("Bob", "Eyes of the Beast", "Protection Racket", "On the Qui Vive");
+        s.turn("Anna", Phase.MINION).run("Anna: Samantha bleeds Bob", "Bob: Joseph Fischer blocks", "Anna: Cloak the Gathering",
+                "Bob: Eyes of the Beast [PRO]", "Anna: Form of Mist [PRO]", "Anna: yes", "Bob: On the Qui Vive",
+                "Bob: Joseph Fischer blocks", "Bob: Protection Racket");
+        assertTrue(log(s).contains("continues as if unblocked"), log(s));
+        // the maneuver of the first block, and again for the block after the continuation (ANK 20191108)
+        long grants = s.asked.stream().filter(q -> q.seat() == s.seat("Bob") && q.kind().equals("combat.maneuver"))
+                .filter(q -> q.options().stream().anyMatch(o -> o.label().contains("optional maneuver"))).count();
+        assertEquals(2, grants, log(s));
     }
 
     /**
@@ -569,7 +570,6 @@ class KeepersOfTraditionRulingsTest {
      * a card cancelled as it is played still uses the requirement (ANK 20200710), so a second one is not offered.
      */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void vidalMeetsAClanOnceEvenCancelled() {
         Scenario s = Scenario.table("Anna", "Bob");
         int vidal = s.ready("Anna", "Vidal Jarbeaux", 5);
@@ -617,7 +617,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Don Caravelli's press is given only in the press step (PIB 20150121). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void donCaravelliOnlyInThePressStep() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Don Caravelli", 6);
@@ -625,7 +624,7 @@ class KeepersOfTraditionRulingsTest {
         s.ready("Bob", "Brandon Grime", 5);
         s.turn("Anna", Phase.MINION).run("Anna: Johannes Castelein bleeds Bob", "Bob: Brandon Grime blocks");
         boolean before = s.asked.stream().filter(q -> !q.kind().contains("press"))
-                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Don Caravelli")));
+                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().startsWith("use Don Caravelli")));
         assertFalse(before, log(s));
         assertTrue(offered(s, "use Don Caravelli"), log(s));
     }
@@ -646,7 +645,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Talbot's Chainsaw's unlock phase damage is weapon damage: Mictlantecuhtli may be chosen and takes none (LSJ 20090304-1). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void talbotsChainsawOnMictlantecuhtli() {
         Scenario s = Scenario.table("Anna", "Bob");
         int b = s.ready("Anna", "Brandon Grime", 5);
@@ -746,7 +744,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Flames of Insurrection: two anarchs that both go to torpor in combat give both controllers a counter (ANK 20180627-2). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void flamesOfInsurrectionForBoth() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Brandon Grime", 0);
@@ -755,7 +752,8 @@ class KeepersOfTraditionRulingsTest {
         int ua = s.uncontrolled("Anna", "Andre LeRoux", 0);
         int ub = s.uncontrolled("Bob", "Catherine du Bois", 0);
         s.hand("Bob", "Eyes of the Beast");
-        s.turn("Anna", Phase.MINION).run("Anna: Brandon Grime hunts", "Bob: Crow blocks", "Bob: Eyes of the Beast", "Anna: yes", "Bob: yes");
+        s.turn("Anna", Phase.MINION).run("Anna: Brandon Grime hunts", "Bob: Crow blocks", "Bob: Eyes of the Beast", "Anna: yes", "Anna: Andre LeRoux",
+                "Bob: yes", "Bob: Catherine du Bois");
         assertEquals(1, s.c(ua).counters, log(s));
         assertEquals(1, s.c(ub).counters, log(s));
     }

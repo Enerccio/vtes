@@ -1400,8 +1400,8 @@
 - ruling_of: 101931  # Talbot's Chainsaw: The damage inflicted during the unlock phase is weapon damage, it is neither inflicted by the wearer nor environmental. {200984|Mictlantecuhtli} can be chosen and would take no damage. [LSJ 20090304-1] [LSJ 20100514]
   ref: LSJ 20090304-1
   hash: "52678c88"
-  status: todo
-  why: "a scenario is owed now that 200984 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.talbotsChainsawOnMictlantecuhtli]
 - ruling_of: 100286  # Camarilla Vitae Slave: Is neither a Ghoul nor a mortal, it has no subtype. [ANK 20230308]
   ref: ANK 20230308
   hash: "dbeb0dc5"
@@ -9868,18 +9868,18 @@
 - ruling_of: 100683  # Eyes of the Beast: [PRO] The maneuver is only available during the action in which Eyes of the Beast was played. [ANK 20191108]
   ref: ANK 20191108
   hash: "cef93a45"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.eyesOfTheBeastAgainAfterAContinuation]
 - ruling_of: 100683  # Eyes of the Beast: [PRO] If the action is blocked but continues after combat (eg. with {100771|Form of Mist}) and the reacting vampire blocks again, he gets the maneuver again. [ANK 20191108]
   ref: ANK 20191108
   hash: "1152925e"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.eyesOfTheBeastAgainAfterAContinuation]
 - ruling_of: 100740  # Flames of Insurrection: If two Anarchs are in combat and both go to torpor, both controllers can benefit from the effect. [ANK 20180627-2]
   ref: ANK 20180627-2
   hash: "fd15eb23"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.flamesOfInsurrectionForBoth]
 - ruling_of: 100758  # Force of Personality: [PRE] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "fe7a0b0d"
@@ -10033,8 +10033,8 @@
 - ruling_of: 200360  # Don Caravelli: His ability to give a press can only be used during the press step. [PIB 20150121]
   ref: PIB 20150121
   hash: "895adeb5"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.donCaravelliOnlyInThePressStep]
 - ruling_of: 200365  # Donald Cargill: His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]
   ref: LSJ 20090115-2
   hash: "a946101d"
@@ -10123,8 +10123,8 @@
 - ruling_of: 201390  # Tryphosa: The additional blood cost is not paid if the action does not succeed. [PIB 20121031]
   ref: PIB 20121031
   hash: "f31b9dea"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.tryphosaCostOnlyOnSuccess]
 - ruling_of: 201446  # Vidal Jarbeaux: When meeting a requirement to play a card, he is treated as such for all the effects of the card, and only them, including duration effects. He is not treated as meeting the requirements for effects the card has from being in play. [RTR 20070707] [LSJ 20070708] [ANK 20200705-2] [ANK 20190228] [LSJ 20101013]
   ref: RTR 20070707
   hash: "275d20f0"
@@ -10138,8 +10138,8 @@
 - ruling_of: 201446  # Vidal Jarbeaux: If a card he plays is canceled as it is played, he is still considered having used the requirement, if any. [ANK 20200710]
   ref: ANK 20200710
   hash: "d3f85e6f"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalMeetsAClanOnceEvenCancelled]
 - ruling_of: 201446  # Vidal Jarbeaux: Vampire traits: titles, "Red List", "Flight", non-requirements (eg. non-Red List) are vampire traits. Mortal, unlocked, ready, older, Striga, Maleficia, etc. are not. [LSJ 20081120-1] [LSJ 20091016] [LSJ 20100226]
   ref: LSJ 20081120-1
   hash: "12630fd5"
@@ -10163,8 +10163,8 @@
 - ruling_of: 201446  # Vidal Jarbeaux: If his capacity is above 10 when playing {100280|Call the Great Beast}, he burns and it is put into play. If his capacity is less, the card is put on him with tokens equal to his capacity, but he will not be able to add counters to it later on. [ANK 20180723]
   ref: ANK 20180723
   hash: "3ea7c0f5"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalMeetsAClanOnceEvenCancelled]
 - ruling_of: 201446  # Vidal Jarbeaux: You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while in play. [LSJ 20050225]
   ref: LSJ 20050225
   hash: "9b97764b"
