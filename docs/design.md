@@ -1783,8 +1783,32 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **After a diablerie** (`CardPlays.Window.DIABLERIZED`): an out-of-turn master card of any Methuselah in the window
     after the victim burns, before the blood hunt (Subdued by the Blood). Soul Scan reads a printed level
     (`card.printed_level([obf])`).
-  - Not yet: Vidal Jarbeaux's "once each game" for each requirement he meets as any clan and sect, The Oath after a Taste
-    of Vitae, and Veles' Hunt's "or is canceled".
+  - **Found by its rulings** (`KeepersOfTraditionRulingsTest`, 2026-12-18):
+    - **Vidal Jarbeaux** meets a clan or a sect once each game, the copy of him and a cancelled card counting
+      (`Game.asIfUsed`); the card he plays is his clan's for its own effects (Enforcer resolves and goes on him), his
+      controller's master cards too (Tremere Convocation), never through a card not played normally (Piper).
+    - **A political action's terms are read as it is offered with its vampire as the acting one**: Veles' Hunt, whose
+      terms name `action.acting`, had never been offered. An action card's `action_taken` is raised once its "as played"
+      window is over and it was not cancelled (Waiting Game).
+    - **The window as a passed blood hunt would burn a vampire offers abilities** (Count Zaroff's cancel, more than once
+      each turn: RTR 20180511); it had offered cards only.
+    - **A strike card's extra blood (Lucian's) is part of its cost as it is chosen as the strike**, so a reduction comes
+      off it (Jann Berger: nothing for Thrown Gate as the strike, 1 blood for it played for its maneuver, LSJ 20090529).
+    - **Sword of Nuln** doubles the blood to heal its aggravated damage (Repair the Undead Flesh pays 4 or 6 a point) and
+      no longer doubles damage made aggravated (Dawn Operation). **Tainted Spring**'s +1 on a damage-dealing retainer
+      is its own damage, environmental, close range only (`retainer_damage`). Loki's Gift [PRO]'s +1 hunt comes from the
+      bank. A weapon's damage outside combat spares a vampire immune to weapons (Talbot's Chainsaw on Mictlantecuhtli).
+    - Both Coterie Tactics blockers lock; Karen Suadela, a prince, keeps her sect under Fall of the Camarilla and is
+      chosen by Recalled to the Founder but not burned; The Becoming counts as capacity 1 in the uncontrolled region;
+      Walker Grimes's cost is his controller's only; Kateline Nadasdy cancels a priscus's ballot; Flames of Insurrection's
+      vampire is chosen by each Methuselah; Yawp Court calls no referendum once Warsaw Station has taken the acting
+      vampire out of the ready region; Warsaw Station brings back a vampire sent to torpor in the action, which then
+      ends, with no Ambulance to continue it; Resilient Mind answers Form of Corruption as it is played, which then
+      can't steal its vampire; Unleash Hell's Fury, a vampire with 0 blood, blocks under Camarilla Exemplary's cost but
+      not Tenebrous Form [OBT]'s; Demdemeh's ally keeps its life and loses its retainer's abilities; a round ended before
+      range (Alpha Glint) is at its default range, or the one an effect set (Neutral Guard [obe]).
+  - Not yet: Vidal Jarbeaux meeting a title, Red List, Black Hand or flight requirement (only clan and sect), The Oath
+    after a Taste of Vitae, and Veles' Hunt's "or is canceled".
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3663,7 +3687,8 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
 - **Keepers of Tradition** (2008, 2026-12-18): 127 new vampires and 59 new library cards among its reprints, with the
   promos of August to November 2008, scripted and run (`KeepersOfTraditionTest`, Engine kernel "For Keepers of
   Tradition"), so all 186 of its new cards run; Monocle of Clarity is not ported.
-  300 five-seat fuzzer games from its cards (`-Dfuzz.set=KoT`) run without a failure, 128 to an oust.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=KoT`) run without a failure, 128 to an oust. Its rulings are
+  tested (`KeepersOfTraditionRulingsTest`) but two of Vidal Jarbeaux's, which wait for his titles and other traits.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

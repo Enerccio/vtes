@@ -172,7 +172,7 @@ Added for the Milestone 8 decks ("Unnamed with snakes", "Taste of the bitter ros
 - Windows: `bleed_would_succeed` (the acting Methuselah alone, once the others have declined to block and to play
   reactions: Spying Mission; nothing else is played after it until the action resolves, LSJ 19980105) and the event
   `bleed_about_to_succeed` just before the bleed resolves (Spying Missions already on the vampire, +2 each);
-  `blood_hunt_burns` (binds `vampire`: Lay Low, played in place of the burn) and `diablerie_begins` (binds `diablerist`,
+  `blood_hunt_burns` (binds `vampire`: Lay Low, played in place of the burn; abilities too: Count Zaroff) and `diablerie_begins` (binds `diablerist`,
   `victim`: as the diablerie begins, before the diablerist takes the blood, Ritual of the Bitter Rose, ENGINE-CONV-031).
 - Counters owned by a Methuselah: `add_counters(m, 1, kind: "corruption", owner: you)`, `m.counters_of("corruption", owner:
   you)`, `remove_counters(..., owner: you)` (The Platinum Protocol's counters are each Methuselah's own).
@@ -632,7 +632,11 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `combat.stole_from(a, b)` (The Oath); `mend_aggravated(v, n)` (Repair the Undead Flesh); `by: non_zombie_allies`
   (Force of Personality); `card.printed_level([dis])` (Soul Scan); out-of-turn master cards `when vampire_burned` in the
   window after a diablerie, before the blood hunt (Subdued by the Blood); `play_as_vampire` in a `lasting` block (Leech,
-  Mouthpiece).
+  Mouthpiece); `retainer_damage(r, n)`, more damage from a retainer's own damage at strike resolution, with its
+  properties (Tainted Spring); the tag `hunt_burns_target` on a card whose hunt takes blood from its target, so a "+1
+  hunt" comes from the bank (Loki's Gift [PRO]); `card.puts_itself_in_play` (a card whose effect puts it in play:
+  Resilient Mind answers Form of Corruption as it is played); abilities `when blood_hunt_burns` (Count Zaroff's cancel);
+  `choose x: ... by p`, the choice asked of that Methuselah (Flames of Insurrection).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

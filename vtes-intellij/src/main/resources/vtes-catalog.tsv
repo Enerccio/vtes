@@ -606,6 +606,7 @@ PROP	card	can_borrow_strike	bool	discipline:discipline:r	The minion's controller
 PROP	card	borrowable_strike	bool	minion:minion:r,discipline:discipline:r	The card has a non-ranged strike in a mode requiring the Discipline that the minion can play (Blood of the Cobra [QUI]).
 PROP	card	holds_copy_of	bool	card:card:r	A card stored on this card has the name of that card (the Holds).
 PROP	card	last_bearer	minion	-	The minion the card was last on (Eye of Hazimel: "if this equipment is burned").
+PROP	card	puts_itself_in_play	bool	-	The card's effect puts it in play, where it may act on a vampire later (Form of Corruption: Resilient Mind is played as it is, LSJ 20031223).
 PROP	card	requires_any_discipline	bool	-	The card requires a Discipline, any (Veil of Darkness).
 PROP	card	in_uncontrolled	bool	-	The card is in an uncontrolled region.
 PROP	card	from_uncontrolled	bool	-	The card last entered play from an uncontrolled region ("when you put a vampire in play from your uncontrolled region": Jack Drake, Twilight Camp).
