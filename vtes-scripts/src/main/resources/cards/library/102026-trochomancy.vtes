@@ -1,0 +1,33 @@
+card 102026 "Trochomancy" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [aus] [nec]
+    text: """Only usable during a bleed action.
+[nec] Remove thirteen cards in the target Methuselah's ash heap from the game to get +1 bleed (limited).
+[aus][nec] As [nec] above, but remove only seven cards.
+[AUS][NEC] As [aus][nec] above, but for +2 bleed (limited)."""
+  }
+  tags limited
+  when during_action if action.acting == this and action.kind == bleed
+  mode [nec] {
+    requires count(ash_heap(action.target)) >= 13
+    effect {
+      for each c: card in select(ash_heap(action.target), 13, exact: true) { remove_from_game(c) }
+      bleed(+1)
+    }
+  }
+  mode [aus][nec] {
+    requires count(ash_heap(action.target)) >= 7
+    effect {
+      for each c: card in select(ash_heap(action.target), 7, exact: true) { remove_from_game(c) }
+      bleed(+1)
+    }
+  }
+  mode [AUS][NEC] {
+    requires count(ash_heap(action.target)) >= 7
+    effect {
+      for each c: card in select(ash_heap(action.target), 7, exact: true) { remove_from_game(c) }
+      bleed(+2)
+    }
+  }
+}

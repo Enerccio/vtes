@@ -164,6 +164,15 @@ final class Choices {
                 }
             }
         }
+        // "cards named Ecstasy ... cannot target Johann" (Johann Matheson)
+        if (env.get("self") instanceof Eval.CardRef sn && sn.iid() >= 0 && !g.isMinion(sn.iid())) {
+            String name = g.name(sn.iid());
+            for (Statics.Effect e : Statics.of(g, "immune_to_named")) {
+                if (name.equals(e.cardName())) {
+                    out.removeIf(o -> o instanceof Eval.CardRef c && c.iid() == e.minion());
+                }
+            }
+        }
         if (seat >= 0) {
             int actor = env.get("this") instanceof Eval.CardRef a ? a.iid() : -1;
             int played = env.get("self") instanceof Eval.CardRef p && p.iid() >= 0 && !g.isMinion(p.iid()) ? p.iid() : -1;

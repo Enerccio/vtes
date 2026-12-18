@@ -1,0 +1,20 @@
+card 101885 "Strike at the True Flesh" {
+  traits {
+    type: [COMBAT]
+    disciplines: [qui]
+    text: """Only usable before resolution of a melee weapon's strike.
+[qui] Non-aggravated damage from this weapon's strikes cannot be prevented except by equipment or by other strikes this round.
+[QUI] As above, and this weapon's strikes inflict +1 damage this round."""
+  }
+  when after_strikes if combat.strike_of(this).weapon.has_tag(#melee)
+  mode [qui] {
+    effect { prevent_only_by_equipment(opponent) }
+  }
+  mode [QUI] {
+    effect {
+      let w = combat.strike_of(this).weapon
+      prevent_only_by_equipment(opponent)
+      lasting round { weapon_damage(w, +1) }
+    }
+  }
+}

@@ -491,6 +491,9 @@ final class ActionTask extends Task {
                 g.fire("blocked", b);
                 // and the cards in play that hear a block (Spleen: "if blocked by an older vampire ... before block resolution")
                 g.raise("blocked", -1, a.acting, b);
+                if ("bleed".equals(a.kind)) {
+                    g.player(a.actingSeat).bleedsBlocked++;
+                }
                 return AGAIN;
             }
             case ANNOUNCED, A_IMPULSE, C_IMPULSE, AFTER, BLOCKED_WINDOW, AFTER_COMBAT_WINDOW -> {
@@ -1091,9 +1094,20 @@ final class ActionTask extends Task {
         if (a.card < 0) {
             return false;
         }
-        List<String> tags = g.program(a.card).tags();
+        List<String> tags = cardTags(g, a);
         return tags.contains("directed_all") || tags.contains("directed_ally_controllers")
                 || tags.contains("directed_discipline_controllers");
+    }
+
+    /** The action card's tags with those of the mode played (Poison the Well of Life [QUI]: directed at all). */
+    static List<String> cardTags(Game g, ActionState a) {
+        Ir.CardProgram p = g.program(a.card);
+        if (a.cardMode < 0 || a.cardMode >= p.modes().size() || p.modes().get(a.cardMode).tags().isEmpty()) {
+            return p.tags();
+        }
+        List<String> out = new java.util.ArrayList<>(p.tags());
+        out.addAll(p.modes().get(a.cardMode).tags());
+        return out;
     }
 
     /** The Methuselahs a directed action is directed at, in seating order: its target, or the set (none if undirected). */
@@ -1105,7 +1119,7 @@ final class ActionTask extends Task {
     }
 
     static boolean directedAtAll(Game g, ActionState a) {
-        return a.card >= 0 && g.program(a.card).tags().contains("directed_all");
+        return a.card >= 0 && cardTags(g, a).contains("directed_all");
     }
 
     /** Sequencing order (p. 8): acting, then the target or prey and predator, then the rest clockwise. */

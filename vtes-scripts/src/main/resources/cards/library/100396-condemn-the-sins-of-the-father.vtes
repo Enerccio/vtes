@@ -1,0 +1,26 @@
+card 100396 "Condemn the Sins of the Father" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """+1 stealth action.
+[qui] (D) Choose a clan. Lock all younger vampires of the chosen clan.
+[QUI] As above, and each of those vampires burns 1 blood."""
+  }
+  act other directed { stealth(+1) }
+  mode [qui] {
+    effect {
+      choose_clan(self)
+      for each v: vampire where v.ready and v.clan == self.chosen_clan and v.younger_than(this) { lock(v) }
+    }
+  }
+  mode [QUI] {
+    effect {
+      choose_clan(self)
+      for each v: vampire where v.ready and v.clan == self.chosen_clan and v.younger_than(this) {
+        lock(v)
+        burn_blood(v, 1)
+      }
+    }
+  }
+}

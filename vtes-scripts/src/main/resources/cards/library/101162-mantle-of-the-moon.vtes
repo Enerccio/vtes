@@ -1,0 +1,11 @@
+card 101162 "Mantle of the Moon" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 4
+    clan: Ravnos
+    text: """Only usable as the action is announced.
+This action is unblockable."""
+  }
+  when action_announced if action.acting == this
+  effect { cannot_be_blocked(this) }
+}

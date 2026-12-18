@@ -1,0 +1,39 @@
+card 100665 "Eternal Mask, The" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """+1 stealth action.
+[ser] (D) Bleed with +1 bleed.
+[SER] Put this card on this vampire and move a unique vampire from any ash heap to your ready region with any amount of blood from this acting vampire. The attached minion cannot perform actions, block, play reaction cards or cast votes or ballots. You can burn this card and the chosen vampire during any unlock phase."""
+  }
+  mode [ser] {
+    act bleed directed { stealth(+1) }
+    effect { bleed(+1) }
+  }
+  mode [SER] {
+    act other undirected { stealth(+1) }
+    target v: card in ash_heaps() where v.card_type == Vampire and v.unique
+    effect {
+      put_on(self, this)
+      move_to_ready(minion(v))
+      mark(self, minion(v))
+      // "with any amount of blood from this acting vampire": one at a time
+      may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); may { move_blood(this, minion(v), 1); }}}}}}}}}}}}
+    }
+  }
+  static {
+    cannot_act(bearer)
+    cannot_block(bearer)
+    cannot_play_reactions(bearer)
+    cannot_vote(bearer)
+  }
+  ability "burn" {
+    when unlock_phase(any: true)
+    limit 1 per turn
+    effect {
+      burn(self.marked)
+      burn(self)
+    }
+  }
+}

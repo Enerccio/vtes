@@ -95,6 +95,7 @@ final class Eval {
                 case "hand" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.HAND);
                 case "ash_heap" -> new Choices.ZoneRef(((Meth) expr(g, q.args().getFirst(), env)).seat(), Zone.ASH_HEAP);
                 case "ash_heaps" -> new Choices.ZoneRef(-1, Zone.ASH_HEAP);
+                case "ready_regions" -> new Choices.ZoneRef(-1, Zone.READY);
                 case "bottom" -> {
                     List<Integer> z = Choices.zoneCards(g, expr(g, q.args().getFirst(), env));
                     if (z.isEmpty()) {
@@ -198,6 +199,16 @@ final class Eval {
                     yield n;
                 }
                 case "gehenna_events" -> g.gehennaEvents();
+                case "oldest_ready_capacity" -> {
+                    String clan = String.valueOf(expr(g, q.args().getFirst(), env));
+                    int best = 0;
+                    for (int iid : Abilities.inPlay(g)) {
+                        if (g.card(iid).zone == Zone.READY && g.isVampire(iid) && g.clans(iid).contains(clan)) {
+                            best = Math.max(best, g.capacity(iid));
+                        }
+                    }
+                    yield best;
+                }
                 case "anyone" -> new Meth(Abilities.ANYONE);
                 case "actions_this_turn" -> g.actionsThisTurn();
                 case "gehenna_cards" -> {
@@ -345,6 +356,7 @@ final class Eval {
         return switch (target) {
             case Meth m -> switch (name) {
                 case "pool" -> g.player(m.seat()).pool;
+                case "bleeds_blocked" -> g.player(m.seat()).bleedsBlocked;
                 case "prey" -> new Meth(g.prey(m.seat()));
                 case "predator" -> new Meth(g.predator(m.seat()));
                 case "oldest_capacity" -> {
@@ -525,6 +537,17 @@ final class Eval {
                     yield n;
                 }
                 // cards with the tag in play that the Methuselah controls ("while you control no locations": Neserian)
+                case "controls_type" -> {
+                    String type = String.valueOf(expr(g, args.getFirst(), env));
+                    int n = 0;
+                    for (int iid : Abilities.inPlay(g)) {
+                        if (g.controller(iid) == m.seat() && g.program(iid).traits().types().stream()
+                                .anyMatch(t -> t.name().equalsIgnoreCase(type) || String.valueOf(t).equalsIgnoreCase(type))) {
+                            n++;
+                        }
+                    }
+                    yield n;
+                }
                 case "controls_tagged" -> {
                     String tag = String.valueOf(expr(g, args.getFirst(), env)).replace("#", "");
                     int n = 0;
@@ -724,6 +747,7 @@ final class Eval {
             case "blood" -> c.counters;
             case "starting_life" -> Rearrange.startingLife(g, iid);
             case "became_vampire" -> c.minted != null;
+            case "became_ally" -> c.mintedAlly != null;
             case "ready" -> c.zone == Zone.READY;
             case "unlocked_at_turn_start" -> g.unlockedAtTurnStart.contains(iid);
             case "held_locked" -> Statics.doesNotUnlock(g, iid);
@@ -1160,6 +1184,13 @@ final class Eval {
                     }
                 }
                 yield true;
+            }
+            case "diablerized_clan_since_turn_of" -> {
+                // "diablerized a vampire of the same clan as this acting vampire since your last turn" (Community Justice)
+                List<String> clans = g.clans(((CardRef) expr(g, args.getFirst(), env)).iid());
+                int previous = g.player(((Meth) expr(g, args.get(1), env)).seat()).previousTurn;
+                yield c.diablerizedClans.stream().anyMatch(s -> Integer.parseInt(s.substring(0, s.indexOf('|'))) > previous
+                        && clans.contains(s.substring(s.indexOf('|') + 1)));
             }
             case "diablerized_since_turn_of" -> {
                 // "since your last turn": from the end of their previous turn to now, the current turn included

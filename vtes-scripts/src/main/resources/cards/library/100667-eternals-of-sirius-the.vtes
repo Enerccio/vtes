@@ -1,0 +1,14 @@
+card 100667 "Eternals of Sirius, The" {
+  traits {
+    type: [MASTER]
+    pool_cost: 4
+    text: """Gain 5 pool if you control a ready Follower of Set, or add 5 blood to a Follower of Set with capacity 9 or more in your uncontrolled region."""
+  }
+  effect {
+    either {
+      if you.ready_vampires(clan: Follower_of_Set) >= 1 { gain_pool(you, 5) }
+    } or {
+      choose v: card in uncontrolled(you) where vampire(v).clan == Follower_of_Set and v.crypt_capacity >= 9 { add_blood(vampire(v), 5) }
+    }
+  }
+}

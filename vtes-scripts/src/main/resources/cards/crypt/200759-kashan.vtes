@@ -1,0 +1,13 @@
+card 200759 "Kashan" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 7
+    disciplines: [CEL] [OBF] [obt] [pre] [QUI]
+    sect: Independent
+    title: one_vote
+    group: 4
+    text: """Independent. 1 vote (titled): Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

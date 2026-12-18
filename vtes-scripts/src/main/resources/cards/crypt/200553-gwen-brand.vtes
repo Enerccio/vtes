@@ -1,0 +1,20 @@
+card 200553 "Gwen Brand" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 3
+    disciplines: [aus] [chi]
+    sect: Independent
+    group: 5
+    text: """Independent: If any other Methuselah controls a Gehenna event during your unlock phase, put 1 founder counter on Gwen. While she has 4 or more founder counters, she gets [ANI][AUS][CHI][FOR], +1 bleed and +1 capacity."""
+  }
+  on unlock_phase(you) if gehenna_cards(other_than: you) >= 1 { add_counters(self, 1, kind: "founder") }
+  static if self.counters_of("founder") >= 4 {
+    discipline(self, [ANI])
+    discipline(self, [AUS])
+    discipline(self, [CHI])
+    discipline(self, [FOR])
+    bleed(self, +1)
+    capacity(self, +1)
+  }
+}

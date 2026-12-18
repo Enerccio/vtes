@@ -1,0 +1,19 @@
+card 101407 "Poison the Well of Life" {
+  traits {
+    type: [ACTION]
+    disciplines: [qui]
+    text: """+1 stealth action.
+[qui] (D) Burn a hunting ground.
+[QUI] (D) Burn all hunting grounds controlled by other Methuselahs."""
+  }
+  mode [qui] {
+    act other directed { stealth(+1) }
+    target h: card where h.in_play and h.has_tag(#hunting_ground)
+    effect { burn(h) }
+  }
+  mode [QUI] {
+    tags directed_all
+    act other undirected { stealth(+1) }
+    effect { for each h: card where h.in_play and h.has_tag(#hunting_ground) and h.controller != you { burn(h) } }
+  }
+}

@@ -1,0 +1,19 @@
+card 101124 "Loss" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """[qui] (D) Burn an equipment or location on a minion controlled by your predator or prey.
+[QUI] (D) Bleed with +2 bleed."""
+  }
+  mode [qui] {
+    act other directed
+    target e: card where e.in_play and (e.card_type == Equipment or e.has_tag(#location)) 
+      and (e.bearer.controller == you.prey or e.bearer.controller == you.predator)
+    effect { burn(e) }
+  }
+  mode [QUI] {
+    act bleed directed
+    effect { bleed(+2) }
+  }
+}

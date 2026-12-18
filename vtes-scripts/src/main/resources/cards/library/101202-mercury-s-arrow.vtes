@@ -1,0 +1,25 @@
+card 101202 "Mercury's Arrow" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [cel]
+    text: """[cel] Strike: 1R damage, with an optional maneuver.
+[CEL] Strike: 3R damage."""
+  }
+  mode [cel] {
+    strike {
+      range ranged
+      effect { damage(opponent, 1) }
+      ability "optional maneuver" {
+        when maneuver
+        effect { maneuver() }
+      }
+    }
+  }
+  mode [CEL] {
+    strike {
+      range ranged
+      effect { damage(opponent, 3) }
+    }
+  }
+}

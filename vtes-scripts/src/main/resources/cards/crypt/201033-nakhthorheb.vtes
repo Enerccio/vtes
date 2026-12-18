@@ -1,0 +1,19 @@
+card 201033 "Nakhthorheb" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [OBF] [PRE] [SER]
+    sect: Independent
+    group: 4
+    text: """Independent: During your minion phase, Nakhthorheb can unlock. Minions with any of your corruption counters cannot block him. +1 strength."""
+  }
+  static { strength(self, +1) }
+  ability "unlock" {
+    when minion_phase(you)
+    requires self.locked
+    limit 1 per turn
+    effect { unlock(self) }
+  }
+  static { cannot_be_blocked_by_counters(self, "corruption", you) }
+}

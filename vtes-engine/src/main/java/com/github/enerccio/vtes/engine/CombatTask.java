@@ -226,6 +226,15 @@ final class CombatTask extends Task {
                         }
                     }
                 }
+                if (c.round > 1 && c.nextRange >= 0) {
+                    // "you may set the range for the next round" (Target Head)
+                    if (!c.rangeSet) {
+                        c.longRange = c.nextRange == 1;
+                        c.rangeSet = true;
+                        g.log("the round is at " + (c.longRange ? "long" : "close") + " range");
+                    }
+                    c.nextRange = -1;
+                }
                 if (c.round == 1 && g.presetRange >= 0) {
                     // a range set for the first round before the combat began (Squirrel Balance, Asanbonsam Ghoul),
                     // ahead of the each-round setters (PIB 20120214)
@@ -746,6 +755,10 @@ final class CombatTask extends Task {
                         c.preventing = preventSide;
                         int seat = g.controller(m);
                         List<Abilities.Use> uses = Abilities.legal(g, seat, Abilities.Window.PREVENT);
+                        if (c.onlyEquipmentPrevention[preventSide]) {
+                            // "cannot be prevented except by equipment" (Strike at the True Flesh)
+                            uses = uses.stream().filter(u -> CardRegistry.is(g.program(u.card()), CardType.EQUIPMENT)).toList();
+                        }
                         if (c.noEquipmentPrevention[preventSide]) {
                             // "cannot be prevented by equipment" (Personal Scourge)
                             uses = uses.stream().filter(u -> !CardRegistry.is(g.program(u.card()), CardType.EQUIPMENT)).toList();
@@ -764,6 +777,9 @@ final class CombatTask extends Task {
                         List<CardPlays.Play> prevent = plays(g, preventSide, "damage_prevention");
                         if (only != null) {
                             prevent = prevent.stream().filter(pl -> requiresAny(g.program(pl.card()), pl.mode(), only)).toList();
+                        }
+                        if (c.onlyEquipmentPrevention[preventSide]) {
+                            prevent = List.of();
                         }
                         if (c.noFortitude[preventSide]) {
                             // "this damage cannot be prevented by cards requiring Fortitude" (Soul Burn)
@@ -868,6 +884,17 @@ final class CombatTask extends Task {
                         // "whenever damage is successfully inflicted on this vampire" (Masochism)
                         g.raise("damage_inflicted", -1, m, Map.of("minion", new Eval.CardRef(m), "amount", dealt,
                                 "combat", new Eval.CombatRef()));
+                        // an effect's own "if any damage from this strike is successfully inflicted" (Target Head)
+                        Map<String, Object> hit = Map.of("minion", new Eval.CardRef(m), "amount", dealt,
+                                "combat", new Eval.CombatRef());
+                        for (Game.Trigger t : g.due("damage_inflicted")) {
+                            Map<String, Object> te = new java.util.HashMap<>(t.env());
+                            te.putAll(hit);
+                            if (t.condition() == null || Eval.bool(g, t.condition(), te)) {
+                                g.triggers.remove(t);
+                                g.run(t, hit);
+                            }
+                        }
                     }
                     int byWeapon = Math.max(0, dealt - c.environmental[side]);
                     int taken = dealt > 0 ? c.damageTaken.merge(m, dealt, Integer::sum) : c.damageTaken.getOrDefault(m, 0);
@@ -1559,7 +1586,7 @@ final class CombatTask extends Task {
             }
         }
         if (c.step.equals("maneuver") && c.lastManeuver != side && c.optionalManeuvers[side] + c.roundManeuvers[side] > 0
-                && Prims.maneuverAllowed(g, side)) {
+                && Prims.maneuverAllowed(g, side) && !Statics.has(g, "maneuvers_presses_only", minion(side))) {
             out.add(Question.Option.of("optional_maneuver", "use an optional maneuver"));
         }
         if (c.step.equals("additional")) {
@@ -1592,7 +1619,7 @@ final class CombatTask extends Task {
         if (c.step.equals("press") && c.optionalPresses[side] > 0
                 && (c.pressContinue ? c.optionalPresses[side] > c.optionalContinueOnly[side]
                         : c.optionalPresses[side] > c.optionalEndOnly[side])
-                && Prims.pressUsable(g, side, false)) {
+                && Prims.pressUsable(g, side, false) && !Statics.has(g, "maneuvers_presses_only", minion(side))) {
             out.add(Question.Option.of("optional_press", "use an optional press"));
         }
         // an out-of-turn master card is found both as a combat step play and as a play of the step's window (Frenzy):

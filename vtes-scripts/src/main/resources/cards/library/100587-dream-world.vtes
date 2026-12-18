@@ -1,0 +1,22 @@
+card 100587 "Dream World" {
+  traits {
+    type: [ACTION]
+    disciplines: [pre]
+    text: """[pre] (D) Bleed at +1 bleed.
+[PRE] +1 stealth action. Each of your minions gets +1 bleed for the remainder of the turn or until a bleed action is blocked. Only one Dream World can be played at superior each turn."""
+  }
+  mode [pre] {
+    act bleed directed
+    effect { bleed(+1) }
+  }
+  mode [PRE] {
+    act other undirected { stealth(+1) }
+    tags dream_world_superior
+    limit 1 per turn shared dream_world_superior
+    effect {
+      // "for the remainder of the turn or until a bleed action is blocked"
+      let n = you.bleeds_blocked
+      lasting turn { if you.bleeds_blocked == n { player_bleed(you, +1) } }
+    }
+  }
+}

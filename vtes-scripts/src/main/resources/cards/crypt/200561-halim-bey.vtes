@@ -1,0 +1,14 @@
+card 200561 "Halim Bey" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 6
+    disciplines: [DOM] [obf] [SER] [tha]
+    sect: Independent
+    group: 4
+    text: """Independent: While Halim is ready, mummies you control get +1 stealth."""
+  }
+  static during during_action if self.ready and action.acting.controller == you and action.acting.of_kind("mummy") {
+    stealth(action.acting, +1)
+  }
+}

@@ -1,0 +1,22 @@
+card 200847 "Lizette" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 10
+    disciplines: [ANI] [CEL] [CHI] [FOR] [pot] [PRO]
+    sect: Independent
+    group: 4
+    text: """Independent: Lizette can prevent 1 damage each combat. During a bleed action, she can burn 1 blood to get +1 bleed."""
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == self
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

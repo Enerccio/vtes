@@ -1,0 +1,22 @@
+card 201370 "Thucimia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 10
+    disciplines: [CEL] [DEM] [for] [OBF] [pro] [QUI]
+    sect: Independent
+    title: one_vote
+    group: 4
+    text: """Independent. 1 vote (titled): During a bleed action, Thucimia can give you -2 hand size until your next unlock phase to get +1 bleed. Blood cursed. +1 hand size."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static if self.ready { hand_size(you, +1) }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    effect {
+      lasting next_unlock { hand_size(you, -2) }
+      bleed(+1)
+    }
+  }
+}

@@ -1,0 +1,29 @@
+card 101923 "Sympathetic Agony" {
+  traits {
+    type: [COMBAT]
+    disciplines: [chi] [for]
+    text: """[chi][for] This combat, if any damage is successfully inflicted on this vampire in a round, the opposing minion cannot press that round.
+[CHI][FOR] As above, and if any damage is successfully inflicted on this vampire in a round, the opposing minion cannot use additional strikes that round."""
+  }
+  mode [chi][for] {
+    effect {
+      lasting combat {
+        if combat.damage_this_round(this) >= 1 {
+          cannot_press_to_continue(opponent)
+          cannot_end_by_press(opponent)
+        }
+      }
+    }
+  }
+  mode [CHI][FOR] {
+    effect {
+      lasting combat {
+        if combat.damage_this_round(this) >= 1 {
+          cannot_press_to_continue(opponent)
+          cannot_end_by_press(opponent)
+          no_additional_strikes(opponent)
+        }
+      }
+    }
+  }
+}

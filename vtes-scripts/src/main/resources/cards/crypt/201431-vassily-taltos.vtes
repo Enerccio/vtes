@@ -1,0 +1,17 @@
+card 201431 "Vassily Taltos" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [aus] [cel] [chi] [dom] [for] [obf]
+    sect: Independent
+    group: 4
+    text: """Independent: Vassily can burn a hunting ground or a card named /Blood Doll/ as a (D) action."""
+  }
+  ability "burn" {
+    act other directed
+    requires this == self
+    target c: card where c.in_play and (c.has_tag(#hunting_ground) or c.name == "Blood Doll")
+    effect { burn(c) }
+  }
+}

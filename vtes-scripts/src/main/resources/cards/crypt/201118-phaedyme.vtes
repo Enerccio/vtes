@@ -1,0 +1,16 @@
+card 201118 "Phaedyme" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 10
+    disciplines: [ANI] [CHI] [DEM] [FOR] [pre] [tha]
+    sect: Independent
+    group: 5
+    text: """Independent: Phaedyme gets +1 stealth when bleeding a Methuselah who controls a ready Camarilla vampire. +1 strength."""
+  }
+  static { strength(self, +1) }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(sect: Camarilla) >= 1 {
+    stealth(self, +1)
+  }
+}

@@ -1,0 +1,37 @@
+card 100701 "Fantasy World" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [chi]
+    text: """[chi] (D) Put this card on a ready minion and lock them. The attached minion cannot play cards or cast votes or ballots and does not unlock as normal. During their unlock phase, they can burn 1 life or 1 blood to burn this card. Burn this card if they enter combat.
+[CHI] As above, and this is a +1 stealth action."""
+  }
+  target m: minion where m.ready
+  mode [chi] {
+    act other directed
+    effect {
+      put_on(self, m)
+      lock(m)
+    }
+  }
+  mode [CHI] {
+    act other directed { stealth(+1) }
+    effect {
+      put_on(self, m)
+      lock(m)
+    }
+  }
+  static {
+    cannot_play_cards(bearer)
+    cannot_vote(bearer)
+    does_not_unlock(bearer)
+  }
+  ability "burn" {
+    when unlock_phase(any: true) if turn_player == bearer.controller
+    by bearer.controller
+    limit 1 per turn
+    cost { burn_blood(bearer, 1) }
+    effect { burn(self) }
+  }
+  on combat_begins if combat.involves(bearer) { burn(self) }
+}

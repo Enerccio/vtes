@@ -103,6 +103,10 @@ public final class CombatState {
     String[] onlyPreventableBy = new String[2];
     /** "This damage cannot be prevented by equipment" (Personal Scourge): this round. */
     boolean[] noEquipmentPrevention = new boolean[2];
+    /** This round, only equipment prevents the minion's damage (Strike at the True Flesh). */
+    boolean[] onlyEquipmentPrevention = new boolean[2];
+    /** The range set for the next round (Target Head): 1 long, 0 close, -1 none. */
+    int nextRange = -1;
     /** This round's choose-strike step goes the other way (Rapid Thought [CEL]). */
     boolean strikeOrderSwapped;
     /** The side whose strike is cancelled, to choose a new one (Primal Instincts [AUS]); -1 for none. */
@@ -258,6 +262,8 @@ public final class CombatState {
         c.noFortitude = noFortitude.clone();
         c.onlyPreventableBy = onlyPreventableBy.clone();
         c.noEquipmentPrevention = noEquipmentPrevention.clone();
+        c.onlyEquipmentPrevention = onlyEquipmentPrevention.clone();
+        c.nextRange = nextRange;
         c.strikeOrderSwapped = strikeOrderSwapped;
         c.rechoose = rechoose;
         c.deferBurns = deferBurns == null ? null : new ArrayList<>(deferBurns);
@@ -344,6 +350,7 @@ public final class CombatState {
         noFortitude = new boolean[2];
         onlyPreventableBy = new String[2];
         noEquipmentPrevention = new boolean[2];
+        onlyEquipmentPrevention = new boolean[2];
         strikeOrderSwapped = false;
         rechoose = -1;
         cardsPlayed = 0;

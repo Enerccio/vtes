@@ -1,0 +1,19 @@
+card 200163 "Bakr" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [CEL] [dem] [OBF] [pro] [QUI]
+    sect: Independent
+    group: 5
+    text: """Independent: Bakr can enter combat with a minion as a +1 stealth action that costs 1 blood. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    requires this == self
+    target t: minion where t.ready and t.controller != you
+    cost { burn_blood(self, 1) }
+    effect { enter_combat(self, t) }
+  }
+}

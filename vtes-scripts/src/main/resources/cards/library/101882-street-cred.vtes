@@ -1,0 +1,18 @@
+card 101882 "Street Cred" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """Only usable at the end of a round of combat in which this vampire successfully inflicted more damage than the opposing minion.
+[pot] Move 1 blood from the blood bank to a younger vampire in your uncontrolled region. A vampire can play only 1 Street Cred each turn.
+[POT] As above, but move 2 blood."""
+  }
+  when round_ends if combat.damage_inflicted_by(this) > combat.damage_inflicted_by(opponent)
+  limit 1 per turn per minion
+  mode [pot] {
+    effect { choose v: card in uncontrolled(you) where v.crypt_capacity < this.capacity and v.crypt_capacity >= 1 { add_blood(vampire(v), 1) } }
+  }
+  mode [POT] {
+    effect { choose v: card in uncontrolled(you) where v.crypt_capacity < this.capacity and v.crypt_capacity >= 1 { add_blood(vampire(v), 2) } }
+  }
+}

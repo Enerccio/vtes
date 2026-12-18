@@ -1,0 +1,25 @@
+card 100311 "Cave of Apples" {
+  traits {
+    type: [MASTER]
+    pool_cost: 3
+    clan: Ministry
+    text: """Unique location.
+Followers of Set you control can put 1 corruption counter on an ally or younger vampire controlled by your prey as a (D) action. If the action is successful and the number of your corruption counters on the minion equals or exceeds their capacity or cost, you can burn those counters to steal that minion."""
+  }
+  tags unique, location
+  ability "corrupt" {
+    act other directed at m: methuselah where m == you.prey
+    by anyone()
+    requires this.controller == you and this.clan == Follower_of_Set
+    target t: minion where t.ready and t.controller == m and (t.is_ally or t.is_vampire and t.younger_than(this))
+    effect {
+      add_counters(t, 1, kind: "corruption", owner: you)
+      if t.counters_of("corruption", you) >= t.capacity_or_cost {
+        may {
+          remove_counters(t, t.counters_of("corruption", you), kind: "corruption", owner: you)
+          take_control(t, you)
+        }
+      }
+    }
+  }
+}

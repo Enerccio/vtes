@@ -1,0 +1,17 @@
+card 200005 "Abdelsobek" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 5
+    disciplines: [for] [nec] [obf] [pre] [ser]
+    sect: Independent
+    group: 5
+    text: """Independent: Abdelsobek can unlock a vampire or mummy you control as a +1 stealth action."""
+  }
+  ability "unlock" {
+    act other undirected { stealth(+1) }
+    requires this == self
+    target v: minion where v.controller == you and v.locked and (v.is_vampire or v.of_kind("mummy"))
+    effect { unlock(v) }
+  }
+}

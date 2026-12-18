@@ -1,0 +1,17 @@
+card 100267 "Bundi" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    text: """Melee weapon.
+Strike: hand strike at +1 damage. (This strike is both a hand strike and a melee weapon strike). Bearer may prevent 1 damage from each melee weapon strike made against him or her."""
+  }
+  tags weapon, melee
+  strike "hand strike at +1 damage" {
+    effect { hand_strike(bonus: 1) }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer and damage.from_strike and damage.weapon_has(#melee)
+    limit 1 per round
+    effect { prevent(damage, 1) }
+  }
+}

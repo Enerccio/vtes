@@ -1,0 +1,26 @@
+card 100846 "Gramle" {
+  traits {
+    type: [ACTION]
+    pool_cost: 1
+    text: """+1 stealth action. Do not replace until after this action.
+Choose a card in play or in any ash heap by name. Search your library or crypt for the chosen card, show it to all Methuselahs, and move it to your hand (discard afterward) or uncontrolled region."""
+  }
+  replace until action_resolved
+  act other undirected { stealth(+1) }
+  target n: card where (n.in_play or n.in_ash_heap)
+  effect {
+    either {
+      choose c: card in library(you) where c.name == n.name {
+        reveal(c)
+        move_to_hand(c)
+      }
+      shuffle(library(you))
+    } or {
+      choose c: card in crypt(you) where c.name == n.name {
+        reveal(c)
+        move_to_uncontrolled(c)
+      }
+      shuffle(crypt(you))
+    }
+  }
+}

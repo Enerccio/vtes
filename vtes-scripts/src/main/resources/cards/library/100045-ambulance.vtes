@@ -1,0 +1,26 @@
+card 100045 "Ambulance" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Vehicle.
+After a combat between this acting minion and a blocking minion, you may lock the Ambulance to continue the action as if unblocked. If the action is blocked again, burn this card. This minion may lock the Ambulance to attempt to burn an incapacitated imbued as a +1 stealth (D) action. A minion may have only one vehicle."""
+  }
+  tags vehicle
+  holding_limit 1
+  ability "continue" {
+    when after_combat if action.acting == bearer and bearer.ready
+    cost { lock(self) }
+    effect {
+      let a = self
+      on blocked { burn(a) }
+      continue_as_unblocked(bearer, 0)
+    }
+  }
+  ability "burn imbued" {
+    act other directed { stealth(+1) }
+    requires this == bearer
+    target i: minion where i.incapacitated
+    cost { lock(self) }
+    effect { burn(i) }
+  }
+}

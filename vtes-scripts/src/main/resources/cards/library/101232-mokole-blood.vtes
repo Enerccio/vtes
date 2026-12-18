@@ -1,0 +1,18 @@
+card 101232 "Mokolé Blood" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    clan: Ministry
+    text: """Unique.
+Search your library (shuffle afterward) and/or ash heap for up to four cards requiring Serpentis [ser] and put them on this card, face down and out of play (you can look at the cards at any time). This Follower of Set can play cards from this equipment as if from your hand (requirements and cost apply as normal). Burn this equipment if it has no cards on it."""
+  }
+  tags unique
+  requires this.clan == Follower_of_Set
+  effect {
+    for each c: card in select(library(you), 4) where c.requires_discipline([ser]) { store(c, self) }
+    shuffle(library(you))
+    for each c: card in select(ash_heap(you), 4 - count(stored(self))) where c.requires_discipline([ser]) { store(c, self) }
+  }
+  tags play_stored
+  on state_check if self.in_play and count(stored(self)) == 0 { burn(self) }
+}

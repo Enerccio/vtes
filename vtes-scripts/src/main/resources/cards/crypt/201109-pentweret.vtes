@@ -1,0 +1,17 @@
+card 201109 "Pentweret" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 9
+    disciplines: [aus] [for] [obe] [OBF] [PRE] [SER]
+    sect: Independent
+    group: 5
+    text: """Independent: In combat with an ally costing 3 or fewer blood or pool or a vampire with capacity 3 or less, Pentweret can burn 2 blood to strike: steal that minion."""
+  }
+  strike "steal" {
+    requires combat.opponent_of(self).is_ally and combat.opponent_of(self).pool_cost <= 3 and combat.opponent_of(self).blood_cost <= 3
+      or combat.opponent_of(self).is_vampire and combat.opponent_of(self).capacity <= 3
+    cost { burn_blood(self, 2) }
+    effect { take_control(opponent, you) }
+  }
+}

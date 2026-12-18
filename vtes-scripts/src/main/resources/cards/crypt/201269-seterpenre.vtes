@@ -1,0 +1,39 @@
+card 201269 "Seterpenre" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 10
+    disciplines: [AUS] [NEC] [OBF] [PRE] [SER]
+    sect: Independent
+    group: 5
+    text: """Independent: As Seterpenre enters play, put up to four master Discipline cards on him from your hand, ash heap and/or library (shuffle afterward). Discipline cards do not affect his capacity."""
+  }
+  // "as Seterpenre enters play, put up to four master Discipline cards on him from your hand, ash heap and/or library"
+  ability "disciplines" {
+    when enters_play
+    effect {
+      may {
+        either { choose a: card in hand(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in ash_heap(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in library(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+      }
+      may {
+        either { choose a: card in hand(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in ash_heap(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in library(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+      }
+      may {
+        either { choose a: card in hand(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in ash_heap(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in library(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+      }
+      may {
+        either { choose a: card in hand(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in ash_heap(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+        or { choose a: card in library(you) where a.master_discipline and self.may_hold(a) { put_on(a, self) } }
+      }
+      shuffle(library(you))
+    }
+  }
+  static { discipline_cards_no_capacity(self) }
+}

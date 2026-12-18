@@ -1,0 +1,33 @@
+card 102072 "Unholy Penance" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pre]
+    text: """[pre] Strike: combat ends.
+[PRE] As above, and put this card on the opposing minion (ranged). The striking vampire gets +1 bleed against this minion's controller. This minion may burn this card as a +1 stealth action. A minion can have only one Unholy Penance."""
+  }
+  mode [pre] {
+    strike { effect { end_combat() } }
+  }
+  mode [PRE] {
+    strike {
+      range ranged
+      effect {
+        end_combat()
+        if not opponent.has_named("Unholy Penance") {
+          put_on(self, opponent)
+          mark(self, this)
+        }
+      }
+    }
+  }
+  static during during_action if action.acting == self.marked and action.kind == bleed
+      and action.target == bearer.controller {
+    bleed(self.marked, +1)
+  }
+  ability "burn" {
+    act other undirected { stealth(+1) }
+    requires this == bearer
+    effect { burn(self) }
+  }
+}

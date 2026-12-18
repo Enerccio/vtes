@@ -1,0 +1,16 @@
+card 100086 "Argent Baton" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Unique melee weapon.
+Strike: strength+1 damage. If the opposing minion is a werewolf, the bearer can make a ranged strike to burn 4 life from that werewolf."""
+  }
+  tags unique, weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  strike "burn 4 life" {
+    range ranged
+    requires opponent.of_kind("werewolf")
+    effect { burn_blood(opponent, 4) }
+  }
+}

@@ -1,0 +1,17 @@
+card 101068 "Kumpania" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ravnos
+    text: """Unique.
+Put this card in play. You can lock this card to give a Ravnos with capacity 5 or more you control +1 intercept."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "intercept" {
+    when during_action if action.acting.controller != you
+    target v: vampire where v.controller == you and v.clan == Ravnos and v.capacity >= 5 and v.ready
+    cost { lock(self) }
+    effect { intercept(v, +1) }
+  }
+}

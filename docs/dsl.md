@@ -584,6 +584,23 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `coalition_votes(v)` (Unexpected Coalition); `v.votes_cast_since_turn_of(p)` (Tribunal Judgment);
   `m.successful_recruits_this_turn` (Nocturn); `action.directed_at_without(sect)` (Kestrelle Hayes: one of the
   Methuselahs a directed action is aimed at controls no ready vampire of that sect).
+- Lords of the Night: `clan_intercept(minion, clan, n)` (Paolo Sardenzo: Giovanni get +1 intercept against him);
+  `cannot_be_blocked_by_counters(minion, kind, owner)` (Nakhthorheb); `discipline_cards_no_capacity(minion)`
+  (Seterpenre); `immune_to_named(minion, name)` (Johann Matheson: cards of that name cannot target him);
+  `block_cost(..., sect:)` (Hafsa, The Watcher); `discard_random(..., no_replacement: true)` (Lady Constancia);
+  `ready_regions()` (a zone of every ready minion, for `select` of several minions: Bloodlust); `tag_pool_cost(...,
+  player:)` (Therbold Realty); `unlock_cost_off_turn(minion, pool)` (Burden the Mind); `no_equipment_bleed(minion)`
+  (Camera Phone); `player_bleed(p, n)` with `p.bleeds_blocked` (Dream World [PRE]: "until a bleed action is blocked");
+  `immune_to_retainers(minion)` (Eyes of Blades [AUS][CEL]); `cannot_play_cards(minion)` (Fantasy World);
+  `clan_discipline(clan, [NEC])` (Khazar's Diary); `cannot_block_player(minion, p)` (Lesser Boon);
+  `cannot_play_named(minion, name)` (Preternatural Strength); `spent_blood_to_card(minion, card, [cel], [qui])` (Retain
+  the Quick Blood); `prevent_only_by_equipment(minion)` (Strike at the True Flesh); `maneuvers_presses_only(minion)`
+  (Target Leg: only from cards requiring Obfuscate, Thaumaturgy or Flight); `blood_hunt_votes_against(n)` (Urban
+  Jungle); `set_next_range(range)` (Target Head); `v.diablerized_clan_since_turn_of(other, p)` (Community Justice);
+  `p.controls_type(type)`; `oldest_ready_capacity(clan)`; `card.became_ally`; the tags `discard_one_combat_to_cancel`,
+  `setite_discount` (a mode costing Followers of Set 1 less blood: Mental Maze) and `directed_all` on a mode (Poison
+  the Well of Life [QUI]). `on damage_inflicted` inside an effect is a delayed trigger of the action, fired once when its
+  condition holds (Target Head: "if any damage from this strike is successfully inflicted").
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

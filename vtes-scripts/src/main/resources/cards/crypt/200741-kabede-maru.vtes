@@ -1,0 +1,13 @@
+card 200741 "Kabede Maru" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [abo] [AUS] [CEL] [OBF] [pot] [QUI]
+    sect: Laibon
+    title: magaji
+    group: 5
+    text: """Laibon magaji: Kabede gets +1 intercept during political actions."""
+  }
+  static during during_action if action.kind == political { intercept(self, +1) }
+}

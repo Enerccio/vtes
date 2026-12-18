@@ -131,7 +131,18 @@ final class AsPlayedTask extends Task {
         List<Question.Option> out = new ArrayList<>();
         CombatState c = g.combat;
         if (c == null || minion < 0 || c.side(minion) < 0 || g.controller(c.opponent(minion)) != s
-                || !g.program(card).tags().contains("discard_two_combat_to_cancel")) {
+                || !g.program(card).tags().contains("discard_two_combat_to_cancel")
+                && !g.program(card).tags().contains("discard_one_combat_to_cancel")) {
+            return out;
+        }
+        if (g.program(card).tags().contains("discard_one_combat_to_cancel")) {
+            // "the opposing minion may discard a combat card to cancel this card" (Target Head)
+            java.util.Set<String> one = new java.util.HashSet<>();
+            for (int h : g.player(s).zone(Zone.HAND)) {
+                if (CardRegistry.is(g.program(h), com.github.enerccio.vtes.cards.CardType.COMBAT) && one.add(g.name(h))) {
+                    out.add(Question.Option.of("discard1:" + h, "discard " + g.name(h) + " to cancel " + g.name(card)));
+                }
+            }
             return out;
         }
         List<Integer> combat = new ArrayList<>();
@@ -166,6 +177,14 @@ final class AsPlayedTask extends Task {
         if (!chosen.pass() && chosen.id().equals("poolcancel")) {
             g.burnPool(q.seat(), 2, "to cancel " + g.name(card));
             Prims.cancelPlayed(g, card, false);
+            return;
+        }
+        if (!chosen.pass() && chosen.id().startsWith("discard1:")) {
+            int d = Integer.parseInt(chosen.id().split(":")[1]);
+            g.log(g.seatName(q.seat()) + " discards " + g.name(d));
+            g.move(d, Zone.ASH_HEAP, g.card(d).owner);
+            g.replace(q.seat(), d, -1, null, java.util.Map.of());
+            Prims.cancelPlayed(g, card, true);
             return;
         }
         if (!chosen.pass() && chosen.id().startsWith("discard2:")) {

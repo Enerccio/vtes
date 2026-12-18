@@ -1,0 +1,19 @@
+card 101033 "Karavalanisha Vrana" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    clan: Ravnos
+    text: """Unique.
+This Ravnos can add 2 blood to a younger Ravnos in your uncontrolled region as a +1 stealth action that costs 1 blood. Cards requiring Chimerstry [chi] cost this Ravnos 1 fewer blood."""
+  }
+  tags unique
+  requires this.clan == Ravnos
+  ability "add blood" {
+    act other undirected { stealth(+1) }
+    requires this == bearer and this.clan == Ravnos
+    target v: card in uncontrolled(you) where vampire(v).clan == Ravnos and v.crypt_capacity < this.capacity
+    cost { burn_blood(this, 1) }
+    effect { add_blood(vampire(v), 2) }
+  }
+  static if bearer.clan == Ravnos { blood_cost_change(bearer, -1, discipline: [chi]) }
+}

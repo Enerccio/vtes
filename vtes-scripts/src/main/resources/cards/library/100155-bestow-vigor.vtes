@@ -1,0 +1,29 @@
+card 100155 "Bestow Vigor" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [for]
+    text: """+1 stealth action.
+[for] Play on a vampire you control and unlock this acting vampire. The minion with this card may play combat cards that require Fortitude [for] as a vampire with basic Fortitude. Burn this card at the end of your next turn.
+[FOR] As above, but play on an ally you control."""
+  }
+  act other undirected { stealth(+1) }
+  mode [for] {
+    target v: vampire where v.controller == you and v.ready
+    effect {
+      put_on(self, v)
+      unlock(this)
+    }
+  }
+  mode [FOR] {
+    target v: minion where v.controller == you and v.ready and v.is_ally
+    effect {
+      put_on(self, v)
+      unlock(this)
+    }
+  }
+  static { play_as_vampire(bearer, [for], card_type: Combat) }
+  // "burn this card at the end of your next turn": the turn after the one it was played in
+  on turn_ends if whose_turn() == self.controller and self.counters_of("turn") >= 1 { burn(self) }
+  on turn_ends if whose_turn() == self.controller { add_counters(self, 1, kind: "turn") }
+}

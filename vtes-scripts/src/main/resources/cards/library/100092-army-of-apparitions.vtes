@@ -1,0 +1,22 @@
+card 100092 "Army of Apparitions" {
+  traits {
+    type: [REACTION]
+    disciplines: [chi]
+    text: """Usable by a locked vampire.
+[chi] Only usable during the polling step of a political action. This vampire gets +3 votes.
+[CHI] Only usable if an ally or younger vampire is performing an action directed at a minion you control. Burn 2 blood to have the action fail."""
+  }
+  tags usable_locked
+  mode [chi] {
+    when polling if referendum.political
+    effect { votes(this, +3) }
+  }
+  mode [CHI] {
+    when during_action if action.targets_minion_of(you)
+      and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this))
+    effect {
+      burn_blood(this, 2)
+      end_action(fails: true)
+    }
+  }
+}

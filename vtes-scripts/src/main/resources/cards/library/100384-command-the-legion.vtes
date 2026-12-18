@@ -1,0 +1,25 @@
+card 100384 "Command the Legion" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    disciplines: [dom]
+    text: """[dom] Lock X-1 allies or younger vampires.
+[DOM] As above, but one of the minions may be the same age or older."""
+  }
+  mode [dom] {
+    effect {
+      for each c: card in select(ready_regions(), X - 1, exact: true) where minion(c).ready
+          and (minion(c).is_ally or minion(c).is_vampire and minion(c).younger_than(this)) {
+        lock(minion(c))
+      }
+    }
+  }
+  mode [DOM] {
+    effect {
+      for each c: card in select(ready_regions(), X - 1, exact: true) where minion(c).ready
+          and (minion(c).is_ally or minion(c).is_vampire) {
+        lock(minion(c))
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+card 201093 "Papa Legba" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 5
+    disciplines: [ani] [chi] [for] [obt]
+    sect: Independent
+    group: 5
+    text: """Independent: During a bleed action, Legba can burn 1 blood to get +1 bleed."""
+  }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

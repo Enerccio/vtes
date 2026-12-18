@@ -1,0 +1,18 @@
+card 100376 "Cold Aura" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [nec]
+    text: """Only usable before range is determined.
+[nec] Set the range for this round to long.
+[NEC] As above, with 1 optional press, only usable to end combat."""
+  }
+  when before_range
+  mode [nec] { effect { set_range(long_range) } }
+  mode [NEC] {
+    effect {
+      set_range(long_range)
+      grant_optional_press(this, 1, end_only: true)
+    }
+  }
+}

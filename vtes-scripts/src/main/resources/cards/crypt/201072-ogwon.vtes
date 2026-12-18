@@ -1,0 +1,16 @@
+card 201072 "Ogwon" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 7
+    disciplines: [for] [OBF] [PRE] [SER]
+    sect: Independent
+    group: 5
+    text: """Independent: Any ally or younger vampire who attempts to block Ogwon and fails burns 1 blood or life before action resolution."""
+  }
+  // "any ally or younger vampire who attempts to block Ogwon and fails burns 1 blood or life before action resolution"
+  on block_failed if action.acting == self and (blocker.is_ally or blocker.is_vampire and blocker.younger_than(self)) {
+    let b = blocker
+    on action_resolving { burn_blood(b, 1) }
+  }
+}

@@ -1,0 +1,18 @@
+card 200344 "Diego Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 8
+    disciplines: [ani] [CHI] [DOM] [NEC] [POT]
+    sect: Independent
+    group: 5
+    text: """Independent: Diego can burn a location as a (D) action that costs 2 blood."""
+  }
+  ability "burn a location" {
+    act other directed
+    requires this == self
+    target l: card where l.in_play and l.has_tag(#location)
+    cost { burn_blood(self, 2) }
+    effect { burn(l) }
+  }
+}

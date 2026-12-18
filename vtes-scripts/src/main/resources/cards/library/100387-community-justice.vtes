@@ -1,0 +1,12 @@
+card 100387 "Community Justice" {
+  traits {
+    type: [ACTION]
+    requirement: "Independent,anarch"
+    text: """+1 stealth action. Requires an {I}ndependent {or Anarch} vampire.
+(D) Burn a vampire who has diablerized a vampire of the same clan as this acting vampire since your last turn."""
+  }
+  act other directed { stealth(+1) }
+  requires this.sect == Independent or this.sect == Anarch
+  target v: vampire where v.in_play and v.diablerized_clan_since_turn_of(this, you)
+  effect { burn(v) }
+}

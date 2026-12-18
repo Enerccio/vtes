@@ -1,0 +1,15 @@
+card 100628 "Eluding the Arms of Morpheus" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Only usable by a locked vampire.
+This vampire unlocks and attempts to block."""
+  }
+  tags usable_locked
+  requires this.locked
+  when during_action if action.acting.controller != you
+  effect {
+    unlock(this)
+    attempt_block(this)
+  }
+}

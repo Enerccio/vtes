@@ -1,0 +1,18 @@
+card 200784 "Kiradin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ani] [CHI] [DEM] [FOR] [pot]
+    sect: Independent
+    group: 4
+    text: """Independent: Once each round, Kiradin can burn 1 blood to get 1 additional strike (limited)."""
+  }
+  tags limited
+  ability "additional strike" {
+    when after_strikes if combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { additional_strike(self, 1, limited: true) }
+  }
+}

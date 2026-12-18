@@ -1,0 +1,12 @@
+card 200062 "Alu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 2
+    disciplines: [obf]
+    sect: Independent
+    group: 5
+    text: """Independent: Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+}

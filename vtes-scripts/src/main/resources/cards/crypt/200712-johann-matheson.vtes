@@ -1,0 +1,16 @@
+card 200712 "Johann Matheson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 4
+    disciplines: [ani] [aus] [chi]
+    sect: Independent
+    group: 5
+    text: """Independent: Cards named /Ecstasy/, /The Jones/ and /XTC-Laced Blood/ cannot target Johann."""
+  }
+  static {
+    immune_to_named(self, "Ecstasy")
+    immune_to_named(self, "The Jones")
+    immune_to_named(self, "XTC-Laced Blood")
+  }
+}

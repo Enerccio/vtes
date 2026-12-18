@@ -1,0 +1,16 @@
+card 100921 "Hide the Mind" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [obf]
+    text: """[obf] [COMBAT] Cancel a combat card requiring Auspex [aus] as it is played, and its cost is not paid.
+[OBF] [ACTION MODIFIER] Cancel a reaction card requiring Auspex as it is played, and its cost is not paid."""
+  }
+  mode [obf][COMBAT] {
+    when as_played if played.card_type == Combat and played.requires_discipline([aus]) and played.played_by == opponent
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [OBF][ACTION MODIFIER] {
+    when as_played if played.card_type == Reaction and played.requires_discipline([aus])
+    effect { cancel(played, cost_paid: false) }
+  }
+}

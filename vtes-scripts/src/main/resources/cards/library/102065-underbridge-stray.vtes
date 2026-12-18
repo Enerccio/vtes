@@ -1,0 +1,37 @@
+card 102065 "Underbridge Stray" {
+  traits {
+    type: [ALLY]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """Animal with 1 life. 0 strength, 0 bleed.
+[ani] This ally can burn 1 life to give a minion you control 1 press. During an action directed at you (or a card you control), you can burn this ally if it is not blocking to unlock a ready minion you control.
+[ANI] As above, but this ally has 2 life and 1 strength."""
+  }
+  mode [ani] {
+    ability "press" {
+      when press if combat.minion_of(you).in_combat
+      limit 1 per round
+      cost { burn_blood(self, 1) }
+      effect { press(minion: combat.minion_of(you)) }
+    }
+  }
+  mode [ANI] {
+    static {
+      starting_life(self, 2)
+      strength(self, +1)
+    }
+    ability "press" {
+      when press if combat.minion_of(you).in_combat
+      limit 1 per round
+      cost { burn_blood(self, 1) }
+      effect { press(minion: combat.minion_of(you)) }
+    }
+  }
+  ability "unlock" {
+    when during_action if action.directed_at(you) and action.blocker != self
+    limit 1 per action
+    target m: minion where m.ready and m.controller == you and m.locked
+    cost { burn(self) }
+    effect { unlock(m) }
+  }
+}

@@ -1,0 +1,19 @@
+card 100089 "Armor of Vitality" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [for]
+    text: """[for] Prevent 3 damage.
+[FOR] As above, and if any of the damage was from the opposing minion's melee weapon, that weapon is destroyed."""
+  }
+  when damage_prevention if damage.target == this
+  mode [for] {
+    effect { prevent(damage, 3) }
+  }
+  mode [FOR] {
+    effect {
+      if damage.from_strike and damage.weapon_has(#melee) { burn(combat.strike_of(opponent).weapon) }
+      prevent(damage, 3)
+    }
+  }
+}

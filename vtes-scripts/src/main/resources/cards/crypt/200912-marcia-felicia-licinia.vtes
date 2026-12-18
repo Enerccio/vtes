@@ -1,0 +1,17 @@
+card 200912 "Marcia Felicia Licinia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 9
+    disciplines: [ANI] [CHI] [dom] [FOR] [THA]
+    sect: Independent
+    title: two_votes
+    group: 5
+    text: """Independent. 2 votes (titled): Once each combat, Marcia can burn 1 blood to strike: dodge."""
+  }
+  strike "dodge" {
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { dodge() }
+  }
+}

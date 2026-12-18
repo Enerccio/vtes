@@ -1,0 +1,16 @@
+card 101932 "Talith" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Ravnos
+    text: """Melee weapon.
+Strike: strength+1 damage. A Ravnos can use this weapon to strike: burn weapon with first strike."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  strike "burn weapon with first strike" {
+    requires bearer.clan == Ravnos and opponent.has_equipment_tagged(#weapon)
+    effect { choose w: card where w.bearer == opponent and w.has_tag(#weapon) { burn(w) } }
+  }
+}

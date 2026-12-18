@@ -1,0 +1,21 @@
+card 100331 "Charigger, The Axe" {
+  traits {
+    type: [RETAINER]
+    clan: Giovanni
+    text: """Unique wraith with 1 life.
+This Giovanni gets +1 stealth when hunting. If a minion controlled by your prey would be burned, instead remove that burning minion from the game and put 1 soul counter on Charigger. This Giovanni gets +1 bleed for each soul counter on Charigger."""
+  }
+  tags unique
+  static during during_action if action.acting == bearer and action.kind == hunt { stealth(bearer, +1) }
+  static { bleed(bearer, self.counters_of("soul")) }
+  // "if a minion controlled by your prey would be burned, instead remove that burning minion from the game"
+  ability "soul" {
+    when would_burn if vampire.controller == you.prey
+    effect {
+      let v = vampire
+      not_burned()
+      remove_from_game(v)
+      add_counters(self, 1, kind: "soul")
+    }
+  }
+}

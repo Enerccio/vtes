@@ -1,0 +1,18 @@
+card 100748 "Flesh Bond" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [ani]
+    text: """[ani] Strike: 2R damage.
+[ANI] Strike: combat ends."""
+  }
+  mode [ani] {
+    strike {
+      range ranged
+      effect { damage(opponent, 2) }
+    }
+  }
+  mode [ANI] {
+    strike { effect { end_combat() } }
+  }
+}

@@ -1,0 +1,13 @@
+card 201429 "Vasiliy Vasilevich" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 8
+    disciplines: [ANI] [CHI] [for] [pro]
+    sect: Independent
+    group: 5
+    text: """Independent: Vasiliy can unlock after successfully bleeding your prey. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  on successful_bleed if action.acting == self and action.target == you.prey { may { unlock(self) } }
+}

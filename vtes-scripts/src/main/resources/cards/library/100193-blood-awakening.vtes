@@ -1,0 +1,17 @@
+card 100193 "Blood Awakening" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    blood_cost: 1
+    disciplines: [qui]
+    text: """[qui] [REACTION] +1 intercept.
+[QUI] [ACTION MODIFIER] Only usable if a younger vampire attempts to block this vampire. That attempt fails and the blocking vampire cannot attempt to block this action again."""
+  }
+  mode [qui][REACTION] {
+    when during_action if action.acting.controller != you
+    effect { intercept(+1) }
+  }
+  mode [QUI][ACTION MODIFIER] {
+    when block_attempted if action.acting == this and blocker.is_vampire and blocker.younger_than(this)
+    effect { block_fails() }
+  }
+}

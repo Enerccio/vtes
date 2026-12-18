@@ -1,0 +1,15 @@
+card 101322 "Open Dossier" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Only usable by a vampire who has been chosen for a contract on the acting minion. This vampire attempts to block with +2 intercept and gets an optional maneuver in the resulting combat if successful. Usable by a locked vampire even if intercept is not yet needed."""
+  }
+  tags usable_locked
+  when during_action if action.acting.controller != you and action.acting.contract_for(this)
+  effect {
+    attempt_block(this)
+    intercept(this, +2, even_if_not_needed: true)
+    let v = this
+    on blocked if blocker == v { grant_optional_maneuver(v, 1) }
+  }
+}

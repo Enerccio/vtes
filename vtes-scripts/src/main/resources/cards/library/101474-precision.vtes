@@ -1,0 +1,22 @@
+card 101474 "Precision" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel]
+    text: """+1 stealth action.
+[cel] (D) Choose a card by name. Your prey must discard a copy of that card, if possible.
+[CEL] As above, and if your prey discards a copy, this vampire may burn 1 blood to burn 1 of your prey's pool."""
+  }
+  act other directed { stealth(+1) }
+  target n: card where n.in_play or n.in_ash_heap
+  mode [cel] {
+    effect { choose c: card in hand(you.prey) where c.name == n.name by you.prey { discard(c) } }
+  }
+  mode [CEL] {
+    effect {
+      choose c: card in hand(you.prey) where c.name == n.name by you.prey {
+        discard(c)
+        may { together { burn_blood(this, 1); burn_pool(you.prey, 1) } }
+      }
+    }
+  }
+}

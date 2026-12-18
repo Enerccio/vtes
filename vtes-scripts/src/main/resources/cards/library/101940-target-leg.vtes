@@ -1,0 +1,17 @@
+card 101940 "Target Leg" {
+  traits {
+    type: [COMBAT]
+    text: """Aim. Play when choosing a strike.
+The opposing minion may discard two combat cards [COMBAT] to cancel this card. If any damage from this strike is successfully inflicted on the opposing minion, he or she may use maneuvers or presses only if they require Obfuscate [obf] , Thaumaturgy [tha] or Flight [FLIGHT] this action. A minion may play only one aim each strike."""
+  }
+  tags aim, discard_two_combat_to_cancel
+  limit 1 per round per minion shared aim
+  when strike_chosen
+  effect {
+    let o = opponent
+    let r = combat.round
+    on damage_inflicted if minion == o and combat.round == r {
+      lasting action { maneuvers_presses_only(o) }
+    }
+  }
+}

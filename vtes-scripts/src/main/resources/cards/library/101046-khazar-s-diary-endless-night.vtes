@@ -1,0 +1,29 @@
+card 101046 "Khazar's Diary (Endless Night)" {
+  traits {
+    type: [ACTION]
+    clan: Giovanni
+    text: """+1 stealth action.
+Put the Diary in play, or add 1 counter to one in play. After a unique minion in play is burned, add 1 counter. While this card has 7 or more counters, Giovanni get superior Necromancy [NEC] and can put a minion from any ash heap in play as a +1 stealth action to represent a wraith ally with 2 life, 0 strength, 1 bleed and +1 stealth."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    either {
+      put_in_play(self)
+    } or {
+      choose d: card where d.in_play and d.name == "Khazar's Diary (Endless Night)" { add_counters(d, 1) }
+    }
+  }
+  on minion_burned if minion.unique { add_counters(self, 1) }
+  static if self.counters >= 7 { clan_discipline(Giovanni, [NEC]) }
+  static during during_action if action.acting.counters_of("wraith_ally") >= 1 { stealth(action.acting, +1) }
+  ability "wraith" {
+    act other undirected { stealth(+1) }
+    by anyone()
+    requires this.clan == Giovanni and self.counters >= 7 and this.controller == you
+    target c: card in ash_heaps() where c.minion_card
+    effect {
+      become_ally(c, 2, 0, 1, placeholder: true)
+      add_counters(c, 1, kind: "wraith_ally")
+    }
+  }
+}

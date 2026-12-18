@@ -1,0 +1,14 @@
+card 201223 "Sajid al Misbah" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 4
+    disciplines: [QUI]
+    sect: Independent
+    group: 5
+    text: """Independent: Cards requiring Quietus [qui] cost Sajid 1 fewer blood. He cannot block older vampires. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  static { blood_cost_change(self, -1, discipline: [qui]) }
+  static during during_action if action.acting.is_vampire and self.younger_than(action.acting) { cannot_block(self) }
+}

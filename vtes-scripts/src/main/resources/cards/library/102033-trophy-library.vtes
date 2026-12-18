@@ -1,0 +1,11 @@
+card 102033 "Trophy: Library" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+The controller of this vampire gets +2 hand size. A vampire may have no more than two Trophy: Libraries."""
+  }
+  tags trophy
+  holding_limit 2
+  effect { put_in_play(self) }
+  static { hand_size(bearer.controller, +2) }
+}

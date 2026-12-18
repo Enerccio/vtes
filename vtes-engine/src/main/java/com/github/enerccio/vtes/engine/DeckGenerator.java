@@ -33,8 +33,9 @@ public final class DeckGenerator {
     /** The cards to build from, each with a weight (its rarity in the set). */
     public record Pool(Map<Integer, Double> crypt, Map<Integer, Double> library) {
         public Pool {
-            crypt = Map.copyOf(crypt);
-            library = Map.copyOf(library);
+            // in the order given: Map.copyOf's iteration order changes from one JVM to the next, and the draws walk it
+            crypt = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(crypt));
+            library = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(library));
         }
     }
 

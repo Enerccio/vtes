@@ -1,0 +1,28 @@
+card 101618 "Retain the Quick Blood" {
+  traits {
+    type: [ACTION]
+    disciplines: [cel] [qui]
+    text: """+1 stealth action.
+[cel][qui] Put this card on this vampire. Blood this vampire spends to play cards requiring Celerity [cel] or Quietus [qui] can be put on this card instead of returning to the blood bank. During your unlock phase, you can move 1 blood from this card to this vampire.
+[CEL][QUI] As above, but you can move 2 blood."""
+  }
+  act other undirected { stealth(+1) }
+  mode [cel][qui] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "move")
+    }
+  }
+  mode [CEL][QUI] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 2, kind: "move")
+    }
+  }
+  static { spent_blood_to_card(bearer, self, [cel], [qui]) }
+  ability "move" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect { move_blood_from_card(self, bearer, self.counters_of("move")) }
+  }
+}

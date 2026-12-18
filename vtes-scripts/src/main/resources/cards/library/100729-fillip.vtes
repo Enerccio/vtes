@@ -1,0 +1,13 @@
+card 100729 "Fillip" {
+  traits {
+    type: [REACTION]
+    text: """Requires a vampire. Usable by a locked vampire.
+Choose a younger locked vampire you control. The chosen vampire can play reaction cards and attempt to block as though unlocked until the current action is concluded. A vampire may play only one Fillip each turn."""
+  }
+  tags usable_locked
+  requires this.is_vampire
+  limit 1 per turn per minion
+  when during_action if action.acting.controller != you
+  target v: vampire where v.controller == you and v.locked and v.ready and v.younger_than(this)
+  effect { wake(v) }
+}

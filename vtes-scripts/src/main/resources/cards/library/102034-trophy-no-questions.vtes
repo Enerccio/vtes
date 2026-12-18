@@ -1,0 +1,19 @@
+card 102034 "Trophy: No Questions" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+Put 2 counters on this card. When the vampire with this card announces an action, he or she may burn a counter from it to make the action unblockable. Burn this card when it has no counters."""
+  }
+  tags trophy
+  effect { put_in_play(self) }
+  on awarded { add_counters(self, 2) }
+  ability "unblockable" {
+    when action_announced if action.acting == bearer
+    by bearer.controller
+    cost { remove_counters(self, 1) }
+    effect {
+      cannot_be_blocked(bearer)
+      if self.counters == 0 { burn(self) }
+    }
+  }
+}

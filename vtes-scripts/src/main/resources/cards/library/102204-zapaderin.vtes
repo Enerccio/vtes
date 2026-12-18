@@ -1,0 +1,14 @@
+card 102204 "Zapaderin" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    clan: Ravnos
+    text: """Only usable by a ready unlocked Ravnos other than the acting minion.
+Allies and vampires younger than this modifying Ravnos get -1 intercept."""
+  }
+  requires this.clan == Ravnos and this != action.acting and this.ready and not this.locked
+  when during_action if action.acting.controller == you
+  effect {
+    for each m: minion where m.ready and (m.is_ally or m.is_vampire and m.younger_than(this)) { intercept(m, -1) }
+  }
+}

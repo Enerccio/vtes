@@ -1,0 +1,22 @@
+card 101776 "Shroudsight" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [nec]
+    text: """Only usable as an action requiring Necromancy [nec] or Giovanni is announced.
+[nec] After action resolution (successful or not), you can move the action card used for this action from your ash heap to the top of your library.
+[NEC] As above, but you can move any card played during this action from your ash heap to the top of your library."""
+  }
+  when action_announced if action.acting == this and (action.card_requires([nec]) or action.card.requires_clan(Giovanni))
+  mode [nec] {
+    effect {
+      on action_resolved { may { if action.card.in_ash_heap { move_to_library(action.card) } } }
+    }
+  }
+  mode [NEC] {
+    effect {
+      on action_resolved {
+        may { choose c: card in ash_heap(you) where c.played_in_action_by(this) { move_to_library(c) } }
+      }
+    }
+  }
+}

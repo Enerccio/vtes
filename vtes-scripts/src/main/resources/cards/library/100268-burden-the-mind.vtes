@@ -1,0 +1,19 @@
+card 100268 "Burden the Mind" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    text: """Master.
+Put this card on any minion. While it is not this minion's turn, using an effect to unlock this minion or to allow this minion to block as if unlocked costs an additional pool. This minion may burn this card and unlock as a (D) action."""
+  }
+  target m: minion where m.ready
+  effect { put_on(self, m) }
+  static { unlock_cost_off_turn(bearer, 1) }
+  ability "burn" {
+    act other directed
+    requires this == bearer
+    effect {
+      burn(self)
+      unlock(this)
+    }
+  }
+}

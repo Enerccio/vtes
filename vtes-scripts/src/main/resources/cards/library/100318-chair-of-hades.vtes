@@ -1,0 +1,19 @@
+card 100318 "Chair of Hades" {
+  traits {
+    type: [ACTION]
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] (D) Remove a mortal or ghoul (ally or retainer) from the game.
+[NEC] (D) Remove a non-wraith ally or retainer or a vampire with capacity 2 or less from the game."""
+  }
+  act other directed { stealth(+1) }
+  mode [nec] {
+    target r: card where r.in_play and (r.card_type == Ally or r.card_type == Retainer) and (r.of_kind("mortal") or r.of_kind("ghoul"))
+    effect { remove_from_game(r) }
+  }
+  mode [NEC] {
+    target r: card where r.in_play and ((r.card_type == Ally or r.card_type == Retainer) and not r.of_kind("wraith")
+      or r.card_type == Vampire and vampire(r).capacity <= 2)
+    effect { remove_from_game(r) }
+  }
+}

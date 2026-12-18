@@ -1,0 +1,14 @@
+card 101022 "Jericho Founding" {
+  traits {
+    type: [POLITICAL ACTION]
+    requirement: "non-camarilla"
+    text: """Requires a non-Camarilla vampire.
+Successful referendum means all locations are burned. Any Methuselah can keep any locations he or she controls by repaying their pool cost."""
+  }
+  requires this.sect != Camarilla
+  passes {
+    for each l: card where l.in_play and l.has_tag(#location) {
+      either by l.controller { burn_pool(l.controller, l.pool_cost) } or { burn(l) }
+    }
+  }
+}

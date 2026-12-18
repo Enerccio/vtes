@@ -1,0 +1,22 @@
+card 101224 "Mirror's Visage" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] Only usable if this vampire is blocked, before block resolution. Unlock this vampire, lock the blocking minion, and end the action. This vampire cannot perform actions again this turn.
+[CHI] +2 stealth if this is an undirected action, otherwise +1 stealth."""
+  }
+  mode [chi] {
+    when blocked_before_resolution if action.acting == this
+    effect {
+      unlock(this)
+      lock(blocker)
+      end_action()
+      lasting turn { cannot_act(this) }
+    }
+  }
+  mode [CHI] {
+    when during_action if action.acting == this
+    effect { if action.directed { stealth(+1) } else { stealth(+2) } }
+  }
+}

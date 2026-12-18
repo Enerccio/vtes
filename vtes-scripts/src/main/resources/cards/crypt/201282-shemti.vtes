@@ -1,0 +1,17 @@
+card 201282 "Shemti" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 9
+    disciplines: [OBF] [POT] [PRE] [SER] [vic]
+    sect: Independent
+    title: one_vote
+    group: 5
+    text: """Independent. 1 vote (titled): While Shemti is ready and unlocked, minions take 1 environmental damage after performing a successful action directed at you (or a card you control)."""
+  }
+  // "minions take 1 environmental damage after performing a successful action directed at you (or a card you control)"
+  on action_resolved if self.ready and not self.locked and action.successful
+      and (action.directed_at(you) or action.targets_card_of(you)) {
+    damage(action.acting, 1, environmental: true)
+  }
+}

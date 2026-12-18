@@ -1,0 +1,21 @@
+card 102068 "Undying Tenacity" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] Only usable when this vampire should go to torpor. This vampire will not go to torpor until after combat ends (although he or she is still wounded and can be burned by aggravated damage).
+[FOR] Press or prevent 1 damage."""
+  }
+  mode [for] {
+    when torpor_replacement if vampire == this
+    effect { persist_until_combat_ends(this) }
+  }
+  // "press or prevent 1 damage": the press in the press step, the prevention at damage resolution
+  mode [FOR] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+    ability "press" {
+      when press if combat.involves(this)
+      effect { press() }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+card 101442 "Powerbase: Savannah" {
+  traits {
+    type: [MASTER]
+    text: """Master: unique location. Elysium.
+You may lock any other unique location you control to end combat involving an acting vampire you control before range is chosen. Any vampire may steal this location for his or her controller as a (D) action."""
+  }
+  tags unique, location
+  ability "end combat" {
+    when before_range if combat.acting.controller == you and combat.acting.is_vampire
+    target l: card where l.in_play and l.controller == you and l.has_tag(#location) and l.unique and l != self and not l.locked
+    effect {
+      lock(l)
+      end_combat()
+    }
+  }
+  ability "steal" {
+    act other directed
+    by anyone()
+    requires this.is_vampire and this.controller != self.controller
+    effect { take_control(self, this.controller) }
+  }
+}

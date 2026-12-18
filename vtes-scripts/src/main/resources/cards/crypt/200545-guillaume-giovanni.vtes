@@ -1,0 +1,15 @@
+card 200545 "Guillaume Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 9
+    disciplines: [CEL] [DOM] [NEC] [obt] [POT]
+    sect: Independent
+    group: 4
+    text: """Independent: While Guillaume is ready, you get +1 hand size for each location you control. He gets +1 stealth during recruit and employ actions."""
+  }
+  static if self.ready { hand_size(you, you.controls_tagged(#location)) }
+  static during during_action if action.acting == self and (action.kind == recruit or action.kind == employ) {
+    stealth(self, +1)
+  }
+}

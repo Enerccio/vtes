@@ -1,0 +1,21 @@
+card 100032 "AK-47" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 5
+    text: """Weapon: gun.
+Strike: 2R damage, with 1 optional maneuver each combat. After the bearer strikes with this gun, they get 1 optional additional strike (limited), only usable to strike with this gun, this round."""
+  }
+  tags weapon, gun, limited
+  strike "2R damage" {
+    range ranged
+    effect {
+      damage(opponent, 2)
+      additional_strike(bearer, 1, limited: true)
+    }
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver() }
+    }
+  }
+}

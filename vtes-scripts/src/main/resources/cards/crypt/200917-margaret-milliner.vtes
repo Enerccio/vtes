@@ -1,0 +1,13 @@
+card 200917 "Margaret Milliner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 5
+    disciplines: [dom] [for] [nec] [pot] [pre]
+    sect: Independent
+    group: 4
+    text: """Independent: While /Francis Milliner/ is ready, Margaret gets +1 bleed. Cards requiring Fortitude [for] cost her 1 additional blood."""
+  }
+  static if ready_named("Francis Milliner") { bleed(self, +1) }
+  static { blood_cost_change(self, 1, discipline: [for]) }
+}

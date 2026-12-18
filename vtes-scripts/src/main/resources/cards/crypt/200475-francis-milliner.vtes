@@ -1,0 +1,15 @@
+card 200475 "Francis Milliner" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 6
+    disciplines: [NEC] [POT] [pre] [vic]
+    sect: Independent
+    group: 4
+    text: """Independent: Francis gets +1 strength in combat with a Toreador or Toreador antitribu."""
+  }
+  static during combat if combat.involves(self) and (combat.opponent_of(self).clan == Toreador
+      or combat.opponent_of(self).clan == Toreador_antitribu) {
+    strength(self, +1)
+  }
+}

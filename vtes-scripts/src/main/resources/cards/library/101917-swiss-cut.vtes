@@ -1,0 +1,24 @@
+card 101917 "Swiss Cut" {
+  traits {
+    type: [MASTER]
+    clan: Giovanni
+    text: """Unique investment.
+Put this card in play with 2 blood. You can use a master phase action to move 1 blood from this card to your pool or to a ready Giovanni you control. After any Methuselah plays an investment card, add 1 blood to this card. Burn this card if it has no blood."""
+  }
+  tags unique, investment
+  effect {
+    put_in_play(self)
+    add_counters(self, 2)
+  }
+  ability "move" {
+    when master_phase(you)
+    cost { spend_master_phase_action(you) }
+    effect {
+      remove_counters(self, 1)
+      either { gain_pool(you, 1) }
+      or { choose v: vampire where v.ready and v.controller == you and v.clan == Giovanni { gain_blood(v, 1) } }
+      if self.counters == 0 { burn(self) }
+    }
+  }
+  on card_played if played.has_tag(#investment) and played != self { add_counters(self, 1) }
+}

@@ -1,0 +1,20 @@
+card 101148 "Malajit Chandramouli" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 1
+    requirement: "non-camarilla"
+    text: """Requires a non-Camarilla vampire. Unique mortal with 1 life.
+Malajit's employer may lock him to get +1 stealth for the current action. If that action is blocked, burn Malajit."""
+  }
+  tags unique
+  requires this.sect != Camarilla
+  ability "stealth" {
+    when during_action if action.acting == bearer
+    cost { lock(self) }
+    effect {
+      stealth(+1)
+      let r = self
+      on blocked { burn(r) }
+    }
+  }
+}

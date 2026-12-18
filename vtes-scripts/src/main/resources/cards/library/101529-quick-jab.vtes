@@ -1,0 +1,13 @@
+card 101529 "Quick Jab" {
+  traits {
+    type: [COMBAT]
+    text: """Do not replace until after combat.
+Strike: hand strike (at strength damage) with first strike. If more than 1 damage is inflicted with this strike, ignore the excess."""
+  }
+  replace until combat_ends
+  tags first_strike
+  strike {
+    range close
+    effect { if this.strength > 1 { hand_strike(bonus: 1 - this.strength) } else { hand_strike() } }
+  }
+}

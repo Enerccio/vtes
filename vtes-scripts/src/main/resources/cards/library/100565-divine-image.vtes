@@ -1,0 +1,39 @@
+card 100565 "Divine Image" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """Only usable as the action is announced.
+[ser] This action, this vampire gets -1 stealth, +1 strength, and can prevent 1 damage each combat.
+[SER] As above, with +1 bleed that does not count against the limit, only usable during a bleed action."""
+  }
+  when action_announced if action.acting == this
+  mode [ser] {
+    effect {
+      stealth(-1)
+      lasting action {
+        strength(this, +1)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per combat
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+  mode [SER] {
+    requires action.kind == bleed
+    effect {
+      stealth(-1)
+      bleed(+1)
+      lasting action {
+        strength(this, +1)
+        grant "prevent 1" {
+          when damage_prevention if damage.target == this
+          limit 1 per combat
+          effect { prevent(damage, 1) }
+        }
+      }
+    }
+  }
+}

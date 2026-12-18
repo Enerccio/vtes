@@ -1,0 +1,15 @@
+card 200492 "Ganesh" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 6
+    disciplines: [CHI] [DEM] [FOR]
+    sect: Independent
+    group: 5
+    text: """Independent: Ganesh gets +1 bleed against a Methuselah who controls a ready Giovanni."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed
+      and action.target.ready_vampires(clan: Giovanni) >= 1 {
+    bleed(self, +1)
+  }
+}

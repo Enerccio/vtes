@@ -1,0 +1,22 @@
+card 201129 "Porphyrion" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 9
+    disciplines: [CHI] [for] [OBF] [PRE] [SER]
+    sect: Independent
+    group: 5
+    text: """Independent: As Porphyrion enters play, you can search your library for a card named /Treaty of Laibach/, reveal it, and move it to your hand (shuffle and discard down afterward). +1 stealth."""
+  }
+  static during during_action if action.acting == self { stealth(self, +1) }
+  ability "treaty" {
+    when enters_play
+    effect {
+      choose t: card in library(you) where t.name == "Treaty of Laibach" {
+        reveal(t)
+        move_to_hand(t)
+      }
+      shuffle(library(you))
+    }
+  }
+}

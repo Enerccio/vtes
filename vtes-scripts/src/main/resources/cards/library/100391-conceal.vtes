@@ -1,0 +1,18 @@
+card 100391 "Conceal" {
+  traits {
+    type: [ACTION]
+    disciplines: [obf]
+    text: """[obf] (D) Burn an equipment.
+[OBF] (D) Burn a location."""
+  }
+  mode [obf] {
+    act other directed
+    target e: card where e.in_play and e.card_type == Equipment
+    effect { burn(e) }
+  }
+  mode [OBF] {
+    act other directed
+    target l: card where l.in_play and l.has_tag(#location)
+    effect { burn(l) }
+  }
+}

@@ -1,0 +1,19 @@
+card 100887 "Hard Case" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [for]
+    text: """Only usable when this vampire successfully blocks an ally or younger vampire.
+[for] Cancel the resulting combat.
+[FOR] As above, and destroy a weapon or vehicle on the acting minion."""
+  }
+  when blocked_before_resolution if blocker == this
+    and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this))
+  mode [for] { effect { block_without_combat() } }
+  mode [FOR] {
+    effect {
+      block_without_combat()
+      choose w: card where w.bearer == action.acting and (w.has_tag(#weapon) or w.has_tag(#vehicle)) { burn(w) }
+    }
+  }
+}

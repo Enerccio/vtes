@@ -1,0 +1,25 @@
+card 101798 "Slam" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """[pot] Strike: hand strike at +2 damage.
+[POT] As above, with 1 optional maneuver, only usable to get to close range."""
+  }
+  mode [pot] {
+    strike {
+      range close
+      effect { hand_strike(bonus: 2) }
+    }
+  }
+  mode [POT] {
+    strike {
+      range close
+      effect { hand_strike(bonus: 2) }
+      ability "optional maneuver" {
+        when maneuver
+        effect { maneuver(close_only: true) }
+      }
+    }
+  }
+}

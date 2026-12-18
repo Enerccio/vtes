@@ -1,0 +1,20 @@
+card 100763 "Forearm Block" {
+  traits {
+    type: [COMBAT]
+    text: """Strike: prevent 2 damage from the opposing minion's next hand strike this round (including any currently-resolving hand strike). If another round of combat occurs, this minion gets first strike on his or her initial strike that round."""
+  }
+  strike {
+    effect {
+      let o = opponent
+      lasting round {
+        grant "prevent 2" {
+          when damage_prevention if damage.target == this and damage.from_strike and combat.strike_of(o).hand
+          limit 1 per round
+          effect { prevent(damage, 2) }
+        }
+      }
+      let r = combat.round
+      lasting combat { if combat.round > r { first_strike(this) } }
+    }
+  }
+}

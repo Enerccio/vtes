@@ -1,0 +1,29 @@
+card 101731 "Set's Curse" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [ser]
+    text: """+1 stealth action.
+[ser] (D) Burn an ally or retainer controlled by any Methuselah to put this card in play; it becomes an animal ally with 3 life, 2 strength and 0 bleed. This ally cannot play action cards and cannot have or use equipment or retainers.
+[SER] As above, but burn a vampire with capacity 2 or less to put this card in play."""
+  }
+  act other directed { stealth(+1) }
+  mode [ser] {
+    target r: card where r.in_play and (r.card_type == Ally or r.card_type == Retainer)
+    effect {
+      burn(r)
+      become_ally(self, 3, 2, 0)
+    }
+  }
+  mode [SER] {
+    target r: vampire where r.in_play and r.capacity <= 2
+    effect {
+      burn(r)
+      become_ally(self, 3, 2, 0)
+    }
+  }
+  static if self.became_ally {
+    cannot_play_action_cards(minion(self))
+    cannot_have_equipment(minion(self))
+  }
+}

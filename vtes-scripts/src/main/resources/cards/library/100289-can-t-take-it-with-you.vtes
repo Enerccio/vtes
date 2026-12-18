@@ -1,0 +1,12 @@
+card 100289 "Can't Take it with You" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Successful referendum means each Methuselah gains 1 pool. Each Methuselah then burns 1 pool for each equipment, location or retainer card he or she controls."""
+  }
+  passes {
+    for each m: methuselah { gain_pool(m, 1) }
+    for each m: methuselah {
+      burn_pool(m, m.controls_tagged(#location) + m.controls_type(Equipment) + m.controls_type(Retainer))
+    }
+  }
+}

@@ -1,0 +1,14 @@
+card 101494 "Promise of 1528" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    clan: Giovanni
+    text: """Only usable if this Giovanni is about to enter combat with a Camarilla vampire, or is the target of a Camarilla vampire's directed action, or during the polling step of a political action called by a Camarilla vampire in the terms of which this Giovanni is chosen. Usable by a locked Giovanni.
+End the action. (Do not lock this vampire if they are blocking.)"""
+  }
+  tags usable_locked
+  requires this.clan == Giovanni
+  // the action's directed target, or its blocker as the combat would begin; not yet: the polling step of a political
+  // action that names it
+  when during_action if action.acting.is_vampire and action.acting.sect == Camarilla and action.targets_minion(this)
+  effect { end_action() }
+}

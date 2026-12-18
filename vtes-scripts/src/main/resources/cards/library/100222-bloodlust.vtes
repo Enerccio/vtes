@@ -1,0 +1,50 @@
+card 100222 "Bloodlust" {
+  traits {
+    type: [ACTION]
+    blood_cost: X
+    disciplines: [pre]
+    text: """+1 stealth action. Frenzy.
+[pre] Choose X minions and put this card in play. Each chosen minion gets an optional press each combat and may enter combat with any minion as a (D) action. Burn this card at the end of the turn.
+[PRE] As above, but choose X+1 minions."""
+  }
+  tags frenzy
+  act other undirected { stealth(+1) }
+  mode [pre] {
+    effect {
+      put_in_play(self)
+      for each c: card in select(ready_regions(), X, exact: true) where minion(c).ready {
+        add_counters(self, 1, kind: "bloodlust")
+        mark(minion(c), self)
+      }
+    }
+  }
+  mode [PRE] {
+    effect {
+      put_in_play(self)
+      for each c: card in select(ready_regions(), X + 1, exact: true) where minion(c).ready {
+        add_counters(self, 1, kind: "bloodlust")
+        mark(minion(c), self)
+      }
+    }
+  }
+  ability "press" {
+    when press if combat.acting.marked_card == self
+    by combat.acting.controller
+    limit 1 per combat
+    effect { press(minion: combat.acting) }
+  }
+  ability "press for the other" {
+    when press if combat.opponent_of(combat.acting).marked_card == self
+    by combat.opponent_of(combat.acting).controller
+    limit 1 per combat
+    effect { press(minion: combat.opponent_of(combat.acting)) }
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    by anyone()
+    requires this.marked_card == self
+    target t: minion where t.ready and t != this
+    effect { enter_combat(this, t) }
+  }
+  on turn_ends { burn(self) }
+}

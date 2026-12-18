@@ -1,0 +1,18 @@
+card 101206 "Mesu Bedshet" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Ministry
+    text: """+1 stealth action.
+Reveal the top card of your crypt. If it is a Follower of Set, draw it and add 2 blood to it if it is younger. Otherwise, shuffle it back into your crypt."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    let c = top(crypt(you))
+    reveal(c)
+    if vampire(c).clan == Follower_of_Set {
+      move_to_uncontrolled(c)
+      if c.crypt_capacity < this.capacity { add_blood(vampire(c), 2) }
+    } else { shuffle(crypt(you)) }
+  }
+}

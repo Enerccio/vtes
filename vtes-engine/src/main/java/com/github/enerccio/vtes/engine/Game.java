@@ -1494,7 +1494,9 @@ public final class Game {
         }
         CardInstance.Minted minted = card(iid).minted;
         Integer c = minted != null ? Integer.valueOf(minted.capacity()) : program(iid).traits().capacity();
-        int cap = (c == null ? 0 : c) + (isVampire(iid) ? masterDisciplines(iid).size() : 0);
+        // "Discipline cards do not affect his capacity" (Seterpenre)
+        int cap = (c == null ? 0 : c) + (isVampire(iid) && Statics.of(this, "discipline_cards_no_capacity").stream()
+                .noneMatch(e -> e.minion() == iid) ? masterDisciplines(iid).size() : 0);
         int base = cap;
         if (isVampire(iid)) {
             List<Statics.Effect> all = Statics.all(this);
@@ -1795,6 +1797,12 @@ public final class Game {
                 levels++;
             }
         }
+        // "Giovanni get superior Necromancy" (Khazar's Diary)
+        for (Statics.Effect e : Statics.of(this, "clan_discipline")) {
+            if (e.value() instanceof DisciplineLevel d && d.discipline() == level.discipline() && clans(iid).contains(e.cardName())) {
+                levels = Math.max(levels, d.superior() ? 2 : 1);
+            }
+        }
         // a Discipline a card in play gives (Hand of Conrad: superior Potence)
         for (Statics.Effect e : Statics.of(this, "discipline")) {
             if (e.minion() == iid && e.value() instanceof DisciplineLevel d && d.discipline() == level.discipline()) {
@@ -1947,6 +1955,12 @@ public final class Game {
                 if (e.minion() == minion) {
                     asVampire += e.target();
                 }
+            }
+        }
+        // "Giovanni get +1 intercept against him" (Paolo Sardenzo)
+        for (Statics.Effect e : Statics.of(this, "clan_intercept")) {
+            if (action != null && action.acting == e.minion() && isVampire(minion) && clans(minion).contains(e.cardName())) {
+                asVampire += e.amount();
             }
         }
         // "Camarilla vampires get -1 intercept" while the employer is bleeding (Priestess of Sekhmet)
@@ -2245,8 +2259,14 @@ public final class Game {
         if (b == null) {
             b = printed(minion, 2);
         }
+        int player = 0;
+        for (Statics.Effect e : Statics.of(this, "player_bleed")) {
+            if (e.player() == controller(minion)) {
+                player += e.amount(); // "each of your minions gets +1 bleed" (Dream World [PRE])
+            }
+        }
         return (b == null ? 1 : b) + sum(Modifier.Stat.BLEED, minion) + Statics.sum(this, Modifier.Stat.BLEED, minion)
-                + bleedAgainst(minion);
+                + bleedAgainst(minion) + player;
     }
 
     /** "For non-Orun cards played by Methuselahs other than this Laibon's controller, ... 2 additional capacity" (Orun). */
@@ -2734,7 +2754,12 @@ public final class Game {
         if (t.equals("leaves_play")) {
             on = arg == null ? card : Prims.cardArg(this, arg, env);
         } else if (arg != null) {
-            whose = Prims.seatArg(this, arg, env);
+            // "your next unlock phase" read for the replacing Methuselah when the caller binds nothing (a strike card)
+            Map<String, Object> e = env.containsKey("you") ? env : new HashMap<>(env);
+            if (e != env) {
+                e.put("you", new Eval.Meth(seat));
+            }
+            whose = Prims.seatArg(this, arg, e);
         }
         delayed.add(new Delayed(seat, t, whose, on, minion));
     }

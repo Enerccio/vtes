@@ -1255,7 +1255,31 @@ final class CardPlays {
         return mode.selector().disciplines().stream().anyMatch(l -> l.discipline().name().equals(name));
     }
 
+    /**
+     * "Blood this vampire spends to play cards requiring Celerity or Quietus can be put on this card instead of returning
+     * to the blood bank" (Retain the Quick Blood): always put there.
+     */
+    static void spentBlood(Game g, Ir.CardProgram program, int mode, int minion, int spent) {
+        if (spent <= 0 || program.modes().isEmpty()) {
+            return;
+        }
+        Ir.ModeProgram m = program.modes().get(Math.min(Math.max(mode, 0), program.modes().size() - 1));
+        for (Statics.Effect e : Statics.of(g, "spent_blood_to_card")) {
+            if (e.minion() == minion && e.target() >= 0 && e.value() instanceof List<?> ds && m.selector().disciplines().stream()
+                    .anyMatch(d -> ds.stream().anyMatch(x -> x instanceof DisciplineLevel l && l.discipline() == d.discipline()))) {
+                g.card(e.target()).counters += spent;
+                g.log(spent + " blood goes onto " + g.name(e.target()));
+                return;
+            }
+        }
+    }
+
     static boolean disciplineBanned(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
+        // "the attached minion cannot play cards" (Fantasy World); "cannot play cards named Torn Signpost"
+        if (Statics.has(g, "cannot_play_cards", minion) || Statics.of(g, "cannot_play_named").stream()
+                .anyMatch(e -> e.minion() == minion && program.name().equals(e.cardName()))) {
+            return true;
+        }
         // "the opposing minion cannot play grapple cards this combat" (Immense Size)
         for (Statics.Effect e : Statics.of(g, "cannot_play_tagged")) {
             if (e.minion() == minion && e.except() != null && (program.tags().contains(e.except()) || mode.tags().contains(e.except()))) {
@@ -1520,6 +1544,12 @@ final class CardPlays {
             }
         }
         cost += Statics.bloodCostChange(g, program.name(), minion);
+        // "this card costs Followers of Set 1 fewer blood" (Mental Maze)
+        if (mode >= 0 && mode < program.modes().size() && program.modes().get(mode).tags().contains("setite_discount")
+                && g.clans(minion).stream().anyMatch(c -> c.replace('_', ' ').equalsIgnoreCase("Follower of Set")
+                || c.equalsIgnoreCase("Ministry"))) {
+            cost = Math.max(0, cost - 1);
+        }
         // "cards requiring Necromancy cost Giovanni 1 fewer blood" (The Path of Bone)
         for (Statics.Effect e : Statics.of(g, "clan_blood_cost_change")) {
             if (minion >= 0 && g.isVampire(minion) && g.clans(minion).contains(e.cardName()) && (cost > 0 || e.amount() > 0)
@@ -1626,7 +1656,7 @@ final class CardPlays {
         int x = env.get("X") instanceof Integer i ? i : -1;
         int tagged = 0;
         for (Statics.Effect e : Statics.of(g, "tag_pool_cost")) {
-            if (program.tags().contains(e.cardName())) {
+            if (program.tags().contains(e.cardName()) && (e.player() < 0 || e.player() == seat)) {
                 tagged += e.amount(); // Guarded Rubrics: Gehenna cards cost an additional pool
             }
         }

@@ -1,0 +1,25 @@
+card 101483 "Preternatural Strength" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [pot]
+    text: """+2 stealth action.
+[pot] Put this card on this vampire. This vampire gets +1 strength. They cannot play cards named /Torn Signpost/. A vampire can have only one Preternatural Strength.
+[POT] As above, but this vampire gets +2 strength."""
+  }
+  act other undirected { stealth(+2) }
+  holding_limit 1
+  mode [pot] {
+    effect { put_on(self, this) }
+  }
+  mode [POT] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static {
+    strength(bearer, 1 + self.counters_of("superior"))
+    cannot_play_named(bearer, "Torn Signpost")
+  }
+}

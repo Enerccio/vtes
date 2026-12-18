@@ -385,6 +385,11 @@ final class ReferendumTask extends Task {
                         }
                     }
                 }
+                if (bloodHunt()) {
+                    for (Statics.Effect e : Statics.of(g, "blood_hunt_votes_against")) {
+                        r.votesAgainst += e.amount(); // Urban Jungle
+                    }
+                }
                 r.resolved = true;
                 r.passed = r.autoPass || !r.failed && r.votesFor > r.votesAgainst; // ties fail (p. 28)
                 g.log(r.autoPass ? "the referendum passes automatically"

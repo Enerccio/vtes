@@ -1643,6 +1643,37 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     after (Tangle Atropos' Hand) is (LSJ 20070526).
   - Not yet: Nocturn [OBT]'s second recruit at +1 blood, and Eccentric Billionaire's "only one Billionaire for a given
     card" (each is offered as the cost is paid).
+- **For Lords of the Night** (`LordsOfTheNightTest`: every card of the set and its promos of June 2007 runs, 296 with the
+  reprints, 150 new; a scenario for each kernel piece):
+  - **Blocks and intercept by who**: Giovanni get +1 intercept against Paolo Sardenzo (`clan_intercept`); minions with
+    any of your corruption counters cannot block Nakhthorheb (`cannot_be_blocked_by_counters`); Camarilla vampires burn
+    1 blood to attempt to block Hafsa, The Watcher (`block_cost(..., sect:)`); Lesser Boon's minion cannot block your
+    minions (`cannot_block_player`).
+  - **Disciplines**: Master: Discipline cards give Seterpenre no capacity (`discipline_cards_no_capacity`); Khazar's Diary
+    with 7 counters gives Giovanni superior Necromancy (`clan_discipline`).
+  - **Costs**: Therbold Realty's locations cost its controller 1 less pool (`tag_pool_cost(..., player:)`); Mental Maze
+    costs Followers of Set 1 less blood (mode tag `setite_discount`); Burden the Mind's minion costs 1 pool to unlock by an
+    effect outside its controller's turn, or the effect does nothing (`unlock_cost_off_turn`); blood a vampire under
+    Retain the Quick Blood spends on Celerity or Quietus cards goes onto the card (`spent_blood_to_card`).
+  - **Bleeds**: Dream World [PRE] gives each of your minions +1 bleed for the turn until a bleed action of yours is
+    blocked (`player_bleed`, guarded by `bleeds_blocked`); Camera Phone keeps other equipment from raising its bleed
+    (`no_equipment_bleed`).
+  - **Combat**: the aims Target Hand, Head and Leg act once damage from the strike is inflicted (an `on damage_inflicted`
+    in an effect is a delayed trigger of the action, fired once its condition holds); Target Head may be cancelled by one
+    combat card discarded (tag `discard_one_combat_to_cancel`) and sets the next round's range (`set_next_range`); Target
+    Leg allows only maneuvers and presses from cards requiring Obfuscate, Thaumaturgy or Flight
+    (`maneuvers_presses_only`, optional ones none); Strike at the True Flesh leaves only equipment to prevent the damage
+    (`prevent_only_by_equipment`); Eyes of Blades [AUS][CEL] makes its vampire immune to retainers (`immune_to_retainers`).
+  - **Smaller pieces**: Urban Jungle's 2 votes against blood hunts (`blood_hunt_votes_against`); Fantasy World's "cannot
+    play cards" (`cannot_play_cards`); Preternatural Strength's "cannot play Torn Signpost" (`cannot_play_named`); cards
+    of a name that cannot target Johann Matheson (`immune_to_named`); a random discard with no replacement (Lady
+    Constancia); several minions chosen with `select(ready_regions(), X)` (Bloodlust, Command the Legion); `directed_all`
+    on one mode (Poison the Well of Life [QUI]); `diablerized_clan_since_turn_of` (Community Justice), `controls_type`,
+    `oldest_ready_capacity`, `became_ally`. A strike card's "do not replace until your unlock phase" (Eyes of Blades)
+    waits for its player's next unlock phase.
+  - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
+    prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
+    points as one point on each of X+1 minions.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3507,6 +3538,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   all 59 of its new cards run. Its 23 rulings and one earlier one that waited for Nocturn are tested
   (`SwordOfCaineRulingsTest`).
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=SoC`) run without a failure, 294 to an oust.
+- **Lords of the Night** (2007, 2026-12-18): 48 new vampires (the Assamites, Followers of Set, Giovanni and Ravnos
+  again, their Laibon-era elders) and 102 new library cards among its reprints, with the promos of June 2007, scripted and
+  run (`LordsOfTheNightTest`, Engine kernel "For Lords of the Night"), so all 150 of its new cards run.
+  300 five-seat fuzzer games from its cards (`-Dfuzz.set=LotN`) run without a failure, 106 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

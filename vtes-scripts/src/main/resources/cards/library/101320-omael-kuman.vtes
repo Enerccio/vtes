@@ -1,0 +1,16 @@
+card 101320 "Omael Kuman" {
+  traits {
+    type: [RETAINER]
+    pool_cost: 1
+    clan: Assamite
+    text: """Unique ghoul with 1 life.
+The employer can burn 1 blood to set the range for the round before range is determined during the first round of combat."""
+  }
+  tags unique, ghoul
+  ability "range" {
+    when before_range if combat.involves(bearer) and combat.round == 1
+    limit 1 per combat
+    cost { burn_blood(bearer, 1) }
+    effect { either { set_range(close_range) } or { set_range(long_range) } }
+  }
+}

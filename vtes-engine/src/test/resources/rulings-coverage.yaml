@@ -1473,9 +1473,8 @@
 - ruling_of: 100651  # Entombment: [OBT] The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "c41bf018"
-  status: not-testable
-  why: "needs Undying Tenacity"
-  needs: [102068]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: G00071  # Form of Mist: If the combat continues or another combat is queued, the after combat effect does not happen/is not usable (e.g. {101507|Psyche!}, {101950|Telepathic Tracking}, {102328|Hedonism}). (Partial reversal of RTR 20010711). [RTR 20020501] [LSJ 19980109] [ANK 20250613]
   ref: RTR 20020501
   hash: "2febb9c4"
@@ -2129,9 +2128,8 @@
 - ruling_of: 101114  # Living Manse: An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "6535e183"
-  status: not-testable
-  why: "needs an action targeting a location on a minion"
-  needs: [100391]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 101114  # Living Manse: May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]
   ref: RTR 19960112
   hash: "89e71923"
@@ -3261,9 +3259,8 @@
 - ruling_of: 100388  # Compel the Spirit: Cannot be used if the ally in the ash heap was representing something else whi
   ref: "LSJ 20071014"
   hash: "c2e8a268"
-  status: not-testable
-  why: "no scripted card puts an ally or retainer in play as a placeholder"
-  needs: [101046]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 100935  # Horrid Reality: If no weapon can be found, the cost is still paid. [TOM 19951212-1]
   ref: "TOM 19951212-1"
   hash: "c16c013f"
@@ -3419,9 +3416,8 @@
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: If burned and shuffled into the library, other effects that apply when it is burned still apply (eg. {101731|Set's Curse} puts an ally into play). [ANK 20200813]
   ref: ANK 20200813
   hash: "b71eafb9"
-  status: not-testable
-  why: "Set's Curse is not scripted"
-  needs: [101731]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: G00056  # Akhenaten, The Sun Pharaoh: Is not shuffled into the library when it is discarded. [RTR 20010711]
   ref: RTR 20010711
   hash: "8f6729cb"
@@ -3832,9 +3828,8 @@
 - ruling_of: 201449  # Violet Tremain: Strikes for 2 or more made with a {100267|Bundi} are hand strikes and her capacity reduction special applies. [LSJ 20090902]
   ref: LSJ 20090902
   hash: "dca46c8d"
-  status: not-testable
-  why: "Bundi is not scripted"
-  needs: [100267]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 100008  # Ablative Skin: Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]
   ref: LSJ 19990216
   hash: "f5d5551e"
@@ -3998,9 +3993,8 @@
 - ruling_of: 100378  # Coma: The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "977a9188"
-  status: not-testable
-  why: "Undying Tenacity is not scripted"
-  needs: [102068]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: "G00046"  # Combat Shotgun: A second copy allows a second use in the same round. [ANK 20230316]
   ref: ANK 20230316
   hash: "43278e9c"
@@ -4811,9 +4805,8 @@
 - ruling_of: G00113  # Shock Troops: If an {100025|Agent of Power} is choosen its card text is not appled. The created vampire has no dsiciplines, is still non-unique and does not burn in your discard phase. [LSJ 20071001-1]
   ref: LSJ 20071001-1
   hash: "66c3aeab"
-  status: not-testable
-  why: "Agent of Power is not scripted"
-  needs: [100025]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 102087  # Vagabond Mystic: His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]
   ref: LSJ 20001111
   hash: "a193d756"
@@ -5140,9 +5133,8 @@
 - ruling_of: 101898  # Summon Soul: [NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]
   ref: ANK 20170331
   hash: "26e63484"
-  status: not-testable
-  why: "Shroudsight is not scripted"
-  needs: [101776]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 101902  # Summoning, The: [PRE] The ally cannot act this turn. [RBK recruit-ally]
   ref: RBK recruit-ally
   hash: "e061e49f"
@@ -6480,9 +6472,8 @@
 - ruling_of: 101655  # Rowan Ring: If the strike is inflicted, the opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "a45aecdf"
-  status: not-testable
-  why: "Undying Tenacity is not scripted"
-  needs: [102068]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 101655  # Rowan Ring: If placed on a minion that cannot have equipment, the Ring is burned. The "does not unlock as normal" effect still applies. [LSJ 19980831]
   ref: LSJ 19980831
   hash: "6398e132"
@@ -7615,9 +7606,8 @@
 - ruling_of: 201265  # Seren Sukardi: If he strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "f098f857"
-  status: not-testable
-  why: "needs Undying Tenacity"
-  needs: [102068]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 201363  # Theo Bell: [MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "753a265d"
@@ -8125,9 +8115,8 @@
 - ruling_of: 200770  # Kemintiri: [MERGED] If she plays a political action requiring a Justicar, she is not seen as such by other cards or effects during the referendum (eg. another vampire can't play {101494|Promise of 1528}, and she doesnt gain votes from {100632|Elysium: The Palace of Versailles} ) If she plays {100364|Closed Session}, she can still vote, because she played it as a Camarilal Vampire. [LSJ 20050128-2] [ANK 20221011-4] [RTR 20070707]
   ref: LSJ 20050128-2
   hash: "3d5fab6c"
-  status: not-testable
-  why: "needs Promise of 2000"
-  needs: [101494]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 200770  # Kemintiri: [MERGED] Does not enable you to play master cards, it only enables her to play certain minion cards. [LSJ 20050721]
   ref: LSJ 20050721
   hash: "3b200870"
@@ -8177,9 +8166,8 @@
 - ruling_of: 200955  # Mata Hari: If a contract chooses her when played (eg. {100546|Dirty Contract}), she is "chosen for the contract" for other cards (eg. {101322|Open Dossier}). If the contract choice is an effect of the card in play (eg. {100355|Clandestine Contract}), she's not chosen. [LSJ 20070708] [LSJ 20071109]
   ref: LSJ 20070708
   hash: "e83ab2d9"
-  status: not-testable
-  why: "needs Open Dossier"
-  needs: [101322]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 200955  # Mata Hari: When playing a card requiring a sect, her title makes her a titled vampire of that sect (eg. she can play {100881|Hand Intervention}). [LSJ 20050526]
   ref: LSJ 20050526
   hash: "d5e457a8"
@@ -8269,9 +8257,8 @@
 - ruling_of: 201147  # Rabbat, The Sewer Goddess: If she strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]
   ref: LSJ 20090622-2
   hash: "6371af01"
-  status: not-testable
-  why: "needs Undying Tenacity"
-  needs: [102068]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 201306  # Sonja Blue: "block as an ally" only affects the "who can block this action" check. She can play cards that require Disicplines when blocking "as an ally". [LSJ 20050224-1]
   ref: LSJ 20050224-1
   hash: "7993ccc2"
@@ -8340,9 +8327,8 @@
 - ruling_of: 100160  # Bima: When putting {100025|Agent of Power} on Bima, its card text is applied as normal (Choose a discipline and burn it in your discard phase) [LSJ 20071001-1]
   ref: LSJ 20071001-1
   hash: "4c2c4cfc"
-  status: not-testable
-  why: "Agent of Power is not scripted"
-  needs: [100025]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 100161  # Bind the Night-Walker: The action ends immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719]
   ref: RTR 20180719
   hash: "2cb503f0"
@@ -8401,9 +8387,8 @@
 - ruling_of: 100907  # Heaven's Gate: [obe], [OBE] Can be played before another replacement effect triggers (eg. {100331|Charigger, The Axe}), depending on sequencing. [ANK 20230816]
   ref: ANK 20230816
   hash: "4cdeaf54"
-  status: not-testable
-  why: "Charigger, The Axe is not scripted"
-  needs: [100331]
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
 - ruling_of: 100924  # High Aye: The discard effect happens after action resolution (and all combats, if any). [LSJ 20060426]
   ref: LSJ 20060426
   hash: "94ed1f4e"
@@ -9294,3 +9279,418 @@
   hash: "45b158f4"
   status: tested
   scenarios: [SwordOfCaineRulingsTest.lubomiraIsTheOneNotToUnlock]
+- ruling_of: 100025  # Agent of Power: Is unique and provides a discipline even when it was not played in the normal fashion (eg. diablerie, {100536|Deviki Prasanta}, {100160|Bima}). [LSJ 20071001-1] [LSJ 20100422]
+  ref: LSJ 20071001-1
+  hash: "edc842fc"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100025  # Agent of Power: If used as a placeholder to represent something else, its text does not apply (including the "Unique" part). A {101768|Shock Troops} vampire would simply be a non-unique 1-cap Sabbat with no clan and no discipline. [LSJ 20071001-1]
+  ref: LSJ 20071001-1
+  hash: "fe689a70"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100025  # Agent of Power: If you play Agent of Power on a vampire and that vampire plays a {100592|Dual Form} at superior [PRO], the Dual Form gains the Discipline provided by the Agent of Power and keeps it once the Agent of Power burns. [LSJ 20071005-1]
+  ref: LSJ 20071005-1
+  hash: "6b0ad077"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: G00105  # Ambulance: When blocked after continuing, the burn effect must be applied, ordered by the acting Methuselah, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
+  ref: ANK 20220116
+  hash: "f5a7d4d4"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100117  # Autonomic Mastery: [DOM] Is a hand strike, and its resolution is simultaneous with the opponent's strike, unlike a normal combat ends strike. The opponent's strike do damage. [LSJ 20071112]
+  ref: LSJ 20071112
+  hash: "73ac6bc8"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100172  # Black Throne, The: The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready region (eg. {101487|Priority Contract}). [PIB 20150512]
+  ref: PIB 20150512
+  hash: "fd59aaf1"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100172  # Black Throne, The: The contract effect can be used if a minion with a contract leaves the ready region because his controller is ousted. [ANK 20180129-2]
+  ref: ANK 20180129-2
+  hash: "a4fc1ff7"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100191  # Blithe Acceptance: [OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]
+  ref: ANK 20230527
+  hash: "92240265"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100264  # Brute Force: The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]
+  ref: LSJ 20090114
+  hash: "b68dbb9c"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100267  # Bundi: Preventing damage with it does not force the minion to strike with it. [LSJ 19971215]
+  ref: LSJ 19971215
+  hash: "e7085a11"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100267  # Bundi: Inherits all of the properties of the base hand strike. [TOM 19960225] [LSJ 20071020]
+  ref: TOM 19960225
+  hash: "dd8d0607"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100267  # Bundi: Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]
+  ref: LSJ 20071020
+  hash: "fe895d17"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100267  # Bundi: Cannot be used with a strike card that reads: "Strike: make a hand strike." but can be use it with a strike card that reads "strike: make a weapon strike" (eg. {100264|Brute Force}). In that case, the strike is still considered a hand strike (ie. can be chosen if {100959|Immortal Grapple} has been played) [LSJ 20080702-1] [LSJ 20090114]
+  ref: LSJ 20080702-1
+  hash: "e68fb84c"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100289  # Can't Take it with You: Each Methuselah burns 1 pool for each equipment, each location and each retainer. [LSJ 20071005-2]
+  ref: LSJ 20071005-2
+  hash: "3fb111c3"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100331  # Charigger, The Axe: His replacement effect triggers before effects depending on the minion burning (eg. {101832|Soul Gem of Etrius}), but other replacements effect can be played before (eg. {100907|Heaven's Gate}), depending on sequencing. [LSJ 20071003-2] [ANK 20230816]
+  ref: LSJ 20071003-2
+  hash: "770be521"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100391  # Conceal: Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]
+  ref: LSJ 20090324
+  hash: "5c69a176"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100396  # Condemn the Sins of the Father: Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]
+  ref: RTR 20081119
+  hash: "2add4ab7"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100565  # Divine Image: [SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
+  ref: LSJ 20100218
+  hash: "141e2b63"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100665  # Eternal Mask, The: You cannot use the effect to burn the card and the vampire if the vampire is no longer in play to be burned. [LSJ 20070928-1]
+  ref: LSJ 20070928-1
+  hash: "d9592416"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100665  # Eternal Mask, The: You still cannot burn it if the vampire that was brought back was burned and later returned to play. [LSJ 20040726] [ANK 20191031]
+  ref: LSJ 20040726
+  hash: "ac7a50cb"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100665  # Eternal Mask, The: If The Eternal Mask is burned by something else than its own effect (including when the vampire it is on is burned), the vampire that has been brought back is unaffected. [LSJ 20071206] [LSJ 20090725]
+  ref: LSJ 20071206
+  hash: "79ec224d"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100667  # Eternals of Sirius, The: Pay the cost at the same time you gain pool from it, you do not get ousted in between (ie. can be played when at 4 pool). [LSJ 20020620] [LSJ 20080612]
+  ref: LSJ 20020620
+  hash: "31832e7f"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100667  # Eternals of Sirius, The: You must be able to pay the cost to play it (ie. cannot be played when at 3 pool). [ANK 20210714-2]
+  ref: ANK 20210714-2
+  hash: "6de5b742"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100697  # False Resonance: [CHI] Cannot be used to get stealth then cancel the [aus] card that provided intercept to the blocking minion. [ANK 20180201]
+  ref: ANK 20180201
+  hash: "f924af44"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100887  # Hard Case: The block needs to be successful, so the blocking minion is locked. [ANK 20190708]
+  ref: ANK 20190708
+  hash: "bb35887f"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 100921  # Hide the Mind: Cannot be used to cancel a card that could be played with [aus] but has not been (eg. {100066|Anesthetic Touch} played with [obe]). [PIB 20130704]
+  ref: PIB 20130704
+  hash: "e2f62ae5"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101046  # Khazar's Diary (Endless Night): Wraiths minions can act the turn they are put into play. [LSJ 20080426]
+  ref: LSJ 20080426
+  hash: "6593288f"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101046  # Khazar's Diary (Endless Night): Minions put into play by the Diary go back to their owner's ash heap when burned. They do not count has allies burned from play (eg. for {101481|Pressing Flesh}). [PIB 20130128-2] [LSJ 20100325-2]
+  ref: PIB 20130128-2
+  hash: "96741e9c"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101095  # Lesser Boon: Effects that depend on the successful block do not see the block as successful. [RTR 20080808]
+  ref: RTR 20080808
+  hash: "170330e8"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101124  # Loss: [qui] Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]
+  ref: LSJ 20090324
+  hash: "cd4f6053"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101126  # Lost in Translation: Must be played before action resolution, ie. before any modifier or reaction played "as the action/bleed would be successful" are played. It cannot be played after a {101857|Spying Mission} on the vampire triggers. [LSJ 19980105]
+  ref: LSJ 19980105
+  hash: "7c753ce9"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101126  # Lost in Translation: Can be played when failing to block because of stealth: it is still declining to block. [ANK 20211003]
+  ref: ANK 20211003
+  hash: "5fa3034b"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101201  # Mental Maze: Can be played if the requirement was met at the time of block, even if an older slave replaced the acting vampire since. [ANK 20171212]
+  ref: ANK 20171212
+  hash: "39e07346"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101232  # Mokolé Blood: If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]
+  ref: ANK 20221028
+  hash: "26f1ecee"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101232  # Mokolé Blood: If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get cards. It does is if it is equipped (eg. {101143|Magic of the Smith}). [LSJ 20090506]
+  ref: LSJ 20090506
+  hash: "26510ab6"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101287  # Nightstick: The prevent is effective at long range <REVERSAL> [ANK 20260522]
+  ref: ANK 20260522
+  hash: "64af628b"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101322  # Open Dossier: Does not give the ability to play reaction cards as if unlocked. [LSJ 20080605]
+  ref: LSJ 20080605
+  hash: "e7c3dd8c"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101322  # Open Dossier: The block attempt only applies to one block attempt (the +2 intercept remains for the entire action). If the action later continues as if unblocked (e.g. {100771|Form of Mist}), another one is needed. [LSJ 20030227]
+  ref: LSJ 20030227
+  hash: "f7e16fa4"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101442  # Powerbase: Savannah: Takes into account effects that change who is considered the acting vampire in combat (eg.{100515|Deep Song}). [ANK 20230814]
+  ref: ANK 20230814
+  hash: "d0105902"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: G00105  # Powerbase: Zürich: If the action is blocked, the Edge must be burned, ordered by the acting Methuselah against other "if blocked" effects, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
+  ref: ANK 20220116
+  hash: "da83e970"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101513  # Public Trust: [PRE] The target uncontrolled vampire is chosen upon declaration. [ANK 20240706]
+  ref: ANK 20240706
+  hash: "f718f0b7"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101529  # Quick Jab: Only one damage is inflicted means only one damage needs be prevented. [LSJ 20071117]
+  ref: LSJ 20071117
+  hash: "74dca916"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101567  # Reckless Agitation: Cannot allocate 6 points to a single Methuselah, nor any point to yourself. Cannot be played if there is only one opponent left. [LSJ 20000622] [LSJ 20100129]
+  ref: LSJ 20000622
+  hash: "6d59961b"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101616  # Resume the Coil: Is not the default action, no blood is paid to leave torpor or rescue from torpor. [ANK 20181017]
+  ref: ANK 20181017
+  hash: "0bf76406"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101624  # Revelation of Ecstasy: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
+  ref: TOM 19960226-1
+  hash: "71568b78"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101624  # Revelation of Ecstasy: Can target a locked minion. [ANK 20170303]
+  ref: ANK 20170303
+  hash: "f1f318e7"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101731  # Set's Curse: Can be used on a target that cannot be burned (eg. {100956|Ilomba}), but then it is not put into play. [ANK 20190422]
+  ref: ANK 20190422
+  hash: "f8796139"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101731  # Set's Curse: Can be used on a target that is shuffled in library after it is burned (eg. {101047|Kherebutu}), both effects are applied normally. [ANK 20200813]
+  ref: ANK 20200813
+  hash: "6045474f"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101731  # Set's Curse: Once in play, is an ally with a cost of zero. [LSJ 20080804]
+  ref: LSJ 20080804
+  hash: "6de21de4"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101798  # Slam: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101845  # Spell of Life: The copies you burn need not be ones you control. [LSJ 20090428]
+  ref: LSJ 20090428
+  hash: "b03365b8"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101845  # Spell of Life: The mummies put into play are unique by card name. The name is "in play" for anything that cares. They contest unique minions of the same name, vampire or allies. If one is {201042|Nefertiti}, then {200001|Aabbt Kindred} will be able to take directed actions. [LSJ 20070928-2] [LSJ 20071001-2]
+  ref: LSJ 20070928-2
+  hash: "59c97c71"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101845  # Spell of Life: The mummies do not contest non-unique vampires (eg. {200001|Aabbt Kindred}), but two mummies made of the same non-unique vampire contest one another. [LSJ 20070928-2]
+  ref: LSJ 20070928-2
+  hash: "c9d36e43"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101845  # Spell of Life: If one of the mummy is burned, the card goes to the ash heap where it counts as a vampire (eg. {101423|Possession} can be used, but not {100388|Compel the Spirit}). [LSJ 20071014]
+  ref: LSJ 20071014
+  hash: "965df9ae"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101845  # Spell of Life: The mummies are not affected by {102194|Wormwood}. [LSJ 20100716]
+  ref: LSJ 20100716
+  hash: "89db2804"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101882  # Street Cred: Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]
+  ref: RTR 20030519
+  hash: "56ac6365"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101882  # Street Cred: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played after [CEL] {101507|Psyche!} [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
+  ref: LSJ 20021113
+  hash: "a1045112"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101932  # Talith: The "strike: destroy weapon" cannot be chosen if there is no weapon to destroy. [RTR 19980928]
+  ref: RTR 19980928
+  hash: "f29900c4"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101938  # Target Hand: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
+  ref: LSJ 20080409
+  hash: "c7805d4e"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101938  # Target Hand: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
+  ref: PIB 20121031
+  hash: "c29fbe31"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101939  # Target Head: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
+  ref: LSJ 20080409
+  hash: "c7805d4e"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101939  # Target Head: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
+  ref: PIB 20121031
+  hash: "c29fbe31"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101939  # Target Head: Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221] [PIB 20130319]
+  ref: RTR 19960221
+  hash: "81806ca4"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101940  # Target Leg: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
+  ref: LSJ 20080409
+  hash: "c7805d4e"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101940  # Target Leg: If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]
+  ref: PIB 20121031
+  hash: "c29fbe31"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 101968  # Therbold Realty: The reduction applies to equipments that are locations (eg. {101345|Palatial Estate}). [LSJ 20080107]
+  ref: LSJ 20080107
+  hash: "2051c789"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102026  # Trochomancy: The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]
+  ref: LSJ 20090710
+  hash: "39adcafe"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102026  # Trochomancy: The cards are removed immediately. [PIB 20120525]
+  ref: PIB 20120525
+  hash: "0d15aac5"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102065  # Underbridge Stray: He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]
+  ref: ANK 20180517
+  hash: "eec4f820"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102072  # Unholy Penance: [PRE] The additional effect takes place after the end of combat. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "2f09fbd5"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102183  # Will-o'-the-Wisp: [CHI] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
+  ref: ANK 20190425
+  hash: "5d9c20f2"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102183  # Will-o'-the-Wisp: [CHI] Replace the action card (if any) before playing it. [ANK 20181208]
+  ref: ANK 20181208
+  hash: "c6125210"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102204  # Zapaderin: Can only be played by the controller of the acting minion. [LSJ 19990425]
+  ref: LSJ 19990425
+  hash: "838e8d9d"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 102204  # Zapaderin: Multiple copies can be played by different minions on the same action. [ANK 20200515]
+  ref: ANK 20200515
+  hash: "f2cf8432"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 200521  # Giovanni del Georgio: His special is an undirected action [ANK 20180202] [LSJ 20010627]
+  ref: ANK 20180202
+  hash: "58fec0f2"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 200545  # Guillaume Giovanni: His ability is not triggered when playing a Unique Location for contest. [LSJ 20080107]
+  ref: LSJ 20080107
+  hash: "c579c493"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 200858  # Lorenzo Detuono: Cannot use his ability after {100043|Amaranth} resolves. [ANK 20210705]
+  ref: ANK 20210705
+  hash: "21490be3"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 200885  # Luna Giovanni: Her ability does not apply to the political action card played for a current action (it is in limbo). [LSJ 20070927]
+  ref: LSJ 20070927
+  hash: "d073e871"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 201033  # Nakhthorheb: If the block succeeds and the blocking minion gets a corruption counter (eg. {102104|Venenation}), Nakhthorheb is still blocked. [LSJ 20071021]
+  ref: LSJ 20071021
+  hash: "df34d231"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 201129  # Porphyrion: His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]
+  ref: LSJ 20080526
+  hash: "cef6afff"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 201269  # Seterpenre: His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]
+  ref: LSJ 20080526
+  hash: "cef6afff"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 201282  # Shemti: The damage inflicted by his ability is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "e30c1fec"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"
+- ruling_of: 201282  # Shemti: The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]
+  ref: ANK 20180206
+  hash: "65de75f2"
+  status: todo
+  why: "Lords of the Night: a scenario is owed"

@@ -1,0 +1,14 @@
+card 200650 "Izhim abd Azrael" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 9
+    disciplines: [CEL] [OBF] [pot] [QUI] [THA]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Cards requiring Quietus [qui] cost Izhim 1 fewer blood. Weapons cost him 1 fewer blood or pool. Black Hand. Seraph."""
+  }
+  tags black_hand, seraph
+  static { blood_cost_change(self, -1, discipline: [qui]) }
+  static { kind_cost(self, "weapon", -1) }
+}

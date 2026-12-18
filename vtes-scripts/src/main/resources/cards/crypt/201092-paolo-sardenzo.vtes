@@ -1,0 +1,13 @@
+card 201092 "Paolo Sardenzo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 7
+    disciplines: [dom] [NEC] [POT] [pro] [THA]
+    sect: Independent
+    group: 5
+    text: """Independent: As a wraith enters play, Paolo can gain 1 blood. Giovanni get +1 intercept against him."""
+  }
+  on enters_play(any: true) if entering.of_kind("wraith") { may { gain_blood(self, 1) } }
+  static { clan_intercept(self, Giovanni, +1) }
+}

@@ -267,9 +267,15 @@ final class Torpor {
                         List.of(Question.Option.of("take:" + e, g.name(diablerist) + " takes " + g.name(e)),
                                 Question.Option.pass("leave " + g.name(e))), false));
             }
+            List<String> victimClans = g.clans(victim);
             g.burn(victim);
             done = true;
             CardInstance d = g.card(diablerist);
+            List<String> dc = new java.util.ArrayList<>(d.diablerizedClans);
+            for (String cl : victimClans) {
+                dc.add(g.turnNumber + "|" + cl);
+            }
+            d.diablerizedClans = List.copyOf(dc);
             d.diablerieTurn = g.turnNumber;
             d.diablerieSinceGehenna = true;
             g.raise("diablerie", -1, diablerist, java.util.Map.of("diablerist", new Eval.CardRef(diablerist),

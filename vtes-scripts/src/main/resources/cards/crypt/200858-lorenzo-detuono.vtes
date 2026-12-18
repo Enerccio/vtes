@@ -1,0 +1,32 @@
+card 200858 "Lorenzo Detuono" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 9
+    disciplines: [aus] [dem] [DOM] [NEC] [POT]
+    sect: Independent
+    group: 5
+    text: """Independent: If Lorenzo is ready at the end of combat and the opposing minion would not, instead Lorenzo can burn 5 blood to move the opposing minion to your ready region, with 1 life for an ally with no life. Red List."""
+  }
+  tags red_list
+  // "if Lorenzo is ready at the end of combat and the opposing minion would not [be], instead Lorenzo can burn 5 blood to
+  // move the opposing minion to your ready region": as the opposing minion would go to torpor or be burned
+  ability "take" {
+    when torpor_replacement if combat.involves(self) and self.ready and vampire == combat.opponent_of(self)
+    cost { burn_blood(self, 5) }
+    effect {
+      prevent_torpor(vampire)
+      take_control(vampire, you)
+    }
+  }
+  ability "take ally" {
+    when would_burn if vampire.is_ally and vampire.in_combat and self.in_combat and self.ready
+    cost { burn_blood(self, 5) }
+    effect {
+      let a = vampire
+      not_burned()
+      end_combat(abort: true)
+      take_control(a, you)
+    }
+  }
+}

@@ -1,0 +1,22 @@
+card 100697 "False Resonance" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [chi]
+    text: """[chi] Cancel a reaction card requiring Auspex [aus] or Dementation [dem] as it is played, and its cost is not paid.
+[CHI] +1 stealth, and once this action, this vampire can burn 1 blood to use the [chi] effect above."""
+  }
+  mode [chi] {
+    when as_played if played.card_type == Reaction and (played.requires_discipline([aus]) or played.requires_discipline([dem]))
+    effect { cancel(played, cost_paid: false) }
+  }
+  mode [CHI] {
+    effect { stealth(+1) }
+    ability "cancel" {
+      when as_played if played.card_type == Reaction and (played.requires_discipline([aus]) or played.requires_discipline([dem]))
+      limit 1 per action
+      cost { burn_blood(this, 1) }
+      effect { cancel(played, cost_paid: false) }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+card 101126 "Lost in Translation" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    text: """Only usable when an ally or younger vampire is bleeding you, after blocks are declined.
+Lock this reacting vampire. Choose another Methuselah other than the acting minion's controller. The acting minion is now bleeding the chosen Methuselah. Only one Lost in Translation may be played each action."""
+  }
+  when blocks_declined if action.kind == bleed and action.target == you
+    and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this))
+  limit 1 per action per name
+  target m: methuselah where m != you and m != action.acting.controller
+  effect {
+    lock(this)
+    change_target(action, m)
+  }
+}

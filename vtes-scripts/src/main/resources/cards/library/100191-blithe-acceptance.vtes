@@ -1,0 +1,25 @@
+card 100191 "Blithe Acceptance" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """[obf] Put this card on the acting vampire. This vampire gets +1 stealth. Burn this card if this vampire enters combat. A vampire may have only 1 Blithe Acceptance.
+[OBF] As above, but this vampire can burn 1 blood when he enters combat instead of burning this card."""
+  }
+  holding_limit 1
+  mode [obf] {
+    effect { put_on(self, this) }
+  }
+  mode [OBF] {
+    effect {
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { stealth(bearer, +1) }
+  on combat_begins if combat.involves(bearer) {
+    if self.counters_of("superior") >= 1 and bearer.blood >= 1 {
+      either { burn_blood(bearer, 1) } or { burn(self) }
+    } else { burn(self) }
+  }
+}

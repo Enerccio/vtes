@@ -1,0 +1,16 @@
+card 100264 "Brute Force" {
+  traits {
+    type: [COMBAT]
+    disciplines: [pot]
+    text: """Do not replace until after combat.
+[pot] Strike: hand strike at +1 damage or use a melee weapon strike at +2 damage.
+[POT] Strike: hand strike at +2 damage or use a melee weapon strike at +3 damage."""
+  }
+  replace until combat_ends
+  mode [pot] {
+    strike { effect { either { hand_strike(bonus: 1) } or { weapon_strike(bonus: 2, melee: true) } } }
+  }
+  mode [POT] {
+    strike { effect { either { hand_strike(bonus: 2) } or { weapon_strike(bonus: 3, melee: true) } } }
+  }
+}

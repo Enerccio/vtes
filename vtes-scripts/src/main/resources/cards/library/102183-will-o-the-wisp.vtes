@@ -1,0 +1,29 @@
+card 102183 "Will-o'-the-Wisp" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: X
+    disciplines: [chi]
+    text: """[chi] Allocate X+1 points among one or more minions. Each minion gets -1 intercept for each point allocated.
+[CHI] Only usable as the action is announced. Choose X-1 allies or younger vampires. The chosen minions cannot block or play reaction cards this action."""
+  }
+  mode [chi] {
+    when during_action if action.acting == this
+    // "allocate X+1 points among one or more minions": one point at a time
+    effect {
+      for each c: card in select(ready_regions(), X + 1) where minion(c).ready { intercept(minion(c), -1) }
+    }
+  }
+  mode [CHI] {
+    when action_announced if action.acting == this
+    effect {
+      for each c: card in select(ready_regions(), X - 1, exact: true)
+          where minion(c).is_ally or minion(c).is_vampire and minion(c).younger_than(this) {
+        let m = minion(c)
+        lasting action {
+          cannot_block(m)
+          cannot_play_reactions(m)
+        }
+      }
+    }
+  }
+}

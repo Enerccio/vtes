@@ -1,0 +1,19 @@
+card 200668 "Jamal" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 10
+    disciplines: [CEL] [OBF] [pot] [PRE] [PRO] [QUI]
+    sect: Independent
+    title: two_votes
+    group: 5
+    text: """Independent. 2 votes (titled): Jamal gets +1 strength in combat with an ally or a Camarilla vampire. Blood cursed. Red List. +1 bleed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  tags red_list
+  static { bleed(self, +1) }
+  static during combat if combat.involves(self) and (combat.opponent_of(self).is_ally
+      or combat.opponent_of(self).is_vampire and combat.opponent_of(self).sect == Camarilla) {
+    strength(self, +1)
+  }
+}

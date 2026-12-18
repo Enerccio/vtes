@@ -1,0 +1,24 @@
+card 100905 "Heart's Desire" {
+  traits {
+    type: [ACTION MODIFIER]
+    blood_cost: 1
+    disciplines: [aus] [chi]
+    text: """Only usable during a bleed action.
+[aus][chi] +1 bleed (limited). If an ally or younger vampire is currently attempting to block this action, that attempt fails and the blocking minion cannot attempt to block this action again.
+[AUS][CHI] As above, but with +2 bleed (limited)."""
+  }
+  tags limited
+  when during_action if action.acting == this and action.kind == bleed
+  mode [aus][chi] {
+    effect {
+      bleed(+1)
+      if action.attempting and (action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)) { block_fails() }
+    }
+  }
+  mode [AUS][CHI] {
+    effect {
+      bleed(+2)
+      if action.attempting and (action.blocker.is_ally or action.blocker.is_vampire and action.blocker.younger_than(this)) { block_fails() }
+    }
+  }
+}

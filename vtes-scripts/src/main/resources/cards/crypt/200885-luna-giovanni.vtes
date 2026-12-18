@@ -1,0 +1,48 @@
+card 200885 "Luna Giovanni" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 10
+    disciplines: [cel] [DOM] [NEC] [OBF] [OBT] [POT]
+    sect: Independent
+    title: one_vote
+    group: 5
+    text: """Independent. 1 vote (titled): During the polling step of any referendum, Luna can remove X political action cards in any ash heaps from the game to get +X votes."""
+  }
+  // "remove X political action cards in any ash heaps from the game to get +X votes": X chosen once each referendum
+  ability "votes" {
+    when polling
+    requires self.ready
+    limit 1 per referendum
+    effect {
+      either {
+        choose a: card in ash_heaps() where a.card_type == Political_Action {
+          remove_from_game(a)
+          votes(self, +1)
+        }
+      } or {
+        choose a: card in ash_heaps() where a.card_type == Political_Action {
+          remove_from_game(a)
+          votes(self, +1)
+          choose b: card in ash_heaps() where b.card_type == Political_Action {
+            remove_from_game(b)
+            votes(self, +1)
+          }
+        }
+      } or {
+        choose a: card in ash_heaps() where a.card_type == Political_Action {
+          remove_from_game(a)
+          votes(self, +1)
+          choose b: card in ash_heaps() where b.card_type == Political_Action {
+            remove_from_game(b)
+            votes(self, +1)
+            choose c: card in ash_heaps() where c.card_type == Political_Action {
+              remove_from_game(c)
+              votes(self, +1)
+            }
+          }
+        }
+      }
+    }
+  }
+}

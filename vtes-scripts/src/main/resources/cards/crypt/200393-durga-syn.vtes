@@ -1,0 +1,20 @@
+card 200393 "Durga Syn" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 9
+    disciplines: [ani] [aus] [CHI] [dom] [for] [OBF] [THA]
+    sect: Independent
+    group: 4
+    text: """Independent: Durga Syn can burn 1 blood to strike: steal equipment with first strike. She does not lock for blocking an ally or a vampire with capacity 4 or less."""
+  }
+  strike "steal equipment" {
+    requires combat.opponent_of(self).equipped
+    cost { burn_blood(self, 1) }
+    effect { choose e: card where e.bearer == opponent and e.card_type == Equipment and self.may_hold(e) { put_on(e, self) } }
+  }
+  tags first_strike
+  static during during_action if action.acting.is_ally or action.acting.is_vampire and action.acting.capacity <= 4 {
+    no_block_lock(self)
+  }
+}

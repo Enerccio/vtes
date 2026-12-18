@@ -1,0 +1,26 @@
+card 101273 "Nephren-Ka" {
+  traits {
+    type: [ALLY]
+    pool_cost: 3
+    clan: Ministry
+    text: """Unique mummy with 5 life. 2 strength, 0 bleed.
+Nephren-Ka can prevent 1 non-aggravated damage each combat. He can play cards requiring basic Necromancy [nec] as a vampire. He can enter combat with a minion as a (D) action. If he is burned, shuffle him into his owner's library."""
+  }
+  tags unique
+  static { play_as_vampire(self, [nec]) }
+  ability "prevent" {
+    when damage_prevention if damage.target == self and damage.aggravated == 0
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready and t.controller != you
+    effect { enter_combat(self, t) }
+  }
+  on minion_burned if minion == self {
+    move_to_library(self)
+    shuffle(library(self.owner))
+  }
+}

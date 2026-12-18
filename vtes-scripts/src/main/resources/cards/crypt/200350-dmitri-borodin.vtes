@@ -1,0 +1,25 @@
+card 200350 "Dmitri Borodin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 10
+    disciplines: [AUS] [CEL] [NEC] [obf] [QUI]
+    sect: Independent
+    group: 4
+    text: """Independent: Once each combat, Dmitri can burn 1 blood to prevent all damage from an opposing minion's strike. During an action, he can burn 1 blood to get +1 stealth. Blood cursed."""
+  }
+  static { cannot_diablerise(self) } // blood cursed (Rulebook glossary: cannot commit diablerie)
+  // "prevent all damage from an opposing minion's strike": that strike's damage, once each combat
+  ability "prevent" {
+    when damage_prevention if damage.target == self and damage.from_strike
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { prevent(damage, damage.amount) }
+  }
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+}

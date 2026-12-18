@@ -1,0 +1,19 @@
+card 200270 "Chavi Oraczko" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ravnos
+    capacity: 7
+    disciplines: [ANI] [CHI] [FOR] [nec]
+    sect: Independent
+    group: 5
+    text: """Independent: During an action, Chavi can burn 1 blood to get +1 stealth. While she is ready, you get +1 hand size. Red List."""
+  }
+  tags red_list
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(+1) }
+  }
+  static if self.ready { hand_size(you, +1) }
+}

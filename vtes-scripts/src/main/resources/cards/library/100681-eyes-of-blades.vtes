@@ -1,0 +1,34 @@
+card 100681 "Eyes of Blades" {
+  traits {
+    type: [COMBAT]
+    disciplines: [aus] [cel]
+    text: """Do not replace until your unlock phase.
+[aus][cel] Strike: dodge, and this vampire may prevent 1 damage from a retainer.
+[AUS][CEL] Only usable before range is determined. This round, this vampire cannot strike, and strikes and damage from retainers have no effect on this vampire and any non-retainer cards on him or her."""
+  }
+  replace until unlock_phase(you)
+  mode [aus][cel] {
+    strike {
+      effect {
+        dodge()
+        // "may prevent 1 damage from a retainer": a retainer's damage is not a strike's
+        lasting round {
+          grant "prevent 1" {
+            when damage_prevention if damage.target == this and not damage.from_strike
+            limit 1 per round
+            effect { prevent(damage, 1) }
+          }
+        }
+      }
+    }
+  }
+  mode [AUS][CEL] {
+    when before_range
+    effect {
+      lasting round {
+        cannot_strike(this)
+        immune_to_retainers(this)
+      }
+    }
+  }
+}

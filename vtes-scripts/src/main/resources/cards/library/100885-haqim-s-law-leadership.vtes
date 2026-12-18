@@ -1,0 +1,13 @@
+card 100885 "Haqim's Law: Leadership" {
+  traits {
+    type: [ACTION]
+    clan: Assamite
+    text: """+1 stealth action.
+Each Methuselah who controls any of the oldest ready Assamites gains 2 pool."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    for each m: methuselah where m.oldest_capacity(clan: Assamite) >= 1
+      and m.oldest_capacity(clan: Assamite) == oldest_ready_capacity(Assamite) { gain_pool(m, 2) }
+  }
+}

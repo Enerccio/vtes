@@ -1,0 +1,27 @@
+card 101287 "Nightstick" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Melee weapon.
+Strike: strength+1 damage. Or strike: prevent 3 damage to this striking minion from the opposing minion's next hand or melee weapon strike this round (including any currently-resolving hand or melee weapon strike). Only usable once each round."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    limit 1 per round
+    effect { damage(opponent, bearer.strength + 1) }
+  }
+  strike "prevent 3" {
+    limit 1 per round
+    effect {
+      let o = opponent
+      lasting round {
+        grant "prevent 3" {
+          when damage_prevention if damage.target == bearer and damage.from_strike
+            and (combat.strike_of(o).hand or combat.strike_of(o).melee)
+          limit 1 per round
+          effect { prevent(damage, 3) }
+        }
+      }
+    }
+  }
+}

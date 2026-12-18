@@ -1,0 +1,13 @@
+card 101274 "Nest of Eagles" {
+  traits {
+    type: [REACTION]
+    clan: Assamite
+    text: """Not usable if the acting minion is an Assamite or wraith or has flight [FLIGHT].
+Reduce a bleed against you by 1. If the acting minion is an ally or vampire with capacity 5 or less, reduce the bleed amount by 3 instead."""
+  }
+  requires not action.acting.clan == Assamite and not action.acting.of_kind("wraith") and not action.acting.has([fli])
+  when during_action if action.kind == bleed and action.target == you
+  effect {
+    if action.acting.is_ally or action.acting.is_vampire and action.acting.capacity <= 5 { bleed(-3) } else { bleed(-1) }
+  }
+}

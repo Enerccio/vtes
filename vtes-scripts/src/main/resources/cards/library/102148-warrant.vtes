@@ -1,0 +1,15 @@
+card 102148 "Warrant" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Choose a younger ready vampire. If this referendum succeeds, put this card on that vampire. Any ready vampire may enter combat with this vampire as a (D) action that costs 1 blood."""
+  }
+  terms { choose v: vampire where v.ready and v.younger_than(this) { mark(self, v) } }
+  passes { put_on(self, self.marked) }
+  ability "enter combat" {
+    act other directed
+    by anyone()
+    requires this.is_vampire and this.ready and this != bearer
+    cost { burn_blood(this, 1) }
+    effect { enter_combat(this, bearer) }
+  }
+}

@@ -1,0 +1,25 @@
+card 200804 "Lady Constancia" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 10
+    disciplines: [AUS] [DOM] [FOR] [NEC] [POT]
+    sect: Independent
+    title: two_votes
+    group: 4
+    text: """Independent. 2 votes (titled): You can burn the Edge and use a discard phase action to discard 1 card at random and draw its replacement from the other library cards in your ash heap."""
+  }
+  // "burn the Edge and use a discard phase action to discard 1 card at random and draw its replacement from the
+  // other library cards in your ash heap"
+  ability "discard" {
+    when discard_phase(you)
+    cost {
+      burn_edge(you)
+      spend_discard_phase_action(you)
+    }
+    effect {
+      discard_random(hand(you), 1, no_replacement: true)
+      choose c: card in ash_heap(you) where c.library_card and not c.discarded_this_phase { move_to_hand(c) }
+    }
+  }
+}

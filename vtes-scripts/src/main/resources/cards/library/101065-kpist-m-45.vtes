@@ -1,0 +1,21 @@
+card 101065 "Kpist m/45" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 3
+    text: """Weapon. Gun.
+1R damage each strike, with an optional maneuver each combat. When bearer strikes with this gun, he or she gets an optional additional strike {(limited)} this round, only usable to strike with this gun."""
+  }
+  tags weapon, gun, limited
+  strike "1R damage" {
+    range ranged
+    effect {
+      damage(opponent, 1)
+      additional_strike(bearer, 1, limited: true)
+    }
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver() }
+    }
+  }
+}

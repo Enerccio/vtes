@@ -1,0 +1,9 @@
+card 102085 "Urban Jungle" {
+  traits {
+    type: [EVENT]
+    text: """Inconnu.
+Blood hunt referendums get an additional 2 votes against the referendum."""
+  }
+  tags inconnu
+  static { blood_hunt_votes_against(2) }
+}

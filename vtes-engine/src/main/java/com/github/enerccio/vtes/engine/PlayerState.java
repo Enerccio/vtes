@@ -37,6 +37,8 @@ public final class PlayerState {
     int lastTurn = -1;
     /** The turn number of this Methuselah's turn before {@link #lastTurn}, -1 if none. */
     int previousTurn = -1;
+    /** Bleed actions of this Methuselah's minions that were blocked (Dream World [PRE]: "until a bleed action is blocked"). */
+    int bleedsBlocked;
     /** The cards this Methuselah played, as "name@turn" (Hanging Fermata: "during your previous turn"). */
     java.util.Set<String> playedNames = new java.util.HashSet<>();
     /** The turn number in which this Methuselah last gained a victory point (Lextalionis), -1 if never. */
@@ -95,6 +97,7 @@ public final class PlayerState {
         p.debt = debt;
         p.lastTurn = lastTurn;
         p.previousTurn = previousTurn;
+        p.bleedsBlocked = bleedsBlocked;
         p.playedNames = new java.util.HashSet<>(playedNames);
         p.vpTurn = vpTurn;
         p.failedBleedTurn = failedBleedTurn;

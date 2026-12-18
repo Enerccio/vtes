@@ -1,0 +1,23 @@
+card 101939 "Target Head" {
+  traits {
+    type: [COMBAT]
+    text: """Aim. Play when choosing a strike.
+The strike does +2 damage. The opposing minion may discard a combat card [COMBAT] to cancel this card. If any damage from this strike is successfully inflicted on the opposing minion, he or she cannot use any additional strikes or presses this round, and you may set the range for the next round. A minion may play only one aim each strike."""
+  }
+  tags aim, discard_one_combat_to_cancel
+  limit 1 per round per minion shared aim
+  when strike_chosen
+  effect {
+    aim(this, 2)
+    let o = opponent
+    let r = combat.round
+    on damage_inflicted if minion == o and combat.round == r {
+      lasting round {
+        no_additional_strikes(o)
+        cannot_press_to_continue(o)
+        cannot_end_by_press(o)
+      }
+      may { either { set_next_range(close_range) } or { set_next_range(long_range) } }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+card 101567 "Reckless Agitation" {
+  traits {
+    type: [POLITICAL ACTION]
+    blood_cost: 2
+    requirement: "Independent,anarch,capacity 5 or more"
+    text: """Requires an Independent or Anarch vampire with capacity 5 or more.
+Allocate 6 points among two or more other Methuselahs. Successful referendum means each Methuselah burns 1 pool for each point allocated."""
+  }
+  requires (this.sect == Independent or this.sect == Anarch) and this.capacity >= 5
+  terms { let points = allocate(6, min_recipients: 2, exclude: you) }
+  passes {
+    for each m: methuselah { burn_pool(m, points.of(m)) }
+  }
+}

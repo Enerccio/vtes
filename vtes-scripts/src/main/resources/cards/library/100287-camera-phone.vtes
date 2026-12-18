@@ -1,0 +1,14 @@
+card 100287 "Camera Phone" {
+  traits {
+    type: [EQUIPMENT]
+    text: """Electronic equipment.
+The minion with this equipment may bleed at +1 bleed as a (D) action. No other equipment can increase the bleed amount of this action."""
+  }
+  tags electronic
+  ability "bleed" {
+    act bleed directed
+    requires this == bearer
+    effect { bleed(+1) }
+  }
+  static during during_action if action.acting == bearer and action.card == self { no_equipment_bleed(bearer) }
+}

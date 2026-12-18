@@ -1,0 +1,15 @@
+card 100025 "Agent of Power" {
+  traits {
+    type: [MASTER]
+    text: """Master: Discipline. Trifle. Unique.
+Put this card on a vampire you control and choose a Discipline. This vampire gains 1 level of that Discipline. Burn this card during your discard phase."""
+  }
+  tags trifle, unique
+  target v: vampire where v.ready and v.controller == you
+  effect {
+    put_on(self, v)
+    choose_discipline(self)
+  }
+  static { chosen_discipline_level(bearer, self) }
+  on discard_phase(you) { burn(self) }
+}

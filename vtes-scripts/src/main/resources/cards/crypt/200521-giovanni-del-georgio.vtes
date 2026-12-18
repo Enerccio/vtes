@@ -1,0 +1,21 @@
+card 200521 "Giovanni del Georgio" {
+  traits {
+    type: [VAMPIRE]
+    clan: Giovanni
+    capacity: 8
+    disciplines: [DOM] [NEC] [POT] [PRO]
+    sect: Independent
+    group: 5
+    text: """Independent: Del Georgio can remove two copies of the same card in your prey's ash heap from the game to hunt with +2 hunt as a +1 stealth action."""
+  }
+  // "remove two copies of the same card in your prey's ash heap from the game to hunt with +2 hunt"
+  ability "hunt" {
+    act hunt undirected { stealth(+1) }
+    requires this == self
+    target c: card in ash_heap(you.prey) where count_named(ash_heap(you.prey), c) >= 2
+    effect {
+      remove_named(ash_heap(you.prey), c, 2)
+      gain_blood(self, 3)
+    }
+  }
+}

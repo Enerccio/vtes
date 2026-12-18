@@ -1,0 +1,39 @@
+card 100370 "Cobra Fangs" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [ser]
+    text: """[ser] Strike: hand strike. If any damage from this strike is successfully inflicted on an opposing ally, burn that ally after action resolution.
+[SER] As above, and if any damage from this strike is successfully inflicted on an opposing vampire, the opposing vampire goes to torpor during their next unlock phase."""
+  }
+  mode [ser] {
+    strike {
+      range close
+      effect {
+        hand_strike()
+        let o = opponent
+        let r = combat.round
+        if o.is_ally { on damage_inflicted if minion == o and combat.round == r { on action_resolved { burn(o) } } }
+      }
+    }
+  }
+  mode [SER] {
+    strike {
+      range close
+      effect {
+        hand_strike()
+        let o = opponent
+        let r = combat.round
+        if o.is_ally { on damage_inflicted if minion == o and combat.round == r { on action_resolved { burn(o) } } }
+        if o.is_vampire {
+          on damage_inflicted if minion == o and combat.round == r { mark(self, o) }
+        }
+      }
+    }
+  }
+  // "the opposing vampire goes to torpor during their next unlock phase": the vampire this card marked
+  on unlock_phase(any: true) if self.marked.controller == turn_player and self.marked.ready {
+    send_to_torpor(vampire(self.marked))
+    mark(self, self)
+  }
+}

@@ -176,7 +176,9 @@ final class PlayTask extends Task {
                     CardInstance m = g.card(play.minion());
                     int blood = CardPlays.bloodCost(g, program, play.mode(), play.minion(), play.x()) - g.reducedBlood
                             + (surchargeInBlood ? surcharge : 0);
-                    m.counters -= Math.min(m.counters, Math.max(0, blood));
+                    int spent = Math.min(m.counters, Math.max(0, blood));
+                    m.counters -= spent;
+                    CardPlays.spentBlood(g, program, play.mode(), play.minion(), spent);
                     Imbued.pay(g, program, play.minion(), play.x());
                 }
                 int pool = Math.max(0, CardPlays.poolCost(g, program, seat, env) - g.reducedPool);

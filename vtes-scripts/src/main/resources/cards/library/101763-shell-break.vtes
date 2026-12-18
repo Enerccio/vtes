@@ -1,0 +1,27 @@
+card 101763 "Shell Break" {
+  traits {
+    type: [ACTION]
+    clan: Giovanni
+    text: """(D) Put this card on a ready unique non-wraith non-zombie minion who does not already have a Shell Break. If the attached minion is about to be burned, move this card to this acting Giovanni; it becomes a wraith retainer with 2 life who is immune to non-aggravated damage and whose employer gets +1 bleed and +1 intercept."""
+  }
+  requires this.clan == Giovanni
+  act other directed
+  target m: minion where m.ready and m.unique and not m.of_kind("wraith") and not m.of_kind("zombie")
+    and not m.has_named("Shell Break")
+  effect {
+    put_on(self, m)
+    mark(self, this)
+  }
+  ability "become wraith" {
+    when would_burn if vampire == bearer
+    effect {
+      put_on(self, self.marked)
+      add_counters(self, 2, kind: "wraith")
+    }
+  }
+  // the card become a wraith retainer: its employer gets +1 bleed and +1 intercept; immune to non-aggravated damage
+  static if self.counters_of("wraith") >= 1 {
+    bleed(bearer, +1)
+    intercept(bearer, +1)
+  }
+}

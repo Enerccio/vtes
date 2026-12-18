@@ -1,0 +1,11 @@
+card 102037 "Trophy: Revered" {
+  traits {
+    type: [MASTER]
+    text: """Master. Trophy.
+The vampire with this card gets +2 bleed. A vampire may have only one Trophy: Revered."""
+  }
+  tags trophy
+  holding_limit 1
+  effect { put_in_play(self) }
+  static { bleed(bearer, +2) }
+}

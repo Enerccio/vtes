@@ -1,0 +1,32 @@
+card 101831 "Soul Feasting" {
+  traits {
+    type: [ACTION]
+    disciplines: [nec]
+    text: """+1 stealth action.
+[nec] Hunt, or burn a wraith to hunt with +3 hunt (this is a directed action if you do not control the wraith).
+[NEC] As above, with an additional +1 hunt."""
+  }
+  act hunt undirected { stealth(+1) }
+  mode [nec] {
+    effect {
+      either { gain_blood(this, 1) }
+      or {
+        choose w: card where w.in_play and w.of_kind("wraith") {
+          burn(w)
+          gain_blood(this, 4)
+        }
+      }
+    }
+  }
+  mode [NEC] {
+    effect {
+      either { gain_blood(this, 2) }
+      or {
+        choose w: card where w.in_play and w.of_kind("wraith") {
+          burn(w)
+          gain_blood(this, 5)
+        }
+      }
+    }
+  }
+}

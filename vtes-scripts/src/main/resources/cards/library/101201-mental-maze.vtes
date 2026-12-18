@@ -1,0 +1,23 @@
+card 101201 "Mental Maze" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [obf]
+    text: """Only usable if this vampire blocks an ally or younger vampire, before block resolution.
+[obf] Lock this vampire and end the action. This card costs Followers of Set 1 fewer blood.
+[OBF] As above, but do not lock this vampire."""
+  }
+  when blocked_before_resolution if blocker == this
+    and (action.acting.is_ally or action.acting.is_vampire and action.acting.younger_than(this))
+  mode [obf] {
+    tags setite_discount
+    effect {
+      lock(this)
+      end_action()
+    }
+  }
+  mode [OBF] {
+    tags setite_discount
+    effect { end_action() }
+  }
+}

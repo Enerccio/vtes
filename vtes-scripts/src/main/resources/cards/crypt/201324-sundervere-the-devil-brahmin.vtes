@@ -1,0 +1,20 @@
+card 201324 "Sundervere, The Devil Brahmin" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [AUS] [obf] [PRE] [SER] [THA]
+    sect: Independent
+    group: 4
+    text: """Independent: After Sundervere is burned, you burn 1 pool. During an action, he can burn 1 blood to get an additional +1 bleed. Red List. +1 bleed."""
+  }
+  tags red_list
+  static { bleed(self, +1) }
+  on minion_burned if minion == self { burn_pool(you, 1) }
+  ability "bleed" {
+    when during_action if action.acting == self and action.kind == bleed
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { bleed(+1) }
+  }
+}

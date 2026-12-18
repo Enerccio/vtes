@@ -1,0 +1,18 @@
+card 200140 "Arnulf Jormungandrsson" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ministry
+    capacity: 8
+    disciplines: [aus] [cel] [OBF] [PRE] [SER]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: If Arnulf attempts to block, the acting minion cannot play action modifier cards requiring Dementation [dem], Dominate [dom], Necromancy [nec] or Presence [pre] until the end of the action."""
+  }
+  // "the acting minion cannot play action modifier cards requiring ... until the end of the action"
+  static during during_action if action.attempted_block_by(self) {
+      cannot_play_discipline_cards(action.acting, [dem], card_type: Action_Modifier)
+      cannot_play_discipline_cards(action.acting, [dom], card_type: Action_Modifier)
+      cannot_play_discipline_cards(action.acting, [nec], card_type: Action_Modifier)
+      cannot_play_discipline_cards(action.acting, [pre], card_type: Action_Modifier)
+  }
+}

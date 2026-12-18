@@ -1,0 +1,29 @@
+card 100117 "Autonomic Mastery" {
+  traits {
+    type: [COMBAT]
+    disciplines: [dom]
+    text: """Only usable at close range.
+[dom] Strike: burn the opposing non-wraith ally or a non-wraith retainer on the opposing minion.
+[DOM] Strike: hand strike. Damage from this strike is reduced to zero. Combat ends immediately after this strike resolves, unless it is dodged. Only usable in combat with a non-wraith ally or a younger vampire."""
+  }
+  mode [dom] {
+    strike {
+      range close
+      requires opponent.is_ally and not opponent.of_kind("wraith") or opponent.has_retainer
+      effect {
+        choose r: card where (r == opponent and r.card_type == Ally or r.card_type == Retainer and r.bearer == opponent)
+            and not r.of_kind("wraith") { burn(r) }
+      }
+    }
+  }
+  mode [DOM] {
+    requires opponent.is_ally and not opponent.of_kind("wraith") or opponent.is_vampire and opponent.younger_than(this)
+    strike {
+      range close
+      effect {
+        hand_strike(bonus: -99)
+        end_combat(after_resolution: true)
+      }
+    }
+  }
+}

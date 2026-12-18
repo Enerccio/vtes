@@ -1,0 +1,24 @@
+card 201008 "Monty Coven" {
+  traits {
+    type: [VAMPIRE]
+    clan: Assamite
+    capacity: 8
+    disciplines: [CEL] [dom] [for] [OBF] [pre] [QUI]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: After Monty burns a titled vampire, he can become a bishop. If the burned vampire's title was worth 3 or more votes, he can become a priscus instead."""
+  }
+  // "after Monty burns a titled vampire, he can become a bishop; a priscus instead if its title was worth 3 or more votes"
+  ability "bishop" {
+    when vampire_burned if burner == self and burned.titled
+    effect { add_counters(self, 1, kind: "bishop") }
+  }
+  ability "priscus" {
+    when vampire_burned if burner == self and burned.titled
+      and (burned.title == justicar or burned.title == inner_circle or burned.title == cardinal or burned.title == regent
+      or burned.title == liaison or burned.title == three_votes)
+    effect { add_counters(self, 1, kind: "priscus") }
+  }
+  static if self.counters_of("priscus") >= 1 { title(self, priscus) }
+  static if self.counters_of("bishop") >= 1 and self.counters_of("priscus") == 0 { title(self, bishop) }
+}

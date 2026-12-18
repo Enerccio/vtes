@@ -1,0 +1,26 @@
+card 101624 "Revelation of Ecstasy" {
+  traits {
+    type: [ACTION]
+    disciplines: [ser]
+    text: """+1 stealth action.
+[ser] (D) Lock a ready minion controlled by your prey.
+[SER] As above, and put 1 corruption counter on the target minion. If the number of your corruption counters on the minion equals or exceeds their capacity or cost, you can burn those counters to steal the target minion."""
+  }
+  act other directed { stealth(+1) }
+  target t: minion where t.ready and t.controller == you.prey
+  mode [ser] {
+    effect { lock(t) }
+  }
+  mode [SER] {
+    effect {
+      lock(t)
+      add_counters(t, 1, kind: "corruption", owner: you)
+      if t.counters_of("corruption", you) >= t.capacity_or_cost {
+        may {
+          remove_counters(t, t.counters_of("corruption", you), kind: "corruption", owner: you)
+          take_control(t, you)
+        }
+      }
+    }
+  }
+}

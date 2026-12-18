@@ -1,0 +1,22 @@
+card 101845 "Spell of Life" {
+  traits {
+    type: [ACTION]
+    clan: Ministry
+    text: """+1 stealth action. Only one Spell of Life can be played each turn.
+Put this card in play. You can burn five copies of this card in play to put up to five vampires from your uncontrolled region in play; each becomes a unique mummy ally with life equal to capacity, 2 strength and 1 bleed who can enter combat with a minion as a (D) action."""
+  }
+  act other undirected { stealth(+1) }
+  limit 1 per turn per name
+  effect { put_in_play(self) }
+  ability "mummies" {
+    when minion_phase(you)
+    requires self.copies_in_play >= 5
+    effect {
+      for each s: card where s.in_play and s.name == "Spell of Life" and s.controller == you { burn(s) }
+      for each c: card in select(uncontrolled(you), 5) where c.card_type == Vampire {
+        become_ally(c, c.crypt_capacity, 2, 1, unique: true, placeholder: true)
+        add_counters(c, 1, kind: "mummy")
+      }
+    }
+  }
+}
