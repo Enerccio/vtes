@@ -12,7 +12,8 @@ import java.util.Map;
  * phase." Offered with the unlock phase's effects: to the turn player in {@link UnlockPhase}, to the others in
  * {@link OthersInPhase}. Ready minions count, and for an action modifier those in torpor too (a vampire in torpor plays
  * them in its own action, p. 34); otherwise the burn option is usable when all your infernal vampires are in torpor
- * (LSJ 20091203). Being unique has no bearing on it (LSJ 20100203-2).
+ * (LSJ 20091203). Being unique has no bearing on it (LSJ 20100203-2). A master card put on a minion counts a minion
+ * that is a legal target for it.
  */
 final class BurnOption {
 
@@ -68,11 +69,27 @@ final class BurnOption {
                     continue;
                 }
                 Ir.Play play = mode.play();
+                Map<String, Object> env = CardPlays.env(g, seat, new CardPlays.Play(c, i, m, -1));
+                env.remove("action");
+                // a master card put on a minion asks of it only what its target says: the minion counts if it is a
+                // legal target (Transcendent Laibon: a Laibon with three Aye and three Orun, LSJ 20110611-2)
+                if (CardRegistry.is(p, com.github.enerccio.vtes.cards.CardType.MASTER) && play != null && !play.targets().isEmpty()) {
+                    Ir.Target t = play.targets().getFirst();
+                    if (t.type() == com.github.enerccio.vtes.dsl.catalog.Type.VAMPIRE || t.type() == com.github.enerccio.vtes.dsl.catalog.Type.MINION) {
+                        try {
+                            if (Choices.targetCandidates(g, t, env, seat).stream()
+                                    .anyMatch(o -> o instanceof Eval.CardRef r && r.iid() == m)) {
+                                return true;
+                            }
+                        } catch (RuntimeException e) {
+                            return true;
+                        }
+                        continue;
+                    }
+                }
                 if (play == null || play.requires() == null) {
                     return true;
                 }
-                Map<String, Object> env = CardPlays.env(g, seat, new CardPlays.Play(c, i, m, -1));
-                env.remove("action");
                 try {
                     if (Eval.bool(g, play.requires(), env)) {
                         return true;

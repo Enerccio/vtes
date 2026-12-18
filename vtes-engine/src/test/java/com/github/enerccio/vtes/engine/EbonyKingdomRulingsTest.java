@@ -286,4 +286,136 @@ class EbonyKingdomRulingsTest {
         assertEquals(Zone.ASH_HEAP, s.c(imp).zone(), log(s));
         assertTrue(s.c(kik).attached.stream().anyMatch(x -> s.g.name(x).equals("Taking the Skin: Minion")), log(s));
     }
+
+    /** Abactor's blood hunt is part of the action's resolution: after-resolution cards come after it (LSJ 20100112). */
+    @Test
+    void abactorBloodHuntBeforeAfterResolution() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Agru Kabera", 1);
+        s.hand("Anna", "Abactor", "Freak Drive");
+        s.turn("Anna", Phase.MINION).run("Anna: Agru Kabera plays Abactor", "Anna: play Freak Drive [for] with Agru Kabera");
+        String log = log(s);
+        assertTrue(log.indexOf("blood hunt on Agru Kabera") >= 0 && log.indexOf("Freak Drive") > log.indexOf("blood hunt on Agru Kabera"), log);
+    }
+
+    /**
+     * Bestial Vengeance: its damage is environmental (Nephandus doesn't reduce it, RTR 19970630), effective at long range
+     * (LSJ 20090610), and inflicted even when the opposing strike burns the retainer (LSJ 20090616).
+     */
+    @Test
+    void bestialVengeanceAtLongRange() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int neph = s.ready("Anna", "Nephandus", 2);
+        s.on("Anna", ".44 Magnum", neph);
+        int bat = s.ready("Bob", "Batsheva", 5);
+        int spy = s.on("Bob", "Raven Spy", bat);
+        s.c(spy).counters = 1;
+        s.hand("Bob", "Bestial Vengeance");
+        s.turn("Anna", Phase.MINION).run("Anna: Nephandus bleeds Bob", "Bob: Batsheva blocks",
+                "Bob: play Bestial Vengeance [ANI]", "Bob: Raven Spy", "Anna: use .44 Magnum \"optional maneuver\"",
+                "Anna: .44 Magnum: 2R damage at Raven Spy");
+        assertEquals(Zone.ASH_HEAP, s.c(spy).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(neph).zone(), log(s));
+    }
+
+    /** Exile [PRE]: Orun on a vampire that isn't Laibon may be locked (ANK 20221208). */
+    @Test
+    void exileWithOrunOnANonLaibon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int adana = s.ready("Anna", "Adana de Sforza", 6);
+        int o1 = s.on("Anna", "Orun", adana);
+        int o2 = s.on("Anna", "Orun", adana);
+        s.hand("Anna", "Exile");
+        int ken = s.ready("Bob", "Kenyatta", 2);
+        s.turn("Anna", Phase.MINION).run("Anna: Adana de Sforza plays Exile [PRE]", "Anna: Kenyatta");
+        assertEquals(Zone.UNCONTROLLED, s.c(ken).zone(), log(s));
+        assertTrue(s.c(o1).locked && s.c(o2).locked, log(s));
+    }
+
+    /** Invoke Poison Glands: its +1 damage has the hand strike's properties, aggravated with Claws of the Dead (TOM 19960225). */
+    @Test
+    void poisonGlandsBonusIsAggravatedToo() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amavi", 6);
+        s.hand("Anna", "Invoke Poison Glands", "Claws of the Dead");
+        int bob = s.ready("Bob", "Aksinya Daclau", 4);
+        s.hand("Bob", "Soak");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi bleeds Bob", "Bob: Aksinya Daclau blocks",
+                "Anna: strike with Invoke Poison Glands [abo]", "Anna: play Claws of the Dead [pro] with Amavi");
+        // all of it aggravated: no Soak, which prevents only non-aggravated damage
+        assertFalse(offered(s, "Soak"), log(s));
+        assertEquals(Zone.TORPOR, s.c(bob).zone(), log(s));
+    }
+
+    /** Taming the Beast: its +1 damage has the hand strike's properties too (TOM 19960225). */
+    @Test
+    void tamingTheBeastBonusIsAggravatedToo() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Amavi", 6);
+        s.hand("Anna", "Taming the Beast", "Claws of the Dead");
+        int bob = s.ready("Bob", "Aksinya Daclau", 4);
+        s.hand("Bob", "Soak");
+        s.turn("Anna", Phase.MINION).run("Anna: Amavi bleeds Bob", "Bob: Aksinya Daclau blocks",
+                "Anna: strike with Taming the Beast [abo]", "Anna: play Claws of the Dead [pro] with Amavi");
+        // all of it aggravated: no Soak, which prevents only non-aggravated damage
+        assertFalse(offered(s, "Soak"), log(s));
+        assertEquals(Zone.TORPOR, s.c(bob).zone(), log(s));
+    }
+
+    /** Transcendent Laibon: its burn option only while no Laibon of yours has three Aye and three Orun (LSJ 20110611-2). */
+    @Test
+    void transcendentLaibonBurnOption() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mam = s.ready("Anna", "Mamadou Keita", 4);
+        for (int i = 0; i < 3; i++) {
+            s.on("Anna", "Aye", mam);
+            s.on("Anna", "Orun", mam);
+        }
+        s.hand("Anna", "Transcendent Laibon");
+        s.turn("Anna", Phase.UNLOCK).run();
+        assertFalse(s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.id().startsWith(BurnOption.PREFIX))), log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Mamadou Keita", 4);
+        t.hand("Anna", "Transcendent Laibon");
+        t.turn("Anna", Phase.UNLOCK).run();
+        assertTrue(t.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.id().startsWith(BurnOption.PREFIX))), log(t));
+    }
+
+    /** Tunnel Runner: the stealing damage comes with the strike damage, so one Soak prevents both (ANK 20200517-2). */
+    @Test
+    void tunnelRunnerOneSoakForBoth() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tunnel Runner", 3);
+        int bob = s.ready("Bob", "Aksinya Daclau", 4);
+        s.hand("Bob", "Theft of Vitae", "Soak");
+        s.turn("Anna", Phase.MINION).run("Anna: Tunnel Runner bleeds Bob", "Bob: Aksinya Daclau blocks",
+                "Bob: strike with Theft of Vitae", "Bob: play Soak [for] with Aksinya Daclau");
+        assertEquals(5, s.c(bob).counters, log(s));
+        assertEquals(1, s.asked("Bob", "combat.prevent").size(), log(s));
+    }
+
+    /** Lucian: a minion committed to a strike by a .44 Magnum's maneuver may not choose not to strike (LSJ 20090528-2-2). */
+    @Test
+    void lucianAgainstACommittedStrike() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Lucian, the Perfect", 5);
+        int bob = s.ready("Bob", "Brandon Grime", 4);
+        s.on("Bob", ".44 Magnum", bob);
+        s.turn("Anna", Phase.MINION).run("Anna: Lucian, the Perfect bleeds Bob", "Bob: Brandon Grime blocks",
+                "Bob: use .44 Magnum \"optional maneuver\"", "Bob: .44 Magnum: 2R damage");
+        assertTrue(s.asked("Bob", "combat.strike").stream().noneMatch(q -> q.options().stream().anyMatch(o -> o.label().equals("no strike"))), log(s));
+    }
+
+    /** Taking the Skin: Minion after a diablerie, before the blood hunt (RTR 19991206). */
+    @Test
+    void takingTheSkinBeforeTheBloodHunt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Kikiyaon, The", 4);
+        s.hand("Anna", "Taking the Skin: Minion");
+        s.torpor("Bob", "Kenyatta", 1);
+        s.turn("Anna", Phase.MINION).run("Anna: Kikiyaon, The diablerises Kenyatta", "Anna: Taking the Skin: Minion");
+        String log = log(s);
+        assertTrue(log.contains("Taking the Skin") && log.indexOf("Taking the Skin") < log.indexOf("blood hunt"), log);
+    }
 }

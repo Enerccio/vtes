@@ -1976,6 +1976,8 @@ final class CombatTask extends Task {
                     || Prims.contains(l.body(), "may_decline_strike")))) {
                 out.add(Question.Option.of("nostrike", "no strike"));
             }
+            // the committed strike, a gun's, may still be aimed at a retainer (Bestial Vengeance's Raven Spy)
+            atRetainers(g, c, m, out);
             return out;
         }
         Set<String> seen = new HashSet<>();
@@ -2005,32 +2007,7 @@ final class CombatTask extends Task {
         }
         // at long range a ranged strike may target a retainer of the opposing minion instead, announced as the strike
         // is (Rulebook p. 33)
-        if (c.longRange) {
-            int foe = g.combat.opponent(m);
-            List<Question.Option> atRetainers = new ArrayList<>();
-            for (int r : g.card(foe).attached) {
-                if (!CardRegistry.is(g.program(r), CardType.RETAINER)) {
-                    continue;
-                }
-                for (Question.Option o : out) {
-                    String desc = o.id().substring("strike:".length());
-                    Ir.Strike s = strikeOf(g, desc);
-                    if (!CombatTask.ranged(s.range()) || Prims.contains(s.play().effect(), "dodge") || combatEnds(s.play().effect())) {
-                        continue;
-                    }
-                    int was = c.strikeAt[c.side(m)];
-                    c.strikeAt[c.side(m)] = r;
-                    try {
-                        if (strikeUsable(g, c, m, desc)) {
-                            atRetainers.add(Question.Option.of(o.id() + "@" + r, o.label() + " at " + g.name(r)));
-                        }
-                    } finally {
-                        c.strikeAt[c.side(m)] = was;
-                    }
-                }
-            }
-            out.addAll(atRetainers);
-        }
+        atRetainers(g, c, m, out);
         // the hand strike is the default (p. 30): the pass option, so with nothing else nothing is asked
         if (Statics.has(g, "strikes_only_dodge_or_end", m)) {
             // "cannot strike except to dodge or end combat" (Tangine): no hand strike, and she need not strike
@@ -2094,6 +2071,40 @@ final class CombatTask extends Task {
     }
 
     /** The extra blood or life a strike costs the minion (Imprison: all but strikes to end combat). */
+    /** The strikes of {@code out} that may instead be aimed at a retainer of the opposing minion, at long range (p. 33). */
+    private void atRetainers(Game g, CombatState c, int m, List<Question.Option> out) {
+        if (!c.longRange) {
+            return;
+        }
+        int foe = g.combat.opponent(m);
+        List<Question.Option> atRetainers = new ArrayList<>();
+        for (int r : g.card(foe).attached) {
+            if (!CardRegistry.is(g.program(r), CardType.RETAINER)) {
+                continue;
+            }
+            for (Question.Option o : out) {
+                if (!o.id().startsWith("strike:")) {
+                    continue;
+                }
+                String desc = o.id().substring("strike:".length());
+                Ir.Strike s = strikeOf(g, desc);
+                if (!CombatTask.ranged(s.range()) || Prims.contains(s.play().effect(), "dodge") || combatEnds(s.play().effect())) {
+                    continue;
+                }
+                int was = c.strikeAt[c.side(m)];
+                c.strikeAt[c.side(m)] = r;
+                try {
+                    if (strikeUsable(g, c, m, desc)) {
+                        atRetainers.add(Question.Option.of(o.id() + "@" + r, o.label() + " at " + g.name(r)));
+                    }
+                } finally {
+                    c.strikeAt[c.side(m)] = was;
+                }
+            }
+        }
+        out.addAll(atRetainers);
+    }
+
     private int strikeTax(Game g, int m, String desc) {
         if (desc.startsWith("card:")) {
             return 0; // a strike card's: part of its cost (CardPlays.bloodCost)

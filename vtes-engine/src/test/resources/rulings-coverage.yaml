@@ -10201,8 +10201,8 @@
 - ruling_of: 100004  # Abactor: The Blood Hunt referendum is part of the action resolution. Cards that are played "after a successful action" or "after resolution" must be played after the referendum. {100908|Heidelberg Castle, Germany} cannot be used before the referendum. [LSJ 20100112] [PIB 20121028]
   ref: LSJ 20100112
   hash: "974b952d"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.abactorBloodHuntBeforeAfterResolution]
 - ruling_of: 100129  # Bamba: You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]
   ref: LSJ 20090528-1
   hash: "0c6f5e44"
@@ -10211,18 +10211,18 @@
 - ruling_of: 100153  # Bestial Vengeance: Damage is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "4627eceb"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.bestialVengeanceAtLongRange]
 - ruling_of: 100153  # Bestial Vengeance: Bestial Vengeance's damage is inflicted whether or not the opposing minion's strike burns the retainer. [LSJ 20090616]
   ref: LSJ 20090616
   hash: "04a3d9dd"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.bestialVengeanceAtLongRange]
 - ruling_of: 100153  # Bestial Vengeance: Damage is effective at long range [LSJ 20090610]
   ref: LSJ 20090610
   hash: "97ef1142"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.bestialVengeanceAtLongRange]
 - ruling_of: 100209  # Blood Shield: The blood is burned by the opponent when the owner prevents damage, immediately, before loosing blood to heal strike damage. Depending on the sequencing order, it can be before or after he has the opportunity to play damage prevention themselves. [LSJ 20090528-1]
   ref: LSJ 20090528-1
   hash: "c3f6f033"
@@ -10236,8 +10236,8 @@
 - ruling_of: 100673  # Exile: [PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]
   ref: ANK 20221208
   hash: "5ce17095"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.exileWithOrunOnANonLaibon]
 - ruling_of: 100699  # Familial Bond: Cannot be played if intercept is not required (as per the rules, section 6.2.2). [ANK 20200329]
   ref: ANK 20200329
   hash: "360a6e81"
@@ -10276,8 +10276,8 @@
 - ruling_of: 101005  # Invoke Poison Glands: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.poisonGlandsBonusIsAggravatedToo]
 - ruling_of: 101146  # Make an Example: Can be used by a locked vampire. [PIB 20150720] [RTR 19941109]
   ref: PIB 20150720
   hash: "a9e3277b"
@@ -10311,18 +10311,18 @@
 - ruling_of: 101928  # Taking the Skin: Minion: [abo] [ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must be played before the Blood Hunt. [RTR 19991206]
   ref: RTR 19991206
   hash: "aa10efe3"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.takingTheSkinBeforeTheBloodHunt]
 - ruling_of: 101934  # Taming the Beast: [abo] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "4d5557a7"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.tamingTheBeastBonusIsAggravatedToo]
 - ruling_of: 102009  # Transcendent Laibon: The burn option can only be used if there is no Laibon with at least three Aye and three Orun. [LSJ 20110611-2]
   ref: LSJ 20110611-2
   hash: "37c84c9b"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.transcendentLaibonBurnOption]
 - ruling_of: 102047  # Tunnel Runner: Damage done from stealing blood to the Runner is environmental. [RTR 19970630]
   ref: RTR 19970630
   hash: "25ef1a8f"
@@ -10331,8 +10331,8 @@
 - ruling_of: 102047  # Tunnel Runner: Damage done from stealing blood is done at the same time strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) can prevent both. [ANK 20200517-2]
   ref: ANK 20200517-2
   hash: "123605e2"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.tunnelRunnerOneSoakForBoth]
 - ruling_of: 200704  # Jibade el-Bahrawi: Jihade's special can be used multiple times each combat. [LSJ 20040617]
   ref: LSJ 20040617
   hash: "558aedb5"
@@ -10351,8 +10351,8 @@
 - ruling_of: 200871  # Lucian, the Perfect: When using a card that locks you into a strike (eg {100001|.44 Magnum} s maneuver) you cannot chose not to strike [LSJ 20090528-2-2]
   ref: LSJ 20090528-2-2
   hash: "665713f5"
-  status: todo
-  why: "Ebony Kingdom ruling: a scenario is owed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.lucianAgainstACommittedStrike]
 - ruling_of: 201409  # Undele: Undele's ability returns cards by name (i.e. if there is more than 1 copy of the same card in your ash heap, it will return one of them even if another is removed during polling). It will return one of the two named cards if the other is removed during polling. [LSJ 20100917]
   ref: LSJ 20100917
   hash: "941be7c5"
