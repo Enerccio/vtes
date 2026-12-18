@@ -8131,8 +8131,8 @@
 - ruling_of: G00072  # Kemintiri: The ability ability cannot be used to fulfill card requirements if they are not played normally, like when using {100392|Concealed Weapon} for an equipment or {101401|Piper} or {101902|The Summoning} for an ally. [LSJ 20050119]
   ref: LSJ 20050119
   hash: "e403998c"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.mataHariNotThroughPiper]
 - ruling_of: G00073  # Kemintiri: When meeting a requirement to play a card, the vampire is treated as such for all the effects of that card, and only that card, including duration effects. The vampire is not treated as meeting the requirements for effects the card has from being in play. For example, playing {101989|Toreador Grand Ball} as a Toreador: if chosen as the locked Toreador, they unlock as normal, if chosen as the other, they do not benefit from being unblockable. [LSJ 20101013] [ANK 20190228] [ANK 20200705-2] [LSJ 20070708] [RTR 20070707]
   ref: LSJ 20101013
   hash: "11ebea7d"
@@ -8793,8 +8793,8 @@
 - ruling_of: 201506  # Zhenga: Her ability does not work with {101401|Piper} (not an action). [LSJ 20090115-1] [ANK 20170309]
   ref: LSJ 20090115-1
   hash: "2c523422"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.zhengaNotWithPiper]
 - ruling_of: 100007  # Abjure: Can be used by an incapacitated Imbued. [LSJ 20081016]
   ref: LSJ 20081016
   hash: "6f5c5552"
@@ -9737,8 +9737,8 @@
 - ruling_of: 100532  # Detect Authority: [ani] Not usable against actions targeting an equipment or retainer, they do not target the minion. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "e9426016"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.detectAuthorityNotAgainstEquipment]
 - ruling_of: 100627  # Elixir of Distillation: Does not burn if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]
   ref: LSJ 20001127-2
   hash: "3a04358e"
@@ -9757,8 +9757,8 @@
 - ruling_of: 100896  # Haven Hunting: Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501]
   ref: LSJ 19980109
   hash: "30d52d0a"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.havenHuntingDropsFormOfMist]
 - ruling_of: 100896  # Haven Hunting: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "8a1299b2"
@@ -9767,8 +9767,8 @@
 - ruling_of: 101041  # Keystone Kine: [obf] The ally is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]
   ref: ANK 20240706
   hash: "8cd99ccc"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.keystoneKineChoosesAtResolution]
 - ruling_of: 101041  # Keystone Kine: [obf] This counts as a Ⓓ action burning the ally (eg. for trophies). [LSJ 20080608]
   ref: LSJ 20080608
   hash: "865a346e"
@@ -9777,8 +9777,8 @@
 - ruling_of: 101041  # Keystone Kine: [obf] The cost of an imbued is their starting life (cost to influence). Note this is not a cost to recruit (see {101053|Kindred Segregation}). [ANK 20220528]
   ref: ANK 20220528
   hash: "b942e7b1"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.keystoneKineImbuedCostIsItsLife]
 - ruling_of: 101290  # No Confidence: Is not a card requiring an Anarch. [LSJ 20080812]
   ref: LSJ 20080812
   hash: "287bd774"
@@ -9832,8 +9832,8 @@
 - ruling_of: 201049  # Nergal: Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]
   ref: PIB 20150924-2
   hash: "1a0a56a4"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.nergalTwoTypeCards]
 - ruling_of: 201181  # Reverend Adams: [MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "936135df"
@@ -9857,5 +9857,5 @@
 - ruling_of: 201382  # Topaz: When using her ability, pay only for the original equipment. Neither costs nor requirements apply for the one taken from the prey's hand. [LSJ 20080702-4]
   ref: LSJ 20080702-4
   hash: "aa25e4b0"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.topazPaysOnlyTheOriginal]

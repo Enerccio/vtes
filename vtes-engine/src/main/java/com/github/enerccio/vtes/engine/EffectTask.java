@@ -79,6 +79,11 @@ final class EffectTask extends Task {
         this(effect, env, seat, source, false);
     }
 
+    /** The action whose "after combat ends" effect this is, still to run (Form of Mist [PRO]'s continuation), else -1. */
+    int afterCombatOf = -1;
+    /** Whether that effect unlocks (an unlock is not lost to a new combat: RTR 20020501). */
+    boolean unlocks;
+
     EffectTask(Ir.Effect effect, Map<String, Object> env, int seat, int source, boolean cost) {
         this.seat = seat;
         this.source = source;

@@ -438,4 +438,135 @@ class TwilightRebellionRulingsTest {
         assertTrue(s.c(casey).locked, log(s));
         assertFalse(offered(s, "Casey Snyder"), log(s));
     }
+
+    /** Detect Authority [ani]: not against an action aimed at equipment, which doesn't target the minion (LSJ 20090324). */
+    @Test
+    void detectAuthorityNotAgainstEquipment() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int kuyen = s.ready("Anna", "Kuyén", 4);
+        s.on("Anna", ".44 Magnum", kuyen);
+        s.ready("Bob", "Topaz", 7);
+        s.hand("Anna", "Detect Authority");
+        s.hand("Bob", "Conceal");
+        s.turn("Bob", Phase.MINION).run("Bob: Topaz plays Conceal [obf]", "Bob: .44 Magnum");
+        assertFalse(offered(s, "Detect Authority [ani]"), log(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Kuyén", 4);
+        t.card("Anna", "Powerbase: Los Angeles", Zone.IN_PLAY);
+        t.ready("Bob", "Topaz", 7);
+        t.hand("Anna", "Detect Authority");
+        t.hand("Bob", "Conceal");
+        t.turn("Bob", Phase.MINION).run("Bob: Topaz plays Conceal [OBF]", "Bob: Powerbase: Los Angeles");
+        assertTrue(offered(t, "Detect Authority [ani]"), log(t)); // a location is a target it answers
+    }
+
+    private static Scenario keystone() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int celine = s.ready("Anna", "Celine Chevalier", 4);
+        s.c(celine).sect = "Anarch";
+        s.hand("Anna", "Keystone Kine");
+        int mylan = s.card("Bob", "Mylan Horseed", Zone.READY);
+        s.c(mylan).counters = 1;
+        int liz = s.card("Bob", "Liz \"Ticket312\" Thornton", Zone.READY);
+        s.c(liz).counters = 2;
+        s.turn("Anna", Phase.MINION).run("Anna: Celine Chevalier plays Keystone Kine [obf]", "Bob: no block", "Anna: yes",
+                "Anna: Mylan Horseed");
+        return s;
+    }
+
+    /** Keystone Kine [obf]: the ally is chosen as the action resolves, once the bleed is known (LSJ 20080608). */
+    @Test
+    void keystoneKineChoosesAtResolution() {
+        Scenario s = keystone();
+        // the choice comes after the bleed has resolved for 1, so a bleed of 1 limits it
+        assertTrue(s.g.log().contains("Bob burns 1 pool (bled by Celine Chevalier), 29 left"), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(iid(s, "Mylan Horseed")).zone(), log(s));
+    }
+
+    /** Keystone Kine [obf]: an imbued's cost is its starting life, so Liz Thornton (2) is out of reach of a bleed of 1 (ANK 20220528). */
+    @Test
+    void keystoneKineImbuedCostIsItsLife() {
+        Scenario s = keystone();
+        assertTrue(s.asked.stream().anyMatch(q -> q.prompt().startsWith("Keystone Kine: choose")), log(s));
+        assertFalse(s.asked.stream().filter(q -> q.prompt().startsWith("Keystone Kine: choose"))
+                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Thornton"))), log(s));
+    }
+
+    /** Nergal: a card of two types costs more only as a reaction, not as his own action modifier (PIB 20150924-2). */
+    @Test
+    void nergalTwoTypeCards() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int nergal = s.ready("Anna", "Nergal", 1);
+        s.ready("Bob", "Anita Wainwright", 0);
+        s.hand("Anna", "Kine Resources Contested", "Mob Rule");
+        s.hand("Bob", "Mob Rule");
+        s.turn("Anna", Phase.MINION).until("Anna: Nergal plays Kine Resources Contested");
+        for (int i = 0; i < 3; i++) {
+            s.until("Anna: 1 point to Bob");
+        }
+        s.until("Anna: 1 point to Anna");
+        s.until("Anna: play Mob Rule with Nergal").run();
+        assertEquals(1, s.c(nergal).counters, log(s)); // no extra blood as his own action modifier
+        assertFalse(offered(s, "play Mob Rule with Anita Wainwright"), log(s)); // a reaction: +1 blood she hasn't
+    }
+
+    /** Zhenga: her ability is for a recruit or employ action, so not with Piper (LSJ 20090115-1). */
+    @Test
+    void zhengaNotWithPiper() {
+        Scenario s = piper("Zhenga", 4, "Mylan Horseed");
+        assertEquals(Zone.READY, s.c(iid(s, "Mylan Horseed")).zone(), log(s));
+        assertFalse(s.asked.stream().anyMatch(q -> q.prompt().contains("Zhenga") && q.options().stream()
+                .anyMatch(o -> o.label().contains("burn X blood"))), log(s));
+    }
+
+    /** Mata Hari can't meet an ally's clan requirement as if of any clan when Piper brings it in (LSJ 20050119). */
+    @Test
+    void mataHariNotThroughPiper() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mata = s.ready("Anna", "Mata Hari", 7);
+        s.c(mata).sect = "Anarch";
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Piper", "Guardian Ghoul");
+        s.turn("Anna", Phase.MASTER);
+        s.run();
+        assertFalse(offered(s, "play Piper"), log(s));
+        s.hand("Anna", "Mylan Horseed"); // a card with no clan requirement: offered
+        s.turn("Anna", Phase.MASTER);
+        s.run();
+        assertTrue(offered(s, "play Piper"), log(s));
+    }
+
+    /** Haven Hunting's new combat drops Form of Mist's continuation as if unblocked (LSJ 19980109). */
+    @Test
+    void havenHuntingDropsFormOfMist() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mirembe = s.ready("Anna", "Mirembe Kabbada", 5);
+        s.c(mirembe).sect = "Anarch";
+        s.card("Anna", "Haven Hunting", Zone.IN_PLAY);
+        s.hand("Anna", "Form of Mist");
+        s.ready("Bob", "Trevon Parker", 4);
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Mirembe Kabbada bleeds Bob", "Bob: Trevon Parker blocks",
+                "Anna: strike with Form of Mist [PRO]", "Anna: yes");
+        assertTrue(s.g.log().contains("the effects waiting for the end of combat are lost"), log(s));
+        assertEquals(2, s.g.log().stream().filter(l -> l.startsWith("combat: Mirembe Kabbada")).count(), log(s));
+        assertEquals(pool, s.pool("Bob"), log(s));
+    }
+
+    /** Topaz: she pays only for her own equipment; the one taken from the prey's hand has no cost (LSJ 20080702-4). */
+    @Test
+    void topazPaysOnlyTheOriginal() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int topaz = s.ready("Anna", "Topaz", 7);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Leather Jacket");
+        s.hand("Bob", ".44 Magnum");
+        int pool = s.pool("Anna");
+        s.turn("Anna", Phase.MINION).run("Anna: Topaz equips with Leather Jacket", "Bob: no block", "Anna: yes", "Anna: .44 Magnum");
+        int magnum = iid(s, ".44 Magnum");
+        assertEquals(topaz, s.c(magnum).host(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(iid(s, "Leather Jacket")).zone(), log(s));
+        assertEquals(pool, s.pool("Anna"), log(s)); // the Leather Jacket costs nothing, and nothing for the Magnum
+    }
 }

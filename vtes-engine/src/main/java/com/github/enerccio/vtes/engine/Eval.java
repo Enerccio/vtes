@@ -1200,8 +1200,15 @@ final class Eval {
                 // this minion could play the card: its disciplines and clan (Antonio d'Erlette's mages)
                 int card = ((CardRef) expr(g, args.getFirst(), env)).iid();
                 Ir.CardProgram p = g.program(card);
-                if (p.modes().isEmpty() || !CardPlays.meetsRequirements(g, g.controller(iid), p, p.modes().getFirst(), iid)) {
-                    yield false;
+                // her own grant is for cards she plays, not for another card's check (Mata Hari and Piper, LSJ 20050119)
+                boolean saved = g.noAsIf;
+                g.noAsIf = true;
+                try {
+                    if (p.modes().isEmpty() || !CardPlays.meetsRequirements(g, g.controller(iid), p, p.modes().getFirst(), iid)) {
+                        yield false;
+                    }
+                } finally {
+                    g.noAsIf = saved;
                 }
                 // and its own requirement on the minion ("requires a prince or justicar": Archon through Charming Lobby,
                 // LSJ 20100819), read with this minion as its player

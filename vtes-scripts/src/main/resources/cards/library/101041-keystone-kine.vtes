@@ -21,7 +21,11 @@ card 101041 "Keystone Kine" {
     effect {
       if action.successful {
         may {
-          choose a: minion where a.is_ally and a.controller == action.target and a.pool_cost <= action.bleed_amount { burn(a) }
+          // chosen as the action resolves (LSJ 20080608); an imbued's cost is its starting life (ANK 20220528)
+          choose a: minion where a.is_ally and a.controller == action.target
+              and (a.is_imbued and a.capacity <= action.bleed_amount or not a.is_imbued and a.pool_cost <= action.bleed_amount) {
+            burn(a)
+          }
         }
       }
     }

@@ -117,6 +117,8 @@ public final class Game {
     String titleProbe;
     /** "minion|sect|clan" while a play's requirements are checked as if of that sect and clan (Mata Hari); null otherwise. */
     String clanSectProbe;
+    /** Set while a card in play asks whether a minion meets a card's requirements (Piper): no "as if" grants then. */
+    boolean noAsIf;
     /** The vampire just moved to the ready region in the influence phase, while its window is open (Proxy Kissed). */
     int influenced = -1;
 
@@ -251,7 +253,10 @@ public final class Game {
     }
 
     /** A trigger of a card in play, due to run: its body with the bindings of the event (catalog: on). */
-    record Firing(int card, Ir.Effect body, Map<String, Object> env, int seat) {
+    record Firing(int card, Ir.Effect body, Map<String, Object> env, int seat, String timing, int action) {
+        Firing(int card, Ir.Effect body, Map<String, Object> env, int seat) {
+            this(card, body, env, seat, null, -1);
+        }
     }
 
     /** Triggers raised by events, run at the next step boundary (before the task under them goes on). */
@@ -307,7 +312,7 @@ public final class Game {
                     }
                     if (holds) {
                         triggers.remove(t);
-                        queued.add(new Firing(t.source(), t.body(), env, t.seat()));
+                        queued.add(new Firing(t.source(), t.body(), env, t.seat(), t.timing(), t.action()));
                     }
                 }
             }
@@ -918,7 +923,13 @@ public final class Game {
             queued.clear();
             for (int i = due.size() - 1; i >= 0; i--) {
                 Firing f = due.get(i);
-                push(new EffectTask(f.body(), f.env(), f.seat(), f.card()));
+                EffectTask t = new EffectTask(f.body(), f.env(), f.seat(), f.card());
+                if ("combat_ends".equals(f.timing()) && f.action() >= 0
+                        && !(f.card() >= 0 && program(f.card()).tags().contains("kept_after_new_combat"))) {
+                    t.afterCombatOf = f.action();
+                    t.unlocks = Prims.contains(f.body(), "unlock");
+                }
+                push(t);
             }
             List<Delayed> draws = List.copyOf(released);
             released.clear();

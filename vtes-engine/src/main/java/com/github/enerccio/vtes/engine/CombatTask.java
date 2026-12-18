@@ -1389,9 +1389,38 @@ final class CombatTask extends Task {
         // does end, between two combats (ANK 20180910-1, LSJ 20060903)
         if (g.triggers.removeIf(t -> t.timing().equals("combat_ends") && t.action() == action
                 && !Prims.contains(t.body(), "unlock")
-                && !(t.source() >= 0 && g.program(t.source()).tags().contains("kept_after_new_combat")))) {
+                && !(t.source() >= 0 && g.program(t.source()).tags().contains("kept_after_new_combat")))
+                // or set off by the same end of combat and not yet run (Haven Hunting's new combat beside Form of Mist)
+                | g.queued.removeIf(f -> "combat_ends".equals(f.timing()) && f.action() == action && action >= 0
+                && !Prims.contains(f.body(), "unlock")
+                && !(f.card() >= 0 && g.program(f.card()).tags().contains("kept_after_new_combat")))
+                | dropPending(g, action)) {
             g.log("the effects waiting for the end of combat are lost");
         }
+    }
+
+    /**
+     * The "after combat ends" effects of the action that came due with the one now running and wait their turn: a new
+     * combat begun as the combat ends (Haven Hunting) loses them (LSJ 19980109), unlocks excepted.
+     */
+    static void dropPendingAfterCombat(Game g) {
+        if (g.action != null && dropPending(g, g.action.id)) {
+            g.log("the effects waiting for the end of combat are lost");
+        }
+    }
+
+    private static boolean dropPending(Game g, int action) {
+        if (action < 0) {
+            return false;
+        }
+        Task running = g.stack.peek();
+        boolean dropped = g.stack.removeIf(t -> t != running && t instanceof EffectTask e && e.afterCombatOf == action && !e.unlocks);
+        for (Task t : g.stack) {
+            if (t instanceof OrderTask o) {
+                dropped |= o.drop(g, action);
+            }
+        }
+        return dropped;
     }
 
     private void beginAlternating(State next) {

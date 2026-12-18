@@ -1403,7 +1403,7 @@ final class CardPlays {
         if (clans.isEmpty()) {
             return true;
         }
-        if (Statics.has(g, "as_any_clan_and_sect", minion)) {
+        if (Statics.has(g, "as_any_clan_and_sect", minion) && !g.noAsIf) {
             return true; // as if of the required clan (Mata Hari), even while treated as an ally (LSJ 20070301)
         }
         if (!g.isVampire(minion)) {

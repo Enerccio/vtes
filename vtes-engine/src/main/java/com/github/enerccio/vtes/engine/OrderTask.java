@@ -61,6 +61,16 @@ final class OrderTask extends Task {
         return ask(new Question(seat, "effect.order", "the effects after combat: which next?", options, false));
     }
 
+    /** Drops the effects of that action a new combat loses (Haven Hunting's beside Form of Mist [PRO]'s continuation). */
+    boolean drop(Game g, int action) {
+        List<Game.Trigger> kept = left.stream().filter(t -> !(t.action() == action && t.timing().equals("combat_ends")
+                && !Prims.contains(t.body(), "unlock")
+                && !(t.source() >= 0 && g.program(t.source()).tags().contains("kept_after_new_combat")))).toList();
+        boolean dropped = kept.size() < left.size();
+        left = List.copyOf(kept);
+        return dropped;
+    }
+
     @Override
     protected void answer(Game g, Question q, Question.Option chosen) {
         int i = Integer.parseInt(chosen.id().substring("order:".length()));

@@ -15,7 +15,8 @@ card 201382 "Topaz" {
       look_at_hand(you, you.prey)
       choose e: card in hand(you.prey) where e.card_type == Equipment {
         move_to_ash_heap(action.card)
-        equip(self, e, free: true)
+        // neither its cost nor its requirements apply (LSJ 20080702-4)
+        equip(self, e, free: true, ignore_requirements: true)
       }
     }
   }

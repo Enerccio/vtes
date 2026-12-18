@@ -1526,6 +1526,9 @@ final class Prims {
                     if (g.combat == null && g.action != null && g.action.continueUnblocked) {
                         // a new combat after the block's (Fast Reaction): continuing as if unblocked is lost (LSJ 19980109)
                         CombatTask.dropAfterCombat(g);
+                    } else if (g.combat == null && g.action != null) {
+                        // begun as a combat ends (Haven Hunting): the other effects due then are lost too
+                        CombatTask.dropPendingAfterCombat(g);
                     }
                     int[] pair = acting == other ? new int[] {other, m} : new int[] {m, other};
                     if (g.combat == null && g.action != null && g.action.beforeBlockResolution && g.action.noCombat) {
