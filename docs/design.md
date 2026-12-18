@@ -1812,6 +1812,25 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       not Tenebrous Form [OBT]'s; Demdemeh's ally keeps its life and loses its retainer's abilities; a round ended before
       range (Alpha Glint) is at its default range, or the one an effect set (Neutral Guard [obe]).
   - Not yet: Vidal Jarbeaux's "X votes" title, The Oath after a Taste of Vitae, and Veles' Hunt's "or is canceled".
+- **For Ebony Kingdom** (`EbonyKingdomTest`: every card of the set and the promos of April 2009 runs, 58 new cards; a
+  scenario for each kernel piece):
+  - **A blood hunt called with no diablerie** (Abactor, `call_blood_hunt`): after its hunt succeeds, a blood hunt
+    referendum on the vampire, as if it had committed diablerie.
+  - **A strike tax against one vampire** (Lucian, the Perfect, `strike_cost(..., against:)`): every strike against him
+    costs 1 more blood or life, a strike card's tax part of its cost, so a minion that can't pay has no such strike.
+  - **Damage taken from the bearer** (Ilomba, `life_from_bearer`): a life Ilomba would lose, or a burn, is a blood or
+    life of the minion it is on instead, that minion burned when it has none; the retainer stays.
+  - **Smaller pieces**: no block of an older vampire (`cannot_block_older`, Kuta), damage over 2 from one effect
+    ignored (`damage_cap`, Remnant of the Endless Storm), a vampire stealing from Tunnel Runner taking that much
+    environmental damage with the strike's (`life_steal_backlash`, ANK 20200517), no cancel of frenzy cards
+    (`cannot_cancel_frenzy`, Taming the Beast), cards requiring a non-Laibon title kept off a Laibon
+    (`no_cards_requiring_title`, Hiding in the Open), block and directed-action costs that allies pay in life
+    (`block_cost(..., allies_too:)`, `directed_action_cost(..., younger_and_allies:)`), a victory point gained in
+    the action (`action.vp_gained_by(p)`, Edge of the World), a vampire that burned one of yours since your last turn
+    (`v.burned_vampire_of_since(p)`, Rubicon), copies of the cards stored on Inceptor played as if at superior
+    (`stored_names_as_superior`), and the unique Camarilla title of Imperator (3 votes, 3 more in blood hunts, and Blood
+    Hunt from hand or ash heap as a prince: `play_as_title(..., named:, from_ash_heap:)`). A delayed `on block_failed`
+    in an effect fires as the attempt fails (Familial Bond).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3692,6 +3711,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   Tradition"), so all 186 of its new cards run; Monocle of Clarity is not ported.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=KoT`) run without a failure, 128 to an oust. Its rulings are
   all tested (`KeepersOfTraditionRulingsTest`).
+- **Ebony Kingdom** (2009, 2026-12-19): the Laibon's second set, 58 new cards with the promos of April 2009, scripted
+  and run (`EbonyKingdomTest`, Engine kernel "For Ebony Kingdom"), so all of its new cards run. Its 36 rulings are
+  annotated, a scenario owed for most (`EbonyKingdomRulingsTest`), with two earlier ones that waited for Abactor and
+  Ilomba. 300 five-seat fuzzer games from its cards (`-Dfuzz.set=EK`) run without a failure, 299 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

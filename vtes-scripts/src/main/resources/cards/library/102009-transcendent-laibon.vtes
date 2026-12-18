@@ -1,0 +1,15 @@
+card 102009 "Transcendent Laibon" {
+  traits {
+    type: [MASTER]
+    burn_option: true
+    text: """Unique master.
+Put this card on a Laibon with at least three Aye and three Orun. During your unlock phase, this Laibon gains 1 blood. Allies and younger vampires must burn 1 blood or life to attempt to block this Laibon or to {perform an action directed at this Laibon}. Burn this card if this minion is not ready or has fewer than three Aye or three Orun."""
+  }
+  tags unique
+  target v: vampire where v.sect == Laibon and v.count_named_on("Aye") >= 3 and v.count_named_on("Orun") >= 3
+  effect { put_on(self, v) }
+  on unlock_phase(you) { gain_blood(bearer, 1) }
+  static { block_cost(bearer, 1, younger_only: true, allies_too: true) }
+  static { directed_action_cost(bearer, 1, blood: true, or_life: true, younger_and_allies: true) }
+  on state_check if not bearer.ready or bearer.count_named_on("Aye") < 3 or bearer.count_named_on("Orun") < 3 { burn(self) }
+}

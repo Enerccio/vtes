@@ -1,0 +1,20 @@
+card 200263 "Cesewayo" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 10
+    disciplines: [ani] [AUS] [CEL] [DOM] [POT] [THA]
+    sect: Laibon
+    title: magaji
+    group: 4
+    advanced: true
+    text: """Advanced, Laibon magaji: During {an action directed at} you, Cesewayo may lock an Aye on him to unlock.
+[MERGED] Cesewayo gets two additional votes."""
+  }
+  ability "unlock" {
+    when during_action if self.locked and action.directed_at(you) and self.count_named_on("Aye", unlocked: true) >= 1
+    cost { lock_named_on(self, "Aye", 1) }
+    effect { unlock(self) }
+  }
+  static if self.merged { standing_votes(self, 2) }
+}

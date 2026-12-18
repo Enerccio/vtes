@@ -682,6 +682,10 @@ final class ActionTask extends Task {
                             if ("monster_life".equals(e.by()) && !Eval.monster(g, a.acting)) {
                                 continue; // "cost monsters an additional blood or life" (Lock)
                             }
+                            if ("younger_allies".equals(e.cardName()) && !(g.isAlly(a.acting)
+                                    || g.isVampire(a.acting) && g.capacity(a.acting) < g.capacity(e.minion()))) {
+                                continue; // "allies and younger vampires must burn 1 blood or life" (Transcendent Laibon)
+                            }
                             if (e.by() != null) {
                                 bloodSurcharge += e.amount();
                             } else {
@@ -1656,7 +1660,7 @@ final class ActionTask extends Task {
             // what it can: a "burn what they can" cost may be more than the blood left (Archon, LSJ 19970707)
             int paid = Math.min(cost, g.card(a.blocker).counters);
             g.card(a.blocker).counters -= paid;
-            g.log(g.name(a.blocker) + " burns " + paid + " blood to attempt to block");
+            g.log(g.name(a.blocker) + " burns " + paid + (g.isVampire(a.blocker) ? " blood" : " life") + " to attempt to block");
         }
     }
 
@@ -1683,6 +1687,7 @@ final class ActionTask extends Task {
     /** A block attempt failed: the blocker is recorded (Faceless Night) and the event raised (Rigby). */
     private static void blockFailed(Game g, ActionState a) {
         a.failedBlockers.add(a.blocker);
+        g.fire("block_failed", Map.of("action", new Eval.ActionRef(), "blocker", new Eval.CardRef(a.blocker)));
         g.raise("block_failed", -1, a.blocker, Map.of("action", new Eval.ActionRef(), "blocker", new Eval.CardRef(a.blocker)));
     }
 }

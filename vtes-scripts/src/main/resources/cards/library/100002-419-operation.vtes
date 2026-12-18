@@ -1,0 +1,29 @@
+card 100002 "419 Operation" {
+  traits {
+    type: [ACTION]
+    clan: Osebo
+    text: """+1 stealth action.
+Put this card in play. During your unlock phase, you may move 1 pool from your prey's pool to this card or move the pool on this card to your pool. Your prey can burn the Edge to move the counters on this card to his or her pool and burn this card."""
+  }
+  requires this.clan == Osebo
+  act other undirected { stealth(+1) }
+  effect { put_in_play(self) }
+  ability "move" {
+    when unlock_phase(you)
+    limit 1 per turn
+    effect {
+      either { together { burn_pool(you.prey, 1); add_counters(self, 1) } }
+      or { together { gain_pool(you, self.counters); set_counters(self, 0) } }
+    }
+  }
+  ability "burn" {
+    when any_time if edge_holder() == self.controller.prey
+    by edge_holder()
+    limit 1 per turn
+    cost { burn_edge(edge_holder()) }
+    effect {
+      gain_pool(self.controller.prey, self.counters)
+      burn(self)
+    }
+  }
+}

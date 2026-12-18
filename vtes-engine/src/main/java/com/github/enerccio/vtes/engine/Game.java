@@ -2085,6 +2085,7 @@ public final class Game {
             case "justicar", "inner_circle" -> h.title() + ":" + String.join("/", titleClans(h, minion));
             case "regent" -> "regent"; // "the title of regent is unique" (p. 40)
             case "liaison" -> "liaison"; // "the unique Independent title of Liaison"
+            case "imperator" -> "imperator"; // "the unique Camarilla title of Imperator"
             default -> null;
         };
     }
@@ -2236,7 +2237,7 @@ public final class Game {
         int base = t == null ? 0 : switch (t) {
             case "primogen", "bishop", "one_vote" -> 1;
             case "prince", "baron", "archbishop", "magaji", "kholo", "two_votes" -> 2;
-            case "justicar", "cardinal", "three_votes" -> 3;
+            case "justicar", "cardinal", "imperator", "three_votes" -> 3;
             case "inner_circle", "regent", "liaison" -> 4;
             default -> 0;
         };
@@ -2301,7 +2302,7 @@ public final class Game {
 
     static boolean titleFitsSect(String title, String sect) {
         String needs = switch (title) {
-            case "primogen", "prince", "justicar", "inner_circle" -> "Camarilla";
+            case "primogen", "prince", "justicar", "inner_circle", "imperator" -> "Camarilla";
             case "bishop", "archbishop", "priscus", "cardinal", "regent" -> "Sabbat";
             case "baron" -> "Anarch";
             case "magaji", "kholo" -> "Laibon";
@@ -2454,6 +2455,11 @@ public final class Game {
             // the ammo on a Magazine is used as if from hand, and stays on the Magazine
             c.fromStore = true;
             c.keepOn = c.host;
+        }
+        if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && !(mirror != null && mirror.card() == iid)) {
+            // played from an ash heap (Imperator's Blood Hunt): not from the hand, so not replaced; back to the ash heap after
+            c.fromStore = true;
+            c.mirrored = true;
         }
         if (from == Zone.ASH_HEAP && to == Zone.SET_ASIDE && mirror != null && mirror.card() == iid) {
             // played through Reality Mirror: not from the hand, so not replaced; back to its owner's ash heap after
@@ -2727,6 +2733,22 @@ public final class Game {
                 }
             }
         }
+        // Imperator: "this vampire may play a Blood Hunt card from your hand or ash heap as a prince"
+        for (Statics.Effect e : Statics.of(this, "play_as_title")) {
+            if ("ash".equals(e.by()) && e.cardName() != null && e.minion() >= 0 && controller(e.minion()) == seat
+                    && card(e.minion()).zone == Zone.READY) {
+                for (int a : players.get(seat).zone(Zone.ASH_HEAP)) {
+                    if (name(a).equals(e.cardName())) {
+                        if (out == null) {
+                            out = new ArrayList<>(hand);
+                        }
+                        if (!out.contains(a)) {
+                            out.add(a);
+                        }
+                    }
+                }
+            }
+        }
         // Reality Mirror: "play a combat card from the opposing minion's controller's ash heap as if from your hand"
         if (mirrorOpen() && controller(mirror.minion()) == seat) {
             if (out == null) {
@@ -2735,6 +2757,12 @@ public final class Game {
             out.add(mirror.card());
         }
         return out == null ? hand : out;
+    }
+
+    /** The minion may play a card of that name from its controller's ash heap (Imperator). */
+    boolean ashHeapGrant(int minion, String cardName) {
+        return Statics.of(this, "play_as_title").stream().anyMatch(e -> "ash".equals(e.by()) && e.minion() == minion
+                && cardName.equals(e.cardName()));
     }
 
     /** Reality Mirror's card is still there to play, in the same step of the same round. */
@@ -3168,7 +3196,37 @@ public final class Game {
      * bearer's burning (Soul Gem of Etrius, {@code on bearer_burned}): that one is kept aside in play, in its
      * controller's area, and its trigger decides where it goes.
      */
+    /** The minions whose cards are being burned with them, so a card burned with its bearer is not saved by it (Ilomba). */
+    private final java.util.Set<Integer> burningHosts = new java.util.HashSet<>();
+
+    /**
+     * "If Ilomba would burn a life (or would otherwise be burned), this minion burns a blood or life instead. If he or she
+     * cannot, he or she is burned" (Ilomba): true if the bearer took the loss in the retainer's place, one point each.
+     */
+    boolean lifeFromBearer(int retainer, int points) {
+        CardInstance r = card(retainer);
+        if (!Statics.has(this, "life_from_bearer", retainer) || r.host < 0 || burningHosts.contains(r.host)
+                || !(card(r.host).zone == Zone.READY || card(r.host).zone == Zone.TORPOR)) {
+            return false;
+        }
+        int bearer = r.host;
+        for (int i = 0; i < points; i++) {
+            if (card(bearer).counters > 0) {
+                card(bearer).counters--;
+                log(name(bearer) + " burns 1 " + (isVampire(bearer) ? "blood" : "life") + " in " + name(retainer) + "'s place");
+            } else {
+                log(name(bearer) + " cannot burn 1 blood or life for " + name(retainer) + " and is burned");
+                burn(bearer);
+                return true;
+            }
+        }
+        return true;
+    }
+
     void burn(int iid) {
+        if (lifeFromBearer(iid, 1)) {
+            return;
+        }
         CardInstance c = card(iid);
         boolean combatant = combat != null && combat.side(iid) >= 0 && c.zone == Zone.READY && isMinion(iid);
         boolean minionInPlay = isMinion(iid) && (c.zone == Zone.READY || c.zone == Zone.TORPOR);
@@ -3183,6 +3241,7 @@ public final class Game {
             tags.addAll(program(on).tags());
         }
         c.burnedWithTags = java.util.Set.copyOf(tags);
+        burningHosts.add(iid);
         for (int on : List.copyOf(c.attached)) {
             if (Triggers.has(this, on, "bearer_burned") && isMinion(iid)) {
                 int seat = controller(on);
@@ -3192,9 +3251,17 @@ public final class Game {
             }
             burn(on);
         }
+        burningHosts.remove(iid);
         c.counters = 0;
         if (inPlay(c.zone)) {
             c.burnedTurn = turnNumber; // "burned from play since your last turn" (Compel the Spirit)
+        }
+        // who burned it: its opponent in combat, else the acting minion of a directed action (a diablerie included) (Rubicon)
+        int burner = combatant ? combat.opponent(iid) : action != null && action.directed() && action.acting != iid ? action.acting : -1;
+        if (minionInPlay && isVampire(iid) && burner >= 0 && burner != iid) {
+            java.util.List<int[]> list = new java.util.ArrayList<>(card(burner).burnedVampires);
+            list.add(new int[] {formerController, turnNumber, c.burnedRedList ? 1 : 0});
+            card(burner).burnedVampires = java.util.List.copyOf(list);
         }
         move(iid, Zone.ASH_HEAP, c.owner);
         if (combatant) {
@@ -3374,6 +3441,9 @@ public final class Game {
                 PlayerState to = players.get(e.target());
                 to.vp = to.vp.plus(Vp.ONE);
                 to.vpTurn = turnNumber;
+                if (action != null) {
+                    action.vpGained.add(e.target());
+                }
                 log(to.name + " gains the victory point " + players.get(seat).name + " would gain (" + name(e.source()) + ")");
                 if (e.source() >= 0) {
                     burn(e.source()); // "burn this card after you have gained 1 victory point from this card"
@@ -3384,6 +3454,9 @@ public final class Game {
         PlayerState p = players.get(seat);
         p.vp = p.vp.plus(Vp.ONE);
         p.vpTurn = turnNumber;
+        if (action != null) {
+            action.vpGained.add(seat);
+        }
     }
 
     /**

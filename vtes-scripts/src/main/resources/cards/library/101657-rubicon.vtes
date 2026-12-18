@@ -1,0 +1,11 @@
+card 101657 "Rubicon" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth action. Requires a titled vampire.
+(D) Burn a younger non-titled vampire who has burned one of your non-Red List vampires since your last turn."""
+  }
+  requires this.titled
+  act other directed { stealth(+1) }
+  target v: vampire where v.ready and not v.titled and v.younger_than(this) and v.burned_vampire_of_since(you)
+  effect { burn(v) }
+}

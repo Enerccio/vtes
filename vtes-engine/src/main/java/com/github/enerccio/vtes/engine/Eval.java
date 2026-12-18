@@ -1283,6 +1283,12 @@ final class Eval {
                 yield c.diablerizedClans.stream().anyMatch(s -> Integer.parseInt(s.substring(0, s.indexOf('|'))) > previous
                         && clans.contains(s.substring(s.indexOf('|') + 1)));
             }
+            // "who has burned one of your non-Red List vampires since your last turn" (Rubicon)
+            case "burned_vampire_of_since" -> {
+                int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
+                int previous = g.player(seat).previousTurn;
+                yield c.burnedVampires.stream().anyMatch(b -> b[0] == seat && b[1] > previous && b[2] == 0);
+            }
             case "diablerized_since_turn_of" -> {
                 // "since your last turn": from the end of their previous turn to now, the current turn included
                 // (LSJ 20020429)
@@ -1610,6 +1616,7 @@ final class Eval {
             }
             case "enters_combat" -> entersCombat(g, a);
             // the action names one of the Methuselah's minions among its targets (Talley, RTR 20080808)
+            case "vp_gained_by" -> a.vpGained.contains(((Meth) expr(g, args.getFirst(), env)).seat());
             case "targets_location_of" -> {
                 int seat = ((Meth) expr(g, args.getFirst(), env)).seat();
                 yield a.aims().stream().anyMatch(x -> x.card() >= 0 && g.program(x.card()).tags().contains("location")

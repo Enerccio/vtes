@@ -1,0 +1,18 @@
+card 201053 "Ngozi Ekwensu" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 9
+    disciplines: [ANI] [cel] [POT] [PRE] [VIC]
+    sect: Laibon
+    title: magaji
+    group: 5
+    text: """Laibon magaji: Once each combat, Ngozi may lock an Orun on her to make damage from her hand strikes aggravated for the current round."""
+  }
+  ability "aggravated" {
+    when combat if combat.involves(self) and self.count_named_on("Orun", unlocked: true) >= 1
+    limit 1 per combat
+    cost { lock_named_on(self, "Orun", 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

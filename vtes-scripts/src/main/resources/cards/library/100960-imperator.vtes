@@ -1,0 +1,14 @@
+card 100960 "Imperator" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Title.
+Choose a Camarilla vampire with capacity 8 or more. If this referendum is successful, put this card on the chosen vampire to represent the unique Camarilla title of Imperator (worth 3 votes). This vampire may play a Blood Hunt card from your hand or ash heap as a prince. This vampire gets 3 additional votes in blood hunt referendums."""
+  }
+  tags title
+  terms { choose t: vampire where t.ready and t.sect == Camarilla and t.capacity >= 8 }
+  passes { put_on(self, t) }
+  static { title(bearer, imperator) }
+  // "3 additional votes in blood hunt referendums": the referendums no political action calls
+  static during polling if not referendum.political { standing_votes(bearer, 3) }
+  static { play_as_title(bearer, prince, named: "Blood Hunt", from_ash_heap: true) }
+}

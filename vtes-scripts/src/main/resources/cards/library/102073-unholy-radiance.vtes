@@ -1,0 +1,12 @@
+card 102073 "Unholy Radiance" {
+  traits {
+    type: [ACTION MODIFIER] [REACTION]
+    burn_option: true
+    text: """Requires a Laibon with three or more Orun.
+Only usable during a referendum. Usable by a locked Laibon. Gain 4 votes."""
+  }
+  requires this.sect == Laibon and this.count_named_on("Orun") >= 3
+  tags usable_locked
+  when polling
+  effect { votes(this, +4) }
+}

@@ -106,6 +106,8 @@ public final class ActionState {
     boolean lockFailedBlockers;
     /** The minions whose block attempt failed this action. */
     Set<Integer> failedBlockers = new HashSet<>();
+    /** The Methuselahs who gained a victory point during this action (Edge of the World). */
+    Set<Integer> vpGained = new HashSet<>();
     /** Every minion that has attempted to block this action, whatever came of it (Blessing of Chaos, LSJ 20080818). */
     Set<Integer> attempted = new HashSet<>();
     /** The conviction cards named as the action was announced, to be burned for its cost (Travis, RTR 20111202). */
@@ -179,6 +181,7 @@ public final class ActionState {
         a.blockCombat = blockCombat;
         a.lockFailedBlockers = lockFailedBlockers;
         a.failedBlockers = new HashSet<>(failedBlockers);
+        a.vpGained = new HashSet<>(vpGained);
         a.convictionNamed = new java.util.ArrayList<>(convictionNamed);
         a.attempted = new HashSet<>(attempted);
         a.stack = stack;

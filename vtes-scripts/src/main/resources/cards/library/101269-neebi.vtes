@@ -1,0 +1,11 @@
+card 101269 "Neebi" {
+  traits {
+    type: [COMBAT]
+    burn_option: true
+    text: """Requires a Laibon with three or more Aye.
+Only usable before range is determined. Set the range for this round. Skip the determine range step this round."""
+  }
+  requires this.sect == Laibon and this.count_named_on("Aye") >= 3
+  when before_range
+  effect { either { set_range(close_range) } or { set_range(long_range) } }
+}

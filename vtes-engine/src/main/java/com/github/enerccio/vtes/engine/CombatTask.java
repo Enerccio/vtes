@@ -2099,21 +2099,32 @@ final class CombatTask extends Task {
             return 0; // a strike card's: part of its cost (CardPlays.bloodCost)
         }
         int tax = 0;
+        // "strikes against Lucian cost an additional blood or life", a strike to end combat too (LSJ 20031118), not one
+        // aimed at a retainer on him (LSJ 20090528-2)
+        if (!desc.contains("@") && g.combat != null) {
+            for (Statics.Effect e : Statics.of(g, "strike_cost")) {
+                if (e.minion() == m && e.target() >= 0 && g.combat.opponent(m) == e.target()) {
+                    tax += e.amount();
+                }
+            }
+        }
+        int imprison = 0;
         for (Statics.Effect e : Statics.of(g, "strike_tax")) {
             if (e.minion() == m) {
-                tax += e.amount();
+                imprison += e.amount();
             }
         }
-        if (tax > 0 && !desc.equals("hand")) {
+        if (imprison > 0 && !desc.equals("hand")) {
+            String plain = desc.contains("@") ? desc.substring(0, desc.indexOf('@')) : desc;
             try {
-                if (combatEnds(strikeOf(g, desc).play().effect())) {
-                    return 0;
+                if (combatEnds(strikeOf(g, plain).play().effect())) {
+                    return tax;
                 }
             } catch (RuntimeException ex) {
-                return tax;
+                return tax + imprison;
             }
         }
-        return tax;
+        return tax + imprison;
     }
 
     private boolean strikeUsable(Game g, CombatState c, int m, String desc) {
@@ -2507,7 +2518,7 @@ final class CombatTask extends Task {
                 return;
             }
             if (!c.longRange) {
-                int amount = Math.max(0, g.strength(m) - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m))));
+                int amount = Prims.capDamage(g, c.minions[1 - side], Math.max(0, g.strength(m) - Prims.reduction(g, c, 1 - side, Map.of("this", new Eval.CardRef(m)))));
                 if (Statics.has(g, "aggravated_hand_strikes", m)) {
                     c.aggravated[1 - side] += amount; // "damage from this vampire's hand strikes is aggravated"
                 } else {
@@ -2797,7 +2808,7 @@ final class CombatTask extends Task {
     private static int strikeCardCost(Game g, int m) {
         int extra = 0;
         for (Statics.Effect e : Statics.of(g, "strike_cost")) {
-            if (e.minion() == m) {
+            if (e.minion() == m && (e.target() < 0 || g.combat != null && g.combat.opponent(m) == e.target())) {
                 extra += e.amount();
             }
         }
@@ -3004,7 +3015,7 @@ final class CombatTask extends Task {
                 String desc = chosen.pass() ? "hand" : id.substring("strike:".length());
                 int m = minion(chooser(g, turn));
                 // "strikes other than strikes to end combat cost the opposing monster an additional blood or life" (Imprison)
-                int tax = strikeTax(g, m, desc.contains("@") ? desc.substring(0, desc.indexOf('@')) : desc);
+                int tax = strikeTax(g, m, desc);
                 if (tax > 0) {
                     g.card(m).counters -= Math.min(tax, g.card(m).counters);
                     g.log(g.name(m) + " burns " + tax + (g.isVampire(m) ? " blood" : " life") + " to strike");

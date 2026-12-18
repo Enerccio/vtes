@@ -1,0 +1,19 @@
+card 100209 "Blood Shield" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 2
+    clan: Osebo
+    text: """Unique equipment.
+The minion with this equipment may prevent 1 damage from an opposing minion's strike each round. If used to prevent damage from a hand strike made by a vampire with capacity 6 or less, that vampire burns 2 blood."""
+  }
+  tags unique
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer and damage.from_strike and combat.involves(bearer)
+    limit 1 per round
+    effect {
+      prevent(damage, 1)
+      let o = combat.opponent_of(bearer)
+      if combat.strike_of(o).hand and o.is_vampire and o.capacity <= 6 { burn_blood(o, 2) }
+    }
+  }
+}

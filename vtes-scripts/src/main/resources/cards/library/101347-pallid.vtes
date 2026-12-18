@@ -1,0 +1,19 @@
+card 101347 "Pallid" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card on a Laibon with no Aye and no Pallid. This vampire gets -1 stealth. Burn this card if this vampire gets an Aye. Alternatively, when a vampire with no Aye or a zombie is acting, play this card to your ash heap as an out-of-turn master to give a vampire you control +1 intercept."""
+  }
+  mode "on" {
+    target v: vampire where v.sect == Laibon and v.count_named_on("Aye") == 0 and v.count_named_on("Pallid") == 0
+    effect { put_on(self, v) }
+  }
+  mode "intercept" {
+    tags out_of_turn
+    when during_action if action.acting.is_vampire and (action.acting.count_named_on("Aye") == 0 or action.acting.of_kind("zombie"))
+    target v: vampire where v.ready and v.controller == you
+    effect { intercept(v, +1) }
+  }
+  static { stealth(bearer, -1) }
+  on state_check if bearer.count_named_on("Aye") >= 1 { burn(self) }
+}

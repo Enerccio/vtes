@@ -1,0 +1,19 @@
+card 101146 "Make an Example" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Guruhi
+    text: """Only usable by a non-acting Guruhi when an acting Laibon you control is blocked (before combat).
+Inflict 2 unpreventable damage on both the acting Laibon and the blocking minion and end the action (without combat)."""
+  }
+  requires this.clan == Guruhi and this != action.acting
+  when blocked_before_resolution if action.acting.sect == Laibon and action.acting.controller == you
+  effect {
+    let a = action.acting
+    let b = action.blocker
+    together {
+      damage(a, 2, unpreventable: true)
+      damage(b, 2, unpreventable: true)
+    }
+    end_action()
+  }
+}

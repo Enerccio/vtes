@@ -1,0 +1,22 @@
+card 101674 "Salt of Thoth" {
+  traits {
+    type: [REACTION]
+    blood_cost: 2
+    clan: Tremere
+    text: """Usable by a locked Tremere. Cause {an action directed at} a location you control to fail and put this card on that location. You may burn this card to cause {an action directed at} this location to fail."""
+  }
+  requires this.clan == Tremere and this.locked
+  tags usable_locked
+  when during_action if action.targets_location_of(you)
+  effect {
+    choose l: card where l.in_play and l.has_tag(#location) and l.controller == you and action.targets_card(l) {
+      end_action(fails: true)
+      put_on(self, l)
+    }
+  }
+  ability "fail" {
+    when during_action if action.targets_card(bearer)
+    cost { burn(self) }
+    effect { end_action(fails: true) }
+  }
+}

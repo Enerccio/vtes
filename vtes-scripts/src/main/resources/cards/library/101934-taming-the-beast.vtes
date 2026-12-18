@@ -1,0 +1,31 @@
+card 101934 "Taming the Beast" {
+  traits {
+    type: [COMBAT]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Strike: hand strike at +1 damage. This combat, this minion cannot cancel frenzy cards nor press to end.
+[ABO] As above, but strike: burn equipment."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    strike {
+      effect {
+        hand_strike(bonus: 1)
+        lasting combat { cannot_cancel_frenzy(this); cannot_end_by_press(this) }
+      }
+    }
+  }
+  mode [ABO] {
+    strike {
+      target e: card where e.card_type == Equipment and e.bearer == opponent
+      effect {
+        burn(e)
+        lasting combat { cannot_cancel_frenzy(this); cannot_end_by_press(this) }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+card 101929 "Taking the Skin: Vulture" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    disciplines: [abo]
+    text: """Skin.
+[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] +1 intercept, and put this card on this vampire. This vampire has flight [FLIGHT]. Burn this card during your next unlock phase. A minion can have only one skin.
+[ABO] As above, and this vampire gets an optional maneuver each combat."""
+  }
+  tags skin
+  holding_limit 1
+  cost { burn_blood(this, 1) }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    effect {
+      intercept(this, +1)
+      put_on(self, this)
+    }
+  }
+  mode [ABO] {
+    effect {
+      intercept(this, +1)
+      put_on(self, this)
+      add_counters(self, 1, kind: "superior")
+    }
+  }
+  static { discipline(bearer, [fli]) }
+  on combat_begins if combat.involves(bearer) and self.counters_of("superior") >= 1 { grant_optional_maneuver(bearer, 1) }
+  on unlock_phase(you) { burn(self) }
+}

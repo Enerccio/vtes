@@ -1,0 +1,14 @@
+card 100870 "Guinea-Bissau Carnival" {
+  traits {
+    type: [MASTER]
+    text: """Master.
+Put this card in play. Each Laibon gets +X stealth when hunting and gains X+1 additional blood from the bank if successful, where X is the number of Aye he or she has. Burn this card during your next unlock phase. Only one Guinea-Bissau Carnival may be played in a game."""
+  }
+  limit 1 per game per name
+  effect { put_in_play(self) }
+  static during during_action if action.kind == hunt and action.acting.sect == Laibon {
+    stealth(action.acting, action.acting.count_named_on("Aye"))
+  }
+  on successful_hunt if action.acting.sect == Laibon { gain_blood(action.acting, action.acting.count_named_on("Aye") + 1) }
+  on unlock_phase(you) { burn(self) }
+}

@@ -1,0 +1,14 @@
+card 100595 "Dusk Work" {
+  traits {
+    type: [ACTION MODIFIER]
+    burn_option: true
+    text: """Requires a Laibon with three or more Aye.
+Play after resolving an action (successfully or not). Lock three Aye on this Laibon to unlock him or her."""
+  }
+  requires this.sect == Laibon and this.count_named_on("Aye", unlocked: true) >= 3
+  when after_resolution if action.acting == this
+  effect {
+    lock_named_on(this, "Aye", 3)
+    unlock(this)
+  }
+}

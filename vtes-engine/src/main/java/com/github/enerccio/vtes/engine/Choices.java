@@ -167,6 +167,12 @@ final class Choices {
         // "cards named Ecstasy ... cannot target Johann" (Johann Matheson)
         if (env.get("self") instanceof Eval.CardRef sn && sn.iid() >= 0 && !g.isMinion(sn.iid())) {
             String name = g.name(sn.iid());
+            // "cards which require a non-Laibon title cannot be played on this Laibon" (Hiding in the Open)
+            for (Statics.Effect e : Statics.of(g, "no_cards_requiring_title")) {
+                if (CardPlays.requiresTitleOutside(g, g.program(sn.iid()), java.util.Collections.singletonList(e.cardName()))) {
+                    out.removeIf(o -> o instanceof Eval.CardRef c && c.iid() == e.minion());
+                }
+            }
             for (Statics.Effect e : Statics.of(g, "immune_to_named")) {
                 if (name.equals(e.cardName())) {
                     out.removeIf(o -> o instanceof Eval.CardRef c && c.iid() == e.minion());

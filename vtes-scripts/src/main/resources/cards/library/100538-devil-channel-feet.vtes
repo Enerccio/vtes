@@ -1,0 +1,31 @@
+card 100538 "Devil-Channel: Feet" {
+  traits {
+    type: [COMBAT]
+    blood_cost: 1
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Frenzy (this vampire). Not usable if the opposing minion has flight [FLIGHT]. Strike: dodge with an optional press.
+[ABO] As above, and this vampire locks an Aye on him or her to unlock."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    tags frenzy
+    requires not combat.opponent_of(this).has([fli])
+    strike { effect { dodge(); grant_optional_press(this, 1) } }
+  }
+  mode [ABO] {
+    tags frenzy
+    requires not combat.opponent_of(this).has([fli])
+    strike {
+      effect {
+        dodge()
+        grant_optional_press(this, 1)
+        if this.count_named_on("Aye", unlocked: true) >= 1 { together { lock_named_on(this, "Aye", 1); unlock(this) } }
+      }
+    }
+  }
+}

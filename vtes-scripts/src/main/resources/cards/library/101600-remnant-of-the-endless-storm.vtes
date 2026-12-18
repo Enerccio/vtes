@@ -1,0 +1,19 @@
+card 101600 "Remnant of the Endless Storm" {
+  traits {
+    type: [ALLY]
+    pool_cost: 6
+    text: """Unique werewolf with 5 life. 1 strength, 0 bleed. Requires a magaji.
+The Remnant gets +1 strength for each life it has. The Remnant may enter combat with any minion as a (D) action. If any effect does more than 2 damage to the Remnant, ignore the excess. If the Remnant has 4 or fewer life during your unlock phase, it gains 1 life from the blood bank."""
+  }
+  tags unique
+  requires this.title == magaji
+  static { strength(self, self.blood) }
+  static { damage_cap(self, 2) }
+  on unlock_phase(you) if self.blood <= 4 { gain_blood(self, 1) }
+  ability "enter combat" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready and t != self
+    effect { enter_combat(self, t) }
+  }
+}

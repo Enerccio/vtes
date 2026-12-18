@@ -1,0 +1,17 @@
+card 101069 "Kuta" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Laibon.
+Choose a younger vampire with capacity 6 or less. If this referendum succeeds, put this card on that vampire. Directed actions cost this vampire an additional blood. This vampire cannot block older vampires. Any vampire may call a referendum to burn this card as a +1 stealth political action."""
+  }
+  requires this.sect == Laibon
+  terms { choose v: vampire where v.ready and v.younger_than(action.acting) and v.capacity <= 6 }
+  passes { put_on(self, v) }
+  static { action_cost(bearer, 1, directed: true) }
+  static { cannot_block_older(bearer) }
+  ability "burn" {
+    act political undirected { stealth(+1) }
+    requires this.is_vampire
+    passes { burn(self) }
+  }
+}

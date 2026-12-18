@@ -127,6 +127,8 @@ public final class CardInstance {
     java.util.List<Raised> raised = java.util.List.of();
     /** The turn number this vampire last committed diablerie; and whether it did since the last Gehenna event. */
     int diablerieTurn = -1;
+    /** The vampires this minion has burned, as {former controller, turn, Red List 1 or 0} (Rubicon). */
+    java.util.List<int[]> burnedVampires = java.util.List.of();
     /** The clans of the vampires this one diablerised, as "turn|clan" (Community Justice). */
     List<String> diablerizedClans = List.of();
     /** The turn this minion last bled each Methuselah successfully, by seat (The Treatment). */
@@ -301,6 +303,7 @@ public final class CardInstance {
         c.linked = linked;
         c.raised = raised;
         c.diablerieTurn = diablerieTurn;
+        c.burnedVampires = burnedVampires;
         c.diablerizedClans = diablerizedClans;
         c.bledTurns = bledTurns;
         c.bledAmounts = bledAmounts;

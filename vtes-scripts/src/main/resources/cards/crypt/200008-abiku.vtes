@@ -1,0 +1,12 @@
+card 200008 "Abiku" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 6
+    disciplines: [AUS] [cel] [obt] [POT]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Abiku gets +1 stealth when hunting."""
+  }
+  static during during_action if action.acting == self and action.kind == hunt { stealth(self, +1) }
+}

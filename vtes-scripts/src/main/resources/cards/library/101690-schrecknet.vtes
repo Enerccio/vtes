@@ -1,0 +1,21 @@
+card 101690 "SchreckNET" {
+  traits {
+    type: [ACTION]
+    clan: Nosferatu
+    text: """+1 stealth action. Unique.
+If this Nosferatu's capacity is 6 or more, he or she unlocks. Put this card in play. Whenever a referendum succeeds, you may lock this card to look at any Methuselah's hand."""
+  }
+  tags unique
+  requires this.clan == Nosferatu
+  act other undirected { stealth(+1) }
+  effect {
+    if this.capacity >= 6 { unlock(this) }
+    put_in_play(self)
+  }
+  on referendum_resolved if referendum.passed and not self.locked {
+    may {
+      lock(self)
+      choose m: methuselah { look_at_hand(you, m) }
+    }
+  }
+}

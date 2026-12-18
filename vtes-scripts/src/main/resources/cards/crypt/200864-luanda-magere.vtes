@@ -1,0 +1,12 @@
+card 200864 "Luanda Magere" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 8
+    disciplines: [CEL] [for] [PRE] [PRO]
+    sect: Laibon
+    group: 4
+    text: """Laibon: Luanda gets +1 strength for each Orun he has."""
+  }
+  static { strength(self, self.count_named_on("Orun")) }
+}

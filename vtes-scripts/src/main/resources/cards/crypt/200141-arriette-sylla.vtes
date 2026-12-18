@@ -1,0 +1,12 @@
+card 200141 "Arriette Sylla" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 3
+    disciplines: [POT]
+    sect: Laibon
+    group: 4
+    text: """Laibon: If Arriette has no Orun, she gets -1 bleed."""
+  }
+  static if self.count_named_on("Orun") == 0 { bleed(self, -1) }
+}

@@ -1,0 +1,15 @@
+card 100781 "Fourth Cycle, The" {
+  traits {
+    type: [EVENT]
+    requirement: "2 Gehenna"
+    text: """Requires 2 or more Gehenna events in play.
+After this card enters play, burn all Gehenna events and conviction cards, then send all vampires with capacity 3 or less to torpor. Gehenna events cannot be played."""
+  }
+  requires gehenna_events() >= 2
+  effect {
+    put_in_play(self)
+    for each g: card where g.in_play and (g.has_tag(#gehenna) or g.card_type == Conviction) and g != self { burn(g) }
+    for each v: vampire where v.ready and v.capacity <= 3 { send_to_torpor(v) }
+  }
+  static { no_more(#gehenna) }
+}

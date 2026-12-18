@@ -1,0 +1,13 @@
+card 201035 "Nana Buruku" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 8
+    disciplines: [ANI] [POT] [PRE]
+    sect: Laibon
+    group: 4
+    text: """Laibon: While Nana is ready, you get two master phase actions (instead of one) each master phase and +1 hand size."""
+  }
+  on master_phase(you) if self.ready { gain_master_phase_action(you, 1) }
+  static if self.ready { hand_size(you, +1) }
+}

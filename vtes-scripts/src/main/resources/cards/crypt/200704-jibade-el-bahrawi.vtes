@@ -1,0 +1,21 @@
+card 200704 "Jibade el-Bahrawi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 9
+    disciplines: [aus] [CEL] [DEM] [FOR] [PRE]
+    sect: Laibon
+    group: 4
+    advanced: true
+    text: """Advanced, Laibon: If Jibade is ready, he may burn a blood and lock X Aye on him to prevent X damage to any ally or retainer in combat."""
+  }
+  // "burn a blood and lock X Aye on him to prevent X damage": one Aye for each point, used as often as they last
+  ability "prevent" {
+    when damage_prevention if self.ready and damage.target.is_ally and self.count_named_on("Aye", unlocked: true) >= 1
+    cost {
+      burn_blood(self, 1)
+      lock_named_on(self, "Aye", 1)
+    }
+    effect { prevent(damage, 1) }
+  }
+}

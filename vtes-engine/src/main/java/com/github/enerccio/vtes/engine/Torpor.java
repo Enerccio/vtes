@@ -348,7 +348,7 @@ final class Torpor {
      */
     static boolean noBloodHunt(Game g, int diablerist, int victim) {
         for (Statics.Effect e : Statics.of(g, "no_blood_hunt")) {
-            if (e.minion() == diablerist && (e.by() == null || g.capacity(victim) < g.capacity(diablerist))) {
+            if (e.minion() == diablerist && (e.by() == null || victim >= 0 && g.capacity(victim) < g.capacity(diablerist))) {
                 return true;
             }
         }

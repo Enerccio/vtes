@@ -1,0 +1,25 @@
+card 200750 "Kamiri wa Itherero" {
+  traits {
+    type: [VAMPIRE]
+    clan: Akunanse
+    capacity: 10
+    disciplines: [ABO] [ANI] [FOR] [OBF] [pot] [qui]
+    sect: Laibon
+    group: 4
+    advanced: true
+    text: """Advanced, Laibon: Kamiri can inflict 2 unpreventable damage on a minion as a (D) action.
+[MERGED] Once each action, Kamiri may burn 1 blood to give an acting Laibon +1 stealth."""
+  }
+  ability "damage" {
+    act other directed
+    requires this == self
+    target t: minion where t.ready
+    effect { damage(t, 2, unpreventable: true) }
+  }
+  ability "stealth" {
+    when during_action if self.merged and action.acting.sect == Laibon and action.acting.controller == you
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(action.acting, +1) }
+  }
+}

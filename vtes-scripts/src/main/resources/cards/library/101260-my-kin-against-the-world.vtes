@@ -1,0 +1,18 @@
+card 101260 "My Kin Against the World" {
+  traits {
+    type: [POLITICAL ACTION]
+    blood_cost: X
+    text: """Choose X younger vampires of the same clan as this acting vampire. If this vampire is Laibon, you may choose younger Laibon regardless of clan. If this referendum passes, unlock this acting vampire and the chosen vampires. Only one My Kin Against the World can be called each turn."""
+  }
+  limit 1 per turn per name
+  terms {
+    for each c: card in select(ready_regions(), X, exact: true) where minion(c).is_vampire and minion(c).younger_than(action.acting)
+        and (minion(c).clan == action.acting.clan or action.acting.sect == Laibon and minion(c).sect == Laibon) {
+      mark(minion(c), self)
+    }
+  }
+  passes {
+    unlock(action.acting)
+    for each v: vampire where v.marked_card == self { unlock(v) }
+  }
+}

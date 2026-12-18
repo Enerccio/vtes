@@ -1,0 +1,25 @@
+card 100153 "Bestial Vengeance" {
+  traits {
+    type: [COMBAT]
+    disciplines: [ani]
+    text: """Requires a Laibon.
+[ani] Only usable before range is determined. Choose a retainer on this Laibon. This combat, this Laibon is immune to frenzy cards and the opposing minion takes 1 damage during strike resolution if the retainer is ready. A vampire can play only one Bestial Vengeance each combat.
+[ANI] As above, but for 2 damage."""
+  }
+  requires this.sect == Laibon
+  limit 1 per combat per name
+  when before_range
+  target r: card where r.card_type == Retainer and r.bearer == this
+  mode [ani] {
+    effect {
+      lasting combat { immune_to_tag(this, #frenzy) }
+      if r.in_play { damage_at_strike_resolution(this, 1) }
+    }
+  }
+  mode [ANI] {
+    effect {
+      lasting combat { immune_to_tag(this, #frenzy) }
+      if r.in_play { damage_at_strike_resolution(this, 2) }
+    }
+  }
+}

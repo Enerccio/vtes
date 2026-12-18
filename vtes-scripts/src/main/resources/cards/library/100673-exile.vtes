@@ -1,0 +1,26 @@
+card 100673 "Exile" {
+  traits {
+    type: [ACTION]
+    blood_cost: 2
+    disciplines: [pre]
+    text: """+1 stealth action.
+[pre] (D) Lock an ally or younger vampire and unlock this acting vampire.
+[PRE] (D) Lock X Orun on this vampire to send a vampire or imbued with capacity or cost 2X or less to his or her owner's uncontrolled region."""
+  }
+  act other directed { stealth(+1) }
+  cost { burn_blood(this, 2) }
+  mode [pre] {
+    target t: minion where t.ready and (t.is_ally or t.is_vampire and t.younger_than(this))
+    effect {
+      lock(t)
+      unlock(this)
+    }
+  }
+  mode [PRE] {
+    target t: minion where t.ready and (t.is_vampire or t.is_imbued) and t.capacity_or_cost <= 2 * this.count_named_on("Orun", unlocked: true)
+    effect {
+      lock_named_on(this, "Orun", (t.capacity_or_cost + 1) / 2)
+      move_to_uncontrolled(t)
+    }
+  }
+}

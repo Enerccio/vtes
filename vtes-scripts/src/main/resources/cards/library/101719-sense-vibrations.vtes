@@ -1,0 +1,16 @@
+card 101719 "Sense Vibrations" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+Put this card on a Laibon with Auspex [aus]. This Laibon with Auspex may lock this card during a referendum to get 1 additional vote. A vampire can have only one Sense Vibrations."""
+  }
+  tags trifle
+  holding_limit 1
+  target v: vampire where v.sect == Laibon and v.has([aus])
+  effect { put_on(self, v) }
+  ability "vote" {
+    when polling if bearer.has([aus])
+    cost { lock(self) }
+    effect { votes(bearer, +1) }
+  }
+}

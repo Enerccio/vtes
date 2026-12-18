@@ -1,0 +1,17 @@
+card 101647 "Rogue" {
+  traits {
+    type: [MASTER]
+    text: """Master: trifle.
+Play on a vampire who has committed diablerie since your last turn. Any vampire can enter combat with this vampire as a (D) action. Vampires with Auspex [aus] get +1 stealth on that action."""
+  }
+  tags trifle
+  target v: vampire where v.diablerized_since_turn_of(you)
+  effect { put_on(self, v) }
+  ability "enter combat" {
+    act other directed
+    by anyone()
+    requires this.is_vampire and this != bearer
+    effect { enter_combat(this, bearer) }
+  }
+  static during during_action if action.card == self and action.acting.has([aus]) { stealth(action.acting, +1) }
+}

@@ -1,0 +1,24 @@
+card 100129 "Bamba" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    requirement: "laibon,non-sterile,capacity 4 or more"
+    text: """Requires a non-sterile Laibon with capacity 4 or more. +1 stealth action.
+Put this card in play; it becomes a 1-capacity non-unique Laibon of the same clan and cannot act this turn. If the acting Laibon is a magaji, you may search your library, hand and ash heap for a master: Discipline card to play on this vampire (pay cost as normal) and you may move 1 blood from that magaji to this Laibon."""
+  }
+  requires this.sect == Laibon and this.is_vampire and not this.sterile and this.capacity >= 4
+  act other undirected { stealth(+1) }
+  effect {
+    put_in_play(self)
+    become_vampire(self, 1, Laibon, clan_of: this)
+    let v = minion(self)
+    lasting turn { cannot_act(v) }
+    if this.title == magaji {
+      may {
+        choose d: card in library(you) where d.master_discipline { equip(v, d) }
+        shuffle(library(you))
+      }
+      may { move_blood(this, v, 1) }
+    }
+  }
+}

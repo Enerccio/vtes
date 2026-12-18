@@ -1,0 +1,15 @@
+card 101599 "Reliquary: Trinket" {
+  traits {
+    type: [EQUIPMENT]
+    pool_cost: 1
+    text: """Equipment.
+If the bearer is a ready Laibon, you get +1 hand size. This Laibon may discard up to 3 cards from your hand as a +1 stealth action. A minion may have only one Reliquary: Trinket."""
+  }
+  holding_limit 1
+  static if bearer.ready and bearer.sect == Laibon { hand_size(you, +1) }
+  ability "discard" {
+    act other undirected { stealth(+1) }
+    requires this == bearer and this.sect == Laibon
+    effect { for each c: card in select(hand(you), 3) { discard(c) } }
+  }
+}

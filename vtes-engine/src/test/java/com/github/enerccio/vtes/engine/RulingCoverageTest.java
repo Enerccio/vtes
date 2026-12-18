@@ -169,6 +169,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : KeepersOfTraditionTest.kot()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Ebony Kingdom and the promos of April 2009, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : EbonyKingdomTest.ek()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

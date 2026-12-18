@@ -1,0 +1,20 @@
+card 102047 "Tunnel Runner" {
+  traits {
+    type: [ALLY]
+    pool_cost: 4
+    clan: Akunanse
+    text: """Werewolf with 3 life. 1 strength, 1 bleed.
+The Runner may play cards that require Animalism [ani] as a vampire and may burn 1 life to get +1 stealth. If he successfully bleeds, you may look at the target Methuselah's hand. A vampire stealing life from the Runner takes 1 damage for each point stolen. If the Runner has 2 or fewer life during your unlock phase, he gains 1 life."""
+  }
+  requires this.clan == Akunanse
+  static { play_as_vampire(self, [ani]) }
+  ability "stealth" {
+    when during_action if action.acting == self
+    limit 1 per action
+    cost { burn_blood(self, 1) }
+    effect { stealth(self, +1) }
+  }
+  on successful_bleed if action.acting == self { may { look_at_hand(you, action.target) } }
+  static { life_steal_backlash(self) }
+  on unlock_phase(you) if self.blood <= 2 { gain_blood(self, 1) }
+}

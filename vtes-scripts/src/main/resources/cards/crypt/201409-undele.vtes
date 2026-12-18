@@ -1,0 +1,24 @@
+card 201409 "Undele" {
+  traits {
+    type: [VAMPIRE]
+    clan: Ishtarri
+    capacity: 9
+    disciplines: [CEL] [FOR] [obf] [pre] [ser]
+    sect: Laibon
+    title: magaji
+    group: 5
+    text: """Laibon magaji: Undele may call a referendum to move two minion cards from your ash heap to your hand as a +1 stealth political action (discard afterward)."""
+  }
+  ability "recover two" {
+    act political undirected { stealth(+1) }
+    requires this == self
+    terms {
+      choose a: card in ash_heap(you) where a.minion_card
+      choose b: card in ash_heap(you) where b.minion_card and b != a
+    }
+    passes {
+      move_to_hand(a)
+      move_to_hand(b)
+    }
+  }
+}

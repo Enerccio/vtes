@@ -55,7 +55,7 @@ final class Statics {
             "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "tag_blood_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
-            "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
+            "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "no_cards_requiring_title", "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash", "damage_cap", "stored_names_as_superior", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
             "votes_with", "contest_cost", "no_block_lock", "edge_pool_to", "master_discipline", "must_hunt", "weapon_damage", "hunt_bonus", "first_strike", "torpor_instead_of_hunt", "influence_surcharge", "set_strength", "cannot_bleed",
@@ -102,11 +102,6 @@ final class Statics {
             case Ir.Invoke inv -> {
                 if (!APPLIED.contains(inv.primitive().name())) {
                     throw new Unsupported("static " + inv.primitive().name());
-                }
-                // only "strike cards cost more" (Ensnare a Beast) so far, not every strike (Lucian)
-                if (inv.primitive().name().equals("strike_cost")
-                        && (inv.args().size() < 4 || inv.args().get(3) == null || inv.args().get(2) != null)) {
-                    throw new Unsupported("strike_cost of every strike");
                 }
                 inv.args().forEach(Prims::checkExpr);
             }
@@ -334,8 +329,10 @@ final class Statics {
                          "title_contest_cost", "ballots" -> out.add(new Effect(
                             inv.primitive().name(), Prims.cardArg(g, a.get(0), env), Prims.intArg(g, a.get(1), env), null, -1, -1));
                     // blood rides in "by"
+                    // younger_and_allies rides in cardName (Transcendent Laibon)
                     case "directed_action_cost" -> out.add(new Effect("directed_action_cost", Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, -1, null,
+                            Prims.intArg(g, a.get(1), env),
+                            a.size() > 6 && a.get(6) != null && Eval.bool(g, a.get(6), env) ? "younger_allies" : null, -1, -1, null,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env)
                                     ? a.size() > 5 && a.get(5) != null && Eval.bool(g, a.get(5), env) ? "monster_life"
                                     : a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "life" : "blood" : null)
@@ -517,8 +514,10 @@ final class Statics {
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age" : null, null)
                             .with(a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "vampires" : null));
                     // "vampires with capacity less than 7" (Redcap Wilder) rides in target
+                    // allies_too rides in cardName (Transcendent Laibon: "allies and younger vampires must burn 1 blood or life")
                     case "block_cost" -> out.add(new Effect(inv.primitive().name(), Prims.cardArg(g, a.get(0), env),
-                            Prims.intArg(g, a.get(1), env), null, -1, a.size() > 5 && a.get(5) != null ? Prims.intArg(g, a.get(5), env) : -1,
+                            Prims.intArg(g, a.get(1), env),
+                            a.size() > 7 && a.get(7) != null && Eval.bool(g, a.get(7), env) ? "allies" : null, -1, a.size() > 5 && a.get(5) != null ? Prims.intArg(g, a.get(5), env) : -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "age"
                                     : a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env) ? "partial" : null,
                             a.size() > 6 && a.get(6) != null ? String.valueOf(Eval.expr(g, a.get(6), env)) : null)
@@ -653,6 +652,8 @@ final class Statics {
                             -1, -1).with(Eval.expr(g, a.get(1), env)));
                     case "cannot_block_player" -> out.add(new Effect("cannot_block_player", Prims.cardArg(g, a.get(0), env), 0, null,
                             Prims.seatArg(g, a.get(1), env), -1));
+                    case "no_cards_requiring_title" -> out.add(new Effect("no_cards_requiring_title", Prims.cardArg(g, a.get(0), env), 0,
+                            a.size() > 1 && a.get(1) != null ? String.valueOf(Eval.expr(g, a.get(1), env)) : null, -1, -1));
                     case "cannot_play_named" -> out.add(new Effect("cannot_play_named", Prims.cardArg(g, a.get(0), env), 0,
                             String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "spent_blood_to_card" -> out.add(new Effect("spent_blood_to_card", Prims.cardArg(g, a.get(0), env), 0, null, -1,
@@ -682,8 +683,11 @@ final class Statics {
                     case "as_any_clan_and_sect" -> out.add(new Effect("as_any_clan_and_sect", Prims.cardArg(g, a.get(0), env),
                             a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1, null, null, -1,
                             a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "traits" : null));
-                    case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env), 0, null, -1,
-                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1, null, null, -1,
+                    // named rides in cardName, from_ash_heap in by (Imperator)
+                    case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env), 0,
+                            a.size() > 3 && a.get(3) != null ? String.valueOf(Eval.expr(g, a.get(3), env)) : null, -1,
+                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1, null,
+                            a.size() > 4 && a.get(4) != null && Eval.bool(g, a.get(4), env) ? "ash" : null, -1,
                             String.valueOf(Eval.expr(g, a.get(1), env))));
                     case "recruit_as_if" -> out.add(new Effect("recruit_as_if", Prims.cardArg(g, a.get(0), env), 0, null, -1, -1)
                             .with(Eval.expr(g, a.get(1), env)));
@@ -706,8 +710,17 @@ final class Statics {
                     case "unmet_power" -> out.add(new Effect("unmet_power", -1, 0, null, -1, -1));
                     case "discard_action_cost" -> out.add(new Effect("discard_action_cost", -1, Prims.intArg(g, a.get(1), env), null,
                             Prims.seatArg(g, a.get(0), env), -1));
+                    // against: only strikes against that minion (Lucian, the Perfect), kept as target
                     case "strike_cost" -> out.add(new Effect("strike_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(1), env), null, -1,
+                            a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1));
+                    case "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash" -> out.add(new Effect(
+                            inv.primitive().name(), Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
+                    case "damage_cap" -> out.add(new Effect("damage_cap", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
+                    // the holder's stored cards' names: copies of them are played with their Disciplines superior (Inceptor)
+                    case "stored_names_as_superior" -> out.add(new Effect("stored_names_as_superior", Prims.cardArg(g, a.get(0), env), 0,
+                            null, -1, Prims.cardArg(g, a.get(1), env)));
                     case "cannot_use_weapons", "no_replacement_while_acting", "burn_instead_of_torpor", "held_in_torpor",
                          "gun_additional_strike", "must_bleed" -> out.add(new Effect(inv.primitive().name(),
                             Prims.cardArg(g, a.get(0), env), 0, null, -1, -1));
@@ -931,12 +944,15 @@ final class Statics {
                 && g.isVampire(minion) && capacity < g.capacity(minion)
                 // "Mylan cannot block vampires"
                 || e.primitive().equals("cannot_block_vampires") && e.minion() == blocker && g.isVampire(minion)
+                // "this vampire cannot block older vampires" (Kuta)
+                || e.primitive().equals("cannot_block_older") && e.minion() == blocker && g.isVampire(minion)
+                && g.capacity(minion) > g.capacity(blocker)
                 // "vampires must burn 1 blood to attempt to block this action" (Neutral Guard [for]): one who can't pay can't
                 // "minions without Obtenebration must burn 1 blood to attempt to block (allies cannot burn blood)" (Tenebrous
                 // Form [OBT]): an ally without it can't attempt
                 || e.primitive().equals("block_cost") && e.minion() == minion && !g.isVampire(blocker)
                 && e.value() instanceof com.github.enerccio.vtes.cards.DisciplineLevel l && !g.has(blocker, l)
-                || e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
+                || e.primitive().equals("block_cost") && e.minion() == minion && (g.isVampire(blocker) || g.isAlly(blocker))
                 && strictBlockCost(g, minion, blocker) > 0 && g.card(blocker).counters < strictBlockCost(g, minion, blocker)
                 // "any Giovanni burns 1 additional blood when attempting to block" (Giovanni Discrimination)
                 || e.primitive().equals("blocker_cost") && e.minion() == blocker
@@ -968,10 +984,11 @@ final class Statics {
             }
             // younger_only (Ferox): only a blocker younger than the minion; older_only (Angela Preston): only against an
             // acting vampire older than the blocker
-            if (e.primitive().equals("block_cost") && e.minion() == minion && g.isVampire(blocker)
-                    && (e.by() == null || e.by().equals(g.sect(blocker)))
-                    && (e.target() < 0 || g.capacity(blocker) < e.target())
-                    && (e.except() == null || "partial".equals(e.except())
+            boolean ally = "allies".equals(e.cardName()) && g.isAlly(blocker);
+            if (e.primitive().equals("block_cost") && e.minion() == minion && (g.isVampire(blocker) || ally)
+                    && (ally || e.by() == null || e.by().equals(g.sect(blocker)))
+                    && (ally || e.target() < 0 || g.capacity(blocker) < e.target())
+                    && (ally || e.except() == null || "partial".equals(e.except())
                     || g.isVampire(minion) && g.capacity(blocker) < g.capacity(minion))
                     || e.primitive().equals("blocker_cost") && e.minion() == blocker
                     && (!"vampires".equals(e.value()) || g.isVampire(minion))

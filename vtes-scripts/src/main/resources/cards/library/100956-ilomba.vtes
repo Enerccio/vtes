@@ -1,0 +1,15 @@
+card 100956 "Ilomba" {
+  traits {
+    type: [RETAINER]
+    text: """Animal with 1 life. Requires a Laibon.
+Put Ilomba on any minion (this is a +1 stealth (D) action if that minion is controlled by another Methuselah). If Ilomba would burn a life (or would otherwise be burned), this minion burns a blood or life instead. If he or she cannot, he or she is burned. A minion may have only one Ilomba."""
+  }
+  requires this.sect == Laibon
+  holding_limit 1
+  // "Put Ilomba on any minion": employed by the acting Laibon, or on another Methuselah's minion as a +1 stealth (D)
+  // action, as Charnas the Imp
+  act employ directed at p: methuselah where p != you { stealth(+1) }
+  target t: minion where t.ready and t.controller == p
+  effect { put_on(self, t); set_counters(self, 1) }
+  static { life_from_bearer(self) }
+}

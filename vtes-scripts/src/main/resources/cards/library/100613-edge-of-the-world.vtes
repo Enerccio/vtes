@@ -1,0 +1,18 @@
+card 100613 "Edge of the World" {
+  traits {
+    type: [ACTION MODIFIER]
+    clan: Guruhi
+    text: """Usable by a ready Guruhi you control, acting or not. Only usable if you have gained a victory point during this action. You gain 4 pool. If this Guruhi is acting, he or she unlocks and gains enough blood from the bank to reach full capacity. Only one Edge of the World can be played each action."""
+  }
+  // "acting or not": the acting Guruhi or another of yours, after resolution
+  requires this.clan == Guruhi and this.ready and (this == action.acting or this != action.acting)
+  limit 1 per action per name
+  when after_resolution if action.vp_gained_by(you)
+  effect {
+    gain_pool(you, 4)
+    if this == action.acting {
+      unlock(this)
+      gain_blood(this, this.capacity - this.blood)
+    }
+  }
+}

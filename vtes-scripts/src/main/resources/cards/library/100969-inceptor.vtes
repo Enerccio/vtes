@@ -1,0 +1,17 @@
+card 100969 "Inceptor" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card on a vampire of capacity 1, and put three cards from your hand, ash heap or library on this card, face up but out of play. This vampire may play other copies of these cards as if he or she had the Discipline required (if any) at superior."""
+  }
+  tags unique
+  target v: vampire where v.capacity == 1
+  effect {
+    put_on(self, v)
+    for each c: card in select(hand(you), 3) { store(c, self) }
+    for each c: card in select(ash_heap(you), 3 - count(stored(self))) { store(c, self) }
+    for each c: card in select(library(you), 3 - count(stored(self))) { store(c, self) }
+    shuffle(library(you))
+  }
+  static { stored_names_as_superior(bearer, self) }
+}

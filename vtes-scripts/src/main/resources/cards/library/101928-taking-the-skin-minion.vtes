@@ -1,0 +1,25 @@
+card 101928 "Taking the Skin: Minion" {
+  traits {
+    type: [ACTION MODIFIER] [COMBAT]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Skin. Play when this vampire burns a minion. Put this card on this vampire and unlock him or her. This vampire may bleed an additional time this turn and gets +1 bleed and +1 stealth when bleeding. Burn this card during your discard phase. A minion can have only one skin."""
+  }
+  tags skin
+  holding_limit 1
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] {
+    when vampire_burned if burner == this
+    effect {
+      put_on(self, this)
+      unlock(this)
+    }
+  }
+  static { bleed(bearer, +1) }
+  static during during_action if action.acting == bearer and action.kind == bleed { stealth(bearer, +1) }
+  on discard_phase(you) { burn(self) }
+}

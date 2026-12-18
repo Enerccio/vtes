@@ -1,0 +1,19 @@
+card 101172 "Marrakesh Codex, The" {
+  traits {
+    type: [MASTER]
+    text: """Unique master.
+Put this card in play. Lock to look at and reorder the top 4 cards of your library. Any vampire may steal this card for his or her controller as a (D) action."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  ability "look" {
+    when any_time
+    cost { lock(self) }
+    effect { arrange_top(library(you), 4) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire
+    effect { take_control(self, this.controller) }
+  }
+}

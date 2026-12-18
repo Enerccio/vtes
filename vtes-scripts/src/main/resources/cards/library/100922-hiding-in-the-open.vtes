@@ -1,0 +1,12 @@
+card 100922 "Hiding in the Open" {
+  traits {
+    type: [POLITICAL ACTION]
+    text: """Requires a Laibon.
+If this referendum succeeds, put this card on the acting Laibon. This Laibon gets +1 bleed. Cards which require a non-Laibon title cannot be played on this Laibon nor while this Laibon is acting. A minion may have only one Hiding in the Open."""
+  }
+  requires this.sect == Laibon
+  holding_limit 1
+  passes { put_on(self, action.acting) }
+  static { bleed(bearer, +1) }
+  static { no_cards_requiring_title(bearer, except_sect: Laibon) }
+}

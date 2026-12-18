@@ -15,7 +15,7 @@ import java.util.Set;
  */
 final class Prims {
 
-    static final Set<String> EFFECTS = Set.of("strike_at_retainer", "reduce_capacity", "burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
+    static final Set<String> EFFECTS = Set.of("call_blood_hunt", "strike_at_retainer", "reduce_capacity", "burn_conviction", "gain_conviction", "recover", "incapacitate", "next_action_stealth", "swap_combatant", "igoli", "repeat_action", "next_actions_stealth", "gain_discipline_of_victim", "coalition_votes", "redistribute_circle", "lock_named_on", "lock", "unlock", "burn_blood", "burn_pool", "gain_blood", "add_blood",
             "gain_pool", "move_pool", "blood_to_pool", "pool_to_blood", "burn", "put_on", "put_in_play", "remove_from_game",
             "move_to_ready", "send_to_torpor", "draw_crypt", "shuffle", "shuffle_top", "not_burned", "lift_blood_curse", "swap_blocker", "return_action_card", "equip", "change_target", "move_blood_to_card",
             "move_counters", "spend_transfers", "abstain", "coerce_votes", "damage", "damage_retainer", "borrow_strike", "use_borrowed_strike", "steal_blood", "end_combat", "dodge", "hand_strike",
@@ -37,7 +37,7 @@ final class Prims {
     /** Modifiers a {@code lasting} block may hold (read like statics while it lasts). */
     static final Set<String> LASTING_MODIFIERS = Set.of("play_as_vampire", "strike_tax", "expiate", "cannot_gain_blood", "cannot_use_weapons", "cannot_be_blocked_by_capacity", "press_step_burn", "double_votes", "ignore_votes_for_title", "extra_striker", "discards_to_library", "sterile", "cannot_take_directed_actions", "burn_instead_of_torpor", "gun_additional_strike", "must_bleed", "weapon_damage_by_range", "untargetable_without", "title", "torpor_over_combat_damage", "bleed", "no_action_modifiers", "cannot_repeat_action", "cannot_play_reactions", "cannot_react_to", "not_infernal", "does_not_unlock", "hand_size", "cannot_block",
             "player_cannot_repeat_action", "immune_to_normal_damage", "immune_to_aggravated_damage", "cannot_play_tagged", "steals_burning_allies", "cannot_use_combat_ends", "no_blood_hunt", "cannot_dodge", "drain_at_strike_resolution", "votes_for_blood", "cannot_bleed", "gains_infernal", "becomes_red_list", "not_red_list", "cannot_take_political_actions", "must_hunt", "cannot_be_blocked", "weapon_strikes_no_damage", "aggravated_hand_strikes", "aggravated_melee_strikes", "cannot_use_melee_weapons",
-            "cannot_use_equipment", "cannot_vote", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "no_block_lock",
+            "cannot_use_equipment", "cannot_vote", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "cannot_cancel_frenzy", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "double_blood_costs", "immune_to_tag", "every_methuselah_votes", "coin_dodge", "last_stand", "immune_to_reactions", "reflect_hand_damage", "torpor_on_hand_damage", "optional_press_each_round", "random_discard_each_round", "sets_range", "unusable_equipment", "damage_on_strike", "cancel_maneuvers", "may_decline_strike",  "only_hand_strikes", "strike_cost", "strength", "cannot_strike", "no_additional_strikes", "undodgeable_strikes", "damage_reduction", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "no_block_lock",
             "damage_at_strike_resolution", "retainer_damage", "cannot_play_strike_cards", "discipline", "master_discipline", "cannot_gain_edge", "block_cost", "blocker_cost",
             "long_range_each_round", "cannot_be_blocked_by_younger", "weapon_damage", "open_hand", "cannot_act", "cannot_enter_combat", "set_strength",
             "no_hunt_blood", "cannot_end_by_press", "cannot_maneuver_to_long", "cannot_maneuver_to_close", "cannot_press_to_continue", "cannot_press", "cannot_unlock", "cannot_play_discipline_cards", "damage_before_range", "press_step_damage", "aggravated_combat_damage",
@@ -53,7 +53,7 @@ final class Prims {
     /** Delayed trigger timings the kernel fires ({@code on} inside an effect). */
     static final Set<String> TRIGGERS = Set.of("blocked", "blocked_before_resolution", "action_resolving", "action_resolved", "state_check", "combat_ends",
             "successful_bleed", "referendum_resolved", "discard_phase", "turn_ends", "minion_phase_ends", "pool_lost", "press_step",
-            "round_ends", "damage_inflicted");
+            "round_ends", "damage_inflicted", "block_failed");
     /** Lasting scopes the kernel runs, besides "referendum" (catalog: LASTING_SCOPES). */
     static final Set<String> LASTING = Set.of("turn", "action", "combat", "first_round", "next_unlock", "round", "game", "torpor");
     static final Set<String> ACTION_MODIFIERS = Set.of("bleed", "stealth", "intercept", "votes");
@@ -86,7 +86,7 @@ final class Prims {
             "controls_tagged", "controls_type", "diablerized_clan_since_turn_of", "bleeds_blocked", "became_ally", "ousted", "can_diablerise", "infernal", "red_list", "black_hand", "seraph", "marked_by_named", "played_master_from_hand", "has_retainer", "disciplines_used_by", "round",
             "strike_of", "declared_aggravated", "ranged", "dodge", "ends_combat", "effective_at_range", "weapon", "marked", "marked_player", "copies_on", "victory_points",
             "range_set", "hand", "failed_bleed_since_turn_of",
-            "merged", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "crypt_capacity", "targetable",
+            "merged", "vp_gained_by", "burned_vampire_of_since", "targets_location_of", "holds_copy_of", "last_bearer", "has_equipment_tagged", "borrowable_strike", "can_borrow_strike", "woken", "in_uncontrolled", "crypt_capacity", "targetable",
             "ready_at_end", "from_uncontrolled", "of_card");
 
     private Prims() {
@@ -656,6 +656,17 @@ final class Prims {
         return ((Eval.CardRef) env.get("this")).iid();
     }
 
+    /** "If any effect does more than 2 damage to the Remnant, ignore the excess" (Remnant of the Endless Storm). */
+    static int capDamage(Game g, int target, int amount) {
+        for (Statics.Effect e : Statics.of(g, "damage_cap")) {
+            if (e.minion() == target && amount > e.amount()) {
+                g.log(g.name(target) + " ignores " + (amount - e.amount()) + " damage over " + e.amount());
+                amount = e.amount();
+            }
+        }
+        return amount;
+    }
+
     /**
      * Damage made by the opposing minion against the minion on {@code side} is reduced (Nephandus: 1 less, once per
      * strike or damaging effect, unpreventable damage included; not environmental damage, PIB 20111017, LSJ 20010626).
@@ -761,6 +772,9 @@ final class Prims {
         // "immune to non-aggravated damage" (Spiritual Protector)
         if (!aggravated && Statics.has(g, "immune_to_normal_damage", r)) {
             g.log(g.name(r) + " is immune to non-aggravated damage");
+            return;
+        }
+        if (g.lifeFromBearer(r, amount)) {
             return;
         }
         rc.counters = Math.max(0, rc.counters - amount);
@@ -964,6 +978,16 @@ final class Prims {
                     g.enterReady(m, seat); // a new minion (docs/design.md, Soul Gem)
                 }
             }
+            // Abactor: "a blood hunt is called on this vampire, independent of the action, just as if they had committed
+            // diablerie", after the rest of the effect (pushed now, it runs once the effect is through)
+            case "call_blood_hunt" -> {
+                int v = cardArg(g, a.get(0), env);
+                if (g.action != null && "hunt".equals(g.action.kind) && Statics.has(g, "no_hunt_blood", v)) {
+                    break; // its hunt gains no blood, so it is no successful resolution (Abactor, LSJ 20090411)
+                }
+                g.log("a blood hunt is called on " + g.name(v));
+                g.push(new Torpor.BloodHuntCall(v, -1));
+            }
             case "send_to_torpor" -> {
                 int v = cardArg(g, a.get(0), env);
                 CombatState c = g.combat;
@@ -1130,6 +1154,7 @@ final class Prims {
                         g.log(g.name(target) + " is not affected by damage from " + g.name(w.iid()));
                         return;
                     }
+                    amount = capDamage(g, target, amount);
                     g.log(g.name(target) + " takes " + amount + (unpreventable ? " unpreventable" : "") + " damage");
                     g.damage(target, agg ? 0 : amount, agg ? amount : 0);
                     return;
@@ -1203,7 +1228,7 @@ final class Prims {
                             }
                         }
                     }
-                    int amount = Math.max(0, intArg(g, a.get(1), env) + bonus + ammo - reduction(g, c, side, env));
+                    int amount = capDamage(g, c.minions[side], Math.max(0, intArg(g, a.get(1), env) + bonus + ammo - reduction(g, c, side, env)));
                     // "strikes with weapons inflict no damage" this round (Bollix [tha])
                     if (env.get("$weapon") instanceof Integer w && w >= 0 && env.get("this") instanceof Eval.CardRef t
                             && Statics.has(g, "weapon_strikes_no_damage", t.iid())) {
@@ -1283,7 +1308,7 @@ final class Prims {
                 if (!c.longRange) {
                     int side = 1 - c.side(m);
                     int bonus = (a.size() > 0 && a.get(0) != null ? intArg(g, a.get(0), env) : 0) + strikeBonus(g, c, m, env, true);
-                    int amount = Math.max(0, g.strength(m) + bonus - reduction(g, c, side, env));
+                    int amount = capDamage(g, c.minions[side], Math.max(0, g.strength(m) + bonus - reduction(g, c, side, env)));
                     if (Statics.has(g, "inflicts_no_damage", m)) {
                         amount = 0; // Ex Nihilo: "inflicts no damage in combat"
                     }
@@ -1322,6 +1347,17 @@ final class Prims {
                 int amount = Math.min(f.counters, want);
                 g.log(g.name(to) + " steals " + amount + " from " + g.name(from));
                 CombatState c = g.combat;
+                // "a vampire stealing life from the Runner takes 1 damage for each point stolen" (Tunnel Runner): environmental,
+                // with the strikes' damage, one prevention covering both (ANK 20200517)
+                if (amount > 0 && g.isVampire(to) && Statics.has(g, "life_steal_backlash", from)) {
+                    g.log(g.name(to) + " takes " + amount + " damage for stealing from " + g.name(from));
+                    if (c != null && c.side(to) >= 0) {
+                        c.normal[c.side(to)] += amount;
+                        c.environmental[c.side(to)] += amount;
+                    } else {
+                        g.damage(to, amount, 0);
+                    }
+                }
                 if (c != null && c.side(from) >= 0 && c.side(to) >= 0 && amount > 0) {
                     c.roundStole[c.side(to)] += amount;
                 }

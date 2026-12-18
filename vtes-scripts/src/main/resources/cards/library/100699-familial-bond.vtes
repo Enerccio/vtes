@@ -1,0 +1,16 @@
+card 100699 "Familial Bond" {
+  traits {
+    type: [REACTION]
+    blood_cost: 1
+    text: """Requires a Laibon.
+Only usable on an action directed at another Laibon you control or on a bleed against you. +1 intercept. If this block fails, the acting minion may choose to make the action fail. If the action succeeds, this Laibon may lock (after resolution) to enter combat with the acting minion."""
+  }
+  requires this.sect == Laibon
+  when during_action if action.targets_minion_of(you, sect: Laibon) and not action.targets_minion(this) or action.kind == bleed and action.target == you
+  effect {
+    intercept(this, +1)
+    let a = action.acting
+    on block_failed if action.blocker == this { may by a.controller { end_action(fails: true) } }
+    on action_resolved if action.successful and this.ready and not this.locked { may { together { lock(this); enter_combat(this, a) } } }
+  }
+}

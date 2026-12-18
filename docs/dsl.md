@@ -639,6 +639,14 @@ the lack of one: Vidal Jarbeaux), the tag
   hunt" comes from the bank (Loki's Gift [PRO]); `card.puts_itself_in_play` (a card whose effect puts it in play:
   Resilient Mind answers Form of Corruption as it is played); abilities `when blood_hunt_burns` (Count Zaroff's cancel);
   `choose x: ... by p`, the choice asked of that Methuselah (Flames of Insurrection).
+- Ebony Kingdom: `call_blood_hunt(v)` (Abactor); `strike_cost(m, n, against: v)` (Lucian, the Perfect);
+  `life_from_bearer(r)` (Ilomba); `cannot_block_older(m)` (Kuta); `damage_cap(m, n)` (Remnant of the Endless Storm);
+  `life_steal_backlash(m)` (Tunnel Runner); `cannot_cancel_frenzy(m)`, in a `lasting` block too (Taming the Beast);
+  `no_cards_requiring_title(m, except_sect: Laibon)` (Hiding in the Open); `block_cost(..., allies_too: true)` and
+  `directed_action_cost(..., younger_and_allies: true)`, allies paying in life; `stored_names_as_superior(m, holder)`
+  (Inceptor); `play_as_title(m, prince, named: "Blood Hunt", from_ash_heap: true)` and the title constant `imperator`
+  (Imperator); `action.vp_gained_by(p)` (Edge of the World); `v.burned_vampire_of_since(p)` (Rubicon); a delayed
+  `on block_failed` in an effect (Familial Bond).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

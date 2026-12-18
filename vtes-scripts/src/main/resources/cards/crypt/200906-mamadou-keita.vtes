@@ -1,0 +1,18 @@
+card 200906 "Mamadou Keita" {
+  traits {
+    type: [VAMPIRE]
+    clan: Osebo
+    capacity: 7
+    disciplines: [aus] [CEL] [pot] [pre] [vic]
+    sect: Laibon
+    title: magaji
+    group: 4
+    text: """Laibon magaji: Mamadou may call a referendum to do 1 unpreventable damage to a ready minion as a +1 stealth political action."""
+  }
+  ability "damage" {
+    act political undirected { stealth(+1) }
+    requires this == self
+    terms { choose t: minion where t.ready }
+    passes { damage(t, 1, unpreventable: true) }
+  }
+}

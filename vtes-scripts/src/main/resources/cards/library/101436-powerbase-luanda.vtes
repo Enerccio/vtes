@@ -1,0 +1,30 @@
+card 101436 "Powerbase: Luanda" {
+  traits {
+    type: [MASTER]
+    requirement: "laibon"
+    text: """Master: unique location. Requires a ready Laibon.
+Lock this card during your master phase and choose a vampire you control. Once this turn, the chosen vampire may enter combat with any minion as a +1 stealth (D) action. Any vampire can steal this location as a (D) action."""
+  }
+  tags unique, location
+  requires you.ready_vampires(sect: Laibon) >= 1
+  effect { put_in_play(self) }
+  ability "choose" {
+    when master_phase(you)
+    cost { lock(self) }
+    target v: vampire where v.ready and v.controller == you
+    effect { mark(v, self) }
+  }
+  ability "enter combat" {
+    act other directed { stealth(+1) }
+    by self.controller
+    requires this.marked_card == self and this.controller == self.controller
+    limit 1 per turn
+    target t: minion where t.ready and t != this
+    effect { enter_combat(this, t) }
+  }
+  ability "steal" {
+    act other directed
+    requires this.is_vampire
+    effect { take_control(self, this.controller) }
+  }
+}

@@ -1,0 +1,22 @@
+card 100530 "Despiral" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    clan: Ishtarri
+    text: """+1 stealth action.
+Put this card on this Ishtarri and put 1 counter on this card. This Ishtarri gets +X bleed, where X is the number of counters on this card. This Ishtarri can add a counter to this card as a +1 stealth action that costs X blood."""
+  }
+  requires this.clan == Ishtarri
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    add_counters(self, 1)
+  }
+  static { bleed(bearer, self.counters) }
+  ability "add" {
+    act other undirected { stealth(+1) }
+    requires this == bearer and this.blood >= self.counters
+    cost { burn_blood(this, self.counters) }
+    effect { add_counters(self, 1) }
+  }
+}

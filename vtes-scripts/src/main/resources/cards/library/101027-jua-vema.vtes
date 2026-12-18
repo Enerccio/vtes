@@ -1,0 +1,22 @@
+card 101027 "Jua Vema" {
+  traits {
+    type: [COMBAT]
+    disciplines: [for]
+    text: """[for] This vampire treats aggravated damage as normal damage this round.
+[FOR] As above, but for the remainder of the action if you lock an Aye on him or her."""
+  }
+  mode [for] {
+    effect { lasting round { aggravated_as_normal(this) } }
+  }
+  mode [FOR] {
+    effect {
+      lasting round { aggravated_as_normal(this) }
+      if this.count_named_on("Aye", unlocked: true) >= 1 {
+        may {
+          lock_named_on(this, "Aye", 1)
+          lasting action { aggravated_as_normal(this) }
+        }
+      }
+    }
+  }
+}

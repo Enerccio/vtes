@@ -1,0 +1,16 @@
+card 101012 "Ishtarri Warlord" {
+  traits {
+    type: [MASTER]
+    pool_cost: 1
+    clan: Ishtarri
+    text: """Master.
+Put this card on an Ishtarri you control. This Ishtarri gets an optional maneuver or press each combat. A minion can have only one Ishtarri Warlord."""
+  }
+  requires true
+  holding_limit 1
+  target v: vampire where v.clan == Ishtarri and v.controller == you
+  effect { put_on(self, v) }
+  on combat_begins if combat.involves(bearer) {
+    either { grant_optional_maneuver(bearer, 1) } or { grant_optional_press(bearer, 1) }
+  }
+}

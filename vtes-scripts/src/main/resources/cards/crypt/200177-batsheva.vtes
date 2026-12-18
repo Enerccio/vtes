@@ -1,0 +1,15 @@
+card 200177 "Batsheva" {
+  traits {
+    type: [VAMPIRE]
+    clan: Guruhi
+    capacity: 6
+    disciplines: [ANI] [obt] [pot] [PRE]
+    sect: Laibon
+    group: 4
+    advanced: true
+    text: """Advanced, Laibon: Batsheva gets +1 strength in combat with a Malkavian.
+[MERGED] +1 strength (in addition to her bonus against Malkavian and Tzimisce)."""
+  }
+  static during combat if combat.involves(self) and combat.opponent_of(self).clan == Malkavian { strength(self, +1) }
+  static if self.merged { strength(self, +1) }
+}

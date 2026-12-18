@@ -1,0 +1,14 @@
+card 100004 "Abactor" {
+  traits {
+    type: [ACTION]
+    text: """+1 stealth{} action.
+{Hunt at +4 hunt}. After successful resolution, a referendum is called to call a blood hunt on this vampire (independent of the action, just as if {they} had committed diablerie)."""
+  }
+  act hunt undirected { stealth(+1) }
+  effect {
+    let before = this.blood
+    gain_blood(this, 5)
+    // "successful resolution": unblocked and blood gained; none gained, no blood hunt (LSJ 20090411)
+    if this.blood > before { call_blood_hunt(this) }
+  }
+}

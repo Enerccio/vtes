@@ -1,0 +1,25 @@
+card 101683 "Savannah Runner" {
+  traits {
+    type: [REACTION]
+    disciplines: [cel]
+    text: """Requires a Laibon.
+[cel] This Laibon burns 1 blood to get +1 intercept.
+[CEL] Lock this Laibon or an Aye on him or her to unlock another ready Laibon. Not usable by a blocking Laibon."""
+  }
+  requires this.sect == Laibon
+  mode [cel] {
+    // the blood is burned as an effect, not a cost: no reduction, and none played without it (ANK 20210226)
+    requires this.blood >= 1
+    effect {
+      burn_blood(this, 1)
+      intercept(this, +1)
+    }
+  }
+  mode [CEL] {
+    requires this != action.blocker
+    effect {
+      either { lock(this) } or { lock_named_on(this, "Aye", 1) }
+      choose v: vampire where v.ready and v.locked and v.sect == Laibon and v != this and v.controller == you { unlock(v) }
+    }
+  }
+}

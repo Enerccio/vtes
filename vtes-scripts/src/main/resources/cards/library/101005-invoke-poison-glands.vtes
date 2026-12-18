@@ -1,0 +1,26 @@
+card 101005 "Invoke Poison Glands" {
+  traits {
+    type: [COMBAT]
+    disciplines: [abo]
+    text: """[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+[abo] Strike: hand strike at +1 damage.
+[ABO] Strike: burn the opposing animal or mortal, or strike: hand strike at +X damage, where X is the number of Orun on this vampire."""
+  }
+  mode [abo] [REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#frenzy) and played.targets(this)
+    effect { cancel(played) }
+  }
+  mode [abo] { strike { effect { hand_strike(bonus: 1) } } }
+  mode [ABO] {
+    strike {
+      effect {
+        either {
+          if opponent.of_kind("animal") or opponent.mortal { burn(opponent) }
+        } or {
+          hand_strike(bonus: this.count_named_on("Orun"))
+        }
+      }
+    }
+  }
+}

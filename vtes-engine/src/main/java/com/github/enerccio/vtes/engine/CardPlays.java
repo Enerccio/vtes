@@ -755,6 +755,9 @@ final class CardPlays {
                     if (g.card(c).playableBy >= 0 && g.card(c).playableBy != m) {
                         continue; // only the vampire it is stored on plays it (Echo of Harmonies [MEL])
                     }
+                    if (g.card(c).zone == Zone.ASH_HEAP && !g.ashHeapGrant(m, program.name())) {
+                        continue; // from the ash heap only by the vampire allowed (Imperator)
+                    }
                     if (!seen.add(program.id() + ":" + i + ":" + m)) {
                         continue;
                     }
@@ -1009,7 +1012,8 @@ final class CardPlays {
     static void checkPolitical(Ir.CardProgram program, Ir.Play play) {
         // "Only one Ancient Influence can be played or called in a game": a limit per game
         if (play == null || play.act() != null || play.replaceUntil() != null
-                || play.limits().stream().anyMatch(l -> !l.scope().equals("game"))
+                // "only one ... can be called each turn" (My Kin Against the World): per turn too
+                || play.limits().stream().anyMatch(l -> !l.scope().equals("game") && !l.scope().equals("turn"))
                 || program.traits().requirement() != null && play.requires() == null || !play.targets().isEmpty()
                 || !empty(play.effect())) {
             throw new Unsupported("political action not runnable yet");
@@ -1181,6 +1185,14 @@ final class CardPlays {
                 return true;
             }
         }
+        // Inceptor: "this vampire may play other copies of these cards as if he or she had the Discipline required (if any)
+        // at superior"
+        for (Statics.Effect e : Statics.of(g, "stored_names_as_superior")) {
+            if (e.minion() == minion && e.target() >= 0
+                    && g.card(e.target()).stored.stream().anyMatch(s -> g.name(s).equals(program.name()))) {
+                return true;
+            }
+        }
         if (storedOn(g, program, minion)) {
             // Shadow Court Satyr uses the card on him "as a vampire with the basic level of 1 of the Discipline(s)": any
             // one basic Discipline effect of the card (a split card's too)
@@ -1306,10 +1318,45 @@ final class CardPlays {
         }
     }
 
+    private static final java.util.regex.Pattern TITLE_REQUIREMENT = java.util.regex.Pattern.compile("Requires an? [^.]*\\b("
+            + "princes?|justicars?|primogen|barons?|bishops?|archbishops?|cardinals?|prisci|priscus|regents?|Inner Circle|magaji"
+            + "|kholo|imperator)\\b");
+
+    /**
+     * The card requires a title of another sect than each of the given ones' (Hiding in the Open: "a non-Laibon title";
+     * the Laibon titles are magaji and kholo). An empty list: no restriction.
+     */
+    static boolean requiresTitleOutside(Game g, Ir.CardProgram program, List<String> exceptSects) {
+        if (exceptSects.isEmpty()) {
+            return false;
+        }
+        var m = TITLE_REQUIREMENT.matcher(program.traits().text());
+        while (m.find()) {
+            String t = m.group(1).toLowerCase(java.util.Locale.ROOT);
+            boolean laibon = t.startsWith("magaji") || t.startsWith("kholo");
+            if (exceptSects.stream().anyMatch(s -> s == null || !(laibon && s.equalsIgnoreCase("Laibon")))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static boolean disciplineBanned(Game g, Ir.CardProgram program, Ir.ModeProgram mode, int minion) {
         // "the attached minion cannot play cards" (Fantasy World); "cannot play cards named Torn Signpost"
         if (Statics.has(g, "cannot_play_cards", minion) || Statics.of(g, "cannot_play_named").stream()
                 .anyMatch(e -> e.minion() == minion && program.name().equals(e.cardName()))) {
+            return true;
+        }
+        // "this combat, this minion cannot cancel frenzy cards" (Taming the Beast)
+        if (!g.asPlayed.isEmpty() && Statics.has(g, "cannot_cancel_frenzy", minion)
+                && (program.tags().contains("cancel_as_played") || mode.tags().contains("cancel_as_played"))
+                && (g.program(g.asPlayed.getLast().card()).tags().contains("frenzy")
+                || g.program(g.asPlayed.getLast().card()).modes().stream().anyMatch(md -> md.tags().contains("frenzy")))) {
+            return true;
+        }
+        // "cards which require a non-Laibon title cannot be played ... while this Laibon is acting" (Hiding in the Open)
+        if (g.action != null && requiresTitleOutside(g, program, Statics.of(g, "no_cards_requiring_title").stream()
+                .filter(e -> e.minion() == g.action.acting).map(Statics.Effect::cardName).toList())) {
             return true;
         }
         // "the opposing minion cannot play grapple cards this combat" (Immense Size)
@@ -2012,8 +2059,9 @@ final class CardPlays {
         if (minion < 0 || play.requires() == null) {
             return null;
         }
+        String cardName = env.get("self") instanceof Eval.CardRef sc && sc.iid() >= 0 ? g.name(sc.iid()) : null;
         for (Statics.Effect e : Statics.of(g, "play_as_title")) {
-            if (e.minion() != minion) {
+            if (e.minion() != minion || e.cardName() != null && !e.cardName().equals(cardName)) {
                 continue;
             }
             String saved = g.titleProbe;

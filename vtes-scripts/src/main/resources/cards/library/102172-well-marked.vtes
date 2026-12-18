@@ -1,0 +1,20 @@
+card 102172 "Well-Marked" {
+  traits {
+    type: [ACTION]
+    blood_cost: 1
+    text: """+1 stealth action. Requires a Laibon.
+Put this card on this Laibon. If his or her capacity is 5 or more, he or she unlocks. Once each combat, this Laibon may prevent 1 non-aggravated damage from the opponent's strike. A minion can have only one Well-Marked."""
+  }
+  requires this.sect == Laibon
+  holding_limit 1
+  act other undirected { stealth(+1) }
+  effect {
+    put_on(self, this)
+    if this.capacity >= 5 { unlock(this) }
+  }
+  ability "prevent" {
+    when damage_prevention if damage.target == bearer and damage.from_strike and damage.aggravated == 0
+    limit 1 per combat
+    effect { prevent(damage, 1) }
+  }
+}

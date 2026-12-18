@@ -1924,9 +1924,8 @@
 - ruling_of: "G00120"  # Week of Nightmares: other non-standard hunts are still permitted
   ref: "LSJ 20090606"
   hash: "96e35db1"
-  status: not-testable
-  why: "the example needs Abactor, not scripted"
-  needs: [100004]
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.abactorUnderWeekOfNightmares]
 - ruling_of: "G00138"  # Week of Nightmares: its action requires the listed clan/sect/capacity/title
   ref: "LSJ 20080604"
   hash: "68b0c33a"
@@ -9491,9 +9490,8 @@
 - ruling_of: 101731  # Set's Curse: Can be used on a target that cannot be burned (eg. {100956|Ilomba}), but then it is not put into play. [ANK 20190422]
   ref: ANK 20190422
   hash: "f8796139"
-  status: not-testable
-  why: "Ilomba, the only target that cannot be burned, is not scripted"
-  needs: [100956]
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.setsCurseOnIlomba]
 - ruling_of: 101731  # Set's Curse: Can be used on a target that is shuffled in library after it is burned (eg. {101047|Kherebutu}), both effects are applied normally. [ANK 20200813]
   ref: ANK 20200813
   hash: "6045474f"
@@ -10180,3 +10178,183 @@
   hash: "ce2d6132"
   status: tested
   scenarios: [KeepersOfTraditionRulingsTest.walkerGrimesOnlyHisController]
+- ruling_of: 100002  # 419 Operation: You can burn the edge to burn the card if it has no counter. [ANK 20221011-3]
+  ref: ANK 20221011-3
+  hash: "15a3aa83"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100004  # Abactor: "Successful resolution" means the action must not be blocked and the vampire must have gained blood. If the vampire cannot gain blood (eg., {102088|Vampiric Disease}, {100669|Ex Nihilo}), the blood hunt is not called even if the action is not blocked. [LSJ 20090411]
+  ref: LSJ 20090411
+  hash: "f1dadfa9"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.abactorWithoutBloodCallsNoBloodHunt]
+- ruling_of: 100004  # Abactor: This is not a diablerie. Neither {101565|Rebirth} nor {100298|Carlton Van Wyk}'s ability can be used. [LSJ 20090724] [ANK 20180129-1]
+  ref: LSJ 20090724
+  hash: "8c5501ed"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.abactorIsNoDiablerie]
+- ruling_of: 100004  # Abactor: The Blood Hunt referendum is still a Blood Hunt: {101075|Lay Low} can be used, {102029|Trophy: Diablerie} would prevent the referendum. [LSJ 20091026] [LSJ 20100112]
+  ref: LSJ 20091026
+  hash: "dbf623fa"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.abactorWithTrophyDiablerie]
+- ruling_of: 100004  # Abactor: The Blood Hunt referendum is part of the action resolution. Cards that are played "after a successful action" or "after resolution" must be played after the referendum. {100908|Heidelberg Castle, Germany} cannot be used before the referendum. [LSJ 20100112] [PIB 20121028]
+  ref: LSJ 20100112
+  hash: "974b952d"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100129  # Bamba: You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]
+  ref: LSJ 20090528-1
+  hash: "0c6f5e44"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100153  # Bestial Vengeance: Damage is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "4627eceb"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100153  # Bestial Vengeance: Bestial Vengeance's damage is inflicted whether or not the opposing minion's strike burns the retainer. [LSJ 20090616]
+  ref: LSJ 20090616
+  hash: "04a3d9dd"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100153  # Bestial Vengeance: Damage is effective at long range [LSJ 20090610]
+  ref: LSJ 20090610
+  hash: "97ef1142"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100209  # Blood Shield: The blood is burned by the opponent when the owner prevents damage, immediately, before loosing blood to heal strike damage. Depending on the sequencing order, it can be before or after he has the opportunity to play damage prevention themselves. [LSJ 20090528-1]
+  ref: LSJ 20090528-1
+  hash: "c3f6f033"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100263  # Brutal Influence: You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK 20221208]
+  ref: ANK 20221208
+  hash: "af195807"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100673  # Exile: [PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]
+  ref: ANK 20221208
+  hash: "5ce17095"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100699  # Familial Bond: Cannot be played if intercept is not required (as per the rules, section 6.2.2). [ANK 20200329]
+  ref: ANK 20200329
+  hash: "360a6e81"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100699  # Familial Bond: A locked vampire cannot use the "lock to fight" effect, even if he uses a wake effect. [PIB 20121107]
+  ref: PIB 20121107
+  hash: "360b0c99"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100956  # Ilomba: His effect applies to each point of damage. (eg. if 3 damage is done to him, the minion it is on burns 3). [ANK 20180525]
+  ref: ANK 20180525
+  hash: "e6f18d00"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100956  # Ilomba: If damage is done simultaneously to Ilomba and its owner, the controller chooses the order of resolution. [LSJ 20090617-2]
+  ref: LSJ 20090617-2
+  hash: "dc05bcee"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 100966  # Impundulu: Can use his action on a vampire with no blood. [RTR 20010711]
+  ref: RTR 20010711
+  hash: "6d02275c"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.impunduluStealsFromAnEmptyVampire]
+- ruling_of: 100966  # Impundulu: If he uses his ability to steal blood or life from one of his controller's minions, the action is undirected. [ANK 20180917]
+  ref: ANK 20180917
+  hash: "15e75bd3"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.impunduluOnYourOwnMinionIsUndirected]
+- ruling_of: 100969  # Inceptor: The cards can be played using the inferior version of the discipline. [LSJ 20090508]
+  ref: LSJ 20090508
+  hash: "c120aa53"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 101005  # Invoke Poison Glands: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 101146  # Make an Example: Can be used by a locked vampire. [PIB 20150720] [RTR 19941109]
+  ref: PIB 20150720
+  hash: "a9e3277b"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.makeAnExampleByALockedGuruhi]
+- ruling_of: 101146  # Make an Example: Cannot be used by a vampire in torpor. [PIB 20150720] [RTR 19970306]
+  ref: PIB 20150720
+  hash: "dcfa3bf8"
+  status: tested
+  scenarios: [EbonyKingdomRulingsTest.makeAnExampleNotFromTorpor]
+- ruling_of: 101683  # Savannah Runner: [cel] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {100927|High Orun}). The card cannot be played if the minion cannot afford to burn the blood. [ANK 20210226]
+  ref: ANK 20210226
+  hash: "32c3cff5"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 101906  # Supernatural Resistance: If used to cancel the opposing minion's strike, that minion must still choose a strike and could play the same one again. [RBK cancel-a-card] [LSJ 20090818]
+  ref: RBK cancel-a-card
+  hash: "1bdbff14"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 101928  # Taking the Skin: Minion: [abo] [COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]
+  ref: LSJ 20090922
+  hash: "73baee7a"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 101928  # Taking the Skin: Minion: [abo] [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count as the acting minion burning him. (eg. {102144|War Ghoul} when recruited, {100254|Brigitte Gebauer} using her last life, {200749|Kamiri wa Itherero}'s ability, {100195|Blood Brother Ambush}). [RTR 19960124] [LSJ 20090922] [ANK 20181022] [ANK 20220916]
+  ref: RTR 19960124
+  hash: "a7170c21"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 101928  # Taking the Skin: Minion: [abo] [ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must be played before the Blood Hunt. [RTR 19991206]
+  ref: RTR 19991206
+  hash: "aa10efe3"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 101934  # Taming the Beast: [abo] Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "4d5557a7"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 102009  # Transcendent Laibon: The burn option can only be used if there is no Laibon with at least three Aye and three Orun. [LSJ 20110611-2]
+  ref: LSJ 20110611-2
+  hash: "37c84c9b"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 102047  # Tunnel Runner: Damage done from stealing blood to the Runner is environmental. [RTR 19970630]
+  ref: RTR 19970630
+  hash: "25ef1a8f"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 102047  # Tunnel Runner: Damage done from stealing blood is done at the same time strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) can prevent both. [ANK 20200517-2]
+  ref: ANK 20200517-2
+  hash: "123605e2"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 200704  # Jibade el-Bahrawi: Jihade's special can be used multiple times each combat. [LSJ 20040617]
+  ref: LSJ 20040617
+  hash: "558aedb5"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 200871  # Lucian, the Perfect: Strikes that deal damage after combat are affected (eg. [PRE] {100307|Catatonic Fear}). [LSJ 20031118]
+  ref: LSJ 20031118
+  hash: "c1ac8b73"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 200871  # Lucian, the Perfect: Strikes that target cards on him, are not affected (eg. {101941|Target Retainer}, {100290|Canine Horde}). [LSJ 20090528-2]
+  ref: LSJ 20090528-2
+  hash: "056ee8bb"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 200871  # Lucian, the Perfect: When using a card that locks you into a strike (eg {100001|.44 Magnum} s maneuver) you cannot chose not to strike [LSJ 20090528-2-2]
+  ref: LSJ 20090528-2-2
+  hash: "665713f5"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
+- ruling_of: 201409  # Undele: Undele's ability returns cards by name (i.e. if there is more than 1 copy of the same card in your ash heap, it will return one of them even if another is removed during polling). It will return one of the two named cards if the other is removed during polling. [LSJ 20100917]
+  ref: LSJ 20100917
+  hash: "941be7c5"
+  status: todo
+  why: "Ebony Kingdom ruling: a scenario is owed"
