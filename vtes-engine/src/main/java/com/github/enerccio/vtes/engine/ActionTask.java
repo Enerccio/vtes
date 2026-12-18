@@ -384,7 +384,10 @@ final class ActionTask extends Task {
                     a.veiled = true;
                 }
                 g.actionsThisTurn(g.actionsThisTurn() + 1);
-                g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
+                if (ability || card < 0) {
+                    // an action card's, once it is not cancelled as it is played (Waiting Game, ANK 20210124)
+                    g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
+                }
                 if (ability) {
                     g.log(g.name(acting) + " takes an action: " + kind + " " + g.name(card) + (at >= 0 ? " (" + g.seatName(at) + ")" : ""));
                     if (env.isEmpty()) {
@@ -452,6 +455,7 @@ final class ActionTask extends Task {
                 if (!noLock(g, acting, kind)) {
                     g.lock(acting);
                 }
+                g.raise("action_taken", a.actingSeat, acting, Map.of("action", new Eval.ActionRef()));
                 payAnnounced(g, a);
                 state = State.ANNOUNCED;
                 if (env.isEmpty()) {
@@ -1488,7 +1492,11 @@ final class ActionTask extends Task {
             } else if (g.card(hunter).counters > before && a != null) {
                 // "+1 hunt" (Amadeo) applies to a hunt from a card too, the blood from the hunt's target (RTR 20030519)
                 int bonus = Statics.minionTotal(g, "hunt_bonus", hunter);
-                if (bonus > 0) {
+                if (bonus > 0 && a.card >= 0 && g.program(a.card).tags().contains("hunt_burns_target")) {
+                    // the target's blood is burned, not taken: the bonus is the bank's (Loki's Gift [PRO], ANK 20220809)
+                    g.gainBlood(hunter, bonus);
+                    g.log(g.name(hunter) + " gains " + bonus + " more (+" + bonus + " hunt)");
+                } else if (bonus > 0) {
                     for (ActionState.Aim x : a.aims) {
                         if (x.card() >= 0 && x.card() != hunter && g.isVampire(x.card())) {
                             int amount = Math.min(bonus, g.card(x.card()).counters);

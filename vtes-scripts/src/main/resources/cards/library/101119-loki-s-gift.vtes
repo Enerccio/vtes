@@ -6,6 +6,8 @@ card 101119 "Loki's Gift" {
 [pro] Hunt, and put this card on this vampire. This vampire can burn this card and 1 blood to get +1 stealth. A vampire can have only one Loki's Gift.
 [PRO] (D) As above, and burn 1 blood from any vampire. This vampire can burn this card as above, or can burn it during the polling step of any referendum to get +2 votes."""
   }
+  // [PRO]'s blood is burned, not taken: a "+1 hunt" gives its blood from the bank, the burn unchanged (ANK 20220809)
+  tags hunt_burns_target
   holding_limit 1
   mode [pro] {
     act hunt undirected { stealth(+1) }

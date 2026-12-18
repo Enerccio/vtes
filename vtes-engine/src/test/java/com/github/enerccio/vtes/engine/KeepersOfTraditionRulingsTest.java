@@ -255,7 +255,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Karen Suadela keeps her title, and her sect, under Fall of the Camarilla, a Gehenna event (LSJ 20081124). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void karenKeepsHerTitleUnderTheFall() {
         Scenario s = Scenario.table("Anna", "Bob");
         int karen = s.ready("Anna", "Karen Suadela", 3);
@@ -329,7 +328,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Loki's Gift [PRO]: the blood burned from the other vampire is 1, whatever the hunt's bonuses (ANK 20220809). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void lokisGiftBurnIgnoresHuntBonus() {
         Scenario s = Scenario.table("Anna", "Bob");
         int a = s.ready("Anna", "Ariadne", 3);
@@ -344,7 +342,6 @@ class KeepersOfTraditionRulingsTest {
      * the action card is replaced before it is played (ANK 20181208).
      */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void forceOfPersonalityAsAnnounced() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Johannes Castelein", 5);
@@ -353,11 +350,12 @@ class KeepersOfTraditionRulingsTest {
         assertFalse(log(s).contains("Force of Personality"), log(s)); // its window was before Bonding's
         Scenario t = Scenario.table("Anna", "Bob");
         t.ready("Anna", "Johannes Castelein", 5);
-        t.hand("Anna", "Soul Scan", "Force of Personality");
+        t.g.handRule = true;
+        t.hand("Anna", "Kine Resources Contested", "Force of Personality", "Bonding", "Bonding", "Bonding", "Bonding", "Bonding");
         t.library("Anna", "Charisma");
-        t.turn("Anna", Phase.MINION).run("Anna: Johannes Castelein plays Soul Scan", "Anna: Force of Personality");
-        String l = log(t);
-        assertTrue(l.contains("Force of Personality"), l);
+        t.turn("Anna", Phase.MINION).until("Anna: Johannes Castelein plays Kine Resources Contested").until("Anna: Force of Personality");
+        // the action card was replaced before Force of Personality was played (ANK 20181208)
+        assertTrue(t.g.player(t.seat("Anna")).zone(Zone.HAND).stream().anyMatch(c -> t.g.name(c).equals("Charisma")), log(t));
     }
 
     /** Horseshoes burning an ally is a (D) action burning it: Predator's Transformation [ABO] (ANK 20220507). */
@@ -431,7 +429,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Waiting Game: an action card cancelled as it is played is no action taken (ANK 20210124). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void waitingGameNotForACancelledActionCard() {
         Scenario s = Scenario.table("Anna", "Bob");
         int wg = s.card("Bob", "Waiting Game", Zone.IN_PLAY);
@@ -447,7 +444,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Veles' Hunt is a political action: Voter Captivation follows its referendum (LSJ 20081202-2). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void velesHuntIsAPoliticalAction() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Ariadne", 6);
@@ -462,10 +458,9 @@ class KeepersOfTraditionRulingsTest {
 
     /** Bernard's blood hunt is a political action: Voter Captivation follows it (LSJ 20081202-2). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void bernardsBloodHuntIsPolitical() {
         Scenario s = Scenario.table("Anna", "Bob");
-        s.ready("Anna", "Bernard, The Scourge", 6);
+        s.ready("Anna", "Bernard, the Scourge", 6);
         s.ready("Anna", "Johannes Castelein", 5);
         int h = s.ready("Bob", "Andre LeRoux", 3);
         s.hand("Anna", "Voter Captivation");
@@ -535,16 +530,15 @@ class KeepersOfTraditionRulingsTest {
 
     /** Adana de Sforza: Charismatic Aura's burn of 1 blood is not reduced (ANK 20210226). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void adanaBurnsForCharismaticAura() {
         Scenario s = Scenario.table("Anna", "Bob");
         int a = s.ready("Anna", "Adana de Sforza", 6);
         s.ready("Bob", "Brandon Grime", 5);
         s.hand("Anna", "Charismatic Aura");
-        s.hand("Bob", "Thrown Sewer Lid");
+        s.hand("Bob", "Compress");
         s.turn("Bob", Phase.MINION).run("Bob: Brandon Grime bleeds Anna", "Anna: Adana de Sforza blocks",
-                "Bob: Thrown Sewer Lid", "Anna: Charismatic Aura");
-        assertTrue(log(s).contains("Thrown Sewer Lid is cancelled"), log(s));
+                "Bob: Compress", "Anna: Charismatic Aura");
+        assertTrue(log(s).contains("Compress is cancelled"), log(s));
         assertTrue(log(s).contains("Adana de Sforza burns 1 blood"), log(s));
     }
 
@@ -665,7 +659,6 @@ class KeepersOfTraditionRulingsTest {
 
     /** Bujo can't call a Veles' Hunt once no more can be played this game (LSJ 20050308). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void bujoNotAnUnplayableVelesHunt() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Ariadne", 6);
@@ -673,8 +666,7 @@ class KeepersOfTraditionRulingsTest {
         s.ready("Bob", "Andre LeRoux", 3);
         s.ready("Bob", "Brian Thompson", 4);
         s.hand("Anna", "Veles' Hunt");
-        s.turn("Anna", Phase.MINION).run("Anna: Ariadne plays Veles' Hunt", "Anna: Andre LeRoux",
-                "Bob: Andre LeRoux: 1 vote against");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariadne plays Veles' Hunt", "Anna: Andre LeRoux");
         assertTrue(log(s).contains("fails"), log(s));
         int vh = ArikaTurboTest.find(s, "Veles' Hunt");
         assertEquals(Zone.ASH_HEAP, s.c(vh).zone, log(s));
@@ -686,19 +678,18 @@ class KeepersOfTraditionRulingsTest {
 
     /** The Becoming moved to the uncontrolled region (Banishment) is a 1-capacity vampire there (LSJ 20090625). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void theBecomingInTheUncontrolledRegion() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Johannes Castelein", 5);
-        s.hand("Anna", "The Becoming");
-        s.turn("Anna", Phase.MINION).run("Anna: Johannes Castelein plays The Becoming");
-        int b = ArikaTurboTest.find(s, "The Becoming");
+        s.hand("Anna", "Becoming, The", "Potence");
+        s.turn("Anna", Phase.MINION).run("Anna: Johannes Castelein plays Becoming, The", "Anna: yes", "Anna: Potence");
+        int b = ArikaTurboTest.find(s, "Becoming, The");
         assertEquals(Zone.READY, s.c(b).zone, log(s));
         s.ready("Bob", "Brandon Grime", 6);
         s.ready("Bob", "Andre LeRoux", 3);
         s.hand("Bob", "Banishment");
-        s.turn("Bob", Phase.MINION).run("Bob: Brandon Grime plays Banishment", "Bob: The Becoming",
-                "Bob: Andre LeRoux: 1 vote for", "Bob: Brandon Grime: 2 votes for");
+        s.turn("Bob", Phase.MINION).run("Bob: Brandon Grime plays Banishment", "Bob: Becoming, The",
+                "Bob: Banishment: 1 vote for");
         assertEquals(Zone.UNCONTROLLED, s.c(b).zone, log(s));
         assertEquals(1, s.g.capacity(b), log(s));
     }
@@ -728,26 +719,26 @@ class KeepersOfTraditionRulingsTest {
 
     /** Karen Suadela: allies still get The Unmasking's +1 intercept to block her (LSJ 20081124). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void karenBlockedThroughTheUnmasking() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Karen Suadela", 0);
         s.card("Bob", "Ghouled Street Thug", Zone.READY);
-        s.card("Anna", "The Unmasking", Zone.IN_PLAY);
+        // her hunt has +2 stealth (+1 her own); a Gehenna event's +1 intercept to the ally is still read, twice here
+        s.card("Anna", "Unmasking, The", Zone.IN_PLAY);
+        s.card("Bob", "Unmasking, The", Zone.IN_PLAY);
         s.turn("Anna", Phase.MINION).run("Anna: Karen Suadela hunts", "Bob: Ghouled Street Thug blocks");
         assertTrue(log(s).contains("combat") || log(s).contains("blocked"), log(s));
     }
 
     /** Coterie Tactics: the vampire that ceases to block still blocked, so it may play Cats' Guidance (LSJ 20090309). */
     @Test
-    @org.junit.jupiter.api.Disabled("WIP")
     void coterieTacticsBothBlocked() {
         Scenario s = Scenario.table("Anna", "Bob");
         s.ready("Anna", "Johannes Castelein", 5);
         int b = s.ready("Bob", "Ariadne", 5);
         s.ready("Bob", "Karen Suadela", 6);
         s.hand("Bob", "Coterie Tactics", "Cats' Guidance");
-        s.turn("Anna", Phase.MINION).run("Anna: Johannes Castelein bleeds Bob", "Bob: Ariadne plays Coterie Tactics",
+        s.turn("Anna", Phase.MINION).run("Anna: Johannes Castelein bleeds Bob", "Bob: Coterie Tactics with Ariadne",
                 "Bob: Karen Suadela", "Bob: no");
         assertTrue(s.c(b).locked || log(s).contains("Cats' Guidance"), log(s));
         assertTrue(offered(s, "Cats' Guidance"), log(s));

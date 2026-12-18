@@ -959,7 +959,7 @@ final class CardPlays {
                 || !requiresMet(g, play, env, m)
                 || !g.canPay(seat, c, m, bloodCost(g, program, i, m, x), poolCost(program, x))
                 || !Imbued.canPay(g, program, m, x)
-                || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossible(g, play.terms(), env)
+                || !Choices.targetsExist(g, play.targets(), 0, env) || !termsPossibleFor(g, play.terms(), env, m, seat)
                 || !play.limits().isEmpty() && !Abilities.limitsOk(g, play.limits(), env, -program.id(), i, seat)) {
             return null;
         }
@@ -970,6 +970,24 @@ final class CardPlays {
      * A political action whose terms can't be met can't be played (G00158, LSJ 20100129): each {@code choose} of its
      * terms has a candidate now (Parity Shift needs a Methuselah with more pool, Toreador Justicar a Camarilla Toreador).
      */
+    /**
+     * The terms as they would be chosen once the vampire's action succeeds: with no action under way, they read the
+     * vampire as the acting minion (Veles' Hunt: "younger than the acting vampire").
+     */
+    static boolean termsPossibleFor(Game g, Ir.Effect terms, Map<String, Object> env, int minion, int seat) {
+        if (g.action != null) {
+            return termsPossible(g, terms, env);
+        }
+        g.action = new ActionState(-1, minion, seat, "political", -1);
+        Map<String, Object> probe = new java.util.HashMap<>(env);
+        probe.put("action", new Eval.ActionRef());
+        try {
+            return termsPossible(g, terms, probe);
+        } finally {
+            g.action = null;
+        }
+    }
+
     static boolean termsPossible(Game g, Ir.Effect terms, Map<String, Object> env) {
         return switch (terms) {
             case null -> true;

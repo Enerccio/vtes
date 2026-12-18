@@ -161,8 +161,8 @@
 - ruling_of: "G00065"  # Second Tradition: Domain: The burn blood effect is not reduced by effects that reduce the cost of the card (
   ref: "ANK 20210226"
   hash: "f9518c1f"
-  status: todo
-  why: "a scenario is owed now that 200011 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.adanaBurnsForCharismaticAura]
 - ruling_of: "G00097"  # Second Tradition: Domain: The card cannot be played if the minion cannot afford to burn the blood. [ANK 2021
   ref: "ANK 20210226"
   hash: "fdc2dc2c"
@@ -7714,8 +7714,8 @@
 - ruling_of: 100265  # Bujo: Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]
   ref: LSJ 20050308
   hash: "31abc99b"
-  status: todo
-  why: "a scenario is owed now that 102099 is scripted"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.bujoNotAnUnplayableVelesHunt]
 - ruling_of: 100265  # Bujo: When {100519|Delaying Tactics} is played during the referendum called by Bujo, the card is not returned to anyone's hand. [LSJ 20100527]
   ref: LSJ 20100527
   hash: "e7c91f49"
@@ -9858,13 +9858,13 @@
 - ruling_of: 100147  # Becoming, The: Is a 1-capacity vampire if moved to the uncontrolled region (eg. {100131|Banishment}). [LSJ 20090625]
   ref: LSJ 20090625
   hash: "597d4a8d"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.theBecomingInTheUncontrolledRegion]
 - ruling_of: 100432  # Coterie Tactics: The vampire who ceases to block is still considered to have blocked the action (e.g. they can play {100308|Cats' Guidance}). [LSJ 20090309]
   ref: LSJ 20090309
   hash: "d9779226"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.coterieTacticsBothBlocked]
 - ruling_of: 100683  # Eyes of the Beast: [PRO] The maneuver is only available during the action in which Eyes of the Beast was played. [ANK 20191108]
   ref: ANK 20191108
   hash: "cef93a45"
@@ -9883,13 +9883,13 @@
 - ruling_of: 100758  # Force of Personality: [PRE] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "fe7a0b0d"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.forceOfPersonalityAsAnnounced]
 - ruling_of: 100758  # Force of Personality: [PRE] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "1fb222f7"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.forceOfPersonalityAsAnnounced]
 - ruling_of: 100913  # Heroic Might: The strikes it provides are Potence [pot] strikes (eg. they benefit from {100971|Increased Strength}). [LSJ 20081120-2]
   ref: LSJ 20081120-2
   hash: "a21cee76"
@@ -9913,8 +9913,8 @@
 - ruling_of: 101119  # Loki's Gift: [PRO] The blood burned is not affected by effects modifying the hunt amount (eg. {200131|Ariadne}). [ANK 20220809]
   ref: ANK 20220809
   hash: "64d7a864"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.lokisGiftBurnIgnoresHuntBonus]
 - ruling_of: 101245  # Mouthpiece: [DOM] Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "55edc93c"
@@ -9958,13 +9958,13 @@
 - ruling_of: 102099  # Veles' Hunt: Modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation}, {100519|Delaying Tactics}). [LSJ 20081202-2]
   ref: LSJ 20081202-2
   hash: "7c3c7aef"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.velesHuntIsAPoliticalAction]
 - ruling_of: 102136  # Waiting Game: If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention}) it still counts as taken. [ANK 20210124]
   ref: ANK 20210124
   hash: "67ad5966"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.waitingGameNotForACancelledActionCard]
 - ruling_of: 102149  # Warsaw Station: Can be burned after the announcement of a diablerie action to bring the target Nosferatu out of torpor. The action will still be successful if unblocked, but will have no effect: no diablerie happen. [ANK 20220218] [ANK 20181107]
   ref: ANK 20220218
   hash: "22830eb3"
@@ -10023,8 +10023,8 @@
 - ruling_of: 200191  # Bernard, the Scourge: When using his ability, modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation}, {100519|Delaying Tactics}). [LSJ 20081202-2]
   ref: LSJ 20081202-2
   hash: "7c802d21"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.bernardsBloodHuntIsPolitical]
 - ruling_of: 200297  # Count Zaroff: His ability can be used more than once each turn. [RTR 20180511]
   ref: RTR 20180511
   hash: "2e75e18f"
@@ -10073,8 +10073,8 @@
 - ruling_of: 200753  # Karen Suadela: She can't take actions provided by Gehenna events in play ({101279|The New Inquisition}, {100248|Break the Code}, {101614|Restricted Vitae}). She keeps her title if {100695|Fall of the Camarilla} is played. Her controller doesn't reveal cards due to {102095|Veil of Darkness} when she plays cards requiring disciplines. She doesn't become immune to blood hunts via {100796|Fueled by Heart's Blood}. [LSJ 20100121] [LSJ 20081120-2]
   ref: LSJ 20100121
   hash: "a9236a06"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.karenKeepsHerTitleUnderTheFall]
 - ruling_of: 200753  # Karen Suadela: She can be chosen for the effects of a Gehenna event, but stays unaffected: she can be chosen for {101566|Recalled to the Founder}, but doesn't burn. Her controller can choose to discard a card for her for {101285|Nightmares upon Nightmares}, but she isn't locked if they don't. {100215|Blood Trade} can't move blood from her, and blood moved to her go to the blood bank instead. [LSJ 20081120-2] [LSJ 20100121]
   ref: LSJ 20081120-2
   hash: "4dae122d"
@@ -10083,8 +10083,8 @@
 - ruling_of: 200753  # Karen Suadela: Her immunity does not extend to other things affected by events: Allies still benefit from {102079|The Unmasking} intercept when trying to block her. Locations on her are affected by {100409|Conquest of Humanity}. Her controller burns pool to {100581|Dragonbound} while she is in Torpor. [LSJ 20081120-2] [LSJ 20100121]
   ref: LSJ 20081120-2
   hash: "33460376"
-  status: todo
-  why: "a scenario is owed (Keepers of Tradition)"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.karenBlockedThroughTheUnmasking]
 - ruling_of: 200763  # Kateline Nadasdy: Her ability applies to Priscus votes and ballots. [LSJ 19971001]
   ref: LSJ 19971001
   hash: "baf0cde5"

@@ -1592,8 +1592,12 @@ public final class Game {
                 s = e.except();
             }
         }
-        for (Statics.Effect e : Statics.all(this)) {
-            if (e.primitive().equals("sect_rewrite") && e.cardName().equals(s)) {
+        List<Statics.Effect> all = Statics.all(this);
+        // "Gehenna events do not affect her" (Karen Suadela keeps her title under Fall of the Camarilla, LSJ 20081120-2)
+        boolean noGehenna = all.stream().anyMatch(e -> e.primitive().equals("immune_to_gehenna") && e.minion() == iid);
+        for (Statics.Effect e : all) {
+            if (e.primitive().equals("sect_rewrite") && e.cardName().equals(s)
+                    && !(noGehenna && e.source() >= 0 && program(e.source()).tags().contains("gehenna"))) {
                 s = e.except();
             }
         }

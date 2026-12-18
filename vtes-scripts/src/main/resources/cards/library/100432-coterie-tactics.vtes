@@ -12,7 +12,7 @@ card 100432 "Coterie Tactics" {
     lasting action { intercept(me, x) }
     // both have blocked: the one that ceases to block is still a vampire that blocked (LSJ 20090309)
     on blocked if blocker == me {
-      lock(other)
+      together { lock(me); lock(other) }
       swap_blocker(other)
       may { swap_blocker(me) }
     }
