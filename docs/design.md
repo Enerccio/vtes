@@ -3495,17 +3495,17 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   had struck with the weapon again from inside its own strike.
 - **Nights of Reckoning** (2006, 2026-12-17): the hunters, 20 imbued and Victor Pelletier, with their powers and conviction
   cards and the set's other library cards, with the promos of early 2006, scripted and run (`NightsOfReckoningTest`, Engine
-  kernel "For Nights of Reckoning"), so all 63 of its cards run. Its 38 rulings are annotated, a scenario owed for each.
+  kernel "For Nights of Reckoning"), so all 63 of its cards run. Its 38 rulings are tested (`NightsOfReckoningRulingsTest`).
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=NoR`) run without a failure, 298 to an oust.
 - **Third Edition** (2006, 2026-12-18): the Sabbat's return, 76 new vampires and 35 new library cards among its reprints,
   with the promos of 2006 after Nights of Reckoning, scripted and run (`ThirdEditionTest`, Engine kernel "For Third
-  Edition"), so all 544 of its cards run. Its 33 rulings are annotated, a scenario owed for each.
+  Edition"), so all 544 of its cards run. Its 33 rulings are tested (`ThirdEditionRulingsTest`).
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=Third`) run without a failure, 99 to an oust (the rest reach the
   turn limit).
 - **Sword of Caine** (2007, 2026-12-18): the Black Hand's return, 20 new vampires and 39 new library cards among its
   reprints, with the promo of January 2007, scripted and run (`SwordOfCaineTest`, Engine kernel "For Sword of Caine"), so
-  all 59 of its new cards run. Its 23 rulings and one earlier one that waited for Nocturn are annotated, a scenario owed
-  for each.
+  all 59 of its new cards run. Its 23 rulings and one earlier one that waited for Nocturn are tested
+  (`SwordOfCaineRulingsTest`).
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=SoC`) run without a failure, 294 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
