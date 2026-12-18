@@ -50,7 +50,7 @@ final class Statics {
             "strength", "transfers", "standing_votes", "cannot_be_blocked_by_capacity", "half_blood_cost", "blood_cost_change",
             "discipline", "redirect_victory_points", "starting_life", "retainers_lose_abilities", "optional_additional_strike",
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
-            "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
+            "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "tag_blood_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
             "retarget_cost", "plain_equipment_cost", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
@@ -606,9 +606,16 @@ final class Statics {
                             null, -1, Prims.cardArg(g, a.get(1), env)));
                     case "unlock_blood_cost" -> out.add(new Effect("unlock_blood_cost", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
-                    case "tag_pool_cost" -> out.add(new Effect("tag_pool_cost", -1, Prims.intArg(g, a.get(1), env),
-                            String.valueOf(Eval.expr(g, a.get(0), env)).replace("#", ""),
-                            a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, -1));
+                    case "tag_pool_cost" -> {
+                        Effect e = new Effect("tag_pool_cost", -1, Prims.intArg(g, a.get(1), env),
+                                String.valueOf(Eval.expr(g, a.get(0), env)).replace("#", ""),
+                                a.size() > 2 && a.get(2) != null ? Prims.seatArg(g, a.get(2), env) : -1, -1);
+                        out.add(e);
+                        if (a.size() > 3 && a.get(3) != null && Eval.bool(g, a.get(3), env)) {
+                            // "1 less blood or pool": the blood cost too (Therbold Realty, LSJ 20080107)
+                            out.add(new Effect("tag_blood_cost", -1, e.amount(), e.cardName(), e.player(), -1));
+                        }
+                    }
                     case "unlock_cost_off_turn" -> out.add(new Effect("unlock_cost_off_turn", Prims.cardArg(g, a.get(0), env),
                             Prims.intArg(g, a.get(1), env), null, -1, -1));
                     case "player_bleed" -> out.add(new Effect("player_bleed", -1, Prims.intArg(g, a.get(1), env), null,

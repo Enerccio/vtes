@@ -9487,18 +9487,18 @@
 - ruling_of: 101529  # Quick Jab: Only one damage is inflicted means only one damage needs be prevented. [LSJ 20071117]
   ref: LSJ 20071117
   hash: "74dca916"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.quickJabNeedsOnlyOnePrevented]
 - ruling_of: 101567  # Reckless Agitation: Cannot allocate 6 points to a single Methuselah, nor any point to yourself. Cannot be played if there is only one opponent left. [LSJ 20000622] [LSJ 20100129]
   ref: LSJ 20000622
   hash: "6d59961b"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.recklessAgitationNeedsTwoOpponents, LordsOfTheNightRulingsTest.recklessAgitationSpreadsItsPoints]
 - ruling_of: 101616  # Resume the Coil: Is not the default action, no blood is paid to leave torpor or rescue from torpor. [ANK 20181017]
   ref: ANK 20181017
   hash: "0bf76406"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.resumeTheCoilCostsNoBlood]
 - ruling_of: 101624  # Revelation of Ecstasy: Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]
   ref: TOM 19960226-1
   hash: "71568b78"
@@ -9507,8 +9507,8 @@
 - ruling_of: 101624  # Revelation of Ecstasy: Can target a locked minion. [ANK 20170303]
   ref: ANK 20170303
   hash: "f1f318e7"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.revelationOfEcstasyOnALockedMinion]
 - ruling_of: 101731  # Set's Curse: Can be used on a target that cannot be burned (eg. {100956|Ilomba}), but then it is not put into play. [ANK 20190422]
   ref: ANK 20190422
   hash: "f8796139"
@@ -9527,8 +9527,8 @@
 - ruling_of: 101798  # Slam: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
   ref: TOM 19960225
   hash: "c8dabea5"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.slamInheritsAggravation]
 - ruling_of: 101845  # Spell of Life: The copies you burn need not be ones you control. [LSJ 20090428]
   ref: LSJ 20090428
   hash: "b03365b8"
@@ -9567,8 +9567,8 @@
 - ruling_of: 101932  # Talith: The "strike: destroy weapon" cannot be chosen if there is no weapon to destroy. [RTR 19980928]
   ref: RTR 19980928
   hash: "f29900c4"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.talithNeedsAWeapon]
 - ruling_of: 101938  # Target Hand: Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate}). Cannot be played if the strike cannot be chosen anymore during the Strike phase (eg. {100959|Immortal Grapple}). [LSJ 20080409]
   ref: LSJ 20080409
   hash: "c7805d4e"
@@ -9607,18 +9607,18 @@
 - ruling_of: 101968  # Therbold Realty: The reduction applies to equipments that are locations (eg. {101345|Palatial Estate}). [LSJ 20080107]
   ref: LSJ 20080107
   hash: "2051c789"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.therboldOnPalatialEstate]
 - ruling_of: 102026  # Trochomancy: The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]
   ref: LSJ 20090710
   hash: "39adcafe"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.trochomancyRemovesAtOnce]
 - ruling_of: 102026  # Trochomancy: The cards are removed immediately. [PIB 20120525]
   ref: PIB 20120525
   hash: "0d15aac5"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.trochomancyRemovesAtOnce]
 - ruling_of: 102065  # Underbridge Stray: He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]
   ref: ANK 20180517
   hash: "eec4f820"
@@ -9642,13 +9642,13 @@
 - ruling_of: 102204  # Zapaderin: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.zapaderinOnlyForTheActingSide]
 - ruling_of: 102204  # Zapaderin: Multiple copies can be played by different minions on the same action. [ANK 20200515]
   ref: ANK 20200515
   hash: "f2cf8432"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.zapaderinTwoCopies]
 - ruling_of: 200521  # Giovanni del Georgio: His special is an undirected action [ANK 20180202] [LSJ 20010627]
   ref: ANK 20180202
   hash: "58fec0f2"

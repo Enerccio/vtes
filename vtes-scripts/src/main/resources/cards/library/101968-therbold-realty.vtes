@@ -5,5 +5,5 @@ card 101968 "Therbold Realty" {
 Locations cost you 1 less blood or pool."""
   }
   tags unique, location
-  static { tag_pool_cost(#location, -1, player: you) }
+  static { tag_pool_cost(#location, -1, player: you, blood: true) }
 }

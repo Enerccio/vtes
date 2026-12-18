@@ -263,4 +263,141 @@ class LordsOfTheNightRulingsTest {
         s.turn("Anna", Phase.MINION).run("Anna: Rudolfo Giovanni others Khazar's Diary (Endless Night)", "Anna: Min-seo");
         assertTrue(s.labels().stream().anyMatch(l -> l.startsWith("Min-seo bleeds Bob")), s.labels() + log(s));
     }
+
+    /** Quick Jab inflicts only 1 damage, so preventing 1 prevents all of it (LSJ 20071117). */
+    @Test
+    void quickJabNeedsOnlyOnePrevented() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Angus the Unruled", 10);
+        s.hand("Anna", "Quick Jab");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.on("Bob", "Kevlar Vest", colin);
+        s.turn("Anna", Phase.MINION).run("Anna: Angus the Unruled bleeds Bob", "Bob: Colin Flynn blocks",
+                "Anna: strike with Quick Jab", "Bob: use Kevlar Vest");
+        assertEquals(3, s.c(colin).counters(), log(s));
+    }
+
+    /** Reckless Agitation: not playable with only one other Methuselah left (LSJ 20100129). */
+    @Test
+    void recklessAgitationNeedsTwoOpponents() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Isabel Giovanni", 5);
+        s.hand("Anna", "Reckless Agitation");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Reckless Agitation")), s.labels().toString());
+    }
+
+    /** Reckless Agitation: the 6 points never all go to one Methuselah, none to you (LSJ 20000622). */
+    @Test
+    void recklessAgitationSpreadsItsPoints() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Isabel Giovanni", 5);
+        s.hand("Anna", "Reckless Agitation");
+        s.turn("Anna", Phase.MINION).run("Anna: Isabel Giovanni plays Reckless Agitation", "Anna: 1 point to Bob",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob");
+        assertEquals(java.util.List.of("1 point to Cara"), s.labels(), log(s));
+    }
+
+    /** Resume the Coil [nec]: no blood is paid to leave torpor, it isn't the basic action (ANK 20181017). */
+    @Test
+    void resumeTheCoilCostsNoBlood() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int isabel = s.torpor("Anna", "Isabel Giovanni", 3);
+        s.hand("Anna", "Resume the Coil");
+        s.turn("Anna", Phase.MINION).run("Anna: Isabel Giovanni plays Resume the Coil [nec]");
+        assertEquals(Zone.READY, s.c(isabel).zone(), log(s));
+        assertEquals(3, s.c(isabel).counters(), log(s));
+    }
+
+    /** Revelation of Ecstasy may target a locked minion (ANK 20170303). */
+    @Test
+    void revelationOfEcstasyOnALockedMinion() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Seren Sukardi", 7);
+        s.hand("Anna", "Revelation of Ecstasy");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.g.card(colin).locked = true;
+        s.turn("Anna", Phase.MINION).run("Anna: Seren Sukardi plays Revelation of Ecstasy [SER]", "Anna: Colin Flynn");
+        assertTrue(s.g.log().contains("Colin Flynn gets 1 corruption counter of Anna"), log(s));
+    }
+
+    /** Talith's "burn weapon" strike can't be chosen with no weapon to burn (RTR 19980928). */
+    @Test
+    void talithNeedsAWeapon() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Colin Flynn", 3);
+        int brian = s.ready("Bob", "Brian Thompson", 4);
+        s.on("Bob", "Talith", brian);
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn bleeds Bob", "Bob: Brian Thompson blocks");
+        java.util.List<String> strikes = s.asked("Bob", "combat.strike").getFirst().options().stream()
+                .map(Question.Option::label).toList();
+        assertTrue(strikes.contains("Talith: strength+1 damage"), strikes.toString());
+        assertFalse(strikes.stream().anyMatch(l -> l.contains("burn weapon")), strikes.toString());
+    }
+
+    /** Therbold Realty: an equipment that is a location (Palatial Estate) costs 1 less blood (LSJ 20080107). */
+    @Test
+    void therboldOnPalatialEstate() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int colin = s.ready("Anna", "Colin Flynn", 3);
+        s.card("Anna", "Therbold Realty", Zone.IN_PLAY);
+        s.hand("Anna", "Palatial Estate");
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn equips with Palatial Estate");
+        assertEquals(2, s.c(colin).counters(), "2 blood less 1: " + log(s));
+    }
+
+    /** Trochomancy: its player chooses the cards, removed from the game at once (LSJ 20090710, PIB 20120525). */
+    @Test
+    void trochomancyRemovesAtOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Isabel Giovanni", 5);
+        s.hand("Anna", "Trochomancy");
+        for (int i = 0; i < 14; i++) {
+            s.card("Bob", "Kevlar Vest", Zone.ASH_HEAP);
+        }
+        s.turn("Anna", Phase.MINION).run("Anna: Isabel Giovanni bleeds Bob", "Anna: play Trochomancy [nec] with Isabel Giovanni");
+        for (int i = 0; i < 13; i++) {
+            s.answer("Anna: Kevlar Vest");
+        }
+        s.g.next();
+        assertEquals(1, s.g.player(s.seat("Bob")).zone(Zone.ASH_HEAP).size(), log(s));
+    }
+
+    /** Zapaderin is played only by a vampire of the acting minion's controller (LSJ 19990425). */
+    @Test
+    void zapaderinOnlyForTheActingSide() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Colin Flynn", 3);
+        s.ready("Bob", "Brian Thompson", 4);
+        s.hand("Bob", "Zapaderin");
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn bleeds Bob");
+        assertTrue(s.asked("Bob", "").stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("Zapaderin")), log(s));
+    }
+
+    /** Zapaderin: two copies by two Ravnos on the same action (ANK 20200515). */
+    @Test
+    void zapaderinTwoCopies() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Colin Flynn", 3);
+        s.ready("Anna", "Brian Thompson", 4);
+        s.ready("Anna", "Ashlesha", 3);
+        s.hand("Anna", "Zapaderin", "Zapaderin");
+        s.turn("Anna", Phase.MINION).run("Anna: Colin Flynn bleeds Bob", "Anna: play Zapaderin with Brian Thompson",
+                "Anna: play Zapaderin with Ashlesha");
+        assertEquals(2, s.g.player(s.seat("Anna")).zone(Zone.ASH_HEAP).stream()
+                .filter(c -> s.g.name(c).equals("Zapaderin")).count(), log(s));
+    }
+
+    /** Slam's extra damage inherits the hand strike's properties: aggravated under Claws of the Dead (TOM 19960225). */
+    @Test
+    void slamInheritsAggravation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bill Butler", 3);
+        s.hand("Anna", "Slam", "Claws of the Dead");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Bill Butler bleeds Bob", "Bob: Colin Flynn blocks",
+                "Anna: strike with Slam [pot]", "Anna: play Claws of the Dead [pro]");
+        assertEquals(Zone.TORPOR, s.c(colin).zone(), "3 aggravated damage: " + log(s));
+    }
 }

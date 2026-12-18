@@ -1677,6 +1677,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     strike (Bundi) is a melee weapon strike too, so Bundi's prevention answers it (LSJ 20071020). Nightstick's prevention
     strike is usable at long range (`range any`, ANK 20260522). Khazar's Diary puts a minion card (a vampire, an imbued or
     an ally) from an ash heap into play as its wraith; it had looked for a card played by a minion, so it was never offered.
+    Therbold Realty's "1 less blood or pool" comes off a location's blood cost too, and off equipment that is a location
+    (`tag_pool_cost(..., blood: true)`: Palatial Estate, LSJ 20080107); it had reduced only pool costs of cards played.
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

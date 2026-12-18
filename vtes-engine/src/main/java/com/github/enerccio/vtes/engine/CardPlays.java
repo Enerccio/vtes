@@ -1449,6 +1449,12 @@ final class CardPlays {
                 cost *= 2;
             }
         }
+        // "locations cost you 1 less blood or pool" (Therbold Realty, the blood half; LSJ 20080107)
+        for (Statics.Effect e : Statics.of(g, "tag_blood_cost")) {
+            if (program.tags().contains(e.cardName()) && (e.player() < 0 || e.player() == g.controller(minion)) && cost > 0) {
+                cost = Math.max(0, cost + e.amount());
+            }
+        }
         List<DisciplineLevel> sel = program.modes().get(Math.min(mode, program.modes().size() - 1)).selector().disciplines();
         if (sel.isEmpty() && program.modes().size() == 1 && !program.traits().disciplines().isEmpty()) {
             sel = program.traits().disciplines().getFirst();
@@ -1611,6 +1617,17 @@ final class CardPlays {
                     blood = Math.max(0, blood + e.amount());
                     pool = Math.max(0, pool + e.amount());
                 }
+            }
+        }
+        // "locations cost you 1 less blood or pool" (Therbold Realty: Palatial Estate, LSJ 20080107)
+        for (Statics.Effect e : Statics.of(g, "tag_pool_cost")) {
+            if (program.tags().contains(e.cardName()) && (e.player() < 0 || e.player() == g.controller(minion))) {
+                pool = Math.max(0, pool + e.amount());
+            }
+        }
+        for (Statics.Effect e : Statics.of(g, "tag_blood_cost")) {
+            if (program.tags().contains(e.cardName()) && (e.player() < 0 || e.player() == g.controller(minion))) {
+                blood = Math.max(0, blood + e.amount());
             }
         }
         // "weapons cost an additional pool" (Centralized Background Check)

@@ -760,7 +760,8 @@ public final class Catalog {
                 + "long range (Scattershot: +2, -2).", req("weapon", CARD), req("close", INT), req("long", INT));
         modifier("tag_pool_cost", "Cards with the tag cost every Methuselah that much more pool to play (Guarded Rubrics: "
                 + "Gehenna cards cost an additional pool while its bearer is ready). player: only that Methuselah (Therbold Realty: \"locations "
-                + "cost you 1 less blood or pool\").", req("tag", TAG), req("amount", INT), opt("player", METHUSELAH));
+                + "cost you 1 less blood or pool\"). blood: the blood cost changes too, each cost never below 0 (Therbold Realty on Palatial "
+                + "Estate, LSJ 20080107; ENGINE-CONV-027).", req("tag", TAG), req("amount", INT), opt("player", METHUSELAH), opt("blood", BOOL));
         modifier("unlock_cost_off_turn", "While it is not its controller's turn, an effect that unlocks the minion or lets it "
                 + "block as if unlocked costs its user that much more pool (Burden the Mind).", req("minion", MINION), req("pool", INT));
         modifier("no_equipment_bleed", "Equipment other than the action's card adds no bleed to the minion's current action "
