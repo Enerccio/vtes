@@ -1081,4 +1081,53 @@ class KeepersOfTraditionRulingsTest {
         assertTrue(TwilightRebellionRulingsTest.offered(s, "play Piper"), log(s));
     }
 
+
+    /**
+     * Vidal Jarbeaux meets a title requirement once for each title (LSJ 20050128, PIB 20150306): Beyond Reproach as a
+     * prince, then not a second Beyond Reproach, while Corruption's Purge may still use another title (justicar).
+     */
+    @Test
+    void vidalMeetsATitleOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Vidal Jarbeaux", 5);
+        s.ready("Anna", "Kathy Glens", 3);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Beyond Reproach");
+        s.turn("Anna", Phase.MINION).until("Anna: Vidal Jarbeaux plays Beyond Reproach");
+        s.g.next();
+        assertTrue(log(s).contains("Vidal Jarbeaux plays Beyond Reproach as if prince"), log(s));
+        assertTrue(s.g.asIfUsed.containsKey(v + "|title|prince"), s.g.asIfUsed.toString());
+        s.hand("Anna", "Beyond Reproach", "Corruption's Purge");
+        s.c(v).locked = false;
+        s.turn("Anna", Phase.MINION, s.g.turnNumber + 2).pending();
+        assertTrue(s.labels().stream().noneMatch(l -> l.contains("Vidal Jarbeaux plays Beyond Reproach")), s.labels().toString());
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Vidal Jarbeaux plays Corruption's Purge")), s.labels().toString());
+    }
+
+    /**
+     * Vidal Jarbeaux meets a vampire trait such as Black Hand, once each game (LSJ 20081120-1): Chronicle of the Lost
+     * Tribe, then no other card requiring a Black Hand vampire.
+     */
+    @Test
+    void vidalMeetsBlackHandOnce() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int v = s.ready("Anna", "Vidal Jarbeaux", 5);
+        s.ready("Anna", "Kathy Glens", 3);
+        s.ready("Bob", "Brandon Grime", 3);
+        int ch = s.card("Anna", "Chronicle of the Lost Tribe", Zone.HAND);
+        s.turn("Anna", Phase.MINION).run("Anna: Vidal Jarbeaux plays Chronicle of the Lost Tribe");
+        assertEquals(Zone.IN_PLAY, s.c(ch).zone, log(s));
+        assertTrue(log(s).contains("as if black hand"), log(s));
+        s.hand("Anna", "Circumspect Revelation", "Chronicle of the Lost Tribe");
+        s.c(v).locked = false;
+        s.turn("Anna", Phase.MINION).pending();
+        assertTrue(s.labels().stream().noneMatch(l -> l.contains("Vidal Jarbeaux plays Chronicle")), s.labels().toString());
+        Scenario t = Scenario.table("Anna", "Bob");
+        t.ready("Anna", "Kathy Glens", 3);
+        t.ready("Bob", "Brandon Grime", 3);
+        t.hand("Anna", "Chronicle of the Lost Tribe");
+        t.turn("Anna", Phase.MINION).pending();
+        assertTrue(t.labels().stream().noneMatch(l -> l.contains("plays Chronicle")), t.labels().toString());
+    }
+
 }

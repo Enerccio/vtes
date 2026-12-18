@@ -478,7 +478,9 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   attempt to withdraw, a failed one ousts, a successful one ousts `p`), `play_as_title(m, title, card)` (Will of the
   Council: the minion may play a card requiring the title as if it had it, burning the card named; only that card's
   requirements see it), `as_any_clan_and_sect(m)` (Mata Hari: cards requiring a clan or a sect are played as if she were of
-  it, by her and, for master cards, by her controller; only the requirements of the card being played see it), the tag
+  it, by her and, for master cards, by her controller; only the requirements of the card being played see it;
+`once_each_game: true` each clan and sect once, `traits: true` also a title, Red List, Black Hand, Seraph or flight, or
+the lack of one: Vidal Jarbeaux), the tag
   `red_list` (Rulebook p. 41: marking, its action and trophies are not built), `contest_paid_by(card, p)` (Thanks for the Donation), `seize(card, location)` (Political Seizure: the card
   contests a location as its copy, and takes it when the last copy would yield), `guards_locations(m)` (Guardian Ghoul: a
   location of yours another Methuselah's card would burn, you may burn the ghoul instead), `discard_action_cost(p, n)`

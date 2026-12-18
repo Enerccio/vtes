@@ -1786,7 +1786,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   - **Found by its rulings** (`KeepersOfTraditionRulingsTest`, 2026-12-18):
     - **Vidal Jarbeaux** meets a clan or a sect once each game, the copy of him and a cancelled card counting
       (`Game.asIfUsed`); the card he plays is his clan's for its own effects (Enforcer resolves and goes on him), his
-      controller's master cards too (Tremere Convocation), never through a card not played normally (Piper).
+      controller's master cards too (Tremere Convocation), never through a card not played normally (Piper). He meets
+      a title the same way, as a member of its sect, each title once (Beyond Reproach as a prince, then Corruption's
+      Purge as a justicar; a card requiring a titled vampire takes one of them), and the vampire traits: Red List, Black
+      Hand, Seraph and flight, or the lack of one (`as_any_clan_and_sect(..., traits: true)`, `Game.traitGrants`: the
+      card's own requirements and effects see it, nothing else does; LSJ 20050128, LSJ 20081120-1).
     - **A political action's terms are read as it is offered with its vampire as the acting one**: Veles' Hunt, whose
       terms name `action.acting`, had never been offered. An action card's `action_taken` is raised once its "as played"
       window is over and it was not cancelled (Waiting Game).
@@ -1807,8 +1811,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
       can't steal its vampire; Unleash Hell's Fury, a vampire with 0 blood, blocks under Camarilla Exemplary's cost but
       not Tenebrous Form [OBT]'s; Demdemeh's ally keeps its life and loses its retainer's abilities; a round ended before
       range (Alpha Glint) is at its default range, or the one an effect set (Neutral Guard [obe]).
-  - Not yet: Vidal Jarbeaux meeting a title, Red List, Black Hand or flight requirement (only clan and sect), The Oath
-    after a Taste of Vitae, and Veles' Hunt's "or is canceled".
+  - Not yet: Vidal Jarbeaux's "X votes" title, The Oath after a Taste of Vitae, and Veles' Hunt's "or is canceled".
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3688,7 +3691,7 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   promos of August to November 2008, scripted and run (`KeepersOfTraditionTest`, Engine kernel "For Keepers of
   Tradition"), so all 186 of its new cards run; Monocle of Clarity is not ported.
   300 five-seat fuzzer games from its cards (`-Dfuzz.set=KoT`) run without a failure, 128 to an oust. Its rulings are
-  tested (`KeepersOfTraditionRulingsTest`) but two of Vidal Jarbeaux's, which wait for his titles and other traits.
+  all tested (`KeepersOfTraditionRulingsTest`).
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

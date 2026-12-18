@@ -818,7 +818,11 @@ final class Eval {
                 yield clans.isEmpty() ? "" : clans.getFirst();
             }
             case "sect" -> g.clanSectProbe != null && g.clanSectProbe.startsWith(iid + "|") ? g.clanSectProbe.split("\\|")[1] : g.sect(iid);
-            case "has" -> g.has(iid, (DisciplineLevel) expr(g, args.getFirst(), env));
+            case "has" -> {
+                DisciplineLevel l = (DisciplineLevel) expr(g, args.getFirst(), env);
+                Boolean asIf = l.discipline() == com.github.enerccio.vtes.cards.Discipline.FLIGHT ? asIfTrait(g, iid, "flight", env) : null;
+                yield asIf != null ? asIf : g.has(iid, l);
+            }
             case "may_hold" -> Rearrange.mayHold(g, ((CardRef) expr(g, args.getFirst(), env)).iid(), iid);
             case "younger_than" -> {
                 int other = ((CardRef) expr(g, args.getFirst(), env)).iid();
@@ -890,7 +894,9 @@ final class Eval {
                 yield found;
             }
             // a vampire that lost the benefit of its title is not considered titled (No Confidence, LSJ 20080602)
-            case "titled" -> g.title(iid) != null && !Statics.has(g, "loses_title_benefit", iid);
+            case "titled" -> g.title(iid) != null && !Statics.has(g, "loses_title_benefit", iid)
+                    || g.titleProbe != null && g.titleProbe.startsWith(iid + ":")
+                    || env.get("self") instanceof CardRef self && g.titleGrants.getOrDefault(self.iid(), "").startsWith(iid + ":");
             case "title" -> {
                 // "play a card that requires a prince as if he or she were a prince" (Will of the Council): that card's
                 // requirements see the title, nothing else does
@@ -918,9 +924,9 @@ final class Eval {
             case "can_diablerise" -> g.isVampire(iid) && !Statics.has(g, "cannot_diablerise", iid);
             case "infernal" -> g.infernal(iid);
             case "intercept" -> g.intercept(iid);
-            case "black_hand" -> g.blackHand(iid);
-            case "seraph" -> g.seraph(iid);
-            case "red_list" -> g.redList(iid);
+            case "black_hand" -> Objects.requireNonNullElse(asIfTrait(g, iid, "black_hand", env), g.blackHand(iid));
+            case "seraph" -> Objects.requireNonNullElse(asIfTrait(g, iid, "seraph", env), g.seraph(iid));
+            case "red_list" -> Objects.requireNonNullElse(asIfTrait(g, iid, "red_list", env), g.redList(iid));
             case "has_retainer" -> c.attached.stream().anyMatch(e -> CardRegistry.is(g.program(e), CardType.RETAINER));
             case "in_play" -> g.inPlayNow(iid);
             case "copies_in_play" -> {
@@ -1690,6 +1696,22 @@ final class Eval {
             }
         }
         return found || a.kind.equals("redlist");
+    }
+
+
+    /**
+     * A vampire trait met "as if" (Vidal Jarbeaux): the value tried while a card's requirements are checked, or the one
+     * the card was played with, for that card only; null when neither names the minion.
+     */
+    static Boolean asIfTrait(Game g, int iid, String trait, Map<String, Object> env) {
+        String key = iid + "|" + trait + "|";
+        if (g.traitProbe != null && g.traitProbe.startsWith(key)) {
+            return Boolean.parseBoolean(g.traitProbe.substring(key.length()));
+        }
+        if (env.get("self") instanceof CardRef self && g.traitGrants.getOrDefault(self.iid(), "").startsWith(key)) {
+            return Boolean.parseBoolean(g.traitGrants.get(self.iid()).substring(key.length()));
+        }
+        return null;
     }
 
 }

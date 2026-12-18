@@ -112,6 +112,13 @@ public final class Game {
      * "minion|sect|X" to the card that used it, whose own requirements keep seeing it.
      */
     java.util.Map<String, Integer> asIfUsed = java.util.Map.of();
+    /**
+     * A vampire trait met "as if" for one card (Vidal Jarbeaux): the card's id to "minion|trait|value" (red_list,
+     * black_hand, seraph, flight), read by that card's own requirements and effects only.
+     */
+    java.util.Map<Integer, String> traitGrants = java.util.Map.of();
+    /** The trait being tried as a card's requirements are checked, "minion|trait|value", or null. */
+    String traitProbe;
     /** Red List minions marked this turn (Rulebook p. 41), as "seat:minion:turn". */
     java.util.Set<String> redMarks = java.util.Set.of();
     /** A played card and the minion it has no effect on (Resilient Mind: "that card has no effect on them"). */
@@ -704,6 +711,7 @@ public final class Game {
         g.known = known;
         g.titleGrants = titleGrants;
         g.asIfUsed = asIfUsed;
+        g.traitGrants = traitGrants;
         g.redMarks = redMarks;
         g.noEffect = noEffect;
         g.lastStandNext = lastStandNext;

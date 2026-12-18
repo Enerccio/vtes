@@ -10143,13 +10143,13 @@
 - ruling_of: 201446  # Vidal Jarbeaux: Vampire traits: titles, "Red List", "Flight", non-requirements (eg. non-Red List) are vampire traits. Mortal, unlocked, ready, older, Striga, Maleficia, etc. are not. [LSJ 20081120-1] [LSJ 20091016] [LSJ 20100226]
   ref: LSJ 20081120-1
   hash: "12630fd5"
-  status: todo
-  why: "Vidal meets only clan and sect requirements so far (as_any_clan_and_sect): titles, Red List, Black Hand and flight as traits are not built"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalMeetsBlackHandOnce]
 - ruling_of: 201446  # Vidal Jarbeaux: Titles: When meeting a title requirement, he is considered a member of the underlying sect. He can meet a given generic title (eg. Prince) only once, but the controller chooses how it is met (any city, even a made-up one). He must choose a title when playing a card required a "titled" vampire (eg. {101657|Rubicon}), but can only choose each title once. He can choose the non-descript "X votes" title, but only once. [LSJ 20050128] [PIB 20150306] [PIB 20150307] [ANK 20211019]
   ref: LSJ 20050128
   hash: "59d370a8"
-  status: todo
-  why: "Vidal meeting a title requirement (once each title, any city, the X votes title) is not built"
+  status: tested
+  scenarios: [KeepersOfTraditionRulingsTest.vidalMeetsATitleOnce]
 - ruling_of: 201446  # Vidal Jarbeaux: If a contract chooses him when played (eg. {100546|Dirty Contract}), he is "chosen for the contract" for other cards (eg. {101322|Open Dossier}). If the contract choice is an effect of the card in play (eg. {100355|Clandestine Contract}), he's not chosen. [LSJ 20070708] [LSJ 20071109]
   ref: LSJ 20070708
   hash: "f7f33ac1"

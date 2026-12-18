@@ -994,7 +994,10 @@ public final class Catalog {
         modifier("as_any_clan_and_sect", "The vampire, and its controller, play cards requiring a sect and/or clan as if it were "
                 + "of that sect and clan (Mata Hari): only the requirements of the card being played see it so. "
                 + "once_each_game: each clan and sect only once each game (Vidal Jarbeaux), counted as the card is played, "
-                + "a cancelled one too (ANK 20200710).", req("minion", MINION), opt("once_each_game", BOOL));
+                + "a cancelled one too (ANK 20200710). traits: also a title (as a member of its sect), Red List, Black Hand, "
+                + "Seraph or flight, or the lack of one, each once each game the same way (Vidal Jarbeaux, LSJ 20050128, "
+                + "LSJ 20081120-1); the card's own effects see it.", req("minion", MINION), opt("once_each_game", BOOL),
+                opt("traits", BOOL));
         modifier("play_as_title", "The minion may play a card that requires the title as if it had it, burning the card named "
                 + "to do so (Will of the Council: \"burn this card to play a card that requires a prince as if he or she were a "
                 + "prince\"). Only that card's requirements see the title. With no card nothing is burned (Kemintiri [MERGED]: "

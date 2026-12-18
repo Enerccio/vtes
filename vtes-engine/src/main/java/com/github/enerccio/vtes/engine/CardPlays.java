@@ -1824,7 +1824,81 @@ final class CardPlays {
         } finally {
             g.clanSectProbe = saved;
         }
-        return false;
+        int card = env.get("self") instanceof Eval.CardRef self ? self.iid() : -1;
+        return asIfTrait(g, play, env, minion, card, clans, sects) != null;
+    }
+
+    private static final List<String> TITLES = List.of("primogen", "prince", "justicar", "inner_circle", "bishop",
+            "archbishop", "priscus", "cardinal", "regent", "baron", "magaji", "kholo", "liaison");
+
+    private static final List<String> TRAITS = List.of("red_list", "black_hand", "seraph", "flight");
+
+    /**
+     * "Vidal can meet the clan, sect, or non-infernal vampire trait (e.g., Black Hand) requirement to play any card. He can
+     * meet a given requirement only once each game": a title (a member of its sect then, LSJ 20050128; each generic title
+     * once, PIB 20150306), Red List, Black Hand, Seraph or flight, or the lack of one ("non-Red List", LSJ 20081120-1), with
+     * the clans and sects he may still meet. The first that meets the requirements, as {kind, value, sect, clan}, or null.
+     */
+    static String[] asIfTrait(Game g, Ir.Play play, Map<String, Object> env, int minion, int card, List<String> clans,
+                              List<String> sects) {
+        if (Statics.of(g, "as_any_clan_and_sect").stream().noneMatch(e -> e.minion() == minion && "traits".equals(e.value()))) {
+            return null;
+        }
+        String savedT = g.titleProbe;
+        String savedR = g.traitProbe;
+        String savedC = g.clanSectProbe;
+        try {
+            for (String t : TITLES) {
+                if (t.equals(g.title(minion)) || !asIfFree(g, minion, "title", t, card)) {
+                    continue;
+                }
+                g.titleProbe = minion + ":" + t;
+                String sect = titleSect(t);
+                for (String clan : clans) {
+                    g.clanSectProbe = minion + "|" + sect + "|" + clan;
+                    if (Eval.bool(g, play.requires(), env)) {
+                        return new String[] {"title", t, sect, clan};
+                    }
+                }
+            }
+            g.titleProbe = savedT;
+            for (String trait : TRAITS) {
+                boolean now = switch (trait) {
+                    case "red_list" -> g.redList(minion);
+                    case "black_hand" -> g.blackHand(minion);
+                    case "seraph" -> g.seraph(minion);
+                    default -> g.has(minion, new com.github.enerccio.vtes.cards.DisciplineLevel(
+                            com.github.enerccio.vtes.cards.Discipline.FLIGHT, false));
+                };
+                if (trait.equals("flight") && now || !asIfFree(g, minion, "trait", trait + "=" + !now, card)) {
+                    continue;
+                }
+                g.traitProbe = minion + "|" + trait + "|" + !now;
+                for (String sect : sects) {
+                    for (String clan : clans) {
+                        g.clanSectProbe = minion + "|" + sect + "|" + clan;
+                        if (Eval.bool(g, play.requires(), env)) {
+                            return new String[] {"trait", trait + "=" + !now, sect, clan};
+                        }
+                    }
+                }
+            }
+            return null;
+        } finally {
+            g.titleProbe = savedT;
+            g.traitProbe = savedR;
+            g.clanSectProbe = savedC;
+        }
+    }
+
+    private static String titleSect(String title) {
+        return switch (title) {
+            case "bishop", "archbishop", "priscus", "cardinal", "regent" -> "Sabbat";
+            case "baron" -> "Anarch";
+            case "magaji", "kholo" -> "Laibon";
+            case "liaison" -> "Independent";
+            default -> "Camarilla";
+        };
     }
 
     /** Whether the grant may still meet that clan or sect: always, unless it is once each game and used by another card. */
@@ -1889,6 +1963,41 @@ final class CardPlays {
                     }
                 } finally {
                     g.clanSectProbe = saved;
+                }
+                g.clanSectProbe = null;
+                boolean met;
+                String probe = saved;
+                try {
+                    met = false;
+                    for (String sect : se) {
+                        for (String clan : cl) {
+                            g.clanSectProbe = p.minion + "|" + sect + "|" + clan;
+                            met |= Eval.bool(g, play.requires(), env);
+                        }
+                    }
+                } finally {
+                    g.clanSectProbe = probe;
+                }
+                String[] t = met ? null : asIfTrait(g, play, env, p.minion, -1, cl, se);
+                if (t != null) {
+                    used.put(p.minion + "|" + t[0] + "|" + t[1].replace('_', ' '), p.card);
+                    if (!t[2].equals(ownSect)) {
+                        used.put(p.minion + "|sect|" + t[2], p.card);
+                    }
+                    if (!own.contains(t[3])) {
+                        used.put(p.minion + "|clan|" + t[3].replace('_', ' '), p.card);
+                    }
+                    if (t[0].equals("title")) {
+                        Map<Integer, String> grants = new HashMap<>(g.titleGrants);
+                        grants.put(p.card, p.minion + ":" + t[1]);
+                        g.titleGrants = Map.copyOf(grants);
+                    } else {
+                        Map<Integer, String> grants = new HashMap<>(g.traitGrants);
+                        grants.put(p.card, p.minion + "|" + t[1].replace('=', '|'));
+                        g.traitGrants = Map.copyOf(grants);
+                    }
+                    g.log(g.name(p.minion) + " plays " + g.name(p.card) + " as if " + t[1].replace('_', ' ')
+                            .replace("=true", "").replace("=false", " (not)"));
                 }
             }
         }

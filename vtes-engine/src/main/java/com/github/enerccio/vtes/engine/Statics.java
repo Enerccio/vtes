@@ -680,7 +680,8 @@ final class Statics {
                     case "discipline_as_superior" -> out.add(new Effect("discipline_as_superior", Prims.cardArg(g, a.get(0), env), 0,
                             null, -1, -1, null, null, -1, Eval.expr(g, a.get(1), env)));
                     case "as_any_clan_and_sect" -> out.add(new Effect("as_any_clan_and_sect", Prims.cardArg(g, a.get(0), env),
-                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1));
+                            a.size() > 1 && a.get(1) != null && Eval.bool(g, a.get(1), env) ? 1 : 0, null, -1, -1, null, null, -1,
+                            a.size() > 2 && a.get(2) != null && Eval.bool(g, a.get(2), env) ? "traits" : null));
                     case "play_as_title" -> out.add(new Effect("play_as_title", Prims.cardArg(g, a.get(0), env), 0, null, -1,
                             a.size() > 2 && a.get(2) != null ? Prims.cardArg(g, a.get(2), env) : -1, null, null, -1,
                             String.valueOf(Eval.expr(g, a.get(1), env))));
