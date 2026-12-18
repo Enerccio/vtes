@@ -12,14 +12,16 @@ card 101731 "Set's Curse" {
     target r: card where r.in_play and (r.card_type == Ally or r.card_type == Retainer)
     effect {
       burn(r)
-      become_ally(self, 3, 2, 0)
+      // a target that isn't burned (Ilomba): the card is not put in play (ANK 20190422)
+      if not r.in_play { become_ally(self, 3, 2, 0) }
     }
   }
   mode [SER] {
     target r: vampire where r.in_play and r.capacity <= 2
     effect {
       burn(r)
-      become_ally(self, 3, 2, 0)
+      // a target that isn't burned (Ilomba): the card is not put in play (ANK 20190422)
+      if not r.in_play { become_ally(self, 3, 2, 0) }
     }
   }
   static if self.became_ally {

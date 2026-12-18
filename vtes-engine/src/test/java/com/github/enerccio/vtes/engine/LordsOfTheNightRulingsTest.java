@@ -1271,4 +1271,124 @@ class LordsOfTheNightRulingsTest {
                 "Anna: yes");
         assertEquals(s.seat("Anna"), s.g.controller(curse), log(s) + asked(s));
     }
+
+    /**
+     * Condemn the Sins of the Father names its clan as the action is announced and is directed at every Methuselah
+     * controlling one of the younger vampires of that clan (RTR 20081119): only they may block.
+     */
+    @Test
+    void condemnTheSinsDirectedAtTheirControllers() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        s.ready("Anna", "Ubende", 7);
+        s.hand("Anna", "Condemn the Sins of the Father");
+        int brock = s.ready("Bob", "Brock Sterling", 3);
+        s.ready("Cara", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Ubende plays Condemn the Sins of the Father [qui]", "Anna: Ventrue");
+        java.util.List<Question> blocks = s.asked.stream().filter(q -> q.kind().equals("action.block")).toList();
+        assertTrue(blocks.stream().anyMatch(q -> q.seat() == s.seat("Bob")), log(s) + asked(s));
+        assertTrue(blocks.stream().noneMatch(q -> q.seat() == s.seat("Cara")), asked(s));
+        assertTrue(s.c(brock).locked, log(s));
+    }
+
+    /**
+     * False Resonance [CHI] played for stealth can't then cancel the [aus] reaction that gave the blocker its intercept
+     * (ANK 20180201): that card is past its "as played" window.
+     */
+    @Test
+    void falseResonanceNotAfterTheIntercept() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dhita Choudhair", 5);
+        s.hand("Anna", "False Resonance", "Fata Morgana");
+        s.ready("Bob", "Dr. Lawrence Mayhew", 6);
+        s.hand("Bob", "Sins of the Cauchemar");
+        s.turn("Anna", Phase.MINION).run("Anna: Dhita Choudhair bleeds Bob", "Bob: Dr. Lawrence Mayhew blocks",
+                "Anna: play Fata Morgana [chi]", "Bob: play Sins of the Cauchemar [aus]", "Anna: pass",
+                "Anna: play False Resonance [CHI]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("False Resonance")), log(s) + asked(s));
+        int at = -1;
+        for (int i = 0; i < s.asked.size(); i++) {
+            if (s.asked.get(i).options().stream().anyMatch(o -> o.label().contains("False Resonance [CHI]"))) {
+                at = i;
+            }
+        }
+        assertTrue(s.asked.subList(at + 1, s.asked.size()).stream().flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("False Resonance")), asked(s));
+        assertFalse(s.g.log().stream().anyMatch(l -> l.contains("Sins of the Cauchemar is cancelled")), log(s));
+    }
+
+    /**
+     * Powerbase: Savannah reads who is the acting vampire in the combat (ANK 20230814): after Deep Song [ANI] the target
+     * is, so its controller may end the combat, and the Methuselah who played Deep Song may not.
+     */
+    @Test
+    void savannahAfterDeepSong() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Stanislava", 11);
+        s.hand("Anna", "Deep Song");
+        s.card("Anna", "Powerbase: Savannah", Zone.IN_PLAY);
+        s.card("Anna", "Powerbase: Madrid", Zone.IN_PLAY);
+        s.ready("Bob", "Kamile Paukstys", 5);
+        s.card("Bob", "Powerbase: Savannah", Zone.IN_PLAY);
+        int montreal = s.card("Bob", "Powerbase: Montreal", Zone.IN_PLAY);
+        s.turn("Anna", Phase.MINION).run("Anna: Stanislava plays Deep Song [ANI]", "Anna: Bob", "Anna: Kamile Paukstys",
+                "Bob: Powerbase: Savannah", "Bob: Powerbase: Montreal");
+        assertTrue(s.g.log().contains("combat: Kamile Paukstys and Stanislava"), log(s));
+        assertTrue(s.c(montreal).locked, log(s) + asked(s));
+        assertTrue(s.g.log().stream().noneMatch(l -> l.contains("strikes")), log(s));
+        assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Anna")).flatMap(q -> q.options().stream())
+                .noneMatch(o -> o.label().contains("\"end combat\"")), asked(s));
+    }
+
+    /**
+     * Mental Maze: the blocked vampire was younger when the block was made, so it may be played even after an older
+     * slave took over the combat (ANK 20171212); the action ends with no combat.
+     */
+    @Test
+    void mentalMazeAfterAnOlderSlave() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Cedric", 6);
+        s.ready("Anna", "Almiro Suarez", 3);
+        s.ready("Bob", "Aluc Romas de Leon", 5);
+        s.hand("Bob", "Mental Maze");
+        s.turn("Anna", Phase.MINION).run("Anna: Almiro Suarez bleeds Bob", "Bob: Aluc Romas de Leon blocks", "Anna: slave",
+                "Bob: play Mental Maze [obf]");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Mental Maze")), log(s) + asked(s));
+        assertTrue(s.g.log().stream().noneMatch(l -> l.startsWith("combat:")), log(s));
+    }
+
+    /** The Black Throne: a minion with a contract burned (PIB 20150512) gives its pool all the same. */
+    @Test
+    void blackThroneAfterAContractedMinionBurns() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int abd = s.ready("Anna", "Abd al-Rashid", 5);
+        s.ready("Anna", "Colin Flynn", 3);
+        int throne = s.card("Anna", "Black Throne, The", Zone.IN_PLAY);
+        int target = s.ready("Bob", "Aaron Bathurst", 4);
+        int contract = s.on("Anna", "Contract", target);
+        s.c(contract).marked = abd;
+        int pool = s.g.player(0).pool;
+        s.g.burn(target);
+        s.turn("Anna", Phase.MINION).run("Anna: yes");
+        assertTrue(s.c(throne).locked, log(s) + asked(s));
+        assertEquals(pool + 1, s.g.player(0).pool, log(s));
+    }
+
+    /** The Black Throne: a minion with a contract removed as its Methuselah is ousted leaves the ready region (ANK 20180129-2). */
+    @Test
+    void blackThroneAfterAnOust() {
+        Scenario s = Scenario.table("Anna", "Bob", "Cara");
+        int abd = s.ready("Anna", "Abd al-Rashid", 5);
+        s.ready("Anna", "Colin Flynn", 3);
+        int throne = s.card("Anna", "Black Throne, The", Zone.IN_PLAY);
+        int target = s.ready("Cara", "Aaron Bathurst", 4);
+        int contract = s.on("Anna", "Contract", target);
+        s.c(contract).marked = abd;
+        int pool = s.g.player(0).pool;
+        s.g.player(2).pool = 0;
+        s.g.checkOusts();
+        assertEquals(Zone.REMOVED, s.c(target).zone(), log(s));
+        s.turn("Anna", Phase.MINION).run("Anna: yes");
+        assertTrue(s.c(throne).locked, log(s) + asked(s));
+        assertEquals(pool + 1, s.g.player(0).pool, log(s));
+    }
 }

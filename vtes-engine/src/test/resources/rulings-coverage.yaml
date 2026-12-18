@@ -9307,13 +9307,13 @@
 - ruling_of: 100172  # Black Throne, The: The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready region (eg. {101487|Priority Contract}). [PIB 20150512]
   ref: PIB 20150512
   hash: "fd59aaf1"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.blackThroneAfterAContractedMinionBurns]
 - ruling_of: 100172  # Black Throne, The: The contract effect can be used if a minion with a contract leaves the ready region because his controller is ousted. [ANK 20180129-2]
   ref: ANK 20180129-2
   hash: "a4fc1ff7"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.blackThroneAfterAnOust]
 - ruling_of: 100191  # Blithe Acceptance: [OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]
   ref: ANK 20230527
   hash: "92240265"
@@ -9362,8 +9362,8 @@
 - ruling_of: 100396  # Condemn the Sins of the Father: Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]
   ref: RTR 20081119
   hash: "2add4ab7"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.condemnTheSinsDirectedAtTheirControllers]
 - ruling_of: 100565  # Divine Image: [SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]
   ref: LSJ 20100218
   hash: "141e2b63"
@@ -9397,8 +9397,8 @@
 - ruling_of: 100697  # False Resonance: [CHI] Cannot be used to get stealth then cancel the [aus] card that provided intercept to the blocking minion. [ANK 20180201]
   ref: ANK 20180201
   hash: "f924af44"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.falseResonanceNotAfterTheIntercept]
 - ruling_of: 100887  # Hard Case: The block needs to be successful, so the blocking minion is locked. [ANK 20190708]
   ref: ANK 20190708
   hash: "bb35887f"
@@ -9442,8 +9442,8 @@
 - ruling_of: 101201  # Mental Maze: Can be played if the requirement was met at the time of block, even if an older slave replaced the acting vampire since. [ANK 20171212]
   ref: ANK 20171212
   hash: "39e07346"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.mentalMazeAfterAnOlderSlave]
 - ruling_of: 101232  # Mokolé Blood: If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]
   ref: ANK 20221028
   hash: "26f1ecee"
@@ -9472,8 +9472,8 @@
 - ruling_of: 101442  # Powerbase: Savannah: Takes into account effects that change who is considered the acting vampire in combat (eg.{100515|Deep Song}). [ANK 20230814]
   ref: ANK 20230814
   hash: "d0105902"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.savannahAfterDeepSong]
 - ruling_of: G00105  # Powerbase: Zürich: If the action is blocked, the Edge must be burned, ordered by the acting Methuselah against other "if blocked" effects, before any other card or effect can be used (eg. {100476|Crypt's Sons}, {100323|Change of Target}).
   ref: ANK 20220116
   hash: "da83e970"
@@ -9512,8 +9512,9 @@
 - ruling_of: 101731  # Set's Curse: Can be used on a target that cannot be burned (eg. {100956|Ilomba}), but then it is not put into play. [ANK 20190422]
   ref: ANK 20190422
   hash: "f8796139"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: not-testable
+  why: "Ilomba, the only target that cannot be burned, is not scripted"
+  needs: [100956]
 - ruling_of: 101731  # Set's Curse: Can be used on a target that is shuffled in library after it is burned (eg. {101047|Kherebutu}), both effects are applied normally. [ANK 20200813]
   ref: ANK 20200813
   hash: "6045474f"

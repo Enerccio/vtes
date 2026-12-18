@@ -3237,11 +3237,18 @@ public final class Game {
             p.ousted = true;
             for (Zone z : List.of(Zone.READY, Zone.TORPOR, Zone.INCAPACITATED, Zone.IN_PLAY, Zone.CONTESTED)) {
                 for (int iid : List.copyOf(p.zone(z))) {
+                    boolean minion = isMinion(iid) && (z == Zone.READY || z == Zone.TORPOR);
+                    java.util.Set<String> tags = new java.util.HashSet<>();
                     // the cards on them go too, another Methuselah's included (Charnas the Imp, ANK 20180408)
                     for (int on : List.copyOf(card(iid).attached)) {
+                        tags.addAll(program(on).tags());
                         removeFromGame(on);
                     }
+                    card(iid).burnedWithTags = java.util.Set.copyOf(tags);
                     removeFromGame(iid);
+                    if (minion) { // it leaves the ready region too (The Black Throne's contract, ANK 20180129-2)
+                        raise("minion_removed", -1, iid, Map.of("minion", new Eval.CardRef(iid), "was_ready", z == Zone.READY));
+                    }
                 }
             }
             // ENGINE-CONV-019: the rulebook does not say; the Edge returns to the central area, uncontrolled

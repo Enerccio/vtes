@@ -7,17 +7,19 @@ card 100396 "Condemn the Sins of the Father" {
 [qui] (D) Choose a clan. Lock all younger vampires of the chosen clan.
 [QUI] As above, and each of those vampires burns 1 blood."""
   }
+  // the clan is chosen as the action is announced, and the action is directed at every Methuselah controlling one of
+  // its younger vampires (RTR 20081119, ANK 20180917)
+  tags directed_clan_controllers
   act other directed { stealth(+1) }
+  target k: clan
   mode [qui] {
     effect {
-      choose_clan(self)
-      for each v: vampire where v.ready and v.clan == self.chosen_clan and v.younger_than(this) { lock(v) }
+      for each v: vampire where v.ready and v.clan == k and v.younger_than(this) { lock(v) }
     }
   }
   mode [QUI] {
     effect {
-      choose_clan(self)
-      for each v: vampire where v.ready and v.clan == self.chosen_clan and v.younger_than(this) {
+      for each v: vampire where v.ready and v.clan == k and v.younger_than(this) {
         lock(v)
         burn_blood(v, 1)
       }

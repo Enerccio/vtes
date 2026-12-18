@@ -298,7 +298,9 @@ Added for the Milestone 10 deck ("unnamed", Baali with Maleficia):
 - `on action_resolving` inside an effect: the action begins to resolve, successful or blocked, after the last reactions
   and before its effects or the block's lock and combat ("before action resolution": Forced Awakening).
 - A card trigger `on action_resolved` (Infernal Servitor: "after it performs a successful action"), raised as each action
-  is resolved; `on minion_burned if you.infernal_vampires == 0` (removed when you control no infernal vampire).
+  is resolved; `on minion_burned if you.infernal_vampires == 0` (removed when you control no infernal vampire);
+  `on minion_removed` (a minion removed from the game as its Methuselah is ousted, `had_tagged` reading the cards it
+  had: The Black Throne).
 - Modifiers: `cannot_play_reactions(t)` (Psalm of the Damned [mal]: neither reaction cards nor reaction abilities, for the
   action), `untargetable(self, 6)` (Veneficti: not the target of a directed action by an ally or a vampire with capacity 6
   or less), `play_as_vampire(self, [dai])` now meets requirements (Infernal Servitor [DAI]: basic level only).
@@ -561,7 +563,9 @@ Added for the Jyhad library (`JyhadLibraryTest`):
   `double_mend`, `play_stored_magazine`, `directed_ally_controllers` (an action directed at every other Methuselah controlling an ally: Wave of
   Insanity [DEM]), `directed_all` (an action directed at every other Methuselah, each of whom may
   block: Petra Resonance), `directed_discipline_controllers` (an undirected mode directed at every other Methuselah
-  controlling a card in play that requires its Discipline: Shepherd's Innocence [ANI]), `ghoul_weapon` (a retainer that may use its employer's weapon instead of its damage: Ghoul
+  controlling a card in play that requires its Discipline: Shepherd's Innocence [ANI]), `directed_clan_controllers` (an action
+  directed at every other Methuselah controlling a younger ready vampire of the clan its `target k: clan` names as it is
+  announced: Condemn the Sins of the Father), `ghoul_weapon` (a retainer that may use its employer's weapon instead of its damage: Ghoul
   Retainer), `also_before_strikes` (an `after_strikes` card offered before strikes are chosen too: Blood to Water), `when_choosing_strike`
   (a mode offered with the minion's strikes as it chooses one: Disguised Weapon [OBF]), `end_of_combat` (its `on combat_ends` is an "at the end of
   combat" effect, which its controller may resolve in the "combat would end" window, before or after Telepathic Tracking or

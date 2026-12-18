@@ -95,6 +95,13 @@ public final class ActionState {
     boolean actingReady;
     /** Blocked with no combat, the blocker still locked (block_without_combat: Ghoul Escort). */
     boolean noCombat;
+    /** Between a successful block and its resolution (the window where Mental Maze and the slaves are played). */
+    boolean beforeBlockResolution;
+    /**
+     * A combat that replaces the block's (a slave's "cancel the combat ... and enter combat with the blocker"), begun
+     * as the block resolves, so an effect ending the action first stops it (Mental Maze, ANK 20171212).
+     */
+    int[] blockCombat;
     /** Minions whose block attempt failed are locked as the action resolves (lock_failed_blockers: Faceless Night [OBF]). */
     boolean lockFailedBlockers;
     /** The minions whose block attempt failed this action. */
@@ -108,6 +115,8 @@ public final class ActionState {
     java.util.List<Played> stack = java.util.List.of();
     /** What the action is aimed at, as chosen: Methuselahs and cards (the table draws an arrow to each). */
     java.util.List<Aim> aims = java.util.List.of();
+    /** A clan the action named as it was announced (Condemn the Sins of the Father), else null. */
+    String namedClan;
 
     /** A card played in the action: its role is action, ability, modifier, reaction or combat. */
     public record Played(int card, int seat, int minion, String role) {
@@ -128,6 +137,7 @@ public final class ActionState {
     ActionState copy() {
         ActionState a = new ActionState(id, acting, actingSeat, kind, target);
         a.victim = victim;
+        a.namedClan = namedClan;
         a.card = card;
         a.blocker = blocker;
         a.blocked = blocked;
@@ -165,6 +175,8 @@ public final class ActionState {
         a.torporBlock = torporBlock;
         a.actingReady = actingReady;
         a.noCombat = noCombat;
+        a.beforeBlockResolution = beforeBlockResolution;
+        a.blockCombat = blockCombat;
         a.lockFailedBlockers = lockFailedBlockers;
         a.failedBlockers = new HashSet<>(failedBlockers);
         a.convictionNamed = new java.util.ArrayList<>(convictionNamed);

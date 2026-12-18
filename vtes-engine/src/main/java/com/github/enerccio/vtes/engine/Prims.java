@@ -1516,7 +1516,10 @@ final class Prims {
                         CombatTask.dropAfterCombat(g);
                     }
                     int[] pair = acting == other ? new int[] {other, m} : new int[] {m, other};
-                    if (g.combat != null) {
+                    if (g.combat == null && g.action != null && g.action.beforeBlockResolution && g.action.noCombat) {
+                        // in place of the block's combat (a slave's): it begins as the block resolves
+                        g.action.blockCombat = pair;
+                    } else if (g.combat != null) {
                         // begun during a combat (Blissful Agony [VAL]: "combat ends ... enters combat with that minion"):
                         // it starts once that combat is over
                         g.combatsAfter.add(pair);

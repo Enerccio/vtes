@@ -1696,6 +1696,12 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     marked it. A burned mummy or Diary wraith goes to its owner's ash heap as the card it is (LSJ 20071014, PIB
     20130128-2), where every textless ally had been removed from the game; only Absimiliard's Army's are. A wraith from
     another Methuselah's ash heap comes into play under the Diary's player, where it had come in under its owner.
+    Condemn the Sins of the Father names its clan as the action is announced and is directed at every Methuselah
+    controlling a younger vampire of it (RTR 20081119); it had been directed at the prey. A combat that replaces the
+    block's (a slave's, Blood Brother Ambush, Malleable Visage) begins as the block resolves, so Mental Maze played after
+    the slave still ends the action with no combat (ANK 20171212); it had begun at once. A minion removed from the game as
+    its Methuselah is ousted leaves the ready region for The Black Throne's contract (`minion_removed`, ANK
+    20180129-2). Set's Curse becomes an ally only if its target was burned (ANK 20190422).
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

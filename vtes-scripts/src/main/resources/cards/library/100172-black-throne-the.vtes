@@ -18,6 +18,10 @@ You can lock this card during the polling step of any referendum to get +2 votes
   on minion_burned if was_ready and minion.had_tagged(#contract) and not self.locked {
     may { together { lock(self); gain_pool(you, 1) } }
   }
+  // removed from the game as its Methuselah is ousted (ANK 20180129-2)
+  on minion_removed if was_ready and minion.had_tagged(#contract) and not self.locked {
+    may { together { lock(self); gain_pool(you, 1) } }
+  }
   on goes_to_torpor if vampire.has_tagged(#contract) and not self.locked {
     may { together { lock(self); gain_pool(you, 1) } }
   }

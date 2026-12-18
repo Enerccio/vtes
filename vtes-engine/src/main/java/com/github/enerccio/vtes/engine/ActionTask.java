@@ -170,6 +170,8 @@ final class ActionTask extends Task {
                     a.aim(new ActionState.Aim("card", -1, r.iid()));
                 } else if (o instanceof Eval.Meth m && m.seat() != at) {
                     a.aim(new ActionState.Aim("seat", m.seat(), -1));
+                } else if (o instanceof String clan && t.type() == com.github.enerccio.vtes.dsl.catalog.Type.CLAN) {
+                    a.namedClan = clan; // "choose a clan" as the action is announced (Condemn the Sins of the Father)
                 }
             }
         }
@@ -750,6 +752,7 @@ final class ActionTask extends Task {
             case BLOCKED -> {
                 // the block resolves: the blocker locks and enters combat, both at once (p. 26)
                 state = State.RESOLVED;
+                a.beforeBlockResolution = false;
                 if (!g.isMinion(a.blocker)) {
                     // a card blocking as a vampire (Unleash Hell's Fury): no lock, no combat; its "if successful" has
                     // burned it already
@@ -764,6 +767,15 @@ final class ActionTask extends Task {
                     // the block resolved instead (Blood Brother Ambush by a vampire leaving torpor): no diablerie
                     // chance for the blocker (RTR 20010711)
                     g.log(g.name(acting) + "'s action is blocked, with no diablerie");
+                    if (a.blockCombat != null) {
+                        int[] pair = a.blockCombat;
+                        a.blockCombat = null;
+                        state = State.AFTER_COMBAT_WINDOW;
+                        impulse = 0;
+                        if (g.card(pair[0]).zone == Zone.READY && g.card(pair[1]).zone == Zone.READY) {
+                            g.push(new CombatTask(pair[0], pair[1]));
+                        }
+                    }
                 } else if (kind.equals("leave_torpor") || a.torporBlock) {
                     // no combat with a vampire in torpor; a blocking vampire may diablerise it instead, else the
                     // action fails and no cost is paid (p. 23). The lock stays (ENGINE-CONV-021).
@@ -771,6 +783,15 @@ final class ActionTask extends Task {
                         g.push(new Torpor.OfferDiablerie(a.blocker, acting));
                     } else {
                         g.log(g.name(acting) + " stays in torpor");
+                    }
+                } else if (a.noCombat && a.blockCombat != null) {
+                    // the combat that replaced the block's (a slave's), a new combat (ANK 20200115)
+                    int[] pair = a.blockCombat;
+                    a.blockCombat = null;
+                    state = State.AFTER_COMBAT_WINDOW;
+                    impulse = 0;
+                    if (g.card(pair[0]).zone == Zone.READY && g.card(pair[1]).zone == Zone.READY) {
+                        g.push(new CombatTask(pair[0], pair[1]));
                     }
                 } else if (a.noCombat) {
                     g.log(g.name(acting) + "'s action is blocked, with no combat");
@@ -973,6 +994,7 @@ final class ActionTask extends Task {
                 g.burn(card); // a blocked action's card is burned (p. 26)
             }
             state = State.BLOCKED_TRIGGERS;
+            a.beforeBlockResolution = true;
         } else {
             g.log(g.name(a.blocker) + " fails to block");
             // the acting minion's inherent stealth, if any, was used (Mask of a Thousand Faces, RTR 19980623)
@@ -1044,6 +1066,19 @@ final class ActionTask extends Task {
             }
             return out;
         }
+        if (a.card >= 0 && g.program(a.card).tags().contains("directed_clan_controllers")) {
+            // "directed at all Methuselahs controlling one of the chosen targets" (Condemn the Sins of the Father,
+            // RTR 20081119): the younger ready vampires of the clan named as the action was announced
+            for (int i = 1; i < g.players.size(); i++) {
+                int s = g.around(a.actingSeat, i);
+                if (!g.players.get(s).ousted && a.namedClan != null && g.player(s).zone(Zone.READY).stream()
+                        .anyMatch(v -> g.isVampire(v) && g.clans(v).contains(a.namedClan)
+                                && g.capacity(v) < g.capacity(a.acting))) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
         if (a.card >= 0 && g.program(a.card).tags().contains("directed_discipline_controllers")) {
             // "directed at all Methuselahs controlling a card requiring Animalism" (Shepherd's Innocence [ANI],
             // RBK who-may-attempt-to-block): the Discipline of the mode played; each may block, clockwise
@@ -1096,7 +1131,7 @@ final class ActionTask extends Task {
         }
         List<String> tags = cardTags(g, a);
         return tags.contains("directed_all") || tags.contains("directed_ally_controllers")
-                || tags.contains("directed_discipline_controllers");
+                || tags.contains("directed_discipline_controllers") || tags.contains("directed_clan_controllers");
     }
 
     /** The action card's tags with those of the mode played (Poison the Well of Life [QUI]: directed at all). */
