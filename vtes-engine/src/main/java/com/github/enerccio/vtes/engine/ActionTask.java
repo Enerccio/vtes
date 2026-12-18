@@ -435,6 +435,11 @@ final class ActionTask extends Task {
                     g.card(acting).politicalTurn = prevPolitical;
                     g.actionsThisPhase--;
                     g.cancelledActions++;
+                    if (a.veiled) {
+                        // not one of Veil the Legions' next X actions (LSJ 20070526: not after Direct Intervention)
+                        g.player(seat).veilActions++;
+                        a.veiled = false;
+                    }
                     g.move(card, Zone.ASH_HEAP, g.card(card).owner);
                     g.replace(seat, card, -1, null, env);
                     g.raise("card_played", -1, card, Map.of("played", new Eval.CardRef(card)));

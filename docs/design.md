@@ -1638,7 +1638,9 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Beast [ANI]'s combat has the prey's vampire as the acting minion (LSJ 20070319); a card whose own delay is released in
     your turn while Hagar Stone is unlocked waits for his, the longer one (LSJ 20070320-1); a trigger of the unlock phase
     whose card left play before it was resolved does nothing (Khobar Towers used on Nocturn, ANK 20170625); Kestrelle
-    Hayes reads every Methuselah a set-directed action is aimed at (`action.directed_at_without(Sabbat)`, PIB 20150526).
+    Hayes reads every Methuselah a set-directed action is aimed at (`action.directed_at_without(Sabbat)`, PIB 20150526);
+    an action card cancelled as it is played is not one of Veil the Legions [OBF]'s next X actions, where one cancelled
+    after (Tangle Atropos' Hand) is (LSJ 20070526).
   - Not yet: Nocturn [OBT]'s second recruit at +1 blood, and Eccentric Billionaire's "only one Billionaire for a given
     card" (each is offered as the cost is paid).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),

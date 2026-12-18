@@ -293,4 +293,94 @@ class SwordOfCaineRulingsTest {
             assertEquals(sabbatEverywhere ? 1 : 2, s.g.stealth(k), log(s));
         }
     }
+
+    /** Eccentric Billionaire may be locked as the equip action is announced, the reduced cost paid as it succeeds (LSJ 20090705). */
+    @Test
+    void eccentricBillionaireAsTheActionIsAnnounced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int hektor = s.ready("Anna", "Hektor", 4);
+        int billionaire = s.card("Anna", "Eccentric Billionaire", Zone.READY);
+        s.ready("Bob", "Tamoszius", 4);
+        s.pool("Anna", 2);
+        int gun = s.card("Anna", "Combat Shotgun", Zone.HAND);
+        // Anna has 2 pool for a 3-pool gun: the Billionaire is locked as the action is announced, before anyone may block
+        s.turn("Anna", Phase.MINION).until("Anna: Hektor equips with Combat Shotgun");
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Eccentric Billionaire")), s.labels().toString());
+        s.answer("Anna: use Eccentric Billionaire");
+        // locked already as Bob decides whether to block
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Tamoszius blocks")), s.labels().toString());
+        assertTrue(s.c(billionaire).locked(), log(s));
+        assertEquals(-1, s.c(gun).host, log(s));
+    }
+
+    /** Seraph's Second is played after the action's combat, on a vampire sent to torpor in it (LSJ 20030130, G00007). */
+    @Test
+    void seraphsSecondAfterCombatFromTorpor() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int alicia = s.ready("Anna", "Alicia Barrows", 1);
+        s.on("Anna", "Cadet", alicia);
+        s.ready("Anna", "Elimelech the Twice-Damned", 4);
+        int tamo = s.ready("Bob", "Tamoszius", 4);
+        s.on("Bob", ".44 Magnum", tamo);
+        s.hand("Anna", "Seraph's Second");
+        s.turn("Anna", Phase.MINION).run("Anna: Alicia Barrows bleeds Bob", "Bob: Tamoszius blocks",
+                "Bob: .44 Magnum", "Bob: .44 Magnum", "Anna: play Seraph's Second");
+        assertEquals(Zone.TORPOR, s.c(alicia).zone(), log(s));
+        assertTrue(log(s).indexOf("Seraph's Second") > log(s).indexOf("combat ends"), log(s));
+        assertFalse(s.c(alicia).locked(), log(s));
+    }
+
+    /** Veil the Legions [OBF]: an action cancelled after it was played (Tangle Atropos' Hand) still counts as one of the next X;
+     * one cancelled as it is played (Direct Intervention) does not (LSJ 20070526). */
+    @Test
+    void veilTheLegionsCountsCancelledActions() {
+        for (boolean tangle : new boolean[] {true, false}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Hektor", 4);
+            s.ready("Anna", "Alicia Barrows", 6);
+            s.ready("Anna", "Xaviar", 8);
+            s.ready("Bob", "Tamoszius", 4);
+            s.ready("Bob", "Ayelech", 4);
+            s.ready("Bob", "Kamaria", 3);
+            s.hand("Anna", "Veil the Legions", tangle ? "Tangle Atropos' Hand" : "Brick Laying");
+            if (!tangle) {
+                s.hand("Bob", "Direct Intervention");
+            }
+            s.turn("Anna", Phase.MINION).until("Anna: Hektor bleeds Bob").until("Bob: Tamoszius blocks");
+            s.until("Anna: play Veil the Legions [OBF]");
+            s.run("Anna: yes", "Anna: option:0");
+            assertEquals(1, s.g.player(0).veilActions, log(s));
+            if (tangle) {
+                s.run("Anna: Xaviar bleeds Bob", "Bob: Ayelech blocks", "Anna: Tangle Atropos' Hand [pot]");
+                assertEquals(0, s.g.player(0).veilActions, log(s));
+            } else {
+                s.until("Anna: Xaviar plays Brick Laying [pot]").until("Anna: Bob").until("Anna: Kamaria")
+                        .until("Bob: play Direct Intervention").labels();
+                assertTrue(log(s).contains("cancel"), log(s));
+                assertEquals(1, s.g.player(0).veilActions, log(s));
+            }
+        }
+    }
+
+    /** Hagar Stone's held replacements make the hand smaller: an additional card drawn (Ashur Tablets) needs a discard (ANK 20180318). */
+    @Test
+    void hagarHeldReplacementsNeedADiscard() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Hagar Stone", 4);
+        s.card("Anna", "Ashur Tablets", Zone.IN_PLAY);
+        s.card("Anna", "Ashur Tablets", Zone.IN_PLAY);
+        // hand size 8 with Hagar ready
+        s.hand("Anna", "Ashur Tablets", "Deflection", "Deflection", "Deflection", "Deflection", "Deflection", "Deflection",
+                "Deflection");
+        int govern = s.card("Anna", "Govern the Unaligned", Zone.ASH_HEAP);
+        s.library("Anna", "Bonding", "Bonding", "Bonding");
+        s.g.handRule = true;
+        s.turn("Anna", Phase.MASTER).run("Anna: play Ashur Tablets", "Anna: Govern the Unaligned",
+                "Anna: Govern the Unaligned");
+        assertTrue(log(s).contains("Ashur Tablets is not replaced"), log(s));
+        // 7 cards and the card drawn from the ash heap, one replacement owed: a discard down to 7
+        assertTrue(s.labels().contains("discard Govern the Unaligned"), s.labels().toString());
+        s.answer("Anna: discard Deflection");
+        assertEquals(7, s.g.player(0).zone(Zone.HAND).size(), log(s));
+    }
 }

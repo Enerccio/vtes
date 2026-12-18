@@ -9207,8 +9207,8 @@
 - ruling_of: 100607  # Eccentric Billionaire: The "lock to reduce the cost" effect can be used when the action is announced or when the cost is paid. [LSJ 20090705] [ANK 20170605]
   ref: LSJ 20090705
   hash: "791d069f"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.eccentricBillionaireAsTheActionIsAnnounced]
 - ruling_of: 100639  # Empowering the Puppet King: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
@@ -9237,8 +9237,8 @@
 - ruling_of: G00007  # Seraph's Second: Is played after all combats are handled. Can be played from torpor. [LSJ 20030130] [ANK 20181219] [ANK 20180906]
   ref: LSJ 20030130
   hash: "f8c1226f"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.seraphsSecondAfterCombatFromTorpor]
 - ruling_of: 101946  # Tattoo Signal: The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]
   ref: LSJ 20091203
   hash: "e3cbade4"
@@ -9267,8 +9267,8 @@
 - ruling_of: 102097  # Veil the Legions: [OBF] If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention}) it still counts as "one of the next X actions". [LSJ 20070526] [ANK 20210124]
   ref: LSJ 20070526
   hash: "1fd04c22"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.veilTheLegionsCountsCancelledActions]
 - ruling_of: 200381  # Dr. Morrow, The Skindoctor: Multiple graft counters may be placed on the same minion, but they have no additional effect. A minion with one or more graft counters gets -1 stealth, not -X stealth. [LSJ 20070306]
   ref: LSJ 20070306
   hash: "268848f3"
@@ -9282,8 +9282,8 @@
 - ruling_of: 200560  # Hagar Stone: The "do not replace" effect effectively reduces the hand size: additional draws (eg. {100106|Ashur Tablets}) require a discard. [ANK 20180318] [ANK 20231229]
   ref: ANK 20180318
   hash: "0c437082"
-  status: todo
-  why: "Sword of Caine: a scenario is owed"
+  status: tested
+  scenarios: [SwordOfCaineRulingsTest.hagarHeldReplacementsNeedADiscard]
 - ruling_of: 200775  # Kestrelle Hayes: Gets +1 stealth on actions directed at multiple Methuselahs if one or more of the targets control no ready Sabbat vampire. [PIB 20150526] [RTR 20080808]
   ref: PIB 20150526
   hash: "c3cc3c08"
