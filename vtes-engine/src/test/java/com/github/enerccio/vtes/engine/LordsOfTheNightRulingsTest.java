@@ -1003,4 +1003,150 @@ class LordsOfTheNightRulingsTest {
         assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Bob")).flatMap(q -> q.options().stream())
                 .noneMatch(o -> o.label().contains("Target ")), asked(s));
     }
+
+    /** Lesser Boon: effects that depend on the successful block don't see it (RTR 20080808): Freak Drive [FOR] isn't offered. */
+    @Test
+    void lesserBoonBlockNotSuccessful() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 11);
+        s.hand("Anna", "Freak Drive");
+        s.ready("Bob", "Colin Flynn", 3);
+        s.hand("Bob", "Lesser Boon");
+        s.turn("Anna", Phase.MINION).run("Anna: Arika bleeds Bob", "Bob: Colin Flynn blocks", "Bob: Lesser Boon");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("Lesser Boon")), log(s) + asked(s));
+        assertEquals(27, s.pool("Bob"), log(s));
+        java.util.List<String> labels = s.asked.stream().filter(q -> q.seat() == s.seat("Anna"))
+                .flatMap(q -> q.options().stream()).map(Question.Option::label).toList();
+        assertTrue(labels.stream().anyMatch(l -> l.contains("Freak Drive [for]")), asked(s));
+        assertFalse(labels.stream().anyMatch(l -> l.contains("Freak Drive [FOR]")), asked(s));
+    }
+
+    /** Nakhthorheb blocked: a corruption counter put on the blocker afterwards (Venenation) doesn't undo the block (LSJ 20071021). */
+    @Test
+    void nakhthorhebStillBlockedAfterVenenation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Nakhthorheb", 8);
+        s.hand("Anna", "Venenation");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Nakhthorheb bleeds Bob", "Bob: Colin Flynn blocks",
+                "Anna: play Venenation [ser]");
+        assertEquals(1, s.c(colin).kinds.getOrDefault("corruption@" + s.seat("Anna"), 0), log(s) + asked(s) + s.c(colin).kinds);
+        assertTrue(s.g.log().contains("combat: Nakhthorheb and Colin Flynn"), log(s));
+        assertEquals(30, s.pool("Bob"), log(s));
+    }
+
+    /** Will-o'-the-Wisp [CHI]: the action card is replaced before the "as announced" window, so the drawn Wisp is offered there (ANK 20181208). */
+    @Test
+    void willOTheWispAfterTheActionCardIsReplaced() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dhita Choudhair", 5);
+        s.hand("Anna", "Deep Song");
+        s.card("Anna", "Will-o'-the-Wisp", Zone.LIBRARY);
+        s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Dhita Choudhair plays Deep Song [ani]");
+        assertTrue(s.asked.stream().filter(q -> q.seat() == s.seat("Anna")).flatMap(q -> q.options().stream())
+                .anyMatch(o -> o.label().contains("Will-o'-the-Wisp [CHI]")), log(s) + asked(s));
+    }
+
+    /**
+     * Will-o'-the-Wisp [CHI]: "as the action is announced" comes before the regular action modifiers (ANK 20190425): it is
+     * offered only in the "as announced" window, and [chi] only after it.
+     */
+    @Test
+    void willOTheWispBeforeRegularModifiers() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dhita Choudhair", 5);
+        s.hand("Anna", "Will-o'-the-Wisp");
+        s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Dhita Choudhair bleeds Bob");
+        java.util.List<Question> wisp = s.asked.stream().filter(q -> q.options().stream()
+                .anyMatch(o -> o.label().contains("Will-o'-the-Wisp"))).toList();
+        assertTrue(wisp.size() >= 2, asked(s));
+        assertEquals("action.announced", wisp.getFirst().kind(), asked(s));
+        assertTrue(wisp.getFirst().options().stream().noneMatch(o -> o.label().contains("[chi]")), asked(s));
+        for (Question q : wisp.subList(1, wisp.size())) {
+            assertTrue(q.options().stream().noneMatch(o -> o.label().contains("[CHI]")), asked(s));
+            assertTrue(q.options().stream().anyMatch(o -> o.label().contains("[chi]")), asked(s));
+        }
+    }
+
+    /** Unholy Penance [PRE]: the card goes on the opposing minion after the end of combat (RTR 19970630). */
+    @Test
+    void unholyPenanceAfterCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Arika", 11);
+        int penance = s.card("Anna", "Unholy Penance", Zone.HAND);
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Bob", Phase.MINION).run("Bob: Colin Flynn bleeds Anna", "Anna: Arika blocks",
+                "Anna: strike with Unholy Penance [PRE]");
+        assertEquals(colin, s.c(penance).host, log(s) + asked(s));
+    }
+
+    /** Street Cred is played after Psyche! [CEL] at the end of the round (ANK 20191219, LSJ 20021113). */
+    @Test
+    void streetCredAfterPsyche() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int anvil = s.ready("Anna", "Anvil", 6);
+        s.on("Anna", ".44 Magnum", anvil);
+        s.hand("Anna", "Psyche!", "Street Cred");
+        int grey = s.uncontrolled("Anna", "Anastasia Grey", 0);
+        s.ready("Bob", "Colin Flynn", 3);
+        s.turn("Anna", Phase.MINION).run("Anna: Anvil bleeds Bob", "Bob: Colin Flynn blocks", "Anna: pass",
+                "Anna: .44 Magnum: 2R damage", "Anna: play Psyche! [CEL] with", "Anna: play Street Cred [pot]",
+                "Anna: Anastasia Grey");
+        int psyche = s.g.log().indexOf(s.g.log().stream().filter(l -> l.contains("Psyche!")).findFirst().orElse(""));
+        assertTrue(psyche >= 0, log(s) + asked(s));
+        assertEquals(1, s.c(grey).counters(), log(s) + asked(s));
+    }
+
+    /** A table with Bob's Colin Flynn under a Contract for which Anna's Dr. Lawrence Mayhew is chosen. */
+    private static Scenario dossier(boolean locked) {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mayhew = s.ready("Anna", "Dr. Lawrence Mayhew", 6);
+        s.c(mayhew).locked = locked;
+        s.hand("Anna", "Open Dossier", "Sins of the Cauchemar");
+        int colin = s.ready("Bob", "Colin Flynn", 3);
+        int contract = s.on("Bob", "Contract", colin);
+        s.g.card(contract).marked = mayhew;
+        return s;
+    }
+
+    private static boolean sinsOffered(Scenario s) {
+        return s.asked.stream().filter(q -> q.seat() == s.seat("Anna")).flatMap(q -> q.options().stream())
+                .anyMatch(o -> o.label().contains("Sins of the Cauchemar"));
+    }
+
+    /** Open Dossier: the locked vampire attempts to block, but may not play reaction cards as if unlocked (LSJ 20080605). */
+    @Test
+    void openDossierGivesNoReactions() {
+        Scenario s = dossier(false);
+        s.turn("Bob", Phase.MINION).run("Bob: Colin Flynn bleeds Anna");
+        assertTrue(sinsOffered(s), "an unlocked vampire plays it: " + asked(s));
+
+        Scenario t = dossier(true);
+        t.turn("Bob", Phase.MINION).run("Bob: Colin Flynn bleeds Anna", "Anna: Open Dossier");
+        assertTrue(t.g.log().contains("Colin Flynn is blocked by Dr. Lawrence Mayhew"), log(t) + asked(t));
+        assertFalse(sinsOffered(t), asked(t));
+    }
+
+    /**
+     * Open Dossier is one block attempt (LSJ 20030227): after Form of Mist [PRO] continues the action as if unblocked,
+     * the vampire doesn't block again unless another is played; its +2 intercept lasts the action.
+     */
+    @Test
+    void openDossierOneAttempt() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int mayhew = s.ready("Anna", "Dr. Lawrence Mayhew", 6);
+        s.c(mayhew).locked = true;
+        s.hand("Anna", "Open Dossier");
+        int badger = s.ready("Bob", "Badger", 6);
+        int contract = s.on("Bob", "Contract", badger);
+        s.g.card(contract).marked = mayhew;
+        s.hand("Bob", "Form of Mist");
+        s.turn("Bob", Phase.MINION).run("Bob: Badger bleeds Anna", "Anna: Open Dossier", "Bob: Form of Mist [PRO]",
+                "Bob: yes");
+        assertTrue(log(s).contains("continues as if unblocked"), log(s) + asked(s));
+        assertEquals(1, s.g.log().stream().filter(l -> l.contains("Badger is blocked by")).count(), log(s));
+        assertEquals(29, s.pool("Anna"), log(s));
+    }
 }

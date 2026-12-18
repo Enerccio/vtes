@@ -9422,8 +9422,8 @@
 - ruling_of: 101095  # Lesser Boon: Effects that depend on the successful block do not see the block as successful. [RTR 20080808]
   ref: RTR 20080808
   hash: "170330e8"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.lesserBoonBlockNotSuccessful]
 - ruling_of: 101124  # Loss: [qui] Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]
   ref: LSJ 20090324
   hash: "cd4f6053"
@@ -9462,13 +9462,13 @@
 - ruling_of: 101322  # Open Dossier: Does not give the ability to play reaction cards as if unlocked. [LSJ 20080605]
   ref: LSJ 20080605
   hash: "e7c3dd8c"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.openDossierGivesNoReactions]
 - ruling_of: 101322  # Open Dossier: The block attempt only applies to one block attempt (the +2 intercept remains for the entire action). If the action later continues as if unblocked (e.g. {100771|Form of Mist}), another one is needed. [LSJ 20030227]
   ref: LSJ 20030227
   hash: "f7e16fa4"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.openDossierOneAttempt]
 - ruling_of: 101442  # Powerbase: Savannah: Takes into account effects that change who is considered the acting vampire in combat (eg.{100515|Deep Song}). [ANK 20230814]
   ref: ANK 20230814
   hash: "d0105902"
@@ -9562,8 +9562,8 @@
 - ruling_of: 101882  # Street Cred: Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS] {101950|Telepathic Tracking}). Can be played after [CEL] {101507|Psyche!} [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]
   ref: LSJ 20021113
   hash: "a1045112"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.streetCredAfterPsyche]
 - ruling_of: 101932  # Talith: The "strike: destroy weapon" cannot be chosen if there is no weapon to destroy. [RTR 19980928]
   ref: RTR 19980928
   hash: "f29900c4"
@@ -9627,18 +9627,18 @@
 - ruling_of: 102072  # Unholy Penance: [PRE] The additional effect takes place after the end of combat. [RTR 19970630]
   ref: RTR 19970630
   hash: "2f09fbd5"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.unholyPenanceAfterCombat]
 - ruling_of: 102183  # Will-o'-the-Wisp: [CHI] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier or reaction cards. [ANK 20190425]
   ref: ANK 20190425
   hash: "5d9c20f2"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.willOTheWispBeforeRegularModifiers]
 - ruling_of: 102183  # Will-o'-the-Wisp: [CHI] Replace the action card (if any) before playing it. [ANK 20181208]
   ref: ANK 20181208
   hash: "c6125210"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.willOTheWispAfterTheActionCardIsReplaced]
 - ruling_of: 102204  # Zapaderin: Can only be played by the controller of the acting minion. [LSJ 19990425]
   ref: LSJ 19990425
   hash: "838e8d9d"
@@ -9672,8 +9672,8 @@
 - ruling_of: 201033  # Nakhthorheb: If the block succeeds and the blocking minion gets a corruption counter (eg. {102104|Venenation}), Nakhthorheb is still blocked. [LSJ 20071021]
   ref: LSJ 20071021
   hash: "df34d231"
-  status: todo
-  why: "Lords of the Night: a scenario is owed"
+  status: tested
+  scenarios: [LordsOfTheNightRulingsTest.nakhthorhebStillBlockedAfterVenenation]
 - ruling_of: 201129  # Porphyrion: His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]
   ref: LSJ 20080526
   hash: "cef6afff"

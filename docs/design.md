@@ -1689,7 +1689,8 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     (LSJ 20090428), where it had burned only its player's, all of them. Public Trust, Loss [QUI], Camera Phone, Dream
     World [pre] and The Eternal Mask [ser] give their +bleed in the `act` block, as the action's numbers; it had been in
     their effect, which runs after the bleed, so it never counted. Public Trust [PRE] chooses its uncontrolled vampire as
-    the action is announced (ANK 20240706).
+    the action is announced (ANK 20240706). Unholy Penance [PRE] goes on the opposing minion once the combat has ended
+    (RTR 19970630), where it had gone on as the strike resolved.
   - Not yet: Promise of 1528 in the polling step of a political action that names its Giovanni; Eyes of Blades [aus][cel]
     prevents 1 damage that is not a strike's, where its text says a retainer's; Will-o'-the-Wisp [chi] takes its X+1
     points as one point on each of X+1 minions.

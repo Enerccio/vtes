@@ -12,12 +12,17 @@ card 102072 "Unholy Penance" {
   mode [PRE] {
     strike {
       range ranged
+      // the card goes on the opposing minion after the end of combat (RTR 19970630)
       effect {
-        end_combat()
-        if not opponent.has_named("Unholy Penance") {
-          put_on(self, opponent)
-          mark(self, this)
+        let o = opponent
+        let v = this
+        on combat_ends {
+          if o.in_play and not o.has_named("Unholy Penance") {
+            put_on(self, o)
+            mark(self, v)
+          }
         }
+        end_combat()
       }
     }
   }
