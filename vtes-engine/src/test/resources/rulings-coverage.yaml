@@ -9697,38 +9697,38 @@
 - ruling_of: 100174  # Blade Clot: Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire, all clot counters are burned. [PIB 20150122]
   ref: PIB 20150122
   hash: "7728345a"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.bladeClotOlderRescuerBurnsAll]
 - ruling_of: 100174  # Blade Clot: The controller of a vampire with a clot counter in torpor chooses whether they stay there or burn. Allies cannot go to torpor, so they must burn. [LSJ 20080612-3]
   ref: LSJ 20080612-3
   hash: "a6b2fa13"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.bladeClotControllerChooses]
 - ruling_of: 100216  # Blood Turnip: The transferred blood or life is converted to the fitting type (blood or life) depending on the opponent (vampire or ally). [LSJ 20080704]
   ref: LSJ 20080704
   hash: "de033443"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.bloodTurnipGivesAnAllyLife]
 - ruling_of: 100216  # Blood Turnip: When entering combat with an opposing Anarch, they get the blood and decide where Blood Turnip goes (the blood does not follow the Blood Turnip). [LSJ 20080704]
   ref: LSJ 20080704
   hash: "d68334b4"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.bloodTurnipAnarchChooses]
 - ruling_of: 100320  # Chameleon: Cannot be used on a vampire who merged last turn: merging is not entering play. [PIB 20150728]
   ref: PIB 20150728
   hash: "65b36169"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.chameleonNotOnAMergedVampire]
 - ruling_of: 100320  # Chameleon: Can be used on one of your own vampire to make it Anarch. [LSJ 20080803-2]
   ref: LSJ 20080803-2
   hash: "ac1b7c83"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.chameleonOnYourOwnVampire]
 - ruling_of: 100476  # Crypt's Sons: If used to cancel combat, the blocking minion is still locked. [LSJ 20080611] [ANK 20210131]
   ref: LSJ 20080611
   hash: "70f809d3"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.cryptsSonsLocksTheBlocker]
 - ruling_of: 100476  # Crypt's Sons: If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards. [ANK 20210131]
   ref: ANK 20210131
   hash: "d017ab44"
@@ -9762,8 +9762,8 @@
 - ruling_of: 100896  # Haven Hunting: Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]
   ref: RTR 20020501
   hash: "8a1299b2"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.havenHuntingNotWithAQueuedCombat]
 - ruling_of: 101041  # Keystone Kine: [obf] The ally is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]
   ref: ANK 20240706
   hash: "8cd99ccc"
@@ -9782,8 +9782,8 @@
 - ruling_of: 101290  # No Confidence: Is not a card requiring an Anarch. [LSJ 20080812]
   ref: LSJ 20080812
   hash: "287bd774"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.noConfidenceDoesNotRequireAnAnarch]
 - ruling_of: 101290  # No Confidence: "loses the benefit" means he gets no vote, is not considered titled, and yields the title immediately if it would contest. [LSJ 20080602] [RBK 6-vampire-sects]
   ref: LSJ 20080602
   hash: "bf048676"
@@ -9837,8 +9837,8 @@
 - ruling_of: 201181  # Reverend Adams: [MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token, it is burned. [ANK 20180524]
   ref: ANK 20180524
   hash: "936135df"
-  status: todo
-  why: "a Twilight Rebellion scenario is owed"
+  status: tested
+  scenarios: [TwilightRebellionRulingsTest.reverendAdamsMergedIsCamarilla]
 - ruling_of: 201334  # T.J.: Must be unlocked with at least 2 blood to use his ability. [ANK 20200508-2] [RBK wording-templates]
   ref: ANK 20200508-2
   hash: "a79c33de"

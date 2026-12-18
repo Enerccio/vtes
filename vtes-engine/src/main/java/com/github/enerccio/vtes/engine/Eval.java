@@ -954,7 +954,9 @@ final class Eval {
                 boolean found = false;
                 while (m.find()) {
                     String req = m.group(1);
-                    found |= req.contains(s) || s.equals("Anarch") && req.matches(".*\\bbarons?\\b.*");
+                    // "Requires an anarch" (Blade Clot) as "Requires an Anarch"
+                    found |= req.toLowerCase(java.util.Locale.ROOT).contains(s.toLowerCase(java.util.Locale.ROOT))
+                            || s.equals("Anarch") && req.matches(".*\\bbarons?\\b.*");
                 }
                 yield found;
             }

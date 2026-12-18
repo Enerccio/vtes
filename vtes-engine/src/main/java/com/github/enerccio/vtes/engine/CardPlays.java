@@ -764,8 +764,8 @@ final class CardPlays {
                                 : political ? political(g, seat, program, c, i, m, xCost(program) ? 0 : -1) : action(g, seat, program, c, i, m, xCost(program) ? 0 : -1);
                         // a cost of X (Chain of Command): each X the acting minion can pay is an action of its own
                         // a political action's too (The Eldest Command Undeath: the X its terms read)
-                        if (a != null && xCost(program) && !ally && !retainer && !equipment
-                                || political && xCost(program)) {
+                        // every X, even when X = 0 is not legal (Chameleon: "requires X >= 1")
+                        if (xCost(program) && !ally && !retainer && !equipment || political && xCost(program)) {
                             for (int x = 0; x <= g.card(m).counters + g.player(seat).pool; x++) {
                                 ActionPlay ax = political ? political(g, seat, program, c, i, m, x) : action(g, seat, program, c, i, m, x);
                                 if (ax != null && g.mayTake(m, "card:" + program.id())) {

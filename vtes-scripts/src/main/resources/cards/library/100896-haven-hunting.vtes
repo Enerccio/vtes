@@ -7,7 +7,8 @@ Put this card in play. At the end of a combat involving an anarch you control, i
   requires this.sect == Anarch
   act other undirected { stealth(+1) }
   effect { put_in_play(self) }
-  on combat_ends if combat.ready_at_end(combat.acting) and combat.ready_at_end(combat.opponent_of(combat.acting))
+  // not with another combat already queued (RTR 20020501)
+  on combat_ends if not combat.queued and not combat.pending_combat and combat.ready_at_end(combat.acting) and combat.ready_at_end(combat.opponent_of(combat.acting))
       and ((combat.acting.sect == Anarch and combat.acting.controller == you)
         or (combat.opponent_of(combat.acting).sect == Anarch and combat.opponent_of(combat.acting).controller == you)) {
     may {

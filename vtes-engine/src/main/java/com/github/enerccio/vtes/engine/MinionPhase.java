@@ -368,8 +368,8 @@ final class MinionPhase extends Task {
             int minion = Integer.parseInt(parts[3]);
             CardPlays.ActionPlay a = CardPlays.actions(g, seat, List.of(minion)).stream()
                     .filter(x -> x.id().equals(id)).findFirst().orElseThrow();
-            CardPlays.useTitleGrant(g, seat, new CardPlays.Play(card, mode, minion));
             int x = parts.length > 4 && parts[4].startsWith("x") ? Integer.parseInt(parts[4].substring(1)) : -1;
+            CardPlays.useTitleGrant(g, seat, new CardPlays.Play(card, mode, minion, x));
             g.push(new ActionTask(minion, a.kind(), a.target(), card, mode).withX(x));
             return;
         }

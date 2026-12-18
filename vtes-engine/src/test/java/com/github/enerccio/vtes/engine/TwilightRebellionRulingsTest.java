@@ -14,7 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TwilightRebellionRulingsTest {
 
     private static boolean offered(Scenario s, String text) {
-        return s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains(text)));
+        return s.asked.stream().anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains(text)))
+                || s.labels().stream().anyMatch(l -> l.contains(text));
     }
 
     /** Walks-With-Might: only the master cards of his controller cost more (LSJ 20081124-1). */
@@ -38,7 +39,7 @@ class TwilightRebellionRulingsTest {
         s.hand("Anna", "Power of One");
         s.turn("Anna", Phase.MINION).until("Anna: Brandon Grime hunts");
         s.run();
-        assertFalse(offered(s, "Power of One"), log(s));
+        assertFalse(offered(s, "play Power of One"), log(s));
     }
 
     /** Power of One [pot]: a limited bleed modifier can be played before or after it (LSJ 20100218). */
@@ -279,5 +280,162 @@ class TwilightRebellionRulingsTest {
         s.on("Bob", "Trophy: Hunting Ground", brandon);
         s.turn("Anna", Phase.UNLOCK).run("Anna: use Poacher's Hunting Ground", "Anna: Anita Wainwright");
         assertEquals(2, s.c(anita).counters, log(s));
+    }
+
+    /** Blade Clot: several clot counters may be on one vampire, and an older rescuer burns them all (PIB 20150122). */
+    @Test
+    void bladeClotOlderRescuerBurnsAll() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Blade Clot", Zone.IN_PLAY);
+        s.ready("Anna", "Anita Wainwright", 3);
+        int belle = s.torpor("Bob", "Belle Equitone", 0);
+        s.c(belle).kinds.put("clot", 2);
+        s.ready("Bob", "Casey Snyder", 6);
+        s.turn("Bob", Phase.MINION).run("Bob: Casey Snyder rescues Belle Equitone", "Anna: no block");
+        assertEquals(0, s.c(belle).kinds.getOrDefault("clot", 0), log(s));
+    }
+
+    /** Blade Clot: a vampire in torpor stays there or burns, its controller's choice; an ally burns (LSJ 20080612-3). */
+    @Test
+    void bladeClotControllerChooses() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.card("Anna", "Blade Clot", Zone.IN_PLAY);
+        s.ready("Anna", "Anita Wainwright", 3);
+        int belle = s.torpor("Bob", "Belle Equitone", 0);
+        s.c(belle).kinds.put("clot", 1);
+        int mylan = s.card("Bob", "Mylan Horseed", Zone.READY);
+        s.c(mylan).counters = 1;
+        s.c(mylan).kinds.put("clot", 1);
+        s.turn("Bob", Phase.UNLOCK).run("Bob: no");
+        assertEquals(Zone.TORPOR, s.c(belle).zone(), log(s));
+        assertEquals(Zone.ASH_HEAP, s.c(mylan).zone(), log(s));
+    }
+
+    /** Blood Turnip: the blood moved to an ally is life (LSJ 20080704). */
+    @Test
+    void bloodTurnipGivesAnAllyLife() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int anita = s.ready("Anna", "Anita Wainwright", 3);
+        int turnip = s.on("Anna", "Blood Turnip", anita);
+        int mylan = s.card("Bob", "Mylan Horseed", Zone.READY);
+        s.c(mylan).counters = 1;
+        s.turn("Bob", Phase.MINION).run("Bob: Mylan Horseed bleeds Anna", "Anna: Anita Wainwright blocks");
+        assertEquals(2, s.c(anita).counters, log(s));
+        assertEquals(mylan, s.c(turnip).host(), log(s));
+        // its 1 life, the blood moved as 1 more, less the hand strike's damage
+        assertEquals(1 + 1 - 1, s.c(mylan).counters, log(s));
+    }
+
+    /** Blood Turnip: an Anarch opponent gets the blood and chooses where the Turnip goes (LSJ 20080704). */
+    @Test
+    void bloodTurnipAnarchChooses() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int anita = s.ready("Anna", "Anita Wainwright", 3);
+        int turnip = s.on("Anna", "Blood Turnip", anita);
+        int brandon = s.ready("Bob", "Brandon Grime", 3);
+        int casey = s.ready("Bob", "Casey Snyder", 6);
+        s.turn("Bob", Phase.MINION).run("Bob: Brandon Grime bleeds Anna", "Anna: Anita Wainwright blocks", "Bob: Casey Snyder");
+        assertEquals(3 + 1 - 1, s.c(brandon).counters, log(s)); // its blood, the one moved, less the hand strike's damage
+        assertEquals(casey, s.c(turnip).host(), log(s));
+    }
+
+    /** Crypt's Sons: used to cancel the combat, the blocker is still locked (LSJ 20080611). */
+    @Test
+    void cryptsSonsLocksTheBlocker() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int anita = s.ready("Anna", "Anita Wainwright", 3);
+        int sons = s.on("Anna", "Crypt's Sons", anita);
+        s.c(sons).counters = 3;
+        int casey = s.ready("Bob", "Casey Snyder", 6);
+        int pool = s.pool("Bob");
+        s.turn("Anna", Phase.MINION).run("Anna: Anita Wainwright bleeds Bob", "Bob: Casey Snyder blocks", "Anna: use Crypt's Sons");
+        assertTrue(s.c(casey).locked, log(s));
+        assertEquals(pool - 1, s.pool("Bob"), log(s));
+    }
+
+    /** Chameleon: it may take one of your own vampires, to make it Anarch (LSJ 20080803-2). */
+    @Test
+    void chameleonOnYourOwnVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Casey Snyder", 6);
+        int belle = s.card("Anna", "Belle Equitone", Zone.UNCONTROLLED);
+        s.c(belle).counters = 2;
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "Chameleon");
+        s.g.turnNumber = 3;
+        s.turn("Anna", Phase.INFLUENCE).run("Anna: move Belle Equitone to the ready region");
+        s.turn("Anna", Phase.MINION).run("Anna: Casey Snyder plays Chameleon (X = 2)", "Anna: Belle Equitone", "Bob: no block");
+        assertEquals("Anarch", s.g.sect(belle), log(s));
+    }
+
+    /** Chameleon: a vampire merged last turn did not enter play (PIB 20150728). */
+    @Test
+    void chameleonNotOnAMergedVampire() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Casey Snyder", 6);
+        s.hand("Anna", "Chameleon");
+        int base = s.g.newCard(201180, s.seat("Bob"), Zone.READY);
+        s.c(base).counters = 3;
+        s.g.newCard(201181, s.seat("Bob"), Zone.UNCONTROLLED);
+        s.pool("Bob", 10);
+        s.g.turnNumber = 3;
+        s.turn("Bob", Phase.INFLUENCE);
+        s.g.player(s.seat("Bob")).transfers = 4;
+        int belle = s.card("Bob", "Belle Equitone", Zone.UNCONTROLLED);
+        s.c(belle).counters = 2;
+        s.run("Bob: move Belle Equitone to the ready region", "Bob: merge Reverend Adams with Reverend Adams");
+        assertEquals(4, s.g.capacity(base), log(s));
+        s.turn("Anna", Phase.MINION);
+        s.run();
+        assertTrue(offered(s, "Chameleon (X = 2)"), log(s)); // Belle, influenced in
+        assertFalse(offered(s, "Chameleon (X = 4)"), log(s)); // not the merged Adams
+    }
+
+    /** Reverend Adams [MERGED] is Camarilla: the Independent base card in play changes sect as it merges (ANK 20180524). */
+    @Test
+    void reverendAdamsMergedIsCamarilla() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int base = s.g.newCard(201180, s.seat("Anna"), Zone.READY);
+        s.c(base).counters = 3;
+        s.g.newCard(201181, s.seat("Anna"), Zone.UNCONTROLLED);
+        s.pool("Anna", 10);
+        assertEquals("Independent", s.g.sect(base));
+        s.turn("Anna", Phase.INFLUENCE);
+        s.g.player(s.seat("Anna")).transfers = 4;
+        s.run("Anna: merge Reverend Adams with Reverend Adams");
+        assertEquals("Camarilla", s.g.sect(base), log(s));
+    }
+
+    /** Haven Hunting: not with another combat already queued (RTR 20020501). */
+    @Test
+    void havenHuntingNotWithAQueuedCombat() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int tam = s.ready("Anna", "Tamoszius", 6);
+        s.c(tam).sect = "Anarch";
+        int haven = s.card("Anna", "Haven Hunting", Zone.IN_PLAY);
+        s.ready("Bob", "Felicia Mostrom", 6);
+        s.hand("Anna", "Lucky Blow");
+        s.library("Anna", "Lucky Blow");
+        s.hand("Bob", "Psyche!");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: Felicia Mostrom blocks",
+                "Anna: strike with Lucky Blow", "Anna: option:0", "Bob: pass", "Bob: play Psyche! [CEL]");
+        assertTrue(s.g.log().contains("the queued combat begins"), log(s));
+        // asked only as the queued combat ends, not as the first one does
+        assertEquals(1, s.asked.stream().filter(q -> q.prompt().startsWith("Haven Hunting")).count(), log(s));
+        assertEquals(Zone.IN_PLAY, s.c(haven).zone(), log(s));
+    }
+
+    /** No Confidence is not a card requiring an Anarch (LSJ 20080812): Powerbase: Los Angeles unlocks nobody for it. */
+    @Test
+    void noConfidenceDoesNotRequireAnAnarch() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int casey = s.ready("Anna", "Casey Snyder", 6);
+        s.g.lock(casey);
+        s.card("Anna", "Powerbase: Los Angeles", Zone.IN_PLAY);
+        s.ready("Bob", "Brandon Grime", 3);
+        s.hand("Anna", "No Confidence");
+        s.turn("Anna", Phase.DISCARD).run("Anna: use Powerbase: Los Angeles", "Anna: from hand: discard", "Anna: No Confidence");
+        assertTrue(s.c(casey).locked, log(s));
+        assertFalse(offered(s, "Casey Snyder"), log(s));
     }
 }

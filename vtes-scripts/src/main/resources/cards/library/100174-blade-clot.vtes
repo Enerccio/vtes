@@ -22,11 +22,19 @@ Only usable when this anarch diablerizes a vampire with capacity 7 or more. Put 
   }
   on unlock_phase(any: true) {
     for each m: minion where m.controller == turn_player and m.counters_of("clot") >= 1 {
-      if m.is_vampire and m.ready { send_to_torpor(vampire(m)) } else { burn(m) }
+      // its controller chooses: to torpor or burned, or, in torpor, staying there or burned; an ally can't go to torpor,
+      // so it is burned (LSJ 20080612-3)
+      if m.is_vampire and m.ready {
+        either by m.controller { send_to_torpor(vampire(m)) } or { burn(m) }
+      } else {
+        if m.is_vampire { may by m.controller { burn(m) } } else { burn(m) }
+      }
     }
   }
-  on action_resolved if action.kind == rescue and action.successful and action.card.counters_of("clot") >= 1
-      and vampire(action.card).younger_than(action.acting) {
-    remove_counters(action.card, 1, kind: "clot")
+  on action_resolved if action.kind == rescue and action.successful {
+    for each v: vampire where action.targets_minion(v) and v.counters_of("clot") >= 1 and v.younger_than(action.acting) {
+      // all of them (PIB 20150122)
+      remove_counters(v, v.counters_of("clot"), kind: "clot")
+    }
   }
 }
