@@ -10723,8 +10723,8 @@
 - ruling_of: 101897  # Summon History: If used to fetch a card with a variable cost of X, X is zero (eg. {101563|Reanimated Corpse}), whatever cost was announced and paid for Summon History. [PIB 20111101]
   ref: PIB 20111101
   hash: "7078a70d"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.summonHistoryXIsZero]
 - ruling_of: 101969  # Thicker than Blood: The vampire coming out of uncontrolled keeps the cards and blood he has, if any. [LSJ 20100206-2]
   ref: LSJ 20100206-2
   hash: "e91b79d2"

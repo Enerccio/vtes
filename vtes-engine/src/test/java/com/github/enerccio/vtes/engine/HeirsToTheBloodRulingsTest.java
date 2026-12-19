@@ -977,4 +977,20 @@ class HeirsToTheBloodRulingsTest {
         int carna = s.g.player(s.seat("Anna")).zone(Zone.READY).getFirst();
         assertEquals(1, s.c(carna).attached().size(), log(s));
     }
+
+    /** Summon History fetching a card with a cost of X: its X is 0, whatever was paid (PIB 20111101). */
+    @Test
+    void summonHistoryXIsZero() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Gwyedd", 6);
+        s.card("Anna", "Dodge", Zone.LIBRARY);
+        int corpse = s.card("Anna", "Reanimated Corpse", Zone.LIBRARY);
+        s.card("Anna", "Dodge", Zone.LIBRARY);
+        s.hand("Anna", "Summon History");
+        s.turn("Anna", Phase.MINION);
+        s.run("Anna: Gwyedd plays Summon History [tem] (X = 3)", "Anna: from library",
+                "Anna: Reanimated Corpse");
+        assertEquals(0, (int) s.c(corpse).kinds.getOrDefault("pathos", 0), log(s) + asked(s));
+        assertEquals(Zone.REMOVED, s.c(corpse).zone(), log(s));
+    }
 }

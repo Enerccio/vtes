@@ -971,9 +971,11 @@ final class Eval {
                 // ANK 20181215)
                 Ir.CardProgram p = g.program(iid);
                 int minion = c.zone == Zone.ON_CARD ? c.host : env.get("this") instanceof CardRef t && g.isMinion(t.iid()) ? t.iid() : -1;
-                yield minion >= 0 && CardRegistry.is(p, CardType.EQUIPMENT) ? CardPlays.equipCost(g, p, minion)[1] : CardPlays.poolCost(p);
+                yield "X".equals(p.traits().poolCost()) ? 0
+                        : minion >= 0 && CardRegistry.is(p, CardType.EQUIPMENT) ? CardPlays.equipCost(g, p, minion)[1] : CardPlays.poolCost(p);
             }
-            case "blood_cost" -> CardPlays.bloodCost(g.program(iid));
+            // a cost of X is 0 outside its play (Summon History fetching Reanimated Corpse, PIB 20111101)
+            case "blood_cost" -> "X".equals(g.program(iid).traits().bloodCost()) ? 0 : CardPlays.bloodCost(g.program(iid));
             case "paid_blood_cost" -> {
                 // the blood cost as the minion playing it pays it, with the cost changes of cards in play (Watenda:
                 // LSJ 20091124)
