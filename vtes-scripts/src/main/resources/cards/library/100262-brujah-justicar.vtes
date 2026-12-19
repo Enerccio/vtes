@@ -5,8 +5,9 @@ card 100262 "Brujah Justicar" {
 Choose a ready Brujah. If this referendum passes, put this card on the chosen Brujah to represent the unique Camarilla title of Brujah Justicar. In this referendum, each ready Brujah gets 1 additional vote."""
   }
   tags title
+  // the unique Camarilla title: only a Camarilla vampire is chosen, none and the card is not played (G00034, LSJ 20041026)
   terms {
-    choose t: vampire where t.ready and t.clan == Brujah
+    choose t: vampire where t.ready and t.clan == Brujah and t.sect == Camarilla
     lasting referendum {
       for each v: vampire where v.ready and v.clan == Brujah { votes(v, +1) }
     }

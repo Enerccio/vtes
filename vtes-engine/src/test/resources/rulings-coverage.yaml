@@ -8,8 +8,8 @@
 - ruling_of: "G00022"  # Bewitching Oration: Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 1998
   ref: "PIB 20150105"
   hash: "db42653e"
-  status: not-testable
-  why: "no Milestone 1 card makes a referendum pass automatically"
+  status: tested
+  scenarios: [OpenRulingsTest.bewitchingOrationNotWhenAutoPassing]
 - ruling_of: 100323  # Change of Target: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LS
   ref: "LSJ 20070709"
   hash: "35570157"
@@ -156,8 +156,8 @@
 - ruling_of: "G00034"  # Toreador Justicar: Only a Camarilla vampire can be chosen, it cannot be played without a valid target. [LSJ 2
   ref: "LSJ 20041026"
   hash: "48980d1c"
-  status: not-testable
-  why: "every Toreador in Milestone 1 is Camarilla, so there is no wrong choice to refuse"
+  status: tested
+  scenarios: [OpenRulingsTest.toreadorJusticarNeedsACamarillaToreador]
 - ruling_of: "G00065"  # Second Tradition: Domain: The burn blood effect is not reduced by effects that reduce the cost of the card (
   ref: "ANK 20210226"
   hash: "f9518c1f"
@@ -201,8 +201,8 @@
 - ruling_of: 101143  # Magic of the Smith: Can fetch an equipment that is a location when in play. [LSJ 19971001-2]
   ref: "LSJ 19971001-2"
   hash: "5100f38b"
-  status: not-testable
-  why: "no equipment in Milestone 1 is a location"
+  status: tested
+  scenarios: [OpenRulingsTest.magicOfTheSmithFetchesALocation]
 - ruling_of: "G00132"  # Magic of the Smith: Does not prevent the acting vampire from playing the equipment/retainer/ally directly this
   ref: "ANK 20180817"
   hash: "aedeffdc"
@@ -566,8 +566,8 @@
 - ruling_of: 100588  # Dreams of the Sphinx: Cannot move blood to Imbued in the uncontrolled region. [LSJ 20070516]
   ref: "LSJ 20070516"
   hash: "9edba701"
-  status: not-testable
-  why: "no imbued is scripted (hunters are not built)"
+  status: tested
+  scenarios: [OpenRulingsTest.dreamsOfTheSphinxNotToAnImbued]
 - ruling_of: 100588  # Dreams of the Sphinx: Cannot be used when a card is played to draw a card that would cancel it "as i
   ref: "RTR 20040501"
   hash: "230a8e33"
@@ -1080,8 +1080,8 @@
 - ruling_of: 101272  # Nephandus: Additional damage provided by Aim cards are not reduced separately. [LSJ 20091123-2]
   ref: "LSJ 20091123-2"
   hash: "cb5ded74"
-  status: not-testable
-  why: "no Aim card is scripted"
+  status: tested
+  scenarios: [OpenRulingsTest.nephandusAndAnAim]
 - ruling_of: 101272  # Nephandus: Damage done by a weapon is reduced if it is wielded by the opposing minion. [LSJ 20091123
   ref: "LSJ 20091123-2"
   hash: "ae305e67"

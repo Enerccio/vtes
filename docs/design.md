@@ -2012,6 +2012,7 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   a combat-ends strike for the whole action (LSJ 20100308), where it had held for the first round only.
   Amulet of Temporal Perception's "only once each turn" is counted on the card (tag `grant_once_each_turn`), so a second
   copy gives a second use (ANK 20230316); it had been usable for every card.
+  The justicar title cards choose only a Camarilla vampire, and are not played with none (G00034, LSJ 20041026).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

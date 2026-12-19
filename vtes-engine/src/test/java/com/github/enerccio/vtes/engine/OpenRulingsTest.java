@@ -436,4 +436,74 @@ class OpenRulingsTest {
             assertEquals(second, offeredAgain, asked(s));
         }
     }
+
+    /** Bewitching Oration is not usable in a referendum that passes automatically: there is no polling (PIB 20150105). */
+    @Test
+    void bewitchingOrationNotWhenAutoPassing() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 4);
+        s.ready("Anna", "Tamoszius", 3);
+        s.edge("Bob");
+        s.hand("Anna", "Political Flux", "Reversal of Fortunes", "Cryptic Rider", "Bewitching Oration");
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Political Flux", "Anna: 8", "Anna: Ayelech: 2 votes for", "Anna: Cryptic Rider");
+        int before = s.asked.size();
+        s.run("Anna: Tamoszius plays Reversal of Fortunes");
+        assertTrue(log(s).contains("passes automatically") || log(s).contains("automatically"), log(s));
+        assertFalse(s.asked.subList(before, s.asked.size()).stream()
+                .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Bewitching Oration"))), asked(s));
+    }
+
+    /** Toreador Justicar: only a Camarilla Toreador may be chosen, and with none it is not played (LSJ 20041026). */
+    @Test
+    void toreadorJusticarNeedsACamarillaToreador() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        int t = s.ready("Anna", "Tamoszius", 3);
+        s.c(t).sect = "Sabbat";
+        s.hand("Anna", "Toreador Justicar");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("Toreador Justicar")), s.labels().toString());
+        s.c(t).sect = "Camarilla";
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Toreador Justicar")), s.labels().toString());
+    }
+
+    /** Dreams of the Sphinx moves no blood to an imbued in the uncontrolled region (LSJ 20070516). */
+    @Test
+    void dreamsOfTheSphinxNotToAnImbued() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Ayelech", 3);
+        s.card("Anna", "Dreams of the Sphinx", Zone.IN_PLAY);
+        s.uncontrolled("Anna", "Anna \"Dictatrix11\" Suljic", 0);
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("\"blood\"")), s.labels().toString());
+        s.uncontrolled("Anna", "Lauren", 0);
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("\"blood\"")), s.labels().toString());
+    }
+
+    /** Magic of the Smith fetches an equipment that is a location in play (Catacombs, LSJ 19971001-2). */
+    @Test
+    void magicOfTheSmithFetchesALocation() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int ayelech = s.ready("Anna", "Ayelech", 3);
+        s.hand("Anna", "Magic of the Smith");
+        s.library("Anna", "Bonding");
+        int c = s.card("Anna", "Catacombs", Zone.LIBRARY);
+        s.turn("Anna", Phase.MINION).run("Anna: Ayelech plays Magic of the Smith [tha]", "Anna: Catacombs");
+        assertEquals(ayelech, s.c(c).host(), log(s));
+    }
+
+    /** Nephandus: an aim's +2 is not reduced on its own; the strike is reduced by 1 once (LSJ 20091123-2). */
+    @Test
+    void nephandusAndAnAim() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Dela Eden", 5);
+        int nephandus = s.ready("Bob", "Nephandus", 0);
+        s.c(nephandus).counters = 4;
+        s.hand("Anna", "Target Vitals", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Dela Eden bleeds Bob", "Bob: Nephandus blocks", "Anna: hand strike", "Anna: play Target Vitals");
+        assertTrue(log(s).contains("Target Vitals"), log(s) + asked(s));
+        assertEquals(4 - 3, s.c(nephandus).counters, "2 less 1, then the aim's +2: " + log(s));
+    }
 }

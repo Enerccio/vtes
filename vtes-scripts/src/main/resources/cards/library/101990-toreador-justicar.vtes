@@ -5,8 +5,9 @@ card 101990 "Toreador Justicar" {
 Choose a ready Toreador. Successful referendum means this card is put on the chosen Toreador to represent the unique Camarilla title of Toreador Justicar. In this referendum, each ready Toreador gets +1 vote."""
   }
   tags title
+  // the unique Camarilla title: only a Camarilla vampire is chosen, none and the card is not played (G00034, LSJ 20041026)
   terms {
-    choose t: vampire where t.ready and t.clan == Toreador
+    choose t: vampire where t.ready and t.clan == Toreador and t.sect == Camarilla
     lasting referendum {
       for each v: vampire where v.ready and v.clan == Toreador { votes(v, +1) }
     }

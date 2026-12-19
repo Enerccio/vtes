@@ -5,8 +5,9 @@ card 102021 "Tremere Justicar" {
 Choose a ready Tremere. If this referendum is successful, put this card on the chosen Tremere to represent the unique Camarilla title of Tremere Justicar. In this referendum, each Tremere gets 1 extra vote."""
   }
   tags title
+  // the unique Camarilla title: only a Camarilla vampire is chosen, none and the card is not played (G00034, LSJ 20041026)
   terms {
-    choose t: vampire where t.ready and t.clan == Tremere
+    choose t: vampire where t.ready and t.clan == Tremere and t.sect == Camarilla
     lasting referendum {
       for each v: vampire where v.ready and v.clan == Tremere { votes(v, +1) }
     }

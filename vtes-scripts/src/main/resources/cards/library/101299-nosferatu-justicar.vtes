@@ -5,8 +5,9 @@ card 101299 "Nosferatu Justicar" {
 Choose a ready Nosferatu. If this referendum is successful, put this card on the chosen Nosferatu to represent the unique Camarilla title of Nosferatu Justicar. In this referendum, each Nosferatu gets 1 extra vote."""
   }
   tags title
+  // the unique Camarilla title: only a Camarilla vampire is chosen, none and the card is not played (G00034, LSJ 20041026)
   terms {
-    choose t: vampire where t.ready and t.clan == Nosferatu
+    choose t: vampire where t.ready and t.clan == Nosferatu and t.sect == Camarilla
     lasting referendum {
       for each v: vampire where v.ready and v.clan == Nosferatu { votes(v, +1) }
     }

@@ -5,8 +5,9 @@ card 102111 "Ventrue Justicar" {
 Choose a ready Ventrue. If this referendum is successful, put this card on the chosen Ventrue to represent the unique Camarilla title of Ventrue Justicar. In this referendum, each Ventrue gets 1 extra vote."""
   }
   tags title
+  // the unique Camarilla title: only a Camarilla vampire is chosen, none and the card is not played (G00034, LSJ 20041026)
   terms {
-    choose t: vampire where t.ready and t.clan == Ventrue
+    choose t: vampire where t.ready and t.clan == Ventrue and t.sect == Camarilla
     lasting referendum {
       for each v: vampire where v.ready and v.clan == Ventrue { votes(v, +1) }
     }
