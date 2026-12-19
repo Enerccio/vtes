@@ -10,7 +10,8 @@ card 101214 "Mind of the Wilds" {
       on blocked {
         let b = action.blocker
         grant_optional_maneuver(this, 1)
-        lasting first_round { cannot_use_combat_ends(b) }
+        // "for the duration of the action": every round of every combat (LSJ 20100308)
+        lasting action { cannot_use_combat_ends(b) }
       }
     }
   }
@@ -20,7 +21,8 @@ card 101214 "Mind of the Wilds" {
       on blocked {
         let b = action.blocker
         grant_optional_maneuver(this, 1)
-        lasting first_round { cannot_use_combat_ends(b) }
+        // "for the duration of the action": every round of every combat (LSJ 20100308)
+        lasting action { cannot_use_combat_ends(b) }
       }
     }
   }

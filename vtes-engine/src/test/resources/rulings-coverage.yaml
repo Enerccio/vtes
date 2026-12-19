@@ -10341,8 +10341,8 @@
 - ruling_of: 100048  # Amulet of Temporal Perception: A second copy allows a second use in the same turn. [ANK 20230316]
   ref: ANK 20230316
   hash: "14a15201"
-  status: todo
-  why: "the Amulet's once each turn is not counted, so a second copy's use can't be checked"
+  status: tested
+  scenarios: [OpenRulingsTest.amuletOnceEachTurnASecondCopyAgain]
 - ruling_of: 100134  # Barrenness: [mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum of 1). [ANK 20180719-1]
   ref: ANK 20180719-1
   hash: "1aafdaa3"
@@ -10396,8 +10396,8 @@
 - ruling_of: 100487  # Dagger: Still allows to fetch a second Dagger if equipped in a non-standard way (eg. {100825|Gift of Bellona}). [LSJ 20100421]
   ref: LSJ 20100421
   hash: "a410d253"
-  status: todo
-  why: "a Dagger equipped by Gift of Bellona is not equipped from hand, so the second Dagger is not offered"
+  status: tested
+  scenarios: [OpenRulingsTest.daggerFetchesASecondDagger]
 - ruling_of: 100510  # Death Seeker: If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]
   ref: RBK cancel-a-card
   hash: "fcd2a6b8"
@@ -10476,8 +10476,8 @@
 - ruling_of: 101020  # Jar of Skin Eaters: Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]
   ref: ANK 20190203
   hash: "7df17024"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [OpenRulingsTest.jarOfSkinEatersForATremereAntitribu]
 - ruling_of: 101020  # Jar of Skin Eaters: Using the Jar action does not force the minion to strike with it if he is blocked. [LSJ 19971215]
   ref: LSJ 19971215
   hash: "c7b47fc7"
@@ -10541,8 +10541,8 @@
 - ruling_of: 101214  # Mind of the Wilds: The blocking minion is prohibited to strike: combat ends for the duration of the action (during any round of any combat). [LSJ 20100308]
   ref: LSJ 20100308
   hash: "0c1ef2f6"
-  status: todo
-  why: "Mind of the Wilds' ban on the blocker's strikes holds for the first round only"
+  status: tested
+  scenarios: [OpenRulingsTest.mindOfTheWildsAllTheAction]
 - ruling_of: 101236  # Momentary Delay: Can be used if a Slave locked to enter combat instead of the blocking minion, if the other conditions are met. [ANK 20200114]
   ref: ANK 20200114
   hash: "37de9616"
@@ -10751,8 +10751,8 @@
 - ruling_of: 200136  # Arishat: Her ability applies to Priscus votes and ballots. [LSJ 19971001]
   ref: LSJ 19971001
   hash: "baf0cde5"
-  status: todo
-  why: "Arishat's abstain does not reach a priscus's ballots"
+  status: tested
+  scenarios: [OpenRulingsTest.arishatCancelsABallot]
 - ruling_of: 200136  # Arishat: Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]
   ref: LSJ 20100311
   hash: "7c4c4102"

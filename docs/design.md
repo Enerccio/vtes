@@ -2007,6 +2007,11 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
   in the action is still known to triggers drained once the action has ended (`Game.lastAction`), and the strike cards
   chosen as strikes are recorded with the action (`ActionState.struck`), so Henry Taylor and Marthe Dizier find them;
   a card of two types counts as a combat card only when played as one (`played_as_combat_in_action_by`, LSJ 20031221).
+  Dagger offers its second Dagger after its own equip action from hand too, and after Gift of Bellona [VAL] equips it
+  once blocked (LSJ 20100421); it had answered only equips that were no action. Mind of the Wilds keeps the blocker from
+  a combat-ends strike for the whole action (LSJ 20100308), where it had held for the first round only.
+  Amulet of Temporal Perception's "only once each turn" is counted on the card (tag `grant_once_each_turn`), so a second
+  copy gives a second use (ANK 20230316); it had been usable for every card.
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).

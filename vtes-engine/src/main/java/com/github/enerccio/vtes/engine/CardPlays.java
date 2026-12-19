@@ -1502,13 +1502,43 @@ final class CardPlays {
      * "Ian may play cards that require a Discipline as though he has the basic level of that Discipline": a basic
      * requirement of a real Discipline (not Maleficia or Striga, "not a Discipline") is met.
      */
+    /**
+     * A grant "can be used only once each turn" (Amulet of Temporal Perception, tag {@code grant_once_each_turn}) used
+     * already this turn; a second copy is a second use (ANK 20230316).
+     */
+    static boolean grantUsed(Game g, Statics.Effect e) {
+        return e.source() >= 0 && g.program(e.source()).tags().contains("grant_once_each_turn")
+                && g.uses.contains("grant:" + e.source() + ":" + g.turnNumber);
+    }
+
+    /** A card played through such a grant uses it: the first unused one meeting a requirement the minion lacks. */
+    static void useGrant(Game g, Ir.CardProgram program, int mode, int minion) {
+        if (mode < 0 || mode >= program.modes().size() || !g.isVampire(minion)) {
+            return;
+        }
+        for (var sel : program.modes().get(mode).selector().disciplines()) {
+            if (sel.superior() || g.has(minion, new DisciplineLevel(sel.discipline(), false))) {
+                continue;
+            }
+            for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
+                if (e.player() == g.controller(minion) && e.value() instanceof DisciplineLevel l && (e.minion() < 0 || e.minion() == minion)
+                        && l.discipline() == sel.discipline() && !grantUsed(g, e)) {
+                    if (e.source() >= 0 && g.program(e.source()).tags().contains("grant_once_each_turn")) {
+                        g.uses.add("grant:" + e.source() + ":" + g.turnNumber);
+                    }
+                    return;
+                }
+            }
+        }
+    }
+
     static boolean anyBasic(Game g, int minion, DisciplineLevel d) {
         if (d.superior()) {
             return false;
         }
         for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
             if (e.player() == g.controller(minion) && g.isVampire(minion) && e.value() instanceof DisciplineLevel l
-                    && (e.minion() < 0 || e.minion() == minion) && l.discipline() == d.discipline()) {
+                    && (e.minion() < 0 || e.minion() == minion) && l.discipline() == d.discipline() && !grantUsed(g, e)) {
                 return true;
             }
         }
@@ -1751,7 +1781,7 @@ final class CardPlays {
         for (Statics.Effect e : Statics.of(g, "discipline_basic_for")) {
             if (e.player() == g.controller(minion) && g.isVampire(minion) && e.value() instanceof DisciplineLevel l
                     && (e.minion() < 0 || e.minion() == minion) && required.stream().anyMatch(d -> d.discipline() == l.discipline() && !d.superior())
-                    && !g.has(minion, new DisciplineLevel(l.discipline(), false))) {
+                    && !g.has(minion, new DisciplineLevel(l.discipline(), false)) && !grantUsed(g, e)) {
                 cost += e.amount();
             }
         }

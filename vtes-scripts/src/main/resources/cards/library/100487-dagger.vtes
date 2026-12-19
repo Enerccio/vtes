@@ -17,6 +17,16 @@ You can put a second Dagger from your hand or ash heap on this minion after they
   static during combat if combat.involves(bearer) and combat.opponent_of(bearer).clan == Kiasyd {
     weapon_damage(self, 0, aggravated: true)
   }
+  // equipped by its own equip action from your hand, also once Gift of Bellona [VAL] equipped it after a block (LSJ 20100421)
+  on action_resolved if action.kind == equip and action.card == self and action.equips_from_hand and bearer == action.acting {
+    may {
+      either {
+        choose d: card in hand(you) where d.name == "Dagger" { put_on(d, bearer) }
+      } or {
+        choose d: card in ash_heap(you) where d.name == "Dagger" { put_on(d, bearer) }
+      }
+    }
+  }
   on equipped_from_hand if equipment == self {
     may {
       either {

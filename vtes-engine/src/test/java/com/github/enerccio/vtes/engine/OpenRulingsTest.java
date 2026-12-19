@@ -353,4 +353,87 @@ class OpenRulingsTest {
         }
         assertTrue(offered(s, "Anna", "Business Pressure"), asked(s));
     }
+
+    /** Jar of Skin Eaters requires a Tremere or a Tremere antitribu, either one (ANK 20190203). */
+    @Test
+    void jarOfSkinEatersForATremereAntitribu() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Bryan Van Duesen", 7);
+        s.hand("Anna", "Jar of Skin Eaters");
+        s.turn("Anna", Phase.MINION);
+        assertTrue(s.labels().stream().anyMatch(l -> l.contains("Jar of Skin Eaters")), s.labels().toString());
+    }
+
+    /** Mind of the Wilds: the blocker can't use a strike: combat ends for the whole action, not only the first round (LSJ 20100308). */
+    @Test
+    void mindOfTheWildsAllTheAction() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Caliban", 6);
+        s.hand("Anna", "Mind of the Wilds", "Telepathic Tracking");
+        s.ready("Bob", "Klaus Konrecht", 8);
+        s.hand("Bob", "Majesty", "Dodge");
+        s.turn("Anna", Phase.MINION).run("Anna: Caliban bleeds Bob", "Anna: play Mind of the Wilds [ani][aus]", "Bob: Klaus Konrecht blocks",
+                "Anna: pass", "Bob: hand strike", "Anna: pass", "Anna: play Telepathic Tracking [AUS] with Caliban", "Bob: hand strike");
+        assertTrue(s.g.log().stream().anyMatch(l -> l.contains("round 2 instead of the end of combat")), log(s) + asked(s));
+        long strikes = s.asked.stream().filter(q -> q.seat() == s.seat("Bob") && q.kind().equals("combat.strike")).count();
+        assertEquals(2, strikes, asked(s));
+        assertFalse(offered(s, "Bob", "Majesty"), asked(s));
+    }
+
+    /** Arishat's abstain reaches a priscus's ballots too (LSJ 19971001, LSJ 20100311). */
+    @Test
+    void arishatCancelsABallot() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Tamoszius", 3);
+        s.ready("Anna", "Arishat", 3);
+        s.ready("Bob", "Kendrick", 3);
+        s.hand("Anna", "Kine Resources Contested");
+        s.turn("Anna", Phase.MINION).run("Anna: Tamoszius plays Kine Resources Contested",
+                "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Bob", "Anna: 1 point to Anna",
+                "Anna: Kine Resources Contested: 1 vote for", "Bob: Kendrick: 1 ballot against", "Anna: use Arishat", "Anna: Kendrick");
+        assertFalse(s.g.log().contains("the prisci block casts 3 votes against, 1 ballots to 0"), log(s));
+        assertTrue(log(s).contains("passes"), log(s) + asked(s));
+    }
+
+    /** Dagger: a second Dagger after an equip action from hand, and after Gift of Bellona [VAL] equips it once blocked (LSJ 20100421). */
+    @Test
+    void daggerFetchesASecondDagger() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        int a = s.ready("Anna", "Ariel", 6);
+        s.hand("Anna", "Dagger", "Dagger");
+        s.turn("Anna", Phase.MINION).run("Anna: Ariel equips with Dagger", "Anna: yes", "Anna: from hand", "Anna: Dagger");
+        assertEquals(2, s.c(a).attached.stream().filter(c -> s.g.name(c).equals("Dagger")).count(), log(s) + asked(s));
+
+        Scenario t = Scenario.table("Anna", "Bob");
+        int b = t.ready("Anna", "Ariel", 6);
+        t.hand("Anna", "Dagger", "Dagger", "Gift of Bellona");
+        t.ready("Bob", "Hafthor Thorsteinsson", 7);
+        t.turn("Anna", Phase.MINION).run("Anna: Ariel equips with Dagger", "Bob: Hafthor Thorsteinsson blocks",
+                "Anna: play Gift of Bellona [VAL]", "Anna: yes", "Anna: from hand", "Anna: Dagger");
+        assertEquals(2, t.c(b).attached.stream().filter(c -> t.g.name(c).equals("Dagger")).count(), log(t) + asked(t));
+    }
+
+    /** Amulet of Temporal Perception is used once each turn; a second copy is a second use (ANK 20230316). */
+    @Test
+    void amuletOnceEachTurnASecondCopyAgain() {
+        for (boolean second : new boolean[]{false, true}) {
+            Scenario s = Scenario.table("Anna", "Bob");
+            s.ready("Anna", "Tamoszius", 3);
+            s.ready("Anna", "Danielle Diron", 3);
+            int t = s.ready("Bob", "Trevon Parker", 6);
+            int amulet = s.on("Bob", "Amulet of Temporal Perception", t);
+            s.hand("Bob", "Quicksilver Contemplation", "Quicksilver Contemplation");
+            s.turn("Anna", Phase.MINION).run("Anna: Tamoszius bleeds Bob", "Bob: play Quicksilver Contemplation [tem]");
+            assertTrue(log(s).contains("Quicksilver Contemplation"), log(s) + asked(s));
+            if (second) {
+                s.g.move(amulet, Zone.ASH_HEAP, s.seat("Bob"));
+                s.on("Bob", "Amulet of Temporal Perception", t);
+            }
+            int before = s.asked.size();
+            s.run("Anna: Danielle Diron bleeds Bob");
+            boolean offeredAgain = s.asked.subList(before, s.asked.size()).stream()
+                    .anyMatch(q -> q.options().stream().anyMatch(o -> o.label().contains("Quicksilver")));
+            assertEquals(second, offeredAgain, asked(s));
+        }
+    }
 }

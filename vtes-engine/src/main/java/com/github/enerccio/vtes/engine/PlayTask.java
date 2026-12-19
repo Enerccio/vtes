@@ -125,6 +125,9 @@ final class PlayTask extends Task {
             }
             case WINDOW -> {
                 Game.AsPlayed f = g.lastAsPlayed;
+                if (!(f != null && f.card() == play.card() && f.cancelled()) && play.minion() >= 0) {
+                    CardPlays.useGrant(g, program, play.mode(), play.minion());
+                }
                 if (f != null && f.card() == play.card() && f.cancelled()) {
                     // no effect; the cost paid unless the cancel says not; replaced now (G00058, LSJ 20080630)
                     if (f.costPaid()) {

@@ -4,7 +4,7 @@ card 100048 "Amulet of Temporal Perception" {
     text: """Unique.
 This vampire can burn 1 blood to play a card requiring Temporis [tem] as if they had basic Temporis. This equipment can be used only once each turn."""
   }
-  tags unique
+  tags unique, grant_once_each_turn
   // "burn 1 blood to play a card requiring Temporis as if they had basic Temporis": the blood is the card's extra cost
   static { discipline_basic_for(bearer.controller, [tem], 1, minion: bearer) }
 }
