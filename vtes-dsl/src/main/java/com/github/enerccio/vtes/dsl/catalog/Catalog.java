@@ -2176,7 +2176,7 @@ public final class Catalog {
                 + "effect that sets its sect (Hackerspace).", Map.of("vampire", VAMPIRE));
         timing("employed_by_effect", Timing.Kind.EVENT, "A minion recruits an ally or employs a retainer other than by an "
                 + "action (Pack Alpha, Piper): the minion and the card (Baba Yaga, PIB 20150105-2).",
-                Map.of("minion", MINION, "card", CARD));
+                ordered("minion", MINION, "card", CARD));
         timing("becomes_liaison", Timing.Kind.EVENT, "A vampire becomes a liaison (Rise of the Nephtali).",
                 Map.of("vampire", VAMPIRE));
         timing("pool_lost", Timing.Kind.EVENT, "A Methuselah loses pool, burned or paid (Conniver, Poison Pill).",
