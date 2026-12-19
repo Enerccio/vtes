@@ -1,0 +1,30 @@
+card 201130 "Porphyry" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 4
+    disciplines: [POT] [vis]
+    sect: Camarilla
+    group: 6
+    text: """Camarilla: Porphyry gets +2 bleed against a Methuselah who controls a location. Flight [FLIGHT]. Tremere slave."""
+  }
+  static during during_action if action.acting == self and action.kind == bleed and action.target.controls_tagged(#location) >= 1 {
+    bleed(self, +2)
+  }
+  tags slave
+  static { discipline(self, [fli]) }
+  // slave to the Tremere (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+}

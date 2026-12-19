@@ -1,0 +1,20 @@
+card 100552 "Disciple of Lazarus" {
+  traits {
+    type: [ACTION]
+    clan: Harbinger_of_Skulls
+    text: """+1 stealth action.
+Add 2 blood to a younger Harbinger of Skulls in your uncontrolled region, or search your crypt for {a} Harbinger of Skulls, reveal them, and move them to your uncontrolled region (shuffle afterward)."""
+  }
+  act other undirected { stealth(+1) }
+  effect {
+    either {
+      choose v: vampire in uncontrolled(you) where v.clan == Harbinger_of_Skulls and v.younger_than(this) { add_blood(v, 2) }
+    } or {
+      choose v: card in crypt(you) where minion(v).clan == Harbinger_of_Skulls {
+        reveal(v)
+        move_to_uncontrolled(v)
+      }
+      shuffle(crypt(you))
+    }
+  }
+}

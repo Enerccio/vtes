@@ -1728,6 +1728,12 @@ final class CardPlays {
                 cost = Math.max(0, cost + e.amount());
             }
         }
+        // "cards requiring a Gargoyle cost Chalcedony 1 fewer blood or pool"
+        for (Statics.Effect e : Statics.of(g, "clan_requirement_cost")) {
+            if (minion >= 0 && cost > 0 && e.minion() == minion && requiresClan(program, e.cardName())) {
+                cost = Math.max(0, cost + e.amount());
+            }
+        }
         // "this card costs Followers of Set 1 fewer blood" (Mental Maze)
         if (mode >= 0 && mode < program.modes().size() && program.modes().get(mode).tags().contains("setite_discount")
                 && g.clans(minion).stream().anyMatch(c -> c.replace('_', ' ').equalsIgnoreCase("Follower of Set")
@@ -1737,7 +1743,7 @@ final class CardPlays {
         // "cards requiring Necromancy cost Giovanni 1 fewer blood" (The Path of Bone)
         for (Statics.Effect e : Statics.of(g, "clan_blood_cost_change")) {
             if (minion >= 0 && g.isVampire(minion) && g.clans(minion).contains(e.cardName()) && (cost > 0 || e.amount() > 0)
-                    && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
+                    && (e.player() < 0 || e.player() == g.controller(minion)) && (e.value() == null || required.stream().anyMatch(d -> d.discipline() == ((DisciplineLevel) e.value()).discipline()))) {
                 cost = Math.max(0, cost + e.amount());
             }
         }
@@ -1875,7 +1881,18 @@ final class CardPlays {
                 cost = Math.max(0, cost + e.amount());
             }
         }
+        int by = env.get("this") instanceof Eval.CardRef r ? r.iid() : -1;
+        for (Statics.Effect e : Statics.of(g, "clan_requirement_cost")) {
+            if (by >= 0 && cost > 0 && e.minion() == by && requiresClan(program, e.cardName())) {
+                cost = Math.max(0, cost + e.amount());
+            }
+        }
         return cost;
+    }
+
+    /** The card requires that clan (its clan trait names it). */
+    static boolean requiresClan(Ir.CardProgram program, String clan) {
+        return program.traits().clans().stream().anyMatch(c -> c.replace('_', ' ').equalsIgnoreCase(clan.replace('_', ' ')));
     }
 
     static boolean affordable(Game g, Ir.CardProgram program, int seat, Map<String, Object> env) {

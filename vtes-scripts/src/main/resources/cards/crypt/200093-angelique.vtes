@@ -1,0 +1,12 @@
+card 200093 "Angelique" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 9
+    disciplines: [AUS] [FOR] [NEC] [SER] [THA]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: While Angelique is ready, cards requiring Necromancy [nec] cost Harbingers of Skulls you control 1 fewer blood."""
+  }
+  static if self.ready { clan_blood_cost_change(Harbinger_of_Skulls, -1, discipline: [nec], player: you) }
+}

@@ -1,0 +1,18 @@
+card 201508 "Zizi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 3
+    disciplines: [san] [vic]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: If /Viri/ is in your ready region, Zizi can lock to unlock another Blood Brother of the same circle. Budapest circle. Sterile."""
+  }
+  static { circle(self, "Budapest"); sterile(self) }
+  ability "unlock" {
+    when any_time if you.controls_named("Viri", ready: true) and self.ready
+    target v: vampire where v.ready and v.locked and v != self and v.clan == Blood_Brother and v.same_circle(self)
+    cost { lock(self) }
+    effect { unlock(v) }
+  }
+}

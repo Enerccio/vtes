@@ -58,7 +58,7 @@ final class Statics {
             "cannot_use_combat_ends", "no_votes_against_blood_hunt", "no_votes_for_blood_hunt", "votes_against_cost", "cannot_diablerise", "immune_to_normal_damage", "immune_to_aggravated_damage", "immune_to_melee_weapons",
             "cannot_play_action_cards", "cannot_play_reactions", "cannot_react_to", "tag_pool_cost", "tag_blood_cost", "not_infernal", "gains_infernal", "becomes_red_list", "not_red_list", "acting_reaction_cost", "kind_starting_life", "vampire_action_cost", "discard_action_replaced_at_unlock", "gains_black_hand", "gains_seraph", "play_as_vampire", "combat_cards_as_superior", "strikes_from", "cannot_have_tagged", "cannot_have_ranged_weapons", "cannot_recruit", "cannot_employ", "cannot_have_equipment", "cannot_act", "cannot_enter_combat", "cannot_vote",
             "only_hand_strikes", "strike_damage", "strike_cost", "cannot_use_equipment", "opposing_discipline_cost",
-            "retarget_cost", "plain_equipment_cost", "become_anarch_cost", "play_from_ash_heaps", "sect_requirement_cost", "blood_hunt_votes_on", "damage_taken_bonus", "edge_votes", "combat_acting_swapped", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
+            "retarget_cost", "plain_equipment_cost", "become_anarch_cost", "play_from_ash_heaps", "sect_requirement_cost", "clan_requirement_cost", "blood_hunt_votes_on", "damage_taken_bonus", "edge_votes", "combat_acting_swapped", "blocks_as_vampire", "damage_at_strike_resolution", "immune_to_damage_from",
             "cannot_play_strike_cards", "cannot_strike", "clan_intercept", "cannot_be_blocked_by_counters", "discipline_cards_no_capacity", "immune_to_named", "unlock_cost_off_turn", "player_bleed", "clan_discipline", "cannot_block_player", "cannot_play_named", "no_cards_requiring_title", "life_from_bearer", "cannot_block_older", "cannot_cancel_frenzy", "life_steal_backlash", "damage_cap", "stored_names_as_superior", "spent_blood_to_card", "blood_hunt_votes_against", "cannot_play_cards", "maneuvers_presses_only", "no_equipment_bleed", "immune_to_retainers", "no_additional_strikes", "undodgeable_strikes", "cannot_take_directed_actions", "every_hand_size", "no_votes_against_with_counters", "cannot_gain_blood", "inflicts_no_damage", "cannot_play_superior", "no_target_change", "edge_from_bleed", "directed_stealth", "sect_intercept", "clan_blood_cost_change", "only_card_actions", "cannot_block_vampires", "cannot_be_blocked_by_younger", "block_cost", "blocker_cost", "cannot_block_clan", "cannot_be_blocked_by_clan",
             "long_range_each_round", "cannot_gain_edge", "damage_reduction_from_clan", "immune_to_damage_from_kind", "torpor_instead_of_blood_hunt", "bleed_against", "title_votes",
             "clan_and_sect_from", "off_turn_actions", "may_block_actions_on", "open_hand", "block_any_seat", "sees_top",
@@ -498,6 +498,8 @@ final class Statics {
                             null, Prims.seatArg(g, a.get(0), env), -1));
                     case "play_from_ash_heaps" -> out.add(new Effect("play_from_ash_heaps", Prims.cardArg(g, a.get(0), env), 0, null,
                             -1, -1).with(Eval.expr(g, a.get(1), env)));
+                    case "clan_requirement_cost" -> out.add(new Effect("clan_requirement_cost", Prims.cardArg(g, a.get(0), env),
+                            Prims.intArg(g, a.get(2), env), String.valueOf(Eval.expr(g, a.get(1), env)), -1, -1));
                     case "sect_requirement_cost" -> out.add(new Effect("sect_requirement_cost", -1, Prims.intArg(g, a.get(2), env),
                             String.valueOf(Eval.expr(g, a.get(1), env)), Prims.seatArg(g, a.get(0), env), -1));
                     case "blood_hunt_votes_on" -> out.add(new Effect("blood_hunt_votes_on", Prims.cardArg(g, a.get(0), env),
@@ -585,7 +587,8 @@ final class Statics {
                     case "sect_intercept" -> out.add(new Effect("sect_intercept", -1, Prims.intArg(g, a.get(1), env),
                             String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1));
                     case "clan_blood_cost_change" -> out.add(new Effect("clan_blood_cost_change", -1, Prims.intArg(g, a.get(1), env),
-                            String.valueOf(Eval.expr(g, a.get(0), env)), -1, -1, null, null, -1,
+                            String.valueOf(Eval.expr(g, a.get(0), env)),
+                            a.size() > 3 && a.get(3) != null ? Prims.seatArg(g, a.get(3), env) : -1, -1, null, null, -1,
                             a.size() > 2 && a.get(2) != null ? Eval.expr(g, a.get(2), env) : null));
                     case "only_card_actions" -> out.add(new Effect("only_card_actions", Prims.cardArg(g, a.get(0), env), 0, null, -1,
                             Prims.cardArg(g, a.get(1), env)));
@@ -875,8 +878,9 @@ final class Statics {
                 return e.cardName();
             }
         }
-        if (c.zone == Zone.UNCONTROLLED) {
-            // a Blood Brother in the uncontrolled region is still of its printed circle (Unwholesome Bond [SAN])
+        if (c.zone == Zone.UNCONTROLLED || g.readingStatics) {
+            // a Blood Brother in the uncontrolled region is still of its printed circle (Unwholesome Bond [SAN]), and
+            // so is one read by another static's condition, which sees no statics (Achilles' Heel, ENGINE-CONV-022)
             Ir.CardProgram p = g.find(minion).orElse(null);
             if (p != null && !p.modes().isEmpty()) {
                 for (Ir.StaticEffect st : p.modes().getFirst().statics()) {

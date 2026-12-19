@@ -1,0 +1,16 @@
+card 200908 "Mambo Jeanne" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 9
+    disciplines: [FOR] [NEC] [OBF] [THN]
+    sect: Independent
+    group: 6
+    text: """Independent: Minions opposing Jeanne take 2 environmental damage each round during normal strike resolution at close range. +1 bleed."""
+  }
+  static { bleed(self, +1) }
+  // environmental, at the normal strike resolution, even against a dodge; none at long range
+  static during combat if combat.involves(self) and combat.range == close_range {
+    damage_at_strike_resolution(combat.opponent_of(self), 2)
+  }
+}

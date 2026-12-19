@@ -1,0 +1,33 @@
+card 201279 "Sheela Na Gig" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 2
+    disciplines: [vis]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: {During a bleed action,} Sheela Na Gig can lock to give {an acting} Tremere antitribu you control +1 bleed. Flight [FLIGHT]. Tremere antitribu slave."""
+  }
+  ability {
+    when during_action if action.kind == bleed and action.acting.clan == Tremere_antitribu and action.acting.controller == you
+    requires self != action.acting
+    cost { lock(self) }
+    effect { bleed(action.acting, +1) }
+  }
+  tags slave
+  static { discipline(self, [fli]) }
+  // slave to the Tremere antitribu (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere_antitribu) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere_antitribu and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+}

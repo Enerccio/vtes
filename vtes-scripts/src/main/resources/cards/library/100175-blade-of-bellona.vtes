@@ -1,0 +1,17 @@
+card 100175 "Blade of Bellona" {
+  traits {
+    type: [EQUIPMENT]
+    clan: Salubri_antitribu
+    text: """Melee weapon.
+Strike: strength+1 damage, with 1 optional maneuver each combat, only usable to get to close range."""
+  }
+  tags weapon, melee
+  strike "strength+1 damage" {
+    effect { damage(opponent, this.strength + 1) }
+    ability "optional maneuver" {
+      when maneuver
+      limit 1 per combat
+      effect { maneuver(close_only: true) }
+    }
+  }
+}

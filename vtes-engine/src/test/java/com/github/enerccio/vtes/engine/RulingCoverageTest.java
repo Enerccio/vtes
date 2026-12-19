@@ -191,6 +191,10 @@ class RulingCoverageTest {
         for (com.github.enerccio.vtes.cards.Card c : AnthologyTest.anthology()) {
             ids.putIfAbsent(c.id(), c.name());
         }
+        // Lost Kindred, the whole set
+        for (com.github.enerccio.vtes.cards.Card c : LostKindredTest.lostKindred()) {
+            ids.putIfAbsent(c.id(), c.name());
+        }
         for (int id : new int[]{100618, 101031, 101500, 101740}) {
             ids.putIfAbsent(id, Scenario.REGISTRY.get(id).name());
         }

@@ -1,0 +1,18 @@
+card 200983 "Michaela" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 7
+    disciplines: [AUS] [FOR] [PRE] [VAL]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: Once each combat, Michaela can burn 1 blood to cancel a grapple or aim card as it is played by an opposing minion, and its cost is not paid."""
+  }
+  ability "cancel" {
+    when as_played if (played.has_tag(#grapple) or played.has_tag(#aim)) and self.in_combat
+      and played.played_by.in_combat and played.played_by != self
+    limit 1 per combat
+    cost { burn_blood(self, 1) }
+    effect { cancel(played, cost_paid: false) }
+  }
+}

@@ -1,0 +1,37 @@
+card 201436 "Verbruch" {
+  traits {
+    type: [VAMPIRE]
+    clan: Gargoyle
+    capacity: 5
+    disciplines: [for] [POT] [VIS]
+    sect: Camarilla
+    group: 5
+    text: """Camarilla: As Verbruch enters play, you can search your crypt for {a} Tremere, reveal them, and move them to your uncontrolled region. Flight [FLIGHT]. Tremere slave."""
+  }
+  ability "search" {
+    when enters_play
+    effect {
+      choose v: card in crypt(you) where minion(v).clan == Tremere {
+        reveal(v)
+        move_to_uncontrolled(v)
+      }
+      shuffle(crypt(you))
+    }
+  }
+  tags slave
+  static { discipline(self, [fli]) }
+  // slave to the Tremere (Rulebook p. 41)
+  static if you.ready_vampires(clan: Tremere) == 0 and not self.freed { cannot_take_directed_actions(self) }
+  ability "slave" {
+    when blocked_before_resolution if action.acting.clan == Tremere and action.acting.controller == you
+      and action.acting != self and self.ready and not self.locked and not self.freed
+    cost { lock(self) }
+    effect {
+      let a = action.acting
+      let b = action.blocker
+      block_without_combat()
+      unlock(a)
+      enter_combat(self, b)
+    }
+  }
+}

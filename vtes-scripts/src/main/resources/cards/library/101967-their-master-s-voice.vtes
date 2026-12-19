@@ -1,0 +1,12 @@
+card 101967 "Their Master's Voice" {
+  traits {
+    type: [REACTION]
+    clan: Tremere, Tremere_antitribu
+    text: """Usable by a locked vampire.
+Unlock a gargoyle creature ally or a ready slave Gargoyle you control."""
+  }
+  tags usable_locked
+  target m: minion where m.controller == you and m.locked
+    and ((m.is_ally and m.of_kind("gargoyle creature")) or (m.ready and m.clan == Gargoyle and m.has_tag(#slave)))
+  effect { unlock(m) }
+}

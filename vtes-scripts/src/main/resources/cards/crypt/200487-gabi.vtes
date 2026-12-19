@@ -1,0 +1,13 @@
+card 200487 "Gabi" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 5
+    disciplines: [for] [SAN] [VIC]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: A minion opposing Gabi cannot strike: dodge during the first round of combat. Budapest circle. Sterile."""
+  }
+  static { circle(self, "Budapest"); sterile(self) }
+  static during combat if combat.involves(self) and combat.round == 1 { cannot_dodge(combat.opponent_of(self)) }
+}

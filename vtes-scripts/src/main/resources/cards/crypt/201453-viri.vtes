@@ -1,0 +1,13 @@
+card 201453 "Viri" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 3
+    disciplines: [san] [vic]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: While /Zizi/ is in your ready region, Viri gets +1 strength. Budapest circle. Sterile."""
+  }
+  static { circle(self, "Budapest"); sterile(self) }
+  static if you.controls_named("Zizi", ready: true) { strength(self, +1) }
+}

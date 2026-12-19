@@ -1,0 +1,27 @@
+card 102077 "Unleash the Hounds" {
+  traits {
+    type: [ACTION MODIFIER]
+    disciplines: [vis], [dom]
+    text: """Only usable during a bleed action.
+[dom] +1 bleed (limited).
+[vis] +1 bleed (limited).
+[VIS] Only usable by a unique slave Gargoyle. +1 bleed for each ready vampire of the enslaving clan you control (limited)."""
+  }
+  when during_action if action.kind == bleed
+  mode [dom] {
+    tags limited
+    effect { bleed(+1) }
+  }
+  mode [vis] {
+    tags limited
+    effect { bleed(+1) }
+  }
+  // the enslaving clan: Tremere for the Camarilla slaves, Tremere antitribu for the Sabbat ones
+  mode [VIS] {
+    tags limited
+    requires this.unique and this.clan == Gargoyle and this.has_tag(#slave)
+    effect {
+      if this.sect == Sabbat { bleed(you.ready_vampires(clan: Tremere_antitribu)) } else { bleed(you.ready_vampires(clan: Tremere)) }
+    }
+  }
+}

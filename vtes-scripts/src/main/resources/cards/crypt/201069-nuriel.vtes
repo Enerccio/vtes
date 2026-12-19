@@ -1,0 +1,14 @@
+card 201069 "Nuriel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 8
+    disciplines: [AUS] [cel] [dom] [FOR] [VAL]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: Nuriel gets 1 optional additional strike (limited) during the first round of combat. He inflicts +1 damage with melee weapons."""
+  }
+  tags limited
+  static { strike_damage(self, +1, melee_only: true) }
+  static during combat if combat.involves(self) and combat.round == 1 { optional_additional_strike(self, 1, limited: true) }
+}

@@ -1,0 +1,14 @@
+card 102107 "Vengeful Spirit" {
+  traits {
+    type: [RETAINER]
+    blood_cost: 1
+    clan: Harbinger_of_Skulls
+    text: """Wraith with 2 life.
+The employer gets +1 bleed. Vengeful Spirit inflicts 1 damage on the opposing minion each round of combat during normal strike resolution at close range."""
+  }
+  static { bleed(bearer, +1) }
+  // the retainer's damage: environmental, at the normal strike resolution, even against a dodge; none at long range
+  static during combat if combat.involves(bearer) and combat.range == close_range {
+    damage_at_strike_resolution(combat.opponent_of(bearer), 1)
+  }
+}

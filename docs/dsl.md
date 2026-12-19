@@ -672,6 +672,10 @@ the lack of one: Vidal Jarbeaux), the tag
   `first_round_strikes(m, discipline:)` (Al-Ashrad); `requirement_cost(..., clan_only:, allies_only:)` (Inyanga);
   `p.used_discard_action` (Count Jocalo).
 - Anthology: `blood_hunt_votes_on(v, n)` (Styles Margs); `edge_votes(n)` (Eat the Rich).
+- Lost Kindred: `clan_requirement_cost(m, Gargoyle, -1)` (Chalcedony: cards requiring the clan cost the minion less);
+  `clan_blood_cost_change(..., player: p)` (Angelique: only that Methuselah's vampires); `choose_circle(card)` on any card
+  (Achilles' Heel names a circle, read by `same_circle`); `put_ally_in_play(..., cost_change: -1)` (Children of Stone
+  [VIS]); the tag `burns_leaving_ready` (Righteous Aura: burned before its vampire leaves the ready region).
 
 Bound names: `self` (this card; the vampire on a crypt card, the ally on an ally card), `you` (the controller), `this`
 (the minion that plays or uses it), `bearer` (the minion the card is on), `X` (on a card whose cost is X: the X chosen as

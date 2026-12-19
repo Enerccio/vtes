@@ -11253,3 +11253,58 @@
   hash: "209c18b9"
   status: tested
   scenarios: [AnarchUnboundRulingsTest.vivienneIsNotAnarch]
+- ruling_of: 100180  # Blessed Blade: A minion who maneuvers with a weapon (eg. {100175|Blade of Bellona}) may still use Blessed Blade to strike with that weapon as his initial strike that round. [ANK 20180704] [LSJ 20050304]
+  ref: ANK 20180704
+  hash: "46c686f6"
+  status: tested
+  scenarios: [LostKindredRulingsTest.blessedBladeAfterBladeOfBellonasManeuver]
+- ruling_of: 100340  # Children of Stone: [tha] This is an equip action. [TOM 19960130]
+  ref: TOM 19960130
+  hash: "6aa43c1f"
+  status: tested
+  scenarios: [LostKindredRulingsTest.childrenOfStoneIsAnEquipAction]
+- ruling_of: 101268  # Necrosis: Additional damage inherits all of the properties of the base damage. [TOM 19960225]
+  ref: TOM 19960225
+  hash: "c8dabea5"
+  status: tested
+  scenarios: [LostKindredRulingsTest.necrosisBonusInheritsAggravation]
+- ruling_of: 101268  # Necrosis: [THN] If the strike is dodged, environmental damage is not applied. [ANK 20200517]
+  ref: ANK 20200517
+  hash: "e4e44751"
+  status: tested
+  scenarios: [LostKindredRulingsTest.necrosisDodgedNoEnvironmentalDamage]
+- ruling_of: 101268  # Necrosis: [THN] The environmental damage is not strike damage (eg. {101942|Target Vitals} does not add to the environmental damage). [ANK 20201228-2]
+  ref: ANK 20201228-2
+  hash: "af626e66"
+  status: tested
+  scenarios: [LostKindredRulingsTest.necrosisEnvironmentalNotStrikeDamage]
+- ruling_of: 101635  # Righteous Aura: The card is burned before the vampire leaves the ready region (eg. it is burned if {100131|Banishment} is used on the vampire it is on) [ANK 20180511-1]
+  ref: ANK 20180511-1
+  hash: "829b2a33"
+  status: tested
+  scenarios: [LostKindredRulingsTest.righteousAuraBurnedBeforeBanishment]
+- ruling_of: 200928  # Marie-Pierre: Her ability must be used after combat has ended, cards that are played "when the combat would end" or "when combat is about to end" are played before that. [ANK 20180928-2]
+  ref: ANK 20180928-2
+  hash: "5c18487c"
+  status: tested
+  scenarios: [LostKindredRulingsTest.mariePierreAfterCombatWouldEnd]
+- ruling_of: 200928  # Marie-Pierre: When using her ability to enter combat she is not acting and cannot play action modifiers. {101309|Obedience} cannot be played by the opponent. [ANK 20180929]
+  ref: ANK 20180929
+  hash: "87fe1309"
+  status: tested
+  scenarios: [LostKindredRulingsTest.mariePierreIsNotActing]
+- ruling_of: 200928  # Marie-Pierre: When using her ability to enter combat, effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be lost, except for unlock effects. [LSJ 19980109] [RTR 20020501] [ANK 20180928-2]
+  ref: LSJ 19980109
+  hash: "e6c00f6a"
+  status: tested
+  scenarios: [LostKindredRulingsTest.mariePierreDropsFormOfMist]
+- ruling_of: 200983  # Michaela: Can only use her ability when she is in combat herself. [ANK 20221021]
+  ref: ANK 20221021
+  hash: "727cafdb"
+  status: tested
+  scenarios: [LostKindredRulingsTest.michaelaOnlyInHerCombat]
+- ruling_of: 201436  # Verbruch: His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]
+  ref: LSJ 20080526
+  hash: "cef6afff"
+  status: tested
+  scenarios: [LostKindredRulingsTest.verbruchBeforeTheContest]

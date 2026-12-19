@@ -96,3 +96,12 @@ what the engine does, and why. When one is checked, write the source next to it,
   an action card, once it is not cancelled as played; a vampire without the blood can't announce the action.
 - **The Portrait**: the bleed is the basic bleed of the prey at +1 stealth and +1 bleed, and there is none if the
   vampire has already bled this turn.
+
+### Lost Kindred
+- **Unleash the Hounds [VIS]**: "+1 bleed for each ready vampire of the clan that enslaves it": the clan is read from the
+  slave's sect, Tremere for a Camarilla slave and Tremere antitribu for a Sabbat one (as every slave Gargoyle's text says).
+- **Blessings of the Loa**: "for each vampire they have in torpor" reads "they" as the prey being bled.
+- **Marie-Pierre**: "a combat involving another Samedi you control" is the action's combat, the Samedi acting or
+  blocking; her new combat is with the other side's minion.
+- **Hecate**: the burned card is the top card of the library of the Methuselah she bled.
+- **Achilles' Heel**: put on another Methuselah's vampire; its burn action is directed at its controller.

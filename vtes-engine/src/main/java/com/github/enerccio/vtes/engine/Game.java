@@ -2390,6 +2390,16 @@ public final class Game {
         }
         boolean wasInPlay = inPlay(c.zone);
         Zone from = c.zone;
+        if (from == Zone.READY && to != Zone.READY) {
+            // "burn this card if this vampire is about to leave the ready region" (Righteous Aura): before it goes, however
+            // it goes, so not with it to an uncontrolled region (Banishment, ANK 20180511-1)
+            for (int on : List.copyOf(c.attached)) {
+                if (card(on).zone == Zone.ON_CARD && program(on).tags().contains("burns_leaving_ready")) {
+                    log(name(on) + " is burned as " + name(iid) + " leaves the ready region");
+                    burn(on);
+                }
+            }
+        }
         if (from == Zone.SET_ASIDE && to == Zone.ASH_HEAP && program(iid).tags().contains("removed_after_play")) {
             // "remove this card from the game, even if the action or the referendum fails or is canceled" (Reinforcements)
             to = Zone.REMOVED;

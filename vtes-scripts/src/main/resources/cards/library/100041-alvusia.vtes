@@ -1,0 +1,27 @@
+card 100041 "Alvusia" {
+  traits {
+    type: [MASTER]
+    clan: Tremere
+    text: """Unique.
+Put this card in play with 1 counter for each Tremere and Gargoyle you control. During an action, you can burn 1 counter from this card to give a slave Gargoyle you control +1 bleed or +1 strength. Add 1 counter on this card after a Tremere or Gargoyle enters play during your influence phase. Burn this card if it has no counters."""
+  }
+  tags unique
+  effect {
+    put_in_play(self)
+    add_counters(self, you.vampire_count(clan: Tremere) + you.vampire_count(clan: Gargoyle))
+  }
+  ability "boost" {
+    when during_action
+    limit 1 per action
+    target g: vampire where g.ready and g.controller == you and g.clan == Gargoyle and g.has_tag(#slave)
+    cost { remove_counters(self, 1) }
+    effect {
+      either { bleed(g, +1) } or { lasting action { strength(g, +1) } }
+    }
+  }
+  on enters_play(any: true) if entering.controller == you and (minion(entering).clan == Tremere or minion(entering).clan == Gargoyle)
+      and in_phase("influence", you) {
+    add_counters(self, 1)
+  }
+  on state_check if self.counters == 0 { burn(self) }
+}

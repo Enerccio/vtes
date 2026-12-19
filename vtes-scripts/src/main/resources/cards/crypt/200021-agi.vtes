@@ -1,0 +1,12 @@
+card 200021 "Ági" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 6
+    disciplines: [FOR] [SAN] [VIC]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: Cards requiring Sanguinus [san] cost Ági 1 fewer blood. Budapest circle. Sterile."""
+  }
+  static { blood_cost_change(self, -1, discipline: [san]); circle(self, "Budapest"); sterile(self) }
+}

@@ -1919,6 +1919,30 @@ Built in `vtes-engine` (Milestone 1 slice), interpreting the card IR directly.
     Racket's titled +1 is read live, so it follows Mask of a Thousand Faces (ANK 20190416). A vampire that gains a
     corruption counter after casting votes against Khay'tall's referendum abstains, its votes cancelled (PIB 20141026-2).
     Provision of the Silsila finds a contract burned as its minion left the ready region (Priority Contract, PIB 20150512).
+- **For Lost Kindred** (`LostKindredTest`: every card of the set runs, 41 cards with the reprints, 34 new; a scenario for
+  each kernel piece):
+  - **Costs by the card's clan requirement**: cards requiring a Gargoyle cost Chalcedony 1 fewer blood or pool
+    (`clan_requirement_cost(m, Gargoyle, -1)`, off each cost, ENGINE-CONV-027); Angelique's cheaper Necromancy cards are
+    for the Harbingers of Skulls of her own Methuselah (`clan_blood_cost_change(..., player: you)`).
+  - **A circle named by a card** (Achilles' Heel): `choose_circle` takes any card, and the Blood Brothers of that circle
+    bleed the controller of the vampire it is on for 1 more while that vampire is in torpor. A Blood Brother's printed
+    circle is read from its script when another static's condition asks for it (statics read no statics there,
+    ENGINE-CONV-022).
+  - **A retainer employed for less** (Children of Stone [VIS]: `put_ally_in_play(..., cost_change: -1)`, off each cost),
+    and [tha]'s equip action equipping from hand for 1 less (`equip(..., cost_change: -1)`).
+  - **A card burned before its vampire leaves the ready region** (tag `burns_leaving_ready`: Righteous Aura), however it
+    leaves: to torpor, or to an uncontrolled region with its cards (Banishment, ANK 20180511-1).
+  - **A strike card that uses the committed weapon**: a minion committed to a melee weapon's strike by its maneuver (Blade
+    of Bellona) may strike with it through a card that uses a melee weapon strike (Blessed Blade, ANK 20180704), as a
+    gun committed by its maneuver may be shot with Projectile; the weapon struck with is the committed one.
+  - **Smaller pieces**: the Gargoyle slaves of the set (Chalcedony, Porphyry, Verbruch to the Tremere, Sheela Na Gig to
+    the Tremere antitribu), Marie-Pierre entering combat after another Samedi's combat (her combat is not the action's,
+    so no Obedience, ANK 20180929, and it drops Form of Mist's continuation), Michaela's cancel of a grapple or aim
+    while she is in combat, Zizi unlocking a Blood Brother of the circle while Viri is ready, Alvusia's counters for
+    Tremere and Gargoyles influenced in, Unleash the Hounds [VIS]'s +1 bleed for each ready Tremere (or Tremere
+    antitribu, for a Sabbat slave), Necrosis [THN]'s press-step damage, Relentless Reaper [THN]'s new round.
+  - `weapon_strike` with no such weapon left does nothing (found by the fuzzer: Blessed Blade had been offered to a
+    minion with no melee weapon; it now requires one).
 - Not yet: diablerie's Discipline, the end of combat's stages (below),
   the event pipeline's replacement stage, phase-level impulse windows outside the minion phase (the others
   are still asked once after the turn player, ENGINE-CONV-023).
@@ -3819,6 +3843,10 @@ scenarios of `NastyInteractionsTest` wait for later milestones' kernel pieces.
   about), and the rest wait for a scenario or a kernel piece each names (Gift of Proteus's announced count, Nar-Sheptha
   against Deep Song and Psyche!, Dam the Heart's River after combat, merged Sundown, Guardian Vigil). 300 five-seat fuzzer
   games from each set's cards (`-Dfuzz.set=TU`, `AU`, `Anthology`) run without a failure, 300, 290 and 300 to an oust.
+- **Lost Kindred** (2019, 2026-12-19): 34 new cards (the Blood Brothers of Budapest, the Gargoyle slaves, the Samedi,
+  the Salubri antitribu, the Harbingers of Skulls), 41 with the reprints, scripted and run (`LostKindredTest`, Engine
+  kernel "For Lost Kindred"). Its 11 rulings are tested (`LostKindredRulingsTest`). 300 five-seat fuzzer games from its
+  cards (`-Dfuzz.set=LK`) run without a failure, 298 to an oust.
 - **Library rulings across the sets** (`LibraryRulingsTest`, 2026-12-07): scenarios for the to-do rulings of library cards
   of several sets. They found: Political Struggle's votes were read after its vampire had left the ready region, so always
   0 (the card now counts them while the vampire is ready, and kind counters stay on a card set aside in play); Storage

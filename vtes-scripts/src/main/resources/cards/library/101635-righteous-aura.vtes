@@ -1,0 +1,14 @@
+card 101635 "Righteous Aura" {
+  traits {
+    type: [COMBAT]
+    clan: Salubri_antitribu
+    text: """Only usable if this vampire is ready and the opposing minion is not.
+Put this card on this vampire. This vampire gets +2 bleed. Burn this card if this vampire is about to leave the ready region. A vampire can have only one Righteous Aura."""
+  }
+  // "burn this card if this vampire is about to leave the ready region": before it leaves, however it leaves
+  tags burns_leaving_ready
+  holding_limit 1
+  when round_ends if this.ready and not opponent.ready
+  effect { put_on(self, this) }
+  static { bleed(bearer, +2) }
+}

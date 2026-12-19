@@ -1,0 +1,17 @@
+card 200685 "Jean Lisle" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 8
+    disciplines: [FOR] [OBF] [pot] [THN]
+    sect: Independent
+    group: 6
+    text: """Independent: Once each round of combat, Jean can burn 1 blood to make the damage from his hand strikes aggravated that round."""
+  }
+  ability "aggravated" {
+    when before_range if combat.involves(self)
+    limit 1 per round
+    cost { burn_blood(self, 1) }
+    effect { lasting round { aggravated_hand_strikes(self) } }
+  }
+}

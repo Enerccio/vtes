@@ -1,0 +1,22 @@
+card 100180 "Blessed Blade" {
+  traits {
+    type: [COMBAT]
+    disciplines: [val]
+    text: """[val][REFLEX] Cancel a grapple card played by the opposing minion as it is played.
+[val] Strike: use a melee weapon strike at +2 damage.
+[VAL] Strike: use a melee weapon strike at +3 damage."""
+  }
+  mode [val][REFLEX] {
+    tags cancel_as_played
+    when as_played if played.has_tag(#grapple) and played.played_by == opponent
+    effect { cancel(played) }
+  }
+  mode [val] {
+    requires this.has_equipment_tagged(#melee)
+    strike { effect { weapon_strike(bonus: 2, melee: true) } }
+  }
+  mode [VAL] {
+    requires this.has_equipment_tagged(#melee)
+    strike { effect { weapon_strike(bonus: 3, melee: true) } }
+  }
+}

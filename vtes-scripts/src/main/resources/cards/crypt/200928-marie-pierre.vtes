@@ -1,0 +1,22 @@
+card 200928 "Marie-Pierre" {
+  traits {
+    type: [VAMPIRE]
+    clan: Samedi
+    capacity: 4
+    disciplines: [for] [nec] [THN]
+    sect: Independent
+    group: 6
+    text: """Independent: Marie-Pierre can lock after a combat involving another Samedi you control to enter combat with the opposing minion. She cannot block older vampires."""
+  }
+  // "after a combat involving another Samedi you control": the action's combat, the Samedi acting or blocking
+  ability "enter combat" {
+    when after_combat if self.ready and not self.locked
+      and (action.acting.controller == you and action.acting.clan == Samedi and action.acting != self and action.blocker.ready
+        or action.blocker.controller == you and action.blocker.clan == Samedi and action.blocker != self and action.acting.ready)
+    cost { lock(self) }
+    effect {
+      if action.acting.controller == you and action.acting.clan == Samedi { enter_combat(self, action.blocker) } else { enter_combat(self, action.acting) }
+    }
+  }
+  static during during_action if action.acting.is_vampire and self.younger_than(action.acting) { cannot_block(self) }
+}

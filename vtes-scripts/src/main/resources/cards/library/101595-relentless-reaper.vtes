@@ -1,0 +1,24 @@
+card 101595 "Relentless Reaper" {
+  traits {
+    type: [COMBAT]
+    disciplines: [thn], [for]
+    text: """[for] Prevent 1 damage.
+[thn] Press.
+[THN] Only usable if both combatants are still ready and combat would end. Instead, burn 1 blood to start a new round."""
+  }
+  mode [for] {
+    when damage_prevention if damage.target == this
+    effect { prevent(damage, 1) }
+  }
+  mode [thn] {
+    effect { press() }
+  }
+  mode [THN] {
+    when combat_would_end
+    requires not combat.queued and this.blood >= 1
+    effect {
+      burn_blood(this, 1)
+      new_round()
+    }
+  }
+}

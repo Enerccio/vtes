@@ -1,0 +1,22 @@
+card 100017 "Achilles' Heel" {
+  traits {
+    type: [MASTER]
+    clan: Blood_Brother
+    text: """Unique.
+Put this card on a vampire controlled by another Methuselah and choose a circle. While this vampire is in torpor, Blood Brothers of the chosen circle get +1 bleed against this vampire's controller. Any minion can burn this card as a (D) action."""
+  }
+  tags unique
+  target v: vampire where v.controller != you
+  effect {
+    put_on(self, v)
+    choose_circle(self)
+  }
+  static during during_action if bearer.in_torpor and action.kind == bleed and action.target == bearer.controller
+      and action.acting.clan == Blood_Brother and action.acting.same_circle(minion(self)) {
+    bleed(action.acting, +1)
+  }
+  ability "burn" {
+    act burn directed
+    effect { burn(self) }
+  }
+}

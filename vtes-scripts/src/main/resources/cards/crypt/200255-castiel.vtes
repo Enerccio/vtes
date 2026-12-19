@@ -1,0 +1,17 @@
+card 200255 "Castiel" {
+  traits {
+    type: [VAMPIRE]
+    clan: Salubri_antitribu
+    capacity: 6
+    disciplines: [AUS] [for] [VAL]
+    sect: Sabbat
+    group: 3
+    text: """Sabbat: If Castiel is in combat and does not have a melee weapon before range is determined, he can equip with a melee weapon from your hand (requirements and cost apply as normal)."""
+  }
+  // "requirements and cost apply as normal"
+  ability "equip" {
+    when before_range if combat.involves(self) and not self.has_equipment_tagged(#melee)
+    target w: card in hand(you) where w.card_type == Equipment and w.has_tag(#melee)
+    effect { equip(self, w) }
+  }
+}

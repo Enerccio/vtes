@@ -1,0 +1,13 @@
+card 100196 "Blood Buff" {
+  traits {
+    type: [MASTER]
+    clan: Blood_Brother
+    text: """Trifle.
+Put this card on a ready Blood Brother you control. This Blood Brother gets +1 level of Sanguinus [san]."""
+  }
+  tags trifle
+  target v: vampire where v.ready and v.controller == you and v.clan == Blood_Brother
+  effect { put_on(self, v) }
+  static if bearer.has([san]) { discipline(bearer, [SAN]) }
+  static if not bearer.has([san]) { discipline(bearer, [san]) }
+}

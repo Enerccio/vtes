@@ -49,7 +49,7 @@ public final class Catalog {
     public static final Set<String> MINION_KINDS = Set.of("vampires", "allies", "infernal", "untitled", "non_mortal_allies", "monsters",
             "small_monsters", "small_noninfernal", "non_zombie_allies");
     /** Known card tags. Unknown tags are a warning, so a new keyword is noticed and added here on purpose. */
-    public static final Set<String> TAGS = Set.of("affects_opponent", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
+    public static final Set<String> TAGS = Set.of("affects_opponent", "burns_leaving_ready", "bahari", "blockable_any_seat", "acts_off_turn", "hunt_burns_target", "hunter_list", "inquisition", "no_entry_conviction", "one_blood_less", "setite_discount", "dream_world_superior", "discard_one_combat_to_cancel", "cancelable_for_pool", "cancelable_by_blocker", "restricts_strikes", "restricts_equipment", "beretta", "keeps_control", "any_turn", "contract", "directed_all", "directed_ally_controllers", "directed_discipline_controllers", "directed_clan_controllers", "ghoul_weapon", "also_before_strikes", "when_choosing_strike", "end_of_combat", "forced_action", "own_minion_phase", "undodgeable", "stays_in_play", "no_transfers", "outsider", "bystander", "from_torpor", "dodged_backlash", "slave", "fortitude_burns", "removed_after_play", "not_additional", "condemnation", "no_ammo", "represents_equipment", "strike_from_hand", "unique", "location", "hunting_ground", "trifle", "boon", "title",
             "weapon", "gun", "melee", "path", "derivative", "vehicle", "ammo", "limited", "wake", "cancel_as_played", "frenzy", "out_of_turn",
             "gehenna", "government", "trophy", "skin", "removed_on_leaving", "investment", "bleed_or_vote", "first_strike", "aim", "grapple", "haven", "combine_modes", "usable_locked", "no_action", "announced_cost", "announced_count", "kept_after_new_combat",
             "still_controlled", "controlled_by_user", "infernal", "demon", "mage", "ghoul", "acts_when_recruited", "archetype", "not_equipment_in_play", "inconnu", "electronic", "scarce", "black_hand", "seraph", "red_list", "watchtower", "inscription",
@@ -286,8 +286,9 @@ public final class Catalog {
                         + "the controller of the effect; its cost is paid as normal unless pay_cost is false. minion: a "
                         + "retainer goes on that minion (Compel the Spirit [NEC]). chooser: the Methuselah who makes the "
                         + "choices of its \"after it enters play\" trigger (Set's Call: the acting vampire's controller, "
-                        + "LSJ 20030701-2).",
-                req("card", CARD), opt("pay_cost", BOOL), opt("minion", MINION), opt("chooser", METHUSELAH));
+                        + "LSJ 20030701-2). cost_change: a retainer's blood and pool costs changed by that much, each it has "
+                        + "(Children of Stone [VIS]: -1).",
+                req("card", CARD), opt("pay_cost", BOOL), opt("minion", MINION), opt("chooser", METHUSELAH), opt("cost_change", INT));
         effect("set_sect", "The vampire's sect becomes the sect (a set-layer effect, docs/design.md, Events and global rule "
                 + "changes): permanent, unless in a lasting block.", req("vampire", MINION), req("sect", SECT));
         effect("become_vampire", "The card becomes a vampire (group G00054, docs/design.md: Cards that become vampires): its "
@@ -300,8 +301,9 @@ public final class Catalog {
         effect("set_city", "Sets a city on the card, read by card.city (Blood Siege: the archbishop's city, taken from the prince "
                 + "before the prince loses the title).", req("card", CARD), req("city", STRING));
         effect("choose_circle", "The vampire's controller chooses a circle (New Blood: Blood Brothers' circles, any name); "
-                + "the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own.",
-                req("vampire", VAMPIRE));
+                + "the vampire belongs to it. The engine offers the circles of the Blood Brothers in play and a new one of its own. "
+                + "A card that names a circle (Achilles' Heel: \"choose a circle\") holds it the same way, read by same_circle.",
+                req("vampire", CARD));
         effect("exempt", "The Methuselah ignores the card's effects for the rest of the game (Recalled to the Founder).",
                 req("player", METHUSELAH), req("card", CARD));
         effect("reverse_turn_order", "The direction of play is reversed: the next turn is the predator's; prey and predator, "
@@ -916,8 +918,9 @@ public final class Catalog {
                 opt("strike", BOOL), opt("maneuver_press", BOOL), opt("without", DISCIPLINE), opt("any_discipline", BOOL),
                 opt("costing_blood", BOOL));
         modifier("clan_blood_cost_change", "Cards requiring the Discipline cost vampires of the clan more or less blood (The Path of "
-                + "Bone: \"cards requiring Necromancy cost Giovanni 1 fewer blood\").", req("clan", CLAN), req("amount", INT),
-                opt("discipline", DISCIPLINE));
+                + "Bone: \"cards requiring Necromancy cost Giovanni 1 fewer blood\"); player: only those that Methuselah controls "
+                + "(Angelique: \"Harbingers of Skulls you control\").", req("clan", CLAN), req("amount", INT),
+                opt("discipline", DISCIPLINE), opt("player", METHUSELAH));
         modifier("directed_stealth", "Minions get that much stealth on directed actions (National Guard Support: -1).",
                 req("amount", INT));
         modifier("sect_intercept", "Vampires of the sect get that much intercept (Priestess of Sekhmet: \"while the employer is "
@@ -1303,6 +1306,9 @@ public final class Catalog {
         modifier("play_from_ash_heaps", "The minion may play a card of the type from another Methuselah's ash heap as if it were "
                 + "in its controller's hand: not replaced, and removed from the game when it would be burned (Vestgeir).",
                 req("minion", MINION), req("card_type", CARD_TYPE));
+        modifier("clan_requirement_cost", "Cards requiring the clan cost the minion that much more or fewer blood or pool, off "
+                + "each cost the card has (Chalcedony: \"cards requiring a Gargoyle cost Chalcedony 1 fewer blood or pool\", ENGINE-CONV-027).",
+                req("minion", MINION), req("clan", CLAN), req("amount", INT));
         modifier("sect_requirement_cost", "Cards requiring the sect cost the Methuselah, and the vampires of that sect they "
                 + "control, that much more or fewer blood or pool, off each cost the card has (Salvador Garcia, ENGINE-CONV-027).",
                 req("player", METHUSELAH), req("sect", SECT), req("amount", INT));

@@ -1991,8 +1991,11 @@ final class CombatTask extends Task {
                 out.add(Question.Option.of("strike:" + committed, label(g, committed)));
             }
             // committed to a gun by its maneuver, the minion may shoot it with a card that uses a ranged weapon strike
-            // (Projectile, LSJ 20050304)
-            if (committed.startsWith("on:") && Prims.rangedStrike(g, sourceCard(committed)) != null) {
+            // (Projectile, LSJ 20050304); to a melee weapon, with a card that uses a melee weapon strike (Blessed Blade
+            // after Blade of Bellona's maneuver, ANK 20180704)
+            boolean gun = committed.startsWith("on:") && Prims.rangedStrike(g, sourceCard(committed)) != null;
+            boolean melee = committed.startsWith("on:") && Prims.meleeStrike(g, sourceCard(committed)) != null;
+            if (gun || melee) {
                 for (int card : g.playable(seat)) {
                     Ir.CardProgram program = g.find(card).orElse(null);
                     if (program == null || !CardRegistry.is(program, CardType.COMBAT)) {
@@ -2003,7 +2006,7 @@ final class CombatTask extends Task {
                         for (int j = 0; j < ss.size(); j++) {
                             String desc = "card:" + card + ":" + i + ":" + j;
                             if (Prims.invokes(ss.get(j).play().effect(), "weapon_strike").stream().anyMatch(inv -> inv.args().size() > 2
-                                    && inv.args().get(2) != null) && strikeUsable(g, c, m, desc)) {
+                                    && inv.args().get(2) != null ? gun : melee) && strikeUsable(g, c, m, desc)) {
                                 out.add(Question.Option.of("strike:" + desc, label(g, desc)));
                             }
                         }

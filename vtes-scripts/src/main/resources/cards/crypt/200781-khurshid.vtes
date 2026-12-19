@@ -1,0 +1,12 @@
+card 200781 "Khurshid" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 8
+    disciplines: [AUS] [FOR] [NEC] [POT]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: +2 strength."""
+  }
+  static { strength(self, +2) }
+}

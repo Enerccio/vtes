@@ -1,0 +1,18 @@
+card 100283 "Camaraderie" {
+  traits {
+    type: [REACTION]
+    disciplines: [san]
+    text: """[san] Reduce a bleed against you by 1.
+[SAN] Only usable if you control another ready unlocked Blood Brother of the same circle as this Blood Brother. Reduce a bleed against you by 3."""
+  }
+  mode [san] {
+    when during_action if action.kind == bleed and action.target == you
+    effect { bleed(-1) }
+  }
+  mode [SAN] {
+    when during_action if action.kind == bleed and action.target == you
+    target b: vampire where b.ready and not b.locked and b != this and b.controller == you and b.clan == Blood_Brother
+      and b.same_circle(this)
+    effect { bleed(-3) }
+  }
+}

@@ -1,0 +1,14 @@
+card 200580 "Hecate" {
+  traits {
+    type: [VAMPIRE]
+    clan: Harbinger_of_Skulls
+    capacity: 6
+    disciplines: [AUS] [FOR] [NEC]
+    sect: Sabbat
+    group: 5
+    text: """Sabbat: You can burn the top card of the target Methuselah's library after Hecate bleeds successfully."""
+  }
+  on action_resolved if action.acting == self and action.kind == bleed and action.bleed_successful {
+    may { burn(top(library(action.target))) }
+  }
+}

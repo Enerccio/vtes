@@ -1,0 +1,18 @@
+card 200370 "Dorka" {
+  traits {
+    type: [VAMPIRE]
+    clan: Blood_Brother
+    capacity: 4
+    disciplines: [for] [san] [vic]
+    sect: Sabbat
+    group: 6
+    text: """Sabbat: Dorka can enter combat with a minion controlled by your predator or prey as a (D) action. Budapest circle. Sterile."""
+  }
+  static { circle(self, "Budapest"); sterile(self) }
+  ability "enter combat" {
+    act other directed at m: methuselah where m == you.prey or m == you.predator
+    requires this == self
+    target t: minion where t.ready and t.controller == m
+    effect { enter_combat(self, t) }
+  }
+}

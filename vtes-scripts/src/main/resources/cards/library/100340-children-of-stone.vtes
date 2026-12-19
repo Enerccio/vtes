@@ -1,0 +1,41 @@
+card 100340 "Children of Stone" {
+  traits {
+    type: [ACTION]
+    disciplines: [vis], [tha]
+    text: """+2 stealth action.
+[tha] Equip with an equipment card from your hand and reduce its cost by 1 pool or 1 blood (requirements apply as normal).
+[vis] Search your library (shuffle afterward) and/or hand for a gargoyle creature retainer and employ it (requirements and cost apply as normal).
+[VIS] As [vis] above, but reduce its cost by 1 blood or pool."""
+  }
+  mode [tha] {
+    act equip undirected { stealth(+2) }
+    target w: card in hand(you) where w.card_type == Equipment
+    effect { equip(this, w, cost_change: -1) }
+  }
+  mode [vis] {
+    act other undirected { stealth(+2) }
+    effect {
+      either {
+        choose r: card in library(you) where r.card_type == Retainer and r.of_kind("gargoyle creature") { put_ally_in_play(r, minion: this) }
+        shuffle(library(you))
+      } or {
+        choose r: card in hand(you) where r.card_type == Retainer and r.of_kind("gargoyle creature") { put_ally_in_play(r, minion: this) }
+      }
+    }
+  }
+  mode [VIS] {
+    act other undirected { stealth(+2) }
+    effect {
+      either {
+        choose r: card in library(you) where r.card_type == Retainer and r.of_kind("gargoyle creature") {
+          put_ally_in_play(r, minion: this, cost_change: -1)
+        }
+        shuffle(library(you))
+      } or {
+        choose r: card in hand(you) where r.card_type == Retainer and r.of_kind("gargoyle creature") {
+          put_ally_in_play(r, minion: this, cost_change: -1)
+        }
+      }
+    }
+  }
+}

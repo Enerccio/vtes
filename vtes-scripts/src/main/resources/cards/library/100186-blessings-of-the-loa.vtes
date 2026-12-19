@@ -1,0 +1,15 @@
+card 100186 "Blessings of the Loa" {
+  traits {
+    type: [MASTER]
+    burn_option: true
+    clan: Samedi
+    text: """Unique.
+Put this card in play. Samedi you control with capacity 4 or more get +1 bleed against your prey for each vampire in torpor they control."""
+  }
+  tags unique
+  effect { put_in_play(self) }
+  static during during_action if action.kind == bleed and action.acting.controller == you and action.acting.clan == Samedi
+      and action.acting.capacity >= 4 and action.target == you.prey {
+    bleed(action.acting, action.target.torpor_vampires)
+  }
+}

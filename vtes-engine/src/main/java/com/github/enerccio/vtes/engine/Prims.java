@@ -1119,6 +1119,19 @@ final class Prims {
                 int m = thisMinion(env);
                 boolean ranged = rangedArg(g, a, env);
                 int w = ranged ? rangedWeaponOf(g, m) : meleeWeapon(g, m);
+                if (!ranged && g.combat != null && g.combat.side(m) >= 0) {
+                    // committed to a melee weapon by its maneuver: that weapon (Blessed Blade after Blade of Bellona)
+                    String committed = g.combat.committed[g.combat.side(m)];
+                    if (committed != null && committed.startsWith("on:")) {
+                        int src = CombatTask.sourceCard(committed);
+                        if (g.card(src).host == m && meleeStrike(g, src) != null) {
+                            w = src;
+                        }
+                    }
+                }
+                if (w < 0) {
+                    break; // no such weapon left: nothing (Unbound)
+                }
                 Map<String, Object> e = new java.util.HashMap<>(g.card(w).bindings);
                 e.put("this", new Eval.CardRef(m));
                 e.put("you", new Eval.Meth(g.controller(m)));
@@ -2608,6 +2621,12 @@ final class Prims {
                     int[] cost = CardPlays.allyCost(g, program, m, true);
                     int blood = pays ? cost[0] + CardPlays.bloodCost(g, program, g.card(c).mode, m) - CardPlays.bloodCost(program) : 0;
                     int pool = pays ? cost[1] : 0;
+                    // "reduce its cost by 1 blood or pool" (Children of Stone [VIS]): off each cost (ENGINE-CONV-027)
+                    int change = a.size() >= 5 && a.get(4) != null ? intArg(g, a.get(4), env) : 0;
+                    if (change != 0) {
+                        blood = blood > 0 ? blood + change : blood;
+                        pool = pool > 0 ? Math.max(0, pool + change) : pool;
+                    }
                     g.push(new EmployTask(you, c, m, Math.max(0, blood), pool));
                     return;
                 }

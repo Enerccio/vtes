@@ -1,0 +1,24 @@
+card 101268 "Necrosis" {
+  traits {
+    type: [COMBAT]
+    disciplines: [thn], [pot]
+    text: """[pot] Strike: hand strike at +1 damage.
+[thn] Strike: hand strike at +2 damage.
+[THN] As [thn] above, and the opposing vampire takes 1 unpreventable environmental damage during the press step this round (only effective if this strike was made at close range)."""
+  }
+  mode [pot] {
+    strike { effect { hand_strike(bonus: 1) } }
+  }
+  mode [thn] {
+    strike { effect { hand_strike(bonus: 2) } }
+  }
+  mode [THN] {
+    strike {
+      effect {
+        hand_strike(bonus: 2)
+        let o = opponent
+        if combat.range == close_range and o.is_vampire { lasting round { press_step_damage(o, 1) } }
+      }
+    }
+  }
+}
