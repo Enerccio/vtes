@@ -1945,6 +1945,9 @@ public final class Catalog {
         prop(CARD, "last_bearer", MINION, "The minion the card was last on (Eye of Hazimel: \"if this equipment is burned\").");
         pred(MINION, "has_equipment_tagged", BOOL, "The minion has an equipment card with the tag (Car Bomb: a vehicle).",
                 req("tag", TAG));
+        pred(MINION, "may_steal_tagged", BOOL, "The other minion has an equipment card with the tag that this minion may have "
+                + "(Fast Hands: no strike to steal a weapon that Helen Fairchild, who cannot have equipment, could not take).",
+                req("from", MINION), req("tag", TAG));
         prop(METHUSELAH, "ready_minions", INT, "Ready minions the Methuselah controls (Shahid).");
         prop(METHUSELAH, "ready_imbued", INT, "Ready imbued the Methuselah controls (\"Requires a ready imbued\").");
         prop(METHUSELAH, "imbued_in_play", INT, "1 if any Methuselah controls a ready imbued, else 0 (Blood Cult Awareness Network: "

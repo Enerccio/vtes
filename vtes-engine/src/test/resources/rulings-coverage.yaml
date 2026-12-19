@@ -10648,8 +10648,8 @@
 - ruling_of: 101640  # Rising, The: Methuselahs gain the pool granted by an effect after a successful bleed action (eg. {201411|The unnamed}), since they get the edge before the effect kicks in. [LSJ 20100210-2]
   ref: LSJ 20100210-2
   hash: "533cf949"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.theRisingAndTheUnnamed]
 - ruling_of: 101640  # Rising, The: When ousting their prey, Methuselahs decide if they gain the VP before or after gaining the pool. [LSJ 20100208]
   ref: LSJ 20100208
   hash: "125c7968"
@@ -10838,8 +10838,8 @@
 - ruling_of: 200585  # Helen Fairchild: She cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]
   ref: LSJ 20050315
   hash: "dd3f2f30"
-  status: todo
-  why: "Heirs to the Blood ruling: a scenario is owed"
+  status: tested
+  scenarios: [HeirsToTheBloodRulingsTest.helenFairchildNeitherEquipsNorSteals]
 - ruling_of: 200585  # Helen Fairchild: She can equip with an equipment that is a location when in play. [LSJ 20050315]
   ref: LSJ 20050315
   hash: "82d6aec4"

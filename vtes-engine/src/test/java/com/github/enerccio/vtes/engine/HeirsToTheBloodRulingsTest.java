@@ -627,4 +627,29 @@ class HeirsToTheBloodRulingsTest {
         assertTrue(log(s).contains("Ayelech strikes: hand strike"), log(s));
         assertEquals(a, s.c(jar).host, log(s));
     }
+
+    /** Helen Fairchild can neither take an action to equip nor strike to steal equipment (LSJ 20050315, LSJ 20010210). */
+    @Test
+    void helenFairchildNeitherEquipsNorSteals() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "Helen Fairchild", 4);
+        int t = s.ready("Bob", "Tamoszius", 4);
+        s.on("Bob", ".44 Magnum", t);
+        s.hand("Anna", "Kevlar Vest", "Fast Hands");
+        s.turn("Anna", Phase.MINION);
+        assertFalse(s.labels().stream().anyMatch(l -> l.contains("equips with Kevlar Vest")), s.labels().toString());
+        s.run("Anna: Helen Fairchild bleeds Bob", "Bob: Tamoszius blocks");
+        assertFalse(offered(s, "Anna", "Fast Hands"), log(s));
+    }
+
+    /** The Rising: the unnamed gains his 2 pool after a successful bleed, the Edge gained first (LSJ 20100210-2). */
+    @Test
+    void theRisingAndTheUnnamed() {
+        Scenario s = Scenario.table("Anna", "Bob");
+        s.ready("Anna", "unnamed, The", 6);
+        s.card("Anna", "Rising, The", Zone.IN_PLAY);
+        s.pool("Anna", 10);
+        s.turn("Anna", Phase.MINION).run("Anna: unnamed, The bleeds Bob", "Anna: yes");
+        assertEquals(12, s.g.player(0).pool, log(s));
+    }
 }

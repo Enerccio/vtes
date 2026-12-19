@@ -6,17 +6,17 @@ card 100704 "Fast Hands" {
     text: """[cel] Strike: steal weapon.
 [CEL] Strike: steal weapon with first strike."""
   }
-  // not usable with no weapon to steal (RTR 19980928)
+  // not usable with no weapon to steal (RTR 19980928), nor by a minion that may not have it (Helen Fairchild, LSJ 20010210)
   mode [cel] {
     strike "steal weapon" {
-      requires opponent.has_equipment_tagged(#weapon)
+      requires this.may_steal_tagged(opponent, #weapon)
       effect { choose e: card where e.bearer == opponent and e.has_tag(#weapon) and this.may_hold(e) { put_on(e, this) } }
     }
   }
   mode [CEL] {
     tags first_strike
     strike "steal weapon" {
-      requires opponent.has_equipment_tagged(#weapon)
+      requires this.may_steal_tagged(opponent, #weapon)
       effect { choose e: card where e.bearer == opponent and e.has_tag(#weapon) and this.may_hold(e) { put_on(e, this) } }
     }
   }
